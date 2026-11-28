@@ -55,21 +55,28 @@ async function selectHit(calculator: Locator, skill: string, index = 0) {
   await chooseDamageCard(dialog.locator('button[data-skill-id="' + skill + '"][data-hit-id]').nth(index));
 }
 
+async function selectHitById(calculator: Locator, hitId: string, group = '元素战技') {
+  await calculator.getByRole('button', { name: '选择伤害', exact: true }).click();
+  const dialog = calculator.getByRole('dialog', { name: '选择伤害', exact: true });
+  await chooseDamageCard(dialog.getByRole('region', { name: group, exact: true }).locator('button[data-hit-id="' + hitId + '"]'));
+}
+
 for (const id of ['odette', 'sandrone']) test(id + ' shows the active radiance hit and talent scaling', async ({ page }) => {
   test.setTimeout(90000);
   const odette = id === 'odette';
   const build: Build = { ...await catalogSnapshotFields(id, odette ? 'dullblade' : 'wolfsgravestone'), level: 80, ascension: 5,
     constellation: 0, weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 }, artifacts: [], sets: [] };
   const { calc } = await openSingleBuild(page, build);
-  if (odette) await selectHit(calc, 'odette.skill', 2);
+  if (odette) await selectHitById(calc, 'odette.skill.param5');
   if (!odette) {
     await selectHit(calc, 'sandrone.burst', 1);
     const ordinary = calc.locator('.factor-card').filter({ has: page.locator('summary', { hasText: '属性 × 倍率区' }) });
     await ordinary.locator('summary').click();
     await expect(ordinary.locator('.rate-box')).toContainText('330.8%');
   }
-  for (const [mode, hitIndex] of [['stellar-conduct', odette ? 6 : 2], ['stellar-swirl', odette ? 7 : 3]] as const) {
-    await selectHit(calc, odette ? 'odette.skill' : 'sandrone.burst', hitIndex);
+  for (const [mode, hitId, hitIndex] of [['stellar-conduct', 'odette.skill.param6', 2], ['stellar-swirl', 'odette.skill.param7', 3]] as const) {
+    if (odette) await selectHitById(calc, hitId);
+    else await selectHit(calc, 'sandrone.burst', hitIndex);
     if (odette) {
       await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：' + (mode === 'stellar-swirl' ? '星扩散' : '星超导'));
       await expect(calc.getByTestId('calculator-critical')).toHaveText(/[1-9]/);
@@ -95,11 +102,11 @@ for (const id of ['odette', 'sandrone']) test(id + ' shows the active radiance h
     await expect(calc.getByText('需要辉映·星超导或辉映·星扩散')).toHaveCount(0);
   }
   if (odette) {
-    await selectHit(calc, 'odette.skill', 8);
+    await selectHitById(calc, 'odette.skill.param9');
     await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：星超导');
-    await selectHit(calc, 'odette.skill', 9);
+    await selectHitById(calc, 'odette.skill.param10');
     await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：星扩散');
-    await selectHit(calc, 'odette.skill', 4);
+    await selectHitById(calc, 'odette.skill.param3');
     await expect(calc.getByRole('combobox', { name: '星辉状态', exact: true })).toHaveValue('none');
     await expect(calc.getByTestId('calculator-radiance')).toHaveCount(0);
     await expect(calc.getByTestId('calculator-critical')).toHaveText(/[1-9]/);
@@ -122,10 +129,84 @@ test('radiance selection does not inherit a prior hit fact', async ({ page }) =>
   const build: Build = { ...await catalogSnapshotFields('odette', 'dullblade'), level: 80, ascension: 5,
     constellation: 0, weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 }, artifacts: [], sets: [] };
   const { calc } = await openSingleBuild(page, build, undefined, true);
-  await selectHit(calc, 'odette.skill', 6);
+  await selectHitById(calc, 'odette.skill.param6');
   await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：星超导');
   await expect(calc.getByRole('combobox', { name: '星辉状态', exact: true })).toHaveValue('stellar-conduct');
   await expect(calc.getByText('需要辉映·星超导或辉映·星扩散')).toHaveCount(0);
+});
+
+test('odette damage picker supports multi-select quick filters and shows common E > Q hits', async ({ page }) => {
+  const build: Build = { ...await catalogSnapshotFields('odette', 'dullblade'), level: 80, ascension: 5,
+    constellation: 0, weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 }, artifacts: [], sets: [] };
+  delete build.character.metadata.calculator;
+  const { calc } = await openSingleBuild(page, build);
+  await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: '选择伤害', exact: true });
+
+  const shortcuts = picker.getByRole('group', { name: '快捷定位伤害类型', exact: true });
+  const allBtn = shortcuts.getByRole('button', { name: '全部', exact: true });
+  await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(shortcuts.getByRole('button')).toHaveText([
+    '全部', '★常用', '元素战技', '元素爆发', '普通攻击', '重击', '下落攻击', '剧变反应', '月曜反应', '星烁反应',
+  ]);
+
+  const common = picker.getByRole('region', { name: '常用', exact: true });
+  await expect(common.locator('.hit-options button')).toHaveCount(8);
+  expect(await common.locator('.hit-options button').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-hit-id')))).toEqual([
+    'odette.skill.param3', 'odette.skill.param4',
+    'odette.skill.param6', 'odette.skill.param7',
+    'odette.skill.param9', 'odette.skill.param10',
+    'odette.burst.param2', 'odette.burst.param1',
+  ]);
+  await expect(common.locator('.hit-options button').first()).toContainText('强化E星超导');
+  await expect(common.locator('.hit-options button').first()).toContainText('强化E共舞结束触发，视为[星超导]反应伤害');
+  await expect(common.locator('.hit-options button').nth(2)).toContainText('倒影小踢星超导');
+  await expect(common.locator('.hit-options button').nth(6)).toContainText('q冰伤尾段');
+  await expect(common.locator('.hit-options button').nth(6)).toContainText('施放[元素爆发]的[第4段]冰伤');
+
+  const skill = picker.getByRole('region', { name: '元素战技', exact: true });
+  await expect(skill.locator('.hit-options button')).toHaveCount(12);
+  const skillCodes = await skill.locator('.hit-options .code').allTextContents();
+  expect(skillCodes).toEqual(['e1', 'e2', 'e5', 'e8', 'e3', 'e4', 'e6', 'e7', 'e9', 'e10', '1命e3', '1命e4']);
+  expect(new Set(skillCodes).size).toBe(12);
+
+  const normalBtn = shortcuts.getByRole('button', { name: '普通攻击', exact: true });
+  const burstBtn = shortcuts.getByRole('button', { name: '元素爆发', exact: true });
+  const normal = picker.getByRole('region', { name: '普通攻击', exact: true });
+  const burst = picker.getByRole('region', { name: '元素爆发', exact: true });
+  const normalToggle = normal.getByRole('heading').getByRole('button');
+  await expect(normalToggle).toHaveAttribute('aria-expanded', 'false');
+
+  await normalBtn.click();
+  await expect(allBtn).toHaveAttribute('aria-pressed', 'false');
+  await expect(normalBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(picker.locator('section')).toHaveCount(1);
+  await expect(normalToggle).toHaveAttribute('aria-expanded', 'true');
+
+  await burstBtn.click();
+  await expect(burstBtn).toHaveAttribute('aria-pressed', 'true');
+  expect(await picker.locator('section').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')))).toEqual(['元素爆发', '普通攻击']);
+  await expect(burst.getByRole('heading').getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+  await expect(normalToggle).toHaveAttribute('aria-expanded', 'true');
+
+  const search = picker.getByRole('textbox', { name: '搜索伤害', exact: true });
+  await search.fill('强化E');
+  await expect(picker.locator('section')).toHaveCount(0);
+  await expect(picker.getByText('没有符合条件的伤害')).toBeVisible();
+  await picker.getByRole('button', { name: '查看全部伤害', exact: true }).click();
+  await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(common.locator('.hit-options button')).toHaveCount(2);
+  await expect(skill.locator('.hit-options button')).toHaveCount(5);
+
+  await search.fill('');
+  await expect(normalToggle).toHaveAttribute('aria-expanded', 'false');
+
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await picker.locator('.hit-options button:visible').evaluateAll(nodes =>
+      nodes.every(card => card.scrollHeight <= card.clientHeight + 1 && card.scrollWidth <= card.clientWidth + 1))).toBe(true);
+    expect(await shortcuts.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  }
 });
 
 test('personal infusion switches directly on the main page without opening the buff picker', async ({ page }) => {
@@ -422,18 +503,21 @@ test('calculator shares the team and character pickers and retains a four-member
   await button('选择伤害').click();
   const hits = page.getByRole('dialog',{name:'选择伤害',exact:true});
   const common = hits.getByRole('region', { name: '常用', exact: true });
+  const plungeGroup = hits.getByRole('region', { name: '下落攻击', exact: true });
   await expect(common.locator('.hit-options button').first()).toContainText('小q');
   await expect(common.locator('.hit-options button').first()).toContainText('攻击力 ×');
   await expect(hits.getByRole('region',{name:'元素爆发'})).toContainText('大q');
   await expect(hits.locator('section').first()).toHaveAttribute('aria-label', '常用');
   await expect(hits.locator('section').nth(1)).toHaveAttribute('aria-label', '下落攻击');
-  await expect(hits.locator('[data-hit-id="varesa.burst.param5"]')).toHaveCount(1);
+  await expect(common.locator('[data-hit-id="varesa.burst.param5"]')).toHaveCount(1);
+  await expect(plungeGroup.locator('[data-hit-id="varesa.burst.param5"]')).toHaveCount(1);
   await expect(common.locator('.hit-options button').first()).toContainText('按下落攻击伤害计算');
   await hits.screenshot({ path: info.outputPath('varesa-damage.png') });
   await hits.getByLabel('搜索伤害').pressSequentially('小q');
-  await expect(hits.locator('.hit-options button')).toHaveCount(1);
-  await expect(hits.locator('.hit-options button')).toContainText('大火山崩落');
-  await hits.getByRole('button', { name: /大火山崩落/ }).click();
+  await expect(common.locator('.hit-options button')).toHaveCount(1);
+  await expect(plungeGroup.locator('.hit-options button')).toHaveCount(1);
+  await expect(common.locator('.hit-options button')).toContainText('大火山崩落');
+  await common.getByRole('button', { name: /大火山崩落/ }).click();
   await button('选择伤害').screenshot({ path: info.outputPath('varesa-home-card.png') });
   await button('保存伤害').click();
   const calculatorFactValue = () => expect.poll(async () => Number((await calculator.getByTestId('calculator-value').textContent())?.replaceAll(',', '')));

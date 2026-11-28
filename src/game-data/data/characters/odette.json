@@ -847,7 +847,7 @@
         },
         {
           "id": "odette.skill.param3",
-          "name": "破晓终奏终击·星超导",
+          "name": "破晓终奏·星超导",
           "base": [
             {
               "stat": "attack",
@@ -877,7 +877,7 @@
         },
         {
           "id": "odette.skill.param4",
-          "name": "破晓终奏终击·星扩散",
+          "name": "破晓终奏·星扩散",
           "base": [
             {
               "stat": "attack",
@@ -1411,7 +1411,7 @@
         {
           "id": "odette.c1.finale-conduct",
           "skill": "odette.skill",
-          "name": "共舞终了·星超导",
+          "name": "共舞结束·额外·星超导",
           "element": "cryo",
           "category": "skill",
           "base": [
@@ -1444,7 +1444,7 @@
         {
           "id": "odette.c1.finale-swirl",
           "skill": "odette.skill",
-          "name": "共舞终了·星扩散",
+          "name": "共舞结束·额外·星扩散",
           "element": "cryo",
           "category": "skill",
           "base": [
@@ -1595,7 +1595,7 @@
         {
           "id": "odette.c4.coordinated-conduct",
           "skill": "odette.burst",
-          "name": "星烁协同·星超导",
+          "name": "星烁·协同·星超导",
           "element": "cryo",
           "category": "burst",
           "base": [
@@ -1628,7 +1628,7 @@
         {
           "id": "odette.c4.coordinated-swirl",
           "skill": "odette.burst",
-          "name": "星烁协同·星扩散",
+          "name": "星烁·协同·星扩散",
           "element": "cryo",
           "category": "burst",
           "base": [
@@ -1969,6 +1969,112 @@
         "unit": "count"
       },
       "label": "当前持有的华彩层数"
+    }
+  },
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "odette.skill.param3",
+      "odette.skill.param4",
+      "odette.c1.finale-conduct",
+      "odette.c1.finale-swirl",
+      "odette.skill.param6",
+      "odette.skill.param7",
+      "odette.skill.param9",
+      "odette.skill.param10",
+      "odette.burst.param2",
+      "odette.burst.param1"
+    ],
+    "hits": {
+      "odette.skill.param1": {
+        "code": "e1",
+        "alias": "e冰伤",
+        "note": "刚施放[元素战技]时的[1段][冰直伤]"
+      },
+      "odette.skill.param2": {
+        "code": "e2",
+        "alias": "强化E冰伤",
+        "note": "E或Q后6秒内施放强化E，共舞期间的持续冰伤，最多[3段]"
+      },
+      "odette.skill.param3": {
+        "code": "e3",
+        "alias": "强化E星超导",
+        "note": "强化E共舞结束触发，视为[星超导]反应伤害"
+      },
+      "odette.skill.param4": {
+        "code": "e4",
+        "alias": "强化E星扩散",
+        "note": "强化E共舞结束触发，视为[星扩散]反应伤害"
+      },
+      "odette.skill.param5": {
+        "code": "e5",
+        "alias": "倒影小踢冰伤",
+        "note": "[召唤物]脱手的交替攻击，[拂羽舞步](小踢腿)的冰伤"
+      },
+      "odette.skill.param6": {
+        "code": "e6",
+        "alias": "倒影小踢星超导",
+        "note": "辉映星超导下，[召唤物][拂羽舞步](小踢腿)的追加[星超导]伤害"
+      },
+      "odette.skill.param7": {
+        "code": "e7",
+        "alias": "倒影小踢星扩散",
+        "note": "辉映星扩散下，[召唤物][拂羽舞步](小踢腿)的追加[星扩散]伤害"
+      },
+      "odette.skill.param8": {
+        "code": "e8",
+        "alias": "倒影大踢冰伤",
+        "note": "[召唤物]脱手的交替攻击，[旋翼舞步](大踢腿)的冰伤"
+      },
+      "odette.skill.param9": {
+        "code": "e9",
+        "alias": "倒影大踢星超导",
+        "note": "辉映星超导下，[召唤物][旋翼舞步](大踢腿)的追加[星超导]伤害"
+      },
+      "odette.skill.param10": {
+        "code": "e10",
+        "alias": "倒影大踢星扩散",
+        "note": "辉映星扩散下，[召唤物][旋翼舞步](大踢腿)的追加[星扩散]伤害"
+      },
+      "odette.c1.finale-conduct": {
+        "code": "1命e3",
+        "alias": "一命额外强化E星超导",
+        "note": "一命的额外强化E，共舞结束额外触发，视为[星超导]反应伤害"
+      },
+      "odette.c1.finale-swirl": {
+        "code": "1命e4",
+        "alias": "一命额外强化E星扩散",
+        "note": "一命的额外强化E，共舞结束额外触发，视为[星扩散]反应伤害"
+      },
+      "odette.burst.param1": {
+        "code": "q1",
+        "alias": "q冰伤",
+        "note": "施放[元素爆发]的[前3段]冰伤"
+      },
+      "odette.burst.param2": {
+        "code": "q2",
+        "alias": "q冰伤尾段",
+        "note": "施放[元素爆发]的[第4段]冰伤"
+      },
+      "odette.c4.coordinated-conduct": {
+        "code": "4命协同1",
+        "alias": "四命协同星超导",
+        "note": "四命，辉映星超导下，队伍造成星烁伤害时触发，视为[星超导]反应伤害"
+      },
+      "odette.c4.coordinated-swirl": {
+        "code": "4命协同2",
+        "alias": "四命协同星扩散",
+        "note": "四命，辉映星扩散下，队伍造成星烁伤害时触发，视为[星扩散]反应伤害"
+      }
     }
   }
 }

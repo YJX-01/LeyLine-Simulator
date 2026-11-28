@@ -6,9 +6,9 @@ import { absorbedElements, ordinaryReactions } from '@leyline/schema/hit-binding
 import { putHitFact, subjectFacts, findBuildHit, isTransformative, partyInfusionFact, talentInputMaximum, transformativeElements } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue';
-import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
+import { getCharacter, getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import type { TransformativeFamily, ProjectReaction } from '@leyline/schema';
-import { damageCalculatorSchema, projectSchema, createTalentRankReader, type AxisResponse, type Build, type DamageCalculatorDocument, type DamageRequest, type Project, type RequiredInput, type StatKey } from '@leyline/schema';
+import { damageCalculatorSchema, projectSchema, createTalentRankReader, type AxisResponse, type Build, type CharacterMetadata, type DamageCalculatorDocument, type DamageRequest, type Project, type RequiredInput, type StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter, LocalAccount } from '../domain/account';
 import { addCalculatorCapture, calculatorRequest, calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, parseDamageCalculator, prepareCalculatorContentUpdate, prepareCalculatorEvaluationProject, readCalculatorSource, reconcileCalculatorHitState } from '../domain/damage-calculator';
 import { addActorFromBuild, addSingleContributorReaction, defaultEnemy, singleContributorLunarElements, type SingleContributorReaction } from '../domain/real-project';
@@ -105,6 +105,24 @@ const character = computed<AccountCharacter | undefined>(() => actor.value?.buil
   id: actor.value.id, name: actor.value.build.character.identity.name, attack: 0, weapon: actor.value.build.weapon?.name ?? '', equipment: {}, build: actor.value.build,
 } : undefined);
 const queryCharacter = computed(() => hitOwner.value?.build?.character);
+const catalogDisplay = shallowRef<Record<string, CharacterMetadata['calculator'] | undefined>>({});
+watch(() => queryCharacter.value, char => {
+  if (!char || char.origin !== 'builtin' || char.namespace !== 'builtin') return;
+  if (Object.hasOwn(catalogDisplay.value, char.id)) return;
+  const id = char.id;
+  void getCharacter(id).then(latest => {
+    if (Object.hasOwn(catalogDisplay.value, id)) return;
+    catalogDisplay.value = { ...catalogDisplay.value, [id]: latest.metadata.calculator };
+  }, () => {});
+}, { immediate: true });
+const activeCalculatorDisplay = computed(() => {
+  const char = queryCharacter.value;
+  if (!char) return undefined;
+  if (char.origin === 'builtin' && char.namespace === 'builtin' && Object.hasOwn(catalogDisplay.value, char.id)) {
+    return catalogDisplay.value[char.id] ?? char.metadata.calculator;
+  }
+  return char.metadata.calculator;
+});
 const skill = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit)?.talent);
 const talentBonusLabel = computed(() => {
   const build = hitOwner.value?.build, category = skill.value?.category;
@@ -119,7 +137,7 @@ const hitInputs = computed(() => (skill.value?.inputs ?? []).filter(input => inp
 const selectedOutput = computed(() => Object.values(selectedHit.value?.damage ?? {})[0]);
 const hitFacts = computed(() => selectedBinding.value ? selectionFacts(selectedOutput.value?.predicate, selectedBinding.value.entity.calculation.bundle) : []);
 const hitChoices = computed(() => queryCharacter.value && document.value ? calculatorHitChoices(queryCharacter.value, hitOwner.value?.build,
-  createTalentRankReader(document.value.project.candidate.actors)) : []);
+  createTalentRankReader(document.value.project.candidate.actors), activeCalculatorDisplay.value) : []);
 const selectedChoice = computed(() => hitChoices.value.find(choice => choice.ref.definition.group === damage.value.hit.definition.group
   && choice.ref.definition.namespace === damage.value.hit.definition.namespace
   && choice.ref.definition.id === damage.value.hit.definition.id && choice.ref.definition.revision === damage.value.hit.definition.revision && choice.hitId === damage.value.hit.hitId));
@@ -1080,7 +1098,7 @@ defineExpose({ requestLeave: leaveCalculator });
           @saved="useSavedCharacter" @close="catalogCharacter = undefined" />
       </template>
     </CharacterSelectionDialog>
-    <CalculatorDamagePicker v-if="picker === 'damage'" :choices="hitChoices" :group-settings="queryCharacter?.metadata.calculator?.groups" :selected="selectedChoice"
+    <CalculatorDamagePicker v-if="picker === 'damage'" :choices="hitChoices" :group-settings="activeCalculatorDisplay?.groups" :selected="selectedChoice"
       :swirl-element="standalone?.family === 'swirl' ? standalone.element : defaultReactionElement('swirl')" :selected-reaction="standalone?.family" :reaction-rules="document?.project.reactionRules"
       @close="picker = undefined" @select="selectDamage" @reaction="selectReaction" />
     <CalculatorBuffPicker v-if="picker === 'buff' && hitOwner" :choices="buffs" :damage="damage" :actor-id="hitOwner.id" :intervals="intervals"

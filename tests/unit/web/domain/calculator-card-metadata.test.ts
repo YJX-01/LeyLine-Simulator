@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { getCharacter, getWeapon } from '@leyline/game-data';
-import { characterMetadataSchema, weaponMetadataSchema } from '@leyline/schema';
+import { getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
+import { characterMetadataSchema, createTalentRankReader, weaponMetadataSchema, type Build } from '@leyline/schema';
 import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator-hits';
 
 it('keeps the damage category independent of the casting talent and the curated pin order', async () => {
@@ -31,4 +31,79 @@ it('rejects orphaned card references and repeated pins or types before adopting 
   const weapon = (await getWeapon('beyondthechrysalis')).metadata;
   expect(weapon.calculator?.buffs?.['beyondthechrysalis.loyalWind']?.alias).toBe('忠忱之风');
   expect(weaponMetadataSchema.safeParse({ ...weapon, calculator: { buffs: { [id]: { alias: '错用来源' } } } }).success).toBe(false);
+});
+
+it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constellation gating', async () => {
+  const [character, weapon, artifactMain, sources] = await Promise.all([
+    getCharacter('odette'), getWeapon('dullblade'), getArtifactMain(), getBuildSources(),
+  ]);
+  const expectedPinned = [
+    'odette.skill.param3', 'odette.skill.param4',
+    'odette.c1.finale-conduct', 'odette.c1.finale-swirl',
+    'odette.skill.param6', 'odette.skill.param7',
+    'odette.skill.param9', 'odette.skill.param10',
+    'odette.burst.param2', 'odette.burst.param1',
+  ];
+  const unequipped = calculatorHitChoices(character);
+  expect(unequipped.filter(hit => hit.common).map(hit => hit.hitId)).toEqual(expectedPinned);
+  const skillHits = unequipped.filter(hit => hit.group === 'skill');
+  const burstHits = unequipped.filter(hit => hit.group === 'burst');
+  expect(skillHits).toHaveLength(12);
+  expect(burstHits).toHaveLength(4);
+  expect(new Set(skillHits.map(hit => hit.code)).size).toBe(12);
+  expect(new Set(burstHits.map(hit => hit.code)).size).toBe(4);
+  expect(skillHits.some(hit => hit.code === '超导e')).toBe(false);
+  expect(Object.fromEntries(skillHits.map(hit => [hit.hitId, [hit.code, hit.alias]]))).toEqual({
+    'odette.skill.param1': ['e1', 'e冰伤'],
+    'odette.skill.param2': ['e2', '强化E冰伤'],
+    'odette.skill.param3': ['e3', '强化E星超导'],
+    'odette.skill.param4': ['e4', '强化E星扩散'],
+    'odette.skill.param5': ['e5', '倒影小踢冰伤'],
+    'odette.skill.param6': ['e6', '倒影小踢星超导'],
+    'odette.skill.param7': ['e7', '倒影小踢星扩散'],
+    'odette.skill.param8': ['e8', '倒影大踢冰伤'],
+    'odette.skill.param9': ['e9', '倒影大踢星超导'],
+    'odette.skill.param10': ['e10', '倒影大踢星扩散'],
+    'odette.c1.finale-conduct': ['1命e3', '一命额外强化E星超导'],
+    'odette.c1.finale-swirl': ['1命e4', '一命额外强化E星扩散'],
+  });
+  expect(Object.fromEntries(burstHits.map(hit => [hit.hitId, [hit.code, hit.alias]]))).toEqual({
+    'odette.burst.param1': ['q1', 'q冰伤'],
+    'odette.burst.param2': ['q2', 'q冰伤尾段'],
+    'odette.c4.coordinated-conduct': ['4命协同1', '四命协同星超导'],
+    'odette.c4.coordinated-swirl': ['4命协同2', '四命协同星扩散'],
+  });
+  for (const hit of [...skillHits, ...burstHits]) {
+    expect(hit.note, hit.hitId).toBeTruthy();
+  }
+  expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('施放[元素爆发]的[前3段]冰伤');
+  expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('单击，共3击');
+
+  const baseBuild: Build = {
+    ...sources, character, weapon, artifactMain, schemaVersion: character.schemaVersion, dataVersion: character.dataVersion,
+    kind: 'calculation-build', sets: [], artifacts: [], constellation: 0, ascension: 0, level: 1,
+    weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 },
+  };
+  const c0Hits = calculatorHitChoices(character, baseBuild);
+  expect(c0Hits.filter(hit => hit.common).map(hit => hit.hitId)).toEqual([
+    'odette.skill.param3', 'odette.skill.param4',
+    'odette.skill.param6', 'odette.skill.param7',
+    'odette.skill.param9', 'odette.skill.param10',
+    'odette.burst.param2', 'odette.burst.param1',
+  ]);
+  for (const id of ['odette.c1.finale-conduct', 'odette.c1.finale-swirl']) {
+    expect(c0Hits.find(hit => hit.hitId === id)).toMatchObject({ available: false, common: false, requirement: '需要命座 1' });
+  }
+  expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('一命的额外强化E，共舞结束额外触发，视为[星超导]反应伤害');
+  expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('需要命座 1');
+
+  const staleCharacter = { ...character, metadata: { ...character.metadata, calculator: undefined } };
+  const overlaid = calculatorHitChoices(staleCharacter, baseBuild, createTalentRankReader([{ build: baseBuild }]), character.metadata.calculator);
+  expect(overlaid).toEqual(c0Hits);
+
+  const c1Hits = calculatorHitChoices(character, { ...baseBuild, constellation: 1 });
+  expect(c1Hits.filter(hit => hit.common).map(hit => hit.hitId)).toEqual(expectedPinned);
+  for (const id of ['odette.c1.finale-conduct', 'odette.c1.finale-swirl']) {
+    expect(c1Hits.find(hit => hit.hitId === id)).toMatchObject({ available: true, common: true });
+  }
 });

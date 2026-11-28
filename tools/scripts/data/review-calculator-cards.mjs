@@ -14,7 +14,7 @@ if (!characterId || extra.length) {
   const hits = calculatorHitChoices(character);
   const settings = display.groups ?? [];
   const order = [...new Set([...settings.map(group => group.type), ...calculatorDamageGroups])];
-  const present = order.filter(type => hits.some(hit => hit.group === type && !hit.common));
+  const present = order.filter(type => hits.some(hit => hit.group === type));
   const table = values => console.log('| ' + values.map(value => String(value ?? '').replaceAll('|', '\\|').replace(/\r?\n/g, ' ')).join(' | ') + ' |');
   console.log('# ' + character.identity.name + ' 卡片核对\n');
   console.log('角色伤害分组 ' + present.map((type, index) => {

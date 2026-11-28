@@ -1,4 +1,4 @@
-import { createTalentRankReader, equipmentHits, type Build, characterHitRef, type HitRef, type CharacterDefinition, type CalculatorDamageGroup } from '@leyline/schema';
+import { createTalentRankReader, equipmentHits, type Build, characterHitRef, type HitRef, type CharacterDefinition, type CharacterMetadata, type CalculatorDamageGroup } from '@leyline/schema';
 import { authoredHitEntries } from '@leyline/schema/hit-bindings';
 import { damageFamilyLabel, realElementLabel } from './workbench-labels';
 import { hitScalingReader } from './calculator-hit-scaling';
@@ -21,15 +21,16 @@ export interface CalculatorHitChoice {
   skillName: string;
   icon: string;
   iconKind?: 'weapons' | 'artifacts';
+  order: number;
 }
 
 export const damageGroupNames = { normal: '普通攻击', charged: '重击', plunge: '下落攻击', skill: '元素战技', burst: '元素爆发', other: '独立伤害', weapon: '武器', set: '圣遗物', reaction: '剧变反应', scene: '场景冲击', common: '常用' };
 const codePrefix = { normal: 'a', charged: 'z', plunge: 'x', skill: 'e', burst: 'q', other: '追加' };
 const ordinals = '一二三四五六七八九';
 export function calculatorHitChoices(character: CharacterDefinition, build?: Build,
-  rank = createTalentRankReader([{ build }])): CalculatorHitChoice[] {
+  rank = createTalentRankReader([{ build }]),
+  display: CharacterMetadata['calculator'] = character.metadata.calculator): CalculatorHitChoice[] {
   const choices: CalculatorHitChoice[] = [];
-  const display = character.metadata.calculator;
   const pinned = display?.pinnedHits ?? [];
   const scaling = hitScalingReader(character, character, build, rank);
   let plungeStage = 0;
@@ -49,7 +50,6 @@ export function calculatorHitChoices(character: CharacterDefinition, build?: Bui
       const families = Object.keys(hit.damage), family = families.length === 1 ? families[0] : undefined;
       const card = display?.hits?.[hit.id];
       const code = card?.code ?? (hit.category === 'plunge' ? nextPlungeCode()
-        : category === 'skill' && family === 'stellar-conduct' ? '超导e'
         : hit.selection?.kind ? prefix : prefix + (ordinal ? ordinals.indexOf(ordinal) + 1 : stage));
       const alias = card?.alias ?? (name === '技能伤害' ? talent.name : undefined);
       const unlock = grants.get(hit.id);
@@ -66,7 +66,8 @@ export function calculatorHitChoices(character: CharacterDefinition, build?: Bui
       ];
       choices.push({ skillId: talent.id, hitId: hit.id, group: hit.category, source, code, alias, skillName: talent.name,
         element: hit.element, icon, ref: characterHitRef(character, hit.id), available: !requirement && families.length > 0 && independent,
-        requirement, name, note: notes.filter(Boolean).join('，'), scaling: scaling(hit.base), common: pinned.includes(hit.id) });
+        requirement, name, note: notes.filter(Boolean).join('，'), scaling: scaling(hit.base), common: pinned.includes(hit.id) && !requirement,
+        order: choices.length });
     }
   }
   const equipmentCounts = { weapon: 0, set: 0 };
@@ -76,7 +77,7 @@ export function calculatorHitChoices(character: CharacterDefinition, build?: Bui
     choices.push({ ref, hitId: hit.id, skillId: entity.id, code: card?.code ?? (hit.category === 'plunge' ? nextPlungeCode() : damageGroupNames[origin] + stage),
       name: hit.name, alias: card?.alias, skillName: entity.name, source: entity.name, group: hit.category ?? origin, note: card?.note,
       scaling: hitScalingReader(entity, character, build, rank)(hit.base), common: false,
-      available: true, element: hit.element, icon: entity.id, iconKind: weapon ? 'weapons' : 'artifacts' });
+      available: true, element: hit.element, icon: entity.id, iconKind: weapon ? 'weapons' : 'artifacts', order: choices.length });
   }
   const byId = new Map(choices.filter(choice => choice.common).map(choice => [choice.hitId, choice]));
   return [...pinned.flatMap(id => byId.get(id) ?? []), ...choices.filter(choice => !choice.common)];
