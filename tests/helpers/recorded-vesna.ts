@@ -24,7 +24,7 @@ function recordedArtifactStats(avatarId: number): Record<string, number> {
 }
 
 /** Ordinary direct plunge trial for the level-80 C0 Varesa in the same showcase. */
-export function recordedVaresaPlunge(mode: 'critical' | 'expected'): number {
+export function recordedVaresaPlunge(mode: 'critical' | 'expected', enemyLevel = 90): number {
   const stats = recordedArtifactStats(10000111);
   const character = read('anime-game-data/characters.json').varesa.stats;
   const weapon = read('anime-game-data/weapons.json').thewidsith.stats;
@@ -36,7 +36,7 @@ export function recordedVaresaPlunge(mode: 'critical' | 'expected'): number {
   const critRate = Math.min(1, character.base.critrate + character.promotion[5].specialized + (stats.FIGHT_PROP_CRITICAL ?? 0));
   const critDamage = character.base.critdmg + weapon.base.specialized * weaponCurves[90][weapon.curve.specialized] + (stats.FIGHT_PROP_CRITICAL_HURT ?? 0);
   const crit = 1 + (mode === 'critical' ? 1 : critRate) * critDamage;
-  return attack * params[6] * (1 + (stats.FIGHT_PROP_ELEC_ADD_HURT ?? 0)) * crit * (180 / 370) * 0.9;
+  return attack * params[6] * (1 + (stats.FIGHT_PROP_ELEC_ADD_HURT ?? 0)) * crit * (180 / (280 + enemyLevel)) * 0.9;
 }
 
 /** Independent arithmetic for the recorded gear. Each non-Cryo/Anemo teammate adds 25 mastery at C2. */

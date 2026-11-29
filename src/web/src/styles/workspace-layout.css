@@ -28,11 +28,11 @@
 .workspace-design .nav-group > button.active svg { color:var(--group-ink); }
 
 /* Content starts at the tools, rather than below a repeated page heading. */
-.workspace-design .workspace-body { padding-block:16px; }
+.workspace-design .workspace-body { padding-block:8px; }
 .workspace-design .page-accessible-title { position:absolute; width:1px; height:1px; padding:0; margin:-1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
-.workspace-design .design-topbar { min-height:48px; height:auto; padding:6px 20px; margin:-16px 0 16px; gap:12px; flex-wrap:nowrap; background:var(--neutral-surface); box-shadow:none; }
+.workspace-design .design-topbar { min-height:48px; height:auto; padding:6px 20px; margin:-8px 0 8px; gap:12px; flex-wrap:nowrap; background:var(--neutral-surface); box-shadow:none; }
 .workspace-design .design-topbar button { height:var(--control-height-md); min-height:var(--control-height-md); padding:0 10px; }
-.workspace-design .account-library, .workspace-design .settings-page, .workspace-design .account-page { margin-inline:20px; }
+.workspace-design .account-library, .workspace-design .settings-page, .workspace-design .account-page { margin-inline:var(--library-page-margin); }
 .workspace-design .settings-page.panel, .workspace-design .account-page.panel { padding:18px 20px; }
 .workspace-design .account-library > [role=status] { margin-top:0; }
 .workspace-design .settings-about { font-size:var(--font-body); }
@@ -41,10 +41,10 @@
 .workspace-design .settings-about > h2, .workspace-design .settings-about > .section-eyebrow { display:none; }
 .workspace-design .mobile-page-label { font-size:var(--font-body); }
 @media(max-width:700px) {
-  .workspace-design .workspace-body { padding-block:12px; }
-  .workspace-design .design-topbar { margin-top:-12px; padding:4px 12px; min-height:40px; }
+  .workspace-design .workspace-body { padding-block:6px; }
+  .workspace-design .design-topbar { margin-top:-6px; margin-bottom:6px; padding:4px 10px; min-height:40px; }
   .workspace-design .design-topbar .mobile-menu { display:block; }
-  .workspace-design .account-library, .workspace-design .settings-page, .workspace-design .account-page { margin-inline:12px; }
+  .workspace-design .account-library, .workspace-design .settings-page, .workspace-design .account-page { margin-inline:6px; }
   .workspace-design .settings-page.panel, .workspace-design .account-page.panel { padding:16px; }
 }
 

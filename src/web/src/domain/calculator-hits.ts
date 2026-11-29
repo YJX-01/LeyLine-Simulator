@@ -2,6 +2,7 @@ import { createTalentRankReader, equipmentHits, type Build, characterHitRef, typ
 import { authoredHitEntries } from '@leyline/schema/hit-bindings';
 import { damageFamilyLabel, realElementLabel } from './workbench-labels';
 import { hitScalingReader } from './calculator-hit-scaling';
+import { stripRichText } from './rich-text';
 
 export interface CalculatorHitChoice {
   skillId: string;
@@ -84,5 +85,6 @@ export function calculatorHitChoices(character: CharacterDefinition, build?: Bui
 }
 
 export function hitSearchText(choice: CalculatorHitChoice) {
-  return [choice.code, choice.alias, choice.name, choice.note, damageGroupNames[choice.group], choice.source, choice.skillName, realElementLabel(choice.element)].join(' ').toLowerCase();
+  const plainNote = choice.note ? stripRichText(choice.note) : '';
+  return [choice.code, choice.alias, choice.name, choice.note, plainNote, damageGroupNames[choice.group], choice.source, choice.skillName, realElementLabel(choice.element)].join(' ').toLowerCase();
 }

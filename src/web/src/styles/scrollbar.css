@@ -1,0 +1,164 @@
+/* Flat Celtic-inspired scrollbars. Standard properties stay inside @supports so Chromium retains ::-webkit-scrollbar. */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background:
+    url('../../../../assets/ui/ornaments/celtic-scrollbar-track.svg') center top repeat-y,
+    #F4F6F1;
+  border-left: 1px solid #E2E7DF;
+}
+
+::-webkit-scrollbar-track:horizontal {
+  background: #F4F6F1;
+  border-left: 0;
+  border-top: 1px solid #E2E7DF;
+}
+
+::-webkit-scrollbar-thumb {
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-thumb.svg') center / 8px 22px no-repeat #E4DCC8;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 6px;
+  min-height: 44px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-thumb.svg') center / 8px 22px no-repeat #D6CAAE;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-thumb.svg') center / 8px 22px no-repeat #C7B792;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+  background: #E4DCC8;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 6px;
+  min-width: 44px;
+  min-height: 0;
+}
+
+::-webkit-scrollbar-thumb:horizontal:hover {
+  background: #D6CAAE;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:horizontal:active {
+  background: #C7B792;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-button:double-button {
+  display: none;
+}
+
+::-webkit-scrollbar-button:horizontal {
+  display: none;
+}
+
+::-webkit-scrollbar-button:single-button:vertical:decrement {
+  display: block;
+  height: 14px;
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-up.svg') center / 10px 10px no-repeat #F4F6F1;
+  border-left: 1px solid #E2E7DF;
+}
+
+::-webkit-scrollbar-button:single-button:vertical:increment {
+  display: block;
+  height: 14px;
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-down.svg') center / 10px 10px no-repeat #F4F6F1;
+  border-left: 1px solid #E2E7DF;
+}
+
+::-webkit-scrollbar-button:single-button:vertical:hover {
+  background-color: #EDE8DA;
+}
+
+::-webkit-scrollbar-corner {
+  background: #F4F6F1;
+}
+
+.workspace-design .nav-groups::-webkit-scrollbar,
+.buff-icons::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.workspace-design .nav-groups::-webkit-scrollbar-track,
+.buff-icons::-webkit-scrollbar-track {
+  background: transparent;
+  border-left: 0;
+  box-shadow: none;
+}
+
+.workspace-design .nav-groups::-webkit-scrollbar-thumb {
+  background: rgba(226, 217, 194, 0.28);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  border-radius: 4px;
+  min-height: 24px;
+  box-shadow: none;
+}
+
+.workspace-design .nav-groups::-webkit-scrollbar-thumb:hover {
+  background: rgba(226, 217, 194, 0.48);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.workspace-design .nav-groups::-webkit-scrollbar-thumb:active {
+  background: rgba(226, 217, 194, 0.65);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.buff-icons::-webkit-scrollbar-thumb {
+  background: #E4DCC8;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  border-radius: 4px;
+  min-height: 24px;
+  box-shadow: none;
+}
+
+.buff-icons::-webkit-scrollbar-thumb:hover {
+  background: #D6CAAE;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.buff-icons::-webkit-scrollbar-thumb:active {
+  background: #C7B792;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.workspace-design .nav-groups::-webkit-scrollbar-button,
+.buff-icons::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :root,
+  .workspace-design * {
+    scrollbar-color: #D6CAAE #F4F6F1;
+    scrollbar-width: auto;
+  }
+
+  .workspace-design .nav-groups,
+  .buff-icons {
+    scrollbar-width: thin;
+  }
+}

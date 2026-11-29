@@ -65,7 +65,9 @@ const file = ref<HTMLInputElement>(), source = ref('');
 const savedSignature = ref('');
 const listed = shallowRef<{ id: string; signature: string }>();
 const savingDamage = ref(false);
+const basicsExpanded = ref(true);
 const resultExpanded = ref(true);
+const buildExpanded = ref(true);
 const inspectedArtifact = shallowRef<AccountArtifact>();
 const criticalFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 });
 const expectedFormat = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -94,7 +96,7 @@ const contentReview = ref<Awaited<ReturnType<typeof prepareCalculatorContentUpda
 let reviewSignature = '';
 const emptyDamage = (): DamageRequest => ({ hit: { definition: { group: 'characters', namespace: 'builtin', id: '', revision: '' }, hitId: '' }, crit: 'critical', reaction: 'none' });
 const damage = ref<DamageRequest>(emptyDamage());
-const enemy = ref(defaultEnemy());
+const enemy = ref(defaultEnemy(100));
 const hitTime = ref(0);
 const actor = computed(() => document.value?.project.candidate.actors.find(actor => actor.id === document.value!.actorId));
 const hitOwner = computed(() => {
@@ -451,7 +453,7 @@ function install(next: DamageCalculatorDocument, saved = false) {
       facts: reaction.facts, effectApplications: reaction.effectApplications };
   }
   hitTime.value = (record?.timeMs ?? 0) / 1000;
-  enemy.value = parsed.project.enemy ? JSON.parse(JSON.stringify(parsed.project.enemy)) : defaultEnemy();
+  enemy.value = parsed.project.enemy ? JSON.parse(JSON.stringify(parsed.project.enemy)) : defaultEnemy(100);
   error.value = '';
   savedSignature.value = saved ? signature() : '';
 }
@@ -459,7 +461,7 @@ function clearCalculation() {
   sourceRead++;
   listed.value = undefined;
   invalidate(); pendingTeam.value = undefined; contentReview.value = undefined; document.value = undefined;
-  damage.value = emptyDamage(); enemy.value = defaultEnemy(); hitTime.value = 0;
+  damage.value = emptyDamage(); enemy.value = defaultEnemy(100); hitTime.value = 0;
   editor.value = undefined; linkedConfiguration.value = undefined; error.value = ''; source.value = '';
 }
 function newCalculation() { requestLeave(clearCalculation); }
@@ -942,43 +944,48 @@ defineExpose({ requestLeave: leaveCalculator });
       <button type="button" class="ui-action soft" data-accent="hydro" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</button>
       <button type="button" class="ui-action" data-accent="anemo" :disabled="!selectedLabel || savingDamage || listed?.signature === signature()" @click="saveDamage">保存伤害</button>
     </header>
-    <div class="calculator-selections" aria-label="计算选择">
-      <TeamCard v-if="selectedTeam && teamProject" class="calculator-team equipment-slot-card" data-density="compact" action="replace" :name="selectedTeam.name" :members="teamProject.candidate.actors" :title="selectedTeam.name"
-        :style="{ '--member-count': teamProject.candidate.actors.length || 1 }"
-        aria-label="选择队伍" aria-haspopup="dialog" :disabled="!!document?.baseline" @click="picker = 'team'" />
-      <button v-else type="button" class="selection-tile primary-slot equipment-slot-card" data-density="compact" data-empty="true" data-card-action="select" aria-haspopup="dialog" :disabled="!!document?.baseline" @click="picker = 'team'">
-        <SlotPlaceholder label="选择队伍" />
-      </button>
-      <CharacterConfigurationCard v-if="character?.build" class="slot-configuration equipment-slot-card" data-density="compact" compact truncate-name
-        :character-name="character.name" :configuration-name="configurationName" :build="character.build" :entries="entries" :basis="basis"
-        :effective-stats="effectiveStats(character.name)" :open-label="`查看${character.name}详情`"
-        :replace-label="document?.baseline ? undefined : `更换${character.name}`" @open="openCharacterDetails" @replace="openCharacters" />
-      <button v-else type="button" class="selection-tile primary-slot equipment-slot-card" data-density="compact" data-empty="true" data-card-action="select" aria-haspopup="dialog"
-        :disabled="!!document?.baseline" @click="openCharacters">
-        <SlotPlaceholder label="选择角色" />
-      </button>
-      <button type="button" class="selection-tile damage-slot" data-density="compact" :data-empty="!hasDamageCard" :data-card-action="hasDamageCard ? undefined : 'select'" :class="{ 'equipment-slot-card': !hasDamageCard }" aria-label="选择伤害" aria-haspopup="dialog" :data-hit-id="damage.hit.hitId"
-        :disabled="!queryCharacter || !!document?.baseline" @click="picker = 'damage'">
-        <CalculatorDamageCard v-if="hasDamageCard" class="equipment-slot-card" data-density="compact" :hit="selectedChoice"
-          :family="standalone?.family" :element="standalone?.element" :coefficient="standalone?.coefficient" :rules="document?.project.reactionRules" :single-contributor="editableStandaloneCrit" />
-        <SlotPlaceholder v-else label="选择伤害" />
-      </button>
-      <button type="button" class="selection-tile buff-slot equipment-slot-card" data-density="compact" :data-empty="!buffIcons.length" :class="{ 'filled-slot': buffIcons.length }" data-card-action="select" aria-label="选择增益" aria-haspopup="dialog"
-        :aria-describedby="buffIcons.length ? 'calculator-buff-summary' : undefined" :disabled="!queryCharacter || !!document?.baseline" @click="picker = 'buff'">
-        <span v-if="buffIcons.length" class="buff-icons" aria-hidden="true">
-          <span v-for="buff in buffIcons" :key="buff.id" class="buff-icon" :title="[buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')">
-            <GameIcon :kind="buff.icon.kind" :id="buff.icon.id" :monochrome="buff.icon.kind === 'constellations'" :size="36"><template #fallback><GameIcon kind="stats" id="elementalMastery" :size="28" /></template></GameIcon>
+    <section class="library-section calculator-basics" aria-labelledby="calculator-basics-title">
+      <header class="result-heading">
+        <DisclosureHeading title="基础信息" title-id="calculator-basics-title" controls="calculator-basics-body" :expanded="basicsExpanded" @toggle="basicsExpanded = !basicsExpanded" />
+      </header>
+      <div id="calculator-basics-body" v-show="basicsExpanded" class="calculator-selections" aria-label="计算选择">
+        <TeamCard v-if="selectedTeam && teamProject" class="calculator-team equipment-slot-card" data-density="compact" action="replace" :name="selectedTeam.name" :members="teamProject.candidate.actors" :title="selectedTeam.name"
+          :style="{ '--member-count': teamProject.candidate.actors.length || 1 }"
+          aria-label="选择队伍" aria-haspopup="dialog" :disabled="!!document?.baseline" @click="picker = 'team'" />
+        <button v-else type="button" class="selection-tile primary-slot equipment-slot-card" data-density="compact" data-empty="true" data-card-action="select" aria-haspopup="dialog" :disabled="!!document?.baseline" @click="picker = 'team'">
+          <SlotPlaceholder label="选择队伍" />
+        </button>
+        <CharacterConfigurationCard v-if="character?.build" class="slot-configuration equipment-slot-card" data-density="compact" compact truncate-name
+          :character-name="character.name" :configuration-name="configurationName" :build="character.build" :entries="entries" :basis="basis"
+          :effective-stats="effectiveStats(character.name)" :open-label="`查看${character.name}详情`"
+          :replace-label="document?.baseline ? undefined : `更换${character.name}`" @open="openCharacterDetails" @replace="openCharacters" />
+        <button v-else type="button" class="selection-tile primary-slot equipment-slot-card" data-density="compact" data-empty="true" data-card-action="select" aria-haspopup="dialog"
+          :disabled="!!document?.baseline" @click="openCharacters">
+          <SlotPlaceholder label="选择角色" />
+        </button>
+        <button type="button" class="selection-tile damage-slot" data-density="compact" :data-empty="!hasDamageCard" :data-card-action="hasDamageCard ? undefined : 'select'" :class="{ 'equipment-slot-card': !hasDamageCard }" aria-label="选择伤害" aria-haspopup="dialog" :data-hit-id="damage.hit.hitId"
+          :disabled="!queryCharacter || !!document?.baseline" @click="picker = 'damage'">
+          <CalculatorDamageCard v-if="hasDamageCard" class="equipment-slot-card" data-density="compact" :hit="selectedChoice"
+            :family="standalone?.family" :element="standalone?.element" :coefficient="standalone?.coefficient" :rules="document?.project.reactionRules" :single-contributor="editableStandaloneCrit" />
+          <SlotPlaceholder v-else label="选择伤害" />
+        </button>
+        <button type="button" class="selection-tile buff-slot equipment-slot-card" data-density="compact" :data-empty="!buffIcons.length" :class="{ 'filled-slot': buffIcons.length }" data-card-action="select" aria-label="选择增益" aria-haspopup="dialog"
+          :aria-describedby="buffIcons.length ? 'calculator-buff-summary' : undefined" :disabled="!queryCharacter || !!document?.baseline" @click="picker = 'buff'">
+          <span v-if="buffIcons.length" class="buff-icons" aria-hidden="true">
+            <span v-for="buff in buffIcons" :key="buff.id" class="buff-icon" :title="[buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')">
+              <GameIcon :kind="buff.icon.kind" :id="buff.icon.id" :monochrome="buff.icon.kind === 'constellations'" :size="36"><template #fallback><GameIcon kind="stats" id="elementalMastery" :size="28" /></template></GameIcon>
+            </span>
           </span>
-        </span>
-        <SlotPlaceholder v-if="!buffIcons.length" label="选择增益" />
-        <span v-else id="calculator-buff-summary" role="tooltip">
-          <span v-for="buff in buffIcons" :key="buff.id" class="buff-tip">
-            {{ buff.label }}
-            <span v-for="[name, value] in buff.rows" :key="name" class="buff-readout"><span>{{ name }}</span> <b>{{ value }}</b></span>
+          <SlotPlaceholder v-if="!buffIcons.length" label="选择增益" />
+          <span v-else id="calculator-buff-summary" role="tooltip">
+            <span v-for="buff in buffIcons" :key="buff.id" class="buff-tip">
+              {{ buff.label }}
+              <span v-for="[name, value] in buff.rows" :key="name" class="buff-readout"><span>{{ name }}</span> <b>{{ value }}</b></span>
+            </span>
           </span>
-        </span>
-      </button>
-    </div>
+        </button>
+      </div>
+    </section>
     <p v-if="error" role="alert">{{ error }}</p>
     <details v-if="error && unreadDocument"><summary>查看未能计算的文件原文</summary>
       <button class="ui-action" @click="downloadJsonText(unreadDocument, '计算文件原文.json')">另存原文</button>
@@ -1053,22 +1060,25 @@ defineExpose({ requestLeave: leaveCalculator });
       </div></fieldset>
     </section>
     <section v-if="character?.build" class="library-section calculator-build" aria-label="角色配置">
-      <header class="result-heading"><h3>角色配置</h3>
+      <header class="result-heading">
+        <DisclosureHeading title="角色配置" controls="calculator-build-body" :expanded="buildExpanded" @toggle="buildExpanded = !buildExpanded" />
         <button v-if="document && !document.team && document.project.candidate.actors.length > 1" class="ui-action soft" data-size="md" @click="picker = 'candidate'">试配队员</button>
       </header>
-      <CharacterStatPanel v-if="candidatePanel" title="实时角色面板" :element="character.build.character.identity.element ?? 'physical'" :stats="candidatePanel.stats" />
-      <div class="mobile-rolls">
-        <EffectiveRollSummary inline stacked :basis="basis" :items="entries.flatMap(entry => entry.item ?? [])" :selected-stats="effectiveStats(character.name)" />
+      <div id="calculator-build-body" v-show="buildExpanded" class="calculator-build-body">
+        <CharacterStatPanel v-if="candidatePanel" title="实时角色面板" :element="character.build.character.identity.element ?? 'physical'" :stats="candidatePanel.stats" />
+        <div class="mobile-rolls">
+          <EffectiveRollSummary inline stacked :basis="basis" :items="entries.flatMap(entry => entry.item ?? [])" :selected-stats="effectiveStats(character.name)" />
+        </div>
+        <h3>圣遗物</h3>
+        <ArtifactEquipmentGrid :entries="entries" readonly :effective-stats="effectiveStats(character.name)"
+          :wearers="[{name:character.name,id:character.build.character.id}]" @inspect="slot => inspectedArtifact = entries.find(entry => entry.slot === slot)?.item" />
+        <details v-if="!document?.baseline" class="result-support"><summary>角色定义</summary>
+          <div class="library-page-actions"><button class="ui-action soft" data-accent="hydro" :disabled="working" @click="reviewContent">检查当前内容</button>
+            <button class="ui-action soft" data-accent="hydro" @click="exportMetadata">导出角色定义副本</button>
+            <button class="ui-action soft" data-accent="hydro" @click="metadataFile?.click()">导入角色定义</button></div>
+          <input ref="metadataFile" hidden type="file" accept=".json,application/json" aria-label="导入计算器角色定义" @change="importMetadata">
+        </details>
       </div>
-      <h3>圣遗物</h3>
-      <ArtifactEquipmentGrid :entries="entries" readonly :effective-stats="effectiveStats(character.name)"
-        :wearers="[{name:character.name,id:character.build.character.id}]" @inspect="slot => inspectedArtifact = entries.find(entry => entry.slot === slot)?.item" />
-      <details v-if="!document?.baseline" class="result-support"><summary>角色定义</summary>
-        <div class="library-page-actions"><button class="ui-action soft" data-accent="hydro" :disabled="working" @click="reviewContent">检查当前内容</button>
-          <button class="ui-action soft" data-accent="hydro" @click="exportMetadata">导出角色定义副本</button>
-          <button class="ui-action soft" data-accent="hydro" @click="metadataFile?.click()">导入角色定义</button></div>
-        <input ref="metadataFile" hidden type="file" accept=".json,application/json" aria-label="导入计算器角色定义" @change="importMetadata">
-      </details>
     </section>
     <ArtifactDetail v-if="inspectedArtifact" :item="inspectedArtifact" readonly @close="inspectedArtifact = undefined" />
     <CalculatorEnemySettings :enemy="enemy" :element="standalone?.element ?? hitElement" :disabled="!document || !!document.baseline" @change="enemy = $event" />
@@ -1113,7 +1123,7 @@ defineExpose({ requestLeave: leaveCalculator });
 </template>
 
 <style scoped>
-.damage-calculator,.calculator-result,.calculator-conditions,.calculator-build { display:grid; min-width:0; gap:12px; }
+.damage-calculator,.calculator-basics,.calculator-result,.calculator-conditions,.calculator-build,.calculator-build-body { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:12px; }
 .damage-calculator { container:calculator / inline-size; }
 .damage-toolbar { display:flex; align-items:center; justify-content:space-between; }
 .calculator-selections { display:grid; grid-auto-rows:140px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -1124,15 +1134,12 @@ defineExpose({ requestLeave: leaveCalculator });
 .selection-tile small { font-size:var(--font-body); color:var(--muted); font-weight:400; }
 .filled-slot { justify-content:flex-start; padding:10px 16px; text-align:left; }
 .damage-slot[data-empty=false] { display:grid; grid-template-rows:minmax(0,1fr); align-items:stretch; padding:0; border:0 solid transparent; border-radius:10px; background:transparent; --button-hover-border:transparent; --damage-slot-highlight:color-mix(in srgb,var(--element-hydro-primary) 14%,var(--surface-raised)); }
-.damage-slot :deep(.choice-card) { box-sizing:border-box; min-height:0; grid-template-rows:minmax(0,1fr); }
+.damage-slot :deep(.choice-card.equipment-slot-card) { box-sizing:border-box; min-height:0; padding:12px; }
 .damage-slot:enabled:is(:active,:focus-visible) :deep(.choice-card) { background:var(--damage-slot-highlight); }
 @media (any-hover:hover) {
   .damage-slot:enabled:hover :deep(.choice-card) { background:var(--damage-slot-highlight); }
 }
-.damage-slot :deep(.details) { grid-template-rows:auto minmax(0,1fr) auto; }
-.damage-slot :deep(.details > :first-child),.damage-slot :deep(.source),.damage-slot :deep(.code) { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.damage-slot :deep(.note) { overflow:hidden; }
-.damage-slot :deep(.value) { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.damage-slot :deep(.value) { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; line-clamp:1; overflow:hidden; }
 .damage-slot:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .buff-slot { position:relative; }
 .buff-icons { display:flex; flex-wrap:wrap; gap:6px; max-height:100%; overflow-y:auto; }
@@ -1146,8 +1153,9 @@ button.calculator-team { container-type:inline-size; grid-template-columns:minma
 .calculator-team :deep(.team-row-members) { grid-row:2; grid-column:1/-1; flex-wrap:nowrap; gap:4px;
   --team-portrait-size:min(var(--portrait-limit),calc((100cqi + 4px) / var(--member-count) - 4px)); }
 .calculator-team :deep(.team-row-trailing) { grid-row:1; grid-column:2; }
-.result-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-.result-heading { justify-content:space-between; }.damage-calculator h3 { margin:0; font-size:var(--font-control); }
+.result-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px; justify-content:space-between; }
+.result-heading > :deep(.disclosure-heading):only-child { flex:1; }
+.damage-calculator h3 { margin:0; font-size:var(--font-control); }
 .damage-totals { display:grid; grid-template-columns:1fr 1fr; padding:16px; border:1px solid var(--line); border-radius:7px; background:var(--surface); }
 .damage-totals > div { display:grid; gap:4px; min-width:0; padding-inline:8px; }
 .damage-totals > div + div { padding-left:24px; border-left:1px solid var(--line); }
@@ -1175,12 +1183,16 @@ dd { margin:0; text-align:right; }p,li { overflow-wrap:anywhere; }ul { margin:0;
 }
 @media(max-width:600px) {
   .calculator-selections { grid-auto-rows:114px; }.filled-slot { padding:8px; gap:6px; }
-  .damage-slot :deep(.choice-card) { grid-template-columns:40px minmax(0,1fr); gap:6px; }
+  .damage-slot :deep(.choice-card.equipment-slot-card) { grid-template-columns:40px minmax(0,1fr); gap:6px; padding:6px 8px; }
   .damage-slot :deep(.portrait) { width:40px; height:40px; }
   .damage-slot :deep(.portrait > *) { transform:scale(.84); }
-  .damage-slot :deep(.details) { gap:2px; line-height:1.25; }
+  .damage-slot :deep(.details) { gap:2px; }
   .damage-slot :deep(.identity) { line-height:1.15; }
-  .damage-slot :deep(.source) { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; }
+  .damage-slot :deep(.code) { font-size:14px; line-height:1.2; }
+  .damage-slot :deep(.source) { font-size:14px; line-height:1.2; }
+  .damage-slot :deep(.title) { font-size:15px; line-height:1.25; }
+  .damage-slot :deep(.note) { line-height:1.25; }
+  .damage-slot :deep(.value) { font-size:14px; line-height:1.25; }
   .damage-totals { padding:10px 4px; }
   .damage-totals > div + div { padding-left:8px; }
 }

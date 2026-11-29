@@ -159,10 +159,12 @@ test('odette damage picker supports multi-select quick filters and shows common 
     'odette.burst.param2', 'odette.burst.param1',
   ]);
   await expect(common.locator('.hit-options button').first()).toContainText('强化E星超导');
-  await expect(common.locator('.hit-options button').first()).toContainText('强化E共舞结束触发，视为[星超导]反应伤害');
+  await expect(common.locator('.hit-options button').first()).toContainText('强化E共舞结束触发，视为星超导反应伤害');
+  await expect(common.locator('.hit-options button').first().locator('.note strong')).toHaveText(['星超导']);
   await expect(common.locator('.hit-options button').nth(2)).toContainText('倒影小踢星超导');
   await expect(common.locator('.hit-options button').nth(6)).toContainText('q冰伤尾段');
-  await expect(common.locator('.hit-options button').nth(6)).toContainText('施放[元素爆发]的[第4段]冰伤');
+  await expect(common.locator('.hit-options button').nth(6)).toContainText('施放元素爆发的第4段冰伤');
+  await expect(common.locator('.hit-options button').nth(6).locator('.note strong')).toHaveText(['元素爆发', '第4段']);
 
   const skill = picker.getByRole('region', { name: '元素战技', exact: true });
   await expect(skill.locator('.hit-options button')).toHaveCount(12);
@@ -522,8 +524,8 @@ test('calculator shares the team and character pickers and retains a four-member
   await button('保存伤害').click();
   const calculatorFactValue = () => expect.poll(async () => Number((await calculator.getByTestId('calculator-value').textContent())?.replaceAll(',', '')));
   const expectedValue = () => expect.poll(async () => Number((await calculator.getByTestId('calculator-expected').textContent())?.replaceAll(',', '')));
-  await calculatorFactValue().toBeCloseTo(recordedVaresaPlunge('critical'), 5);
-  await expectedValue().toBe(Number(recordedVaresaPlunge('expected').toFixed(1)));
+  await calculatorFactValue().toBeCloseTo(recordedVaresaPlunge('critical', 100), 5);
+  await expectedValue().toBe(Number(recordedVaresaPlunge('expected', 100).toFixed(1)));
   await expect(calculator.getByText(/模型估算|计算条件与支持范围|补充增益条件|复制当前轴|独立捕获时刻|技能治疗|场景效果|角色元素附着|反应记录与微粒拾取/)).toHaveCount(0);
   await expect(calculator.getByRole('combobox', { name: '暴击', exact: true })).toHaveCount(0);
   await expect(calculator.getByLabel('命中时刻（秒）')).toHaveCount(0);
@@ -592,8 +594,8 @@ test('calculator shares the team and character pickers and retains a four-member
   await button('伤害列表').click();
   const list = page.getByRole('dialog', { name: '伤害列表' });
   const plunge = list.getByRole('button', { name: /^瓦雷莎/ });
-  await expect(plunge).toContainText('暴击 ' + Math.round(recordedVaresaPlunge('critical')).toLocaleString('zh-CN'));
-  await expect(plunge).toContainText('期望 ' + recordedVaresaPlunge('expected').toLocaleString('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+  await expect(plunge).toContainText('暴击 ' + Math.round(recordedVaresaPlunge('critical', 100)).toLocaleString('zh-CN'));
+  await expect(plunge).toContainText('期望 ' + recordedVaresaPlunge('expected', 100).toLocaleString('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
   await expect(list.getByText('模型估算伤害')).toHaveCount(0);
   await list.getByRole('button', { name: /^薇斯纳/ }).click();
   await calculatorFactValue().toBeCloseTo(critical, 5);
@@ -602,7 +604,7 @@ test('calculator shares the team and character pickers and retains a four-member
   await list.getByRole('button', { name: /^删除 薇斯纳/ }).click();
   await page.getByRole('dialog', { name: '删除已保存的伤害？' }).getByRole('button', { name: '删除', exact: true }).click();
   await plunge.click();
-  await expectedValue().toBe(Number(recordedVaresaPlunge('expected').toFixed(1)));
+  await expectedValue().toBe(Number(recordedVaresaPlunge('expected', 100).toFixed(1)));
   await button('伤害列表').click();
   await list.getByRole('button', { name: /^删除 瓦雷莎/ }).click();
   await page.getByRole('dialog', { name: '删除已保存的伤害？' }).getByRole('button', { name: '删除', exact: true }).click();
@@ -802,7 +804,7 @@ test('calculator uses formal Beidou damage, isolated candidates and saved-file W
   await expect(calculator.getByRole('combobox', { name: '暴击', exact: true })).toHaveCount(0);
   await calculator.getByRole('combobox', { name: '反应', exact: true }).selectOption('none');
   await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
-  const uncharged = (18.87648 * 8.349 + 67.54129 + 23.245 * 5.968 + 46.7) * 2.0672 * 1.24 * 0.45;
+  const uncharged = (18.87648 * 8.349 + 67.54129 + 23.245 * 5.968 + 46.7) * 2.0672 * 1.24 * (190 / 390) * 0.9;
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-value').textContent())?.replaceAll(',', ''))).toBeCloseTo(uncharged * 1.5, 5);
   const charge = calculator.getByRole('combobox', { name: '反击档位', exact: true });
   await expect(charge).toHaveValue('0');
@@ -810,7 +812,7 @@ test('calculator uses formal Beidou damage, isolated candidates and saved-file W
   await calculator.getByRole('combobox', { name: '反击档位', exact: true }).selectOption('2');
   await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
   const attack = 18.87648 * 8.349 + 67.54129 + 23.245 * 5.968 + 46.7;
-  const expected = attack * 7.5072 * 1.24 * 0.45;
+  const expected = attack * 7.5072 * 1.24 * (190 / 390) * 0.9;
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-value').textContent())?.replaceAll(',', ''))).toBeCloseTo(expected * 1.5, 5);
   const critical = calculator.getByTestId('calculator-critical');
   const mean = calculator.getByTestId('calculator-expected');
@@ -859,7 +861,7 @@ test('calculator uses formal Beidou damage, isolated candidates and saved-file W
   await calculator.getByRole('button', { name: '重算候选', exact: true }).click();
   const candidateAttack = 18.87648 * 8.349 + 67.54129 + 32.93 * 5.968 + 46.7;
   await expect(calculator.locator('.calculator-build [data-stat-value="attack"]')).toHaveText(String(Math.round(candidateAttack)));
-  const expectedAfter = (18.87648 * 8.349 + 67.54129 + 32.93 * 5.968 + 46.7) * 7.5072 * 1.24 * 0.45;
+  const expectedAfter = (18.87648 * 8.349 + 67.54129 + 32.93 * 5.968 + 46.7) * 7.5072 * 1.24 * (190 / 390) * 0.9;
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-critical-delta').textContent())?.replaceAll(',', ''))).toBe(Math.round((expectedAfter - expected) * 1.5));
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-expected-delta').textContent())?.replaceAll(',', ''))).toBe(Number(((expectedAfter - expected) * 1.025).toFixed(1)));
   const downloadPromise = page.waitForEvent('download');
@@ -911,7 +913,7 @@ test('snapshot hits like Kaeya burst and Xiangling burst compute directly with z
   await expect(calculator.getByText(/模型估算|计算条件与支持范围|补充增益条件|复制当前轴|技能治疗|场景效果|角色元素附着|反应记录与微粒拾取/)).toHaveCount(0);
   await calculator.getByRole('combobox', { name: '反应', exact: true }).selectOption('none');
   await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
-  const expected = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 1.3192 * 0.45;
+  const expected = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 1.3192 * (190 / 390) * 0.9;
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-value').textContent())?.replaceAll(',', ''))).toBeCloseTo(expected * 1.5, 5);
   await expect(calculator.getByTestId('calculator-critical')).toHaveText(Math.round(expected * 1.5).toLocaleString('zh-CN'));
   await expect(calculator.getByTestId('calculator-expected')).toHaveText((expected * 1.025).toLocaleString('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
@@ -922,7 +924,7 @@ test('snapshot hits like Kaeya burst and Xiangling burst compute directly with z
   await weapons.getByRole('button', { name: '银剑', exact: true }).click();
   await saveBuild(calculator);
   await calculator.getByRole('button', { name: '重算候选', exact: true }).click();
-  const changed = (18.6984 * 8.349 + 66.90411 + 32.93 * 5.968 + 46.7) * 1.3192 * 0.45;
+  const changed = (18.6984 * 8.349 + 66.90411 + 32.93 * 5.968 + 46.7) * 1.3192 * (190 / 390) * 0.9;
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-critical-delta').textContent())?.replaceAll(',', ''))).toBe(Math.round((changed - expected) * 1.5));
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-expected-delta').textContent())?.replaceAll(',', ''))).toBe(Number(((changed - expected) * 1.025).toFixed(1)));
   const downloadPromise = page.waitForEvent('download');
@@ -974,7 +976,7 @@ test('Kaeya C3 sequential talent editing, dirty navigation and formal Worker res
   await selectHit(calculator, 'kaeya.skill');
   await calculator.getByRole('combobox', { name: '反应', exact: true }).selectOption('none');
   await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
-  const expected = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 3.824 * 0.45;
+  const expected = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 3.824 * (190 / 390) * 0.9;
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-value').textContent())?.replaceAll(',', ''))).toBeCloseTo(expected * 1.5, 5);
   await calculator.getByRole('button', { name: '选择增益', exact: true }).click();
   await calculator.getByLabel('生命比例（%）', { exact: true }).click();
@@ -1159,17 +1161,17 @@ test('old saved content changes only after review and explicit adoption in the c
 
 for (const entry of [
   { id: 'noelle', name: '诺艾尔', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 3, hitIndex: 0,
-    expected: (66.95325 * 8.349 + 239.5575) * 1.3 * 2.4 * 0.45, delta: 0 },
+    expected: (66.95325 * 8.349 + 239.5575) * 1.3 * 2.4 * (190 / 390) * 0.9, delta: 0 },
   { id: 'xinyan', name: '辛焱', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 3, hitIndex: 0,
-    expected: (20.83536 * 8.349 + 74.55029 + 23.245 * 5.968 + 46.7) * 1.24 * 3.392 * 0.45, delta: (32.93 - 23.245) * 5.968 * 1.24 * 3.392 * 0.45 },
+    expected: (20.83536 * 8.349 + 74.55029 + 23.245 * 5.968 + 46.7) * 1.24 * 3.392 * (190 / 390) * 0.9, delta: (32.93 - 23.245) * 5.968 * 1.24 * 3.392 * (190 / 390) * 0.9 },
   { id: 'dehya', name: '迪希雅', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 1, hitIndex: 0,
     expected: ((20.6682 * 8.739 + 84.8686 + 23.245 * 5.968 + 46.7) * 1.91896
-      + (1220.2496 * 8.739 + 5011.0044) * (1 + .288 + .2) * .036) * .45,
-    delta: (32.93 - 23.245) * 5.968 * 1.91896 * .45 },
+      + (1220.2496 * 8.739 + 5011.0044) * (1 + .288 + .2) * .036) * (190 / 390) * .9,
+    delta: (32.93 - 23.245) * 5.968 * 1.91896 * (190 / 390) * .9 },
   { id: 'razor', name: '雷泽', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 0, hitIndex: 1,
-    expected: (19.5888 * 8.349 + 70.09002 + 23.245 * 5.968 + 46.7) * 5.0184 * 0.45, delta: (32.93 - 23.245) * 5.968 * 5.0184 * 0.45 },
+    expected: (19.5888 * 8.349 + 70.09002 + 23.245 * 5.968 + 46.7) * 5.0184 * (190 / 390) * 0.9, delta: (32.93 - 23.245) * 5.968 * 5.0184 * (190 / 390) * 0.9 },
   { id: 'barbara', name: '芭芭拉', weapon: '学徒笔记', candidate: '口袋魔导书', skill: 'normal', constellation: 1, hitIndex: 4,
-    expected: (13.356 * 8.349 + 47.78865 + 23.245 * 5.968 + 46.7) * 2.82608 * 0.45, delta: (32.93 - 23.245) * 5.968 * 2.82608 * 0.45 },
+    expected: (13.356 * 8.349 + 47.78865 + 23.245 * 5.968 + 46.7) * 2.82608 * (190 / 390) * 0.9, delta: (32.93 - 23.245) * 5.968 * 2.82608 * (190 / 390) * 0.9 },
 ]) test(`${entry.name}: selectable calculator query, actual Worker, candidate and saved file`, async ({ page }) => {
   test.setTimeout(45000);
   await page.setViewportSize({ width: 1280, height: 1000 });
@@ -1870,4 +1872,142 @@ test('calculator and party member slots use the new artifact combination card fi
       .toEqual(Array(4).fill(width > 600 ? 140 : 114));
   }
   await slots.screenshot({ path: info.outputPath('selection-slots.png') });
+});
+
+test('layout optimizations: fuller margins, Celtic scrollbar, basics & 4-section collapse, unified cards, and 4-column Lv.100 monster settings', async ({ page }, info) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  await page.getByTestId('workspace-nav-calculator').click();
+  const calc = page.getByRole('region', { name: '伤害计算', exact: true });
+
+  // 1. Tighter outer margins on main yellow frame.
+  const marginDesktop = await calc.evaluate(node => getComputedStyle(node).marginLeft);
+  expect(marginDesktop).toBe('8px');
+
+  // 2. Flat Celtic scrollbar CSS rules present without gradient fills.
+  const scrollbarCheck = await page.evaluate(() => {
+    let hasThumb = false;
+    let hasTrack = false;
+    let hasButton = false;
+    for (const sheet of document.styleSheets) {
+      try {
+        for (const rule of sheet.cssRules) {
+          if (rule instanceof CSSStyleRule) {
+            if (rule.selectorText === '::-webkit-scrollbar-thumb' && rule.cssText.includes('url(') && !rule.cssText.includes('linear-gradient')) hasThumb = true;
+            if (rule.selectorText === '::-webkit-scrollbar-track' && rule.cssText.includes('url(')) hasTrack = true;
+            if (rule.selectorText.includes('::-webkit-scrollbar-button:single-button:vertical') && rule.cssText.includes('url(')) hasButton = true;
+          }
+        }
+      } catch {}
+    }
+    return { hasThumb, hasTrack, hasButton };
+  });
+  expect(scrollbarCheck.hasThumb).toBe(true);
+  expect(scrollbarCheck.hasTrack).toBe(true);
+  expect(scrollbarCheck.hasButton).toBe(true);
+
+  // 3 & 5. Basics box and Monster settings (default Lv.100, expanded with 11 visible fields, no <details>, 4-column rows).
+  const basics = calc.getByRole('region', { name: '基础信息', exact: true });
+  await expect(basics).toBeVisible();
+  const monster = calc.getByRole('region', { name: '怪物属性', exact: true });
+  await expect(monster).toBeVisible();
+  await expect(monster.locator('details')).toHaveCount(0);
+  await expect(monster.getByLabel('怪物等级')).toHaveValue('100');
+  for (const label of ['怪物等级', '减防（%）', '无视防御（%）', '风基础抗性（%）', '岩基础抗性（%）', '雷基础抗性（%）', '草基础抗性（%）', '水基础抗性（%）', '火基础抗性（%）', '冰基础抗性（%）', '物理基础抗性（%）']) {
+    await expect(monster.getByLabel(label)).toBeVisible();
+  }
+  const monsterRows = await monster.locator('.stat-entry').evaluateAll(nodes =>
+    nodes.map(node => Math.round(node.getBoundingClientRect().top)));
+  expect(new Set(monsterRows.slice(0, 3)).size).toBe(1);
+  expect(new Set(monsterRows.slice(3, 7)).size).toBe(1);
+  expect(new Set(monsterRows.slice(7, 11)).size).toBe(1);
+  expect(monsterRows[3]).toBeGreaterThan(monsterRows[0]);
+  expect(monsterRows[7]).toBeGreaterThan(monsterRows[3]);
+
+  // Select Odette from catalog to verify character build section, unified card formatting, and rich text.
+  await calc.getByRole('button', { name: '选择角色', exact: true }).click();
+  await calc.getByLabel('搜索游戏角色', { exact: true }).pressSequentially('奥黛塔');
+  await calc.getByRole('button', { name: '选择奥黛塔', exact: true }).click();
+  await calc.getByRole('button', { name: '更换武器', exact: true }).click();
+  const weapons = page.getByRole('dialog', { name: '选择武器', exact: true });
+  await weapons.getByLabel('搜索装备武器', { exact: true }).pressSequentially('雾切之回光');
+  await weapons.getByRole('button', { name: '雾切之回光', exact: true }).click();
+  await saveCatalogCharacter(calc, '奥黛塔');
+
+  // Verify Odette damage picker: rich text [bold], equal row heights, 2-line clamp, zero overflow.
+  await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
+  const dmgPicker = page.getByRole('dialog', { name: '选择伤害', exact: true });
+  const common = dmgPicker.getByRole('region', { name: '常用', exact: true });
+  await expect(common.locator('.hit-options button').first().locator('.note strong')).toHaveText(['星超导']);
+  const dmgRowCheck = await common.locator('.hit-options button').evaluateAll(nodes => {
+    const byTop = new Map<number, number[]>();
+    for (const node of nodes) {
+      const rect = node.getBoundingClientRect();
+      const top = Math.round(rect.top);
+      const list = byTop.get(top) ?? [];
+      list.push(Math.round(rect.height));
+      byTop.set(top, list);
+    }
+    return {
+      rowsEqual: Array.from(byTop.values()).every(heights => new Set(heights).size === 1),
+      noOverflow: nodes.every(node => node.scrollHeight <= node.clientHeight + 1 && node.scrollWidth <= node.clientWidth + 1),
+    };
+  });
+  expect(dmgRowCheck.rowsEqual).toBe(true);
+  expect(dmgRowCheck.noOverflow).toBe(true);
+  await dmgPicker.screenshot({ path: info.outputPath('calculator-odette-picker-1280.png') });
+  await chooseDamageCard(common.locator('button[data-hit-id="odette.skill.param6"]'));
+
+  // Verify home damage slot renders rich-text bold and matches picker padding (12px).
+  const homeDamageCard = calc.locator('.damage-slot .choice-card');
+  await expect(homeDamageCard.locator('.note strong')).toHaveText(['召唤物拂羽舞步', '星超导']);
+  expect(await homeDamageCard.evaluate(node => getComputedStyle(node).paddingTop)).toBe('12px');
+
+  // Verify Buff picker equal row heights.
+  await calc.getByRole('button', { name: '选择增益', exact: true }).click();
+  const buffPicker = page.getByRole('dialog', { name: '选择增益', exact: true });
+  const buffRowCheck = await buffPicker.locator('.buff-entry').evaluateAll(nodes => {
+    const byTop = new Map<number, number[]>();
+    for (const node of nodes) {
+      const rect = node.getBoundingClientRect();
+      const top = Math.round(rect.top);
+      const list = byTop.get(top) ?? [];
+      list.push(Math.round(rect.height));
+      byTop.set(top, list);
+    }
+    return Array.from(byTop.values()).every(heights => new Set(heights).size === 1);
+  });
+  expect(buffRowCheck).toBe(true);
+  await buffPicker.screenshot({ path: info.outputPath('calculator-buff-picker-1280.png') });
+  await buffPicker.getByRole('button', { name: '应用增益' }).click();
+
+  // Verify Cryo resistance is highlighted as active when Odette Cryo hit is selected.
+  await expect(monster.locator('.stat-entry[data-active="true"]')).toContainText('冰抗性');
+
+  // Verify page overflows cleanly when populated and capture viewport + full-page screenshots.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
+  await page.screenshot({ path: info.outputPath('calculator-viewport-1280.png') });
+  await page.screenshot({ path: info.outputPath('calculator-main-1280.png'), fullPage: true });
+  await monster.scrollIntoViewIfNeeded();
+  await monster.screenshot({ path: info.outputPath('calculator-monster-1280.png') });
+
+  // Verify all 4 sections can collapse and expand.
+  for (const [title, bodySelector] of [
+    ['基础信息', '#calculator-basics-body'],
+    ['伤害结果', '#calculator-result-details'],
+    ['角色配置', '#calculator-build-body'],
+    ['怪物属性', '#calculator-monster-body'],
+  ] as const) {
+    await calc.getByRole('button', { name: `收起${title}`, exact: true }).click();
+    await expect(calc.locator(bodySelector)).toBeHidden();
+    await calc.getByRole('button', { name: `展开${title}`, exact: true }).click();
+    await expect(calc.locator(bodySelector)).toBeVisible();
+  }
+
+  // Mobile check (390px): tighter margin (6px) and zero horizontal overflow.
+  await page.setViewportSize({ width: 390, height: 900 });
+  expect(await calc.evaluate(node => getComputedStyle(node).marginLeft)).toBe('6px');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath('calculator-main-390.png'), fullPage: true });
 });

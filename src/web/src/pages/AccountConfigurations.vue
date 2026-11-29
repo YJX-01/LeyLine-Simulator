@@ -39,6 +39,5 @@ useLibraryScroll(()=>props.mode==='characters'?'configurations':'combinations');
   </section>
 </template>
 <style scoped>
-.account-configurations { margin:0 20px; }
-@media(max-width:700px){.account-configurations { margin-inline:12px; }}
+.account-configurations { margin:0 var(--library-page-margin); }
 </style>

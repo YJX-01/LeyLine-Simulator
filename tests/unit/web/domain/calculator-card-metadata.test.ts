@@ -76,7 +76,7 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
   for (const hit of [...skillHits, ...burstHits]) {
     expect(hit.note, hit.hitId).toBeTruthy();
   }
-  expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('施放[元素爆发]的[前3段]冰伤');
+  expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('施放<b>元素爆发</b>的<b>前3段</b>冰伤');
   expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('单击，共3击');
 
   const baseBuild: Build = {
@@ -94,7 +94,7 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
   for (const id of ['odette.c1.finale-conduct', 'odette.c1.finale-swirl']) {
     expect(c0Hits.find(hit => hit.hitId === id)).toMatchObject({ available: false, common: false, requirement: '需要命座 1' });
   }
-  expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('一命的额外强化E，共舞结束额外触发，视为[星超导]反应伤害');
+  expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('一命的额外强化E，共舞结束额外触发，视为<b>星超导</b>反应伤害');
   expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('需要命座 1');
 
   const staleCharacter = { ...character, metadata: { ...character.metadata, calculator: undefined } };

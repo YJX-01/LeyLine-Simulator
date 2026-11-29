@@ -1,7 +1,7 @@
 import { elements, type Enemy, type Project } from '@leyline/schema';
 
-export function defaultEnemy(): Enemy {
-  return { level: 90, resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'], defenseReduction: 0, defenseIgnore: 0 };
+export function defaultEnemy(level = 90): Enemy {
+  return { level, resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'], defenseReduction: 0, defenseIgnore: 0 };
 }
 
 export function setDamageSelected(project: Project, id: string, selected: boolean): void {

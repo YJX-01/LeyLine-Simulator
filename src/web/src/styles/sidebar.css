@@ -3,7 +3,7 @@
 .workspace-design.compact { --sidebar-width:76px; }
 .workspace-design .design-sidebar { box-sizing:border-box; width:var(--sidebar-width); height:100dvh; display:flex; flex-direction:column; padding:12px 12px; transition:width .18s ease,transform .18s ease; overflow:hidden; }
 .workspace-design .sidebar-top { flex-shrink:0; }
-.workspace-design .nav-groups { flex:1; margin-top:12px; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; }
+.workspace-design .nav-groups { flex:1; margin-top:12px; min-height:0; overflow-y:auto; overflow-x:hidden; }
 .workspace-design .nav-group { margin-bottom:16px; }
 .workspace-design .nav-group > p { height:20px; line-height:20px; padding:0 12px; margin:0 0 6px; white-space:nowrap; }
 .workspace-design .nav-group > button,.workspace-design .sidebar-control { display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center; gap:8px; box-sizing:border-box; width:100%; height:var(--control-height-lg); min-height:var(--control-height-lg); font-size:var(--font-body); padding:0 8px; margin:3px 0; border:1px solid transparent; border-radius:6px; text-align:left; overflow:hidden; }
