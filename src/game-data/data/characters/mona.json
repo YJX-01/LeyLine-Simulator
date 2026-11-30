@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "mona",
-  "revision": "3",
   "identity": {
     "name": "莫娜",
     "title": "星天水镜",

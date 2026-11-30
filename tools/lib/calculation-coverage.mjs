@@ -10,7 +10,7 @@ const unranked = new Set(Object.entries(depotArchive.bindings).filter(([, bindin
   return slots?.length === 6 && slots.every(talentId => talentId === 0);
 }).map(([id]) => id));
 
-const definitionKey = reference => JSON.stringify([reference.namespace, reference.id, reference.revision]);
+const definitionKey = reference => JSON.stringify([reference.namespace, reference.id]);
 const structured = entity => entity.schemaVersion === APP_VERSION && entity.calculation?.bundle !== undefined;
 
 export function calculationCoverage(manifest, characters, weapons, sets, options = {}) {
@@ -61,7 +61,7 @@ export function calculationCoverage(manifest, characters, weapons, sets, options
     const maxRank = character.namespace === 'builtin' && unranked.has(character.id) && !character.constellations.length ? 0 : 6;
     const coversAllRanks = scope => full(scope, maxRank);
     const context = proof(character, character.calculation?.contextCoverageRefs ?? [], { kind: 'context' });
-    const root = add('character', character, '', {}, { revision: character.revision, maxConstellation: maxRank }, false, [context]);
+    const root = add('character', character, '', {}, { maxConstellation: maxRank }, false, [context]);
     const branches = [];
     for (const [talentIndex, talent] of character.talents.entries()) {
       const pointer = `/talents/${talentIndex}`;

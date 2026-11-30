@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "categoryStacks": [
     {
       "fact": "polarstar.starLayers",
@@ -249,28 +248,23 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "polarstar.skill-burst.damageBonus",
-            "revision": "1"
+            "id": "polarstar.skill-burst.damageBonus"
           },
           {
             "namespace": "builtin",
-            "id": "polarstar.star1",
-            "revision": "1"
+            "id": "polarstar.star1"
           },
           {
             "namespace": "builtin",
-            "id": "polarstar.star2",
-            "revision": "1"
+            "id": "polarstar.star2"
           },
           {
             "namespace": "builtin",
-            "id": "polarstar.star3",
-            "revision": "1"
+            "id": "polarstar.star3"
           },
           {
             "namespace": "builtin",
-            "id": "polarstar.star4",
-            "revision": "1"
+            "id": "polarstar.star4"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

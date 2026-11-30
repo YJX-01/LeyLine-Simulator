@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "mika",
-  "revision": "3",
   "identity": {
     "name": "米卡",
     "title": "晴霜的标绘",

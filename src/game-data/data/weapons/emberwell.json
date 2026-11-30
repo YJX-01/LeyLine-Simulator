@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "emberwell.reaction",
-            "revision": "1"
+            "id": "emberwell.reaction"
           }
         ],
         "reason": "触发元素反应的12秒内，装备者的攻击力提升16%；触发星烁反应的12秒内，装备者造成的星烁反应伤害提升16%。装备者处于队伍后台时，依然能触发上述效果。"
@@ -248,13 +246,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "emberwell.stellar",
-            "revision": "1"
+            "id": "emberwell.stellar"
           },
           {
             "namespace": "builtin",
-            "id": "emberwell.stellar.1",
-            "revision": "1"
+            "id": "emberwell.stellar.1"
           }
         ],
         "reason": "触发元素反应的12秒内，装备者的攻击力提升16%；触发星烁反应的12秒内，装备者造成的星烁反应伤害提升16%。装备者处于队伍后台时，依然能触发上述效果。"

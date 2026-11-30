@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "buffs": [
     {
       "id": "beyondthechrysalis.loyalWind",
@@ -312,13 +311,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "beyondthechrysalis.loyalWind",
-            "revision": "1"
+            "id": "beyondthechrysalis.loyalWind"
           },
           {
             "namespace": "builtin",
-            "id": "beyondthechrysalis.betrayalWind",
-            "revision": "1"
+            "id": "beyondthechrysalis.betrayalWind"
           }
         ],
         "reason": "显式提供忠忱、叛弃之风在读取阶段的有效性，两者可重叠。"
@@ -329,8 +326,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "beyondthechrysalis.harvestWind",
-            "revision": "1"
+            "id": "beyondthechrysalis.harvestWind"
           }
         ],
         "reason": "确认本次轮到丰获之风且满足四秒限制后，按精炼档给持有者恢复固定元素能量。"

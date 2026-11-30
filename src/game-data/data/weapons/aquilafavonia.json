@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "unavailable",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "aquilafavonia.attackPercent",
-            "revision": "1"
+            "id": "aquilafavonia.attackPercent"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。西风鹰之魂按独立输出计算。"
@@ -248,8 +246,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "aquilafavonia.falcon-healing",
-            "revision": "1"
+            "id": "aquilafavonia.falcon-healing"
           }
         ],
         "reason": "确认持有者承伤并触发西风鹰之魂后，按精炼、攻击力、治疗与受治疗加成计算本次治疗量。"

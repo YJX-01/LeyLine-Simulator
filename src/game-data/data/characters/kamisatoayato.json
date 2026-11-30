@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kamisatoayato",
-  "revision": "5",
   "identity": {
     "name": "神里绫人",
     "title": "磐祭叶守",

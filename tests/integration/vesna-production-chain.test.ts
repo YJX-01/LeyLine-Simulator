@@ -17,7 +17,7 @@ import { recordedShowcaseBuild } from '../helpers/recorded-project';
 
 const path = '.references/enka/uid-107590923.json';
 const fact = (value: Value): CalculationFact => ({ value, provenance: 'explicit', sourceRefs: [] });
-const request = (): DamageRequest => ({ hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'vesna', revision: '4' }, hitId: 'vesna.skill.param5' }, crit: 'expected', reaction: 'none',
+const request = (): DamageRequest => ({ hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'vesna' }, hitId: 'vesna.skill.param5' }, crit: 'expected', reaction: 'none',
   facts: [{ subject: { kind: 'actor', id: 'owner' }, values: { radiance: fact({ kind: 'enum', value: 'stellar-swirl' }), 'vesna.stance': fact({ kind: 'boolean', value: true }),
     'vesna.disciplineStacks': fact({ kind: 'quantity', unit: 'count', value: 6 }),
     'beyondthechrysalis.loyalWind': fact({ kind: 'boolean', value: true }), 'beyondthechrysalis.betrayalWind': fact({ kind: 'boolean', value: true }),

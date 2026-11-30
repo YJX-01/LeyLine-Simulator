@@ -2,7 +2,7 @@ import { expression } from '@leyline/schema/buffs';
 import { hitBindings, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 
 /** Assemble the common damage inputs once per requested hit. */
-const ref = id => ({ namespace: 'builtin', id, revision: '1' });
+const ref = id => ({ namespace: 'builtin', id });
 const owner = { role: 'owner' };
 const current = { kind: 'current', phase: 'same' };
 const scalar = { kind: 'quantity', unit: 'scalar' };

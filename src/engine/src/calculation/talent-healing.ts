@@ -150,7 +150,7 @@ function castHeals(project: Project): Project {
         reserved.add(id);
         append(record.id, { id, timeMs: record.timeMs, order: record.order, kind: 'state-change', actor: record.actor,
           definition: actors.get(record.actor)!.character, sourceEventIds: [record.id], talentHeal: {
-            definition: { namespace: character.namespace, id: character.id, revision: character.revision }, healId: heal.id, recipientId } });
+            definition: { namespace: character.namespace, id: character.id }, healId: heal.id, recipientId } });
       }
     }
   }

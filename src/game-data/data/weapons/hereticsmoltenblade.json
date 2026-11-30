@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "hereticsmoltenblade.first-light-minimum",
-            "revision": "1"
+            "id": "hereticsmoltenblade.first-light-minimum"
           },
           {
             "namespace": "builtin",
-            "id": "hereticsmoltenblade.first-light-maximum",
-            "revision": "1"
+            "id": "hereticsmoltenblade.first-light-maximum"
           },
           {
             "namespace": "builtin",
-            "id": "hereticsmoltenblade.first-light-distance",
-            "revision": "1"
+            "id": "hereticsmoltenblade.first-light-distance"
           }
         ],
         "reason": "按当次生效的初光及其记录的上一秒移动距离求值，达到7米时取最高加成。装备者退场时排除。"

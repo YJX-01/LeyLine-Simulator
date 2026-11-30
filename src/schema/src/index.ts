@@ -1,4 +1,5 @@
 export { APP_VERSION, storageKeyFor } from './version.mjs';
+export { canonicalJson, contentHash, contentEntryKey } from './common/content-hash.mjs';
 export * from './common/values';
 export * from './calculation/values';
 export * from './calculation/diagnostic';

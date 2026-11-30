@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "buffs": [
     {
       "id": "festeringdesire.skill",
@@ -274,13 +273,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "festeringdesire.skill",
-            "revision": "1"
+            "id": "festeringdesire.skill"
           },
           {
             "namespace": "builtin",
-            "id": "festeringdesire.skill.1",
-            "revision": "1"
+            "id": "festeringdesire.skill.1"
           }
         ],
         "reason": "元素战技伤害和暴击率按精炼分别提升。"

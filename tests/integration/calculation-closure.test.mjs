@@ -15,19 +15,19 @@ function closureFor(library, roots) {
 
 test('a real lunar aggregate exports just its exact reachable formula/source snapshot', () => {
   const library = structuredClone(sourceLibrary);
-  const closure = closureFor(library, [{ namespace: 'builtin', id: 'lunar-charged', revision: '1' }]);
+  const closure = closureFor(library, [{ namespace: 'builtin', id: 'lunar-charged' }]);
   assert.deepEqual(closure.formulas.map(formula => formula.identity.id).sort(), ['lunar-charged-individual', 'lunar-em-bonus']);
   assert.equal(closure.aggregates.length, 1);
   assert.equal(closure.tables.length, 0);
   assert.ok(closure.sources.every(source => source.id.startsWith('kqm.web.lunar')));
   assert.equal(engine.compileCalculation(closure).ok, true);
   const before = JSON.stringify(closure);
-  library.formulas.find(formula => formula.identity.id === 'lunar-charged-individual').identity.revision = 'unadopted-directory-change';
+  library.formulas.find(formula => formula.identity.id === 'lunar-charged-individual').identity.id = 'unadopted-directory-change';
   assert.equal(JSON.stringify(closure), before);
 });
 
 test('a real Nahida formula closure compiles and evaluates after an offline JSON round trip', () => {
-  const reference = { namespace: 'builtin', id: 'nahida.skill.tri-karma.base', revision: '1' };
+  const reference = { namespace: 'builtin', id: 'nahida.skill.tri-karma.base' };
   const closure = JSON.parse(JSON.stringify(closureFor(sourceLibrary, [reference])));
   assert.equal(closure.formulas.length, 1);
   assert.equal(closure.sources.length, 1);
@@ -43,7 +43,7 @@ test('a real Nahida formula closure compiles and evaluates after an offline JSON
 });
 
 test('Jade Cutter effect roots retain their exact transitive HP and ATK attribute dependencies offline', () => {
-  const roots = ['primordialjadecutter.static-hpPercent', 'primordialjadecutter.hp-to-attack.attack'].map(id => ({ namespace: 'builtin', id, revision: '1' }));
+  const roots = ['primordialjadecutter.static-hpPercent', 'primordialjadecutter.hp-to-attack.attack'].map(id => ({ namespace: 'builtin', id }));
   const closure = closureFor(sourceLibrary, roots);
   assert.equal(closure.effects.length, 2);
   assert.ok(closure.attributes.some(attribute => attribute.identity.id === 'attribute.whiteHp'));

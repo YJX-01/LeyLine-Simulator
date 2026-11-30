@@ -14,7 +14,7 @@ const hits = z.array(z.object({ id: idSchema, name: idSchema, element: equipment
   category: equipmentHitSchema.shape.category, critical: equipmentHitSchema.shape.critical, reactions: equipmentHitSchema.shape.reactions, accumulate: equipmentHitSchema.shape.accumulate, confirmedProc: equipmentHitSchema.shape.confirmedProc,
   base: namedHitBaseSchema, family: z.enum(['ordinary', 'resistance-only']), when: z.array(z.union([idSchema, buffExpressionSchema])).optional() }).strict()).optional();
 const fields = {
-  schemaVersion: z.literal(APP_VERSION), namespace: definitionRefSchema.shape.namespace, revision: idSchema,
+  schemaVersion: z.literal(APP_VERSION), namespace: definitionRefSchema.shape.namespace,
   calculator: calculatorDisplaySchema.optional(),
   facts: characterMetadataSchema.shape.facts, formulas: characterMetadataSchema.shape.formulas, buffs: buffsSchema,
   categoryStacks: z.array(z.object({ fact: idSchema, durationMs: z.number().int().positive().max(3600000),

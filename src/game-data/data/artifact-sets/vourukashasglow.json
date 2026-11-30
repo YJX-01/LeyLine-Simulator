@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "vourukashasglow.static-hpPercent",
-                "revision": "1"
+                "id": "vourukashasglow.static-hpPercent"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "vourukashasglow.base",
-                "revision": "1"
+                "id": "vourukashasglow.base"
               }
             ],
             "reason": "元素战技与元素爆发造成的伤害提升10%；装备者受到伤害后的5秒内，上述伤害提升效果提高80%，该提高效果至多叠加5层，每层持续时间独立计算，处于队伍后台时依然能触发该效果。"
@@ -76,8 +73,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "vourukashasglow.after-damage",
-                "revision": "1"
+                "id": "vourukashasglow.after-damage"
               }
             ],
             "reason": "元素战技与元素爆发造成的伤害提升10%；装备者受到伤害后的5秒内，上述伤害提升效果提高80%，该提高效果至多叠加5层，每层持续时间独立计算，处于队伍后台时依然能触发该效果。"

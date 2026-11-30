@@ -12,7 +12,7 @@ import { createEmptyProject } from '../../../../src/web/src/domain/workbench-pro
 // These are legal independent single-point calculation settings, not player builds or observed timelines.
 const enemy: Enemy = { level: 90, resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'], defenseReduction: 0, defenseIgnore: 0 };
 async function calculation(id: string, weapon: string): Promise<Build> {
-  return { schemaVersion: '0.3.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon),
+  return { schemaVersion: '0.4.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon),
     artifactMain: await getArtifactMain(), sets: [], artifacts: [], level: 90, ascension: 6, constellation: 0,
     talents: { normal: 1, skill: 9, burst: 9 }, weaponLevel: 70, weaponAscension: 4, refinement: 1 };
 }
@@ -20,7 +20,7 @@ async function calculation(id: string, weapon: string): Promise<Build> {
 describe('explicit skill counts multiply additional base scaling through the common attribute reader', () => {
   it.each([0, 1, 2])('adds Beidou counter charge %i before the damage bonus multiplier', async counterCharge => {
     const build = await calculation('beidou', 'wastergreatsword');
-    const request: DamageRequest = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'beidou', revision: '5' }, hitId: 'beidou.skill.param3' }, crit: 'noncritical', reaction: 'none', facts: eventCounts({ counterCharge }) };
+    const request: DamageRequest = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'beidou' }, hitId: 'beidou.skill.param3' }, crit: 'noncritical', reaction: 'none', facts: eventCounts({ counterCharge }) };
     const attack = 18.87648 * 8.349 + 67.54129 + 23.245 * 5.968 + 46.7;
     const expectedBase = attack * (2.0672 + 2.72 * counterCharge);
     // R1 now proves this exact C0 path from the formal snapshot, without an external reader.
@@ -108,7 +108,7 @@ describe('explicit skill counts multiply additional base scaling through the com
   it.each([{ counterCharge: -1 }, { counterCharge: 3 }, { counterCharge: 0.5 }, { resolve: 1 }] as Record<string, number | null>[])
     ('rejects the invalid Beidou count derivative %j through direct and project schemas', async inputs => {
       const build = await calculation('beidou', 'wastergreatsword');
-      const request: DamageRequest = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'beidou', revision: '5' }, hitId: 'beidou.skill.param3' }, crit: 'noncritical', reaction: 'none', facts: eventCounts(inputs) };
+      const request: DamageRequest = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'beidou' }, hitId: 'beidou.skill.param3' }, crit: 'noncritical', reaction: 'none', facts: eventCounts(inputs) };
       expect(evaluateDamage(build, request, enemy).status).toBe('invalid');
       const project = createEmptyProject();
       const actor = addActorFromBuild(project, build);
@@ -135,7 +135,7 @@ describe('explicit skill counts multiply additional base scaling through the com
     const actor = addActorFromBuild(project, build);
     project.candidate.actors[0].inputs.counterCharge = { value: 2, unit: 'scalar' };
     project.timeline.push({ id: 'unknown-counter-query', actor, timeMs: 0, order: 0, kind: 'damage', definition: `${actor}-real-damage`,
-      damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'beidou', revision: '5' }, hitId: 'beidou.skill.param3' }, crit: 'noncritical', reaction: 'none' } });
+      damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'beidou' }, hitId: 'beidou.skill.param3' }, crit: 'noncritical', reaction: 'none' } });
     const result = evaluateTimeline(project);
     expect(result.points[0].real?.scaling[1].count).toEqual({ input: 'counterCharge', value: null });
     expect(result.diagnostics.some(issue => issue.code === 'unknown' && issue.message.includes('counterCharge'))).toBe(true);
@@ -153,7 +153,7 @@ describe('explicit skill counts multiply additional base scaling through the com
 
   it('uses Ayato’s C2 maximum HP at three stacks and applies C1 only against targets at or below half health', async () => {
     const build = await calculation('kamisatoayato', 'dullblade');
-    const request: DamageRequest = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kamisatoayato', revision: '5' }, hitId: 'kamisatoayato.skill.param1' }, crit: 'noncritical', reaction: 'none', facts: eventCounts({ namisen: 5 }) };
+    const request: DamageRequest = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kamisatoayato' }, hitId: 'kamisatoayato.skill.param1' }, crit: 'noncritical', reaction: 'none', facts: eventCounts({ namisen: 5 }) };
     expect(evaluateDamage(build, request, enemy).status).toBe('invalid');
     build.constellation = 1;
     expect(evaluateDamage(build, request, enemy).status).toBe('invalid');

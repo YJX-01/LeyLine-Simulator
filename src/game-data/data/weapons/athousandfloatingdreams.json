@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,58 +235,47 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.matching-1",
-            "revision": "1"
+            "id": "athousandfloatingdreams.matching-1"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.matching-2",
-            "revision": "1"
+            "id": "athousandfloatingdreams.matching-2"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.matching-3",
-            "revision": "1"
+            "id": "athousandfloatingdreams.matching-3"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.different",
-            "revision": "1"
+            "id": "athousandfloatingdreams.different"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.different.1",
-            "revision": "1"
+            "id": "athousandfloatingdreams.different.1"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.different.2",
-            "revision": "1"
+            "id": "athousandfloatingdreams.different.2"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.different.3",
-            "revision": "1"
+            "id": "athousandfloatingdreams.different.3"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.different.4",
-            "revision": "1"
+            "id": "athousandfloatingdreams.different.4"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.different.5",
-            "revision": "1"
+            "id": "athousandfloatingdreams.different.5"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.different.6",
-            "revision": "1"
+            "id": "athousandfloatingdreams.different.6"
           },
           {
             "namespace": "builtin",
-            "id": "athousandfloatingdreams.others",
-            "revision": "1"
+            "id": "athousandfloatingdreams.others"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

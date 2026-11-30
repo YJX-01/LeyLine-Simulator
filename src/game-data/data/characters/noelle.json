@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "noelle",
-  "revision": "4",
   "identity": {
     "name": "诺艾尔",
     "title": "未授勋之花",

@@ -83,7 +83,7 @@ export function auditSetConditions(entities, engine) {
       Object.assign(setup.events[0],{kind:'capture',timeMs:time,order:100});
       setup.events.unshift(...events);
       const ctx=engine.createStructuredCombatContext(prepared.team,setup);
-      const binding={kind:'attribute',key:{namespace:'builtin',id:'attribute.'+key,revision:'1'},actor:{role:'owner'},at:{kind:'current',phase:'same'}};
+      const binding={kind:'attribute',key:{namespace:'builtin',id:'attribute.'+key},actor:{role:'owner'},at:{kind:'current',phase:'same'}};
       const character=members.find(member=>member.id===recipient).build.character;
       const talent=character.talents.find(skill=>skill.hits.some(hit=>hit.category===category));
       const hit=talent.hits.find(hit=>hit.category===category);

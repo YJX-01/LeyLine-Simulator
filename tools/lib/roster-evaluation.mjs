@@ -512,7 +512,7 @@ export function auditReactionBlessings(entities, engine) {
       const channel = 'attribute.reaction.' + (family.startsWith('stellar-') ? family : 'lunar') + '.baseBonus';
       const key = authored?.modifiers.find(modifier => modifier.target === channel)?.target ?? authored?.modifiers[0]?.target ?? channel;
       const result = engine.evaluateCombatBindings(prepared.team.program, context, {
-        amount: { kind: 'attribute', key: { namespace: 'builtin', id: key, revision: '1' }, actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } }
+        amount: { kind: 'attribute', key: { namespace: 'builtin', id: key }, actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } }
       }, { ...request.frame, ownerId: 'actor', recipientId: 'actor', contributorId: null,
         hit: { skillId: t.id, hitId: h.id, category: h.category, element: h.element, family, reactionId: null, origin: 'talent' } });
       const value = result.outputs.amount?.value?.value ?? null;
@@ -525,7 +525,7 @@ export function auditReactionBlessings(entities, engine) {
     const maximumBasis = source.cap / source.rate;
     for (const magnitude of [maximumBasis / 2, maximumBasis, maximumBasis * 1.5]) {
       const expected = Math.min(source.cap, magnitude * source.rate);
-      const result = expression && engine.evaluateFormula(prepared.team.program, { namespace: 'builtin', id: expression.call, revision: '1' },
+      const result = expression && engine.evaluateFormula(prepared.team.program, { namespace: 'builtin', id: expression.call },
         { basis: { kind: 'quantity', unit: source.stat, value: magnitude } }, { outputs: ['value'] });
       const value = result?.outputs.value?.value?.value ?? null;
       caps.push({ entity: id, stat: source.stat, basis: magnitude, expected, value,
@@ -558,7 +558,7 @@ export function auditResonances(entities, engine) {
         request.frame.factOverrides[0].facts.shielded = bool(shielded);
         request.frame.factOverrides.push({ subject: { kind: 'target', id: 'enemy' }, facts: { 'aura.cryo': bool(aura), 'aura.frozen': bool(frozen) } });
         const target = key.startsWith('target.');
-        const reference = { namespace: 'builtin', id: target ? key : 'attribute.' + key, revision: '1' };
+        const reference = { namespace: 'builtin', id: target ? key : 'attribute.' + key };
         const binding = { kind: target ? 'enemy' : 'attribute', key: reference, at: { kind: 'current', phase: 'same' } };
         if (!target) binding.actor = { role: 'owner' };
         const result = engine.evaluateCombatBindings(prepared.team.program, engine.createStructuredCombatContext(prepared.team, setup), { amount: binding },
@@ -641,7 +641,7 @@ export function auditPublicScenes(entities, engine, verified = new Set()) {
         ];
         for (const recipient of ['actor','peer']) for (const element of ['pyro','cryo']) {
           const target = 'attribute.'+element+'Bonus';
-          const binding = {kind:'attribute',key:{namespace:'builtin',id:target,revision:'1'},actor:{role:'recipient'},at:{kind:'current',phase:'same'}};
+          const binding = {kind:'attribute',key:{namespace:'builtin',id:target},actor:{role:'recipient'},at:{kind:'current',phase:'same'}};
           const output = engine.evaluateCombatBindings(team.team.program,context,{value:binding},{...request.frame,ownerId:recipient,recipientId:recipient,contributorId:null,factOverrides,hit:null}).outputs.value;
           const eligible = timeMs>=100 && timeMs<300 && element===expectedElement && (recipient==='actor'?onField:!onField);
           const expected = !eligible?0:recipient==='peer'?rate:platform===null?null:platform===expectedElement?rate:0;
@@ -676,7 +676,7 @@ export function auditPublicScenes(entities, engine, verified = new Set()) {
     const times = [endMs - 1, endMs].map(time => { setup.events[0].timeMs = time; return engine.createStructuredCombatContext(prepared.team, setup); });
     for (const [b,buff] of definition.buffs.entries()) for (const [i,mod] of buff.modifiers.entries()) {
       const target = mod.target, expected = sourceAmount(text,target), field = '/buffs/' + b + '/modifiers/' + i;
-      const binding = { kind:'attribute',key:{namespace:'builtin',id:target,revision:'1'},actor:{role:'owner'},at:{kind:'current',phase:'same'} };
+      const binding = { kind:'attribute',key:{namespace:'builtin',id:target},actor:{role:'owner'},at:{kind:'current',phase:'same'} };
       const reaction = target.startsWith('attribute.reaction.');
       const probes = reaction ? ['swirl','bloom','burgeon','hyperbloom','overloaded','electro-charged','stellar-swirl','lunar-bloom','lunar-charged','ordinary'] : ['ordinary'];
       let counted = false;

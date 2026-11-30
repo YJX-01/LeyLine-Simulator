@@ -1,6 +1,6 @@
 import { partyInfusionElements, partyInfusionHit } from './party-infusion.mjs';
 
-const ref = id => ({ namespace: 'builtin', id, revision: '1' });
+const ref = id => ({ namespace: 'builtin', id });
 const current = { kind: 'current', phase: 'same' };
 const reactions = { physical: [], anemo: [], geo: [], cryo: ['melt'], pyro: ['melt', 'vaporize'], hydro: ['vaporize'], electro: ['aggravate'], dendro: ['spread'] };
 export function ordinaryReactions(element) { return reactions[element] ?? []; }

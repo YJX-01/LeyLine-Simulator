@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "gladiatorsfinale.static-attackPercent",
-                "revision": "1"
+                "id": "gladiatorsfinale.static-attackPercent"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "gladiatorsfinale.normal",
-                "revision": "1"
+                "id": "gladiatorsfinale.normal"
               }
             ],
             "reason": "装备该圣遗物套装的角色为单手剑、双手剑、长柄武器角色时，角色普通攻击造成的伤害提高35%。"

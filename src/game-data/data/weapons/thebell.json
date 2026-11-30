@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "unavailable",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "thebell.shield-damage",
-            "revision": "1"
+            "id": "thebell.shield-damage"
           }
         ],
         "reason": "持有者处于任意护盾庇护下时，按精炼计算伤害加成。"
@@ -248,8 +246,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "thebell.triggered-shield",
-            "revision": "1"
+            "id": "thebell.triggered-shield"
           }
         ],
         "reason": "确认承伤触发后，按持有者生命上限和精炼计算初始吸收量。护盾仅保护持有者，持续10秒或直到护盾失效。"

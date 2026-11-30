@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -31,8 +30,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "retracingbolide.2",
-                "revision": "1"
+                "id": "retracingbolide.2"
               }
             ],
             "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "retracingbolide.damageBonus",
-                "revision": "1"
+                "id": "retracingbolide.damageBonus"
               }
             ],
             "reason": "处于护盾庇护下时，额外获得40%普通攻击和重击伤害加成。"

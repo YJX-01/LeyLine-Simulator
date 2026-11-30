@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "silkenmoonsserenade.static-energyRecharge",
-                "revision": "1"
+                "id": "silkenmoonsserenade.static-energyRecharge"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,18 +62,15 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "silkenmoonsserenade.moonlight-first",
-                "revision": "1"
+                "id": "silkenmoonsserenade.moonlight-first"
               },
               {
                 "namespace": "builtin",
-                "id": "silkenmoonsserenade.moonlight-full",
-                "revision": "1"
+                "id": "silkenmoonsserenade.moonlight-full"
               },
               {
                 "namespace": "builtin",
-                "id": "silkenmoonsserenade.moonlight-lunar",
-                "revision": "1"
+                "id": "silkenmoonsserenade.moonlight-lunar"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

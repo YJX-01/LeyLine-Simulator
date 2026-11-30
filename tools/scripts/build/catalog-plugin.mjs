@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const folder = { characters: 'characters', weapons: 'weapons', sets: 'artifact-sets', actions: 'actions' };
 const prefix = 'virtual:leyline-catalog/';
 const collections = ['attributes', 'tables', 'formulas', 'effects', 'stateMachines', 'aggregates', 'coverage', 'sources'];
-const key = record => record.identity ? JSON.stringify([record.identity.namespace, record.identity.id, record.identity.revision]) : record.id;
+const key = record => record.identity ? JSON.stringify([record.identity.namespace, record.identity.id]) : record.id;
 const literal = JSON.stringify;
 export function catalogPlugin() {
   let runtime;

@@ -1,7 +1,7 @@
 import { absorbedElements } from './hit-bindings.mjs';
 import { partyInfusionElements, partyInfusionFact } from './party-infusion.mjs';
 
-const ref = id => ({ namespace: 'builtin', id, revision: '1' });
+const ref = id => ({ namespace: 'builtin', id });
 const mapValues = (object, convert) => Object.fromEntries(Object.entries(object).map(([key, value]) => [key, convert(value)]));
 const permanent = { kind: 'permanent' };
 

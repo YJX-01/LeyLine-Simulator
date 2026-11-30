@@ -8,7 +8,7 @@ import { statKeys, type BoundFormula, type CalculationBinding, type CalculationB
 
 const root = new URL('../../../../', import.meta.url);
 const read = (path: string) => readCalculationData(new URL('src/game-data/data/' + path + '.json', root));
-const ref = (id: string): DefinitionRef => ({ namespace: 'builtin', id, revision: '1' });
+const ref = (id: string): DefinitionRef => ({ namespace: 'builtin', id });
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
 const constant = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): CalculationBinding => ({ kind: 'constant', value: quantity(unit, value) });
 const attribute = (key: string, role: 'owner' | 'recipient' | 'contributor' = 'owner'): CalculationBinding => ({ kind: 'attribute', actor: { role }, key: ref('attribute.' + key), at: { kind: 'current', phase: 'before' } });
@@ -343,14 +343,14 @@ describe('bound catalog components and adopted effect conditions', () => {
     expect(truncated.execution).toBe('invalid');
     expect(truncated.trace.length).toBeLessThanOrEqual(3);
     expect(truncated.diagnostics.some(diagnostic => diagnostic.code === 'trace-truncated' && diagnostic.affectedOutputIds.length > 0)).toBe(true);
-    actor.effects[0].revision = 'unavailable';
+    actor.effects[0].id = 'unavailable';
     expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('invalid');
   });
 
   it('statically rejects incomplete effect dependencies, incompatible types and undeclared features', () => {
     for (const change of ['attribute', 'value', 'predicate', 'feature', 'family', 'source'] as const) {
       const derivative = structuredClone(bundle), effect = derivative.effects.find(effect => effect.identity.id === 'primordialjadecutter.hp-to-attack.attack')!;
-      if (change === 'attribute' && effect.target.kind === 'attribute') effect.target.attribute.revision = 'absent';
+      if (change === 'attribute' && effect.target.kind === 'attribute') effect.target.attribute.id = 'attribute.absent';
       if (change === 'value') effect.value = constant('hp', 1);
       if (change === 'predicate') effect.predicate = constant('scalar', 1);
       if (change === 'feature') derivative.requiredFeatures = derivative.requiredFeatures.filter(feature => feature !== 'effect-v1');

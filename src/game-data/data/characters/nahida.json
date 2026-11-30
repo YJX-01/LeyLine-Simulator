@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "nahida",
-  "revision": "4",
   "identity": {
     "name": "纳西妲",
     "title": "白草净华",

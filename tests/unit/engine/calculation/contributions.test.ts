@@ -21,7 +21,7 @@ const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: num
 // Formula components isolated at source-derived level-90 stats and explicit neutral effect inputs.
 // These do not claim complete kits, a player party, observed participation, or recorded damage.
 function request(): AggregateRequest {
-  return { definition: { namespace: 'builtin', id: 'lunar-charged', revision: '1' },
+  return { definition: { namespace: 'builtin', id: 'lunar-charged' },
     contributors: actors.map(actor => ({ id: actor.id, inputs: { levelMultiplier: quantity('damage', levels[90]), em: quantity('elementalMastery', actor.em),
       reactionBaseBonus: quantity('scalar', 0), reactionBonus: quantity('scalar', 0), flatBaseBonus: quantity('damage', 0),
       critFactor: null, resistanceFactor: quantity('scalar', 0.9), elevationFactor: quantity('scalar', 1) } })),

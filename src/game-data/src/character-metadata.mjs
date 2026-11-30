@@ -4,7 +4,7 @@ import { all, expression, grantBuffs } from '@leyline/schema/buffs';
 import { APP_VERSION } from '@leyline/schema/version';
 import { assembleHit } from './character-hits.mjs';
 
-const ref = (id, revision = '1', namespace = 'builtin') => ({ namespace, id, revision });
+const ref = (id, namespace = 'builtin') => ({ namespace, id });
 const mapValues = (object, convert) => Object.fromEntries(Object.entries(object).map(([key, value]) => [key, convert(value)]));
 const attributeKeys = ['hp', 'hpPercent', 'attack', 'attackPercent', 'defense', 'defensePercent', 'critRate', 'critDamage', 'energyRecharge', 'elementalMastery',
   'physicalBonus', 'anemoBonus', 'geoBonus', 'electroBonus', 'hydroBonus', 'pyroBonus', 'cryoBonus', 'dendroBonus', 'healingBonus'];
@@ -12,19 +12,19 @@ const attributeKeys = ['hp', 'hpPercent', 'attack', 'attackPercent', 'defense', 
 
 /** Load one authored definition. Shared curves and content version are supplied by the caller. */
 export function assembleCharacter(metadata, curves, dataVersion) {
-  const { namespace, id, revision, identity, attributes, progression, talents, passives, constellations, support, facts = {}, formulas = [] } = metadata;
+  const { namespace, id, identity, attributes, progression, talents, passives, constellations, support, facts = {}, formulas = [] } = metadata;
   if (metadata.schemaVersion !== APP_VERSION || metadata.kind !== 'character-definition') throw new Error('Unsupported character metadata: ' + id);
   for (const key of Object.keys(metadata.curves ?? {})) {
     if (Object.hasOwn(curves, key)) throw new Error('自定义曲线与公共曲线 ID 冲突：' + key);
   }
   const growthCurves = { ...curves, ...metadata.curves };
-  const entity = ref(id, revision, namespace);
+  const entity = ref(id, namespace);
   const sources = ['character.' + namespace + '.' + id];
   const coverage = [];
   function certify(profile, scope, coverageId) {
     if (!Object.hasOwn(support, profile)) throw new Error(id + ': unknown support scope ' + profile);
     const { maxConstellation, mechanisms, ...fields } = support[profile];
-    const identity = ref(coverageId, revision, namespace);
+    const identity = ref(coverageId, namespace);
     coverage.push({ identity, entity, scope: { ...scope, maxConstellation }, ...fields, sources,
       mechanisms: mechanisms.map(({ rules = [], reason = fields.reason, ...entry }) => ({ ...entry, reason, ruleIds: rules.map(id => ref(id)) })) });
     return [identity];
@@ -74,9 +74,8 @@ export function assembleCharacter(metadata, curves, dataVersion) {
     const owned = new Set([...localFormulas.map(entry => entry.id), ...effects.map(entry => entry.identity.id)]);
     const relink = value => {
       if (!value || typeof value !== 'object') return;
-      if (value.namespace === 'builtin' && owned.has(value.id) && value.revision) {
+      if (value.namespace === 'builtin' && typeof value.id === 'string' && owned.has(value.id)) {
         value.namespace = namespace;
-        value.revision = revision;
       }
       Object.values(value).forEach(relink);
     };

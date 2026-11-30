@@ -5,7 +5,6 @@ export const calculationUnitSchema = quantityUnitSchema;
 export const definitionRefSchema = z.object({
   namespace: z.string().regex(/^(builtin|custom:[a-zA-Z0-9][a-zA-Z0-9._-]{0,159})$/),
   id: idSchema,
-  revision: idSchema,
 }).strict();
 export const calculationQuantityTypeSchema = z.object({ kind: z.literal('quantity'), unit: calculationUnitSchema, integer: z.boolean().optional() }).strict()
   .refine(type => !['count', 'milliseconds'].includes(type.unit) || type.integer !== false, '次数和毫秒必须为整数。');
@@ -27,9 +26,9 @@ export type DefinitionRef = z.infer<typeof definitionRefSchema>;
 export type ValueType = z.infer<typeof calculationValueTypeSchema>;
 export type Value = z.infer<typeof calculationValueSchema>;
 
-/** Identity and cache comparisons never resolve a missing revision to a newer one. */
+/** Identity and cache key for a structured definition reference. */
 export function definitionKey(reference: DefinitionRef): string {
-  return JSON.stringify([reference.namespace, reference.id, reference.revision]);
+  return JSON.stringify([reference.namespace, reference.id]);
 }
 
 export function valueMatchesType(value: Value, type: ValueType): boolean {

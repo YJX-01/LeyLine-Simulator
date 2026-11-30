@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -45,8 +44,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "nightoftheskysunveiling.static-elementalMastery",
-                "revision": "1"
+                "id": "nightoftheskysunveiling.static-elementalMastery"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -67,18 +65,15 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "nightoftheskysunveiling.moonlight-first",
-                "revision": "1"
+                "id": "nightoftheskysunveiling.moonlight-first"
               },
               {
                 "namespace": "builtin",
-                "id": "nightoftheskysunveiling.moonlight-full",
-                "revision": "1"
+                "id": "nightoftheskysunveiling.moonlight-full"
               },
               {
                 "namespace": "builtin",
-                "id": "nightoftheskysunveiling.moonlight-lunar",
-                "revision": "1"
+                "id": "nightoftheskysunveiling.moonlight-lunar"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

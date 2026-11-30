@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "celestialgift.static-energyRecharge",
-                "revision": "1"
+                "id": "celestialgift.static-energyRecharge"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,108 +62,87 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "celestialgift.light-anemo",
-                "revision": "1"
+                "id": "celestialgift.light-anemo"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-anemo",
-                "revision": "1"
+                "id": "celestialgift.hymn-owner-anemo"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-field-anemo",
-                "revision": "1"
+                "id": "celestialgift.hymn-field-anemo"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.light-geo",
-                "revision": "1"
+                "id": "celestialgift.light-geo"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-geo",
-                "revision": "1"
+                "id": "celestialgift.hymn-owner-geo"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-field-geo",
-                "revision": "1"
+                "id": "celestialgift.hymn-field-geo"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.light-electro",
-                "revision": "1"
+                "id": "celestialgift.light-electro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-electro",
-                "revision": "1"
+                "id": "celestialgift.hymn-owner-electro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-field-electro",
-                "revision": "1"
+                "id": "celestialgift.hymn-field-electro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.light-hydro",
-                "revision": "1"
+                "id": "celestialgift.light-hydro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-hydro",
-                "revision": "1"
+                "id": "celestialgift.hymn-owner-hydro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-field-hydro",
-                "revision": "1"
+                "id": "celestialgift.hymn-field-hydro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.light-pyro",
-                "revision": "1"
+                "id": "celestialgift.light-pyro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-pyro",
-                "revision": "1"
+                "id": "celestialgift.hymn-owner-pyro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-field-pyro",
-                "revision": "1"
+                "id": "celestialgift.hymn-field-pyro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.light-cryo",
-                "revision": "1"
+                "id": "celestialgift.light-cryo"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-cryo",
-                "revision": "1"
+                "id": "celestialgift.hymn-owner-cryo"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-field-cryo",
-                "revision": "1"
+                "id": "celestialgift.hymn-field-cryo"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.light-dendro",
-                "revision": "1"
+                "id": "celestialgift.light-dendro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-dendro",
-                "revision": "1"
+                "id": "celestialgift.hymn-owner-dendro"
               },
               {
                 "namespace": "builtin",
-                "id": "celestialgift.hymn-field-dendro",
-                "revision": "1"
+                "id": "celestialgift.hymn-field-dendro"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

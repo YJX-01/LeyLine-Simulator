@@ -52,7 +52,7 @@ export interface DamageResult {
   reaction?: {
     type: HitReactionType; family: 'amplifying' | 'additive'; trigger: 'record-owner' | null; element: Element;
     elementalMastery: number | null; bonus: number | null; coefficient: number | null; levelMultiplier: number | null;
-    multiplier: number | null; addedBaseDamage: number | null; rulesRevision: string | null; sources: ContentSource[];
+    multiplier: number | null; addedBaseDamage: number | null; sources: ContentSource[];
   };
   diagnostics: string[];
   issues: CalculationIssue[];

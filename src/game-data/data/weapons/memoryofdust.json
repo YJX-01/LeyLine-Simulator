@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "memoryofdust.shield-strength",
-            "revision": "1"
+            "id": "memoryofdust.shield-strength"
           },
           {
             "namespace": "builtin",
-            "id": "memoryofdust.stacked-attack",
-            "revision": "1"
+            "id": "memoryofdust.stacked-attack"
           },
           {
             "namespace": "builtin",
-            "id": "memoryofdust.shielded-attack",
-            "revision": "1"
+            "id": "memoryofdust.shielded-attack"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

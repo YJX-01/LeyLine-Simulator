@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "buffs": [
     {
       "id": "primordialjadecutter.hp-to-attack.attack",
@@ -283,13 +282,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "primordialjadecutter.hp-to-attack.attack",
-            "revision": "1"
+            "id": "primordialjadecutter.hp-to-attack.attack"
           },
           {
             "namespace": "builtin",
-            "id": "primordialjadecutter.static-hpPercent",
-            "revision": "1"
+            "id": "primordialjadecutter.static-hpPercent"
           }
         ],
         "reason": "已采用规则按精炼、作用域及明确适用事实求单次输出；触发次数和可执行性另查。"

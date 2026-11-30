@@ -221,10 +221,9 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "unavailable",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "whiteirongreatsword.healing",
-            "revision": "1"
+            "id": "whiteirongreatsword.healing"
           }
         ],
         "reason": "已支持按精炼和持有者生命值、治疗及受治疗加成查询一次已确认的回复。"

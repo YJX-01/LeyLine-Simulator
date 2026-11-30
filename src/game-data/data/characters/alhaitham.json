@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "alhaitham",
-  "revision": "3",
   "identity": {
     "name": "艾尔海森",
     "title": "诲韬诤言",

@@ -17,7 +17,7 @@ interface PreparedData { registry: string; character: StructuredCharacterDefinit
 const preparedImports = new WeakMap<PreparedCharacterImport, PreparedData>();
 const canonical = (value: unknown): string => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']'
   : value && typeof value === 'object' ? '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical((value as Record<string, unknown>)[key])).join(',') + '}' : JSON.stringify(value);
-const reference = (character: StructuredCharacterDefinition): DefinitionRef => ({ namespace: character.namespace, id: character.id, revision: character.revision });
+const reference = (character: StructuredCharacterDefinition): DefinitionRef => ({ namespace: character.namespace, id: character.id });
 type ImportResult = { ok: true; prepared: PreparedCharacterImport; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
 
 /** Prepare current JSON only. External evidence labels are declarations, never builtin authority. */

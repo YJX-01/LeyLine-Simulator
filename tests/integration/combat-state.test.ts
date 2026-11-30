@@ -18,7 +18,7 @@ function queryProject(timeMs = 1000): Project {
   const project = structuredClone(recorded);
   const actor = project.candidate.actors[0];
   project.timeline.push({ id: 'state-query', actor: actor.id, timeMs, order: 0, kind: 'damage',
-    definition: `${actor.id}-real-damage`, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu', revision: '3' }, hitId: 'xingqiu.skill.param1' }, crit: null, reaction: null } });
+    definition: `${actor.id}-real-damage`, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param1' }, crit: null, reaction: null } });
   project.combatStates = [{ id: 'hp-annotation', actor: actor.id, startMs: 1000, endMs: 2000, values: { hpRatio: 1, shielded: false } }];
   return project;
 }

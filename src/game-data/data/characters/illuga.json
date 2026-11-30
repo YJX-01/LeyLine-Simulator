@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "illuga",
-  "revision": "3",
   "identity": {
     "name": "叶洛亚",
     "title": "魇夜燃芯",

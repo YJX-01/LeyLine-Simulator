@@ -9,7 +9,7 @@ import { validateBoundFormula } from './binding-validation';
 
 /** Resolve every contributor against its own build, then rank separately inside each probability state. */
 export function evaluateBoundAggregate(program: CompiledCalculation, contextInput: unknown, input: unknown, options: AggregateEvaluationOptions & { attributeReader?: BoundAttributeReader } = {}): AggregateEvaluation {
-  const fallback = { namespace: 'builtin', id: 'runtime.bound-aggregate', revision: '1' };
+  const fallback = { namespace: 'builtin', id: 'runtime.bound-aggregate' };
   const structure = [contextInput, input].flatMap(value => inspectCalculationStructure(value));
   const parsed = boundAggregateRequestSchema.safeParse(structure.length ? undefined : input);
   const session = new CalculationSession(parsed.success ? parsed.data.definition : fallback), requiredInputs: RequiredInput[] = [];

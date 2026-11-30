@@ -15,17 +15,17 @@ export function createContentLinker({ schemas, collectCalculationRoots, library 
     entity.calculation.bundle.sources.forEach(source => sourceIds.add(source.id));
     roots.push(...entity.calculation.ruleIds);
     if (kind === 'character') {
-      if (entity.talents.some(talent => talent.heals?.length)) roots.push({ namespace: 'builtin', id: 'attribute.incomingHealingBonus', revision: '1' });
+      if (entity.talents.some(talent => talent.heals?.length)) roots.push({ namespace: 'builtin', id: 'attribute.incomingHealingBonus' });
       roots.push(...['shieldStrength', 'shieldAbsorption', 'shieldAbsorptionCap', 'shieldAbsorptionAdded', 'summonInitialHp', 'talentHealingChance',
         'paleHymnFromMoonsong', 'bondOfLifeFromHealing', 'directEnergyRestored', 'staminaRestored', 'chargedAttackSpeed', 'effectiveShieldAbsorption',
-        'actorEndureDelta', 'reaction.electro-charged.rangeBonus'].map(key => ({ namespace: 'builtin', id: 'attribute.' + key, revision: '1' })),
+        'actorEndureDelta', 'reaction.electro-charged.rangeBonus'].map(key => ({ namespace: 'builtin', id: 'attribute.' + key })),
         ...(entity.calculation.resonances ?? []).flatMap(rule => rule.ruleIds));
       roots.push(...entity.calculation.gleam?.ruleIds ?? []);
       for (const id of ['attribute.reaction.transformative.damageBonus','attribute.reaction.stellar-swirl.damageBonus','attribute.reaction.lunar.damageBonus',
         ...['physical','anemo','cryo','dendro','electro','geo','hydro','pyro'].map(element => 'target.resistance.' + element),
         'scene.autumn-platform.pyro','scene.autumn-platform.cryo',
-        ...['sprint','glide','swim','climb'].map(mode=>'attribute.staminaCostReduction.'+mode)]) roots.push({ namespace: 'builtin', id, revision: '1' });
-      if (entity.talents.some(t => t.cooldownParameter)) roots.push({ namespace: 'builtin', id: 'attribute.skillCooldownReduction', revision: '1' });
+        ...['sprint','glide','swim','climb'].map(mode=>'attribute.staminaCostReduction.'+mode)]) roots.push({ namespace: 'builtin', id });
+      if (entity.talents.some(t => t.cooldownParameter)) roots.push({ namespace: 'builtin', id: 'attribute.skillCooldownReduction' });
       roots.push(...Object.values(entity.attributes.outputs), ...entity.calculation.contextCoverageRefs,
         ...entity.passives.flatMap(passive => passive.ruleIds), ...entity.constellations.flatMap(constellation => constellation.ruleIds));
       for (const talent of entity.talents) {

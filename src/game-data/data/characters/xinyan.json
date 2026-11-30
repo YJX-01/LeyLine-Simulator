@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "xinyan",
-  "revision": "4",
   "identity": {
     "name": "辛焱",
     "title": "燥热旋律",

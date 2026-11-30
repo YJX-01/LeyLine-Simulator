@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "gaming",
-  "revision": "3",
   "identity": {
     "name": "嘉明",
     "title": "骏猊頕首",

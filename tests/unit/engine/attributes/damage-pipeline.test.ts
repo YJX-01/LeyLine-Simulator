@@ -12,7 +12,7 @@ import { talentBonus } from '../../../../src/web/src/domain/character-info';
 // Hilichurl resistances: pinned KQM resources/compendiums/enemy-resistances.md.
 const hilichurl: Enemy = { level: 90, resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'], defenseReduction: 0, defenseIgnore: 0 };
 async function setting(id: string, weapon = 'harbingerofdawn'): Promise<Build> {
-  return { schemaVersion: '0.3.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon),
+  return { schemaVersion: '0.4.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon),
     sets: [], artifacts: [], artifactMain: await getArtifactMain(), level: 90, ascension: 6, constellation: 0,
     talents: { normal: 1, skill: 9, burst: 9 }, weaponLevel: 90, weaponAscension: 6, refinement: 1 };
 }
@@ -72,7 +72,7 @@ describe('shared damage formula with source-derived calculation settings', () =>
 
   it('only consumes HP-gated Harbinger crit rate when the chosen crit mode needs it', async () => {
     const build = await setting('jean');
-    const request = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'jean', revision: '4' }, hitId: 'jean.skill.param1' }, crit: 'noncritical' as const, reaction: 'none' as const };
+    const request = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'jean' }, hitId: 'jean.skill.param1' }, crit: 'noncritical' as const, reaction: 'none' as const };
     const expectedBase = (18.62 * 8.739 + 76.4582 + 38.7413 * 7.346 + 116.7) * 4.964;
     const noncritical = evaluateDamage(build, request, hilichurl);
     expect(noncritical.panel.status).toBe('partial');
@@ -97,7 +97,7 @@ describe('shared damage formula with source-derived calculation settings', () =>
 
   it('reuses category modifiers without treating unrelated elemental bonuses as unsupported', async () => {
     const build = await setting('jean', 'festeringdesire');
-    const result = evaluateDamage(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'jean', revision: '4' }, hitId: 'jean.skill.param1' }, crit: 'expected', reaction: 'none' }, hilichurl);
+    const result = evaluateDamage(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'jean' }, hitId: 'jean.skill.param1' }, crit: 'expected', reaction: 'none' }, hilichurl);
     const attack = 18.62 * 8.739 + 76.4582 + 42.401 * 8.349 + 155.6;
     expect(result.status).toBe('complete');
     expect(result.value).toBeCloseTo(attack * 4.964 * 1.16 * (1 + 0.11 * 0.5) * 0.5 * 0.9, 8);
@@ -105,7 +105,7 @@ describe('shared damage formula with source-derived calculation settings', () =>
 
   it('keeps structural errors global and unsupported constellations explicit', async () => {
     const build = await setting('jean');
-    const request = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'jean', revision: '4' }, hitId: 'jean.skill.param1' }, crit: 'noncritical' as const, reaction: 'none' as const };
+    const request = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'jean' }, hitId: 'jean.skill.param1' }, crit: 'noncritical' as const, reaction: 'none' as const };
     expect(evaluateDamage({ ...build, level: 19, ascension: 1 }, request, hilichurl).status).toBe('invalid');
     const c5 = evaluateDamage({ ...build, constellation: 5 }, { ...request, facts: [{ subject: { kind: 'event' },
       values: { 'jean.galeBladeHeld': { value: { kind: 'boolean', value: false }, provenance: 'explicit', sourceRefs: [] } } },

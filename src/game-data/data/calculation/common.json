@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "0.3.0",
-  "runtimeVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
+  "runtimeVersion": "0.4.0",
   "requiredFeatures": [
     "fixed-templates-v1",
     "formula-call-v1",
@@ -80,11 +80,10 @@
   ],
   "formulas": [
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "attack-counted-damage-base",
-        "revision": "1"
+        "id": "attack-counted-damage-base"
       },
       "template": {
         "id": "scaled-damage",
@@ -104,11 +103,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "attack-damage-base",
-        "revision": "1"
+        "id": "attack-damage-base"
       },
       "template": {
         "id": "scaled-damage",
@@ -127,11 +125,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "attack-panel-base",
-        "revision": "1"
+        "id": "attack-panel-base"
       },
       "template": {
         "id": "panel-base",
@@ -143,18 +140,16 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "crit-selected",
-        "revision": "1"
+        "id": "crit-selected"
       },
       "template": {
         "id": "crit-selected",
         "calculation": {
           "namespace": "builtin",
-          "id": "crit",
-          "revision": "1"
+          "id": "crit"
         },
         "revision": "1"
       },
@@ -163,11 +158,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "crit",
-        "revision": "1"
+        "id": "crit"
       },
       "template": {
         "id": "crit",
@@ -178,11 +172,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "damage-sum-2",
-        "revision": "1"
+        "id": "damage-sum-2"
       },
       "template": {
         "id": "damage-sum",
@@ -194,11 +187,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "damage-sum-3",
-        "revision": "1"
+        "id": "damage-sum-3"
       },
       "template": {
         "id": "damage-sum",
@@ -210,11 +202,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "damage-sum-4",
-        "revision": "1"
+        "id": "damage-sum-4"
       },
       "template": {
         "id": "damage-sum",
@@ -226,11 +217,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "damage-sum-5",
-        "revision": "1"
+        "id": "damage-sum-5"
       },
       "template": {
         "id": "damage-sum",
@@ -242,11 +232,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "damage-sum-6",
-        "revision": "1"
+        "id": "damage-sum-6"
       },
       "template": {
         "id": "damage-sum",
@@ -258,11 +247,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "damage-sum-7",
-        "revision": "1"
+        "id": "damage-sum-7"
       },
       "template": {
         "id": "damage-sum",
@@ -274,11 +262,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "damage-sum-8",
-        "revision": "1"
+        "id": "damage-sum-8"
       },
       "template": {
         "id": "damage-sum",
@@ -290,11 +277,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "damage-sum-9",
-        "revision": "1"
+        "id": "damage-sum-9"
       },
       "template": {
         "id": "damage-sum",
@@ -306,11 +292,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "defense-counted-damage-base",
-        "revision": "1"
+        "id": "defense-counted-damage-base"
       },
       "template": {
         "id": "scaled-damage",
@@ -330,11 +315,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "defense-damage-base",
-        "revision": "1"
+        "id": "defense-damage-base"
       },
       "template": {
         "id": "scaled-damage",
@@ -353,11 +337,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "defense-panel-base",
-        "revision": "1"
+        "id": "defense-panel-base"
       },
       "template": {
         "id": "panel-base",
@@ -369,11 +352,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "defense",
-        "revision": "1"
+        "id": "defense"
       },
       "template": {
         "id": "defense",
@@ -384,11 +366,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "elementalMastery-counted-damage-base",
-        "revision": "1"
+        "id": "elementalMastery-counted-damage-base"
       },
       "template": {
         "id": "scaled-damage",
@@ -408,11 +389,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "elementalMastery-damage-base",
-        "revision": "1"
+        "id": "elementalMastery-damage-base"
       },
       "template": {
         "id": "scaled-damage",
@@ -431,11 +411,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "hp-counted-damage-base",
-        "revision": "1"
+        "id": "hp-counted-damage-base"
       },
       "template": {
         "id": "scaled-damage",
@@ -455,11 +434,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "hp-damage-base",
-        "revision": "1"
+        "id": "hp-damage-base"
       },
       "template": {
         "id": "scaled-damage",
@@ -478,11 +456,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "hp-panel-base",
-        "revision": "1"
+        "id": "hp-panel-base"
       },
       "template": {
         "id": "panel-base",
@@ -494,11 +471,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "ordinary-bonus",
-        "revision": "1"
+        "id": "ordinary-bonus"
       },
       "template": {
         "id": "ordinary-bonus",
@@ -509,11 +485,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "ordinary-hit",
-        "revision": "1"
+        "id": "ordinary-hit"
       },
       "template": {
         "id": "ordinary-hit",
@@ -525,11 +500,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "resistance",
-        "revision": "1"
+        "id": "resistance"
       },
       "template": {
         "id": "resistance",
@@ -540,11 +514,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "stamina.discounted-cost",
-        "revision": "1"
+        "id": "stamina.discounted-cost"
       },
       "template": {
         "id": "discounted-stamina-cost",
@@ -555,11 +528,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "binding.milliseconds",
-        "revision": "1"
+        "id": "binding.milliseconds"
       },
       "template": {
         "id": "read-milliseconds",
@@ -570,11 +542,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "condition.all",
-        "revision": "1"
+        "id": "condition.all"
       },
       "template": {
         "id": "condition-group",
@@ -588,11 +559,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "condition.any",
-        "revision": "1"
+        "id": "condition.any"
       },
       "template": {
         "id": "condition-group",
@@ -606,11 +576,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "product.hp",
-        "revision": "1"
+        "id": "product.hp"
       },
       "template": {
         "id": "stat-product",
@@ -622,11 +591,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "product.count",
-        "revision": "1"
+        "id": "product.count"
       },
       "template": {
         "id": "stat-product",
@@ -638,11 +606,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "product.attack",
-        "revision": "1"
+        "id": "product.attack"
       },
       "template": {
         "id": "stat-product",
@@ -654,11 +621,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "product.scalar",
-        "revision": "1"
+        "id": "product.scalar"
       },
       "template": {
         "id": "stat-product",
@@ -670,11 +636,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "hp.above50",
-        "revision": "1"
+        "id": "hp.above50"
       },
       "template": {
         "id": "quantity-condition",
@@ -690,11 +655,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "hp.above70",
-        "revision": "1"
+        "id": "hp.above70"
       },
       "template": {
         "id": "quantity-condition",
@@ -710,11 +674,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "bond.above-zero",
-        "revision": "1"
+        "id": "bond.above-zero"
       },
       "template": {
         "id": "quantity-condition",
@@ -730,11 +693,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "bond.at-least-one",
-        "revision": "1"
+        "id": "bond.at-least-one"
       },
       "template": {
         "id": "quantity-condition",
@@ -750,11 +712,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "constellation.one",
-        "revision": "1"
+        "id": "constellation.one"
       },
       "template": {
         "id": "quantity-condition",
@@ -770,11 +731,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "product.damage",
-        "revision": "1"
+        "id": "product.damage"
       },
       "template": {
         "id": "stat-product",
@@ -788,10 +748,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "element.unconverted",
-        "revision": "1"
+        "id": "element.unconverted"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "enum-condition",
         "input": "mode",
@@ -812,10 +771,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "condition.not",
-        "revision": "1"
+        "id": "condition.not"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "condition-group",
         "terms": 1,
@@ -830,10 +788,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "rank.at-least-1",
-        "revision": "1"
+        "id": "rank.at-least-1"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "quantity-condition",
         "revision": "1",
@@ -850,10 +807,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "rank.at-least-2",
-        "revision": "1"
+        "id": "rank.at-least-2"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "quantity-condition",
         "revision": "1",
@@ -870,10 +826,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "rank.at-least-3",
-        "revision": "1"
+        "id": "rank.at-least-3"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "quantity-condition",
         "revision": "1",
@@ -890,10 +845,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "rank.at-least-4",
-        "revision": "1"
+        "id": "rank.at-least-4"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "quantity-condition",
         "revision": "1",
@@ -910,10 +864,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "rank.at-least-5",
-        "revision": "1"
+        "id": "rank.at-least-5"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "quantity-condition",
         "revision": "1",
@@ -930,10 +883,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "rank.at-least-6",
-        "revision": "1"
+        "id": "rank.at-least-6"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "quantity-condition",
         "revision": "1",
@@ -948,11 +900,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "capped.attack",
-        "revision": "1"
+        "id": "capped.attack"
       },
       "sources": [
         "kqm.ordinary"
@@ -966,11 +917,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "capped.energy-bonus",
-        "revision": "1"
+        "id": "capped.energy-bonus"
       },
       "sources": [
         "kqm.ordinary"
@@ -984,11 +934,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "capped.hp-thousand",
-        "revision": "1"
+        "id": "capped.hp-thousand"
       },
       "sources": [
         "kqm.ordinary"
@@ -1002,11 +951,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "nearby.one",
-        "revision": "1"
+        "id": "nearby.one"
       },
       "sources": [
         "kqm.ordinary"
@@ -1021,11 +969,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "nearby.two",
-        "revision": "1"
+        "id": "nearby.two"
       },
       "sources": [
         "kqm.ordinary"
@@ -1040,11 +987,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "energy.zero",
-        "revision": "1"
+        "id": "energy.zero"
       },
       "sources": [
         "kqm.ordinary"
@@ -1059,11 +1005,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "id": "hp.below50",
-        "namespace": "builtin",
-        "revision": "1"
+        "namespace": "builtin"
       },
       "template": {
         "id": "quantity-condition",
@@ -1079,11 +1024,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "id": "hp.below70",
-        "namespace": "builtin",
-        "revision": "1"
+        "namespace": "builtin"
       },
       "template": {
         "id": "quantity-condition",
@@ -1099,11 +1043,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "id": "hp.at-least50",
-        "namespace": "builtin",
-        "revision": "1"
+        "namespace": "builtin"
       },
       "template": {
         "id": "quantity-condition",
@@ -1119,11 +1062,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "energy.full",
-        "revision": "1"
+        "id": "energy.full"
       },
       "sources": [
         "kqm.ordinary"
@@ -1134,11 +1076,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "capped.party-bonus",
-        "revision": "1"
+        "id": "capped.party-bonus"
       },
       "sources": [
         "kqm.ordinary"
@@ -1152,11 +1093,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "capped.attack-hundred",
-        "revision": "1"
+        "id": "capped.attack-hundred"
       },
       "sources": [
         "kqm.ordinary"
@@ -1170,11 +1110,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "capped.defense-hundred",
-        "revision": "1"
+        "id": "capped.defense-hundred"
       },
       "sources": [
         "kqm.ordinary"
@@ -1188,11 +1127,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "capped.elementalMastery-hundred",
-        "revision": "1"
+        "id": "capped.elementalMastery-hundred"
       },
       "sources": [
         "kqm.ordinary"
@@ -1206,11 +1144,10 @@
       }
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "hp.at-most50",
-        "revision": "1"
+        "id": "hp.at-most50"
       },
       "template": {
         "id": "quantity-condition",
@@ -1228,10 +1165,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "scene.autumn-platform.pyro",
-        "revision": "1"
+        "id": "scene.autumn-platform.pyro"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "enum-condition",
         "input": "mode",
@@ -1250,10 +1186,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "scene.autumn-platform.cryo",
-        "revision": "1"
+        "id": "scene.autumn-platform.cryo"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "enum-condition",
         "input": "mode",
@@ -1272,10 +1207,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "shield.hp-base",
-        "revision": "1"
+        "id": "shield.hp-base"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "shield-absorption",
         "revision": "1",
@@ -1288,10 +1222,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "shield.attack-base",
-        "revision": "1"
+        "id": "shield.attack-base"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "shield-absorption",
         "revision": "1",
@@ -1304,10 +1237,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "shield.defense-base",
-        "revision": "1"
+        "id": "shield.defense-base"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "shield-absorption",
         "revision": "1",
@@ -1320,10 +1252,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "shield.elemental-mastery-base",
-        "revision": "1"
+        "id": "shield.elemental-mastery-base"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "shield-absorption",
         "revision": "1",
@@ -1336,10 +1267,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "shield.hp-scale",
-        "revision": "1"
+        "id": "shield.hp-scale"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "stat-product",
         "revision": "1",
@@ -1350,11 +1280,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "healing.max-hp",
-        "revision": "1"
+        "id": "healing.max-hp"
       },
       "template": {
         "id": "healing-amount",
@@ -1365,11 +1294,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "healing.attack",
-        "revision": "1"
+        "id": "healing.attack"
       },
       "template": {
         "id": "healing-amount",
@@ -1383,10 +1311,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "movement.day-start",
-        "revision": "1"
+        "id": "movement.day-start"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "quantity-condition",
         "input": "minutes",
@@ -1403,10 +1330,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "movement.day-end",
-        "revision": "1"
+        "id": "movement.day-end"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "quantity-condition",
         "input": "minutes",
@@ -1423,10 +1349,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "movement.swift-stride-scene",
-        "revision": "1"
+        "id": "movement.swift-stride-scene"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "enum-condition",
         "input": "scene",
@@ -1447,10 +1372,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "movement.gliding",
-        "revision": "1"
+        "id": "movement.gliding"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "enum-condition",
         "input": "mode",
@@ -1469,10 +1393,9 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "movement.underwater-sprint",
-        "revision": "1"
+        "id": "movement.underwater-sprint"
       },
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "template": {
         "id": "enum-condition",
         "input": "mode",
@@ -1489,11 +1412,10 @@
       ]
     },
     {
-      "schemaVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
       "identity": {
         "namespace": "builtin",
-        "id": "skill.cooldown-positive",
-        "revision": "1"
+        "id": "skill.cooldown-positive"
       },
       "template": {
         "id": "quantity-condition",
@@ -1513,8 +1435,7 @@
       "kind": "integer",
       "identity": {
         "namespace": "builtin",
-        "id": "escoffier.pairing-resistance",
-        "revision": "1"
+        "id": "escoffier.pairing-resistance"
       },
       "start": 0,
       "valueType": {
@@ -1557,8 +1478,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.whiteHp",
-        "revision": "1"
+        "id": "attribute.whiteHp"
       },
       "type": {
         "kind": "quantity",
@@ -1577,8 +1497,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.flatHp",
-        "revision": "1"
+        "id": "attribute.flatHp"
       },
       "type": {
         "kind": "quantity",
@@ -1597,8 +1516,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.hp",
-        "revision": "1"
+        "id": "attribute.hp"
       },
       "type": {
         "kind": "quantity",
@@ -1609,8 +1527,7 @@
         "kind": "formula",
         "formula": {
           "namespace": "builtin",
-          "id": "hp-panel-base",
-          "revision": "1"
+          "id": "hp-panel-base"
         },
         "inputs": {
           "white": {
@@ -1620,8 +1537,7 @@
             },
             "key": {
               "namespace": "builtin",
-              "id": "attribute.whiteHp",
-              "revision": "1"
+              "id": "attribute.whiteHp"
             },
             "at": {
               "kind": "current",
@@ -1635,8 +1551,7 @@
             },
             "key": {
               "namespace": "builtin",
-              "id": "attribute.hpPercent",
-              "revision": "1"
+              "id": "attribute.hpPercent"
             },
             "at": {
               "kind": "current",
@@ -1650,8 +1565,7 @@
             },
             "key": {
               "namespace": "builtin",
-              "id": "attribute.flatHp",
-              "revision": "1"
+              "id": "attribute.flatHp"
             },
             "at": {
               "kind": "current",
@@ -1669,8 +1583,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.hpPercent",
-        "revision": "1"
+        "id": "attribute.hpPercent"
       },
       "type": {
         "kind": "quantity",
@@ -1689,8 +1602,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.whiteAttack",
-        "revision": "1"
+        "id": "attribute.whiteAttack"
       },
       "type": {
         "kind": "quantity",
@@ -1709,8 +1621,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.flatAttack",
-        "revision": "1"
+        "id": "attribute.flatAttack"
       },
       "type": {
         "kind": "quantity",
@@ -1729,8 +1640,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.attack",
-        "revision": "1"
+        "id": "attribute.attack"
       },
       "type": {
         "kind": "quantity",
@@ -1741,8 +1651,7 @@
         "kind": "formula",
         "formula": {
           "namespace": "builtin",
-          "id": "attack-panel-base",
-          "revision": "1"
+          "id": "attack-panel-base"
         },
         "inputs": {
           "white": {
@@ -1752,8 +1661,7 @@
             },
             "key": {
               "namespace": "builtin",
-              "id": "attribute.whiteAttack",
-              "revision": "1"
+              "id": "attribute.whiteAttack"
             },
             "at": {
               "kind": "current",
@@ -1767,8 +1675,7 @@
             },
             "key": {
               "namespace": "builtin",
-              "id": "attribute.attackPercent",
-              "revision": "1"
+              "id": "attribute.attackPercent"
             },
             "at": {
               "kind": "current",
@@ -1782,8 +1689,7 @@
             },
             "key": {
               "namespace": "builtin",
-              "id": "attribute.flatAttack",
-              "revision": "1"
+              "id": "attribute.flatAttack"
             },
             "at": {
               "kind": "current",
@@ -1801,8 +1707,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.attackPercent",
-        "revision": "1"
+        "id": "attribute.attackPercent"
       },
       "type": {
         "kind": "quantity",
@@ -1821,8 +1726,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.whiteDefense",
-        "revision": "1"
+        "id": "attribute.whiteDefense"
       },
       "type": {
         "kind": "quantity",
@@ -1841,8 +1745,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.flatDefense",
-        "revision": "1"
+        "id": "attribute.flatDefense"
       },
       "type": {
         "kind": "quantity",
@@ -1861,8 +1764,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.defense",
-        "revision": "1"
+        "id": "attribute.defense"
       },
       "type": {
         "kind": "quantity",
@@ -1873,8 +1775,7 @@
         "kind": "formula",
         "formula": {
           "namespace": "builtin",
-          "id": "defense-panel-base",
-          "revision": "1"
+          "id": "defense-panel-base"
         },
         "inputs": {
           "white": {
@@ -1884,8 +1785,7 @@
             },
             "key": {
               "namespace": "builtin",
-              "id": "attribute.whiteDefense",
-              "revision": "1"
+              "id": "attribute.whiteDefense"
             },
             "at": {
               "kind": "current",
@@ -1899,8 +1799,7 @@
             },
             "key": {
               "namespace": "builtin",
-              "id": "attribute.defensePercent",
-              "revision": "1"
+              "id": "attribute.defensePercent"
             },
             "at": {
               "kind": "current",
@@ -1914,8 +1813,7 @@
             },
             "key": {
               "namespace": "builtin",
-              "id": "attribute.flatDefense",
-              "revision": "1"
+              "id": "attribute.flatDefense"
             },
             "at": {
               "kind": "current",
@@ -1933,8 +1831,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.defensePercent",
-        "revision": "1"
+        "id": "attribute.defensePercent"
       },
       "type": {
         "kind": "quantity",
@@ -1953,8 +1850,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.critRate",
-        "revision": "1"
+        "id": "attribute.critRate"
       },
       "type": {
         "kind": "quantity",
@@ -1973,8 +1869,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.critDamage",
-        "revision": "1"
+        "id": "attribute.critDamage"
       },
       "type": {
         "kind": "quantity",
@@ -1993,8 +1888,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.energyRecharge",
-        "revision": "1"
+        "id": "attribute.energyRecharge"
       },
       "type": {
         "kind": "quantity",
@@ -2013,8 +1907,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.elementalMastery",
-        "revision": "1"
+        "id": "attribute.elementalMastery"
       },
       "type": {
         "kind": "quantity",
@@ -2033,8 +1926,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.physicalBonus",
-        "revision": "1"
+        "id": "attribute.physicalBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2053,8 +1945,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.anemoBonus",
-        "revision": "1"
+        "id": "attribute.anemoBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2073,8 +1964,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.geoBonus",
-        "revision": "1"
+        "id": "attribute.geoBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2093,8 +1983,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.electroBonus",
-        "revision": "1"
+        "id": "attribute.electroBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2113,8 +2002,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.hydroBonus",
-        "revision": "1"
+        "id": "attribute.hydroBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2133,8 +2021,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.pyroBonus",
-        "revision": "1"
+        "id": "attribute.pyroBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2153,8 +2040,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.cryoBonus",
-        "revision": "1"
+        "id": "attribute.cryoBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2173,8 +2059,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.dendroBonus",
-        "revision": "1"
+        "id": "attribute.dendroBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2193,8 +2078,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.healingBonus",
-        "revision": "1"
+        "id": "attribute.healingBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2213,8 +2097,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.damageBonus",
-        "revision": "1"
+        "id": "attribute.damageBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2237,8 +2120,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.baseDamageBonus",
-        "revision": "1"
+        "id": "attribute.baseDamageBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2261,8 +2143,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.level",
-        "revision": "1"
+        "id": "attribute.level"
       },
       "type": {
         "kind": "quantity",
@@ -2281,8 +2162,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.defenseIgnore",
-        "revision": "1"
+        "id": "attribute.defenseIgnore"
       },
       "type": {
         "kind": "quantity",
@@ -2301,8 +2181,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.level",
-        "revision": "1"
+        "id": "target.level"
       },
       "type": {
         "kind": "quantity",
@@ -2321,8 +2200,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.defenseReduction",
-        "revision": "1"
+        "id": "target.defenseReduction"
       },
       "type": {
         "kind": "quantity",
@@ -2341,8 +2219,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.ordinaryDamageReduction",
-        "revision": "1"
+        "id": "target.ordinaryDamageReduction"
       },
       "type": {
         "kind": "quantity",
@@ -2361,8 +2238,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.resistance.physical",
-        "revision": "1"
+        "id": "target.resistance.physical"
       },
       "type": {
         "kind": "quantity",
@@ -2381,8 +2257,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.resistance.anemo",
-        "revision": "1"
+        "id": "target.resistance.anemo"
       },
       "type": {
         "kind": "quantity",
@@ -2401,8 +2276,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.resistance.geo",
-        "revision": "1"
+        "id": "target.resistance.geo"
       },
       "type": {
         "kind": "quantity",
@@ -2421,8 +2295,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.resistance.electro",
-        "revision": "1"
+        "id": "target.resistance.electro"
       },
       "type": {
         "kind": "quantity",
@@ -2441,8 +2314,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.resistance.hydro",
-        "revision": "1"
+        "id": "target.resistance.hydro"
       },
       "type": {
         "kind": "quantity",
@@ -2461,8 +2333,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.resistance.pyro",
-        "revision": "1"
+        "id": "target.resistance.pyro"
       },
       "type": {
         "kind": "quantity",
@@ -2481,8 +2352,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.resistance.cryo",
-        "revision": "1"
+        "id": "target.resistance.cryo"
       },
       "type": {
         "kind": "quantity",
@@ -2501,8 +2371,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.resistance.dendro",
-        "revision": "1"
+        "id": "target.resistance.dendro"
       },
       "type": {
         "kind": "quantity",
@@ -2521,8 +2390,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.baseMultiplier",
-        "revision": "1"
+        "id": "attribute.baseMultiplier"
       },
       "type": {
         "kind": "quantity",
@@ -2545,8 +2413,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.elevationFactor",
-        "revision": "1"
+        "id": "attribute.elevationFactor"
       },
       "type": {
         "kind": "quantity",
@@ -2569,8 +2436,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.amplifyingReactionBonus",
-        "revision": "1"
+        "id": "attribute.amplifyingReactionBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2589,8 +2455,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.additiveReactionBonus",
-        "revision": "1"
+        "id": "attribute.additiveReactionBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2609,8 +2474,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.incomingHealingBonus",
-        "revision": "1"
+        "id": "attribute.incomingHealingBonus"
       },
       "type": {
         "kind": "quantity",
@@ -2633,8 +2497,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.shieldStrength",
-        "revision": "1"
+        "id": "attribute.shieldStrength"
       },
       "type": {
         "kind": "quantity",
@@ -2657,8 +2520,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.shieldAbsorption",
-        "revision": "1"
+        "id": "attribute.shieldAbsorption"
       },
       "type": {
         "kind": "quantity",
@@ -2681,8 +2543,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.shieldAbsorptionCap",
-        "revision": "1"
+        "id": "attribute.shieldAbsorptionCap"
       },
       "type": {
         "kind": "quantity",
@@ -2705,8 +2566,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.summonInitialHp",
-        "revision": "1"
+        "id": "attribute.summonInitialHp"
       },
       "type": {
         "kind": "quantity",
@@ -2729,8 +2589,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.talentHealingChance",
-        "revision": "1"
+        "id": "attribute.talentHealingChance"
       },
       "type": {
         "kind": "quantity",
@@ -2753,8 +2612,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.paleHymnFromMoonsong",
-        "revision": "1"
+        "id": "attribute.paleHymnFromMoonsong"
       },
       "type": {
         "kind": "quantity",
@@ -2777,8 +2635,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.bondOfLifeFromHealing",
-        "revision": "1"
+        "id": "attribute.bondOfLifeFromHealing"
       },
       "type": {
         "kind": "quantity",
@@ -2801,8 +2658,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.equipmentBaseHealingTick",
-        "revision": "1"
+        "id": "attribute.equipmentBaseHealingTick"
       },
       "type": {
         "kind": "quantity",
@@ -2825,8 +2681,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.equipmentBaseHealingTotal",
-        "revision": "1"
+        "id": "attribute.equipmentBaseHealingTotal"
       },
       "type": {
         "kind": "quantity",
@@ -2849,8 +2704,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.equipmentHealing",
-        "revision": "1"
+        "id": "attribute.equipmentHealing"
       },
       "type": {
         "kind": "quantity",
@@ -2873,8 +2727,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.staminaRestored",
-        "revision": "1"
+        "id": "attribute.staminaRestored"
       },
       "type": {
         "kind": "quantity",
@@ -2897,8 +2750,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.directEnergyRestored",
-        "revision": "1"
+        "id": "attribute.directEnergyRestored"
       },
       "type": {
         "kind": "quantity",
@@ -2921,8 +2773,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.directEnergyChange",
-        "revision": "1"
+        "id": "attribute.directEnergyChange"
       },
       "type": {
         "kind": "quantity",
@@ -2945,8 +2796,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.chargedAttackSpeed",
-        "revision": "1"
+        "id": "attribute.chargedAttackSpeed"
       },
       "type": {
         "kind": "quantity",
@@ -2969,8 +2819,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.aimChargeTimeReductionRatio",
-        "revision": "1"
+        "id": "attribute.aimChargeTimeReductionRatio"
       },
       "type": {
         "kind": "quantity",
@@ -2993,8 +2842,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.aimChargeTimeReductionMs",
-        "revision": "1"
+        "id": "attribute.aimChargeTimeReductionMs"
       },
       "type": {
         "kind": "quantity",
@@ -3017,8 +2865,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.aimChargeInstant",
-        "revision": "1"
+        "id": "attribute.aimChargeInstant"
       },
       "type": {
         "kind": "quantity",
@@ -3041,8 +2888,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.aimChargeTimeReductionPerEnergy",
-        "revision": "1"
+        "id": "attribute.aimChargeTimeReductionPerEnergy"
       },
       "type": {
         "kind": "quantity",
@@ -3065,8 +2911,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.effectiveShieldAbsorption",
-        "revision": "1"
+        "id": "attribute.effectiveShieldAbsorption"
       },
       "type": {
         "kind": "quantity",
@@ -3089,8 +2934,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.shieldAbsorptionAdded",
-        "revision": "1"
+        "id": "attribute.shieldAbsorptionAdded"
       },
       "type": {
         "kind": "quantity",
@@ -3113,8 +2957,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.incomingDamageReduction",
-        "revision": "1"
+        "id": "attribute.incomingDamageReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3137,8 +2980,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.fallDamageReduction",
-        "revision": "1"
+        "id": "attribute.fallDamageReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3161,8 +3003,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.attackRangeBonus",
-        "revision": "1"
+        "id": "attribute.attackRangeBonus"
       },
       "type": {
         "kind": "quantity",
@@ -3185,8 +3026,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.impactRangeBonus",
-        "revision": "1"
+        "id": "attribute.impactRangeBonus"
       },
       "type": {
         "kind": "quantity",
@@ -3209,8 +3049,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.flameReachBonus",
-        "revision": "1"
+        "id": "attribute.flameReachBonus"
       },
       "type": {
         "kind": "quantity",
@@ -3233,8 +3072,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.reaction.electro-charged.rangeBonus",
-        "revision": "1"
+        "id": "attribute.reaction.electro-charged.rangeBonus"
       },
       "type": {
         "kind": "quantity",
@@ -3257,8 +3095,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.actorEndureDelta",
-        "revision": "1"
+        "id": "attribute.actorEndureDelta"
       },
       "type": {
         "kind": "quantity",
@@ -3281,8 +3118,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.incomingPoiseDamageMultiplier",
-        "revision": "1"
+        "id": "attribute.incomingPoiseDamageMultiplier"
       },
       "type": {
         "kind": "quantity",
@@ -3305,8 +3141,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.energyCapacity",
-        "revision": "1"
+        "id": "attribute.energyCapacity"
       },
       "type": {
         "kind": "quantity",
@@ -3325,8 +3160,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.movementSpeed",
-        "revision": "1"
+        "id": "attribute.movementSpeed"
       },
       "type": {
         "kind": "quantity",
@@ -3349,8 +3183,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.glideSpeed",
-        "revision": "1"
+        "id": "attribute.glideSpeed"
       },
       "type": {
         "kind": "quantity",
@@ -3373,8 +3206,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.normalAttackSpeed",
-        "revision": "1"
+        "id": "attribute.normalAttackSpeed"
       },
       "type": {
         "kind": "quantity",
@@ -3397,8 +3229,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.skillCooldownReduction",
-        "revision": "1"
+        "id": "attribute.skillCooldownReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3421,8 +3252,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.elementalSkillCooldownReduction",
-        "revision": "1"
+        "id": "attribute.elementalSkillCooldownReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3445,8 +3275,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.elementalSkillCooldownReductionMs",
-        "revision": "1"
+        "id": "attribute.elementalSkillCooldownReductionMs"
       },
       "type": {
         "kind": "quantity",
@@ -3472,8 +3301,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.elementalBurstCooldownReductionMs",
-        "revision": "1"
+        "id": "attribute.elementalBurstCooldownReductionMs"
       },
       "type": {
         "kind": "quantity",
@@ -3499,8 +3327,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.currentCastSkillCooldownReduction",
-        "revision": "1"
+        "id": "attribute.currentCastSkillCooldownReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3523,8 +3350,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.currentCastBurstCooldownReduction",
-        "revision": "1"
+        "id": "attribute.currentCastBurstCooldownReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3547,8 +3373,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.currentCastSkillCooldownReductionMs",
-        "revision": "1"
+        "id": "attribute.currentCastSkillCooldownReductionMs"
       },
       "type": {
         "kind": "quantity",
@@ -3574,35 +3399,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.passionOverloadCooldownAfterPassivesMs",
-        "revision": "1"
-      },
-      "type": {
-        "kind": "quantity",
-        "unit": "milliseconds"
-      },
-      "scope": "actor",
-      "base": {
-        "kind": "constant",
-        "value": {
-          "kind": "quantity",
-          "unit": "milliseconds",
-          "value": 0
-        }
-      },
-      "combine": "replace",
-      "bounds": {
-        "min": 0
-      },
-      "sources": [
-        "content.current-talent-values"
-      ]
-    },
-    {
-      "identity": {
-        "namespace": "builtin",
-        "id": "attribute.northernSpearArrayBaseCooldownOverrideMs",
-        "revision": "1"
+        "id": "attribute.passionOverloadCooldownAfterPassivesMs"
       },
       "type": {
         "kind": "quantity",
@@ -3628,8 +3425,33 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.forwardGrappleCooldownReduction",
-        "revision": "1"
+        "id": "attribute.northernSpearArrayBaseCooldownOverrideMs"
+      },
+      "type": {
+        "kind": "quantity",
+        "unit": "milliseconds"
+      },
+      "scope": "actor",
+      "base": {
+        "kind": "constant",
+        "value": {
+          "kind": "quantity",
+          "unit": "milliseconds",
+          "value": 0
+        }
+      },
+      "combine": "replace",
+      "bounds": {
+        "min": 0
+      },
+      "sources": [
+        "content.current-talent-values"
+      ]
+    },
+    {
+      "identity": {
+        "namespace": "builtin",
+        "id": "attribute.forwardGrappleCooldownReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3652,8 +3474,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.spiritEnvoyFormCooldownReduction",
-        "revision": "1"
+        "id": "attribute.spiritEnvoyFormCooldownReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3676,8 +3497,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.xenochromaticFontemerAbilityCooldownReduction",
-        "revision": "1"
+        "id": "attribute.xenochromaticFontemerAbilityCooldownReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3700,8 +3520,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.nightsoulTransmissionCooldownReduction",
-        "revision": "1"
+        "id": "attribute.nightsoulTransmissionCooldownReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3724,8 +3543,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.staminaCostReduction",
-        "revision": "1"
+        "id": "attribute.staminaCostReduction"
       },
       "type": {
         "kind": "quantity",
@@ -3748,8 +3566,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.resistance.physical",
-        "revision": "1"
+        "id": "attribute.resistance.physical"
       },
       "type": {
         "kind": "quantity",
@@ -3772,8 +3589,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.resistance.anemo",
-        "revision": "1"
+        "id": "attribute.resistance.anemo"
       },
       "type": {
         "kind": "quantity",
@@ -3796,8 +3612,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.resistance.geo",
-        "revision": "1"
+        "id": "attribute.resistance.geo"
       },
       "type": {
         "kind": "quantity",
@@ -3820,8 +3635,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.resistance.electro",
-        "revision": "1"
+        "id": "attribute.resistance.electro"
       },
       "type": {
         "kind": "quantity",
@@ -3844,8 +3658,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.resistance.hydro",
-        "revision": "1"
+        "id": "attribute.resistance.hydro"
       },
       "type": {
         "kind": "quantity",
@@ -3868,8 +3681,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.resistance.pyro",
-        "revision": "1"
+        "id": "attribute.resistance.pyro"
       },
       "type": {
         "kind": "quantity",
@@ -3892,8 +3704,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.resistance.cryo",
-        "revision": "1"
+        "id": "attribute.resistance.cryo"
       },
       "type": {
         "kind": "quantity",
@@ -3916,8 +3727,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.resistance.dendro",
-        "revision": "1"
+        "id": "attribute.resistance.dendro"
       },
       "type": {
         "kind": "quantity",
@@ -3940,8 +3750,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.auraDurationReduction.pyro",
-        "revision": "1"
+        "id": "attribute.auraDurationReduction.pyro"
       },
       "type": {
         "kind": "quantity",
@@ -3968,8 +3777,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.auraDurationReduction.hydro",
-        "revision": "1"
+        "id": "attribute.auraDurationReduction.hydro"
       },
       "type": {
         "kind": "quantity",
@@ -3996,8 +3804,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.auraDurationReduction.cryo",
-        "revision": "1"
+        "id": "attribute.auraDurationReduction.cryo"
       },
       "type": {
         "kind": "quantity",
@@ -4024,8 +3831,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.auraDurationReduction.electro",
-        "revision": "1"
+        "id": "attribute.auraDurationReduction.electro"
       },
       "type": {
         "kind": "quantity",
@@ -4052,8 +3858,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.staminaCostReduction.charged",
-        "revision": "1"
+        "id": "attribute.staminaCostReduction.charged"
       },
       "type": {
         "kind": "quantity",
@@ -4064,8 +3869,7 @@
         "kind": "attribute",
         "key": {
           "namespace": "builtin",
-          "id": "attribute.staminaCostReduction",
-          "revision": "1"
+          "id": "attribute.staminaCostReduction"
         },
         "actor": {
           "role": "owner"
@@ -4077,8 +3881,7 @@
         "excludeOwnerBuffs": [
           {
             "namespace": "builtin",
-            "id": "yanfei.scarlet-seals-held-stamina",
-            "revision": "1"
+            "id": "yanfei.scarlet-seals-held-stamina"
           }
         ]
       },
@@ -4090,8 +3893,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.chargedAttackStaminaCost",
-        "revision": "1"
+        "id": "attribute.chargedAttackStaminaCost"
       },
       "type": {
         "kind": "quantity",
@@ -4114,8 +3916,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.staminaCostReduction.sprint",
-        "revision": "1"
+        "id": "attribute.staminaCostReduction.sprint"
       },
       "type": {
         "kind": "quantity",
@@ -4126,8 +3927,7 @@
         "kind": "attribute",
         "key": {
           "namespace": "builtin",
-          "id": "attribute.staminaCostReduction",
-          "revision": "1"
+          "id": "attribute.staminaCostReduction"
         },
         "actor": {
           "role": "owner"
@@ -4145,8 +3945,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.staminaCostReduction.glide",
-        "revision": "1"
+        "id": "attribute.staminaCostReduction.glide"
       },
       "type": {
         "kind": "quantity",
@@ -4157,8 +3956,7 @@
         "kind": "attribute",
         "key": {
           "namespace": "builtin",
-          "id": "attribute.staminaCostReduction",
-          "revision": "1"
+          "id": "attribute.staminaCostReduction"
         },
         "actor": {
           "role": "owner"
@@ -4176,8 +3974,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.staminaCostReduction.swim",
-        "revision": "1"
+        "id": "attribute.staminaCostReduction.swim"
       },
       "type": {
         "kind": "quantity",
@@ -4188,8 +3985,7 @@
         "kind": "attribute",
         "key": {
           "namespace": "builtin",
-          "id": "attribute.staminaCostReduction",
-          "revision": "1"
+          "id": "attribute.staminaCostReduction"
         },
         "actor": {
           "role": "owner"
@@ -4207,8 +4003,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.staminaCostReduction.climb",
-        "revision": "1"
+        "id": "attribute.staminaCostReduction.climb"
       },
       "type": {
         "kind": "quantity",
@@ -4219,8 +4014,7 @@
         "kind": "attribute",
         "key": {
           "namespace": "builtin",
-          "id": "attribute.staminaCostReduction",
-          "revision": "1"
+          "id": "attribute.staminaCostReduction"
         },
         "actor": {
           "role": "owner"
@@ -4238,8 +4032,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.particleEnergyRecharge",
-        "revision": "1"
+        "id": "attribute.particleEnergyRecharge"
       },
       "type": {
         "kind": "quantity",
@@ -4262,8 +4055,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "target.attackReduction",
-        "revision": "1"
+        "id": "target.attackReduction"
       },
       "type": {
         "kind": "quantity",
@@ -4286,8 +4078,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.saurianBaseHealing",
-        "revision": "1"
+        "id": "attribute.saurianBaseHealing"
       },
       "type": {
         "kind": "quantity",
@@ -4310,8 +4101,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.foodPhlogistonRestored",
-        "revision": "1"
+        "id": "attribute.foodPhlogistonRestored"
       },
       "type": {
         "kind": "quantity",
@@ -4334,8 +4124,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.sprintStartStaminaCostAdded",
-        "revision": "1"
+        "id": "attribute.sprintStartStaminaCostAdded"
       },
       "type": {
         "kind": "quantity",
@@ -4358,8 +4147,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.sprintSustainStaminaCostAdded",
-        "revision": "1"
+        "id": "attribute.sprintSustainStaminaCostAdded"
       },
       "type": {
         "kind": "quantity",
@@ -4382,8 +4170,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.lohenWillLimit",
-        "revision": "1"
+        "id": "attribute.lohenWillLimit"
       },
       "type": {
         "kind": "quantity",
@@ -4406,8 +4193,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.lohenWillGainMultiplier",
-        "revision": "1"
+        "id": "attribute.lohenWillGainMultiplier"
       },
       "type": {
         "kind": "quantity",
@@ -4430,8 +4216,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.lohenWillBonusGain",
-        "revision": "1"
+        "id": "attribute.lohenWillBonusGain"
       },
       "type": {
         "kind": "quantity",
@@ -4454,8 +4239,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.neferSlitherDewBonus",
-        "revision": "1"
+        "id": "attribute.neferSlitherDewBonus"
       },
       "type": {
         "kind": "quantity",
@@ -4478,8 +4262,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.kinichDesolationNightsoul",
-        "revision": "1"
+        "id": "attribute.kinichDesolationNightsoul"
       },
       "type": {
         "kind": "quantity",
@@ -4502,8 +4285,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.confirmedSkillCooldownResetMs",
-        "revision": "1"
+        "id": "attribute.confirmedSkillCooldownResetMs"
       },
       "type": {
         "kind": "quantity",
@@ -4529,8 +4311,7 @@
     {
       "identity": {
         "namespace": "builtin",
-        "id": "attribute.confirmedSkillChargesRestored",
-        "revision": "1"
+        "id": "attribute.confirmedSkillChargesRestored"
       },
       "type": {
         "kind": "quantity",

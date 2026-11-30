@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lynette",
-  "revision": "3",
   "identity": {
     "name": "琳妮特",
     "title": "丽影绮行",

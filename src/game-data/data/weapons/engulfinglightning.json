@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "independently-checked",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "engulfinglightning.burst-recharge",
-            "revision": "1"
+            "id": "engulfinglightning.burst-recharge"
           }
         ],
         "reason": "在爆发窗口内根据精炼提升充能。"
@@ -248,8 +246,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "engulfinglightning.attack",
-            "revision": "1"
+            "id": "engulfinglightning.attack"
           }
         ],
         "reason": "持有者的充能和精炼决定转化量及上限。"

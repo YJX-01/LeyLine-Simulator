@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "buffs": [
     {
       "id": "cinnabarspindle.defense-skill-base.base",
@@ -290,8 +289,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "cinnabarspindle.defense-skill-base.base",
-            "revision": "1"
+            "id": "cinnabarspindle.defense-skill-base.base"
           }
         ],
         "reason": "已采用规则按精炼、作用域及明确适用事实求单次输出；触发次数和可执行性另查。"

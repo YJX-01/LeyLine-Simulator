@@ -221,10 +221,9 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "thrillingtalesofdragonslayers.handoff-attack",
-            "revision": "1"
+            "id": "thrillingtalesofdragonslayers.handoff-attack"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

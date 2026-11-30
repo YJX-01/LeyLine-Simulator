@@ -221,10 +221,9 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "unavailable",
     "evidence": "adopted",
@@ -236,28 +235,23 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r1",
-            "revision": "1"
+            "id": "ferrousshadow.low-hp-charged-r1"
           },
           {
             "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r2",
-            "revision": "1"
+            "id": "ferrousshadow.low-hp-charged-r2"
           },
           {
             "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r3",
-            "revision": "1"
+            "id": "ferrousshadow.low-hp-charged-r3"
           },
           {
             "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r4",
-            "revision": "1"
+            "id": "ferrousshadow.low-hp-charged-r4"
           },
           {
             "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r5",
-            "revision": "1"
+            "id": "ferrousshadow.low-hp-charged-r5"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

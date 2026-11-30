@@ -15,8 +15,8 @@ export const hitRefSchema = z.object({
 export type HitRef = z.infer<typeof hitRefSchema>;
 
 export function characterHitRef(character: DefinitionRef, hitId: string): HitRef {
-  const { namespace, id, revision } = character;
-  return { definition: { group: 'characters', namespace, id, revision }, hitId };
+  const { namespace, id } = character;
+  return { definition: { group: 'characters', namespace, id }, hitId };
 }
 
 export function hitBelongsToCharacter(ref: HitRef, character: DefinitionRef): boolean {
@@ -71,8 +71,8 @@ export function equipmentHits(build: StructuredBuild) {
     if (!entity) return [];
     const group = entity.kind === 'weapon-definition' ? 'weapons' as const : 'sets' as const;
     const hits = entity.kind === 'weapon-definition' ? entity.hits ?? [] : entity.effects.flatMap(piece => (counts[entity.id] ?? 0) >= piece.pieces ? piece.hits ?? [] : []);
-    const { id, namespace, revision } = entity;
-    return hits.map(hit => ({ entity, hit, ref: { definition: { group, namespace, id, revision }, hitId: hit.id } }));
+    const { id, namespace } = entity;
+    return hits.map(hit => ({ entity, hit, ref: { definition: { group, namespace, id }, hitId: hit.id } }));
   });
 }
 export function findBuildHit(build?: StructuredBuild, ref?: HitRef) {

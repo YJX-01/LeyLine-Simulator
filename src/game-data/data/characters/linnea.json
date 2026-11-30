@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "linnea",
-  "revision": "3",
   "identity": {
     "name": "莉奈娅",
     "title": "博闻异旅",

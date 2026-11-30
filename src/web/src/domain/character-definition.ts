@@ -9,8 +9,7 @@ export function copyCharacterDefinition(character: CharacterDefinition, dataVers
   const metadata = characterMetadataSchema.parse(character.metadata);
   metadata.namespace = namespace;
   metadata.id = 'custom-' + token;
-  metadata.revision = '1';
-  metadata.derivedFrom = { id: character.derivedFrom?.id ?? character.id, name: character.derivedFrom?.name ?? character.identity.name, revision: character.revision };
+  metadata.derivedFrom = { id: character.derivedFrom?.id ?? character.id, name: character.derivedFrom?.name ?? character.identity.name };
   metadata.identity.name += ' · 自定义';
   for (const profile of Object.values(metadata.support)) profile.evidence = 'declared';
   return linkCharacterFile(metadata, dataVersion, collectCalculationRoots);
@@ -52,7 +51,7 @@ export function applyCharacterDefinition(project: Project, actorId: string, file
   actor.build.character = definition; actor.name = definition.identity.name;
   const snapshot = next.definitions.find(item => item.id === actor.character);
   if (!snapshot) throw new Error('当前队员的角色定义快照缺失。');
-  snapshot.source = { kind: 'user', reference: definition.id + '@' + definition.revision, verified: false };
+  snapshot.source = { kind: 'user', reference: definition.id + '@' + definition.dataVersion, verified: false };
   snapshot.name = definition.identity.name + ' · 自定义角色快照';
   return schema.parse(next);
 }

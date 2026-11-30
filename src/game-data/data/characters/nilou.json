@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "nilou",
-  "revision": "3",
   "identity": {
     "name": "妮露",
     "title": "莲光落舞筵",

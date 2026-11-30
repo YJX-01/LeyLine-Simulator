@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "zibai",
-  "revision": "4",
   "identity": {
     "name": "兹白",
     "title": "驹隙隐泉",

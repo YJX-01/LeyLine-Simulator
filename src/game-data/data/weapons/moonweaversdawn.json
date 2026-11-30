@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "moonweaversdawn.burst.damageBonus",
-            "revision": "1"
+            "id": "moonweaversdawn.burst.damageBonus"
           }
         ],
         "reason": "元素爆发造成的伤害提高20%；装备者的元素能量上限不超过60/40点时，元素爆发造成的伤害额外提高16%/28%。"
@@ -248,13 +246,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "moonweaversdawn.capacity",
-            "revision": "1"
+            "id": "moonweaversdawn.capacity"
           },
           {
             "namespace": "builtin",
-            "id": "moonweaversdawn.capacity.1",
-            "revision": "1"
+            "id": "moonweaversdawn.capacity.1"
           }
         ],
         "reason": "元素爆发造成的伤害提高20%；装备者的元素能量上限不超过60/40点时，元素爆发造成的伤害额外提高16%/28%。"

@@ -19,7 +19,7 @@ export interface PreparedStructuredTeam { readonly [teamBrand]: true; readonly p
 interface TeamData { builds: Map<string, StructuredBuild>; actors: CombatActor[]; inventory: InventoryAllocation[]; scenes: SceneSelection[]; sceneGrants: Map<string, Grant[]> }
 const teams = new WeakMap<PreparedStructuredTeam, TeamData>();
 type PreparedTeamResult = { ok: true; team: PreparedStructuredTeam; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
-const reference = (entity: { namespace: string; id: string; revision: string }): DefinitionRef => ({ namespace: entity.namespace, id: entity.id, revision: entity.revision });
+const reference = (entity: { namespace: string; id: string }): DefinitionRef => ({ namespace: entity.namespace, id: entity.id });
 const canonical = (value: unknown): string => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']'
   : value && typeof value === 'object' ? '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical((value as Record<string, unknown>)[key])).join(',') + '}' : JSON.stringify(value);
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
@@ -207,7 +207,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     for (const buff of definition.buffs) for (const family of buff.appliesTo?.families ?? []) families.add(family);
     merged.sources.push({ id: definition.id, kind: 'definition' });
     for (const { id, template } of definition.formulas ?? []) merged.formulas.push({ schemaVersion: APP_VERSION,
-      identity: { namespace: definition.namespace, id, revision: '1' }, sources: [definition.id], template });
+      identity: { namespace: definition.namespace, id }, sources: [definition.id], template });
     const sceneFacts = { ...definition.facts, [definition.id]: { scope: 'team', type: { kind: 'boolean' } } };
     const inScene = { fact:definition.id };
     for (const buff of definition.buffs) {
@@ -344,7 +344,7 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
       message: missingBranch ? query.hit.hitId + ' 缺少分支条件 ' + missingBranch : pending ? query.hit.hitId + ' 尚缺伤害公式。' : pendingBuild ? '命中归属队员的配装尚未提供。' : '角色、技能、命中或输出引用已失效。' });
     const state = (pending || pendingBuild) && result.execution !== 'invalid' ? 'unknown' : 'invalid';
     const traceId = `trace-${result.trace.length + 1}`;
-    result.trace.push({ id: traceId, kind: 'coverage', definition: hit?.coverageRefs[0] ?? reference({ namespace: 'builtin', id: 'runtime.damage-query', revision: '1' }), nodeId: 'unavailable-output', dependencies: [result.totals.all.traceId], value: null, state, sourceRefs: hit?.sources ?? [] });
+    result.trace.push({ id: traceId, kind: 'coverage', definition: hit?.coverageRefs[0] ?? reference({ namespace: 'builtin', id: 'runtime.damage-query' }), nodeId: 'unavailable-output', dependencies: [result.totals.all.traceId], value: null, state, sourceRefs: hit?.sources ?? [] });
     if (missingBranch && build) result.requiredInputs.push({ key: missingBranch, type: combatFactDeclaration(build.character.metadata.facts, missingBranch)?.type ?? { kind: 'enum', values: ['anemo', 'pyro', 'hydro', 'electro', 'cryo'] },
       scope: missingBranch === 'partyPriorityElement' || combatFactDeclaration(build.character.metadata.facts, missingBranch)?.scope === 'team' ? 'team' : combatFactDeclaration(build.character.metadata.facts, missingBranch)?.scope === 'query' ? 'query' : 'actor:' + query.actorId, requiredBy: [query.hit.hitId], sourceRefs: hit?.sources ?? [] });
     const value: EvaluatedValue = { state, reasons: [reason], traceId };

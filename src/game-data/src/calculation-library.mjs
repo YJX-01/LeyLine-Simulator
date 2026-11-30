@@ -2,7 +2,7 @@ import resonanceData from '../data/calculation/resonances.json' with { type: 'js
 import { grantBuffs } from '@leyline/schema/buffs';
 import { APP_VERSION } from '@leyline/schema/version';
 const collections = ['sources', 'tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates', 'coverage'];
-const key = reference => JSON.stringify([reference.namespace, reference.id, reference.revision]);
+const key = reference => JSON.stringify([reference.namespace, reference.id]);
 
 /** Assemble the explicit authored owners. Duplicate ownership is an error even for equal bytes. */
 export function assembleCalculationLibrary(common, reactions, entities) {
@@ -23,7 +23,7 @@ export function assembleCalculationLibrary(common, reactions, entities) {
     });
   }
   // The typed lookup and the ordinary evaluator share one authored level table.
-  const identity = { namespace: 'builtin', id: 'reaction-level', revision: reactions.rules.revision };
+  const identity = { namespace: 'builtin', id: 'reaction-level' };
   if (result.tables.some(table => key(table.identity) === key(identity))) throw new Error('reaction-level must derive from reactions.rules.levelMultipliers');
   result.tables.push({ kind: 'integer', identity, start: 0, valueType: { kind: 'quantity', unit: 'damage' },
     values: reactions.rules.levelMultipliers.map(value => value === null ? null : { kind: 'quantity', unit: 'damage', value }), sources: ['kqm.reaction-levels'] });

@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yunjin",
-  "revision": "5",
   "identity": {
     "name": "云堇",
     "title": "红毹婵娟",

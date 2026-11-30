@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,43 +235,35 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.live-attack",
-            "revision": "1"
+            "id": "forgedbythegoldenmelody.live-attack"
           },
           {
             "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.live-mastery",
-            "revision": "1"
+            "id": "forgedbythegoldenmelody.live-mastery"
           },
           {
             "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.live-stellar-conduct",
-            "revision": "1"
+            "id": "forgedbythegoldenmelody.live-stellar-conduct"
           },
           {
             "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.live-stellar-swirl",
-            "revision": "1"
+            "id": "forgedbythegoldenmelody.live-stellar-swirl"
           },
           {
             "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.echo-attack",
-            "revision": "1"
+            "id": "forgedbythegoldenmelody.echo-attack"
           },
           {
             "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.echo-mastery",
-            "revision": "1"
+            "id": "forgedbythegoldenmelody.echo-mastery"
           },
           {
             "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.echo-stellar-conduct",
-            "revision": "1"
+            "id": "forgedbythegoldenmelody.echo-stellar-conduct"
           },
           {
             "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.echo-stellar-swirl",
-            "revision": "1"
+            "id": "forgedbythegoldenmelody.echo-stellar-swirl"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

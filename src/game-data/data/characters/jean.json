@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "jean",
-  "revision": "4",
   "identity": {
     "name": "琴",
     "title": "蒲公英骑士",

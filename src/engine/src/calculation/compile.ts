@@ -313,7 +313,7 @@ export function compileCalculation(input: unknown): CompileResult {
     if (effect.target.kind === 'attribute') {
       const reference = effect.target.attribute;
       const attribute = attributes.get(definitionKey(reference));
-      if (!attribute) report('missing-dependency', pointer + '/target', `效果缺少属性的精确版本（${reference.namespace}/${reference.id}，修订 ${reference.revision}）。`);
+      if (!attribute) report('missing-dependency', pointer + '/target', `效果缺少属性定义（${reference.namespace}/${reference.id}）。`);
       else {
         type = attribute.type;
         if ((effect.recipient.role === 'target') !== (attribute.scope === 'target')) report('unit-mismatch', pointer + '/recipient', '效果接收者与属性作用域不匹配。');

@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "elegyfortheend.mastery",
-            "revision": "1"
+            "id": "elegyfortheend.mastery"
           },
           {
             "namespace": "builtin",
-            "id": "elegyfortheend.farewell-elementalMastery",
-            "revision": "1"
+            "id": "elegyfortheend.farewell-elementalMastery"
           },
           {
             "namespace": "builtin",
-            "id": "elegyfortheend.farewell-attackPercent",
-            "revision": "1"
+            "id": "elegyfortheend.farewell-attackPercent"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

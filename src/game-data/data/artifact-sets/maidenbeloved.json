@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "maidenbeloved.static-healingBonus",
-                "revision": "1"
+                "id": "maidenbeloved.static-healingBonus"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "maidenbeloved.after-cast",
-                "revision": "1"
+                "id": "maidenbeloved.after-cast"
               }
             ],
             "reason": "施放元素战技或元素爆发后的10秒内，队伍中所有角色受治疗效果加成提高20%。"

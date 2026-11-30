@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -31,8 +30,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.directEnergy",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.directEnergy"
               }
             ],
             "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"
@@ -77,73 +75,59 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-anemo",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.base-anemo"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-anemo",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.nightsoul-anemo"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-geo",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.base-geo"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-geo",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.nightsoul-geo"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-electro",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.base-electro"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-electro",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.nightsoul-electro"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-hydro",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.base-hydro"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-hydro",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.nightsoul-hydro"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-pyro",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.base-pyro"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-pyro",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.nightsoul-pyro"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-cryo",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.base-cryo"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-cryo",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.nightsoul-cryo"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-dendro",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.base-dendro"
               },
               {
                 "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-dendro",
-                "revision": "1"
+                "id": "scrolloftheheroofcindercity.nightsoul-dendro"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

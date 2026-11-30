@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "categoryStacks": [
     {
       "fact": "nymphsdream.nymphLayers",
@@ -57,8 +56,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "nymphsdream.static-hydroBonus",
-                "revision": "1"
+                "id": "nymphsdream.static-hydroBonus"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -79,33 +77,27 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "nymphsdream.nymph-attack-1",
-                "revision": "1"
+                "id": "nymphsdream.nymph-attack-1"
               },
               {
                 "namespace": "builtin",
-                "id": "nymphsdream.nymph-attack-2",
-                "revision": "1"
+                "id": "nymphsdream.nymph-attack-2"
               },
               {
                 "namespace": "builtin",
-                "id": "nymphsdream.nymph-attack-3",
-                "revision": "1"
+                "id": "nymphsdream.nymph-attack-3"
               },
               {
                 "namespace": "builtin",
-                "id": "nymphsdream.nymph-hydro-1",
-                "revision": "1"
+                "id": "nymphsdream.nymph-hydro-1"
               },
               {
                 "namespace": "builtin",
-                "id": "nymphsdream.nymph-hydro-2",
-                "revision": "1"
+                "id": "nymphsdream.nymph-hydro-2"
               },
               {
                 "namespace": "builtin",
-                "id": "nymphsdream.nymph-hydro-3",
-                "revision": "1"
+                "id": "nymphsdream.nymph-hydro-3"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

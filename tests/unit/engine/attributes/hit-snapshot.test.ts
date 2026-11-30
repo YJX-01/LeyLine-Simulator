@@ -11,7 +11,7 @@ import { createEmptyProject } from '../../../../src/web/src/domain/workbench-pro
 
 const enemy: Enemy = { level: 90, resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'], defenseReduction: 0, defenseIgnore: 0 };
 async function setting(id = 'kaeya', weapon = 'favoniussword'): Promise<Build> {
-  return { schemaVersion: '0.3.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon),
+  return { schemaVersion: '0.4.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon),
     artifactMain: await getArtifactMain(), artifacts: [], sets: [], level: 90, ascension: 6,
     constellation: 0, talents: { normal: 1, skill: 9, burst: 9 }, weaponLevel: 90, weaponAscension: 6, refinement: 1 };
 }
@@ -40,12 +40,12 @@ describe('hit attribute captures reuse the existing event dependency graph', () 
     for (const derivative of ['no-skill', 'damage', 'formula', 'future'] as const) {
       const next: Project = JSON.parse(original);
       if (derivative === 'no-skill') delete next.timeline[0].skillId;
-      if (derivative === 'damage') next.timeline[0].damage = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya', revision: '6' }, hitId: 'kaeya.burst.param1' }, crit: 'noncritical', reaction: 'none' };
+      if (derivative === 'damage') next.timeline[0].damage = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya' }, hitId: 'kaeya.burst.param1' }, crit: 'noncritical', reaction: 'none' };
       if (derivative === 'formula') next.definitions.find(definition => definition.id === next.timeline[0].definition)!.nodes = [{ id: 'real-damage', op: 'game-damage' }];
       if (derivative === 'future') {
         next.timeline[0].timeMs = 1001;
         next.timeline.push({ id: 'query', actor, kind: 'damage', definition: `${actor}-real-damage`, timeMs: 1000, order: 1,
-          damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya', revision: '6' }, hitId: 'kaeya.burst.param1' }, crit: 'noncritical', reaction: 'none', capture: { recordId: source, phase: 'before' } } });
+          damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya' }, hitId: 'kaeya.burst.param1' }, crit: 'noncritical', reaction: 'none', capture: { recordId: source, phase: 'before' } } });
       }
       expect(projectSchema.safeParse(next).success).toBe(false);
     }
@@ -80,7 +80,7 @@ describe('hit attribute captures reuse the existing event dependency graph', () 
 
   it('calculates Jean initial burst directly without imposing the persistent field capture', async () => {
     const build = await setting('jean');
-    const result = evaluateDamage(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'jean', revision: '4' }, hitId: 'jean.burst.param1' }, crit: 'noncritical', reaction: 'none' }, enemy);
+    const result = evaluateDamage(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'jean' }, hitId: 'jean.burst.param1' }, crit: 'noncritical', reaction: 'none' }, enemy);
     const attack = 18.62 * 8.739 + 76.4582 + 41.0671 * 7.275 + 155.6;
     expect(result.status).toBe('complete');
     expect(result.value).toBeCloseTo(attack * 7.2216 * 0.5 * 0.9, 8);

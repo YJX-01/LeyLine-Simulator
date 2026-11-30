@@ -19,7 +19,7 @@ describe('portable real character metadata', () => {
     expect(file.origin).toBe('custom');
     expect(file.id).not.toBe(original.id);
     expect(file.derivedFrom?.id).toBe(original.id);
-    expect(parseCharacterDefinition(exportCharacterSnapshot(file))).toMatchObject({ id: file.id, revision: file.revision, namespace: file.namespace });
+    expect(parseCharacterDefinition(exportCharacterSnapshot(file))).toMatchObject({ id: file.id, namespace: file.namespace });
     const skill = file.talents.find(skill => skill.category === 'skill')!;
     const prepared = prepareCharacterDefinition(file, { [JSON.stringify([skill.id, '0', '0'])]: '2.92' });
     expect(prepared.talents.find(skill => skill.category === 'skill')!.parameters[0].values[0]).toBe(2.92);

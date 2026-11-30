@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,23 +235,19 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "silvershowerheartstrings.remedy1",
-            "revision": "1"
+            "id": "silvershowerheartstrings.remedy1"
           },
           {
             "namespace": "builtin",
-            "id": "silvershowerheartstrings.remedy2",
-            "revision": "1"
+            "id": "silvershowerheartstrings.remedy2"
           },
           {
             "namespace": "builtin",
-            "id": "silvershowerheartstrings.remedy3",
-            "revision": "1"
+            "id": "silvershowerheartstrings.remedy3"
           },
           {
             "namespace": "builtin",
-            "id": "silvershowerheartstrings.remedy-burst",
-            "revision": "1"
+            "id": "silvershowerheartstrings.remedy-burst"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

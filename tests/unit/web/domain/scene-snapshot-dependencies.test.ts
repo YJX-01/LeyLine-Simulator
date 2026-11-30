@@ -70,13 +70,13 @@ it('checks exact revisions and conflicts while accepting earlier scenes with the
   const { dependencies, ...earlierScene } = scenes.find(scene => scene.dependencies?.attributes[0].identity.id === range)!;
   const interval = { startMs: 0, endMs: 1000 };
   document.project.sceneEffects = [{ definition: earlierScene, ...interval }];
-  expect(() => calculatorRequest(document, 1)).toThrow('效果缺少属性的精确版本');
+  expect(() => calculatorRequest(document, 1)).toThrow('效果缺少属性定义');
   document.project.reactionRules = rules;
   expect(calculatorRequest(document, 2).project.sceneEffects).toEqual(document.project.sceneEffects);
 
   const [attribute] = dependencies!.attributes;
   const withAttribute = (entry: typeof attribute) => ({ ...earlierScene, dependencies: { ...dependencies!, attributes: [entry] } });
-  expect(sceneDefinitionSchema.safeParse(withAttribute({ ...attribute, identity: { ...attribute.identity, revision: '2' } })).success).toBe(false);
+  expect(sceneDefinitionSchema.safeParse(withAttribute({ ...attribute, identity: { ...attribute.identity, id: 'attribute.other' } })).success).toBe(false);
   const conflicting = withAttribute({ ...attribute, base: { kind: 'constant', value: { kind: 'quantity', unit: 'scalar', value: 1 } } });
   document.project.sceneEffects = [{ definition: conflicting, ...interval }];
   expect(() => calculatorRequest(document, 3)).toThrow('相同完整身份对应不同定义');

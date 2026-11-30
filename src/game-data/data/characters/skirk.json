@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "skirk",
-  "revision": "4",
   "identity": {
     "name": "丝柯克",
     "title": "虚渊暗星",

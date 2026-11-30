@@ -13,10 +13,9 @@
     2,
     3
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 3,
   "effects": [
     {
@@ -32,8 +31,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "adventurer.hp",
-                "revision": "1"
+                "id": "adventurer.hp"
               }
             ],
             "reason": "固定生命值增益。"
@@ -68,8 +66,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "adventurer.full-recovery",
-                "revision": "1"
+                "id": "adventurer.full-recovery"
               }
             ],
             "reason": "一次完整5秒回复过程的基础总量为持有者生命值上限的30%。"
@@ -80,8 +77,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "adventurer.recovery-tick",
-                "revision": "1"
+                "id": "adventurer.recovery-tick"
               }
             ],
             "reason": "回复期间每隔1秒结算一次，单次基础回复量为持有者生命值上限的6%。"

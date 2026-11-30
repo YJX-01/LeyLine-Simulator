@@ -53,14 +53,14 @@ test('timeline saves a pending hit and evaluates its selected character damage',
   });
   await expect(inspector.locator('.inspector-damage')).toContainText(/\d[\d,]*\.\d/);
 
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.3.0')!).document.project as Project);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.4.0')!).document.project as Project);
   expect(saved.timeline).toHaveLength(1);
   expect(saved.timeline[0].damage).toMatchObject({ hit: { hitId: 'varesa.burst.param5' }, crit: 'critical', reaction: 'none' });
   await editor.getByText('战斗事件记录', { exact: true }).click();
   await editor.getByLabel('记录类型').selectOption('shieldCreated');
   await editor.getByRole('button', { name: '在光标处记录', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
-    const project: Project = JSON.parse(localStorage.getItem('leyline-axis-recovery-0.3.0')!).document.project;
+    const project: Project = JSON.parse(localStorage.getItem('leyline-axis-recovery-0.4.0')!).document.project;
     return project.timeline.some(row => row.kind === 'state-change' && row.facts?.shieldCreated?.value?.value === true);
   })).toBe(true);
 });
@@ -131,7 +131,7 @@ test('R1 counter coverage survives files and Worker while a missing tier stays u
     const actor = addActorFromBuild(project, build);
     project.enemy = { level: 90, resistances: { physical: 0.1, anemo: 0.1, geo: 0.1, electro: 0.1, hydro: 0.1, pyro: 0.1, cryo: 0.1, dendro: 0.1 }, defenseReduction: 0, defenseIgnore: 0 };
     project.timeline.push({ id: 'counter-input-query', actor, timeMs: 0, order: 0, kind: 'damage', definition: `${actor}-real-damage`,
-      damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'beidou', revision: '5' }, hitId: 'beidou.skill.param3' }, crit: 'noncritical', reaction: 'none', facts: [{ subject: { kind: 'event' }, values: { counterCharge: { value: { kind: 'quantity', unit: 'count', value: 2 }, provenance: 'explicit', sourceRefs: [] } } }] } });
+      damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'beidou' }, hitId: 'beidou.skill.param3' }, crit: 'noncritical', reaction: 'none', facts: [{ subject: { kind: 'event' }, values: { counterCharge: { value: { kind: 'quantity', unit: 'count', value: 2 }, provenance: 'explicit', sourceRefs: [] } } }] } });
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/content-document.ts');
     const reopened: Project = importProject(JSON.stringify(packDocument('axis', project)));
@@ -227,7 +227,7 @@ test('recorded showcase state annotations survive file parsing and the actual ax
     const actor = addActorFromBuild(project, build);
     // One explicit format query, not a claim that the showcase includes observed combat.
     project.timeline.push({ id: 'worker-state-query', actor, timeMs: 0, order: 0, kind: 'damage', definition: `${actor}-real-damage`,
-      damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu', revision: '3' }, hitId: 'xingqiu.skill.param1' }, crit: null, reaction: { type: 'vaporize', trigger: 'record-owner' } } });
+      damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param1' }, crit: null, reaction: { type: 'vaporize', trigger: 'record-owner' } } });
     setCombatStateInterval(project, { id: 'worker-hp-annotation', actor, startMs: 0, endMs: 1000, values: { hpRatio: 1, shielded: false } });
     setDamageStateOverride(project, 'worker-state-query', actor, { hpRatio: null });
     // @ts-expect-error Vite browser source URL.
@@ -249,7 +249,7 @@ test('recorded showcase state annotations survive file parsing and the actual ax
   expect(result.reply.result.status).toBe('partial');
   expect(result.reply.result.points[0].value).toBeNull();
   expect(result.reply.result.points).toHaveLength(1);
-  expect(result.reply.result.points[0].real?.reaction).toMatchObject({ type: 'vaporize', family: 'amplifying', rulesRevision: '1' });
+  expect(result.reply.result.points[0].real?.reaction).toMatchObject({ type: 'vaporize', family: 'amplifying' });
   expect(result.reply.result.effectInstances?.some(instance => instance.content?.entity === 'primordialjadecutter')).toBe(true);
   expect(result.reply.result.reads?.some(read => read.key === 'hp' && read.unit === 'hp')).toBe(true);
   expect(result.reply.result.stateReads).toContainEqual({ actor: result.actor, field: 'hpRatio', timeMs: 0,
@@ -293,9 +293,9 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   await page.getByRole('button', { name: '在光标处记录伤害点', exact: true }).click();
   await expect(page.locator('.desk-record')).toHaveCount(2);
   await expect(page.locator('.desk-record.damage')).toHaveCount(1);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.3.0')!).document.project as Project);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.4.0')!).document.project as Project);
   expect(saved.timeline[0]).toMatchObject({ kind: 'action', skillId: 'xingqiu.skill' });
-  expect(saved.timeline[1]).toMatchObject({ kind: 'damage', timeMs: 1234, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu', revision: '3' }, hitId: 'xingqiu.skill.param2' }, crit: null, reaction: null } });
+  expect(saved.timeline[1]).toMatchObject({ kind: 'damage', timeMs: 1234, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param2' }, crit: null, reaction: null } });
   // The new ordinary-attack binding is another explicit format edit, never an inferred combat sequence.
   await page.locator('.skill-palette').getByRole('button').filter({ hasText: '古华剑法' }).click();
   await page.getByLabel('标注技能段数', { exact: true }).selectOption('2');
@@ -305,7 +305,7 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   await page.getByRole('button', { name: '在光标处记录伤害点', exact: true }).click();
   await expect(page.locator('.desk-record')).toHaveCount(3);
   await expect(page.locator('.desk-record.damage')).toHaveCount(2);
-  const withNormal = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.3.0')!).document.project as Project);
+  const withNormal = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.4.0')!).document.project as Project);
   expect(withNormal.timeline[2]).toMatchObject({ kind: 'damage', timeMs: 1235,
-    damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu', revision: '3' }, hitId: 'xingqiu.normal.param3' }, crit: null, reaction: null } });
+    damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.normal.param3' }, crit: null, reaction: null } });
 });

@@ -25,7 +25,7 @@ export async function auditCalculatorEntries(entities, results) {
       const reading = readings.get(character.id + '/' + hit.id);
       const fields = calculatorHitFactFields(found, 'owner');
       const inputs = [...new Map(fields.map(({ key, type, subject, label }) => [key + '/' + JSON.stringify(subject), { key, type, subject, label }])).values()];
-      const row = { entity: character.id, revision: character.revision, field, hit: hit.id, name: hit.name,
+      const row = { entity: character.id, field, hit: hit.id, name: hit.name,
         category: found?.hit.category, element: found?.hit.element,
         selected: choice?.available === true && found?.hit.id === hit.id, unlock, inputs,
         comparison: reading && { value: reading.value, expected: reading.expected, issue: reading.issue },
@@ -38,7 +38,7 @@ export async function auditCalculatorEntries(entities, results) {
     }
     // Talent prose and unbound table rows remain in the inventory even when no control exists.
     for (const [index, talent] of character.metadata.talents.entries()) {
-      clauses.push({ entity: character.id, revision: character.revision, field: '/talents/' + index + '/description', text: talent.description,
+      clauses.push({ entity: character.id, field: '/talents/' + index + '/description', text: talent.description,
         hitIds: talent.hits.map(hit => hit.id), buffIds: (talent.buffs ?? []).map(buff => buff.id) });
     }
   }
@@ -56,7 +56,7 @@ export async function auditCalculatorEntries(entities, results) {
         && !check.issue && check.actual?.[0]?.value > 0);
       const comparison = sample ? { value: sample.value, expected: sample.expected, rank: sample.rank ?? sample.settings?.refinement, field: sample.field }
         : accumulated ? { value: accumulated.actual[0].value, expected: accumulated.expected[0].value, field: accumulated.field } : undefined;
-      const row = { entity: entity.id, revision: entity.revision, field: pointer, hit: hit.id, comparison,
+      const row = { entity: entity.id, field: pointer, hit: hit.id, comparison,
         selected: !!found && !!choice.available, inputs: calculatorHitFactFields(found, 'owner'), source: entity.sources };
       if (!row.selected || locked?.some(row => row.ref.definition.id === entity.id && row.hitId === hit.id)) row.issue = '装备命中的配装授予或选择失败';
       equipmentHits.push(row);
@@ -80,7 +80,7 @@ export async function auditCalculatorEntries(entities, results) {
       for (const [index, buff] of (owner.buffs ?? []).entries()) {
         const pointer = field + '/buffs/' + index;
         if (!buff.modifiers.length) {
-          buffs.push({ entity: entity.id, revision: entity.revision, field: pointer, id: buff.id, operation: buff.onDamage ? '命中资源变化' : '定期资源变化' });
+          buffs.push({ entity: entity.id, field: pointer, id: buff.id, operation: buff.onDamage ? '命中资源变化' : '定期资源变化' });
           continue;
         }
         for (const [i, modifier] of buff.modifiers.entries()) {
@@ -110,12 +110,12 @@ export async function auditCalculatorEntries(entities, results) {
             const project = createEmptyProject();
             const sourceId = addActorFromBuild(project, build);
             const actorId = recipient.id === supplier.id ? sourceId : addActorFromBuild(project, auditBuild(recipient, weapons.get(recipient.identity.weaponType)));
-            const damage = { hit: { definition: { group:'characters',namespace:'builtin',id:'',revision:'' }, hitId:'' }, crit:'noncritical', reaction:'none' };
+            const damage = { hit: { definition: { group:'characters',namespace:'builtin',id:'' }, hitId:'' }, crit:'noncritical', reaction:'none' };
             const options = calculatorBuffChoices(project, actorId, damage, 0);
             menus.set(key, new Map(options.filter(option => option.ownerId === sourceId).map(option => [option.effect.id, option])));
           }
           const option = menus.get(key)?.get(buff.id);
-          const row = { entity: entity.id, revision: entity.revision, field: pointer + '/modifiers/' + i, id: buff.id,
+          const row = { entity: entity.id, field: pointer + '/modifiers/' + i, id: buff.id,
             supplier: supplier.id, recipient: recipient?.id, role, target: modifier.target, appliesTo: { ...buff.appliesTo, ...modifier.appliesTo },
             listed: !!option?.modifiers.some(m => m.id === (i ? buff.id + '.' + i : buff.id)),
             inputs: (option?.fields ?? []).map(f => ({ key: f.key, type: f.type, subject: f.subject, label: f.label })),

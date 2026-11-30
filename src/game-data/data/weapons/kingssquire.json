@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "kingssquire.forest-teachings",
-            "revision": "1"
+            "id": "kingssquire.forest-teachings"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。森林教诲结束伤害按独立输出计算。"

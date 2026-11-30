@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -31,8 +30,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "goldentroupe.damageBonus",
-                "revision": "1"
+                "id": "goldentroupe.damageBonus"
               }
             ],
             "reason": "元素战技造成的伤害提升20%。"
@@ -69,13 +67,11 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "goldentroupe.skill",
-                "revision": "1"
+                "id": "goldentroupe.skill"
               },
               {
                 "namespace": "builtin",
-                "id": "goldentroupe.backstage",
-                "revision": "1"
+                "id": "goldentroupe.backstage"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

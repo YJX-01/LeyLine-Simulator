@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,28 +235,23 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "urakumisugiri.normal.damageBonus",
-            "revision": "1"
+            "id": "urakumisugiri.normal.damageBonus"
           },
           {
             "namespace": "builtin",
-            "id": "urakumisugiri.skill.damageBonus",
-            "revision": "1"
+            "id": "urakumisugiri.skill.damageBonus"
           },
           {
             "namespace": "builtin",
-            "id": "urakumisugiri.defense",
-            "revision": "1"
+            "id": "urakumisugiri.defense"
           },
           {
             "namespace": "builtin",
-            "id": "urakumisugiri.geo-normal",
-            "revision": "1"
+            "id": "urakumisugiri.geo-normal"
           },
           {
             "namespace": "builtin",
-            "id": "urakumisugiri.geo-skill",
-            "revision": "1"
+            "id": "urakumisugiri.geo-skill"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

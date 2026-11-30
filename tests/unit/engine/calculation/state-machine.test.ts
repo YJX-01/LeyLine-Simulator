@@ -19,8 +19,8 @@ describe('Vesna source actions and fixed event-state execution', () => {
   beforeAll(async () => {
     library = readCalculationLibrary();
     character = await getCharacter('vesna');
-    actions = (await getCharacterActions({ namespace: character.namespace, id: character.id, revision: character.revision }))!;
-    build = { schemaVersion: '0.3.0', kind: 'calculation-build', dataVersion: character.dataVersion, character,
+    actions = (await getCharacterActions({ namespace: character.namespace, id: character.id }))!;
+    build = { schemaVersion: '0.4.0', kind: 'calculation-build', dataVersion: character.dataVersion, character,
       weapon: await getWeapon('favoniussword'), artifacts: [], sets: [], artifactMain: await getArtifactMain(),
       level: 90, ascension: 6, constellation: 0, talents: { normal: 10, skill: 10, burst: 10 }, weaponLevel: 90, weaponAscension: 6, refinement: 1,
       sources: [{ id: 'artifact-main-source', kind: 'repo', repository: 'Rafs-kk/LunaGC-6.6-res', commit: 'b0501c5d89767ead5f647869a2412521447f7682', path: 'ExcelBinOutput/ReliquaryLevelExcelConfigData.json' }], artifactMainSourceRefs: ['artifact-main-source'] };
@@ -72,8 +72,8 @@ describe('Vesna source actions and fixed event-state execution', () => {
     expect(compileCharacterActions(actions, character).ok).toBe(true);
     expect(actions.actions).toHaveLength(15);
     expect(actions.actions.every(action => action.durationMs === null && action.cancelAfterMs === null && action.hits.every(hit => hit.offsetsMs.every(offset => offset === null)))).toBe(true);
-    expect(await getCharacterActions({ namespace: 'builtin', id: 'vesna', revision: 'missing' })).toBeNull();
-    const mismatch = structuredClone(actions); mismatch.character.revision = 'missing';
+    expect(await getCharacterActions({ namespace: 'builtin', id: 'missing-actions' })).toBeNull();
+    const mismatch = structuredClone(actions); mismatch.character.id = 'other';
     const checked = compileCharacterActions(mismatch, character);
     expect(checked.ok).toBe(false); expect(checked.diagnostics.some(diagnostic => diagnostic.code === 'stale-reference')).toBe(true);
   });
@@ -220,7 +220,7 @@ describe('Vesna source actions and fixed event-state execution', () => {
 
   it('rejects source unit or identity changes and keeps low budgets explicit and bounded', () => {
     const changed = structuredClone(actions);
-    changed.calculation.bundle.stateMachines[0].states[0].duration = { kind: 'formula', invocation: { formula: { namespace: 'builtin', id: 'binding.milliseconds', revision: '1' }, output: 'value', captures: [],
+    changed.calculation.bundle.stateMachines[0].states[0].duration = { kind: 'formula', invocation: { formula: { namespace: 'builtin', id: 'binding.milliseconds' }, output: 'value', captures: [],
       bindings: { value: { kind: 'talent-parameter', actor: { role: 'owner' }, skillId: 'vesna.skill', parameterId: 'absent', type: { kind: 'quantity', unit: 'milliseconds' } } } } };
     expect(compileCharacterActions(changed, character).ok).toBe(false);
     changed.calculation.bundle.stateMachines[0].states[0].duration.invocation.bindings.value = { kind: 'talent-parameter', actor: { role: 'owner' }, skillId: 'vesna.burst', parameterId: 'param4', type: { kind: 'quantity', unit: 'milliseconds' } };

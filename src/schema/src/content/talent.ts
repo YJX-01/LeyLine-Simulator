@@ -101,7 +101,7 @@ export interface TalentRank { level: number; upperLevel?: number }
 type TalentOwner = Pick<StructuredBuild, 'character' | 'ascension' | 'constellation' | 'talents'>;
 type PartyMember = { build?: TalentOwner; element?: typeof elements[number] };
 
-/** Resolve each party grant once, using only the members and revisions in this loadout. */
+/** Resolve each party grant once, using only the members in this loadout. */
 export function createTalentRankReader(members: readonly PartyMember[]) {
   const party = members.map(member => member.build?.character.identity.element ?? member.element);
   const unknown = party.filter(element => element === undefined).length;
@@ -113,7 +113,7 @@ export function createTalentRankReader(members: readonly PartyMember[]) {
     const { character } = build;
     for (const passive of character.passives) for (const rule of passive.talentBonuses ?? []) {
       if (build.ascension < (passive.unlockAscension ?? 0)) continue;
-      const key = JSON.stringify([character.namespace, character.id, character.revision, passive.id, rule.category]);
+      const key = JSON.stringify([character.namespace, character.id, passive.id, rule.category]);
       if (granted.has(key)) continue;
       granted.add(key);
       const allowed = rule.exactPartyElements;

@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "ultimateoverlordsmegamagicsword.attackPercent",
-            "revision": "1"
+            "id": "ultimateoverlordsmegamagicsword.attackPercent"
           },
           {
             "namespace": "builtin",
-            "id": "ultimateoverlordsmegamagicsword.melusine-support",
-            "revision": "1"
+            "id": "ultimateoverlordsmegamagicsword.melusine-support"
           },
           {
             "namespace": "builtin",
-            "id": "ultimateoverlordsmegamagicsword.melusine-task-support",
-            "revision": "1"
+            "id": "ultimateoverlordsmegamagicsword.melusine-task-support"
           }
         ],
         "reason": "按当次已完成的声援任务检查项求值。每项独立增加攻击力，最多计六项，效果仅适用于装备者。"

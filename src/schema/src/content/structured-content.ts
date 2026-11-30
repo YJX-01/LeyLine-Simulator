@@ -35,7 +35,7 @@ export const structuredCharacterDefinitionSchema = characterFieldsSchema.extend(
   const bundle = character.calculation.bundle;
   const allRules = [...character.calculation.ruleIds, ...character.talents.flatMap(talent => talent.ruleIds), ...character.passives.flatMap(passive => passive.ruleIds), ...character.constellations.flatMap(constellation => constellation.ruleIds)];
   validateProfile(bundle, allRules, validation);
-  const entity = { namespace: character.namespace, id: character.id, revision: character.revision };
+  const entity = { namespace: character.namespace, id: character.id };
   if ((character.origin === 'builtin') !== (character.namespace === 'builtin')) validation.addIssue({ code: 'custom', path: ['namespace'], message: '内容来源与命名空间不匹配。' });
   const coverage = new Map(bundle.coverage.map(record => [definitionKey(record.identity), record]));
   for (const reference of character.calculation.contextCoverageRefs) {
@@ -93,7 +93,7 @@ export const structuredCharacterDefinitionSchema = characterFieldsSchema.extend(
 });
 
 export const structuredWeaponDefinitionSchema = weaponFieldsSchema.extend({
-  metadata: weaponMetadataSchema, schemaVersion: z.literal(APP_VERSION), kind: z.literal('weapon-definition'), hits: z.array(equipmentHitSchema).optional(), namespace: definitionRefSchema.shape.namespace, revision: idSchema, sources, calculation: profile, coverageRefs: refs.min(1),
+  metadata: weaponMetadataSchema, schemaVersion: z.literal(APP_VERSION), kind: z.literal('weapon-definition'), hits: z.array(equipmentHitSchema).optional(), namespace: definitionRefSchema.shape.namespace, sources, calculation: profile, coverageRefs: refs.min(1),
 }).strict().superRefine((weapon, validation) => {
   validateProfile(weapon.calculation.bundle, weapon.calculation.ruleIds, validation);
   for (const reference of weapon.coverageRefs) {
@@ -102,7 +102,7 @@ export const structuredWeaponDefinitionSchema = weaponFieldsSchema.extend({
   }
 });
 export const structuredArtifactSetDefinitionSchema = artifactSetFieldsSchema.extend({
-  metadata: artifactSetMetadataSchema, schemaVersion: z.literal(APP_VERSION), kind: z.literal('artifact-set-definition'), namespace: definitionRefSchema.shape.namespace, revision: idSchema, sources, rarity: z.number().int().min(1).max(5),
+  metadata: artifactSetMetadataSchema, schemaVersion: z.literal(APP_VERSION), kind: z.literal('artifact-set-definition'), namespace: definitionRefSchema.shape.namespace, sources, rarity: z.number().int().min(1).max(5),
   effects: z.array(z.object({ pieces: z.number().int().min(1).max(5), hits: z.array(equipmentHitSchema).optional(), ruleIds: refs, coverageRefs: refs.min(1) }).strict()).max(5), calculation: profile,
 }).strict().superRefine((set, validation) => {
   validateProfile(set.calculation.bundle, [...set.calculation.ruleIds, ...set.effects.flatMap(effect => effect.ruleIds)], validation);

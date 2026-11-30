@@ -221,10 +221,9 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,13 +235,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "slingshot.fast",
-            "revision": "1"
+            "id": "slingshot.fast"
           },
           {
             "namespace": "builtin",
-            "id": "slingshot.slow",
-            "revision": "1"
+            "id": "slingshot.slow"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

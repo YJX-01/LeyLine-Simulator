@@ -35,11 +35,11 @@ export async function getReactionCalculationBundle(): Promise<CalculationBundle>
   const { default: reactions } = await import('../data/calculation/reactions.json');
   return assembleCalculationLibrary(common, reactions, []);
 }
-/** Optional exact-revision companion. Absence never selects a newer character or guessed actions. */
+/** Optional companion for the specified character definition. */
 export async function getCharacterActions(character: DefinitionRef): Promise<CharacterActionsDefinition | null> {
   if (!Object.hasOwn(loaders.actions, character.id)) return null;
   const definition = (await loaders.actions[character.id]()).default as CharacterActionsDefinition;
-  return definition.character.namespace === character.namespace && definition.character.revision === character.revision ? clone(definition) : null;
+  return definition.character.namespace === character.namespace && definition.character.id === character.id ? clone(definition) : null;
 }
 
 export async function loadBattleScenes() {

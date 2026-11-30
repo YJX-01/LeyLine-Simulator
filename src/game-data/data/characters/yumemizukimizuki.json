@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yumemizukimizuki",
-  "revision": "3",
   "identity": {
     "name": "梦见月瑞希",
     "title": "绮梦缱绻",

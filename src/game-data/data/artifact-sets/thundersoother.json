@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -31,8 +30,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "thundersoother.resistances",
-                "revision": "1"
+                "id": "thundersoother.resistances"
               }
             ],
             "reason": "雷元素抗性提高40%。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "thundersoother.4",
-                "revision": "1"
+                "id": "thundersoother.4"
               }
             ],
             "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。"

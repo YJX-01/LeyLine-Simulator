@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,23 +235,19 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "jadevista.mastery1",
-            "revision": "1"
+            "id": "jadevista.mastery1"
           },
           {
             "namespace": "builtin",
-            "id": "jadevista.mastery2",
-            "revision": "1"
+            "id": "jadevista.mastery2"
           },
           {
             "namespace": "builtin",
-            "id": "jadevista.mastery3",
-            "revision": "1"
+            "id": "jadevista.mastery3"
           },
           {
             "namespace": "builtin",
-            "id": "jadevista.attack",
-            "revision": "1"
+            "id": "jadevista.attack"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

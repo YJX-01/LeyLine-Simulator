@@ -71,7 +71,7 @@ export function validateMetadataFields(value:unknown, validation:z.RefinementCtx
   const path=metadataAcquisitionPath(value);
   if (path) validation.addIssue({code:'custom',path,message:'正式元数据不得包含采集摘要、上游路径、来源地址或提交号。'});
 }
-export const characterMetadataSchema = characterFieldsSchema.pick({ kind: true, id: true, revision: true, identity: true, attributes: true, derivedFrom: true }).extend({
+export const characterMetadataSchema = characterFieldsSchema.pick({ kind: true, id: true, identity: true, attributes: true, derivedFrom: true }).extend({
   schemaVersion: z.literal(APP_VERSION), namespace: definitionRefSchema.shape.namespace,
   calculator: characterCalculatorDisplaySchema.optional(),
   progression: z.object({ curveIds: z.object({ hp: idSchema, attack: idSchema, defense: idSchema }).strict(), promotion: characterFieldsSchema.shape.progression.shape.promotion }).strict(),

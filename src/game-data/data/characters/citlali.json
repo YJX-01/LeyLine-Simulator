@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "citlali",
-  "revision": "3",
   "identity": {
     "name": "茜特菈莉",
     "title": "白星黑曜",

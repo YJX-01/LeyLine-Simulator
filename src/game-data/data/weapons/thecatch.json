@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "thecatch.burst.damageBonus",
-            "revision": "1"
+            "id": "thecatch.burst.damageBonus"
           }
         ],
         "reason": "已采用武器各精炼档的完整常驻条款。"
@@ -248,8 +246,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "thecatch.burst.critRate",
-            "revision": "1"
+            "id": "thecatch.burst.critRate"
           }
         ],
         "reason": "已采用武器各精炼档的完整常驻条款。"

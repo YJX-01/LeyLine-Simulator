@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "unavailable",
     "evidence": "adopted",
@@ -236,13 +235,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "whitelakefrostfeather.lake-attack",
-            "revision": "1"
+            "id": "whitelakefrostfeather.lake-attack"
           },
           {
             "namespace": "builtin",
-            "id": "whitelakefrostfeather.lake-stellar-crit",
-            "revision": "1"
+            "id": "whitelakefrostfeather.lake-stellar-crit"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"
@@ -253,8 +250,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "whitelakefrostfeather.directEnergy",
-            "revision": "1"
+            "id": "whitelakefrostfeather.directEnergy"
           }
         ],
         "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"

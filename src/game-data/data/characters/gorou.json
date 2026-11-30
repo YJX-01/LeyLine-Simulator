@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "gorou",
-  "revision": "3",
   "identity": {
     "name": "五郎",
     "title": "戎犬锵锵",

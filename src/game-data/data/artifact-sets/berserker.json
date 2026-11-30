@@ -12,10 +12,9 @@
     3,
     4
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 4,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "berserker.static-critRate",
-                "revision": "1"
+                "id": "berserker.static-critRate"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "berserker.4",
-                "revision": "1"
+                "id": "berserker.4"
               }
             ],
             "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。"

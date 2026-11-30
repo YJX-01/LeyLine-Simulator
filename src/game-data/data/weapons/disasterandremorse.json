@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,23 +235,19 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "disasterandremorse.no-pardon",
-            "revision": "1"
+            "id": "disasterandremorse.no-pardon"
           },
           {
             "namespace": "builtin",
-            "id": "disasterandremorse.no-pardon-hexerei",
-            "revision": "1"
+            "id": "disasterandremorse.no-pardon-hexerei"
           },
           {
             "namespace": "builtin",
-            "id": "disasterandremorse.no-healing",
-            "revision": "1"
+            "id": "disasterandremorse.no-healing"
           },
           {
             "namespace": "builtin",
-            "id": "disasterandremorse.no-healing-hexerei",
-            "revision": "1"
+            "id": "disasterandremorse.no-healing-hexerei"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

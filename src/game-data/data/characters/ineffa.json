@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "ineffa",
-  "revision": "3",
   "identity": {
     "name": "伊涅芙",
     "title": "轰隆雷鸣波",

@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "fischl",
-  "revision": "3",
   "identity": {
     "name": "菲谢尔",
     "title": "断罪皇女！！",

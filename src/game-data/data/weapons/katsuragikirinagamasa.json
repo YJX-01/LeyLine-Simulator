@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "unavailable",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "katsuragikirinagamasa.directEnergy",
-            "revision": "1"
+            "id": "katsuragikirinagamasa.directEnergy"
           },
           {
             "namespace": "builtin",
-            "id": "katsuragikirinagamasa.directEnergySpend",
-            "revision": "1"
+            "id": "katsuragikirinagamasa.directEnergySpend"
           },
           {
             "namespace": "builtin",
-            "id": "katsuragikirinagamasa.directEnergy.1",
-            "revision": "1"
+            "id": "katsuragikirinagamasa.directEnergy.1"
           }
         ],
         "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"

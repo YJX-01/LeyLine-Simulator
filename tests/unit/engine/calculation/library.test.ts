@@ -22,8 +22,8 @@ describe('authored ordinary formula library', () => {
   it('compiles every authored graph and returns independent copies', async () => {
     const first = readCalculationLibrary(), second = readCalculationLibrary();
     expect(prepared(first).formulaCount).toBe(first.formulas.length);
-    first.formulas[0].identity.revision = 'modified-export-copy';
-    expect(second.formulas.some(formula => formula.identity.revision === 'modified-export-copy')).toBe(false);
+    first.formulas[0].identity.id = 'modified-export-copy';
+    expect(second.formulas.some(formula => formula.identity.id === 'modified-export-copy')).toBe(false);
   });
 
   it('evaluates the source-derived Kaeya level-90 ordinary setting with fractional defense reduction', async () => {
@@ -34,12 +34,12 @@ describe('authored ordinary formula library', () => {
     const attack = 18.6984 * 8.349 + 66.90411 + 41.0671 * 7.275 + 155.6;
     expect(kaeya.attributes.base.attack).toBe(18.6984);
     expect(weapon.baseAttack).toBe(41.0671);
-    const defense = evaluateFormula(program, { namespace: 'builtin', id: 'defense', revision: '1' }, {
+    const defense = evaluateFormula(program, { namespace: 'builtin', id: 'defense' }, {
       characterLevel: quantity('count', 90), enemyLevel: quantity('count', 90), reduction: quantity('scalar', 0.25), ignore: quantity('scalar', 0),
     });
     expect(numeric(defense)).toBeCloseTo(190 / (190 + 190 * 0.75), 12);
-    const resistance = evaluateFormula(program, { namespace: 'builtin', id: 'resistance', revision: '1' }, { resistance: quantity('scalar', 0.1) });
-    const ordinary = evaluateFormula(program, { namespace: 'builtin', id: 'ordinary-hit', revision: '1' }, {
+    const resistance = evaluateFormula(program, { namespace: 'builtin', id: 'resistance' }, { resistance: quantity('scalar', 0.1) });
+    const ordinary = evaluateFormula(program, { namespace: 'builtin', id: 'ordinary-hit' }, {
       skillBase: quantity('damage', attack * 0.9875), ordinaryBonusMinusReduction: quantity('scalar', 0),
       critFactor: quantity('scalar', 1), defenseFactor: quantity('scalar', numeric(defense)), resistanceFactor: quantity('scalar', numeric(resistance)),
     });
@@ -51,7 +51,7 @@ describe('authored ordinary formula library', () => {
     // KQM's four-source in-game measurements: https://library.keqingmains.com/evidence/combat-mechanics/damage/damage-formula
     const program = prepared(readCalculationLibrary());
     for (const enemyLevel of [1, 90, 100]) for (const reduction of [.89, .9, .98, 1.1]) for (const ignore of [0, .6, 1]) {
-      const result = evaluateFormula(program, {namespace:'builtin',id:'defense',revision:'1'}, {
+      const result = evaluateFormula(program, {namespace:'builtin',id:'defense'}, {
         characterLevel:quantity('count', 1), enemyLevel:quantity('count', enemyLevel),
         reduction:quantity('scalar', reduction), ignore:quantity('scalar', ignore),
       });
@@ -64,10 +64,10 @@ describe('authored ordinary formula library', () => {
     const program = prepared(readCalculationLibrary());
     // Transparent resistance-boundary derivatives of the existing 10% Hilichurl calculation setting.
     for (const [resistance, expected] of [[-0.1, 1.05], [0, 1], [0.75, 0.25], [1, 0.2]]) {
-      expect(numeric(evaluateFormula(program, { namespace: 'builtin', id: 'resistance', revision: '1' }, { resistance: quantity('scalar', resistance) }))).toBeCloseTo(expected, 12);
+      expect(numeric(evaluateFormula(program, { namespace: 'builtin', id: 'resistance' }, { resistance: quantity('scalar', resistance) }))).toBeCloseTo(expected, 12);
     }
     for (const [rate, expected] of [[0, 1], [1, 1.5], [1.032, 1.5]]) {
-      const result = evaluateFormula(program, { namespace: 'builtin', id: 'crit', revision: '1' }, { critRate: quantity('scalar', rate), critDamage: quantity('scalar', 0.5) }, { outputs: ['expected'] });
+      const result = evaluateFormula(program, { namespace: 'builtin', id: 'crit' }, { critRate: quantity('scalar', rate), critDamage: quantity('scalar', 0.5) }, { outputs: ['expected'] });
       expect(numeric(result, 'expected')).toBe(expected);
     }
   });
@@ -77,7 +77,7 @@ describe('authored ordinary formula library', () => {
     const reactions = readCalculationData(new URL('src/game-data/data/calculation/reactions.json', root)).rules;
     const additive = bundle.formulas.find(formula => formula.identity.id === 'additive')!;
     const table = bundle.tables.find(table => table.identity.id === 'reaction-level')!;
-    const lookup: FormulaDefinition = { schemaVersion: '0.3.0', identity: { namespace: 'custom:reaction-table-test', id: 'adopted-level-lookup', revision: '1' },
+    const lookup: FormulaDefinition = { schemaVersion: '0.4.0', identity: { namespace: 'custom:reaction-table-test', id: 'adopted-level-lookup' },
       template: { id: 'level-multiplier', revision: '1', table: table.identity }, sources: ['kqm.additive'] };
     bundle.formulas.push(lookup);
     const program = prepared(bundle);
@@ -107,7 +107,7 @@ describe('authored ordinary formula library', () => {
     const em = weapon.baseStat * weapon.statCurve[90];
     const rules = readCalculationData(new URL('src/game-data/data/calculation/reactions.json', root)).rules;
     expect(kuki.identity.element).toBe('electro');
-    const result = evaluateFormula(program, { namespace: 'builtin', id: 'transformative', revision: '1' }, {
+    const result = evaluateFormula(program, { namespace: 'builtin', id: 'transformative' }, {
       levelMultiplier: quantity('damage', rules.levelMultipliers[90]), reactionCoefficient: quantity('scalar', 3),
       em: quantity('elementalMastery', em), reactionBonus: quantity('scalar', 0), resistanceFactor: quantity('scalar', 0.9),
     });

@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -45,8 +44,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "flowerofparadiselost.static-elementalMastery",
-                "revision": "1"
+                "id": "flowerofparadiselost.static-elementalMastery"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -67,23 +65,19 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "flowerofparadiselost.bloom",
-                "revision": "1"
+                "id": "flowerofparadiselost.bloom"
               },
               {
                 "namespace": "builtin",
-                "id": "flowerofparadiselost.lunar-bloom",
-                "revision": "1"
+                "id": "flowerofparadiselost.lunar-bloom"
               },
               {
                 "namespace": "builtin",
-                "id": "flowerofparadiselost.bloom-stacks",
-                "revision": "1"
+                "id": "flowerofparadiselost.bloom-stacks"
               },
               {
                 "namespace": "builtin",
-                "id": "flowerofparadiselost.lunar-stacks",
-                "revision": "1"
+                "id": "flowerofparadiselost.lunar-stacks"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

@@ -15,7 +15,7 @@ export async function numericAudit(read = readAuditJson) {
   const { describeCalculationTemplate, standardReactionParameters } = await loadContentSchema('/src/engine/src/index.ts');
   const library = readCalculationLibrary(read);
   const definition = (field, id) => {
-    const result = library[field].find(item => item.identity.namespace === 'builtin' && item.identity.id === id && item.identity.revision === '1');
+    const result = library[field].find(item => item.identity.namespace === 'builtin' && item.identity.id === id);
     if (!result) throw new Error(`Missing numeric-audit definition: ${field}/${id}`);
     return result;
   };

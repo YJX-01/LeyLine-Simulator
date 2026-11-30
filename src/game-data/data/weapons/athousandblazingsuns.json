@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,23 +235,19 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "athousandblazingsuns.scorching-brilliance",
-            "revision": "1"
+            "id": "athousandblazingsuns.scorching-brilliance"
           },
           {
             "namespace": "builtin",
-            "id": "athousandblazingsuns.scorching-brilliance.1",
-            "revision": "1"
+            "id": "athousandblazingsuns.scorching-brilliance.1"
           },
           {
             "namespace": "builtin",
-            "id": "athousandblazingsuns.nightsoul-critDamage",
-            "revision": "1"
+            "id": "athousandblazingsuns.nightsoul-critDamage"
           },
           {
             "namespace": "builtin",
-            "id": "athousandblazingsuns.nightsoul-attackPercent",
-            "revision": "1"
+            "id": "athousandblazingsuns.nightsoul-attackPercent"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

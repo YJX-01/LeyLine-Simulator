@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "vesna",
-  "revision": "4",
   "identity": {
     "name": "薇斯纳",
     "title": "雪宴之锋",

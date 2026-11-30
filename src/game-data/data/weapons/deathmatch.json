@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "unavailable",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "deathmatch.multiple",
-            "revision": "1"
+            "id": "deathmatch.multiple"
           }
         ],
         "reason": "身边至少有2个敌人时，获得16%攻击力提升与16%防御力提升；身边的敌人少于2个时，获得24%攻击力提升。"
@@ -248,8 +246,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "deathmatch.single",
-            "revision": "1"
+            "id": "deathmatch.single"
           }
         ],
         "reason": "身边至少有2个敌人时，获得16%攻击力提升与16%防御力提升；身边的敌人少于2个时，获得24%攻击力提升。"

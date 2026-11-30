@@ -12,10 +12,9 @@
     3,
     4
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 4,
   "effects": [
     {
@@ -45,8 +44,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "instructor.static-elementalMastery",
-                "revision": "1"
+                "id": "instructor.static-elementalMastery"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -67,8 +65,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "instructor.reaction-mastery",
-                "revision": "1"
+                "id": "instructor.reaction-mastery"
               }
             ],
             "reason": "装备者在场期间对敌人触发反应，在触发后向全队授予120点精通，持续8秒。新触发刷新有效期。"

@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "qiqi",
-  "revision": "3",
   "identity": {
     "name": "七七",
     "title": "冻冻回魂夜",

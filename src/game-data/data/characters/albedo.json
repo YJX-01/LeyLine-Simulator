@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "albedo",
-  "revision": "2",
   "identity": {
     "name": "阿贝多",
     "title": "白垩之子",

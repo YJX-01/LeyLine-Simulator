@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,13 +235,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "waveridingwhirl.whirl-hp",
-            "revision": "1"
+            "id": "waveridingwhirl.whirl-hp"
           },
           {
             "namespace": "builtin",
-            "id": "waveridingwhirl.hydro-hp",
-            "revision": "1"
+            "id": "waveridingwhirl.hydro-hp"
           }
         ],
         "reason": "装备者施放战技后，生命值上限加成持续10秒，每15秒可触发一次。水元素人数按队伍取值，最多计两人。"

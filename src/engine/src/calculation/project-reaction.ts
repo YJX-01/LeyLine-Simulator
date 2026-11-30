@@ -2,7 +2,7 @@ import { combatDamageBindings } from '@leyline/schema/hit-bindings';
 import { isTransformative } from '@leyline/schema';
 import type { BoundAggregateRequest, CalculationFact, CombatFrame, DamageOccurrence, ProjectReaction, Value } from '@leyline/schema';
 
-const ref = (id: string) => ({ namespace: 'builtin' as const, id, revision: '1' });
+const ref = (id: string) => ({ namespace: 'builtin' as const, id });
 const fact = (value: Value | null): CalculationFact => ({ value, provenance: 'explicit', sourceRefs: [] });
 const critical = { kind: 'enum' as const, value: 'critical' };
 const noncritical = { kind: 'enum' as const, value: 'noncritical' };

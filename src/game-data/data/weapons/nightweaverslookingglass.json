@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,28 +235,23 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "nightweaverslookingglass.skill-mastery",
-            "revision": "1"
+            "id": "nightweaverslookingglass.skill-mastery"
           },
           {
             "namespace": "builtin",
-            "id": "nightweaverslookingglass.lunar-mastery",
-            "revision": "1"
+            "id": "nightweaverslookingglass.lunar-mastery"
           },
           {
             "namespace": "builtin",
-            "id": "nightweaverslookingglass.bloom",
-            "revision": "1"
+            "id": "nightweaverslookingglass.bloom"
           },
           {
             "namespace": "builtin",
-            "id": "nightweaverslookingglass.other-blooms",
-            "revision": "1"
+            "id": "nightweaverslookingglass.other-blooms"
           },
           {
             "namespace": "builtin",
-            "id": "nightweaverslookingglass.lunar-bloom",
-            "revision": "1"
+            "id": "nightweaverslookingglass.lunar-bloom"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

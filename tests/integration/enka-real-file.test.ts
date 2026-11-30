@@ -99,7 +99,7 @@ describe.skipIf(!existsSync(path))('explicit hit conditions derived from recorde
     expect(pending.stats.critRate).toBeNull();
     expect(pending.issues).toContainEqual(expect.objectContaining({code:'unknown',message:expect.stringContaining('hpRatio')}));
     expect(pending.status).toBe('partial');
-    const request={hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu', revision: '3' }, hitId: 'xingqiu.skill.param1' },crit:'noncritical' as const,reaction:'none' as const};
+    const request={hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param1' },crit:'noncritical' as const,reaction:'none' as const};
     expect(evaluateDamage(build,{...request,facts:hpFacts('owner',1)},undefined).panel.stats.critRate).toBe(active.stats.critRate);
     expect(evaluateDamage(build,{...request,facts:hpFacts('owner',0.9)},undefined).panel.stats.critRate).toBe(inactive.stats.critRate);
     expect(build).not.toHaveProperty('hpRatio');

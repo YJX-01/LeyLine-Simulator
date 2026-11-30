@@ -1,7 +1,7 @@
 import { authoredHit } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
 import { isTransformative } from '@leyline/schema';
-import { subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentInputIssues, talentParameterAt,
+import { APP_VERSION, subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentInputIssues, talentParameterAt,
   type AttributePanel, type Build, type CalculationBinding, type CalculationFact, type CalculationIssue, type CombatConditions,
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
@@ -26,7 +26,7 @@ type Runtime = ProjectRuntime;
 type PreparedRuntime = { ok: true; runtime: Runtime } | { ok: false; issues: CalculationIssue[] };
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
 const fact = (value: Value | null): CalculationFact => ({ value, provenance: 'explicit', sourceRefs: [] });
-const ref = (id: string) => ({ namespace: 'builtin' as const, id, revision: '1' });
+const ref = (id: string) => ({ namespace: 'builtin' as const, id });
 const conditionsFacts = (conditions: CombatConditions = {}): Record<string, CalculationFact> => Object.fromEntries(Object.entries(conditions)
   .filter(([, value]) => value !== undefined).map(([key, value]) => [key, fact(value === null ? null : typeof value === 'boolean' ? { kind: 'boolean', value } : quantity('scalar', value!))]));
 const issue = (code: CalculationIssue['code'], message: string): CalculationIssue => ({ code, message });
@@ -395,7 +395,7 @@ export function evaluateBuildHit(input: unknown, damageInput: unknown, enemy?: E
 
 export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): EffectInstance[] {
   const data = compiledData(runtime.team.program)!;
-  const entity = (actorId: string, reference: { namespace: string; id: string; revision: string }): string => {
+  const entity = (actorId: string, reference: { namespace: string; id: string }): string => {
     const build = runtime.builds.get(actorId)!;
     return [build.weapon, ...build.sets, build.character].find(entity => entity?.calculation.bundle.effects.some(effect => definitionKey(effect.identity) === definitionKey(reference)))?.id ?? build.character.id;
   };
@@ -420,7 +420,7 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
     const previous = views.get(instance.id);
     if (previous) { previous.modifiers!.push(modifier); continue; }
     views.set(instance.id, { id: instance.id, owner: instance.owner.id, slot: 'content', definition: instance.definition.identity.id,
-    version: instance.definition.identity.revision, effect: instance.definition.identity.id, action: instance.source?.id ?? null, startMs: instance.source?.timeMs ?? 0,
+    version: runtime.builds.get(instance.owner.id)?.dataVersion ?? APP_VERSION, effect: instance.definition.identity.id, action: instance.source?.id ?? null, startMs: instance.source?.timeMs ?? 0,
       endMs: Math.min(instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until), instance.replacedBy?.timeMs ?? Infinity),
       ...(instance.possibleEndMs === undefined ? {} : { possibleEndMs: instance.possibleEndMs }),
     recipient: instance.definition.recipient.role === 'team' ? 'team' : instance.owner.id, attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],

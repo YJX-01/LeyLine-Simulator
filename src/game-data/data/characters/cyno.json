@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "cyno",
-  "revision": "3",
   "identity": {
     "name": "赛诺",
     "title": "缄秘的裁遣",

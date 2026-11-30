@@ -1,4 +1,17 @@
 import { commonCombatFacts } from '../../src/schema/src/calculation/buffs.mjs';
+import { contentEntryKey } from '../../src/schema/src/common/content-hash.mjs';
+
+function stripContentRevision(node, parentKey = '') {
+  if (Array.isArray(node)) return node.map(item => stripContentRevision(item, parentKey));
+  if (!node || typeof node !== 'object') return node;
+  const out = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'revision' && parentKey !== 'template') continue;
+    out[key] = stripContentRevision(value, key);
+  }
+  return out;
+}
+
 // Convert authored fields from a 0.1.0 snapshot. The caller owns the returned copy.
 export function convertPreviousCharacter(input, version) {
   const character = structuredClone(input);
@@ -55,7 +68,7 @@ export function convertPreviousCharacter(input, version) {
       return [{ id, name, ...base, ...(family === 'ordinary' ? {} : { family }), ...(outputs[0]?.origin ? { origin: outputs[0].origin } : {}), ...(when ? { when } : {}), ...rest }];
     });
   }
-  return character;
+  return stripContentRevision(character);
 }
 
 function compactValue(binding, facts) {
@@ -76,7 +89,7 @@ function compactValue(binding, facts) {
   }
 }
 export function convertPreviousEquipment(input, version) {
-  const { calculation, sources, coverageRefs, effects, ...fields } = structuredClone(input);
+  const { calculation, sources, coverageRefs, effects, revision: _revision, ...fields } = structuredClone(input);
   const bundle = calculation.bundle;
   const facts = {}, formulas = new Set();
   const select = (refs, selector) => refs.map(ref => {
@@ -106,20 +119,20 @@ export function convertPreviousEquipment(input, version) {
     const matches = select(refs, 'coverage');
     if (matches.length !== 1) throw new Error(fields.id + ' 无法还原装备覆盖范围。');
     const { resolution, evidence, reason, mechanisms } = matches[0];
-    return { resolution, evidence, reason, mechanisms };
+    return { resolution, evidence, reason, mechanisms: stripContentRevision(mechanisms) };
   }
   const result = { ...fields, schemaVersion: version, ...grants(calculation.ruleIds),
     ...(effects ? { effects: effects.map(e => ({ pieces: e.pieces, ...grants(e.ruleIds), support: support(e.coverageRefs) })) } : { support: support(coverageRefs) }) };
   if (Object.keys(facts).length) result.facts = facts;
   // The old portable bundle includes common dependencies. Keep only formulas owned by the equipment.
   const owned = bundle.formulas.filter(f => formulas.has(f.identity.id) && f.identity.id.startsWith(fields.id + '.'));
-  if (owned.length) result.formulas = owned.map(f => ({ id: f.identity.id, template: f.template }));
+  if (owned.length) result.formulas = owned.map(f => ({ id: f.identity.id, template: stripContentRevision(f.template, 'template') }));
   return result;
 }
 
 
 const previous = '0.1.0';
-const definitionKey = ({ namespace, id, revision }) => JSON.stringify([namespace, id, revision]);
+const oldKey = ({ namespace, id, revision }) => JSON.stringify([namespace, id, revision]);
 
 /** Convert only the supplied file. An ambiguous hit keeps its timeline position for explicit reselection. */
 export function convertPreviousDocument(input, version) {
@@ -130,20 +143,24 @@ export function convertPreviousDocument(input, version) {
   if (!input.content || !input.document) throw new Error('旧文件缺少内容表或正文。');
   const value = structuredClone(input), table = value.content;
   table.curves ??= {};
-  const weaponKeys = new Map(), setKeys = new Map();
+  const characterKeys = new Map(), weaponKeys = new Map(), setKeys = new Map();
+  const convertedCharacters = {};
   for (const [key, character] of Object.entries(table.characters)) {
-    if (definitionKey(character) !== key) throw new Error('旧角色修订与引用不符：' + key);
-    table.characters[key] = convertPreviousCharacter(character, version);
+    if (oldKey(character) !== key) throw new Error('旧角色修订与引用不符：' + key);
+    const item = convertPreviousCharacter(character, version);
+    const next = contentEntryKey(item, item);
+    if (Object.hasOwn(convertedCharacters, next)) throw new Error('转换后角色哈希出现冲突：' + next);
+    convertedCharacters[next] = item;
+    characterKeys.set(key, next);
   }
+  table.characters = convertedCharacters;
   for (const [group, keys] of [['weapons', weaponKeys], ['sets', setKeys]]) {
     const converted = {};
     for (const [key, old] of Object.entries(table[group])) {
-      if (definitionKey(old) !== key) throw new Error('旧装备修订与引用不符：' + key);
+      if (oldKey(old) !== key) throw new Error('旧装备修订与引用不符：' + key);
       const item = convertPreviousEquipment(old, version);
-      const suffix = /^([a-f0-9]{40})(?:[.-](\d+))?$/.exec(item.revision);
-      if (suffix) item.revision = suffix[2] ?? '1';
-      const next = definitionKey(item);
-      if (Object.hasOwn(converted, next)) throw new Error('转换后装备修订出现冲突：' + next);
+      const next = contentEntryKey(item, item);
+      if (Object.hasOwn(converted, next)) throw new Error('转换后装备哈希出现冲突：' + next);
       converted[next] = item;
       keys.set(key, next);
     }
@@ -188,9 +205,9 @@ export function convertPreviousDocument(input, version) {
       return;
     }
     const { skillId, hitId, outputId, conditions: oldConditions, facts, inputs, stateOverrides, ...rest } = damage;
-    const { namespace, id, revision } = character;
+    const { namespace, id } = character;
     const targetHitId = branch && selected?.family === 'stellar-swirl' ? hitId + '.stellar' : hitId;
-    record.damage = { ...rest, hit: { definition: { group: 'characters', namespace, id, revision }, hitId: targetHitId }, ...(rows.length ? { facts: rows } : {}) };
+    record.damage = { ...rest, hit: { definition: { group: 'characters', namespace, id }, hitId: targetHitId }, ...(rows.length ? { facts: rows } : {}) };
   }
   const recordingIds = new Map();
   function recordedId(id) {
@@ -203,6 +220,8 @@ export function convertPreviousDocument(input, version) {
     for (const key of ['schemaVersion', 'runtimeVersion', 'dataVersion']) if (node[key] === previous) node[key] = version;
     if ((node.kind === 'calculation-build' || node.runtimeVersion && node.requiredFeatures) && Array.isArray(node.sources)) node.sources = node.sources.map(({ id, kind }) => kind === 'recording' ? { id: recordedId(id), kind, reference: recordedId(id) } : { id, kind: 'definition' });
     if (node.kind === 'calculation-build') {
+      if (!characterKeys.has(node.character)) throw new Error(path + ' 未找到角色快照。');
+      node.character = characterKeys.get(node.character);
       if (node.weapon !== null) {
         if (!weaponKeys.has(node.weapon)) throw new Error(path + ' 未找到武器快照。');
         node.weapon = weaponKeys.get(node.weapon);

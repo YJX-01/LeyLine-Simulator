@@ -10,7 +10,7 @@ describe('current optional action companion transactions from actual Vesna metad
   let character: schemas.StructuredCharacterDefinition, original: schemas.CharacterActionsDefinition;
   beforeAll(async () => {
     character = await getCharacter('vesna');
-    original = (await getCharacterActions({ namespace: character.namespace, id: character.id, revision: character.revision }))!;
+    original = (await getCharacterActions({ namespace: character.namespace, id: character.id }))!;
   });
   function custom() { const file = structuredClone(original); file.identity.namespace = 'custom:vesna-actions-json-check'; return file; }
 
@@ -49,7 +49,7 @@ describe('current optional action companion transactions from actual Vesna metad
   it('rejects old formats, stale character or output references and malformed JSON before application', () => {
     const version = custom(); Object.assign(version, { schemaVersion: 0 });
     expect(prepareActionsImport(format(version), character, original).ok).toBe(false);
-    const stale = custom(); stale.character.revision = 'missing';
+    const stale = custom(); stale.character.id = 'missing';
     expect(prepareActionsImport(format(stale), character, original).ok).toBe(false);
     const output = custom(); output.actions[0].hits[0].hitId = 'absent-hit';
     expect(prepareActionsImport(format(output), character, original).ok).toBe(false);
@@ -59,9 +59,9 @@ describe('current optional action companion transactions from actual Vesna metad
   it('rejects stale preparation after either owned snapshot changes', () => {
     const result = prepareActionsImport(format(custom()), character, original);
     expect(result.ok).toBe(true); if (!result.ok) return;
-    const changedCharacter = structuredClone(character); changedCharacter.revision = 'next';
+    const changedCharacter = structuredClone(character); changedCharacter.identity.name += ' changed';
     expect(() => applyActionsImport(changedCharacter, original, result.prepared)).toThrow('已变化');
-    const changedActions = structuredClone(original); changedActions.identity.revision = 'next';
+    const changedActions = structuredClone(original); changedActions.identity.id = 'vesna.actions.next';
     expect(() => applyActionsImport(character, changedActions, result.prepared)).toThrow('已变化');
     expect(() => applyActionsImport(character, original, { ...result.prepared })).toThrow('已变化');
   });

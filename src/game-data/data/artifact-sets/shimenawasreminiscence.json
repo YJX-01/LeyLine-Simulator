@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "2",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "shimenawasreminiscence.static-attackPercent",
-                "revision": "1"
+                "id": "shimenawasreminiscence.static-attackPercent"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "shimenawasreminiscence.energy-spent",
-                "revision": "1"
+                "id": "shimenawasreminiscence.energy-spent"
               }
             ],
             "reason": "施放战技时至少有15点能量，且消耗后10秒窗口内，普通攻击、重击和下落攻击伤害提高50%。"

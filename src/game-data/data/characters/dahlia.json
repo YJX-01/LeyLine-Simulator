@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "dahlia",
-  "revision": "3",
   "identity": {
     "name": "塔利雅",
     "title": "颂礼祝祭",

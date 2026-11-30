@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "chongyun",
-  "revision": "3",
   "identity": {
     "name": "重云",
     "title": "雪融有踪",

@@ -27,7 +27,7 @@ export function interpretAggregate(program: CompiledCalculation, input: unknown,
   const diagnostics: CalculationDiagnostic[] = [], trace: CalculationTraceNode[] = [], requiredInputs: RequiredInput[] = [];
   const states: AggregateEvaluation['states'] = [];
   const dependencies: string[] = [];
-  const identity = definition?.identity ?? request?.definition ?? { namespace: 'builtin', id: 'invalid-aggregate-request', revision: '1' };
+  const identity = definition?.identity ?? request?.definition ?? { namespace: 'builtin', id: 'invalid-aggregate-request' };
   const limits = { visits: calculationBudgets.visits as number, depth: calculationBudgets.depth as number, trace: calculationBudgets.trace as number, probabilityStates: calculationBudgets.probabilityStates as number };
   let visits = 0, invalid = false, unknown = false;
   const report = (code: CalculationDiagnosticCode, jsonPointer: string, message: string, partial = false) => {

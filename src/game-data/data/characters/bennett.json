@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "bennett",
-  "revision": "3",
   "identity": {
     "name": "班尼特",
     "title": "命运试金石",

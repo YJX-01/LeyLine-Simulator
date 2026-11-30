@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -31,8 +30,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "marechausseehunter.damageBonus",
-                "revision": "1"
+                "id": "marechausseehunter.damageBonus"
               }
             ],
             "reason": "普通攻击与重击造成的伤害提高15%。"
@@ -70,8 +68,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "marechausseehunter.hp-change",
-                "revision": "1"
+                "id": "marechausseehunter.hp-change"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

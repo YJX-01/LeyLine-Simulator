@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kaedeharakazuha",
-  "revision": "3",
   "identity": {
     "name": "枫原万叶",
     "title": "红叶逐荒波",

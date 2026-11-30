@@ -5,13 +5,13 @@ import { expression, all, grantBuffs } from '@leyline/schema/buffs';
 export function assembleEquipment(metadata) {
   const { buffs, facts = {}, formulas = [], effects: pieces, support, calculator, categoryStacks, sharedEventStacks, ...fields } = metadata;
   if (fields.schemaVersion !== APP_VERSION) throw new Error('不支持的装备版本。');
-  const { namespace, id, revision } = fields;
-  const entity = { namespace, id, revision };
+  const { namespace, id } = fields;
+  const entity = { namespace, id };
   const weapon = fields.kind === 'weapon-definition';
   const sources = ['content.' + (weapon ? 'weapon.' : 'set.') + id];
   const effects = [], coverage = [];
   const certify = (support, pieces) => {
-    const identity = { namespace, id: weapon ? 'coverage.weapon.' + id : 'coverage.' + id + '.' + pieces, revision };
+    const identity = { namespace, id: weapon ? 'coverage.weapon.' + id : 'coverage.' + id + '.' + pieces };
     coverage.push({ identity, entity, scope: { kind: 'equipment', ...(pieces ? { pieces } : {}) }, ...support, sources });
     return [identity];
   };
@@ -33,7 +33,7 @@ export function assembleEquipment(metadata) {
   return { ...fields, ...entries, metadata, sources, calculation: { ruleIds, bundle: {
     schemaVersion: APP_VERSION, runtimeVersion: APP_VERSION, requiredFeatures: ['fixed-templates-v1', 'combat-binding-v1', 'formula-call-v1', 'coverage-v1', ...(effects.length ? ['effect-v1'] : [])],
     sources: sources.map(id => ({ id, kind: 'definition' })), tables: [], attributes: [], stateMachines: [], aggregates: [], damageFamilies: [...families],
-    formulas: formulas.map(({ id, template }) => ({ schemaVersion: APP_VERSION, identity: { namespace, id, revision: '1' }, sources, template })),
+    formulas: formulas.map(({ id, template }) => ({ schemaVersion: APP_VERSION, identity: { namespace, id }, sources, template })),
     effects, coverage,
   } } };
 }

@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "columbina",
-  "revision": "4",
   "identity": {
     "name": "哥伦比娅",
     "title": "空月归乡",

@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "2",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "thewidsith.song-attackPercent",
-            "revision": "1"
+            "id": "thewidsith.song-attackPercent"
           },
           {
             "namespace": "builtin",
-            "id": "thewidsith.song-damageBonus",
-            "revision": "1"
+            "id": "thewidsith.song-damageBonus"
           },
           {
             "namespace": "builtin",
-            "id": "thewidsith.song-elementalMastery",
-            "revision": "1"
+            "id": "thewidsith.song-elementalMastery"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,33 +235,27 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "starsealededict.critDamage",
-            "revision": "1"
+            "id": "starsealededict.critDamage"
           },
           {
             "namespace": "builtin",
-            "id": "starsealededict.crystal-mastery",
-            "revision": "1"
+            "id": "starsealededict.crystal-mastery"
           },
           {
             "namespace": "builtin",
-            "id": "starsealededict.torch-mastery-1",
-            "revision": "1"
+            "id": "starsealededict.torch-mastery-1"
           },
           {
             "namespace": "builtin",
-            "id": "starsealededict.torch-mastery-2",
-            "revision": "1"
+            "id": "starsealededict.torch-mastery-2"
           },
           {
             "namespace": "builtin",
-            "id": "starsealededict.torch-mastery-3",
-            "revision": "1"
+            "id": "starsealededict.torch-mastery-3"
           },
           {
             "namespace": "builtin",
-            "id": "starsealededict.torch-crit",
-            "revision": "1"
+            "id": "starsealededict.torch-crit"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

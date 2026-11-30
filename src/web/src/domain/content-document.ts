@@ -6,7 +6,6 @@ import { linkCharacterFile, linkEquipmentFile } from '@leyline/game-data/charact
 type DocumentKind = 'account' | 'axis' | 'damage-calculator' | 'axis-recovery' | 'character-loadouts' | 'saved-teams';
 type Fields = Record<string, unknown>;
 const record = (value: unknown): value is Fields => !!value && typeof value === 'object' && !Array.isArray(value);
-const entryKey = (value: schemas.DefinitionRef) => schemas.definitionKey(value);
 type Library = { characters: Map<string, unknown>; weapons: Map<string, unknown>; sets: Map<string, unknown>; mainStats: Map<string, unknown>; curves: Map<string, unknown> };
 const library = (): Library => ({ characters: new Map(), weapons: new Map(), sets: new Map(), mainStats: new Map(), curves: new Map() });
 const groups = ['characters', 'weapons', 'sets', 'mainStats', 'curves'] as const;
@@ -27,18 +26,22 @@ export function packDocument(kind: DocumentKind, value: unknown) {
   const content = library();
   function store(group: keyof Library, key: string, data: unknown) {
     const previous = content[group].get(key);
-    if (previous !== undefined && fileSignature(previous) !== fileSignature(data)) throw new Error('同一修订对应不同内容：' + key);
+    if (previous !== undefined && fileSignature(previous) !== fileSignature(data)) throw new Error('同一内容键对应不同内容：' + key);
     content[group].set(key, data);
     return key;
   }
   const document = walk(value, raw => {
     const { character, weapon, sets, artifactMain, ...rest } = raw as unknown as schemas.Build;
+    const characterMeta = schemas.characterMetadataSchema.parse(character.metadata);
+    const weaponMeta = weapon === null ? null : schemas.weaponMetadataSchema.parse(weapon.metadata);
+    const setMetas = sets.map(set => schemas.artifactSetMetadataSchema.parse(set.metadata));
     for (const stat of ['hp', 'attack', 'defense'] as const) {
-      const key = character.metadata.progression.curveIds[stat];
-      if (!Object.hasOwn(character.metadata.curves ?? {}, key)) store('curves', key, character.progression.curves[stat]);
+      const key = characterMeta.progression.curveIds[stat];
+      if (!Object.hasOwn(characterMeta.curves ?? {}, key)) store('curves', key, character.progression.curves[stat]);
     }
-    return { ...rest, sources: rest.sources.map(portableSource), character: store('characters', entryKey(character), character.metadata),
-      weapon: weapon === null ? null : store('weapons', entryKey(weapon), schemas.weaponMetadataSchema.parse(weapon.metadata)), sets: sets.map(set => store('sets', entryKey(set), schemas.artifactSetMetadataSchema.parse(set.metadata))),
+    return { ...rest, sources: rest.sources.map(portableSource), character: store('characters', schemas.contentEntryKey(characterMeta, characterMeta), characterMeta),
+      weapon: weaponMeta === null ? null : store('weapons', schemas.contentEntryKey(weaponMeta, weaponMeta), weaponMeta),
+      sets: setMetas.map(meta => store('sets', schemas.contentEntryKey(meta, meta), meta)),
       artifactMain: store('mainStats', rest.dataVersion, artifactMain) };
   }, true);
   return { schemaVersion: schemas.APP_VERSION, kind, document,
@@ -79,7 +82,7 @@ export function unpackDocument(kind: DocumentKind, value: unknown): unknown {
     let character = resolved.get(cacheKey);
     if (!character) {
       const metadata = schemas.characterMetadataSchema.parse(get('characters', build.character));
-      if (entryKey(metadata) !== build.character) throw new Error('角色的修订与文件引用不一致。');
+      if (schemas.contentEntryKey(metadata, metadata) !== build.character) throw new Error('角色内容与文件引用不一致。');
       const keys = Object.values(metadata.progression.curveIds).filter(key => !Object.hasOwn(metadata.curves ?? {}, key));
       const curves = Object.fromEntries(keys.map(key => [key, get('curves', key)]));
       character = linkCharacterFile(metadata, build.dataVersion, collectCalculationRoots, curves);
@@ -87,10 +90,10 @@ export function unpackDocument(kind: DocumentKind, value: unknown): unknown {
     }
     const equipment = (group: 'sets' | 'weapons', key: unknown) => {
       const item = get(group, key);
-      if (!record(item) || entryKey(schemas.definitionRefSchema.parse({ namespace: item.namespace, id: item.id, revision: item.revision })) !== key) throw new Error('装备的修订与文件引用不一致。');
       const cacheKey = JSON.stringify([group, key]);
       if (!equipmentCache.has(cacheKey)) {
         const metadata = (group === 'weapons' ? schemas.weaponMetadataSchema : schemas.artifactSetMetadataSchema).parse(item);
+        if (schemas.contentEntryKey(metadata, metadata) !== key) throw new Error('装备内容与文件引用不一致。');
         equipmentCache.set(cacheKey, linkEquipmentFile(metadata, collectCalculationRoots));
       }
       return equipmentCache.get(cacheKey);

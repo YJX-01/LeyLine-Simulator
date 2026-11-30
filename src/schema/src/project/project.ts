@@ -139,7 +139,7 @@ export const projectSchema = projectFields.superRefine((project, context) => {
       const key = definitionKey(confirmed);
       const modifiers = build && [build.character, build.weapon, ...build.sets].flatMap(entity =>
         entity?.calculation.bundle.effects.filter(effect => definitionKey(effect.buff ?? effect.identity) === key) ?? []);
-      const sceneBuff = project.sceneEffects?.find(s=>s.definition.namespace===confirmed.namespace && s.definition.revision===confirmed.revision && s.definition.buffs.some(b=>b.id===confirmed.id))?.definition.buffs.find(b=>b.id===confirmed.id);
+      const sceneBuff = project.sceneEffects?.find(s=>s.definition.namespace===confirmed.namespace && s.definition.buffs.some(b=>b.id===confirmed.id))?.definition.buffs.find(b=>b.id===confirmed.id);
       if (modifiers?.some(effect => effect.lifetime.kind !== 'interval' || confirmed.remainingMs! > effect.lifetime.durationMs)
         || sceneBuff && (!sceneBuff.lifetime || confirmed.remainingMs > sceneBuff.lifetime.durationMs)) {
         context.addIssue({ code: 'custom', path: ['timeline', index, 'confirmedBuff', 'remainingMs'], message: '增益剩余时间超过当前定义的持续时间。' });

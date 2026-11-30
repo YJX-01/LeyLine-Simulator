@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kinich",
-  "revision": "3",
   "identity": {
     "name": "基尼奇",
     "title": "回火之狩",

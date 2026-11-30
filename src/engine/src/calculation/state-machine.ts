@@ -22,7 +22,7 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
   options: { limits?: { visits?: number; depth?: number; trace?: number } } = {}): StateMachineEvaluation {
   const structure = [contextInput, input].flatMap(value => inspectCalculationStructure(value));
   const parsed = stateMachineRequestSchema.safeParse(structure.length ? undefined : input), parsedContext = combatContextSchema.safeParse(structure.length ? undefined : contextInput);
-  const session = new CalculationSession(parsed.success ? parsed.data.definition : { namespace: 'builtin', id: 'runtime.invalid-state', revision: '1' });
+  const session = new CalculationSession(parsed.success ? parsed.data.definition : { namespace: 'builtin', id: 'runtime.invalid-state' });
   const outputs: FormulaEvaluation['outputs'] = Object.create(null) as FormulaEvaluation['outputs'], stateFrames: CalculationFactFrame[] = [];
   const externalRequired: { input: RequiredInput; reasons: Set<string> }[] = [];
   const finish = (): StateMachineEvaluation => {

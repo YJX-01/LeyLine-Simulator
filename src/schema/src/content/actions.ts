@@ -4,7 +4,7 @@ import { idSchema, millisecondsSchema } from '../common/values';
 import { calculationBundleSchema } from '../calculation/bundle';
 import { definitionRefSchema } from '../calculation/values';
 
-/** Optional companion to one exact character revision. Unknown timing is never zero delay. */
+/** Optional companion to one character definition. Unknown timing is never zero delay. */
 export const characterActionsDefinitionSchema = z.object({
   schemaVersion: z.literal(APP_VERSION), kind: z.literal('character-actions'), identity: definitionRefSchema, character: definitionRefSchema,
   sources: z.array(idSchema).min(1).max(1000),

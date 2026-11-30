@@ -2,7 +2,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.adeptustemptation.suspicious",
-    "revision": "1",
     "name": "仙跳墙（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -29,7 +28,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.adeptustemptation.normal",
-    "revision": "1",
     "name": "仙跳墙（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -56,7 +54,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.adeptustemptation.delicious",
-    "revision": "1",
     "name": "仙跳墙（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -83,7 +80,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.adventurersbreakfastsandwich.suspicious",
-    "revision": "1",
     "name": "冒险家蛋堡（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -106,7 +102,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.adventurersbreakfastsandwich.normal",
-    "revision": "1",
     "name": "冒险家蛋堡（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -129,7 +124,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.adventurersbreakfastsandwich.delicious",
-    "revision": "1",
     "name": "冒险家蛋堡（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -152,7 +146,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.afragrantfeastofflavors.special",
-    "revision": "1",
     "name": "香馥繁味",
     "group": "attack-food",
     "durationMs": 300000,
@@ -175,7 +168,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.aleisurelysip.special",
-    "revision": "1",
     "name": "午后闲茶",
     "group": "defense-food",
     "durationMs": 300000,
@@ -195,7 +187,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.almondtofu.suspicious",
-    "revision": "1",
     "name": "杏仁豆腐（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -218,7 +209,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.almondtofu.normal",
-    "revision": "1",
     "name": "杏仁豆腐（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -241,7 +231,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.almondtofu.delicious",
-    "revision": "1",
     "name": "杏仁豆腐（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -264,7 +253,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.aprizecatch.special",
-    "revision": "1",
     "name": "极致一钓",
     "group": "defense-food",
     "durationMs": 300000,
@@ -287,7 +275,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.baklava.suspicious",
-    "revision": "1",
     "name": "千层酥酥（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -307,7 +294,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.baklava.normal",
-    "revision": "1",
     "name": "千层酥酥（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -327,7 +313,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.baklava.delicious",
-    "revision": "1",
     "name": "千层酥酥（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -347,7 +332,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.berryherbalcandy.suspicious",
-    "revision": "1",
     "name": "花果草糖（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -367,7 +351,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.berryherbalcandy.normal",
-    "revision": "1",
     "name": "花果草糖（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -387,7 +370,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.berryherbalcandy.delicious",
-    "revision": "1",
     "name": "花果草糖（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -407,7 +389,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.biryani.suspicious",
-    "revision": "1",
     "name": "兽米香香（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -434,7 +415,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.biryani.normal",
-    "revision": "1",
     "name": "兽米香香（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -461,7 +441,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.biryani.delicious",
-    "revision": "1",
     "name": "兽米香香（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -488,7 +467,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.blazedmeatstew.suspicious",
-    "revision": "1",
     "name": "火焰炖肉（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -508,7 +486,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.blazedmeatstew.normal",
-    "revision": "1",
     "name": "火焰炖肉（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -528,7 +505,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.blazedmeatstew.delicious",
-    "revision": "1",
     "name": "火焰炖肉（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -548,7 +524,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.blubbercream.suspicious",
-    "revision": "1",
     "name": "膨膨冰淇淋（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -575,7 +550,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.blubbercream.normal",
-    "revision": "1",
     "name": "膨膨冰淇淋（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -602,7 +576,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.blubbercream.delicious",
-    "revision": "1",
     "name": "膨膨冰淇淋（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -629,7 +602,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.blubberprofiterole.suspicious",
-    "revision": "1",
     "name": "膨膨泡芙（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -649,7 +621,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.blubberprofiterole.normal",
-    "revision": "1",
     "name": "膨膨泡芙（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -669,7 +640,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.blubberprofiterole.delicious",
-    "revision": "1",
     "name": "膨膨泡芙（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -689,7 +659,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.borderlandcrispbread.suspicious",
-    "revision": "1",
     "name": "边地薄饼（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -712,7 +681,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.borderlandcrispbread.normal",
-    "revision": "1",
     "name": "边地薄饼（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -735,7 +703,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.borderlandcrispbread.delicious",
-    "revision": "1",
     "name": "边地薄饼（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -758,7 +725,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.bountifulyear.suspicious",
-    "revision": "1",
     "name": "丰年有余（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -785,7 +751,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.bountifulyear.normal",
-    "revision": "1",
     "name": "丰年有余（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -812,7 +777,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.bountifulyear.delicious",
-    "revision": "1",
     "name": "丰年有余（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -839,7 +803,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.braisedmeat.suspicious",
-    "revision": "1",
     "name": "红烩兽肉（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -859,7 +822,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.braisedmeat.normal",
-    "revision": "1",
     "name": "红烩兽肉（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -879,7 +841,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.braisedmeat.delicious",
-    "revision": "1",
     "name": "红烩兽肉（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -899,7 +860,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.braisedmeatball.suspicious",
-    "revision": "1",
     "name": "红烧肉圆（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -922,7 +882,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.braisedmeatball.normal",
-    "revision": "1",
     "name": "红烧肉圆（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -945,7 +904,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.braisedmeatball.delicious",
-    "revision": "1",
     "name": "红烧肉圆（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -968,7 +926,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.bubblemilkpie.suspicious",
-    "revision": "1",
     "name": "鲜奶珠珠派（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -991,7 +948,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.bubblemilkpie.normal",
-    "revision": "1",
     "name": "鲜奶珠珠派（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1014,7 +970,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.bubblemilkpie.delicious",
-    "revision": "1",
     "name": "鲜奶珠珠派（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1037,7 +992,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.butterchicken.suspicious",
-    "revision": "1",
     "name": "黄油鸡（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1060,7 +1014,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.butterchicken.normal",
-    "revision": "1",
     "name": "黄油鸡（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1083,7 +1036,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.butterchicken.delicious",
-    "revision": "1",
     "name": "黄油鸡（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1106,7 +1058,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.buttercrab.suspicious",
-    "revision": "1",
     "name": "黄油蟹蟹（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1133,7 +1084,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.buttercrab.normal",
-    "revision": "1",
     "name": "黄油蟹蟹（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1160,7 +1110,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.buttercrab.delicious",
-    "revision": "1",
     "name": "黄油蟹蟹（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1187,7 +1136,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.callalilyseafoodsoup.suspicious",
-    "revision": "1",
     "name": "嘟嘟莲海鲜羹（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1210,7 +1158,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.callalilyseafoodsoup.normal",
-    "revision": "1",
     "name": "嘟嘟莲海鲜羹（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1233,7 +1180,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.callalilyseafoodsoup.delicious",
-    "revision": "1",
     "name": "嘟嘟莲海鲜羹（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1256,7 +1202,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.candiedajilenakhnut.suspicious",
-    "revision": "1",
     "name": "枣椰蜜糖（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1279,7 +1224,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.candiedajilenakhnut.normal",
-    "revision": "1",
     "name": "枣椰蜜糖（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1302,7 +1246,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.candiedajilenakhnut.delicious",
-    "revision": "1",
     "name": "枣椰蜜糖（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1325,7 +1268,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.candyshells.suspicious",
-    "revision": "1",
     "name": "贝壳彩糖（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1352,7 +1294,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.candyshells.normal",
-    "revision": "1",
     "name": "贝壳彩糖（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1379,7 +1320,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.candyshells.delicious",
-    "revision": "1",
     "name": "贝壳彩糖（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1406,7 +1346,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cassoulet.suspicious",
-    "revision": "1",
     "name": "卡苏莱砂锅（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1426,7 +1365,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cassoulet.normal",
-    "revision": "1",
     "name": "卡苏莱砂锅（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1446,7 +1384,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cassoulet.delicious",
-    "revision": "1",
     "name": "卡苏莱砂锅（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1466,7 +1403,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.caviarblini.suspicious",
-    "revision": "1",
     "name": "鱼子酱布林饼（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1489,7 +1425,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.caviarblini.normal",
-    "revision": "1",
     "name": "鱼子酱布林饼（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1512,7 +1447,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.caviarblini.delicious",
-    "revision": "1",
     "name": "鱼子酱布林饼（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1535,7 +1469,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.celestialteacrisp.suspicious",
-    "revision": "1",
     "name": "仙茗酥（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1562,7 +1495,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.celestialteacrisp.normal",
-    "revision": "1",
     "name": "仙茗酥（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1589,7 +1521,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.celestialteacrisp.delicious",
-    "revision": "1",
     "name": "仙茗酥（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1616,7 +1547,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cheesycrabhotpot.suspicious",
-    "revision": "1",
     "name": "酪香蟹蟹锅（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1640,7 +1570,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cheesycrabhotpot.normal",
-    "revision": "1",
     "name": "酪香蟹蟹锅（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1664,7 +1593,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cheesycrabhotpot.delicious",
-    "revision": "1",
     "name": "酪香蟹蟹锅（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1688,7 +1616,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cheesymushroomskewer.suspicious",
-    "revision": "1",
     "name": "酪烤菇菇串（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1708,7 +1635,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cheesymushroomskewer.normal",
-    "revision": "1",
     "name": "酪烤菇菇串（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1728,7 +1654,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cheesymushroomskewer.delicious",
-    "revision": "1",
     "name": "酪烤菇菇串（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1748,7 +1673,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.chickenkitezhgrad.suspicious",
-    "revision": "1",
     "name": "基捷鸡（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1768,7 +1692,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.chickenkitezhgrad.normal",
-    "revision": "1",
     "name": "基捷鸡（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1788,7 +1711,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.chickenkitezhgrad.delicious",
-    "revision": "1",
     "name": "基捷鸡（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1808,7 +1730,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.chickentofupudding.suspicious",
-    "revision": "1",
     "name": "鸡豆花（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1835,7 +1756,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.chickentofupudding.normal",
-    "revision": "1",
     "name": "鸡豆花（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1862,7 +1782,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.chickentofupudding.delicious",
-    "revision": "1",
     "name": "鸡豆花（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1889,7 +1808,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.chilimincecornbreadbuns.suspicious",
-    "revision": "1",
     "name": "辣肉窝窝头（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1916,7 +1834,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.chilimincecornbreadbuns.normal",
-    "revision": "1",
     "name": "辣肉窝窝头（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1943,7 +1860,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.chilimincecornbreadbuns.delicious",
-    "revision": "1",
     "name": "辣肉窝窝头（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -1970,7 +1886,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.coldcutplatter.suspicious",
-    "revision": "1",
     "name": "冷肉拼盘（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -1990,7 +1905,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.coldcutplatter.normal",
-    "revision": "1",
     "name": "冷肉拼盘（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2010,7 +1924,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.coldcutplatter.delicious",
-    "revision": "1",
     "name": "冷肉拼盘（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2030,7 +1943,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.comeandgetit.suspicious",
-    "revision": "1",
     "name": "来来菜（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2050,7 +1962,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.comeandgetit.normal",
-    "revision": "1",
     "name": "来来菜（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2070,7 +1981,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.comeandgetit.delicious",
-    "revision": "1",
     "name": "来来菜（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2090,7 +2000,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.conchmadeleine.suspicious",
-    "revision": "1",
     "name": "晶螺糕（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2110,7 +2019,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.conchmadeleine.normal",
-    "revision": "1",
     "name": "晶螺糕（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2130,7 +2038,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.conchmadeleine.delicious",
-    "revision": "1",
     "name": "晶螺糕（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2150,7 +2057,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.consomme.suspicious",
-    "revision": "1",
     "name": "百味一缕（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2170,7 +2076,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.consomme.normal",
-    "revision": "1",
     "name": "百味一缕（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2190,7 +2095,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.consomme.delicious",
-    "revision": "1",
     "name": "百味一缕（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2210,7 +2114,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.consommepurete.special",
-    "revision": "1",
     "name": "「缥雨一滴」",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2234,7 +2137,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.crabroekourayaki.suspicious",
-    "revision": "1",
     "name": "蟹黄壳壳烧（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2257,7 +2159,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.crabroekourayaki.normal",
-    "revision": "1",
     "name": "蟹黄壳壳烧（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2280,7 +2181,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.crabroekourayaki.delicious",
-    "revision": "1",
     "name": "蟹黄壳壳烧（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2303,7 +2203,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.crispyroast.suspicious",
-    "revision": "1",
     "name": "脆脆烤肉（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2326,7 +2225,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.crispyroast.normal",
-    "revision": "1",
     "name": "脆脆烤肉（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2349,7 +2247,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.crispyroast.delicious",
-    "revision": "1",
     "name": "脆脆烤肉（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2372,7 +2269,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.crispyspringrolls.suspicious",
-    "revision": "1",
     "name": "香炸春卷（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2395,7 +2291,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.crispyspringrolls.normal",
-    "revision": "1",
     "name": "香炸春卷（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2418,7 +2313,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.crispyspringrolls.delicious",
-    "revision": "1",
     "name": "香炸春卷（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2441,7 +2335,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.cubictricks.special",
-    "revision": "1",
     "name": "方块戏法",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2465,7 +2358,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.curedporkdryhotpot.suspicious",
-    "revision": "1",
     "name": "干锅腊肉（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2485,7 +2377,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.curedporkdryhotpot.normal",
-    "revision": "1",
     "name": "干锅腊肉（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2505,7 +2396,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.curedporkdryhotpot.delicious",
-    "revision": "1",
     "name": "干锅腊肉（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2525,7 +2415,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.deepfrieddoublecrisp.suspicious",
-    "revision": "1",
     "name": "油爆双脆（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2545,7 +2434,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.deepfrieddoublecrisp.normal",
-    "revision": "1",
     "name": "油爆双脆（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2565,7 +2453,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.deepfrieddoublecrisp.delicious",
-    "revision": "1",
     "name": "油爆双脆（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2585,7 +2472,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.derweisheitletzterschlusslife.special",
-    "revision": "1",
     "name": "至高的智慧（生活）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2605,7 +2491,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.dewdippedshrimp.special",
-    "revision": "1",
     "name": "沾露虾仁",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2625,7 +2510,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.dieheiligesinfonie.special",
-    "revision": "1",
     "name": "祝圣交响乐",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2645,7 +2529,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.dragonbeardnoodles.suspicious",
-    "revision": "1",
     "name": "龙须面（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2668,7 +2551,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.dragonbeardnoodles.normal",
-    "revision": "1",
     "name": "龙须面（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2691,7 +2573,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.dragonbeardnoodles.delicious",
-    "revision": "1",
     "name": "龙须面（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2714,7 +2595,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.drunkenplumsinsnow.suspicious",
-    "revision": "1",
     "name": "梅落雪间醉（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2741,7 +2621,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.drunkenplumsinsnow.normal",
-    "revision": "1",
     "name": "梅落雪间醉（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2768,7 +2647,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.drunkenplumsinsnow.delicious",
-    "revision": "1",
     "name": "梅落雪间醉（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2795,7 +2673,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.eighttreasureduck.suspicious",
-    "revision": "1",
     "name": "八宝福禄鸭（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2822,7 +2699,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.eighttreasureduck.normal",
-    "revision": "1",
     "name": "八宝福禄鸭（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2849,7 +2725,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.eighttreasureduck.delicious",
-    "revision": "1",
     "name": "八宝福禄鸭（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2876,7 +2751,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.emotionalsupport.special",
-    "revision": "1",
     "name": "「情感支持」",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2899,7 +2773,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.encompassinggladness.special",
-    "revision": "1",
     "name": "四喜圆满",
     "group": "attack-food",
     "durationMs": 300000,
@@ -2922,7 +2795,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.feastos.suspicious",
-    "revision": "1",
     "name": "圈圈圆圆（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2942,7 +2814,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.feastos.normal",
-    "revision": "1",
     "name": "圈圈圆圆（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2962,7 +2833,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.feastos.delicious",
-    "revision": "1",
     "name": "圈圈圆圆（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -2982,7 +2852,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.firesidemerriment.suspicious",
-    "revision": "1",
     "name": "篝火边的欢腾（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3002,7 +2871,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.firesidemerriment.normal",
-    "revision": "1",
     "name": "篝火边的欢腾（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3022,7 +2890,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.firesidemerriment.delicious",
-    "revision": "1",
     "name": "篝火边的欢腾（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3042,7 +2909,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fishermanstoast.suspicious",
-    "revision": "1",
     "name": "渔人吐司（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3065,7 +2931,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fishermanstoast.normal",
-    "revision": "1",
     "name": "渔人吐司（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3088,7 +2953,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fishermanstoast.delicious",
-    "revision": "1",
     "name": "渔人吐司（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3111,7 +2975,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fishflavoredtoast.special",
-    "revision": "1",
     "name": "鱼香吐司",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3134,7 +2997,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.flavorofspring.special",
-    "revision": "1",
     "name": "炸春鲜",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3157,7 +3019,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontaineaspic.suspicious",
-    "revision": "1",
     "name": "水乡肉冻（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3177,7 +3038,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontaineaspic.normal",
-    "revision": "1",
     "name": "水乡肉冻（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3197,7 +3057,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontaineaspic.delicious",
-    "revision": "1",
     "name": "水乡肉冻（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3217,7 +3076,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontainianfoiegras.suspicious",
-    "revision": "1",
     "name": "枫丹肥肝（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3240,7 +3098,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontainianfoiegras.normal",
-    "revision": "1",
     "name": "枫丹肥肝（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3263,7 +3120,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontainianfoiegras.delicious",
-    "revision": "1",
     "name": "枫丹肥肝（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3286,7 +3142,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontainianonionsoup.suspicious",
-    "revision": "1",
     "name": "枫丹洋葱汤（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3309,7 +3164,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontainianonionsoup.normal",
-    "revision": "1",
     "name": "枫丹洋葱汤（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3332,7 +3186,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontainianonionsoup.delicious",
-    "revision": "1",
     "name": "枫丹洋葱汤（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3355,7 +3208,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontinaliamousse.suspicious",
-    "revision": "1",
     "name": "千灵慕斯（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3382,7 +3234,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontinaliamousse.normal",
-    "revision": "1",
     "name": "千灵慕斯（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3409,7 +3260,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fontinaliamousse.delicious",
-    "revision": "1",
     "name": "千灵慕斯（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3436,7 +3286,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.forestwatcherschoice.special",
-    "revision": "1",
     "name": "巡林官精选",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3459,7 +3308,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fragrantmashedpotatoes.suspicious",
-    "revision": "1",
     "name": "香浓土豆泥（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3482,7 +3330,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fragrantmashedpotatoes.normal",
-    "revision": "1",
     "name": "香浓土豆泥（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3505,7 +3352,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fragrantmashedpotatoes.delicious",
-    "revision": "1",
     "name": "香浓土豆泥（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3528,7 +3374,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fricasseedepoulet.suspicious",
-    "revision": "1",
     "name": "奶油炖鸡（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3551,7 +3396,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fricasseedepoulet.normal",
-    "revision": "1",
     "name": "奶油炖鸡（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3574,7 +3418,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fricasseedepoulet.delicious",
-    "revision": "1",
     "name": "奶油炖鸡（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3597,7 +3440,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.friedradishballs.suspicious",
-    "revision": "1",
     "name": "炸萝卜丸子（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3620,7 +3462,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.friedradishballs.normal",
-    "revision": "1",
     "name": "炸萝卜丸子（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3643,7 +3484,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.friedradishballs.delicious",
-    "revision": "1",
     "name": "炸萝卜丸子（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3666,7 +3506,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.friedshrimpbeanballs.suspicious",
-    "revision": "1",
     "name": "炸虾豆球（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3686,7 +3525,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.friedshrimpbeanballs.normal",
-    "revision": "1",
     "name": "炸虾豆球（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3706,7 +3544,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.friedshrimpbeanballs.delicious",
-    "revision": "1",
     "name": "炸虾豆球（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3726,7 +3563,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fruitsofthefestival.suspicious",
-    "revision": "1",
     "name": "假日果酿（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3746,7 +3582,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fruitsofthefestival.normal",
-    "revision": "1",
     "name": "假日果酿（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3766,7 +3601,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fruitsofthefestival.delicious",
-    "revision": "1",
     "name": "假日果酿（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3786,7 +3620,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fruityduet.suspicious",
-    "revision": "1",
     "name": "双果清露（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3809,7 +3642,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fruityduet.normal",
-    "revision": "1",
     "name": "双果清露（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3832,7 +3664,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.fruityduet.delicious",
-    "revision": "1",
     "name": "双果清露（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3855,7 +3686,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.garlicbaguette.suspicious",
-    "revision": "1",
     "name": "蒜香面包棍（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3878,7 +3708,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.garlicbaguette.normal",
-    "revision": "1",
     "name": "蒜香面包棍（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3901,7 +3730,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.garlicbaguette.delicious",
-    "revision": "1",
     "name": "蒜香面包棍（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3924,7 +3752,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.gateaudebordmagnifique.special",
-    "revision": "1",
     "name": "德波大蛋糕·绚丽型",
     "group": "attack-food",
     "durationMs": 300000,
@@ -3951,7 +3778,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.gildedtajine.suspicious",
-    "revision": "1",
     "name": "镀金锅（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3971,7 +3797,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.gildedtajine.normal",
-    "revision": "1",
     "name": "镀金锅（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -3991,7 +3816,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.gildedtajine.delicious",
-    "revision": "1",
     "name": "镀金锅（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4011,7 +3835,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldenapplepastry.suspicious",
-    "revision": "1",
     "name": "苹果金条条（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4038,7 +3861,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldenapplepastry.normal",
-    "revision": "1",
     "name": "苹果金条条（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4065,7 +3887,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldenapplepastry.delicious",
-    "revision": "1",
     "name": "苹果金条条（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4092,7 +3913,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldencrab.suspicious",
-    "revision": "1",
     "name": "黄金蟹（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4119,7 +3939,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldencrab.normal",
-    "revision": "1",
     "name": "黄金蟹（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4146,7 +3965,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldencrab.delicious",
-    "revision": "1",
     "name": "黄金蟹（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4173,7 +3991,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldenfriedchicken.suspicious",
-    "revision": "1",
     "name": "大黄金吮指鸡（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4200,7 +4017,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldenfriedchicken.normal",
-    "revision": "1",
     "name": "大黄金吮指鸡（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4227,7 +4043,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldenfriedchicken.delicious",
-    "revision": "1",
     "name": "大黄金吮指鸡（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4254,7 +4069,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.goldflametajine.special",
-    "revision": "1",
     "name": "炽金之锅",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4274,7 +4088,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.grainfruitwrap.suspicious",
-    "revision": "1",
     "name": "粒果裹裹（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4297,7 +4110,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.grainfruitwrap.normal",
-    "revision": "1",
     "name": "粒果裹裹（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4320,7 +4132,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.grainfruitwrap.delicious",
-    "revision": "1",
     "name": "粒果裹裹（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4343,7 +4154,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.guhuafishlambsoup.suspicious",
-    "revision": "1",
     "name": "古华鱼羊鲜（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4366,7 +4176,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.guhuafishlambsoup.normal",
-    "revision": "1",
     "name": "古华鱼羊鲜（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4389,7 +4198,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.guhuafishlambsoup.delicious",
-    "revision": "1",
     "name": "古华鱼羊鲜（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4412,7 +4220,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.haggis.suspicious",
-    "revision": "1",
     "name": "羊杂哈吉斯（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4439,7 +4246,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.haggis.normal",
-    "revision": "1",
     "name": "羊杂哈吉斯（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4466,7 +4272,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.haggis.delicious",
-    "revision": "1",
     "name": "羊杂哈吉斯（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4493,7 +4298,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.halvamazd.special",
-    "revision": "1",
     "name": "哈瓦玛玛兹",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4516,7 +4320,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.harborfishburger.suspicious",
-    "revision": "1",
     "name": "海港鱼鱼堡（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4536,7 +4339,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.harborfishburger.normal",
-    "revision": "1",
     "name": "海港鱼鱼堡（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4556,7 +4358,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.harborfishburger.delicious",
-    "revision": "1",
     "name": "海港鱼鱼堡（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4576,7 +4377,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.heartstringnoodles.special",
-    "revision": "1",
     "name": "连心面",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4599,7 +4399,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.heatquellingsoup.special",
-    "revision": "1",
     "name": "清热降火汤",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4619,7 +4418,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.hoarfrostsoup.special",
-    "revision": "1",
     "name": "霜冻冰花汤",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4642,7 +4440,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.honeyglazedceviche.special",
-    "revision": "1",
     "name": "蜜汁腌鱼",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4665,7 +4462,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.hymnofgatheredflame.special",
-    "revision": "1",
     "name": "「簇火赞歌」",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4689,7 +4485,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.importedpoultry.suspicious",
-    "revision": "1",
     "name": "渡来禽肉（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4709,7 +4504,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.importedpoultry.normal",
-    "revision": "1",
     "name": "渡来禽肉（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4729,7 +4523,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.importedpoultry.delicious",
-    "revision": "1",
     "name": "渡来禽肉（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4749,7 +4542,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jadefruitsoup.suspicious",
-    "revision": "1",
     "name": "琼玉果汤（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4769,7 +4561,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jadefruitsoup.normal",
-    "revision": "1",
     "name": "琼玉果汤（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4789,7 +4580,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jadefruitsoup.delicious",
-    "revision": "1",
     "name": "琼玉果汤（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4809,7 +4599,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jadeparcels.suspicious",
-    "revision": "1",
     "name": "翡玉什锦袋（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4836,7 +4625,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jadeparcels.normal",
-    "revision": "1",
     "name": "翡玉什锦袋（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4863,7 +4651,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jadeparcels.delicious",
-    "revision": "1",
     "name": "翡玉什锦袋（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4890,7 +4677,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jewelrysoup.suspicious",
-    "revision": "1",
     "name": "珍珠翡翠白玉汤（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4913,7 +4699,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jewelrysoup.normal",
-    "revision": "1",
     "name": "珍珠翡翠白玉汤（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4936,7 +4721,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jewelrysoup.delicious",
-    "revision": "1",
     "name": "珍珠翡翠白玉汤（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -4959,7 +4743,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jueyunchilichicken.suspicious",
-    "revision": "1",
     "name": "香嫩椒椒鸡（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4979,7 +4762,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jueyunchilichicken.normal",
-    "revision": "1",
     "name": "香嫩椒椒鸡（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -4999,7 +4781,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jueyunchilichicken.delicious",
-    "revision": "1",
     "name": "香嫩椒椒鸡（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5019,7 +4800,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jueyunguoba.suspicious",
-    "revision": "1",
     "name": "绝云锅巴（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5039,7 +4819,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jueyunguoba.normal",
-    "revision": "1",
     "name": "绝云锅巴（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5059,7 +4838,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.jueyunguoba.delicious",
-    "revision": "1",
     "name": "绝云锅巴（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5079,7 +4857,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.katsusandwich.suspicious",
-    "revision": "1",
     "name": "炸肉排三明治（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5102,7 +4879,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.katsusandwich.normal",
-    "revision": "1",
     "name": "炸肉排三明治（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5125,7 +4901,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.katsusandwich.delicious",
-    "revision": "1",
     "name": "炸肉排三明治（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5148,7 +4923,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lakesidesnowswan.special",
-    "revision": "1",
     "name": "「湖畔边的雪鹄」",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5171,7 +4945,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lakkaberrykrumkakes.suspicious",
-    "revision": "1",
     "name": "白灵蛋卷（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5191,7 +4964,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lakkaberrykrumkakes.normal",
-    "revision": "1",
     "name": "白灵蛋卷（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5211,7 +4983,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lakkaberrykrumkakes.delicious",
-    "revision": "1",
     "name": "白灵蛋卷（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5231,7 +5002,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lalettreafocalors.suspicious",
-    "revision": "1",
     "name": "致水神（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5251,7 +5021,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lalettreafocalors.normal",
-    "revision": "1",
     "name": "致水神（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5271,7 +5040,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lalettreafocalors.delicious",
-    "revision": "1",
     "name": "致水神（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5291,7 +5059,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lotusflowercrisp.suspicious",
-    "revision": "1",
     "name": "莲花酥（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5314,7 +5081,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lotusflowercrisp.normal",
-    "revision": "1",
     "name": "莲花酥（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5337,7 +5103,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.lotusflowercrisp.delicious",
-    "revision": "1",
     "name": "莲花酥（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5360,7 +5125,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.magmicode.suspicious",
-    "revision": "1",
     "name": "炎岩之颂（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5380,7 +5144,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.magmicode.normal",
-    "revision": "1",
     "name": "炎岩之颂（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5400,7 +5163,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.magmicode.delicious",
-    "revision": "1",
     "name": "炎岩之颂（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5420,7 +5182,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.masalacheeseballs.suspicious",
-    "revision": "1",
     "name": "马萨拉芝士球（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5440,7 +5201,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.masalacheeseballs.normal",
-    "revision": "1",
     "name": "马萨拉芝士球（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5460,7 +5220,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.masalacheeseballs.delicious",
-    "revision": "1",
     "name": "马萨拉芝士球（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5480,7 +5239,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.meatloversfeast.suspicious",
-    "revision": "1",
     "name": "肉肉盛宴餐（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5507,7 +5265,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.meatloversfeast.normal",
-    "revision": "1",
     "name": "肉肉盛宴餐（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5534,7 +5291,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.meatloversfeast.delicious",
-    "revision": "1",
     "name": "肉肉盛宴餐（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5561,7 +5317,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.meatloversmushroompizza.suspicious",
-    "revision": "1",
     "name": "肉肉烤蘑菇披萨（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5588,7 +5343,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.meatloversmushroompizza.normal",
-    "revision": "1",
     "name": "肉肉烤蘑菇披萨（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5615,7 +5369,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.meatloversmushroompizza.delicious",
-    "revision": "1",
     "name": "肉肉烤蘑菇披萨（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5642,7 +5395,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mintsalad.suspicious",
-    "revision": "1",
     "name": "凉拌薄荷（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5665,7 +5417,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mintsalad.normal",
-    "revision": "1",
     "name": "凉拌薄荷（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5688,7 +5439,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mintsalad.delicious",
-    "revision": "1",
     "name": "凉拌薄荷（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5711,7 +5461,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mintyfruittea.suspicious",
-    "revision": "1",
     "name": "薄荷曼果茶（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5734,7 +5483,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mintyfruittea.normal",
-    "revision": "1",
     "name": "薄荷曼果茶（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5757,7 +5505,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mintyfruittea.delicious",
-    "revision": "1",
     "name": "薄荷曼果茶（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5780,7 +5527,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.moonlitmirage.special",
-    "revision": "1",
     "name": "皎月渺渺",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5800,7 +5546,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.moonpie.suspicious",
-    "revision": "1",
     "name": "月亮派（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5827,7 +5572,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.moonpie.normal",
-    "revision": "1",
     "name": "月亮派（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5854,7 +5598,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.moonpie.delicious",
-    "revision": "1",
     "name": "月亮派（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5881,7 +5624,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.moreandmore.suspicious",
-    "revision": "1",
     "name": "多多烧（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5901,7 +5643,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.moreandmore.normal",
-    "revision": "1",
     "name": "多多烧（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5921,7 +5662,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.moreandmore.delicious",
-    "revision": "1",
     "name": "多多烧（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5941,7 +5681,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mtmushroomforone.special",
-    "revision": "1",
     "name": "菇菇山脉（单人份）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -5961,7 +5700,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mushroomhodgepodge.suspicious",
-    "revision": "1",
     "name": "杂菇荟萃（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -5984,7 +5722,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mushroomhodgepodge.normal",
-    "revision": "1",
     "name": "杂菇荟萃（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6007,7 +5744,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.mushroomhodgepodge.delicious",
-    "revision": "1",
     "name": "杂菇荟萃（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6030,7 +5766,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.nanascake.suspicious",
-    "revision": "1",
     "name": "娜娜丝梨饼（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6053,7 +5788,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.nanascake.normal",
-    "revision": "1",
     "name": "娜娜丝梨饼（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6076,7 +5810,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.nanascake.delicious",
-    "revision": "1",
     "name": "娜娜丝梨饼（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6099,7 +5832,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.ninefruitnectar.suspicious",
-    "revision": "1",
     "name": "九果甘露饮（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6119,7 +5851,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.ninefruitnectar.normal",
-    "revision": "1",
     "name": "九果甘露饮（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6139,7 +5870,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.ninefruitnectar.delicious",
-    "revision": "1",
     "name": "九果甘露饮（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6159,7 +5889,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.nodkraihotdog.suspicious",
-    "revision": "1",
     "name": "挪德卡莱热狗（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6179,7 +5908,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.nodkraihotdog.normal",
-    "revision": "1",
     "name": "挪德卡莱热狗（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6199,7 +5927,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.nodkraihotdog.delicious",
-    "revision": "1",
     "name": "挪德卡莱热狗（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6219,7 +5946,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.notomorrow.special",
-    "revision": "1",
     "name": "没有未来菜",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6243,7 +5969,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.onceuponatimeinmondstadt.special",
-    "revision": "1",
     "name": "「蒙德往事」",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6267,7 +5992,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.passtheluck.special",
-    "revision": "1",
     "name": "好运传递",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6287,7 +6011,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.patedefruit.suspicious",
-    "revision": "1",
     "name": "果果软糖（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6307,7 +6030,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.patedefruit.normal",
-    "revision": "1",
     "name": "果果软糖（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6327,7 +6049,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.patedefruit.delicious",
-    "revision": "1",
     "name": "果果软糖（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6347,7 +6068,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.petitgateaudebordrevisedversion.suspicious",
-    "revision": "1",
     "name": "德波小蛋糕·改良型（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6374,7 +6094,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.petitgateaudebordrevisedversion.normal",
-    "revision": "1",
     "name": "德波小蛋糕·改良型（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6401,7 +6120,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.petitgateaudebordrevisedversion.delicious",
-    "revision": "1",
     "name": "德波小蛋糕·改良型（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6428,7 +6146,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.pileemup.suspicious",
-    "revision": "1",
     "name": "「堆高高」（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6448,7 +6165,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.pileemup.normal",
-    "revision": "1",
     "name": "「堆高高」（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6468,7 +6184,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.pileemup.delicious",
-    "revision": "1",
     "name": "「堆高高」（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6488,7 +6203,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.pourlajustice.special",
-    "revision": "1",
     "name": "「普茹斯蒂司」",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6508,7 +6222,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.qingcehouseholddish.special",
-    "revision": "1",
     "name": "轻策家常菜",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6531,7 +6244,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.qingcestirfry.suspicious",
-    "revision": "1",
     "name": "轻策农家菜（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6554,7 +6266,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.qingcestirfry.normal",
-    "revision": "1",
     "name": "轻策农家菜（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6577,7 +6288,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.qingcestirfry.delicious",
-    "revision": "1",
     "name": "轻策农家菜（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6600,7 +6310,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.quietelegance.special",
-    "revision": "1",
     "name": "「静寂闲雅」",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6620,7 +6329,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.radishandfishstew.suspicious",
-    "revision": "1",
     "name": "鲜鱼炖萝卜（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6640,7 +6348,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.radishandfishstew.normal",
-    "revision": "1",
     "name": "鲜鱼炖萝卜（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6660,7 +6367,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.radishandfishstew.delicious",
-    "revision": "1",
     "name": "鲜鱼炖萝卜（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6680,7 +6386,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.ricecakesoup.suspicious",
-    "revision": "1",
     "name": "市井杂煮（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6703,7 +6408,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.ricecakesoup.normal",
-    "revision": "1",
     "name": "市井杂煮（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6726,7 +6430,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.ricecakesoup.delicious",
-    "revision": "1",
     "name": "市井杂煮（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6749,7 +6452,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.rightathome.suspicious",
-    "revision": "1",
     "name": "宾至如归（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6772,7 +6474,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.rightathome.normal",
-    "revision": "1",
     "name": "宾至如归（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6795,7 +6496,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.rightathome.delicious",
-    "revision": "1",
     "name": "宾至如归（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6818,7 +6518,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.rockinriffinchicken.special",
-    "revision": "1",
     "name": "摇·滚·鸡！",
     "group": "attack-food",
     "durationMs": 300000,
@@ -6838,7 +6537,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.royalgrilledfish.suspicious",
-    "revision": "1",
     "name": "宫廷烤鱼（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6865,7 +6563,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.royalgrilledfish.normal",
-    "revision": "1",
     "name": "宫廷烤鱼（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6892,7 +6589,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.royalgrilledfish.delicious",
-    "revision": "1",
     "name": "宫廷烤鱼（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6919,7 +6615,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sakurashrimpcrackers.suspicious",
-    "revision": "1",
     "name": "绯樱虾仙贝（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6939,7 +6634,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sakurashrimpcrackers.normal",
-    "revision": "1",
     "name": "绯樱虾仙贝（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6959,7 +6653,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sakurashrimpcrackers.delicious",
-    "revision": "1",
     "name": "绯樱虾仙贝（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6979,7 +6672,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sakuratempura.suspicious",
-    "revision": "1",
     "name": "绯樱天妇罗（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -6999,7 +6691,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sakuratempura.normal",
-    "revision": "1",
     "name": "绯樱天妇罗（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7019,7 +6710,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sakuratempura.delicious",
-    "revision": "1",
     "name": "绯樱天妇罗（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7039,7 +6729,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sashimiplatter.suspicious",
-    "revision": "1",
     "name": "刺身拼盘（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7066,7 +6755,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sashimiplatter.normal",
-    "revision": "1",
     "name": "刺身拼盘（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7093,7 +6781,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sashimiplatter.delicious",
-    "revision": "1",
     "name": "刺身拼盘（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7120,7 +6807,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.satisfyingsalad.suspicious",
-    "revision": "1",
     "name": "满足沙拉（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7140,7 +6826,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.satisfyingsalad.normal",
-    "revision": "1",
     "name": "满足沙拉（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7160,7 +6845,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.satisfyingsalad.delicious",
-    "revision": "1",
     "name": "满足沙拉（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7180,7 +6864,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.saurianhuntersreward.special",
-    "revision": "1",
     "name": "猎龙者的犒赏",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7204,7 +6887,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sauteedmatsutake.suspicious",
-    "revision": "1",
     "name": "黄油松茸（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7227,7 +6909,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sauteedmatsutake.normal",
-    "revision": "1",
     "name": "黄油松茸（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7250,7 +6931,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sauteedmatsutake.delicious",
-    "revision": "1",
     "name": "黄油松茸（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7273,7 +6953,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.shawarmawrap.suspicious",
-    "revision": "1",
     "name": "烤肉卷（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7296,7 +6975,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.shawarmawrap.normal",
-    "revision": "1",
     "name": "烤肉卷（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7319,7 +6997,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.shawarmawrap.delicious",
-    "revision": "1",
     "name": "烤肉卷（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7342,7 +7019,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.shimichazuke.special",
-    "revision": "1",
     "name": "真味茶泡饭",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7362,7 +7038,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.showmethemora.special",
-    "revision": "1",
     "name": "摩拉急速来",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7385,7 +7060,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.shrimpbisque.suspicious",
-    "revision": "1",
     "name": "虾肉浓汤（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7405,7 +7079,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.shrimpbisque.normal",
-    "revision": "1",
     "name": "虾肉浓汤（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7425,7 +7098,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.shrimpbisque.delicious",
-    "revision": "1",
     "name": "虾肉浓汤（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7445,7 +7117,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sinthekindthatdoesntneedtobedealtwith.special",
-    "revision": "1",
     "name": "罪恶·非必要处理型",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7465,7 +7136,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.snowballbloomsatopsnowfields.suspicious",
-    "revision": "1",
     "name": "雪原上的雪球花（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7488,7 +7158,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.snowballbloomsatopsnowfields.normal",
-    "revision": "1",
     "name": "雪原上的雪球花（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7511,7 +7180,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.snowballbloomsatopsnowfields.delicious",
-    "revision": "1",
     "name": "雪原上的雪球花（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7534,7 +7202,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.snowrealmokroshkas.suspicious",
-    "revision": "1",
     "name": "雪国冷汤（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7557,7 +7224,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.snowrealmokroshkas.normal",
-    "revision": "1",
     "name": "雪国冷汤（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7580,7 +7246,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.snowrealmokroshkas.delicious",
-    "revision": "1",
     "name": "雪国冷汤（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7603,7 +7268,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.snowynocturne.suspicious",
-    "revision": "1",
     "name": "雪色夜曲（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7623,7 +7287,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.snowynocturne.normal",
-    "revision": "1",
     "name": "雪色夜曲（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7643,7 +7306,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.snowynocturne.delicious",
-    "revision": "1",
     "name": "雪色夜曲（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7663,7 +7325,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.soursauceceviche.suspicious",
-    "revision": "1",
     "name": "酸汁腌鱼（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7686,7 +7347,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.soursauceceviche.normal",
-    "revision": "1",
     "name": "酸汁腌鱼（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7709,7 +7369,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.soursauceceviche.delicious",
-    "revision": "1",
     "name": "酸汁腌鱼（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7732,7 +7391,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stirfriedshrimp.suspicious",
-    "revision": "1",
     "name": "清炒虾仁（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7752,7 +7410,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stirfriedshrimp.normal",
-    "revision": "1",
     "name": "清炒虾仁（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7772,7 +7429,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stirfriedshrimp.delicious",
-    "revision": "1",
     "name": "清炒虾仁（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7792,7 +7448,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stoneharbordelicacies.suspicious",
-    "revision": "1",
     "name": "岩港三鲜（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7812,7 +7467,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stoneharbordelicacies.normal",
-    "revision": "1",
     "name": "岩港三鲜（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7832,7 +7486,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stoneharbordelicacies.delicious",
-    "revision": "1",
     "name": "岩港三鲜（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7852,7 +7505,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stormcrestpie.special",
-    "revision": "1",
     "name": "骇浪派",
     "group": "defense-food",
     "durationMs": 300000,
@@ -7879,7 +7531,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stroganina.suspicious",
-    "revision": "1",
     "name": "鱼鱼刨花（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7902,7 +7553,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stroganina.normal",
-    "revision": "1",
     "name": "鱼鱼刨花（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7925,7 +7575,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.stroganina.delicious",
-    "revision": "1",
     "name": "鱼鱼刨花（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7948,7 +7597,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sunsetberrytea.suspicious",
-    "revision": "1",
     "name": "日落莓莓茶（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7971,7 +7619,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sunsetberrytea.normal",
-    "revision": "1",
     "name": "日落莓莓茶（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -7994,7 +7641,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sunsetberrytea.delicious",
-    "revision": "1",
     "name": "日落莓莓茶（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8017,7 +7663,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sunshinesprat.suspicious",
-    "revision": "1",
     "name": "黄油煎鱼（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8037,7 +7682,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sunshinesprat.normal",
-    "revision": "1",
     "name": "黄油煎鱼（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8057,7 +7701,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sunshinesprat.delicious",
-    "revision": "1",
     "name": "黄油煎鱼（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8077,7 +7720,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.superdeeduperdeliciousmeatroll.special",
-    "revision": "1",
     "name": "烤肉香香香卷",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8100,7 +7742,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.supermagnificentpizza.suspicious",
-    "revision": "1",
     "name": "超级至尊披萨（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8124,7 +7765,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.supermagnificentpizza.normal",
-    "revision": "1",
     "name": "超级至尊披萨（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8148,7 +7788,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.supermagnificentpizza.delicious",
-    "revision": "1",
     "name": "超级至尊披萨（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8172,7 +7811,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.surveyorsbreakfastsandwich.special",
-    "revision": "1",
     "name": "测绘员蛋堡",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8195,7 +7833,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sweetdream.special",
-    "revision": "1",
     "name": "「美梦」",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8218,7 +7855,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sweetscoops.suspicious",
-    "revision": "1",
     "name": "甜滋滋冰淇淋球（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8245,7 +7881,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sweetscoops.normal",
-    "revision": "1",
     "name": "甜滋滋冰淇淋球（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8272,7 +7907,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.sweetscoops.delicious",
-    "revision": "1",
     "name": "甜滋滋冰淇淋球（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8299,7 +7933,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tandooriroastchicken.suspicious",
-    "revision": "1",
     "name": "唐杜尔烤鸡（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8326,7 +7959,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tandooriroastchicken.normal",
-    "revision": "1",
     "name": "唐杜尔烤鸡（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8353,7 +7985,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tandooriroastchicken.delicious",
-    "revision": "1",
     "name": "唐杜尔烤鸡（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8380,7 +8011,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.theonlytruth.special",
-    "revision": "1",
     "name": "唯一的真相",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8403,7 +8033,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.thepalacejewels.suspicious",
-    "revision": "1",
     "name": "金玉满堂（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8423,7 +8052,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.thepalacejewels.normal",
-    "revision": "1",
     "name": "金玉满堂（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8443,7 +8071,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.thepalacejewels.delicious",
-    "revision": "1",
     "name": "金玉满堂（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8463,7 +8090,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.thickcutduelistsburger.suspicious",
-    "revision": "1",
     "name": "厚切决斗者汉堡（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8490,7 +8116,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.thickcutduelistsburger.normal",
-    "revision": "1",
     "name": "厚切决斗者汉堡（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8517,7 +8142,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.thickcutduelistsburger.delicious",
-    "revision": "1",
     "name": "厚切决斗者汉堡（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8544,7 +8168,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.thunderclapslash.special",
-    "revision": "1",
     "name": "「轰雷电光斩！」",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8564,7 +8187,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tianshumeat.suspicious",
-    "revision": "1",
     "name": "天枢肉（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8588,7 +8210,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tianshumeat.normal",
-    "revision": "1",
     "name": "天枢肉（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8612,7 +8233,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tianshumeat.delicious",
-    "revision": "1",
     "name": "天枢肉（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8636,7 +8256,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tomatesnarbonnaises.suspicious",
-    "revision": "1",
     "name": "纳博内番茄盅（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8659,7 +8278,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tomatesnarbonnaises.normal",
-    "revision": "1",
     "name": "纳博内番茄盅（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8682,7 +8300,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tomatesnarbonnaises.delicious",
-    "revision": "1",
     "name": "纳博内番茄盅（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8705,7 +8322,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tremblingstringsandrushingreeds.suspicious",
-    "revision": "1",
     "name": "繁弦急管（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8725,7 +8341,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tremblingstringsandrushingreeds.normal",
-    "revision": "1",
     "name": "繁弦急管（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8745,7 +8360,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.tremblingstringsandrushingreeds.delicious",
-    "revision": "1",
     "name": "繁弦急管（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8765,7 +8379,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.triflavoredskewer.suspicious",
-    "revision": "1",
     "name": "串串三味（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8788,7 +8401,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.triflavoredskewer.normal",
-    "revision": "1",
     "name": "串串三味（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8811,7 +8423,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.triflavoredskewer.delicious",
-    "revision": "1",
     "name": "串串三味（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8834,7 +8445,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.triplelayeredconsomme.suspicious",
-    "revision": "1",
     "name": "扣三丝（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8854,7 +8464,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.triplelayeredconsomme.normal",
-    "revision": "1",
     "name": "扣三丝（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8874,7 +8483,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.triplelayeredconsomme.delicious",
-    "revision": "1",
     "name": "扣三丝（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8894,7 +8502,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.unagichazuke.suspicious",
-    "revision": "1",
     "name": "鳗肉茶泡饭（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8914,7 +8521,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.unagichazuke.normal",
-    "revision": "1",
     "name": "鳗肉茶泡饭（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8934,7 +8540,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.unagichazuke.delicious",
-    "revision": "1",
     "name": "鳗肉茶泡饭（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -8954,7 +8559,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.vessiechicken.suspicious",
-    "revision": "1",
     "name": "韦西鸡（奇怪）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -8978,7 +8582,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.vessiechicken.normal",
-    "revision": "1",
     "name": "韦西鸡（普通）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -9002,7 +8605,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.vessiechicken.delicious",
-    "revision": "1",
     "name": "韦西鸡（美味）",
     "group": "attack-food",
     "durationMs": 300000,
@@ -9026,7 +8628,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.wakatakeni.suspicious",
-    "revision": "1",
     "name": "若竹煮（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -9049,7 +8650,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.wakatakeni.normal",
-    "revision": "1",
     "name": "若竹煮（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -9072,7 +8672,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.wakatakeni.delicious",
-    "revision": "1",
     "name": "若竹煮（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -9095,7 +8694,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.woodlanddream.special",
-    "revision": "1",
     "name": "「林之梦」",
     "group": "defense-food",
     "durationMs": 300000,
@@ -9115,7 +8713,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.xocoatl.suspicious",
-    "revision": "1",
     "name": "苦水（奇怪）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -9138,7 +8735,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.xocoatl.normal",
-    "revision": "1",
     "name": "苦水（普通）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -9161,7 +8757,6 @@
   {
     "namespace": "builtin",
     "id": "scene.food.xocoatl.delicious",
-    "revision": "1",
     "name": "苦水（美味）",
     "group": "defense-food",
     "durationMs": 300000,
@@ -9184,7 +8779,6 @@
   {
     "namespace": "builtin",
     "id": "scene.potion.flamingessentialoil",
-    "revision": "1",
     "name": "烈火精油",
     "group": "potion",
     "durationMs": 300000,
@@ -9204,7 +8798,6 @@
   {
     "namespace": "builtin",
     "id": "scene.potion.gushingessentialoil",
-    "revision": "1",
     "name": "狂风精油",
     "group": "potion",
     "durationMs": 300000,
@@ -9224,7 +8817,6 @@
   {
     "namespace": "builtin",
     "id": "scene.potion.frostingessentialoil",
-    "revision": "1",
     "name": "霜劫精油",
     "group": "potion",
     "durationMs": 300000,
@@ -9244,7 +8836,6 @@
   {
     "namespace": "builtin",
     "id": "scene.potion.unmovingessentialoil",
-    "revision": "1",
     "name": "磐石精油",
     "group": "potion",
     "durationMs": 300000,
@@ -9264,7 +8855,6 @@
   {
     "namespace": "builtin",
     "id": "scene.potion.streamingessentialoil",
-    "revision": "1",
     "name": "激流精油",
     "group": "potion",
     "durationMs": 300000,
@@ -9284,7 +8874,6 @@
   {
     "namespace": "builtin",
     "id": "scene.potion.shockingessentialoil",
-    "revision": "1",
     "name": "惊雷精油",
     "group": "potion",
     "durationMs": 300000,
@@ -9304,7 +8893,6 @@
   {
     "namespace": "builtin",
     "id": "scene.potion.forestessentialoil",
-    "revision": "1",
     "name": "丛林精油",
     "group": "potion",
     "durationMs": 300000,
@@ -9324,7 +8912,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingnecropolisi.0",
-    "revision": "1",
     "name": "祝圣秘境：骸馆 I · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9344,7 +8931,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingnecropolisii.0",
-    "revision": "1",
     "name": "祝圣秘境：骸馆 II · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9364,7 +8950,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingnecropolisiii.0",
-    "revision": "1",
     "name": "祝圣秘境：骸馆 III · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9384,7 +8969,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingnecropolisiv.0",
-    "revision": "1",
     "name": "祝圣秘境：骸馆 IV · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9404,7 +8988,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingroaringfirei.0",
-    "revision": "1",
     "name": "祝圣秘境：炽火 I · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9424,7 +9007,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingroaringfireii.0",
-    "revision": "1",
     "name": "祝圣秘境：炽火 II · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9444,7 +9026,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingroaringfireiii.0",
-    "revision": "1",
     "name": "祝圣秘境：炽火 III · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9464,7 +9045,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingroaringfireiv.0",
-    "revision": "1",
     "name": "祝圣秘境：炽火 IV · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9484,7 +9064,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryaltarofsandsi.0",
-    "revision": "1",
     "name": "炼武秘境：砂之祭场 I · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9504,7 +9083,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryaltarofsandsii.0",
-    "revision": "1",
     "name": "炼武秘境：砂之祭场 II · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9524,7 +9102,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryaltarofsandsiii.0",
-    "revision": "1",
     "name": "炼武秘境：砂之祭场 III · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9544,7 +9121,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryaltarofsandsiv.0",
-    "revision": "1",
     "name": "炼武秘境：砂之祭场 IV · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9564,7 +9140,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycityofreflectionsi.0",
-    "revision": "1",
     "name": "炼武秘境：水光之城 I · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9584,7 +9159,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycityofreflectionsii.0",
-    "revision": "1",
     "name": "炼武秘境：水光之城 II · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9604,7 +9178,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycityofreflectionsiii.0",
-    "revision": "1",
     "name": "炼武秘境：水光之城 III · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9624,7 +9197,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycityofreflectionsiv.0",
-    "revision": "1",
     "name": "炼武秘境：水光之城 IV · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9644,7 +9216,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryruinsofthirstingcapitali.0",
-    "revision": "1",
     "name": "炼武秘境：渴水的废都 I · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9664,7 +9235,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryruinsofthirstingcapitalii.0",
-    "revision": "1",
     "name": "炼武秘境：渴水的废都 II · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9684,7 +9254,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryruinsofthirstingcapitaliii.0",
-    "revision": "1",
     "name": "炼武秘境：渴水的废都 III · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9704,7 +9273,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryruinsofthirstingcapitaliv.0",
-    "revision": "1",
     "name": "炼武秘境：渴水的废都 IV · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9724,7 +9292,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysandburiali.0",
-    "revision": "1",
     "name": "炼武秘境：流沙之葬 I · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9744,7 +9311,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysandburialii.0",
-    "revision": "1",
     "name": "炼武秘境：流沙之葬 II · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9764,7 +9330,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysandburialiii.0",
-    "revision": "1",
     "name": "炼武秘境：流沙之葬 III · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9784,7 +9349,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysandburialiv.0",
-    "revision": "1",
     "name": "炼武秘境：流沙之葬 IV · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9804,7 +9368,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysubmergedvalleyi.0",
-    "revision": "1",
     "name": "炼武秘境：深没之谷 I · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9824,7 +9387,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysubmergedvalleyii.0",
-    "revision": "1",
     "name": "炼武秘境：深没之谷 II · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9844,7 +9406,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysubmergedvalleyiii.0",
-    "revision": "1",
     "name": "炼武秘境：深没之谷 III · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9864,7 +9425,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysubmergedvalleyiv.0",
-    "revision": "1",
     "name": "炼武秘境：深没之谷 IV · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9884,7 +9444,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysunkensandsi.0",
-    "revision": "1",
     "name": "炼武秘境：沉沙之渊 I · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9904,7 +9463,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysunkensandsii.0",
-    "revision": "1",
     "name": "炼武秘境：沉沙之渊 II · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9924,7 +9482,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysunkensandsiii.0",
-    "revision": "1",
     "name": "炼武秘境：沉沙之渊 III · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9944,7 +9501,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysunkensandsiv.0",
-    "revision": "1",
     "name": "炼武秘境：沉沙之渊 IV · 护盾强效",
     "group": "field",
     "durationMs": null,
@@ -9964,7 +9520,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerythundercloudaltari.0",
-    "revision": "1",
     "name": "炼武秘境：雷云祭坛 I · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -9984,7 +9539,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerythundercloudaltarii.0",
-    "revision": "1",
     "name": "炼武秘境：雷云祭坛 II · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10004,7 +9558,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerythundercloudaltariii.0",
-    "revision": "1",
     "name": "炼武秘境：雷云祭坛 III · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10024,7 +9577,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerythundercloudaltariv.0",
-    "revision": "1",
     "name": "炼武秘境：雷云祭坛 IV · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10044,7 +9596,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerythunderingruinsi.0",
-    "revision": "1",
     "name": "炼武秘境：鸣雷城墟 I · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10064,7 +9615,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerythunderingruinsii.0",
-    "revision": "1",
     "name": "炼武秘境：鸣雷城墟 II · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10084,7 +9634,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerythunderingruinsiii.0",
-    "revision": "1",
     "name": "炼武秘境：鸣雷城墟 III · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10104,7 +9653,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerythunderingruinsiv.0",
-    "revision": "1",
     "name": "炼武秘境：鸣雷城墟 IV · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10124,7 +9672,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerytrialgroundsofthunderi.0",
-    "revision": "1",
     "name": "炼武秘境：古雷试炼场 I · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10144,7 +9691,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerytrialgroundsofthunderii.0",
-    "revision": "1",
     "name": "炼武秘境：古雷试炼场 II · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10164,7 +9710,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerytrialgroundsofthunderiii.0",
-    "revision": "1",
     "name": "炼武秘境：古雷试炼场 III · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10184,7 +9729,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerytrialgroundsofthunderiv.0",
-    "revision": "1",
     "name": "炼武秘境：古雷试炼场 IV · 冰元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10204,7 +9748,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfrostedaltari.0",
-    "revision": "1",
     "name": "精通秘境：霜凝祭坛 I · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10224,7 +9767,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfrostedaltarii.0",
-    "revision": "1",
     "name": "精通秘境：霜凝祭坛 II · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10244,7 +9786,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfrostedaltariii.0",
-    "revision": "1",
     "name": "精通秘境：霜凝祭坛 III · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10264,7 +9805,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfrostedaltariv.0",
-    "revision": "1",
     "name": "精通秘境：霜凝祭坛 IV · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10284,7 +9824,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfrozenabyssi.0",
-    "revision": "1",
     "name": "精通秘境：冰封废渊 I · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10304,7 +9843,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfrozenabyssii.0",
-    "revision": "1",
     "name": "精通秘境：冰封废渊 II · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10324,7 +9862,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfrozenabyssiii.0",
-    "revision": "1",
     "name": "精通秘境：冰封废渊 III · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10344,7 +9881,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfrozenabyssiv.0",
-    "revision": "1",
     "name": "精通秘境：冰封废渊 IV · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10364,7 +9900,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryrealmofslumberi.0",
-    "revision": "1",
     "name": "精通秘境：沉睡之国 I · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10384,7 +9919,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryrealmofslumberii.0",
-    "revision": "1",
     "name": "精通秘境：沉睡之国 II · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10404,7 +9938,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryrealmofslumberiii.0",
-    "revision": "1",
     "name": "精通秘境：沉睡之国 III · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10424,7 +9957,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryrealmofslumberiv.0",
-    "revision": "1",
     "name": "精通秘境：沉睡之国 IV · 火元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10444,7 +9976,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryreignofvioleti.0",
-    "revision": "1",
     "name": "精通秘境：菫染之国 I · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10464,7 +9995,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryreignofvioletii.0",
-    "revision": "1",
     "name": "精通秘境：菫染之国 II · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10484,7 +10014,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryreignofvioletiii.0",
-    "revision": "1",
     "name": "精通秘境：菫染之国 III · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10504,7 +10033,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryreignofvioletiv.0",
-    "revision": "1",
     "name": "精通秘境：菫染之国 IV · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10524,7 +10052,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterythunderingvalleyi.0",
-    "revision": "1",
     "name": "精通秘境：初雷幽谷 I · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10544,7 +10071,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterythunderingvalleyii.0",
-    "revision": "1",
     "name": "精通秘境：初雷幽谷 II · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10564,7 +10090,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterythunderingvalleyiii.0",
-    "revision": "1",
     "name": "精通秘境：初雷幽谷 III · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10584,7 +10109,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterythunderingvalleyiv.0",
-    "revision": "1",
     "name": "精通秘境：初雷幽谷 IV · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10604,7 +10128,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryvineinfestedruinsi.0",
-    "revision": "1",
     "name": "精通秘境：真葛废都 I · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10624,7 +10147,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryvineinfestedruinsii.0",
-    "revision": "1",
     "name": "精通秘境：真葛废都 II · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10644,7 +10166,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryvineinfestedruinsiii.0",
-    "revision": "1",
     "name": "精通秘境：真葛废都 III · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10664,7 +10185,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryvineinfestedruinsiv.0",
-    "revision": "1",
     "name": "精通秘境：真葛废都 IV · 雷元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10684,7 +10204,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdanceofsteeli.0",
-    "revision": "1",
     "name": "祝圣秘境：钢铁之舞 I · 物理伤害",
     "group": "field",
     "durationMs": null,
@@ -10704,7 +10223,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdanceofsteelii.0",
-    "revision": "1",
     "name": "祝圣秘境：钢铁之舞 II · 物理伤害",
     "group": "field",
     "durationMs": null,
@@ -10724,7 +10242,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdanceofsteeliii.0",
-    "revision": "1",
     "name": "祝圣秘境：钢铁之舞 III · 物理伤害",
     "group": "field",
     "durationMs": null,
@@ -10744,7 +10261,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdanceofsteeliv.0",
-    "revision": "1",
     "name": "祝圣秘境：钢铁之舞 IV · 物理伤害",
     "group": "field",
     "durationMs": null,
@@ -10764,7 +10280,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdanceofsteelv.0",
-    "revision": "1",
     "name": "祝圣秘境：钢铁之舞 V · 物理伤害",
     "group": "field",
     "durationMs": null,
@@ -10784,7 +10299,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingstonechamberi.0",
-    "revision": "1",
     "name": "祝圣秘境：岩牢 I · 岩元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10804,7 +10318,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingstonechamberii.0",
-    "revision": "1",
     "name": "祝圣秘境：岩牢 II · 岩元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10824,7 +10337,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingstonechamberiii.0",
-    "revision": "1",
     "name": "祝圣秘境：岩牢 III · 岩元素伤害",
     "group": "field",
     "durationMs": null,
@@ -10844,7 +10356,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycastironi.0",
-    "revision": "1",
     "name": "炼武秘境：铸铁 I · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -10887,7 +10398,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycastironii.0",
-    "revision": "1",
     "name": "炼武秘境：铸铁 II · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -10930,7 +10440,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycastironiii.0",
-    "revision": "1",
     "name": "炼武秘境：铸铁 III · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -10973,7 +10482,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycastironiv.0",
-    "revision": "1",
     "name": "炼武秘境：铸铁 IV · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -11016,7 +10524,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerychaintracki.0",
-    "revision": "1",
     "name": "炼武秘境：链轨 I · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -11059,7 +10566,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerychaintrackii.0",
-    "revision": "1",
     "name": "炼武秘境：链轨 II · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -11102,7 +10608,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerychaintrackiii.0",
-    "revision": "1",
     "name": "炼武秘境：链轨 III · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -11145,7 +10650,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerychaintrackiv.0",
-    "revision": "1",
     "name": "炼武秘境：链轨 IV · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -11188,7 +10692,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerylunaroblationi.0",
-    "revision": "1",
     "name": "炼武秘境：祭月 I · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11233,7 +10736,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerylunaroblationii.0",
-    "revision": "1",
     "name": "炼武秘境：祭月 II · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11278,7 +10780,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerylunaroblationiii.0",
-    "revision": "1",
     "name": "炼武秘境：祭月 III · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11323,7 +10824,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerylunaroblationiv.0",
-    "revision": "1",
     "name": "炼武秘境：祭月 IV · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11368,7 +10868,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryprayerssungi.0",
-    "revision": "1",
     "name": "炼武秘境：祷颂 I · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11413,7 +10912,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryprayerssungii.0",
-    "revision": "1",
     "name": "炼武秘境：祷颂 II · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11458,7 +10956,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryprayerssungiii.0",
-    "revision": "1",
     "name": "炼武秘境：祷颂 III · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11503,7 +11000,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryprayerssungiv.0",
-    "revision": "1",
     "name": "炼武秘境：祷颂 IV · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11548,7 +11044,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryradiantsplendori.0",
-    "revision": "1",
     "name": "炼武秘境：明辉 I · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11593,7 +11088,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryradiantsplendorii.0",
-    "revision": "1",
     "name": "炼武秘境：明辉 II · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11638,7 +11132,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryradiantsplendoriii.0",
-    "revision": "1",
     "name": "炼武秘境：明辉 III · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11683,7 +11176,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryradiantsplendoriv.0",
-    "revision": "1",
     "name": "炼武秘境：明辉 IV · 绽放与月绽放",
     "group": "field",
     "durationMs": null,
@@ -11728,7 +11220,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryseveredsteeli.0",
-    "revision": "1",
     "name": "炼武秘境：断钢 I · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -11771,7 +11262,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryseveredsteelii.0",
-    "revision": "1",
     "name": "炼武秘境：断钢 II · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -11814,7 +11304,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryseveredsteeliii.0",
-    "revision": "1",
     "name": "炼武秘境：断钢 III · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -11857,7 +11346,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryseveredsteeliv.0",
-    "revision": "1",
     "name": "炼武秘境：断钢 IV · 扩散与星扩散",
     "group": "field",
     "durationMs": null,
@@ -11900,7 +11388,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingderivationsfromthedeepi.0",
-    "revision": "1",
     "name": "祝圣秘境：深衍 I · 初辉精通",
     "group": "field",
     "durationMs": null,
@@ -11926,7 +11413,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingderivationsfromthedeepii.0",
-    "revision": "1",
     "name": "祝圣秘境：深衍 II · 初辉精通",
     "group": "field",
     "durationMs": null,
@@ -11952,7 +11438,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingderivationsfromthedeepiii.0",
-    "revision": "1",
     "name": "祝圣秘境：深衍 III · 初辉精通",
     "group": "field",
     "durationMs": null,
@@ -11978,7 +11463,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingderivationsfromthedeepiv.0",
-    "revision": "1",
     "name": "祝圣秘境：深衍 IV · 初辉精通",
     "group": "field",
     "durationMs": null,
@@ -12004,7 +11488,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdeepfireconstructi.0",
-    "revision": "1",
     "name": "祝圣秘境：深火的构筑 I · 下落攻击命中",
     "group": "field",
     "durationMs": null,
@@ -12046,7 +11529,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdeepfireconstructii.0",
-    "revision": "1",
     "name": "祝圣秘境：深火的构筑 II · 下落攻击命中",
     "group": "field",
     "durationMs": null,
@@ -12088,7 +11570,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdeepfireconstructiii.0",
-    "revision": "1",
     "name": "祝圣秘境：深火的构筑 III · 下落攻击命中",
     "group": "field",
     "durationMs": null,
@@ -12130,7 +11611,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdeepfireconstructiv.0",
-    "revision": "1",
     "name": "祝圣秘境：深火的构筑 IV · 下落攻击命中",
     "group": "field",
     "durationMs": null,
@@ -12172,7 +11652,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdesertcitadeli.0",
-    "revision": "1",
     "name": "祝圣秘境：沙中孤城 I · 扩散后的风元素加成",
     "group": "field",
     "durationMs": null,
@@ -12210,7 +11689,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdesertcitadelii.0",
-    "revision": "1",
     "name": "祝圣秘境：沙中孤城 II · 扩散后的风元素加成",
     "group": "field",
     "durationMs": null,
@@ -12248,7 +11726,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdesertcitadeliii.0",
-    "revision": "1",
     "name": "祝圣秘境：沙中孤城 III · 扩散后的风元素加成",
     "group": "field",
     "durationMs": null,
@@ -12286,7 +11763,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingdesertcitadeliv.0",
-    "revision": "1",
     "name": "祝圣秘境：沙中孤城 IV · 扩散后的风元素加成",
     "group": "field",
     "durationMs": null,
@@ -12324,7 +11800,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingharmonyi.0",
-    "revision": "1",
     "name": "祝圣秘境：谐律 I · 生命变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -12367,7 +11842,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingharmonyii.0",
-    "revision": "1",
     "name": "祝圣秘境：谐律 II · 生命变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -12410,7 +11884,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingharmonyiii.0",
-    "revision": "1",
     "name": "祝圣秘境：谐律 III · 生命变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -12453,7 +11926,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingharmonyiv.0",
-    "revision": "1",
     "name": "祝圣秘境：谐律 IV · 生命变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -12496,7 +11968,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingsacredvaulti.0",
-    "revision": "1",
     "name": "祝圣秘境：圣库 I · 月曜反应与防御力",
     "group": "field",
     "durationMs": null,
@@ -12540,7 +12011,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingsacredvaultii.0",
-    "revision": "1",
     "name": "祝圣秘境：圣库 II · 月曜反应与防御力",
     "group": "field",
     "durationMs": null,
@@ -12584,7 +12054,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingsacredvaultiii.0",
-    "revision": "1",
     "name": "祝圣秘境：圣库 III · 月曜反应与防御力",
     "group": "field",
     "durationMs": null,
@@ -12628,7 +12097,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingsacredvaultiv.0",
-    "revision": "1",
     "name": "祝圣秘境：圣库 IV · 月曜反应与防御力",
     "group": "field",
     "durationMs": null,
@@ -12672,7 +12140,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingvariationi.0",
-    "revision": "1",
     "name": "祝圣秘境：变奏 I · 生命之契变化后的伤害",
     "group": "field",
     "durationMs": null,
@@ -12714,7 +12181,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingvariationii.0",
-    "revision": "1",
     "name": "祝圣秘境：变奏 II · 生命之契变化后的伤害",
     "group": "field",
     "durationMs": null,
@@ -12756,7 +12222,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingvariationiii.0",
-    "revision": "1",
     "name": "祝圣秘境：变奏 III · 生命之契变化后的伤害",
     "group": "field",
     "durationMs": null,
@@ -12798,7 +12263,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingvariationiv.0",
-    "revision": "1",
     "name": "祝圣秘境：变奏 IV · 生命之契变化后的伤害",
     "group": "field",
     "durationMs": null,
@@ -12840,7 +12304,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryattentiveobservationi.0",
-    "revision": "1",
     "name": "炼武秘境：究观 I · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -12879,7 +12342,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryattentiveobservationii.0",
-    "revision": "1",
     "name": "炼武秘境：究观 II · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -12918,7 +12380,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryattentiveobservationiii.0",
-    "revision": "1",
     "name": "炼武秘境：究观 III · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -12957,7 +12418,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryattentiveobservationiv.0",
-    "revision": "1",
     "name": "炼武秘境：究观 IV · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -12996,7 +12456,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryestimationi.0",
-    "revision": "1",
     "name": "炼武秘境：测度 I · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -13035,7 +12494,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryestimationii.0",
-    "revision": "1",
     "name": "炼武秘境：测度 II · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -13074,7 +12532,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryestimationiii.0",
-    "revision": "1",
     "name": "炼武秘境：测度 III · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -13113,7 +12570,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryestimationiv.0",
-    "revision": "1",
     "name": "炼武秘境：测度 IV · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -13152,7 +12608,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryscryingshadowsi.0",
-    "revision": "1",
     "name": "炼武秘境：冥见 I · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -13191,7 +12646,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryscryingshadowsii.0",
-    "revision": "1",
     "name": "炼武秘境：冥见 II · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -13230,7 +12684,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryscryingshadowsiii.0",
-    "revision": "1",
     "name": "炼武秘境：冥见 III · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -13269,7 +12722,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryscryingshadowsiv.0",
-    "revision": "1",
     "name": "炼武秘境：冥见 IV · 夜魂迸发后的伤害",
     "group": "field",
     "durationMs": null,
@@ -13308,7 +12760,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterymyriadillusionsi.0",
-    "revision": "1",
     "name": "精通秘境：空华 I · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13347,7 +12798,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterymyriadillusionsii.0",
-    "revision": "1",
     "name": "精通秘境：空华 II · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13386,7 +12836,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterymyriadillusionsiii.0",
-    "revision": "1",
     "name": "精通秘境：空华 III · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13425,7 +12874,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterymyriadillusionsiv.0",
-    "revision": "1",
     "name": "精通秘境：空华 IV · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13464,7 +12912,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryreturni.0",
-    "revision": "1",
     "name": "精通秘境：旋复 I · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13503,7 +12950,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryreturnii.0",
-    "revision": "1",
     "name": "精通秘境：旋复 II · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13542,7 +12988,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryreturniii.0",
-    "revision": "1",
     "name": "精通秘境：旋复 III · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13581,7 +13026,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryreturniv.0",
-    "revision": "1",
     "name": "精通秘境：旋复 IV · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13620,7 +13064,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterysublimeturningi.0",
-    "revision": "1",
     "name": "精通秘境：转竟 I · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13659,7 +13102,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterysublimeturningii.0",
-    "revision": "1",
     "name": "精通秘境：转竟 II · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13698,7 +13140,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterysublimeturningiii.0",
-    "revision": "1",
     "name": "精通秘境：转竟 III · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13737,7 +13178,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterysublimeturningiv.0",
-    "revision": "1",
     "name": "精通秘境：转竟 IV · 夜魂值变化后的暴击伤害",
     "group": "field",
     "durationMs": null,
@@ -13776,7 +13216,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingforsakenramparti.0",
-    "revision": "1",
     "name": "祝圣秘境：遗世边垒 I · 草元素反应后的元素精通",
     "group": "field",
     "durationMs": null,
@@ -13825,7 +13264,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingforsakenrampartii.0",
-    "revision": "1",
     "name": "祝圣秘境：遗世边垒 II · 草元素反应后的元素精通",
     "group": "field",
     "durationMs": null,
@@ -13874,7 +13312,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingforsakenrampartiii.0",
-    "revision": "1",
     "name": "祝圣秘境：遗世边垒 III · 草元素反应后的元素精通",
     "group": "field",
     "durationMs": null,
@@ -13923,7 +13360,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingforsakenrampartiv.0",
-    "revision": "1",
     "name": "祝圣秘境：遗世边垒 IV · 草元素反应后的元素精通",
     "group": "field",
     "durationMs": null,
@@ -13972,7 +13408,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingiceerosioni.0",
-    "revision": "1",
     "name": "祝圣秘境：冰蚀 I · 冰元素反应后的元素精通",
     "group": "field",
     "durationMs": null,
@@ -14025,7 +13460,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingiceerosionii.0",
-    "revision": "1",
     "name": "祝圣秘境：冰蚀 II · 冰元素反应后的元素精通",
     "group": "field",
     "durationMs": null,
@@ -14078,7 +13512,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingiceerosioniii.0",
-    "revision": "1",
     "name": "祝圣秘境：冰蚀 III · 冰元素反应后的元素精通",
     "group": "field",
     "durationMs": null,
@@ -14131,7 +13564,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingiceerosioniv.0",
-    "revision": "1",
     "name": "祝圣秘境：冰蚀 IV · 冰元素反应后的元素精通",
     "group": "field",
     "durationMs": null,
@@ -14184,7 +13616,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingautumnhunti.1",
-    "revision": "1",
     "name": "祝圣秘境：椛狩 I · 炎祝",
     "group": "field",
     "durationMs": null,
@@ -14222,7 +13653,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingautumnhunti.2",
-    "revision": "1",
     "name": "祝圣秘境：椛狩 I · 霜祝",
     "group": "field",
     "durationMs": null,
@@ -14260,7 +13690,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingautumnhuntii.1",
-    "revision": "1",
     "name": "祝圣秘境：椛狩 II · 炎祝",
     "group": "field",
     "durationMs": null,
@@ -14298,7 +13727,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingautumnhuntii.2",
-    "revision": "1",
     "name": "祝圣秘境：椛狩 II · 霜祝",
     "group": "field",
     "durationMs": null,
@@ -14336,7 +13764,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingautumnhuntiii.1",
-    "revision": "1",
     "name": "祝圣秘境：椛狩 III · 炎祝",
     "group": "field",
     "durationMs": null,
@@ -14374,7 +13801,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingautumnhuntiii.2",
-    "revision": "1",
     "name": "祝圣秘境：椛狩 III · 霜祝",
     "group": "field",
     "durationMs": null,
@@ -14412,7 +13838,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingautumnhuntiv.1",
-    "revision": "1",
     "name": "祝圣秘境：椛狩 IV · 炎祝",
     "group": "field",
     "durationMs": null,
@@ -14450,7 +13875,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingautumnhuntiv.2",
-    "revision": "1",
     "name": "祝圣秘境：椛狩 IV · 霜祝",
     "group": "field",
     "durationMs": null,
@@ -14488,7 +13912,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingspringi.0",
-    "revision": "1",
     "name": "祝圣秘境：惊蛰 I · 感电",
     "group": "field",
     "durationMs": null,
@@ -14520,7 +13943,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingspringiv.0",
-    "revision": "1",
     "name": "祝圣秘境：惊蛰 IV · 感电",
     "group": "field",
     "durationMs": null,
@@ -14552,7 +13974,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingcrumblingassemblyi.0",
-    "revision": "1",
     "name": "祝圣秘境：朽废的集所 I · 晶体赋能",
     "group": "field",
     "durationMs": null,
@@ -14625,7 +14046,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingcrumblingassemblyii.0",
-    "revision": "1",
     "name": "祝圣秘境：朽废的集所 II · 晶体赋能",
     "group": "field",
     "durationMs": null,
@@ -14698,7 +14118,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingcrumblingassemblyiii.0",
-    "revision": "1",
     "name": "祝圣秘境：朽废的集所 III · 晶体赋能",
     "group": "field",
     "durationMs": null,
@@ -14771,7 +14190,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingcrumblingassemblyiv.0",
-    "revision": "1",
     "name": "祝圣秘境：朽废的集所 IV · 晶体赋能",
     "group": "field",
     "durationMs": null,
@@ -14844,7 +14262,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingflowerfeasti.0",
-    "revision": "1",
     "name": "祝圣秘境：花筵 I · 命中增伤",
     "group": "field",
     "durationMs": null,
@@ -14908,7 +14325,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingflowerfeastii.0",
-    "revision": "1",
     "name": "祝圣秘境：花筵 II · 命中增伤",
     "group": "field",
     "durationMs": null,
@@ -14972,7 +14388,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingflowerfeastiii.0",
-    "revision": "1",
     "name": "祝圣秘境：花筵 III · 命中增伤",
     "group": "field",
     "durationMs": null,
@@ -15036,7 +14451,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingflowerfeastiv.0",
-    "revision": "1",
     "name": "祝圣秘境：花筵 IV · 命中增伤",
     "group": "field",
     "durationMs": null,
@@ -15100,7 +14514,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingsevensensesi.0",
-    "revision": "1",
     "name": "祝圣秘境：七识 I · 元素精通",
     "group": "field",
     "durationMs": null,
@@ -15148,7 +14561,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingsevensensesii.0",
-    "revision": "1",
     "name": "祝圣秘境：七识 II · 元素精通",
     "group": "field",
     "durationMs": null,
@@ -15196,7 +14608,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingsevensensesiii.0",
-    "revision": "1",
     "name": "祝圣秘境：七识 III · 元素精通",
     "group": "field",
     "durationMs": null,
@@ -15244,7 +14655,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingsevensensesiv.0",
-    "revision": "1",
     "name": "祝圣秘境：七识 IV · 元素精通",
     "group": "field",
     "durationMs": null,
@@ -15292,7 +14702,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryartisanshipi.0",
-    "revision": "1",
     "name": "炼武秘境：匠理 I · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -15377,7 +14786,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryartisanshipii.0",
-    "revision": "1",
     "name": "炼武秘境：匠理 II · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -15462,7 +14870,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryartisanshipiii.0",
-    "revision": "1",
     "name": "炼武秘境：匠理 III · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -15547,7 +14954,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryartisanshipiv.0",
-    "revision": "1",
     "name": "炼武秘境：匠理 IV · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -15632,7 +15038,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycuriouscontraptionsi.0",
-    "revision": "1",
     "name": "炼武秘境：奇械 I · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -15717,7 +15122,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycuriouscontraptionsii.0",
-    "revision": "1",
     "name": "炼武秘境：奇械 II · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -15802,7 +15206,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycuriouscontraptionsiii.0",
-    "revision": "1",
     "name": "炼武秘境：奇械 III · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -15887,7 +15290,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerycuriouscontraptionsiv.0",
-    "revision": "1",
     "name": "炼武秘境：奇械 IV · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -15972,7 +15374,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryleadingkarmai.0",
-    "revision": "1",
     "name": "炼武秘境：引业 I · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16028,7 +15429,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryleadingkarmaii.0",
-    "revision": "1",
     "name": "炼武秘境：引业 II · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16084,7 +15484,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryleadingkarmaiii.0",
-    "revision": "1",
     "name": "炼武秘境：引业 III · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16140,7 +15539,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryleadingkarmaiv.0",
-    "revision": "1",
     "name": "炼武秘境：引业 IV · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16196,7 +15594,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryobsessioni.0",
-    "revision": "1",
     "name": "炼武秘境：思惑 I · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16252,7 +15649,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryobsessionii.0",
-    "revision": "1",
     "name": "炼武秘境：思惑 II · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16308,7 +15704,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryobsessioniii.0",
-    "revision": "1",
     "name": "炼武秘境：思惑 III · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16364,7 +15759,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryobsessioniv.0",
-    "revision": "1",
     "name": "炼武秘境：思惑 IV · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16420,7 +15814,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryroboticrusei.0",
-    "revision": "1",
     "name": "炼武秘境：机思 I · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -16505,7 +15898,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryroboticruseii.0",
-    "revision": "1",
     "name": "炼武秘境：机思 II · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -16590,7 +15982,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryroboticruseiii.0",
-    "revision": "1",
     "name": "炼武秘境：机思 III · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -16675,7 +16066,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryroboticruseiv.0",
-    "revision": "1",
     "name": "炼武秘境：机思 IV · 水元素伤害",
     "group": "field",
     "durationMs": null,
@@ -16760,7 +16150,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerytaintedcloudsi.0",
-    "revision": "1",
     "name": "炼武秘境：云垢 I · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16816,7 +16205,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerytaintedcloudsii.0",
-    "revision": "1",
     "name": "炼武秘境：云垢 II · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16872,7 +16260,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerytaintedcloudsiii.0",
-    "revision": "1",
     "name": "炼武秘境：云垢 III · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16928,7 +16315,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerytaintedcloudsiv.0",
-    "revision": "1",
     "name": "炼武秘境：云垢 IV · 原激化减抗",
     "group": "field",
     "durationMs": null,
@@ -16984,7 +16370,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryadmonishingengravingi.0",
-    "revision": "1",
     "name": "精通秘境：箴铭 I · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -17049,7 +16434,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryadmonishingengravingii.0",
-    "revision": "1",
     "name": "精通秘境：箴铭 II · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -17114,7 +16498,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryadmonishingengravingiii.0",
-    "revision": "1",
     "name": "精通秘境：箴铭 III · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -17179,7 +16562,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryadmonishingengravingiv.0",
-    "revision": "1",
     "name": "精通秘境：箴铭 IV · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -17244,7 +16626,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterybasketofdisciplinei.0",
-    "revision": "1",
     "name": "精通秘境：律藏 I · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -17298,7 +16679,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterybasketofdisciplineii.0",
-    "revision": "1",
     "name": "精通秘境：律藏 II · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -17352,7 +16732,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterybasketofdisciplineiii.0",
-    "revision": "1",
     "name": "精通秘境：律藏 III · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -17406,7 +16785,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterybasketofdisciplineiv.0",
-    "revision": "1",
     "name": "精通秘境：律藏 IV · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -17460,7 +16838,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterychimingrecitationi.0",
-    "revision": "1",
     "name": "精通秘境：琅诵 I · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -17525,7 +16902,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterychimingrecitationii.0",
-    "revision": "1",
     "name": "精通秘境：琅诵 II · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -17590,7 +16966,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterychimingrecitationiii.0",
-    "revision": "1",
     "name": "精通秘境：琅诵 III · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -17655,7 +17030,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterychimingrecitationiv.0",
-    "revision": "1",
     "name": "精通秘境：琅诵 IV · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -17720,7 +17094,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfullmooni.0",
-    "revision": "1",
     "name": "精通秘境：圆镜 I · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -17774,7 +17147,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfullmoonii.0",
-    "revision": "1",
     "name": "精通秘境：圆镜 II · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -17828,7 +17200,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfullmooniii.0",
-    "revision": "1",
     "name": "精通秘境：圆镜 III · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -17882,7 +17253,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfullmooniv.0",
-    "revision": "1",
     "name": "精通秘境：圆镜 IV · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -17936,7 +17306,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryrhymingrhythmi.0",
-    "revision": "1",
     "name": "精通秘境：旋韵 I · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -18001,7 +17370,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryrhymingrhythmii.0",
-    "revision": "1",
     "name": "精通秘境：旋韵 II · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -18066,7 +17434,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryrhymingrhythmiii.0",
-    "revision": "1",
     "name": "精通秘境：旋韵 III · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -18131,7 +17498,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryrhymingrhythmiv.0",
-    "revision": "1",
     "name": "精通秘境：旋韵 IV · 生命变化增伤",
     "group": "field",
     "durationMs": null,
@@ -18196,7 +17562,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterywitticismi.0",
-    "revision": "1",
     "name": "精通秘境：妙语 I · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -18250,7 +17615,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterywitticismii.0",
-    "revision": "1",
     "name": "精通秘境：妙语 II · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -18304,7 +17668,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterywitticismiii.0",
-    "revision": "1",
     "name": "精通秘境：妙语 III · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -18358,7 +17721,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterywitticismiv.0",
-    "revision": "1",
     "name": "精通秘境：妙语 IV · 元素伤害",
     "group": "field",
     "durationMs": null,
@@ -18412,7 +17774,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingmachinenesti.0",
-    "revision": "1",
     "name": "祝圣秘境：机巢 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18435,7 +17796,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingmachinenestii.0",
-    "revision": "1",
     "name": "祝圣秘境：机巢 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18458,7 +17818,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingmachinenestiii.0",
-    "revision": "1",
     "name": "祝圣秘境：机巢 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18481,7 +17840,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingmachinenestiv.0",
-    "revision": "1",
     "name": "祝圣秘境：机巢 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18504,7 +17862,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingnecropolisi.1",
-    "revision": "1",
     "name": "祝圣秘境：骸馆 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18527,7 +17884,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingnecropolisii.1",
-    "revision": "1",
     "name": "祝圣秘境：骸馆 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18550,7 +17906,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingnecropolisiii.1",
-    "revision": "1",
     "name": "祝圣秘境：骸馆 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18573,7 +17928,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingnecropolisiv.1",
-    "revision": "1",
     "name": "祝圣秘境：骸馆 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18596,7 +17950,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingtheburninggauntleti.0",
-    "revision": "1",
     "name": "祝圣秘境：茹焰的炼场 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18619,7 +17972,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingtheburninggauntletii.0",
-    "revision": "1",
     "name": "祝圣秘境：茹焰的炼场 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18642,7 +17994,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingtheburninggauntletiii.0",
-    "revision": "1",
     "name": "祝圣秘境：茹焰的炼场 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18665,7 +18016,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingtheburninggauntletiv.0",
-    "revision": "1",
     "name": "祝圣秘境：茹焰的炼场 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18688,7 +18038,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryaltarofsandsi.1",
-    "revision": "1",
     "name": "炼武秘境：砂之祭场 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18711,7 +18060,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryaltarofsandsii.1",
-    "revision": "1",
     "name": "炼武秘境：砂之祭场 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18734,7 +18082,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryaltarofsandsiii.1",
-    "revision": "1",
     "name": "炼武秘境：砂之祭场 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18757,7 +18104,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgeryaltarofsandsiv.1",
-    "revision": "1",
     "name": "炼武秘境：砂之祭场 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18780,7 +18126,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysandburiali.1",
-    "revision": "1",
     "name": "炼武秘境：流沙之葬 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18803,7 +18148,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysandburialii.1",
-    "revision": "1",
     "name": "炼武秘境：流沙之葬 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18826,7 +18170,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysandburialiii.1",
-    "revision": "1",
     "name": "炼武秘境：流沙之葬 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18849,7 +18192,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysandburialiv.1",
-    "revision": "1",
     "name": "炼武秘境：流沙之葬 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18872,7 +18214,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysunkensandsi.1",
-    "revision": "1",
     "name": "炼武秘境：沉沙之渊 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18895,7 +18236,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysunkensandsii.1",
-    "revision": "1",
     "name": "炼武秘境：沉沙之渊 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18918,7 +18258,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysunkensandsiii.1",
-    "revision": "1",
     "name": "炼武秘境：沉沙之渊 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18941,7 +18280,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofforgerysunkensandsiv.1",
-    "revision": "1",
     "name": "炼武秘境：沉沙之渊 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18964,7 +18302,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterycontemplationi.0",
-    "revision": "1",
     "name": "精通秘境：默想 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -18988,7 +18325,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterycontemplationii.0",
-    "revision": "1",
     "name": "精通秘境：默想 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19012,7 +18348,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterycontemplationiii.0",
-    "revision": "1",
     "name": "精通秘境：默想 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19036,7 +18371,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterycontemplationiv.0",
-    "revision": "1",
     "name": "精通秘境：默想 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19060,7 +18394,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfallencityi.0",
-    "revision": "1",
     "name": "精通秘境：墟都 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19083,7 +18416,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfallencityii.0",
-    "revision": "1",
     "name": "精通秘境：墟都 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19106,7 +18438,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfallencityiii.0",
-    "revision": "1",
     "name": "精通秘境：墟都 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19129,7 +18460,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryfallencityiv.0",
-    "revision": "1",
     "name": "精通秘境：墟都 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19152,7 +18482,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryhermitagei.0",
-    "revision": "1",
     "name": "精通秘境：隐修 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19176,7 +18505,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryhermitageii.0",
-    "revision": "1",
     "name": "精通秘境：隐修 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19200,7 +18528,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryhermitageiii.0",
-    "revision": "1",
     "name": "精通秘境：隐修 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19224,7 +18551,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryhermitageiv.0",
-    "revision": "1",
     "name": "精通秘境：隐修 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19248,7 +18574,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryoverturnedroosti.0",
-    "revision": "1",
     "name": "精通秘境：覆巢 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19271,7 +18596,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryoverturnedroostii.0",
-    "revision": "1",
     "name": "精通秘境：覆巢 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19294,7 +18618,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryoverturnedroostiii.0",
-    "revision": "1",
     "name": "精通秘境：覆巢 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19317,7 +18640,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryoverturnedroostiv.0",
-    "revision": "1",
     "name": "精通秘境：覆巢 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19340,7 +18662,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryshadowedlegacyi.0",
-    "revision": "1",
     "name": "精通秘境：遗荫 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19363,7 +18684,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryshadowedlegacyii.0",
-    "revision": "1",
     "name": "精通秘境：遗荫 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19386,7 +18706,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryshadowedlegacyiii.0",
-    "revision": "1",
     "name": "精通秘境：遗荫 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19409,7 +18728,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasteryshadowedlegacyiv.0",
-    "revision": "1",
     "name": "精通秘境：遗荫 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19432,7 +18750,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterysharedvisioni.0",
-    "revision": "1",
     "name": "精通秘境：共观 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19456,7 +18773,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterysharedvisionii.0",
-    "revision": "1",
     "name": "精通秘境：共观 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19480,7 +18796,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterysharedvisioniii.0",
-    "revision": "1",
     "name": "精通秘境：共观 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19504,7 +18819,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofmasterysharedvisioniv.0",
-    "revision": "1",
     "name": "精通秘境：共观 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19528,7 +18842,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationi.0",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19551,7 +18864,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationii.0",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19574,7 +18886,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationii.1",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 II · 高能打击",
     "group": "field",
     "durationMs": null,
@@ -19597,7 +18908,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationiii.0",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19620,7 +18930,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationiii.1",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 III · 高能打击",
     "group": "field",
     "durationMs": null,
@@ -19643,7 +18952,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationiv.0",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 IV · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19666,7 +18974,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationiv.1",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 IV · 高能打击",
     "group": "field",
     "durationMs": null,
@@ -19689,7 +18996,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationv.0",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 V · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19712,7 +19018,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationv.1",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 V · 高能打击",
     "group": "field",
     "durationMs": null,
@@ -19735,7 +19040,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationvi.0",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 VI · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19758,7 +19062,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingfiresofpurificationvi.1",
-    "revision": "1",
     "name": "祝圣秘境：净化之炎 VI · 高能打击",
     "group": "field",
     "durationMs": null,
@@ -19781,7 +19084,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingspringii.0",
-    "revision": "1",
     "name": "祝圣秘境：惊蛰 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19804,7 +19106,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingspringiii.0",
-    "revision": "1",
     "name": "祝圣秘境：惊蛰 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19827,7 +19128,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingspringv.0",
-    "revision": "1",
     "name": "祝圣秘境：惊蛰 V · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19850,7 +19150,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingspringvi.0",
-    "revision": "1",
     "name": "祝圣秘境：惊蛰 VI · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19873,7 +19172,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingunyieldingi.0",
-    "revision": "1",
     "name": "祝圣秘境：不移 I · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19896,7 +19194,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingunyieldingii.0",
-    "revision": "1",
     "name": "祝圣秘境：不移 II · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19919,7 +19216,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingunyieldingiii.0",
-    "revision": "1",
     "name": "祝圣秘境：不移 III · 冲击波",
     "group": "field",
     "durationMs": null,
@@ -19942,7 +19238,6 @@
   {
     "namespace": "builtin",
     "id": "scene.field.domainofblessingunyieldingiv.0",
-    "revision": "1",
     "name": "祝圣秘境：不移 IV · 冲击波",
     "group": "field",
     "durationMs": null,

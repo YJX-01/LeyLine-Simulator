@@ -12,10 +12,9 @@
     3,
     4
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 4,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "theexile.static-energyRecharge",
-                "revision": "1"
+                "id": "theexile.static-energyRecharge"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "theexile.directEnergy",
-                "revision": "1"
+                "id": "theexile.directEnergy"
               }
             ],
             "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"

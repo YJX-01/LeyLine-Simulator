@@ -1,8 +1,7 @@
 {
   "rules": {
-    "schemaVersion": "0.3.0",
+    "schemaVersion": "0.4.0",
     "id": "standard-hit-reactions",
-    "revision": "1",
     "levelMultipliers": [
       null,
       17.165606,
@@ -109,8 +108,8 @@
     "algorithmRevision": "1"
   },
   "calculation": {
-    "schemaVersion": "0.3.0",
-    "runtimeVersion": "0.3.0",
+    "schemaVersion": "0.4.0",
+    "runtimeVersion": "0.4.0",
     "requiredFeatures": [
       "fixed-templates-v1",
       "formula-call-v1",
@@ -213,11 +212,10 @@
     ],
     "formulas": [
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "additive",
-          "revision": "1"
+          "id": "additive"
         },
         "template": {
           "id": "standard-reaction",
@@ -229,11 +227,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "amplifying",
-          "revision": "1"
+          "id": "amplifying"
         },
         "template": {
           "id": "standard-reaction",
@@ -245,11 +242,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "anemo-ordinary-reaction",
-          "revision": "1"
+          "id": "anemo-ordinary-reaction"
         },
         "template": {
           "id": "ordinary-reaction",
@@ -261,19 +257,17 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "cryo-ordinary-reaction",
-          "revision": "1"
+          "id": "cryo-ordinary-reaction"
         },
         "template": {
           "id": "ordinary-reaction",
           "element": "cryo",
           "amplifying": {
             "namespace": "builtin",
-            "id": "amplifying",
-            "revision": "1"
+            "id": "amplifying"
           },
           "revision": "1"
         },
@@ -282,19 +276,17 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "dendro-ordinary-reaction",
-          "revision": "1"
+          "id": "dendro-ordinary-reaction"
         },
         "template": {
           "id": "ordinary-reaction",
           "element": "dendro",
           "additive": {
             "namespace": "builtin",
-            "id": "additive",
-            "revision": "1"
+            "id": "additive"
           },
           "revision": "1"
         },
@@ -303,19 +295,17 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "electro-ordinary-reaction",
-          "revision": "1"
+          "id": "electro-ordinary-reaction"
         },
         "template": {
           "id": "ordinary-reaction",
           "element": "electro",
           "additive": {
             "namespace": "builtin",
-            "id": "additive",
-            "revision": "1"
+            "id": "additive"
           },
           "revision": "1"
         },
@@ -324,11 +314,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "geo-ordinary-reaction",
-          "revision": "1"
+          "id": "geo-ordinary-reaction"
         },
         "template": {
           "id": "ordinary-reaction",
@@ -340,19 +329,17 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "hydro-ordinary-reaction",
-          "revision": "1"
+          "id": "hydro-ordinary-reaction"
         },
         "template": {
           "id": "ordinary-reaction",
           "element": "hydro",
           "amplifying": {
             "namespace": "builtin",
-            "id": "amplifying",
-            "revision": "1"
+            "id": "amplifying"
           },
           "revision": "1"
         },
@@ -361,11 +348,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "lunar-bloom-direct",
-          "revision": "1"
+          "id": "lunar-bloom-direct"
         },
         "template": {
           "id": "reaction-hit",
@@ -373,8 +359,7 @@
           "origin": "direct",
           "mastery": {
             "namespace": "builtin",
-            "id": "lunar-em-bonus",
-            "revision": "1"
+            "id": "lunar-em-bonus"
           },
           "revision": "1"
         },
@@ -384,11 +369,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "lunar-charged-direct",
-          "revision": "1"
+          "id": "lunar-charged-direct"
         },
         "template": {
           "id": "reaction-hit",
@@ -396,8 +380,7 @@
           "origin": "direct",
           "mastery": {
             "namespace": "builtin",
-            "id": "lunar-em-bonus",
-            "revision": "1"
+            "id": "lunar-em-bonus"
           },
           "revision": "1"
         },
@@ -407,11 +390,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "lunar-charged-individual",
-          "revision": "1"
+          "id": "lunar-charged-individual"
         },
         "template": {
           "id": "reaction-hit",
@@ -419,8 +401,7 @@
           "origin": "individual",
           "mastery": {
             "namespace": "builtin",
-            "id": "lunar-em-bonus",
-            "revision": "1"
+            "id": "lunar-em-bonus"
           },
           "revision": "1"
         },
@@ -430,11 +411,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "lunar-crystallize-direct",
-          "revision": "1"
+          "id": "lunar-crystallize-direct"
         },
         "template": {
           "id": "reaction-hit",
@@ -442,8 +422,7 @@
           "origin": "direct",
           "mastery": {
             "namespace": "builtin",
-            "id": "lunar-em-bonus",
-            "revision": "1"
+            "id": "lunar-em-bonus"
           },
           "revision": "1"
         },
@@ -453,11 +432,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "lunar-crystallize-individual",
-          "revision": "1"
+          "id": "lunar-crystallize-individual"
         },
         "template": {
           "id": "reaction-hit",
@@ -465,8 +443,7 @@
           "origin": "individual",
           "mastery": {
             "namespace": "builtin",
-            "id": "lunar-em-bonus",
-            "revision": "1"
+            "id": "lunar-em-bonus"
           },
           "revision": "1"
         },
@@ -476,11 +453,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "lunar-em-bonus",
-          "revision": "1"
+          "id": "lunar-em-bonus"
         },
         "template": {
           "id": "reaction-em-bonus",
@@ -493,11 +469,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "physical-ordinary-reaction",
-          "revision": "1"
+          "id": "physical-ordinary-reaction"
         },
         "template": {
           "id": "ordinary-reaction",
@@ -509,19 +484,17 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "pyro-ordinary-reaction",
-          "revision": "1"
+          "id": "pyro-ordinary-reaction"
         },
         "template": {
           "id": "ordinary-reaction",
           "element": "pyro",
           "amplifying": {
             "namespace": "builtin",
-            "id": "amplifying",
-            "revision": "1"
+            "id": "amplifying"
           },
           "revision": "1"
         },
@@ -530,18 +503,16 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "reaction-level-multiplier",
-          "revision": "1"
+          "id": "reaction-level-multiplier"
         },
         "template": {
           "id": "level-multiplier",
           "table": {
             "namespace": "builtin",
-            "id": "reaction-level",
-            "revision": "1"
+            "id": "reaction-level"
           },
           "revision": "1"
         },
@@ -550,11 +521,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar-conduct-direct",
-          "revision": "1"
+          "id": "stellar-conduct-direct"
         },
         "template": {
           "id": "reaction-hit",
@@ -563,8 +533,7 @@
           "baseMultiplier": true,
           "mastery": {
             "namespace": "builtin",
-            "id": "stellar-em-bonus",
-            "revision": "1"
+            "id": "stellar-em-bonus"
           },
           "revision": "1"
         },
@@ -574,11 +543,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar-em-bonus",
-          "revision": "1"
+          "id": "stellar-em-bonus"
         },
         "template": {
           "id": "reaction-em-bonus",
@@ -591,11 +559,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar-swirl-direct",
-          "revision": "1"
+          "id": "stellar-swirl-direct"
         },
         "template": {
           "id": "reaction-hit",
@@ -603,8 +570,7 @@
           "origin": "direct",
           "mastery": {
             "namespace": "builtin",
-            "id": "stellar-em-bonus",
-            "revision": "1"
+            "id": "stellar-em-bonus"
           },
           "revision": "1"
         },
@@ -614,11 +580,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar-swirl-individual",
-          "revision": "1"
+          "id": "stellar-swirl-individual"
         },
         "template": {
           "id": "reaction-hit",
@@ -626,8 +591,7 @@
           "origin": "individual",
           "mastery": {
             "namespace": "builtin",
-            "id": "stellar-em-bonus",
-            "revision": "1"
+            "id": "stellar-em-bonus"
           },
           "revision": "1"
         },
@@ -637,11 +601,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "transformative",
-          "revision": "1"
+          "id": "transformative"
         },
         "template": {
           "id": "standard-reaction",
@@ -653,11 +616,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar-elevation-factor",
-          "revision": "1"
+          "id": "stellar-elevation-factor"
         },
         "template": {
           "id": "linear-bonus",
@@ -675,11 +637,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "lunar-elevation-factor",
-          "revision": "1"
+          "id": "lunar-elevation-factor"
         },
         "template": {
           "id": "linear-bonus",
@@ -697,18 +658,16 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar.attach-coefficient",
-          "revision": "1"
+          "id": "stellar.attach-coefficient"
         },
         "template": {
           "id": "count-coefficient",
           "table": {
             "namespace": "builtin",
-            "id": "stellar.attach-count",
-            "revision": "1"
+            "id": "stellar.attach-count"
           },
           "max": 12,
           "revision": "1"
@@ -718,18 +677,16 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar.polar-field-coefficient",
-          "revision": "1"
+          "id": "stellar.polar-field-coefficient"
         },
         "template": {
           "id": "count-coefficient",
           "table": {
             "namespace": "builtin",
-            "id": "stellar.polar-field-bonus",
-            "revision": "1"
+            "id": "stellar.polar-field-bonus"
           },
           "max": 12,
           "revision": "1"
@@ -739,11 +696,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar.radiance-conduct",
-          "revision": "1"
+          "id": "stellar.radiance-conduct"
         },
         "template": {
           "id": "enum-condition",
@@ -761,11 +717,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "blessing.attack",
-          "revision": "1"
+          "id": "blessing.attack"
         },
         "template": {
           "id": "linear-bonus",
@@ -784,11 +739,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "blessing.lowerAttack",
-          "revision": "1"
+          "id": "blessing.lowerAttack"
         },
         "template": {
           "id": "linear-bonus",
@@ -807,11 +761,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "blessing.defense",
-          "revision": "1"
+          "id": "blessing.defense"
         },
         "template": {
           "id": "linear-bonus",
@@ -830,11 +783,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "blessing.mastery",
-          "revision": "1"
+          "id": "blessing.mastery"
         },
         "template": {
           "id": "linear-bonus",
@@ -853,11 +805,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "blessing.stellarMastery",
-          "revision": "1"
+          "id": "blessing.stellarMastery"
         },
         "template": {
           "id": "linear-bonus",
@@ -876,11 +827,10 @@
         ]
       },
       {
-        "schemaVersion": "0.3.0",
+        "schemaVersion": "0.4.0",
         "identity": {
           "namespace": "builtin",
-          "id": "blessing.hp",
-          "revision": "1"
+          "id": "blessing.hp"
         },
         "template": {
           "id": "linear-bonus",
@@ -904,8 +854,7 @@
         "kind": "integer",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar.attach-count",
-          "revision": "1"
+          "id": "stellar.attach-count"
         },
         "start": 0,
         "valueType": {
@@ -987,8 +936,7 @@
         "kind": "integer",
         "identity": {
           "namespace": "builtin",
-          "id": "stellar.polar-field-bonus",
-          "revision": "1"
+          "id": "stellar.polar-field-bonus"
         },
         "start": 0,
         "valueType": {
@@ -1071,8 +1019,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-swirl.baseMultiplier",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-swirl.baseMultiplier"
         },
         "type": {
           "kind": "quantity",
@@ -1095,8 +1042,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-swirl.baseBonus",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-swirl.baseBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1119,8 +1065,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-swirl.damageBonus",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-swirl.damageBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1143,8 +1088,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-swirl.flatBaseBonus",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-swirl.flatBaseBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1167,8 +1111,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-swirl.elevation",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-swirl.elevation"
         },
         "type": {
           "kind": "quantity",
@@ -1191,8 +1134,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.lunar.baseBonus",
-          "revision": "1"
+          "id": "attribute.reaction.lunar.baseBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1215,8 +1157,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.lunar.damageBonus",
-          "revision": "1"
+          "id": "attribute.reaction.lunar.damageBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1239,8 +1180,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.lunar.baseDamageBonus",
-          "revision": "1"
+          "id": "attribute.reaction.lunar.baseDamageBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1263,8 +1203,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.lunar.flatBaseBonus",
-          "revision": "1"
+          "id": "attribute.reaction.lunar.flatBaseBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1287,8 +1226,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.lunar.elevation",
-          "revision": "1"
+          "id": "attribute.reaction.lunar.elevation"
         },
         "type": {
           "kind": "quantity",
@@ -1311,8 +1249,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-conduct.baseMultiplier",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-conduct.baseMultiplier"
         },
         "type": {
           "kind": "quantity",
@@ -1335,8 +1272,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-conduct.baseBonus",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-conduct.baseBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1359,8 +1295,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-conduct.damageBonus",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-conduct.damageBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1383,8 +1318,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-conduct.flatBaseBonus",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-conduct.flatBaseBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1407,8 +1341,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.stellar-conduct.elevation",
-          "revision": "1"
+          "id": "attribute.reaction.stellar-conduct.elevation"
         },
         "type": {
           "kind": "quantity",
@@ -1431,8 +1364,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.transformative.damageBonus",
-          "revision": "1"
+          "id": "attribute.reaction.transformative.damageBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1455,8 +1387,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.transformative.flatBaseBonus",
-          "revision": "1"
+          "id": "attribute.reaction.transformative.flatBaseBonus"
         },
         "type": {
           "kind": "quantity",
@@ -1479,8 +1410,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.transformative.critRate",
-          "revision": "1"
+          "id": "attribute.reaction.transformative.critRate"
         },
         "type": {
           "kind": "quantity",
@@ -1507,8 +1437,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.transformative.critDamage",
-          "revision": "1"
+          "id": "attribute.reaction.transformative.critDamage"
         },
         "type": {
           "kind": "quantity",
@@ -1531,8 +1460,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.burning.coefficient",
-          "revision": "1"
+          "id": "attribute.reaction.burning.coefficient"
         },
         "type": {
           "kind": "quantity",
@@ -1555,8 +1483,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.superconduct.coefficient",
-          "revision": "1"
+          "id": "attribute.reaction.superconduct.coefficient"
         },
         "type": {
           "kind": "quantity",
@@ -1579,8 +1506,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.swirl.coefficient",
-          "revision": "1"
+          "id": "attribute.reaction.swirl.coefficient"
         },
         "type": {
           "kind": "quantity",
@@ -1603,8 +1529,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.electro-charged.coefficient",
-          "revision": "1"
+          "id": "attribute.reaction.electro-charged.coefficient"
         },
         "type": {
           "kind": "quantity",
@@ -1627,8 +1552,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.shatter.coefficient",
-          "revision": "1"
+          "id": "attribute.reaction.shatter.coefficient"
         },
         "type": {
           "kind": "quantity",
@@ -1651,8 +1575,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.overloaded.coefficient",
-          "revision": "1"
+          "id": "attribute.reaction.overloaded.coefficient"
         },
         "type": {
           "kind": "quantity",
@@ -1675,8 +1598,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.bloom.coefficient",
-          "revision": "1"
+          "id": "attribute.reaction.bloom.coefficient"
         },
         "type": {
           "kind": "quantity",
@@ -1699,8 +1621,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.burgeon.coefficient",
-          "revision": "1"
+          "id": "attribute.reaction.burgeon.coefficient"
         },
         "type": {
           "kind": "quantity",
@@ -1723,8 +1644,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "attribute.reaction.hyperbloom.coefficient",
-          "revision": "1"
+          "id": "attribute.reaction.hyperbloom.coefficient"
         },
         "type": {
           "kind": "quantity",
@@ -1749,8 +1669,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "reaction.superconduct.physical-resistance",
-          "revision": "1"
+          "id": "reaction.superconduct.physical-resistance"
         },
         "sources": [
           "kqm.superconduct.physical-resistance"
@@ -1789,8 +1708,7 @@
           "kind": "attribute",
           "attribute": {
             "namespace": "builtin",
-            "id": "target.resistance.physical",
-            "revision": "1"
+            "id": "target.resistance.physical"
           }
         },
         "appliesTo": {},
@@ -1807,8 +1725,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "reaction.stellar-conduct.physical-resistance",
-          "revision": "1"
+          "id": "reaction.stellar-conduct.physical-resistance"
         },
         "sources": [
           "meropide.stellar-conduct"
@@ -1847,8 +1764,7 @@
           "kind": "attribute",
           "attribute": {
             "namespace": "builtin",
-            "id": "target.resistance.physical",
-            "revision": "1"
+            "id": "target.resistance.physical"
           }
         },
         "appliesTo": {},
@@ -1865,8 +1781,7 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "reaction.stellar-conduct.polar-field-bonus",
-          "revision": "1"
+          "id": "reaction.stellar-conduct.polar-field-bonus"
         },
         "sources": [
           "meropide.stellar-conduct"
@@ -1898,8 +1813,7 @@
           "kind": "formula",
           "formula": {
             "namespace": "builtin",
-            "id": "stellar.radiance-conduct",
-            "revision": "1"
+            "id": "stellar.radiance-conduct"
           },
           "inputs": {
             "value": {
@@ -1922,8 +1836,7 @@
           "kind": "formula",
           "formula": {
             "namespace": "builtin",
-            "id": "stellar.polar-field-coefficient",
-            "revision": "1"
+            "id": "stellar.polar-field-coefficient"
           },
           "inputs": {
             "count": {
@@ -1942,8 +1855,7 @@
           "kind": "attribute",
           "attribute": {
             "namespace": "builtin",
-            "id": "attribute.damageBonus",
-            "revision": "1"
+            "id": "attribute.damageBonus"
           }
         },
         "appliesTo": {
@@ -1980,13 +1892,11 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "lunar-charged",
-          "revision": "1"
+          "id": "lunar-charged"
         },
         "itemFormula": {
           "namespace": "builtin",
-          "id": "lunar-charged-individual",
-          "revision": "1"
+          "id": "lunar-charged-individual"
         },
         "itemOutput": "value",
         "policy": "ranked-weighted-sum",
@@ -2010,13 +1920,11 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "lunar-crystallize",
-          "revision": "1"
+          "id": "lunar-crystallize"
         },
         "itemFormula": {
           "namespace": "builtin",
-          "id": "lunar-crystallize-individual",
-          "revision": "1"
+          "id": "lunar-crystallize-individual"
         },
         "itemOutput": "value",
         "policy": "ranked-weighted-sum",
@@ -2040,13 +1948,11 @@
       {
         "identity": {
           "namespace": "builtin",
-          "id": "stellar-swirl",
-          "revision": "1"
+          "id": "stellar-swirl"
         },
         "itemFormula": {
           "namespace": "builtin",
-          "id": "stellar-swirl-individual",
-          "revision": "1"
+          "id": "stellar-swirl-individual"
         },
         "itemOutput": "value",
         "policy": "ranked-weighted-sum",

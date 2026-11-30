@@ -61,11 +61,11 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
   }
   const stat = (actor: string, eventId: string, key: string) => {
     const result = evaluateCombatBindings(runtime.team.program, runtime.context, { value: { kind: 'attribute', actor: { role: 'owner' },
-      key: { namespace: 'builtin', id: 'attribute.' + key, revision: '1' }, at: { kind: 'current', phase: 'same' } } }, frame(actor,eventId)).outputs.value;
+      key: { namespace: 'builtin', id: 'attribute.' + key }, at: { kind: 'current', phase: 'same' } } }, frame(actor,eventId)).outputs.value;
     return result?.state === 'known' && result.value.kind === 'quantity' ? result.value.value : undefined;
   };
-  const hasSkillReduction = compiledData(runtime.team.program)!.attributes.has(definitionKey({ namespace: 'builtin', id: 'attribute.elementalSkillCooldownReduction', revision: '1' }));
-  const hasParticleBonus = compiledData(runtime.team.program)!.attributes.has(definitionKey({ namespace: 'builtin', id: 'attribute.particleEnergyRecharge', revision: '1' }));
+  const hasSkillReduction = compiledData(runtime.team.program)!.attributes.has(definitionKey({ namespace: 'builtin', id: 'attribute.elementalSkillCooldownReduction' }));
+  const hasParticleBonus = compiledData(runtime.team.program)!.attributes.has(definitionKey({ namespace: 'builtin', id: 'attribute.particleEnergyRecharge' }));
   function skillReduction(actor: string, eventId: string) {
     const general = stat(actor, eventId, 'skillCooldownReduction');
     const specific = hasSkillReduction ? stat(actor, eventId, 'elementalSkillCooldownReduction') : 0;

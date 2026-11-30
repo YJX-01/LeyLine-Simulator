@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "raidenshogun",
-  "revision": "4",
   "identity": {
     "name": "雷电将军",
     "title": "一心净土",

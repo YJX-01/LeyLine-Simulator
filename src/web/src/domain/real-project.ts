@@ -45,10 +45,10 @@ export function addTalentHeal(project: Project, actorId: string, recipientId: st
   const character = actor?.build?.character;
   if (!actor || !character || !character.talents.some(t => t.heals?.some(h => h.id === healId))
     || !project.candidate.actors.some(member => member.id === recipientId && member.build)) throw new Error('请选择治疗技能和有配装的受治疗队员。');
-  const { namespace, id, revision } = character;
+  const { namespace, id } = character;
   const record = { id: nextRecordId(project), kind: 'state-change' as const, actor: actorId, timeMs,
     order: Math.max(-1, ...project.timeline.map(row => row.order)) + 1, definition: actor.character,
-    talentHeal: { definition: { namespace, id, revision }, healId, recipientId, ...(facts?.length ? { facts } : {}) } };
+    talentHeal: { definition: { namespace, id }, healId, recipientId, ...(facts?.length ? { facts } : {}) } };
   project.timeline = projectSchema.parse({ ...project, timeline: [...project.timeline, record] }).timeline;
   return record.id;
 }
@@ -154,7 +154,7 @@ export function addAttributeCapture(project: Project, actorId: string, skillId: 
   if (!actor?.build || !skill || !Number.isInteger(timeMs) || timeMs < 0 || timeMs > 3600000) throw new Error('请选择来源技能，并填写合法的捕获时刻。');
   const definitionId = `${actorId}-attribute-capture`;
   const definition = { id: definitionId, name: '独立属性捕获', version: actor.build.dataVersion,
-    source: { kind: 'user' as const, reference: `${actor.build.character.id}@${actor.build.character.revision}`, verified: false }, nodes: [], effects: [] };
+    source: { kind: 'user' as const, reference: `${actor.build.character.id}@${actor.build.dataVersion}`, verified: false }, nodes: [], effects: [] };
   const id = nextRecordId(project);
   const next = projectSchema.parse({ ...project,
     definitions: project.definitions.some(entry => entry.id === definitionId) ? project.definitions : [...project.definitions, definition],

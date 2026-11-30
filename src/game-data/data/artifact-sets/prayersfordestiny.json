@@ -8,10 +8,9 @@
     3,
     4
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 4,
   "effects": [
     {
@@ -27,8 +26,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "prayersfordestiny.aura",
-                "revision": "1"
+                "id": "prayersfordestiny.aura"
               }
             ],
             "reason": "受到的水元素附着效果的持续时间减少40%。"

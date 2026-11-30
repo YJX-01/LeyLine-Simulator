@@ -53,7 +53,7 @@ export function auditHit(character, talent, hit, level = 1) {
     setup.events.unshift(capture);
     frame.captures[slot.id] = { eventId: slot.id, phase: slot.allowedPhases[0] };
   }
-  return { setup, request: { actorId: 'actor', hit: { definition: { group: 'characters', namespace: character.namespace, id: character.id, revision: character.revision }, hitId: hit.id },
+  return { setup, request: { actorId: 'actor', hit: { definition: { group: 'characters', namespace: character.namespace, id: character.id }, hitId: hit.id },
     critMode: 'noncritical', reactionMode: 'none', frame } };
 }
 

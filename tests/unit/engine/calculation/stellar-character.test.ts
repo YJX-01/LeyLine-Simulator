@@ -29,7 +29,7 @@ describe('Vesna owned single-hit definitions and fixed TS algorithms', () => {
     weapon = await getWeapon('favoniussword');
   });
   function build(id: string, rank = 0): schemas.StructuredBuild {
-    return { schemaVersion: '0.3.0', kind: 'calculation-build', dataVersion: DATA_VERSION,
+    return { schemaVersion: '0.4.0', kind: 'calculation-build', dataVersion: DATA_VERSION,
       character: characters.get(id)!, weapon, sets: [], artifacts: [], artifactMain: main, level: 90, ascension: 6, constellation: rank,
       talents: { normal: 10, skill: 10, burst: 10 }, weaponLevel: 90, weaponAscension: 6, refinement: 1,
       sources: [{ id: 'artifact-main-source', kind: 'repo', repository: 'Rafs-kk/LunaGC-6.6-res', commit: 'b0501c5d89767ead5f647869a2412521447f7682', path: 'ExcelBinOutput/ReliquaryLevelExcelConfigData.json' }], artifactMainSourceRefs: ['artifact-main-source'] };
@@ -152,10 +152,10 @@ describe('Vesna owned single-hit definitions and fixed TS algorithms', () => {
   it('links a declared binding by full identity independent of member order and rejects a missing dependency', () => {
     const linker = createContentLinker({ schemas, collectCalculationRoots, library: readCalculationLibrary() });
     const authored = read('src/game-data/data/characters/vesna.json'), base = authored.talents[0].hits[0].base;
-    const { revision, id, namespace } = base.formula;
-    base.formula = { revision, id, namespace };
+    const { id, namespace } = base.formula;
+    base.formula = { id, namespace };
     expect(compileStructuredCharacter(linker.character(authored)).ok).toBe(true);
-    base.formula.revision = 'missing';
+    base.formula.id = 'missing';
     expect(() => linker.character(authored)).toThrow();
   });
 

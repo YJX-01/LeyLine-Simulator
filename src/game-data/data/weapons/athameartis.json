@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,28 +235,23 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "athameartis.burst-crit",
-            "revision": "1"
+            "id": "athameartis.burst-crit"
           },
           {
             "namespace": "builtin",
-            "id": "athameartis.daybreak-owner",
-            "revision": "1"
+            "id": "athameartis.daybreak-owner"
           },
           {
             "namespace": "builtin",
-            "id": "athameartis.daybreak-team",
-            "revision": "1"
+            "id": "athameartis.daybreak-team"
           },
           {
             "namespace": "builtin",
-            "id": "athameartis.daybreak-owner-hexerei",
-            "revision": "1"
+            "id": "athameartis.daybreak-owner-hexerei"
           },
           {
             "namespace": "builtin",
-            "id": "athameartis.daybreak-team-hexerei",
-            "revision": "1"
+            "id": "athameartis.daybreak-team-hexerei"
           }
         ],
         "reason": "装备者爆发命中敌人后，白昼之刃持续3秒。装备者和当前场上其他角色按各自倍率获得攻击力，魔导·秘仪提供额外加成。"

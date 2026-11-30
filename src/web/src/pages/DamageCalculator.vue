@@ -94,7 +94,7 @@ const catalogCharacter = shallowRef<{ id: string; name: string }>();
 const catalogEditor = ref<InstanceType<typeof ManualCharacterImport>>();
 const contentReview = ref<Awaited<ReturnType<typeof prepareCalculatorContentUpdate>>>();
 let reviewSignature = '';
-const emptyDamage = (): DamageRequest => ({ hit: { definition: { group: 'characters', namespace: 'builtin', id: '', revision: '' }, hitId: '' }, crit: 'critical', reaction: 'none' });
+const emptyDamage = (): DamageRequest => ({ hit: { definition: { group: 'characters', namespace: 'builtin', id: '' }, hitId: '' }, crit: 'critical', reaction: 'none' });
 const damage = ref<DamageRequest>(emptyDamage());
 const enemy = ref(defaultEnemy(100));
 const hitTime = ref(0);
@@ -133,10 +133,10 @@ const builtinUpdateInfo = computed(() => {
   if (!char || char.origin !== 'builtin' || char.namespace !== 'builtin') return undefined;
   const latest = latestBuiltinCharacters.value[char.id];
   if (!latest) return undefined;
-  if (latest.revision === char.revision && fileSignature(latest.metadata) === fileSignature(char.metadata)) {
+  if (fileSignature(latest.metadata) === fileSignature(char.metadata)) {
     return undefined;
   }
-  return { name: char.identity.name, from: char.revision, to: latest.revision };
+  return { name: char.identity.name };
 });
 const skill = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit)?.talent);
 const selectedBinding = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit));
@@ -148,7 +148,7 @@ const hitChoices = computed(() => queryCharacter.value && document.value ? calcu
   createTalentRankReader(document.value.project.candidate.actors), activeCalculatorDisplay.value) : []);
 const selectedChoice = computed(() => hitChoices.value.find(choice => choice.ref.definition.group === damage.value.hit.definition.group
   && choice.ref.definition.namespace === damage.value.hit.definition.namespace
-  && choice.ref.definition.id === damage.value.hit.definition.id && choice.ref.definition.revision === damage.value.hit.definition.revision && choice.hitId === damage.value.hit.hitId));
+  && choice.ref.definition.id === damage.value.hit.definition.id && choice.hitId === damage.value.hit.hitId));
 const standalone = computed(() => !damage.value.hit.hitId ? document.value?.project.timeline.find(r=>r.id===document.value?.recordId)?.reactionEvent : undefined);
 const hasDamageCard = computed(() => !!(selectedChoice.value || standalone.value));
 const editableStandaloneCrit = computed(() => standalone.value?.contributors.length === 1 && !standalone.value.jointCrit);
@@ -1031,7 +1031,7 @@ defineExpose({ requestLeave: leaveCalculator });
       </div>
       <div id="calculator-result-details" v-show="result && resultExpanded" class="result-details">
         <div v-if="builtinUpdateInfo" class="content-update-notice" role="status">
-          <span>当前计算副本使用旧版角色定义（{{ builtinUpdateInfo.from === builtinUpdateInfo.to ? builtinUpdateInfo.name : `${builtinUpdateInfo.name} 修订 ${builtinUpdateInfo.from} → ${builtinUpdateInfo.to}` }}），可能影响乘区拆分与数值。</span>
+          <span>当前计算副本使用旧版角色定义（{{ builtinUpdateInfo.name }}），可能影响乘区拆分与数值。</span>
           <button type="button" class="ui-action soft" data-accent="hydro" data-size="sm" :disabled="working" @click="reviewContent">更新计算副本</button>
         </div>
         <CalculatorFactorCards :real="criticalPoint?.real" :expected="expectedPoint?.real" :guaranteed-crit="!standalone && selectedHit?.critical === 'always'" :damage="damage" :buffs="buffs" :build="hitOwner?.build" :actors="document?.project.candidate.actors" />

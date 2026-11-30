@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "varesa",
-  "revision": "4",
   "identity": {
     "name": "瓦雷莎",
     "title": "悠暇豪劲",

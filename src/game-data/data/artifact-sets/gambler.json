@@ -12,10 +12,9 @@
     3,
     4
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 4,
   "effects": [
     {
@@ -31,8 +30,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "gambler.damageBonus",
-                "revision": "1"
+                "id": "gambler.damageBonus"
               }
             ],
             "reason": "元素战技造成的伤害提升20%。"
@@ -69,8 +67,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "gambler.confirmed-reset",
-                "revision": "1"
+                "id": "gambler.confirmed-reset"
               }
             ],
             "reason": "已确认穿戴者击败敌人且满足15秒间隔，只有一次战技正在恢复时，计算本次冷却重置。"

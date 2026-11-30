@@ -440,7 +440,7 @@ export function evaluateBoundFormula(program: CompiledCalculation, contextInput:
 /** Panel reads use the same binding evaluator, without selecting a damage output or inventing a cast. */
 export function evaluateCombatBindings(program: CompiledCalculation, contextInput: unknown, bindingsInput: Record<string, CalculationBinding>, frameInput: unknown,
   options: Pick<FormulaEvaluationOptions, 'limits'> = {}): FormulaEvaluation {
-  const reference: DefinitionRef = { namespace: 'builtin', id: 'runtime.attribute-read', revision: '1' }, session = new CalculationSession(reference);
+  const reference: DefinitionRef = { namespace: 'builtin', id: 'runtime.attribute-read' }, session = new CalculationSession(reference);
   const fail = (message: string): FormulaEvaluation => session.finish({ invalid: session.invalid(undefined, 'attributes', '/context', message, 'invalid-range') });
   if ([contextInput, bindingsInput, frameInput].some(value => inspectCalculationStructure(value).length)) return fail('属性读取结构无效。');
   const data = compiledData(program), context = combatContextSchema.safeParse(contextInput), frame = combatFrameSchema.safeParse(frameInput);
@@ -476,7 +476,7 @@ export function interpretBoundFormula(program: CompiledCalculation, contextInput
   options: Pick<FormulaEvaluationOptions, 'limits'> & { outputs?: readonly string[]; readBindings?: Record<string, CalculationBinding>; attributeReader?: BoundAttributeReader } = {},
   prepared?: { context: CombatContext; validation: ReturnType<typeof validateContextDefinitions> }): FormulaEvaluation {
   const parsedInvocation = inspectCalculationStructure(invocationInput).length ? null : boundFormulaSchema.safeParse(invocationInput);
-  const reference = parsedInvocation?.success ? parsedInvocation.data.formula : { namespace: 'builtin', id: 'invalid', revision: '1' };
+  const reference = parsedInvocation?.success ? parsedInvocation.data.formula : { namespace: 'builtin', id: 'invalid' };
   const session = new CalculationSession(reference), data = compiledData(program);
   const invalid = (message: string, diagnostics: CalculationDiagnostic[] = []): FormulaEvaluation => {
     diagnostics.forEach(diagnostic => session.report(diagnostic.code, diagnostic.jsonPointer, diagnostic.message, diagnostic.nodeId, diagnostic.eventId));

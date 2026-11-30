@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CalculationBinding, CalculationBundle, DamageRequest, Value } from '@leyline/schema';
 import { selectionEnumFallback, type CalculatorFactField } from '../../../../src/web/src/domain/calculator-conditions';
 
-const ref = (id: string) => ({ namespace: 'test', id, revision: '1' });
+const ref = (id: string) => ({ namespace: 'test', id });
 const values = ['none', 'stellar-conduct', 'stellar-swirl'];
 const type = { kind: 'enum', values } as const;
 const subject = { kind: 'actor', id: 'actor' } as const;

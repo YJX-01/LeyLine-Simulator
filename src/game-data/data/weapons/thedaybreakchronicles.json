@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "thedaybreakchronicles.audience-normal",
-            "revision": "1"
+            "id": "thedaybreakchronicles.audience-normal"
           },
           {
             "namespace": "builtin",
-            "id": "thedaybreakchronicles.audience-skill",
-            "revision": "1"
+            "id": "thedaybreakchronicles.audience-skill"
           },
           {
             "namespace": "builtin",
-            "id": "thedaybreakchronicles.audience-burst",
-            "revision": "1"
+            "id": "thedaybreakchronicles.audience-burst"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "arlecchino",
-  "revision": "3",
   "identity": {
     "name": "阿蕾奇诺",
     "title": "孤暝厄月",

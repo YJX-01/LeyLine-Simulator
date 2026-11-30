@@ -31,7 +31,7 @@ export function compareTimelineLoadouts(input: Project, candidates: LoadoutCandi
       const damageDefinitions = new Set(next.timeline.filter(record => record.actor === actor.id && record.kind === 'damage').map(record => record.definition));
       for (const definition of next.definitions) if (damageDefinitions.has(definition.id) && definition.nodes.some(node => node.op === 'game-damage')) {
         definition.version = replacement.build.dataVersion;
-        definition.source = { kind: 'user', reference: `${replacement.build.character.id}@${replacement.build.character.revision}`, verified: false };
+        definition.source = { kind: 'user', reference: `${replacement.build.character.id}@${replacement.build.dataVersion}`, verified: false };
       }
     }
     // Revisions/applications keep their identities. Changed sources remain stale, never silently rebound.

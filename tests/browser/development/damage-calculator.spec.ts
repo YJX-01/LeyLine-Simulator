@@ -22,8 +22,8 @@ async function openSingleBuild(page: Page, build: Build, castSkill?: string, obs
     const { defaultEnemy, addSkillAction } = await import('/src/domain/real-project.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/content-document.ts');
-    const { id, namespace, revision } = build.character;
-    const hit = { definition: { group: 'characters', id, namespace, revision }, hitId: build.character.talents[0].hits[0].id };
+    const { id, namespace } = build.character;
+    const hit = { definition: { group: 'characters', id, namespace }, hitId: build.character.talents[0].hits[0].id };
     const file = createDamageCalculation(build, { hit, crit: 'noncritical', reaction: 'none' }, defaultEnemy());
     if (castSkill) {
       file.project.timeline[0].timeMs = 1000;
@@ -473,7 +473,7 @@ test('calculator shares the team and character pickers and retains a four-member
     useSavedTeamsStore().save(name,project);
     return name;
   }, { raw: JSON.parse(readFileSync(vesnaRecording,'utf8')), members });
-  const storage = () => page.evaluate(() => ['leyline-account-0.3.0','leyline-saved-teams-0.3.0','leyline-axis-recovery-0.3.0'].map(key => localStorage.getItem(key)));
+  const storage = () => page.evaluate(() => ['leyline-account-0.4.0','leyline-saved-teams-0.4.0','leyline-axis-recovery-0.4.0'].map(key => localStorage.getItem(key)));
   const before = await storage();
   const sizes = (card: Locator) => card.locator('.team-row-members > .game-icon').evaluateAll(nodes =>
     nodes.map(node => [node.getBoundingClientRect().width, node.getBoundingClientRect().height]));
@@ -1022,7 +1022,7 @@ test('actual comparison Worker recomputes Kaeya C3 after current document serial
     const { createDamageCalculation, calculatorRequest, parseDamageCalculator } = await import('/src/domain/damage-calculator.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy } = await import('/src/domain/real-project.ts');
-    const document = createDamageCalculation(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya', revision: build.character.revision }, hitId: 'kaeya.skill.param1' }, crit: 'noncritical', reaction: 'none' }, defaultEnemy());
+    const document = createDamageCalculation(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya' }, hitId: 'kaeya.skill.param1' }, crit: 'noncritical', reaction: 'none' }, defaultEnemy());
     document.baseline = JSON.parse(JSON.stringify(document.project));
     const candidate = document.project.candidate.actors[0].build;
     candidate.talents.skill = 8;
@@ -1135,7 +1135,7 @@ test('missing-build derivative of the original account stays selectable and carr
   expect(copied.artifacts.map(item => item.id)).toEqual(Object.values(before.equipment));
   expect(copied.artifacts).toHaveLength(5);
   expect(copied.weapon?.id).toBe('dullblade');
-  const storedAccount = await page.evaluate(() => localStorage.getItem('leyline-account-0.3.0')!);
+  const storedAccount = await page.evaluate(() => localStorage.getItem('leyline-account-0.4.0')!);
   const linked = (await readDocument<LocalAccount>(page, 'account', storedAccount)).characters[0];
   expect(linked.id).toBe(before.characterId);
   expect(linked.equipment).toEqual(before.equipment);
@@ -1148,12 +1148,9 @@ test('old saved content changes only after review and explicit adoption in the c
     sets: [], artifacts: [], level: 90, ascension: 6, constellation: 3, talents: { normal: 9, skill: 9, burst: 9 }, weaponLevel: 70, weaponAscension: 4, refinement: 1,
   };
   // An earlier proof scope carried in a current-format derivative.
-  build.character.revision = '4';
-  build.character.metadata.revision = '4';
   const profile = build.character.metadata.talents.find(skill => skill.id === 'kaeya.skill')!.hits[0].support;
   build.character.metadata.support[profile].maxConstellation = 0;
   for (const proof of build.character.calculation.bundle.coverage) {
-    proof.entity.revision = '4';
     if (proof.scope.kind === 'hit' && proof.scope.skillId === 'kaeya.skill') proof.scope.maxConstellation = 0;
   }
   await page.goto('/');
@@ -1164,7 +1161,7 @@ test('old saved content changes only after review and explicit adoption in the c
     const { defaultEnemy } = await import('/src/domain/real-project.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/content-document.ts');
-    return JSON.stringify(packDocument('damage-calculator', createDamageCalculation(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya', revision: build.character.revision }, hitId: 'kaeya.skill.param1' }, crit: 'noncritical', reaction: 'none' }, defaultEnemy())));
+    return JSON.stringify(packDocument('damage-calculator', createDamageCalculation(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya' }, hitId: 'kaeya.skill.param1' }, crit: 'noncritical', reaction: 'none' }, defaultEnemy())));
   }, build);
   await page.getByTestId('workspace-nav-calculator').click();
   const calculator = page.getByRole('region', { name: '伤害计算', exact: true });
@@ -1175,7 +1172,7 @@ test('old saved content changes only after review and explicit adoption in the c
   await calculator.getByText('角色定义', { exact: true }).click();
   await calculator.getByRole('button', { name: '检查当前内容', exact: true }).click();
   const review = page.getByRole('dialog', { name: '更新计算副本内容', exact: true });
-  await expect(review).toContainText('角色定义（4 → 6）');
+  await expect(review).toContainText('角色定义');
   await review.getByRole('button', { name: '关闭更新计算副本内容', exact: true }).click();
   await expect(calculator.getByText(/模型估算|计算条件与支持范围/)).toHaveCount(0);
   await calculator.getByRole('button', { name: '检查当前内容', exact: true }).click();
@@ -1265,8 +1262,8 @@ test('Nicole’s on-field dealer determines the projection damage, reaction choi
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/content-document.ts');
     const enemy = defaultEnemy(); enemy.level = 1; enemy.resistances.cryo = .35; enemy.resistances.pyro = .7;
-    const { id, revision, namespace } = nicole.character;
-    const file = createDamageCalculation(nicole, { hit: { definition: { id, revision, namespace, group: 'characters' }, hitId: 'nicole.burst.projection' }, crit: 'noncritical', reaction: 'none' }, enemy);
+    const { id, namespace } = nicole.character;
+    const file = createDamageCalculation(nicole, { hit: { definition: { id, namespace, group: 'characters' }, hitId: 'nicole.burst.projection' }, crit: 'noncritical', reaction: 'none' }, enemy);
     const dealer = addActorFromBuild(file.project, kaeya);
     const flag = (value: boolean) => ({ value: { kind: 'boolean', value }, provenance: 'explicit', sourceRefs: [] });
     file.project.timeline[0].damage.facts = [
@@ -1311,8 +1308,8 @@ test('party infusion changes Kaeya’s resistance and reaction choices and survi
     const enemy = defaultEnemy();
     enemy.level = 1;
     Object.assign(enemy.resistances, { physical: .1, hydro: .3, cryo: .4 });
-    const { id, namespace, revision } = kaeya.character;
-    const doc = createDamageCalculation(kaeya, { hit: { definition: { group: 'characters', id, namespace, revision },
+    const { id, namespace } = kaeya.character;
+    const doc = createDamageCalculation(kaeya, { hit: { definition: { group: 'characters', id, namespace },
       hitId: 'kaeya.normal.param1' }, crit: 'noncritical', reaction: 'none' }, enemy);
     for (const member of party) addActorFromBuild(doc.project, member);
     return JSON.stringify(packDocument('damage-calculator', doc));
@@ -1358,8 +1355,8 @@ test('a standalone swirl replaces the selected hit and reopens as one Worker occ
     // @ts-expect-error Vite browser source URL.
     const {packDocument}=await import('/src/domain/content-document.ts');
     const enemy=defaultEnemy();enemy.resistances.pyro=.2;enemy.level=1;
-    const {id,namespace,revision}=build.character;
-    const doc=createDamageCalculation(build,{hit:{definition:{group:'characters',id,namespace,revision},hitId:build.character.talents[0].hits[0].id},crit:'noncritical',reaction:'none'},enemy);
+    const {id,namespace}=build.character;
+    const doc=createDamageCalculation(build,{hit:{definition:{group:'characters',id,namespace},hitId:build.character.talents[0].hits[0].id},crit:'noncritical',reaction:'none'},enemy);
     return JSON.stringify(packDocument('damage-calculator',doc));
   },build);
   await page.getByTestId('workspace-nav-calculator').click();
@@ -1473,10 +1470,10 @@ test('Nahida C2 marked Bloom keeps its target condition and expected crit in a r
     const { defaultEnemy } = await import('/src/domain/real-project.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/content-document.ts');
-    const { id, namespace, revision } = build.character;
+    const { id, namespace } = build.character;
     const enemy = defaultEnemy();
     enemy.resistances.dendro = .1;
-    const doc = createDamageCalculation(build, { hit: { definition: { group: 'characters', id, namespace, revision }, hitId: build.character.talents[0].hits[0].id }, crit: 'critical', reaction: 'none' }, enemy);
+    const doc = createDamageCalculation(build, { hit: { definition: { group: 'characters', id, namespace }, hitId: build.character.talents[0].hits[0].id }, crit: 'critical', reaction: 'none' }, enemy);
     return JSON.stringify(packDocument('damage-calculator', doc));
   }, build);
   await page.getByTestId('workspace-nav-calculator').click();
@@ -1716,9 +1713,9 @@ test('Vourukasha counts damage taken separately from an HP cost and expires in t
     const {addCombatObservation,defaultEnemy}=await import('/src/domain/real-project.ts');
     // @ts-expect-error Vite browser source URL.
     const {packDocument}=await import('/src/domain/content-document.ts');
-    const {id,namespace,revision}=build.character,enemy=defaultEnemy();
+    const {id,namespace}=build.character,enemy=defaultEnemy();
     enemy.level=1;enemy.resistances.cryo=.1;
-    const doc=createDamageCalculation(build,{hit:{definition:{group:'characters',id,namespace,revision},hitId:'kaeya.skill.param1'},crit:'noncritical',reaction:'none'},enemy);
+    const doc=createDamageCalculation(build,{hit:{definition:{group:'characters',id,namespace},hitId:'kaeya.skill.param1'},crit:'noncritical',reaction:'none'},enemy);
     doc.project.timeline[0].timeMs=1000;
     addCombatObservation(doc.project,doc.actorId,0,'hpRatioChange',-.1);
     addCombatObservation(doc.project,doc.actorId,1,'damageTaken',20);
@@ -1759,7 +1756,7 @@ test('Ayato C6 keeps both independently timed slashes after reopening and exclud
     const {packDocument}=await import('/src/domain/content-document.ts');
     const enemy=defaultEnemy();enemy.level=1;enemy.resistances.hydro=.1;
     const c=build.character,skill=c.talents.find(t=>t.category==='skill')!,extra=skill.hits.findIndex(h=>h.id==='kamisatoayato.c6.shunsuiken');
-    const query={hit:{definition:{group:'characters',id:c.id,namespace:c.namespace,revision:c.revision},hitId:skill.hits[extra].id},crit:'noncritical',reaction:'none',
+    const query={hit:{definition:{group:'characters',id:c.id,namespace:c.namespace},hitId:skill.hits[extra].id},crit:'noncritical',reaction:'none',
       facts:[{subject:{kind:'target',id:'target'},values:{targetHpRatio:{value:{kind:'quantity',value:1,unit:'scalar'},sourceRefs:[],provenance:'explicit'}}}]};
     const doc=createDamageCalculation(build,query,enemy),p=doc.project;
     p.timeline[0].timeMs=300;
@@ -2308,12 +2305,7 @@ test('stale odette@3 snapshot shows update notice and separates 星烁基础增�
     artifacts: [],
     sets: [],
   };
-  // Simulate a legacy odette@3 snapshot before 赤忱者的悲歌 moved from baseBonus to baseMultiplier.
-  build.character.revision = '3';
-  build.character.metadata.revision = '3';
-  for (const proof of build.character.calculation.bundle.coverage) {
-    proof.entity.revision = '3';
-  }
+  // Simulate a legacy snapshot before 赤忱者的悲歌 moved from baseBonus to baseMultiplier.
   for (const effect of build.character.calculation.bundle.effects) {
     if (effect.buff?.id === 'odette.a1.overstreamed-attack' && effect.target.kind === 'attribute') {
       effect.target.attribute.id = effect.target.attribute.id.replace('.baseMultiplier', '.baseBonus');

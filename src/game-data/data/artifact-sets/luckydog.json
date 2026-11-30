@@ -13,10 +13,9 @@
     2,
     3
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 3,
   "effects": [
     {
@@ -32,8 +31,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "luckydog.defense",
-                "revision": "1"
+                "id": "luckydog.defense"
               }
             ],
             "reason": "防御力提高100点。"
@@ -68,8 +66,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "luckydog.mora-recovery",
-                "revision": "1"
+                "id": "luckydog.mora-recovery"
               }
             ],
             "reason": "四件套持有者本次拾取掉落摩拉时，基础回复量为300点。"

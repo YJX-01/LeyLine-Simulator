@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "lightbearingmoonshard.defensePercent",
-            "revision": "1"
+            "id": "lightbearingmoonshard.defensePercent"
           }
         ],
         "reason": "防御力提高20%。装备者施放元素战技后的5秒内，月结晶反应伤害提升64%。"
@@ -248,8 +246,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "lightbearingmoonshard.lunar-crystallize",
-            "revision": "1"
+            "id": "lightbearingmoonshard.lunar-crystallize"
           }
         ],
         "reason": "防御力提高20%。装备者施放元素战技后的5秒内，月结晶反应伤害提升64%。"

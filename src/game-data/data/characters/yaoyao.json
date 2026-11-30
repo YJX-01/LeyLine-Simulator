@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yaoyao",
-  "revision": "3",
   "identity": {
     "name": "瑶瑶",
     "title": "仙蕊玲珑",

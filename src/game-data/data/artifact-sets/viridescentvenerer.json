@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "viridescentvenerer.static-anemoBonus",
-                "revision": "1"
+                "id": "viridescentvenerer.static-anemoBonus"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,33 +62,27 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "viridescentvenerer.swirl",
-                "revision": "1"
+                "id": "viridescentvenerer.swirl"
               },
               {
                 "namespace": "builtin",
-                "id": "viridescentvenerer.stellar-swirl",
-                "revision": "1"
+                "id": "viridescentvenerer.stellar-swirl"
               },
               {
                 "namespace": "builtin",
-                "id": "viridescentvenerer.shred-pyro",
-                "revision": "1"
+                "id": "viridescentvenerer.shred-pyro"
               },
               {
                 "namespace": "builtin",
-                "id": "viridescentvenerer.shred-electro",
-                "revision": "1"
+                "id": "viridescentvenerer.shred-electro"
               },
               {
                 "namespace": "builtin",
-                "id": "viridescentvenerer.shred-hydro",
-                "revision": "1"
+                "id": "viridescentvenerer.shred-hydro"
               },
               {
                 "namespace": "builtin",
-                "id": "viridescentvenerer.shred-cryo",
-                "revision": "1"
+                "id": "viridescentvenerer.shred-cryo"
               }
             ],
             "reason": "普通扩散与星扩散减抗需持有者在场，持续10秒；同元素减抗不叠加。"

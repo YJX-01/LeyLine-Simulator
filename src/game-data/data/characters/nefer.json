@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "nefer",
-  "revision": "3",
   "identity": {
     "name": "奈芙尔",
     "title": "湮沙的秘闻",

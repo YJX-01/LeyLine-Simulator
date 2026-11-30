@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,23 +235,19 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "symphonistofscents.attackPercent",
-            "revision": "1"
+            "id": "symphonistofscents.attackPercent"
           },
           {
             "namespace": "builtin",
-            "id": "symphonistofscents.off-field-attack",
-            "revision": "1"
+            "id": "symphonistofscents.off-field-attack"
           },
           {
             "namespace": "builtin",
-            "id": "symphonistofscents.recital-owner",
-            "revision": "1"
+            "id": "symphonistofscents.recital-owner"
           },
           {
             "namespace": "builtin",
-            "id": "symphonistofscents.recital-others",
-            "revision": "1"
+            "id": "symphonistofscents.recital-others"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

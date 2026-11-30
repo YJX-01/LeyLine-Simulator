@@ -279,7 +279,7 @@ describe('source-defined hit conditions and grants', () => {
         events: [{ id: 'stat', kind: 'hit', actorId: 'actor', targetIds: ['enemy'], timeMs: 1000, order: 1, skillId: talent.id, hitId: hit.id, category: hit.category, sourceEventIds: [], facts: {} }] };
       const context = createStructuredCombatContext(team.team, setup);
       const reading = evaluateCombatBindings(team.team.program, context, {
-        em: { kind: 'attribute', key: { namespace: 'builtin', id: 'attribute.elementalMastery', revision: '1' }, actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } },
+        em: { kind: 'attribute', key: { namespace: 'builtin', id: 'attribute.elementalMastery' }, actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } },
       }, { eventId: 'stat', targetId: 'enemy', sourceEventId: null, phase: 'before', ownerId: 'actor', recipientId: 'actor', contributorId: null,
         facts: {}, actorFacts: {}, applications: [], captures: {}, factOverrides: [], hit: null });
       expect(reading.diagnostics).toEqual([]);

@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "unavailable",
     "evidence": "adopted",
@@ -236,13 +235,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "prizedisshinblade.damage-penalty",
-            "revision": "1"
+            "id": "prizedisshinblade.damage-penalty"
           },
           {
             "namespace": "builtin",
-            "id": "prizedisshinblade.curse-healing",
-            "revision": "1"
+            "id": "prizedisshinblade.curse-healing"
           }
         ],
         "reason": "已采用当次条件与合法精炼。祟灵伤害和持有者自疗分别计算。"

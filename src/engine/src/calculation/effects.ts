@@ -4,7 +4,7 @@ import type { CompiledData } from './compile';
 
 export interface EffectInstance { id: string; owner: CombatActor; definition: EffectDefinition; source: CalculationEvent | null; triggerKnown: boolean; until?: number; replacedBy?: CalculationEvent; possibleEndMs?: number; certainEndMs?: number }
 export function calculationEffectInstanceId(ownerId: string, definition: DefinitionRef, sourceEventId: string | null): string {
-  return JSON.stringify([ownerId, definition.namespace, definition.id, definition.revision, sourceEventId]);
+  return JSON.stringify([ownerId, definition.namespace, definition.id, sourceEventId]);
 }
 type EventPosition = Pick<CalculationEvent, 'id' | 'order' | 'timeMs'>;
 export function eventOrder(a: EventPosition, b: EventPosition): number | null {

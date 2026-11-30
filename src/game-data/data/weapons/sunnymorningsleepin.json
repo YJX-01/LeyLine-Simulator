@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "sunnymorningsleepin.swirl",
-            "revision": "1"
+            "id": "sunnymorningsleepin.swirl"
           }
         ],
         "reason": "触发扩散、星扩散反应后的6秒内，元素精通提升120点；元素战技命中敌人后的9秒内，元素精通提升96点；元素爆发命中敌人后的30秒内，元素精通提升32点。"
@@ -248,8 +246,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "sunnymorningsleepin.skill",
-            "revision": "1"
+            "id": "sunnymorningsleepin.skill"
           }
         ],
         "reason": "触发扩散、星扩散反应后的6秒内，元素精通提升120点；元素战技命中敌人后的9秒内，元素精通提升96点；元素爆发命中敌人后的30秒内，元素精通提升32点。"
@@ -260,8 +257,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "sunnymorningsleepin.burst",
-            "revision": "1"
+            "id": "sunnymorningsleepin.burst"
           }
         ],
         "reason": "触发扩散、星扩散反应后的6秒内，元素精通提升120点；元素战技命中敌人后的9秒内，元素精通提升96点；元素爆发命中敌人后的30秒内，元素精通提升32点。"

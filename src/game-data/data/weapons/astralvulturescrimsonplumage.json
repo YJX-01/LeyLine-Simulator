@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,28 +235,23 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.reaction-attack",
-            "revision": "1"
+            "id": "astralvulturescrimsonplumage.reaction-attack"
           },
           {
             "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.charged1",
-            "revision": "1"
+            "id": "astralvulturescrimsonplumage.charged1"
           },
           {
             "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.charged2",
-            "revision": "1"
+            "id": "astralvulturescrimsonplumage.charged2"
           },
           {
             "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.burst1",
-            "revision": "1"
+            "id": "astralvulturescrimsonplumage.burst1"
           },
           {
             "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.burst2",
-            "revision": "1"
+            "id": "astralvulturescrimsonplumage.burst2"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

@@ -12,10 +12,9 @@
     3,
     4
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 4,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "resolutionofsojourner.static-attackPercent",
-                "revision": "1"
+                "id": "resolutionofsojourner.static-attackPercent"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "resolutionofsojourner.critRate",
-                "revision": "1"
+                "id": "resolutionofsojourner.critRate"
               }
             ],
             "reason": "重击的暴击率提升30%。"

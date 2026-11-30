@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kaeya",
-  "revision": "6",
   "identity": {
     "name": "凯亚",
     "title": "寒风剑士",

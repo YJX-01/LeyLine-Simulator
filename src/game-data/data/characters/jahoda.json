@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "jahoda",
-  "revision": "3",
   "identity": {
     "name": "雅珂达",
     "title": "系风攘影",

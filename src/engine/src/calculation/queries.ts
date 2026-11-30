@@ -23,7 +23,7 @@ function absorb(session: CalculationSession, result: FormulaEvaluation | Aggrega
 /** Evaluate only the explicit occurrences of this event. Source-event edges do not add damage a second time. */
 export function evaluateDamageQuery(program: CompiledCalculation, contextInput: unknown, queryInput: unknown,
   options: Pick<FormulaEvaluationOptions, 'limits'> & { attributeReader?: BoundAttributeReader } = {}): StructuredDamageEvaluation {
-  const runtime: DefinitionRef = { namespace: 'builtin', id: 'runtime.damage-query', revision: '1' };
+  const runtime: DefinitionRef = { namespace: 'builtin', id: 'runtime.damage-query' };
   const session = new CalculationSession(runtime), outputs: StructuredDamageOutput[] = [], requiredInputs: RequiredInput[] = [];
   const values: Record<string, EvaluatedValue> = Object.create(null) as Record<string, EvaluatedValue>;
   let eventId: string | null = null;

@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "adaycarvedfromrisingwinds.static-attackPercent",
-                "revision": "1"
+                "id": "adaycarvedfromrisingwinds.static-attackPercent"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,13 +62,11 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "adaycarvedfromrisingwinds.pastoral-favor",
-                "revision": "1"
+                "id": "adaycarvedfromrisingwinds.pastoral-favor"
               },
               {
                 "namespace": "builtin",
-                "id": "adaycarvedfromrisingwinds.pastoral-favor.1",
-                "revision": "1"
+                "id": "adaycarvedfromrisingwinds.pastoral-favor.1"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

@@ -5,8 +5,8 @@ import { artifactSlotSchema } from './artifact-rarity';
 
 const curve = z.array(finiteSchema.nonnegative()).min(91).max(101);
 export const characterFieldsSchema = z.object({
-  kind: z.literal('character-definition'), id: idSchema, revision: idSchema, dataVersion: idSchema, origin: z.enum(['builtin', 'custom']),
-  derivedFrom: z.object({ id: idSchema, name: idSchema, revision: idSchema.optional() }).strict().optional(),
+  kind: z.literal('character-definition'), id: idSchema, dataVersion: idSchema, origin: z.enum(['builtin', 'custom']),
+  derivedFrom: z.object({ id: idSchema, name: idSchema }).strict().optional(),
   identity: z.object({ name: idSchema, title: z.string().max(500), description: z.string().max(40000), element: z.enum(elements), weaponType: idSchema,
     rarity: z.number().int().min(1).max(5).nullable(), gameId: z.number().int().positive().optional(), region: z.string().max(160).optional(),
     notes: z.array(z.string().min(1).max(1000)).max(20).optional() }).strict(),

@@ -16,7 +16,7 @@ const sceneAttributeIds = Object.keys(sceneAttributeScopes) as (keyof typeof sce
 
 export function sceneAttributeReferences(buffs: readonly { modifiers: readonly { target: string }[] }[]) {
   const targets = new Set(buffs.flatMap(buff => buff.modifiers.map(modifier => modifier.target)));
-  return sceneAttributeIds.filter(id => targets.has(id)).map(id => ({ namespace: 'builtin', id, revision: '1' }));
+  return sceneAttributeIds.filter(id => targets.has(id)).map(id => ({ namespace: 'builtin', id }));
 }
 
 const target = z.enum(['attribute.flatAttack', 'attribute.flatDefense', 'attribute.hpPercent', 'attribute.critRate', 'attribute.critDamage',

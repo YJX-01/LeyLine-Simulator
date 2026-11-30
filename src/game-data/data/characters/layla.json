@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "layla",
-  "revision": "3",
   "identity": {
     "name": "莱依拉",
     "title": "绮思晚星",

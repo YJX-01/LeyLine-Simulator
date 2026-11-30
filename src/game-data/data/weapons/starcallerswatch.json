@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,13 +235,11 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "starcallerswatch.mastery",
-            "revision": "1"
+            "id": "starcallerswatch.mastery"
           },
           {
             "namespace": "builtin",
-            "id": "starcallerswatch.night-mirror",
-            "revision": "1"
+            "id": "starcallerswatch.night-mirror"
           }
         ],
         "reason": "记录装备者创造护盾后，当前场上队员获得照夜之镜，持续15秒，每14秒至多触发一次。"

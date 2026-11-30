@@ -39,10 +39,10 @@ describe('data-only template configuration from adopted Nahida scaling', () => {
   it('keeps typed numeric boundaries and rejects duplicate JSON members', () => {
     expect(calculationValueSchema.safeParse({ kind: 'quantity', unit: 'count', value: 1.5 }).success).toBe(false);
     expect(calculationValueSchema.safeParse({ kind: 'quantity', unit: 'damage', value: Infinity }).success).toBe(false);
-    const duplicate = document.replace('"revision": "1"', '"revision": "1", "revis\\u0069on": "2"');
+    const duplicate = document.replace('"namespace": "builtin"', '"namespace": "builtin", "namesp\\u0061ce": "custom"');
     const result = parseCalculationJson(duplicate);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.diagnostics[0]).toMatchObject({ code: 'malformed-json', jsonPointer: '/identity/revision' });
+    if (!result.ok) expect(result.diagnostics[0]).toMatchObject({ code: 'malformed-json', jsonPointer: '/identity/namespace' });
     expect(parseCalculationJson(document).ok).toBe(true);
   });
 });

@@ -61,7 +61,7 @@ export function damageBreakdown(data: CompiledData, request: DamageRequest, hit:
     const sources = data.sources.filter(source => template && data.formulas.get(definitionKey(template))?.configuration.sources.includes(source.id))
       .flatMap(source => source.kind === 'repo' ? [{ repository: source.repository, commit: source.commit, path: source.path }] : []);
     detail = { ...reaction, family, element: hit.element, elementalMastery: inReaction('em'), bonus: inReaction('reactionBonus'), coefficient: inReaction('reactionCoefficient'),
-      levelMultiplier: inReaction('levelMultiplier'), multiplier: stage('amplification'), addedBaseDamage: stage('reaction-base'), rulesRevision: template?.revision ?? null, sources };
+      levelMultiplier: inReaction('levelMultiplier'), multiplier: stage('amplification'), addedBaseDamage: stage('reaction-base'), sources };
   }
   return { parts, baseDamage: numeric(rootNode('skillBase')) ?? stage('skill-base') ?? stage('reaction-base'),
     baseDamageBonus: result.diagnostics.some(diagnostic => diagnostic.code === 'unreviewed-mechanism' && diagnostic.nodeId === 'attribute.baseDamageBonus')

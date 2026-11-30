@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "azurelight.after-skill",
-            "revision": "1"
+            "id": "azurelight.after-skill"
           },
           {
             "namespace": "builtin",
-            "id": "azurelight.after-skill.1",
-            "revision": "1"
+            "id": "azurelight.after-skill.1"
           },
           {
             "namespace": "builtin",
-            "id": "azurelight.after-skill.2",
-            "revision": "1"
+            "id": "azurelight.after-skill.2"
           }
         ],
         "reason": "施放元素战技后的12秒内，攻击力提升24%。持续期间，装备者的元素能量为0时，攻击力还会提升24%，且暴击伤害提升40%。"

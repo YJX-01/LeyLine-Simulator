@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "wriothesley",
-  "revision": "3",
   "identity": {
     "name": "莱欧斯利",
     "title": "寂罪的密使",

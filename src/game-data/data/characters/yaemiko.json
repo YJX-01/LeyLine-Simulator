@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yaemiko",
-  "revision": "3",
   "identity": {
     "name": "八重神子",
     "title": "浮世笑百姿",

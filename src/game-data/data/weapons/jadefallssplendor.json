@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "unavailable",
     "evidence": "adopted",
@@ -236,38 +235,31 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "jadefallssplendor.regalia",
-            "revision": "1"
+            "id": "jadefallssplendor.regalia"
           },
           {
             "namespace": "builtin",
-            "id": "jadefallssplendor.regalia.1",
-            "revision": "1"
+            "id": "jadefallssplendor.regalia.1"
           },
           {
             "namespace": "builtin",
-            "id": "jadefallssplendor.regalia.2",
-            "revision": "1"
+            "id": "jadefallssplendor.regalia.2"
           },
           {
             "namespace": "builtin",
-            "id": "jadefallssplendor.regalia.3",
-            "revision": "1"
+            "id": "jadefallssplendor.regalia.3"
           },
           {
             "namespace": "builtin",
-            "id": "jadefallssplendor.regalia.4",
-            "revision": "1"
+            "id": "jadefallssplendor.regalia.4"
           },
           {
             "namespace": "builtin",
-            "id": "jadefallssplendor.regalia.5",
-            "revision": "1"
+            "id": "jadefallssplendor.regalia.5"
           },
           {
             "namespace": "builtin",
-            "id": "jadefallssplendor.regalia.6",
-            "revision": "1"
+            "id": "jadefallssplendor.regalia.6"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"
@@ -278,8 +270,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "jadefallssplendor.directEnergy",
-            "revision": "1"
+            "id": "jadefallssplendor.directEnergy"
           }
         ],
         "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"

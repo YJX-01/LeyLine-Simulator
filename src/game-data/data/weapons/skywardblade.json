@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "skywardblade.critRate",
-            "revision": "1"
+            "id": "skywardblade.critRate"
           },
           {
             "namespace": "builtin",
-            "id": "skywardblade.piercing-might",
-            "revision": "1"
+            "id": "skywardblade.piercing-might"
           },
           {
             "namespace": "builtin",
-            "id": "skywardblade.piercing-might.1",
-            "revision": "1"
+            "id": "skywardblade.piercing-might.1"
           }
         ],
         "reason": "装备者施放爆发后，破空之势的移速与攻速加成持续12秒。追加伤害取当次命中条件。"

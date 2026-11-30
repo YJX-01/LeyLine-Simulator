@@ -129,7 +129,7 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
   function recordDamageRequest(entry: Project['timeline'][number], ownerBuild: Build): DamageRequest {
     if (entry.damage) return entry.damage;
     return {
-      hit: { definition: { group: 'characters', namespace: ownerBuild.character.namespace, id: ownerBuild.character.id, revision: ownerBuild.character.revision }, hitId: '' },
+      hit: { definition: { group: 'characters', namespace: ownerBuild.character.namespace, id: ownerBuild.character.id }, hitId: '' },
       crit: null,
       reaction: null,
       facts: entry.reactionEvent?.facts,

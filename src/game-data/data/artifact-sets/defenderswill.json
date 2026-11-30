@@ -12,10 +12,9 @@
     3,
     4
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 4,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "defenderswill.static-defensePercent",
-                "revision": "1"
+                "id": "defenderswill.static-defensePercent"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,8 +62,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "defenderswill.resistance.pyro",
-                "revision": "1"
+                "id": "defenderswill.resistance.pyro"
               }
             ],
             "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
@@ -76,8 +73,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "defenderswill.resistance.hydro",
-                "revision": "1"
+                "id": "defenderswill.resistance.hydro"
               }
             ],
             "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
@@ -88,8 +84,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "defenderswill.resistance.cryo",
-                "revision": "1"
+                "id": "defenderswill.resistance.cryo"
               }
             ],
             "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
@@ -100,8 +95,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "defenderswill.resistance.electro",
-                "revision": "1"
+                "id": "defenderswill.resistance.electro"
               }
             ],
             "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
@@ -112,8 +106,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "defenderswill.resistance.anemo",
-                "revision": "1"
+                "id": "defenderswill.resistance.anemo"
               }
             ],
             "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
@@ -124,8 +117,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "defenderswill.resistance.geo",
-                "revision": "1"
+                "id": "defenderswill.resistance.geo"
               }
             ],
             "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
@@ -136,8 +128,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "defenderswill.resistance.dendro",
-                "revision": "1"
+                "id": "defenderswill.resistance.dendro"
               }
             ],
             "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"

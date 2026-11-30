@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "aloy",
-  "revision": "3",
   "identity": {
     "name": "埃洛伊",
     "title": "「异界的救世主」",

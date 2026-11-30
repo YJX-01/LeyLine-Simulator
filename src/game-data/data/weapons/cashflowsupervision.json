@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,28 +235,23 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "cashflowsupervision.attackPercent",
-            "revision": "1"
+            "id": "cashflowsupervision.attackPercent"
           },
           {
             "namespace": "builtin",
-            "id": "cashflowsupervision.normal-damage",
-            "revision": "1"
+            "id": "cashflowsupervision.normal-damage"
           },
           {
             "namespace": "builtin",
-            "id": "cashflowsupervision.charged-damage",
-            "revision": "1"
+            "id": "cashflowsupervision.charged-damage"
           },
           {
             "namespace": "builtin",
-            "id": "cashflowsupervision.stellar-conduct",
-            "revision": "1"
+            "id": "cashflowsupervision.stellar-conduct"
           },
           {
             "namespace": "builtin",
-            "id": "cashflowsupervision.full-stack-speed",
-            "revision": "1"
+            "id": "cashflowsupervision.full-stack-speed"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

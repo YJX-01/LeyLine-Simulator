@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "valeriy",
-  "revision": "3",
   "identity": {
     "name": "瓦列里",
     "title": "霆骇军垒",

@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -31,8 +30,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "longnightsoath.damageBonus",
-                "revision": "1"
+                "id": "longnightsoath.damageBonus"
               }
             ],
             "reason": "下落攻击造成的伤害提升25%。"
@@ -69,8 +67,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "longnightsoath.everlasting-radiance",
-                "revision": "1"
+                "id": "longnightsoath.everlasting-radiance"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

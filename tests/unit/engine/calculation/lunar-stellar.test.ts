@@ -55,7 +55,7 @@ describe('source-image lunar and stellar pure formula components', () => {
   });
 
   it('keeps a missing exclusive input unknown rather than inheriting ordinary damage factors', async () => {
-    const result = evaluateFormula(program, { namespace: 'builtin', id: 'lunar-crystallize-direct', revision: '1' }, { scaledBase: quantity('damage', scaledBase) });
+    const result = evaluateFormula(program, { namespace: 'builtin', id: 'lunar-crystallize-direct' }, { scaledBase: quantity('damage', scaledBase) });
     expect(result.execution).toBe('partial');
     expect(result.requiredInputs.map(input => input.key)).toContain('reactionBaseBonus');
     expect(result.requiredInputs.some(input => input.key.includes('defense'))).toBe(false);

@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,18 +235,15 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "kagurasverity.skill-dance",
-            "revision": "1"
+            "id": "kagurasverity.skill-dance"
           },
           {
             "namespace": "builtin",
-            "id": "kagurasverity.stellar-dance",
-            "revision": "1"
+            "id": "kagurasverity.stellar-dance"
           },
           {
             "namespace": "builtin",
-            "id": "kagurasverity.full-dance",
-            "revision": "1"
+            "id": "kagurasverity.full-dance"
           }
         ],
         "reason": "已采用当次条件、合法精炼及输出适用范围。"

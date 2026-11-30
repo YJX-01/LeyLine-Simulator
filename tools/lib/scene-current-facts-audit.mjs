@@ -1,6 +1,6 @@
 import { auditBuild, auditHit } from './roster-audit-settings.mjs';
 
-const ref = id => ({ id, namespace: 'builtin', revision: '1' });
+const ref = id => ({ id, namespace: 'builtin' });
 const explicit = value => ({ value, provenance: 'explicit', sourceRefs: [] });
 const flag = value => explicit({ kind: 'boolean', value });
 const quantity = (unit, value) => explicit({ kind: 'quantity', unit, value });

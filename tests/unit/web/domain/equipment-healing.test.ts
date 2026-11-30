@@ -21,7 +21,7 @@ function explicitReadout(instanceId: string, source: string, name: string, effec
   return {
     id: instanceId,
     ownerId: 'owner',
-    effect: { namespace: 'builtin', id: effectId, revision: '1' },
+    effect: { namespace: 'builtin', id: effectId },
     source,
     name,
     description: '',
@@ -45,7 +45,7 @@ it('excludes Prototype Amber recovery from calculatorBuffChoices while computing
   const healing = '丽莎 / 试作金珀 本次装备治疗量';
   const energy = '丽莎 / 试作金珀 本次直接恢复的元素能量';
   const display = (value: number) => value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 6 });
-  const instanceId = calculationEffectInstanceId(owner, { namespace: 'builtin', id: 'prototypeamber.recovery', revision: '1' }, null);
+  const instanceId = calculationEffectInstanceId(owner, { namespace: 'builtin', id: 'prototypeamber.recovery' }, null);
 
   for (const [actor, skill, rawHealing, targets] of [
     // Level-one HP and weapon HP% are from the fixed genshin-db character and weapon captures.
@@ -93,8 +93,8 @@ it('excludes Traveling Doctor and Adventurer healing effects from calculatorBuff
     expect(choices.some(choice => choice.effect.id === 'adventurer.recovery-tick')).toBe(false);
     if (set === adventurer) {
       expect(choices.some(choice => choice.effect.id === 'adventurer.hp')).toBe(true);
-      const fullId = calculationEffectInstanceId(actor, { namespace: 'builtin', id: 'adventurer.full-recovery', revision: '1' }, null);
-      const tickId = calculationEffectInstanceId(actor, { namespace: 'builtin', id: 'adventurer.recovery-tick', revision: '1' }, null);
+      const fullId = calculationEffectInstanceId(actor, { namespace: 'builtin', id: 'adventurer.full-recovery' }, null);
+      const tickId = calculationEffectInstanceId(actor, { namespace: 'builtin', id: 'adventurer.recovery-tick' }, null);
       setCalculatorFact(record.damage!, { key: 'adventurer.fullRecovery', subject: { kind: 'actor', id: actor }, value: { kind: 'boolean', value: true } }, actor);
       setCalculatorFact(record.damage!, { key: 'adventurer.recoveryTick', subject: { kind: 'actor', id: actor }, value: { kind: 'boolean', value: true } }, actor);
       if (pieces === 4) {
@@ -108,7 +108,7 @@ it('excludes Traveling Doctor and Adventurer healing effects from calculatorBuff
         expect(effectValues.some(entry => entry.instanceId === fullId || entry.instanceId === tickId)).toBe(false);
       }
     } else {
-      const burstId = calculationEffectInstanceId(actor, { namespace: 'builtin', id: 'travelingdoctor.burst-healing', revision: '1' }, null);
+      const burstId = calculationEffectInstanceId(actor, { namespace: 'builtin', id: 'travelingdoctor.burst-healing' }, null);
       setCalculatorFact(record.damage!, { key: 'travelingdoctor.burstHealing', subject: { kind: 'actor', id: actor }, value: { kind: 'boolean', value: true } }, actor);
       if (pieces === 4) {
         record.damage!.effectApplications = [{ instanceId: burstId, active: true }];
@@ -134,7 +134,7 @@ it('excludes the cursed sword self-heal from calculatorBuffChoices while computi
     expect(choices.some(entry => entry.effect.id === weapon + '.curse-healing')).toBe(false);
     expect(choices.some(entry => entry.effect.id === weapon + '.damage-penalty')).toBe(true);
 
-    const instanceId = calculationEffectInstanceId(owner, { namespace: 'builtin', id: weapon + '.curse-healing', revision: '1' }, null);
+    const instanceId = calculationEffectInstanceId(owner, { namespace: 'builtin', id: weapon + '.curse-healing' }, null);
     if (attackPercent === null) {
       const effectValues = evaluateTimeline(project).points.find(point => point.id === hit)!.real!.panel.effectValues ?? [];
       expect(effectValues.some(entry => entry.instanceId === instanceId)).toBe(false);

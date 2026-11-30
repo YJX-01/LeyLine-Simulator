@@ -221,10 +221,9 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "kagotsurubeisshin.wind-attack",
-            "revision": "1"
+            "id": "kagotsurubeisshin.wind-attack"
           }
         ],
         "reason": "装备者普攻、重击或下落命中后，攻击力提升15%，持续8秒，每8秒至多触发一次。切落风按独立命中计算。"

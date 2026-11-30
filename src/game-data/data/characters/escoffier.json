@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "escoffier",
-  "revision": "3",
   "identity": {
     "name": "爱可菲",
     "title": "明绚千韵",
@@ -1200,8 +1199,7 @@
         "id": "count-coefficient",
         "table": {
           "namespace": "builtin",
-          "id": "escoffier.pairing-resistance",
-          "revision": "1"
+          "id": "escoffier.pairing-resistance"
         },
         "max": 4,
         "revision": "1"

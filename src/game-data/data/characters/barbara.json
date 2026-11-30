@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "barbara",
-  "revision": "4",
   "identity": {
     "name": "芭芭拉",
     "title": "闪耀偶像",

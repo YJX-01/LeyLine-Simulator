@@ -63,9 +63,10 @@ test('authored talents reject duplicate parameters, legacy hits and ambiguous da
   const schema=await loadFixtureModule('/src/schema/src/index.ts');
   const metadata=(await catalog.get('characters','kaeya')).metadata;
   assert.ok(schema.characterMetadataSchema.safeParse(metadata).success);
-  for (const revision of ['ab12cde', 'a'.repeat(32), 'b'.repeat(40), 'c'.repeat(64)]) {
-    assert.equal(schema.characterMetadataSchema.safeParse({...metadata,revision}).success,false);
+  for (const note of ['a'.repeat(32), 'b'.repeat(40), 'c'.repeat(64)]) {
+    assert.equal(schema.characterMetadataSchema.safeParse({ ...metadata, identity: { ...metadata.identity, notes: [note] } }).success, false);
   }
+  assert.equal(schema.characterMetadataSchema.safeParse({ ...metadata, revision: '1' }).success, false);
   for (const change of [
     skill=>skill.parameters.push(structuredClone(skill.parameters[0])),
     skill=>{skill.hits[0].parameter=skill.parameters[0].id;},
@@ -77,7 +78,7 @@ test('authored talents reject duplicate parameters, legacy hits and ambiguous da
   }
   const ref=schema.characterHitRef(metadata,metadata.talents[0].hits[0].id);
   assert.ok(schema.hitBelongsToCharacter(ref,metadata));
-  for(const change of [{group:'weapons'},{group:'sets'},{namespace:'custom'},{revision:'different'}]) {
+  for(const change of [{group:'weapons'},{group:'sets'},{namespace:'custom'},{id:'different'}]) {
     assert.equal(schema.hitBelongsToCharacter({...ref,definition:{...ref.definition,...change}},metadata),false);
   }
 });
@@ -90,8 +91,8 @@ test('Freminet C4 overlapping expiry accepts either recorded layer state only du
   setup.events[0].timeMs = 6000;
   setup.events.unshift(...[0,300].map((timeMs,i) => ({id:'freeze'+i,kind:'reaction',reactionId:'freeze',actorId:'actor',targetIds:['enemy'],timeMs,order:i,sourceEventIds:[],facts:{}})));
   const context = engine.createStructuredCombatContext(team,setup);
-  const instanceId = engine.calculationEffectInstanceId('actor',{namespace:'builtin',id:'freminet.snowy-moon',revision:'1'},'freeze0');
-  const binding = {kind:'attribute',actor:{role:'owner'},key:{namespace:'builtin',id:'attribute.attackPercent',revision:'1'},at:{kind:'current',phase:'same'}};
+  const instanceId = engine.calculationEffectInstanceId('actor',{namespace:'builtin',id:'freminet.snowy-moon'},'freeze0');
+  const binding = {kind:'attribute',actor:{role:'owner'},key:{namespace:'builtin',id:'attribute.attackPercent'},at:{kind:'current',phase:'same'}};
   for (const [active,expected] of [[null,null],[false,.09],[true,.18]]) {
     const frame = {...request.frame,ownerId:'actor',recipientId:'actor',contributorId:null,hit:null,applications:active === null ? [] : [{instanceId,active}]};
     const read = engine.evaluateCombatBindings(team.program,context,{n:binding},frame);
@@ -122,7 +123,7 @@ function panel(team, b, name, key, actorFacts = {}, ownerFacts = {}, time = 1, c
   setup.events.push(...extraEvents);
   if (Object.keys(targetFacts).length) request.frame.factOverrides.push({ subject: { kind: 'target', id: 'enemy' }, facts: targetFacts });
   const result = engine.evaluateCombatBindings(team.program, engine.createStructuredCombatContext(team, setup), {
-    value: { kind: 'attribute', key: { namespace: 'builtin', id: 'attribute.' + key, revision: '1' }, actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } }
+    value: { kind: 'attribute', key: { namespace: 'builtin', id: 'attribute.' + key }, actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } }
   }, { ...request.frame, ownerId: name, recipientId: name, contributorId: null, hit: null });
   if (allowUnknown && result.outputs.value.state === 'unknown') return null;
   assert.equal(result.outputs.value.state, 'known', JSON.stringify(result.diagnostics)); return result.outputs.value.value.value;
@@ -290,7 +291,7 @@ test('Xiao, Kaveh, Yanfei and Kokomi use the correct base, element, recipient an
 test('Nicole refreshes one shared attack bonus and uses the increased C3 skill rank', async () => {
   const recipient=await build('kaeya','dullblade'),caster=await build('nicole','apprenticesnotes');
   const talent=recipient.character.talents[0];
-  const attack={kind:'attribute',key:{id:'attribute.attack',namespace:'builtin',revision:'1'},actor:{role:'owner'},at:{kind:'current',phase:'same'}};
+  const attack={kind:'attribute',key:{id:'attribute.attack',namespace:'builtin'},actor:{role:'owner'},at:{kind:'current',phase:'same'}};
   for (const rank of [0,2,3]) {
     const team=prepare([{id:'actor',build:recipient},{id:'support',build:{...caster,constellation:rank}}]);
     const {setup,request}=auditHit(recipient.character,talent,talent.hits[0],90);
@@ -341,7 +342,7 @@ test('Ocean-Hued Clam applies a capped healing sum and only the physical resista
   setup.events[0].hitId = 'oceanhuedclam.bubble';
   delete setup.events[0].category;
   delete setup.events[0].skillId;
-  request.hit = { definition: { group: 'sets', id: set.id, namespace: set.namespace, revision: set.revision }, hitId: 'oceanhuedclam.bubble' };
+  request.hit = { definition: { group: 'sets', id: set.id, namespace: set.namespace }, hitId: 'oceanhuedclam.bubble' };
   request.critMode = 'critical';
   for (const amount of [0, 16000, 30000, 42000]) {
     request.frame.facts = { 'oceanhuedclam.healing': number('hp', amount) };
@@ -372,7 +373,7 @@ test('Yun Jin counts normal attacks separately for each recipient and honors exp
   const b = await build('kaeya', 'dullblade'), support = await build('yunjin', 'beginnersprotector');
   const team = prepare([{ id: 'actor', build: b }, { id: 'other', build: await build('jean', 'dullblade') }, { id: 'support', build: support }]);
   const t = b.character.talents[0], h = t.hits[0];
-  const instance = engine.calculationEffectInstanceId('support', { namespace: 'builtin', id: 'yunjin.flying-cloud-base.base', revision: '1' }, 'cast');
+  const instance = engine.calculationEffectInstanceId('support', { namespace: 'builtin', id: 'yunjin.flying-cloud-base.base' }, 'cast');
   const quota = support.character.talents.find(t => t.id === 'yunjin.burst').parameters.find(p => p.id === 'param6').values[9];
   function damage(priorActor, priorCount, skipped = false) {
     const { setup, request } = auditHit(b.character, t, h, 90);
@@ -441,7 +442,7 @@ test('recorded healing creates one bubble per window and preserves authored impa
   const result = engine.evaluateTimeline(project);
   assert.deepEqual(result.points.map(point => point.value), [24300, 810]);
   assert.equal(JSON.stringify(project), original);
-  const hit = { definition: { group: 'sets', namespace: set.namespace, id: set.id, revision: set.revision }, hitId: 'oceanhuedclam.bubble' };
+  const hit = { definition: { group: 'sets', namespace: set.namespace, id: set.id }, hitId: 'oceanhuedclam.bubble' };
   const id = addSelectedHit(project, actor, hit, 3000, { crit: 'noncritical', reaction: 'none' });
   const explicit = engine.evaluateTimeline(project);
   assert.deepEqual(explicit.points.map(point => point.value), [24300, 810]);
@@ -623,7 +624,7 @@ test('two recorded equipment selections give Nahida a real team maximum of 800 a
     const meadow = request.frame.factOverrides[0].facts;
     const read = id => {
       const result = engine.evaluateCombatBindings(team.program, engine.createStructuredCombatContext(team,setup), {
-        em:{kind:'attribute',key:{namespace:'builtin',id:'attribute.elementalMastery',revision:'1'},actor:{role:'owner'},at:{kind:'current',phase:'same'}}
+        em:{kind:'attribute',key:{namespace:'builtin',id:'attribute.elementalMastery'},actor:{role:'owner'},at:{kind:'current',phase:'same'}}
       },{...request.frame,ownerId:id,recipientId:id,contributorId:null,hit:null});
       assert.equal(result.outputs.em.state,'known',JSON.stringify(result.diagnostics));
       return result.outputs.em.value.value;
@@ -697,9 +698,9 @@ test('Geo resonance reads the hitter and target at impact and expires without du
     const { setup, request } = auditHit(b.character, t, h);
     setup.targets.push({ ...setup.targets[0], id: 'elsewhere' });
     setup.events[0].timeMs = time;
-    const { namespace, id, revision } = striker.character;
+    const { namespace, id } = striker.character;
     const source = engine.projectCalculationEvent({ id: 'strike', kind: 'damage', actor: 'striker', timeMs: 0, order: 2,
-      damage: { hit: { definition: { group: 'characters', namespace, id, revision }, hitId: strike }, crit: 'noncritical', reaction: 'none',
+      damage: { hit: { definition: { group: 'characters', namespace, id }, hitId: strike }, crit: 'noncritical', reaction: 'none',
         facts: [{ subject: { kind: 'actor', id: 'striker' }, values: { onField: yes(field), shielded: yes(shielded) } }] } }, striker);
     source.targetIds = [target];
     setup.events.push(source);
@@ -908,7 +909,7 @@ test('Scarlet Proof starts only after its holder triggers Stellar Swirl, expires
     if(override!==undefined) request.frame.factOverrides[0].facts['scarletproof.stellarWindow']=yes(override);
     const context=engine.createStructuredCombatContext(team,setup), frame={...request.frame,ownerId:'actor',recipientId:'actor',contributorId:null,hit:null};
     const result=engine.evaluateCombatBindings(team.program,context,Object.fromEntries(['critRate','reaction.stellar-swirl.damageBonus'].map(key =>
-      [key,{kind:'attribute',actor:{role:'owner'},key:{namespace:'builtin',id:'attribute.'+key,revision:'1'},at:{kind:'current',phase:'same'}}])),frame);
+      [key,{kind:'attribute',actor:{role:'owner'},key:{namespace:'builtin',id:'attribute.'+key},at:{kind:'current',phase:'same'}}])),frame);
     near(result.outputs.critRate.value.value,.05 + (applies ? .16 : 0));
     near(result.outputs['reaction.stellar-swirl.damageBonus'].value.value,applies ? .4 : 0);
   }

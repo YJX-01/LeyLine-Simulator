@@ -221,10 +221,9 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "weapon-definition",
   "namespace": "builtin",
-  "revision": "1",
   "support": {
     "resolution": "complete",
     "evidence": "adopted",
@@ -236,8 +235,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "redhornstonethresher.defensePercent",
-            "revision": "1"
+            "id": "redhornstonethresher.defensePercent"
           }
         ],
         "reason": "防御力提高28%；普通攻击与重击造成的伤害值提高，提高数值相当于防御力的40%。"
@@ -248,8 +246,7 @@
         "ruleIds": [
           {
             "namespace": "builtin",
-            "id": "redhornstonethresher.normal-charged-base",
-            "revision": "1"
+            "id": "redhornstonethresher.normal-charged-base"
           }
         ],
         "reason": "防御力提高28%；普通攻击与重击造成的伤害值提高，提高数值相当于防御力的40%。"

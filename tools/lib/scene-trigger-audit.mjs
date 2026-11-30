@@ -33,7 +33,7 @@ export function auditSceneTrigger(definition, text, b, peer, engine, auditHit) {
     return entry;
   }
   const talent=b.character.talents[0], h=talent.hits[0], rows=[];
-  const bindings=Object.fromEntries(Object.keys(expectedStats).map(stat=>[stat,{kind:'attribute',key:{namespace:'builtin',id:'attribute.'+stat,revision:'1'},actor:{role:'owner'},at:{kind:'current',phase:'same'}}]));
+  const bindings=Object.fromEntries(Object.keys(expectedStats).map(stat=>[stat,{kind:'attribute',key:{namespace:'builtin',id:'attribute.'+stat},actor:{role:'owner'},at:{kind:'current',phase:'same'}}]));
   function read(sources,time,order,recipient) {
     const {setup,request}=auditHit(b.character,talent,h);
     const query=setup.events[0];query.timeMs=time;query.order=order;query.kind='capture';delete query.category;

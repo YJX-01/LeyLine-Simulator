@@ -14,7 +14,7 @@ import { previewEnkaImport } from '../../../../src/web/src/domain/enka-import';
 
 const enemy: Enemy = { level: 90, resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'], defenseReduction: 0, defenseIgnore: 0 };
 async function setting(id: string): Promise<Build> {
-  return { schemaVersion: '0.3.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon('favoniussword'),
+  return { schemaVersion: '0.4.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon('favoniussword'),
     artifactMain: await getArtifactMain(), artifacts: [], sets: [], level: 90, ascension: 6, constellation: 0, talents: { normal: 9, skill: 9, burst: 9 },
     weaponLevel: 90, weaponAscension: 6, refinement: 1 };
 }
@@ -101,7 +101,7 @@ describe('source-derived reaction formula components', () => {
     if (!compiled.ok) throw new Error(JSON.stringify(compiled.diagnostics));
     program = compiled.program;
   });
-  const ref = (id: string) => ({ namespace: 'builtin', id, revision: '1' });
+  const ref = (id: string) => ({ namespace: 'builtin', id });
   const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
   const numeric = (value: EvaluatedValue): number | null => value.state === 'known' && value.value.kind === 'quantity' ? value.value.value : null;
   function reaction(element: Element, mode: string, em: number | null, level: number, bonus = 0) {

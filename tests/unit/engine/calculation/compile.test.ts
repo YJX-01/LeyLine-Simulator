@@ -7,7 +7,7 @@ import type { CalculationBundle, FormulaDefinition } from '@leyline/schema';
 
 const original: FormulaDefinition = readCalculationData(new URL('../../../../src/game-data/data/characters/nahida.json', import.meta.url)).calculation.bundle.formulas.find((item: FormulaDefinition) => item.identity.id === 'nahida.skill.tri-karma.base');
 function library(): CalculationBundle {
-  return { schemaVersion: '0.3.0', runtimeVersion: '0.3.0', requiredFeatures: ['fixed-templates-v1', 'formula-call-v1'],
+  return { schemaVersion: '0.4.0', runtimeVersion: '0.4.0', requiredFeatures: ['fixed-templates-v1', 'formula-call-v1'],
     sources: [{ id: 'character.builtin.nahida', kind: 'definition' }],
     formulas: [structuredClone(original)], tables: [], attributes: [], effects: [], stateMachines: [], aggregates: [], coverage: [] };
 }
@@ -20,7 +20,7 @@ describe('fixed TS template compilation from real catalog configurations', () =>
     if (recipe.template.id === 'scaled-damage') recipe.template.terms.splice(0);
     expect(compileCalculation(bundle).ok).toBe(false);
     if (result.ok) {
-      expect(result.program.runtimeVersion).toBe('0.3.0');
+      expect(result.program.runtimeVersion).toBe('0.4.0');
       expect(evaluateFormula(result.program, original.identity, {}, { outputs: ['base'] }).execution).toBe('partial');
     }
     expect(describeCalculationTemplate(original).outputs.base).toEqual({ kind: 'quantity', unit: 'damage' });
@@ -59,7 +59,7 @@ describe('fixed TS template compilation from real catalog configurations', () =>
     for (const change of ['missing', 'cycle', 'signature']) {
       const bundle = readCalculationLibrary(), selected = bundle.formulas.find(recipe => recipe.identity.id === 'crit-selected')!;
       if (selected.template.id !== 'crit-selected') throw new Error('Actual catalog template changed');
-      if (change === 'missing') selected.template.calculation.revision = 'missing-revision';
+      if (change === 'missing') selected.template.calculation.id = 'missing-formula';
       if (change === 'cycle') selected.template.calculation = { ...selected.identity };
       if (change === 'signature') selected.template.calculation = { ...original.identity };
       const result = compileCalculation(bundle); expect(result.ok).toBe(false);

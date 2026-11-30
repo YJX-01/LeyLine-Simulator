@@ -12,7 +12,7 @@ import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domai
 
 // Independent legal calculation settings from pinned genshin-db and KQM. No player build/observed axis.
 async function buildFor(id: string, weapon: string, constellation = 0): Promise<Build> {
-  return { schemaVersion: '0.3.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon), artifactMain: await getArtifactMain(),
+  return { schemaVersion: '0.4.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon), artifactMain: await getArtifactMain(),
     level: 90, ascension: 6, constellation, talents: { normal: 9, skill: 9, burst: 9 }, weaponLevel: 70, weaponAscension: 4, refinement: 1, artifacts: [], sets: [] };
 }
 const request = (build: Build): DamageRequest => ({ ...selectCatalogHit(build, `${build.character.id}.skill`, 0), crit: 'noncritical', reaction: 'none', ...(build.character.id === 'beidou' ? { facts: eventCounts({ counterCharge: 2 }) } : {}) });
@@ -20,7 +20,7 @@ const request = (build: Build): DamageRequest => ({ ...selectCatalogHit(build, `
 describe('source-backed query coverage preserves all other guards', () => {
   it.each([0, 1])('calculates Kaeya C%i icicle from an independent anchor through file and candidate recomputation', async constellation => {
     const build = await buildFor('kaeya', 'dullblade', constellation);
-    const document = createDamageCalculation(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya', revision: '6' }, hitId: 'kaeya.burst.param1' }, crit: 'noncritical', reaction: 'none' }, defaultEnemy());
+    const document = createDamageCalculation(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya' }, hitId: 'kaeya.burst.param1' }, crit: 'noncritical', reaction: 'none' }, defaultEnemy());
     const hit = document.project.timeline[0];
     hit.timeMs = 1000;
     const source = addAttributeCapture(document.project, document.actorId, 'kaeya.burst', 0);
@@ -55,16 +55,14 @@ describe('source-backed query coverage preserves all other guards', () => {
   it('prepares a reviewed content replacement without mutating the saved snapshot, baseline or custom definition', async () => {
     const build = await buildFor('kaeya', 'dullblade', 3);
     // A closed current-format snapshot with an earlier, narrower proof scope.
-    build.character.revision = '4';
     for (const proof of build.character.calculation.bundle.coverage) {
-      proof.entity.revision = '4';
       if (proof.scope.kind === 'hit' && proof.scope.skillId === 'kaeya.skill') proof.scope.maxConstellation = 0;
     }
     const document = createDamageCalculation(build, request(build), defaultEnemy());
     const original = JSON.stringify(document);
     expect(evaluateTimeline(document.project).status).toBe('partial');
     const update = await prepareCalculatorContentUpdate(document);
-    expect(update.changes).toContain('角色定义（4 → 6）');
+    expect(update.changes).toContain('角色定义');
     const owner = update.document.project.candidate.actors[0];
     expect(update.document.project.definitions.find(definition => definition.id === owner.weapon)!.source.reference).toBe(`dullblade@${build.dataVersion}`);
     expect(evaluateTimeline(update.document.project).status).toBe('complete');
@@ -74,7 +72,7 @@ describe('source-backed query coverage preserves all other guards', () => {
     delete document.baseline;
     const custom = copyCharacterDefinition(build.character, build.dataVersion);
     document.project.candidate.actors[0].build!.character = custom;
-    document.project.timeline[0].damage!.hit.definition = { group: 'characters', namespace: custom.namespace, id: custom.id, revision: custom.revision };
+    document.project.timeline[0].damage!.hit.definition = { group: 'characters', namespace: custom.namespace, id: custom.id };
     await expect(prepareCalculatorContentUpdate(document)).rejects.toThrow('自定义角色');
   });
   it.each([0, 1, 2, 3])('calculates Kaeya C%i E including only unlocked talent bonuses', async constellation => {
@@ -94,12 +92,13 @@ describe('source-backed query coverage preserves all other guards', () => {
     const build = await buildFor('beidou', 'wastergreatsword');
     const original = JSON.stringify(build);
     expect(resolveBuild(build).status).toBe('partial'); // A whole panel has no path proof.
-    const missing = structuredClone(build), stale = structuredClone(build), incomplete = structuredClone(build);
+    const missing = structuredClone(build), incomplete = structuredClone(build);
     missing.character.calculation.bundle.coverage = missing.character.calculation.bundle.coverage.filter(record => record.scope.kind !== 'hit' || record.scope.skillId !== 'beidou.skill');
-    stale.character.revision = '4';
     const proof = incomplete.character.calculation.bundle.coverage.find(record => record.scope.kind === 'hit' && record.scope.skillId === 'beidou.skill')!;
     proof.resolution = 'unavailable';
-    for (const derivative of [missing, stale]) expect(evaluateDamage(derivative, request(build), defaultEnemy()).value).toBeNull();
+    const staleHit = request(build);
+    staleHit.hit.definition.id = 'other';
+    for (const [derivative, req] of [[missing, request(build)], [build, staleHit]] as const) expect(evaluateDamage(derivative, req, defaultEnemy()).value).toBeNull();
     for (const derivative of [incomplete, { ...build, constellation: 1 }]) {
       const result = evaluateDamage(derivative, request(build), defaultEnemy());
       expect(result.status).toBe('partial');
@@ -108,7 +107,7 @@ describe('source-backed query coverage preserves all other guards', () => {
     const copied = copyCharacterDefinition(build.character, build.dataVersion);
     expect(copied.calculation.bundle.coverage.every(record => record.evidence === 'declared')).toBe(true);
     expect(evaluateDamage({ ...build, character: copied }, request(build), defaultEnemy()).value).toBeNull();
-    expect(evaluateDamage({ ...build, character: copied }, { ...request(build), hit: { definition: { group: 'characters', id: copied.id, namespace: copied.namespace, revision: copied.revision }, hitId: request(build).hit.hitId } }, defaultEnemy()).value).toBeGreaterThan(0);
+    expect(evaluateDamage({ ...build, character: copied }, { ...request(build), hit: { definition: { group: 'characters', id: copied.id, namespace: copied.namespace }, hitId: request(build).hit.hitId } }, defaultEnemy()).value).toBeGreaterThan(0);
     expect(JSON.stringify(build)).toBe(original);
   });
 

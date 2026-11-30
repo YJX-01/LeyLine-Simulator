@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -45,8 +44,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "wandererstroupe.static-elementalMastery",
-                "revision": "1"
+                "id": "wandererstroupe.static-elementalMastery"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -67,8 +65,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "wandererstroupe.charged",
-                "revision": "1"
+                "id": "wandererstroupe.charged"
               }
             ],
             "reason": "装备该圣遗物套装的角色为法器、弓箭角色时，角色重击造成的伤害提高35%。"

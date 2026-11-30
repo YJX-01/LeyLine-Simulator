@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "desertpavilionchronicle.static-anemoBonus",
-                "revision": "1"
+                "id": "desertpavilionchronicle.static-anemoBonus"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,13 +62,11 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "desertpavilionchronicle.after-charged",
-                "revision": "1"
+                "id": "desertpavilionchronicle.after-charged"
               },
               {
                 "namespace": "builtin",
-                "id": "desertpavilionchronicle.after-charged.1",
-                "revision": "1"
+                "id": "desertpavilionchronicle.after-charged.1"
               }
             ],
             "reason": "重击命中敌人后，该角色的普通攻击速度提升10%，普通攻击、重击与下落攻击造成的伤害提升40%，持续15秒。"

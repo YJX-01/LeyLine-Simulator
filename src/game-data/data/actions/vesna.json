@@ -1,15 +1,13 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-actions",
   "identity": {
     "namespace": "builtin",
-    "id": "vesna.actions",
-    "revision": "1"
+    "id": "vesna.actions"
   },
   "character": {
     "namespace": "builtin",
-    "id": "vesna",
-    "revision": "4"
+    "id": "vesna"
   },
   "sources": [
     "vesna.actions.talents",
@@ -398,8 +396,8 @@
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.3.0",
-      "runtimeVersion": "0.3.0",
+      "schemaVersion": "0.4.0",
+      "runtimeVersion": "0.4.0",
       "requiredFeatures": [
         "fixed-templates-v1",
         "combat-binding-v1",
@@ -422,11 +420,10 @@
       "tables": [],
       "formulas": [
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.all.1.yes",
-            "revision": "1"
+            "id": "vesna.actions.all.1.yes"
           },
           "template": {
             "id": "condition-group",
@@ -441,11 +438,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.all.1.not",
-            "revision": "1"
+            "id": "vesna.actions.all.1.not"
           },
           "template": {
             "id": "condition-group",
@@ -460,11 +456,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.any.1.yes",
-            "revision": "1"
+            "id": "vesna.actions.any.1.yes"
           },
           "template": {
             "id": "condition-group",
@@ -479,11 +474,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.any.1.not",
-            "revision": "1"
+            "id": "vesna.actions.any.1.not"
           },
           "template": {
             "id": "condition-group",
@@ -498,11 +492,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.all.2.yes",
-            "revision": "1"
+            "id": "vesna.actions.all.2.yes"
           },
           "template": {
             "id": "condition-group",
@@ -517,11 +510,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.all.2.not",
-            "revision": "1"
+            "id": "vesna.actions.all.2.not"
           },
           "template": {
             "id": "condition-group",
@@ -536,11 +528,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.any.2.yes",
-            "revision": "1"
+            "id": "vesna.actions.any.2.yes"
           },
           "template": {
             "id": "condition-group",
@@ -555,11 +546,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.any.2.not",
-            "revision": "1"
+            "id": "vesna.actions.any.2.not"
           },
           "template": {
             "id": "condition-group",
@@ -574,11 +564,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.all.3.yes",
-            "revision": "1"
+            "id": "vesna.actions.all.3.yes"
           },
           "template": {
             "id": "condition-group",
@@ -593,11 +582,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.all.3.not",
-            "revision": "1"
+            "id": "vesna.actions.all.3.not"
           },
           "template": {
             "id": "condition-group",
@@ -612,11 +600,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.any.3.yes",
-            "revision": "1"
+            "id": "vesna.actions.any.3.yes"
           },
           "template": {
             "id": "condition-group",
@@ -631,11 +618,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.any.3.not",
-            "revision": "1"
+            "id": "vesna.actions.any.3.not"
           },
           "template": {
             "id": "condition-group",
@@ -650,11 +636,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.c0",
-            "revision": "1"
+            "id": "vesna.actions.c0"
           },
           "template": {
             "id": "quantity-condition",
@@ -670,11 +655,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.c1",
-            "revision": "1"
+            "id": "vesna.actions.c1"
           },
           "template": {
             "id": "quantity-condition",
@@ -690,11 +674,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.c6",
-            "revision": "1"
+            "id": "vesna.actions.c6"
           },
           "template": {
             "id": "quantity-condition",
@@ -710,11 +693,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.first-highest",
-            "revision": "1"
+            "id": "vesna.actions.first-highest"
           },
           "template": {
             "id": "quantity-condition",
@@ -730,11 +712,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.positive-cost",
-            "revision": "1"
+            "id": "vesna.actions.positive-cost"
           },
           "template": {
             "id": "quantity-condition",
@@ -750,11 +731,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.stage.1",
-            "revision": "1"
+            "id": "vesna.actions.stage.1"
           },
           "template": {
             "id": "quantity-condition",
@@ -770,11 +750,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.stage.2",
-            "revision": "1"
+            "id": "vesna.actions.stage.2"
           },
           "template": {
             "id": "quantity-condition",
@@ -790,11 +769,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.stage.3",
-            "revision": "1"
+            "id": "vesna.actions.stage.3"
           },
           "template": {
             "id": "quantity-condition",
@@ -810,11 +788,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.third-highest",
-            "revision": "1"
+            "id": "vesna.actions.third-highest"
           },
           "template": {
             "id": "quantity-condition",
@@ -830,11 +807,10 @@
           ]
         },
         {
-          "schemaVersion": "0.3.0",
+          "schemaVersion": "0.4.0",
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.fourth-highest",
-            "revision": "1"
+            "id": "vesna.actions.fourth-highest"
           },
           "template": {
             "id": "quantity-condition",
@@ -858,8 +834,7 @@
         {
           "identity": {
             "namespace": "builtin",
-            "id": "vesna.actions.state",
-            "revision": "1"
+            "id": "vesna.actions.state"
           },
           "template": {
             "id": "event-state",
@@ -899,8 +874,7 @@
                 "invocation": {
                   "formula": {
                     "namespace": "builtin",
-                    "id": "binding.milliseconds",
-                    "revision": "1"
+                    "id": "binding.milliseconds"
                   },
                   "bindings": {
                     "value": {
@@ -1033,8 +1007,7 @@
               "predicate": {
                 "formula": {
                   "namespace": "builtin",
-                  "id": "vesna.actions.all.3.yes",
-                  "revision": "1"
+                  "id": "vesna.actions.all.3.yes"
                 },
                 "bindings": {
                   "term0": {
@@ -1049,8 +1022,7 @@
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.stage.1",
-                      "revision": "1"
+                      "id": "vesna.actions.stage.1"
                     },
                     "inputs": {
                       "value": {
@@ -1069,8 +1041,7 @@
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.positive-cost",
-                      "revision": "1"
+                      "id": "vesna.actions.positive-cost"
                     },
                     "inputs": {
                       "value": {
@@ -1105,8 +1076,7 @@
               "predicate": {
                 "formula": {
                   "namespace": "builtin",
-                  "id": "vesna.actions.all.3.yes",
-                  "revision": "1"
+                  "id": "vesna.actions.all.3.yes"
                 },
                 "bindings": {
                   "term0": {
@@ -1121,8 +1091,7 @@
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.stage.2",
-                      "revision": "1"
+                      "id": "vesna.actions.stage.2"
                     },
                     "inputs": {
                       "value": {
@@ -1141,8 +1110,7 @@
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.positive-cost",
-                      "revision": "1"
+                      "id": "vesna.actions.positive-cost"
                     },
                     "inputs": {
                       "value": {
@@ -1177,8 +1145,7 @@
               "predicate": {
                 "formula": {
                   "namespace": "builtin",
-                  "id": "vesna.actions.all.3.yes",
-                  "revision": "1"
+                  "id": "vesna.actions.all.3.yes"
                 },
                 "bindings": {
                   "term0": {
@@ -1193,8 +1160,7 @@
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.stage.3",
-                      "revision": "1"
+                      "id": "vesna.actions.stage.3"
                     },
                     "inputs": {
                       "value": {
@@ -1213,24 +1179,21 @@
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.any.2.yes",
-                      "revision": "1"
+                      "id": "vesna.actions.any.2.yes"
                     },
                     "inputs": {
                       "term0": {
                         "kind": "formula",
                         "formula": {
                           "namespace": "builtin",
-                          "id": "vesna.actions.all.2.yes",
-                          "revision": "1"
+                          "id": "vesna.actions.all.2.yes"
                         },
                         "inputs": {
                           "term0": {
                             "kind": "formula",
                             "formula": {
                               "namespace": "builtin",
-                              "id": "vesna.actions.c1",
-                              "revision": "1"
+                              "id": "vesna.actions.c1"
                             },
                             "inputs": {
                               "value": {
@@ -1247,8 +1210,7 @@
                             "kind": "formula",
                             "formula": {
                               "namespace": "builtin",
-                              "id": "vesna.actions.first-highest",
-                              "revision": "1"
+                              "id": "vesna.actions.first-highest"
                             },
                             "inputs": {
                               "value": {
@@ -1270,8 +1232,7 @@
                         "kind": "formula",
                         "formula": {
                           "namespace": "builtin",
-                          "id": "vesna.actions.positive-cost",
-                          "revision": "1"
+                          "id": "vesna.actions.positive-cost"
                         },
                         "inputs": {
                           "value": {
@@ -1309,8 +1270,7 @@
               "predicate": {
                 "formula": {
                   "namespace": "builtin",
-                  "id": "vesna.actions.all.1.yes",
-                  "revision": "1"
+                  "id": "vesna.actions.all.1.yes"
                 },
                 "bindings": {
                   "term0": {
@@ -1341,16 +1301,14 @@
               "predicate": {
                 "formula": {
                   "namespace": "builtin",
-                  "id": "vesna.actions.all.2.yes",
-                  "revision": "1"
+                  "id": "vesna.actions.all.2.yes"
                 },
                 "bindings": {
                   "term0": {
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.c6",
-                      "revision": "1"
+                      "id": "vesna.actions.c6"
                     },
                     "inputs": {
                       "value": {
@@ -1623,24 +1581,21 @@
               "predicate": {
                 "formula": {
                   "namespace": "builtin",
-                  "id": "vesna.actions.all.1.not",
-                  "revision": "1"
+                  "id": "vesna.actions.all.1.not"
                 },
                 "bindings": {
                   "term0": {
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.all.2.yes",
-                      "revision": "1"
+                      "id": "vesna.actions.all.2.yes"
                     },
                     "inputs": {
                       "term0": {
                         "kind": "formula",
                         "formula": {
                           "namespace": "builtin",
-                          "id": "vesna.actions.c1",
-                          "revision": "1"
+                          "id": "vesna.actions.c1"
                         },
                         "inputs": {
                           "value": {
@@ -1657,8 +1612,7 @@
                         "kind": "formula",
                         "formula": {
                           "namespace": "builtin",
-                          "id": "vesna.actions.first-highest",
-                          "revision": "1"
+                          "id": "vesna.actions.first-highest"
                         },
                         "inputs": {
                           "value": {
@@ -1832,24 +1786,21 @@
               "predicate": {
                 "formula": {
                   "namespace": "builtin",
-                  "id": "vesna.actions.any.2.yes",
-                  "revision": "1"
+                  "id": "vesna.actions.any.2.yes"
                 },
                 "bindings": {
                   "term0": {
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.all.2.yes",
-                      "revision": "1"
+                      "id": "vesna.actions.all.2.yes"
                     },
                     "inputs": {
                       "term0": {
                         "kind": "formula",
                         "formula": {
                           "namespace": "builtin",
-                          "id": "vesna.actions.c0",
-                          "revision": "1"
+                          "id": "vesna.actions.c0"
                         },
                         "inputs": {
                           "value": {
@@ -1866,8 +1817,7 @@
                         "kind": "formula",
                         "formula": {
                           "namespace": "builtin",
-                          "id": "vesna.actions.third-highest",
-                          "revision": "1"
+                          "id": "vesna.actions.third-highest"
                         },
                         "inputs": {
                           "value": {
@@ -1889,16 +1839,14 @@
                     "kind": "formula",
                     "formula": {
                       "namespace": "builtin",
-                      "id": "vesna.actions.all.2.yes",
-                      "revision": "1"
+                      "id": "vesna.actions.all.2.yes"
                     },
                     "inputs": {
                       "term0": {
                         "kind": "formula",
                         "formula": {
                           "namespace": "builtin",
-                          "id": "vesna.actions.c1",
-                          "revision": "1"
+                          "id": "vesna.actions.c1"
                         },
                         "inputs": {
                           "value": {
@@ -1915,8 +1863,7 @@
                         "kind": "formula",
                         "formula": {
                           "namespace": "builtin",
-                          "id": "vesna.actions.fourth-highest",
-                          "revision": "1"
+                          "id": "vesna.actions.fourth-highest"
                         },
                         "inputs": {
                           "value": {
@@ -1993,8 +1940,7 @@
     },
     "stateMachine": {
       "namespace": "builtin",
-      "id": "vesna.actions.state",
-      "revision": "1"
+      "id": "vesna.actions.state"
     }
   },
   "gaps": [

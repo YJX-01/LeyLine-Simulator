@@ -123,7 +123,7 @@ test('every character form reopens its first normal attack in the calculator and
       }, 0) * .5 * .9;
       const flag = (value: boolean) => ({ value: { kind: 'boolean' as const, value }, sourceRefs: [], provenance: 'explicit' as const });
       const damage: DamageRequest = {
-        hit: { definition: { group: 'characters', namespace: character.namespace, id, revision: character.revision }, hitId: first.id }, crit: 'noncritical', reaction: 'none',
+        hit: { definition: { group: 'characters', namespace: character.namespace, id }, hitId: first.id }, crit: 'noncritical', reaction: 'none',
         facts: [{ subject: { kind: 'actor', id: 'owner' }, values: { onField: flag(true), shielded: flag(false), hpRatio: { value: { kind: 'quantity', unit: 'scalar', value: 1 }, sourceRefs: [], provenance: 'explicit' } } }]
       };
       for (const [key, field] of Object.entries(character.metadata.facts ?? {})) {
@@ -162,7 +162,7 @@ test('party talent levels use the saved lineup in both files and the actual Work
     const attack = kaeya.character.attributes.base.attack + kaeya.weapon!.baseAttack;
     const rates = category === 'normal' ? [.5375,.58125] : [1.912,2.0554];
     cases.push({label:category+'/'+members.map(m=>m.character.id).join(','), build:kaeya, additionalMembers:members,
-      damage:{hit:{definition:{group:'characters',namespace:'builtin',id:'kaeya',revision:kaeya.character.revision},hitId:talent.id+'.param1'},
+      damage:{hit:{definition:{group:'characters',namespace:'builtin',id:'kaeya'},hitId:talent.id+'.param1'},
         crit:'noncritical',reaction:'none',facts:[]},expected:attack*rates[bonus]*.5*.9});
   }
   await page.goto('/');
@@ -189,7 +189,7 @@ test('Mailed Flower replays either trigger, field changes and shared expiry in b
     for (const [label,active,settings] of scenarios) {
       const triggering = label === '触发当击', skillId = triggering ? 'skill' : 'normal';
       cases.push({label:label+'/'+rank,build,teammate,fieldChanges:[enter],timeMs:1,...settings,
-        damage:{hit:{definition:{group:'characters',namespace:'builtin',id:'chongyun',revision:build.character.revision},hitId:'chongyun.'+skillId+'.param1'},crit:'noncritical',reaction:'none',facts:[]},
+        damage:{hit:{definition:{group:'characters',namespace:'builtin',id:'chongyun'},hitId:'chongyun.'+skillId+'.param1'},crit:'noncritical',reaction:'none',facts:[]},
         expected:attack*(active?rank===1?1.12:1.24:1)*(triggering?1.7204:.70004)*.5*.9});
     }
   }
@@ -208,7 +208,7 @@ test('Varka ignores a legacy striking-hand fact on current charged hits in both 
     const expected = stance ? raw * (index === 13 ? .6 : party ? .9 : .8) : 0;
     cases.push({ label: [index, party, hand === undefined ? 'omitted' : String(hand), stance].join('/'), build, ...(party ? { teammate } : {}), anemoResistance: .4,
       physicalResistance: .2, expected,
-      damage: { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'varka', revision: build.character.revision }, hitId: skill.id + '.param' + index },
+      damage: { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'varka' }, hitId: skill.id + '.param' + index },
         crit: 'noncritical', reaction: 'none', facts: [
           { subject: { kind: 'actor', id: 'owner' }, values: { 'varka.stance': { value: { kind: 'boolean', value: stance }, provenance: 'explicit', sourceRefs: [] } } },
           ...(hand === undefined ? [] : [{ subject: { kind: 'event' as const }, values: {
@@ -227,7 +227,7 @@ test('Furina caps party Fanfare and applies the excess to her own HP after reope
   const cases: ReopenedCase[] = [];
   for (const constellation of [0, 1, 2]) {
     const build: Build = { ...fields, ...starter, constellation };
-    const damage: DamageRequest = { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'furina', revision: fields.character.revision },
+    const damage: DamageRequest = { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'furina' },
       hitId: 'furina.skill.param1' }, crit: 'noncritical', reaction: 'none' };
     for (const hpChanges of [[], [-.25], [-.5, .5], [1, -1], [1, -1, .75]]) for (const delayMs of [10, 18000]) {
       const raw = (constellation ? 150 : 0) + hpChanges.reduce((sum, change) => sum + Math.abs(change), 0) * (constellation === 2 ? 350 : 100);
@@ -270,7 +270,7 @@ test('Freminet distinguishes his own freezes and shatters, Pressure hits and bot
       cases.push({ label: [constellation, ascension, kind, byTeammate, parameter].join('/'), build, teammate, timeMs,
         reactionRecords: records, ...(kind === 'shatter' ? { reactionRules } : {}),
         expected: baseAttack * (1 + atkPercent) * rate * (1 + crit) * (1 + damageBonus) * .45,
-        damage: { hit: { definition: { group: 'characters', namespace: 'builtin', id: character.id, revision: character.revision }, hitId: skill.id + '.' + parameter }, crit: 'critical', reaction: 'none' } });
+        damage: { hit: { definition: { group: 'characters', namespace: 'builtin', id: character.id }, hitId: skill.id + '.' + parameter }, crit: 'critical', reaction: 'none' } });
     }
   }
   const crossed = cases.find(row => row.build.constellation === 4 && row.reactionRecords?.[0].kind === 'freeze')!;
@@ -296,10 +296,10 @@ test('the Geo Travelers’ second explosion and Lynette’s second Vivid Shot ke
       cases.push({ label: id + '/' + triggered, build, expected: triggered === null ? null : triggered ? full : 0,
         ...(!lynette ? { capture: { skillId: id + '.skill', phase: 'before' as const } } : {}),
         ...(triggered === null ? { missingInput: gate } : {}), damage: { crit: 'noncritical', reaction: 'none', facts,
-          hit: { definition: { group: 'characters', namespace: 'builtin', id, revision: build.character.revision }, hitId } } });
+          hit: { definition: { group: 'characters', namespace: 'builtin', id }, hitId } } });
       if (!lynette && triggered === true) cases.push({ label: id + '/missing-rock-creation', build, expected: null, missingInput: 'panel',
         damage: { crit: 'noncritical', reaction: 'none', facts,
-          hit: { definition: { group: 'characters', namespace: 'builtin', id, revision: build.character.revision }, hitId } } });
+          hit: { definition: { group: 'characters', namespace: 'builtin', id }, hitId } } });
     }
   }
   await page.goto('/');
@@ -317,7 +317,7 @@ test('Kazuha grants Klee the elemental bonus from a matching Swirl in both reope
   for (const element of ['pyro', 'hydro'] as const) for (const timeMs of [101, 8100]) {
     const bonus = element === 'pyro' && timeMs < 8100 ? 57.6 * .0004 : 0;
     cases.push({ label: '可莉/' + element + '/' + timeMs, build, teammate, timeMs, reactionRules: rules,
-      damage: { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'klee', revision: build.character.revision },
+      damage: { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'klee' },
         hitId: 'klee.normal.param1' }, crit: 'noncritical', reaction: 'none' },
       reactionRecords: [{ kind: 'swirl', element, byTeammate: true, timeMs: 100 }],
       expected: (24.206 + 23.245) * .7216 * (1 + bonus) * .45 });
@@ -339,7 +339,7 @@ test('Iansan reads her attack before the Kinetic Energy Scale bonus on both side
     const white = 21.54768 + 23.245;
     const bonus = active ? Math.min(330, white * (points >= 42 ? .27 : points * .005)) : 0;
     cases.push({ label: `伊安珊/${active}/${points}`, build, damage: { hit: { definition: { group: 'characters', namespace: 'builtin',
-      id: 'iansan', revision: build.character.revision }, hitId: 'iansan.normal.param1' }, crit: 'noncritical', reaction: 'none', facts },
+      id: 'iansan' }, hitId: 'iansan.normal.param1' }, crit: 'noncritical', reaction: 'none', facts },
       expected: (white + bonus) * .469758 * .5 * .9 });
   }
   await page.goto('/');
@@ -361,7 +361,7 @@ test('Engulfing Lightning separates the attack cap and burst recharge through bo
       const attack = (18.87648 + 45.9364) * (1 + Math.min([.8, .9, 1, 1.1, 1.2][i], (recharge - 1) * rate));
       const burstBonus = pieces === 4 ? Math.min(.75, .25 * recharge) : 0;
       cases.push({ label:[refinement,pieces,delay].join('/'), build, expected:attack * .72 * (1 + burstBonus) * .45,
-        damage:{ hit:{ definition:{ group:'characters', namespace:'builtin', id:'xiangling', revision:fields.character.revision },
+        damage:{ hit:{ definition:{ group:'characters', namespace:'builtin', id:'xiangling' },
           hitId:'xiangling.burst.param1' }, crit:'noncritical', reaction:'none' }, ...delay ? {cast:{skillId:'xiangling.burst',delayMs:delay}} : {} });
     }
   }
@@ -380,7 +380,7 @@ test('Festering Desire applies its skill damage and crit bonuses exactly once fo
       const crit = .05 + (category === 'skill' ? [.06, .075, .09, .105, .12][i] : 0);
       const expected = (18.6984 + 42.401) * multiplier * (category === 'skill' ? 1 + bonus : 1) * (1 + crit * .5) * .45;
       cases.push({ label: [build.refinement, category].join('/'), build, expected,
-        damage: { hit: { definition: { group:'characters', namespace:'builtin', id:'kaeya', revision:fields.character.revision }, hitId:skillId + '.param1' },
+        damage: { hit: { definition: { group:'characters', namespace:'builtin', id:'kaeya' }, hitId:skillId + '.param1' },
           crit:'expected', reaction:'none' }, ...category === 'burst' ? { capture: { skillId, phase: 'before' as const } } : {} });
     }
   }
@@ -399,7 +399,7 @@ test('Hu Tao selects one burst damage tier at the 50 percent boundary in both re
         'hutao.paramitaPapilio': {value:{kind:'boolean',value:false},provenance:'explicit',sourceRefs:[]},
         onField: {value:{kind:'boolean',value:true},provenance:'explicit',sourceRefs:[]}
       }}] }, damage: {
-        hit: { definition: { group:'characters', namespace:'builtin', id:'hutao',revision:build.character.revision }, hitId:'hutao.burst.param' + (index + 1) },
+        hit: { definition: { group:'characters', namespace:'builtin', id:'hutao' }, hitId:'hutao.burst.param' + (index + 1) },
         crit:'noncritical', reaction:'none', facts:[{subject:{kind:'actor',id:'owner'}, values: { hpRatio: {
           value:hp === null ? null : {kind:'quantity',unit:'scalar',value:hp}, provenance:'explicit',sourceRefs:[] } } }] } });
   }
@@ -554,9 +554,9 @@ test('continuous scene attributes apply and expire after saving a calculator or 
       });
       try {
         for (const { scene, expected, platform, moonsign, category, input } of entries) {
-          const { id, revision, namespace } = build.character;
+          const { id, namespace } = build.character;
           const hit = build.character.talents.flatMap(talent => talent.hits).find(hit => hit.category === category)!;
-          const doc = createDamageCalculation(build, { hit: { definition: { group: 'characters', id, revision, namespace }, hitId: hit.id }, crit: 'noncritical', reaction: 'none' }, defaultEnemy());
+          const doc = createDamageCalculation(build, { hit: { definition: { group: 'characters', id, namespace }, hitId: hit.id }, crit: 'noncritical', reaction: 'none' }, defaultEnemy());
           if (moonsign) addActorFromBuild(doc.project, moon);
           const startMs = 100, endMs = startMs + (scene.durationMs ?? 1000);
           doc.project.sceneEffects = [{ definition: scene, startMs, endMs }];
@@ -657,7 +657,7 @@ test('reaction and event-driven fields replay their source and expiry in the cal
           current = scene.id + ' / ' + source;
           const b = builds[holder], c = b.character, talent = c.talents[0];
           const doc = createDamageCalculation(b, {
-            hit: { definition: { group: 'characters', namespace: c.namespace, id: c.id, revision: c.revision }, hitId: talent.hits[0].id },
+            hit: { definition: { group: 'characters', namespace: c.namespace, id: c.id }, hitId: talent.hits[0].id },
             crit: 'noncritical', reaction: 'none'
           }, defaultEnemy());
           const sourceTime = 100, expiry = sourceTime + duration;

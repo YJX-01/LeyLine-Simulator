@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "dehya",
-  "revision": "3",
   "identity": {
     "name": "迪希雅",
     "title": "炽鬃之狮",

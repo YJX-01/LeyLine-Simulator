@@ -1,9 +1,8 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "tartaglia",
-  "revision": "4",
   "identity": {
     "name": "达达利亚",
     "title": "「公子」",

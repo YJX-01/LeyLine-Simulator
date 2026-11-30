@@ -12,10 +12,9 @@
     4,
     5
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 5,
   "effects": [
     {
@@ -42,8 +41,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "thunderingfury.static-electroBonus",
-                "revision": "1"
+                "id": "thunderingfury.static-electroBonus"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -64,23 +62,19 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "thunderingfury.transformative",
-                "revision": "1"
+                "id": "thunderingfury.transformative"
               },
               {
                 "namespace": "builtin",
-                "id": "thunderingfury.aggravate",
-                "revision": "1"
+                "id": "thunderingfury.aggravate"
               },
               {
                 "namespace": "builtin",
-                "id": "thunderingfury.lunar-charged",
-                "revision": "1"
+                "id": "thunderingfury.lunar-charged"
               },
               {
                 "namespace": "builtin",
-                "id": "thunderingfury.stellar-conduct",
-                "revision": "1"
+                "id": "thunderingfury.stellar-conduct"
               }
             ],
             "reason": "已采用当次条件、装备件数及输出适用范围。"

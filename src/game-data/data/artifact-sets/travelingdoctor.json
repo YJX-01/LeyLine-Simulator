@@ -13,10 +13,9 @@
     2,
     3
   ],
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "kind": "artifact-set-definition",
   "namespace": "builtin",
-  "revision": "1",
   "rarity": 3,
   "effects": [
     {
@@ -43,8 +42,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "travelingdoctor.static-healingBonus",
-                "revision": "1"
+                "id": "travelingdoctor.static-healingBonus"
               }
             ],
             "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
@@ -65,8 +63,7 @@
             "ruleIds": [
               {
                 "namespace": "builtin",
-                "id": "travelingdoctor.burst-healing",
-                "revision": "1"
+                "id": "travelingdoctor.burst-healing"
               }
             ],
             "reason": "四件套在持有者施放元素爆发时，按其生命值上限的20%和治疗相关加成计算一次回复。"

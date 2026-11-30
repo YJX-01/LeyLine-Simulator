@@ -36,7 +36,7 @@ export function prepareActionsImport(text: string, character: StructuredCharacte
   const conflicts: string[] = [], identity = definitionKey(actions.identity);
   const identical = existing !== null && canonical(existing) === canonical(actions);
   if (actions.identity.namespace === 'builtin' && !identical) conflicts.push('外部 builtin 动作只能复用当前相同内容；新动作须使用独立 custom 身份。');
-  if (existing && identity === definitionKey(existing.identity) && !identical) conflicts.push('相同动作完整身份对应不同内容，须修改命名空间或修订。');
+  if (existing && identity === definitionKey(existing.identity) && !identical) conflicts.push('相同动作完整身份对应不同内容，须修改命名空间或标识。');
   if (existing) {
     const definitions = new Map(collections.flatMap(kind => existing.calculation.bundle[kind].map(definition => [definitionKey(definition.identity), canonical({ kind, definition })] as const)));
     for (const kind of collections) for (const definition of actions.calculation.bundle[kind]) {
