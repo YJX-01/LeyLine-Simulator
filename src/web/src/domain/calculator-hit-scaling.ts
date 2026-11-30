@@ -4,7 +4,7 @@ import { realStatLabel } from './workbench-labels';
 
 type Entity = CharacterDefinition | NonNullable<Build['weapon']> | Build['sets'][number];
 type Base = CharacterDefinition['talents'][number]['hits'][number]['base'];
-const percent = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 4 });
+const percent = new Intl.NumberFormat('zh-CN', { useGrouping: false, style: 'percent', maximumFractionDigits: 4 });
 const countNames: Record<string, string> = {
   resolve: '愿力', namisen: '浪闪层数', lightfallEnergy: '能量层数', counterCharge: '反击档位', frostglow: '寒辉层数',
 };

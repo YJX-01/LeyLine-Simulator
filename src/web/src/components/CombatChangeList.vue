@@ -4,7 +4,7 @@ import { buffFactNames } from '../domain/calculator-buffs';
 import { healName, realElementLabel } from '../domain/workbench-labels';
 const props = defineProps<{ changes?: CombatChange[]; team: Project['candidate']['actors'] }>();
 const member = (id: string) => props.team.find(m => m.id === id);
-const format = (n: number) => n.toLocaleString('zh-CN', { maximumFractionDigits: 4 });
+const format = (n: number) => n.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });
 function name(row: CombatChange) {
   const actor = member(row.actor);
   if (row.kind === 'talent-healing') return healName(actor?.build, row.effect);

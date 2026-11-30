@@ -6,7 +6,7 @@ import { grantedBuildEffects, grantedGleamEffects, grantedResonances, suppliesMo
 import { APP_VERSION } from '@leyline/schema/version';
 import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
   talentInputIssues, createTalentRankReader, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
-  type DamageOccurrence, type DefinitionRef, type InventoryAllocation, type StructuredBuild, type StructuredDamageEvaluation, type Value, type ValueType } from '@leyline/schema';
+  type DamageOccurrence, type DefinitionRef, type InventoryAllocation, type PanelStaticBreakdown, type StructuredBuild, type StructuredDamageEvaluation, type Value, type ValueType } from '@leyline/schema';
 import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation, type CompiledData } from './compile';
 import { validateCharacterBindings } from './character';
 import { evaluateDamageQuery } from './queries';
@@ -30,6 +30,47 @@ const allowedMain: Record<StructuredBuild['artifacts'][number]['slot'], readonly
   goblet: ['hpPercent', 'attackPercent', 'defensePercent', 'elementalMastery', 'physicalBonus', 'anemoBonus', 'geoBonus', 'electroBonus', 'hydroBonus', 'pyroBonus', 'cryoBonus', 'dendroBonus'],
   circlet: ['hpPercent', 'attackPercent', 'defensePercent', 'elementalMastery', 'critRate', 'critDamage', 'healingBonus'],
 };
+
+/** Compute static build stat breakdown using the exact same progression and artifact formulas as prepareStructuredBuilds. */
+export function computeBuildStaticBreakdown(build: StructuredBuild): PanelStaticBreakdown {
+  const { character, weapon } = build;
+  const promotion = character.progression.promotion[build.ascension];
+  const white = {
+    hp: {
+      characterBase: character.attributes.base.hp * (character.progression.curves.hp[build.level] ?? NaN),
+      promotion: promotion?.hp ?? NaN,
+    },
+    attack: {
+      characterBase: character.attributes.base.attack * (character.progression.curves.attack[build.level] ?? NaN),
+      promotion: promotion?.attack ?? NaN,
+      weaponBase: weapon ? weapon.baseAttack * (weapon.attackCurve[build.weaponLevel] ?? NaN) : 0,
+      weaponPromotion: weapon ? (weapon.promotion[build.weaponAscension] ?? NaN) : 0,
+    },
+    defense: {
+      characterBase: character.attributes.base.defense * (character.progression.curves.defense[build.level] ?? NaN),
+      promotion: promotion?.defense ?? NaN,
+    },
+  };
+  const characterBase = {
+    critRate: character.attributes.base.critRate,
+    critDamage: character.attributes.base.critDamage,
+    energyRecharge: 1,
+    elementalMastery: character.attributes.base.elementalMastery ?? 0,
+  };
+  const specializedValue = promotion?.specialized ?? 0;
+  const specialized = specializedValue ? { stat: character.attributes.specialized, value: specializedValue } : null;
+  const weaponValue = weapon ? weapon.baseStat * (weapon.statCurve[build.weaponLevel] ?? NaN) : 0;
+  const weaponSubstat = weapon && Number.isFinite(weaponValue) && weaponValue !== 0 ? { name: weapon.name, stat: weapon.stat, value: weaponValue } : null;
+  const artifacts: PanelStaticBreakdown['artifacts'] = [];
+  for (const artifact of build.artifacts) {
+    const main = build.artifactMain[artifact.rarity]?.[artifact.mainStat]?.[artifact.level] ?? NaN;
+    artifacts.push({ slot: artifact.slot, kind: 'main', stat: artifact.mainStat, value: main });
+    for (const sub of artifact.substats) {
+      artifacts.push({ slot: artifact.slot, kind: 'sub', stat: sub.stat, value: sub.value });
+    }
+  }
+  return { white, characterBase, specialized, weaponSubstat, artifacts };
+}
 
 /** Current build snapshots only. Growth and equipment inputs never execute static or combat modifiers. */
 export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unknown, scenesInput: unknown = []): PreparedTeamResult {
@@ -80,9 +121,12 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     const rawSources = new Map<string, Set<string>>();
     const add = (key: typeof statKeys[number], value: number, sources: string[]) => { raw[key] += value; const refs = rawSources.get(key) ?? new Set(); sources.forEach(source => refs.add(source)); rawSources.set(key, refs); };
     const promotion = character.progression.promotion[build.ascension];
+    const staticBreakdown = computeBuildStaticBreakdown(build);
     for (const stat of ['hp', 'attack', 'defense'] as const) {
-      const white = character.attributes.base[stat] * character.progression.curves[stat][build.level] + promotion[stat]
-        + (stat === 'attack' && weapon ? weapon.baseAttack * weapon.attackCurve[build.weaponLevel] + (weapon.promotion[build.weaponAscension] ?? NaN) : 0);
+      const part = staticBreakdown.white[stat];
+      const white = stat === 'attack'
+        ? part.characterBase + part.promotion + (part as PanelStaticBreakdown['white']['attack']).weaponBase + (part as PanelStaticBreakdown['white']['attack']).weaponPromotion
+        : part.characterBase + part.promotion;
       if (!Number.isFinite(white) || white < 0 || stat === 'hp' && white === 0) report('invalid-range', pointer + '/progression', '成长或突破快照缺失或非法。');
       inputs['white' + stat[0].toUpperCase() + stat.slice(1)] = derived(quantity(stat, white), [...character.sources, ...stat === 'attack' && weapon ? weapon.sources : []]);
     }

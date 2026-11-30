@@ -5,7 +5,7 @@ import { subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damage
   type AttributePanel, type Build, type CalculationBinding, type CalculationFact, type CalculationIssue, type CombatConditions,
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
-import { createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility, type PreparedStructuredTeam } from './build-context';
+import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility, type PreparedStructuredTeam } from './build-context';
 import { evaluateCombatBindings, type BoundAttributeReader } from './context';
 import { compiledData } from './compile';
 import { applyEquipmentStacks, buffEndMs, collectEffectInstances } from './effects';
@@ -252,6 +252,26 @@ export function readRuntimePanel(runtime: Runtime, actorId: string, record: Reco
   const actor = runtime.context.actors.find(actor => actor.id === actorId)!;
   const white = (key: string) => { const value = actor.inputs[key]?.value; return value?.kind === 'quantity' ? value.value : NaN; };
   panel.baseStats = { hp: white('whiteHp'), attack: white('whiteAttack'), defense: white('whiteDefense') };
+  panel.staticBreakdown = computeBuildStaticBreakdown(build);
+  const panelVisited = new Set<string>();
+  const panelPending = statKeys.flatMap(key => {
+    const traceId = read.outputs[key]?.traceId;
+    return traceId ? [traceId] : [];
+  });
+  while (panelPending.length) {
+    const id = panelPending.pop()!;
+    if (panelVisited.has(id)) continue;
+    panelVisited.add(id);
+    const node = trace.get(id);
+    if (node) panelPending.push(...node.dependencies);
+  }
+  panel.panelTrace = {
+    outputs: Object.fromEntries(statKeys.flatMap(key => {
+      const traceId = read.outputs[key]?.traceId;
+      return traceId ? [[key, traceId]] : [];
+    })),
+    trace: read.trace.filter(node => panelVisited.has(node.id)),
+  };
   return panel;
 }
 

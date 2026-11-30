@@ -9,7 +9,7 @@ export { buffEndMs, calculationEffectInstanceId, effectRecipientMatches, effectU
 export { projectCalculationEvent } from './calculation/project';
 export { evaluateDamageQuery, selectCalculationValue } from './calculation/queries';
 export { checkInventoryFeasibility } from './calculation/feasibility';
-export { prepareStructuredBuilds, createStructuredCombatContext, evaluateStructuredHit } from './calculation/build-context';
+export { computeBuildStaticBreakdown, prepareStructuredBuilds, createStructuredCombatContext, evaluateStructuredHit } from './calculation/build-context';
 export type { PreparedStructuredTeam } from './calculation/build-context';
 export { compileStructuredCharacter } from './calculation/character';
 export type { CompiledStructuredCharacter } from './calculation/character';

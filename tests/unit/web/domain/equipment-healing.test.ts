@@ -42,9 +42,9 @@ it('excludes Prototype Amber recovery from calculatorBuffChoices while computing
   project.enemy = defaultEnemy();
   const owner = addActorFromBuild(project, await candidate('lisa', 'prototypeamber', 3, maiden, 2));
   const peer = addActorFromBuild(project, await candidate('barbara', 'apprenticesnotes', 1, doctor, 2));
-  const healing = '丽莎 / 试作金珀 · 本次装备治疗量';
-  const energy = '丽莎 / 试作金珀 · 本次直接恢复的元素能量';
-  const display = (value: number) => value.toLocaleString('zh-CN', { maximumFractionDigits: 6 });
+  const healing = '丽莎 / 试作金珀 本次装备治疗量';
+  const energy = '丽莎 / 试作金珀 本次直接恢复的元素能量';
+  const display = (value: number) => value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 6 });
   const instanceId = calculationEffectInstanceId(owner, { namespace: 'builtin', id: 'prototypeamber.recovery', revision: '1' }, null);
 
   for (const [actor, skill, rawHealing, targets] of [
@@ -144,10 +144,10 @@ it('excludes the cursed sword self-heal from calculatorBuffChoices while computi
     request.effectApplications = [{ instanceId, active: true }];
     const result = evaluateTimeline(project).points.find(point => point.id === hit)!.real!;
     const rawHealing = (18.6984 + 42.401) * (1 + attackPercent);
-    const healing = rawHealing.toLocaleString('zh-CN', { maximumFractionDigits: 6 });
+    const healing = rawHealing.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 6 });
     expect(result.panel.effectValues?.find(entry => entry.instanceId === instanceId)?.value).toBeCloseTo(rawHealing, 8);
     const readout = explicitReadout(instanceId, '凯亚', '「一心传」名刀', weapon + '.curse-healing', ['attribute.equipmentHealing']);
-    expect(calculatorBuffValues(result, [readout])).toEqual([['凯亚 / 「一心传」名刀 · 本次装备治疗量', healing]]);
+    expect(calculatorBuffValues(result, [readout])).toEqual([['凯亚 / 「一心传」名刀 本次装备治疗量', healing]]);
   }
 });
 

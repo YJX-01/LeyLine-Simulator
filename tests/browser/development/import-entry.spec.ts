@@ -78,7 +78,7 @@ test('an empty weapon slot survives save and reload and the open panel previews 
   const bow = JSON.parse(readFileSync('src/game-data/data/weapons/skywardharp.json', 'utf8'));
   const bowAttack = bow.baseAttack * bow.attackCurve[90] + bow.promotion[6];
   // Recorded white ATK, removing only Skyward Harp. Both manual trials have Amber's 24% ascension stat and empty artifact slots.
-  const attack = (withBow: boolean) => Math.round((amber.fightPropMap['4'] - (withBow ? 0 : bowAttack)) * 1.24).toLocaleString('zh-CN');
+  const attack = (withBow: boolean) => Math.round((amber.fightPropMap['4'] - (withBow ? 0 : bowAttack)) * 1.24).toLocaleString('zh-CN', { useGrouping: false });
   const stored = () => page.evaluate(() => localStorage.getItem('leyline-account-0.3.0'));
   await page.goto('/');
   await page.getByRole('button', { name: '手动添加角色', exact: true }).click();

@@ -1317,7 +1317,7 @@
           "id": "odette.a1.overstreamed-attack",
           "modifiers": [
             {
-              "target": "attribute.reaction.stellar-conduct.baseBonus",
+              "target": "attribute.reaction.stellar-conduct.baseMultiplier",
               "value": {
                 "call": "odette.overstreamed-attack",
                 "inputs": {
@@ -1333,7 +1333,7 @@
               }
             },
             {
-              "target": "attribute.reaction.stellar-swirl.baseBonus",
+              "target": "attribute.reaction.stellar-swirl.baseMultiplier",
               "value": {
                 "call": "odette.overstreamed-attack",
                 "inputs": {
@@ -1876,10 +1876,10 @@
         "inputUnit": "attack",
         "outputUnit": "scalar",
         "rate": 0.00015,
-        "offset": 0,
+        "offset": 1,
         "threshold": 1000,
         "output": "value",
-        "cap": 0.3,
+        "cap": 1.3,
         "revision": "1"
       }
     },

@@ -6,8 +6,8 @@ import WorkbenchDialog from './WorkbenchDialog.vue';
 import ConfirmationDialog from './ConfirmationDialog.vue';
 
 const emit = defineEmits<{ close: []; open: [id: string]; deleted: [id: string] }>();
-const criticalFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 });
-const expectedFormat = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const criticalFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, maximumFractionDigits: 0 });
+const expectedFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const formatCritical = (value: number) => Number.isFinite(value) ? criticalFormat.format(value) : '—';
 const formatExpected = (value: number) => Number.isFinite(value) ? expectedFormat.format(value) : '—';
 const rows = shallowRef<SavedDamageSummary[]>();

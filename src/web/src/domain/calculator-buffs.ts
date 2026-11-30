@@ -47,7 +47,7 @@ export interface CalculatorBuff {
 }
 
 const effectLabels: Record<string, string> = {
-  damageBonus: '伤害加成', baseMultiplier: '基础伤害倍率', baseDamageBonus: '附加基础伤害', 'base-flat': '附加基础伤害',
+  damageBonus: '伤害加成', baseMultiplier: '大权区倍率', baseDamageBonus: '附加基础伤害', 'base-flat': '附加基础伤害',
   normalAttackSpeed: '普通攻击速度', flatAttack: '固定攻击力', flatDefense: '固定防御力', whiteAttack: '基础攻击力', whiteHp: '基础生命值',
   shieldStrength: '护盾强效', additiveReactionBonus: '激化反应伤害加成', amplifyingReactionBonus: '增幅反应伤害加成',
   'target.defenseReduction': '目标防御力降低', 'target.ordinaryDamageReduction': '目标所受直伤减免',
@@ -73,8 +73,8 @@ const effectLabels: Record<string, string> = {
   'reaction.electro-charged.rangeBonus': '感电影响范围加成', actorEndureDelta: '抗打断参数增量',
   incomingPoiseDamageMultiplier: '受到削韧倍率',
   attackRangeBonus: '攻击范围加成', impactRangeBonus: '影响范围加成', flameReachBonus: '喷火距离加成',
-  defenseIgnore: '无视防御', 'reaction.stellar-swirl.baseMultiplier': '星扩散基础伤害倍率',
-  'reaction.stellar-swirl.baseBonus': '星扩散基础伤害加成', 'reaction.stellar-swirl.damageBonus': '星扩散伤害加成', 'reaction.stellar-swirl.elevation': '星扩散伤害提升',
+  defenseIgnore: '无视防御', 'reaction.stellar-swirl.baseMultiplier': '星扩散大权区倍率',
+  'reaction.stellar-swirl.baseBonus': '星扩散基础增伤', 'reaction.stellar-swirl.damageBonus': '星扩散伤害加成', 'reaction.stellar-swirl.elevation': '星扩散擢升',
   elementalSkillCooldownReductionMs: '元素战技冷却减少量', elementalBurstCooldownReductionMs: '元素爆发冷却减少量',
   currentCastSkillCooldownReduction: '本次元素战技冷却缩减', currentCastBurstCooldownReduction: '本次元素爆发冷却缩减',
   currentCastSkillCooldownReductionMs: '本次元素战技冷却减少量', northernSpearArrayBaseCooldownOverrideMs: '北国枪阵基础冷却',
@@ -90,8 +90,8 @@ export function buffTargetLabel(id: string) {
   if (group === 'auraDurationReduction') return realElementLabel(family) + '元素附着时间缩短';
   const staminaActions: Record<string, string> = { charged: '重击', climb: '攀爬', glide: '滑翔', sprint: '冲刺', swim: '游泳' };
   if (group === 'staminaCostReduction' && staminaActions[family]) return staminaActions[family] + '体力消耗降低';
-  const reactionStats: Record<string, string> = { damageBonus: '伤害加成', flatBaseBonus: '固定加值', baseBonus: '基础伤害加成',
-    baseDamageBonus: '附加基础伤害', baseMultiplier: '基础伤害倍率', critRate: '暴击率', critDamage: '暴击伤害', elevation: '伤害提升' };
+  const reactionStats: Record<string, string> = { damageBonus: '伤害加成', flatBaseBonus: '固定加值', baseBonus: '基础增伤',
+    baseDamageBonus: '附加基础伤害', baseMultiplier: '大权区倍率', critRate: '暴击率', critDamage: '暴击伤害', elevation: '擢升' };
   if (group === 'reaction' && stat && reactionStats[stat]) return (family === 'lunar' ? '月反应' : damageFamilyLabel(family)) + reactionStats[stat];
   return realStatLabels[target] ?? effectLabels[target] ?? target;
 }
@@ -250,6 +250,9 @@ function sourceAttributes(binding: CalculationBinding): string[] {
   if (binding.kind === 'attribute' && binding.at.kind === 'source-event') return [binding.key.id];
   return binding.kind === 'formula' ? Object.values(binding.inputs).flatMap(sourceAttributes) : [];
 }
+const fmtNum = (value: number, maximumFractionDigits = 3) =>
+  value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits });
+
 function describe(effect: EffectDefinition, build: Build, entity: Entity, rank: ReturnType<typeof createTalentRankReader>) {
   const target = effect.target.kind === 'port' ? effect.target.port : effect.target.attribute.id.replace(/^attribute\./, '');
   const label = buffTargetLabel(target);
@@ -260,22 +263,22 @@ function describe(effect: EffectDefinition, build: Build, entity: Entity, rank: 
     const basis = binding.inputs.basis;
     if (rate?.unit === 'scalar' && (basis.kind === 'attribute' || basis.kind === 'fact')) {
       return (effect.recipient.role === 'team' ? '队伍' : '') + label + ' +' + bindingInputs(basis, entity)[0]
-        + ' × ' + (rate.value * 100).toLocaleString('zh-CN', { maximumFractionDigits: 4 }) + '%';
+        + ' × ' + fmtNum(rate.value * 100, 4) + '%';
     }
   }
   if (amount && target === 'aimChargeInstant') return '本次免蓄力';
-  if (amount && target === 'confirmedSkillChargesRestored') return label + ' ' + amount.value.toLocaleString('zh-CN') + ' 次';
+  if (amount && target === 'confirmedSkillChargesRestored') return label + ' ' + fmtNum(amount.value) + ' 次';
   if (amount && (target === 'aimChargeTimeReductionPerEnergy' || target === 'aimChargeTimeReductionMs')) {
-    return label + ' ' + (amount.value / 1000).toLocaleString('zh-CN') + ' 秒'
+    return label + ' ' + fmtNum(amount.value / 1000) + ' 秒'
       + (target === 'aimChargeTimeReductionPerEnergy' ? '（最多计入20点，蓄力时间最低0.3秒）' : '');
   }
   if (amount?.unit === 'milliseconds' && ['elementalSkillCooldownReductionMs', 'elementalBurstCooldownReductionMs',
     'currentCastSkillCooldownReductionMs', 'northernSpearArrayBaseCooldownOverrideMs', 'passionOverloadCooldownAfterPassivesMs'].includes(target)) {
-    return label + ' ' + (amount.value / 1000).toLocaleString('zh-CN') + ' 秒';
+    return label + ' ' + fmtNum(amount.value / 1000) + ' 秒';
   }
-  const value = amount ? (target === 'lohenWillGainMultiplier' || target === 'incomingPoiseDamageMultiplier' ? ' ×' + amount.value.toLocaleString('zh-CN') :
+  const value = amount ? (target.endsWith('baseMultiplier') || target.endsWith('elevationFactor') || target === 'lohenWillGainMultiplier' || target === 'incomingPoiseDamageMultiplier' ? ' ×' + fmtNum(amount.value) :
     ' +' + (amount.unit === 'scalar' && !['actorEndureDelta', 'lohenWillLimit'].includes(target)
-      ? (amount.value * 100).toLocaleString('zh-CN') + '%' : amount.value.toLocaleString('zh-CN'))) : '';
+      ? fmtNum(amount.value * 100) + '%' : fmtNum(amount.value))) : '';
   const inputs = value ? [] : [...new Set(bindingInputs(effect.value, entity))];
   return (effect.recipient.role === 'team' ? '队伍' : '') + label + value
     + (inputs.length ? '，按' + inputs.join('、') + '计算' : '');

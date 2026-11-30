@@ -8,7 +8,7 @@ import { APP_VERSION } from '@leyline/schema/version';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue';
 import { getCharacter, getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import type { TransformativeFamily, ProjectReaction } from '@leyline/schema';
-import { damageCalculatorSchema, projectSchema, createTalentRankReader, type AxisResponse, type Build, type CharacterMetadata, type DamageCalculatorDocument, type DamageRequest, type Project, type RequiredInput, type StatKey } from '@leyline/schema';
+import { damageCalculatorSchema, projectSchema, createTalentRankReader, type AxisResponse, type Build, type CharacterDefinition, type DamageCalculatorDocument, type DamageRequest, type Project, type RequiredInput, type StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter, LocalAccount } from '../domain/account';
 import { addCalculatorCapture, calculatorRequest, calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, parseDamageCalculator, prepareCalculatorContentUpdate, prepareCalculatorEvaluationProject, readCalculatorSource, reconcileCalculatorHitState } from '../domain/damage-calculator';
 import { addActorFromBuild, addSingleContributorReaction, defaultEnemy, singleContributorLunarElements, type SingleContributorReaction } from '../domain/real-project';
@@ -23,7 +23,7 @@ import { applyCharacterDefinition, copyCharacterDefinition, parseCharacterDefini
 import { exportCharacterSnapshot } from '../domain/structured-character-import';
 import { DocumentReadError, packDocument } from '../domain/content-document';
 import { downloadJson, downloadJsonText } from '../domain/download';
-import { realElementLabel, realStatLabel, damageFamilyLabel } from '../domain/workbench-labels';
+import { realElementLabel, damageFamilyLabel } from '../domain/workbench-labels';
 import { useAccountStore } from '../stores/account';
 import { useUnsavedChanges } from '../composables/use-unsaved-changes';
 import CharacterStatPanel from '../components/CharacterStatPanel.vue';
@@ -69,8 +69,8 @@ const basicsExpanded = ref(true);
 const resultExpanded = ref(true);
 const buildExpanded = ref(true);
 const inspectedArtifact = shallowRef<AccountArtifact>();
-const criticalFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 });
-const expectedFormat = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const criticalFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, maximumFractionDigits: 0 });
+const expectedFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const formatCritical = (value?: number | null) => value == null || !Number.isFinite(value) ? '—' : criticalFormat.format(value);
 const formatExpected = (value?: number | null) => value == null || !Number.isFinite(value) ? '—' : expectedFormat.format(value);
 const criticalResult = shallowRef<AxisResponse['result']>();
@@ -107,32 +107,38 @@ const character = computed<AccountCharacter | undefined>(() => actor.value?.buil
   id: actor.value.id, name: actor.value.build.character.identity.name, attack: 0, weapon: actor.value.build.weapon?.name ?? '', equipment: {}, build: actor.value.build,
 } : undefined);
 const queryCharacter = computed(() => hitOwner.value?.build?.character);
-const catalogDisplay = shallowRef<Record<string, CharacterMetadata['calculator'] | undefined>>({});
-watch(() => queryCharacter.value, char => {
-  if (!char || char.origin !== 'builtin' || char.namespace !== 'builtin') return;
-  if (Object.hasOwn(catalogDisplay.value, char.id)) return;
-  const id = char.id;
-  void getCharacter(id).then(latest => {
-    if (Object.hasOwn(catalogDisplay.value, id)) return;
-    catalogDisplay.value = { ...catalogDisplay.value, [id]: latest.metadata.calculator };
-  }, () => {});
+const latestBuiltinCharacters = shallowRef<Record<string, CharacterDefinition>>({});
+watch(() => [queryCharacter.value, actor.value?.build?.character] as const, chars => {
+  for (const char of chars) {
+    if (!char || char.origin !== 'builtin' || char.namespace !== 'builtin') continue;
+    if (Object.hasOwn(latestBuiltinCharacters.value, char.id)) continue;
+    const id = char.id;
+    void getCharacter(id).then(latest => {
+      if (Object.hasOwn(latestBuiltinCharacters.value, id)) return;
+      latestBuiltinCharacters.value = { ...latestBuiltinCharacters.value, [id]: latest };
+    }, () => {});
+  }
 }, { immediate: true });
 const activeCalculatorDisplay = computed(() => {
   const char = queryCharacter.value;
   if (!char) return undefined;
-  if (char.origin === 'builtin' && char.namespace === 'builtin' && Object.hasOwn(catalogDisplay.value, char.id)) {
-    return catalogDisplay.value[char.id] ?? char.metadata.calculator;
+  if (char.origin === 'builtin' && char.namespace === 'builtin' && Object.hasOwn(latestBuiltinCharacters.value, char.id)) {
+    return latestBuiltinCharacters.value[char.id]?.metadata.calculator ?? char.metadata.calculator;
   }
   return char.metadata.calculator;
 });
-const skill = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit)?.talent);
-const talentBonusLabel = computed(() => {
-  const build = hitOwner.value?.build, category = skill.value?.category;
-  if (!document.value || !build || !category) return '';
-  const rank = createTalentRankReader(document.value.project.candidate.actors)(build, category);
-  const base = build.talents[category];
-  return rank.upperLevel === undefined ? String(rank.level - base) : `${rank.level - base}–${rank.upperLevel - base}（队伍元素待定）`;
+const builtinUpdateInfo = computed(() => {
+  if (document.value?.baseline) return undefined;
+  const char = actor.value?.build?.character;
+  if (!char || char.origin !== 'builtin' || char.namespace !== 'builtin') return undefined;
+  const latest = latestBuiltinCharacters.value[char.id];
+  if (!latest) return undefined;
+  if (latest.revision === char.revision && fileSignature(latest.metadata) === fileSignature(char.metadata)) {
+    return undefined;
+  }
+  return { name: char.identity.name, from: char.revision, to: latest.revision };
 });
+const skill = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit)?.talent);
 const selectedBinding = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit));
 const selectedHit = computed(() => selectedBinding.value?.hit);
 const hitInputs = computed(() => (skill.value?.inputs ?? []).filter(input => input.usage !== 'healing'));
@@ -245,6 +251,13 @@ const equipmentPanel = computed(() => candidateBuild.value && resolveEquipmentPa
 const candidatePanel = computed(() => {
   if (hitOwner.value?.id === actor.value?.id && point.value?.real) return point.value.real.panel;
   return equipmentPanel.value;
+});
+const buildsByActorId = computed(() => {
+  const map = new Map<string, Build>();
+  for (const entry of document.value?.project.candidate.actors ?? []) {
+    if (entry.build) map.set(entry.id, entry.build);
+  }
+  return map;
 });
 
 const inputNames: Record<string, string> = { counterCharge: '反击档位', namisen: '浪闪层数', resolve: '施放时消耗的愿力', lightfallEnergy: '光降之剑能量层数' };
@@ -999,15 +1012,29 @@ defineExpose({ requestLeave: leaveCalculator });
       </div></header>
       <div class="damage-totals">
         <div class="critical-total"><span>暴击伤害值</span>
-          <output v-if="result" data-testid="calculator-critical">{{ criticalPoint?.value != null ? formatCritical(criticalPoint.value) : unavailable(criticalResult, criticalPoint) }}</output><strong v-else>—</strong></div>
+          <output
+            v-if="result"
+            data-testid="calculator-critical"
+            :title="criticalPoint?.value != null ? '精确值：' + number(criticalPoint.value) : undefined"
+            :data-exact-value="criticalPoint?.value != null ? number(criticalPoint.value) : undefined"
+          >{{ criticalPoint?.value != null ? formatCritical(criticalPoint.value) : unavailable(criticalResult, criticalPoint) }}</output><strong v-else>—</strong></div>
         <div class="expected-total"><span>期望伤害值</span>
-          <output v-if="result" data-testid="calculator-expected">{{ expectedPoint?.value != null ? formatExpected(expectedPoint.value) : unavailable(expectedResult, expectedPoint) }}</output><strong v-else>—</strong></div>
+          <output
+            v-if="result"
+            data-testid="calculator-expected"
+            :title="expectedPoint?.value != null ? '精确值：' + number(expectedPoint.value) : undefined"
+            :data-exact-value="expectedPoint?.value != null ? number(expectedPoint.value) : undefined"
+          >{{ expectedPoint?.value != null ? formatExpected(expectedPoint.value) : unavailable(expectedResult, expectedPoint) }}</output><strong v-else>—</strong></div>
       </div>
       <div v-if="radianceStatus" class="library-page-actions" data-testid="calculator-radiance">
         星辉状态：{{ radianceStatus }}
       </div>
       <div id="calculator-result-details" v-show="result && resultExpanded" class="result-details">
-        <CalculatorFactorCards :real="criticalPoint?.real" :expected="expectedPoint?.real" :guaranteed-crit="!standalone && selectedHit?.critical === 'always'" :damage="damage" :buffs="buffs" />
+        <div v-if="builtinUpdateInfo" class="content-update-notice" role="status">
+          <span>当前计算副本使用旧版角色定义（{{ builtinUpdateInfo.from === builtinUpdateInfo.to ? builtinUpdateInfo.name : `${builtinUpdateInfo.name} 修订 ${builtinUpdateInfo.from} → ${builtinUpdateInfo.to}` }}），可能影响乘区拆分与数值。</span>
+          <button type="button" class="ui-action soft" data-accent="hydro" data-size="sm" :disabled="working" @click="reviewContent">更新计算副本</button>
+        </div>
+        <CalculatorFactorCards :real="criticalPoint?.real" :expected="expectedPoint?.real" :guaranteed-crit="!standalone && selectedHit?.critical === 'always'" :damage="damage" :buffs="buffs" :build="hitOwner?.build" :actors="document?.project.candidate.actors" />
         <template v-if="result">
           <table v-if="document?.baseline && (baselineCriticalResult || baselineExpectedResult)">
             <thead>
@@ -1028,13 +1055,6 @@ defineExpose({ requestLeave: leaveCalculator });
               </tr>
             </tbody>
           </table>
-          <details class="result-support"><summary>配装属性与来源</summary>
-            <dl><dt>暴击命中伤害</dt><dd><output data-testid="calculator-value">{{ criticalPoint?.value != null ? number(criticalPoint.value) : unavailable(criticalResult, criticalPoint) }}</output></dd></dl>
-            <p v-if="queryCharacter?.origin === 'custom'">角色来源 / 自定义声明</p>
-            <p v-if="hitOwner?.build && skill">{{ skill.name }} / 天赋 {{ hitOwner.build.talents[skill.category] }} + {{ talentBonusLabel }}</p>
-            <dl><template v-for="(value, key) in point?.real?.panel.stats" :key="key"><dt>{{ realStatLabel(key) }}</dt><dd>{{ number(value) }}</dd></template></dl>
-            <p v-for="entry in point?.real?.panel.contributions" :key="entry.source + ':' + entry.stat + ':' + entry.value">{{ entry.source }} / {{ realStatLabel(entry.stat) }} {{ number(entry.value) }}</p>
-          </details>
         </template>
       </div>
     </section>
@@ -1065,7 +1085,7 @@ defineExpose({ requestLeave: leaveCalculator });
         <button v-if="document && !document.team && document.project.candidate.actors.length > 1" class="ui-action soft" data-size="md" @click="picker = 'candidate'">试配队员</button>
       </header>
       <div id="calculator-build-body" v-show="buildExpanded" class="calculator-build-body">
-        <CharacterStatPanel v-if="candidatePanel" title="实时角色面板" :element="character.build.character.identity.element ?? 'physical'" :stats="candidatePanel.stats" />
+        <CharacterStatPanel v-if="candidatePanel" title="实时角色面板" :element="character.build.character.identity.element ?? 'physical'" :stats="candidatePanel.stats" :panel="candidatePanel" :build="candidatePanel === equipmentPanel ? candidateBuild : hitOwner?.build" :buffs="candidatePanel === equipmentPanel ? undefined : buffs" :builds-by-actor-id="buildsByActorId" />
         <div class="mobile-rolls">
           <EffectiveRollSummary inline stacked :basis="basis" :items="entries.flatMap(entry => entry.item ?? [])" :selected-stats="effectiveStats(character.name)" />
         </div>
@@ -1163,6 +1183,8 @@ button.calculator-team { container-type:inline-size; grid-template-columns:minma
 .critical-total { color:var(--element-pyro-deep); }
 .expected-total { color:var(--element-anemo-deep); }
 .result-details { display:grid; gap:12px; min-width:0; }
+.content-update-notice { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; padding:10px 12px; border:1px solid color-mix(in srgb,var(--element-hydro-primary) 35%,var(--line)); border-radius:7px; background:var(--element-hydro-light); color:var(--ink); font-size:var(--font-body); }
+.content-update-notice span { min-width:0; overflow-wrap:anywhere; }
 .calculator-build { grid-template-columns:minmax(0,1fr); }
 .calculator-build .mobile-rolls { display:none; }
 .calculator-build .character-stats { margin:0; }

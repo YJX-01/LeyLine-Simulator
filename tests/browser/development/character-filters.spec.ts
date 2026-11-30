@@ -103,7 +103,7 @@ test('actual showcase: element shortcuts, combined selections and separate sorti
   await expect(levelMenu.getByRole('button',{name:'角色等级 1',exact:true})).toHaveCount(0);
   await bennett.getByRole('button',{name:'角色等级 95',exact:true}).click();await bennett.getByRole('button',{name:'保存',exact:true}).click();
   const { character } = (await account()).characters.find(entry => entry.name === '班尼特')!.build!;
-  const expectedHp = (level: number) => Math.round(character.attributes.base.hp * character.progression.curves.hp[level] + character.progression.promotion[6].hp).toLocaleString('zh-CN');
+  const expectedHp = (level: number) => Math.round(character.attributes.base.hp * character.progression.curves.hp[level] + character.progression.promotion[6].hp).toLocaleString('zh-CN', { useGrouping: false });
   await bennett.getByRole('button',{name:'展开面板',exact:true}).click();await expect(bennett.locator('[data-stat-value="hp"]')).toHaveText(expectedHp(95));
   await bennett.getByLabel('角色等级',{exact:true}).click();await bennett.getByRole('button',{name:'提高自定义角色等级',exact:true}).click();await expect(bennett.getByLabel('自定义角色等级',{exact:true})).toHaveValue('100');
   await expect(bennett.locator('[data-stat-value="hp"]')).toHaveText(expectedHp(100));

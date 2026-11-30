@@ -120,7 +120,7 @@ const selected = computed(() => project.value.timeline.find(r => r.id === select
 const selectedResult = computed(() => result.value.points.find(p => p.id === selectedId.value));
 const presentation = computed(() => getDamagePresentation(project.value, selectedId.value));
 const selectedTarget = computed(() => !project.value.objective.damageIds || project.value.objective.damageIds.includes(selectedId.value));
-const num = (value: number | null | undefined) => value === null || value === undefined || !Number.isFinite(value) ? '待确认' : value.toLocaleString('zh-CN', { maximumFractionDigits: 4 });
+const num = (value: number | null | undefined) => value === null || value === undefined || !Number.isFinite(value) ? '待确认' : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });
 const totalDamage = computed(() => result.value.totalValue);
 function damageShare(value: number | null | undefined) {
   return totalDamage.value ? Math.max(0, Math.min(100, (value ?? 0) / totalDamage.value * 100)) : 0;

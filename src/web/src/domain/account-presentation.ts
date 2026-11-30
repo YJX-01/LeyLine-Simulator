@@ -13,7 +13,7 @@ export function loadAccountGameData(): Promise<AccountGameData> {
 export function artifactMainValue(item: AccountArtifact, main?: Build['artifactMain']): number | undefined {
   return item.real ? main?.[item.real.rarity][item.real.mainStat]?.[item.real.level] : item.attack;
 }
-export function formatGameStat(stat: StatKey, value: number | null | undefined, useGrouping = true): string {
+export function formatGameStat(stat: StatKey, value: number | null | undefined, useGrouping = false): string {
   if (value == null || !Number.isFinite(value)) return '—';
   const percent=ratioStat(stat);
   return `${(value*(percent?100:1)).toLocaleString('zh-CN',{useGrouping,minimumFractionDigits:percent?1:0,maximumFractionDigits:percent?1:0})}${percent?'%':''}`;
