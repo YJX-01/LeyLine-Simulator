@@ -7,173 +7,206 @@
   --surface: var(--neutral-surface);
   --fantasy-gold: var(--element-geo-primary);
   color: var(--ink);
-  background: radial-gradient(ellipse at 84% 0, color-mix(in srgb,var(--neutral-canvas) 36.86%,transparent) 0, transparent 45%), var(--surface);
+  background: radial-gradient(ellipse at 84% 0, color-mix(in srgb, var(--neutral-canvas) 36.86%, transparent) 0, transparent 45%), var(--surface);
+  font-size: var(--font-body);
 }
 
-.workspace-design .equipment-slots > div > span { display: flex; justify-content: center; align-items: center; min-height: 48px; }
-.workspace-design .equipment-slots img { display: block; max-width: 100%; object-fit: contain; }
-.workspace-design .sidebar-version .element-emblem { width: 20px; height: 20px; object-fit: contain; opacity: .85; flex-shrink: 0; }
-.workspace-design .library-emblem { float: right; width: 40px; height: 40px; object-fit: contain; margin: 0 12px 12px; }
-.workspace-design .shell-error { color: var(--element-pyro-deep); background: var(--element-pyro-light); padding: 12px; border: 1px solid var(--neutral-line); border-radius: 6px; }
-.workspace-design .shell-record-list { padding: 16px 22px; border-top: 1px solid var(--line); }
-.workspace-design .shell-record-list summary { cursor: pointer; margin-bottom: 12px; color: var(--neutral-muted); }
-.workspace-design .shell-record-row { display: flex; justify-content: space-between; gap: 10px; margin: 7px 0; }
-.workspace-design .shell-record-row > button:first-child { flex: 1; text-align: left; overflow-wrap: anywhere; }
-.workspace-design .shell-effect-group { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
-.workspace-design .shell-effect-editor { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; }
-.workspace-design .shell-effect-editor > label { margin-top: 14px; }
-.workspace-design .shell-tool-links { display: flex; gap: 14px; flex-wrap: wrap; margin: 22px 0; }
-.workspace-design .shell-diagnostics { margin: 22px 30px; }
-.workspace-design .shell-diagnostics li { margin: 12px 0; line-height: 1.7; overflow-wrap: anywhere; }
-.workspace-design .shell-diagnostics code { display: block; font-size:var(--font-body); }
-.workspace-design .formula-box strong { overflow-wrap: anywhere; white-space: normal; font-size:var(--font-body); }
-@media (max-width: 700px) {
-  .workspace-design .shell-diagnostics { margin-inline: 15px; }
-  .workspace-design .design-topbar { height: auto; min-height: 59px; flex-wrap: wrap; padding-block: 10px; }
-  .workspace-design .shell-record-row { flex-wrap: wrap; }
+.workspace-design .library-emblem {
+  float: right;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  margin: 0 12px 12px;
 }
-.workspace-design h1, .workspace-design h2, .workspace-design h3 { color: var(--neutral-ink); }
-.workspace-design h1 { letter-spacing: .05em; }
-.workspace-design a, .workspace-design .text-button { color: var(--element-cryo-deep); }
 
+.workspace-design .shell-error {
+  color: var(--element-pyro-deep);
+  background: var(--element-pyro-light);
+  padding: 12px;
+  border: 1px solid var(--neutral-line);
+  border-radius: 6px;
+}
 
+.workspace-design .shell-record-list {
+  padding: 16px 22px;
+  border-top: 1px solid var(--line);
+}
 
+.workspace-design .shell-record-list summary {
+  cursor: pointer;
+  margin-bottom: 12px;
+  color: var(--neutral-muted);
+}
 
+.workspace-design .shell-record-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 7px 0;
+}
 
+.workspace-design .shell-record-row > button:first-child {
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 
+.workspace-design .shell-diagnostics {
+  margin: 22px 30px;
+}
 
+.workspace-design .shell-diagnostics li {
+  margin: 12px 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
 
+.workspace-design .shell-diagnostics code {
+  display: block;
+  font-size: var(--font-body);
+}
 
-.workspace-design .panel { background: var(--neutral-surface); border-color: var(--neutral-line); box-shadow: 0 3px 12px color-mix(in srgb,var(--neutral-ink) 2.75%,transparent), inset 0 0 0 3px color-mix(in srgb,var(--element-geo-light) 36.86%,transparent); }
-.workspace-design .panel:not(.timeline-main) { position: relative; }
-.workspace-design .panel:not(.timeline-main):not(.library-page)::after { content: ''; position: absolute; right: 7px; top: 7px; width: 25px; height: 25px; transform: rotate(90deg); background: var(--fantasy-gold); mask: url('../../../../assets/ui/ornaments/knot-corner.svg') center / contain no-repeat; opacity: .32; pointer-events: none; }
-.workspace-design .muted, .workspace-design .library-note, .workspace-design .panel-heading p, .workspace-design .page-heading p { color: var(--neutral-muted); }
-.workspace-design .section-eyebrow, .workspace-design .context-label, .workspace-design .save-context { color: var(--neutral-muted); }
-.workspace-design .subtle-tag, .workspace-design .snapshot-tag { color: var(--neutral-muted); background: var(--element-pyro-light); border-color: var(--neutral-line); }
-.workspace-design .preview-badge { color: var(--element-geo-deep); background: var(--element-geo-light); border-color: var(--neutral-line); }
+.workspace-design h1,
+.workspace-design h2,
+.workspace-design h3 {
+  color: var(--neutral-ink);
+}
+
+.workspace-design h1 {
+  letter-spacing: .05em;
+}
+
+.workspace-design a {
+  color: var(--element-cryo-deep);
+}
+
+.workspace-design .panel {
+  background: var(--neutral-surface);
+  border-color: var(--neutral-line);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--neutral-ink) 2.75%, transparent), inset 0 0 0 3px color-mix(in srgb, var(--element-geo-light) 36.86%, transparent);
+}
+
+.workspace-design .panel:not(.timeline-main) {
+  position: relative;
+}
+
+.workspace-design .panel:not(.timeline-main):not(.library-page)::after {
+  content: '';
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 25px;
+  height: 25px;
+  transform: rotate(90deg);
+  background: var(--fantasy-gold);
+  mask: url('../../../../assets/ui/ornaments/knot-corner.svg') center / contain no-repeat;
+  opacity: .32;
+  pointer-events: none;
+}
+
+.workspace-design .section-eyebrow {
+  color: var(--neutral-muted);
+}
 
 /* A dark, quiet navigation rail, with gold only used for orientation and ornament. */
-.workspace-design .design-sidebar { color:var(--muted); background: linear-gradient(165deg, var(--neutral-ink) 0, var(--neutral-ink) 60%, var(--neutral-ink) 100%); border-color: color-mix(in srgb,var(--element-geo-primary) 40.00%,transparent); box-shadow: inset -1px 0 color-mix(in srgb,var(--neutral-raised) 3.14%,transparent); }
-.workspace-design .brand-symbol { color: var(--element-geo-light); background: var(--element-anemo-deep); border: 1px solid var(--element-geo-primary); box-shadow: inset 0 0 0 3px var(--neutral-ink); }
-.workspace-design .brand-symbol span { color:var(--element-geo-deep); }
-.workspace-design .brand-copy strong { color: var(--element-geo-light); letter-spacing: .17em; }
-.workspace-design .brand-copy small { color:var(--muted); }
-.workspace-design .collapse-button { color:var(--element-geo-deep); background: transparent; }
-.workspace-design .collapse-button:not(:disabled):hover { color: var(--element-geo-light); background: color-mix(in srgb,var(--neutral-raised) 3.92%,transparent); border-color: transparent; }
-.workspace-design .account-picker { background: color-mix(in srgb,var(--neutral-ink) 50.20%,transparent); border-color: color-mix(in srgb,var(--element-geo-primary) 30.20%,transparent); box-shadow: inset 0 0 0 3px color-mix(in srgb,var(--neutral-raised) 0.78%,transparent); }
-.workspace-design .account-picker .context-label { color:var(--element-geo-deep); }
-.workspace-design .account-avatar { color:var(--muted); background: var(--neutral-muted); border: 1px solid color-mix(in srgb,var(--element-geo-primary) 50.20%,transparent); }
-.workspace-design .account-picker select { color: var(--element-geo-light); background: transparent; }
-.workspace-design .account-picker select option { color: var(--neutral-ink); background: var(--element-dendro-light); }
-.workspace-design .account-picker > small { color:var(--muted); }
-.workspace-design .nav-group > p { color:var(--element-geo-deep); font-size:var(--font-body); letter-spacing: .08em; }
-.workspace-design .nav-group > button { color:var(--muted); background: transparent; border-color: transparent; }
-.workspace-design .nav-group > button:not(:disabled):hover { color: var(--element-geo-light); background: color-mix(in srgb,var(--neutral-line) 4.31%,transparent); border-color: color-mix(in srgb,var(--element-geo-primary) 25.10%,transparent); }
-.workspace-design .nav-group > button.active { color: var(--element-geo-light); background: linear-gradient(90deg, color-mix(in srgb,var(--element-geo-primary) 18.82%,transparent), color-mix(in srgb,var(--element-geo-primary) 4.31%,transparent)); border-color: color-mix(in srgb,var(--element-geo-primary) 47.84%,transparent); box-shadow: inset 3px 0 var(--element-geo-primary); }
-.workspace-design .nav-group > button.active svg { color:var(--element-geo-deep); }
-.workspace-design .sidebar-bottom { border-color: color-mix(in srgb,var(--element-geo-primary) 25.88%,transparent); }
-.workspace-design .sidebar-bottom > button { color:var(--muted); background: transparent; }
-.workspace-design .sidebar-bottom > button:not(:disabled):hover { color: var(--element-geo-light); background: color-mix(in srgb,var(--neutral-line) 4.31%,transparent); border-color: transparent; }
-.workspace-design .sidebar-version { color:var(--element-cryo-deep); }
-.workspace-design .sidebar-version i { background: var(--element-geo-primary); }
-
-/* Paper surfaces and the approved Celtic vine corner. */
-.workspace-design .design-topbar { background: var(--neutral-canvas); border-color: var(--neutral-line); box-shadow: 0 1px 0 var(--neutral-surface); }
-.workspace-design .breadcrumb-slash { color:var(--element-geo-deep); }
-.workspace-design .page-heading { position: relative; }
-.workspace-design .project-context { background: var(--neutral-canvas); border-color: var(--neutral-line); }
-.workspace-design .mini-avatar, .workspace-design .role-avatar { color: var(--neutral-muted); background: var(--element-anemo-light); border: 1px solid var(--neutral-line); }
-.workspace-design .large-avatar { color: var(--neutral-muted); background: linear-gradient(135deg, var(--element-anemo-light), var(--neutral-line)); border: 1px solid var(--neutral-line); }
-.workspace-design .project-identity small, .workspace-design .compact-stat > span { color: var(--neutral-muted); }
-.workspace-design .context-divider { background: var(--neutral-line); }
-.workspace-design .timeline-toolbar { background: var(--element-pyro-light); border-color: var(--neutral-line); }
-.workspace-design .segmented { background: var(--neutral-line); border-color: var(--neutral-line); }
-.workspace-design .segmented button { color: var(--neutral-muted); }
-.workspace-design .segmented button.selected { color: var(--element-anemo-deep); background: var(--neutral-surface); border-color: var(--element-geo-primary); box-shadow: 0 1px 3px color-mix(in srgb,var(--element-dendro-deep) 8.24%,transparent); }
-.workspace-design .timeline-tools, .workspace-design .ruler > .track-label, .workspace-design .ruler-marks > span, .workspace-design .ruler-marks small, .workspace-design .track-label small { color: var(--neutral-muted); }
-.workspace-design .track-row { border-color: var(--neutral-line); }
-.workspace-design .track-grid { background: repeating-linear-gradient(to right, var(--neutral-line) 0, var(--neutral-line) 1px, transparent 1px, transparent 12.5%); opacity: .62; }
-.workspace-design .track-dot.green { background: var(--neutral-muted); }
-.workspace-design .track-dot.gold { background: var(--element-geo-primary); }
-.workspace-design .track-dot.slate { background: var(--element-cryo-primary); }
-.workspace-design .track-dot.pale { background: var(--element-cryo-primary); }
-.workspace-design .empty-track, .workspace-design .future-track-note { color: var(--neutral-muted); }
-.workspace-design .future-track { background: var(--neutral-canvas); }
-.workspace-design .future-track .track-label strong { color: var(--neutral-muted); }
-.workspace-design .hit-marker { color: var(--element-cryo-deep); }
-.workspace-design .hit-marker:not(:disabled):hover { color: var(--neutral-ink); background: transparent; border-color: transparent; }
-.workspace-design .marker-card { background: var(--element-anemo-light); border-color: var(--neutral-line); }
-.workspace-design .marker-card small { color: var(--neutral-muted); }
-.workspace-design .chosen .marker-card { background: var(--element-anemo-light); border-color: var(--element-cryo-primary); box-shadow: 0 0 0 2px color-mix(in srgb,var(--neutral-line) 56.47%,transparent); }
-.workspace-design .marker-stem { background: var(--element-cryo-primary); }
-.workspace-design .marker-diamond { background: var(--element-anemo-primary); border-color: var(--element-dendro-light); }
-.workspace-design .effect-bar { color: var(--element-geo-deep); background: var(--element-geo-light); border-color: var(--element-geo-primary); }
-.workspace-design .effect-bar small { color: var(--element-pyro-deep); }
-.workspace-design .legend-diamond { background: var(--element-anemo-primary); }
-.workspace-design .legend-bar { background: var(--element-geo-primary); }
-.workspace-design .status-dot, .workspace-design .design-statusbar i { background: var(--element-anemo-primary); }
-.workspace-design .inspector-damage { color: var(--element-anemo-deep); }
-.workspace-design .inspector-damage small, .workspace-design .inspector-fields label, .workspace-design .field-line > span { color: var(--neutral-muted); }
-.workspace-design .inspector-fields, .workspace-design .inspector-section { border-color: var(--neutral-line); }
-.workspace-design .inspector-fields input[type=number] { color: var(--element-anemo-deep); background: var(--neutral-canvas); }
-.workspace-design .field-line strong, .workspace-design .field-line code { color: var(--neutral-muted); }
-.workspace-design .inspector-section h3 { color: var(--neutral-muted); }
-.workspace-design .inspector-section h3 > span { color:var(--element-dendro-deep); }
-.workspace-design .formula-box { color: var(--neutral-muted); background: var(--element-dendro-light); border: 1px solid var(--neutral-line); }
-.workspace-design .formula-box > strong { color: var(--element-cryo-deep); }
-.workspace-design .source-pill { background: var(--element-geo-light); border-color: var(--neutral-line); }
-.workspace-design .source-pill strong { color: var(--element-geo-deep); }
-.workspace-design .source-pill small { color: var(--neutral-muted); }
-.workspace-design .record-inspector summary, .workspace-design .source-path { color: var(--neutral-muted); }
-
-/* Account, inventory, project, analysis and definition views use the same palette. */
-.workspace-design .roster-item { background: transparent; }
-.workspace-design .roster-item.selected { background: var(--element-geo-light); border-color: var(--element-geo-primary); }
-.workspace-design .roster-item small, .workspace-design .role-hero p, .workspace-design .team-role-card p { color: var(--neutral-muted); }
-.workspace-design .chevron { color:var(--element-geo-deep); }
-.workspace-design .detail-tabs { color: var(--neutral-muted); border-color: var(--neutral-line); }
-.workspace-design .detail-tabs > .active { color: var(--element-cryo-deep); border-color: var(--element-geo-primary); }
-.workspace-design .design-callout { color: var(--neutral-muted); background: var(--element-dendro-light); border-color: var(--neutral-line); }
-.workspace-design .design-callout strong { color: var(--neutral-muted); }
-.workspace-design .equipment-heading small, .workspace-design .equipment-slots small { color: var(--neutral-muted); }
-.workspace-design .equipment-slots > div { border-color: var(--neutral-line); background: var(--neutral-surface); }
-.workspace-design .equipment-slots > div > span { color:var(--element-geo-deep); }
-.workspace-design .independent-note { color: var(--neutral-muted); }
-.workspace-design .independent-note > span { color:var(--element-geo-deep); }
-.workspace-design .inventory-toolbar { border-color: var(--neutral-line); }
-.workspace-design .inventory-toolbar label, .workspace-design .inventory-summary { color: var(--neutral-muted); }
-.workspace-design .artifact-card { background: var(--neutral-canvas); border-color: var(--neutral-line); box-shadow: inset 0 0 0 3px color-mix(in srgb,var(--element-geo-light) 23.14%,transparent); }
-.workspace-design .artifact-top { color: var(--neutral-muted); }
-.workspace-design .artifact-top small, .workspace-design .artifact-card > p { color: var(--neutral-muted); }
-.workspace-design .artifact-art { color:var(--element-geo-deep); background: radial-gradient(ellipse, color-mix(in srgb,var(--neutral-line) 50.20%,transparent), transparent 70%); }
-.workspace-design .artifact-card h3 { color: var(--neutral-muted); }
-.workspace-design .artifact-lines > span { background: var(--neutral-line); }
-.workspace-design .artifact-card footer { color: var(--neutral-muted); border-color: var(--neutral-line); }
-.workspace-design .artifact-card footer code { color: var(--neutral-muted); }
-.workspace-design .team-role-card { border-color: var(--neutral-line); }
-.workspace-design .candidate-form label { color: var(--neutral-muted); }
-.workspace-design .candidate-form input, .workspace-design .candidate-form select { background: var(--neutral-surface); }
-.workspace-design .settings-page > p, .workspace-design .settings-grid p { color: var(--neutral-muted); }
-.workspace-design .settings-grid > div { background: var(--element-dendro-light); border-color: var(--neutral-line); }
-.workspace-design .settings-grid h3 { color: var(--neutral-muted); }
-.workspace-design .design-statusbar { color: var(--neutral-muted); }
-.workspace-design .statusbar-separator { color:var(--element-geo-deep); }
-
-
-@media (max-width: 700px) {
-  .workspace-design .mobile-menu { color: var(--element-cryo-deep); }
-  .workspace-design .drawer-shade { background: color-mix(in srgb,var(--neutral-ink) 60.00%,transparent); }
+.workspace-design .design-sidebar {
+  color: var(--muted);
+  background: linear-gradient(165deg, var(--neutral-ink) 0, var(--neutral-ink) 60%, var(--neutral-ink) 100%);
+  border-color: color-mix(in srgb, var(--element-geo-primary) 40.00%, transparent);
+  box-shadow: inset -1px 0 color-mix(in srgb, var(--neutral-raised) 3.14%, transparent);
 }
 
-/* Workspace: readable controls, task context and deliberate focus treatment. */
-.workspace-design { font-size:var(--font-body); }
+.workspace-design .nav-group > p {
+  color: var(--element-geo-deep);
+  font-size: var(--font-body);
+  letter-spacing: .08em;
+}
 
+.workspace-design .nav-group > button {
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  font-size: var(--font-body);
+}
 
-.workspace-design .design-topbar { height:auto; min-height:72px; flex-wrap:wrap; padding-block:12px; gap:12px; }
-.workspace-design .page-heading p { font-size:var(--font-body); line-height:1.8; }
-.workspace-design .nav-group > button { font-size:var(--font-body); }
-.workspace-design .nav-group > p { font-size:var(--font-body); }
-.workspace-design .advanced-workspace { margin:24px 30px; border:1px solid var(--neutral-line); padding:16px; border-radius:8px; }
-.workspace-design .record-inspector { align-self:start; position:sticky; top:16px; }
-.workspace-design .workspace-body { min-width:0; }
-@media(max-width:700px) { .workspace-design .design-topbar { padding-inline:15px; }.workspace-design .advanced-workspace { margin-inline:15px; }.workspace-design .record-inspector { position:static; } }
+.workspace-design .nav-group > button:not(:disabled):hover {
+  color: var(--element-geo-light);
+  background: color-mix(in srgb, var(--neutral-line) 4.31%, transparent);
+  border-color: color-mix(in srgb, var(--element-geo-primary) 25.10%, transparent);
+}
+
+.workspace-design .nav-group > button.active {
+  color: var(--element-geo-light);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--element-geo-primary) 18.82%, transparent), color-mix(in srgb, var(--element-geo-primary) 4.31%, transparent));
+  border-color: color-mix(in srgb, var(--element-geo-primary) 47.84%, transparent);
+  box-shadow: inset 3px 0 var(--element-geo-primary);
+}
+
+.workspace-design .nav-group > button.active svg {
+  color: var(--element-geo-deep);
+}
+
+/* Paper surfaces and the approved Celtic vine corner. */
+.workspace-design .design-topbar {
+  background: var(--neutral-canvas);
+  border-color: var(--neutral-line);
+  box-shadow: 0 1px 0 var(--neutral-surface);
+  height: auto;
+  min-height: 72px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+  gap: 12px;
+}
+
+.workspace-design .candidate-form label {
+  color: var(--neutral-muted);
+}
+
+.workspace-design .candidate-form input,
+.workspace-design .candidate-form select {
+  background: var(--neutral-surface);
+}
+
+.workspace-design .settings-page > p,
+.workspace-design .settings-grid p {
+  color: var(--neutral-muted);
+}
+
+.workspace-design .settings-grid > div {
+  background: var(--element-dendro-light);
+  border-color: var(--neutral-line);
+}
+
+.workspace-design .settings-grid h3 {
+  color: var(--neutral-muted);
+}
+
+.workspace-design .workspace-body {
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .workspace-design .shell-diagnostics {
+    margin-inline: 15px;
+  }
+
+  .workspace-design .design-topbar {
+    height: auto;
+    min-height: 59px;
+    flex-wrap: wrap;
+    padding-block: 10px;
+    padding-inline: 15px;
+  }
+
+  .workspace-design .shell-record-row {
+    flex-wrap: wrap;
+  }
+
+  .workspace-design .mobile-menu {
+    color: var(--element-cryo-deep);
+  }
+
+  .workspace-design .drawer-shade {
+    background: color-mix(in srgb, var(--neutral-ink) 60.00%, transparent);
+  }
+}

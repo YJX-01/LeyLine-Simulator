@@ -1,4 +1,4 @@
-import { definitionKey, parseCalculationJson, type CalculationDiagnostic, type CharacterActionsDefinition, type DefinitionRef, type StructuredCharacterDefinition } from '@leyline/schema';
+import { canonicalJson, definitionKey, parseCalculationJson, type CalculationDiagnostic, type CharacterActionsDefinition, type DefinitionRef, type StructuredCharacterDefinition } from '@leyline/schema';
 import { collectCalculationRoots, compileCharacterActions, type CompiledCharacterActions } from '@leyline/engine';
 
 declare const preparedBrand: unique symbol;
@@ -11,8 +11,6 @@ export interface PreparedActionsImport {
 }
 interface PreparedData { character: string; current: string; actions: CharacterActionsDefinition; disposition: PreparedActionsImport['disposition'] }
 const preparedImports = new WeakMap<PreparedActionsImport, PreparedData>();
-const canonical = (value: unknown): string => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']'
-  : value && typeof value === 'object' ? '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical((value as Record<string, unknown>)[key])).join(',') + '}' : JSON.stringify(value);
 const collections = ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'coverage', 'stateMachines'] as const;
 type ImportResult = { ok: true; prepared: PreparedActionsImport; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
 
@@ -34,22 +32,22 @@ export function prepareActionsImport(text: string, character: StructuredCharacte
   if (previous && !previous.ok) return previous;
   const actions = closedSnapshot(incoming), existing = previous?.ok ? closedSnapshot(previous) : null;
   const conflicts: string[] = [], identity = definitionKey(actions.identity);
-  const identical = existing !== null && canonical(existing) === canonical(actions);
+  const identical = existing !== null && canonicalJson(existing) === canonicalJson(actions);
   if (actions.identity.namespace === 'builtin' && !identical) conflicts.push('外部 builtin 动作只能复用当前相同内容；新动作须使用独立 custom 身份。');
   if (existing && identity === definitionKey(existing.identity) && !identical) conflicts.push('相同动作完整身份对应不同内容，须修改命名空间或标识。');
   if (existing) {
-    const definitions = new Map(collections.flatMap(kind => existing.calculation.bundle[kind].map(definition => [definitionKey(definition.identity), canonical({ kind, definition })] as const)));
+    const definitions = new Map(collections.flatMap(kind => existing.calculation.bundle[kind].map(definition => [definitionKey(definition.identity), canonicalJson({ kind, definition })] as const)));
     for (const kind of collections) for (const definition of actions.calculation.bundle[kind]) {
       const key = definitionKey(definition.identity);
-      if (definitions.has(key) && definitions.get(key) !== canonical({ kind, definition })) conflicts.push('同一计算定义完整身份内容冲突：' + key);
+      if (definitions.has(key) && definitions.get(key) !== canonicalJson({ kind, definition })) conflicts.push('同一计算定义完整身份内容冲突：' + key);
     }
-    const sources = new Map(existing.calculation.bundle.sources.map(source => [source.id, canonical(source)]));
-    for (const source of actions.calculation.bundle.sources) if (sources.has(source.id) && sources.get(source.id) !== canonical(source)) conflicts.push('同一来源身份内容冲突：' + source.id);
+    const sources = new Map(existing.calculation.bundle.sources.map(source => [source.id, canonicalJson(source)]));
+    for (const source of actions.calculation.bundle.sources) if (sources.has(source.id) && sources.get(source.id) !== canonicalJson(source)) conflicts.push('同一来源身份内容冲突：' + source.id);
   }
   const disposition = conflicts.length ? 'conflict' : identical ? 'reuse' : existing ? 'replace' : 'add';
   const prepared = Object.freeze({ identity: Object.freeze({ ...actions.identity }), character: Object.freeze({ ...actions.character }), disposition,
     conflicts: Object.freeze([...new Set(conflicts)]) }) as PreparedActionsImport;
-  preparedImports.set(prepared, { character: canonical(incoming.character), current: canonical(current), actions, disposition });
+  preparedImports.set(prepared, { character: canonicalJson(incoming.character), current: canonicalJson(current), actions, disposition });
   return { ok: true, prepared, diagnostics: [] };
 }
 
@@ -62,7 +60,7 @@ export function preparedActionsSnapshot(prepared: PreparedActionsImport): Charac
 /** Caller applies this owned value only after the existing explicit confirmation. */
 export function applyActionsImport(character: StructuredCharacterDefinition, current: CharacterActionsDefinition | null, prepared: PreparedActionsImport): CharacterActionsDefinition {
   const data = preparedImports.get(prepared);
-  if (!data || canonical(character) !== data.character || canonical(current) !== data.current) throw new Error('角色或动作已变化，请重新准备导入。');
+  if (!data || canonicalJson(character) !== data.character || canonicalJson(current) !== data.current) throw new Error('角色或动作已变化，请重新准备导入。');
   if (data.disposition === 'conflict') throw new Error('动作导入冲突尚未解决，已有内容保持不变。');
   return structuredClone(data.actions);
 }

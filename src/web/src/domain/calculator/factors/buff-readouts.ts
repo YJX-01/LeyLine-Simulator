@@ -1,0 +1,39 @@
+import type { DamageResult } from '@leyline/schema';
+import { buffDisplayName, buffTargetLabel, type CalculatorBuff } from '../../calculator-buffs';
+import { damageNumber, formatPercent } from '../../formula-tree';
+import type { Row } from './types';
+
+function buffRow(source: CalculatorBuff | undefined, modifierId: string, value: number | null, unit?: string): Row | undefined {
+  const modifier = source?.modifiers.find(entry => entry.id === modifierId);
+  if (!source || !modifier) return;
+  const label = buffDisplayName(source);
+  const name = (source.source === label ? label : source.source + ' / ' + label) + ' ' + buffTargetLabel(modifier.target);
+  const target = modifier.target.replace(/^attribute\./, '');
+  const isMultiplier = target.endsWith('baseMultiplier') || target.endsWith('elevationFactor')
+    || target === 'lohenWillGainMultiplier' || target === 'incomingPoiseDamageMultiplier';
+  if (target === 'aimChargeInstant' && value === 1) return [name, '本次免蓄力'];
+  if (target === 'aimChargeTimeReductionPerEnergy' && value != null) return [name, damageNumber(value / 1000) + ' 秒/点'];
+  if (target === 'confirmedSkillCooldownResetMs' && value != null) return [name, damageNumber(value / 1000) + ' 秒（重置后 0 秒）'];
+  if (target === 'confirmedSkillChargesRestored' && value != null) return [name, damageNumber(value) + ' 次'];
+  if (unit === 'milliseconds' && value != null) return [name, damageNumber(value / 1000) + ' 秒'];
+  const formatted = isMultiplier && value != null ? '× ' + damageNumber(value)
+    : unit === 'scalar' && !['actorEndureDelta', 'lohenWillLimit'].includes(target) ? formatPercent(value) : damageNumber(value);
+  return [name, formatted];
+}
+
+export function calculatorBuffReadouts(real: DamageResult | undefined, buffs: readonly CalculatorBuff[]) {
+  const sources = new Map(buffs.map(buff => [buff.id, buff]));
+  const bySource = new Map<string, Row[]>();
+  for (const entry of real?.panel.effectValues ?? []) {
+    const row = buffRow(sources.get(entry.instanceId), entry.modifierId, entry.value, entry.unit);
+    if (!row) continue;
+    const rows = bySource.get(entry.instanceId);
+    if (rows) rows.push(row);
+    else bySource.set(entry.instanceId, [row]);
+  }
+  return bySource;
+}
+
+export function calculatorBuffValues(real: DamageResult, buffs: readonly CalculatorBuff[]): Row[] {
+  return [...calculatorBuffReadouts(real, buffs).values()].flat();
+}

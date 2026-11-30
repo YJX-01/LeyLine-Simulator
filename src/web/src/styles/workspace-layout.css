@@ -80,25 +80,7 @@
 .axis-page .shell-record-row { flex-wrap:nowrap; }
 .axis-page .shell-record-row > button:first-child { min-width:0; justify-content:flex-start; }
 .shell-record-row > button > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.analysis-summary,.analysis-results { display:grid; gap:12px; }
-.analysis-summary h2,.analysis-results h2,.axis-page .shell-diagnostics h2 { font-size:var(--font-control); }
-.analysis-summary .axis-totals { padding-top:12px; border-top:1px solid var(--line); }
-.analysis-list { display:grid; gap:8px; padding:0; margin:0; list-style:none; }
-.analysis-row {
-  display:grid; grid-template-columns:40px minmax(0,1fr); align-items:stretch;
-  border:1px solid var(--line); border-radius:var(--control-radius); background:var(--surface);
-}
-.analysis-row > .analysis-target { display:grid; place-items:center; cursor:pointer; }
-.workspace-design .analysis-point {
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto auto; gap:12px; align-items:center;
-  min-width:0; padding:8px 12px 8px 4px; border:0; background:none; text-align:left;
-}
-.analysis-point-name,.analysis-point > strong { overflow-wrap:anywhere; }
-.analysis-point-name { font-size:var(--font-control); font-weight:700; }
-.analysis-point-name small { display:block; color:var(--muted); font-weight:400; }
-.analysis-point > strong { color:var(--element-anemo-deep); text-align:right; font-variant-numeric:tabular-nums; }
-.analysis-track { height:8px; border-radius:4px; background:var(--element-anemo-light); overflow:hidden; }
-.analysis-track > i { display:block; height:100%; border-radius:inherit; background:var(--element-anemo-primary); }
+.axis-page .shell-diagnostics h2 { font-size:var(--font-control); }
 .axis-page .shell-diagnostics { margin:0; }
 .axis-technical { min-width:0; color:var(--muted); }
 .axis-technical > pre { max-height:280px; overflow:auto; padding:12px; border-radius:var(--control-radius); background:var(--surface-raised); }
@@ -108,8 +90,4 @@
 }
 @media(max-width:600px) {
   .axis-summary > .axis-totals { flex-basis:100%; }
-  .analysis-summary .axis-totals { column-gap:10px; }
-  .analysis-summary .axis-totals > div { flex-basis:84px; }
-  .workspace-design .analysis-point { grid-template-columns:minmax(0,1fr) minmax(64px,auto) auto; gap:6px 8px; }
-  .analysis-track { grid-column:1/-1; grid-row:2; }
 }

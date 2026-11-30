@@ -1,5 +1,5 @@
 import { APP_VERSION } from '@leyline/schema/version';
-import { calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, calculationRuntimeFeatures, calculationTemplateIds, definitionKey, inspectCalculationStructure, sameValueType, valueTypeAssignable,
+import { calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, calculationRuntimeFeatures, calculationTemplateIds, canonicalJson, definitionKey, inspectCalculationStructure, sameValueType, valueTypeAssignable,
   type AggregateDefinition, type AttributeDefinition, type EffectDefinition, type SourceRecord, type CalculationBundle, type CalculationCoverageRecord, type CalculationDiagnostic, type CalculationDiagnosticCode, type DefinitionRef, type FormulaDefinition, type StateMachineDefinition, type StateValueSource, type TableDefinition, type ValueType } from '@leyline/schema';
 import { validateBinding, validateBoundFormula } from './binding-validation';
 import { formulaNodeReferences, type FormulaGraph, type FormulaNode } from './formula-ir';
@@ -34,13 +34,6 @@ export function compiledData(program: CompiledCalculation): CompiledData | undef
 export type CompileResult = { ok: true; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] }
   | { ok: false; diagnostics: CalculationDiagnostic[] };
 
-/** Canonical identity comparison ignores object member order, preserving array order and numeric values. */
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
-  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical((value as Record<string, unknown>)[key])).join(',') + '}';
-  return JSON.stringify(value);
-}
-
 /** Coalesce shared snapshots before applying the document budget. Conflicts stay visible to the compiler. */
 export function deduplicateCalculationBundle(bundle: CalculationBundle): CalculationBundle {
   const result = {...bundle};
@@ -49,7 +42,7 @@ export function deduplicateCalculationBundle(bundle: CalculationBundle): Calcula
     const definitions = bundle[field].filter(definition => {
       const key = 'identity' in definition ? definitionKey(definition.identity) : definition.id;
       const previous = seen.get(key);
-      if (previous) return previous !== definition && canonical(previous) !== canonical(definition);
+      if (previous) return previous !== definition && canonicalJson(previous) !== canonicalJson(definition);
       seen.set(key, definition);
       return true;
     });
@@ -104,13 +97,13 @@ export function compileCalculation(input: unknown): CompileResult {
   const sources = new Map<string, string>();
   const identities = new Map<string, { kind: string; content: string }>();
   const addIdentity = (reference: DefinitionRef, definition: unknown, kind: string, pointer: string) => {
-    const key = definitionKey(reference), content = canonical(definition), existing = identities.get(key);
+    const key = definitionKey(reference), content = canonicalJson(definition), existing = identities.get(key);
     if (existing && (existing.kind !== kind || existing.content !== content)) report('conflicting-definition', pointer, '相同完整身份对应不同定义。');
     if (!existing) identities.set(key, { kind, content });
     return key;
   };
   for (const [index, source] of bundle.sources.entries()) {
-    const content = canonical(source), previous = sources.get(source.id);
+    const content = canonicalJson(source), previous = sources.get(source.id);
     if (previous !== undefined && previous !== content) report('conflicting-definition', `/sources/${index}`, '同一来源标识的内容冲突。');
     sources.set(source.id, content);
   }
@@ -328,7 +321,7 @@ export function compileCalculation(input: unknown): CompileResult {
     if (effect.stacking.policy === 'max' && type?.kind !== 'quantity') report('unit-mismatch', pointer + '/stacking', '最大值叠加要求数量。');
     for (const family of effect.appliesTo.families ?? []) if (!data.damageFamilies.includes(family)) report('missing-dependency', pointer + '/appliesTo/families', '效果引用了未声明的伤害族：' + family);
     const groupKey = JSON.stringify([effect.stacking.group, effect.stacking.scope, effect.target]);
-    const policy = canonical({ ...effect.stacking, group: undefined });
+    const policy = canonicalJson({ ...effect.stacking, group: undefined });
     if (groups.has(groupKey) && groups.get(groupKey) !== policy) report('conflicting-definition', pointer + '/stacking', '同一效果组的叠加策略冲突。');
     groups.set(groupKey, policy);
   }

@@ -4,7 +4,7 @@ import { buildSetCounts, findBuildHit, hitEventFactIssues, sceneSelectionsSchema
 import { evaluateCombatBindings } from './context';
 import { grantedBuildEffects, grantedGleamEffects, grantedResonances, suppliesMoonsign, type Grant } from './grants';
 import { APP_VERSION } from '@leyline/schema/version';
-import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
+import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
   talentInputIssues, createTalentRankReader, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
   type DamageOccurrence, type DefinitionRef, type InventoryAllocation, type PanelStaticBreakdown, type StructuredBuild, type StructuredDamageEvaluation, type Value, type ValueType } from '@leyline/schema';
 import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation, type CompiledData } from './compile';
@@ -20,8 +20,6 @@ interface TeamData { builds: Map<string, StructuredBuild>; actors: CombatActor[]
 const teams = new WeakMap<PreparedStructuredTeam, TeamData>();
 type PreparedTeamResult = { ok: true; team: PreparedStructuredTeam; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
 const reference = (entity: { namespace: string; id: string }): DefinitionRef => ({ namespace: entity.namespace, id: entity.id });
-const canonical = (value: unknown): string => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']'
-  : value && typeof value === 'object' ? '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical((value as Record<string, unknown>)[key])).join(',') + '}' : JSON.stringify(value);
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
 const derived = (value: Value, sourceRefs: string[]): CalculationFact => ({ value, provenance: 'derived', sourceRefs });
 const maxLevels = [20, 40, 50, 60, 70, 80, 90], minLevels = [1, 20, 40, 50, 60, 70, 80], maxTalents = [1, 1, 2, 4, 6, 8, 10];
@@ -98,7 +96,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     appendBundle(dependencies.data);
   }
   const append = (entity: StructuredBuild['character'] | NonNullable<StructuredBuild['weapon']> | StructuredBuild['sets'][number]) => {
-    const key = definitionKey(reference(entity)), content = canonical(entity);
+    const key = definitionKey(reference(entity)), content = canonicalJson(entity);
     if (identities.has(key)) { if (identities.get(key) !== content) report('conflicting-definition', '/build', '相同实体身份的快照内容冲突。'); return; }
     identities.set(key, content);
     appendBundle(entity.calculation.bundle);
@@ -195,7 +193,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   const owner = data.actors.find(actor => data.builds.has(actor.id));
   const selectedScenes = new Map<string, string>();
   for (const { definition: { dependencies, ...definition } } of data.scenes) {
-    const prior = selectedScenes.get(definition.id), normalized = canonical(definition);
+    const prior = selectedScenes.get(definition.id), normalized = canonicalJson(definition);
     if (prior && prior !== normalized) report('conflicting-definition', '/sceneEffects', '同一场景定义有相互冲突的版本。');
     if (!owner) continue;
     if (dependencies) {
@@ -229,7 +227,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'coverage', 'stateMachines'] as const) {
     const seen = new Set<string>();
     (merged[key] as unknown[]) = merged[key].filter(definition => {
-      const content = canonical(definition);
+      const content = canonicalJson(definition);
       if (seen.has(content)) return false; seen.add(content); return true;
     });
   }
