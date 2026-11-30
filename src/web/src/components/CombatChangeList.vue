@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CombatChange, Project } from '@leyline/schema';
-import { buffFactNames } from '../domain/calculator/buffs';
+import { buffFactNames } from '../domain/calculator/buffs/labels';
 import { healName, realElementLabel } from '../domain/shared/workbench-labels';
 const props = defineProps<{ changes?: CombatChange[]; team: Project['candidate']['actors'] }>();
 const member = (id: string) => props.team.find(m => m.id === id);

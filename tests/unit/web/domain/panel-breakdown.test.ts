@@ -21,7 +21,7 @@ import {
   prepareCalculatorEvaluationProject,
 } from '../../../../src/web/src/domain/calculator/damage-calculator';
 import type { FormulaNode } from '../../../../src/web/src/domain/shared/formula-tree';
-import { buildStatBreakdown } from '../../../../src/web/src/domain/calculator/panel-breakdown';
+import { buildStatBreakdown } from '../../../../src/web/src/domain/calculator/panel';
 import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 function findNode(root: FormulaNode, id: string): FormulaNode | undefined {

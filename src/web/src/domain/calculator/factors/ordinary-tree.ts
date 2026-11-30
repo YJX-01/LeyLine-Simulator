@@ -1,6 +1,6 @@
 import { definitionKey, type Build, type CalculationTraceNode, type DamageResult, type EvaluatedValue, type StatKey } from '@leyline/schema';
 import type { FormulaNode } from '../../shared/formula-tree';
-import { buildStatBreakdown, collectDirectEffects, effectNodesToFormulaNodes, traceNumeric } from '../panel-breakdown';
+import { buildStatBreakdown, collectDirectEffects, effectNodesToFormulaNodes, traceNumeric } from '../panel';
 import { buildAuthorityNode, buildCritNode, buildDefenseNode, buildMasteryFractionNode, buildResistanceNode, buildScalingChildren } from './common-nodes';
 import { numeric, reactionNames, type TraceDependencies, type TreeContext } from './types';
 

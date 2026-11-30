@@ -1,6 +1,6 @@
 import type { Build, CalculationTraceNode, DamageResult, StatKey } from '@leyline/schema';
 import { formatCompactValue, formatPercent, type FormulaNode } from '../../shared/formula-tree';
-import { buildStatBreakdown, collectDirectEffects, effectNodesToFormulaNodes, extractEffectFormulaChildren, traceNumeric } from '../panel-breakdown';
+import { buildStatBreakdown, collectDirectEffects, effectNodesToFormulaNodes, extractEffectFormulaChildren, traceNumeric } from '../panel';
 import { realElementLabel, realStatLabel } from '../../shared/workbench-labels';
 import { findAttributeInBranch, findScalingTermsFromTrace, traceReader, type TraceDependencies, type TreeContext } from './types';
 

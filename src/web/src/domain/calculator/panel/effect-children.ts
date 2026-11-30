@@ -1,0 +1,242 @@
+import { definitionKey, type AttributePanel, type Build, type CalculationTraceNode, type StatKey } from '@leyline/schema';
+import { accountStatLabels } from '../../account/account-real';
+import { formatFormulaValue, type FormulaFormat, type FormulaNode } from '../../shared/formula-tree';
+import type { CalculatorBuff } from '../buffs';
+import { traceNodeStatLabel, traceNumeric } from './effect-meta';
+import type { StatBreakdownResolver } from './types';
+
+export interface ExtractEffectFormulaChildrenOptions {
+  format?: FormulaFormat;
+  panel?: AttributePanel;
+  build?: Build;
+  buffs?: readonly CalculatorBuff[];
+  buildsByActorId?: ReadonlyMap<string, Build>;
+  visitedStats?: ReadonlySet<string>;
+  resolveStatBreakdown?: StatBreakdownResolver;
+}
+
+/** Decompose common buff formula templates into inspectable child expression nodes and cap badges. */
+export function extractEffectFormulaChildrenWithBreakdown(
+  effectNode: CalculationTraceNode,
+  traceById: ReadonlyMap<string, CalculationTraceNode>,
+  options: ExtractEffectFormulaChildrenOptions = {},
+): { children: FormulaNode[]; badge?: string } {
+  const rootDep = effectNode.dependencies[0] ? traceById.get(effectNode.dependencies[0]) : undefined;
+  if (!rootDep) return { children: [] };
+  const targetDefKey = definitionKey(rootDep.definition);
+  if (targetDefKey === definitionKey(effectNode.definition)) return { children: [] };
+
+  const subgraph: CalculationTraceNode[] = [];
+  const seen = new Set<string>();
+  const stack = [rootDep.id];
+  while (stack.length) {
+    const id = stack.pop()!;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const current = traceById.get(id);
+    if (!current || definitionKey(current.definition) !== targetDefKey) continue;
+    subgraph.push(current);
+    for (const depId of current.dependencies) stack.push(depId);
+  }
+  const byNodeId = new Map<string, CalculationTraceNode>();
+  for (const item of subgraph) if (!byNodeId.has(item.nodeId)) byNodeId.set(item.nodeId, item);
+
+  const outputFormat = options.format ?? (rootDep.value?.kind === 'quantity' && rootDep.value.unit === 'scalar' ? 'percent' : 'number');
+  const visitedStats = options.visitedStats ?? new Set<string>();
+  const resolveStatBreakdown = options.resolveStatBreakdown;
+
+  const makeBasisNode = (readNode: CalculationTraceNode | undefined, idSuffix: string): FormulaNode | undefined => {
+    if (!readNode) return undefined;
+    const val = traceNumeric(readNode);
+    const depAttr = readNode.dependencies.map(id => traceById.get(id)).find(n => n?.kind === 'attribute');
+    const label = traceNodeStatLabel(depAttr ?? readNode, traceById);
+    const rawKey = depAttr?.nodeId.replace(/^attribute\./, '');
+    const whiteMap: Record<string, 'hp' | 'attack' | 'defense'> = { whiteHp: 'hp', whiteAttack: 'attack', whiteDefense: 'defense' };
+    if (resolveStatBreakdown && depAttr && rawKey && whiteMap[rawKey] && !visitedStats.has(rawKey) && (options.build || options.panel?.staticBreakdown)) {
+      const nextVisited = new Set(visitedStats);
+      nextVisited.add(rawKey);
+      const statTree = resolveStatBreakdown({
+        stat: whiteMap[rawKey],
+        panel: options.panel,
+        build: options.build,
+        buffs: options.buffs,
+        buildsByActorId: options.buildsByActorId,
+        hitTrace: [...traceById.values()],
+        hitTraceId: depAttr.id,
+        totalOverride: val,
+        visitedStats: nextVisited,
+      });
+      const whiteNode = statTree.children?.find(c => c.id.endsWith(':white'))
+        ?? statTree.children?.[0]?.children?.find(c => c.id.endsWith(':white'));
+      if (whiteNode) return { ...whiteNode, id: `${effectNode.id}:${idSuffix}`, label };
+    }
+    const statKey = rawKey && Object.hasOwn(accountStatLabels, rawKey) ? rawKey as StatKey : undefined;
+    const canDrillStat = Boolean(
+      resolveStatBreakdown
+      && statKey
+      && !visitedStats.has(statKey)
+      && (options.build || options.panel?.staticBreakdown),
+    );
+    if (canDrillStat && resolveStatBreakdown && depAttr && statKey) {
+      const nextVisited = new Set(visitedStats);
+      nextVisited.add(statKey);
+      const breakdown = resolveStatBreakdown({
+        stat: statKey,
+        panel: options.panel,
+        build: options.build,
+        buffs: options.buffs,
+        buildsByActorId: options.buildsByActorId,
+        hitTrace: [...traceById.values()],
+        hitTraceId: depAttr.id,
+        totalOverride: val,
+        visitedStats: nextVisited,
+      });
+      return {
+        ...breakdown,
+        id: `${effectNode.id}:${idSuffix}`,
+        label,
+      };
+    }
+    return {
+      id: `${effectNode.id}:${idSuffix}`,
+      label,
+      kind: 'leaf',
+      value: val,
+      format: readNode.value?.kind === 'quantity' && readNode.value.unit === 'scalar' ? 'percent' : 'number',
+    };
+  };
+
+  // Detect stat-product: basis * rate
+  if (byNodeId.has('basis') && byNodeId.has('rate') && byNodeId.has('$product')) {
+    const basisNode = makeBasisNode(byNodeId.get('basis'), 'basis');
+    const rateNode = byNodeId.get('rate');
+    const rateVal = traceNumeric(rateNode);
+    if (basisNode && rateVal != null) {
+      const rateFormat: FormulaFormat = rateNode?.value?.kind === 'quantity' && rateNode.value.unit === 'scalar' ? 'percent' : 'number';
+      return {
+        children: [
+          basisNode,
+          { id: `${effectNode.id}:rate`, label: '转化倍率', kind: 'leaf', value: rateVal, format: rateFormat, operator: '×' },
+        ],
+      };
+    }
+  }
+
+  // Detect linear-bonus / bounded-stat-bonus: input excess * rate + offset (capped)
+  if (byNodeId.has('$rate') || byNodeId.has('$rate0')) {
+    const inputNode = byNodeId.get('basis') ?? byNodeId.get('input') ?? subgraph.find(n => n.kind === 'read' && n.nodeId !== 'cap' && n.nodeId !== 'rate');
+    const thresholdVal = traceNumeric(byNodeId.get('$threshold'));
+    const rateVal = traceNumeric(byNodeId.get('$rate') ?? byNodeId.get('$rate0'));
+    const offsetVal = traceNumeric(byNodeId.get('$offset'));
+    const capVal = traceNumeric(byNodeId.get('$cap') ?? byNodeId.get('$cap0') ?? byNodeId.get('$dynamicCap'));
+    const scaledVal = traceNumeric(byNodeId.get('$scaled') ?? byNodeId.get('$uncapped0'));
+    const basisNode = makeBasisNode(inputNode, 'input');
+    const hasThreshold = thresholdVal != null && thresholdVal !== 0;
+    const needsParens = Boolean(basisNode && hasThreshold && rateVal != null);
+    const children: FormulaNode[] = [];
+    if (offsetVal != null && offsetVal !== 0 && outputFormat === 'multiplier') {
+      children.push({ id: `${effectNode.id}:offset`, label: '基础', kind: 'leaf', value: offsetVal, format: 'number' });
+    }
+    if (basisNode) {
+      children.push({
+        ...basisNode,
+        ...(children.length > 0 ? { operator: '+' as const } : {}),
+        ...(needsParens ? { openParen: true } : {}),
+      });
+    }
+    if (hasThreshold) {
+      children.push({
+        id: `${effectNode.id}:threshold`,
+        label: '起算阈值',
+        kind: 'leaf',
+        value: thresholdVal,
+        format: basisNode?.format ?? 'number',
+        operator: '−',
+        ...(needsParens ? { closeParen: true } : {}),
+      });
+    }
+    if (rateVal != null) {
+      const isScalarRatio = outputFormat === 'percent' || outputFormat === 'multiplier';
+      const isPerHundred = rateVal > 0 && rateVal < 0.01 && isScalarRatio;
+      children.push({
+        id: `${effectNode.id}:rate`,
+        label: isPerHundred ? '每点转化比例' : '系数',
+        kind: 'leaf',
+        value: rateVal,
+        format: isScalarRatio ? 'percent' : 'number',
+        operator: '×',
+      });
+    }
+    if (offsetVal != null && offsetVal !== 0 && outputFormat !== 'multiplier') {
+      children.push({ id: `${effectNode.id}:offset`, label: '基础保底', kind: 'leaf', value: offsetVal, format: outputFormat, operator: '+' });
+    }
+    const capped = capVal != null && scaledVal != null && (scaledVal + (offsetVal ?? 0)) > capVal + 1e-9;
+    const badge = capped ? `已达上限 ${formatFormulaValue(capVal, outputFormat)}` : capVal != null ? `上限 ${formatFormulaValue(capVal, outputFormat)}` : undefined;
+    if (children.length) {
+      return {
+        children,
+        badge,
+      };
+    }
+  }
+
+  // Detect capped-conversion: max(0, basis - threshold) / per * rate, capped
+  if (byNodeId.has('$units') && byNodeId.has('$divisor')) {
+    const basisNode = makeBasisNode(byNodeId.get('basis'), 'basis');
+    const thresholdVal = traceNumeric(byNodeId.get('$threshold'));
+    const divisorVal = traceNumeric(byNodeId.get('$divisor'));
+    const rateVal = traceNumeric(byNodeId.get('rate'));
+    const capVal = traceNumeric(byNodeId.get('cap'));
+    const scaledVal = traceNumeric(byNodeId.get('$scaled'));
+    const hasThreshold = thresholdVal != null && thresholdVal !== 0;
+    const needsParens = Boolean(basisNode && hasThreshold && ((divisorVal != null && divisorVal !== 1) || rateVal != null));
+    const children: FormulaNode[] = [];
+    if (basisNode) children.push({ ...basisNode, ...(needsParens ? { openParen: true } : {}) });
+    if (hasThreshold) {
+      children.push({
+        id: `${effectNode.id}:threshold`,
+        label: '起算阈值',
+        kind: 'leaf',
+        value: thresholdVal,
+        format: basisNode?.format ?? 'number',
+        operator: '−',
+        ...(needsParens ? { closeParen: true } : {}),
+      });
+    }
+    if (divisorVal != null && divisorVal !== 1) {
+      children.push({ id: `${effectNode.id}:divisor`, label: '计入步长', kind: 'leaf', value: divisorVal, format: basisNode?.format ?? 'number', operator: '/' });
+    }
+    if (rateVal != null) {
+      children.push({ id: `${effectNode.id}:rate`, label: '每档增益', kind: 'leaf', value: rateVal, format: outputFormat, operator: '×' });
+    }
+    const capped = capVal != null && scaledVal != null && scaledVal > capVal + 1e-9;
+    return {
+      children,
+      badge: capped ? `已达上限 ${formatFormulaValue(capVal, outputFormat)}` : capVal != null ? `上限 ${formatFormulaValue(capVal, outputFormat)}` : undefined,
+    };
+  }
+
+  // Detect attribute-conversion: attribute * rate (+ optional conditional)
+  if (byNodeId.has('attribute') && byNodeId.has('rate') && byNodeId.has('$base')) {
+    const basisNode = makeBasisNode(byNodeId.get('attribute'), 'attribute');
+    const rateVal = traceNumeric(byNodeId.get('rate'));
+    const bonusVal = traceNumeric(byNodeId.get('$bonus'));
+    const children: FormulaNode[] = [];
+    if (basisNode) children.push(basisNode);
+    if (rateVal != null) children.push({ id: `${effectNode.id}:rate`, label: '转化倍率', kind: 'leaf', value: rateVal, format: 'percent', operator: '×' });
+    if (bonusVal != null && bonusVal !== 0) children.push({ id: `${effectNode.id}:conditional`, label: '额外转化加成', kind: 'leaf', value: bonusVal, format: outputFormat, operator: '+' });
+    return { children };
+  }
+
+  // Detect count-coefficient lookup
+  if (byNodeId.has('$coefficient') && byNodeId.has('count')) {
+    const countNode = byNodeId.get('count')!;
+    const countVal = traceNumeric(countNode);
+    const label = traceNodeStatLabel(countNode, traceById);
+    return {
+      children: [{ id: `${effectNode.id}:count`, label, kind: 'leaf', value: countVal, format: 'integer' }],
+    };
+  }
+
+  return { children: [] };
+}

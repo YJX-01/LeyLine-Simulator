@@ -5,7 +5,7 @@ import { accountStatLabels } from '../domain/account/account-real';
 import { formatGameStat } from '../domain/account/account-presentation';
 import type { CalculatorBuff } from '../domain/calculator/buffs';
 import type { FormulaNode } from '../domain/shared/formula-tree';
-import { buildStatBreakdown } from '../domain/calculator/panel-breakdown';
+import { buildStatBreakdown } from '../domain/calculator/panel';
 import FormulaDrilldown from './FormulaDrilldown.vue';
 import GameIcon from './GameIcon.vue';
 

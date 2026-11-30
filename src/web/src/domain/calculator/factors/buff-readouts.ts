@@ -1,5 +1,6 @@
 import type { DamageResult } from '@leyline/schema';
-import { buffDisplayName, buffTargetLabel, type CalculatorBuff } from '../buffs';
+import { buffDisplayName, buffTargetLabel } from '../buffs/labels';
+import type { CalculatorBuff } from '../buffs/types';
 import { damageNumber, formatPercent } from '../../shared/formula-tree';
 import type { Row } from './types';
 

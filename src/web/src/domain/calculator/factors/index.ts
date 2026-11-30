@@ -1,6 +1,6 @@
 import { definitionKey, type Build, type CalculationTraceNode } from '@leyline/schema';
 import type { FormulaNode } from '../../shared/formula-tree';
-import { traceNumeric } from '../panel-breakdown';
+import { traceNumeric } from '../panel';
 import { damageFamilyLabel } from '../../shared/workbench-labels';
 import { buildResistanceNode, buildScalingChildren } from './common-nodes';
 import { buildOrdinaryTree } from './ordinary-tree';

@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { stellarSwirlCoefficients } from '@leyline/game-data';
 import { subjectFacts, talentInputMaximum, transformativeElements, type CharacterDefinition, type DamageRequest, type PartyInfusionElement, type ProjectReaction, type Talent, type findBuildHit } from '@leyline/schema';
 import { absorbedElements } from '@leyline/schema/hit-bindings';
-import { buffFactNames } from '../domain/calculator/buffs';
+import { buffFactNames } from '../domain/calculator/buffs/labels';
 import type { CalculatorPersonalInfusionSpec, CalculatorRadianceSpec } from '../domain/calculator/conditions';
 import { reactionNames } from '../domain/calculator/factors';
 import { inputNames, radianceLabels, stellarStages } from '../domain/calculator/presentation';
