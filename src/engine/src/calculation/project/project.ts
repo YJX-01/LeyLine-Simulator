@@ -5,17 +5,17 @@ import { APP_VERSION, subjectFacts, findBuildHit, buildSchema, combatConditionsS
   type AttributePanel, type Build, type CalculationBinding, type CalculationFact, type CalculationIssue, type CombatConditions,
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
-import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility, type PreparedStructuredTeam } from './build-context';
-import { evaluateCombatBindings, type BoundAttributeReader } from './context';
-import { compiledData } from './compile';
-import { applyEquipmentStacks, buffEndMs, collectEffectInstances } from './effects';
-import { damageBreakdown, lastTrace } from './damage-view';
+import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility, type PreparedStructuredTeam } from '../build/build-context';
+import { evaluateCombatBindings, type BoundAttributeReader } from '../runtime/context';
+import { compiledData } from '../core/compile';
+import { applyEquipmentStacks, buffEndMs, collectEffectInstances } from '../runtime/effects';
+import { damageBreakdown, lastTrace } from '../runtime/damage-view';
 import { compileCharacterActions } from './actions';
 import { evaluateStateMachine } from './state-machine';
 import { reactionOccurrence } from './project-reaction';
 import { evaluateSceneHit } from './project-scene-hit';
 import { castWindowStates } from './cast-windows';
-import { resolveCombatHitElement } from './party-infusion';
+import { resolveCombatHitElement } from '../runtime/party-infusion';
 
 type RecordEntry = Project['timeline'][number];
 type World = Pick<Project, 'candidate' | 'timeline' | 'combatStates' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;

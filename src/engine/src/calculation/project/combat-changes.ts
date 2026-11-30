@@ -1,12 +1,12 @@
 import { passiveEnergyClock } from './passive-energy';
 import { definitionKey, findBuildHit, subjectFacts, talentParameterAt, type CalculationBinding, type CalculationFact, type CombatChange, type CombatFrame, type Project } from '@leyline/schema';
-import { actorIsOnField, grantedSceneEffects } from './build-context';
-import { evaluateCombatBindings } from './context';
-import { grantedBuildEffects, grantedDamageChanges, grantedPeriodicEnergy, grantedResonances } from './grants';
+import { actorIsOnField, grantedSceneEffects } from '../build/build-context';
+import { evaluateCombatBindings } from '../runtime/context';
+import { grantedBuildEffects, grantedDamageChanges, grantedPeriodicEnergy, grantedResonances } from '../runtime/grants';
 import { applyCastWindows, evaluateProjectStates, prepareProjectRuntime, updateHitOccurrences, type ProjectRuntime } from './project';
 import { scheduleCastExits } from './cast-windows';
-import { compiledData } from './compile';
-import { calculationEffectInstanceId, collectEffectInstances, type EffectInstance } from './effects';
+import { compiledData } from '../core/compile';
+import { calculationEffectInstanceId, collectEffectInstances, type EffectInstance } from '../runtime/effects';
 
 type Entry = Project['timeline'][number];
 const number = (fact?: CalculationFact) => fact?.value?.kind === 'quantity' ? fact.value.value : undefined;

@@ -1,6 +1,6 @@
 import { definitionKey, characterHitRef, hitBelongsToCharacter, findBuildHit, putHitFact, subjectFacts, talentParameterAt, type Diagnostic, type Project } from '@leyline/schema';
 import { authoredHitEntries } from '@leyline/schema/hit-bindings';
-import { actorIsOnField } from './build-context';
+import { actorIsOnField } from '../build/build-context';
 import { prepareProjectRuntime, recordedAttackApplies } from './project';
 import { resolveCombatChanges } from './combat-changes';
 

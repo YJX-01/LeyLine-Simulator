@@ -8,7 +8,7 @@ import LibraryCornerOrnaments from '../components/LibraryCornerOrnaments.vue';
 import LibraryNavIcon from '../components/LibraryNavIcon.vue';
 import LibraryPageSettings from '../components/LibraryPageSettings.vue';
 import WorkbenchDialog from '../components/WorkbenchDialog.vue';
-import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/artifact-reference-navigation';
+import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
 import type { ArtifactReferenceTarget } from '../domain/artifact-references';
 import { defaultEnemy, removeTimelineRecord, setDamageSelected } from '../domain/axis-input';
 import { downloadJsonText } from '../domain/download';

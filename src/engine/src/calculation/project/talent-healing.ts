@@ -1,7 +1,7 @@
 import { definitionKey, healingGrant, subjectFacts, talentParameterAt, type CalculationFact, type CombatChange, type Project } from '@leyline/schema';
 import { expression } from '@leyline/schema/buffs';
-import { actorIsOnField } from './build-context';
-import { evaluateCombatBindings } from './context';
+import { actorIsOnField } from '../build/build-context';
+import { evaluateCombatBindings } from '../runtime/context';
 import { projectCombatEvents } from './combat-changes';
 import { prepareProjectRuntime, readRuntimePanel, type ProjectRuntime } from './project';
 

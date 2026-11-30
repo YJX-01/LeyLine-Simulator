@@ -1,15 +1,14 @@
-import { resolveSummons } from '../calculation/summons';
-import { resolveTriggeredHits } from '../calculation/coordinated-hits';
-import { expandCastExits, resolveCombatChanges } from '../calculation/combat-changes';
-import { accumulateHealingHits } from '../calculation/accumulated-hits';
-import { resolveTalentHealing } from '../calculation/talent-healing';
+import { resolveSummons } from '../calculation/project/summons';
+import { resolveTriggeredHits } from '../calculation/project/coordinated-hits';
+import { expandCastExits, resolveCombatChanges } from '../calculation/project/combat-changes';
+import { accumulateHealingHits } from '../calculation/project/accumulated-hits';
+import { resolveTalentHealing } from '../calculation/project/talent-healing';
 import { findCharacterHit, preservedTimelineFields, subjectFacts } from '@leyline/schema';
 import { statKeys, reactionBonusKeys, createTalentRankReader, talentParameterAt, type Project, type Diagnostic, type QuantityUnit, type StatKey, type ReactionBonusKey, type HitDamageKey } from '@leyline/schema';
-import { resolveStaticBuild } from '../attributes/build';
 import { percentStat, relevantPanelIssues, statUnit } from '../attributes/stat-dependencies';
 import type { DamagePoint, EvaluationResult, EffectInstance, AttributeRead } from '@leyline/schema';
 import { createCombatStateReader } from '../timeline/combat-state';
-import { prepareProjectRuntime, readRuntimePanel, evaluateRuntimeHit, runtimeEffectViews, evaluateProjectStates, updateHitOccurrences } from '../calculation/project';
+import { readBuildPanel as resolveStaticBuild, prepareProjectRuntime, readRuntimePanel, evaluateRuntimeHit, runtimeEffectViews, evaluateProjectStates, updateHitOccurrences } from '../calculation/project/project';
 
 type Definition = Project['definitions'][number];
 type Effect = Definition['effects'][number];

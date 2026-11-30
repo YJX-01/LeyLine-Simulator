@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue';
 import CloseButton from './CloseButton.vue';
-import { workbenchDialogClose, type BeforeDialogClose } from '../composables/workbench-dialog-close';
+import { workbenchDialogClose, type BeforeDialogClose } from '../composables/use-workbench-dialog-close';
 const props = defineProps<{ title: string; compact?: boolean; editor?: boolean; size?: 'filter'; stickyFooter?:boolean; centerTitle?:boolean;
   dirty?: boolean; beforeClose?: BeforeDialogClose }>();
 const emit = defineEmits<{ close: [] }>();

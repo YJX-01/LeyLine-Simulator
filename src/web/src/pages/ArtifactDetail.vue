@@ -15,7 +15,7 @@ import {accountConfigurations} from '../domain/account-configurations';
 import {combinationName} from '../domain/artifact-combinations';
 import {characterLoadoutLabel} from '../domain/character-loadout-name';
 import {artifactReferences,copyArtifact,type ArtifactReferenceTarget} from '../domain/artifact-references';
-import {artifactReferenceNavigation} from '../composables/artifact-reference-navigation';
+import {artifactReferenceNavigation} from '../composables/use-artifact-reference-navigation';
 import ArtifactPortrait from '../components/ArtifactPortrait.vue';
 import ArtifactFavorite from '../components/ArtifactFavorite.vue';
 import ConfirmationDialog from '../components/ConfirmationDialog.vue';

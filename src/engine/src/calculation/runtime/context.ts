@@ -1,11 +1,11 @@
 import { subjectFacts, boundFormulaSchema, calculationBindingSchema, calculationJsonPointer, combatContextSchema, combatFrameSchema, definitionKey, inspectCalculationStructure, talentCurveValue, valueMatchesType, valueTypeAssignable,
   type AttributeDefinition, type BoundFormula, type CalculationActorSelector, type CalculationBinding, type CalculationDiagnostic, type CalculationFact,
   type CalculationReadTime, type CombatContext, type CombatFrame, type DefinitionRef, type EvaluatedValue, type FormulaEvaluation, type Value, type ValueType } from '@leyline/schema';
-import { compiledData, type CompiledCalculation, type CompiledData } from './compile';
-import { validateBinding, validateBoundFormula } from './binding-validation';
+import { compiledData, type CompiledCalculation, type CompiledData } from '../core/compile';
+import { validateBinding, validateBoundFormula } from '../core/binding-validation';
 import { collectEffectInstances, effectRecipientMatches, eventOrder, hasRecipientCharges, teamHealthCounter, hitMatches, instanceActive, stackExpiryUncertain, type EffectInstance } from './effects';
-import { interpretFormula, type FormulaEvaluationOptions } from './interpret';
-import { CalculationSession, type TraceOrigin } from './session';
+import { interpretFormula, type FormulaEvaluationOptions } from '../core/interpret';
+import { CalculationSession, type TraceOrigin } from '../core/session';
 import { factsHaveSources, validateContextDefinitions } from './context-validation';
 
 interface ReadFrame extends CombatFrame { excluded: ReadonlySet<string>; instance: EffectInstance | null }
@@ -15,6 +15,13 @@ const boolean: ValueType = { kind: 'boolean' };
 const own = <T>(record: Record<string, T>, key: string): T | undefined => Object.hasOwn(record, key) ? record[key] : undefined;
 const firstOwn = <T>(primary: Record<string, T>, secondary: Record<string, T>, key: string): T | undefined => Object.hasOwn(primary, key) ? primary[key] : own(secondary, key);
 const originOf = (definition: { identity: DefinitionRef; sources: string[] }, pointer = ''): TraceOrigin => ({ definition, pointer });
+const part = (value: string | null | undefined) => value == null ? '-' : `${value.length}:${value}`;
+const subjectKey = (subject: CombatContext['factIntervals'][number]['subject'], key: string) =>
+  subject.kind === 'actor' ? `a:${part(subject.id)}:${part(key)}`
+  : subject.kind === 'target' ? `g:${part(subject.id)}:${part(key)}`
+  : subject.kind === 'team' ? `t:${part(key)}` : `e:${part(key)}`;
+const stateFrameKey = (subject: CombatContext['factIntervals'][number]['subject'], key: string, eventId: string, phase: CombatFrame['phase']) =>
+  `${subjectKey(subject, key)}|${part(eventId)}|${phase}`;
 
 /** All reads and memo entries belong to this invocation, including hypothetical candidate evaluations. */
 class BoundEvaluator {
@@ -22,6 +29,7 @@ class BoundEvaluator {
   readonly targets: Map<string, CombatContext['targets'][number]>;
   readonly events: Map<string, CombatContext['events'][number]>;
   readonly instances: EffectInstance[];
+  readonly effectRevisions = new Map<string, NonNullable<CombatContext['effectRevisions']>[number]>();
   readonly intervals = new Map<string, CombatContext['factIntervals']>();
   readonly overrides = new Map<string, CalculationFact>();
   readonly stateFrames = new Map<string, CalculationFact>();
@@ -32,15 +40,18 @@ class BoundEvaluator {
     this.actors = new Map(context.actors.map(actor => [actor.id, actor]));
     this.targets = new Map(context.targets.map(target => [target.id, target]));
     this.events = new Map(context.events.map(event => [event.id, event]));
+    for (const revision of context.effectRevisions ?? []) {
+      if (!this.effectRevisions.has(revision.instanceId)) this.effectRevisions.set(revision.instanceId, revision);
+    }
     for (const interval of context.factIntervals) {
       for (const field of Object.keys(interval.facts)) {
-        const key = JSON.stringify([interval.subject, field]), entries = this.intervals.get(key) ?? [];
+        const key = subjectKey(interval.subject, field), entries = this.intervals.get(key) ?? [];
         entries.push(interval); this.intervals.set(key, entries);
       }
     }
     for (const entries of this.intervals.values()) entries.sort((a, b) => a.startMs - b.startMs);
-    for (const override of initialFrame.factOverrides) for (const [field, fact] of Object.entries(override.facts)) this.overrides.set(JSON.stringify([override.subject, field]), fact);
-    for (const entry of context.stateFrames ?? []) for (const [field, fact] of Object.entries(entry.facts)) this.stateFrames.set(JSON.stringify([entry.subject, field, entry.eventId, entry.phase]), fact);
+    for (const override of initialFrame.factOverrides) for (const [field, fact] of Object.entries(override.facts)) this.overrides.set(subjectKey(override.subject, field), fact);
+    for (const entry of context.stateFrames ?? []) for (const [field, fact] of Object.entries(entry.facts)) this.stateFrames.set(stateFrameKey(entry.subject, field, entry.eventId, entry.phase), fact);
     this.instances = collectEffectInstances(data, context, initialFrame.targetId, () => !session.enter(undefined, 'effect-instance', 1));
   }
   missing(origin: TraceOrigin, key: string, type: ValueType, scope: string): EvaluatedValue {
@@ -61,12 +72,12 @@ class BoundEvaluator {
     return result;
   }
   scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: ReadFrame): CalculationFact | undefined {
-    const identity = JSON.stringify([subject, key]);
+    const identity = subjectKey(subject, key);
     const override = frame.eventId === this.initialFrame.eventId ? this.overrides.get(identity) : undefined;
     if (override && override.provenance !== 'preset') return override;
     const recordFact = subjectFacts(this.events.get(frame.eventId)?.subjectFacts, subject)?.[key];
     if (recordFact && recordFact.provenance !== 'preset') return recordFact;
-    const eventFrame = this.stateFrames.get(JSON.stringify([subject, key, frame.eventId, frame.phase]));
+    const eventFrame = this.stateFrames.get(stateFrameKey(subject, key, frame.eventId, frame.phase));
     if (eventFrame) return eventFrame;
     const resource = subject.kind === 'actor' ? this.events.get(frame.eventId)?.derivedStates?.[frame.phase][subject.id]?.[key] : undefined;
     if (resource) return resource;
@@ -218,7 +229,7 @@ class BoundEvaluator {
           : binding.scope === 'team' ? this.scopedFact({ kind: 'team' }, binding.key, frame) : scope ? this.scopedFact({ kind: 'actor', id: scope }, binding.key, frame) : undefined;
       if (binding.at === 'last-observation' && scope && scope !== 'query' && scope !== 'target' && scope !== 'team') {
         const subject = {kind:'actor',id:scope} as const;
-        const current = frame.eventId === this.initialFrame.eventId ? this.overrides.get(JSON.stringify([subject,binding.key])) : undefined;
+        const current = frame.eventId === this.initialFrame.eventId ? this.overrides.get(subjectKey(subject, binding.key)) : undefined;
         let latest: typeof event | undefined;
         let last: CalculationFact | undefined;
         for (const recorded of this.events.values()) {
@@ -272,8 +283,10 @@ class BoundEvaluator {
   }
   attribute(reference: DefinitionRef, actorId: string, frame: ReadFrame, depth: number, excludeNonConvertible = false): EvaluatedValue {
     const definition = this.data.attributes.get(definitionKey(reference))!, origin = originOf(definition);
-    const key = JSON.stringify([definitionKey(reference), actorId, frame.ownerId, frame.recipientId, frame.contributorId, frame.targetId, frame.eventId,
-      frame.phase, frame.sourceEventId, frame.instance?.id, excludeNonConvertible, [...frame.excluded].sort()]);
+    const excludedKey = frame.excluded.size === 0 ? ''
+      : frame.excluded.size === 1 ? part(frame.excluded.values().next().value)
+      : [...frame.excluded].sort().map(part).join(',');
+    const key = `${part(definitionKey(reference))}|${part(actorId)}|${part(frame.ownerId)}|${part(frame.recipientId)}|${part(frame.contributorId)}|${part(frame.targetId)}|${part(frame.eventId)}|${frame.phase}|${part(frame.sourceEventId)}|${part(frame.instance?.id)}|${excludeNonConvertible ? 1 : 0}|${excludedKey}`;
     if (this.memo.has(key)) return this.memo.get(key)!;
     const exhausted = this.session.enter(origin, definition.identity.id, depth);
     if (exhausted) return exhausted;
@@ -307,7 +320,7 @@ class BoundEvaluator {
       const exhausted = this.session.enter(origin, 'effect-selection', depth);
       if (exhausted) return [{ instance, value: exhausted }];
       if (frame.excluded.has(instance.id) || !matches(instance)) continue;
-      const revision = this.context.effectRevisions?.find(revision => revision.instanceId === instance.id);
+      const revision = this.effectRevisions.get(instance.id);
       if (revision?.disabled) continue;
       const effect = instance.definition, recipient = effect.recipient;
       const recipientActor = recipient.role === 'fact-actor' ? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input) : undefined;
@@ -343,7 +356,7 @@ class BoundEvaluator {
         value.state, value.state === 'known' ? [] : value.reasons, 'effect', { eventId: frame.eventId, phase: frame.phase, actorId: instance.owner.id,
           recipientId: frame.recipientId, effectInstanceId: instance.id });
       const scope = effect.stacking.scope === 'owner' ? instance.owner.id : effect.stacking.scope === 'recipient' ? frame.recipientId : 'team';
-      const key = JSON.stringify([effect.stacking.group, scope]);
+      const key = `${part(effect.stacking.group)}|${part(scope)}`;
       const group = groups.get(key) ?? []; group.push({ instance, value }); groups.set(key, group);
     }
     return [...groups.values()].flatMap(group => this.stack(group, origin));

@@ -1,23 +1,42 @@
 import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration, grantBuffs } from '@leyline/schema/buffs';
 import { buildSetCounts, findBuildHit, hitEventFactIssues, sceneSelectionsSchema, weaponRefinementLimit, type CombatFrame, type SceneSelection } from '@leyline/schema';
-import { evaluateCombatBindings } from './context';
-import { grantedBuildEffects, grantedGleamEffects, grantedResonances, suppliesMoonsign, type Grant } from './grants';
+import { evaluateCombatBindings } from '../runtime/context';
+import { grantedBuildEffects, grantedGleamEffects, grantedResonances, suppliesMoonsign, type Grant } from '../runtime/grants';
 import { APP_VERSION } from '@leyline/schema/version';
 import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
   talentInputIssues, createTalentRankReader, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
   type DamageOccurrence, type DefinitionRef, type InventoryAllocation, type PanelStaticBreakdown, type StructuredBuild, type StructuredDamageEvaluation, type Value, type ValueType } from '@leyline/schema';
-import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation, type CompiledData } from './compile';
+import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation, type CompiledData } from '../core/compile';
 import { validateCharacterBindings } from './character';
-import { evaluateDamageQuery } from './queries';
-import type { BoundAttributeReader } from './context';
-import { checkInventoryFeasibility } from './feasibility';
-import { resolveCombatHitElement } from './party-infusion';
+import { evaluateDamageQuery } from '../runtime/queries';
+import type { BoundAttributeReader } from '../runtime/context';
+import { checkInventoryFeasibility } from '../runtime/feasibility';
+import { resolveCombatHitElement } from '../runtime/party-infusion';
 
 declare const teamBrand: unique symbol;
 export interface PreparedStructuredTeam { readonly [teamBrand]: true; readonly program: CompiledCalculation; readonly actorCount: number; readonly talentRank: ReturnType<typeof createTalentRankReader> }
 interface TeamData { builds: Map<string, StructuredBuild>; actors: CombatActor[]; inventory: InventoryAllocation[]; scenes: SceneSelection[]; sceneGrants: Map<string, Grant[]> }
 const teams = new WeakMap<PreparedStructuredTeam, TeamData>();
+const preparedTeamCache = new Map<string, PreparedStructuredTeam>();
+const preparedTeamCacheLimit = 16;
+
+function isCacheableJson(value: unknown): boolean {
+  if (value === null) return true;
+  if (typeof value === 'string' || typeof value === 'boolean') return true;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value !== 'object') return false;
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) if (!isCacheableJson(value[i])) return false;
+    return true;
+  }
+  for (const key of Object.keys(value)) {
+    const prop = (value as Record<string, unknown>)[key];
+    if (prop !== undefined && !isCacheableJson(prop)) return false;
+  }
+  return true;
+}
+
 type PreparedTeamResult = { ok: true; team: PreparedStructuredTeam; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
 const reference = (entity: { namespace: string; id: string }): DefinitionRef => ({ namespace: entity.namespace, id: entity.id });
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
@@ -75,6 +94,18 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   const diagnostics: CalculationDiagnostic[] = [...inspectCalculationStructure(input), ...dependenciesInput === undefined ? [] : inspectCalculationStructure(dependenciesInput, calculationLibraryValueLimit)];
   const report = (code: CalculationDiagnostic['code'], pointer: string, message: string) => diagnostics.push({ code, severity: 'error', jsonPointer: pointer, message, affectedOutputIds: [] });
   if (diagnostics.length) return { ok: false, diagnostics };
+  const normalizedDeps = Array.isArray(dependenciesInput) ? dependenciesInput : dependenciesInput === undefined ? [] : [dependenciesInput];
+  const cacheKey = isCacheableJson(input) && isCacheableJson(normalizedDeps) && isCacheableJson(scenesInput)
+    ? JSON.stringify([input, normalizedDeps, scenesInput])
+    : null;
+  if (cacheKey !== null) {
+    const cached = preparedTeamCache.get(cacheKey);
+    if (cached) {
+      preparedTeamCache.delete(cacheKey);
+      preparedTeamCache.set(cacheKey, cached);
+      return { ok: true, team: cached, diagnostics: [] };
+    }
+  }
   const parsed = structuredBuildActorsSchema.safeParse(input);
   if (!parsed.success) { for (const issue of parsed.error.issues) report('invalid-range', calculationJsonPointer(issue.path), issue.message); return { ok: false, diagnostics }; }
   const merged: CalculationBundle = { schemaVersion: APP_VERSION, runtimeVersion: APP_VERSION, requiredFeatures: ['fixed-templates-v1'], sources: [], formulas: [], tables: [], attributes: [], effects: [], aggregates: [], coverage: [], stateMachines: [], damageFamilies: [] };
@@ -244,6 +275,13 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   for (const actor of data.actors) if (Object.values(actor.inputs).some(fact => fact.sourceRefs.some(source => !sources.has(source))) || actor.talents.some(talent => talent.sourceRefs.some(source => !sources.has(source)))) report('missing-dependency', '/sources', '配装属性或参数缺少来源记录。');
   if (diagnostics.length) return { ok: false, diagnostics };
   const team = Object.freeze({ program: compiled.program, actorCount: data.actors.length, talentRank }) as PreparedStructuredTeam; teams.set(team, data);
+  if (cacheKey !== null) {
+    if (preparedTeamCache.size >= preparedTeamCacheLimit) {
+      const oldest = preparedTeamCache.keys().next().value;
+      if (oldest !== undefined) preparedTeamCache.delete(oldest);
+    }
+    preparedTeamCache.set(cacheKey, team);
+  }
   return { ok: true, team, diagnostics };
 }
 

@@ -4,7 +4,7 @@ import { compileCalculation, collectCalculationRoots, createStructuredCombatCont
 import { readCalculationData } from '../../../../tools/lib/catalog-data.mjs';
 import { assembleCalculationLibrary } from '../../../../tools/lib/calculation-library.mjs';
 import { createContentLinker } from '../../../../src/game-data/src/link-content.mjs';
-import { reactionOccurrence } from '../../../../src/engine/src/calculation/project-reaction';
+import { reactionOccurrence } from '../../../../src/engine/src/calculation/project/project-reaction';
 
 const weaponKeys = {
   WEAPON_BOW: 'huntersbow', WEAPON_CATALYST: 'apprenticesnotes', WEAPON_CLAYMORE: 'wastergreatsword',

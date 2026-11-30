@@ -1,11 +1,13 @@
 import { buildSetCounts, type Build, type Project, subjectFacts, definitionKey, type CalculationEvent, type CalculationFact, type CalculationEventSelector, type CalculationHitSelector,
   type CombatActor, type CombatContext, type CombatFrame, type DefinitionRef, type EffectDefinition } from '@leyline/schema';
-import type { CompiledData } from './compile';
+import type { CompiledData } from '../core/compile';
 
 export interface EffectInstance { id: string; owner: CombatActor; definition: EffectDefinition; source: CalculationEvent | null; triggerKnown: boolean; until?: number; replacedBy?: CalculationEvent; possibleEndMs?: number; certainEndMs?: number }
 export function calculationEffectInstanceId(ownerId: string, definition: DefinitionRef, sourceEventId: string | null): string {
   return JSON.stringify([ownerId, definition.namespace, definition.id, sourceEventId]);
 }
+const pairKey = (a: string, b: string) => `${a.length}:${a}|${b}`;
+const tripleKey = (a: string, b: string, c: string) => `${a.length}:${a}|${b.length}:${b}|${c}`;
 type EventPosition = Pick<CalculationEvent, 'id' | 'order' | 'timeMs'>;
 export function eventOrder(a: EventPosition, b: EventPosition): number | null {
   if (a.id === b.id) return 0;
@@ -149,7 +151,7 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
       }
       result.push(instance);
       if (definition.stacking.endOnNewTrigger) {
-        const key = JSON.stringify([definition.stacking.group, definition.stacking.scope === 'owner' ? owner.id : null]);
+        const key = definition.stacking.scope === 'owner' ? pairKey(definition.stacking.group, 'o:' + owner.id) : pairKey(definition.stacking.group, 'g');
         const group = replacements.get(key) ?? [];
         group.push(instance);
         replacements.set(key, group);
@@ -265,11 +267,11 @@ type SourceOwnerFactReader = (owner: string, source: CalculationEvent, key: stri
 export function sourceOwnerFactReader(context: CombatContext): SourceOwnerFactReader {
   const frames = new Map<string, CalculationFact>();
   for (const entry of context.stateFrames ?? []) if (entry.subject.kind === 'actor' && entry.phase === 'before') {
-    for (const [key, fact] of Object.entries(entry.facts)) frames.set(JSON.stringify([entry.subject.id, entry.eventId, key]), fact);
+    for (const [key, fact] of Object.entries(entry.facts)) frames.set(tripleKey(entry.subject.id, entry.eventId, key), fact);
   }
   const intervals = new Map<string, CombatContext['factIntervals']>();
   for (const interval of context.factIntervals) if (interval.subject.kind === 'actor') for (const key of Object.keys(interval.facts)) {
-    const id = JSON.stringify([interval.subject.id, key]), list = intervals.get(id) ?? [];
+    const id = pairKey(interval.subject.id, key), list = intervals.get(id) ?? [];
     list.push(interval); intervals.set(id, list);
   }
   for (const list of intervals.values()) list.sort((a, b) => a.startMs - b.startMs);
@@ -277,9 +279,9 @@ export function sourceOwnerFactReader(context: CombatContext): SourceOwnerFactRe
   return (owner, source, key) => {
     const observed = subjectFacts(source.subjectFacts, { kind: 'actor', id: owner })?.[key];
     let fact = observed?.provenance !== 'preset' ? observed : undefined;
-    fact ??= frames.get(JSON.stringify([owner, source.id, key])) ?? source.derivedStates?.before[owner]?.[key];
+    fact ??= frames.get(tripleKey(owner, source.id, key)) ?? source.derivedStates?.before[owner]?.[key];
     if (!fact) {
-      const list = intervals.get(JSON.stringify([owner, key])) ?? [];
+      const list = intervals.get(pairKey(owner, key)) ?? [];
       fact = intervalFactAt(list, source.timeMs, key);
     }
     fact ??= actors.get(owner)?.facts[key];

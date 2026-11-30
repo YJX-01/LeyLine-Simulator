@@ -1,14 +1,14 @@
 import { calculationJsonPointer, calculationSelectionSchema, combatContextSchema, damageQuerySchema, inspectCalculationStructure,
   type AggregateEvaluation, type CalculationDiagnostic, type DefinitionRef, type EvaluatedValue,
   type FormulaEvaluation, type RequiredInput, type StructuredDamageEvaluation, type StructuredDamageOutput } from '@leyline/schema';
-import { compiledData, type CompiledCalculation } from './compile';
+import { compiledData, type CompiledCalculation } from '../core/compile';
 import { interpretBoundFormula, type BoundAttributeReader } from './context';
 import { evaluateAggregate } from './aggregate';
 import { evaluateBoundAggregate } from './bound-aggregate';
 import { checkInventoryFeasibility } from './feasibility';
 import { validateContextDefinitions } from './context-validation';
-import { CalculationSession } from './session';
-import type { FormulaEvaluationOptions } from './interpret';
+import { CalculationSession } from '../core/session';
+import type { FormulaEvaluationOptions } from '../core/interpret';
 
 function absorb(session: CalculationSession, result: FormulaEvaluation | AggregateEvaluation, scope: string, eventId: string): (value: EvaluatedValue) => EvaluatedValue {
   const reasons = new Map(result.diagnostics.map((diagnostic, index) => [`diagnostic-${index + 1}`, session.report(diagnostic.code,

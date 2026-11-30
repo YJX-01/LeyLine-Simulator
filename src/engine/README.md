@@ -71,7 +71,7 @@ v3装配只读取所给快照，不调用旧静态修饰求值器。成长、突
 
 ## 固定TS算法与JSON配置
 
-calculation/templates.ts按已注册模板及精确revision装配计算；templates-common.ts固定普通伤害、防御、抗性、暴击和面板算法，templates-reactions.ts固定反应算法与通用常数，aggregate.ts固定排序、并列与概率枚举执行。JSON只描述缩放项、倍率绑定、阈值、上限、效果与模板引用，不接受任意运算节点、签名、端口或脚本。
+calculation/templates/按已注册模板及精确revision装配计算；templates-common.ts固定普通伤害、防御、抗性、暴击和面板算法，templates-reactions.ts固定反应算法与通用常数，aggregate.ts固定排序、并列与概率枚举执行。JSON只描述缩放项、倍率绑定、阈值、上限、效果与模板引用，不接受任意运算节点、签名、端口或脚本。
 
 formula-ir.ts与template-builder.ts属于私有执行层，保留单位检查、惰性读取、共享预算和逐步追踪；它们不属于文档契约。describeCalculationTemplate提供独立的签名、常数及依赖描述，不导出可执行图。collectCalculationRoots只导出模板配置及实际可达数据。
 

@@ -1,6 +1,6 @@
 import { calculationJsonPointer, definitionKey, inspectCalculationStructure, structuredCharacterDefinitionSchema, type BoundFormula, type CalculationBinding, type CalculationDiagnostic, type DefinitionRef, type StructuredCharacterDefinition } from '@leyline/schema';
-import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation, type CompiledData } from './compile';
-import { validateBoundFormula, type BindingReporter } from './binding-validation';
+import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation, type CompiledData } from '../core/compile';
+import { validateBoundFormula, type BindingReporter } from '../core/binding-validation';
 
 export type CompiledStructuredCharacter = { ok: true; character: StructuredCharacterDefinition; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] }
   | { ok: false; diagnostics: CalculationDiagnostic[] };

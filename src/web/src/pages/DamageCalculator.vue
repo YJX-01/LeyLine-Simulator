@@ -47,7 +47,7 @@ import CalculatorFactorCards from '../components/CalculatorFactorCards.vue';
 import { calculatorHitChoices, type CalculatorHitChoice } from '../domain/calculator-hits';
 import { applyCalculatorBuffs, buffDisplayName, buffFactNames, calculatorBuffChoices } from '../domain/calculator-buffs';
 import { presetCalculatorHitInputs, missingCalculatorPresets, calculatorHitElement, calculatorIntervals, calculatorOnFieldActor, calculatorHitFactFields, calculatorHitRadiance, calculatorMainPageFactKeys, calculatorPartyInfusionOptions, calculatorPersonalInfusion, readCalculatorPersonalInfusion, readCalculatorRadiance, selectionFacts, writeCalculatorPersonalInfusion, writeCalculatorRadiance, type CalculatorFactField } from '../domain/calculator-conditions';
-import { calculatorBuffReadouts, calculatorSupportText, damageNumber as number, reactionNames } from '../domain/calculator-factors';
+import { calculatorBuffReadouts, calculatorSupportText, damageNumber, reactionNames } from '../domain/calculator-factors';
 import type { SavedTeam } from '../stores/saved-teams';
 import { loadSavedDamage, saveDamageSnapshot } from '../platform/saved-damage';
 const SavedDamageList = defineAsyncComponent(() => import('../components/SavedDamageList.vue'));
@@ -426,14 +426,27 @@ const documentSignature = computed(() => JSON.stringify(document.value ?? null))
 const signature = () => documentSignature.value + '\n' + JSON.stringify([damage.value, enemy.value, hitTime.value]);
 const dirty = computed(() => !!document.value && signature() !== savedSignature.value);
 const { discardOpen, requestLeave, cancelDiscard, discardChanges, saveAndLeave } = useUnsavedChanges(dirty);
-let activeWorker: Worker | undefined, taskId = 0, sourceRead = 0;
+let activeWorker: Worker | undefined, inFlight = false, activeRunId = 0, taskId = 0, sourceRead = 0;
 let calculationFinished: Promise<void> | undefined, finishCalculation: (() => void) | undefined;
-function stop() {
-  activeWorker?.terminate(); activeWorker = undefined; working.value = false;
-  finishCalculation?.(); finishCalculation = undefined; calculationFinished = undefined;
+function finishRun() {
+  inFlight = false;
+  working.value = false;
+  finishCalculation?.();
+  finishCalculation = undefined;
+  calculationFinished = undefined;
+}
+function disposeWorker() {
+  activeWorker?.terminate();
+  activeWorker = undefined;
+  finishRun();
+}
+function abortInFlight() {
+  activeRunId++;
+  if (inFlight) disposeWorker();
+  else finishRun();
 }
 function invalidate() {
-  stop();
+  abortInFlight();
   criticalResult.value = undefined;
   expectedResult.value = undefined;
   baselineCriticalResult.value = undefined;
@@ -441,7 +454,7 @@ function invalidate() {
 }
 watch(document, invalidate, { flush: 'sync' });
 watch([damage, enemy, hitTime], invalidate, { deep: true, flush: 'sync' });
-onBeforeUnmount(stop);
+onBeforeUnmount(disposeWorker);
 function install(next: DamageCalculatorDocument, saved = false) {
   unreadDocument.value = '';
   let parsed = damageCalculatorSchema.parse(next);
@@ -781,9 +794,9 @@ async function calculate() {
         ['baselineExpected', calculatorCritProject(baselineBase, recordId, 'expected')] as [EvalSlot, Project],
       ] : []),
     ];
-    stop(); working.value = true;
-    const worker = new Worker(new URL('../workers/axis.worker.ts', import.meta.url), { type: 'module' });
-    activeWorker = worker;
+    abortInFlight(); inFlight = true; working.value = true;
+    const runId = ++activeRunId;
+    const worker = activeWorker ?? (activeWorker = new Worker(new URL('../workers/axis.worker.ts', import.meta.url), { type: 'module' }));
     calculationFinished = new Promise<void>(resolve => { finishCalculation = resolve; });
     const results = new Map<EvalSlot, AxisResponse['result']>();
     const tasks = new Map<number, EvalSlot[]>();
@@ -795,6 +808,7 @@ async function calculate() {
     }
     let retry: Promise<void> | undefined;
     function complete() {
+      inFlight = false;
       const critical = results.get('candidateCritical')!;
       const expected = results.get('candidateExpected')!;
       const incomplete = [critical, expected].flatMap(evaluation => {
@@ -817,19 +831,19 @@ async function calculate() {
       expectedResult.value = expected;
       baselineCriticalResult.value = results.get('baselineCritical');
       baselineExpectedResult.value = results.get('baselineExpected');
-      stop();
+      finishRun();
     }
     worker.onmessage = (event: MessageEvent<AxisResponse>) => {
-      if (activeWorker !== worker) return;
-      if (event.data.error) { error.value = event.data.error; stop(); return; }
+      if (activeWorker !== worker || runId !== activeRunId) return;
+      if (event.data.error) { error.value = event.data.error; disposeWorker(); return; }
       try {
         const assigned = tasks.get(event.data.taskId);
         if (!assigned) return;
         for (const slot of assigned) results.set(slot, event.data.result);
         if (results.size === slots.length) complete();
-      } catch (cause) { stop(); showError(cause); }
+      } catch (cause) { disposeWorker(); showError(cause); }
     };
-    worker.onmessageerror = worker.onerror = () => { if (activeWorker === worker) { stop(); error.value = '计算进程未完成，请重新计算。'; } };
+    worker.onmessageerror = worker.onerror = () => { if (activeWorker === worker) { disposeWorker(); error.value = '计算进程未完成，请重新计算。'; } };
     for (const [project, assigned] of byProject) {
       const id = ++taskId;
       tasks.set(id, assigned);
@@ -837,7 +851,7 @@ async function calculate() {
     }
     await calculationFinished;
     await retry;
-  } catch (cause) { stop(); showError(cause); }
+  } catch (cause) { disposeWorker(); showError(cause); }
 }
 async function reviewContent() {
   error.value = '';
@@ -1015,15 +1029,15 @@ defineExpose({ requestLeave: leaveCalculator });
           <output
             v-if="result"
             data-testid="calculator-critical"
-            :title="criticalPoint?.value != null ? '精确值：' + number(criticalPoint.value) : undefined"
-            :data-exact-value="criticalPoint?.value != null ? number(criticalPoint.value) : undefined"
+            :title="criticalPoint?.value != null ? '精确值：' + damageNumber(criticalPoint.value) : undefined"
+            :data-exact-value="criticalPoint?.value != null ? damageNumber(criticalPoint.value) : undefined"
           >{{ criticalPoint?.value != null ? formatCritical(criticalPoint.value) : unavailable(criticalResult, criticalPoint) }}</output><strong v-else>—</strong></div>
         <div class="expected-total"><span>期望伤害值</span>
           <output
             v-if="result"
             data-testid="calculator-expected"
-            :title="expectedPoint?.value != null ? '精确值：' + number(expectedPoint.value) : undefined"
-            :data-exact-value="expectedPoint?.value != null ? number(expectedPoint.value) : undefined"
+            :title="expectedPoint?.value != null ? '精确值：' + damageNumber(expectedPoint.value) : undefined"
+            :data-exact-value="expectedPoint?.value != null ? damageNumber(expectedPoint.value) : undefined"
           >{{ expectedPoint?.value != null ? formatExpected(expectedPoint.value) : unavailable(expectedResult, expectedPoint) }}</output><strong v-else>—</strong></div>
       </div>
       <div v-if="radianceStatus" class="library-page-actions" data-testid="calculator-radiance">

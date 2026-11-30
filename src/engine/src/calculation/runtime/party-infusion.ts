@@ -1,7 +1,7 @@
 import { partyInfusionFact, selectedPartyInfusion, type CombatContext, type CombatFrame, type StructuredBuild, type findBuildHit } from '@leyline/schema';
 import { resolveHitElement } from '@leyline/schema/hit-bindings';
 import { evaluateCombatBindings } from './context';
-import type { CompiledCalculation } from './compile';
+import type { CompiledCalculation } from '../core/compile';
 
 type Hit = NonNullable<ReturnType<typeof findBuildHit>>['hit'];
 

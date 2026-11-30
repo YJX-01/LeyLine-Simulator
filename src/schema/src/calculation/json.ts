@@ -8,24 +8,28 @@ export type CalculationJsonResult = { ok: true; value: unknown } | { ok: false; 
 export function inspectCalculationStructure(input: unknown, valueLimit: number = calculationJsonLimits.values): CalculationDiagnostic[] {
   const active = new Set<object>();
   let visits = 0;
-  const walk = (value: unknown, depth: number, path: (string | number)[]): CalculationDiagnostic | undefined => {
-    const fail = (code: CalculationDiagnostic['code'], message: string): CalculationDiagnostic => ({ code, message,
-      severity: 'error', jsonPointer: calculationJsonPointer(path), affectedOutputIds: [] });
+  const path: (string | number)[] = [];
+  const fail = (code: CalculationDiagnostic['code'], message: string): CalculationDiagnostic => ({ code, message,
+    severity: 'error', jsonPointer: calculationJsonPointer(path), affectedOutputIds: [] });
+  const walk = (value: unknown, depth: number): CalculationDiagnostic | undefined => {
     if (++visits > valueLimit || depth > calculationJsonLimits.depth) return fail('budget', '计算对象结构超过预算。');
     if (!value || typeof value !== 'object') return undefined;
     if (active.has(value)) return fail('cycle', '计算对象必须是有限的 JSON 树。');
     if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) return fail('invalid-range', '计算对象必须使用普通 JSON 对象。');
     active.add(value);
-    for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(value))) {
+    for (const key of Object.getOwnPropertyNames(value)) {
       if (Array.isArray(value) && key === 'length') continue;
-      if (!('value' in descriptor)) return fail('invalid-range', '计算对象不得包含访问器。');
-      const issue = walk(descriptor.value, depth + 1, [...path, key]);
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !('value' in descriptor)) return fail('invalid-range', '计算对象不得包含访问器。');
+      path.push(key);
+      const issue = walk(descriptor.value, depth + 1);
+      path.pop();
       if (issue) return issue;
     }
     active.delete(value);
     return undefined;
   };
-  const issue = walk(input, 0, []);
+  const issue = walk(input, 0);
   return issue ? [issue] : [];
 }
 

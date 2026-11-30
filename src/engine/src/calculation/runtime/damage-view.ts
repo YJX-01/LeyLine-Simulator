@@ -1,6 +1,6 @@
 import { definitionKey, type CalculationBinding, type CalculationTraceNode, type DamageRequest, type DamageResult,
   type DefinitionRef, type EvaluatedValue, type StructuredDamageEvaluation, type StructuredCharacterDefinition } from '@leyline/schema';
-import type { CompiledData } from './compile';
+import type { CompiledData } from '../core/compile';
 
 type Hit = Pick<StructuredCharacterDefinition['talents'][number]['hits'][number], 'base' | 'element' | 'snapshot'>;
 

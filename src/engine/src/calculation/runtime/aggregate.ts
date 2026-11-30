@@ -1,8 +1,8 @@
 import { aggregateRequestSchema, calculationJsonPointer, definitionKey, inspectCalculationStructure, valueMatchesType,
   type AggregateEvaluation, type CalculationDiagnostic, type CalculationDiagnosticCode, type CalculationTraceNode,
   type EvaluatedValue, type FormulaEvaluation, type RequiredInput, type Value } from '@leyline/schema';
-import { calculationBudgets, compiledData, type CompiledCalculation } from './compile';
-import { evaluateFormula } from './interpret';
+import { calculationBudgets, compiledData, type CompiledCalculation } from '../core/compile';
+import { evaluateFormula } from '../core/interpret';
 
 type Override = { contributorId: string; input: string; value: Value };
 interface Outcome { id: string; probability: number; bindings: Override[] }

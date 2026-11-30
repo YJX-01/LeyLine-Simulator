@@ -3,7 +3,7 @@ import { calculationBundleSchema, calculationJsonPointer, calculationLibraryValu
   type AggregateDefinition, type AttributeDefinition, type EffectDefinition, type SourceRecord, type CalculationBundle, type CalculationCoverageRecord, type CalculationDiagnostic, type CalculationDiagnosticCode, type DefinitionRef, type FormulaDefinition, type StateMachineDefinition, type StateValueSource, type TableDefinition, type ValueType } from '@leyline/schema';
 import { validateBinding, validateBoundFormula } from './binding-validation';
 import { formulaNodeReferences, type FormulaGraph, type FormulaNode } from './formula-ir';
-import { instantiateCalculationTemplate } from './templates';
+import { instantiateCalculationTemplate } from '../templates/templates';
 
 export const calculationBudgets = Object.freeze({ nodes: 20000, depth: 128, visits: 100000, trace: 100000, probabilityStates: 256 });
 export interface CompiledFormula {

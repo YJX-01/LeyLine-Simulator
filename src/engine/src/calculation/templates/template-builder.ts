@@ -1,5 +1,5 @@
 import type { DefinitionRef, FormulaDefinition, FormulaInput, Value, ValueType } from '@leyline/schema';
-import type { FormulaGraph, FormulaNode } from './formula-ir';
+import type { FormulaGraph, FormulaNode } from '../core/formula-ir';
 
 export const quantityType = (unit: Extract<ValueType, { kind: 'quantity' }>['unit']): ValueType => ({ kind: 'quantity', unit });
 

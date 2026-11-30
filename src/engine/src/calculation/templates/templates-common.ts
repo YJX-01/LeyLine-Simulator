@@ -1,5 +1,5 @@
 import type { FormulaDefinition } from '@leyline/schema';
-import type { FormulaGraph } from './formula-ir';
+import type { FormulaGraph } from '../core/formula-ir';
 import { TemplateBuilder, quantityType as q } from './template-builder';
 
 export function ordinaryHit(recipe: FormulaDefinition, baseFlat: 'attribute' | 'effect-port'): FormulaGraph {

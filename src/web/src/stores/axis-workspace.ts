@@ -42,7 +42,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   let currentRequest: AxisRequest | undefined;
   try { recoveryAvailable.value = typeof localStorage !== 'undefined' && localStorage.getItem(recoveryKey) !== null; } catch { /* Storage may be disabled. File saving remains available. */ }
 
-  function stopWorker() {
+  function terminateWorker() {
     if (timer !== undefined) clearTimeout(timer);
     timer = undefined;
     currentRequest = undefined;
@@ -50,8 +50,31 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     worker = undefined;
   }
 
+  function ensureWorker(): Worker {
+    if (worker) return worker;
+    const active = new Worker(new URL('../workers/axis.worker.ts', import.meta.url), { type: 'module' });
+    active.onmessage = (event: MessageEvent<AxisResponse>) => {
+      if (worker !== active || !currentRequest || !matchesAxisTask(event.data, currentRequest)) return;
+      workerResult.value = event.data.result;
+      runState.value = '计算完成';
+      currentRequest = undefined;
+    };
+    active.onerror = () => {
+      if (worker !== active) return;
+      terminateWorker();
+      runState.value = '计算失败';
+      error.value = '计算进程未能完成，请重新计算。当前编辑内容已保留。';
+    };
+    worker = active;
+    return active;
+  }
+
   function run() {
-    stopWorker();
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+    if (currentRequest !== undefined) terminateWorker();
     if (!workerEnabled) { runState.value = '计算完成'; return; }
     workerResult.value = pendingAxisResult();
     runState.value = '计算中';
@@ -60,23 +83,10 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       const request: AxisRequest = { taskId: ++taskId, session, revision, project: JSON.parse(JSON.stringify(project.value)) };
       currentRequest = request;
       try {
-        const active = new Worker(new URL('../workers/axis.worker.ts', import.meta.url), { type: 'module' });
-        worker = active;
-        active.onmessage = (event: MessageEvent<AxisResponse>) => {
-          if (worker !== active || !currentRequest || !matchesAxisTask(event.data, currentRequest)) return;
-          workerResult.value = event.data.result;
-          runState.value = '计算完成';
-          stopWorker();
-        };
-        active.onerror = () => {
-          if (worker !== active) return;
-          stopWorker();
-          runState.value = '计算失败';
-          error.value = '计算进程未能完成，请重新计算。当前编辑内容已保留。';
-        };
+        const active = ensureWorker();
         active.postMessage(request);
       } catch {
-        stopWorker();
+        terminateWorker();
         runState.value = '计算失败';
         error.value = '无法启动计算进程，请重新计算。当前编辑内容已保留。';
       }
@@ -84,7 +94,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   }
 
   function cancelRun() {
-    stopWorker();
+    terminateWorker();
     workerResult.value = pendingAxisResult();
     runState.value = '已取消';
   }
@@ -120,7 +130,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     if (!suppressHistory) persistRecovery();
   }, { flush: 'sync' });
   run();
-  onScopeDispose(stopWorker);
+  onScopeDispose(terminateWorker);
 
   /** Groups a multi-field edit into a single reversible command. */
   function command(edit: (draft: Project) => void) {

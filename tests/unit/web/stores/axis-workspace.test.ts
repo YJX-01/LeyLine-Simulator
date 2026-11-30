@@ -239,4 +239,47 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     expect(store.runState).toBe('已取消');
     expect(store.result.totalValue).toBeNull();
   });
+
+  it('reuses an idle worker across completed runs while terminating active runs on edit or cancel', () => {
+    class TestWorker {
+      static instances: TestWorker[] = [];
+      onmessage: ((event: MessageEvent<AxisResponse>) => void) | null = null;
+      onerror: (() => void) | null = null;
+      requests: AxisRequest[] = [];
+      terminated = false;
+      constructor() { TestWorker.instances.push(this); }
+      postMessage(request: AxisRequest) { this.requests.push(request); }
+      terminate() { this.terminated = true; }
+      reply() {
+        const { taskId, session, revision, project } = this.requests.at(-1)!;
+        this.onmessage?.({ data: { taskId, session, revision, result: evaluateTimeline(project) } } as MessageEvent<AxisResponse>);
+      }
+    }
+    vi.useFakeTimers();
+    vi.stubGlobal('Worker', TestWorker);
+    const store = workspace();
+    vi.runOnlyPendingTimers();
+    expect(TestWorker.instances).toHaveLength(1);
+    const worker = TestWorker.instances[0];
+    worker.reply();
+    expect(store.runState).toBe('计算完成');
+    expect(worker.terminated).toBe(false);
+
+    store.run();
+    vi.runOnlyPendingTimers();
+    expect(TestWorker.instances).toHaveLength(1);
+    expect(worker.requests).toHaveLength(2);
+    worker.reply();
+    expect(store.runState).toBe('计算完成');
+
+    store.run();
+    vi.runOnlyPendingTimers();
+    store.project.revision = '2';
+    expect(worker.terminated).toBe(true);
+    vi.runOnlyPendingTimers();
+    expect(TestWorker.instances).toHaveLength(2);
+    const nextWorker = TestWorker.instances[1];
+    store.cancelRun();
+    expect(nextWorker.terminated).toBe(true);
+  });
 });

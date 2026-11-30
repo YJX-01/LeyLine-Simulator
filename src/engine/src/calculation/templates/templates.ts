@@ -1,5 +1,5 @@
 import { formulaDefinitionSchema, inspectCalculationStructure, type FormulaDefinition, type ValueType } from '@leyline/schema';
-import type { FormulaGraph } from './formula-ir';
+import type { FormulaGraph } from '../core/formula-ir';
 import { TemplateBuilder, quantityType as q } from './template-builder';
 import { crit, defense, ordinaryBonus, ordinaryHit, panelBase, resistance, selectedCrit } from './templates-common';
 import { additive, amplifying, ordinaryReaction, reactionHit, reactionMasteryBonus, transformative } from './templates-reactions';

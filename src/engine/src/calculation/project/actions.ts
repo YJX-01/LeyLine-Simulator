@@ -1,8 +1,8 @@
 import { calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, characterActionsDefinitionSchema, definitionKey, inspectCalculationStructure,
   type CalculationBundle, type CalculationDiagnostic, type CharacterActionsDefinition, type StructuredCharacterDefinition } from '@leyline/schema';
-import { compileStructuredCharacter } from './character';
-import { compiledData, deduplicateCalculationBundle, type CompiledCalculation } from './compile';
-import { collectCalculationRoots } from './closure';
+import { compileStructuredCharacter } from '../build/character';
+import { compiledData, deduplicateCalculationBundle, type CompiledCalculation } from '../core/compile';
+import { collectCalculationRoots } from '../build/closure';
 
 export type CompiledCharacterActions = { ok: true; actions: CharacterActionsDefinition; character: StructuredCharacterDefinition;
   bundle: CalculationBundle; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };

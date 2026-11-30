@@ -1,5 +1,5 @@
 import type { FormulaDefinition, DefinitionRef, Element } from '@leyline/schema';
-import type { FormulaGraph } from './formula-ir';
+import type { FormulaGraph } from '../core/formula-ir';
 import { TemplateBuilder, quantityType as q } from './template-builder';
 
 export const standardReactionParameters = Object.freeze({

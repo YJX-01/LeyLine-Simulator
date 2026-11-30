@@ -1,5 +1,5 @@
 import { definitionKey, valueMatchesType, type CalculationDiagnostic, type CalculationFact, type CombatContext } from '@leyline/schema';
-import type { CompiledData } from './compile';
+import type { CompiledData } from '../core/compile';
 import { validateCalculationEvents } from './events';
 
 export function validateContextDefinitions(data: CompiledData, context: CombatContext): { diagnostics: CalculationDiagnostic[]; sources: ReadonlySet<string> } {

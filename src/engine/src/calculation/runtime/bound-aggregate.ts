@@ -1,11 +1,11 @@
 import { boundAggregateRequestSchema, calculationJsonPointer, combatContextSchema, definitionKey, inspectCalculationStructure,
   type AggregateEvaluation, type AggregateRequest, type CalculationDiagnosticCode, type CombatFrame, type EvaluatedValue, type FormulaEvaluation, type RequiredInput, type Value } from '@leyline/schema';
-import { calculationBudgets, compiledData, type CompiledCalculation } from './compile';
+import { calculationBudgets, compiledData, type CompiledCalculation } from '../core/compile';
 import { interpretAggregate, type AggregateEvaluationOptions } from './aggregate';
 import { interpretBoundFormula, type BoundAttributeReader } from './context';
 import { validateContextDefinitions } from './context-validation';
-import { CalculationSession } from './session';
-import { validateBoundFormula } from './binding-validation';
+import { CalculationSession } from '../core/session';
+import { validateBoundFormula } from '../core/binding-validation';
 
 /** Resolve every contributor against its own build, then rank separately inside each probability state. */
 export function evaluateBoundAggregate(program: CompiledCalculation, contextInput: unknown, input: unknown, options: AggregateEvaluationOptions & { attributeReader?: BoundAttributeReader } = {}): AggregateEvaluation {

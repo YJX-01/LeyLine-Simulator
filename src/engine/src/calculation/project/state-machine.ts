@@ -1,11 +1,11 @@
 import { calculationJsonPointer, combatContextSchema, definitionKey, inspectCalculationStructure, stateMachineRequestSchema, valueMatchesType,
   type CalculationDiagnosticCode, type CalculationFactFrame, type CombatFrame, type EvaluatedValue,
   type FormulaEvaluation, type RequiredInput, type StateValueSource, type StateVariable, type Value } from '@leyline/schema';
-import { calculationBudgets, compiledData, type CompiledCalculation } from './compile';
-import { interpretBoundFormula } from './context';
-import { validateContextDefinitions } from './context-validation';
-import { eventMatches } from './effects';
-import { CalculationSession } from './session';
+import { calculationBudgets, compiledData, type CompiledCalculation } from '../core/compile';
+import { interpretBoundFormula } from '../runtime/context';
+import { validateContextDefinitions } from '../runtime/context-validation';
+import { eventMatches } from '../runtime/effects';
+import { CalculationSession } from '../core/session';
 
 export interface StateMachineEvaluation extends FormulaEvaluation { stateFrames: CalculationFactFrame[] }
 interface State {

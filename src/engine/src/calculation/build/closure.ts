@@ -2,7 +2,7 @@ import { hitInvocations } from '@leyline/schema/hit-bindings';
 import { APP_VERSION } from '@leyline/schema/version';
 import { calculationClosureRequestSchema, calculationJsonPointer, definitionKey, inspectCalculationStructure, partyInfusionElements, structuredCharacterDefinitionSchema,
   type CalculationBinding, type CalculationBundle, type CalculationDiagnostic, type DefinitionRef } from '@leyline/schema';
-import { compileCalculation, compiledData, type CompiledCalculation } from './compile';
+import { compileCalculation, compiledData, type CompiledCalculation } from '../core/compile';
 import { compileStructuredCharacter } from './character';
 
 export type CalculationClosureResult = { ok: true; bundle: CalculationBundle; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };

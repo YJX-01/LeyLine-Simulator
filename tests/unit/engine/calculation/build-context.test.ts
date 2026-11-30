@@ -238,4 +238,24 @@ describe('current snapshot assembly and parameter-bound catalog outputs', () => 
     if (detached.ok) expect(evaluateStructuredHit(detached.team, setup, request).feasibility[0].status).toBe('unknown');
     expect(readFileSync('.references/artifacts_mona.json', 'utf8')).toBe(original);
   });
+
+  it('caches identical prepared builds and misses on mutated or non-finite inputs', () => {
+    const first = prepareStructuredBuilds([{ id: 'actor', build: build('kaeya') }]);
+    const second = prepareStructuredBuilds([{ id: 'actor', build: build('kaeya') }]);
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    if (!first.ok || !second.ok) return;
+    expect(second.team).toBe(first.team);
+    expect(second.diagnostics).toEqual([]);
+
+    const mutated = build('kaeya');
+    mutated.constellation = 1;
+    const third = prepareStructuredBuilds([{ id: 'actor', build: mutated }]);
+    expect(third.ok).toBe(true);
+    if (third.ok) expect(third.team).not.toBe(first.team);
+
+    const nonFinite = build('kaeya');
+    nonFinite.level = Number.NaN;
+    expect(prepareStructuredBuilds([{ id: 'actor', build: nonFinite }]).ok).toBe(false);
+  });
 });

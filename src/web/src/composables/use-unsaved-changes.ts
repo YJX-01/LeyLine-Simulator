@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
-import type { BeforeDialogClose } from './workbench-dialog-close';
+import type { BeforeDialogClose } from './use-workbench-dialog-close';
 
 /** Protect a local editor draft. Its owner decides how and where to save. */
 export function useUnsavedChanges(dirty:Readonly<Ref<boolean>>) {
