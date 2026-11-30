@@ -2,7 +2,7 @@ import {useAccountStore} from '../stores/account';
 import {useCharacterLoadoutsStore} from '../stores/character-loadouts';
 import {useArtifactCombinationsStore} from '../stores/artifact-combinations';
 import {cloneAccount,type AccountArtifact,type LocalAccount} from '../domain/account/account';
-import {artifactValueSignature,mergeShowcaseRolls} from '../domain/account/showcase-inventory';
+import {orderedArtifactContent,mergeShowcaseRolls} from '../domain/account/showcase-inventory';
 
 /** Share verified enhancement metadata with unchanged references, never changed equipment. */
 export function useInventoryHistoryMerge(){
@@ -11,7 +11,7 @@ export function useInventoryHistoryMerge(){
     const index=new Map(next.artifacts.map(item=>[item.id,item]));
     function merge(item:AccountArtifact){
       const current=index.get(item.id);
-      if(item.inventoryId===null || !item.real || current?.rollSource!=='showcase' || artifactValueSignature(item)!==artifactValueSignature(current))return item;
+      if(item.inventoryId===null || !item.real || current?.rollSource!=='showcase' || orderedArtifactContent(item)!==orderedArtifactContent(current))return item;
       return mergeShowcaseRolls(item,current);
     }
     const configurations=loadouts.loadouts.map(item=>{if(item.accountId!==next.id)return item;const snapshot=cloneAccount(item.snapshot);snapshot.artifacts=snapshot.artifacts.map(merge);return {...item,snapshot};});

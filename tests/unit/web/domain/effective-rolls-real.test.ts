@@ -19,12 +19,12 @@ describe.skipIf(!hasRecordedReference(path))('weighted entries and legal inferen
     expect(basis.attack).toBeCloseTo(observed.fightPropMap['4'],2);expect(basis.hp).toBeCloseTo(observed.fightPropMap['1'],2);expect(basis.defense).toBeCloseTo(observed.fightPropMap['7'],2);
     const items=accountSlots.map(slot=>showcaseArtifact(flins,slot)!);
     const entries=effectiveRollBreakdown(items,basis),attack=entries.find(row=>row.stat==='attack')!.value!;
-    // Independent sums from the recorded substat display: ATK 11.1%+5.3%+19.8%, flat ATK 33+19.
-    const expected=(.362+52/observed.fightPropMap['4'])/.04955;
-    expect(expected).toBeCloseTo(8.32867567,6);expect(attack).toBeCloseTo(expected,5);expect(attack.toFixed(1)).toBe('8.3');
-    expect(entries.find(row=>row.stat==='defense')!.value).toBeCloseTo((39+37)/observed.fightPropMap['7']/.06195,5);
+    // Independent sums from exact recorded 4-tier affixes: ATK 36.15%, flat ATK 52.52.
+    const expected=(.3615+52.52/observed.fightPropMap['4'])/.04955;
+    expect(expected).toBeCloseTo(8.328814,5);expect(attack).toBeCloseTo(expected,5);expect(attack.toFixed(1)).toBe('8.3');
+    expect(entries.find(row=>row.stat==='defense')!.value).toBeCloseTo(76.38/observed.fightPropMap['7']/.06195,5);
     const stats=['attack','attackPercent','critRate','critDamage','elementalMastery','energyRecharge'] as const;
-    const total=expected+.769/.06605+.334/.03305+67/19.815+.162/.05505;
+    const total=expected+.7692/.06605+.3344/.03305+67.6/19.815+.1619/.05505;
     expect(effectiveTotal(items,[...stats],basis)).toBeCloseTo(total,5);
     const memory=new Map<string,string>();vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value)});
     try{
@@ -37,16 +37,16 @@ describe.skipIf(!hasRecordedReference(path))('weighted entries and legal inferen
       expect(store.save(account,items,[...stats],flins.name,'',undefined,undefined,basis)).toEqual({id,duplicate:true});
       expect(store.save(account,items,[...stats],flins.name,'',undefined,undefined,trial).duplicate).toBe(false);
       setActivePinia(createPinia());expect(useArtifactCombinationsStore().combinations.find(item=>item.id===id)!.basis).toEqual(basis);
-      expect(defaultRollBasis()).toEqual({hp:14000,attack:750,defense:700,source:'default'});expect(effectiveTotal(items,[...stats])).toBeCloseTo((.362+52/750)/.04955+.769/.06605+.334/.03305+67/19.815+.162/.05505,6);
+      expect(defaultRollBasis()).toEqual({hp:14000,attack:750,defense:700,source:'default'});expect(effectiveTotal(items,[...stats])).toBeCloseTo((.3615+52.52/750)/.04955+.7692/.06605+.3344/.03305+67.6/19.815+.1619/.05505,6);
     }finally{vi.unstubAllGlobals();}
   });
   it('34.2% crit damage has four recorded upgrades, and inference without IDs chooses the smaller legal count',async()=>{
     const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'107590923',account);
     const owner=preview.rows.find(row=>row.character.showcase?.avatarId===10000143)!.character;
-    const artifact=owner.showcase!.build.artifacts.find(item=>item.substats.some(sub=>sub.stat==='critDamage' && Math.abs(sub.value-.342)<1e-8))!;
-    const original=JSON.stringify(artifact),index=artifact.substats.findIndex(sub=>sub.stat==='critDamage');expect(artifact.substats[index].rolls).toBe(5);expect(preferredUpgradeCounts(artifact)[index]!.min).toBe(4);
+    const artifact=owner.showcase!.build.artifacts.find(item=>item.substats.some(sub=>sub.stat==='critDamage' && Math.abs(sub.value-.3419)<1e-6))!;
+    const original=JSON.stringify(artifact),index=artifact.substats.findIndex(sub=>sub.stat==='critDamage');expect(artifact.substats[index].rolls).toBe(5);expect(artifact.substats[index].tiers).toEqual([0,2,2,1]);expect(artifact.substats[index].tiers!.reduce((a,b)=>a+b,0)).toBe(5);expect(preferredUpgradeCounts(artifact)[index]!.min).toBe(4);
     // A metadata-removal compatibility boundary, retaining every observed item value.
-    const without=JSON.parse(original) as typeof artifact;for(const sub of without.substats)delete sub.rolls;
-    expect(upgradeCounts(without)[index]).toMatchObject({min:4,max:5,recorded:false});const chosen=preferredUpgradeCounts(without);expect(chosen[index]!.min).toBe(4);expect(chosen.reduce((sum,item)=>sum+item!.min,0)).toBe(4);expect(JSON.stringify(artifact)).toBe(original);const editable=JSON.parse(original) as typeof artifact;expect([...new Set(legalUpgradeHistories(editable).map(row=>row[index]))]).toContain(5);expect(cycleUpgradeHistory(editable,index)).toBe(true);expect(editable.substats[index].rolls).toBe(6);expect(cycleUpgradeHistory(editable,index)).toBe(true);expect(editable.substats[index].rolls).toBe(5);
+    const without=JSON.parse(original) as typeof artifact;for(const sub of without.substats){delete sub.rolls;delete sub.tiers;}
+    expect(upgradeCounts(without)[index]).toMatchObject({min:4,max:5,recorded:false});const chosen=preferredUpgradeCounts(without);expect(chosen[index]!.min).toBe(4);expect(chosen.reduce((sum,item)=>sum+item!.min,0)).toBe(4);expect(JSON.stringify(artifact)).toBe(original);const editable=JSON.parse(original) as typeof artifact;expect([...new Set(legalUpgradeHistories(editable).map(row=>row[index]))]).toContain(5);expect(cycleUpgradeHistory(editable,index)).toBe(true);expect(editable.substats[index].rolls).toBe(6);expect(editable.substats[index].tiers).toBeUndefined();expect(cycleUpgradeHistory(editable,index)).toBe(true);expect(editable.substats[index].rolls).toBe(5);
   });
 });

@@ -5,7 +5,9 @@ const read = (name: string) => JSON.parse(readFileSync('tools/data/sources/' + n
 
 function recordedArtifactStats(avatarId: number): Record<string, number> {
   const raw = JSON.parse(readFileSync(vesnaRecording, 'utf8'));
-  const main = read('anime-game-data/reliquary.json').mainLevels;
+  const reliquary = read('anime-game-data/reliquary.json');
+  const main = reliquary.mainLevels;
+  const affixes = reliquary.affixes as Record<string, { propType: string; propValue: number } | undefined>;
   const gear = raw.avatarInfoList.find((entry: { avatarId: number }) => entry.avatarId === avatarId).equipList;
   const stats: Record<string, number> = {};
   const add = (key: string, value: number) => { stats[key] = (stats[key] ?? 0) + value; };
@@ -14,6 +16,12 @@ function recordedArtifactStats(avatarId: number): Record<string, number> {
     const property = item.flat.reliquaryMainstat.mainPropId;
     const row = main[`${item.flat.rankLevel}/${item.reliquary.level}`];
     add(property, row.addProps.find((entry: { propType: string }) => entry.propType === property).value);
+    const ids: number[] | undefined = item.reliquary.appendPropIdList;
+    const entries = ids?.length ? ids.map(id => affixes[String(id)]) : undefined;
+    if (entries && entries.every(Boolean)) {
+      for (const entry of entries) add(entry!.propType, entry!.propValue);
+      continue;
+    }
     for (const sub of item.flat.reliquarySubstats) {
       const key = sub.appendPropId ?? sub.appendPropID;
       const flat = ['FIGHT_PROP_HP', 'FIGHT_PROP_ATTACK', 'FIGHT_PROP_DEFENSE', 'FIGHT_PROP_ELEMENT_MASTERY'].includes(key);

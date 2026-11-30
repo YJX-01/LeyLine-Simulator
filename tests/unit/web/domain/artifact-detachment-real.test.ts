@@ -16,7 +16,7 @@ import {previewMonaImport,confirmMonaImport} from '../../../../src/web/src/domai
 const path='.references/enka/official-example.json';
 const inventoryPath = '.references/artifacts_mona.json';
 const playerShowcase = '.references/enka/uid-107590923.json';
-it.skipIf(!hasRecordedReference(inventoryPath) || !hasRecordedReference(playerShowcase))('matches recorded Mona and Enka pieces across display rounding, retaining physical IDs and scan values', async () => {
+it.skipIf(!hasRecordedReference(inventoryPath) || !hasRecordedReference(playerShowcase))('matches recorded Mona and Enka pieces across display rounding, upgrades to exact 4-tier sums while retaining physical IDs and keeping Mona re-imports conflict-free', async () => {
   const account = createAccount(), data = await loadAccountGameData();
   const inventory = await previewMonaImport(readRecordedReference(inventoryPath), account, data.catalog.sets, data.main);
   confirmMonaImport(account, inventory);
@@ -24,25 +24,32 @@ it.skipIf(!hasRecordedReference(inventoryPath) || !hasRecordedReference(playerSh
   const preview = await previewEnkaImport(JSON.parse(readRecordedReference(playerShowcase)), '107590923', account);
   const roles = preview.rows.map(row => row.character);
   const plan = planShowcaseInventory(account, roles);
-  // Of the 60 observed pieces, the ATK sands on avatar 10000116 has no ordered match in the scan.
-  expect([plan.matched, plan.added]).toEqual([59, 1]);
+  // All 60 observed pieces match the Mona inventory, including avatar 10000116's half-value 62.5 DEF sands (Enka 62 vs UI 63).
+  expect([plan.matched, plan.added]).toEqual([60, 0]);
   const role = roles.find(role => role.showcase!.avatarId === 10000143)!;
   const expected = ['7356583031583997','7583025891101129','1049847574026174','1435275503059808','4716894979347650']
     .map(id => account.artifacts.find(piece => piece.real?.source?.key === 'id:' + id)!);
   expect(plan.items[role.id].map(piece => piece.id)).toEqual(expected.map(piece => piece.id));
   const stats = (piece: typeof expected[number]) => piece.real!.substats.map(sub => [sub.stat, sub.value]);
-  expect(stats(plan.items[role.id][0])).toEqual(stats(expected[0]));
+  const exactFlower = showcaseArtifact(role, 'flower')!;
+  expect(stats(plan.items[role.id][0])).toEqual(stats(exactFlower));
+  expect(plan.items[role.id][0].real!.substats.map(sub => sub.tiers)).toEqual(exactFlower.real!.substats.map(sub => sub.tiers));
   expect(plan.items[role.id][0].rollSource).toBe('showcase');
   const mastery = plan.items[roles.find(role => role.showcase!.avatarId === 10000107)!.id].find(piece => piece.slot === 'sands')!;
   expect(mastery.mona?.mainValue).toBe(187);
   expect(data.main[5].elementalMastery[20]).toBe(186.5);
   confirmEnkaImport(account, preview, roles.map(role => role.id), true);
-  expect(account.artifacts).toHaveLength(before + 1);
+  expect(account.artifacts).toHaveLength(before);
+  const ineffaSands = account.artifacts.find(piece => piece.real?.source?.key === 'id:1817434758700021')!;
+  expect(ineffaSands.rollSource).toBe('showcase');
+  expect(ineffaSands.real!.substats[0]).toEqual({ stat: 'defense', value: 62.5, rolls: 3, tiers: [0, 1, 1, 1] });
   expect(account.characters.find(entry => entry.id === role.id)!.equipment.flower).toBe(expected[0].id);
   expect(planShowcaseInventory(account, account.characters).added).toBe(0);
   const repeated = await previewMonaImport(readRecordedReference(inventoryPath), account, data.catalog.sets, data.main);
   expect(repeated.duplicates).toBe(before);
   expect(repeated.conflicts).toEqual([]);
+  confirmMonaImport(account, repeated);
+  expect(account.artifacts.find(piece => piece.id === ineffaSands.id)!.real!.substats[0]).toEqual({ stat: 'defense', value: 62.5, rolls: 3, tiers: [0, 1, 1, 1] });
 });
 describe.skipIf(!hasRecordedReference(path))('observed artifact identity and persisted history',()=>{
   async function recorded(){const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id),true);return account;}
@@ -81,9 +88,11 @@ describe.skipIf(!hasRecordedReference(path))('observed artifact identity and per
     try{
       setActivePinia(createPinia());const account=useAccountStore(),loadouts=useCharacterLoadoutsStore(),groups=useArtifactCombinationsStore(),record=await recorded(),item=record.artifacts[0],role=record.characters[0];equipArtifact(record,role.id,item.id);equipArtifact(record,record.characters[1].id,item.id);account.commitEdit(record);
       const preset=loadouts.save(role.name,record,role),group=groups.save(record,[item],['critRate'],role.name).id,values=item.real!.substats.map(({stat,value})=>({stat,value}));
-      // Remove only observed history metadata, then merge it back from the real source.
-      const savedPiece=groups.combinations[0].items[0];for(const sub of savedPiece.real!.substats)delete sub.rolls;savedPiece.rollSource='inferred';
-      useInventoryHistoryMerge()(record);expect(groups.combinations[0].items[0].rollSource).toBe('showcase');expect(groups.combinations[0].items[0].real!.substats.map(sub=>sub.rolls)).toEqual(item.real!.substats.map(sub=>sub.rolls));
+      // Degrade saved combination snapshot to display rounding without history, then verify merge restores exact values & tiers.
+      const savedPiece=groups.combinations[0].items[0];
+      for(const sub of savedPiece.real!.substats){const scale=['hp','attack','defense','elementalMastery'].includes(sub.stat)?1:1000;sub.value=Math.round(sub.value*scale+1e-7)/scale;delete sub.rolls;delete sub.tiers;}
+      savedPiece.rollSource='inferred';
+      useInventoryHistoryMerge()(record);expect(groups.combinations[0].items[0].rollSource).toBe('showcase');expect(groups.combinations[0].items[0].real!.substats).toEqual(item.real!.substats);
       const beforeFailure=JSON.stringify([account.account,loadouts.loadouts,groups.combinations]),storedGroups=memory.get('leyline-artifact-combinations-0.4.0'),storedLoadouts=memory.get('leyline-character-loadouts-0.4.0');failAccountWrite=true;expect(()=>useArtifactRemoval()(item.id)).toThrow('本地保存失败');expect(JSON.stringify([account.account,loadouts.loadouts,groups.combinations])).toBe(beforeFailure);expect(memory.get('leyline-artifact-combinations-0.4.0')).toBe(storedGroups);expect(memory.get('leyline-character-loadouts-0.4.0')).toBe(storedLoadouts);
       useArtifactRemoval()(item.id);expect(account.account.artifacts.some(piece=>piece.id===item.id)).toBe(false);const worn=account.account.artifacts.find(piece=>piece.id===account.account.characters[0].equipment[item.slot]);expect(account.account.characters[1].equipment[item.slot]).toBe(worn?.id);expect(worn?.inventoryId).toBeNull();expect(worn?.real!.substats.map(({stat,value})=>({stat,value}))).toEqual(values);
       const snapshot=groups.combinations.find(item=>item.id===group)!.items[0];expect(snapshot.inventoryId).toBeNull();expect(snapshot.id).not.toBe(item.id);expect(snapshot.real!.substats.map(({stat,value})=>({stat,value}))).toEqual(values);expect(loadouts.loadouts.find(item=>item.id===preset)!.snapshot.artifacts[0].inventoryId).toBeNull();

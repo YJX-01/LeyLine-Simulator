@@ -11,8 +11,13 @@ function comparableValue(stat: StatKey, value: number) {
   return Math.abs(value - display) <= 2 * Number.EPSILON * Math.abs(value) ? display : value;
 }
 
-function orderedSubstats(real: NonNullable<AccountArtifact['real']>) {
-  return real.substats.map(sub => [sub.stat, comparableValue(sub.stat, sub.value)]);
+function displayComparableValue(stat: StatKey, value: number) {
+  const scale = ratioStat(stat) ? 1000 : 1;
+  return Math.round(value * scale + 1e-7) / scale;
+}
+
+function orderedSubstats(real: NonNullable<AccountArtifact['real']>, formatValue: (stat: StatKey, value: number) => number = comparableValue) {
+  return real.substats.map(sub => [sub.stat, formatValue(sub.stat, sub.value)]);
 }
 
 /** Identity-independent item content; history/source metadata is not an equipment change. */
@@ -27,7 +32,7 @@ export function orderedArtifactContent(item:AccountArtifact, main?:Build['artifa
   const scale = ratioStat(real.mainStat) ? 1000 : 1;
   let mainValue = observed === undefined ? canonical : comparableValue(real.mainStat, observed);
   if (canonical !== undefined && mainValue === Math.round(canonical * scale) / scale) mainValue = canonical;
-  return JSON.stringify([real.setId,real.slot,real.rarity,real.level,real.mainStat,mainValue,orderedSubstats(real)]);
+  return JSON.stringify([real.setId,real.slot,real.rarity,real.level,real.mainStat,mainValue,orderedSubstats(real,displayComparableValue)]);
 }
 
 export function matchingInventoryArtifact(account: LocalAccount, source: AccountArtifact, main?: Build['artifactMain'], wornId?: string) {
@@ -41,7 +46,15 @@ export function matchingInventoryArtifact(account: LocalAccount, source: Account
 
 export function mergeShowcaseRolls(item: AccountArtifact, observed: AccountArtifact): AccountArtifact {
   if (!item.real || !observed.real?.substats.every(sub => sub.rolls !== undefined)) return item;
-  const substats = item.real.substats.map((sub, index) => ({ ...sub, rolls: observed.real!.substats[index].rolls }));
+  const substats = item.real.substats.map((sub, index) => {
+    const source = observed.real!.substats[index];
+    const { tiers: _, ...rest } = sub;
+    return {
+      ...rest,
+      ...(source.tiers ? { value: source.value, tiers: [...source.tiers] as typeof source.tiers } : {}),
+      rolls: source.rolls,
+    };
+  });
   return { ...item, rollSource: 'showcase', real: { ...item.real, substats } };
 }
 

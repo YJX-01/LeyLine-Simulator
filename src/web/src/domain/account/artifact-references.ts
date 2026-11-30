@@ -15,7 +15,7 @@ export function copyArtifact(item:AccountArtifact,inventory:readonly AccountArti
   const copied=JSON.parse(JSON.stringify(item)) as AccountArtifact;copied.id=crypto.randomUUID();copied.isCopy=true;delete copied.mona;delete copied.inventoryId;delete copied.rollSource;
   const names=new Set(inventory.map(item=>item.alias ?? item.name)),base=(item.alias ?? item.name).slice(0,140);let index=1;
   do{copied.alias=`${base} · 副本${index++}`;}while(names.has(copied.alias));
-  if(copied.real){copied.real.id=copied.id;delete copied.real.source;for(const sub of copied.real.substats)delete sub.rolls;}persistArtifactRolls(copied);return copied;
+  if(copied.real){copied.real.id=copied.id;delete copied.real.source;for(const sub of copied.real.substats){delete sub.rolls;delete sub.tiers;}}persistArtifactRolls(copied);return copied;
 }
 export function detachArtifact(item:AccountArtifact):AccountArtifact{
   const snapshot=JSON.parse(JSON.stringify(item)) as AccountArtifact;snapshot.id=`snapshot:${crypto.randomUUID()}`;snapshot.inventoryId=null;delete snapshot.mona;if(snapshot.real){snapshot.real.id=snapshot.id;delete snapshot.real.source;}return snapshot;

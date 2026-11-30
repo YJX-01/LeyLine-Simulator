@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import type { AttributePanel, Build, Element, StatKey } from '@leyline/schema';
 import { accountStatLabels } from '../domain/account/account-real';
-import { formatGameStat } from '../domain/account/account-presentation';
+import { formatExactStatValue, formatGameStat } from '../domain/account/account-presentation';
 import type { CalculatorBuff } from '../domain/calculator/buffs';
 import type { FormulaNode } from '../domain/shared/formula-tree';
 import { buildStatBreakdown } from '../domain/calculator/panel';
@@ -35,6 +35,13 @@ function toggleStat(stat: StatKey) {
   if (next.has(stat)) next.delete(stat);
   else next.add(stat);
   openStats.value = next;
+}
+
+function exactStatTooltip(stat: StatKey, value: number | null | undefined): string | undefined {
+  if (value == null || !Number.isFinite(value)) return undefined;
+  const exact = formatExactStatValue(stat, value);
+  const compact = formatGameStat(stat, value);
+  return exact !== compact ? `精确值：${exact}` : undefined;
 }
 
 const breakdowns = computed(() => {
@@ -84,7 +91,7 @@ const breakdowns = computed(() => {
               <span>{{ accountStatLabels[stat] }}</span>
             </span>
             <span class="stat-right">
-              <strong class="stat-value" :data-stat-value="stat">{{ formatGameStat(stat, stats[stat]) }}</strong>
+              <strong class="stat-value" :data-stat-value="stat" :title="exactStatTooltip(stat, stats[stat])">{{ formatGameStat(stat, stats[stat]) }}</strong>
               <svg class="stat-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path d="m4 6 4 4 4-4" />
               </svg>
@@ -96,7 +103,7 @@ const breakdowns = computed(() => {
               <GameIcon v-else kind="stats" :id="stat" :size="20" />
               <span>{{ accountStatLabels[stat] }}</span>
             </span>
-            <strong class="stat-value" :data-stat-value="stat">{{ formatGameStat(stat, stats[stat]) }}</strong>
+            <strong class="stat-value" :data-stat-value="stat" :title="exactStatTooltip(stat, stats[stat])">{{ formatGameStat(stat, stats[stat]) }}</strong>
           </div>
           <div v-if="canExpand && openStats.has(stat) && breakdowns.get(stat)" class="stat-breakdown">
             <FormulaDrilldown :node="breakdowns.get(stat)!" compact />

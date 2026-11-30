@@ -1,7 +1,7 @@
 import {persistArtifactRolls} from '../account/artifact-rolls';
 import { artifactItemSchema, artifactMaxLevel, type ArtifactMainTable, type ArtifactRarity, type StatKey } from '@leyline/schema';
 import { accountSlotLabels, cloneAccount, parseAccount, type AccountArtifact, type AccountSlot, type LocalAccount } from '../account/account';
-import { accountMainStats, validateAccountArtifact } from '../account/account-real';
+import { accountMainStats, ratioStat, validateAccountArtifact } from '../account/account-real';
 
 const slotMap = { flower: 'flower', feather: 'plume', plume: 'plume', sand: 'sands', sands: 'sands', cup: 'goblet', goblet: 'goblet', head: 'circlet', circlet: 'circlet' } as const;
 const groups = ['flower', 'feather', 'sand', 'cup', 'head'] as const;
@@ -15,6 +15,22 @@ type SetEntry = { id: string; name: string; rarities: number[]; slots: AccountSl
 type MainTable = ArtifactMainTable;
 function realContent(item: AccountArtifact['real']): string {
   return JSON.stringify(item && { id: item.id, setId: item.setId, slot: item.slot, rarity: item.rarity, level: item.level, mainStat: item.mainStat, substats: item.substats.map(({stat,value})=>({stat,value})) });
+}
+function displayRealContent(item: AccountArtifact['real']): string {
+  return JSON.stringify(item && {
+    id: item.id, setId: item.setId, slot: item.slot, rarity: item.rarity, level: item.level, mainStat: item.mainStat,
+    substats: item.substats.map(({ stat, value }) => {
+      const scale = ratioStat(stat) ? 1000 : 1;
+      return { stat, value: Math.round(value * scale + 1e-7) / scale };
+    }),
+  });
+}
+function matchesShowcaseExact(existing: AccountArtifact, incoming: NonNullable<AccountArtifact['real']>): boolean {
+  return Boolean(
+    existing.rollSource === 'showcase'
+    && existing.real?.substats.every(sub => sub.tiers !== undefined)
+    && displayRealContent(existing.real) === displayRealContent(incoming),
+  );
 }
 const object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const text = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 160;
@@ -126,7 +142,7 @@ export async function previewMonaImport(content: string, account: LocalAccount, 
         const originalName = `${setName}（套装待核对） · ${accountSlotLabels[slot]}`;
         preview.updates.push({ item: { ...existing, name: existing.name === originalName ? next.name : existing.name,
           real: { ...existing.real!, setId: real.setId, source: real.source }, mona: { ...existing.mona!, setIdentityPending: false } }, before: JSON.stringify(existing) });
-      } else if (existing.real?.source?.fingerprint === fingerprint && realContent(existing.real) === realContent(real)) preview.duplicates++;
+      } else if (existing.real?.source?.fingerprint === fingerprint && (realContent(existing.real) === realContent(real) || matchesShowcaseExact(existing, real))) preview.duplicates++;
       else {
         preview.conflicts.push(`${next.name}：相同来源标识的内容已经变化，默认不覆盖现有物品。`);
         if (existing.real?.source?.format === 'mona-v1' && existing.slot === next.slot && existing.real.setId === real.setId) preview.updates.push({ item: { ...next, name: existing.name, ...(existing.alias?{alias:existing.alias}:{}) }, before: JSON.stringify(existing) });
@@ -144,7 +160,7 @@ export function confirmMonaImport(account: LocalAccount, preview: MonaImportPrev
   for (const item of preview.additions) {
     const existing = next.artifacts.find(entry => entry.id === item.id);
     if (existing) {
-      if (existing.real?.source?.fingerprint === item.real?.source?.fingerprint && realContent(existing.real) === realContent(item.real)) continue;
+      if (existing.real?.source?.fingerprint === item.real?.source?.fingerprint && (realContent(existing.real) === realContent(item.real) || (item.real && matchesShowcaseExact(existing, item.real)))) continue;
       throw new Error('预览后库存已变化，请重新预览，现有物品保持不变。');
     }
     next.artifacts.push(JSON.parse(JSON.stringify(item)) as AccountArtifact);

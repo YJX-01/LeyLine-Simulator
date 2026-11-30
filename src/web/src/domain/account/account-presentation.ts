@@ -18,6 +18,20 @@ export function formatGameStat(stat: StatKey, value: number | null | undefined, 
   const percent=ratioStat(stat);
   return `${(value*(percent?100:1)).toLocaleString('zh-CN',{useGrouping,minimumFractionDigits:percent?1:0,maximumFractionDigits:percent?1:0})}${percent?'%':''}`;
 }
+/** Format a stat at exact stored precision (up to 4 fractional digits) with units. */
+export function formatExactStatValue(stat: StatKey, value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return '—';
+  const percent = ratioStat(stat);
+  const normalized = Number((value * (percent ? 100 : 1)).toPrecision(12));
+  return `${normalized.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 })}${percent ? '%' : ''}`;
+}
+/** Format an artifact stat preserving extra stored precision while keeping game display minimum decimals. */
+export function formatArtifactStatValue(stat: StatKey, value: number | null | undefined, useGrouping = false): string {
+  if (value == null || !Number.isFinite(value)) return '—';
+  const percent = ratioStat(stat);
+  const normalized = Number((value * (percent ? 100 : 1)).toPrecision(12));
+  return `${normalized.toLocaleString('zh-CN', { useGrouping, minimumFractionDigits: percent ? 1 : 0, maximumFractionDigits: 4 })}${percent ? '%' : ''}`;
+}
 /** Validate a complete detached edit before replacing anything in the inventory. */
 export function applyAccountArtifact(account: LocalAccount, item: AccountArtifact, existingId?: string): void {
   const next = JSON.parse(JSON.stringify(account)) as LocalAccount;

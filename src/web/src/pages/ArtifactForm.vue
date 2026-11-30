@@ -3,7 +3,7 @@ import {computed,onMounted,ref,watch,useId} from 'vue';
 import {artifactItemSchema,artifactMaxLevel,type ArtifactItem,type Build,type StatKey} from '@leyline/schema';
 import {accountSlots,accountSlotLabels,type AccountArtifact,type LocalAccount} from '../domain/account/account';
 import {accountMainStats,accountSubstats,ratioStat,validateAccountArtifact} from '../domain/account/account-real';
-import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatGameStat} from '../domain/account/account-presentation';
+import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatArtifactStatValue,formatExactStatValue} from '../domain/account/account-presentation';
 import {useAccountStore} from '../stores/account';
 import CatalogPicker from '../components/CatalogPicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
@@ -11,7 +11,7 @@ import CancelButton from '../components/CancelButton.vue';
 import NumberStepper from '../components/NumberStepper.vue';
 import StatPicker from '../components/StatPicker.vue';
 import SingleSelectPicker from '../components/SingleSelectPicker.vue';
-import {preferredUpgradeCounts,persistArtifactRolls,legalUpgradeHistories,cycleUpgradeHistory} from '../domain/account/artifact-rolls';
+import {preferredUpgradeCounts,persistArtifactRolls,legalUpgradeHistories,cycleUpgradeHistory,maxSingleSubstatRolls,snapSubstatValue,reconstructArtifactDistributions,formatSubstatExactTooltip} from '../domain/account/artifact-rolls';
 const props=defineProps<{item?:AccountArtifact;inline?:boolean;targetAccount?:LocalAccount;details?:boolean}>();
 const emit=defineEmits<{close:[];dirtyChange:[dirty:boolean]}>(),store=useAccountStore(),levelInputId=useId(),originalAccount=props.targetAccount ?? store.account;
 const draft=ref<AccountArtifact>(props.item?JSON.parse(JSON.stringify(props.item)):{id:crypto.randomUUID(),name:'',slot:'flower',attack:0,real:{id:'',setId:'',slot:'flower',rarity:5,level:20,mainStat:'hp',substats:[]}});
@@ -32,30 +32,61 @@ watch(()=>draft.value.real!.setId,()=>{
 watch(()=>JSON.stringify(draft.value),value=>emit('dirtyChange',value!==baseline.value));
 const available=computed(()=>accountMainStats[draft.value.slot]),counts=computed(()=>preferredUpgradeCounts(draft.value.real!));
 const histories=computed(()=>legalUpgradeHistories(draft.value.real!));
+const distributions=computed(()=>draft.value.real?reconstructArtifactDistributions(draft.value.real):[]);
+const mainTitle=computed(()=>draft.value.real?`精确值：${formatExactStatValue(draft.value.real.mainStat,artifactMainValue(draft.value,main.value))}（随强化等级自动计算）`:'随强化等级自动计算');
+function substatTitle(index:number){const sub=subSlots.value[index];return sub && draft.value.real && Number.isFinite(sub.value)?formatSubstatExactTooltip(sub.stat,sub.value,draft.value.real.rarity,distributions.value[subIndex(index)]):undefined;}
 function syncSubs(){draft.value.real!.substats=subSlots.value.filter((sub):sub is Sub=>!!sub);}
 let resetting=false;
-function clearHistory(){for(const sub of subSlots.value)if(sub)delete sub.rolls;delete draft.value.rollSource;syncSubs();}
+const editedSubSlots=new Set<number>();
+function formatSubInput(sub:Sub|undefined){return sub && Number.isFinite(sub.value)?String(Number((sub.value*(ratioStat(sub.stat)?100:1)).toPrecision(12))):'';}
+const subTexts=ref<string[]>(subSlots.value.map(formatSubInput));
+function clearHistory(){for(const sub of subSlots.value)if(sub){delete sub.rolls;delete sub.tiers;}delete draft.value.rollSource;syncSubs();}
 function changeRarity(value:string){draft.value.real!.rarity=Number(value)===4?4:5;draft.value.real!.level=Math.min(draft.value.real!.level,artifactMaxLevel(draft.value.real!.rarity));clearHistory();}
 watch([()=>draft.value.real!.level,()=>draft.value.real!.mainStat],()=>{if(!resetting)clearHistory();},{flush:'sync'});
-function selectSub(index:number,stat?:StatKey){subSlots.value[index]=stat?{stat,value:NaN}:undefined;clearHistory();}
-function value(index:number,event:Event){const sub=subSlots.value[index];if(!sub)return;const raw=(event.target as HTMLInputElement).value;sub.value=raw.trim()?Number(raw)/(ratioStat(sub.stat)?100:1):NaN;clearHistory();}
+function selectSub(index:number,stat?:StatKey){editedSubSlots.delete(index);subSlots.value[index]=stat?{stat,value:NaN}:undefined;subTexts.value[index]='';clearHistory();}
+function value(index:number,event:Event){
+  const sub=subSlots.value[index];if(!sub)return;
+  editedSubSlots.add(index);
+  const input=event.target as HTMLInputElement;
+  if(!input.validity?.badInput)subTexts.value[index]=input.value;
+  sub.value=input.value.trim()?Number(input.value)/(ratioStat(sub.stat)?100:1):NaN;
+  clearHistory();
+}
+function snapSub(index:number,input?:HTMLInputElement|null){
+  if(!editedSubSlots.has(index))return;
+  editedSubSlots.delete(index);
+  const sub=subSlots.value[index];
+  if(!sub || !draft.value.real)return;
+  const result=snapSubstatValue(sub.stat,sub.value,draft.value.real.rarity,maxSingleSubstatRolls(draft.value.real.rarity,draft.value.real.level));
+  if(result?.snapped){
+    sub.value=result.value;
+    subTexts.value[index]=formatSubInput(sub);
+    clearHistory();
+    subSlots.value=[...subSlots.value];
+    if(input)input.value=subTexts.value[index];
+  }else if(Number.isFinite(sub.value)){
+    subTexts.value[index]=formatSubInput(sub);
+    if(input)input.value=subTexts.value[index];
+  }
+}
 function subIndex(index:number){return subSlots.value.slice(0,index).filter(Boolean).length;}
 function count(index:number){return subSlots.value[index]?counts.value[subIndex(index)]?.min:undefined;}
 function choices(index:number){return subSlots.value[index]?[...new Set(histories.value.map(row=>row[subIndex(index)]))].sort((a,b)=>a-b):[];}
 function countTitle(index:number){const legal=choices(index);return legal.length?`合法强化次数：${legal.join('、')}；${legal.length>1?'点击切换':'当前值唯一'}`:'当前数值没有合法强化组合';}
 function cycle(index:number){if(cycleUpgradeHistory(draft.value.real!,subIndex(index))){draft.value.rollSource='manual';subSlots.value=Array.from({length:4},(_,slot)=>subSlots.value[slot]);}}
-function reset(){resetting=true;if(props.item)draft.value=JSON.parse(JSON.stringify(props.item));subSlots.value=Array.from({length:4},(_,index)=>draft.value.real!.substats[index]);baseline.value=JSON.stringify(draft.value);preview.value=false;error.value='';resetting=false;emit('dirtyChange',false);}
+function reset(){resetting=true;editedSubSlots.clear();if(props.item)draft.value=JSON.parse(JSON.stringify(props.item));subSlots.value=Array.from({length:4},(_,index)=>draft.value.real!.substats[index]);subTexts.value=subSlots.value.map(formatSubInput);baseline.value=JSON.stringify(draft.value);preview.value=false;error.value='';resetting=false;emit('dirtyChange',false);}
 function changeSlot(){draft.value.real!.slot=draft.value.slot;draft.value.real!.mainStat=available.value[0];clearHistory();}
 onMounted(async()=>{try{const data=await loadAccountGameData();sets.value=data.catalog.sets;main.value=data.main;}catch{error.value='套装目录加载失败，请重新打开。';}});
 function prepare():AccountArtifact|undefined{
   try{
+    for(const index of [...editedSubSlots])snapSub(index);
     syncSubs();if(!draft.value.real?.setId){setInvalid.value=true;error.value='';setPicker.value?.focus();return undefined;}if(!props.item){const set=sets.value.find(item=>item.id===draft.value.real!.setId);if(!set)throw new Error('套装目录尚未加载，请重新选择套装。');draft.value.name=`${set.name} · ${accountSlotLabels[draft.value.slot]}`;}
     if(props.item && (draft.value.name!==props.item.name || draft.value.slot!==props.item.slot || draft.value.real.setId!==props.item.real?.setId || draft.value.real.rarity!==props.item.real?.rarity))throw new Error('名称、部位、套装和星级属于实物身份，只能通过新建选择。');
     const set=sets.value.find(set=>set.id===draft.value.real!.setId);
     if(set ? !set.rarities.includes(draft.value.real.rarity)||!set.slots.includes(draft.value.slot) : !props.item?.mona?.setIdentityPending)throw new Error('所选套装不接受此星级或部位。');
     const alias=draft.value.alias?.trim();if(alias)draft.value.alias=alias;else delete draft.value.alias;
     draft.value.real.id=draft.value.id;validateAccountArtifact(draft.value.real);draft.value.real=artifactItemSchema.parse(draft.value.real);persistArtifactRolls(draft.value);
-    subSlots.value=Array.from({length:4},(_,index)=>draft.value.real!.substats[index]);error.value='';return JSON.parse(JSON.stringify(draft.value));
+    subSlots.value=Array.from({length:4},(_,index)=>draft.value.real!.substats[index]);subTexts.value=subSlots.value.map(formatSubInput);error.value='';return JSON.parse(JSON.stringify(draft.value));
   }catch(cause){error.value=cause instanceof Error && cause.name!=='ZodError'?cause.message:'请核对强化等级与词条数值。';return undefined;}
 }
 function check(){if(prepare())preview.value=true;}
@@ -68,12 +99,12 @@ defineExpose({prepare,reset});
       <div v-if="!item" class="artifact-identity-fields"><CatalogPicker ref="setPicker" :invalid="setInvalid" label="套装" image-kind="artifacts" v-model="draft.real.setId" :options="availableSets" /><div class="form-field"><span>部位</span><SingleSelectPicker  :model-value="draft.slot" label="部位" image-kind="artifactSlots" :options="slotOptions" @update:model-value="draft.slot=$event as typeof draft.slot;changeSlot()" /></div><div class="form-field"><span>星级</span><SingleSelectPicker :model-value="String(draft.real.rarity)" label="星级" :options="rarityOptions" @update:model-value="changeRarity" /></div></div>
       <p v-if="item?.mona?.setIdentityPending">套装身份尚待核对，原始资料保留。</p>
       <div class="form-field"><label :for="levelInputId">强化等级</label><NumberStepper :input-id="levelInputId" v-model="draft.real.level" label="强化等级" :minimum="0" :maximum="artifactMaxLevel(draft.real.rarity)" /></div>
-      <div class="form-field main-field"><span>主词条</span><div class="main-editor"><StatPicker v-model="draft.real.mainStat" :options="available" label="主词条" /><output class="main-stat-value ui-control" aria-label="主词条数值" title="随强化等级自动计算">{{ formatGameStat(draft.real.mainStat,artifactMainValue(draft,main),false) }}</output></div></div>
+      <div class="form-field main-field"><span>主词条</span><div class="main-editor"><StatPicker v-model="draft.real.mainStat" :options="available" label="主词条" /><output class="main-stat-value ui-control" aria-label="主词条数值" :title="mainTitle">{{ formatArtifactStatValue(draft.real.mainStat,artifactMainValue(draft,main),false) }}</output></div></div>
       <div class="substats-editor" role="group" aria-label="四个副词条槽">
         <div v-for="(sub,index) in subSlots" :key="index" class="sub-row">
           <StatPicker :model-value="sub?.stat" :label="`副词条 ${index+1}`" allow-empty :options="accountSubstats.filter(stat=>stat!==draft.real?.mainStat && (stat===sub?.stat || !subSlots.some(other=>other?.stat===stat)))" @update:model-value="selectSub(index,$event)" @clear="selectSub(index)" />
           <button class="roll-count ui-control" type="button" :aria-label="`调整副词条 ${index+1} 强化次数`" :title="countTitle(index)" :disabled="!sub || choices(index).length<2" @click="cycle(index)">{{ count(index) ?? (sub?'?':'—') }}</button>
-          <span class="stat-value ui-control"><input type="number" step="any" min="0" autocomplete="off" :disabled="!sub" :aria-label="`副词条 ${index+1} 数值`" :value="sub && Number.isFinite(sub.value)?Number((sub.value*(ratioStat(sub.stat)?100:1)).toPrecision(12)):''" @input="value(index,$event)"><b class="stat-unit" aria-hidden="true">{{ sub && ratioStat(sub.stat)?'%':'' }}</b></span>
+          <span class="stat-value ui-control" :title="substatTitle(index)"><input type="number" step="any" min="0" autocomplete="off" :disabled="!sub" :aria-label="`副词条 ${index+1} 数值`" :value="subTexts[index]" @input="value(index,$event)" @blur="snapSub(index,$event.target as HTMLInputElement)" @keydown.enter="snapSub(index,$event.target as HTMLInputElement)"><b class="stat-unit" aria-hidden="true">{{ sub && ratioStat(sub.stat)?'%':'' }}</b></span>
         </div>
       </div>
       <label class="artifact-alias">别名<input class="ui-control" v-model="draft.alias" aria-label="圣遗物别名" placeholder="可选，不改变原名称…" maxlength="160" autocomplete="off"></label>

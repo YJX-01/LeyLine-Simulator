@@ -129,6 +129,7 @@ export function buildArtifactGroupNode(
     .filter(piece => piece.stat === stat && piece.value !== 0)
     .sort((a, b) => slotOrder[a.slot] - slotOrder[b.slot] || (a.kind === 'main' ? -1 : 1));
   if (!matching.length) return undefined;
+  const resolvedFormat: FormulaFormat = format === 'number' ? 'raw' : format;
   const total = matching.reduce((sum, piece) => sum + piece.value, 0);
   const children: FormulaNode[] = matching.map((piece, index) => ({
     id: `${idPrefix}:${piece.slot}:${piece.kind}:${index}`,
@@ -136,7 +137,7 @@ export function buildArtifactGroupNode(
     source: piece.kind === 'main' ? '主词条' : '副词条',
     kind: 'leaf',
     value: piece.value,
-    format,
+    format: resolvedFormat,
     operator: '+',
   }));
   return {
@@ -146,7 +147,7 @@ export function buildArtifactGroupNode(
     kind: 'sum',
     tone: 'artifact',
     value: total,
-    format,
+    format: resolvedFormat,
     operator: '+',
     children,
   };

@@ -8,7 +8,7 @@ import type { Build, StatKey } from '@leyline/schema';
 import type { AccountArtifact, LocalAccount } from '../domain/account/account';
 import { accountSlotLabels } from '../domain/account/account';
 import { useAccountStore } from '../stores/account';
-import { artifactMainValue, formatGameStat, loadAccountGameData } from '../domain/account/account-presentation';
+import { artifactMainValue, formatArtifactStatValue, formatExactStatValue, loadAccountGameData } from '../domain/account/account-presentation';
 const props=defineProps<{ item: AccountArtifact; account?: LocalAccount; variant?: 'relaxed' | 'compact'; effectiveStats?:readonly StatKey[]; wearers?: {name:string;id?:string;label?:string}[] }>();
 const store=useAccountStore(),favorites=useArtifactFavoritesStore();
 const favorite=computed(()=>favorites.level((props.account ?? store.account).id,props.item.id));
@@ -22,18 +22,21 @@ const wearers=computed(()=>{
 
 const rolls=shallowRef<typeof import('../domain/account/artifact-rolls')>();
 const counts=computed(()=>props.item.real&&rolls.value?rolls.value.preferredUpgradeCounts(props.item.real):[]);
+const distributions=computed(()=>props.item.real&&rolls.value?rolls.value.reconstructArtifactDistributions(props.item.real):[]);
 function rollTitle(index:number) { const count=counts.value[index];return count?`${props.item.rollSource==='manual'?'手动选择的合法次数':props.item.rollSource==='inferred'?'已保存的合法推定':count.recorded?'展柜记录':'合法组合推定（歧义取较小值）'}：强化命中 ${count.min} 次（不含初始词条）`:'当前数值无法匹配合法强化组合'; }
 const main = shallowRef<Build['artifactMain']>();
+const mainTitle=computed(()=>props.item.real?`精确值：${formatExactStatValue(props.item.real.mainStat,artifactMainValue(props.item,main.value))}`:`旧版攻击增量：${Math.round(props.item.attack)}`);
+function substatTitle(index:number){const sub=props.item.real?.substats[index];if(!sub || !props.item.real)return undefined;return rolls.value?.formatSubstatExactTooltip(sub.stat,sub.value,props.item.real.rarity,distributions.value[index]) ?? `保存值：${formatExactStatValue(sub.stat,sub.value)}`;}
 onMounted(async () => { const [data,result]=await Promise.allSettled([loadAccountGameData(),import('../domain/account/artifact-rolls')]);if(data.status==='fulfilled')main.value=data.value.main;if(result.status==='fulfilled')rolls.value=result.value; });
 </script>
 <template>
   <div class="artifact-summary" :class="density" :title="`${item.alias ?? item.name} · ${accountSlotLabels[item.slot]}`">
     <div class="artifact-visual"><ArtifactPortrait :item="item" :size="density==='compact'?64:undefined" main :favorite="favorite" :transparent-badges="density==='compact'"><div v-if="density==='relaxed' && wearers.length && item.inventoryId!==null" class="artifact-wearers" :aria-label="wearers.map(entry=>`${entry.label ?? '装备'}：${entry.name}`).join('；')"><span v-for="entry in wearers.slice(0,2)" :key="entry.name" :title="`${entry.label ?? '装备'}：${entry.name}`"><GameIcon kind="characters" :id="entry.id" :name="entry.name" :size="20" /></span><span v-if="wearers.length>2" class="wearer-more" :title="wearers.slice(2).map(entry=>entry.name).join('、')">…</span></div></ArtifactPortrait><slot name="portrait-action" /></div>
     <div v-if="density==='relaxed'" class="artifact-values">
-      <p class="summary-main"><StatLabel v-if="item.real" :stat="item.real.mainStat" short /><span v-else>旧版攻击增量</span><b :title="`计算表值：${artifactMainValue(item, main) ?? '—'}`">{{ item.real ? formatGameStat(item.real.mainStat, artifactMainValue(item, main),false) : Math.round(item.attack) }}</b></p>
-      <dl v-if="item.real"><template v-for="(sub,index) in item.real.substats" :key="sub.stat"><dt :class="{'effective-substat':effective.includes(sub.stat)}"><span class="roll-slot"><span v-if="counts[index] && counts[index]!.min>0" class="roll-count" :title="rollTitle(index)" :aria-label="rollTitle(index)">{{ counts[index]!.min }}</span><span v-else-if="rolls && !counts[index]" class="roll-unknown" :title="rollTitle(index)">?</span></span><StatLabel :stat="sub.stat" /></dt><dd :class="{'effective-substat':effective.includes(sub.stat)}" :title="`保存值：${sub.value}`">{{ formatGameStat(sub.stat, sub.value) }}</dd></template></dl>
+      <p class="summary-main"><StatLabel v-if="item.real" :stat="item.real.mainStat" short /><span v-else>旧版攻击增量</span><b :title="mainTitle">{{ item.real ? formatArtifactStatValue(item.real.mainStat, artifactMainValue(item, main),false) : Math.round(item.attack) }}</b></p>
+      <dl v-if="item.real"><template v-for="(sub,index) in item.real.substats" :key="sub.stat"><dt :class="{'effective-substat':effective.includes(sub.stat)}"><span class="roll-slot"><span v-if="counts[index] && counts[index]!.min>0" class="roll-count" :title="rollTitle(index)" :aria-label="rollTitle(index)">{{ counts[index]!.min }}</span><span v-else-if="rolls && !counts[index]" class="roll-unknown" :title="rollTitle(index)">?</span></span><StatLabel :stat="sub.stat" /></dt><dd :class="{'effective-substat':effective.includes(sub.stat)}" :title="substatTitle(index)">{{ formatArtifactStatValue(sub.stat, sub.value) }}</dd></template></dl>
     </div>
-    <div v-else-if="item.real" class="compact-substats"><span v-for="sub in item.real.substats" :key="sub.stat" class="compact-entry" :class="{'effective-substat':effective.includes(sub.stat)}"><StatLabel :stat="sub.stat" /><span aria-hidden="true">+</span><b :title="`保存值：${sub.value}`">{{ formatGameStat(sub.stat,sub.value) }}</b></span></div>
+    <div v-else-if="item.real" class="compact-substats"><span v-for="(sub,index) in item.real.substats" :key="sub.stat" class="compact-entry" :class="{'effective-substat':effective.includes(sub.stat)}"><StatLabel :stat="sub.stat" /><span aria-hidden="true">+</span><b :title="substatTitle(index)">{{ formatArtifactStatValue(sub.stat,sub.value) }}</b></span></div>
     <span v-else class="pending">旧资料待补全</span>
     <p v-if="item.mona?.setIdentityPending" class="pending">套装身份待核对，暂不可用于计算。</p>
   </div>

@@ -97,8 +97,9 @@ export function formatCompactValue(value: number | null | undefined, format: For
       return value !== 0 && Math.abs(value) < 0.01
         ? tinyFormat.format(value)
         : multiplierFormat.format(value);
-    case 'number':
     case 'raw':
+      return damageNumber(value);
+    case 'number':
     default:
       if (value !== 0 && Math.abs(value) < 0.01) return numberTinyFormat.format(value);
       return Math.abs(value) >= 100 ? numberLargeFormat.format(value) : numberSmallFormat.format(value);
