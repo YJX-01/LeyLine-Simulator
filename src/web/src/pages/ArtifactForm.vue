@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {computed,onMounted,ref,watch,useId} from 'vue';
 import {artifactItemSchema,artifactMaxLevel,type ArtifactItem,type Build,type StatKey} from '@leyline/schema';
-import {accountSlots,accountSlotLabels,type AccountArtifact,type LocalAccount} from '../domain/account';
-import {accountMainStats,accountSubstats,ratioStat,validateAccountArtifact} from '../domain/account-real';
-import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatGameStat} from '../domain/account-presentation';
+import {accountSlots,accountSlotLabels,type AccountArtifact,type LocalAccount} from '../domain/account/account';
+import {accountMainStats,accountSubstats,ratioStat,validateAccountArtifact} from '../domain/account/account-real';
+import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatGameStat} from '../domain/account/account-presentation';
 import {useAccountStore} from '../stores/account';
 import CatalogPicker from '../components/CatalogPicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
@@ -11,7 +11,7 @@ import CancelButton from '../components/CancelButton.vue';
 import NumberStepper from '../components/NumberStepper.vue';
 import StatPicker from '../components/StatPicker.vue';
 import SingleSelectPicker from '../components/SingleSelectPicker.vue';
-import {preferredUpgradeCounts,persistArtifactRolls,legalUpgradeHistories,cycleUpgradeHistory} from '../domain/artifact-rolls';
+import {preferredUpgradeCounts,persistArtifactRolls,legalUpgradeHistories,cycleUpgradeHistory} from '../domain/account/artifact-rolls';
 const props=defineProps<{item?:AccountArtifact;inline?:boolean;targetAccount?:LocalAccount;details?:boolean}>();
 const emit=defineEmits<{close:[];dirtyChange:[dirty:boolean]}>(),store=useAccountStore(),levelInputId=useId(),originalAccount=props.targetAccount ?? store.account;
 const draft=ref<AccountArtifact>(props.item?JSON.parse(JSON.stringify(props.item)):{id:crypto.randomUUID(),name:'',slot:'flower',attack:0,real:{id:'',setId:'',slot:'flower',rarity:5,level:20,mainStat:'hp',substats:[]}});

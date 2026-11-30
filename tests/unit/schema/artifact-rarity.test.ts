@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { artifactItemSchema, artifactMainTableSchema, artifactSubstatLimits } from '@leyline/schema';
 import { getArtifactMain, loadCatalog } from '@leyline/game-data';
-import { createAccount } from '../../../src/web/src/domain/account';
-import { previewMonaImport } from '../../../src/web/src/domain/mona-import';
+import { createAccount } from '../../../src/web/src/domain/account/account';
+import { previewMonaImport } from '../../../src/web/src/domain/imports/mona-import';
 
 describe('rarity-specific source tables and actual-inventory format derivatives', () => {
   it('retains both exact table lengths and rejects the previous single-rarity shape', async () => {

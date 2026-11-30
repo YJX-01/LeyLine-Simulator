@@ -1,8 +1,8 @@
 import {useAccountStore} from '../stores/account';
 import {useCharacterLoadoutsStore} from '../stores/character-loadouts';
 import {useArtifactCombinationsStore} from '../stores/artifact-combinations';
-import {cloneAccount,type AccountArtifact,type LocalAccount} from '../domain/account';
-import {artifactValueSignature,mergeShowcaseRolls} from '../domain/showcase-inventory';
+import {cloneAccount,type AccountArtifact,type LocalAccount} from '../domain/account/account';
+import {artifactValueSignature,mergeShowcaseRolls} from '../domain/account/showcase-inventory';
 
 /** Share verified enhancement metadata with unchanged references, never changed equipment. */
 export function useInventoryHistoryMerge(){

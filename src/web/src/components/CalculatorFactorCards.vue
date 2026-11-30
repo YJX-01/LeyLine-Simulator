@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { Build, DamageRequest, DamageResult, Project } from '@leyline/schema';
-import type { CalculatorBuff } from '../domain/calculator-buffs';
-import { buildDamageFormulaTree } from '../domain/calculator-factors';
+import type { CalculatorBuff } from '../domain/calculator/buffs';
+import { buildDamageFormulaTree } from '../domain/calculator/factors';
 import FormulaDrilldown from './FormulaDrilldown.vue';
 
 const props = defineProps<{

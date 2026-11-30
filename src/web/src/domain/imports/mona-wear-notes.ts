@@ -1,4 +1,4 @@
-import { cloneAccount, parseAccount, type LocalAccount } from './account';
+import { cloneAccount, parseAccount, type LocalAccount } from '../account/account';
 
 /** Explicitly organize actual export notes; never infer levels, weapons or talents. */
 export function organizeMonaWearNotes(account: LocalAccount): { added: number; conflicts: string[] } {

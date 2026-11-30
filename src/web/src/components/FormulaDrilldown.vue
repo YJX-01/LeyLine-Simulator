@@ -7,7 +7,7 @@ import {
   type FormulaKind,
   type FormulaNode,
   type FormulaTone,
-} from '../domain/formula-tree';
+} from '../domain/shared/formula-tree';
 
 const props = withDefaults(defineProps<{
   node: FormulaNode;

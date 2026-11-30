@@ -3,9 +3,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { getArtifactMain, loadCatalog } from '../../src/game-data/src/catalog';
-import { accountSlotLabels, cloneAccount, createAccount, parseAccount } from '../../src/web/src/domain/account';
-import { confirmMonaImport, previewMonaImport, previewMonaSetRepairs } from '../../src/web/src/domain/mona-import';
-import { organizeMonaWearNotes } from '../../src/web/src/domain/mona-wear-notes';
+import { accountSlotLabels, cloneAccount, createAccount, parseAccount } from '../../src/web/src/domain/account/account';
+import { confirmMonaImport, previewMonaImport, previewMonaSetRepairs } from '../../src/web/src/domain/imports/mona-import';
+import { organizeMonaWearNotes } from '../../src/web/src/domain/imports/mona-wear-notes';
 
 // User-provided actual inventory, deliberately not copied into committed fixtures.
 const path = resolve('.references/artifacts_mona.json');

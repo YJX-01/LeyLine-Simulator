@@ -1,9 +1,9 @@
 import {describe,it,expect,vi} from 'vitest';
 import {createPinia,setActivePinia} from 'pinia';
 import {hasRecordedReference,readRecordedReference} from '../../../helpers/recorded-reference';
-import {createAccount,parseAccount,equipArtifact} from '../../../../src/web/src/domain/account';
-import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/enka-import';
-import {artifactReferences,copyArtifact,removeInventoryArtifact} from '../../../../src/web/src/domain/artifact-references';
+import {createAccount,parseAccount,equipArtifact} from '../../../../src/web/src/domain/account/account';
+import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/imports/enka-import';
+import {artifactReferences,copyArtifact,removeInventoryArtifact} from '../../../../src/web/src/domain/account/artifact-references';
 import {useArtifactFavoritesStore} from '../../../../src/web/src/stores/artifact-favorites';
 const path='.references/enka/official-example.json';
 describe.skipIf(!hasRecordedReference(path))('recorded item metadata and reference operations',()=>{

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { CombatConditions, DamageRequest, FactSubject, Value } from '@leyline/schema';
-import { buffConditionsMet, buffDisplayName, calculatorBuffChecked, enableCalculatorBuff, resolveBuffSelection, type CalculatorBuff } from '../domain/calculator-buffs';
-import { calculatorFactPreset, hpMatches, setCalculatorFact, calculatorFactValue, withCurrentConditions, type CalculatorFactSetting, type CalculatorFactField } from '../domain/calculator-conditions';
+import { buffConditionsMet, buffDisplayName, calculatorBuffChecked, enableCalculatorBuff, resolveBuffSelection, type CalculatorBuff } from '../domain/calculator/buffs';
+import { calculatorFactPreset, hpMatches, setCalculatorFact, calculatorFactValue, withCurrentConditions, type CalculatorFactSetting, type CalculatorFactField } from '../domain/calculator/conditions';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import GameIcon from './GameIcon.vue';
 import LibraryToolbar from './LibraryToolbar.vue';
 import WorkbenchDialog from './WorkbenchDialog.vue';
-import { stripRichText } from '../domain/rich-text';
+import { stripRichText } from '../domain/shared/rich-text';
 
 const props = defineProps<{ choices: CalculatorBuff[]; damage: DamageRequest; actorId: string; intervals: CombatConditions;
   fields: (CalculatorFactField & { label: string })[]; hitFacts: CalculatorFactSetting[]; mainPageFactKeys: Set<string> }>();

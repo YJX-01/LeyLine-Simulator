@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {ref} from 'vue';
 import type {StatKey} from '@leyline/schema';
-import type {AccountArtifact,AccountSlot,LocalAccount} from '../domain/account';
-import {accountSlotLabels} from '../domain/account';
+import type {AccountArtifact,AccountSlot,LocalAccount} from '../domain/account/account';
+import {accountSlotLabels} from '../domain/account/account';
 import WorkbenchDialog from './WorkbenchDialog.vue';
 import ArtifactBrowser from '../pages/ArtifactBrowser.vue';
 defineProps<{slot:AccountSlot;account:LocalAccount;current?:AccountArtifact;effectiveStats?:readonly StatKey[]}>();

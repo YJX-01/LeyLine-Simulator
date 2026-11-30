@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
-import type { AccountArtifact, AccountSlot } from '../domain/account';
-import type { EffectiveRollBasis } from '../domain/effective-roll-basis';
+import type { AccountArtifact, AccountSlot } from '../domain/account/account';
+import type { EffectiveRollBasis } from '../domain/account/effective-roll-basis';
 import ArtifactSetSummary from './ArtifactSetSummary.vue';
 import CardReplaceMark from './CardReplaceMark.vue';
 import ConfigurationTitle from './ConfigurationTitle.vue';

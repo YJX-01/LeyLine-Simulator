@@ -1,10 +1,10 @@
 import { storageKeyFor } from '@leyline/schema/version';
-import { packDocument, unpackDocument } from '../domain/content-document';
+import { packDocument, unpackDocument } from '../domain/shared/content-document';
 import { defineStore } from 'pinia';
 import { ref, shallowRef } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import { configurationSignature, effectiveStatOptions, defaultEffectiveStats, effectiveStatGroups } from '../domain/character-loadout-name';
-import { parseAccount, type AccountCharacter, type LocalAccount } from '../domain/account';
+import { configurationSignature, effectiveStatOptions, defaultEffectiveStats, effectiveStatGroups } from '../domain/account/character-loadout-name';
+import { parseAccount, type AccountCharacter, type LocalAccount } from '../domain/account/account';
 
 export interface CharacterLoadout { id: string; name: string; accountId: string; characterId: string; snapshot: LocalAccount }
 const key = storageKeyFor('character-loadouts');

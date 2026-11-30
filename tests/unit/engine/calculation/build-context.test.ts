@@ -4,8 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as schemas from '@leyline/schema';
 import { createStructuredCombatContext, evaluateBoundFormula, evaluateStructuredHit, prepareStructuredBuilds, resolveBuild } from '@leyline/engine';
 import { DATA_VERSION, getArtifactMain, getArtifactSet, getCharacter, getWeapon, loadCatalog } from '@leyline/game-data';
-import { createAccount } from '../../../../src/web/src/domain/account';
-import { confirmMonaImport, previewMonaImport } from '../../../../src/web/src/domain/mona-import';
+import { createAccount } from '../../../../src/web/src/domain/account/account';
+import { confirmMonaImport, previewMonaImport } from '../../../../src/web/src/domain/imports/mona-import';
 
 const root = new URL('../../../../', import.meta.url);
 const read = (path: string) => readCalculationData(new URL(path, root));

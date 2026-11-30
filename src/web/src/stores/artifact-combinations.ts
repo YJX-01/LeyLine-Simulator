@@ -1,11 +1,11 @@
 import { APP_VERSION, storageKeyFor } from '@leyline/schema/version';
-import {readRollBasis,type EffectiveRollBasis} from '../domain/effective-roll-basis';
+import {readRollBasis,type EffectiveRollBasis} from '../domain/account/effective-roll-basis';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import { parseAccount, type AccountArtifact, type LocalAccount } from '../domain/account';
-import { combinationSignature, normalizeEffectiveStats, type ArtifactCombination } from '../domain/artifact-combinations';
-import { effectiveStatOptions } from '../domain/character-loadout-name';
+import { parseAccount, type AccountArtifact, type LocalAccount } from '../domain/account/account';
+import { combinationSignature, normalizeEffectiveStats, type ArtifactCombination } from '../domain/account/artifact-combinations';
+import { effectiveStatOptions } from '../domain/account/character-loadout-name';
 const key=storageKeyFor('artifact-combinations');
 export const useArtifactCombinationsStore=defineStore('artifact-combinations',()=>{
   const combinations=ref<ArtifactCombination[]>([]),error=ref('');

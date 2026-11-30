@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EvaluationResult, Project } from '@leyline/schema';
-import type { getDamagePresentation } from '../domain/workbench-display';
-import { actorLabel, definitionLabel, effectLabel, recordLabel } from '../domain/workbench-labels';
+import type { getDamagePresentation } from '../domain/workbench/workbench-display';
+import { actorLabel, definitionLabel, effectLabel, recordLabel } from '../domain/shared/workbench-labels';
 
 const props = defineProps<{
   project: Project;

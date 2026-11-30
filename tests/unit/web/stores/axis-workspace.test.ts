@@ -1,4 +1,4 @@
-import { DocumentReadError, packDocument } from '../../../../src/web/src/domain/content-document';
+import { DocumentReadError, packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { existsSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
@@ -7,12 +7,12 @@ import type { Project } from '@leyline/schema';
 import { recordedProject } from '../../../helpers/recorded-project';
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
-import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench-project';
-import type { AxisRequest, AxisResponse } from '../../../../src/web/src/domain/axis-task';
+import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import type { AxisRequest, AxisResponse } from '../../../../src/web/src/domain/workbench/axis-task';
 
 const adapters = vi.hoisted(() => ({ bridge: undefined as DesktopBridge | undefined, download: vi.fn() }));
 vi.mock('../../../../src/web/src/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
-vi.mock('../../../../src/web/src/domain/download', () => ({ downloadJson: adapters.download }));
+vi.mock('../../../../src/web/src/domain/shared/download', () => ({ downloadJson: adapters.download }));
 let pinia: ReturnType<typeof createPinia>;
 let recorded: Project;
 const snapshot = (): Project => JSON.parse(JSON.stringify(recorded));
@@ -26,7 +26,7 @@ function workspace() {
 }
 
 it('preserves the serialized source of unreadable axis and calculator documents', async () => {
-  const { parseDamageCalculator } = await import('../../../../src/web/src/domain/damage-calculator');
+  const { parseDamageCalculator } = await import('../../../../src/web/src/domain/calculator/damage-calculator');
   const project = createEmptyProject('custom-project');
   expect(importProject(JSON.stringify(packDocument('axis', project)))).toEqual(project);
   const snapshot = { ...project, definitions: [{ namespace: 'custom', id: 'custom-rule', nodes: [{ op: 'unsupported' }] }],

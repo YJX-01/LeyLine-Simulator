@@ -1,12 +1,12 @@
 import { existsSync,readFileSync } from 'node:fs';
 import { describe,it,expect } from 'vitest';
-import { previewEnkaImport } from '../../src/web/src/domain/enka-import';
-import { createAccount } from '../../src/web/src/domain/account';
-import { upgradeCounts, averageRollCount, confirmedUpgradeCounts, preferredUpgradeCounts } from '../../src/web/src/domain/artifact-rolls';
-import { loadAccountGameData } from '../../src/web/src/domain/account-presentation';
-import { previewMonaImport } from '../../src/web/src/domain/mona-import';
-import { formatGameStat } from '../../src/web/src/domain/account-presentation';
-import { defaultEffectiveStats, characterLoadoutName, effectiveRollBreakdown } from '../../src/web/src/domain/character-loadout-name';
+import { previewEnkaImport } from '../../src/web/src/domain/imports/enka-import';
+import { createAccount } from '../../src/web/src/domain/account/account';
+import { upgradeCounts, averageRollCount, confirmedUpgradeCounts, preferredUpgradeCounts } from '../../src/web/src/domain/account/artifact-rolls';
+import { loadAccountGameData } from '../../src/web/src/domain/account/account-presentation';
+import { previewMonaImport } from '../../src/web/src/domain/imports/mona-import';
+import { formatGameStat } from '../../src/web/src/domain/account/account-presentation';
+import { defaultEffectiveStats, characterLoadoutName, effectiveRollBreakdown } from '../../src/web/src/domain/account/character-loadout-name';
 const path='.references/enka/uid-107590923.json';
 describe.skipIf(!existsSync(path))('Actual showcase artifact presentation',()=>{
  it('keeps exact values, uses game display precision and counts recorded enhancement hits',async()=>{
@@ -54,7 +54,7 @@ describe.skipIf(!existsSync(monaPath))('Actual Mona inventory enhancement infere
   const jeanStats=defaultEffectiveStats('琴');
   expect(jeanStats).toEqual(['attack','attackPercent','energyRecharge']);
   const organizedAccount=createAccount();organizedAccount.artifacts=preview.additions;
-  const { organizeMonaWearNotes }=await import('../../src/web/src/domain/mona-wear-notes');
+  const { organizeMonaWearNotes }=await import('../../src/web/src/domain/imports/mona-wear-notes');
   organizeMonaWearNotes(organizedAccount);
   const jean=organizedAccount.characters.find(item=>item.name==='琴')!;
   expect(jean).toBeDefined();
@@ -89,8 +89,8 @@ describe.skipIf(!existsSync(monaPath))('Preferred configuration from actual inve
   const {preview}=await recordedMona();
   const original=createAccount();
   original.artifacts=preview.additions;
-  const {organizeMonaWearNotes}=await import('../../src/web/src/domain/mona-wear-notes');
-  const {preparePreferredConfiguration}=await import('../../src/web/src/domain/account-configurations');
+  const {organizeMonaWearNotes}=await import('../../src/web/src/domain/imports/mona-wear-notes');
+  const {preparePreferredConfiguration}=await import('../../src/web/src/domain/account/account-configurations');
   organizeMonaWearNotes(original);
   const before=JSON.stringify(original),jean=original.characters.find(item=>item.name==='琴')!;
   // Derived UI boundary: the real five-piece record with its flower explicitly unequipped.
@@ -105,7 +105,7 @@ describe.skipIf(!existsSync(monaPath))('Preferred configuration from actual inve
   const missing=structuredClone(original);missing.artifacts=missing.artifacts.filter(item=>item.id!==draft.equipment.plume);
   expect(()=>preparePreferredConfiguration(missing,saved)).toThrow('实物已缺失');
   expect(JSON.stringify(original)).toBe(before);
-  const {planClearedConfiguration}=await import('../../src/web/src/domain/account-configurations');
+  const {planClearedConfiguration}=await import('../../src/web/src/domain/account/account-configurations');
   const cleared=structuredClone(original),empty=cleared.characters.find(item=>item.id===jean.id)!;
   delete empty.build;delete empty.showcase;empty.attack=0;empty.weapon='';empty.equipment={};
   const duplicate=structuredClone(original);duplicate.characters=[structuredClone(jean)];duplicate.artifacts=duplicate.artifacts.filter(item=>Object.values(jean.equipment).includes(item.id));

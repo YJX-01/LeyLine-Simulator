@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { elements, projectSchema, putHitFact, type Build, type DamageRequest, type Enemy, type Project } from '@leyline/schema';
 import { evaluateDamage, evaluateTimeline, resolveBuild, compileCalculation, evaluateFormula } from '@leyline/engine';
-import { addActorFromBuild, addSkillHit, addAttributeCapture, setDamageEffectApplication } from '../../../../src/web/src/domain/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench-project';
+import { addActorFromBuild, addSkillHit, addAttributeCapture, setDamageEffectApplication } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 // Legal independent single-point settings from pinned growth/weapon/talent sources.
 // No player equipment, recorded sequence or game-observed damage is claimed.

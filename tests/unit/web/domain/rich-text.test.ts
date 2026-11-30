@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../../../../src/web/src/styles/palette';
-import { parseRichText, stripRichText } from '../../../../src/web/src/domain/rich-text';
+import { parseRichText, stripRichText } from '../../../../src/web/src/domain/shared/rich-text';
 
 describe('rich-text description parser', () => {
   it('parses <b> bold segments and strips tags from plain text', () => {

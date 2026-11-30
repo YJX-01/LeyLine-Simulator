@@ -1,14 +1,14 @@
-import {preparePreferredConfiguration} from '../../../../src/web/src/domain/account-configurations';
+import {preparePreferredConfiguration} from '../../../../src/web/src/domain/account/account-configurations';
 import { hasRecordedReference as existsSync, readRecordedReference } from '../../../helpers/recorded-reference';
 import { describe,it,expect,vi } from 'vitest';
 import { createPinia,setActivePinia } from 'pinia';
 import { useArtifactCombinationsStore } from '../../../../src/web/src/stores/artifact-combinations';
-import { createAccount,cloneAccount,parseAccount } from '../../../../src/web/src/domain/account';
-import { previewEnkaImport,confirmEnkaImport } from '../../../../src/web/src/domain/enka-import';
-import { planShowcaseInventory } from '../../../../src/web/src/domain/showcase-inventory';
-import { applyCombination,combinationName,usesAutomaticCombinationName,combinationSignature,normalizeEffectiveStats } from '../../../../src/web/src/domain/artifact-combinations';
-import { defaultEffectiveStats } from '../../../../src/web/src/domain/character-loadout-name';
-import { loadAccountGameData } from '../../../../src/web/src/domain/account-presentation';
+import { createAccount,cloneAccount,parseAccount } from '../../../../src/web/src/domain/account/account';
+import { previewEnkaImport,confirmEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
+import { planShowcaseInventory } from '../../../../src/web/src/domain/account/showcase-inventory';
+import { applyCombination,combinationName,usesAutomaticCombinationName,combinationSignature,normalizeEffectiveStats } from '../../../../src/web/src/domain/account/artifact-combinations';
+import { defaultEffectiveStats } from '../../../../src/web/src/domain/account/character-loadout-name';
+import { loadAccountGameData } from '../../../../src/web/src/domain/account/account-presentation';
 const path='.references/enka/official-example.json';
 describe.skipIf(!existsSync(path))('recorded showcase to independent local combinations',()=>{
  it('imports only after opt-in, reuses exact ordered contents, and never equips automatically',async()=>{

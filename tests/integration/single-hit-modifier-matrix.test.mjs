@@ -90,8 +90,8 @@ test('ordinary hits respect modifier scope, stacking, recipients, resistance and
 test('timeline recorded zero targets contribute no damage, without changing omitted counts', async () => {
   const catalog = await createRuntimeCatalog({ characters: ['amber'], weapons: ['huntersbow'], sets: [], actions: [] });
   const engine = await loadContentSchema('/src/engine/src/index.ts');
-  const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench-project.ts');
-  const { addActorFromBuild, addSkillHit, defaultEnemy } = await loadContentSchema('/src/web/src/domain/real-project.ts');
+  const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench/workbench-project.ts');
+  const { addActorFromBuild, addSkillHit, defaultEnemy } = await loadContentSchema('/src/web/src/domain/workbench/real-project.ts');
   const project = createEmptyProject(); project.enemy = defaultEnemy();
   const actor = addActorFromBuild(project, auditBuild(await catalog.get('characters', 'amber'), await catalog.get('weapons', 'huntersbow')));
   const id = addSkillHit(project, actor, 'amber.normal', 0, 1000, { crit: 'noncritical', reaction: 'none' });

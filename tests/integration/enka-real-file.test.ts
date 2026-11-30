@@ -1,12 +1,12 @@
 import { hpFacts } from '../helpers/catalog-calculation';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createAccount, cloneAccount, parseAccount, equipArtifact, artifactOwners } from '../../src/web/src/domain/account';
-import { previewEnkaImport, confirmEnkaImport } from '../../src/web/src/domain/enka-import';
+import { createAccount, cloneAccount, parseAccount, equipArtifact, artifactOwners } from '../../src/web/src/domain/account/account';
+import { previewEnkaImport, confirmEnkaImport } from '../../src/web/src/domain/imports/enka-import';
 import { getWeapon } from '@leyline/game-data';
 import { resolveBuild, evaluateDamage, evaluateTimeline } from '@leyline/engine';
-import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../src/web/src/domain/real-project';
-import { createEmptyProject } from '../../src/web/src/domain/workbench-project';
+import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../src/web/src/domain/workbench/workbench-project';
 const path='.references/enka/official-example.json';
 describe.skipIf(!existsSync(path))('Enka official documented public showcase (actual response)',()=>{
   it('preserves observed cultivation and isolates equipment snapshots from physical inventory',async()=>{

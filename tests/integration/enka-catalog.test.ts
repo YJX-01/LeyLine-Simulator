@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { catalogInventory, readCalculationData as read } from '../../tools/lib/catalog-data.mjs';
-import { createAccount, parseAccount } from '../../src/web/src/domain/account';
-import { previewEnkaImport, confirmEnkaImport } from '../../src/web/src/domain/enka-import';
+import { createAccount, parseAccount } from '../../src/web/src/domain/account/account';
+import { previewEnkaImport, confirmEnkaImport } from '../../src/web/src/domain/imports/enka-import';
 
 const catalog = read('src/game-data/data/tables/enka-catalog.json');
 const enkaIds = read('tools/data/sources/anime-game-data/enka-ids.json').characters;

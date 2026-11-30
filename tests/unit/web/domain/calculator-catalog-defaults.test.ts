@@ -8,14 +8,14 @@ import { characterHitRef, findBuildHit, isCalculatorDamageModifier, subjectFacts
   type CalculationBinding, type DamageRequest, type FactSubject, type WeaponDefinition } from '@leyline/schema';
 import { catalogInventory, readCalculationData } from '../../../../tools/lib/catalog-data.mjs';
 import { readCalculationLibrary } from '../../../helpers/read-calculation-library';
-import { calculatorBuffChecked, calculatorBuffChoices, calculatorEffectControls, calculatorLayerSeconds, enableCalculatorBuff, resolveBuffSelection } from '../../../../src/web/src/domain/calculator-buffs';
+import { calculatorBuffChecked, calculatorBuffChoices, calculatorEffectControls, calculatorLayerSeconds, enableCalculatorBuff, resolveBuffSelection } from '../../../../src/web/src/domain/calculator/buffs';
 import { calculatorFactPreset, calculatorHitFactFields, calculatorIntervals, missingCalculatorPresets, presetCalculatorHitInputs,
-  setCalculatorFact, type CalculatorFactField } from '../../../../src/web/src/domain/calculator-conditions';
-import { calculatorSupportText } from '../../../../src/web/src/domain/calculator-factors';
-import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator-hits';
-import { calculatorCritProject, createDamageCalculation, prepareCalculatorEvaluationProject } from '../../../../src/web/src/domain/damage-calculator';
-import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench-project';
+  setCalculatorFact, type CalculatorFactField } from '../../../../src/web/src/domain/calculator/conditions';
+import { calculatorSupportText } from '../../../../src/web/src/domain/calculator/factors';
+import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
+import { calculatorCritProject, createDamageCalculation, prepareCalculatorEvaluationProject } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 let library: ReturnType<typeof readCalculationLibrary>;
 beforeAll(() => { library = readCalculationLibrary(); });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unitLabel, operationLabel, diagnosticLabel, statusLabel, inputLabel, errorLabel } from '../../../../src/web/src/domain/workbench-labels';
+import { unitLabel, operationLabel, diagnosticLabel, statusLabel, inputLabel, errorLabel } from '../../../../src/web/src/domain/shared/workbench-labels';
 
 describe('Chinese workbench labels', () => {
   it('translates built-in units, operations, states and diagnostics with Chinese fallbacks', () => {

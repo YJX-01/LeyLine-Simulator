@@ -1,14 +1,14 @@
 import { officialShowcase } from '../helpers/recorded-reference';
-import { packDocument } from '../../src/web/src/domain/content-document';
+import { packDocument } from '../../src/web/src/domain/shared/content-document';
 import { existsSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { projectSchema, type Project } from '@leyline/schema';
 import { evaluateDamage, evaluateTimeline } from '@leyline/engine';
 import { getWeapon } from '@leyline/game-data';
 import { createCombatStateReader } from '../../src/engine/src/timeline/combat-state';
-import { addActorFromBuild } from '../../src/web/src/domain/real-project';
-import { importProject, removeProjectActor } from '../../src/web/src/domain/workbench-project';
-import { setCombatStateInterval, setDamageStateOverride } from '../../src/web/src/domain/combat-state';
+import { addActorFromBuild } from '../../src/web/src/domain/workbench/real-project';
+import { importProject, removeProjectActor } from '../../src/web/src/domain/workbench/workbench-project';
+import { setCombatStateInterval, setDamageStateOverride } from '../../src/web/src/domain/workbench/combat-state';
 import { recordedProject, recordedShowcaseBuild } from '../helpers/recorded-project';
 
 // Format/error derivatives of an actual showcase, not an observed team or combat axis.

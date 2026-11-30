@@ -16,7 +16,7 @@ Vue页面在src/pages，共享控件在components；domain提供无响应式依�
 
 ## 结构化角色导入事务
 
-domain/structured-character-import.ts 提供角色 JSON 的准备、预览副本、应用与导出。prepareCharacterImport 校验当前元数据契约，装配本机公共依赖并编译，缺依赖或模板时报错。Prepared 保存本次准备的数据，由调用方显式确认后提交。
+domain/imports/structured-character-import.ts 提供角色 JSON 的准备、预览副本、应用与导出。prepareCharacterImport 校验当前元数据契约，装配本机公共依赖并编译，缺依赖或模板时报错。Prepared 保存本次准备的数据，由调用方显式确认后提交。
 
 结构化角色导入只接受数据配置和已注册TS模板的精确版本；文件中的运算节点、签名覆盖、脚本和旧计算库拒绝。离线复算使用文件数据与匹配运行时算法。
 
@@ -26,7 +26,7 @@ domain/structured-character-import.ts 提供角色 JSON 的准备、预览副本
 
 applyCharacterImport 返回新的独立数组。exportCharacterSnapshot 检查可达定义，再把角色参数、专属效果和曲线引用写为两空格缩进的 JSON。计算器将导入的角色定义应用到自身项目并重新求值。
 
-domain/structured-actions-import.ts提供可选动作文件的prepareActionsImport、preparedActionsSnapshot、applyActionsImport及exportActionsSnapshot。它精确关联所给角色，复用同一引擎编译与闭包；builtin外部声明只能复用已知相同内容，同一身份的定义/来源冲突拒绝。角色或当前动作变化使Prepared失效，预览和应用返回独立副本。当前入口为离线域事务。
+domain/imports/structured-actions-import.ts提供可选动作文件的prepareActionsImport、preparedActionsSnapshot、applyActionsImport及exportActionsSnapshot。它精确关联所给角色，复用同一引擎编译与闭包；builtin外部声明只能复用已知相同内容，同一身份的定义/来源冲突拒绝。角色或当前动作变化使Prepared失效，预览和应用返回独立副本。当前入口为离线域事务。
 
 ## 地脉工作台使用说明
 

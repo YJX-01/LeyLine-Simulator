@@ -6,8 +6,8 @@ import { compileCalculation, evaluateDamageQuery, selectCalculationValue, type C
 import { getArtifactMain, loadCatalog } from '@leyline/game-data';
 import { type CalculationBinding, type CombatActor, type CombatContext, type CombatFrame, type DamageOccurrence, type DamageQuery,
   type DefinitionRef, type EvaluatedValue, type InventoryAllocation, type Value } from '@leyline/schema';
-import { createAccount } from '../../../../src/web/src/domain/account';
-import { confirmMonaImport, previewMonaImport } from '../../../../src/web/src/domain/mona-import';
+import { createAccount } from '../../../../src/web/src/domain/account/account';
+import { confirmMonaImport, previewMonaImport } from '../../../../src/web/src/domain/imports/mona-import';
 
 const root = new URL('../../../../', import.meta.url);
 const read = (path: string) => readCalculationData(new URL('src/game-data/data/' + path + '.json', root));

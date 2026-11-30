@@ -19,8 +19,8 @@ const {createServer}=await import(pathToFileURL(require.resolve('vite')).href);
 const server=await createServer({root,configFile:false,plugins:[catalogPlugin()],logLevel:'silent',optimizeDeps:{noDiscovery:true},server:{middlewareMode:true,watch:null}});
 try {
 // The input is an actual public showcase, without an observed combat timeline.
-const { previewEnkaImport } = await server.ssrLoadModule('/src/web/src/domain/enka-import.ts');
-const { createAccount } = await server.ssrLoadModule('/src/web/src/domain/account.ts');
+const { previewEnkaImport } = await server.ssrLoadModule('/src/web/src/domain/imports/enka-import.ts');
+const { createAccount } = await server.ssrLoadModule('/src/web/src/domain/account/account.ts');
 const { evaluateTimeline, resolveBuild } = await server.ssrLoadModule('/src/engine/src/index.ts');
 const bytes=await readFile(resolve(root,input));
 const raw=JSON.parse(bytes.toString('utf8'));

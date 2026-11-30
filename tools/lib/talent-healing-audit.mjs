@@ -104,8 +104,8 @@ function recoveryAmount(id, slot, detailTemplate, healId, weaponId, outgoing, in
 }
 
 export async function auditTalentHealing(catalog, engine, onCase, entities = catalog.inventory.characters) {
-  const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench-project.ts');
-  const { addActorFromBuild, addSkillAction, addTalentHeal, defaultEnemy } = await loadContentSchema('/src/web/src/domain/real-project.ts');
+  const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench/workbench-project.ts');
+  const { addActorFromBuild, addSkillAction, addTalentHeal, defaultEnemy } = await loadContentSchema('/src/web/src/domain/workbench/real-project.ts');
   const [maiden, doctor, clam] = await Promise.all(['maidenbeloved','travelingdoctor','oceanhuedclam'].map(id => catalog.get('sets', id)));
   const [peer, peerWeapon] = await Promise.all([catalog.get('characters','kaeya'),catalog.get('weapons','dullblade')]);
   const [hydroPeer, hydroPeerWeapon] = await Promise.all([catalog.get('characters','barbara'),catalog.get('weapons','apprenticesnotes')]);

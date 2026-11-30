@@ -2,11 +2,11 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useAccountStore } from '../stores/account';
 import { fetchEnka, enkaErrorLabel } from '../platform/enka';
-import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../domain/enka-import';
+import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../domain/imports/enka-import';
 import {useInventoryHistoryMerge} from '../composables/use-inventory-history-merge';
 import ChoiceGroup from '../components/ChoiceGroup.vue';
-import { cloneAccount } from '../domain/account';
-import { planShowcaseInventory } from '../domain/showcase-inventory';
+import { cloneAccount } from '../domain/account/account';
+import { planShowcaseInventory } from '../domain/account/showcase-inventory';
 import CharacterEquipmentIcons from '../components/CharacterEquipmentIcons.vue';
 import LibraryToolbar from '../components/LibraryToolbar.vue';
 const emit = defineEmits<{ close:[]; imported:[id:string] }>();

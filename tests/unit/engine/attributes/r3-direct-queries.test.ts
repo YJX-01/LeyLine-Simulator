@@ -1,13 +1,13 @@
-import { packDocument } from '../../../../src/web/src/domain/content-document';
+import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { selectCatalogHit } from '../../../helpers/catalog-calculation';
 import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { type Build, type DamageRequest } from '@leyline/schema';
 import { compareTimelineLoadouts, evaluateDamage, evaluateTimeline, resolveBuild } from '@leyline/engine';
-import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench-project';
-import { calculatorRequest, parseDamageCalculator } from '../../../../src/web/src/domain/damage-calculator';
-import { evaluateLoadoutComparison } from '../../../../src/web/src/domain/loadout-comparison';
+import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { calculatorRequest, parseDamageCalculator } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { evaluateLoadoutComparison } from '../../../../src/web/src/domain/account/loadout-comparison';
 
 // Pinned genshin-db/KQM, independent legal single-query settings. No player export or constructed combat sequence.
 const cases = [

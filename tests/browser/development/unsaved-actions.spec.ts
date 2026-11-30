@@ -61,15 +61,15 @@ test('team candidate Save on exit persists only the project and follows the requ
   const project=await page.evaluate(async raw=>{
     const [{previewEnkaImport},{createAccount},{createEmptyProject},{addActorFromBuild},{packDocument}]=await Promise.all([
       // @ts-expect-error Vite browser URL.
-      import('/src/domain/enka-import.ts'),
+      import('/src/domain/imports/enka-import.ts'),
       // @ts-expect-error Vite browser URL.
-      import('/src/domain/account.ts'),
+      import('/src/domain/account/account.ts'),
       // @ts-expect-error Vite browser URL.
-      import('/src/domain/workbench-project.ts'),
+      import('/src/domain/workbench/workbench-project.ts'),
       // @ts-expect-error Vite browser URL.
-      import('/src/domain/real-project.ts'),
+      import('/src/domain/workbench/real-project.ts'),
       // @ts-expect-error Vite browser URL.
-      import('/src/domain/content-document.ts'),
+      import('/src/domain/shared/content-document.ts'),
     ]);
     const preview=await previewEnkaImport(raw,'618285856',createAccount());
     const recorded=preview.rows.find((row:{character:{name:string}})=>row.character.name==='安柏').character.showcase.build;

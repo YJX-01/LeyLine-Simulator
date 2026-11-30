@@ -33,9 +33,9 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
       // @ts-expect-error Vite browser source URL.
       import('/src/stores/axis-workspace.ts'),
       // @ts-expect-error Vite browser source URL.
-      import('/src/domain/character-definition.ts'),
+      import('/src/domain/imports/character-definition.ts'),
       // @ts-expect-error Vite browser source URL.
-      import('/src/domain/content-document.ts'),
+      import('/src/domain/shared/content-document.ts'),
     ]);
     const axis = useAxisWorkspaceStore();
     const { character, dataVersion } = axis.actor!.build!;

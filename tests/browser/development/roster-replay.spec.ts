@@ -18,13 +18,13 @@ type ReopenedCase = RosterReplayQuery & { anemoResistance?: number; physicalResi
 async function compareReopenedQueries(page: Page, cases: ReopenedCase[]) {
   const results = await page.evaluate(async cases => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/damage-calculator.ts');
+    const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy, addActorFromBuild, addAttributeCapture, addCombatObservation, addFieldChange, addReactionObservation, addSkillAction, addSkillHit, addTransformativeReaction } = await import('/src/domain/real-project.ts');
+    const { defaultEnemy, addActorFromBuild, addAttributeCapture, addCombatObservation, addFieldChange, addReactionObservation, addSkillAction, addSkillHit, addTransformativeReaction } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/domain/content-document.ts');
+    const { packDocument } = await import('/src/domain/shared/content-document.ts');
     // @ts-expect-error Vite browser source URL.
-    const { importProject } = await import('/src/domain/workbench-project.ts');
+    const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
     const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
     const evaluate = (request: AxisRequest) => new Promise<AxisResponse>((resolve, reject) => {
       worker.onmessage = event => resolve(event.data); worker.onerror = event => reject(Error(event.message)); worker.postMessage(request);
@@ -416,11 +416,11 @@ test('two Ocean-Hued Clam holders retain separate formation cooldowns after calc
   for (const entry of cases) {
     const results = await page.evaluate(async project => {
       // @ts-expect-error Vite browser source URL.
-      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/damage-calculator.ts');
+      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
       // @ts-expect-error Vite browser source URL.
-      const { packDocument } = await import('/src/domain/content-document.ts');
+      const { packDocument } = await import('/src/domain/shared/content-document.ts');
       // @ts-expect-error Vite browser source URL.
-      const { importProject } = await import('/src/domain/workbench-project.ts');
+      const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
       const file = copyProjectForCalculator(project);
       const calculator = parseDamageCalculator(JSON.stringify(packDocument('damage-calculator', file)));
       const axis = importProject(JSON.stringify(packDocument('axis', project)));
@@ -454,11 +454,11 @@ test('talent healing reads both builds and feeds one clam bubble after calculato
   for (const entry of cases) {
     const runs = await page.evaluate(async project => {
       // @ts-expect-error Vite browser source URL.
-      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/damage-calculator.ts');
+      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
       // @ts-expect-error Vite browser source URL.
-      const { packDocument } = await import('/src/domain/content-document.ts');
+      const { packDocument } = await import('/src/domain/shared/content-document.ts');
       // @ts-expect-error Vite browser source URL.
-      const { importProject } = await import('/src/domain/workbench-project.ts');
+      const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
       const calculator = parseDamageCalculator(JSON.stringify(packDocument('damage-calculator', copyProjectForCalculator(project))));
       const axis = importProject(JSON.stringify(packDocument('axis', project)));
       const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
@@ -540,13 +540,13 @@ test('continuous scene attributes apply and expire after saving a calculator or 
   for (let offset = 0; offset < cases.length; offset += 16) {
     const result = await page.evaluate(async ({ entries, build, moon }) => {
       // @ts-expect-error Vite browser source URL.
-      const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/damage-calculator.ts');
+      const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
       // @ts-expect-error Vite browser source URL.
-      const { defaultEnemy, addActorFromBuild } = await import('/src/domain/real-project.ts');
+      const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
       // @ts-expect-error Vite browser source URL.
-      const { packDocument } = await import('/src/domain/content-document.ts');
+      const { packDocument } = await import('/src/domain/shared/content-document.ts');
       // @ts-expect-error Vite browser source URL.
-      const { importProject } = await import('/src/domain/workbench-project.ts');
+      const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
       const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
       const issues = [];
       const evaluate = (request: AxisRequest) => new Promise<AxisResponse>((resolve, reject) => {
@@ -639,13 +639,13 @@ test('reaction and event-driven fields replay their source and expiry in the cal
   for (let offset = 0; offset < cases.length; offset += 10) {
     const result = await page.evaluate(async ({ entries, builds, rules }) => {
       // @ts-expect-error Vite browser source URL.
-      const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/damage-calculator.ts');
+      const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
       // @ts-expect-error Vite browser source URL.
-      const { defaultEnemy, addTransformativeReaction, addCombatObservation, addSkillHit, addReactionObservation } = await import('/src/domain/real-project.ts');
+      const { defaultEnemy, addTransformativeReaction, addCombatObservation, addSkillHit, addReactionObservation } = await import('/src/domain/workbench/real-project.ts');
       // @ts-expect-error Vite browser source URL.
-      const { packDocument } = await import('/src/domain/content-document.ts');
+      const { packDocument } = await import('/src/domain/shared/content-document.ts');
       // @ts-expect-error Vite browser source URL.
-      const { importProject } = await import('/src/domain/workbench-project.ts');
+      const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
       const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
       const evaluate = (request: AxisRequest) => new Promise<AxisResponse>((resolve, reject) => {
         worker.onmessage = e => resolve(e.data); worker.onerror = e => reject(Error(e.message)); worker.postMessage(request);

@@ -2,9 +2,9 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { loadCatalog, getArtifactMain } from '@leyline/game-data';
 import { useAccountStore } from '../stores/account';
-import { previewMonaImport, confirmMonaImport, type MonaImportPreview } from '../domain/mona-import';
-import { localDataErrorLabel } from '../domain/workbench-labels';
-import { accountSlots, accountSlotLabels } from '../domain/account';
+import { previewMonaImport, confirmMonaImport, type MonaImportPreview } from '../domain/imports/mona-import';
+import { localDataErrorLabel } from '../domain/shared/workbench-labels';
+import { accountSlots, accountSlotLabels } from '../domain/account/account';
 import ArtifactSummary from './ArtifactSummary.vue';
 import LibraryToolbar from '../components/LibraryToolbar.vue';
 import LibraryShortcuts from '../components/LibraryShortcuts.vue';

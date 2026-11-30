@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { elements, type Element, type Enemy } from '@leyline/schema';
-import { realElementLabel } from '../domain/workbench-labels';
+import { realElementLabel } from '../domain/shared/workbench-labels';
 import DisclosureHeading from './DisclosureHeading.vue';
 import GameIcon from './GameIcon.vue';
 

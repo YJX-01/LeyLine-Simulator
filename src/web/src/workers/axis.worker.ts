@@ -1,7 +1,7 @@
 import { evaluateTimeline } from '@leyline/engine';
-import type { AxisRequest, AxisResponse } from '../domain/axis-task';
-import { evaluateLoadoutComparison } from '../domain/loadout-comparison';
-import { pendingAxisResult } from '../domain/axis-task';
+import type { AxisRequest, AxisResponse } from '../domain/workbench/axis-task';
+import { evaluateLoadoutComparison } from '../domain/account/loadout-comparison';
+import { pendingAxisResult } from '../domain/workbench/axis-task';
 
 self.onmessage = (event: MessageEvent<AxisRequest>) => {
   const { taskId, session, revision, project } = event.data;

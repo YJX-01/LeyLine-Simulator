@@ -1,5 +1,5 @@
 import type { Project } from '@leyline/schema';
-import { actorLabel, definitionLabel, nodeLabel, unitLabel, inputLabel, capabilityLabel, recordLabel } from './workbench-labels';
+import { actorLabel, definitionLabel, nodeLabel, unitLabel, inputLabel, capabilityLabel, recordLabel } from '../shared/workbench-labels';
 
 export interface DamagePresentation {
   actorLabel: string;

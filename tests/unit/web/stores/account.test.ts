@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
 import { useAccountStore } from '../../../../src/web/src/stores/account';
-import { createAccount } from '../../../../src/web/src/domain/account';
+import { createAccount } from '../../../../src/web/src/domain/account/account';
 
 const adapters = vi.hoisted(() => ({ bridge: undefined as DesktopBridge | undefined, download: vi.fn() }));
 vi.mock('../../../../src/web/src/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
-vi.mock('../../../../src/web/src/domain/download', () => ({ downloadJson: adapters.download }));
+vi.mock('../../../../src/web/src/domain/shared/download', () => ({ downloadJson: adapters.download }));
 let pinia: ReturnType<typeof createPinia>;
 beforeEach(() => { pinia = createPinia(); setActivePinia(pinia); adapters.bridge = undefined; adapters.download.mockReset(); });
 afterEach(() => { disposePinia(pinia); vi.unstubAllGlobals(); });

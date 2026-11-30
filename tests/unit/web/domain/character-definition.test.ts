@@ -1,16 +1,16 @@
 import { characterHitRef } from '@leyline/schema';
-import { exportCharacterSnapshot } from '../../../../src/web/src/domain/structured-character-import';
+import { exportCharacterSnapshot } from '../../../../src/web/src/domain/imports/structured-character-import';
 import { talentLevelBonus } from '@leyline/schema';
 import { describe, expect, it } from 'vitest';
 import { getCharacter, DATA_VERSION } from '@leyline/game-data';
-import { copyCharacterDefinition, parseCharacterDefinition, prepareCharacterDefinition, applyCharacterDefinition } from '../../../../src/web/src/domain/character-definition';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench-project';
-import { addActorFromBuild } from '../../../../src/web/src/domain/real-project';
-import { createAccount } from '../../../../src/web/src/domain/account';
-import { previewEnkaImport } from '../../../../src/web/src/domain/enka-import';
+import { copyCharacterDefinition, parseCharacterDefinition, prepareCharacterDefinition, applyCharacterDefinition } from '../../../../src/web/src/domain/imports/character-definition';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
+import { createAccount } from '../../../../src/web/src/domain/account/account';
+import { previewEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
 import { hasRecordedReference, readRecordedReference } from '../../../helpers/recorded-reference';
 import { evaluateDamage } from '@leyline/engine';
-import { formatTalentDetail } from '../../../../src/web/src/domain/character-info';
+import { formatTalentDetail } from '../../../../src/web/src/domain/shared/character-info';
 
 describe('portable real character metadata', () => {
   it('copies verified Jean data and preserves every static rule through formatted JSON', async () => {

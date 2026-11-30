@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref,inject,onMounted } from 'vue';
-import type { AccountArtifact, LocalAccount } from '../domain/account';
-import { cloneAccount,accountSlotLabels } from '../domain/account';
-import { applyAccountArtifact,loadAccountGameData } from '../domain/account-presentation';
+import type { AccountArtifact, LocalAccount } from '../domain/account/account';
+import { cloneAccount,accountSlotLabels } from '../domain/account/account';
+import { applyAccountArtifact,loadAccountGameData } from '../domain/account/account-presentation';
 import { useAccountStore } from '../stores/account';
 import WorkbenchDialog from '../components/WorkbenchDialog.vue';
 import ArtifactForm from './ArtifactForm.vue';
@@ -11,10 +11,10 @@ import UnsavedChangesDialog from '../components/UnsavedChangesDialog.vue';
 import { useUnsavedChanges } from '../composables/use-unsaved-changes';
 import {useCharacterLoadoutsStore} from '../stores/character-loadouts';
 import {useArtifactCombinationsStore} from '../stores/artifact-combinations';
-import {accountConfigurations} from '../domain/account-configurations';
-import {combinationName} from '../domain/artifact-combinations';
-import {characterLoadoutLabel} from '../domain/character-loadout-name';
-import {artifactReferences,copyArtifact,type ArtifactReferenceTarget} from '../domain/artifact-references';
+import {accountConfigurations} from '../domain/account/account-configurations';
+import {combinationName} from '../domain/account/artifact-combinations';
+import {characterLoadoutLabel} from '../domain/account/character-loadout-name';
+import {artifactReferences,copyArtifact,type ArtifactReferenceTarget} from '../domain/account/artifact-references';
 import {artifactReferenceNavigation} from '../composables/use-artifact-reference-navigation';
 import ArtifactPortrait from '../components/ArtifactPortrait.vue';
 import ArtifactFavorite from '../components/ArtifactFavorite.vue';

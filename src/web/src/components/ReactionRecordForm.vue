@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue';
 import type {CombatChange, Project} from '@leyline/schema';
-import {observedReactionNames, realElementLabel, recordLabel} from '../domain/workbench-labels';
+import {observedReactionNames, realElementLabel, recordLabel} from '../domain/shared/workbench-labels';
 
 const props = defineProps<{project:Project; actor:string; timeMs:number; before?:string; changes?:CombatChange[]}>();
 type CrystalElement = NonNullable<Project['timeline'][number]['crystalElement']>;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, shallowRef } from 'vue';
 import { deleteSavedDamage, listSavedDamage, type SavedDamageSummary } from '../platform/saved-damage';
-import { damageNumber } from '../domain/calculator-factors';
+import { damageNumber } from '../domain/calculator/factors';
 import WorkbenchDialog from './WorkbenchDialog.vue';
 import ConfirmationDialog from './ConfirmationDialog.vue';
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type {AccountArtifact} from '../domain/account';
+import type {AccountArtifact} from '../domain/account/account';
 import GameIcon from './GameIcon.vue';
 import StatLabel from './StatLabel.vue';
 import CornerBadge from './CornerBadge.vue';

@@ -1,7 +1,7 @@
 import { definitionKey, type Build, type CalculationTraceNode, type DamageResult, type EvaluatedValue } from '@leyline/schema';
-import { damageNumber, formatPercent, type FormulaNode, type FormulaState } from '../../formula-tree';
-import { collectDirectEffects, effectNodesToFormulaNodes, traceNumeric } from '../../panel-breakdown';
-import { damageFamilyLabel } from '../../workbench-labels';
+import { damageNumber, formatPercent, type FormulaNode, type FormulaState } from '../../shared/formula-tree';
+import { collectDirectEffects, effectNodesToFormulaNodes, traceNumeric } from '../panel-breakdown';
+import { damageFamilyLabel } from '../../shared/workbench-labels';
 import { buildAuthorityNode, buildCritNode, buildMasteryFractionNode, buildResistanceNode, buildScalingChildren } from './common-nodes';
 import { numeric, traceReader, type TraceDependencies, type TreeContext } from './types';
 

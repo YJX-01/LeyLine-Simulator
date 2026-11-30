@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue';
 import type {StatKey} from '@leyline/schema';
-import type {ComparisonSide,ComparisonOption} from '../domain/loadout-comparison';
+import type {ComparisonSide,ComparisonOption} from '../domain/account/loadout-comparison';
 import LoadoutComparison from './LoadoutComparison.vue';
 const props=defineProps<{current:ComparisonSide;options:ComparisonOption[];stats:StatKey[];referenceName?:string;kind:'配置'|'组合'}>();
 const selectedId=ref('');

@@ -1,15 +1,15 @@
 import { storageKeyFor } from '@leyline/schema/version';
-import { DocumentReadError, packDocument, readWorkbenchDocument } from '../domain/content-document';
+import { DocumentReadError, packDocument, readWorkbenchDocument } from '../domain/shared/content-document';
 import { formatJson } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef, watch, onScopeDispose } from 'vue';
 import { evaluateTimeline } from '@leyline/engine';
 import { projectSchema, type Project } from '@leyline/schema';
-import { validateProject, createEmptyProject, importProject } from '../domain/workbench-project';
-import { downloadJson } from '../domain/download';
+import { validateProject, createEmptyProject, importProject } from '../domain/workbench/workbench-project';
+import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
-import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/axis-task';
-import { fileSignature } from '../domain/file-signature';
+import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/workbench/axis-task';
+import { fileSignature } from '../domain/shared/file-signature';
 
 const maxProjectBytes = 8 * 1024 * 1024;
 const recoveryKey = storageKeyFor('axis-recovery');

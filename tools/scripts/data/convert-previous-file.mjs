@@ -22,7 +22,7 @@ else {
     if (curve.length < 91 || curve.some(v => !Number.isFinite(v))) throw new Error('旧版公共表缺少成长曲线 ' + key);
     value.content.curves[key] = curve;
   }
-  const { unpackDocument } = await loadContentSchema('/src/web/src/domain/content-document.ts');
+  const { unpackDocument } = await loadContentSchema('/src/web/src/domain/shared/content-document.ts');
   const document = unpackDocument(value.kind, value);
   const validator = { 'damage-calculator': schema.damageCalculatorSchema, account: schema.accountSchema, axis: schema.projectSchema }[value.kind];
   validator?.parse(document);

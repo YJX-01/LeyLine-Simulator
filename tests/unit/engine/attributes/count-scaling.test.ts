@@ -5,8 +5,8 @@ import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon
 import { elements, projectSchema, characterDefinitionSchema, type Build, type DamageRequest, type Enemy } from '@leyline/schema';
 import { evaluateDamage, evaluateTimeline } from '@leyline/engine';
 import { evaluateCatalogBase, catalogBaseValue } from '../../../helpers/catalog-calculation';
-import { addActorFromBuild, addSkillHit } from '../../../../src/web/src/domain/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench-project';
+import { addActorFromBuild, addSkillHit } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 // Pinned genshin-db growth/parameters and KQM counter/Namisen/Resolve/Lightfall facts.
 // These are legal independent single-point calculation settings, not player builds or observed timelines.

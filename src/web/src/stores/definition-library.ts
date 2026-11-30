@@ -2,10 +2,10 @@ import { APP_VERSION, storageKeyFor } from '@leyline/schema/version';
 import { formatJson } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
-import { parseDefinitionLibrary, type DefinitionLibraryFile } from '../domain/definition-library';
-import { downloadJson } from '../domain/download';
+import { parseDefinitionLibrary, type DefinitionLibraryFile } from '../domain/workbench/definition-library';
+import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
-import { fileSignature } from '../domain/file-signature';
+import { fileSignature } from '../domain/shared/file-signature';
 
 const storageKey = storageKeyFor('definition-library');
 export const useDefinitionLibraryStore = defineStore('definition-library', () => {

@@ -2,11 +2,11 @@ import { enkaAvatarSchema, enkaResponseSchema } from '@leyline/schema/enka';
 import { buildSchema, weaponRefinementLimit, type ArtifactItem, type StatKey } from '@leyline/schema';
 import { getCharacter, getWeapon, getArtifactSet } from '@leyline/game-data';
 import mapping from 'virtual:leyline-display/enka-catalog';
-import { loadAccountGameData } from './account-presentation';
-import { accountSlotLabels, cloneAccount, parseAccount, type LocalAccount, type AccountCharacter, type AccountSlot } from './account';
-import { planShowcaseInventory } from './showcase-inventory';
-import { ratioStat, validateAccountArtifact } from './account-real';
-import { createBuildSnapshot } from './build-snapshot';
+import { loadAccountGameData } from '../account/account-presentation';
+import { accountSlotLabels, cloneAccount, parseAccount, type LocalAccount, type AccountCharacter, type AccountSlot } from '../account/account';
+import { planShowcaseInventory } from '../account/showcase-inventory';
+import { ratioStat, validateAccountArtifact } from '../account/account-real';
+import { createBuildSnapshot } from '../account/build-snapshot';
 
 const stats: Record<string,StatKey> = { HP:'hp',HP_PERCENT:'hpPercent',ATTACK:'attack',ATTACK_PERCENT:'attackPercent',DEFENSE:'defense',DEFENSE_PERCENT:'defensePercent',CRITICAL:'critRate',CRITICAL_HURT:'critDamage',CHARGE_EFFICIENCY:'energyRecharge',ELEMENT_MASTERY:'elementalMastery',HEAL_ADD:'healingBonus',PHYSICAL_ADD_HURT:'physicalBonus',FIRE_ADD_HURT:'pyroBonus',ELEC_ADD_HURT:'electroBonus',WATER_ADD_HURT:'hydroBonus',GRASS_ADD_HURT:'dendroBonus',WIND_ADD_HURT:'anemoBonus',ROCK_ADD_HURT:'geoBonus',ICE_ADD_HURT:'cryoBonus' };
 const slots: Record<string,AccountSlot> = { EQUIP_BRACER:'flower',EQUIP_NECKLACE:'plume',EQUIP_SHOES:'sands',EQUIP_RING:'goblet',EQUIP_DRESS:'circlet' };
@@ -24,7 +24,7 @@ export async function previewEnkaImport(input:unknown,uid:string,account:LocalAc
   const response = enkaResponseSchema.parse(input);
   if (response.uid !== undefined && String(response.uid) !== uid) throw new Error('响应 UID 与查询不一致，未读取。');
   const data = await loadAccountGameData();
-  const {recordedRolls}=await import('./artifact-rolls');
+  const {recordedRolls}=await import('../account/artifact-rolls');
   const preview:EnkaPreview = { accountId:account.id,uid,nickname:response.playerInfo.nickname??'',ttl:Math.max(0,response.ttl??60),rows:[],skipped:[] };
   const rawHash = await hash(JSON.stringify(input));
   const seen = new Set<string>();
@@ -111,4 +111,4 @@ export function confirmEnkaImport(account:LocalAccount,preview:EnkaPreview,selec
   account.characters=valid.characters;account.artifacts=valid.artifacts;account.uid=valid.uid;
   return count;
 }
-export { showcaseArtifact } from './showcase-inventory';
+export { showcaseArtifact } from '../account/showcase-inventory';

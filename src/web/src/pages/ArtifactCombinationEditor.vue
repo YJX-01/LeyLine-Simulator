@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import {buildRollBasis,defaultRollBasis,type EffectiveRollBasis} from '../domain/effective-roll-basis';
+import {buildRollBasis,defaultRollBasis,type EffectiveRollBasis} from '../domain/account/effective-roll-basis';
 import { computed, ref, shallowRef, onMounted } from 'vue';
-import type { AccountArtifact, AccountSlot } from '../domain/account';
-import { accountSlots, accountSlotLabels, cloneAccount } from '../domain/account';
+import type { AccountArtifact, AccountSlot } from '../domain/account/account';
+import { accountSlots, accountSlotLabels, cloneAccount } from '../domain/account/account';
 import type { StatKey } from '@leyline/schema';
-import { defaultCombinationName, combinationName, usesAutomaticCombinationName, type ArtifactCombination } from '../domain/artifact-combinations';
-import { fileSignature } from '../domain/file-signature';
-import { defaultEffectiveStats, effectiveStatGroups } from '../domain/character-loadout-name';
-import { loadAccountGameData } from '../domain/account-presentation';
+import { defaultCombinationName, combinationName, usesAutomaticCombinationName, type ArtifactCombination } from '../domain/account/artifact-combinations';
+import { fileSignature } from '../domain/shared/file-signature';
+import { defaultEffectiveStats, effectiveStatGroups } from '../domain/account/character-loadout-name';
+import { loadAccountGameData } from '../domain/account/account-presentation';
 import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';

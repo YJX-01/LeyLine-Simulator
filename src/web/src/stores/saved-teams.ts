@@ -1,9 +1,9 @@
 import { storageKeyFor } from '@leyline/schema/version';
-import { packDocument, unpackDocument } from '../domain/content-document';
+import { packDocument, unpackDocument } from '../domain/shared/content-document';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { idSchema, projectSchema, type Project } from '@leyline/schema';
-import { teamSize, type TeamSlot } from '../domain/team-members';
+import { teamSize, type TeamSlot } from '../domain/account/team-members';
 
 export interface SavedTeam { id: string; name: string; project: Project; favorite?: number; slots?: (TeamSlot | null)[] }
 export const teamNameLimit = 160;

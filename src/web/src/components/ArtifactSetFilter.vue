@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { compareReleaseNewest, releaseMetadata } from '../domain/catalog-release';
+import { compareReleaseNewest, releaseMetadata } from '../domain/shared/catalog-release';
 import MultiSelectPicker from './MultiSelectPicker.vue';
 const props=defineProps<{modelValue:string[];label:string;options:{id:string;name:string;rarity?:number}[]}>();
 const emit=defineEmits<{'update:modelValue':[value:string[]]}>();

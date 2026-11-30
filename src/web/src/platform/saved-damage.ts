@@ -1,6 +1,6 @@
 import { storageKeyFor } from '@leyline/schema/version';
 import { damageCalculatorSchema, type DamageCalculatorDocument } from '@leyline/schema';
-import { packDocument, readWorkbenchDocument } from '../domain/content-document';
+import { packDocument, readWorkbenchDocument } from '../domain/shared/content-document';
 
 export interface SavedDamageSummary {
   id: string;

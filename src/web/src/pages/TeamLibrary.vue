@@ -13,7 +13,7 @@ import SingleSelectPicker from '../components/SingleSelectPicker.vue';
 import SortPanel from '../components/SortPanel.vue';
 import WorkbenchDialog from '../components/WorkbenchDialog.vue';
 import { useLibraryScroll } from '../composables/use-library-scroll';
-import { teamMemberName, teamMemberPortrait } from '../domain/team-members';
+import { teamMemberName, teamMemberPortrait } from '../domain/account/team-members';
 import { useAccountStore } from '../stores/account';
 import { teamSortDefaults, useLibraryViewStore } from '../stores/library-view';
 import { useLibraryPreferencesStore } from '../stores/library-preferences';

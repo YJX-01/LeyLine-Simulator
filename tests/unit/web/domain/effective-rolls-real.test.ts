@@ -1,14 +1,14 @@
 import {describe,it,expect,vi} from 'vitest';
 import {createPinia,setActivePinia} from 'pinia';
 import {hasRecordedReference,readRecordedReference} from '../../../helpers/recorded-reference';
-import {createAccount} from '../../../../src/web/src/domain/account';
-import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/enka-import';
-import {showcaseArtifact} from '../../../../src/web/src/domain/showcase-inventory';
-import {accountSlots} from '../../../../src/web/src/domain/account';
-import {effectiveRollBreakdown} from '../../../../src/web/src/domain/character-loadout-name';
-import {buildRollBasis,defaultRollBasis} from '../../../../src/web/src/domain/effective-roll-basis';
-import {effectiveTotal} from '../../../../src/web/src/domain/artifact-combinations';
-import {preferredUpgradeCounts,upgradeCounts,legalUpgradeHistories,cycleUpgradeHistory} from '../../../../src/web/src/domain/artifact-rolls';
+import {createAccount} from '../../../../src/web/src/domain/account/account';
+import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/imports/enka-import';
+import {showcaseArtifact} from '../../../../src/web/src/domain/account/showcase-inventory';
+import {accountSlots} from '../../../../src/web/src/domain/account/account';
+import {effectiveRollBreakdown} from '../../../../src/web/src/domain/account/character-loadout-name';
+import {buildRollBasis,defaultRollBasis} from '../../../../src/web/src/domain/account/effective-roll-basis';
+import {effectiveTotal} from '../../../../src/web/src/domain/account/artifact-combinations';
+import {preferredUpgradeCounts,upgradeCounts,legalUpgradeHistories,cycleUpgradeHistory} from '../../../../src/web/src/domain/account/artifact-rolls';
 import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/artifact-combinations';
 const path='.references/enka/uid-107590923.json';
 describe.skipIf(!hasRecordedReference(path))('weighted entries and legal inference from the recorded 12-character showcase',()=>{

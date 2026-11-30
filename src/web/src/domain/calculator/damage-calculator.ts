@@ -1,17 +1,17 @@
 import { definitionKey, findBuildHit, matchingSceneHits, putHitFact, subjectFacts } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
-import { readWorkbenchDocument } from './content-document';
+import { readWorkbenchDocument } from '../shared/content-document';
 import { getArtifactSet, getCharacter, getWeapon } from '@leyline/game-data';
 import { damageCalculatorSchema, projectSchema, type AccountCharacter, type LocalAccount, type AxisRequest, type Build, type DamageCalculatorDocument, type DamageRequest, type Enemy, type Project, type SceneHitRequest } from '@leyline/schema';
-import { loadAccountGameData } from './account-presentation';
-import { addActorFromBuild, addAttributeCapture } from './real-project';
-import { createEmptyProject, nextRecordId } from './workbench-project';
-import { accountSlotLabels, cloneAccount, type AccountArtifact } from './account';
-import { calculationArtifact, physicalArtifact, resolveBuildEquipment } from './build-snapshot';
-import { orderedArtifactContent } from './showcase-inventory';
+import { loadAccountGameData } from '../account/account-presentation';
+import { addActorFromBuild, addAttributeCapture } from '../workbench/real-project';
+import { createEmptyProject, nextRecordId } from '../workbench/workbench-project';
+import { accountSlotLabels, cloneAccount, type AccountArtifact } from '../account/account';
+import { calculationArtifact, physicalArtifact, resolveBuildEquipment } from '../account/build-snapshot';
+import { orderedArtifactContent } from '../account/showcase-inventory';
 import { prepareStructuredBuilds, projectBuffContext } from '@leyline/engine';
-import { applyCalculatorBuffs, calculatorBuffChecked, calculatorBuffChoices, effectInstanceInRuntime, reconcileTeammateCalculatorEffects, resolveBuffSelection } from './calculator-buffs';
-import { calculatorFactPreset, calculatorHitFactFields, calculatorHitRadiance, calculatorIntervals, calculatorOnFieldActor, calculatorPersonalInfusion, derivedTeamFactKeys, hitPremiseFacts, presetCalculatorHitInputs, readCalculatorPersonalInfusion, readCalculatorRadiance, selectedHitBranchPredicate, selectionEnumFallback, writeCalculatorPersonalInfusion, writeCalculatorRadiance } from './calculator-conditions';
+import { applyCalculatorBuffs, calculatorBuffChecked, calculatorBuffChoices, effectInstanceInRuntime, reconcileTeammateCalculatorEffects, resolveBuffSelection } from './buffs';
+import { calculatorFactPreset, calculatorHitFactFields, calculatorHitRadiance, calculatorIntervals, calculatorOnFieldActor, calculatorPersonalInfusion, derivedTeamFactKeys, hitPremiseFacts, presetCalculatorHitInputs, readCalculatorPersonalInfusion, readCalculatorRadiance, selectedHitBranchPredicate, selectionEnumFallback, writeCalculatorPersonalInfusion, writeCalculatorRadiance } from './conditions';
 
 /** Read wearing references even when Mona supplied no cultivation/weapon build. Never borrow a showcase. */
 export async function readCalculatorSource(account: LocalAccount, characterId: string, kind: 'local' | 'showcase') {

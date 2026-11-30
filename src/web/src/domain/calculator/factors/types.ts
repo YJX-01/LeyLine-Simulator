@@ -1,7 +1,7 @@
 import { definitionKey, type Build, type CalculationTraceNode, type DamageRequest, type DamageResult, type EvaluatedValue, type Project } from '@leyline/schema';
-import type { CalculatorBuff } from '../../calculator-buffs';
-import type { FormulaTone } from '../../formula-tree';
-import { traceNumeric } from '../../panel-breakdown';
+import type { CalculatorBuff } from '../buffs';
+import type { FormulaTone } from '../../shared/formula-tree';
+import { traceNumeric } from '../panel-breakdown';
 
 /** Current-format files can carry support notes written by earlier catalog revisions. */
 export function calculatorSupportText(message: string) {

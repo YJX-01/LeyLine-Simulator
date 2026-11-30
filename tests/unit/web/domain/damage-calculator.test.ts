@@ -3,19 +3,19 @@ import { characterHitRef } from '@leyline/schema';
 import { officialShowcase } from '../../../helpers/recorded-reference';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createAccount } from '../../../../src/web/src/domain/account';
-import { previewEnkaImport, confirmEnkaImport } from '../../../../src/web/src/domain/enka-import';
-import { calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, createDamageCalculation, parseDamageCalculator, prepareCalculatorEvaluationProject, readCalculatorSource } from '../../../../src/web/src/domain/damage-calculator';
-import { packDocument } from '../../../../src/web/src/domain/content-document';
+import { createAccount } from '../../../../src/web/src/domain/account/account';
+import { previewEnkaImport, confirmEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
+import { calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, createDamageCalculation, parseDamageCalculator, prepareCalculatorEvaluationProject, readCalculatorSource } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { projectSchema, putHitFact, subjectFacts, type Build, type DamageCalculatorDocument, type Project } from '@leyline/schema';
 import { recordedVaresaPlunge, vesnaRecording } from '../../../helpers/recorded-vesna';
-import { applyCalculatorBuffs, calculatorBuffChecked, calculatorBuffChoices, enableCalculatorBuff, resolveBuffSelection } from '../../../../src/web/src/domain/calculator-buffs';
-import { addActorFromBuild, addSingleContributorReaction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/real-project';
-import { createEmptyProject, nextRecordId } from '../../../../src/web/src/domain/workbench-project';
+import { applyCalculatorBuffs, calculatorBuffChecked, calculatorBuffChoices, enableCalculatorBuff, resolveBuffSelection } from '../../../../src/web/src/domain/calculator/buffs';
+import { addActorFromBuild, addSingleContributorReaction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject, nextRecordId } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { evaluateTimeline } from '@leyline/engine';
 import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getReactionCalculationBundle, getWeapon, stellarSwirlCoefficients } from '@leyline/game-data';
-import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator-hits';
-import { calculatorIntervals, setCalculatorCondition } from '../../../../src/web/src/domain/calculator-conditions';
+import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
+import { calculatorIntervals, setCalculatorCondition } from '../../../../src/web/src/domain/calculator/conditions';
 
 it('preserves a recorded joint expectation when evaluating the all-critical alternative', () => {
   const project = createEmptyProject();

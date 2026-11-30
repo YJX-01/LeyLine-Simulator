@@ -2,7 +2,7 @@
 import { onMounted, shallowRef, ref } from 'vue';
 import CatalogBrowser from './CatalogBrowser.vue';
 import WorkbenchDialog from './WorkbenchDialog.vue';
-import { loadAccountGameData } from '../domain/account-presentation';
+import { loadAccountGameData } from '../domain/account/account-presentation';
 defineProps<{name:string}>();
 const emit=defineEmits<{select:[name:string]}>();
 const characters=shallowRef<{id:string;name:string;element:string}[]>([]),open=ref(false),error=ref('');

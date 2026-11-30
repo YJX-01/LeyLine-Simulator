@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { isTransformative, type CalculationBundle, type ProjectReaction, type SceneDefinition } from '@leyline/schema';
-import type { CalculatorHitChoice } from '../domain/calculator-hits';
-import { damageFamilyLabel, sceneHitLabel } from '../domain/workbench-labels';
+import type { CalculatorHitChoice } from '../domain/calculator/hits';
+import { damageFamilyLabel, sceneHitLabel } from '../domain/shared/workbench-labels';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import CalculatorReactionIcon from './CalculatorReactionIcon.vue';
 import GameIcon from './GameIcon.vue';

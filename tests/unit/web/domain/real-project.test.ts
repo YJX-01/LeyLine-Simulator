@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { getCharacter, getWeapon, getArtifactMain, getBuildSources, DATA_VERSION } from '@leyline/game-data';
 import { evaluateTimeline } from '@leyline/engine';
 import { projectSchema, type Build } from '@leyline/schema';
-import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/real-project';
+import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { recordedProject } from '../../../helpers/recorded-project';
 
 async function build(): Promise<Build> {

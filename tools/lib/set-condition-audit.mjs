@@ -150,8 +150,8 @@ export function auditSetConditions(entities, engine) {
 
 export async function auditHealingWindows(catalog, engine, onCase) {
   const { oceanHuedClam: source } = readContentSource(new URL('../data/sources/catalog/combat-lifecycle.json', import.meta.url));
-  const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench-project.ts');
-  const { addActorFromBuild, addCombatObservation, defaultEnemy } = await loadContentSchema('/src/web/src/domain/real-project.ts');
+  const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench/workbench-project.ts');
+  const { addActorFromBuild, addCombatObservation, defaultEnemy } = await loadContentSchema('/src/web/src/domain/workbench/real-project.ts');
   const set = await catalog.get('sets', source.entity);
   const builds = await Promise.all(source.roles.map(async (role, index) =>
     auditBuild(await catalog.get('characters', role), await catalog.get('weapons', index ? 'apprenticesnotes' : 'dullblade'), [set])));

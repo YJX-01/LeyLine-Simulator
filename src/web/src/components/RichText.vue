@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { parseRichText, type RichTextToken } from '../domain/rich-text';
+import { parseRichText, type RichTextToken } from '../domain/shared/rich-text';
 
 const props = defineProps<{ text: string }>();
 const tokens = computed(() => parseRichText(props.text));

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import type { AccountArtifact } from '../domain/account';
-import { effectiveRollBreakdown } from '../domain/character-loadout-name';
-import type {EffectiveRollBasis} from '../domain/effective-roll-basis';
+import type { AccountArtifact } from '../domain/account/account';
+import { effectiveRollBreakdown } from '../domain/account/character-loadout-name';
+import type {EffectiveRollBasis} from '../domain/account/effective-roll-basis';
 import GameIcon from './GameIcon.vue';
 const props=defineProps<{ items:AccountArtifact[]; selectedStats:readonly StatKey[]; selectable?:boolean; inline?:boolean; stacked?:boolean; basis?:EffectiveRollBasis }>();
 const emit=defineEmits<{toggle:[stat:StatKey]}>();

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { recordedProject } from '../../../helpers/recorded-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench-project';
-import { copyDefinitionToProject, parseDefinitionLibrary } from '../../../../src/web/src/domain/definition-library';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { copyDefinitionToProject, parseDefinitionLibrary } from '../../../../src/web/src/domain/workbench/definition-library';
 
 describe.skipIf(!existsSync('.references/enka/official-example.json'))('current definition snapshots', () => {
   it('copies recorded definitions without later edits changing the installed snapshot', async () => {

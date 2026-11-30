@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as schemas from '@leyline/schema';
 import { compileCharacterActions } from '@leyline/engine';
 import { getCharacter, getCharacterActions } from '@leyline/game-data';
-import { applyActionsImport, exportActionsSnapshot, prepareActionsImport, preparedActionsSnapshot } from '../../../../src/web/src/domain/structured-actions-import';
+import { applyActionsImport, exportActionsSnapshot, prepareActionsImport, preparedActionsSnapshot } from '../../../../src/web/src/domain/imports/structured-actions-import';
 
 const format = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
 

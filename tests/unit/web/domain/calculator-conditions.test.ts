@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalculationBinding, CalculationBundle, DamageRequest, Value } from '@leyline/schema';
-import { selectionEnumFallback, type CalculatorFactField } from '../../../../src/web/src/domain/calculator-conditions';
+import { selectionEnumFallback, type CalculatorFactField } from '../../../../src/web/src/domain/calculator/conditions';
 
 const ref = (id: string) => ({ namespace: 'test', id });
 const values = ['none', 'stellar-conduct', 'stellar-swirl'];

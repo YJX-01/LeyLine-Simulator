@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getArtifactMain, loadCatalog } from '@leyline/game-data';
-import { createAccount } from '../../../../src/web/src/domain/account';
-import { previewMonaImport, confirmMonaImport } from '../../../../src/web/src/domain/mona-import';
+import { createAccount } from '../../../../src/web/src/domain/account/account';
+import { previewMonaImport, confirmMonaImport } from '../../../../src/web/src/domain/imports/mona-import';
 
 const path = '.references/artifacts_mona.json';
 const slots = ['flower', 'feather', 'sand', 'cup', 'head'] as const;

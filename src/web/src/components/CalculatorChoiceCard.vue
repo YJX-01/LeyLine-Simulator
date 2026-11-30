@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { stripRichText } from '../domain/rich-text';
+import { stripRichText } from '../domain/shared/rich-text';
 import RichText from './RichText.vue';
 
 defineProps<{ name: string; alias?: string; code?: string; source?: string; note?: string; value?: string }>();

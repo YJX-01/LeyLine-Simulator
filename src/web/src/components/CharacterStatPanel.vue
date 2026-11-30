@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { AttributePanel, Build, Element, StatKey } from '@leyline/schema';
-import { accountStatLabels } from '../domain/account-real';
-import { formatGameStat } from '../domain/account-presentation';
-import type { CalculatorBuff } from '../domain/calculator-buffs';
-import type { FormulaNode } from '../domain/formula-tree';
-import { buildStatBreakdown } from '../domain/panel-breakdown';
+import { accountStatLabels } from '../domain/account/account-real';
+import { formatGameStat } from '../domain/account/account-presentation';
+import type { CalculatorBuff } from '../domain/calculator/buffs';
+import type { FormulaNode } from '../domain/shared/formula-tree';
+import { buildStatBreakdown } from '../domain/calculator/panel-breakdown';
 import FormulaDrilldown from './FormulaDrilldown.vue';
 import GameIcon from './GameIcon.vue';
 

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import {buildRollBasis,type EffectiveRollBasis} from '../domain/effective-roll-basis';
+import {buildRollBasis,type EffectiveRollBasis} from '../domain/account/effective-roll-basis';
 import { computed, ref, watch } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
-import type { AccountArtifact, LocalAccount } from '../domain/account';
-import { accountSlots, accountSlotLabels } from '../domain/account';
-import { effectiveRollBreakdown, defaultEffectiveStats } from '../domain/character-loadout-name';
-import { effectiveTotal } from '../domain/artifact-combinations';
+import type { AccountArtifact, LocalAccount } from '../domain/account/account';
+import { accountSlots, accountSlotLabels } from '../domain/account/account';
+import { effectiveRollBreakdown, defaultEffectiveStats } from '../domain/account/character-loadout-name';
+import { effectiveTotal } from '../domain/account/artifact-combinations';
 import WorkbenchDialog from './WorkbenchDialog.vue';
 import EffectiveReferencePicker from './EffectiveReferencePicker.vue';
 import { useAccountStore } from '../stores/account';

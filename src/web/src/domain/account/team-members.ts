@@ -2,7 +2,7 @@ import { buildSchema, type Build, type Project } from '@leyline/schema';
 import { accountSlots, accountSlotLabels, type AccountArtifact, type LocalAccount } from './account';
 import type { AccountConfiguration } from './account-configurations';
 import { calculationArtifact } from './build-snapshot';
-import { fileSignature } from './file-signature';
+import { fileSignature } from '../shared/file-signature';
 import { artifactValueSignature } from './showcase-inventory';
 
 export type TeamMember = Project['candidate']['actors'][number];

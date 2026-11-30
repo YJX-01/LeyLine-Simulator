@@ -2,7 +2,7 @@ import {useAccountStore} from '../stores/account';
 import {useCharacterLoadoutsStore} from '../stores/character-loadouts';
 import {useArtifactCombinationsStore} from '../stores/artifact-combinations';
 import {useArtifactFavoritesStore} from '../stores/artifact-favorites';
-import {detachArtifact,detachAccountArtifact,removeInventoryArtifact} from '../domain/artifact-references';
+import {detachArtifact,detachAccountArtifact,removeInventoryArtifact} from '../domain/account/artifact-references';
 
 /** Inventory deletion detaches saved references in one rollback-protected operation. */
 export function useArtifactRemoval(){

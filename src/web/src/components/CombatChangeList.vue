@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CombatChange, Project } from '@leyline/schema';
-import { buffFactNames } from '../domain/calculator-buffs';
-import { healName, realElementLabel } from '../domain/workbench-labels';
+import { buffFactNames } from '../domain/calculator/buffs';
+import { healName, realElementLabel } from '../domain/shared/workbench-labels';
 const props = defineProps<{ changes?: CombatChange[]; team: Project['candidate']['actors'] }>();
 const member = (id: string) => props.team.find(m => m.id === id);
 const format = (n: number) => n.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });

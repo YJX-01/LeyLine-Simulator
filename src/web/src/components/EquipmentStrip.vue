@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type {StatKey} from '@leyline/schema';
-import type { AccountArtifact, AccountSlot } from '../domain/account';
-import { accountSlotLabels } from '../domain/account';
+import type { AccountArtifact, AccountSlot } from '../domain/account/account';
+import { accountSlotLabels } from '../domain/account/account';
 import ArtifactSummary from '../pages/ArtifactSummary.vue';
 import GameIcon from './GameIcon.vue';
 defineProps<{effectiveStats?:readonly StatKey[];entries:{slot:AccountSlot;item?:AccountArtifact}[]}>();

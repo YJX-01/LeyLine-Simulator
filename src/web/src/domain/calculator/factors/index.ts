@@ -1,13 +1,13 @@
 import { definitionKey, type Build, type CalculationTraceNode } from '@leyline/schema';
-import type { FormulaNode } from '../../formula-tree';
-import { traceNumeric } from '../../panel-breakdown';
-import { damageFamilyLabel } from '../../workbench-labels';
+import type { FormulaNode } from '../../shared/formula-tree';
+import { traceNumeric } from '../panel-breakdown';
+import { damageFamilyLabel } from '../../shared/workbench-labels';
 import { buildResistanceNode, buildScalingChildren } from './common-nodes';
 import { buildOrdinaryTree } from './ordinary-tree';
 import { buildBoundAggregateTree, buildReactionHitL1Factors, buildTransformativeTree } from './reaction-tree';
 import { numeric, traceReader, type BuildDamageFormulaTreeOptions, type TreeContext } from './types';
 
-export { damageNumber } from '../../formula-tree';
+export { damageNumber } from '../../shared/formula-tree';
 export { calculatorSupportText, critNames, reactionNames, toneOrder, type BuildDamageFormulaTreeOptions } from './types';
 export { calculatorBuffReadouts, calculatorBuffValues } from './buff-readouts';
 

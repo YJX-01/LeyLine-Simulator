@@ -2,9 +2,9 @@ import { evaluateTimeline } from '@leyline/engine';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getReactionCalculationBundle, getWeapon, loadBattleScenes } from '@leyline/game-data';
 import { sceneDefinitionSchema, type Build, type CalculationBundle } from '@leyline/schema';
 import { expect, it } from 'vitest';
-import { packDocument } from '../../../../src/web/src/domain/content-document';
-import { calculatorRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/damage-calculator';
-import { addTransformativeReaction, defaultEnemy } from '../../../../src/web/src/domain/real-project';
+import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
+import { calculatorRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { addTransformativeReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { selectCatalogHit } from '../../../helpers/catalog-calculation';
 
 const range = 'attribute.reaction.electro-charged.rangeBonus';

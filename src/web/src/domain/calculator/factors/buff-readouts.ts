@@ -1,6 +1,6 @@
 import type { DamageResult } from '@leyline/schema';
-import { buffDisplayName, buffTargetLabel, type CalculatorBuff } from '../../calculator-buffs';
-import { damageNumber, formatPercent } from '../../formula-tree';
+import { buffDisplayName, buffTargetLabel, type CalculatorBuff } from '../buffs';
+import { damageNumber, formatPercent } from '../../shared/formula-tree';
 import type { Row } from './types';
 
 function buffRow(source: CalculatorBuff | undefined, modifierId: string, value: number | null, unit?: string): Row | undefined {

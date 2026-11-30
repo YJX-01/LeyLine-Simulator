@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { StatKey } from '@leyline/schema';
-import type { AccountArtifact, AccountSlot, LocalAccount } from '../domain/account';
-import { accountSlotLabels } from '../domain/account';
+import type { AccountArtifact, AccountSlot, LocalAccount } from '../domain/account/account';
+import { accountSlotLabels } from '../domain/account/account';
 import CardReplaceMark from './CardReplaceMark.vue';
 import ArtifactSummary from '../pages/ArtifactSummary.vue';
 import SlotPlaceholder from './SlotPlaceholder.vue';

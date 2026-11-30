@@ -8,7 +8,7 @@ import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
 
 const adapters = vi.hoisted(() => ({ bridge: undefined as DesktopBridge | undefined, download: vi.fn() }));
 vi.mock('../../../../src/web/src/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
-vi.mock('../../../../src/web/src/domain/download', () => ({ downloadJson: adapters.download }));
+vi.mock('../../../../src/web/src/domain/shared/download', () => ({ downloadJson: adapters.download }));
 let pinia: ReturnType<typeof createPinia>;
 describe('definition library repository', () => {
   beforeEach(() => { pinia = createPinia(); setActivePinia(pinia); adapters.bridge = undefined; adapters.download.mockReset(); });

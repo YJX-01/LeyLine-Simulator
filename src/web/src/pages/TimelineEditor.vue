@@ -11,9 +11,9 @@ import { buffEventSelectors, combatObservationUnits, equipmentHits, findBuildHit
 import { getReactionCalculationBundle } from '@leyline/game-data';
 import { grantedDamageChanges } from '@leyline/engine';
 import { ordinaryReactions } from '@leyline/schema/hit-bindings';
-import { reactionNames } from '../domain/calculator-factors';
-import { addAuraObservation, addFieldChange, addCombatObservation, addParticlePickup, addReactionObservation, addSelectedHit, addSkillAction, addSkillHit, addTalentHeal, addTransformativeReaction } from '../domain/real-project';
-import { recordLabel, realElementLabel, damageFamilyLabel } from '../domain/workbench-labels';
+import { reactionNames } from '../domain/calculator/factors';
+import { addAuraObservation, addFieldChange, addCombatObservation, addParticlePickup, addReactionObservation, addSelectedHit, addSkillAction, addSkillHit, addTalentHeal, addTransformativeReaction } from '../domain/workbench/real-project';
+import { recordLabel, realElementLabel, damageFamilyLabel } from '../domain/shared/workbench-labels';
 import type { CombatObservation, Project } from '@leyline/schema';
 type TimelineRecord = Project['timeline'][number];
 const axis = useAxisWorkspaceStore();

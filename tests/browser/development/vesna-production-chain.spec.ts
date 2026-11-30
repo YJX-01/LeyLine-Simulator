@@ -188,7 +188,7 @@ test('recorded Vesna goes through showcase confirmation, Worker comparison, file
   // An older calculator file can explicitly leave an editable condition unanswered.
   const incomplete = await page.evaluate(async file => {
     // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/domain/content-document.ts');
+    const { packDocument } = await import('/src/domain/shared/content-document.ts');
     delete file.baseline;
     const hit = file.project.timeline.find(record => record.id === file.recordId)!.damage!;
     hit.facts!.find(row => row.subject.kind === 'actor' && row.subject.id === file.actorId)!.values['beyondthechrysalis.loyalWind'].value = null;
@@ -209,7 +209,7 @@ test('recorded Vesna goes through showcase confirmation, Worker comparison, file
   await expect(slots.locator('[data-empty="false"]')).toHaveCount(5);
   const withoutFlower = await page.evaluate(async file => {
     // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/domain/content-document.ts');
+    const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const build = file.project.candidate.actors.find(actor => actor.id === file.actorId)!.build!;
     build.artifacts = build.artifacts.filter(piece => piece.slot !== 'flower');
     return JSON.stringify(packDocument('damage-calculator', file));

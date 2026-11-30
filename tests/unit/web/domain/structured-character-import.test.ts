@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as schemas from '@leyline/schema';
 import { compileStructuredCharacter, evaluateStructuredHit, prepareStructuredBuilds } from '@leyline/engine';
 import { getArtifactMain, getCharacter, getWeapon } from '@leyline/game-data';
-import { applyCharacterImport, exportCharacterSnapshot, prepareCharacterImport, prepareResolvedCharacterImport, preparedCharacterSnapshot } from '../../../../src/web/src/domain/structured-character-import';
+import { applyCharacterImport, exportCharacterSnapshot, prepareCharacterImport, prepareResolvedCharacterImport, preparedCharacterSnapshot } from '../../../../src/web/src/domain/imports/structured-character-import';
 
 const format = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import type { AuraObservation } from '@leyline/schema';
-import { realElementLabel } from '../domain/workbench-labels';
+import { realElementLabel } from '../domain/shared/workbench-labels';
 
 const props=defineProps<{members:{id:string;name?:string}[];actor:string}>();
 const emit=defineEmits<{apply:[actor:string,aura:AuraObservation]}>();

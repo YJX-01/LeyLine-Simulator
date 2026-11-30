@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createAccount } from '../../src/web/src/domain/account';
-import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/domain/enka-import';
+import { createAccount } from '../../src/web/src/domain/account/account';
+import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/domain/imports/enka-import';
 
 function avatar(avatarId: number, skillDepotId: number, skills: number[]) {
   return { avatarId, skillDepotId, propMap: { '4001': { val: '80' }, '1002': { val: '5' } },

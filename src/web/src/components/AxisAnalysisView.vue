@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { EvaluationResult, Project } from '@leyline/schema';
-import { recordLabel, statusLabel } from '../domain/workbench-labels';
+import { recordLabel, statusLabel } from '../domain/shared/workbench-labels';
 import CombatChangeList from './CombatChangeList.vue';
 import LibraryEmptyState from './LibraryEmptyState.vue';
 

@@ -3,7 +3,7 @@ import { authoredHit, effectiveHitElement } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
 import type { findBuildHit } from '@leyline/schema';
 import { putHitFact, subjectFacts, definitionKey, partyInfusionFact, partyInfusionOptions, type FactSubject, type CalculationBinding, type CalculationBundle, type CombatConditions, type CombatStateField, type DamageRequest, type PartyInfusionElement, type Project, type RequiredInput, type Value, type ValueType } from '@leyline/schema';
-import { nextRecordId } from './workbench-project';
+import { nextRecordId } from '../workbench/workbench-project';
 import type { CalculationFact, Talent } from '@leyline/schema';
 
 export const derivedTeamFactKeys = new Set(['fullMoonsign', 'firstMoonsign', 'threeTeamElements']);

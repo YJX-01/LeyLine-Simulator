@@ -1,17 +1,17 @@
-import { packDocument } from '../../src/web/src/domain/content-document';
+import { packDocument } from '../../src/web/src/domain/shared/content-document';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { evaluateDamage, evaluateTimeline, resolveEquipmentPanel } from '@leyline/engine';
 import { getCharacterActions, getReactionCalculationBundle } from '@leyline/game-data';
 import type { CalculationFact, DamageRequest, Value } from '@leyline/schema';
-import { createAccount } from '../../src/web/src/domain/account';
-import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/domain/enka-import';
-import { calculatorRequest, createDamageCalculation, parseDamageCalculator, readCalculatorSource } from '../../src/web/src/domain/damage-calculator';
-import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../src/web/src/domain/real-project';
-import { createEmptyProject, importProject, nextRecordId } from '../../src/web/src/domain/workbench-project';
+import { createAccount } from '../../src/web/src/domain/account/account';
+import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/domain/imports/enka-import';
+import { calculatorRequest, createDamageCalculation, parseDamageCalculator, readCalculatorSource } from '../../src/web/src/domain/calculator/damage-calculator';
+import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject, importProject, nextRecordId } from '../../src/web/src/domain/workbench/workbench-project';
 import { compareTimelineLoadouts } from '@leyline/engine';
-import { applyCharacterDefinition, copyCharacterDefinition, parseCharacterDefinition } from '../../src/web/src/domain/character-definition';
-import { exportCharacterSnapshot } from '../../src/web/src/domain/structured-character-import';
+import { applyCharacterDefinition, copyCharacterDefinition, parseCharacterDefinition } from '../../src/web/src/domain/imports/character-definition';
+import { exportCharacterSnapshot } from '../../src/web/src/domain/imports/structured-character-import';
 import { recordedVesnaDamage } from '../helpers/recorded-vesna';
 import { recordedShowcaseBuild } from '../helpers/recorded-project';
 

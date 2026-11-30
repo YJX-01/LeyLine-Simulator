@@ -2,11 +2,11 @@ import { calculationEffectInstanceId, evaluateTimeline } from '@leyline/engine';
 import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import type { ArtifactSetDefinition, Build } from '@leyline/schema';
 import { expect, it } from 'vitest';
-import { calculatorBuffChoices, type CalculatorBuff } from '../../../../src/web/src/domain/calculator-buffs';
-import { healingBonusFactFields, setCalculatorFact } from '../../../../src/web/src/domain/calculator-conditions';
-import { calculatorBuffValues } from '../../../../src/web/src/domain/calculator-factors';
-import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench-project';
+import { calculatorBuffChoices, type CalculatorBuff } from '../../../../src/web/src/domain/calculator/buffs';
+import { healingBonusFactFields, setCalculatorFact } from '../../../../src/web/src/domain/calculator/conditions';
+import { calculatorBuffValues } from '../../../../src/web/src/domain/calculator/factors';
+import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 async function candidate(characterId: string, weaponId: string, refinement: number, set?: ArtifactSetDefinition, pieces = 0): Promise<Build> {
   const [character, weapon, artifactMain, sources] = await Promise.all([

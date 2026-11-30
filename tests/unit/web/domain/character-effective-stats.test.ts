@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {loadCatalog} from '@leyline/game-data';
-import {defaultEffectiveStats} from '../../../../src/web/src/domain/character-loadout-name';
+import {defaultEffectiveStats} from '../../../../src/web/src/domain/account/character-loadout-name';
 describe('explicit character effective defaults',()=>{
   it('covers every catalog identity and uses the independently recorded traveler rules',async()=>{
     const catalog=await loadCatalog();

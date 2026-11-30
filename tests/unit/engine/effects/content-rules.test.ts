@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { elements, type Build, type Enemy, type Project, type StatKey } from '@leyline/schema';
 import { compileStructuredCharacter, evaluateDamage, evaluateTimeline, resolveBuild, resolveEquipmentPanel } from '@leyline/engine';
-import { addActorFromBuild } from '../../../../src/web/src/domain/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench-project';
+import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 const hilichurl: Enemy = { level: 90, resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'], defenseReduction: 0, defenseIgnore: 0 };
 async function setting(id: string, weapon: string): Promise<Build> {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ExpressionNode, Project } from '@leyline/schema';
-import { formatWorkbenchExpression, getDamagePresentation } from '../../../../src/web/src/domain/workbench-display';
+import { formatWorkbenchExpression, getDamagePresentation } from '../../../../src/web/src/domain/workbench/workbench-display';
 
 function customProject(nodes: ExpressionNode[], root = 'root'): Project {
   return {

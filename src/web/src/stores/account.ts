@@ -1,13 +1,13 @@
 import { storageKeyFor } from '@leyline/schema/version';
-import { packDocument, unpackDocument } from '../domain/content-document';
+import { packDocument, unpackDocument } from '../domain/shared/content-document';
 import { formatJson } from '@leyline/schema';
 import { computed, markRaw, ref, toRaw, watch } from 'vue';
-import { preparePreferredConfiguration } from '../domain/account-configurations';
-import { characterLoadoutName } from '../domain/character-loadout-name';
+import { preparePreferredConfiguration } from '../domain/account/account-configurations';
+import { characterLoadoutName } from '../domain/account/character-loadout-name';
 import { useCharacterLoadoutsStore } from './character-loadouts';
 import { defineStore } from 'pinia';
-import { createAccount, parseAccount, type LocalAccount } from '../domain/account';
-import { downloadJson } from '../domain/download';
+import { createAccount, parseAccount, type LocalAccount } from '../domain/account/account';
+import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
 
 // These revisioned definitions and data tables are replaced as a whole when equipment changes.

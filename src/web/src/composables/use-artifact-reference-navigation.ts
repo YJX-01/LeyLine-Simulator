@@ -1,5 +1,5 @@
 import { nextTick, shallowRef, type InjectionKey } from 'vue';
-import type { ArtifactReferenceTarget } from '../domain/artifact-references';
+import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
 import { workbenchDialogClose } from './use-workbench-dialog-close';
 
 const referenceReturnLimit = 5;

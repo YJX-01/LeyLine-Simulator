@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Build } from '@leyline/schema';
-import type { AccountArtifact } from '../domain/account';
+import type { AccountArtifact } from '../domain/account/account';
 import talentDisplay from 'virtual:leyline-display/character-talent-display';
 import ArtifactSetSummary from './ArtifactSetSummary.vue';
 import GameIcon from './GameIcon.vue';
 import WeaponPlaceholder from './WeaponPlaceholder.vue';
-import { talentDisplayRows } from '../domain/character-info';
+import { talentDisplayRows } from '../domain/shared/character-info';
 
 const props = defineProps<{ build?: Build; name: string; artifacts: AccountArtifact[] }>();
 type Talent = { key: string; label: string; icon: string; name: string; constellations: number[] };

@@ -48,11 +48,11 @@ test('shared real-character editor protects team drafts and keeps account indepe
   const project=await page.evaluate(async accountText=>{
     const [{createEmptyProject},{addActorFromBuild},{packDocument,unpackDocument}]=await Promise.all([
       // @ts-expect-error Resolved by Vite in the browser.
-      import('/src/domain/workbench-project.ts'),
+      import('/src/domain/workbench/workbench-project.ts'),
       // @ts-expect-error Resolved by Vite in the browser.
-      import('/src/domain/real-project.ts'),
+      import('/src/domain/workbench/real-project.ts'),
       // @ts-expect-error Resolved by Vite in the browser.
-      import('/src/domain/content-document.ts'),
+      import('/src/domain/shared/content-document.ts'),
     ]);
     const imported = unpackDocument('account', JSON.parse(accountText!)) as LocalAccount;
     const recorded = imported.characters.find(character => character.name === '安柏')!.showcase!.build;

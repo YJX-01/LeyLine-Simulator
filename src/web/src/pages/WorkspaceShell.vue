@@ -9,11 +9,11 @@ import LibraryNavIcon from '../components/LibraryNavIcon.vue';
 import LibraryPageSettings from '../components/LibraryPageSettings.vue';
 import WorkbenchDialog from '../components/WorkbenchDialog.vue';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
-import type { ArtifactReferenceTarget } from '../domain/artifact-references';
-import { defaultEnemy, removeTimelineRecord, setDamageSelected } from '../domain/axis-input';
-import { downloadJsonText } from '../domain/download';
-import { getDamagePresentation } from '../domain/workbench-display';
-import { diagnosticLabel, errorLabel, projectLabel, realElementLabel, recordLabel } from '../domain/workbench-labels';
+import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
+import { defaultEnemy, removeTimelineRecord, setDamageSelected } from '../domain/workbench/axis-input';
+import { downloadJsonText } from '../domain/shared/download';
+import { getDamagePresentation } from '../domain/workbench/workbench-display';
+import { diagnosticLabel, errorLabel, projectLabel, realElementLabel, recordLabel } from '../domain/shared/workbench-labels';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
 
 const ThirdPartyCredits = defineAsyncComponent(() => import('./ThirdPartyCredits.vue'));

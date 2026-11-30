@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import {buildRollBasis} from '../domain/effective-roll-basis';
+import {buildRollBasis} from '../domain/account/effective-roll-basis';
 import { computed, onMounted, ref, watch, nextTick } from 'vue';
 import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
-import { accountConfigurations, type AccountConfiguration } from '../domain/account-configurations';
-import { accountSlots } from '../domain/account';
-import { equipmentConfigurationLabel } from '../domain/character-loadout-name';
-import { loadAccountGameData } from '../domain/account-presentation';
+import { accountConfigurations, type AccountConfiguration } from '../domain/account/account-configurations';
+import { accountSlots } from '../domain/account/account';
+import { equipmentConfigurationLabel } from '../domain/account/character-loadout-name';
+import { loadAccountGameData } from '../domain/account/account-presentation';
 import ArtifactDensitySwitch from '../components/ArtifactDensitySwitch.vue';
 import PreferredConfigurationButton from '../components/PreferredConfigurationButton.vue';
 import CharacterConfigurationCard from '../components/CharacterConfigurationCard.vue';
@@ -26,8 +26,8 @@ import { useGridPageSize } from '../composables/use-grid-page-size';
 import { useLibraryPreferencesStore } from '../stores/library-preferences';
 import ContextMenu from '../components/ContextMenu.vue';
 import {configurationSortDefaults,useLibraryViewStore} from '../stores/library-view';
-import {effectiveTotal} from '../domain/artifact-combinations';
-import {hasLocalConfiguration,planConfigurationRemoval} from '../domain/account-configurations';
+import {effectiveTotal} from '../domain/account/artifact-combinations';
+import {hasLocalConfiguration,planConfigurationRemoval} from '../domain/account/account-configurations';
 import ConfirmationDialog from '../components/ConfirmationDialog.vue';
 const props=defineProps<{characterId?:string;selectable?:boolean;selectionOnly?:boolean;currentPresetId?:string;beforeDelete?:(action:()=>void)=>void}>();
 const emit=defineEmits<{select:[characterId:string,presetId:string];pickRole:[];create:[];prefer:[presetId:string];deleted:[characterId:string,presetId:string]}>();

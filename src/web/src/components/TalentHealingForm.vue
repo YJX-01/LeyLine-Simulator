@@ -2,8 +2,8 @@
 import { computed, ref, watch, watchEffect } from 'vue';
 import { healingGrant, putHitFact, talentInputIssues, talentInputMaximum, type FactSubject, type HitFacts, type Project, type ValueType } from '@leyline/schema';
 import { conditionFactInputs } from '@leyline/schema/buffs';
-import { buffFactNames } from '../domain/calculator-buffs';
-import { bindingSubject, healingBonusFactFields } from '../domain/calculator-conditions';
+import { buffFactNames } from '../domain/calculator/buffs';
+import { bindingSubject, healingBonusFactFields } from '../domain/calculator/conditions';
 const props = defineProps<{ members: Project['candidate']['actors'] }>();
 const emit = defineEmits<{ apply: [actorId: string, recipientId: string, healId: string, facts: HitFacts] }>();
 const selected = ref(''), recipientId = ref('');

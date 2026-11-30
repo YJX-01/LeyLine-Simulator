@@ -1,9 +1,9 @@
 import { computeBuildStaticBreakdown, grantedBuildEffects, grantedGleamEffects, grantedResonances } from '@leyline/engine';
 import { definitionKey, type ArtifactItem, type AttributePanel, type Build, type CalculationTraceNode, type PanelStaticBreakdown, type StatKey } from '@leyline/schema';
-import { accountStatLabels } from './account-real';
-import { buffDisplayName, buffFactNames, buffTargetLabel, type CalculatorBuff } from './calculator-buffs';
-import { formatFormulaValue, type FormulaFormat, type FormulaNode } from './formula-tree';
-import { realElementLabel, realStatLabels } from './workbench-labels';
+import { accountStatLabels } from '../account/account-real';
+import { buffDisplayName, buffFactNames, buffTargetLabel, type CalculatorBuff } from './buffs';
+import { formatFormulaValue, type FormulaFormat, type FormulaNode } from '../shared/formula-tree';
+import { realElementLabel, realStatLabels } from '../shared/workbench-labels';
 
 export const artifactSlotLabels: Record<ArtifactItem['slot'], string> = {
   flower: '生之花',

@@ -7,10 +7,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { damageRequestSchema, elements, projectSchema, type Build, type DamageRequest, type Enemy, type Element, type StatKey, type Value, type EvaluatedValue } from '@leyline/schema';
 import { compileCalculation, evaluateDamage, evaluateFormula, evaluateTimeline, type CompiledCalculation } from '@leyline/engine';
-import { addActorFromBuild, addSkillHit } from '../../../../src/web/src/domain/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench-project';
-import { createAccount } from '../../../../src/web/src/domain/account';
-import { previewEnkaImport } from '../../../../src/web/src/domain/enka-import';
+import { addActorFromBuild, addSkillHit } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createAccount } from '../../../../src/web/src/domain/account/account';
+import { previewEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
 
 const enemy: Enemy = { level: 90, resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'], defenseReduction: 0, defenseIgnore: 0 };
 async function setting(id: string): Promise<Build> {

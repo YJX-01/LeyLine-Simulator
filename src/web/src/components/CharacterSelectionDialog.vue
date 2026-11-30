@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import WorkbenchDialog from './WorkbenchDialog.vue';
 import AccountLibrary from '../pages/AccountLibrary.vue';
-import type { TeamMember } from '../domain/team-members';
+import type { TeamMember } from '../domain/account/team-members';
 withDefaults(defineProps<{selectedId?:string;title?:string;allowAll?:boolean;members?:readonly TeamMember[];showcaseOnly?:boolean}>(), { title: '选择角色' });
 const emit=defineEmits<{select:[id:string];close:[]}>();
 </script>

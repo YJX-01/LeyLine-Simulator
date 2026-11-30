@@ -1,10 +1,10 @@
 import {describe,it,expect,vi} from 'vitest';
 import {createPinia,setActivePinia} from 'pinia';
 import {hasRecordedReference,readRecordedReference} from '../../../helpers/recorded-reference';
-import {createAccount,cloneAccount} from '../../../../src/web/src/domain/account';
-import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/enka-import';
-import {planShowcaseInventory} from '../../../../src/web/src/domain/showcase-inventory';
-import {planConfigurationRemoval,hasLocalConfiguration} from '../../../../src/web/src/domain/account-configurations';
+import {createAccount,cloneAccount} from '../../../../src/web/src/domain/account/account';
+import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/imports/enka-import';
+import {planShowcaseInventory} from '../../../../src/web/src/domain/account/showcase-inventory';
+import {planConfigurationRemoval,hasLocalConfiguration} from '../../../../src/web/src/domain/account/account-configurations';
 import {useCharacterLoadoutsStore} from '../../../../src/web/src/stores/character-loadouts';
 const path='.references/enka/official-example.json';
 describe.skipIf(!hasRecordedReference(path))('configuration removal from recorded physical items',()=>{

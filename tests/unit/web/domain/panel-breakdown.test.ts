@@ -13,16 +13,16 @@ import {
   calculatorBuffChoices,
   enableCalculatorBuff,
   resolveBuffSelection,
-} from '../../../../src/web/src/domain/calculator-buffs';
-import { calculatorIntervals } from '../../../../src/web/src/domain/calculator-conditions';
+} from '../../../../src/web/src/domain/calculator/buffs';
+import { calculatorIntervals } from '../../../../src/web/src/domain/calculator/conditions';
 import {
   calculatorCritProject,
   createDamageCalculation,
   prepareCalculatorEvaluationProject,
-} from '../../../../src/web/src/domain/damage-calculator';
-import type { FormulaNode } from '../../../../src/web/src/domain/formula-tree';
-import { buildStatBreakdown } from '../../../../src/web/src/domain/panel-breakdown';
-import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/real-project';
+} from '../../../../src/web/src/domain/calculator/damage-calculator';
+import type { FormulaNode } from '../../../../src/web/src/domain/shared/formula-tree';
+import { buildStatBreakdown } from '../../../../src/web/src/domain/calculator/panel-breakdown';
+import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 function findNode(root: FormulaNode, id: string): FormulaNode | undefined {
   if (root.id === id) return root;

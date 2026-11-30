@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue';
-import type { ArtifactReferenceTarget } from '../domain/artifact-references';
+import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
 import { useAccountStore } from '../stores/account';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
 import CharacterDetailDialog from './CharacterDetailDialog.vue';

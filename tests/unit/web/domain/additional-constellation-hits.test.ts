@@ -2,10 +2,10 @@ import { expect, it } from 'vitest';
 import { evaluateTimeline } from '@leyline/engine';
 import { getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { putHitFact, type Build } from '@leyline/schema';
-import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator-hits';
-import { packDocument } from '../../../../src/web/src/domain/content-document';
-import { calculatorWorkerRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/damage-calculator';
-import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/real-project';
+import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
+import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
+import { calculatorWorkerRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 it.each([
   ['aether-geo', 'aether-geo.c2.rockcore-meltdown', 'aether-geo.rockcoreDestroyed', 'geo'],

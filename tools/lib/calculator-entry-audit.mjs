@@ -4,11 +4,11 @@ import { loadContentSchema } from './load-content-schema.mjs';
 
 /** Exercise the shipped selection and condition paths against the source inventory. */
 export async function auditCalculatorEntries(entities, results) {
-  const { calculatorHitChoices } = await loadContentSchema('/src/web/src/domain/calculator-hits.ts');
-  const { calculatorHitFactFields } = await loadContentSchema('/src/web/src/domain/calculator-conditions.ts');
-  const { calculatorBuffChoices } = await loadContentSchema('/src/web/src/domain/calculator-buffs.ts');
-  const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench-project.ts');
-  const { addActorFromBuild } = await loadContentSchema('/src/web/src/domain/real-project.ts');
+  const { calculatorHitChoices } = await loadContentSchema('/src/web/src/domain/calculator/hits.ts');
+  const { calculatorHitFactFields } = await loadContentSchema('/src/web/src/domain/calculator/conditions.ts');
+  const { calculatorBuffChoices } = await loadContentSchema('/src/web/src/domain/calculator/buffs/index.ts');
+  const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench/workbench-project.ts');
+  const { addActorFromBuild } = await loadContentSchema('/src/web/src/domain/workbench/real-project.ts');
   const { findBuildHit, isCalculatorDamageModifier } = await loadContentSchema();
   const hits = [], equipmentHits = [], buffs = [], clauses = [], failures = [];
   const readings = new Map(results.evaluatedHits.map(row => [row.entity + '/' + row.hit, row]));

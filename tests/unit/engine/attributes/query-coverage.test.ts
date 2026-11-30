@@ -1,14 +1,14 @@
 import { eventCounts } from '../../../helpers/catalog-calculation';
-import { packDocument } from '../../../../src/web/src/domain/content-document';
+import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { selectCatalogHit } from '../../../helpers/catalog-calculation';
 import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import type { Build, DamageRequest } from '@leyline/schema';
 import { compareTimelineLoadouts, evaluateDamage, evaluateTimeline, resolveBuild } from '@leyline/engine';
-import { createDamageCalculation, calculatorRequest, parseDamageCalculator, prepareCalculatorContentUpdate } from '../../../../src/web/src/domain/damage-calculator';
-import { evaluateLoadoutComparison } from '../../../../src/web/src/domain/loadout-comparison';
-import { copyCharacterDefinition } from '../../../../src/web/src/domain/character-definition';
-import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/real-project';
+import { createDamageCalculation, calculatorRequest, parseDamageCalculator, prepareCalculatorContentUpdate } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { evaluateLoadoutComparison } from '../../../../src/web/src/domain/account/loadout-comparison';
+import { copyCharacterDefinition } from '../../../../src/web/src/domain/imports/character-definition';
+import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 // Independent legal calculation settings from pinned genshin-db and KQM. No player build/observed axis.
 async function buildFor(id: string, weapon: string, constellation = 0): Promise<Build> {

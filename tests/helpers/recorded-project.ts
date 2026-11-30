@@ -1,9 +1,9 @@
 import { officialShowcase, readRecordedReference } from './recorded-reference';
 import type { Build, Project } from '@leyline/schema';
-import { createAccount } from '../../src/web/src/domain/account';
-import { previewEnkaImport } from '../../src/web/src/domain/enka-import';
-import { addActorFromBuild } from '../../src/web/src/domain/real-project';
-import { createEmptyProject } from '../../src/web/src/domain/workbench-project';
+import { createAccount } from '../../src/web/src/domain/account/account';
+import { previewEnkaImport } from '../../src/web/src/domain/imports/enka-import';
+import { addActorFromBuild } from '../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../src/web/src/domain/workbench/workbench-project';
 
 const showcaseBuilds = new Map<string, Promise<Map<string, Build>>>();
 

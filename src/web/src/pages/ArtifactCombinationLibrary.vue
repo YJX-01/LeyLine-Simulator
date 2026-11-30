@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch, nextTick } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import { accountSlots } from '../domain/account';
-import { combinationName, effectiveTotal, validateCombinationItems, type ArtifactCombination } from '../domain/artifact-combinations';
-import { loadAccountGameData } from '../domain/account-presentation';
+import { accountSlots } from '../domain/account/account';
+import { combinationName, effectiveTotal, validateCombinationItems, type ArtifactCombination } from '../domain/account/artifact-combinations';
+import { loadAccountGameData } from '../domain/account/account-presentation';
 import { useAccountStore } from '../stores/account';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
 import { useLibraryViewStore } from '../stores/library-view';

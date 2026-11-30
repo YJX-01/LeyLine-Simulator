@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed} from 'vue';
 import type {StatKey} from '@leyline/schema';
-import {accountStatLabels} from '../domain/account-real';
+import {accountStatLabels} from '../domain/account/account-real';
 import StatLabel from './StatLabel.vue';
 import SingleSelectPicker from './SingleSelectPicker.vue';
 const props=defineProps<{modelValue?:StatKey;options:StatKey[];label:string;allowEmpty?:boolean}>(),emit=defineEmits<{'update:modelValue':[value:StatKey];clear:[]}>();

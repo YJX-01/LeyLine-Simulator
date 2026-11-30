@@ -1,8 +1,8 @@
 import { createTalentRankReader, equipmentHits, type Build, characterHitRef, type HitRef, type CharacterDefinition, type CharacterMetadata, type CalculatorDamageGroup } from '@leyline/schema';
 import { authoredHitEntries } from '@leyline/schema/hit-bindings';
-import { damageFamilyLabel, realElementLabel } from './workbench-labels';
-import { hitScalingReader } from './calculator-hit-scaling';
-import { stripRichText } from './rich-text';
+import { damageFamilyLabel, realElementLabel } from '../shared/workbench-labels';
+import { hitScalingReader } from './hit-scaling';
+import { stripRichText } from '../shared/rich-text';
 
 export interface CalculatorHitChoice {
   skillId: string;

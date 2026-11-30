@@ -2,7 +2,7 @@
 import GameIcon from './GameIcon.vue';
 import CardReplaceMark from './CardReplaceMark.vue';
 import FavoriteMark from './FavoriteMark.vue';
-import { teamMemberName, teamMemberPortrait, type TeamMember } from '../domain/team-members';
+import { teamMemberName, teamMemberPortrait, type TeamMember } from '../domain/account/team-members';
 
 withDefaults(defineProps<{
   name: string;

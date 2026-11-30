@@ -1,5 +1,5 @@
 import { APP_VERSION } from '@leyline/schema/version';
-import { readWorkbenchDocument } from './content-document';
+import { readWorkbenchDocument } from '../shared/content-document';
 import { projectSchema, type Project } from '@leyline/schema';
 import { evaluateTimeline } from '@leyline/engine';
 

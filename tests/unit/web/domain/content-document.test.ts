@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import type { Build } from '@leyline/schema';
-import { packDocument, unpackDocument } from '../../../../src/web/src/domain/content-document';
-import { createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/damage-calculator';
-import { defaultEnemy } from '../../../../src/web/src/domain/real-project';
+import { packDocument, unpackDocument } from '../../../../src/web/src/domain/shared/content-document';
+import { createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 async function sampleBuild(): Promise<Build> {
   return {
