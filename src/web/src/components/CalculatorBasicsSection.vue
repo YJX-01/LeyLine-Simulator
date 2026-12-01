@@ -137,6 +137,9 @@ const emit = defineEmits<{
         </span>
         <SlotPlaceholder v-if="!buffIcons.length" label="选择增益" />
         <span v-else id="calculator-buff-summary" role="tooltip">
+          <span class="buff-tooltip-corners" aria-hidden="true">
+            <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
+          </span>
           <span v-for="buff in buffIcons" :key="buff.id" class="buff-tip">
             {{ buff.label }}
             <span v-for="[name, value] in buff.rows" :key="name" class="buff-readout"><span>{{ name }}</span> <b>{{ value }}</b></span>
@@ -170,9 +173,16 @@ const emit = defineEmits<{
 .buff-icons { display:flex; flex-wrap:wrap; gap:6px; max-height:100%; overflow-y:auto; }
 .buff-icon { display:inline-flex; }
 .buff-icon :deep(.game-icon) { pointer-events:none; }
-.buff-slot [role=tooltip] { display:none; position:absolute; top:100%; left:0; right:0; z-index:2; padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:var(--surface); color:var(--ink); font-size:14px; }
+.buff-slot [role=tooltip] { display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:3; padding:10px 22px; border:1px solid color-mix(in srgb,var(--element-geo-primary) 82%,var(--neutral-line)); border-radius:9px; background:linear-gradient(180deg,var(--neutral-surface) 0%,color-mix(in srgb,var(--element-geo-light) 36%,var(--neutral-surface)) 100%); box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--element-geo-light) 58%,transparent),0 10px 26px color-mix(in srgb,var(--neutral-ink) 16%,transparent),0 2px 6px color-mix(in srgb,var(--element-geo-deep) 10%,transparent); color:var(--ink); font-size:14px; line-height:1.5; font-weight:500; text-align:left; pointer-events:none; }
+.buff-slot [role=tooltip]::before { content:''; position:absolute; inset:4px; z-index:1; border-radius:5px; border:1px solid color-mix(in srgb,var(--element-geo-primary) 26%,transparent); pointer-events:none; }
+.buff-tooltip-corners { position:absolute; inset:2px; z-index:1; pointer-events:none; }
+.buff-tooltip-corners i { position:absolute; width:18px; height:18px; background:var(--element-geo-primary); mask:url('../../../../assets/ui/ornaments/celtic-tooltip-corner.svg') center / contain no-repeat; opacity:.85; }
+.buff-tooltip-corners .top-left { top:0; left:0; }
+.buff-tooltip-corners .top-right { top:0; right:0; transform:rotate(90deg); }
+.buff-tooltip-corners .bottom-right { bottom:0; right:0; transform:rotate(180deg); }
+.buff-tooltip-corners .bottom-left { bottom:0; left:0; transform:rotate(270deg); }
 .buff-slot:focus-visible [role=tooltip] { display:grid; gap:6px; }
-.buff-tip,.buff-readout { display:block; overflow-wrap:anywhere; }
+.buff-tip,.buff-readout { position:relative; z-index:2; display:block; overflow-wrap:anywhere; }
 button.calculator-team { container-type:inline-size; grid-template-columns:minmax(0,1fr) auto; align-content:center; gap:4px; --portrait-limit:var(--team-portrait-size); }
 .calculator-team :deep(strong) { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .calculator-team :deep(.team-row-members) { grid-row:2; grid-column:1/-1; flex-wrap:nowrap; gap:4px;

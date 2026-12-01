@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onBeforeUnmount, h } from 'vue';
+import CelticTooltip from './components/CelticTooltip.vue';
 import ViewLoadError from './components/ViewLoadError.vue';
 function normalizeLocation() {
   if(window.location.hash && window.location.hash!=='#axis') history.replaceState(null,'',window.location.pathname+window.location.search);
@@ -9,4 +10,4 @@ window.addEventListener('hashchange',normalizeLocation);
 onBeforeUnmount(()=>window.removeEventListener('hashchange',normalizeLocation));
 const WorkspaceShell=defineAsyncComponent({loader:()=>import('./pages/WorkspaceShell.vue'),errorComponent:ViewLoadError,timeout:15000,loadingComponent:{render:()=>h('main',{role:'status'},'正在加载页面…')}});
 </script>
-<template><WorkspaceShell /></template>
+<template><WorkspaceShell /><CelticTooltip /></template>
