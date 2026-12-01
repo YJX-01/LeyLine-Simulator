@@ -2,6 +2,41 @@ import type { projectBuffContext } from '@leyline/engine';
 import type { Build, CalculationFact, DefinitionRef, FactSubject } from '@leyline/schema';
 import type { CalculatorFactField, CalculatorFactSetting, hpChoice } from '../conditions';
 
+export interface BuffAutoScale {
+  kind: 'linear' | 'capped' | 'product';
+  statKey: 'attack' | 'whiteAttack' | 'hp' | 'whiteHp' | 'defense' | 'whiteDefense' | 'elementalMastery' | 'energyRecharge';
+  statLabel: string;
+  offset?: number;
+  threshold?: number;
+  per?: number;
+  rate: number;
+  cap?: number;
+  outputUnit: string;
+  isMultiplier: boolean;
+  formulaHint?: string;
+  conditionalRate?: {
+    factKey: string;
+    relation: 'lt' | 'lte' | 'gt' | 'gte' | 'eq';
+    threshold: number;
+    extraRate: number;
+  };
+}
+
+export interface BuffEffectPart {
+  target: string;
+  scope: 'owner' | 'team' | 'target';
+  text: string;
+  kind?: 'resistance' | 'elementBonus' | 'statProduct' | 'linearCount' | 'constant' | 'other';
+  element?: string;
+  unit?: string;
+  numericValue?: number;
+  basisKey?: string;
+  rateValue?: number;
+  maxCount?: number;
+  capValue?: number;
+  autoScale?: BuffAutoScale;
+}
+
 export interface CalculatorBuff {
   id: string;
   ownerId: string;
@@ -11,12 +46,18 @@ export interface CalculatorBuff {
   alias?: string;
   code?: string;
   intro?: string;
+  category?: 'character' | 'weapon' | 'artifact' | 'resonance' | 'gleam' | 'scene';
+  originTag?: string;
+  recipientScope?: 'owner' | 'team' | 'target';
+  autoNote?: string;
   relevant?: boolean;
   description: string;
   note?: string;
   target: string;
   modifiers: { id: string; target: string }[];
-  icon: { kind: 'characters' | 'weapons' | 'artifacts' | 'skills' | 'constellations'; id: string };
+  effectParts?: BuffEffectPart[];
+  nonDamageWhenUnused?: boolean;
+  icon: { kind: 'characters' | 'weapons' | 'artifacts' | 'skills' | 'constellations' | 'elements' | 'buffs'; id: string };
   checked: boolean;
   explicit: boolean;
   toggleFact?: string;
@@ -28,6 +69,7 @@ export interface CalculatorBuff {
   teammate?: boolean;
   derivedTeamFacts?: Record<string, CalculationFact>;
   requirements: CalculatorFactSetting[];
+  anyRequirements?: CalculatorFactSetting[][][];
   derivedFacts?: Record<string, CalculationFact>;
   fields: CalculatorFactField[];
   stacks?: { key: string; max: number; subject?: FactSubject };
@@ -55,6 +97,7 @@ export type BuffSelection = Pick<
   | 'explicit'
   | 'checked'
   | 'requirements'
+  | 'anyRequirements'
   | 'stacks'
   | 'hp'
   | 'toggleFact'

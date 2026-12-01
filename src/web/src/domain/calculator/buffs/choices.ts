@@ -23,6 +23,7 @@ import {
   type CalculationFact,
   type CombatFrame,
   type DamageRequest,
+  type EffectDefinition,
   type Project,
   type ProjectReaction,
 } from '@leyline/schema';
@@ -40,8 +41,15 @@ import {
   withCurrentConditions,
 } from '../conditions';
 import { buffConditionsMet, calculatorEffectControls } from './controls';
-import { describeBuffEffect, sourceAttributes } from './describe';
-import type { CalculatorBuff, RuntimeBuffContext } from './types';
+import { describeBuffEffectPart, formatMergedEffectParts, sourceAttributes } from './describe';
+import { describeBuffAutoNote } from './note';
+import type { BuffEntity, CalculatorBuff, RuntimeBuffContext } from './types';
+
+const conditionalNonDamageTargets = new Set(['attribute.energyRecharge', 'attribute.healingBonus']);
+
+function resonanceElement(effectId: string): string | undefined {
+  return /^resonance\.(pyro|hydro|cryo|dendro|geo|anemo|electro)\b/.exec(effectId)?.[1];
+}
 
 function collectHitFactValues(
   selected: NonNullable<ReturnType<typeof findBuildHit>>,
@@ -93,19 +101,58 @@ function collectHitFactValues(
   return hitFactValues;
 }
 
+function collectBindingAttributes(binding: CalculationBinding | undefined, out: Set<string>) {
+  if (!binding) return;
+  if (binding.kind === 'attribute' || binding.kind === 'enemy' || binding.kind === 'team-attribute') {
+    out.add(binding.key.id);
+    return;
+  }
+  if (binding.kind === 'formula') {
+    for (const input of Object.values(binding.inputs)) collectBindingAttributes(input, out);
+  }
+}
+
+function expandStatTargets(targets: Set<string>) {
+  if (targets.has('attribute.attack')) {
+    targets.add('attribute.attackPercent');
+    targets.add('attribute.flatAttack');
+    targets.add('attribute.whiteAttack');
+  }
+  if (targets.has('attribute.hp')) {
+    targets.add('attribute.hpPercent');
+    targets.add('attribute.flatHp');
+    targets.add('attribute.whiteHp');
+  }
+  if (targets.has('attribute.defense')) {
+    targets.add('attribute.defensePercent');
+    targets.add('attribute.flatDefense');
+    targets.add('attribute.whiteDefense');
+  }
+}
+
 function collectHitTargets(
   hit: NonNullable<ReturnType<typeof findBuildHit>>['hit'] | undefined,
   family: string | undefined,
   frame: CombatFrame['hit'],
   reaction: ProjectReaction | undefined,
+  damageReaction: DamageRequest['reaction'] | undefined,
 ): Set<string> {
   const hitTargets = new Set<string>();
-  function readTargets(binding: CalculationBinding) {
-    if (binding.kind === 'attribute' || binding.kind === 'enemy') hitTargets.add(binding.key.id);
-    if (binding.kind === 'formula') Object.values(binding.inputs).forEach(readTargets);
-  }
   for (const [key, output] of Object.entries(hit?.damage ?? {})) {
-    if (!family || key === family) Object.values(output.bindings).forEach(readTargets);
+    if (!family || key === family) {
+      for (const binding of Object.values(output.bindings)) collectBindingAttributes(binding, hitTargets);
+    }
+  }
+  if (family === 'ordinary' && (!damageReaction || damageReaction === 'none')) {
+    const baseTargets = new Set<string>();
+    for (const binding of Object.values(hit?.base.bindings ?? {})) collectBindingAttributes(binding, baseTargets);
+    if (!baseTargets.has('attribute.elementalMastery')) hitTargets.delete('attribute.elementalMastery');
+    hitTargets.delete('attribute.amplifyingReactionBonus');
+    hitTargets.delete('attribute.additiveReactionBonus');
+  } else if (damageReaction && damageReaction !== 'none') {
+    hitTargets.add('attribute.elementalMastery');
+    if (damageReaction.type === 'melt' || damageReaction.type === 'vaporize') hitTargets.add('attribute.amplifyingReactionBonus');
+    if (damageReaction.type === 'aggravate' || damageReaction.type === 'spread') hitTargets.add('attribute.additiveReactionBonus');
   }
   if (frame?.element) hitTargets.add('target.resistance.' + frame.element);
   if (reaction) {
@@ -124,7 +171,31 @@ function collectHitTargets(
       hitTargets.add('attribute.reaction.' + group + '.elevation');
     }
   }
+  expandStatTargets(hitTargets);
   return hitTargets;
+}
+
+/** Propagate attribute dependencies backward through conversion effects so consumed ER/healing/stat buffs stay reachable. */
+function collectConsumedStats(
+  initialTargets: Set<string>,
+  applicableEffects: readonly { effect: EffectDefinition }[],
+  hasOrdinaryHit: boolean,
+): Set<string> {
+  const consumed = new Set(initialTargets);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const { effect } of applicableEffects) {
+      const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
+      const matches = consumed.has(target) || (target === 'base-flat' && hasOrdinaryHit);
+      if (!matches) continue;
+      const before = consumed.size;
+      collectBindingAttributes(effect.value, consumed);
+      expandStatTargets(consumed);
+      if (consumed.size > before) changed = true;
+    }
+  }
+  return consumed;
 }
 
 function collectInheritedFacts(
@@ -161,7 +232,12 @@ function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
       continue;
     }
     previous.relevant ||= choice.relevant;
-    previous.description += '；' + choice.description;
+    if (previous.effectParts && choice.effectParts) {
+      previous.effectParts.push(...choice.effectParts);
+      previous.description = formatMergedEffectParts(previous.effectParts);
+    } else {
+      previous.description += '；' + choice.description;
+    }
     for (const field of choice.fields) {
       if (!previous.fields.some(existing => existing.key === field.key && JSON.stringify(existing.subject) === JSON.stringify(field.subject))) {
         previous.fields.push(field);
@@ -172,6 +248,14 @@ function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
       if (!previous.requirements.some(existing => existing.key === req.key && JSON.stringify(existing.subject) === JSON.stringify(req.subject))) {
         previous.requirements.push(req);
       }
+    }
+    if (choice.anyRequirements?.length) {
+      const mergedAny = previous.anyRequirements ?? [];
+      for (const group of choice.anyRequirements) {
+        const sig = JSON.stringify(group);
+        if (!mergedAny.some(existing => JSON.stringify(existing) === sig)) mergedAny.push(group);
+      }
+      previous.anyRequirements = mergedAny;
     }
     previous.explicit ||= choice.explicit;
     previous.disabled ||= choice.disabled;
@@ -187,6 +271,7 @@ function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
     previous.toggleSubject ??= choice.toggleSubject;
     previous.hp ??= choice.hp;
     previous.stacks ??= choice.stacks;
+    previous.autoNote ??= choice.autoNote;
     previous.checked &&= choice.checked;
     if (choice.capturedStats) {
       if (previous.capturedStats) {
@@ -237,9 +322,10 @@ export function calculatorBuffChoices(
         reactionId: damage.reaction && damage.reaction !== 'none' ? damage.reaction.type : null,
       }
       : null;
+  const hasQueryTarget = Boolean(selected || reaction);
   const hitFactValues = selected && hit ? collectHitFactValues(selected, sourceId, builds.get(sourceId), current) : new Map();
   const order = project.timeline.find(record => record.id === recordId)?.order ?? Infinity;
-  const hitTargets = collectHitTargets(hit, family, frame, reaction);
+  const hitTargets = collectHitTargets(hit, family, frame, reaction, damage.reaction);
   const disabled = new Set(project.effectRevisions?.filter(entry => entry.disabled).map(entry => entry.instanceId));
   const applications = new Map(damage.effectApplications?.map(entry => [entry.instanceId, entry.active]));
   const choices: CalculatorBuff[] = [];
@@ -257,157 +343,225 @@ export function calculatorBuffChoices(
     return inheritedFact !== undefined && inheritedFact.provenance !== 'preset' && inheritedFact.value != null;
   };
 
+  type MatchedGrant = ReturnType<typeof grantedBuildEffects>[number] & {
+    ownerId: string;
+    build: Build;
+    target: string;
+    card: NonNullable<NonNullable<Build['character']['metadata']['calculator']>['buffs']>[string] | undefined;
+    interval?: NonNullable<Project['sceneEffects']>[number];
+  };
+  const matchedGrants: MatchedGrant[] = [];
+
   for (const { id: ownerId, build } of members) {
     if (!build) continue;
-    const { character } = build;
-    const portrait = character.derivedFrom?.id ?? character.id;
-    for (const { entity, effect, passive, constellation, talent, set, resonance, gleam, scene } of [
+    for (const grant of [
       ...grantedBuildEffects(build),
       ...(publicBuffs?.ownerId === ownerId ? publicBuffs.grants : []),
       ...(gleamGrants.get(ownerId) ?? []),
       ...(context.sceneGrants.get(ownerId) ?? []),
     ]) {
+      const { effect, resonance, gleam, scene } = grant;
       const interval = scene && project.sceneEffects?.find(s => s.definition.id === scene.id && s.startMs <= timeMs && timeMs < s.endMs);
       if (scene && !interval) continue;
       if (hitMatches(effect.appliesTo, frame) === false) continue;
       if (effectRecipientMatches(effect.recipient, ownerId, recipientId, builds.get(recipientId)?.character.identity) === false) continue;
       const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
       if (family && target.startsWith('attribute.reaction.stellar-') && !target.startsWith('attribute.reaction.' + family + '.')) continue;
-      const source = scene ? '场景效果' : resonance ? '元素共鸣' : character.identity.name;
-      const name = scene?.name ?? resonance ?? gleam ?? passive?.name ?? constellation?.name ?? talent?.name
-        ?? (entity.kind === 'character-definition' ? source : entity.name + (set ? ' ' + set.pieces + '件套' : ''));
-      const card = scene || resonance || gleam ? undefined : entity.metadata.calculator?.buffs?.[effect.buff?.id ?? effect.identity.id];
+      const card = scene || resonance || gleam ? undefined : grant.entity.metadata.calculator?.buffs?.[effect.buff?.id ?? effect.identity.id];
       if (!isCalculatorDamageModifier(target, card)) continue;
-      const relevant = hitTargets.has(target) || hitTargets.has(target.replace(/Percent$/, ''))
-        || target === 'base-flat' && !!hit?.damage.ordinary;
-      const icon: CalculatorBuff['icon'] = entity.kind === 'weapon-definition' ? { kind: 'weapons', id: entity.id }
-        : entity.kind === 'artifact-set-definition' ? { kind: 'artifacts', id: entity.id }
-        : constellation ? { kind: 'constellations', id: portrait + '-c' + constellation.rank }
-        : passive ? { kind: 'skills', id: portrait + '-passive' + (character.passives.indexOf(passive) + 1) }
-        : talent ? { kind: 'skills', id: portrait + '-combat' + ({ normal: 1, skill: 2, burst: 3 }[talent.category]) }
-        : { kind: 'characters', id: portrait };
-      const description = describeBuffEffect(effect, build, entity, rank);
-      const controls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, recipientId, sourceId);
-      const declarations = scene ? interval?.definition.facts : entity.metadata.facts;
-      const fields = controls.fields.filter(field => field.key !== scene?.id).map(field => ({
-        ...field,
-        label: declarations?.[field.key]?.label,
-        inherited: inherited.get(JSON.stringify(field.subject))?.[field.key]?.value ?? undefined,
-      }));
-      const counterFacts = effect.counter && [effect.counter.fact, ...(effect.counter.overflowFact ? [effect.counter.overflowFact] : [])];
-      const predicateFields = bindingFactFields(effect.predicate, ownerId, recipientId, sourceId).filter(field => !field.fromTrigger);
-      const nonDerivedPredicateFields = predicateFields.filter(field => !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)));
-      const valueFields = bindingFactFields(effect.value, ownerId, recipientId, sourceId)
-        .filter(field => !field.fromTrigger && field.key !== 'hpRatio' && field.subject?.kind !== 'event'
-          && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)));
-      const hasPredicateFact = nonDerivedPredicateFields.length > 0 || Boolean(controls.hp);
-      const hasValueFact = valueFields.length > 0;
-      const teammate = ownerId !== sourceId;
-      const common = {
-        ownerId,
-        effect: effect.buff ?? effect.identity,
-        name,
-        alias: card?.alias,
-        code: card?.code,
-        intro: card?.note,
-        relevant,
-        source,
-        description,
-        icon,
-        target,
-        derivedFacts: derived?.[ownerId],
-        derivedTeamFacts: context.teamFacts,
-        modifiers: [{ id: effect.identity.id, target }],
-        explicit: effect.application === 'explicit',
-        ...controls,
-        fields,
-        counterFacts,
-        teammate,
-        hasPredicateFact,
-        hasValueFact,
-      };
-      const trigger = effect.trigger;
-      const timing = effect.lifetime.kind === 'interval' ? { durationMs: effect.lifetime.durationMs, maxLayers: effect.stacking.maxStacks } : undefined;
-      const position = { id: recordId ?? '', timeMs, order };
-      const sources = (context.instances.get(calculationEffectInstanceId(ownerId, effect.identity, null)) ?? [])
-        .filter(instance => (trigger.kind === 'permanent' || instance.source) && (instanceActive(instance, position, 'before') === true
-          || stackExpiryUncertain(instance, timeMs)));
-      const hitSatisfied = Boolean(
-        !teammate && trigger.kind === 'permanent' && nonDerivedPredicateFields.length > 0 && !common.explicit && !controls.hp && !controls.stacks && !hasValueFact
-        && controls.requirements.length > 0
-        && nonDerivedPredicateFields.every(field => hitFactValues.has(JSON.stringify([field.subject ?? { kind: 'actor', id: ownerId }, field.key])))
-        && controls.requirements.every(req => {
-          const subject = req.subject ?? { kind: 'actor', id: ownerId };
-          return subject.kind === 'team' && derivedTeamFactKeys.has(req.key)
-            ? context.teamFacts[req.key]?.value?.value === req.value.value
-            : hitFactValues.get(JSON.stringify([subject, req.key])) === req.value.value;
-        }),
-      );
-      const hpExplicit = !controls.hp || hasExplicitFact('hpRatio', ownerId);
-      const predicateFactsExplicit = (!nonDerivedPredicateFields.length || hitSatisfied
-        || nonDerivedPredicateFields.some(field => hasExplicitFact(field.key, ownerId, field.subject))) && hpExplicit;
-      const valueFactsActive = !hasValueFact || valueFields.every(field => hasExplicitFact(field.key, ownerId, field.subject));
-      const choiceCommon = { ...common, hitSatisfied };
-      const nextLayer = timing && sources.length < timing.maxLayers ? { ...timing, maxLayers: timing.maxLayers - sources.length } : undefined;
-      const castSelectors = trigger.kind === 'event' ? buffEventSelectors(trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation) : [];
-      const matchesCast = (candidateTalent: NonNullable<typeof skill>) => castSelectors.some(branch => (!branch.skillIds || branch.skillIds.includes(candidateTalent.id))
-        && (!branch.categories || branch.categories.includes(candidateTalent.category)));
-      if ((!sources.length || nextLayer) && castSelectors.length) {
-        const castSkill = !teammate && skill && matchesCast(skill) ? skill : character.talents.find(matchesCast);
-        if (castSkill) {
-          const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, null);
-          const guaranteedTrigger = Boolean(
-            !sources.length && !teammate && skill && castSkill.id === skill.id && !choiceCommon.explicit
-            && !controls.toggleFact && !controls.requirements.length && !controls.hp && !controls.stacks
-            && !hasPredicateFact && !hasValueFact && !effect.windowFact,
-          );
-          choices.push({
-            ...choiceCommon,
-            id,
-            checked: guaranteedTrigger && !disabled.has(id) && buffConditionsMet(choiceCommon, current),
-            disabled: disabled.has(id),
-            triggerSkill: castSkill.id,
-            guaranteedTrigger,
-            timing: nextLayer,
-            note: '施放' + castSkill.name + '后' + (effect.lifetime.kind === 'interval' ? '持续' + effect.lifetime.durationMs / 1000 + '秒' : '生效'),
-          });
-        }
-      } else if (nextLayer && trigger.kind === 'event' && effect.lifetime.kind === 'interval') {
-        choices.push({
-          ...choiceCommon,
-          id: calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, null),
-          checked: false,
-          disabled: false,
-          confirmTrigger: true,
-          guaranteedTrigger: false,
-          timing: nextLayer,
-          note: '确认命中前已触发，持续' + effect.lifetime.durationMs / 1000 + '秒',
-        });
-      }
-      for (const instance of sources) {
-        const sourceEvent = instance.source;
-        const captured = sourceEvent?.kind === 'action' ? sourceAttributes(effect.value) : [];
-        const endMs = Math.min(buffEndMs(effect, sourceEvent, instance.until), instance.replacedBy?.timeMs ?? Infinity);
-        const unknownExpiry = stackExpiryUncertain(instance, timeMs);
-        const explicit = choiceCommon.explicit || unknownExpiry;
-        const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, sourceEvent?.id ?? null);
+      matchedGrants.push({ ...grant, ownerId, build, target, card, ...(interval ? { interval } : {}) });
+    }
+  }
+
+  const consumedStats = hasQueryTarget
+    ? collectConsumedStats(hitTargets, matchedGrants, Boolean(hit?.damage.ordinary))
+    : hitTargets;
+
+  for (const grant of matchedGrants) {
+    const { ownerId, build, entity, effect, passive, constellation, talent, set, resonance, gleam, scene, target, card, interval } = grant;
+    const { character } = build;
+    const portrait = character.derivedFrom?.id ?? character.id;
+    const nonDamageWhenUnused = conditionalNonDamageTargets.has(target);
+    const relevant = !hasQueryTarget || consumedStats.has(target) || (target === 'base-flat' && Boolean(hit?.damage.ordinary));
+    if (hasQueryTarget && nonDamageWhenUnused && !relevant) continue;
+
+    const source = scene ? '场景效果' : resonance ? '元素共鸣' : character.identity.name;
+    const name = scene?.name ?? resonance ?? gleam ?? passive?.name ?? constellation?.name ?? talent?.name
+      ?? (entity.kind === 'character-definition' ? source : entity.name + (set ? ' ' + set.pieces + '件套' : ''));
+    const category: CalculatorBuff['category'] = scene ? 'scene'
+      : resonance ? 'resonance'
+      : gleam ? 'gleam'
+      : entity.kind === 'weapon-definition' ? 'weapon'
+      : entity.kind === 'artifact-set-definition' ? 'artifact'
+      : 'character';
+    const originTag = scene ? '场景'
+      : resonance ? '共鸣'
+      : gleam ? '满辉'
+      : entity.kind === 'weapon-definition' ? '武器'
+      : set ? `${set.pieces}件套`
+      : constellation ? `${constellation.rank}命`
+      : passive ? ((passive.unlockAscension ?? 0) === 0 ? '固有' : `固有${passive.unlockAscension === 1 ? 1 : 2}`)
+      : talent ? ({ normal: '普攻', skill: '战技', burst: '爆发' }[talent.category])
+      : undefined;
+    const recipientScope: CalculatorBuff['recipientScope'] = effect.recipient.role === 'target' ? 'target'
+      : effect.recipient.role === 'team' ? 'team' : 'owner';
+
+    const resElement = resonance ? resonanceElement(effect.buff?.id ?? effect.identity.id) : undefined;
+    const icon: CalculatorBuff['icon'] = scene ? { kind: 'buffs', id: 'crystal-link-crashdamage' }
+      : resonance ? (resElement ? { kind: 'elements', id: resElement } : { kind: 'buffs', id: 'crystal-link-all' })
+      : gleam ? { kind: 'buffs', id: 'crystal-link-all' }
+      : entity.kind === 'weapon-definition' ? { kind: 'weapons', id: entity.id }
+      : entity.kind === 'artifact-set-definition' ? { kind: 'artifacts', id: entity.id }
+      : constellation ? { kind: 'constellations', id: portrait + '-c' + constellation.rank }
+      : passive ? { kind: 'skills', id: portrait + '-passive' + (character.passives.indexOf(passive) + 1) }
+      : talent ? { kind: 'skills', id: portrait + '-combat' + ({ normal: 1, skill: 2, burst: 3 }[talent.category]) }
+      : { kind: 'characters', id: portrait };
+    const effectPart = describeBuffEffectPart(effect, build, entity, rank);
+    const description = effectPart.text;
+    const controls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, recipientId, sourceId);
+    const declarations = scene ? interval?.definition.facts : entity.metadata.facts;
+    const fields = controls.fields.filter(field => field.key !== scene?.id).map(field => ({
+      ...field,
+      label: declarations?.[field.key]?.label,
+      inherited: inherited.get(JSON.stringify(field.subject))?.[field.key]?.value ?? undefined,
+    }));
+    const counterFacts = effect.counter && [effect.counter.fact, ...(effect.counter.overflowFact ? [effect.counter.overflowFact] : [])];
+    const predicateFields = bindingFactFields(effect.predicate, ownerId, recipientId, sourceId).filter(field => !field.fromTrigger);
+    const nonDerivedPredicateFields = predicateFields.filter(field => !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)));
+    const valueFields = bindingFactFields(effect.value, ownerId, recipientId, sourceId)
+      .filter(field => !field.fromTrigger && field.key !== 'hpRatio' && field.subject?.kind !== 'event'
+        && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)));
+    const hasPredicateFact = nonDerivedPredicateFields.length > 0 || Boolean(controls.hp);
+    const hasValueFact = valueFields.length > 0;
+    const teammate = ownerId !== sourceId;
+
+    const trigger = effect.trigger;
+    const timing = effect.lifetime.kind === 'interval' ? { durationMs: effect.lifetime.durationMs, maxLayers: effect.stacking.maxStacks } : undefined;
+    const position = { id: recordId ?? '', timeMs, order };
+    const sources = (context.instances.get(calculationEffectInstanceId(ownerId, effect.identity, null)) ?? [])
+      .filter(instance => (trigger.kind === 'permanent' || instance.source) && (instanceActive(instance, position, 'before') === true
+        || stackExpiryUncertain(instance, timeMs)));
+    const hitSatisfied = Boolean(
+      !teammate && trigger.kind === 'permanent' && nonDerivedPredicateFields.length > 0 && effect.application !== 'explicit' && !controls.hp && !controls.stacks && !hasValueFact
+      && controls.requirements.length > 0
+      && nonDerivedPredicateFields.every(field => hitFactValues.has(JSON.stringify([field.subject ?? { kind: 'actor', id: ownerId }, field.key])))
+      && controls.requirements.every(req => {
+        const subject = req.subject ?? { kind: 'actor', id: ownerId };
+        return subject.kind === 'team' && derivedTeamFactKeys.has(req.key)
+          ? context.teamFacts[req.key]?.value?.value === req.value.value
+          : hitFactValues.get(JSON.stringify([subject, req.key])) === req.value.value;
+      }),
+    );
+    const hpExplicit = !controls.hp || hasExplicitFact('hpRatio', ownerId);
+    const predicateFactsExplicit = (!nonDerivedPredicateFields.length || hitSatisfied
+      || nonDerivedPredicateFields.some(field => hasExplicitFact(field.key, ownerId, field.subject))) && hpExplicit;
+    const valueFactsActive = !hasValueFact || valueFields.every(field => hasExplicitFact(field.key, ownerId, field.subject));
+    const nextLayer = timing && sources.length < timing.maxLayers ? { ...timing, maxLayers: timing.maxLayers - sources.length } : undefined;
+    const castSelectors = trigger.kind === 'event' ? buffEventSelectors(trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation) : [];
+    const matchesCast = (candidateTalent: NonNullable<typeof skill>) => castSelectors.some(branch => (!branch.skillIds || branch.skillIds.includes(candidateTalent.id))
+      && (!branch.categories || branch.categories.includes(candidateTalent.category)));
+    const matchedCastSkill = castSelectors.length
+      ? (!teammate && skill && matchesCast(skill) ? skill : character.talents.find(matchesCast))
+      : undefined;
+
+    const autoNoteBase = describeBuffAutoNote(effect, entity, {
+      castSkillName: matchedCastSkill?.name,
+      hp: controls.hp,
+      resonance,
+      gleam,
+      scene: scene?.name,
+      hasStacks: Boolean(controls.stacks),
+    });
+    const formulaHint = !card?.note ? effectPart.autoScale?.formulaHint : undefined;
+    const autoNote = formulaHint && !autoNoteBase.includes(formulaHint)
+      ? (autoNoteBase ? `${autoNoteBase}，${formulaHint}` : formulaHint)
+      : autoNoteBase;
+
+    const common = {
+      ownerId,
+      effect: effect.buff ?? effect.identity,
+      name,
+      alias: card?.alias,
+      code: card?.code,
+      intro: card?.note,
+      category,
+      originTag,
+      recipientScope,
+      autoNote,
+      relevant,
+      nonDamageWhenUnused,
+      source,
+      description,
+      icon,
+      target,
+      derivedFacts: derived?.[ownerId],
+      derivedTeamFacts: context.teamFacts,
+      modifiers: [{ id: effect.identity.id, target }],
+      effectParts: [effectPart],
+      explicit: effect.application === 'explicit',
+      ...controls,
+      fields,
+      counterFacts,
+      teammate,
+      hasPredicateFact,
+      hasValueFact,
+    };
+    const choiceCommon = { ...common, hitSatisfied };
+
+    if ((!sources.length || nextLayer) && castSelectors.length) {
+      if (matchedCastSkill) {
+        const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, null);
+        const guaranteedTrigger = Boolean(
+          !sources.length && !teammate && skill && matchedCastSkill.id === skill.id && !choiceCommon.explicit
+          && !controls.toggleFact && !controls.requirements.length && !controls.anyRequirements.length && !controls.hp && !controls.stacks
+          && !hasPredicateFact && !hasValueFact && !effect.windowFact,
+        );
         choices.push({
           ...choiceCommon,
           id,
-          explicit,
-          unknownExpiry,
-          guaranteedTrigger: false,
+          checked: guaranteedTrigger && !disabled.has(id) && buffConditionsMet(choiceCommon, current),
           disabled: disabled.has(id),
-          checked: !disabled.has(id) && (explicit ? applications.get(id) === true : predicateFactsExplicit && valueFactsActive)
-            && buffConditionsMet(choiceCommon, current),
-          triggerTime: sourceEvent?.timeMs,
-          ...(sourceEvent?.confirmedBuff && sourceEvent.timeMs === timeMs && timing
-            ? { timing: { ...timing, maxLayers: 1, source: sourceEvent.id, remainingMs: endMs - timeMs } }
-            : {}),
-          ...(sourceEvent && captured.length ? { capturedStats: { recordId: sourceEvent.id, attributes: captured } } : {}),
-          note: unknownExpiry ? '缺少本层的刷新记录' : sourceEvent && timing ? '剩余' + (endMs - timeMs) / 1000 + '秒' : undefined,
+          triggerSkill: matchedCastSkill.id,
+          guaranteedTrigger,
+          timing: nextLayer,
+          note: '施放' + matchedCastSkill.name + '后' + (effect.lifetime.kind === 'interval' ? '持续' + effect.lifetime.durationMs / 1000 + '秒' : '生效'),
         });
       }
+    } else if (nextLayer && trigger.kind === 'event' && effect.lifetime.kind === 'interval') {
+      choices.push({
+        ...choiceCommon,
+        id: calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, null),
+        checked: false,
+        disabled: false,
+        confirmTrigger: true,
+        guaranteedTrigger: false,
+        timing: nextLayer,
+        note: '确认命中前已触发，持续' + effect.lifetime.durationMs / 1000 + '秒',
+      });
+    }
+    for (const instance of sources) {
+      const sourceEvent = instance.source;
+      const captured = sourceEvent?.kind === 'action' ? sourceAttributes(effect.value) : [];
+      const endMs = Math.min(buffEndMs(effect, sourceEvent, instance.until), instance.replacedBy?.timeMs ?? Infinity);
+      const unknownExpiry = stackExpiryUncertain(instance, timeMs);
+      const explicit = choiceCommon.explicit || unknownExpiry;
+      const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, sourceEvent?.id ?? null);
+      choices.push({
+        ...choiceCommon,
+        id,
+        explicit,
+        unknownExpiry,
+        guaranteedTrigger: false,
+        disabled: disabled.has(id),
+        checked: !disabled.has(id) && (explicit ? applications.get(id) === true : predicateFactsExplicit && valueFactsActive)
+          && buffConditionsMet(choiceCommon, current),
+        triggerTime: sourceEvent?.timeMs,
+        ...(sourceEvent?.confirmedBuff && sourceEvent.timeMs === timeMs && timing
+          ? { timing: { ...timing, maxLayers: 1, source: sourceEvent.id, remainingMs: endMs - timeMs } }
+          : {}),
+        ...(sourceEvent && captured.length ? { capturedStats: { recordId: sourceEvent.id, attributes: captured } } : {}),
+        note: unknownExpiry ? '缺少本层的刷新记录' : sourceEvent && timing ? '剩余' + (endMs - timeMs) / 1000 + '秒' : undefined,
+      });
     }
   }
   return mergeBuffChoices(choices);

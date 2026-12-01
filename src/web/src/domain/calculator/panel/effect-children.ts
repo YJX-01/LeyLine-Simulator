@@ -217,15 +217,44 @@ export function extractEffectFormulaChildrenWithBreakdown(
   }
 
   // Detect attribute-conversion: attribute * rate (+ optional conditional)
-  if (byNodeId.has('attribute') && byNodeId.has('rate') && byNodeId.has('$base')) {
-    const basisNode = makeBasisNode(byNodeId.get('attribute'), 'attribute');
-    const rateVal = traceNumeric(byNodeId.get('rate'));
+  const baseMulNode = byNodeId.get('$base');
+  if (!byNodeId.has('$healing') && baseMulNode && baseMulNode.dependencies.length >= 2) {
+    const firstDep = traceById.get(baseMulNode.dependencies[0]);
+    const rawBasisNode = firstDep?.nodeId === '$normalized' && firstDep.dependencies[0]
+      ? traceById.get(firstDep.dependencies[0])
+      : firstDep;
+    const basisNode = makeBasisNode(rawBasisNode, 'attribute');
+    const rateNode = traceById.get(baseMulNode.dependencies[1]);
+    const rateVal = traceNumeric(rateNode);
     const bonusVal = traceNumeric(byNodeId.get('$bonus'));
+    const condMulNode = byNodeId.get('$conditional');
+    const lowRateNode = condMulNode?.dependencies[1] ? traceById.get(condMulNode.dependencies[1]) : undefined;
+    const lowRateVal = traceNumeric(lowRateNode);
     const children: FormulaNode[] = [];
     if (basisNode) children.push(basisNode);
-    if (rateVal != null) children.push({ id: `${effectNode.id}:rate`, label: '转化倍率', kind: 'leaf', value: rateVal, format: 'percent', operator: '×' });
-    if (bonusVal != null && bonusVal !== 0) children.push({ id: `${effectNode.id}:conditional`, label: '额外转化加成', kind: 'leaf', value: bonusVal, format: outputFormat, operator: '+' });
-    return { children };
+    if (rateVal != null) {
+      if (bonusVal != null && Math.abs(bonusVal) > 1e-9 && lowRateVal != null && lowRateVal !== 0) {
+        children.push({
+          id: `${effectNode.id}:rate-sum`,
+          label: '总转化倍率',
+          kind: 'sum',
+          tone: 'percent',
+          value: rateVal + lowRateVal,
+          format: 'percent',
+          operator: '×',
+          children: [
+            { id: `${effectNode.id}:rate`, label: '基础转化倍率', kind: 'leaf', value: rateVal, format: 'percent', operator: '+' },
+            { id: `${effectNode.id}:low-rate`, label: '额外转化倍率', kind: 'leaf', value: lowRateVal, format: 'percent', operator: '+' },
+          ],
+        });
+      } else {
+        children.push({ id: `${effectNode.id}:rate`, label: '转化倍率', kind: 'leaf', value: rateVal, format: 'percent', operator: '×' });
+        if (bonusVal != null && bonusVal !== 0) {
+          children.push({ id: `${effectNode.id}:conditional`, label: '额外转化加成', kind: 'leaf', value: bonusVal, format: outputFormat, operator: '+' });
+        }
+      }
+    }
+    if (children.length) return { children };
   }
 
   // Detect count-coefficient lookup

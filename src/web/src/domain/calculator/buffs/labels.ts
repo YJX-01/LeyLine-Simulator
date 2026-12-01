@@ -11,6 +11,9 @@ const effectLabels: Record<string, string> = {
   flatDefense: '固定防御力',
   whiteAttack: '基础攻击力',
   whiteHp: '基础生命值',
+  whiteDefense: '基础防御力',
+  energyCapacity: '元素爆发能量上限',
+  energy: '元素能量',
   shieldStrength: '护盾强效',
   additiveReactionBonus: '激化反应伤害加成',
   amplifyingReactionBonus: '增幅反应伤害加成',
@@ -102,9 +105,38 @@ export function buffTargetLabel(id: string) {
   return realStatLabels[target] ?? effectLabels[target] ?? target;
 }
 
+const compactStatLabels: Record<string, string> = {
+  hpPercent: '生命值',
+  attackPercent: '攻击力',
+  defensePercent: '防御力',
+  flatHp: '固定生命值',
+  flatAttack: '固定攻击力',
+  flatDefense: '固定防御力',
+  anemoBonus: '风元素伤害加成',
+  geoBonus: '岩元素伤害加成',
+  electroBonus: '雷元素伤害加成',
+  hydroBonus: '水元素伤害加成',
+  pyroBonus: '火元素伤害加成',
+  cryoBonus: '冰元素伤害加成',
+  dendroBonus: '草元素伤害加成',
+  physicalBonus: '物理伤害加成',
+};
+
+/** Resolve a normalized, concise Chinese stat label for buff effect lines without middle dots. */
+export function buffStatLabel(id: string) {
+  const target = id.replace(/^attribute\./, '');
+  if (Object.hasOwn(compactStatLabels, target)) return compactStatLabels[target];
+  return buffTargetLabel(target);
+}
+
 /** Format the display title for a buff card, appending base name when an alias differs. */
 export function buffDisplayName(item: Pick<CalculatorBuff, 'name' | 'alias'>) {
   return item.alias && item.alias !== item.name ? item.alias + '（' + item.name + '）' : item.name;
+}
+
+/** Return the concise alias when present, omitting formal parenthetical names for dense readouts. */
+export function buffShortName(item: Pick<CalculatorBuff, 'name' | 'alias'>) {
+  return item.alias || item.name;
 }
 
 export const buffFactNames: Record<string, string> = {

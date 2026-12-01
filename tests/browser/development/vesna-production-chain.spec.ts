@@ -50,13 +50,13 @@ test('recorded Vesna goes through showcase confirmation, Worker comparison, file
   const buffDialog = page.getByRole('dialog', { name: '选择增益' });
   await button('选择增益').click();
   await expect(buffDialog.getByLabel(/星辉状态/)).toHaveCount(0);
-  await expect(select('薇斯纳 · 薇斯纳战技姿态').first()).toHaveValue('true');
+  await expect(buffDialog.getByRole('combobox', { name: /薇斯纳战技姿态/ })).toHaveCount(0);
   const loyalWind = buffDialog.getByRole('checkbox', { name: /忠忱之风/ });
   const betrayal = buffDialog.locator('.buff-entry').filter({ has: page.getByRole('checkbox', { name: /叛弃之风/ }) });
   await expect(loyalWind).not.toBeChecked();
   await expect(betrayal.getByRole('checkbox')).not.toBeChecked();
   for (const option of await buffDialog.getByRole('checkbox').all()) await option.check();
-  await expect(calculator.getByRole('spinbutton', { name: '薇斯纳 · 律令层数', exact: true }).first()).toHaveValue('6');
+  await expect(calculator.getByRole('spinbutton', { name: '律令层数', exact: true }).first()).toHaveValue('6');
   await button('应用增益').click();
   const number = (id: string) => expect.poll(async () => Number(await calculator.getByTestId(id).textContent()));
   const exactCritical = () => expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value')));
@@ -71,7 +71,7 @@ test('recorded Vesna goes through showcase confirmation, Worker comparison, file
   await number('calculator-expected').toBe(fmtOne(baseline));
   await exactCritical().toBeCloseTo(baselineCritical, 5);
   await button('选择增益').click();
-  await expect(betrayal.getByRole('combobox', { name: '薇斯纳 · 蝶变 / 叛弃之风（10秒内）', exact: true })).toHaveValue('true');
+  await expect(betrayal.getByRole('checkbox')).toBeChecked();
   await expect(betrayal.getByRole('option', { name: '待确认' })).toHaveCount(0);
   await button('应用增益').click();
   await button('计算伤害').click();
@@ -114,7 +114,7 @@ test('recorded Vesna goes through showcase confirmation, Worker comparison, file
   await loyalWind.check();
   await page.screenshot({ path: info.outputPath('buff-picker.png') });
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(betrayal.getByRole('combobox')).toBeVisible();
+  await expect(betrayal.getByRole('checkbox')).toBeVisible();
   expect(await buffDialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: info.outputPath('buff-picker-mobile.png') });
   await page.setViewportSize({ width: 1536, height: 1050 });

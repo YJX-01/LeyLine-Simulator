@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { isTransformative, type CalculationBundle, type ProjectReaction, type SceneDefinition } from '@leyline/schema';
 import type { CalculatorHitChoice } from '../domain/calculator/hits';
+import { hitChoiceTone, reactionTone, type CardTone } from '../domain/calculator/tones';
 import { damageFamilyLabel, sceneHitLabel } from '../domain/shared/workbench-labels';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import CalculatorReactionIcon from './CalculatorReactionIcon.vue';
@@ -14,23 +15,39 @@ const reactionRate = computed(() => {
   const base = props.rules?.attributes.find(attr => attr.identity.id === 'attribute.reaction.' + props.family + '.coefficient')?.base;
   return base?.kind === 'constant' && base.value.kind === 'quantity' ? base.value.value : undefined;
 });
+const tone = computed<CardTone>(() => {
+  if (props.hit) return hitChoiceTone(props.hit);
+  if (props.family) return reactionTone(props.family, props.element);
+  if (props.scene) return 'geo';
+  return 'neutral';
+});
 </script>
 <template>
-  <CalculatorChoiceCard v-if="hit" :code="hit.code" :source="hit.source" :name="hit.name" :alias="hit.alias" :note="hit.note"
-    :value="hit.scaling ?? '倍率随命中条件计算'">
-    <template #icon><GameIcon :kind="hit.iconKind ?? 'skills'" :id="hit.icon" :size="42" :title="hit.skillName">
-      <template #fallback><GameIcon kind="stats" id="attack" :size="32" /></template>
+  <CalculatorChoiceCard v-if="hit" :code="hit.code" :code-tone="tone" :portrait-tone="tone"
+    :source="hit.source"
+    :meta-tag="hit.skillName !== hit.source ? hit.skillName : undefined"
+    :name="hit.name" :alias="hit.alias" :note="hit.note" :note-tone="tone"
+    :value="hit.scaling ?? '倍率随命中条件计算'" :value-tone="tone">
+    <template #icon><GameIcon :kind="hit.iconKind ?? 'skills'" :id="hit.icon" :size="38" :title="hit.skillName">
+      <template #fallback><GameIcon kind="stats" id="attack" :size="30" /></template>
     </GameIcon></template>
   </CalculatorChoiceCard>
-  <CalculatorChoiceCard v-else-if="family" :name="damageFamilyLabel(family)" :source="isTransformative(family) ? '剧变反应' : '反应伤害'"
-    :note="!isTransformative(family) && singleContributor ? '按所选队员的贡献计算' : undefined"
-    :value="reactionRate != null ? '等级系数 × ' + reactionRate : undefined">
+  <CalculatorChoiceCard v-else-if="family" :name="damageFamilyLabel(family)"
+    :origin-tag="isTransformative(family) ? '剧变' : '反应'"
+    :origin-tone="tone" :portrait-tone="tone"
+    :source="isTransformative(family) ? '剧变反应' : '反应伤害'"
+    :note="!isTransformative(family) && singleContributor ? '按所选队员的贡献计算' : '按触发角色等级与精通结算'"
+    :note-tone="tone"
+    :value="reactionRate != null ? '等级系数 × ' + reactionRate : undefined"
+    :value-tone="tone">
     <template #icon><CalculatorReactionIcon :family="family" :element="element" /></template>
   </CalculatorChoiceCard>
-  <CalculatorChoiceCard v-else-if="scene" :name="sceneHitLabel(scene)" source="场景冲击" :note="scene.hits?.[0]?.trigger"
-    :value="scene.hits?.[0] ? '等级系数 × ' + scene.hits[0].multiplier : undefined">
-    <template #icon><GameIcon kind="buffs" id="crystal-link-crashdamage" :size="40" monochrome>
-      <template #fallback><GameIcon kind="stats" id="attack" :size="32" /></template>
+  <CalculatorChoiceCard v-else-if="scene" :name="sceneHitLabel(scene)" origin-tag="场景" :origin-tone="tone" :portrait-tone="tone"
+    source="场景冲击" :note="scene.hits?.[0]?.trigger" :note-tone="tone"
+    :value="scene.hits?.[0] ? '等级系数 × ' + scene.hits[0].multiplier : undefined"
+    :value-tone="tone">
+    <template #icon><GameIcon kind="buffs" id="crystal-link-crashdamage" :size="38" monochrome>
+      <template #fallback><GameIcon kind="stats" id="attack" :size="30" /></template>
     </GameIcon></template>
   </CalculatorChoiceCard>
 </template>

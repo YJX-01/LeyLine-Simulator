@@ -1,4 +1,4 @@
-import { subjectFacts, type CalculationBundle, type CombatConditions, type DamageRequest, type EffectDefinition } from '@leyline/schema';
+import { definitionKey, subjectFacts, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type EffectDefinition } from '@leyline/schema';
 import {
   bindingFactFields,
   bindingSubject,
@@ -16,6 +16,33 @@ import {
 } from '../conditions';
 import type { BuffFactSource, BuffSelection, CalculatorBuff } from './types';
 
+function flattenAnyTerms(binding: CalculationBinding, bundle: CalculationBundle): CalculationBinding[] {
+  if (binding.kind !== 'formula') return [binding];
+  const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  if (template?.id === 'condition-group' && !template.negate && template.operator === 'any') {
+    return Object.values(binding.inputs).flatMap(term => flattenAnyTerms(term, bundle));
+  }
+  return [binding];
+}
+
+/** Extract OR-groups (`condition.any`) where every branch resolves cleanly to fact settings. */
+export function extractAnyBooleanBranches(
+  binding: CalculationBinding | undefined,
+  bundle: CalculationBundle,
+  recipient?: string,
+): CalculatorFactSetting[][][] {
+  if (binding?.kind !== 'formula') return [];
+  const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  if (template?.id !== 'condition-group' || template.negate) return [];
+  if (template.operator === 'all') {
+    return Object.values(binding.inputs).flatMap(term => extractAnyBooleanBranches(term, bundle, recipient));
+  }
+  const terms = flattenAnyTerms(binding, bundle);
+  const branches = terms.map(term => selectionFacts(term, bundle, true, recipient));
+  if (!branches.length || branches.some(branch => !branch.length)) return [];
+  return [branches];
+}
+
 /** Read a buff-scoped fact value, falling back from explicit request facts to derived runtime facts. */
 export function buffFactValue(item: BuffFactSource, damage: DamageRequest, key: string, subject?: CalculatorFactSetting['subject']) {
   const explicit = calculatorFactValue(damage, key, item.ownerId, subject);
@@ -30,8 +57,10 @@ export function buffFactValue(item: BuffFactSource, damage: DamageRequest, key: 
 }
 
 /** Check whether a buff card's required facts, HP threshold, and stack count are currently satisfied. */
-export function buffConditionsMet(item: Pick<CalculatorBuff, 'requirements' | 'stacks' | 'hp'> & BuffFactSource, damage: DamageRequest) {
+export function buffConditionsMet(item: Pick<CalculatorBuff, 'requirements' | 'anyRequirements' | 'stacks' | 'hp'> & BuffFactSource, damage: DamageRequest) {
   return item.requirements.every(({ key, value, subject }) => buffFactValue(item, damage, key, subject) === value.value)
+    && (!item.anyRequirements?.length || item.anyRequirements.every(group =>
+      group.some(branch => branch.every(({ key, value, subject }) => buffFactValue(item, damage, key, subject) === value.value))))
     && (!item.hp || hpMatches(item.hp, calculatorFactValue(damage, 'hpRatio', item.ownerId)))
     && (!item.stacks || Number(calculatorFactValue(damage, item.stacks.key, item.ownerId, item.stacks.subject)) > 0);
 }
@@ -61,6 +90,7 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
     : undefined;
   const toggleFact = predicate?.kind === 'fact' && toggleSubject ? predicate.key : undefined;
   const requirements = selectionFacts(predicate, bundle, true, recipient);
+  const anyRequirements = extractAnyBooleanBranches(predicate, bundle, recipient);
   const fields = [...bindingFactFields(predicate, owner, recipient, contributor), ...bindingFactFields(effect.value, owner, recipient, contributor)];
   const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
   if (toggleFact && toggleSubject && !requirements.some(entry => entry.key === toggleFact && JSON.stringify(entry.subject) === JSON.stringify(toggleSubject))) {
@@ -79,6 +109,7 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
     toggleFact,
     toggleSubject,
     requirements,
+    anyRequirements,
     stacks: stackChoice(effect.value, bundle, recipient) ?? stackChoice(predicate, bundle, recipient),
     hp: hpChoice(predicate, bundle) ?? hpChoice(effect.value, bundle),
   };
@@ -86,7 +117,7 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
 
 /** Apply the card's editable defaults before evaluating its activation requirements. */
 export function enableCalculatorBuff(
-  item: Pick<CalculatorBuff, 'ownerId' | 'fields' | 'requirements' | 'hp' | 'stacks' | 'derivedFacts' | 'derivedTeamFacts'>,
+  item: Pick<CalculatorBuff, 'ownerId' | 'fields' | 'requirements' | 'anyRequirements' | 'hp' | 'stacks' | 'derivedFacts' | 'derivedTeamFacts'>,
   damage: DamageRequest,
   intervals: CombatConditions,
   actorId: string,
@@ -104,6 +135,16 @@ export function enableCalculatorBuff(
     setCalculatorFact(damage, { ...field, value: calculatorFactPreset(field, actorId) }, actorId);
   }
   for (const setting of item.requirements) setCalculatorFact(damage, setting, item.ownerId);
+  for (const group of item.anyRequirements ?? []) {
+    const alreadyMet = group.some(branch => branch.every(({ key, value, subject }) => buffFactValue(item, current, key, subject) === value.value));
+    if (alreadyMet) continue;
+    const compatible = group.find(branch => branch.every(({ key, value, subject }) => {
+      if (!['onField', 'hpRatio', 'shielded'].includes(key)) return true;
+      const val = buffFactValue(item, current, key, subject);
+      return val == null || val === value.value;
+    })) ?? group[0];
+    for (const setting of compatible) setCalculatorFact(damage, setting, item.ownerId);
+  }
   if (item.hp) {
     const existing = subjectFacts(damage.facts, { kind: 'actor', id: item.ownerId })?.hpRatio;
     if (!hpMatches(item.hp, calculatorFactValue(current, 'hpRatio', item.ownerId))) {
@@ -115,4 +156,68 @@ export function enableCalculatorBuff(
   if (item.stacks && !(Number(calculatorFactValue(damage, item.stacks.key, item.ownerId, item.stacks.subject)) > 0)) {
     setCalculatorFact(damage, { key: item.stacks.key, subject: item.stacks.subject, value: { kind: 'quantity', unit: 'count', value: item.stacks.max } }, item.ownerId);
   }
+}
+
+const protectedActorConditions = new Set(['onField', 'hpRatio', 'shielded']);
+
+/** Reset a buff's exclusive requirements/stacks when unchecked unless kept by hit facts or other active buffs. */
+export function disableCalculatorBuff(
+  item: Pick<CalculatorBuff, 'id' | 'ownerId' | 'toggleFact' | 'toggleSubject' | 'requirements' | 'anyRequirements' | 'stacks'>,
+  damage: DamageRequest,
+  intervals: CombatConditions,
+  actorId: string,
+  allChoices: readonly CalculatorBuff[],
+  changes: ReadonlyMap<string, boolean>,
+  initialCheckedIds: ReadonlySet<string>,
+  hitFacts: readonly CalculatorFactSetting[],
+  excludedIds: ReadonlySet<string> = new Set([item.id]),
+) {
+  const current = withCurrentConditions(damage, intervals, actorId);
+  const factKey = (key: string, subject: CalculatorFactSetting['subject'] | undefined, defaultOwner: string) =>
+    JSON.stringify([subject ?? { kind: 'actor', id: defaultOwner }, key]);
+
+  const protectedFacts = new Set<string>();
+  for (const hitFact of hitFacts) {
+    protectedFacts.add(factKey(hitFact.key, hitFact.subject, actorId));
+  }
+  for (const other of allChoices) {
+    if (excludedIds.has(other.id)) continue;
+    const explicit = changes.get(other.id);
+    if (explicit === false) continue;
+    const kept = explicit === true || (initialCheckedIds.has(other.id) && calculatorBuffChecked(other, current, explicit));
+    if (!kept) continue;
+    if (other.toggleFact) protectedFacts.add(factKey(other.toggleFact, other.toggleSubject, other.ownerId));
+    for (const req of other.requirements) protectedFacts.add(factKey(req.key, req.subject, other.ownerId));
+    for (const group of other.anyRequirements ?? []) {
+      for (const branch of group) {
+        for (const req of branch) protectedFacts.add(factKey(req.key, req.subject, other.ownerId));
+      }
+    }
+    if (other.stacks) protectedFacts.add(factKey(other.stacks.key, other.stacks.subject, other.ownerId));
+  }
+
+  const resetSetting = (key: string, subject: CalculatorFactSetting['subject'] | undefined, type: 'boolean' | 'quantity' | 'enum') => {
+    if (protectedActorConditions.has(key)) return;
+    const id = factKey(key, subject, item.ownerId);
+    if (protectedFacts.has(id)) return;
+    if (type === 'boolean') {
+      setCalculatorFact(damage, { key, subject, value: { kind: 'boolean', value: false } }, item.ownerId);
+    } else if (type === 'quantity') {
+      setCalculatorFact(damage, { key, subject, value: { kind: 'quantity', unit: 'count', value: 0 } }, item.ownerId);
+    }
+  };
+
+  if (item.toggleFact) resetSetting(item.toggleFact, item.toggleSubject, 'boolean');
+  for (const req of item.requirements) {
+    if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
+    else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
+  }
+  for (const group of item.anyRequirements ?? []) {
+    for (const branch of group) {
+      for (const req of branch) {
+        if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
+      }
+    }
+  }
+  if (item.stacks) resetSetting(item.stacks.key, item.stacks.subject, 'quantity');
 }

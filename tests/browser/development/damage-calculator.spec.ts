@@ -229,6 +229,11 @@ test('personal infusion switches directly on the main page without opening the b
   await expect(infusion).toHaveValue('false');
   const monster = calc.getByRole('region', { name: '怪物属性' });
   await expect(monster.getByLabel('物理基础抗性（%）')).toBeVisible();
+  await expect(monster.locator('.stat-entry[data-active="true"]')).toContainText('物理抗性');
+  const geoRes = monster.getByLabel('岩基础抗性（%）');
+  await geoRes.fill('-20');
+  await geoRes.press('Tab');
+  await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
   const baseDamage = () => expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value')));
   await baseDamage().toBeGreaterThan(0);
   const physicalDamage = Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'));
@@ -239,7 +244,7 @@ test('personal infusion switches directly on the main page without opening the b
   await page.keyboard.press('Escape');
 
   await infusion.selectOption('true');
-  await expect(monster.getByLabel('岩基础抗性（%）')).toBeVisible();
+  await expect(monster.locator('.stat-entry[data-active="true"]')).toContainText('岩抗性');
   await baseDamage().toBeGreaterThan(physicalDamage);
 });
 
@@ -263,12 +268,14 @@ test('damage cards fit their contents and applied buff icons retain searchable n
   await face.screenshot({ path: info.outputPath('damage-home-rest.png') });
   for (const part of ['.portrait', '.details strong', '.note', '.value']) {
     await face.locator(part).hover();
-    await expect(face).not.toHaveCSS('background-color', rest.color);
-    await expect(face).toHaveCSS('border-top-color', rest.border);
+    await expect(face).toHaveCSS('background-image', rest.image);
+    await expect(face).toHaveCSS('background-color', rest.color);
+    await expect(face).not.toHaveCSS('border-top-color', rest.border);
     expect(await face.boundingBox()).toEqual(box);
   }
   await face.screenshot({ path: info.outputPath('damage-home-hover.png') });
   await page.mouse.move(0, 0);
+  await expect(face).toHaveCSS('border-top-color', rest.border);
   await expect(face).toHaveCSS('background-image', rest.image);
   await expect(face).toHaveCSS('background-color', rest.color);
   await face.locator('.note').click();
@@ -318,7 +325,7 @@ test('damage cards fit their contents and applied buff icons retain searchable n
   await expect(blackcliff).not.toBeChecked();
   await expect(dialog.getByText(/第1层剩余时间|增加一层/)).toHaveCount(0);
   await blackcliff.check();
-  await expect.poll(() => dialog.locator('.buff-entry .game-icon').evaluateAll(icons => icons.every(icon =>
+  await expect.poll(() => dialog.locator('.buff-entry:visible .game-icon').evaluateAll(icons => icons.every(icon =>
     (icon.querySelector('img')?.naturalWidth ?? 0) > 0))).toBe(true);
   await search.scrollIntoViewIfNeeded();
   await dialog.screenshot({ path: info.outputPath('buff-390.png') });
@@ -354,6 +361,7 @@ test('damage cards fit their contents and applied buff icons retain searchable n
   await calc.getByRole('button', { name: '设为比较基准', exact: true }).click();
   await expect(damage).toBeDisabled();
   await face.hover();
+  await expect(face).toHaveCSS('border-top-color', rest.border);
   await expect(face).toHaveCSS('background-image', rest.image);
   await expect(face).toHaveCSS('background-color', rest.color);
 });
@@ -1283,13 +1291,18 @@ test('Nicole’s on-field dealer determines the projection damage, reaction choi
   const reactions = calculator.getByRole('combobox', { name: '反应', exact: true });
   await expect(reactions.locator('option[value="melt"]')).toHaveCount(1);
   await expect(reactions.locator('option[value="vaporize"]')).toHaveCount(0);
-  await calculator.getByRole('button', { name: '选择增益', exact: true }).click();
-  const picker = page.getByRole('dialog', { name: '选择增益' });
-  await expect(picker.getByRole('combobox', { name: '凯亚 · 站场', exact: true }).first()).toHaveValue('true');
-  await picker.getByRole('combobox', { name: '本击 · 本次奥迹造影可触发', exact: true }).selectOption('false');
-  await picker.getByRole('button', { name: '应用增益' }).click();
+  const dealerSelect = calculator.getByRole('combobox', { name: '当前站场角色', exact: true });
+  await expect(dealerSelect).toBeVisible();
+  await expect(dealerSelect.locator('option:checked')).toHaveText('凯亚');
+  await dealerSelect.selectOption({ label: '尼可' });
+  await expect(reactions.locator('option[value="vaporize"]')).toHaveCount(1);
   await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
-  await expect.poll(shown).toMatch(/^0(?:\.0+)?$/);
+  await expect.poll(async () => Number(await shown())).toBeGreaterThan(expected * 1.5);
+  await dealerSelect.selectOption({ label: '凯亚' });
+  await expect(reactions.locator('option[value="melt"]')).toHaveCount(1);
+  await expect(reactions.locator('option[value="vaporize"]')).toHaveCount(0);
+  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await expect.poll(async () => Number(await shown())).toBeCloseTo(expected * 1.5, 5);
 });
 
 test('party infusion changes Kaeya’s resistance and reaction choices and survives Worker replay', async ({ page }, info) => {
@@ -1512,9 +1525,9 @@ test('Nahida C2 marked Bloom keeps its target condition and expected crit in a r
 });
 
 for (const weapon of [
-  { id: 'ultimateoverlordsmegamagicsword', character: 'noelle', state: /美露莘声援当次进度/, mode: '按任务进度',
+  { id: 'ultimateoverlordsmegamagicsword', character: 'noelle', cardTitle: /究极霸王超级魔剑/, cardFilter: /上限/,
     amount: /已完成的魔剑声援任务检查项/, inputs: [['3', '6%'], ['4', '8%']] },
-  { id: 'hereticsmoltenblade', character: 'kaeya', state: /初光当次状态/, mode: '按上一秒移动距离',
+  { id: 'hereticsmoltenblade', character: 'kaeya', cardTitle: /熔猎异端之刃/, cardFilter: /上一秒移动距离/,
     amount: /初光记录的上一秒移动距离/, inputs: [['3.5', '27%'], ['1.75', '22.5%']] },
 ]) {
   test(`variable weapon condition for ${weapon.id} replays its entered value in the calculator Worker`, async ({ page }, info) => {
@@ -1525,9 +1538,9 @@ for (const weapon of [
     for (const [input, expected] of weapon.inputs) {
       await calc.getByRole('button', { name: '选择增益', exact: true }).click();
       const picker = page.getByRole('dialog', { name: '选择增益' });
-      await picker.getByRole('combobox', { name: weapon.state }).first().selectOption(weapon.mode);
-      await picker.getByRole('spinbutton', { name: weapon.amount }).first().fill(input);
-      await picker.getByRole('combobox', { name: '站场', exact: true }).first().selectOption('true');
+      const variableCard = picker.locator('.buff-entry', { hasText: weapon.cardTitle }).filter({ hasText: weapon.cardFilter }).first();
+      await variableCard.getByRole('checkbox').check();
+      await variableCard.getByRole('spinbutton', { name: weapon.amount }).fill(input);
       await picker.getByRole('button', { name: '应用增益' }).click();
       await expect(values.locator('b', { hasText: expected })).toHaveText(expected);
     }
@@ -1595,20 +1608,27 @@ test('Cool Steel reads either aura on the current enemy and applies the damage b
   const { calc } = await openSingleBuild(page, build);
   const picker = page.getByRole('dialog', { name: '选择增益' });
   const value = calc.getByTestId('calculator-critical');
-  async function setTargetAura(hydro: boolean, cryo: boolean) {
+  async function setCoolSteel(active?: boolean) {
     await calc.getByRole('button', { name: '选择增益', exact: true }).click();
-    await picker.getByRole('combobox', { name: /水元素附着/ }).selectOption(String(hydro));
-    await picker.getByRole('combobox', { name: /冰元素附着/ }).selectOption(String(cryo));
+    const checkbox = picker.getByRole('checkbox', { name: /冷刃/ }).first();
+    if (active === undefined) {
+      await expect(checkbox).not.toBeChecked();
+      await expect(picker.getByRole('combobox', { name: /水元素附着|冰元素附着/ })).toHaveCount(0);
+    } else if (active) {
+      await checkbox.check();
+      await expect(picker.getByRole('combobox', { name: /水元素附着|冰元素附着/ })).toHaveCount(0);
+    } else {
+      await checkbox.uncheck();
+    }
     await picker.getByRole('button', { name: '应用增益' }).click();
     await expect(calc.getByRole('button', { name: '计算伤害', exact: true })).toBeEnabled();
     await expect(value).toHaveAttribute('data-exact-value', /^[\d.]+$/);
     return Number(await value.getAttribute('data-exact-value'));
   }
-  const baseline = await setTargetAura(false, false);
+  const baseline = await setCoolSteel();
   expect(baseline).toBeGreaterThan(0);
-  for (const [hydro, cryo] of [[true, false], [false, true], [true, true]]) {
-    expect(await setTargetAura(hydro, cryo)).toBeCloseTo(baseline * 1.12, 3);
-  }
+  expect(await setCoolSteel(true)).toBeCloseTo(baseline * 1.12, 3);
+  expect(await setCoolSteel(false)).toBeCloseTo(baseline, 3);
 });
 
 test('Xiangling saves the ordinal of a repeated hit and replays its single-hit amount', async ({ page }, info) => {
@@ -1685,8 +1705,6 @@ test('Ifa sends the entered team Nightsoul and beneficiary to a saved Swirl reac
   await calc.getByRole('button', { name: '选择增益', exact: true }).click();
   const picker = page.getByRole('dialog', { name: '选择增益' });
   await picker.getByRole('checkbox', { name: /场中医者视野/ }).check();
-  await picker.getByRole('combobox', { name: /伊法处于夜魂加持状态/ }).selectOption('true');
-  await picker.getByRole('combobox', { name: /救援要义的有效受益者/ }).selectOption('true');
   await picker.getByRole('spinbutton', { name: /队伍当前夜魂值总和/ }).fill('80');
   await picker.getByRole('button', { name: '应用增益' }).click();
   const expected = 80.58478 * .6 * .9 * (1 + 80 * .015);
@@ -1812,7 +1830,6 @@ test('monster settings and Shenhe’s quill feed separate parts of the same save
   const buffs = calc.getByRole('button', { name: '选择增益', exact: true });
   await buffs.click();
   const picker = page.getByRole('dialog', { name: '选择增益' });
-  await picker.getByRole('combobox', { name: /点按冰翎尚能生效/ }).first().selectOption('true');
   await picker.getByRole('checkbox', { name: /仰灵威召将役咒/ }).first().check();
   await picker.getByRole('button', { name: '应用增益' }).click();
   const attack = build.character.attributes.base.attack + build.weapon!.baseAttack;
@@ -1982,22 +1999,33 @@ test('layout optimizations: fuller margins, Celtic scrollbar, basics & 4-section
   await expect(homeDamageCard.locator('.note strong')).toHaveText(['召唤物拂羽舞步', '星超导']);
   expect(await homeDamageCard.evaluate(node => getComputedStyle(node).paddingTop)).toBe('12px');
 
-  // Verify Buff picker equal row heights.
+  // Verify Buff picker equal row heights, collapsed "其他" group, curated Odette notes, and zero middle dots.
   await calc.getByRole('button', { name: '选择增益', exact: true }).click();
   const buffPicker = page.getByRole('dialog', { name: '选择增益', exact: true });
-  const buffRowCheck = await buffPicker.locator('.buff-entry').evaluateAll(nodes => {
+  await expect(buffPicker.getByText('本击条件')).toHaveCount(0);
+  await expect(buffPicker.locator('.buff-entry:visible .note').first()).toContainText(/星烁|华彩|独舞倒影|爆发|攻/);
+  const otherToggle = buffPicker.getByRole('region', { name: '其他', exact: true }).getByRole('button', { name: /其他/ });
+  await expect(otherToggle).toHaveAttribute('aria-expanded', 'false');
+  const buffRowCheck = await buffPicker.locator('.buff-entry:visible').evaluateAll(nodes => {
     const byTop = new Map<number, number[]>();
     for (const node of nodes) {
       const rect = node.getBoundingClientRect();
+      if (!rect.width && !rect.height) continue;
       const top = Math.round(rect.top);
       const list = byTop.get(top) ?? [];
       list.push(Math.round(rect.height));
       byTop.set(top, list);
     }
-    return Array.from(byTop.values()).every(heights => new Set(heights).size === 1);
+    return Array.from(byTop.values()).every(heights => new Set(heights).size === 1)
+      && nodes.every(node => !(node.textContent ?? '').includes(' · '));
   });
   expect(buffRowCheck).toBe(true);
   await buffPicker.screenshot({ path: info.outputPath('calculator-buff-picker-1280.png') });
+  await otherToggle.click();
+  await expect(otherToggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(buffPicker.locator('.buff-entry:visible').last()).toBeVisible();
+  await otherToggle.click();
+  await expect(otherToggle).toHaveAttribute('aria-expanded', 'false');
   await buffPicker.getByRole('button', { name: '应用增益' }).click();
 
   // Verify Cryo resistance is highlighted as active when Odette Cryo hit is selected.
@@ -2275,11 +2303,12 @@ test('odette passive2 renders under 星烁大权区 with parenthesized threshold
   await cascade.locator('[data-depth="0"] .formula-card', { hasText: '星烁核心伤害区' }).click();
   await cascade.locator('[data-depth="1"] .formula-card', { hasText: '星烁基础增伤' }).click();
   const baseBonusLayer = cascade.locator('[data-depth="2"]');
-  await expect(baseBonusLayer).toContainText('星耀祝礼·银晓之舞');
-  await expect(baseBonusLayer).not.toContainText('赤忱者的悲歌');
+  await expect(baseBonusLayer).toContainText('奥黛塔星耀祝礼');
+  await expect(baseBonusLayer).not.toContainText('（星耀祝礼·银晓之舞）');
+  await expect(baseBonusLayer).not.toContainText('奥黛塔攻击转大权');
   await cascade.locator('[data-depth="1"] .formula-card', { hasText: '星烁大权区' }).click();
   const authLayer = cascade.locator('[data-depth="2"]');
-  const lamentCard = authLayer.locator('.formula-card', { hasText: '赤忱者的悲歌' });
+  const lamentCard = authLayer.locator('.formula-card', { hasText: '奥黛塔攻击转大权' });
   await expect(lamentCard).toBeVisible();
   await lamentCard.click();
   const lamentLayer = cascade.locator('[data-depth="3"]');
@@ -2336,16 +2365,16 @@ test('stale odette@3 snapshot shows update notice and separates 星烁基础增�
   const cascade = calc.locator('.factor-grid .formula-cascade');
   await cascade.locator('[data-depth="0"] .formula-card', { hasText: '星烁核心伤害区' }).click();
   await cascade.locator('[data-depth="1"] .formula-card', { hasText: '星烁基础增伤' }).click();
-  await expect(cascade.locator('[data-depth="2"]')).toContainText('星耀祝礼·银晓之舞');
-  await expect(cascade.locator('[data-depth="2"]')).toContainText('赤忱者的悲歌');
+  await expect(cascade.locator('[data-depth="2"]')).toContainText('奥黛塔星耀祝礼');
+  await expect(cascade.locator('[data-depth="2"]')).toContainText('奥黛塔攻击转大权');
   await notice.getByRole('button', { name: '更新计算副本', exact: true }).click();
   const review = page.getByRole('dialog', { name: '更新计算副本内容', exact: true });
   await expect(review).toContainText('角色定义');
   await expect(review).not.toContainText('3 → 3');
   await review.getByRole('button', { name: '采用当前内容并重算', exact: true }).click();
   await expect(notice).toHaveCount(0);
-  await expect(cascade.locator('[data-depth="2"]')).toContainText('星耀祝礼·银晓之舞');
-  await expect(cascade.locator('[data-depth="2"]')).not.toContainText('赤忱者的悲歌');
+  await expect(cascade.locator('[data-depth="2"]')).toContainText('奥黛塔星耀祝礼');
+  await expect(cascade.locator('[data-depth="2"]')).not.toContainText('奥黛塔攻击转大权');
   await cascade.locator('[data-depth="1"] .formula-card', { hasText: '星烁大权区' }).click();
-  await expect(cascade.locator('[data-depth="2"]')).toContainText('赤忱者的悲歌');
+  await expect(cascade.locator('[data-depth="2"]')).toContainText('奥黛塔攻击转大权');
 });

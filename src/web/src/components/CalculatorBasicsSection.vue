@@ -4,6 +4,7 @@ import type { AccountArtifact, AccountCharacter, AccountSlot } from '../domain/a
 import type { EffectiveRollBasis } from '../domain/account/effective-roll-basis';
 import type { CalculatorBuff } from '../domain/calculator/buffs';
 import type { CalculatorHitChoice } from '../domain/calculator/hits';
+import type { CardTone } from '../domain/calculator/tones';
 import CalculatorDamageCard from './CalculatorDamageCard.vue';
 import CharacterConfigurationCard from './CharacterConfigurationCard.vue';
 import DisclosureHeading from './DisclosureHeading.vue';
@@ -14,6 +15,7 @@ import TeamCard from './TeamCard.vue';
 export interface CalculatorBuffIconSummary {
   id: string;
   icon: CalculatorBuff['icon'];
+  tone?: CardTone;
   label: string;
   rows: readonly (readonly [string, string])[];
 }
@@ -130,27 +132,40 @@ const emit = defineEmits<{
         :disabled="!queryCharacter || disabled"
         @click="emit('pick-buff')"
       >
-        <span v-if="buffIcons.length" class="buff-icons" aria-hidden="true">
-          <span v-for="buff in buffIcons" :key="buff.id" class="buff-icon" :title="[buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')">
-            <GameIcon :kind="buff.icon.kind" :id="buff.icon.id" :monochrome="buff.icon.kind === 'constellations'" :size="36"><template #fallback><GameIcon kind="stats" id="elementalMastery" :size="28" /></template></GameIcon>
+        <template v-if="buffIcons.length">
+          <span class="buff-slot-head">
+            <strong>已选增益</strong>
+            <span class="buff-count-badge">{{ buffIcons.length }} 项</span>
           </span>
-        </span>
-        <SlotPlaceholder v-if="!buffIcons.length" label="选择增益" />
-        <span v-else id="calculator-buff-summary" role="tooltip">
-          <span class="buff-tooltip-corners" aria-hidden="true">
-            <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
+          <span class="buff-icons" aria-hidden="true">
+            <span v-for="buff in buffIcons" :key="buff.id" class="buff-icon" :data-tone="buff.tone && buff.tone !== 'neutral' ? buff.tone : undefined" :title="[buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')">
+              <GameIcon :kind="buff.icon.kind" :id="buff.icon.id" :monochrome="buff.icon.kind === 'constellations' || buff.icon.kind === 'buffs'" :size="buff.icon.kind === 'elements' ? 22 : 30"><template #fallback><GameIcon kind="stats" id="elementalMastery" :size="24" /></template></GameIcon>
+            </span>
           </span>
-          <span v-for="buff in buffIcons" :key="buff.id" class="buff-tip">
-            {{ buff.label }}
-            <span v-for="[name, value] in buff.rows" :key="name" class="buff-readout"><span>{{ name }}</span> <b>{{ value }}</b></span>
+          <span id="calculator-buff-summary" role="tooltip">
+            <span class="buff-tooltip-corners" aria-hidden="true">
+              <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
+            </span>
+            <span v-for="buff in buffIcons" :key="buff.id" class="buff-tip">
+              {{ buff.label }}
+              <span v-for="[name, value] in buff.rows" :key="name" class="buff-readout"><span>{{ name }}</span> <b>{{ value }}</b></span>
+            </span>
           </span>
-        </span>
+        </template>
+        <SlotPlaceholder v-else label="选择增益" />
       </button>
     </div>
   </section>
 </template>
 
 <style scoped>
+[data-tone="anemo"] { --tone-light: var(--element-anemo-light); --tone-primary: var(--element-anemo-primary); --tone-deep: var(--element-anemo-deep); }
+[data-tone="geo"] { --tone-light: var(--element-geo-light); --tone-primary: var(--element-geo-primary); --tone-deep: var(--element-geo-deep); }
+[data-tone="electro"] { --tone-light: var(--element-electro-light); --tone-primary: var(--element-electro-primary); --tone-deep: var(--element-electro-deep); }
+[data-tone="dendro"] { --tone-light: var(--element-dendro-light); --tone-primary: var(--element-dendro-primary); --tone-deep: var(--element-dendro-deep); }
+[data-tone="hydro"] { --tone-light: var(--element-hydro-light); --tone-primary: var(--element-hydro-primary); --tone-deep: var(--element-hydro-deep); }
+[data-tone="pyro"] { --tone-light: var(--element-pyro-light); --tone-primary: var(--element-pyro-primary); --tone-deep: var(--element-pyro-deep); }
+[data-tone="cryo"] { --tone-light: var(--element-cryo-light); --tone-primary: var(--element-cryo-primary); --tone-deep: var(--element-cryo-deep); }
 .calculator-basics { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:12px; }
 .result-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px; justify-content:space-between; }
 .result-heading > :deep(.disclosure-heading):only-child { flex:1; }
@@ -160,19 +175,70 @@ const emit = defineEmits<{
 .filled-slot:disabled,.calculator-team:disabled { opacity:1; }
 .selection-tile strong { display:block; overflow-wrap:anywhere; font-size:var(--font-control); }
 .selection-tile small { font-size:var(--font-body); color:var(--muted); font-weight:400; }
-.filled-slot { justify-content:flex-start; padding:10px 16px; text-align:left; }
-.damage-slot[data-empty=false] { display:grid; grid-template-rows:minmax(0,1fr); align-items:stretch; padding:0; border:0 solid transparent; border-radius:10px; background:transparent; --button-hover-border:transparent; --damage-slot-highlight:color-mix(in srgb,var(--element-hydro-primary) 14%,var(--surface-raised)); }
+.damage-slot[data-empty=false] { display:grid; grid-template-rows:minmax(0,1fr); align-items:stretch; padding:0; border:0 solid transparent; border-radius:10px; background:transparent; --button-hover-border:transparent; }
 .damage-slot :deep(.choice-card.equipment-slot-card) { box-sizing:border-box; min-height:0; padding:12px; }
-.damage-slot:enabled:is(:active,:focus-visible) :deep(.choice-card) { background:var(--damage-slot-highlight); }
+.damage-slot :deep(.title) { -webkit-line-clamp:1; line-clamp:1; }
+.damage-slot :deep(.value) { -webkit-line-clamp:1; line-clamp:1; }
+.damage-slot:enabled:is(:active,:focus-visible) :deep(.choice-card) { border-top-color:var(--element-hydro-primary); }
 @media (any-hover:hover) {
-  .damage-slot:enabled:hover :deep(.choice-card) { background:var(--damage-slot-highlight); }
+  .damage-slot:enabled:hover :deep(.choice-card) { border-top-color:var(--element-hydro-primary); }
 }
-.damage-slot :deep(.value) { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; line-clamp:1; overflow:hidden; }
 .damage-slot:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .buff-slot { position:relative; }
-.buff-icons { display:flex; flex-wrap:wrap; gap:6px; max-height:100%; overflow-y:auto; }
-.buff-icon { display:inline-flex; }
-.buff-icon :deep(.game-icon) { pointer-events:none; }
+.buff-slot.filled-slot {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  align-content:stretch;
+  align-items:center;
+  gap:8px;
+  padding:12px;
+  text-align:left;
+  overflow:hidden;
+}
+.buff-slot-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+}
+.buff-slot-head strong {
+  font-size:var(--font-control);
+  font-weight:700;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.buff-count-badge {
+  display:inline-flex;
+  align-items:center;
+  min-height:22px;
+  padding:0 8px;
+  border-radius:var(--control-radius);
+  background:var(--element-anemo-light);
+  color:var(--element-anemo-deep);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--element-anemo-primary) 35%,transparent);
+  font-size:var(--font-body);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.buff-icons { display:flex; align-items:center; flex-wrap:nowrap; gap:6px; min-width:0; max-height:100%; overflow-x:auto; overflow-y:hidden; }
+.buff-icon {
+  display:inline-grid;
+  place-items:center;
+  flex:none;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  overflow:hidden;
+  background:var(--neutral-canvas);
+  border:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+}
+.buff-icon[data-tone] {
+  background:color-mix(in srgb,var(--tone-light) 65%,var(--neutral-canvas));
+  border-color:color-mix(in srgb,var(--tone-primary) 55%,var(--line));
+}
+.buff-icon :deep(.game-icon) { pointer-events:none; background:transparent; border-radius:50%; }
 .buff-slot [role=tooltip] { display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:3; padding:10px 22px; border:1px solid color-mix(in srgb,var(--element-geo-primary) 82%,var(--neutral-line)); border-radius:9px; background:linear-gradient(180deg,var(--neutral-surface) 0%,color-mix(in srgb,var(--element-geo-light) 36%,var(--neutral-surface)) 100%); box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--element-geo-light) 58%,transparent),0 10px 26px color-mix(in srgb,var(--neutral-ink) 16%,transparent),0 2px 6px color-mix(in srgb,var(--element-geo-deep) 10%,transparent); color:var(--ink); font-size:14px; line-height:1.5; font-weight:500; text-align:left; pointer-events:none; }
 .buff-slot [role=tooltip]::before { content:''; position:absolute; inset:4px; z-index:1; border-radius:5px; border:1px solid color-mix(in srgb,var(--element-geo-primary) 26%,transparent); pointer-events:none; }
 .buff-tooltip-corners { position:absolute; inset:2px; z-index:1; pointer-events:none; }
@@ -195,16 +261,21 @@ button.calculator-team { container-type:inline-size; grid-template-columns:minma
   .calculator-selections :deep(.configuration-body > .effective-roll-summary.inline.readonly.stacked) { display:none; }
 }
 @media(max-width:600px) {
-  .calculator-selections { grid-auto-rows:114px; }.filled-slot { padding:8px; gap:6px; }
-  .damage-slot :deep(.choice-card.equipment-slot-card) { grid-template-columns:40px minmax(0,1fr); gap:6px; padding:6px 8px; }
-  .damage-slot :deep(.portrait) { width:40px; height:40px; }
-  .damage-slot :deep(.portrait > *) { transform:scale(.84); }
-  .damage-slot :deep(.details) { gap:2px; }
-  .damage-slot :deep(.identity) { line-height:1.15; }
-  .damage-slot :deep(.code) { font-size:14px; line-height:1.2; }
-  .damage-slot :deep(.source) { font-size:14px; line-height:1.2; }
+  .calculator-selections { grid-auto-rows:114px; }
+  .buff-slot.filled-slot { padding:6px 8px; gap:4px; }
+  .buff-icon { width:32px; height:32px; }
+  .buff-icon :deep(.game-icon) { transform:scale(.86); transform-origin:center; }
+  .damage-slot :deep(.choice-card.equipment-slot-card) { padding:6px 8px; }
+  .damage-slot :deep(.details) { gap:4px; }
+  .damage-slot :deep(.choice-head) { grid-template-columns:36px minmax(0,1fr); gap:8px; }
+  .damage-slot :deep(.portrait) { width:36px; height:36px; }
+  .damage-slot :deep(.portrait > *) { transform:scale(.82); }
+  .damage-slot :deep(.code),
+  .damage-slot :deep(.origin-tag) { min-height:20px; padding:0 5px; font-size:14px; }
+  .damage-slot :deep(.source),
+  .damage-slot :deep(.meta-tag) { font-size:14px; line-height:1.2; }
   .damage-slot :deep(.title) { font-size:15px; line-height:1.25; }
-  .damage-slot :deep(.note) { line-height:1.25; }
-  .damage-slot :deep(.value) { font-size:14px; line-height:1.25; }
+  .damage-slot :deep(.note) { -webkit-line-clamp:1; line-clamp:1; line-height:1.25; }
+  .damage-slot :deep(.value) { padding:2px 6px; font-size:14px; line-height:1.25; }
 }
 </style>

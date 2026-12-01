@@ -119,7 +119,7 @@ function toggle(group: Group, expanded: boolean) {
           </button>
           <button v-for="family in group.familyChoices" :key="family" type="button" data-card-action="select" :data-reaction="family"
             :aria-pressed="selectedReaction === family" @click="emit('reaction', family)">
-            <CalculatorDamageCard :family="family" :element="swirlElement" :rules="reactionRules ?? defaultRules" :single-contributor="true" />
+            <CalculatorDamageCard :family="family" :element="family === 'swirl' ? swirlElement : undefined" :rules="reactionRules ?? defaultRules" :single-contributor="true" />
           </button>
         </div>
       </section>
@@ -143,7 +143,7 @@ h3 { margin:0; }
 .pin { color:var(--element-anemo-deep); }
 .hit-options { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); align-items:stretch; gap:10px; padding:4px 0 10px; }
 .hit-options button { display:grid; align-content:stretch; text-align:left; height:100%; min-width:0; padding:12px; background:var(--surface-raised); color:var(--ink); }
-.hit-options button[aria-pressed=true] { background:var(--element-hydro-light); }
+.hit-options button[aria-pressed=true] { background:var(--surface-raised); --card-rest-edge:var(--element-hydro-primary); }
 .empty-state { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 .empty { color:var(--muted); }
 </style>

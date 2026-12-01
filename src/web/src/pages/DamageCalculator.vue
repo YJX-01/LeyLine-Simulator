@@ -9,11 +9,13 @@ import {
   projectSchema,
   putHitFact,
   subjectFacts,
+  type AttributePanel,
   type AxisResponse,
   type Build,
   type CharacterDefinition,
   type DamageCalculatorDocument,
   type DamageRequest,
+  type DamageResult,
   type StatKey,
 } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
@@ -24,7 +26,7 @@ import { physicalArtifact } from '../domain/account/build-snapshot';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../domain/account/character-loadout-name';
 import { buildRollBasis } from '../domain/account/effective-roll-basis';
 import { teamArtifactEntries, type TeamConfigurationRef } from '../domain/account/team-members';
-import { applyCalculatorBuffs, buffDisplayName, calculatorBuffChoices } from '../domain/calculator/buffs';
+import { applyCalculatorBuffs, buffDisplayName, calculatorBuffChoices, type CalculatorBuff } from '../domain/calculator/buffs';
 import {
   calculatorIntervals,
   calculatorMainPageFactKeys,
@@ -41,9 +43,11 @@ import {
   formatCalculatorUnavailable,
   radianceLabels,
 } from '../domain/calculator/presentation';
+import { buffOriginTone } from '../domain/calculator/tones';
 import { DocumentReadError } from '../domain/shared/content-document';
 import { downloadJsonText } from '../domain/shared/download';
 import { fileSignature } from '../domain/shared/file-signature';
+import { stripRichText } from '../domain/shared/rich-text';
 import { damageFamilyLabel } from '../domain/shared/workbench-labels';
 import {
   addActorFromBuild,
@@ -211,7 +215,14 @@ const expectedDelta = computed(() => expectedPoint.value?.value != null && basel
 const intervals = computed(() => document.value && hitOwner.value
   ? calculatorIntervals(document.value.project, hitOwner.value.id, Math.round(hitTime.value * 1000), document.value.recordId)
   : {});
-const buffs = computed(() => document.value && hitOwner.value ? calculatorBuffChoices(
+const actorNames = computed(() => {
+  const map = new Map<string, string>();
+  for (const member of document.value?.project.candidate.actors ?? []) {
+    map.set(member.id, member.build?.character.identity.name ?? member.name ?? member.id);
+  }
+  return map;
+});
+const rawBuffs = computed(() => document.value && hitOwner.value ? calculatorBuffChoices(
   document.value.project,
   hitOwner.value.id,
   damage.value,
@@ -219,14 +230,33 @@ const buffs = computed(() => document.value && hitOwner.value ? calculatorBuffCh
   document.value.recordId,
   intervals.value,
 ) : []);
+const buffs = computed<CalculatorBuff[]>(() => {
+  const catalog = latestBuiltinCharacters.value;
+  return rawBuffs.value.map(buff => {
+    const ownerChar = document.value?.project.candidate.actors.find(entry => entry.id === buff.ownerId)?.build?.character;
+    if (!ownerChar || ownerChar.origin !== 'builtin' || ownerChar.namespace !== 'builtin') return buff;
+    const latestCard = catalog[ownerChar.id]?.metadata.calculator?.buffs?.[buff.effect.id];
+    if (!latestCard) return buff;
+    return {
+      ...buff,
+      alias: latestCard.alias ?? buff.alias,
+      code: latestCard.code ?? buff.code,
+      intro: latestCard.note ?? buff.intro,
+    };
+  });
+});
 const buffIcons = computed(() => {
   const values = calculatorBuffReadouts(point.value?.real, buffs.value);
-  return buffs.value.filter(buff => buff.checked).map(buff => ({
-    id: buff.id,
-    icon: buff.icon,
-    label: [buffDisplayName(buff), buff.source, buff.description].join('，'),
-    rows: values.get(buff.id) ?? [],
-  }));
+  return buffs.value.filter(buff => buff.checked).map(buff => {
+    const detailText = buff.intro || buff.autoNote || buff.description;
+    return {
+      id: buff.id,
+      icon: buff.icon,
+      tone: buffOriginTone(buff),
+      label: [buffDisplayName(buff), buff.source, detailText ? stripRichText(detailText) : ''].filter(Boolean).join(' '),
+      rows: values.get(buff.id) ?? [],
+    };
+  });
 });
 const mainPageFactKeys = computed(() => calculatorMainPageFactKeys(selectedBinding.value, hitOwner.value?.build?.constellation ?? 0));
 const factFields = computed(() => buildCalculatorFactFields({
@@ -251,11 +281,16 @@ const {
   absorbedElement,
   hitElement,
   reactionChoices,
+  extraEventFields,
+  hasCoordinatedDealer,
+  coordinatedDealerId,
   hasHitConditions,
   stellarStage,
   setReactionElement,
   setStellarStage,
   setInput,
+  setExtraEventField,
+  setCoordinatedDealer,
   setHitOrdinal,
 } = useCalculatorHitConditions({
   document,
@@ -284,6 +319,19 @@ const equipmentPanel = computed(() => candidateBuild.value && resolveEquipmentPa
 const candidatePanel = computed(() => {
   if (hitOwner.value?.id === actor.value?.id && point.value?.real) return point.value.real.panel;
   return equipmentPanel.value;
+});
+const actorPanels = computed(() => {
+  const map = new Map<string, AttributePanel>();
+  for (const entry of document.value?.project.candidate.actors ?? []) {
+    if (entry.id === hitOwner.value?.id && point.value?.real?.panel) {
+      map.set(entry.id, point.value.real.panel);
+    } else if (entry.id === actor.value?.id && equipmentPanel.value) {
+      map.set(entry.id, equipmentPanel.value);
+    } else if (entry.build) {
+      map.set(entry.id, resolveEquipmentPanel(entry.build));
+    }
+  }
+  return map;
 });
 const buildsByActorId = computed(() => {
   const map = new Map<string, Build>();
@@ -781,6 +829,10 @@ defineExpose({ requestLeave: leaveCalculator });
       :has-selected-choice="!!selectedChoice"
       :reaction-choices="reactionChoices"
       :hit-inputs="hitInputs"
+      :extra-event-fields="extraEventFields"
+      :has-coordinated-dealer="hasCoordinatedDealer"
+      :coordinated-dealer-id="coordinatedDealerId"
+      :actors="document?.project.candidate.actors"
       :constellation="hitOwner?.build?.constellation ?? 0"
       :query-facts="queryCharacter?.metadata.facts"
       v-model:party-infusion="partyInfusion"
@@ -792,6 +844,8 @@ defineExpose({ requestLeave: leaveCalculator });
       @set-reaction-element="setReactionElement"
       @set-stellar-stage="setStellarStage"
       @set-input="setInput"
+      @set-extra-event-field="setExtraEventField"
+      @set-coordinated-dealer="setCoordinatedDealer"
     />
     <CalculatorBuildSection
       :character="character"
@@ -846,8 +900,8 @@ defineExpose({ requestLeave: leaveCalculator });
     <CalculatorDamagePicker v-if="picker === 'damage'" :choices="hitChoices" :group-settings="activeCalculatorDisplay?.groups" :selected="selectedChoice"
       :swirl-element="standalone?.family === 'swirl' ? standalone.element : defaultTransformativeElement(document?.project.candidate.actors ?? [], 'swirl')" :selected-reaction="standalone?.family" :reaction-rules="document?.project.reactionRules"
       @close="picker = undefined" @select="selectDamage" @reaction="selectReaction" />
-    <CalculatorBuffPicker v-if="picker === 'buff' && hitOwner" :choices="buffs" :damage="damage" :actor-id="hitOwner.id" :intervals="intervals"
-      :fields="factFields" :hit-facts="hitFacts" :main-page-fact-keys="mainPageFactKeys" @close="picker = undefined" @apply="applyBuffs" />
+    <CalculatorBuffPicker v-if="picker === 'buff' && hitOwner" :choices="buffs" :damage="damage" :actor-id="hitOwner.id" :actor-names="actorNames" :intervals="intervals"
+      :fields="factFields" :hit-facts="hitFacts" :main-page-fact-keys="mainPageFactKeys" :real-result="point?.real" :actor-panels="actorPanels" @close="picker = undefined" @apply="applyBuffs" />
     <CharacterSelectionDialog v-if="picker === 'candidate' && document" title="试配队员" :members="document.project.candidate.actors" :selected-id="document.actorId" @close="picker = undefined" @select="switchActor" />
     <CharacterDetailDialog v-if="editor" ref="editorDialog" :character-id="editor.characterId" :preset-id="editor.presetId" :complete="editor.complete"
       :detached="editor.snapshot && { account: editor.snapshot, effectiveStats: effectiveStats(character?.name ?? ''), apply: saveSnapshotDraft }"

@@ -1,5 +1,5 @@
 import type { DamageResult } from '@leyline/schema';
-import { buffDisplayName, buffTargetLabel } from '../buffs/labels';
+import { buffShortName, buffTargetLabel } from '../buffs/labels';
 import type { CalculatorBuff } from '../buffs/types';
 import { damageNumber, formatPercent } from '../../shared/formula-tree';
 import type { Row } from './types';
@@ -7,7 +7,7 @@ import type { Row } from './types';
 function buffRow(source: CalculatorBuff | undefined, modifierId: string, value: number | null, unit?: string): Row | undefined {
   const modifier = source?.modifiers.find(entry => entry.id === modifierId);
   if (!source || !modifier) return;
-  const label = buffDisplayName(source);
+  const label = buffShortName(source);
   const name = (source.source === label ? label : source.source + ' / ' + label) + ' ' + buffTargetLabel(modifier.target);
   const target = modifier.target.replace(/^attribute\./, '');
   const isMultiplier = target.endsWith('baseMultiplier') || target.endsWith('elevationFactor')

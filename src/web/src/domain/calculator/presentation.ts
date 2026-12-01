@@ -79,9 +79,9 @@ export function formatCalculatorDiagnostic(
       const matched = factFields.find(field => field.key === key
         && field.subject?.kind === 'actor' && field.subject.id === matchedActor.id)?.label;
       if (matched) return '需填写' + matched;
-      const actorName = matchedActor.build?.character.identity.name ?? matchedActor.name;
+      const actorName = matchedActor.build?.character.identity.name ?? matchedActor.name ?? matchedActor.id;
       const label = entityFactLabel(actors, key, matchedActor) ?? factLabels[key] ?? key;
-      return '需填写' + [actorName, label].filter(Boolean).join(' · ');
+      return '需填写' + (label.startsWith(actorName) ? label : [actorName, label].filter(Boolean).join(' '));
     }
     const subjectKind = scope === 'target' || scope.endsWith(':target') ? 'target'
       : scope === 'team' || scope.endsWith(':team') ? 'team'
@@ -92,7 +92,8 @@ export function formatCalculatorDiagnostic(
       if (matched) return '需填写' + matched;
       const label = entityFactLabel(actors, key) ?? factLabels[key] ?? key;
       if (subjectKind === 'event') return '需填写' + (factLabels[key] ?? label);
-      return '需填写' + [subjectKind === 'target' ? '目标' : '队伍', label].join(' · ');
+      const prefixLabel = subjectKind === 'target' ? '目标' : '队伍';
+      return '需填写' + (label.startsWith(prefixLabel) ? label : [prefixLabel, label].join(' '));
     }
   }
   return '需填写' + (factLabels[key] ?? factFields.find(field => field.key === key)?.label ?? entityFactLabel(actors, key) ?? key);
@@ -138,13 +139,6 @@ export function buildCalculatorFactFields(options: {
   if (!project || !owner) return [];
   const hit = selectedBinding?.hit;
   const fields = new Map<string, CalculatorFactField & { label: string }>();
-  const partyFields: CalculatorFactField[] = hit?.coordinated
-    ? project.candidate.actors.map(member => ({
-      key: 'onField',
-      type: { kind: 'boolean' },
-      subject: { kind: 'actor', id: member.id },
-    }))
-    : [];
   const dealer = hit?.coordinated ? calculatorOnFieldActor(project, damage, hitTimeMs, recordId) : hitOwner;
   const ownerBuffFactKeys = new Set(
     buffs.flatMap(buff => buff.fields)
@@ -152,7 +146,6 @@ export function buildCalculatorFactFields(options: {
       .map(field => field.key),
   );
   for (const field of [
-    ...partyFields,
     ...calculatorHitFactFields(selectedBinding, owner, dealer?.id, hitOwner?.build?.constellation),
     ...buffs.flatMap(buff => buff.fields),
   ]) {
@@ -167,9 +160,10 @@ export function buildCalculatorFactFields(options: {
     const label = field.label ?? selectedBinding?.entity.metadata.facts?.[field.key]?.label ?? buffFactNames[field.key] ?? field.key;
     const own = subject.kind === 'actor' && subject.id === owner;
     const caption = field.key === 'hpRatio' ? '生命比例（%）' : label;
+    const prefix = name && !caption.startsWith(name) ? name : undefined;
     fields.set(JSON.stringify([subject, field.key]), {
       ...field,
-      label: own && ['hpRatio', 'onField', 'shielded'].includes(field.key) ? caption : [name, caption].filter(Boolean).join(' · '),
+      label: own && ['hpRatio', 'onField', 'shielded'].includes(field.key) ? caption : [prefix, caption].filter(Boolean).join(' '),
     });
   }
   return [...fields.values()];

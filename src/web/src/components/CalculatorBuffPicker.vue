@@ -1,73 +1,197 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import type { CombatConditions, DamageRequest, FactSubject, Value } from '@leyline/schema';
-import { buffConditionsMet, buffDisplayName, calculatorBuffChecked, enableCalculatorBuff, resolveBuffSelection, type CalculatorBuff } from '../domain/calculator/buffs';
-import { calculatorFactPreset, hpMatches, setCalculatorFact, calculatorFactValue, withCurrentConditions, type CalculatorFactSetting, type CalculatorFactField } from '../domain/calculator/conditions';
+import { computed, ref, useId, watch } from 'vue';
+import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, FactSubject, Value } from '@leyline/schema';
+import {
+  buffConditionsMet,
+  buffFieldDraftValue,
+  buildCalculatorBuffCards,
+  disableCalculatorBuff,
+  enableCalculatorBuff,
+  resolveBuffSelection,
+  type BuffCardTier,
+  type CalculatorBuff,
+  type CalculatorBuffCard,
+} from '../domain/calculator/buffs';
+import {
+  calculatorFactPreset,
+  calculatorFactValue,
+  hpMatches,
+  setCalculatorFact,
+  withCurrentConditions,
+  type CalculatorFactField,
+  type CalculatorFactSetting,
+} from '../domain/calculator/conditions';
+import {
+  buffOriginTone,
+  buffScopeInfo,
+  buffValueTone,
+} from '../domain/calculator/tones';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import GameIcon from './GameIcon.vue';
 import LibraryToolbar from './LibraryToolbar.vue';
 import WorkbenchDialog from './WorkbenchDialog.vue';
-import { stripRichText } from '../domain/shared/rich-text';
 
-const props = defineProps<{ choices: CalculatorBuff[]; damage: DamageRequest; actorId: string; intervals: CombatConditions;
-  fields: (CalculatorFactField & { label: string })[]; hitFacts: CalculatorFactSetting[]; mainPageFactKeys: Set<string> }>();
+const props = defineProps<{
+  choices: CalculatorBuff[];
+  damage: DamageRequest;
+  actorId: string;
+  actorNames: ReadonlyMap<string, string>;
+  intervals: CombatConditions;
+  fields: (CalculatorFactField & { label: string })[];
+  hitFacts: CalculatorFactSetting[];
+  mainPageFactKeys: Set<string>;
+  realResult?: DamageResult;
+  actorPanels?: ReadonlyMap<string, AttributePanel>;
+}>();
+
 const emit = defineEmits<{
   apply: [changes: Map<string, boolean>, damage: DamageRequest];
   close: [];
 }>();
+
+const panelId = useId();
 const changes = ref(new Map<string, boolean>());
 const draft = ref<DamageRequest>(JSON.parse(JSON.stringify(props.damage)));
 const current = computed(() => withCurrentConditions(draft.value, props.intervals, props.actorId));
 const query = ref('');
-const visible = computed(() => {
-  const term = query.value.trim().toLowerCase();
-  // Use applied state so checking an item never moves it away from its inputs.
-  return props.choices.filter(item => [
-    buffDisplayName(item), item.code, item.intro, item.intro ? stripRichText(item.intro) : '',
-    item.description, item.note, item.note ? stripRichText(item.note) : '', item.source,
-  ].some(text => text?.toLowerCase().includes(term)))
-    .sort((a, b) => Number(b.checked) - Number(a.checked) || Number(!!b.relevant) - Number(!!a.relevant));
-});
-const enumLabels: Record<string, string> = { none: '无', left: '左手', right: '右手', 'stellar-conduct': '星超导', 'stellar-swirl': '星扩散',
-  burning: '燃烧', burgeon: '烈绽放', other: '其他',
-  'world-or-room': '大世界或普通室内', domain: '秘境', 'trounce-domain': '征讨领域', 'spiral-abyss': '深境螺旋', 'other-scene': '其他场景',
-  'other-movement': '其他移动状态', gliding: '滑翔', 'underwater-sprint': '水下冲刺' };
-const factMaximums: Record<string, number> = { 'vesna.disciplineStacks': 6, 'world.timeMinutes': 1439 };
+const term = computed(() => query.value.trim().toLowerCase());
+const selectedGroups = ref<string[]>([]);
+const browsing = ref(new Map<string, boolean>());
+const searching = ref(new Map<string, boolean>());
+const filteredExpanded = ref(new Map<string, boolean>());
+watch(term, () => searching.value.clear());
+
+const initialCheckedIds = new Set(props.choices.filter(item => item.checked).map(item => item.id));
+
+const enumLabels: Record<string, string> = {
+  none: '无',
+  left: '左手',
+  right: '右手',
+  'stellar-conduct': '星超导',
+  'stellar-swirl': '星扩散',
+  burning: '燃烧',
+  burgeon: '烈绽放',
+  other: '其他',
+  'world-or-room': '大世界或普通室内',
+  domain: '秘境',
+  'trounce-domain': '征讨领域',
+  'spiral-abyss': '深境螺旋',
+  'other-scene': '其他场景',
+  'other-movement': '其他移动状态',
+  gliding: '滑翔',
+  'underwater-sprint': '水下冲刺',
+};
+
+const factMaximums: Record<string, number> = {
+  'vesna.disciplineStacks': 6,
+  'world.timeMinutes': 1439,
+};
+
 type Field = typeof props.fields[number];
-const fieldId = (field: { key: string; subject?: FactSubject }) => JSON.stringify([field.subject, field.key]);
 const isMainPageField = (field: Field) => Boolean(props.mainPageFactKeys.has(field.key)
   && (field.subject?.kind === 'event' || (field.subject?.kind === 'actor' && field.subject.id === props.actorId)));
-const cardFields = computed(() => {
-  const assigned = new Set<string>();
-  const groups = new Map<string, Field[]>();
-  const eligible = props.fields.filter(field => !isMainPageField(field));
-  for (const item of props.choices) {
-    const keys = new Set(item.fields.map(fieldId));
-    groups.set(item.id, eligible.filter(field => keys.has(fieldId(field))));
-    for (const key of keys) assigned.add(key);
+const eligibleFields = computed(() => props.fields.filter(field => !isMainPageField(field)));
+
+// Freeze card ordering at picker open so toggling checkboxes never moves cards under the user's cursor.
+const initialOrder = (() => {
+  const initialGroups = buildCalculatorBuffCards({
+    choices: props.choices,
+    current: current.value,
+    changes: new Map(),
+    fields: eligibleFields.value,
+    hitOwnerId: props.actorId,
+    actorNames: props.actorNames,
+    realResult: props.realResult,
+    actorPanels: props.actorPanels,
+  });
+  const map = new Map<string, number>();
+  let index = 0;
+  for (const group of initialGroups) {
+    for (const card of group.cards) {
+      map.set(card.key, index++);
+    }
   }
-  groups.set('', eligible.filter(field => !assigned.has(fieldId(field))));
-  return groups;
+  return map;
+})();
+
+const allGroups = computed(() => buildCalculatorBuffCards({
+  choices: props.choices,
+  current: current.value,
+  changes: changes.value,
+  fields: eligibleFields.value,
+  hitOwnerId: props.actorId,
+  actorNames: props.actorNames,
+  initialOrder,
+  realResult: props.realResult,
+  actorPanels: props.actorPanels,
+}));
+
+const shortcuts = computed(() => allGroups.value.map(group => ({
+  id: group.id,
+  label: group.label,
+  count: group.cards.length,
+})));
+
+const visibleGroups = computed(() => {
+  const activeFilter = selectedGroups.value.length > 0;
+  return allGroups.value
+    .filter(group => !activeFilter || selectedGroups.value.includes(group.id))
+    .map(group => {
+      const cards = term.value
+        ? group.cards.filter(card => card.searchText.includes(term.value))
+        : group.cards;
+      const expanded = activeFilter
+        ? (filteredExpanded.value.get(group.id) ?? true)
+        : term.value
+          ? (searching.value.get(group.id) ?? true)
+          : (browsing.value.get(group.id) ?? group.defaultExpanded);
+      return { ...group, cards, expanded };
+    })
+    .filter(group => group.cards.length > 0);
 });
-const cards = computed(() => [
-  ...visible.value.map(item => ({ id: item.id, item, fields: cardFields.value.get(item.id) ?? [] })),
-  ...(!query.value.trim() && cardFields.value.get('')?.length ? [{ id: '', item: undefined, fields: cardFields.value.get('')! }] : []),
-]);
-function fieldValue(field: Field) {
-  const local = calculatorFactValue(current.value, field.key, props.actorId, field.subject);
-  const owner = field.subject?.kind === 'actor' ? field.subject.id : undefined;
-  const derived = owner && props.choices.find(choice => choice.ownerId === owner && choice.derivedFacts?.[field.key])?.derivedFacts?.[field.key]?.value;
-  const value = local ?? field.inherited?.value ?? (derived ? derived.value : calculatorFactPreset(field, props.actorId).value);
-  return field.key === 'hpRatio' ? Number(value) * 100 : value;
+
+const activeCount = computed(() =>
+  allGroups.value.reduce((total, group) => total + group.cards.filter(card => card.checked).length, 0),
+);
+
+function selectAllGroups() {
+  selectedGroups.value = [];
 }
-function setField(field: Field, event: Event) {
+
+function toggleShortcut(id: string) {
+  if (selectedGroups.value.includes(id)) {
+    selectedGroups.value = selectedGroups.value.filter(group => group !== id);
+    return;
+  }
+  selectedGroups.value = [...selectedGroups.value, id];
+  filteredExpanded.value.set(id, true);
+}
+
+function toggleGroup(id: string, expanded: boolean) {
+  (selectedGroups.value.length ? filteredExpanded.value : term.value ? searching.value : browsing.value).set(id, !expanded);
+}
+
+function fieldId(field: { key: string; subject?: FactSubject }) {
+  return JSON.stringify([field.subject, field.key]);
+}
+
+function fieldValue(field: Field) {
+  const preset = calculatorFactPreset(field, props.actorId).value;
+  const val = buffFieldDraftValue(field, current.value, props.choices, props.actorId, preset);
+  if (val == null || val === '') return field.key === 'hpRatio' ? Number(preset) * 100 : preset;
+  return val;
+}
+
+function setField(card: CalculatorBuffCard, field: Field, event: Event) {
   const raw = (event.target as HTMLInputElement).value;
   const type = field.type;
   const value: Value = raw === '' ? calculatorFactPreset(field, props.actorId)
     : type.kind === 'quantity' ? { ...type, value: Number(raw) / (field.key === 'hpRatio' ? 100 : 1) }
-    : type.kind === 'boolean' ? { kind: 'boolean', value: raw === 'true' } : { kind: 'enum', value: raw };
+    : type.kind === 'boolean' ? { kind: 'boolean', value: raw === 'true' }
+    : { kind: 'enum', value: raw };
   setCalculatorFact(draft.value, { ...field, value }, props.actorId);
   if (raw === '') (event.target as HTMLInputElement).value = String(fieldValue(field));
+
   for (const choice of props.choices) {
     if (!choice.fields.some(entry => fieldId(entry) === fieldId(field))) continue;
     const met = buffConditionsMet(choice, current.value);
@@ -78,77 +202,391 @@ function setField(field: Field, event: Event) {
     } else if (!met && changes.value.get(choice.id) === true) {
       changes.value.delete(choice.id);
     } else if (met && !choice.explicit && !choice.triggerSkill && !choice.confirmTrigger && !choice.disabled && !choice.checked && !changes.value.has(choice.id)) {
-      changes.value.set(choice.id, true);
+      if (card.items.some(item => item.id === choice.id)) changes.value.set(choice.id, true);
     }
   }
 }
-function toggle(item: CalculatorBuff, value: boolean) {
-  if (value) {
-    enableCalculatorBuff(item, draft.value, props.intervals, props.actorId);
-  } else if (item.toggleFact) {
-    const targetSubject = item.toggleSubject ?? { kind: 'actor', id: item.ownerId };
-    const blockedByHit = props.hitFacts.some(setting => setting.key === item.toggleFact
-      && JSON.stringify(setting.subject ?? { kind: 'actor', id: props.actorId }) === JSON.stringify(targetSubject));
-    if (!blockedByHit) {
-      setCalculatorFact(draft.value, { key: item.toggleFact, subject: item.toggleSubject, value: { kind: 'boolean', value: false } }, item.ownerId);
+
+function selectTier(card: CalculatorBuffCard, tier: BuffCardTier) {
+  const excludedIds = new Set(card.items.map(item => item.id));
+  for (const inactive of tier.inactiveItems) {
+    changes.value.set(inactive.id, false);
+  }
+  for (const setting of tier.facts) {
+    setCalculatorFact(draft.value, setting, card.primary.ownerId);
+  }
+  for (const active of tier.activeItems) {
+    enableCalculatorBuff(active, draft.value, props.intervals, props.actorId);
+    changes.value.set(active.id, true);
+  }
+  for (const inactive of tier.inactiveItems) {
+    if (!tier.facts.some(fact => fact.key === inactive.toggleFact)) {
+      disableCalculatorBuff(inactive, draft.value, props.intervals, props.actorId, props.choices, changes.value, initialCheckedIds, props.hitFacts, excludedIds);
     }
   }
-  changes.value.set(item.id, value);
 }
-function checked(item: CalculatorBuff) {
-  return calculatorBuffChecked(item, current.value, changes.value.get(item.id));
+
+function toggleCard(card: CalculatorBuffCard, checked: boolean) {
+  if (checked) {
+    if (card.tiers?.length) {
+      const targetTier = card.tiers.find(t => t.id === card.defaultTierId) ?? card.tiers[0];
+      selectTier(card, targetTier);
+      return;
+    }
+    enableCalculatorBuff(card.primary, draft.value, props.intervals, props.actorId);
+    changes.value.set(card.primary.id, true);
+    return;
+  }
+
+  const excludedIds = new Set(card.items.map(item => item.id));
+  for (const item of card.items) {
+    changes.value.set(item.id, false);
+  }
+  for (const item of card.items) {
+    disableCalculatorBuff(item, draft.value, props.intervals, props.actorId, props.choices, changes.value, initialCheckedIds, props.hitFacts, excludedIds);
+  }
 }
+
+function cardScope(card: CalculatorBuffCard) {
+  return buffScopeInfo(card.recipientScope);
+}
+
+function cardNoteWithHints(card: CalculatorBuffCard): string | undefined {
+  const parts: string[] = [];
+  if (card.note) parts.push(card.note);
+  const hp = card.primary.hp;
+  if (hp && !hpMatches(hp, calculatorFactValue(current.value, 'hpRatio', card.primary.ownerId)) && !card.checked) {
+    parts.push(`勾选自动设为 ${Math.round(hp.preset * 100)}% 生命`);
+  }
+  return parts.length ? parts.join('，') : undefined;
+}
+
+function checkboxLabel(card: CalculatorBuffCard): string {
+  return [card.source, card.title, card.valueText].filter(Boolean).join(' / ');
+}
+
 function apply() {
   const selected = resolveBuffSelection(props.choices, draft.value, props.intervals, props.actorId, changes.value);
   emit('apply', selected, draft.value);
 }
 </script>
+
 <template>
   <WorkbenchDialog title="选择增益" center-title sticky-footer @close="emit('close')">
     <div class="buff-picker">
-      <LibraryToolbar v-model="query" search-only label="搜索增益" placeholder="搜索增益名称、别名或来源…" />
-      <div v-if="cards.length" class="buff-options">
-        <div v-for="{ id, item, fields: inputs } in cards" :key="id" class="buff-entry" data-card-action="select" :class="{ chosen: item && checked(item) }">
-          <label v-if="item" class="card-action-trigger">
-            <CalculatorChoiceCard :name="item.name" :alias="item.alias" :code="item.code" :source="item.source"
-              :note="[item.intro, item.note].filter(Boolean).join(' ')" :value="item.description">
-              <template #icon><GameIcon :kind="item.icon.kind" :id="item.icon.id" :monochrome="item.icon.kind === 'constellations'" :size="42"><template #fallback><GameIcon kind="stats" id="elementalMastery" :size="32" /></template></GameIcon></template>
-              <template v-if="item.stacks && !checked(item)">{{ item.intro || item.note ? ' ' : '' }}<small>勾选取满层 {{ item.stacks.max }}</small></template>
-              <template v-if="item.hp">{{ item.intro || item.note || (item.stacks && !checked(item)) ? ' ' : '' }}<small>生命比例 {{ { gt:'>', gte:'≥', lt:'<', lte:'≤', eq:'=' }[item.hp.relation] }} {{ item.hp.threshold * 100 }}%<template v-if="!hpMatches(item.hp, calculatorFactValue(current, 'hpRatio', item.ownerId))">，勾选取 {{ item.hp.preset * 100 }}%</template></small></template>
-            </CalculatorChoiceCard>
-            <input type="checkbox" :aria-label="[item.source, buffDisplayName(item), item.description, item.note ? stripRichText(item.note) : undefined].filter(Boolean).join(' / ')" :checked="checked(item)"
-              @change="toggle(item,($event.target as HTMLInputElement).checked)">
-          </label>
-          <h3 v-else>本击条件</h3>
-          <div v-if="inputs.length" class="buff-fields">
-            <label v-for="field in inputs" :key="fieldId(field)">{{ field.label }}
-              <select v-if="field.type.kind !== 'quantity'" :value="String(fieldValue(field))" @change="setField(field, $event)">
-                <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
-                <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ enumLabels[value] ?? value }}</option></template>
-              </select>
-              <input v-else type="number" min="0" :max="field.key === 'hpRatio' ? 100 : item?.stacks?.key === field.key ? item.stacks.max : factMaximums[field.key]"
-                :step="field.type.unit === 'count' ? 1 : 'any'" :value="fieldValue(field)" @input="($event.target as HTMLInputElement).value && setField(field, $event)" @change="setField(field, $event)">
+      <LibraryToolbar v-model="query" search-only label="搜索增益" placeholder="搜索增益名称、别名、来源或效果…" />
+      <div v-if="shortcuts.length" class="buff-shortcuts" role="group" aria-label="快捷定位增益来源">
+        <button type="button" :aria-pressed="!selectedGroups.length" @click="selectAllGroups">全部</button>
+        <button v-for="item in shortcuts" :key="item.id" type="button" :data-group="item.id" :aria-pressed="selectedGroups.includes(item.id)" @click="toggleShortcut(item.id)">
+          {{ item.label }} <span class="shortcut-count">{{ item.count }}</span>
+        </button>
+      </div>
+      <section v-for="group in visibleGroups" :key="group.id" :aria-label="group.label" class="buff-group">
+        <h3>
+          <button class="group-toggle" type="button" :aria-expanded="group.expanded" :aria-controls="panelId + '-' + group.id"
+            @click="toggleGroup(group.id, group.expanded)">
+            <span class="chevron" aria-hidden="true"></span>
+            {{ group.label }} <span class="count">{{ group.cards.length }}</span>
+          </button>
+        </h3>
+        <div v-show="group.expanded" :id="panelId + '-' + group.id" class="buff-options">
+          <div v-for="card in group.cards" :key="card.key" class="buff-entry" data-card-action="select" :class="{ chosen: card.checked, muted: !card.relevant }">
+            <label class="card-action-trigger">
+              <CalculatorChoiceCard
+                :name="card.primary.name"
+                :alias="card.primary.alias"
+                :code="card.primary.code"
+                :origin-tag="card.originTag"
+                :origin-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
+                :portrait-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
+                :source="card.source"
+                :scope-tag="cardScope(card)?.label"
+                :scope-tone="cardScope(card)?.tone"
+                :meta-tag="card.timingTag"
+                :note="cardNoteWithHints(card)"
+                :note-tone="card.relevant ? buffValueTone(card.primary, true) : 'neutral'"
+                :value="card.valueText"
+                :value-tone="buffValueTone(card.primary, card.relevant)"
+                :muted="!card.relevant"
+              >
+                <template #icon>
+                  <GameIcon
+                    :kind="card.primary.icon.kind"
+                    :id="card.primary.icon.id"
+                    :monochrome="card.primary.icon.kind === 'constellations' || card.primary.icon.kind === 'buffs'"
+                    :size="card.primary.icon.kind === 'elements' ? 28 : 38"
+                  >
+                    <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
+                  </GameIcon>
+                </template>
+              </CalculatorChoiceCard>
+              <input
+                type="checkbox"
+                class="buff-check-input"
+                :aria-label="checkboxLabel(card)"
+                :checked="card.checked"
+                @change="toggleCard(card, ($event.target as HTMLInputElement).checked)"
+              >
             </label>
+            <div v-if="card.checked && (card.tiers?.length || card.fields.length || card.autoReadouts?.length)" class="buff-controls">
+              <div v-if="card.tiers?.length" class="buff-tiers" role="group" aria-label="生效档位">
+                <button
+                  v-for="tier in card.tiers"
+                  :key="tier.id"
+                  type="button"
+                  class="buff-tier-btn"
+                  :aria-pressed="card.activeTierId === tier.id"
+                  @click="selectTier(card, tier)"
+                >{{ tier.label }}</button>
+              </div>
+              <div v-if="card.autoReadouts?.length" class="buff-auto-readouts">
+                <div v-for="item in card.autoReadouts" :key="item.label" class="buff-auto-readout">
+                  <span class="auto-label">{{ item.label }}</span>
+                  <strong class="auto-val">{{ item.value }}</strong>
+                  <span class="auto-tag">自动读取</span>
+                </div>
+              </div>
+              <div v-if="card.fields.length" class="buff-fields">
+                <label v-for="field in card.fields" :key="fieldId(field)">
+                  <span>{{ field.displayLabel }}</span>
+                  <select v-if="field.type.kind !== 'quantity'" :value="String(fieldValue(field))" @change="setField(card, field, $event)">
+                    <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
+                    <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ enumLabels[value] ?? value }}</option></template>
+                  </select>
+                  <input
+                    v-else
+                    type="number"
+                    min="0"
+                    :max="field.key === 'hpRatio' ? 100 : card.primary.stacks?.key === field.key ? card.primary.stacks.max : factMaximums[field.key]"
+                    :step="field.type.unit === 'count' ? 1 : 'any'"
+                    :value="fieldValue(field)"
+                    @input="($event.target as HTMLInputElement).value && setField(card, field, $event)"
+                    @change="setField(card, field, $event)"
+                  >
+                </label>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
+      <div v-if="!visibleGroups.length" class="empty-state">
+        <p class="empty">{{ query ? '没有匹配的增益' : '当前配装与伤害没有可选增益' }}</p>
+        <button v-if="selectedGroups.length" type="button" class="ui-action soft" data-size="md" @click="selectAllGroups">查看全部增益</button>
       </div>
-      <p v-else>{{ query ? '没有匹配的增益' : '当前配装与伤害没有可选增益' }}</p>
-
     </div>
-    <template #footer><div class="buff-actions"><button type="button" class="ui-action" data-accent="anemo" @click="apply">应用增益</button></div></template>
+    <template #footer>
+      <div class="buff-actions">
+        <span class="buff-footer-count">已启用 {{ activeCount }} 项</span>
+        <button type="button" class="ui-action" data-accent="anemo" @click="apply">应用增益</button>
+      </div>
+    </template>
   </WorkbenchDialog>
 </template>
+
 <style scoped>
-.buff-picker { display:grid; gap:16px; }
-.buff-options { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr)); align-items:stretch; gap:12px; }
-.buff-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:10px; border-top:1px solid var(--line); padding:10px 12px 12px; }
-.buff-fields label { display:grid; align-content:start; gap:4px; }
-.buff-fields :is(input, select) { width:100%; min-width:0; }
-.buff-entry { display:flex; flex-direction:column; min-width:0; height:100%; font-size:16px; background:var(--surface-raised); }
-.buff-entry.chosen { background:var(--element-hydro-light); }
-.buff-entry .card-action-trigger { flex:1 0 auto; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; gap:10px; padding:12px; cursor:pointer; line-height:1.45; overflow-wrap:anywhere; }
-.buff-entry small { display:inline; font-size:var(--font-body); color:var(--muted); line-height:1.35; font-weight:400; }
-.buff-entry input[type=checkbox] { align-self:start; width:18px; height:18px; min-height:0; accent-color:var(--element-hydro-deep); }
-.buff-fields label { min-width:0; }
-h3 { margin:12px; font-size:var(--font-control); }.buff-actions { display:flex; justify-content:flex-end; }
+.buff-picker { display: grid; gap: 10px; }
+.buff-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.buff-shortcuts button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: var(--font-control);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.buff-shortcuts button[aria-pressed=true] {
+  color: var(--element-anemo-deep);
+  background: var(--element-anemo-light);
+  border-color: var(--element-anemo-primary);
+}
+.shortcut-count { font-size: var(--font-body); font-weight: 600; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.buff-group h3 { margin: 0; }
+.group-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 4px;
+  min-height: 42px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 650;
+  text-align: left;
+}
+.chevron {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  margin: 0 4px;
+}
+[aria-expanded=true] .chevron { transform: rotate(45deg); }
+.count { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.buff-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  align-items: stretch;
+  gap: 12px;
+  padding: 4px 0 10px;
+}
+.buff-entry {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  background: var(--surface-raised);
+}
+.buff-entry.muted {
+  background: color-mix(in srgb, var(--neutral-canvas) 62%, var(--surface-raised));
+}
+.buff-entry.chosen {
+  --card-rest-edge: var(--element-hydro-primary);
+}
+.buff-entry .card-action-trigger {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  cursor: pointer;
+}
+.buff-check-input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.buff-check-input:checked {
+  border-color: var(--element-hydro-deep);
+  background: var(--element-hydro-deep);
+}
+.buff-check-input:checked::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg) translate(-1px, -1px);
+}
+.buff-controls {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
+  border-radius: 0 0 9px 9px;
+}
+.buff-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.buff-tier-btn {
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: var(--font-body);
+  font-weight: 700;
+}
+.buff-tier-btn[aria-pressed=true] {
+  background: var(--element-hydro-deep);
+  border-color: var(--element-hydro-deep);
+  color: #fff;
+}
+.buff-auto-readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.buff-auto-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-height-md);
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-radius: var(--control-radius);
+  background: var(--neutral-canvas);
+  font-size: var(--font-body);
+  line-height: 1.3;
+}
+.buff-auto-readout .auto-label {
+  color: var(--muted);
+}
+.buff-auto-readout .auto-val {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.buff-auto-readout .auto-tag {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-raised);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 75%, transparent);
+  font-size: var(--font-body);
+  font-weight: 600;
+}
+.buff-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 8px;
+}
+.buff-fields label {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--font-body);
+  color: var(--ink);
+}
+.buff-fields :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
+  font-size: var(--font-body);
+}
+.empty-state { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.empty { color: var(--muted); }
+.buff-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.buff-footer-count {
+  font-size: var(--font-body);
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 </style>

@@ -1,0 +1,582 @@
+import type { AttributePanel, DamageRequest, DamageResult, FactSubject } from '@leyline/schema';
+import { calculatorFactValue, type CalculatorFactField, type CalculatorFactSetting } from '../conditions';
+import { stripRichText } from '../../shared/rich-text';
+import { calculatorBuffChecked } from './controls';
+import { buffDisplayName, buffStatLabel } from './labels';
+import type { BuffAutoScale, CalculatorBuff } from './types';
+
+export interface BuffCardTier {
+  id: string;
+  label: string;
+  summary: string;
+  activeItems: CalculatorBuff[];
+  inactiveItems: CalculatorBuff[];
+  facts: CalculatorFactSetting[];
+}
+
+export interface CalculatorBuffCard {
+  key: string;
+  primary: CalculatorBuff;
+  items: CalculatorBuff[];
+  relevant: boolean;
+  checked: boolean;
+  disabled: boolean;
+  title: string;
+  source: string;
+  originTag?: string;
+  recipientScope: 'owner' | 'team' | 'target';
+  note?: string;
+  timingTag?: string;
+  valueText: string;
+  tiers?: BuffCardTier[];
+  activeTierId?: string;
+  defaultTierId?: string;
+  autoReadouts?: { label: string; value: string }[];
+  fields: (CalculatorFactField & { label: string; displayLabel: string })[];
+  searchText: string;
+}
+
+export interface CalculatorBuffGroup {
+  id: string;
+  label: string;
+  defaultExpanded: boolean;
+  cards: CalculatorBuffCard[];
+}
+
+export type BuffFieldWithLabel = CalculatorFactField & { label: string };
+
+const subjectKey = (subject: FactSubject | undefined, ownerId: string) =>
+  JSON.stringify(subject ?? { kind: 'actor', id: ownerId });
+
+const fieldId = (field: { key: string; subject?: FactSubject }) =>
+  JSON.stringify([field.subject, field.key]);
+
+const fmtAutoNum = (value: number, maximumFractionDigits = 2) =>
+  value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits });
+
+const autoReadoutLabels: Record<BuffAutoScale['statKey'], string> = {
+  whiteAttack: '基础攻击力',
+  whiteHp: '基础生命值',
+  whiteDefense: '基础防御力',
+  attack: '当前攻击力',
+  hp: '当前生命值',
+  defense: '当前防御力',
+  elementalMastery: '当前元素精通',
+  energyRecharge: '当前充能效率',
+};
+
+function readPanelStat(panel: AttributePanel | undefined, statKey: BuffAutoScale['statKey']): number | undefined {
+  if (!panel) return undefined;
+  const raw = statKey === 'whiteAttack' ? panel.baseStats?.attack
+    : statKey === 'whiteHp' ? panel.baseStats?.hp
+    : statKey === 'whiteDefense' ? panel.baseStats?.defense
+    : panel.stats[statKey];
+  return typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined;
+}
+
+function formatAutoReadoutValue(statKey: BuffAutoScale['statKey'], value: number): string {
+  if (statKey === 'energyRecharge') return `${fmtAutoNum(value * 100, 1)}%`;
+  return fmtAutoNum(value, value >= 100 ? 0 : 1);
+}
+
+function conditionalMatches(
+  cond: NonNullable<BuffAutoScale['conditionalRate']>,
+  current: DamageRequest | undefined,
+  ownerId: string,
+): boolean {
+  if (!current) return false;
+  const val = calculatorFactValue(current, cond.factKey, ownerId);
+  if (typeof val !== 'number') return false;
+  if (cond.relation === 'lt') return val < cond.threshold;
+  if (cond.relation === 'lte') return val <= cond.threshold;
+  if (cond.relation === 'gt') return val > cond.threshold;
+  if (cond.relation === 'gte') return val >= cond.threshold;
+  return val === cond.threshold;
+}
+
+function computeAutoScaleValue(
+  autoScale: BuffAutoScale,
+  statValue: number,
+  current?: DamageRequest,
+  ownerId = '',
+): number {
+  if (autoScale.kind === 'product') {
+    const extra = autoScale.conditionalRate && conditionalMatches(autoScale.conditionalRate, current, ownerId)
+      ? autoScale.conditionalRate.extraRate
+      : 0;
+    return statValue * (autoScale.rate + extra);
+  }
+  const delta = Math.max(0, statValue - (autoScale.threshold ?? 0));
+  const raw = (autoScale.offset ?? 0) + (delta / (autoScale.per ?? 1)) * autoScale.rate;
+  if (autoScale.cap === undefined) return raw;
+  return autoScale.rate >= 0 ? Math.min(raw, autoScale.cap) : Math.max(raw, autoScale.cap);
+}
+
+function formatAutoEffectSegment(
+  target: string,
+  value: number,
+  isMultiplier: boolean,
+  isPercent: boolean,
+  cap?: number,
+): string {
+  const cleanTarget = target.replace(/^attribute\./, '');
+  const statLabel = buffStatLabel(cleanTarget);
+  if (isMultiplier) {
+    const capTag = cap !== undefined
+      ? (Math.abs(value - cap) < 1e-6 ? '（已达上限）' : `（上限 ×${fmtAutoNum(cap, 3)}）`)
+      : '';
+    return `${statLabel} ×${fmtAutoNum(value, 3)}${capTag}`;
+  }
+  const sign = value >= 0 ? '+' : '-';
+  if (isPercent) {
+    const capTag = cap !== undefined
+      ? (Math.abs(value - cap) < 1e-6 ? '（已达上限）' : `（上限 ${fmtAutoNum(Math.abs(cap) * 100, 2)}%）`)
+      : '';
+    return `${statLabel} ${sign}${fmtAutoNum(Math.abs(value) * 100, 2)}%${capTag}`;
+  }
+  const capTag = cap !== undefined
+    ? (Math.abs(value - cap) < 1e-6 ? '（已达上限）' : `（上限 ${fmtAutoNum(Math.abs(cap), 1)}）`)
+    : '';
+  return `${statLabel} ${sign}${fmtAutoNum(Math.abs(value), 1)}${capTag}`;
+}
+
+function resolveAutoValue(
+  item: CalculatorBuff,
+  realResult?: DamageResult,
+  ownerPanel?: AttributePanel,
+  current?: DamageRequest,
+): { valueText?: string; readouts: { label: string; value: string }[] } {
+  const parts = item.effectParts ?? [];
+  const autoParts = parts.filter(part => Boolean(part.autoScale));
+  if (!autoParts.length) return { readouts: [] };
+
+  const readouts: { label: string; value: string }[] = [];
+  const seenLabels = new Set<string>();
+  for (const part of autoParts) {
+    const auto = part.autoScale!;
+    const statValue = readPanelStat(ownerPanel, auto.statKey);
+    if (statValue === undefined) continue;
+    const readoutLabel = autoReadoutLabels[auto.statKey];
+    if (seenLabels.has(readoutLabel)) continue;
+    seenLabels.add(readoutLabel);
+    readouts.push({ label: readoutLabel, value: formatAutoReadoutValue(auto.statKey, statValue) });
+  }
+
+  const liveByTarget = new Map<string, { value: number; unit?: string }>();
+  if (realResult?.panel.effectValues?.length) {
+    for (const entry of realResult.panel.effectValues) {
+      if (entry.instanceId !== item.id || entry.value == null) continue;
+      const modTarget = item.modifiers.find(m => m.id === entry.modifierId)?.target;
+      if (!modTarget) continue;
+      const autoMeta = parts.find(p => p.target === modTarget && p.autoScale)?.autoScale;
+      const existing = liveByTarget.get(modTarget);
+      if (existing) {
+        existing.value = autoMeta?.isMultiplier ? existing.value * entry.value : existing.value + entry.value;
+      } else {
+        liveByTarget.set(modTarget, { value: entry.value, unit: entry.unit });
+      }
+    }
+  }
+
+  const partsByTarget = new Map<string, typeof parts>();
+  for (const part of parts) {
+    const list = partsByTarget.get(part.target) ?? [];
+    list.push(part);
+    partsByTarget.set(part.target, list);
+  }
+
+  const segments: string[] = [];
+  for (const [target, targetParts] of partsByTarget) {
+    const firstAuto = targetParts.find(p => p.autoScale)?.autoScale;
+    if (!firstAuto) {
+      for (const p of targetParts) {
+        if (!segments.includes(p.text)) segments.push(p.text);
+      }
+      continue;
+    }
+
+    const hasConditional = targetParts.some(p => Boolean(p.autoScale?.conditionalRate));
+    const live = liveByTarget.get(target);
+    let computed: number | undefined = hasConditional ? undefined : live?.value;
+    if (computed === undefined) {
+      let sum = 0;
+      let any = false;
+      for (const p of targetParts) {
+        if (!p.autoScale) continue;
+        const statValue = readPanelStat(ownerPanel, p.autoScale.statKey);
+        if (statValue === undefined) continue;
+        sum += computeAutoScaleValue(p.autoScale, statValue, current, item.ownerId);
+        any = true;
+      }
+      if (any) computed = sum;
+    }
+    if (computed === undefined) computed = live?.value;
+
+    if (computed === undefined) {
+      for (const p of targetParts) {
+        if (!segments.includes(p.text)) segments.push(p.text);
+      }
+      continue;
+    }
+
+    const isPercent = !firstAuto.isMultiplier && (live?.unit ? live.unit === 'scalar' : firstAuto.outputUnit === 'scalar');
+    segments.push(formatAutoEffectSegment(target, computed, firstAuto.isMultiplier, isPercent, firstAuto.cap));
+  }
+
+  return { valueText: segments.join('；'), readouts };
+}
+
+function compactTierValue(description: string): string {
+  const idx = description.search(/\s[+\-×]/);
+  return idx >= 0 ? description.slice(idx + 1).trim() : description;
+}
+
+function cleanCardFieldLabel(field: BuffFieldWithLabel, cardOwnerId: string, cardOwnerName: string): string {
+  let text = field.label.replace(/\s*·\s*/g, ' ').trim();
+  const prefixes = [cardOwnerName + ' ', '本击 ', '队伍 '];
+  for (const prefix of prefixes) {
+    if (text.startsWith(prefix)) {
+      text = text.slice(prefix.length).trim();
+      break;
+    }
+  }
+  if (field.subject?.kind === 'actor' && field.subject.id === cardOwnerId && text.startsWith(cardOwnerName)) {
+    const rest = text.slice(cardOwnerName.length).trim();
+    if (rest.length >= 2) text = rest;
+  }
+  return text || field.label;
+}
+
+function isFieldControlledByToggle(item: CalculatorBuff, field: CalculatorFactField): boolean {
+  const fSubj = subjectKey(field.subject, item.ownerId);
+  if (item.toggleFact && item.toggleFact === field.key && subjectKey(item.toggleSubject, item.ownerId) === fSubj) {
+    return true;
+  }
+  if (field.type.kind === 'boolean') {
+    if (['onField', 'shielded'].includes(field.key) && item.requirements.some(r => r.key === field.key && subjectKey(r.subject, item.ownerId) === fSubj)) {
+      return true;
+    }
+    if (item.requirements.some(r => r.value.kind === 'boolean' && r.key === field.key && subjectKey(r.subject, item.ownerId) === fSubj)) {
+      return true;
+    }
+    if (item.anyRequirements?.some(group => group.some(branch => branch.some(r =>
+      r.value.kind === 'boolean' && r.key === field.key && subjectKey(r.subject, item.ownerId) === fSubj)))) {
+      return true;
+    }
+  }
+  if (field.type.kind === 'enum') {
+    if (item.requirements.some(r => r.value.kind === 'enum' && r.key === field.key && subjectKey(r.subject, item.ownerId) === fSubj)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function detectTierCountReq(item: CalculatorBuff): CalculatorFactSetting | undefined {
+  const candidates = item.requirements.filter(req =>
+    req.value.kind === 'quantity'
+    && req.value.unit === 'count'
+    && Number(req.value.value) >= 1
+    && item.fields.some(f => f.key === req.key && subjectKey(f.subject, item.ownerId) === subjectKey(req.subject, item.ownerId)),
+  );
+  return candidates.length === 1 ? candidates[0] : undefined;
+}
+
+function makeCardSearchText(card: Omit<CalculatorBuffCard, 'searchText'>): string {
+  return [
+    card.title,
+    card.primary.name,
+    card.primary.alias,
+    card.primary.code,
+    card.source,
+    card.originTag,
+    card.note ? stripRichText(card.note) : '',
+    card.timingTag,
+    card.valueText,
+    ...(card.tiers?.flatMap(t => [t.label, t.summary]) ?? []),
+  ].filter(Boolean).join(' ').toLowerCase();
+}
+
+function timingLabel(item: CalculatorBuff): string | undefined {
+  if (!item.note) return undefined;
+  return item.note;
+}
+
+/**
+ * Group, merge tiered equipment/set effects into single cards, filter redundant boolean toggles,
+ * and partition cards into relevant source groups plus a collapsed "其他" group.
+ */
+export function buildCalculatorBuffCards(options: {
+  choices: readonly CalculatorBuff[];
+  current: DamageRequest;
+  changes: ReadonlyMap<string, boolean>;
+  fields: readonly BuffFieldWithLabel[];
+  hitOwnerId: string;
+  actorNames: ReadonlyMap<string, string>;
+  initialOrder?: ReadonlyMap<string, number>;
+  realResult?: DamageResult;
+  actorPanels?: ReadonlyMap<string, AttributePanel>;
+}): CalculatorBuffGroup[] {
+  const { choices, current, changes, fields, hitOwnerId, actorNames, initialOrder, realResult, actorPanels } = options;
+  const fieldLookup = new Map<string, BuffFieldWithLabel>(fields.map(field => [fieldId(field), field]));
+  const usedIds = new Set<string>();
+  const cards: CalculatorBuffCard[] = [];
+
+  const isChecked = (item: CalculatorBuff) => calculatorBuffChecked(item, current, changes.get(item.id));
+
+  // 1. Merge Blizzard Strayer 4pc (cryo + frozen) per owner.
+  const byOwner = new Map<string, CalculatorBuff[]>();
+  for (const item of choices) {
+    const list = byOwner.get(item.ownerId) ?? [];
+    list.push(item);
+    byOwner.set(item.ownerId, list);
+  }
+  for (const [ownerId, ownerChoices] of byOwner) {
+    const cryo = ownerChoices.find(c => c.effect.id === 'blizzardstrayer.cryo');
+    const frozen = ownerChoices.find(c => c.effect.id === 'blizzardstrayer.frozen');
+    if (!cryo || !frozen) continue;
+    usedIds.add(cryo.id);
+    usedIds.add(frozen.id);
+    const cryoOn = isChecked(cryo);
+    const frozenOn = isChecked(frozen);
+    const checked = cryoOn || frozenOn;
+    const activeTierId = frozenOn ? 'frozen' : cryoOn ? 'cryo' : undefined;
+    const tiers: BuffCardTier[] = [
+      {
+        id: 'cryo',
+        label: '冰附着 +20%',
+        summary: '暴击率 +20%',
+        activeItems: [cryo],
+        inactiveItems: [frozen],
+        facts: [
+          { key: 'aura.cryo', subject: { kind: 'target', id: 'target' }, value: { kind: 'boolean', value: true } },
+          { key: 'aura.frozen', subject: { kind: 'target', id: 'target' }, value: { kind: 'boolean', value: false } },
+        ],
+      },
+      {
+        id: 'frozen',
+        label: '冻结 +40%',
+        summary: '暴击率 +40%',
+        activeItems: [cryo, frozen],
+        inactiveItems: [],
+        facts: [
+          { key: 'aura.frozen', subject: { kind: 'target', id: 'target' }, value: { kind: 'boolean', value: true } },
+        ],
+      },
+    ];
+    const valueText = activeTierId === 'frozen' ? '暴击率 +40%' : activeTierId === 'cryo' ? '暴击率 +20%' : '暴击率 +20%（冻结 +40%）';
+    const cardBase: Omit<CalculatorBuffCard, 'searchText'> = {
+      key: `tier:${ownerId}:blizzardstrayer`,
+      primary: cryo,
+      items: [cryo, frozen],
+      relevant: Boolean(cryo.relevant || frozen.relevant),
+      checked,
+      disabled: cryo.disabled && frozen.disabled,
+      title: buffDisplayName(cryo),
+      source: cryo.source,
+      originTag: cryo.originTag ?? '4件套',
+      recipientScope: cryo.recipientScope ?? 'owner',
+      note: cryo.intro || '攻击处于<b>冰附着</b>或<b>冻结</b>状态下的敌人时生效',
+      timingTag: timingLabel(cryo),
+      valueText,
+      tiers,
+      activeTierId,
+      defaultTierId: 'frozen',
+      fields: [],
+    };
+    cards.push({ ...cardBase, searchText: makeCardSearchText(cardBase) });
+  }
+
+  // 2. Merge shared count-equality tiered buffs (e.g. Mistsplitter, Polar Star, The Widsith, Nahida C4).
+  const tierGroups = new Map<string, { item: CalculatorBuff; req: CalculatorFactSetting; count: number }[]>();
+  for (const item of choices) {
+    if (usedIds.has(item.id)) continue;
+    const req = detectTierCountReq(item);
+    if (!req) continue;
+    const groupKey = `${item.ownerId}|${item.source}|${req.key}|${subjectKey(req.subject, item.ownerId)}`;
+    const list = tierGroups.get(groupKey) ?? [];
+    list.push({ item, req, count: Number(req.value.value) });
+    tierGroups.set(groupKey, list);
+  }
+  for (const [groupKey, entries] of tierGroups) {
+    const distinctCounts = new Set(entries.map(e => e.count));
+    if (entries.length < 2 || distinctCounts.size < 2) continue;
+    entries.sort((a, b) => a.count - b.count);
+    for (const entry of entries) usedIds.add(entry.item.id);
+
+    const primary = entries[0].item;
+    const allTargets = new Set(entries.map(e => e.item.target));
+    const sameTarget = allTargets.size === 1;
+    const reqKey = entries[0].req.key;
+    const reqSubject = entries[0].req.subject;
+
+    const tiers: BuffCardTier[] = entries.map(({ item, req, count }) => {
+      const compact = compactTierValue(item.description);
+      const label = sameTarget && compact !== item.description ? `${count}层 ${compact}` : item.description;
+      return {
+        id: item.id,
+        label,
+        summary: item.description,
+        activeItems: [item],
+        inactiveItems: entries.filter(other => other.item.id !== item.id).map(other => other.item),
+        facts: [{ key: req.key, subject: req.subject ?? { kind: 'actor', id: item.ownerId }, value: req.value }],
+      };
+    });
+
+    const activeEntry = entries.find(({ item }) => isChecked(item));
+    const checked = Boolean(activeEntry);
+    const activeTierId = activeEntry?.item.id;
+    const defaultTierId = ([...entries].reverse().find(({ item }) => item.relevant) ?? entries.at(-1))!.item.id;
+    const firstTier = tiers[0];
+    const lastTier = tiers.at(-1)!;
+    const valueText = activeEntry
+      ? activeEntry.item.description
+      : sameTarget
+        ? `${firstTier.summary}（满层 ${compactTierValue(lastTier.summary)}）`
+        : tiers.map(t => t.label).join(' / ');
+
+    const excludedFieldId = JSON.stringify([reqSubject ?? { kind: 'actor', id: primary.ownerId }, reqKey]);
+    const cardFields = checked
+      ? [...new Map(entries.flatMap(e => e.item.fields).map(f => [fieldId(f), f])).values()]
+        .filter(f => !f.fromTrigger && fieldId(f) !== excludedFieldId)
+        .filter(f => entries.every(e => !isFieldControlledByToggle(e.item, f)))
+        .map(f => fieldLookup.get(fieldId(f)))
+        .filter((f): f is BuffFieldWithLabel => Boolean(f))
+        .map(f => ({ ...f, displayLabel: cleanCardFieldLabel(f, primary.ownerId, actorNames.get(primary.ownerId) ?? primary.source) }))
+      : [];
+
+    const cardBase: Omit<CalculatorBuffCard, 'searchText'> = {
+      key: `tier:${groupKey}`,
+      primary,
+      items: entries.map(e => e.item),
+      relevant: entries.some(e => e.item.relevant),
+      checked,
+      disabled: entries.every(e => e.item.disabled),
+      title: buffDisplayName(primary),
+      source: primary.source,
+      originTag: primary.originTag,
+      recipientScope: primary.recipientScope ?? 'owner',
+      note: primary.intro || primary.autoNote,
+      timingTag: timingLabel(primary),
+      valueText,
+      tiers,
+      activeTierId,
+      defaultTierId,
+      fields: cardFields,
+    };
+    cards.push({ ...cardBase, searchText: makeCardSearchText(cardBase) });
+  }
+
+  // 3. Remaining single cards.
+  for (const item of choices) {
+    if (usedIds.has(item.id)) continue;
+    const checked = isChecked(item);
+    const ownerName = actorNames.get(item.ownerId) ?? item.source;
+    const cardFields = checked
+      ? [...new Map(item.fields.map(f => [fieldId(f), f])).values()]
+        .filter(f => !f.fromTrigger && !isFieldControlledByToggle(item, f))
+        .map(f => fieldLookup.get(fieldId(f)))
+        .filter((f): f is BuffFieldWithLabel => Boolean(f))
+        .map(f => ({ ...f, displayLabel: cleanCardFieldLabel(f, item.ownerId, ownerName) }))
+      : [];
+
+    const auto = resolveAutoValue(item, realResult, actorPanels?.get(item.ownerId), current);
+    const cardBase: Omit<CalculatorBuffCard, 'searchText'> = {
+      key: item.id,
+      primary: item,
+      items: [item],
+      relevant: Boolean(item.relevant),
+      checked,
+      disabled: item.disabled,
+      title: buffDisplayName(item),
+      source: item.source,
+      originTag: item.originTag,
+      recipientScope: item.recipientScope ?? 'owner',
+      note: item.intro || item.autoNote,
+      timingTag: timingLabel(item),
+      valueText: auto.valueText ?? item.description,
+      autoReadouts: checked && auto.readouts.length ? auto.readouts : undefined,
+      fields: cardFields,
+    };
+    cards.push({ ...cardBase, searchText: makeCardSearchText(cardBase) });
+  }
+
+  // Stable order: initially checked first, then relevant, then original index.
+  cards.sort((a, b) => {
+    const aOrder = initialOrder?.get(a.key) ?? (a.primary.checked ? 0 : 1);
+    const bOrder = initialOrder?.get(b.key) ?? (b.primary.checked ? 0 : 1);
+    return aOrder - bOrder || Number(Boolean(b.relevant)) - Number(Boolean(a.relevant));
+  });
+
+  // 4. Partition into relevant source groups + collapsed "其他" group.
+  const groups: CalculatorBuffGroup[] = [];
+  const relevantCards = cards.filter(card => card.relevant);
+  const otherCards = cards.filter(card => !card.relevant);
+
+  const hitOwnerCards = relevantCards.filter(card =>
+    card.primary.ownerId === hitOwnerId && !['resonance', 'gleam', 'scene'].includes(card.primary.category ?? ''),
+  );
+  if (hitOwnerCards.length) {
+    groups.push({
+      id: `actor:${hitOwnerId}`,
+      label: actorNames.get(hitOwnerId) ?? hitOwnerCards[0].source,
+      defaultExpanded: true,
+      cards: hitOwnerCards,
+    });
+  }
+
+  const teammateGroups = new Map<string, CalculatorBuffCard[]>();
+  for (const card of relevantCards) {
+    if (card.primary.ownerId === hitOwnerId) continue;
+    if (['resonance', 'gleam', 'scene'].includes(card.primary.category ?? '')) continue;
+    const list = teammateGroups.get(card.primary.ownerId) ?? [];
+    list.push(card);
+    teammateGroups.set(card.primary.ownerId, list);
+  }
+  for (const [ownerId, ownerCards] of teammateGroups) {
+    groups.push({
+      id: `actor:${ownerId}`,
+      label: actorNames.get(ownerId) ?? ownerCards[0].source,
+      defaultExpanded: true,
+      cards: ownerCards,
+    });
+  }
+
+  const publicCards = relevantCards.filter(card =>
+    ['resonance', 'gleam', 'scene'].includes(card.primary.category ?? ''),
+  );
+  if (publicCards.length) {
+    groups.push({
+      id: 'public',
+      label: '共鸣与场景',
+      defaultExpanded: true,
+      cards: publicCards,
+    });
+  }
+
+  if (otherCards.length) {
+    groups.push({
+      id: 'other',
+      label: '其他',
+      defaultExpanded: false,
+      cards: otherCards,
+    });
+  }
+
+  return groups;
+}
+
+/** Check whether a card's numeric/enum value is currently active in draft damage. */
+export function buffFieldDraftValue(
+  field: BuffFieldWithLabel,
+  current: DamageRequest,
+  choices: readonly CalculatorBuff[],
+  actorId: string,
+  presetValue: string | number | boolean,
+): string | number | boolean {
+  const local = calculatorFactValue(current, field.key, actorId, field.subject);
+  const owner = field.subject?.kind === 'actor' ? field.subject.id : undefined;
+  const derived = owner && choices.find(choice => choice.ownerId === owner && choice.derivedFacts?.[field.key])?.derivedFacts?.[field.key]?.value;
+  const value = local ?? field.inherited?.value ?? (derived ? derived.value : presetValue);
+  return field.key === 'hpRatio' ? Number(value) * 100 : value;
+}

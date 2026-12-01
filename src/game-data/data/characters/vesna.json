@@ -2341,10 +2341,44 @@
     },
     "buffs": {
       "vesna.discipline.ordinary.effect": {
-        "alias": "律令直伤"
+        "alias": "律令直伤",
+        "note": "每层<b>整肃</b>使灵剑直伤大权区提高<b>10%</b>，上限6层"
       },
       "vesna.discipline.stellar-swirl.effect": {
-        "alias": "律令星扩散"
+        "alias": "律令星扩散",
+        "note": "每层<b>整肃</b>使灵剑星扩散大权区提高<b>10%</b>，上限6层"
+      },
+      "vesna.cryo-anemo-attack.effect": {
+        "alias": "薇斯纳冰风加攻",
+        "note": "<b>辉映星扩散</b>下，队内每名<b>冰/风</b>角色提升薇斯纳<b>6%</b>攻击力"
+      },
+      "vesna.other-element-mastery.effect": {
+        "alias": "薇斯纳异色精通",
+        "note": "<b>辉映星扩散</b>下，队内每名<b>非冰风</b>角色提升薇斯纳<b>25</b>点元素精通"
+      },
+      "vesna.linchpin-base.effect": {
+        "alias": "薇斯纳星耀祝礼",
+        "note": "薇斯纳每100点攻击力提升队伍<b>0.7%</b>星扩散基础伤害，上限14%"
+      },
+      "vesna.c1-bonus.effect": {
+        "alias": "一命列装星扩散增伤",
+        "note": "一命，<b>巡风列装</b>模式下造成的<b>星扩散</b>反应伤害提升<b>20%</b>"
+      },
+      "vesna.c2-attack.effect": {
+        "alias": "二命满整肃加攻",
+        "note": "二命，拥有满层<b>整肃</b>时，薇斯纳攻击力提升<b>40%</b>"
+      },
+      "vesna.cryo-anemo-attack-c4.effect": {
+        "alias": "四命冰风加攻",
+        "note": "四命，<b>辉映星扩散</b>下，队内每名<b>冰/风</b>角色提升薇斯纳<b>18%</b>攻击力"
+      },
+      "vesna.other-element-mastery-c4.effect": {
+        "alias": "四命异色精通",
+        "note": "四命，<b>辉映星扩散</b>下，队内每名<b>非冰风</b>角色提升薇斯纳<b>75</b>点元素精通"
+      },
+      "vesna.c6-elevation.effect": {
+        "alias": "六命星扩散擢升",
+        "note": "六命，薇斯纳造成的<b>星扩散</b>反应伤害<b>擢升20%</b>"
       }
     }
   }

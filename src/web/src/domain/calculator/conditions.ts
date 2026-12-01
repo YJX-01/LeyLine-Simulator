@@ -468,6 +468,45 @@ export function writeCalculatorPersonalInfusion(damage: DamageRequest, actorId: 
   setCalculatorFact(damage, { key, value: { kind: 'boolean', value } }, actorId, provenance);
 }
 
+export interface CalculatorMainPageEventField extends CalculatorFactField {
+  label?: string;
+  min?: number;
+  max?: number;
+  integer?: boolean;
+}
+
+const eventFieldBounds: Record<string, { min: number; max?: number; integer?: boolean; label?: string }> = {
+  stellarAttachments: { min: 0, max: 12, integer: true, label: '极星辉域记录的附着次数' },
+};
+
+/** Collect non-boolean event-level hit fields (e.g. stellarAttachments) shown in main-page hit conditions. */
+export function calculatorMainPageEventFields(
+  selected: ReturnType<typeof findBuildHit>,
+  ownerId: string,
+  constellation = 0,
+): CalculatorMainPageEventField[] {
+  if (!selected) return [];
+  const occupied = new Set<string>(['critMode', 'reactionMode', partyInfusionFact]);
+  for (const input of selected.talent?.inputs ?? []) if (input.usage !== 'healing') occupied.add(input.id);
+  if (selected.hit.elementBy === 'absorbedElement') occupied.add('absorbedElement');
+  if (calculatorHitRadiance(selected)) occupied.add('radiance');
+  const infusion = calculatorPersonalInfusion(selected, constellation);
+  if (infusion) occupied.add(infusion.key);
+
+  const unique = new Map<string, CalculatorMainPageEventField>();
+  for (const field of calculatorHitFactFields(selected, ownerId, ownerId, constellation)) {
+    if (field.subject?.kind !== 'event' || field.type.kind === 'boolean' || occupied.has(field.key)) continue;
+    if (unique.has(field.key)) continue;
+    const bounds = eventFieldBounds[field.key];
+    unique.set(field.key, {
+      ...field,
+      ...(bounds ?? {}),
+      label: field.label ?? bounds?.label,
+    });
+  }
+  return [...unique.values()];
+}
+
 export function calculatorMainPageFactKeys(selected: ReturnType<typeof findBuildHit>, constellation = 0): Set<string> {
   const keys = new Set<string>(['critMode', 'reactionMode', partyInfusionFact]);
   for (const input of selected?.talent?.inputs ?? []) if (input.usage !== 'healing') keys.add(input.id);
@@ -475,5 +514,6 @@ export function calculatorMainPageFactKeys(selected: ReturnType<typeof findBuild
   if (calculatorHitRadiance(selected)) keys.add('radiance');
   const infusion = calculatorPersonalInfusion(selected, constellation);
   if (infusion) keys.add(infusion.key);
+  for (const field of calculatorMainPageEventFields(selected, 'owner', constellation)) keys.add(field.key);
   return keys;
 }

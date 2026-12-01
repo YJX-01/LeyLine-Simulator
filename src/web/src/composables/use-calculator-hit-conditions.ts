@@ -17,6 +17,7 @@ import { ordinaryReactions } from '@leyline/schema/hit-bindings';
 import {
   calculatorHitElement,
   calculatorHitRadiance,
+  calculatorMainPageEventFields,
   calculatorOnFieldActor,
   calculatorPartyInfusionOptions,
   calculatorPersonalInfusion,
@@ -159,6 +160,19 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
   const stellarStage = computed(() => stellarStages.find(stage => stage.element === standalone.value?.element
     && stellarSwirlCoefficients[stage.id] === standalone.value.coefficient));
 
+  const extraEventFields = computed(() => hitOwner.value
+    ? calculatorMainPageEventFields(selectedBinding.value, hitOwner.value.id, hitOwner.value.build?.constellation ?? 0)
+    : []);
+
+  const coordinatedDealerId = computed(() => {
+    if (!selectedHit.value?.coordinated || !document.value) return '';
+    return calculatorOnFieldActor(document.value.project, damage.value, Math.round(hitTime.value * 1000), document.value.recordId)?.id ?? '';
+  });
+
+  const hasCoordinatedDealer = computed(() => Boolean(
+    selectedHit.value?.coordinated && (document.value?.project.candidate.actors.length ?? 0) > 1,
+  ));
+
   const hasHitConditions = computed(() => Boolean(
     document.value && (
       selectedHit.value?.selection?.repetitions
@@ -170,6 +184,8 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
       || standalone.value?.family === 'stellar-swirl'
       || (selectedChoice.value && !standalone.value && reactionChoices.value.length > 1)
       || hitInputs.value.length > 0
+      || extraEventFields.value.length > 0
+      || hasCoordinatedDealer.value
     ),
   ));
 
@@ -208,6 +224,37 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
     if (recalculate) onCalculate();
   }
 
+  function setExtraEventField(id: string, event: Event, recalculate = true) {
+    const field = extraEventFields.value.find(candidate => candidate.key === id);
+    if (!field) return;
+    const raw = (event.target as HTMLInputElement).value;
+    if (field.type.kind === 'enum') {
+      putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { kind: 'enum', value: raw });
+      if (recalculate) onCalculate();
+      return;
+    }
+    if (field.type.kind === 'quantity') {
+      const fallback = field.min ?? 0;
+      let value = raw.trim() ? Number(raw) : fallback;
+      if (!Number.isFinite(value)) return;
+      if (field.integer) value = Math.round(value);
+      if (field.min !== undefined) value = Math.max(field.min, value);
+      if (field.max !== undefined) value = Math.min(field.max, value);
+      putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { ...field.type, value });
+      if (!raw.trim() || String(value) !== raw) (event.target as HTMLInputElement).value = String(value);
+      if (recalculate) onCalculate();
+    }
+  }
+
+  function setCoordinatedDealer(event: Event) {
+    const actorId = (event.target as HTMLSelectElement).value;
+    if (!document.value || !actorId) return;
+    for (const member of document.value.project.candidate.actors) {
+      putHitFact(damage.value.facts ??= [], { kind: 'actor', id: member.id }, 'onField', { kind: 'boolean', value: member.id === actorId });
+    }
+    onCalculate();
+  }
+
   function setHitOrdinal(event: Event) {
     const control = event.target as HTMLSelectElement;
     if (control.value) damage.value.hitOrdinal = Number(control.value);
@@ -226,11 +273,16 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
     absorbedElement,
     hitElement,
     reactionChoices,
+    extraEventFields,
+    hasCoordinatedDealer,
+    coordinatedDealerId,
     hasHitConditions,
     stellarStage,
     setReactionElement,
     setStellarStage,
     setInput,
+    setExtraEventField,
+    setCoordinatedDealer,
     setHitOrdinal,
   };
 }

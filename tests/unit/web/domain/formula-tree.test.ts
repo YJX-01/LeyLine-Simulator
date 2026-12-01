@@ -367,10 +367,11 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
         const authorityNode = findNode(oEval.tree, 'direct:authority')!;
         const baseFactorNode = findNode(oEval.tree, 'direct:base-factor')!;
         expect(baseFactorNode.value).toBeGreaterThan(1);
-        expect(baseFactorNode.children?.some(c => c.label.includes('星耀祝礼·银晓之舞'))).toBe(true);
-        expect(baseFactorNode.children?.some(c => c.label.includes('赤忱者的悲歌'))).toBe(false);
+        expect(baseFactorNode.children?.some(c => c.label.includes('奥黛塔星耀祝礼'))).toBe(true);
+        expect(baseFactorNode.children?.some(c => c.label.includes('（星耀祝礼·银晓之舞）'))).toBe(false);
+        expect(baseFactorNode.children?.some(c => c.label.includes('奥黛塔攻击转大权'))).toBe(false);
         expect(authorityNode.value).toBeGreaterThan(1);
-        const lamentCard = authorityNode.children!.find(c => c.label.includes('赤忱者的悲歌'))!;
+        const lamentCard = authorityNode.children!.find(c => c.label.includes('奥黛塔攻击转大权'))!;
         expect(lamentCard).toBeDefined();
         expect(authorityNode.value).toBeCloseTo(lamentCard.value!, 6);
         const inputCard = lamentCard.children!.find(c => c.id.endsWith(':input'));
@@ -401,7 +402,7 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
       const reactionEval = evaluateDoc(reactionDoc, 'expected');
       const reactionPrefix = `agg:single:${reactionDoc.actorId}`;
       const reactionBaseFactor = findNode(reactionEval.tree, `${reactionPrefix}:base-factor`);
-      expect(reactionBaseFactor?.children?.some(c => c.label.includes('星耀祝礼·银晓之舞'))).toBe(true);
+      expect(reactionBaseFactor?.children?.some(c => c.label.includes('奥黛塔星耀祝礼'))).toBe(true);
       expect(findNode(reactionEval.tree, `${reactionPrefix}:authority`)).toBeUndefined();
       expect(reactionEval.tree!.children!.reduce((acc, n) => acc * (n.value ?? 1), 1)).toBeCloseTo(reactionEval.real.value!, 4);
     }
@@ -558,6 +559,29 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
         expect(l1Prod).toBeCloseTo(entryNode.value!, 5);
       }
     }
+  });
+
+  it('decomposes attribute-conversion effects like Primordial Jade Cutter into drillable stat trees', async () => {
+    const kaeyaPjc = await makeBuild('kaeya', 'primordialjadecutter', { refinement: 1 });
+    const doc = createDamageCalculation(
+      kaeyaPjc,
+      { hit: characterHitRef(kaeyaPjc.character, 'kaeya.normal.param1'), crit: 'expected', reaction: 'none' },
+      defaultEnemy(),
+    );
+    const evaluated = evaluateDoc(doc, 'expected');
+    const atkNode = findNode(evaluated.tree, 'scaling:attr:0')!;
+    const flatNode = atkNode.children!.find(c => c.id === 'attack:flat')!;
+    const pjcNode = flatNode.children!.find(c => c.label === '磐岩结绿')!;
+    expect(pjcNode).toBeDefined();
+    expect(pjcNode.children?.length).toBe(2);
+    const hpBasis = pjcNode.children![0];
+    const rateNode = pjcNode.children![1];
+    expect(hpBasis.label).toBe('生命值');
+    expect(hpBasis.statKey).toBe('hp');
+    expect(hpBasis.children?.length).toBeGreaterThan(0);
+    expect(rateNode.label).toBe('转化倍率');
+    expect(rateNode.value).toBeCloseTo(0.012, 6);
+    expect((hpBasis.value ?? 0) * (rateNode.value ?? 0)).toBeCloseTo(pjcNode.value ?? 0, 5);
   });
 
   it('never inserts thousands separator commas in formatted values', () => {

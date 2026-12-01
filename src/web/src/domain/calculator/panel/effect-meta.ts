@@ -1,6 +1,6 @@
 import { grantedBuildEffects, grantedGleamEffects, grantedResonances } from '@leyline/engine';
 import type { ArtifactItem, Build, CalculationTraceNode } from '@leyline/schema';
-import { buffDisplayName, buffFactNames, buffTargetLabel } from '../buffs/labels';
+import { buffFactNames, buffShortName, buffTargetLabel } from '../buffs/labels';
 import type { CalculatorBuff } from '../buffs/types';
 import { realElementLabel, realStatLabels } from '../../shared/workbench-labels';
 
@@ -51,7 +51,8 @@ function buildEffectIndex(build: Build): Map<string, EffectMeta> {
       : grant.entity.kind === 'weapon-definition'
         ? entityName
         : characterName;
-    const name = grant.passive?.name ?? grant.constellation?.name ?? grant.talent?.name ?? source;
+    const alias = grant.entity.metadata.calculator?.buffs?.[grant.effect.buff?.id ?? id]?.alias;
+    const name = alias ?? grant.passive?.name ?? grant.constellation?.name ?? grant.talent?.name ?? source;
     map.set(id, { name, source, target });
     if (grant.effect.buff) map.set(grant.effect.buff.id, { name, source, target });
   }
@@ -90,7 +91,7 @@ export function resolveEffectMeta(
   if (byModifier) {
     const modifier = byModifier.modifiers.find(entry => entry.id === node.nodeId);
     const target = modifier?.target;
-    const name = buffDisplayName(byModifier);
+    const name = buffShortName(byModifier);
     return { name, source: byModifier.source, target };
   }
   const ownerBuild = (node.context?.actorId ? buildsByActorId?.get(node.context.actorId) : undefined) ?? build;

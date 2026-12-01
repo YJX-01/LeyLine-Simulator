@@ -2074,6 +2074,48 @@
         "alias": "四命协同星扩散",
         "note": "四命，辉映星扩散下，队伍造成星烁伤害时触发，视为<b>星扩散</b>反应伤害"
       }
+    },
+    "buffs": {
+      "odette.swanDream": {
+        "alias": "Q星烁增伤",
+        "note": "施放<b>元素爆发</b>后，提升自己的<b>星烁反应</b>伤害"
+      },
+      "odette.a1.splendor-reaction-damage": {
+        "alias": "华彩星烁增伤",
+        "note": "每层<b>华彩</b>提升<b>15%星烁反应伤害</b>，0命上限4层，1命上限6层"
+      },
+      "odette.a1.overstreamed-attack": {
+        "alias": "奥黛塔攻击转大权",
+        "note": "奥黛塔攻击力高于<b>1000</b>的部分，每100点使自身星烁伤害额外造成<b>1.5%</b>，上限30%"
+      },
+      "odette.reaction-blessing": {
+        "alias": "奥黛塔星耀祝礼",
+        "note": "奥黛塔每100点攻击力提升队伍<b>0.7%</b>星烁基础伤害，上限14%"
+      },
+      "odette.c2.mirror-shred-electro": {
+        "alias": "二命倒影雷冰减抗",
+        "note": "二命，<b>独舞倒影</b>在附近且处于<b>辉映星超导</b>时，降低目标雷与冰抗性20%"
+      },
+      "odette.c2.mirror-shred-anemo": {
+        "alias": "二命倒影风冰减抗",
+        "note": "二命，<b>独舞倒影</b>在附近且处于<b>辉映星扩散</b>时，降低目标风与冰抗性20%"
+      },
+      "odette.c2.splendor-attack": {
+        "alias": "二命华彩加攻",
+        "note": "二命，每层<b>华彩</b>获得<b>7%</b>攻击力加成"
+      },
+      "odette.c4.swan-dream-shared": {
+        "alias": "四命Q增伤共享",
+        "note": "四命，奥黛塔获得<b>雪鹄之梦</b>时，队友获得<b>50%</b>同款星烁反应增伤"
+      },
+      "odette.c6-personal-elevation": {
+        "alias": "六命自身星烁擢升",
+        "note": "六命，奥黛塔自身造成的<b>星烁反应</b>伤害额外<b>擢升20%</b>"
+      },
+      "odette.c6-splendor-elevation": {
+        "alias": "六命华彩星烁擢升",
+        "note": "六命，处于<b>华彩</b>影响下的角色造成的<b>星烁反应</b>伤害<b>擢升25%</b>"
+      }
     }
   }
 }
