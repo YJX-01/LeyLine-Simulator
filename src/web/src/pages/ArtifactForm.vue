@@ -3,7 +3,7 @@ import {computed,onMounted,ref,watch,useId} from 'vue';
 import {artifactItemSchema,artifactMaxLevel,type ArtifactItem,type Build,type StatKey} from '@leyline/schema';
 import {accountSlots,accountSlotLabels,type AccountArtifact,type LocalAccount} from '../domain/account/account';
 import {accountMainStats,accountSubstats,ratioStat,validateAccountArtifact} from '../domain/account/account-real';
-import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatArtifactStatValue,formatExactStatValue} from '../domain/account/account-presentation';
+import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatExactStatValue,formatGameStat} from '../domain/account/account-presentation';
 import {useAccountStore} from '../stores/account';
 import CatalogPicker from '../components/CatalogPicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
@@ -33,7 +33,7 @@ watch(()=>JSON.stringify(draft.value),value=>emit('dirtyChange',value!==baseline
 const available=computed(()=>accountMainStats[draft.value.slot]),counts=computed(()=>preferredUpgradeCounts(draft.value.real!));
 const histories=computed(()=>legalUpgradeHistories(draft.value.real!));
 const distributions=computed(()=>draft.value.real?reconstructArtifactDistributions(draft.value.real):[]);
-const mainTitle=computed(()=>draft.value.real?`精确值：${formatExactStatValue(draft.value.real.mainStat,artifactMainValue(draft.value,main.value))}（随强化等级自动计算）`:'随强化等级自动计算');
+const mainTitle=computed(()=>draft.value.real?`精确值 ${formatExactStatValue(draft.value.real.mainStat,artifactMainValue(draft.value,main.value))}（随等级计算）`:'随强化等级自动计算');
 function substatTitle(index:number){const sub=subSlots.value[index];return sub && draft.value.real && Number.isFinite(sub.value)?formatSubstatExactTooltip(sub.stat,sub.value,draft.value.real.rarity,distributions.value[subIndex(index)]):undefined;}
 function syncSubs(){draft.value.real!.substats=subSlots.value.filter((sub):sub is Sub=>!!sub);}
 let resetting=false;
@@ -99,7 +99,7 @@ defineExpose({prepare,reset});
       <div v-if="!item" class="artifact-identity-fields"><CatalogPicker ref="setPicker" :invalid="setInvalid" label="套装" image-kind="artifacts" v-model="draft.real.setId" :options="availableSets" /><div class="form-field"><span>部位</span><SingleSelectPicker  :model-value="draft.slot" label="部位" image-kind="artifactSlots" :options="slotOptions" @update:model-value="draft.slot=$event as typeof draft.slot;changeSlot()" /></div><div class="form-field"><span>星级</span><SingleSelectPicker :model-value="String(draft.real.rarity)" label="星级" :options="rarityOptions" @update:model-value="changeRarity" /></div></div>
       <p v-if="item?.mona?.setIdentityPending">套装身份尚待核对，原始资料保留。</p>
       <div class="form-field"><label :for="levelInputId">强化等级</label><NumberStepper :input-id="levelInputId" v-model="draft.real.level" label="强化等级" :minimum="0" :maximum="artifactMaxLevel(draft.real.rarity)" /></div>
-      <div class="form-field main-field"><span>主词条</span><div class="main-editor"><StatPicker v-model="draft.real.mainStat" :options="available" label="主词条" /><output class="main-stat-value ui-control" aria-label="主词条数值" :title="mainTitle">{{ formatArtifactStatValue(draft.real.mainStat,artifactMainValue(draft,main),false) }}</output></div></div>
+      <div class="form-field main-field"><span>主词条</span><div class="main-editor"><StatPicker v-model="draft.real.mainStat" :options="available" label="主词条" /><output class="main-stat-value ui-control" aria-label="主词条数值" :title="mainTitle">{{ formatGameStat(draft.real.mainStat,artifactMainValue(draft,main),false) }}</output></div></div>
       <div class="substats-editor" role="group" aria-label="四个副词条槽">
         <div v-for="(sub,index) in subSlots" :key="index" class="sub-row">
           <StatPicker :model-value="sub?.stat" :label="`副词条 ${index+1}`" allow-empty :options="accountSubstats.filter(stat=>stat!==draft.real?.mainStat && (stat===sub?.stat || !subSlots.some(other=>other?.stat===stat)))" @update:model-value="selectSub(index,$event)" @clear="selectSub(index)" />

@@ -1,5 +1,6 @@
 import { createTalentRankReader, definitionKey, talentParameterAt, type Build, type CalculationBinding, type EffectDefinition } from '@leyline/schema';
 import { realElementLabel } from '../../shared/workbench-labels';
+import { resolveBuffRecipientScope } from './controls';
 import { buffFactNames, buffStatLabel, buffTargetLabel } from './labels';
 import type { BuffAutoScale, BuffEntity, BuffEffectPart } from './types';
 
@@ -158,7 +159,7 @@ export function describeBuffEffectPart(
   entity: BuffEntity,
   rank: ReturnType<typeof createTalentRankReader>,
 ): BuffEffectPart {
-  const scope: BuffEffectPart['scope'] = effect.recipient.role === 'target' ? 'target' : effect.recipient.role === 'team' ? 'team' : 'owner';
+  const scope = resolveBuffRecipientScope(effect, entity.calculation.bundle);
   const rawTarget = effect.target.kind === 'port' ? effect.target.port : effect.target.attribute.id;
   const target = rawTarget.replace(/^attribute\./, '');
   let label = buffStatLabel(target);
@@ -206,14 +207,15 @@ export function describeBuffEffectPart(
         if (innerTpl?.id === 'linear-bonus' && innerTpl.inputUnit === 'count' && innerTpl.outputUnit === 'scalar') {
           const perStep = rate.value * innerTpl.rate;
           const cap = innerTpl.cap !== undefined ? rate.value * innerTpl.cap : innerTpl.maxInput !== undefined ? rate.value * innerTpl.maxInput * innerTpl.rate : undefined;
-          const capText = cap !== undefined ? `（上限 ${fmtNum(cap * 100)}%）` : '';
+          const sign = perStep >= 0 ? '+' : '-';
+          const capText = cap !== undefined ? `（上限 ${fmtNum(Math.abs(cap) * 100)}%）` : '';
           return {
             target: rawTarget,
             scope,
             kind: 'linearCount',
             rateValue: perStep,
             capValue: cap,
-            text: `${label} +每层 ${fmtNum(perStep * 100)}%${capText}`,
+            text: `每层 ${label} ${sign}${fmtNum(Math.abs(perStep) * 100)}%${capText}`,
           };
         }
       }
@@ -239,7 +241,7 @@ export function describeBuffEffectPart(
           rateValue: rate,
           maxCount: tpl.maxInput,
           capValue: cap,
-          text: `${label} ${sign}每层 ${rateStr}${capStr}`,
+          text: `每层 ${label} ${sign}${rateStr}${capStr}`,
         };
       }
       const inputBinding = binding.inputs[tpl.input];
@@ -416,7 +418,7 @@ export function describeBuffEffectPart(
           target: rawTarget,
           scope,
           kind: 'other',
-          text: `${label} 每点${rawInput} +${fmtNum(channel.rate * 100)}%（上限 ${fmtNum(cap * 100)}%）`,
+          text: `每点${rawInput} ${label} +${fmtNum(channel.rate * 100)}%（上限 ${fmtNum(cap * 100)}%）`,
         };
       }
     }

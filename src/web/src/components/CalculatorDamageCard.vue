@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { isTransformative, type CalculationBundle, type ProjectReaction, type SceneDefinition } from '@leyline/schema';
-import type { CalculatorHitChoice } from '../domain/calculator/hits';
+import { damageGroupNames, type CalculatorHitChoice } from '../domain/calculator/hits';
 import { hitChoiceTone, reactionTone, type CardTone } from '../domain/calculator/tones';
 import { damageFamilyLabel, sceneHitLabel } from '../domain/shared/workbench-labels';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
@@ -21,14 +21,21 @@ const tone = computed<CardTone>(() => {
   if (props.scene) return 'geo';
   return 'neutral';
 });
+const hitSourceLabel = computed(() => {
+  const hit = props.hit;
+  if (!hit) return undefined;
+  if (hit.iconKind === 'weapons') return '武器';
+  if (hit.iconKind === 'artifacts') return '圣遗物';
+  return damageGroupNames[hit.group] ?? hit.source;
+});
 </script>
 <template>
   <CalculatorChoiceCard v-if="hit" :code="hit.code" :code-tone="tone" :portrait-tone="tone"
-    :source="hit.source"
-    :meta-tag="hit.skillName !== hit.source ? hit.skillName : undefined"
+    :portrait-title="hit.skillName"
+    :source="hitSourceLabel"
     :name="hit.name" :alias="hit.alias" :note="hit.note" :note-tone="tone"
     :value="hit.scaling ?? '倍率随命中条件计算'" :value-tone="tone">
-    <template #icon><GameIcon :kind="hit.iconKind ?? 'skills'" :id="hit.icon" :size="38" :title="hit.skillName">
+    <template #icon><GameIcon :kind="hit.iconKind ?? 'skills'" :id="hit.icon" :size="38">
       <template #fallback><GameIcon kind="stats" id="attack" :size="30" /></template>
     </GameIcon></template>
   </CalculatorChoiceCard>

@@ -12,6 +12,7 @@ const props = defineProps<{
   originTag?: string;
   originTone?: CardTone;
   portraitTone?: CardTone;
+  portraitTitle?: string;
   source?: string;
   scopeTag?: string;
   scopeTone?: CardTone;
@@ -32,7 +33,7 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
   <span class="choice-card" :data-muted="muted ? 'true' : undefined">
     <span class="details">
       <span class="choice-head">
-        <span v-if="$slots.icon" class="portrait" :data-tone="toneAttr(portraitTone)"><slot name="icon" /></span>
+        <span v-if="$slots.icon" class="portrait" :data-tone="toneAttr(portraitTone)" :title="portraitTitle"><slot name="icon" /></span>
         <span class="choice-identity">
           <span class="title-row">
             <span class="title" :title="fullTitle">

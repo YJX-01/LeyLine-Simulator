@@ -15,8 +15,9 @@ export function artifactMainValue(item: AccountArtifact, main?: Build['artifactM
 }
 export function formatGameStat(stat: StatKey, value: number | null | undefined, useGrouping = false): string {
   if (value == null || !Number.isFinite(value)) return '—';
-  const percent=ratioStat(stat);
-  return `${(value*(percent?100:1)).toLocaleString('zh-CN',{useGrouping,minimumFractionDigits:percent?1:0,maximumFractionDigits:percent?1:0})}${percent?'%':''}`;
+  const percent = ratioStat(stat);
+  const normalized = Number((value * (percent ? 100 : 1)).toPrecision(12));
+  return `${normalized.toLocaleString('zh-CN', { useGrouping, minimumFractionDigits: percent ? 1 : 0, maximumFractionDigits: percent ? 1 : 0 })}${percent ? '%' : ''}`;
 }
 /** Format a stat at exact stored precision (up to 4 fractional digits) with units. */
 export function formatExactStatValue(stat: StatKey, value: number | null | undefined): string {

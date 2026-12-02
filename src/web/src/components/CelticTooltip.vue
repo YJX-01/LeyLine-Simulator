@@ -433,9 +433,9 @@ onBeforeUnmount(() => {
 .celtic-tooltip-frame {
   position: relative;
   box-sizing: border-box;
-  min-width: 72px;
+  min-width: 64px;
   max-width: min(340px, calc(100vw - 24px));
-  padding: 10px 22px;
+  padding: 6px 14px;
   border: 1px solid var(--tooltip-border);
   border-radius: 9px;
   background: linear-gradient(180deg, var(--tooltip-surface-top) 0%, var(--tooltip-surface-bottom) 100%);
@@ -523,11 +523,11 @@ onBeforeUnmount(() => {
   position: relative;
   z-index: 2;
   display: grid;
-  gap: 3px;
+  gap: 2px;
   font-family: var(--font-ui);
   font-size: var(--font-body, 14px);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.35;
   color: var(--neutral-ink);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -542,7 +542,7 @@ onBeforeUnmount(() => {
   position: relative;
   display: block;
   height: 1px;
-  margin: 2px 0;
+  margin: 1px 0;
   background: linear-gradient(
     90deg,
     transparent 0%,

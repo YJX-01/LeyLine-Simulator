@@ -454,16 +454,19 @@ describe('calculator buff cards & normalization', () => {
     expect(hitChoiceTone({ element: 'physical', group: 'normal' })).toBe('neutral');
     expect(hitChoiceTone({ element: 'physical', group: 'scene' })).toBe('geo');
 
-    expect(buffOriginTone({ category: 'character', originTag: '2命' })).toBe('electro');
+    expect(buffOriginTone({ category: 'character', originTag: '命座' })).toBe('electro');
+    expect(buffOriginTone({ category: 'character', originTag: '天赋' })).toBe('hydro');
     expect(buffOriginTone({ category: 'character', originTag: '战技' })).toBe('hydro');
     expect(buffOriginTone({ category: 'weapon', originTag: '武器' })).toBe('geo');
-    expect(buffOriginTone({ category: 'artifact', originTag: '4件套' })).toBe('dendro');
+    expect(buffOriginTone({ category: 'artifact', originTag: '圣遗物' })).toBe('dendro');
     expect(buffOriginTone({ category: 'resonance', originTag: '共鸣' })).toBe('anemo');
     expect(buffOriginTone({ category: 'resonance', originTag: '共鸣', icon: { kind: 'elements', id: 'pyro' } })).toBe('pyro');
     expect(buffOriginTone({ category: 'gleam', originTag: '满辉' })).toBe('anemo');
 
     expect(buffScopeInfo('team')).toEqual({ label: '全队', tone: 'anemo' });
-    expect(buffScopeInfo('target')).toEqual({ label: '目标', tone: 'pyro' });
+    expect(buffScopeInfo('on-field')).toEqual({ label: '前台', tone: 'geo' });
+    expect(buffScopeInfo('target')).toEqual({ label: '怪物', tone: 'pyro' });
+    expect(buffScopeInfo('specific')).toEqual({ label: '特定', tone: 'hydro' });
     expect(buffScopeInfo('owner')).toBeUndefined();
 
     // Base / Core (anemo)
@@ -698,5 +701,92 @@ describe('calculator buff cards & normalization', () => {
     const vBlessing = vChoices.find(c => c.effect.id === 'vesna.linchpin-base.effect')!;
     expect(vBlessing.alias).toBe('薇斯纳星耀祝礼');
     expect(stripRichText(vBlessing.intro ?? '')).toContain('0.7%');
+
+    // 4. Origin tags ('天赋', '命座', '圣遗物'), normalized scopes ('前台', '怪物', '特定', '全队'), per-stack wording, and locked state.
+    const [odette, blizzard, bennett, ganyu, huntersBow, skywardBlade] = await Promise.all([
+      getCharacter('odette'),
+      getArtifactSet('blizzardstrayer'),
+      getCharacter('bennett'),
+      getCharacter('ganyu'),
+      getWeapon('huntersbow'),
+      getWeapon('skywardblade'),
+    ]);
+    const odetteFull = await buildActor(odette, pjc, { set: blizzard, pieces: 4, constellation: 6 });
+    const bennettFull = await buildActor(bennett, skywardBlade, { constellation: 6 });
+    const ganyuFull = await buildActor(ganyu, huntersBow, { constellation: 4 });
+    const scopeProj = makeProjectWithHit([odetteFull, bennettFull, ganyuFull], 0, 'odette.skill.param6');
+    const scopeChoices = calculatorBuffChoices(scopeProj.project, scopeProj.ownerId, scopeProj.damage, 0, scopeProj.recordId);
+    const scopeGroups = buildCalculatorBuffCards({
+      choices: scopeChoices,
+      current: scopeProj.damage,
+      changes: new Map(),
+      fields: testFactFields(scopeProj.project, scopeProj.ownerId, scopeProj.damage, scopeChoices),
+      hitOwnerId: scopeProj.ownerId,
+      actorNames: makeActorNames(scopeProj.project),
+    });
+    const scopeCards = scopeGroups.flatMap(g => g.cards);
+
+    const a1Card = scopeCards.find(c => c.primary.effect.id === 'odette.a1.overstreamed-attack')!;
+    const c2Card = scopeCards.find(c => c.primary.effect.id === 'odette.c2.mirror-shred-electro')!;
+    const blessingTeamCard = scopeCards.find(c => c.primary.effect.id === 'odette.reaction-blessing')!;
+    const bennettQCard = scopeCards.find(c => c.primary.effect.id === 'bennett.inspiration')!;
+    const blizzardScopeCard = scopeCards.find(c => c.key === `tier:${scopeProj.ownerId}:blizzardstrayer`)!;
+    const pjcLockedCard = scopeCards.find(c => c.primary.effect.id === 'primordialjadecutter.hp-to-attack.attack')!;
+
+    const vesnaOdetteProj = makeProjectWithHit([vesnaActor, odetteFull], 0, 'vesna.skill.param5');
+    const vesnaOdetteChoices = calculatorBuffChoices(vesnaOdetteProj.project, vesnaOdetteProj.ownerId, vesnaOdetteProj.damage, 0, vesnaOdetteProj.recordId);
+    const vesnaOdetteCards = buildCalculatorBuffCards({
+      choices: vesnaOdetteChoices,
+      current: vesnaOdetteProj.damage,
+      changes: new Map(),
+      fields: testFactFields(vesnaOdetteProj.project, vesnaOdetteProj.ownerId, vesnaOdetteProj.damage, vesnaOdetteChoices),
+      hitOwnerId: vesnaOdetteProj.ownerId,
+      actorNames: makeActorNames(vesnaOdetteProj.project),
+    }).flatMap(g => g.cards);
+    const c4SharedCard = vesnaOdetteCards.find(c => c.primary.effect.id === 'odette.c4.swan-dream-shared')!;
+
+    expect(a1Card.originTag).toBe('天赋');
+    expect(c2Card.originTag).toBe('命座');
+    expect(blizzardScopeCard.originTag).toBe('圣遗物');
+    expect(bennettQCard.recipientScope).toBe('on-field');
+    expect(c2Card.recipientScope).toBe('target');
+    expect(c4SharedCard.recipientScope).toBe('specific');
+    expect(blessingTeamCard.recipientScope).toBe('team');
+    expect(a1Card.inherent).toBe(true);
+    expect(a1Card.locked).toBe(true);
+    expect(pjcLockedCard.locked).toBe(true);
+    expect(blizzardScopeCard.locked).toBe(false);
+    expect(bennettQCard.locked).toBe(false);
+
+    const disabledA1Card = buildCalculatorBuffCards({
+      choices: scopeChoices,
+      current: scopeProj.damage,
+      changes: new Map([[a1Card.primary.id, false]]),
+      fields: testFactFields(scopeProj.project, scopeProj.ownerId, scopeProj.damage, scopeChoices),
+      hitOwnerId: scopeProj.ownerId,
+      actorNames: makeActorNames(scopeProj.project),
+    }).flatMap(g => g.cards).find(c => c.primary.effect.id === 'odette.a1.overstreamed-attack')!;
+    expect(disabledA1Card.inherent).toBe(true);
+    expect(disabledA1Card.checked).toBe(false);
+    expect(disabledA1Card.locked).toBe(false);
+
+    const reenabledA1Card = buildCalculatorBuffCards({
+      choices: scopeChoices,
+      current: scopeProj.damage,
+      changes: new Map([[a1Card.primary.id, true]]),
+      fields: testFactFields(scopeProj.project, scopeProj.ownerId, scopeProj.damage, scopeChoices),
+      hitOwnerId: scopeProj.ownerId,
+      actorNames: makeActorNames(scopeProj.project),
+    }).flatMap(g => g.cards).find(c => c.primary.effect.id === 'odette.a1.overstreamed-attack')!;
+    expect(reenabledA1Card.inherent).toBe(true);
+    expect(reenabledA1Card.checked).toBe(true);
+    expect(reenabledA1Card.locked).toBe(true);
+
+    for (const choice of vChoices) {
+      expect(choice.description, choice.id).not.toContain('+每层');
+      expect(choice.description, choice.id).not.toContain('-每层');
+    }
+    const vDiscipline = vChoices.find(c => c.effect.id === 'vesna.discipline.stellar-swirl.effect')!;
+    expect(vDiscipline.description).toMatch(/^每层 .+ \+/);
   });
 });

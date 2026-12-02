@@ -3,7 +3,7 @@ import { artifactItemSchema, type ArtifactItem, type StatKey } from '@leyline/sc
 import { hasRecordedReference, readRecordedReference } from '../../../helpers/recorded-reference';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
 import { accountSubstats } from '../../../../src/web/src/domain/account/account-real';
-import { formatArtifactStatValue, formatExactStatValue } from '../../../../src/web/src/domain/account/account-presentation';
+import { formatArtifactStatValue, formatExactStatValue, formatGameStat } from '../../../../src/web/src/domain/account/account-presentation';
 import { previewEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
 import {
   cycleUpgradeHistory,
@@ -442,6 +442,12 @@ describe('half-value rounding, tierUnits corner cases, and exact tooltips', () =
     expect(formatExactStatValue('defense', 62.5)).toBe('62.5');
     expect(formatExactStatValue('critRate', 0.054000000000000006)).toBe('5.4%');
 
+    expect(formatGameStat('critDamage', 0.1865)).toBe('18.7%');
+    expect(formatGameStat('defense', 37.04)).toBe('37');
+    expect(formatGameStat('defense', 62.5)).toBe('63');
+    expect(formatGameStat('elementalMastery', 186.5)).toBe('187');
+    expect(formatGameStat('critRate', 0.1405)).toBe('14.1%');
+
     const recorded = makePiece({
       substats: [
         { stat: 'critDamage', value: 0.1865, rolls: 3, tiers: [1, 1, 1, 0] },
@@ -452,24 +458,24 @@ describe('half-value rounding, tierUnits corner cases, and exact tooltips', () =
     });
     const recordedDist = reconstructArtifactDistributions(recorded)[0]!;
     expect(formatSubstatExactTooltip('critDamage', 0.1865, 5, recordedDist)).toBe(
-      '精确值：18.65% · 满档 2.4 倍（1档×1 + 2档×1 + 3档×1）',
+      '精确值 18.65%，满档2.4倍（1档×1+2档×1+3档×1）',
     );
 
     const uniqueVal = reconstructSubstatDistribution('critRate', 0.062, 5, [2])!;
     expect(formatSubstatExactTooltip('critRate', 0.062, 5, uniqueVal)).toBe(
-      '保存值：6.2% · 满档 1.6 倍',
+      '保存值 6.2%，满档1.6倍',
     );
 
     const spreadVal = reconstructSubstatDistribution('critDamage', 0.187, 5, [3])!;
     expect(formatSubstatExactTooltip('critDamage', 0.187, 5, spreadVal)).toBe(
-      '保存值：18.7% · 满档 2.4 倍',
+      '保存值 18.7%，满档2.4倍',
     );
 
     const manualExact = reconstructSubstatDistribution('critDamage', 0.1865, 5, [3])!;
     expect(formatSubstatExactTooltip('critDamage', 0.1865, 5, manualExact)).toBe(
-      '保存值：18.65% · 满档 2.4 倍',
+      '保存值 18.65%，满档2.4倍',
     );
 
-    expect(formatSubstatExactTooltip('critDamage', 0.187, 5)).toBe('保存值：18.7%');
+    expect(formatSubstatExactTooltip('critDamage', 0.187, 5)).toBe('保存值 18.7%');
   });
 });

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-const props = withDefaults(defineProps<{ modelValue: number; bonus?: number; minimum?: number; maximum: number; label: string; inputId?:string; values?: readonly number[] }>(), {bonus:0,minimum:1});
+const props = withDefaults(defineProps<{ modelValue: number; bonus?: number; minimum?: number; maximum?: number; label: string; inputId?:string; values?: readonly number[] }>(), {bonus:0,minimum:1});
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>();
-function normalized(value:number) { const bounded=Math.max(props.minimum,Math.min(props.maximum,Math.round(value)));return props.values ? props.values.reduce((best,item)=>Math.abs(item-bounded)<Math.abs(best-bounded)?item:best,props.values[0]) : bounded; }
+function normalized(value:number) { const upper=props.maximum ?? Infinity;const bounded=Math.max(props.minimum,Math.min(upper,Math.round(value)));return props.values ? props.values.reduce((best,item)=>Math.abs(item-bounded)<Math.abs(best-bounded)?item:best,props.values[0]) : bounded; }
 function update(value: number) { if(Number.isFinite(value))emit('update:modelValue',normalized(value)); }
 function step(direction:number) { const choices=props.values;if(choices){const index=choices.indexOf(props.modelValue);emit('update:modelValue',choices[Math.max(0,Math.min(choices.length-1,index+direction))]);}else update(props.modelValue+direction); }
 function input(event: Event) {
@@ -14,16 +14,17 @@ function input(event: Event) {
 function liveInput(event:Event) {
   const raw=(event.target as HTMLInputElement).value;
   const base=Number(raw)-props.bonus;
+  const upper=props.maximum ?? Infinity;
   // Do not clamp a partial keystroke (e.g. the first "1" in a displayed 12 with +3).
   // Valid complete values update the draft immediately; blur commits normalization.
-  if(raw.trim() && Number.isInteger(base) && base>=props.minimum && base<=props.maximum && (!props.values || props.values.includes(base)))emit('update:modelValue',base);
+  if(raw.trim() && Number.isInteger(base) && base>=props.minimum && base<=upper && (!props.values || props.values.includes(base)))emit('update:modelValue',base);
 }
 </script>
 <template>
-  <span class="number-stepper ui-control" :title="`基础 ${modelValue}${bonus ? ` + 命座 ${bonus}` : ''}`">
+  <span class="number-stepper ui-control" :title="bonus ? `基础 ${modelValue} + 命座 ${bonus}` : undefined">
     <button type="button" :aria-label="`降低${label}`" :disabled="modelValue <= minimum" @click="step(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-    <span class="number-value"><input :id="inputId" type="number" :name="label" autocomplete="off" :aria-label="label" :value="modelValue + bonus" :min="minimum + bonus" :max="maximum + bonus" @input="liveInput" @change="input" @keydown.up.prevent="step(1)" @keydown.down.prevent="step(-1)"><sup data-ui-badge="mini" v-if="bonus">*</sup></span>
-    <button type="button" :aria-label="`提高${label}`" :disabled="modelValue >= maximum" @click="step(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    <span class="number-value"><input :id="inputId" type="number" :name="label" autocomplete="off" :aria-label="label" :value="modelValue + bonus" :min="minimum + bonus" :max="maximum !== undefined ? maximum + bonus : undefined" @input="liveInput" @change="input" @keydown.up.prevent="step(1)" @keydown.down.prevent="step(-1)"><sup data-ui-badge="mini" v-if="bonus">*</sup></span>
+    <button type="button" :aria-label="`提高${label}`" :disabled="maximum !== undefined && modelValue >= maximum" @click="step(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
   </span>
 </template>
 <style scoped>

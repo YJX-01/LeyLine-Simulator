@@ -22,9 +22,11 @@ export interface BuffAutoScale {
   };
 }
 
+export type BuffRecipientScope = 'owner' | 'team' | 'on-field' | 'target' | 'specific';
+
 export interface BuffEffectPart {
   target: string;
-  scope: 'owner' | 'team' | 'target';
+  scope: BuffRecipientScope;
   text: string;
   kind?: 'resistance' | 'elementBonus' | 'statProduct' | 'linearCount' | 'constant' | 'other';
   element?: string;
@@ -48,9 +50,10 @@ export interface CalculatorBuff {
   intro?: string;
   category?: 'character' | 'weapon' | 'artifact' | 'resonance' | 'gleam' | 'scene';
   originTag?: string;
-  recipientScope?: 'owner' | 'team' | 'target';
+  recipientScope?: BuffRecipientScope;
   autoNote?: string;
   relevant?: boolean;
+  inherent?: boolean;
   description: string;
   note?: string;
   target: string;

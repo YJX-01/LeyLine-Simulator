@@ -396,26 +396,46 @@ test('Xinyan’s two burst hits keep their own crit rules through the buff picke
   await expect(cascade.locator('[data-depth="1"] .formula-card', { hasText: '暴击率' }).locator('.card-value')).toHaveText('5%');
   await expect(cascade.locator('[data-depth="1"] .formula-card', { hasText: '暴击伤害' }).locator('.card-value')).toHaveText('62%');
   await selectHit(calc, 'xinyan.burst');
-  for (const enabled of [false, true]) {
-    await calc.getByRole('button', { name: '选择增益', exact: true }).click();
-    const picker = page.getByRole('dialog', { name: '选择增益' });
-    await picker.getByRole('checkbox', { name: /开场即兴段/ }).setChecked(enabled);
-    await picker.getByRole('button', { name: '应用增益' }).click();
-    await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
-    await check('param1', enabled ? 1 : .05);
-    await expect(factor).toHaveText(enabled ? '1.62' : '1.031');
-    if (await critCard.getAttribute('aria-expanded') !== 'true') await critCard.click();
-    const rateCard = cascade.locator('[data-depth="1"] .formula-card', { hasText: '暴击率' });
-    const dmgCard = cascade.locator('[data-depth="1"] .formula-card', { hasText: '暴击伤害' });
-    await expect(rateCard.locator('.card-value')).toHaveText(enabled ? '100%' : '5%');
-    await expect(dmgCard.locator('.card-value')).toHaveText('62%');
-    if (enabled) await expect(rateCard.locator('.card-inline-note')).toHaveText('（合计 105%，按 100% 计算）');
-    await rateCard.click();
-    await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '角色基础' }).locator('.card-value')).toHaveText('5%');
-    await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '开场即兴段' })).toHaveCount(enabled ? 1 : 0);
-    await dmgCard.click();
-    await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '开场即兴段' })).toHaveCount(0);
-  }
+  await calc.getByRole('button', { name: '选择增益', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: '选择增益' });
+  const c2Entry = picker.locator('.buff-entry', { hasText: '开场即兴段' });
+  await expect(c2Entry.locator('.buff-lock-icon')).toBeVisible();
+  await expect(c2Entry.locator('.buff-lock-icon')).not.toHaveClass(/is-unlocked/);
+  await expect(c2Entry.getByRole('checkbox')).toHaveCount(0);
+  // First click unlocks (stays active); second click unchecks.
+  await c2Entry.locator('.card-action-trigger').click();
+  await expect(c2Entry.locator('.buff-lock-icon')).toHaveClass(/is-unlocked/);
+  await expect(c2Entry.getByRole('checkbox')).toHaveCount(0);
+  await c2Entry.locator('.buff-lock-icon').click();
+  await expect(c2Entry.locator('.buff-lock-icon')).toHaveCount(0);
+  await expect(c2Entry.getByRole('checkbox')).not.toBeChecked();
+  await picker.getByRole('button', { name: '应用增益' }).click();
+  await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await check('param1', .05);
+  await expect(factor).toHaveText('1.031');
+
+  // Re-open picker and re-enable: immediately returns to closed lock state.
+  await calc.getByRole('button', { name: '选择增益', exact: true }).click();
+  await expect(c2Entry.getByRole('checkbox')).not.toBeChecked();
+  await c2Entry.getByRole('checkbox').click();
+  await expect(c2Entry.locator('.buff-lock-icon')).toBeVisible();
+  await expect(c2Entry.locator('.buff-lock-icon')).not.toHaveClass(/is-unlocked/);
+  await expect(c2Entry.getByRole('checkbox')).toHaveCount(0);
+  await picker.getByRole('button', { name: '应用增益' }).click();
+  await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await check('param1', 1);
+  await expect(factor).toHaveText('1.62');
+  if (await critCard.getAttribute('aria-expanded') !== 'true') await critCard.click();
+  const rateCard = cascade.locator('[data-depth="1"] .formula-card', { hasText: '暴击率' });
+  const dmgCard = cascade.locator('[data-depth="1"] .formula-card', { hasText: '暴击伤害' });
+  await expect(rateCard.locator('.card-value')).toHaveText('100%');
+  await expect(dmgCard.locator('.card-value')).toHaveText('62%');
+  await expect(rateCard.locator('.card-inline-note')).toHaveText('（合计 105%，按 100% 计算）');
+  await rateCard.click();
+  await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '角色基础' }).locator('.card-value')).toHaveText('5%');
+  await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '开场即兴段' })).toHaveCount(1);
+  await dmgCard.click();
+  await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '开场即兴段' })).toHaveCount(0);
   await cascade.screenshot({ path: info.outputPath('critical-breakdown.png') });
   const downloading = page.waitForEvent('download');
   await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();

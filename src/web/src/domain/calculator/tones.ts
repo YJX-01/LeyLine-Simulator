@@ -1,4 +1,4 @@
-import type { CalculatorBuff } from './buffs/types';
+import type { BuffRecipientScope, CalculatorBuff } from './buffs/types';
 import type { CalculatorHitChoice } from './hits';
 
 export type CardTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
@@ -71,15 +71,17 @@ export function buffOriginTone(buff: Pick<CalculatorBuff, 'category' | 'originTa
   if (buff.category === 'weapon') return 'geo';
   if (buff.category === 'artifact') return 'dendro';
   if (buff.category === 'resonance' || buff.category === 'gleam' || buff.category === 'scene') return 'anemo';
-  if (buff.originTag && /\d+命$/.test(buff.originTag)) return 'electro';
+  if (buff.originTag === '命座' || (buff.originTag && /\d+命$/.test(buff.originTag))) return 'electro';
   if (buff.category === 'character') return 'hydro';
   return 'neutral';
 }
 
 /** Return the pill label and semantic tone for a non-owner buff recipient scope. */
-export function buffScopeInfo(scope?: 'owner' | 'team' | 'target'): { label: string; tone: CardTone } | undefined {
+export function buffScopeInfo(scope?: BuffRecipientScope): { label: string; tone: CardTone } | undefined {
   if (scope === 'team') return { label: '全队', tone: 'anemo' };
-  if (scope === 'target') return { label: '目标', tone: 'pyro' };
+  if (scope === 'on-field') return { label: '前台', tone: 'geo' };
+  if (scope === 'target') return { label: '怪物', tone: 'pyro' };
+  if (scope === 'specific') return { label: '特定', tone: 'hydro' };
   return undefined;
 }
 

@@ -14,7 +14,7 @@ import {
   withCurrentConditions,
   type CalculatorFactSetting,
 } from '../conditions';
-import type { BuffFactSource, BuffSelection, CalculatorBuff } from './types';
+import type { BuffFactSource, BuffRecipientScope, BuffSelection, CalculatorBuff } from './types';
 
 function flattenAnyTerms(binding: CalculationBinding, bundle: CalculationBundle): CalculationBinding[] {
   if (binding.kind !== 'formula') return [binding];
@@ -220,4 +220,38 @@ export function disableCalculatorBuff(
     }
   }
   if (item.stacks) resetSetting(item.stacks.key, item.stacks.subject, 'quantity');
+}
+
+/** Classify a buff's recipient scope into normalized display categories (`owner`, `team`, `on-field`, `target`, `specific`). */
+export function resolveBuffRecipientScope(effect: EffectDefinition, bundle: CalculationBundle): BuffRecipientScope {
+  if (effect.recipient.role === 'target') return 'target';
+  if (effect.recipient.role === 'owner') return 'owner';
+  if (effect.recipient.role === 'fact-actor') return 'specific';
+  if (effect.recipient.excludeOwner || effect.recipient.elements?.length || effect.recipient.weaponTypes?.length) {
+    return 'specific';
+  }
+  let recipientOnField = false;
+  let recipientOffField = false;
+  const formulas = new Map(bundle.formulas.map(entry => [definitionKey(entry.identity), entry.template]));
+  function inspect(binding: CalculationBinding | undefined, negated: boolean) {
+    if (!binding) return;
+    if (binding.kind === 'fact') {
+      if (binding.key === 'onField' && binding.scope === 'recipient') {
+        if (negated) recipientOffField = true;
+        else recipientOnField = true;
+      }
+      return;
+    }
+    if (binding.kind !== 'formula') return;
+    const tpl = formulas.get(definitionKey(binding.formula));
+    if (tpl?.id !== 'condition-group') return;
+    const nextNegated = tpl.negate ? !negated : negated;
+    const inputs = Object.values(binding.inputs);
+    if (inputs.length === 1 || (!nextNegated && tpl.operator === 'all') || (nextNegated && tpl.operator === 'any')) {
+      for (const input of inputs) inspect(input, nextNegated);
+    }
+  }
+  inspect(effect.predicate, false);
+  if (recipientOffField) return 'specific';
+  return recipientOnField ? 'on-field' : 'team';
 }

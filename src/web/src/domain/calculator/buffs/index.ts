@@ -1,4 +1,4 @@
-export type { BuffEffectPart, CalculatorBuff } from './types';
+export type { BuffEffectPart, BuffRecipientScope, CalculatorBuff } from './types';
 export { buffDisplayName, buffFactNames, buffShortName, buffStatLabel, buffTargetLabel } from './labels';
 export { describeBuffEffect, describeBuffEffectPart, formatMergedEffectParts } from './describe';
 export { describeBuffAutoNote } from './note';
@@ -9,6 +9,7 @@ export {
   calculatorLayerSeconds,
   disableCalculatorBuff,
   enableCalculatorBuff,
+  resolveBuffRecipientScope,
 } from './controls';
 export { calculatorBuffChoices } from './choices';
 export {

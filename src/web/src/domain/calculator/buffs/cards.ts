@@ -3,7 +3,7 @@ import { calculatorFactValue, type CalculatorFactField, type CalculatorFactSetti
 import { stripRichText } from '../../shared/rich-text';
 import { calculatorBuffChecked } from './controls';
 import { buffDisplayName, buffStatLabel } from './labels';
-import type { BuffAutoScale, CalculatorBuff } from './types';
+import type { BuffAutoScale, BuffRecipientScope, CalculatorBuff } from './types';
 
 export interface BuffCardTier {
   id: string;
@@ -20,13 +20,14 @@ export interface CalculatorBuffCard {
   items: CalculatorBuff[];
   relevant: boolean;
   checked: boolean;
+  inherent: boolean;
+  locked: boolean;
   disabled: boolean;
   title: string;
   source: string;
   originTag?: string;
-  recipientScope: 'owner' | 'team' | 'target';
+  recipientScope: BuffRecipientScope;
   note?: string;
-  timingTag?: string;
   valueText: string;
   tiers?: BuffCardTier[];
   activeTierId?: string;
@@ -291,15 +292,9 @@ function makeCardSearchText(card: Omit<CalculatorBuffCard, 'searchText'>): strin
     card.source,
     card.originTag,
     card.note ? stripRichText(card.note) : '',
-    card.timingTag,
     card.valueText,
     ...(card.tiers?.flatMap(t => [t.label, t.summary]) ?? []),
   ].filter(Boolean).join(' ').toLowerCase();
-}
-
-function timingLabel(item: CalculatorBuff): string | undefined {
-  if (!item.note) return undefined;
-  return item.note;
 }
 
 /**
@@ -371,13 +366,14 @@ export function buildCalculatorBuffCards(options: {
       items: [cryo, frozen],
       relevant: Boolean(cryo.relevant || frozen.relevant),
       checked,
+      inherent: false,
+      locked: false,
       disabled: cryo.disabled && frozen.disabled,
       title: buffDisplayName(cryo),
       source: cryo.source,
-      originTag: cryo.originTag ?? '4件套',
+      originTag: cryo.originTag ?? '圣遗物',
       recipientScope: cryo.recipientScope ?? 'owner',
       note: cryo.intro || '攻击处于<b>冰附着</b>或<b>冻结</b>状态下的敌人时生效',
-      timingTag: timingLabel(cryo),
       valueText,
       tiers,
       activeTierId,
@@ -451,13 +447,14 @@ export function buildCalculatorBuffCards(options: {
       items: entries.map(e => e.item),
       relevant: entries.some(e => e.item.relevant),
       checked,
+      inherent: false,
+      locked: false,
       disabled: entries.every(e => e.item.disabled),
       title: buffDisplayName(primary),
       source: primary.source,
       originTag: primary.originTag,
       recipientScope: primary.recipientScope ?? 'owner',
       note: primary.intro || primary.autoNote,
-      timingTag: timingLabel(primary),
       valueText,
       tiers,
       activeTierId,
@@ -487,13 +484,14 @@ export function buildCalculatorBuffCards(options: {
       items: [item],
       relevant: Boolean(item.relevant),
       checked,
+      inherent: Boolean(item.inherent && cardFields.length === 0),
+      locked: Boolean(item.inherent && checked && cardFields.length === 0),
       disabled: item.disabled,
       title: buffDisplayName(item),
       source: item.source,
       originTag: item.originTag,
       recipientScope: item.recipientScope ?? 'owner',
       note: item.intro || item.autoNote,
-      timingTag: timingLabel(item),
       valueText: auto.valueText ?? item.description,
       autoReadouts: checked && auto.readouts.length ? auto.readouts : undefined,
       fields: cardFields,

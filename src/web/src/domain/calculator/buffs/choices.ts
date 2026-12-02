@@ -40,7 +40,7 @@ import {
   selectedHitBranchPredicate,
   withCurrentConditions,
 } from '../conditions';
-import { buffConditionsMet, calculatorEffectControls } from './controls';
+import { buffConditionsMet, calculatorEffectControls, resolveBuffRecipientScope } from './controls';
 import { describeBuffEffectPart, formatMergedEffectParts, sourceAttributes } from './describe';
 import { describeBuffAutoNote } from './note';
 import type { BuffEntity, CalculatorBuff, RuntimeBuffContext } from './types';
@@ -273,6 +273,10 @@ function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
     previous.stacks ??= choice.stacks;
     previous.autoNote ??= choice.autoNote;
     previous.checked &&= choice.checked;
+    if (previous.recipientScope === 'owner' && choice.recipientScope && choice.recipientScope !== 'owner') {
+      previous.recipientScope = choice.recipientScope;
+    }
+    previous.inherent = Boolean(previous.inherent && choice.inherent);
     if (choice.capturedStats) {
       if (previous.capturedStats) {
         for (const attr of choice.capturedStats.attributes) {
@@ -398,13 +402,12 @@ export function calculatorBuffChoices(
       : resonance ? '共鸣'
       : gleam ? '满辉'
       : entity.kind === 'weapon-definition' ? '武器'
-      : set ? `${set.pieces}件套`
-      : constellation ? `${constellation.rank}命`
-      : passive ? ((passive.unlockAscension ?? 0) === 0 ? '固有' : `固有${passive.unlockAscension === 1 ? 1 : 2}`)
+      : entity.kind === 'artifact-set-definition' || set ? '圣遗物'
+      : constellation ? '命座'
+      : passive ? '天赋'
       : talent ? ({ normal: '普攻', skill: '战技', burst: '爆发' }[talent.category])
       : undefined;
-    const recipientScope: CalculatorBuff['recipientScope'] = effect.recipient.role === 'target' ? 'target'
-      : effect.recipient.role === 'team' ? 'team' : 'owner';
+    const recipientScope = resolveBuffRecipientScope(effect, entity.calculation.bundle);
 
     const resElement = resonance ? resonanceElement(effect.buff?.id ?? effect.identity.id) : undefined;
     const icon: CalculatorBuff['icon'] = scene ? { kind: 'buffs', id: 'crystal-link-crashdamage' }
@@ -523,6 +526,7 @@ export function calculatorBuffChoices(
           disabled: disabled.has(id),
           triggerSkill: matchedCastSkill.id,
           guaranteedTrigger,
+          inherent: false,
           timing: nextLayer,
           note: '施放' + matchedCastSkill.name + '后' + (effect.lifetime.kind === 'interval' ? '持续' + effect.lifetime.durationMs / 1000 + '秒' : '生效'),
         });
@@ -535,6 +539,7 @@ export function calculatorBuffChoices(
         disabled: false,
         confirmTrigger: true,
         guaranteedTrigger: false,
+        inherent: false,
         timing: nextLayer,
         note: '确认命中前已触发，持续' + effect.lifetime.durationMs / 1000 + '秒',
       });
@@ -546,15 +551,30 @@ export function calculatorBuffChoices(
       const unknownExpiry = stackExpiryUncertain(instance, timeMs);
       const explicit = choiceCommon.explicit || unknownExpiry;
       const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, sourceEvent?.id ?? null);
+      const checked = !disabled.has(id) && (explicit ? applications.get(id) === true : predicateFactsExplicit && valueFactsActive)
+        && buffConditionsMet(choiceCommon, current);
+      const inherent = Boolean(
+        !sourceEvent
+        && trigger.kind === 'permanent'
+        && !explicit
+        && !unknownExpiry
+        && !hasPredicateFact
+        && !hasValueFact
+        && !controls.toggleFact
+        && !controls.stacks
+        && !controls.hp
+        && !effect.windowFact
+        && buffConditionsMet(choiceCommon, current),
+      );
       choices.push({
         ...choiceCommon,
         id,
         explicit,
         unknownExpiry,
         guaranteedTrigger: false,
+        inherent,
         disabled: disabled.has(id),
-        checked: !disabled.has(id) && (explicit ? applications.get(id) === true : predicateFactsExplicit && valueFactsActive)
-          && buffConditionsMet(choiceCommon, current),
+        checked,
         triggerTime: sourceEvent?.timeMs,
         ...(sourceEvent?.confirmedBuff && sourceEvent.timeMs === timeMs && timing
           ? { timing: { ...timing, maxLayers: 1, source: sourceEvent.id, remainingMs: endMs - timeMs } }

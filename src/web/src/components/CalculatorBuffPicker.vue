@@ -29,6 +29,7 @@ import {
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import GameIcon from './GameIcon.vue';
 import LibraryToolbar from './LibraryToolbar.vue';
+import NumberStepper from './NumberStepper.vue';
 import WorkbenchDialog from './WorkbenchDialog.vue';
 
 const props = defineProps<{
@@ -51,6 +52,7 @@ const emit = defineEmits<{
 
 const panelId = useId();
 const changes = ref(new Map<string, boolean>());
+const unlockedCards = ref(new Set<string>());
 const draft = ref<DamageRequest>(JSON.parse(JSON.stringify(props.damage)));
 const current = computed(() => withCurrentConditions(draft.value, props.intervals, props.actorId));
 const query = ref('');
@@ -182,15 +184,22 @@ function fieldValue(field: Field) {
   return val;
 }
 
-function setField(card: CalculatorBuffCard, field: Field, event: Event) {
-  const raw = (event.target as HTMLInputElement).value;
-  const type = field.type;
-  const value: Value = raw === '' ? calculatorFactPreset(field, props.actorId)
-    : type.kind === 'quantity' ? { ...type, value: Number(raw) / (field.key === 'hpRatio' ? 100 : 1) }
-    : type.kind === 'boolean' ? { kind: 'boolean', value: raw === 'true' }
-    : { kind: 'enum', value: raw };
+function isCountField(field: Field) {
+  return field.type.kind === 'quantity' && field.type.unit === 'count';
+}
+
+function fieldMax(card: CalculatorBuffCard, field: Field): number | undefined {
+  if (field.key === 'hpRatio') return 100;
+  if (card.primary.stacks?.key === field.key) return card.primary.stacks.max;
+  return factMaximums[field.key];
+}
+
+function fieldInputId(card: CalculatorBuffCard, field: Field) {
+  return `${panelId}-field-${card.key}-${fieldId(field)}`;
+}
+
+function applyFieldValue(card: CalculatorBuffCard, field: Field, value: Value) {
   setCalculatorFact(draft.value, { ...field, value }, props.actorId);
-  if (raw === '') (event.target as HTMLInputElement).value = String(fieldValue(field));
 
   for (const choice of props.choices) {
     if (!choice.fields.some(entry => fieldId(entry) === fieldId(field))) continue;
@@ -205,6 +214,22 @@ function setField(card: CalculatorBuffCard, field: Field, event: Event) {
       if (card.items.some(item => item.id === choice.id)) changes.value.set(choice.id, true);
     }
   }
+}
+
+function setField(card: CalculatorBuffCard, field: Field, event: Event) {
+  const raw = (event.target as HTMLInputElement).value;
+  const type = field.type;
+  const value: Value = raw === '' ? calculatorFactPreset(field, props.actorId)
+    : type.kind === 'quantity' ? { ...type, value: Number(raw) / (field.key === 'hpRatio' ? 100 : 1) }
+    : type.kind === 'boolean' ? { kind: 'boolean', value: raw === 'true' }
+    : { kind: 'enum', value: raw };
+  applyFieldValue(card, field, value);
+  if (raw === '') (event.target as HTMLInputElement).value = String(fieldValue(field));
+}
+
+function setCountField(card: CalculatorBuffCard, field: Field, nextValue: number) {
+  if (field.type.kind !== 'quantity') return;
+  applyFieldValue(card, field, { ...field.type, value: nextValue });
 }
 
 function selectTier(card: CalculatorBuffCard, tier: BuffCardTier) {
@@ -226,7 +251,30 @@ function selectTier(card: CalculatorBuffCard, tier: BuffCardTier) {
   }
 }
 
+function isUnlocked(card: CalculatorBuffCard): boolean {
+  return unlockedCards.value.has(card.key);
+}
+
+function clearUnlocked(key: string) {
+  if (!unlockedCards.value.has(key)) return;
+  const next = new Set(unlockedCards.value);
+  next.delete(key);
+  unlockedCards.value = next;
+}
+
+function handleLockClick(card: CalculatorBuffCard) {
+  if (!unlockedCards.value.has(card.key)) {
+    const next = new Set(unlockedCards.value);
+    next.add(card.key);
+    unlockedCards.value = next;
+    return;
+  }
+  clearUnlocked(card.key);
+  toggleCard(card, false);
+}
+
 function toggleCard(card: CalculatorBuffCard, checked: boolean) {
+  clearUnlocked(card.key);
   if (checked) {
     if (card.tiers?.length) {
       const targetTier = card.tiers.find(t => t.id === card.defaultTierId) ?? card.tiers[0];
@@ -302,7 +350,6 @@ function apply() {
                 :source="card.source"
                 :scope-tag="cardScope(card)?.label"
                 :scope-tone="cardScope(card)?.tone"
-                :meta-tag="card.timingTag"
                 :note="cardNoteWithHints(card)"
                 :note-tone="card.relevant ? buffValueTone(card.primary, true) : 'neutral'"
                 :value="card.valueText"
@@ -320,7 +367,23 @@ function apply() {
                   </GameIcon>
                 </template>
               </CalculatorChoiceCard>
+              <button
+                v-if="card.locked"
+                type="button"
+                class="buff-lock-icon"
+                :class="{ 'is-unlocked': isUnlocked(card) }"
+                :aria-label="isUnlocked(card) ? `${checkboxLabel(card)}：已解锁，再次点击取消生效` : `${checkboxLabel(card)}：固有生效，点击解锁`"
+                :title="isUnlocked(card) ? '已解锁，再次点击取消生效' : '固有生效，点击解锁'"
+                @click="handleLockClick(card)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path v-if="isUnlocked(card)" d="M8 11V7a4 4 0 0 1 7.6-1.7" />
+                  <path v-else d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+              </button>
               <input
+                v-else
                 type="checkbox"
                 class="buff-check-input"
                 :aria-label="checkboxLabel(card)"
@@ -347,23 +410,36 @@ function apply() {
                 </div>
               </div>
               <div v-if="card.fields.length" class="buff-fields">
-                <label v-for="field in card.fields" :key="fieldId(field)">
-                  <span>{{ field.displayLabel }}</span>
-                  <select v-if="field.type.kind !== 'quantity'" :value="String(fieldValue(field))" @change="setField(card, field, $event)">
-                    <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
-                    <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ enumLabels[value] ?? value }}</option></template>
-                  </select>
-                  <input
-                    v-else
-                    type="number"
-                    min="0"
-                    :max="field.key === 'hpRatio' ? 100 : card.primary.stacks?.key === field.key ? card.primary.stacks.max : factMaximums[field.key]"
-                    :step="field.type.unit === 'count' ? 1 : 'any'"
-                    :value="fieldValue(field)"
-                    @input="($event.target as HTMLInputElement).value && setField(card, field, $event)"
-                    @change="setField(card, field, $event)"
-                  >
-                </label>
+                <template v-for="field in card.fields" :key="fieldId(field)">
+                  <div v-if="isCountField(field)" class="buff-field">
+                    <label :for="fieldInputId(card, field)">{{ field.displayLabel }}</label>
+                    <NumberStepper
+                      :input-id="fieldInputId(card, field)"
+                      :label="field.displayLabel"
+                      :model-value="Number(fieldValue(field)) || 0"
+                      :minimum="0"
+                      :maximum="fieldMax(card, field)"
+                      @update:model-value="setCountField(card, field, $event)"
+                    />
+                  </div>
+                  <label v-else class="buff-field">
+                    <span>{{ field.displayLabel }}</span>
+                    <select v-if="field.type.kind !== 'quantity'" :value="String(fieldValue(field))" @change="setField(card, field, $event)">
+                      <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
+                      <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ enumLabels[value] ?? value }}</option></template>
+                    </select>
+                    <input
+                      v-else
+                      type="number"
+                      min="0"
+                      :max="fieldMax(card, field)"
+                      step="any"
+                      :value="fieldValue(field)"
+                      @input="($event.target as HTMLInputElement).value && setField(card, field, $event)"
+                      @change="setField(card, field, $event)"
+                    >
+                  </label>
+                </template>
               </div>
             </div>
           </div>
@@ -464,6 +540,40 @@ function apply() {
   padding: 12px;
   cursor: pointer;
 }
+button.buff-lock-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--element-geo-primary) 42%, var(--line));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--element-geo-light) 55%, var(--surface-raised));
+  color: var(--element-geo-deep);
+  cursor: pointer;
+}
+.buff-entry.muted button.buff-lock-icon {
+  border-color: var(--line);
+  background: var(--neutral-canvas);
+  color: var(--muted);
+}
+button.buff-lock-icon.is-unlocked {
+  border-color: var(--element-hydro-deep);
+  background: var(--element-hydro-light);
+  color: var(--element-hydro-deep);
+}
+button.buff-lock-icon svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .buff-check-input {
   appearance: none;
   -webkit-appearance: none;
@@ -559,11 +669,16 @@ function apply() {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 8px;
 }
-.buff-fields label {
+.buff-fields .buff-field {
   display: grid;
   align-content: start;
   gap: 4px;
   min-width: 0;
+  font-size: var(--font-body);
+  color: var(--ink);
+}
+.buff-fields .buff-field > label {
+  display: block;
   font-size: var(--font-body);
   color: var(--ink);
 }
@@ -573,6 +688,12 @@ function apply() {
   height: var(--control-height-md);
   min-height: var(--control-height-md);
   font-size: var(--font-body);
+}
+.buff-fields :deep(.number-stepper) {
+  --control-height: var(--control-height-md);
+  --control-font-size: var(--font-body);
+  --control-font-weight: 700;
+  width: 100%;
 }
 .empty-state { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .empty { color: var(--muted); }

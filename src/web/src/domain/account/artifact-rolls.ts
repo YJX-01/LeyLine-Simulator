@@ -324,16 +324,16 @@ export function formatSubstatExactTooltip(
   distribution?: SubstatRollDistribution,
 ): string {
   void rarity;
-  if (!distribution) return `保存值：${formatExactStatValue(stat, value)}`;
+  if (!distribution) return `保存值 ${formatExactStatValue(stat, value)}`;
   const rv = (distribution.tierUnits / 10).toFixed(1);
   if (distribution.source === 'recorded') {
     const tierSummary = distribution.candidates[0].tiers
       .map((count, index) => (count > 0 ? `${index + 1}档×${count}` : ''))
       .filter(Boolean)
-      .join(' + ');
-    return `精确值：${formatExactStatValue(stat, distribution.valueRange.min)} · 满档 ${rv} 倍（${tierSummary}）`;
+      .join('+');
+    return `精确值 ${formatExactStatValue(stat, distribution.valueRange.min)}，满档${rv}倍（${tierSummary}）`;
   }
-  return `保存值：${formatExactStatValue(stat, value)} · 满档 ${rv} 倍`;
+  return `保存值 ${formatExactStatValue(stat, value)}，满档${rv}倍`;
 }
 
 /** Reconstruct 4-tier candidate distributions and multinomial weights for a single substat value. */
