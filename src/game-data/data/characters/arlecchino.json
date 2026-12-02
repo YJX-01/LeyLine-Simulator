@@ -1482,7 +1482,7 @@
               "actor": "owner",
               "target": "any",
               "skillIds": [
-                "arlecchino.burst"
+                "arlecchino.skill"
               ]
             },
             "cooldownMs": 15000
@@ -1741,7 +1741,7 @@
       },
       "arlecchino.c6.burst-crit": {
         "alias": "六命双暴提升",
-        "note": "<b>六命</b>触发后<b>20</b>秒内，阿蕾奇诺普通攻击与元素爆发的暴击率提高<b>10%</b>、暴击伤害提高<b>70%</b>"
+        "note": "<b>六命</b>施放元素战技「万相化灰」后<b>20</b>秒内，阿蕾奇诺普通攻击与元素爆发的暴击率提高<b>10%</b>、暴击伤害提高<b>70%</b>（每15秒至多触发1次）"
       }
     }
   }

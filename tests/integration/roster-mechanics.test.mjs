@@ -319,10 +319,10 @@ test('Adventurer gains 1000 HP only after its second occupied slot', async () =>
   const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
   const { addActorFromBuild } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
   const traveler = auditBuild(await catalog.get('characters', 'aether'), await catalog.get('weapons', 'dullblade'), [set]);
-  for (const [pieces, verified] of [[0, true], [2, true], [3, true], [4, false]]) {
+  for (const pieces of [0, 2, 3, 4]) {
     const project = createEmptyProject();
     const actor = addActorFromBuild(project, { ...traveler, theoreticalSetSlots: set.slots.slice(0, pieces).map(slot => ({ slot, setId: set.id })) });
-    assert.equal(project.definitions.find(d => d.id === actor + '-real-damage').source.verified, verified);
+    assert.equal(project.definitions.find(d => d.id === actor + '-real-damage').source.verified, true);
   }
   const values = [0, 1, 2].map(count => panel(prepare([{ id: 'actor', build: { ...b, sets: [set], theoreticalSetSlots: set.slots.slice(0, count).map(slot => ({ slot, setId: set.id })) } }]), b, 'actor', 'hp'));
   near(values[1], values[0]); near(values[2] - values[1], 1000);

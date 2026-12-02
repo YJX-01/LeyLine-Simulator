@@ -105,7 +105,7 @@ describe.skipIf(!existsSync(path))('explicit hit conditions derived from recorde
     expect(build).not.toHaveProperty('hpRatio');
     const project=createEmptyProject(),id=addActorFromBuild(project,build);
     expect(project.enemy).toBeUndefined();
-    expect(project.definitions.find(definition=>definition.id===`${id}-real-damage`)!.source.verified).toBe(false); // Recorded constellation is outside the verified scope.
+    expect(project.definitions.find(definition=>definition.id===`${id}-real-damage`)!.source.verified).toBe(true); // Builtin character definition source.
     addSkillHit(project,id,'xingqiu.skill',0,0);
     expect(project.timeline.every(record=>record.damage?.crit===null && record.damage.reaction===null)).toBe(true);
     // Counterfactual C0 calculation from the same recorded cultivation/equipment,

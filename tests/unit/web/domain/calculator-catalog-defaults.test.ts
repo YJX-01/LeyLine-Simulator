@@ -336,18 +336,28 @@ it('applies default-on and default-off buff policies consistently in resolveBuff
 
   // 3. Guaranteed-on-cast self buff -> ON for matching skill hit; OFF for other-skill hit.
   {
-    const build = await makeBuild('arlecchino', 'beginnersprotector', 6);
-    const burstDoc = createDamageCalculation(build, { hit: characterHitRef(build.character, 'arlecchino.burst.param1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
+    const keqingBuild = await makeBuild('keqing', 'dullblade', 0);
+    const burstDoc = createDamageCalculation(keqingBuild, { hit: characterHitRef(keqingBuild.character, 'keqing.burst.param1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
     const preparedBurst = prepareCalculatorEvaluationProject(burstDoc.project, burstDoc.actorId, burstDoc.recordId!);
     const burstChoices = calculatorBuffChoices(preparedBurst, burstDoc.actorId, preparedBurst.timeline[0].damage!, 0, burstDoc.recordId);
-    expect(burstChoices.find(c => c.effect.id === 'arlecchino.c6.burst-crit')?.checked).toBe(true);
-    expect(preparedBurst.timeline.some(record => record.kind === 'action' && record.skillId === 'arlecchino.burst')).toBe(true);
+    expect(burstChoices.find(c => c.effect.id === 'keqing.aristocratic-dignity')?.checked).toBe(true);
+    expect(preparedBurst.timeline.some(record => record.kind === 'action' && record.skillId === 'keqing.burst')).toBe(true);
 
-    const normalDoc = createDamageCalculation(build, { hit: characterHitRef(build.character, 'arlecchino.normal.param1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
+    const normalDoc = createDamageCalculation(keqingBuild, { hit: characterHitRef(keqingBuild.character, 'keqing.normal.param1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
     const preparedNormal = prepareCalculatorEvaluationProject(normalDoc.project, normalDoc.actorId, normalDoc.recordId!);
     const normalChoices = calculatorBuffChoices(preparedNormal, normalDoc.actorId, preparedNormal.timeline[0].damage!, 0, normalDoc.recordId);
-    expect(normalChoices.find(c => c.effect.id === 'arlecchino.c6.burst-crit')?.checked).toBe(false);
-    expect(preparedNormal.timeline.some(record => record.kind === 'action' && record.skillId === 'arlecchino.burst')).toBe(false);
+    expect(normalChoices.find(c => c.effect.id === 'keqing.aristocratic-dignity')?.checked).toBe(false);
+    expect(preparedNormal.timeline.some(record => record.kind === 'action' && record.skillId === 'keqing.burst')).toBe(false);
+
+    // Arlecchino C6 triggers on skill (Masque/All Is Ash), so burst & normal evaluations leave it OFF unless cast explicitly.
+    const arleBuild = await makeBuild('arlecchino', 'beginnersprotector', 6);
+    for (const hitId of ['arlecchino.burst.param1', 'arlecchino.normal.param1'] as const) {
+      const arleDoc = createDamageCalculation(arleBuild, { hit: characterHitRef(arleBuild.character, hitId), crit: 'critical', reaction: 'none' }, defaultEnemy());
+      const preparedArle = prepareCalculatorEvaluationProject(arleDoc.project, arleDoc.actorId, arleDoc.recordId!);
+      const arleChoices = calculatorBuffChoices(preparedArle, arleDoc.actorId, preparedArle.timeline[0].damage!, 0, arleDoc.recordId);
+      expect(arleChoices.find(c => c.effect.id === 'arlecchino.c6.burst-crit')?.checked).toBe(false);
+      expect(preparedArle.timeline.some(record => record.kind === 'action' && record.skillId === 'arlecchino.skill')).toBe(false);
+    }
   }
 
   // 4. Conditional, HP threshold, stack, explicit, and teammate buffs -> default OFF.
