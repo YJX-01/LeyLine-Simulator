@@ -749,7 +749,6 @@ test.describe('calculator character card on a touch-capable device', () => {
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1280, height: 844 });
     await page.getByTestId('workspace-nav-team').click();
-    await page.getByRole('dialog', { name: '有未保存的修改', exact: true }).getByRole('button', { name: '放弃修改', exact: true }).click();
     await page.locator('.library-empty').getByRole('button', { name: '新建队伍', exact: true }).click();
     const team = page.getByRole('dialog', { name: '新建队伍', exact: true });
     await team.getByRole('button', { name: '选择队员1', exact: true }).click();
@@ -2377,4 +2376,44 @@ test('stale odette@3 snapshot shows update notice and separates 星烁基础增�
   await expect(cascade.locator('[data-depth="2"]')).not.toContainText('奥黛塔攻击转大权');
   await cascade.locator('[data-depth="1"] .formula-card', { hasText: '星烁大权区' }).click();
   await expect(cascade.locator('[data-depth="2"]')).toContainText('奥黛塔攻击转大权');
+});
+
+test('vesna snapshot with only display/intro differences hides update notice and stashes draft across page switches', async ({ page }) => {
+  const build: Build = {
+    ...await catalogSnapshotFields('vesna', 'dullblade'),
+    level: 90,
+    ascension: 6,
+    constellation: 0,
+    weaponLevel: 1,
+    weaponAscension: 0,
+    refinement: 1,
+    talents: { normal: 10, skill: 10, burst: 10 },
+    artifacts: [],
+    sets: [],
+  };
+  // Simulate a pre-ff2e679c snapshot differing only in display/intro metadata and descriptions.
+  build.character.identity.description = '旧版薇斯纳简介';
+  build.character.talents[0].description = '旧版普通攻击介绍';
+  build.character.metadata.calculator = {
+    hits: build.character.metadata.calculator?.hits,
+    buffs: {
+      'vesna.discipline.ordinary.effect': { alias: '律令直伤' },
+      'vesna.discipline.stellar-swirl.effect': { alias: '律令星扩散' },
+    },
+  };
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { calc } = await openSingleBuild(page, build);
+  const criticalOutput = calc.getByTestId('calculator-critical');
+  await expect.poll(async () => Number(await criticalOutput.getAttribute('data-exact-value'))).toBeGreaterThan(0);
+  const initialCritical = await criticalOutput.getAttribute('data-exact-value');
+  await expect(calc.locator('.content-update-notice')).toHaveCount(0);
+
+  await page.getByTestId('workspace-nav-characters').click();
+  await expect(page.getByRole('dialog', { name: '有未保存的修改', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('main', { name: '角色', exact: true })).toBeVisible();
+
+  await page.getByTestId('workspace-nav-calculator').click();
+  await expect(calc).toBeVisible();
+  await expect(calc.getByRole('button', { name: '查看薇斯纳详情', exact: true })).toBeVisible();
+  await expect(criticalOutput).toHaveAttribute('data-exact-value', initialCritical!);
 });

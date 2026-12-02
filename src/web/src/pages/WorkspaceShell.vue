@@ -277,9 +277,11 @@ async function importFile(event: Event) {
       <h1 class="page-accessible-title">{{ titles[visiblePage] }}</h1>
       <p v-if="needsAxis && !axisStore && axisLoadError" class="axis-load-error" role="alert">{{ axisLoadError }}</p>
 
-      <template v-if="axisStore || !needsAxis">
+      <KeepAlive>
         <DamageCalculator v-if="page === 'calculator'" ref="calculator" />
-        <TeamLibrary v-else-if="page === 'team-library'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
+      </KeepAlive>
+      <template v-if="page !== 'calculator' && (axisStore || !needsAxis)">
+        <TeamLibrary v-if="page === 'team-library'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
         <TeamWorkspace v-else-if="page === 'team'" ref="teamWorkspace" @timeline="navigate('timeline')" @account="navigate('characters')" />
 
         <section v-else-if="axisStore && isAxisPage" :key="page" class="panel library-page axis-page" :aria-label="titles[page]">

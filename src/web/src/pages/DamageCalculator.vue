@@ -20,7 +20,7 @@ import {
 } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
 import { getCharacter, getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
-import { computed, defineAsyncComponent, ref, shallowRef, toRaw, watch } from 'vue';
+import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef, toRaw, watch } from 'vue';
 import type { AccountArtifact, AccountCharacter, LocalAccount } from '../domain/account/account';
 import { physicalArtifact } from '../domain/account/build-snapshot';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../domain/account/character-loadout-name';
@@ -33,7 +33,7 @@ import {
   missingCalculatorPresets,
   selectionFacts,
 } from '../domain/calculator/conditions';
-import { calculatorSnapshotDraft, readCalculatorSource, reconcileCalculatorHitState } from '../domain/calculator/damage-calculator';
+import { calculatorSnapshotDraft, characterCalculationSignature, readCalculatorSource, reconcileCalculatorHitState } from '../domain/calculator/damage-calculator';
 import { emptyDamageRequest, prepareCalculatorDocument } from '../domain/calculator/document';
 import { calculatorBuffReadouts } from '../domain/calculator/factors';
 import { calculatorHitChoices, type CalculatorHitChoice } from '../domain/calculator/hits';
@@ -170,7 +170,7 @@ const builtinUpdateInfo = computed(() => {
   const char = actor.value?.build?.character;
   if (!char || char.origin !== 'builtin' || char.namespace !== 'builtin') return undefined;
   const latest = latestBuiltinCharacters.value[char.id];
-  if (!latest || fileSignature(latest.metadata) === fileSignature(char.metadata)) return undefined;
+  if (!latest || characterCalculationSignature(latest) === characterCalculationSignature(char)) return undefined;
   return { name: char.identity.name };
 });
 
@@ -740,11 +740,18 @@ function switchActor(id: string) {
   picker.value = undefined;
   if (document.value && id !== document.value.actorId) document.value = { ...document.value, actorId: id };
 }
-function leaveCalculator(action: () => void) {
-  if (catalogEditor.value) catalogEditor.value.requestLeave(() => { catalogCharacter.value = undefined; requestLeave(action); });
-  else if (editorDialog.value) editorDialog.value.requestLeave(() => { editor.value = undefined; requestLeave(action); });
-  else requestLeave(action);
+function closeTransientDialogs() {
+  picker.value = undefined;
+  inspectedArtifact.value = undefined;
+  contentReview.value = undefined;
 }
+function leaveCalculator(action: () => void) {
+  const proceed = () => { closeTransientDialogs(); action(); };
+  if (catalogEditor.value) catalogEditor.value.requestLeave(() => { catalogCharacter.value = undefined; proceed(); });
+  else if (editorDialog.value) editorDialog.value.requestLeave(() => { editor.value = undefined; proceed(); });
+  else proceed();
+}
+onDeactivated(closeTransientDialogs);
 defineExpose({ requestLeave: leaveCalculator });
 </script>
 

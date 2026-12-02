@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
 import { previewEnkaImport, confirmEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
-import { calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, createDamageCalculation, parseDamageCalculator, prepareCalculatorEvaluationProject, readCalculatorSource } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, characterCalculationSignature, createDamageCalculation, parseDamageCalculator, prepareCalculatorEvaluationProject, readCalculatorSource } from '../../../../src/web/src/domain/calculator/damage-calculator';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { projectSchema, putHitFact, subjectFacts, type Build, type DamageCalculatorDocument, type Project } from '@leyline/schema';
 import { recordedVaresaPlunge, vesnaRecording } from '../../../helpers/recorded-vesna';
@@ -496,5 +496,45 @@ describe('multi-actor calculator evaluation and teammate conditional buffs', () 
         expect(withShrine.expected, `${hitId}+inShrine expected`).toBeGreaterThan(base.expected);
       }
     }
+  });
+});
+
+describe('characterCalculationSignature', () => {
+  it('ignores display/intro prose changes while detecting calculation changes', async () => {
+    const vesna = await getCharacter('vesna');
+    const baseline = characterCalculationSignature(vesna);
+
+    const displayOnly = structuredClone(vesna);
+    displayOnly.identity.description = '新版角色介绍';
+    displayOnly.talents[0].description = '新版天赋介绍';
+    displayOnly.talents[0].hits[0].name = '新版命中名称';
+    displayOnly.passives[0].description = '新版固有天赋介绍';
+    displayOnly.constellations[0].description = '新版命座介绍';
+    displayOnly.calculation.bundle.coverage[0].reason = '新版覆盖说明';
+    displayOnly.metadata.calculator = {
+      ...displayOnly.metadata.calculator,
+      buffs: {
+        'vesna.discipline.ordinary.effect': { alias: '律令直伤' },
+        'vesna.discipline.stellar-swirl.effect': { alias: '律令星扩散' },
+      },
+    };
+    expect(characterCalculationSignature(displayOnly)).toBe(baseline);
+
+    const attackChanged = structuredClone(vesna);
+    attackChanged.attributes.base.attack += 1;
+    expect(characterCalculationSignature(attackChanged)).not.toBe(baseline);
+
+    const paramChanged = structuredClone(vesna);
+    paramChanged.talents[0].parameters[0].values[0] += 0.1;
+    expect(characterCalculationSignature(paramChanged)).not.toBe(baseline);
+
+    const effectChanged = structuredClone(vesna);
+    const firstEffect = effectChanged.calculation.bundle.effects[0];
+    firstEffect.target = { kind: 'attribute', attribute: { namespace: 'builtin', id: 'attribute.changedTarget' } };
+    expect(characterCalculationSignature(effectChanged)).not.toBe(baseline);
+
+    const formulaChanged = structuredClone(vesna);
+    formulaChanged.calculation.bundle.formulas[0].template = { id: 'crit', revision: '1' };
+    expect(characterCalculationSignature(formulaChanged)).not.toBe(baseline);
   });
 });

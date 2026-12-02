@@ -1,8 +1,9 @@
 import { definitionKey, findBuildHit, matchingSceneHits, putHitFact, subjectFacts } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
 import { readWorkbenchDocument } from '../shared/content-document';
+import { fileSignature } from '../shared/file-signature';
 import { getArtifactSet, getCharacter, getWeapon } from '@leyline/game-data';
-import { damageCalculatorSchema, projectSchema, type AccountCharacter, type LocalAccount, type AxisRequest, type Build, type DamageCalculatorDocument, type DamageRequest, type Enemy, type Project, type SceneHitRequest } from '@leyline/schema';
+import { damageCalculatorSchema, projectSchema, type AccountCharacter, type LocalAccount, type AxisRequest, type Build, type CharacterDefinition, type DamageCalculatorDocument, type DamageRequest, type Enemy, type Project, type SceneHitRequest } from '@leyline/schema';
 import { loadAccountGameData } from '../account/account-presentation';
 import { addActorFromBuild, addAttributeCapture } from '../workbench/real-project';
 import { createEmptyProject, nextRecordId } from '../workbench/workbench-project';
@@ -65,6 +66,66 @@ export function calculatorSnapshotDraft(account: LocalAccount, build: Build) {
   if (current) draft.characters[draft.characters.findIndex(entry => entry.id === current.id)] = character;
   else draft.characters.push(character);
   return { account: draft, character };
+}
+
+/** Hash only fields that affect calculation or factor splitting; ignore display/intro prose. */
+export function characterCalculationSignature(character: CharacterDefinition): string {
+  const { bundle, ...calculationRest } = character.calculation;
+  return fileSignature({
+    identity: {
+      element: character.identity.element,
+      weaponType: character.identity.weaponType,
+      rarity: character.identity.rarity,
+      gameId: character.identity.gameId,
+    },
+    attributes: character.attributes,
+    progression: character.progression,
+    talents: character.talents.map(({
+      name: _name,
+      description: _description,
+      flavorText: _flavorText,
+      details: _details,
+      sources: _sources,
+      heals,
+      hits,
+      ...talentRest
+    }) => ({
+      ...talentRest,
+      heals: heals?.map(({ label: _label, ...heal }) => heal),
+      hits: hits.map(({ name: _hitName, sources: _hitSources, snapshot, ...hitRest }) => ({
+        ...hitRest,
+        snapshot: snapshot ? (({ source: _source, ...rest }) => rest)(snapshot) : undefined,
+      })),
+    })),
+    passives: character.passives.map(({ name: _name, description: _description, ...rest }) => rest),
+    constellations: character.constellations.map(({ name: _name, description: _description, ...rest }) => rest),
+    calculation: {
+      ...calculationRest,
+      bundle: {
+        requiredFeatures: bundle.requiredFeatures,
+        tables: bundle.tables.map(({ sources: _sources, ...table }) => table),
+        formulas: bundle.formulas.map(({ sources: _sources, ...formula }) => formula),
+        attributes: bundle.attributes.map(({ sources: _sources, ...attribute }) => attribute),
+        effects: bundle.effects.map(({ sources: _sources, ...effect }) => effect),
+        damageFamilies: bundle.damageFamilies,
+        stateMachines: bundle.stateMachines,
+        aggregates: bundle.aggregates,
+        coverage: bundle.coverage.map(({
+          reason: _reason,
+          evidence: _evidence,
+          sources: _sources,
+          mechanisms,
+          ...record
+        }) => ({
+          ...record,
+          mechanisms: mechanisms.map(({ reason: _mechReason, ...mechanism }) => mechanism),
+        })),
+      },
+    },
+    facts: character.metadata.facts
+      ? Object.fromEntries(Object.entries(character.metadata.facts).map(([key, fact]) => [key, { scope: fact.scope, type: fact.type }]))
+      : undefined,
+  });
 }
 
 /** Explicit review candidate. Saved/custom definitions are never silently rebound on file open. */
