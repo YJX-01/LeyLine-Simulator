@@ -392,5 +392,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "katsuragikirinagamasa.skill.damageBonus": {
+        "alias": "战技增伤",
+        "note": "常驻提升装备者<b>元素战技</b>造成的伤害"
+      }
+    }
+  }
 }

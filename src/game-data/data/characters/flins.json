@@ -1513,23 +1513,176 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": false
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "flins.burst.symphony-extra",
+      "flins.burst.symphony",
+      "flins.burst.param3",
+      "flins.burst.param2-extra",
+      "flins.burst.param2",
+      "flins.burst.param1",
+      "flins.skill.param7",
+      "flins.c2.thunder-followup"
+    ],
     "hits": {
       "flins.burst.param1": {
-        "code": "大q"
+        "code": "大q1",
+        "alias": "大招初始伤",
+        "note": "施放<b>元素爆发</b>「旧仪·夜客致访」的初始<b>雷元素范围伤害</b>"
       },
       "flins.burst.param2": {
-        "code": "大q"
+        "code": "大q2",
+        "alias": "大招中间段(月感电)",
+        "note": "<b>元素爆发</b>中段连续造成<b>2段</b>视为<b>月感电反应伤害</b>的<b>雷元素范围伤害</b>"
+      },
+      "flins.burst.param2-extra": {
+        "code": "大q3",
+        "alias": "满辉雷云额外段",
+        "note": "<b>月兆·满辉</b>下附近存在雷暴云时，<b>元素爆发</b>中段额外触发的<b>2段</b><b>月感电反应伤害</b>"
       },
       "flins.burst.param3": {
-        "code": "大q",
-        "alias": "大招尾段"
+        "code": "大q4",
+        "alias": "大招尾段(月感电)",
+        "note": "<b>元素爆发</b>最终段收尾爆发，造成高倍率视为<b>月感电反应伤害</b>的<b>雷元素范围伤害</b>"
       },
       "flins.burst.symphony": {
-        "code": "小q",
-        "alias": "雷霆交响"
+        "code": "小q1",
+        "alias": "雷霆交响",
+        "note": "「北国枪阵」后的<b>6秒</b>窗口内施放特殊<b>元素爆发</b>替代常规爆发，造成<b>1段</b>视为<b>月感电反应伤害</b>的雷元素范围伤害"
       },
       "flins.burst.symphony-extra": {
-        "code": "小q"
+        "code": "小q2",
+        "alias": "雷霆交响额外段",
+        "note": "<b>月兆·满辉</b>下附近存在雷暴云时，<b>雷霆交响</b>额外引发的强化<b>月感电反应伤害</b>"
+      },
+      "flins.skill.param1": {
+        "code": "e1",
+        "alias": "幽焰普攻1段",
+        "note": "「幽焰显迹」状态第一段普通攻击<b>雷元素伤害</b>"
+      },
+      "flins.skill.param2": {
+        "code": "e2",
+        "alias": "幽焰普攻2段",
+        "note": "「幽焰显迹」状态第二段普通攻击<b>雷元素伤害</b>"
+      },
+      "flins.skill.param3": {
+        "code": "e3",
+        "alias": "幽焰普攻3段",
+        "note": "「幽焰显迹」状态第三段普通攻击<b>雷元素伤害</b>"
+      },
+      "flins.skill.param4": {
+        "code": "e4",
+        "alias": "幽焰普攻4段",
+        "note": "「幽焰显迹」状态第四段连续两次打击<b>雷元素伤害</b>（共<b>2段</b>）"
+      },
+      "flins.skill.param5": {
+        "code": "e5",
+        "alias": "幽焰普攻5段",
+        "note": "「幽焰显迹」状态第五段普通攻击<b>雷元素伤害</b>"
+      },
+      "flins.c2.thunder-followup": {
+        "code": "2命追",
+        "alias": "2命月感电追击",
+        "note": "解锁<b>2命</b>施放「北国枪阵」后<b>6秒</b>内下次普攻命中的<b>50%攻击力</b>额外伤害（视为<b>月感电反应伤害</b>）"
+      },
+      "flins.normal.param1": {
+        "code": "a1",
+        "alias": "常态普攻1段",
+        "note": "未开启幽焰状态的第一段长枪普通攻击<b>物理伤害</b>"
+      },
+      "flins.normal.param2": {
+        "code": "a2",
+        "alias": "常态普攻2段",
+        "note": "未开启幽焰状态的第二段长枪普通攻击<b>物理伤害</b>"
+      },
+      "flins.normal.param3": {
+        "code": "a3",
+        "alias": "常态普攻3段",
+        "note": "未开启幽焰状态的第三段长枪普通攻击<b>物理伤害</b>"
+      },
+      "flins.normal.param4": {
+        "code": "a4",
+        "alias": "常态普攻4段",
+        "note": "未开启幽焰状态的第四段连续长枪普通攻击<b>物理伤害</b>（共<b>2段</b>）"
+      },
+      "flins.normal.param5": {
+        "code": "a5",
+        "alias": "常态普攻5段",
+        "note": "未开启幽焰状态的第五段长枪普通攻击<b>物理伤害</b>"
+      },
+      "flins.skill.param7": {
+        "code": "e0",
+        "alias": "北国枪阵",
+        "note": "幽焰状态下施放的特殊<b>元素战技</b>，挥舞长枪造成范围<b>雷元素伤害</b>并开启<b>雷霆交响</b>窗口"
+      },
+      "flins.skill.param6": {
+        "code": "ez",
+        "alias": "幽焰重击",
+        "note": "「幽焰显迹」状态消耗体力的投枪重击，造成不可覆盖的<b>雷元素伤害</b>"
+      },
+      "flins.normal.param6": {
+        "code": "z1",
+        "alias": "常态重击",
+        "note": "未开启幽焰状态的长枪重击<b>物理伤害</b>"
+      }
+    },
+    "buffs": {
+      "flins.a0.full-moonsign-thunder": {
+        "alias": "满辉月感电增伤",
+        "note": "队伍达到<b>月兆·满辉</b>时，菲林斯自身触发的<b>月感电反应伤害</b>提升<b>20%</b>"
+      },
+      "flins.a1.attack-mastery": {
+        "alias": "幽焰的呢喃(基础)",
+        "note": "基于菲林斯攻击力的<b>8%</b>提升元素精通，至多提升<b>160</b>点（2000攻击力吃满；解锁4命前生效）"
+      },
+      "flins.reaction-blessing": {
+        "alias": "月兆祝赐·月感电基伤",
+        "note": "队伍感电转为<b>月感电</b>，并每<b>100</b>点攻击力提升月感电基础伤害<b>0.7%</b>，至多提升<b>14%</b>（2000攻击力吃满），且队伍月兆+1级"
+      },
+      "flins.directEnergy.c1": {
+        "alias": "1命月感电回能",
+        "note": "解锁<b>1命</b>后队伍角色触发月感电反应时，为菲林斯恢复<b>8</b>点元素能量（每<b>5.5秒</b>至多触发1次）"
+      },
+      "flins.c1.northern-spear-array-cooldown": {
+        "alias": "1命枪阵减冷却",
+        "note": "解锁<b>1命</b>使特殊元素战技<b>北国枪阵</b>的基础冷却时间缩短至<b>4秒</b>"
+      },
+      "flins.c2.thunder-shred": {
+        "alias": "2命满辉减雷抗",
+        "note": "解锁<b>2命</b>在<b>月兆·满辉</b>且菲林斯在场时，其雷伤攻击命中后使敌人<b>雷元素抗性</b>降低<b>25%</b>，持续<b>7秒</b>"
+      },
+      "flins.c4.attack-mastery-enhanced": {
+        "alias": "4命加攻与强化精通",
+        "note": "解锁<b>4命</b>使攻击力提升<b>20%</b>，并将「幽焰的呢喃」精通转化提高至攻击力的<b>10%</b>（上限<b>220</b>点精通，2200攻击力吃满）"
+      },
+      "flins.c6-personal-elevation": {
+        "alias": "6命月感电擢升(非满辉)",
+        "note": "解锁<b>6命</b>但在非月兆·满辉状态下，菲林斯造成的<b>月感电反应伤害</b>擢升<b>35%</b>"
+      },
+      "flins.c6-personal-gleam-elevation": {
+        "alias": "6命满辉自身擢升",
+        "note": "解锁<b>6命</b>且处于<b>月兆·满辉</b>时，菲林斯个人<b>35%</b>与全队<b>10%</b>合计使其自身<b>月感电伤害</b>擢升<b>45%</b>"
+      },
+      "flins.c6-team-gleam-elevation": {
+        "alias": "6命满辉全队擢升",
+        "note": "解锁<b>6命</b>且处于<b>月兆·满辉</b>时，为队伍中附近队友提供的<b>月感电反应伤害</b>擢升<b>10%</b>"
       }
     }
   }

@@ -877,5 +877,82 @@
       },
       "label": "飞叶轮命中且本次施放尚未产生迷你柯里安巴"
     }
+  },
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "collei.skill.param1",
+      "collei.a0.sprout",
+      "collei.burst.param1",
+      "collei.burst.param2",
+      "collei.c6.mini-cuilein-anbar"
+    ],
+    "hits": {
+      "collei.normal.param5": {
+        "code": "z1",
+        "alias": "未蓄力瞄准",
+        "note": "弓箭未聚满草元素的快速瞄准射击造成的物理伤害"
+      },
+      "collei.normal.param6": {
+        "code": "z2",
+        "alias": "满蓄力草箭",
+        "note": "聚满草元素发射的满蓄力瞄准射击造成的<b>草元素伤害</b>"
+      },
+      "collei.skill.param1": {
+        "code": "e1",
+        "alias": "飞叶轮",
+        "note": "<b>拂花偈叶</b>投掷与返回时各触发一次的飞叶轮<b>草元素伤害</b>"
+      },
+      "collei.a0.sprout": {
+        "code": "e2",
+        "alias": "新叶持续伤",
+        "note": "固有天赋<b>飞叶迴斜</b>触发的新叶状态持续伤害，按<b>40%攻击力</b>造成<b>草元素伤害</b>（视为元素战技伤害），2命改为返回即触发并可延至6秒"
+      },
+      "collei.burst.param1": {
+        "code": "q1",
+        "alias": "爆发投掷",
+        "note": "<b>猫猫秘宝</b>投掷柯里安巴玩偶初始爆发造成的<b>草元素范围伤害</b>"
+      },
+      "collei.burst.param2": {
+        "code": "q2",
+        "alias": "领域跃动",
+        "note": "柯里安巴在领域中持续跃动造成的<b>草元素范围伤害</b>，受<b>徐如旷林</b>影响至多延长3秒"
+      },
+      "collei.c6.mini-cuilein-anbar": {
+        "code": "6命协同",
+        "alias": "六命迷你柯里安巴",
+        "note": "6命<b>坠镞为林</b>效果，飞叶轮命中时额外产生迷你柯里安巴，按<b>200%攻击力</b>造成<b>草元素伤害</b>，每次战技至多产生1次"
+      }
+    },
+    "buffs": {
+      "collei.stamina-glide": {
+        "scope": "exploration"
+      },
+      "collei.deepwood-patrol": {
+        "alias": "一命后台充能",
+        "note": "1命<b>巡护深林</b>效果，柯莱处于队伍后台时，元素充能效率提升<b>20%</b>"
+      },
+      "collei.gift-of-the-woods": {
+        "alias": "四命全队加精通",
+        "note": "4命<b>骞林馈遗</b>效果，施放<b>猫猫秘宝</b>时使附近队友（不包括柯莱自己）元素精通提升<b>60点</b>，持续12秒"
+      }
+    }
   }
 }

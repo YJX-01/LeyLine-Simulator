@@ -275,5 +275,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "skyridersword.swiftness": {
+        "alias": "爆发后加攻移速",
+        "note": "施放<b>元素爆发</b>后提升<b>攻击力</b>与移动速度，持续<b>15秒</b>"
+      }
+    }
+  }
 }

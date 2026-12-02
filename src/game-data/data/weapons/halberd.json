@@ -278,5 +278,14 @@
         "confirmedFact": "halberd.heavyTriggered"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "halberd.heavy": {
+        "code": "钺矛",
+        "alias": "沉重额外伤",
+        "note": "<b>普通攻击</b>命中敌人时造成的额外<b>物理</b>伤害，每<b>10秒</b>至多一次"
+      }
+    }
+  }
 }

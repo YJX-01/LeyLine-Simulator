@@ -264,5 +264,14 @@
         "output": "base"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "eyeofperception.echo": {
+        "code": "法球",
+        "alias": "法球弹射物理伤",
+        "note": "普通攻击与重击命中有<b>50%</b>概率发射<b>昭心法球</b>，造成<b>物理</b>伤害并至多弹射4次"
+      }
+    }
+  }
 }

@@ -487,5 +487,37 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "hakushinring.anemo-reaction": {
+        "alias": "风雷反应风增伤",
+        "note": "装备者触发涉及<b>风元素</b>的雷相关反应后，队伍附近<b>风元素</b>角色获得风元素伤害加成，持续<b>6秒</b>，不可叠加"
+      },
+      "hakushinring.geo-reaction": {
+        "alias": "岩雷反应岩增伤",
+        "note": "装备者触发涉及<b>岩元素</b>的雷相关反应后，队伍附近<b>岩元素</b>角色获得岩元素伤害加成，持续<b>6秒</b>，不可叠加"
+      },
+      "hakushinring.electro-reaction": {
+        "alias": "雷相关反应雷增伤",
+        "note": "装备者触发<b>雷元素相关反应</b>后，队伍附近<b>雷元素</b>角色获得雷元素伤害加成，持续<b>6秒</b>，不可叠加"
+      },
+      "hakushinring.hydro-reaction": {
+        "alias": "水雷反应水增伤",
+        "note": "装备者触发涉及<b>水元素</b>的雷相关反应后，队伍附近<b>水元素</b>角色获得水元素伤害加成，持续<b>6秒</b>，不可叠加"
+      },
+      "hakushinring.pyro-reaction": {
+        "alias": "火雷反应火增伤",
+        "note": "装备者触发涉及<b>火元素</b>的雷相关反应后，队伍附近<b>火元素</b>角色获得火元素伤害加成，持续<b>6秒</b>，不可叠加"
+      },
+      "hakushinring.cryo-reaction": {
+        "alias": "冰雷反应冰增伤",
+        "note": "装备者触发涉及<b>冰元素</b>的雷相关反应后，队伍附近<b>冰元素</b>角色获得冰元素伤害加成，持续<b>6秒</b>，不可叠加"
+      },
+      "hakushinring.dendro-reaction": {
+        "alias": "草雷反应草增伤",
+        "note": "装备者触发涉及<b>草元素</b>的雷相关反应后，队伍附近<b>草元素</b>角色获得草元素伤害加成，持续<b>6秒</b>，不可叠加"
+      }
+    }
+  }
 }

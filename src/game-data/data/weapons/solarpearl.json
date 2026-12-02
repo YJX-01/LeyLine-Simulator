@@ -310,5 +310,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "solarpearl.skill-burst-bonus": {
+        "alias": "普攻后战技爆发增伤",
+        "note": "<b>普通攻击</b>命中敌人后<b>6秒</b>内，提升<b>元素战技</b>与<b>元素爆发</b>伤害"
+      },
+      "solarpearl.normal-bonus": {
+        "alias": "战技爆发后普攻增伤",
+        "note": "<b>元素战技</b>或<b>元素爆发</b>命中敌人后<b>6秒</b>内，提升<b>普通攻击</b>伤害"
+      }
+    }
+  }
 }

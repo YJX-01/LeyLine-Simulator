@@ -319,5 +319,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "harangeppakufutsu.elemental": {
+        "alias": "常驻全元素增伤",
+        "note": "常驻获得全<b>元素伤害加成</b>"
+      },
+      "harangeppakufutsu.waves": {
+        "alias": "波乱普攻增伤",
+        "note": "队友施放战技叠<b>波穗</b>（上限<b>2层</b>），自身施放战技消耗全部波穗获<b>波乱</b>，提升<b>普通攻击</b>伤害<b>8秒</b>"
+      }
+    }
+  }
 }

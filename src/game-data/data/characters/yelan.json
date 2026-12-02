@@ -1198,9 +1198,89 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "yelan.burst.param2",
+      "yelan.c2.exquisite-arrow",
+      "yelan.skill.param1",
+      "yelan.normal.param7",
+      "yelan.c6.mastermind-barb"
+    ],
     "hits": {
+      "yelan.normal.param5": {
+        "code": "z1",
+        "alias": "瞄准射击",
+        "note": "弓箭未满蓄力的快速瞄准射击造成的物理伤害"
+      },
+      "yelan.normal.param6": {
+        "code": "z2",
+        "alias": "满蓄力瞄准射击",
+        "note": "未处于破局状态时蓄满水流箭矢命中造成的常规<b>水元素伤害</b>"
+      },
+      "yelan.normal.param7": {
+        "code": "z3",
+        "alias": "破局矢",
+        "note": "处于<b>破局</b>状态时满蓄力发射的破局矢，基于生命值上限造成<b>水元素范围伤害</b>"
+      },
+      "yelan.c6.mastermind-barb": {
+        "code": "6命z1",
+        "alias": "六命特殊破局矢",
+        "note": "6命<b>运筹帷幄</b>状态下普攻转为发射的特殊破局矢，造成等同<b>破局矢156%</b>的<b>水元素范围伤害</b>，视为重击伤害，至多发射5枚"
+      },
+      "yelan.skill.param1": {
+        "code": "e1",
+        "alias": "萦络纵命索",
+        "note": "牵引<b>络命丝</b>疾走标记敌人并在结束时引爆，基于生命值上限造成的<b>水元素伤害</b>"
+      },
+      "yelan.burst.param1": {
+        "code": "q1",
+        "alias": "渊图玲珑骰启动",
+        "note": "施放<b>渊图玲珑骰</b>凝聚玄掷玲珑时基于生命值上限造成的<b>水元素范围伤害</b>"
+      },
       "yelan.burst.param2": {
-        "alias": "骰子协同"
+        "code": "q2",
+        "alias": "骰子协同",
+        "note": "<b>玄掷玲珑</b>随场上角色普攻或络命丝引爆协同发射的三连水箭单箭伤害，基于生命值上限造成<b>水元素伤害</b>"
+      },
+      "yelan.c2.exquisite-arrow": {
+        "code": "2命q1",
+        "alias": "二命额外水箭",
+        "note": "2命<b>入彀者，多多益善</b>效果，玄掷玲珑协同攻击时额外发射一枚水箭，按<b>14%生命值上限</b>造成<b>水元素伤害</b>，每1.8秒至多触发一次"
+      }
+    },
+    "buffs": {
+      "yelan.breakthrough-aim": {
+        "alias": "破局蓄力减时",
+        "note": "处于<b>破局</b>状态时，下一次满蓄力瞄准射击所需的蓄力时间减少<b>80%</b>"
+      },
+      "yelan.a0.turn-control": {
+        "alias": "猜先有方异色加生命",
+        "note": "固有天赋<b>猜先有方</b>效果，队伍存在<b>1/2/3/4种</b>元素类型角色时，夜兰生命值上限提升<b>6%/12%/18%/30%</b>"
+      },
+      "yelan.a1.adapt-with-ease": {
+        "alias": "妙转随心渐进增伤",
+        "note": "固有天赋<b>妙转随心</b>效果，<b>玄掷玲珑</b>存在期间使场上角色初始增伤<b>1%</b>且每秒再提升<b>3.5%</b>，至多提升<b>50%</b>"
+      },
+      "yelan.c4.bait-and-switch": {
+        "alias": "四命络命丝加生命",
+        "note": "4命<b>诓惑者，接树移花</b>效果，<b>络命丝</b>爆发时每标记1名敌人使全队生命值上限提升<b>10%</b>，持续25秒，至多提升<b>40%</b>"
+      },
+      "yelan.c6.mastermind-barb-factor": {
+        "alias": "六命破局矢倍率",
+        "note": "6命<b>运筹帷幄</b>效果，特殊破局矢的基础伤害倍率为普通<b>破局矢的156%</b>"
       }
     }
   }

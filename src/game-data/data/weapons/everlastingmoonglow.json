@@ -315,5 +315,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "everlastingmoonglow.healing": {
+        "alias": "常驻治疗加成",
+        "note": "装备武器常驻提升<b>治疗加成</b>"
+      },
+      "everlastingmoonglow.normal-hp": {
+        "alias": "生命值转普攻附伤",
+        "note": "基于装备者的<b>生命值上限</b>常驻增加<b>普通攻击</b>的基础伤害"
+      }
+    }
+  }
 }

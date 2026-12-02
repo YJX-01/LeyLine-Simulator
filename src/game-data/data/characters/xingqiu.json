@@ -1083,15 +1083,58 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "xingqiu.burst.param1",
+      "xingqiu.skill.param1",
+      "xingqiu.skill.param2"
+    ],
+    "hits": {
+      "xingqiu.skill.param1": {
+        "code": "e1",
+        "alias": "画雨笼山一段",
+        "note": "<b>古华剑·画雨笼山</b>连续二段挑斩中的第一击<b>水元素伤害</b>"
+      },
+      "xingqiu.skill.param2": {
+        "code": "e2",
+        "alias": "画雨笼山二段",
+        "note": "<b>古华剑·画雨笼山</b>连续二段挑斩中的第二击<b>水元素伤害</b>，并生成围绕角色的雨帘剑"
+      },
+      "xingqiu.burst.param1": {
+        "code": "q1",
+        "alias": "虹剑势剑雨",
+        "note": "<b>古华剑·裁雨留虹</b>期间由当前场上角色普攻协同触发的单柄剑雨<b>水元素伤害</b>"
+      }
+    },
     "buffs": {
       "xingqiu.rain-sword-reduction": {
-        "alias": "雨帘剑减伤"
+        "alias": "雨帘剑减伤",
+        "note": "<b>古华剑·画雨笼山</b>生成雨帘剑为场上角色提供减伤与抗打断，并将行秋自身<b>水元素伤害加成的20%</b>转为额外减伤，转化上限<b>24%</b>"
       },
       "xingqiu.static-hydroBonus": {
-        "alias": "虚实工笔"
+        "alias": "虚实工笔",
+        "note": "固有天赋<b>虚实工笔</b>效果，使行秋常驻获得<b>20%水元素伤害加成</b>"
       },
       "xingqiu.c2.raincutter-shred": {
-        "alias": "二命减水抗"
+        "alias": "二命减水抗",
+        "note": "2命<b>天青现虹</b>效果，剑雨命中敌人后使目标<b>水元素抗性降低15%</b>，持续4秒，并延长爆发持续时间3秒"
+      },
+      "xingqiu.c4.evilsoother": {
+        "alias": "四命大招增伤战技",
+        "note": "4命<b>孤舟斩蛟</b>效果，处于<b>古华剑·裁雨留虹</b>持续期间施放<b>古华剑·画雨笼山</b>，伤害变为原本的<b>150%</b>独立乘区倍率"
+      },
+      "xingqiu.directEnergy.c6": {
+        "alias": "六命增强剑雨回能",
+        "note": "6命<b>万文集此</b>效果，<b>古华剑·裁雨留虹</b>每第3次增强剑雨命中敌人时为行秋恢复<b>3点</b>元素能量"
       }
     }
   }

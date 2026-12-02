@@ -379,5 +379,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "moonweaversdawn.burst.damageBonus": {
+        "alias": "常驻爆发增伤",
+        "note": "常驻提升装备者<b>元素爆发</b>造成的伤害"
+      },
+      "moonweaversdawn.capacity": {
+        "alias": "低能量上限额外爆发伤",
+        "note": "元素能量上限不超过<b>60点</b>或不超过<b>40点</b>时，额外提升<b>元素爆发</b>伤害"
+      }
+    }
+  }
 }

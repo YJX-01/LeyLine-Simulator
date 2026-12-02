@@ -76,5 +76,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "scarletproof.static-attackPercent": {
+        "alias": "2件血红加攻",
+        "note": "常驻提供<b>18%</b>攻击力加成"
+      },
+      "scarletproof.stellar": {
+        "alias": "4件血红星扩散",
+        "note": "触发<b>星扩散</b>反应后<b>10秒</b>内，暴击率提升<b>16%</b>，星扩散反应伤害提升<b>40%</b>"
+      }
+    }
+  }
 }

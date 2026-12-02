@@ -318,5 +318,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "freedomsworn.damage": {
+        "alias": "常驻全伤加成",
+        "note": "装备此武器常驻提升自身造成的<b>伤害</b>"
+      },
+      "freedomsworn.rebel-damage": {
+        "alias": "抗争之歌普攻重击下落",
+        "note": "触发反应积攒<b>2枚</b>奋起之符后激活<b>抗争之歌</b>，全队<b>普攻、重击与下落</b>伤害提升<b>12秒</b>（20秒冷却，同类不可叠加）"
+      },
+      "freedomsworn.rebel-attack": {
+        "alias": "抗争之歌全队加攻",
+        "note": "触发反应积攒<b>2枚</b>奋起之符后激活<b>抗争之歌</b>，全队<b>攻击力</b>提升<b>12秒</b>（20秒冷却，同类不可叠加）"
+      }
+    }
+  }
 }

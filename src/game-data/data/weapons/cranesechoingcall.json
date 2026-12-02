@@ -300,5 +300,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "cranesechoingcall.plunge": {
+        "alias": "全队下落增伤",
+        "note": "装备者<b>下落攻击</b>命中敌人后，提升队伍中附近所有角色的<b>下落攻击</b>伤害，持续<b>20秒</b>"
+      }
+    }
+  }
 }

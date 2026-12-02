@@ -310,5 +310,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "starcallerswatch.mastery": {
+        "alias": "常驻精通",
+        "note": "装备武器常驻提升<b>元素精通</b>"
+      },
+      "starcallerswatch.night-mirror": {
+        "alias": "照夜之镜",
+        "note": "装备者创造护盾后<b>15秒</b>内，提升队伍中自己<b>当前场上角色</b>对附近敌人造成的伤害（每14秒至多触发一次）"
+      }
+    }
+  }
 }

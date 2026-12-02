@@ -1415,9 +1415,105 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "eula.burst.param2",
+      "eula.a0.shattered-lightfall",
+      "eula.burst.param1",
+      "eula.skill.param2",
+      "eula.normal.param1",
+      "eula.normal.param4"
+    ],
     "hits": {
+      "eula.burst.param1": {
+        "code": "q1",
+        "alias": "大招起手挥砍",
+        "note": "施放<b>凝浪之光剑</b>对周围造成<b>冰元素</b>爆发伤害，重置战技冷却并创造持续7秒的光降之剑"
+      },
       "eula.burst.param2": {
-        "alias": "光剑爆炸"
+        "code": "q2",
+        "alias": "光剑爆炸",
+        "note": "光降之剑持续结束或优菈退场时爆发，造成核心<b>物理</b>爆发伤害；可在「光降之剑能量层数」中叠加至<b>30层</b>（<b>6命</b>初始5层且叠层有50%概率+2层）"
+      },
+      "eula.a0.shattered-lightfall": {
+        "code": "a0光剑",
+        "alias": "残缺光降之剑",
+        "note": "固有天赋1：长按战技一次性消耗<b>2层冷酷之心</b>时立即引爆，造成光降之剑基础伤害<b>50%</b>的<b>物理</b>伤害（视为元素爆发伤害）"
+      },
+      "eula.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "大剑第一段物理挥砍，命中可为光降之剑积蓄能量"
+      },
+      "eula.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "大剑第二段物理挥砍，动作收放连贯"
+      },
+      "eula.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段（单段）",
+        "note": "大剑第三段二连击单段物理伤害"
+      },
+      "eula.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "大剑第四段物理斩击，常用「Q点E A4 长E A4」循环核心段"
+      },
+      "eula.normal.param5": {
+        "code": "a5",
+        "alias": "普攻五段（单段）",
+        "note": "大剑第五段二连击单段物理伤害"
+      },
+      "eula.skill.param1": {
+        "code": "e1",
+        "alias": "点按冰潮",
+        "note": "点按快速挥斩造成<b>冰元素</b>战技伤害，命中获得<b>1层冷酷之心</b>（上限2层，提升抗打断与防御）"
+      },
+      "eula.skill.param2": {
+        "code": "e2",
+        "alias": "长按冰潮",
+        "note": "长按消耗全部冷酷之心向前挥砍造成<b>冰元素</b>战技范围伤害；有消耗时降低附近敌人<b>物抗与冰抗</b>7秒"
+      },
+      "eula.skill.param3": {
+        "code": "e3",
+        "alias": "冰涡之剑",
+        "note": "长按每消耗1层冷酷之心额外转化1柄<b>冰涡之剑</b>，各自造成<b>冰元素</b>战技伤害"
+      }
+    },
+    "buffs": {
+      "eula.t1.grimheart-shred": {
+        "alias": "长按战技减物冰抗",
+        "note": "长按战技消耗<b>冷酷之心</b>时，降低附近敌人<b>物理抗性与冰元素抗性</b>（10级降<b>25%</b>），持续7秒"
+      },
+      "eula.t1.grimheart-defense": {
+        "alias": "冷酷之心加防御",
+        "note": "每层<b>冷酷之心</b>提升优菈<b>30%防御力</b>（上限2层共<b>60%</b>）与抗打断能力"
+      },
+      "eula.a0.shattered-lightfall-factor": {
+        "alias": "残缺光剑50%倍率",
+        "note": "固有天赋1：<b>残缺光降之剑</b>按光降之剑基础伤害的<b>50%</b>倍率结算"
+      },
+      "eula.c1.grimheart-physical": {
+        "alias": "1命消耗冷酷+物伤",
+        "note": "<b>1命</b>：消耗<b>冷酷之心</b>后优菈<b>物理伤害加成</b>提高<b>30%</b>，基础6秒且每消耗1层再延长6秒（上限18秒）"
+      },
+      "eula.c4.lightfall-execution": {
+        "alias": "4命低血目标+25%光剑伤",
+        "note": "<b>4命</b>：对生命值低于<b>50%</b>的敌人，大招<b>光降之剑</b>造成的伤害提高<b>25%</b>"
       }
     }
   }

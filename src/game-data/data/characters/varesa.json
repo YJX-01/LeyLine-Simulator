@@ -1750,20 +1750,105 @@
       "varesa.normal.param16"
     ],
     "hits": {
-      "varesa.normal.param16": {
-        "alias": "强化高空下落",
-        "note": "炽热激情状态下，从高处下落并击中地面。"
-      },
-      "varesa.burst.param1": {
-        "code": "大q"
-      },
-      "varesa.burst.param2": {
-        "code": "大q"
-      },
       "varesa.burst.param5": {
         "code": "小q",
         "alias": "大火山崩落",
-        "note": "施放元素爆发，按下落攻击伤害计算。"
+        "note": "极限驱动状态下消耗30点能量施放特殊<b>元素爆发</b>，造成具夜魂性质的高倍率<b>雷元素范围伤害</b>（视为<b>下落攻击伤害</b>）"
+      },
+      "varesa.normal.param16": {
+        "alias": "强化高空下落",
+        "note": "「炽热激情」状态下从高空坠地冲击造成的具夜魂性质<b>雷元素范围伤害</b>（可享突破1「虹色坠击」与4命加伤）"
+      },
+      "varesa.normal.param15": {
+        "alias": "强化低空下落",
+        "note": "「炽热激情」状态下从低空坠地冲击造成的具夜魂性质<b>雷元素范围伤害</b>（可享「虹色坠击」与4命加伤）"
+      },
+      "varesa.normal.param14": {
+        "alias": "强化下坠期间",
+        "note": "「炽热激情」状态下空中下坠路径造成的具夜魂性质<b>雷元素伤害</b>（不享坠地冲击加伤）"
+      },
+      "varesa.normal.param8": {
+        "alias": "高空下落冲击",
+        "note": "常态从高空坠地冲击造成的具夜魂性质<b>雷元素范围伤害</b>（可享「虹色坠击」与4命加伤）"
+      },
+      "varesa.normal.param7": {
+        "alias": "低空下落冲击",
+        "note": "常态从低空坠地冲击造成的具夜魂性质<b>雷元素范围伤害</b>（可享「虹色坠击」与4命加伤）"
+      },
+      "varesa.normal.param6": {
+        "alias": "下坠期间伤害",
+        "note": "常态空中下坠路径造成的具夜魂性质<b>雷元素伤害</b>"
+      },
+      "varesa.burst.param1": {
+        "code": "大q1",
+        "alias": "常态飞踢",
+        "note": "常规状态下施放<b>元素爆发</b>「闪烈降临！」腾跃强踢造成的<b>雷元素范围伤害</b>"
+      },
+      "varesa.burst.param2": {
+        "code": "大q2",
+        "alias": "激情飞踢",
+        "note": "「炽热激情」状态下施放<b>元素爆发</b>飞踢造成的强化高倍率<b>雷元素范围伤害</b>"
+      },
+      "varesa.skill.param1": {
+        "code": "e1",
+        "alias": "夜虹突进",
+        "note": "常规状态施放<b>元素战技</b>突进造成的具夜魂性质<b>雷元素伤害</b>"
+      },
+      "varesa.skill.param2": {
+        "code": "e2",
+        "alias": "激情突进",
+        "note": "「炽热激情」状态施放<b>元素战技</b>突进造成的强化<b>雷元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "varesa.a0.rainbow-crash-basic": {
+        "alias": "虹色坠击(常态)",
+        "note": "施放<b>元素战技</b>后<b>5秒</b>内非炽热激情下，坠地冲击额外造成<b>50%攻击力</b>基础伤害（解锁1命前生效，命中即解除）"
+      },
+      "varesa.a0.rainbow-crash-fiery": {
+        "alias": "虹色坠击(激情)",
+        "note": "施放<b>元素战技</b>后<b>5秒</b>内处于炽热激情状态时，坠地冲击额外造成<b>180%攻击力</b>基础伤害（解锁1命前生效）"
+      },
+      "varesa.a1.nightsoul-burst-atk": {
+        "alias": "夜魂迸发加攻",
+        "note": "队友触发「夜魂迸发」使瓦雷莎攻击力提升<b>35%</b>，持续<b>12秒</b>，至多独立叠加<b>2层</b>（满层<b>+70%</b>）"
+      },
+      "varesa.a3.terrain-leap-immunity": {
+        "scope": "exploration"
+      },
+      "varesa.a4.food-phlogiston": {
+        "scope": "exploration"
+      },
+      "varesa.a4.sprint-stamina-cost": {
+        "scope": "exploration"
+      },
+      "varesa.c1.rainbow-crash-constant": {
+        "alias": "1命恒定虹色坠击",
+        "note": "解锁<b>1命</b>使大火山狂雷怒卷同样触发「虹色坠击」，且无论是否处于炽热激情，坠地冲击恒定额外造成<b>180%攻击力</b>基础伤害"
+      },
+      "varesa.directEnergy.c2": {
+        "alias": "2命坠地回能",
+        "note": "解锁<b>2命</b>后下落攻击即可进入极限驱动，且坠地冲击命中敌人时为瓦雷莎恢复<b>11.5</b>点元素能量"
+      },
+      "varesa.c2.limit-drive-poise": {
+        "alias": "2命极限驱动霸体",
+        "note": "解锁<b>2命</b>处于「极限驱动」状态下时，进一步大幅提高瓦雷莎的抗打断能力"
+      },
+      "varesa.c4.refined-valor": {
+        "alias": "4命精进勇猛(常态)",
+        "note": "解锁<b>4命</b>在非激情/非极限驱动施放大招获「精进勇猛」<b>15秒</b>，提升坠地冲击相当于<b>500%攻击力</b>基础伤害（上限<b>20000</b>）"
+      },
+      "varesa.c4.fiery-burst-bonus": {
+        "alias": "4命爆发增伤100%",
+        "note": "解锁<b>4命</b>在炽热激情或极限驱动状态下施放<b>元素爆发</b>，使本次爆发造成的伤害提升<b>100%</b>"
+      },
+      "varesa.c6.fiery-crit": {
+        "alias": "6命下落/爆发双暴",
+        "note": "解锁<b>6命</b>常驻提升瓦雷莎<b>下落攻击</b>与「闪烈降临！」<b>10%</b>暴击率与<b>100%</b>暴击伤害"
+      },
+      "varesa.directEnergy.c6": {
+        "alias": "6命极限驱动回30能",
+        "note": "解锁<b>6命</b>后每次进入「极限驱动」状态时，立刻为瓦雷莎恢复<b>30</b>点元素能量"
       }
     }
   }

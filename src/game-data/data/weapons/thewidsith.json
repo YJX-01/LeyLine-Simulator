@@ -366,5 +366,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "thewidsith.song-attackPercent": {
+        "alias": "随机主题曲",
+        "note": "角色登场时随机获得<b>宣叙调</b>（攻击力提升）、<b>咏叹调</b>（全元素伤提升）或<b>间奏曲</b>（元素精通提升）之一，持续<b>10秒</b>，每30秒至多触发一次"
+      },
+      "thewidsith.song-damageBonus": {
+        "alias": "咏叹调全元素伤",
+        "note": "登场随机获得<b>咏叹调</b>时，提升<b>全元素伤害加成</b>，持续<b>10秒</b>，每30秒至多触发一次"
+      },
+      "thewidsith.song-elementalMastery": {
+        "alias": "间奏曲加精通",
+        "note": "登场随机获得<b>间奏曲</b>时，提升<b>元素精通</b>，持续<b>10秒</b>，每30秒至多触发一次"
+      }
+    }
+  }
 }

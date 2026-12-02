@@ -110,5 +110,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "noblesseoblige.burst-bonus.bonus": {
+        "alias": "2件宗室爆发增伤",
+        "note": "常驻提供<b>20%</b>元素爆发伤害加成"
+      },
+      "noblesseoblige.burst-team-attack.team-attack": {
+        "alias": "4件宗室全队加攻",
+        "note": "施放<b>元素爆发</b>后，全队攻击力提升<b>20%</b>，持续<b>12秒</b>，不可叠加"
+      }
+    }
+  }
 }

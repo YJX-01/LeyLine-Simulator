@@ -388,6 +388,10 @@
         {
           "id": "hutao.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -398,6 +402,10 @@
         {
           "id": "hutao.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -408,6 +416,10 @@
         {
           "id": "hutao.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -418,6 +430,10 @@
         {
           "id": "hutao.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -428,6 +444,10 @@
         {
           "id": "hutao.normal.param5",
           "name": "五段伤害（第1击）",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -438,6 +458,10 @@
         {
           "id": "hutao.normal.param6",
           "name": "五段伤害（第2击）",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -448,6 +472,10 @@
         {
           "id": "hutao.normal.param7",
           "name": "六段伤害",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -459,6 +487,10 @@
           "id": "hutao.normal.param8",
           "name": "重击伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -470,6 +502,10 @@
           "id": "hutao.normal.param10",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -481,6 +517,10 @@
           "id": "hutao.normal.param11",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -492,6 +532,10 @@
           "id": "hutao.normal.param12",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "hutao.paramitaPapilio",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -1345,12 +1389,112 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "hutao.normal.param8",
+      "hutao.burst.param2",
+      "hutao.normal.param1",
+      "hutao.skill.param3",
+      "hutao.burst.param1"
+    ],
     "hits": {
+      "hutao.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "普通攻击<b>第一段</b>；<b>彼岸蝶舞</b>期间转为不可覆盖的<b>火元素伤害</b>，A重跳手法高频起手"
+      },
+      "hutao.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "普通攻击<b>第二段</b>；彼岸蝶舞期间转为<b>火元素伤害</b>"
+      },
+      "hutao.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "普通攻击<b>第三段</b>；彼岸蝶舞期间转为<b>火元素伤害</b>"
+      },
+      "hutao.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "普通攻击<b>第四段</b>；彼岸蝶舞期间转为<b>火元素伤害</b>"
+      },
+      "hutao.normal.param5": {
+        "code": "a5a",
+        "alias": "普攻五段（第1击）",
+        "note": "普通攻击<b>第五段</b>二连突刺的<b>第1击</b>；彼岸蝶舞期间转为<b>火元素伤害</b>"
+      },
+      "hutao.normal.param6": {
+        "code": "a5b",
+        "alias": "普攻五段（第2击）",
+        "note": "普通攻击<b>第五段</b>二连突刺的<b>第2击</b>；彼岸蝶舞期间转为<b>火元素伤害</b>"
+      },
+      "hutao.normal.param7": {
+        "code": "a6",
+        "alias": "普攻六段",
+        "note": "普通攻击<b>第六段</b>终结横扫；彼岸蝶舞期间转为<b>火元素伤害</b>"
+      },
       "hutao.normal.param8": {
-        "alias": "重击"
+        "code": "z1",
+        "alias": "重击",
+        "note": "<b>彼岸蝶舞</b>期间核心输出手段，拥有独立附着冷却的<b>高倍率火元素重击</b>，并给敌人施加血梅香"
+      },
+      "hutao.skill.param3": {
+        "code": "e梅",
+        "alias": "血梅香",
+        "note": "每4秒触发一次的后台<b>火元素战技伤害</b>；<b>二命</b>基于施加时生命上限追加<b>10%</b>生命值基础伤害"
+      },
+      "hutao.burst.param1": {
+        "code": "q满",
+        "alias": "高血量安神秘法",
+        "note": "生命值高于<b>50%</b>时施放<b>元素爆发</b>造成的火元素范围伤害"
       },
       "hutao.burst.param2": {
-        "alias": "半血大招"
+        "code": "q残",
+        "alias": "半血大招",
+        "note": "生命值≤<b>50%</b>时施放<b>元素爆发</b>造成的<b>高倍率强化火元素范围伤害</b>，并吃满突破天赋半血火伤加成"
+      }
+    },
+    "buffs": {
+      "hutao.t1.paramita-attack": {
+        "alias": "开E烧血转攻击力",
+        "note": "<b>元素战技</b>进入<b>彼岸蝶舞</b>状态并处于场上时，基于释放瞬间胡桃生命上限提升攻击力（至多不超过胡桃<b>基础攻击力的400%</b>）"
+      },
+      "hutao.a0.butterfly-retirement": {
+        "alias": "蝶隐之期全队加暴击",
+        "note": "突破天赋「蝶隐之时」，<b>彼岸蝶舞</b>状态结束后8秒内，队伍中<b>除胡桃外</b>所有角色暴击率提升<b>12%</b>"
+      },
+      "hutao.ascension-four.pyro-bonus": {
+        "alias": "半血以下33%火伤",
+        "note": "突破天赋「血之灶火」，胡桃生命值≤<b>50%</b>时获得<b>33%</b>火元素伤害加成"
+      },
+      "hutao.c2.blood-blossom-hp": {
+        "alias": "二命血梅香生命基础加成",
+        "note": "<b>二命</b>「最不安神晴又复雨」，<b>血梅香</b>造成的伤害提升，提升值为施加该效果时胡桃生命值上限的<b>10%</b>"
+      },
+      "hutao.c4.blood-blossom-defeat": {
+        "alias": "四命击败血梅香全队加暴",
+        "note": "<b>四命</b>处于血梅香状态下的敌人被击败时，队伍中<b>除胡桃外</b>所有角色暴击率提升<b>12%</b>，持续<b>15</b>秒"
+      },
+      "hutao.c6.butterfly-embrace": {
+        "alias": "六命濒死满暴双百抗",
+        "note": "<b>六命</b>「幽蝶能留一缕芳」，血量降至25%以下或受致命伤时触发，10秒内<b>暴击率+100%</b>、全抗性+200%、抗打断大幅提升"
       }
     }
   }

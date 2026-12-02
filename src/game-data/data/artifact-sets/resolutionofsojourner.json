@@ -50,5 +50,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "resolutionofsojourner.static-attackPercent": {
+        "alias": "2件行者加攻",
+        "note": "常驻提供<b>18%</b>攻击力加成"
+      },
+      "resolutionofsojourner.critRate": {
+        "alias": "4件行者重击暴击",
+        "note": "常驻使<b>重击</b>的暴击率提升<b>30%</b>"
+      }
+    }
+  }
 }

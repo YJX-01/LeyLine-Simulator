@@ -359,5 +359,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "lumidouceelegy.attackPercent": {
+        "alias": "常驻加攻",
+        "note": "装备武器常驻提升<b>攻击力</b>"
+      },
+      "lumidouceelegy.burning-damage": {
+        "alias": "燃烧叠层增伤",
+        "note": "触发<b>燃烧</b>或以<b>草伤</b>命中燃烧目标后全伤害提升，持续<b>8秒</b>，至多<b>2层</b>，后台可触发"
+      }
+    }
+  }
 }

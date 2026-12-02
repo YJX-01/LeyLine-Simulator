@@ -264,5 +264,14 @@
         "output": "base"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "crescentpike.infusion-needle": {
+        "code": "流月针",
+        "alias": "注能之针",
+        "note": "获得元素微粒或晶球后<b>5秒</b>内，<b>普攻/重击</b>触发的额外<b>物理</b>伤害"
+      }
+    }
+  }
 }

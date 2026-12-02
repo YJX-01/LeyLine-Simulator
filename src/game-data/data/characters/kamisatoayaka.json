@@ -342,6 +342,10 @@
         {
           "id": "kamisatoayaka.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "kamisatoayaka.cryoInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -352,6 +356,10 @@
         {
           "id": "kamisatoayaka.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "kamisatoayaka.cryoInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -362,6 +370,10 @@
         {
           "id": "kamisatoayaka.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "kamisatoayaka.cryoInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -372,6 +384,10 @@
         {
           "id": "kamisatoayaka.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "kamisatoayaka.cryoInfusion",
+            "element": "cryo"
+          },
           "selection": {
             "repetitions": 3
           },
@@ -385,6 +401,10 @@
         {
           "id": "kamisatoayaka.normal.param7",
           "name": "五段伤害",
+          "infusion": {
+            "fact": "kamisatoayaka.cryoInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -396,6 +416,10 @@
           "id": "kamisatoayaka.normal.param8",
           "name": "重击伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "kamisatoayaka.cryoInfusion",
+            "element": "cryo"
+          },
           "selection": {
             "repetitions": 3
           },
@@ -410,6 +434,10 @@
           "id": "kamisatoayaka.normal.param10",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "kamisatoayaka.cryoInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -421,6 +449,10 @@
           "id": "kamisatoayaka.normal.param11",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "kamisatoayaka.cryoInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -432,6 +464,10 @@
           "id": "kamisatoayaka.normal.param12",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "kamisatoayaka.cryoInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -937,12 +973,122 @@
         "kind": "boolean"
       },
       "label": "薄冰舞踏尚未消耗或重击命中后未超过半秒"
+    },
+    "kamisatoayaka.cryoInfusion": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "处于神里流·霰步赋予的冰元素附魔状态"
     }
   },
   "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "kamisatoayaka.burst.param1",
+      "kamisatoayaka.burst.param2",
+      "kamisatoayaka.skill.param1",
+      "kamisatoayaka.normal.param8",
+      "kamisatoayaka.c2.smaller-frostflake-cut"
+    ],
     "hits": {
       "kamisatoayaka.burst.param1": {
-        "alias": "大招切割"
+        "code": "q1",
+        "alias": "大招切割",
+        "note": "<b>神里流·霜灭</b>霜见雪关扉持续推进的单跳切割<b>冰元素</b>爆发伤害（共19段切割）"
+      },
+      "kamisatoayaka.burst.param2": {
+        "code": "q2",
+        "alias": "大招绽放",
+        "note": "霜见雪关扉持续5秒结束时爆开的终结<b>冰元素</b>爆发范围伤害"
+      },
+      "kamisatoayaka.c2.smaller-frostflake-cut": {
+        "code": "2命切割",
+        "alias": "2命小雪关扉切割",
+        "note": "<b>2命</b>额外释放两股小型霜见雪关扉的单跳切割伤害，各自造成主风切割<b>20%</b>的<b>冰元素</b>爆发伤害"
+      },
+      "kamisatoayaka.c2.smaller-frostflake-bloom": {
+        "code": "2命绽放",
+        "alias": "2命小雪关扉绽放",
+        "note": "<b>2命</b>两股小型霜见雪关扉持续结束时的终结绽放伤害，各自造成主风绽放<b>20%</b>的<b>冰元素</b>爆发伤害"
+      },
+      "kamisatoayaka.skill.param1": {
+        "code": "e1",
+        "alias": "神里流·冰华",
+        "note": "击飞身边敌人造成<b>冰元素</b>战技范围伤害，并触发固有天赋1在6秒内提升普攻与重击伤害<b>30%</b>"
+      },
+      "kamisatoayaka.normal.param8": {
+        "code": "z1",
+        "alias": "重击单剑风",
+        "note": "居合放出3段连续剑风的单段重击伤害；开启<b>神里流·霰步</b>后转为<b>冰元素</b>伤害"
+      },
+      "kamisatoayaka.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "普通攻击第一段斩击；霰步附魔期间（5秒）转为<b>冰元素</b>伤害"
+      },
+      "kamisatoayaka.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "普通攻击第二段斩击；霰步附魔期间转为<b>冰元素</b>伤害"
+      },
+      "kamisatoayaka.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "普通攻击第三段斩击；霰步附魔期间转为<b>冰元素</b>伤害"
+      },
+      "kamisatoayaka.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段（单击）",
+        "note": "普通攻击第四段3连斩的单次斩击（常接重击衔接）；霰步附魔期间转为<b>冰元素</b>伤害"
+      },
+      "kamisatoayaka.normal.param7": {
+        "code": "a5",
+        "alias": "普攻五段",
+        "note": "普通攻击第五段收招斩击；霰步附魔期间转为<b>冰元素</b>伤害"
+      }
+    },
+    "buffs": {
+      "kamisatoayaka.p1-cast": {
+        "alias": "天罪国罪（普攻重击增伤）",
+        "note": "固有天赋1：施放<b>神里流·冰华</b>后6秒内，神里绫华普通攻击与重击造成的伤害提升<b>30%</b>"
+      },
+      "kamisatoayaka.a1.senho-cryo": {
+        "alias": "寒天宣命（霰步冰伤）",
+        "note": "固有天赋2：<b>神里流·霰步</b>结束时散发的寒冰命中敌人后10秒内，神里绫华获得<b>18%冰元素伤害加成</b>（并恢复10点体力）"
+      },
+      "kamisatoayaka.c2.smaller-frostflake-cut-factor": {
+        "alias": "2命小风切割20%倍率",
+        "note": "<b>2命</b>：小型霜见雪关扉的切割段按主风切割伤害的<b>20%</b>倍率进行结算"
+      },
+      "kamisatoayaka.c2.smaller-frostflake-bloom-factor": {
+        "alias": "2命小风绽放20%倍率",
+        "note": "<b>2命</b>：小型霜见雪关扉的绽放段按主风绽放伤害的<b>20%</b>倍率进行结算"
+      },
+      "kamisatoayaka.c4.frostflake-defence": {
+        "alias": "4命大招减防30%",
+        "note": "<b>4命</b>：敌人受到<b>神里流·霜灭</b>（含2命小型雪关扉）伤害后防御力降低<b>30%</b>，持续6秒"
+      },
+      "kamisatoayaka.c6.usurahi-butou": {
+        "alias": "6命间水月重击+298%",
+        "note": "<b>6命</b>：每10秒获得的「薄冰舞踏」使重击伤害提高<b>298%</b>，重击命中敌人0.5秒后清除并重新计时"
       }
     }
   }

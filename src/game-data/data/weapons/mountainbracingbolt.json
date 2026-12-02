@@ -284,5 +284,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "mountainbracingbolt.skill": {
+        "alias": "常驻战技增伤",
+        "note": "常驻提升装备者<b>元素战技</b>造成的伤害"
+      },
+      "mountainbracingbolt.others-skill": {
+        "alias": "队友战技叠增",
+        "note": "队伍中附近其他角色施放<b>元素战技</b>后，装备者<b>元素战技</b>伤害额外提升，持续<b>8秒</b>"
+      }
+    }
+  }
 }

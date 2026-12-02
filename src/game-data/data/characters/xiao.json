@@ -1062,5 +1062,123 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "plunge",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "xiao.normal.param13",
+      "xiao.normal.param12",
+      "xiao.skill.param1",
+      "xiao.normal.param1"
+    ],
+    "hits": {
+      "xiao.normal.param13": {
+        "code": "x3",
+        "alias": "高空坠地（插秧）",
+        "note": "<b>普通攻击</b>魈的核心高倍率下落攻击落地伤害；开启「靖妖傩舞」后转为<b>风元素伤害</b>并享受大招高额增伤"
+      },
+      "xiao.normal.param12": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空跳跃落地冲击伤害，开启「靖妖傩舞」期间转为<b>风元素伤害</b>"
+      },
+      "xiao.normal.param11": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>下落撞击路径伤害（部分贴身敌可同时吃到），开启大招后转为<b>风元素伤害</b>"
+      },
+      "xiao.skill.param1": {
+        "code": "e1",
+        "alias": "风轮两立",
+        "note": "<b>元素战技</b>高速突进的风元素穿刺伤害，默认2次充能（<b>1命</b>增至3次），可受<b>突破2</b>连续施放叠层增伤"
+      },
+      "xiao.normal.param1": {
+        "code": "a1-1",
+        "alias": "普攻一段（第1击）",
+        "note": "<b>普通攻击</b>第一段第一击长柄枪攻击（开启大招后转为风伤）"
+      },
+      "xiao.normal.param2": {
+        "code": "a1-2",
+        "alias": "普攻一段（第2击）",
+        "note": "<b>普通攻击</b>第一段第二击长柄枪攻击（开启大招后转为风伤）"
+      },
+      "xiao.normal.param3": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段长柄枪横扫（开启大招后转为风伤）"
+      },
+      "xiao.normal.param4": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>普通攻击</b>第三段长柄枪突刺（开启大招后转为风伤）"
+      },
+      "xiao.normal.param5": {
+        "code": "a4-1",
+        "alias": "普攻四段（第1击）",
+        "note": "<b>普通攻击</b>第四段第一击挑击（开启大招后转为风伤）"
+      },
+      "xiao.normal.param6": {
+        "code": "a4-2",
+        "alias": "普攻四段（第2击）",
+        "note": "<b>普通攻击</b>第四段第二击挑击（开启大招后转为风伤）"
+      },
+      "xiao.normal.param7": {
+        "code": "a5",
+        "alias": "普攻五段",
+        "note": "<b>普通攻击</b>第五段长柄枪攻击（开启大招后转为风伤）"
+      },
+      "xiao.normal.param8": {
+        "code": "a6",
+        "alias": "普攻六段",
+        "note": "<b>普通攻击</b>第六段强力上挑终结击（开启大招后转为风伤）"
+      },
+      "xiao.normal.param9": {
+        "code": "z1",
+        "alias": "重击上挑",
+        "note": "<b>普通攻击</b>消耗体力向前上方挑击的枪击伤害（开启大招后转为风伤）"
+      }
+    },
+    "buffs": {
+      "xiao.mask-bonus": {
+        "alias": "靖妖傩舞普重下增伤",
+        "note": "<b>元素爆发</b>戴上夜叉傩面开启「靖妖傩舞」期间持续扣血，使普通攻击、重击与下落攻击获得风附魔与高额伤害加成（10级<b>95.2%</b>）"
+      },
+      "xiao.a0.bane-of-all-evil-damage": {
+        "alias": "突破1傩舞随时间增伤",
+        "note": "<b>突破天赋1</b>靖妖傩舞状态下全伤害初始提升<b>5%</b>，每经过<b>3秒</b>额外提升<b>5%</b>，至多叠加至<b>25%</b>（12秒满层）"
+      },
+      "xiao.a1.lemniscatic-wind-cycling": {
+        "alias": "突破2连续E增伤",
+        "note": "<b>突破天赋2</b>施放风轮两立后<b>7秒</b>内使下次风轮两立伤害提升<b>15%</b>，至多叠加<b>3层</b>（<b>45%</b>）"
+      },
+      "xiao.stamina-climb": {
+        "scope": "exploration"
+      },
+      "xiao.c2-off-field": {
+        "alias": "2命后台充能+25%",
+        "note": "<b>2命</b>处于队伍后台时，魈自身元素充能效率提升<b>25%</b>"
+      },
+      "xiao.c4-defense": {
+        "alias": "4命半血防御+100%",
+        "note": "<b>4命</b>魈的生命值低于<b>50%</b>时，防御力提升<b>100%</b>"
+      }
+    }
+  }
 }

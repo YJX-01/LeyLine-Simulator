@@ -284,5 +284,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "skywardpride.vacuum-blade": {
+        "code": "真空刃",
+        "alias": "真空刃",
+        "note": "施放<b>元素爆发</b>后<b>20秒</b>内（至多<b>8次</b>），普通攻击与重击命中发出真空刃，造成<b>物理伤害</b>"
+      }
+    },
+    "buffs": {
+      "skywardpride.damage": {
+        "alias": "常驻全伤加成",
+        "note": "装备此武器常驻提升自身造成的<b>伤害</b>"
+      }
+    }
+  }
 }

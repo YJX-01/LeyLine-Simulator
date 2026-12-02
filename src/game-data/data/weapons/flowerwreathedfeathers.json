@@ -290,5 +290,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "flowerwreathedfeathers.aimed-damage": {
+        "alias": "瞄准叠层重击",
+        "note": "瞄准射击每<b>0.5秒</b>叠<b>1层</b>提升<b>重击</b>伤害，至多<b>6层</b>，不瞄准<b>10秒</b>后移除"
+      }
+    }
+  }
 }

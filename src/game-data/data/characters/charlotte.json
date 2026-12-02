@@ -1417,5 +1417,79 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "charlotte.burst.param3",
+      "charlotte.burst.c6-coordinated",
+      "charlotte.skill.param2",
+      "charlotte.skill.param6",
+      "charlotte.skill.param1"
+    ],
+    "hits": {
+      "charlotte.skill.param1": {
+        "code": "e1",
+        "alias": "点按拍照",
+        "note": "点按抓拍前方敌人，造成<b>冰元素</b>战技范围伤害并施加持续6秒的<b>瞬时剪影</b>"
+      },
+      "charlotte.skill.param2": {
+        "code": "e2",
+        "alias": "长按拍照",
+        "note": "长按取景结束命中锁定敌人，造成<b>冰元素</b>战技伤害；达最大画幅则改施<b>聚焦印象</b>"
+      },
+      "charlotte.skill.param3": {
+        "code": "e3",
+        "alias": "瞬时剪影",
+        "note": "<b>瞬时剪影</b>每1.5秒触发的单跳<b>冰元素</b>战技伤害，持续6秒"
+      },
+      "charlotte.skill.param6": {
+        "code": "e4",
+        "alias": "聚焦印象",
+        "note": "最大画幅长按施加的<b>聚焦印象</b>每1.5秒单跳<b>冰元素</b>战技伤害，持续12秒"
+      },
+      "charlotte.burst.param3": {
+        "code": "q1",
+        "alias": "大招爆发",
+        "note": "施放<b>定格·全方位确证</b>建立「临事场域」，造成<b>冰元素</b>爆发范围伤害并为全队回复生命值"
+      },
+      "charlotte.burst.param6": {
+        "code": "q2",
+        "alias": "场域持续伤害",
+        "note": "「临事场域」存在4秒内，温亨廷先生间歇性攻击敌人的单次<b>冰元素</b>爆发伤害"
+      },
+      "charlotte.burst.c6-coordinated": {
+        "code": "6命协同",
+        "alias": "聚焦印象协同",
+        "note": "<b>6命</b>：前台普攻或重击命中<b>聚焦印象</b>目标时协同攻击，造成<b>180%攻击力</b>冰伤（视为元素爆发伤害，每6秒至多1次）"
+      }
+    },
+    "buffs": {
+      "charlotte.fontaine-healing": {
+        "alias": "枫丹队友治疗加成",
+        "note": "固有天赋2：除自身外队伍每有<b>1/2/3位</b>枫丹角色，获得<b>5%/10%/15%</b>治疗加成"
+      },
+      "charlotte.non-fontaine-cryo": {
+        "alias": "非枫丹队友冰伤",
+        "note": "固有天赋2：队伍每有<b>1/2/3位</b>非枫丹角色，获得<b>5%/10%/15%</b>冰元素伤害加成"
+      },
+      "charlotte.c2-camera-attack": {
+        "alias": "2命拍照加攻",
+        "note": "<b>2命</b>：战技命中<b>1/2/3名及以上</b>敌人后，自身攻击力提升<b>10%/20%/30%</b>，持续12秒"
+      },
+      "charlotte.c4-marked-burst": {
+        "alias": "4命大招增伤",
+        "note": "<b>4命</b>：元素爆发命中带有<b>瞬时剪影</b>或<b>聚焦印象</b>的敌人时，伤害提升<b>10%</b>（并可回能）"
+      }
+    }
+  }
 }

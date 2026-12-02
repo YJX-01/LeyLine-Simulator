@@ -1265,5 +1265,75 @@
         "maxInput": 50
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "shenhe.skill.param1",
+      "shenhe.skill.param2",
+      "shenhe.burst.param1",
+      "shenhe.burst.param3"
+    ],
+    "hits": {
+      "shenhe.skill.param1": {
+        "code": "e点按",
+        "alias": "战技点按",
+        "note": "点按向前突进造成<b>冰元素</b>战技伤害，并为全队施加5次/10秒<b>冰翎</b>与固有天赋2技能增伤"
+      },
+      "shenhe.skill.param2": {
+        "code": "e长按",
+        "alias": "战技长按",
+        "note": "长按律令箓灵造成<b>冰元素</b>战技范围伤害，并为全队施加7次/15秒<b>冰翎</b>与固有天赋2普攻系增伤"
+      },
+      "shenhe.burst.param1": {
+        "code": "q1",
+        "alias": "大招初段",
+        "note": "施放<b>神女遣灵真诀</b>造成的初始<b>冰元素</b>爆发范围伤害，同时展开减抗领域"
+      },
+      "shenhe.burst.param3": {
+        "code": "q2",
+        "alias": "大招领域跳伤",
+        "note": "领域存在12秒（<b>2命</b>延至18秒）期间持续造成的单跳<b>冰元素</b>爆发伤害（快照攻击力与伤害加成）"
+      }
+    },
+    "buffs": {
+      "shenhe.icy-quill": {
+        "alias": "冰翎冰伤基础加成",
+        "note": "元素战技：全队普攻/重击/下落/战技/爆发造成<b>冰元素伤害</b>时，基于申鹤当前攻击力按技能倍率提供<b>基础伤害值提升</b>（点按5次10秒，长按7次15秒；<b>6命</b>普攻重击不耗次数）"
+      },
+      "shenhe.spirit-shred": {
+        "alias": "大招领域减冰物抗",
+        "note": "元素爆发：处于<b>神女遣灵真诀</b>领域内的敌人<b>冰元素抗性与物理抗性</b>降低（10级降<b>15%</b>）"
+      },
+      "shenhe.divine-embrace": {
+        "alias": "大洞弥罗（领域+15%冰伤）",
+        "note": "固有天赋1：处于<b>神女遣灵真诀</b>领域内的当前场上角色获得<b>15%冰元素伤害加成</b>"
+      },
+      "shenhe.talisman-tap": {
+        "alias": "法印点按（战技爆发+15%）",
+        "note": "固有天赋2：点按战技后10秒内，全队<b>元素战技与元素爆发</b>造成的伤害提高<b>15%</b>"
+      },
+      "shenhe.talisman-hold": {
+        "alias": "法印长按（普攻系+15%）",
+        "note": "固有天赋2：长按战技后15秒内，全队<b>普通攻击、重击与下落攻击</b>造成的伤害提高<b>15%</b>"
+      },
+      "shenhe.c2-field-crit": {
+        "alias": "2命领域+15%冰爆伤",
+        "note": "<b>2命</b>：大招持续延长6秒，领域内当前场上角色<b>冰元素伤害暴击伤害</b>提高<b>15%</b>"
+      },
+      "shenhe.c4-frost": {
+        "alias": "4命霜霄诀叠层战技增伤",
+        "note": "<b>4命</b>：队友触发冰翎增伤为申鹤积攒<b>霜霄诀</b>，施放战技时消耗全部层数，每层使本次战技增伤<b>5%</b>（上限50层共<b>250%</b>）"
+      }
+    }
+  }
 }

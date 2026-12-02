@@ -285,5 +285,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "ironsting.elemental-damage": {
+        "alias": "元素伤害叠层增伤",
+        "note": "造成<b>元素伤害</b>后<b>6秒</b>内提升造成的伤害，至多叠加<b>2层</b>（每1秒至多触发1次）"
+      }
+    }
+  }
 }

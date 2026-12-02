@@ -1719,5 +1719,96 @@
         "kind": "boolean"
       }
     }
+  },
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "manekin-electro.burst.param1",
+      "manekin-electro.skill.param1",
+      "manekin-electro.passive.zone-exit",
+      "manekin-electro.burst.param2",
+      "manekin-electro.normal.param6",
+      "manekin-electro.normal.param5",
+      "manekin-electro.normal.param4"
+    ],
+    "hits": {
+      "manekin-electro.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>外域剑术</b>普通攻击第一段剑击（施放元素战技后转为不可覆盖的<b>雷元素伤害</b>）"
+      },
+      "manekin-electro.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>外域剑术</b>普通攻击第二段剑击（施放元素战技后转为不可覆盖的<b>雷元素伤害</b>）"
+      },
+      "manekin-electro.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>外域剑术</b>普通攻击第三段二连斩（施放元素战技后转为不可覆盖的<b>雷元素伤害</b>）"
+      },
+      "manekin-electro.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>外域剑术</b>普通攻击第四段剑击（施放元素战技后转为不可覆盖的<b>雷元素伤害</b>）"
+      },
+      "manekin-electro.normal.param5": {
+        "code": "z1",
+        "alias": "重击一段",
+        "note": "<b>重击</b>二连斩的第一击（施放元素战技后转为不可覆盖的<b>雷元素伤害</b>）"
+      },
+      "manekin-electro.normal.param6": {
+        "code": "z2",
+        "alias": "重击二段",
+        "note": "<b>重击</b>二连斩的第二击（施放元素战技后转为不可覆盖的<b>雷元素伤害</b>）"
+      },
+      "manekin-electro.skill.param1": {
+        "code": "e1",
+        "alias": "e戒惩轰击",
+        "note": "施放<b>戒惩轰击</b>造成范围<b>雷元素伤害</b>并迅速后退，赋予普攻、重击与下落攻击不可覆盖的雷元素附魔（可用2次）"
+      },
+      "manekin-electro.burst.param1": {
+        "code": "q1",
+        "alias": "q禁限生成",
+        "note": "施放<b>禁入限区</b>唤出跟随自身的禁限区域并造成一次<b>雷元素伤害</b>（离场时区域消失）"
+      },
+      "manekin-electro.burst.param2": {
+        "code": "q2",
+        "alias": "q区域踏入",
+        "note": "敌人踏入<b>禁限区域</b>时受到的<b>雷元素伤害</b>，每0.5秒至多触发一次"
+      },
+      "manekin-electro.passive.zone-exit": {
+        "code": "离场爆",
+        "alias": "离场区域爆炸",
+        "note": "固有天赋一<b>战域重划</b>：奇偶离场时若禁限区域仍在，区域立即引爆造成<b>200%</b>攻击力雷元素范围伤害"
+      }
+    },
+    "buffs": {
+      "manekin-electro.reserve-energy": {
+        "alias": "后台低能回能",
+        "note": "固有天赋二<b>交战持备</b>，奇偶处于后台且元素能量低于<b>30%</b>时每秒恢复<b>2</b>点元素能量"
+      }
+    }
   }
 }

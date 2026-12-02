@@ -1635,5 +1635,183 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "zibai.skill.param2",
+      "zibai.skill.param1",
+      "zibai.skill.param3",
+      "zibai.c4.lunar-flourish",
+      "zibai.burst.param2",
+      "zibai.burst.param1",
+      "zibai.skill.param10"
+    ],
+    "hits": {
+      "zibai.skill.param6": {
+        "code": "eA1",
+        "alias": "月转普攻一段",
+        "note": "<b>月转时隙</b>模式下的普通攻击第1段岩伤，基于<b>防御力</b>计算"
+      },
+      "zibai.skill.param7": {
+        "code": "eA2",
+        "alias": "月转普攻二段",
+        "note": "<b>月转时隙</b>模式下的普通攻击第2段岩伤，基于<b>防御力</b>计算"
+      },
+      "zibai.skill.param8": {
+        "code": "eA3-1",
+        "alias": "月转普攻三段1",
+        "note": "<b>月转时隙</b>模式下的普通攻击第3段第1击岩伤，基于<b>防御力</b>计算"
+      },
+      "zibai.skill.param9": {
+        "code": "eA3-2",
+        "alias": "月转普攻三段2",
+        "note": "<b>月转时隙</b>模式下的普通攻击第3段第2击岩伤，基于<b>防御力</b>计算"
+      },
+      "zibai.skill.param10": {
+        "code": "eA4",
+        "alias": "月转普攻四段",
+        "note": "<b>月转时隙</b>模式下的普通攻击第4段岩伤，基于<b>防御力</b>计算"
+      },
+      "zibai.skill.param3": {
+        "code": "eA4月",
+        "alias": "满辉四段月结晶",
+        "note": "<b>月兆·满辉</b>下月转普攻第4段追加伤害，基于<b>防御力</b>，视为<b>月结晶</b>反应伤害"
+      },
+      "zibai.c4.lunar-flourish": {
+        "code": "4命eA4月",
+        "alias": "四命月涣华月结晶",
+        "note": "四命，灵驹飞踏命中获得<b>月涣华</b>后，下次普攻四段额外造成原本<b>250%</b>的<b>月结晶</b>反应伤害"
+      },
+      "zibai.normal.param1": {
+        "code": "a1",
+        "alias": "常态普攻一段",
+        "note": "未开启<b>月转时隙</b>时的常态物理单手剑第1段"
+      },
+      "zibai.normal.param2": {
+        "code": "a2",
+        "alias": "常态普攻二段",
+        "note": "未开启<b>月转时隙</b>时的常态物理单手剑第2段"
+      },
+      "zibai.normal.param3": {
+        "code": "a3-1",
+        "alias": "常态普攻三段1",
+        "note": "未开启<b>月转时隙</b>时的常态物理单手剑第3段第1击"
+      },
+      "zibai.normal.param4": {
+        "code": "a3-2",
+        "alias": "常态普攻三段2",
+        "note": "未开启<b>月转时隙</b>时的常态物理单手剑第3段第2击"
+      },
+      "zibai.normal.param5": {
+        "code": "a4",
+        "alias": "常态普攻四段",
+        "note": "未开启<b>月转时隙</b>时的常态物理单手剑第4段"
+      },
+      "zibai.skill.param1": {
+        "code": "e1",
+        "alias": "灵驹飞踏一段",
+        "note": "消耗70点<b>时隙浮光</b>施放特殊战技的第1段范围岩伤，基于<b>防御力</b>计算"
+      },
+      "zibai.skill.param2": {
+        "code": "e2",
+        "alias": "灵驹飞踏二段月结晶",
+        "note": "<b>灵驹飞踏</b>核心第2段，基于<b>防御力</b>计算且视为<b>月结晶</b>反应伤害"
+      },
+      "zibai.burst.param1": {
+        "code": "q1",
+        "alias": "Q一段岩伤",
+        "note": "施放<b>三垣威仪法</b>的第1段范围岩伤，基于<b>防御力</b>计算"
+      },
+      "zibai.burst.param2": {
+        "code": "q2",
+        "alias": "Q二段月结晶",
+        "note": "<b>三垣威仪法</b>的第2段范围伤害，基于<b>防御力</b>计算且视为<b>月结晶</b>反应伤害"
+      },
+      "zibai.skill.param11": {
+        "code": "eZ1",
+        "alias": "月转重击1",
+        "note": "<b>月转时隙</b>模式下的重击第1击岩伤，基于<b>防御力</b>计算"
+      },
+      "zibai.skill.param12": {
+        "code": "eZ2",
+        "alias": "月转重击2",
+        "note": "<b>月转时隙</b>模式下的重击第2击岩伤，基于<b>防御力</b>计算"
+      },
+      "zibai.normal.param6": {
+        "code": "z1",
+        "alias": "常态重击1",
+        "note": "未开启<b>月转时隙</b>时的常态物理重击第1击"
+      },
+      "zibai.normal.param7": {
+        "code": "z2",
+        "alias": "常态重击2",
+        "note": "未开启<b>月转时隙</b>时的常态物理重击第2击"
+      }
+    },
+    "buffs": {
+      "zibai.a0.taiyin-damage": {
+        "alias": "太阴降E2加伤",
+        "note": "固有天赋，施放E或触发月笼谐奏后<b>4秒</b>内，<b>灵驹飞踏</b>第2段基础伤害提升防御力的<b>60%</b>"
+      },
+      "zibai.a1.geo-companion": {
+        "alias": "岩队友加防",
+        "note": "队伍每有1名其他<b>岩元素</b>角色，兹白防御力提升<b>15%</b>"
+      },
+      "zibai.a1.hydro-companion": {
+        "alias": "水队友加精通",
+        "note": "队伍每有1名其他<b>水元素</b>角色，兹白元素精通提升<b>60</b>点"
+      },
+      "zibai.reaction-blessing": {
+        "alias": "月兆祝赐月结晶基础伤",
+        "note": "每100点<b>防御力</b>提升全队<b>月结晶</b>反应基础伤害<b>0.7%</b>，上限<b>14%</b>（2000防御力满额）"
+      },
+      "zibai.directEnergy.p3": {
+        "scope": "exploration",
+        "alias": "花林如霰夜间回能",
+        "note": "夜间（18时至6时）非战斗大世界状态下每<b>2秒</b>为兹白恢复<b>1点</b>元素能量（秘境/深境螺旋等无效）"
+      },
+      "zibai.c1.first-spiritsteed": {
+        "alias": "一命首次飞踏二段增伤",
+        "note": "一命，每次切换至<b>月转时隙</b>后初次施放灵驹飞踏时，第2段月结晶伤害提升<b>220%</b>"
+      },
+      "zibai.c2.lunar-phase": {
+        "alias": "二命全队月结晶增伤",
+        "note": "二命，处于<b>月转时隙</b>模式下时，附近全队造成的<b>月结晶</b>反应伤害提升<b>30%</b>"
+      },
+      "zibai.c2.taiyin-enhanced": {
+        "alias": "二命满辉E2大幅加伤",
+        "note": "二命<b>月兆·满辉</b>下强化太阴降，<b>灵驹飞踏</b>第2段进一步提升防御力<b>550%</b>的伤害"
+      },
+      "zibai.c6-stride-elevation": {
+        "alias": "六命灵驹飞踏擢升",
+        "note": "六命，灵驹飞踏消耗全部时隙浮光，超出<b>70</b>点部分每点使本次伤害<b>擢升1.6%</b>（满100点<b>+48%</b>）"
+      },
+      "zibai.c6-following-hit-elevation": {
+        "alias": "六命后续技能月结晶擢升",
+        "note": "六命，施放灵驹飞踏后<b>3秒</b>内，兹白后续技能造成的<b>月结晶</b>反应伤害按超出70点部分每点<b>擢升1.6%</b>"
+      },
+      "zibai.c6-reaction-elevation": {
+        "alias": "六命后续反应月结晶擢升",
+        "note": "六命，施放灵驹飞踏后<b>3秒</b>内，兹白触发的<b>月结晶</b>反应伤害同样按超出70点部分每点<b>擢升1.6%</b>"
+      }
+    }
+  }
 }

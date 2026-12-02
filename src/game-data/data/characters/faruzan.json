@@ -1261,5 +1261,132 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "faruzan.skill.param2",
+      "faruzan.burst.param1",
+      "faruzan.skill.hurricane-arrow",
+      "faruzan.skill.param1"
+    ],
+    "hits": {
+      "faruzan.skill.param1": {
+        "code": "e1",
+        "alias": "非想风天起手",
+        "note": "<b>元素战技</b>施放多方面体时造成的风元素范围伤害并获得「疾风示现」"
+      },
+      "faruzan.skill.param2": {
+        "code": "e2",
+        "alias": "风压坍陷风涡",
+        "note": "<b>元素战技</b>飓烈箭或<b>6命</b>协同触发的风涡伤害，解锁<b>突破1</b>后可施加「诡风之祸」减风抗"
+      },
+      "faruzan.burst.param1": {
+        "code": "q1",
+        "alias": "抟风秘道爆发",
+        "note": "<b>元素爆发</b>展开「赫耀多方面体」时造成的风元素范围伤害"
+      },
+      "faruzan.skill.hurricane-arrow": {
+        "code": "e3",
+        "alias": "飓烈箭",
+        "note": "<b>元素战技</b>「疾风示现」下满蓄力瞄准消耗状态射出的风元素重击伤害，命中位置延迟产生<b>风压坍陷</b>风涡"
+      },
+      "faruzan.normal.param5": {
+        "code": "z1",
+        "alias": "未蓄力瞄准",
+        "note": "<b>普通攻击</b>弓箭未满蓄力的物理瞄准射击"
+      },
+      "faruzan.normal.param6": {
+        "code": "z2",
+        "alias": "满蓄力重击",
+        "note": "<b>普通攻击</b>未处于飓烈箭状态下的常规满蓄力风元素重击"
+      },
+      "faruzan.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段物理箭矢伤害"
+      },
+      "faruzan.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段物理箭矢伤害"
+      },
+      "faruzan.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>普通攻击</b>第三段物理箭矢伤害"
+      },
+      "faruzan.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>普通攻击</b>第四段物理箭矢伤害"
+      },
+      "faruzan.normal.param7": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>空中下落路径造成的物理伤害"
+      },
+      "faruzan.normal.param8": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空落地造成的物理范围冲击伤害"
+      },
+      "faruzan.normal.param9": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空落地造成的物理范围冲击伤害"
+      }
+    },
+    "buffs": {
+      "faruzan.wind-prayer": {
+        "alias": "祈风之赐风伤",
+        "note": "<b>元素爆发</b>赫耀多方面体每<b>4秒</b>释放灵风脉动，为附近全队提供<b>风元素伤害加成</b>（随爆发等级提升），持续4秒"
+      },
+      "faruzan.wind-bane": {
+        "alias": "大招诡风减风抗",
+        "note": "<b>元素爆发</b>灵风脉动命中敌人施加「诡风之祸」，降低目标<b>风元素抗性</b>（随爆发等级提升），持续<b>4秒</b>"
+      },
+      "faruzan.collapse-bane": {
+        "alias": "突破1风涡减风抗",
+        "note": "<b>突破天赋1</b>「风压坍陷」产生的风涡命中敌人时，同样为敌人施加爆发同款「诡风之祸」减风抗"
+      },
+      "faruzan.a1.hurricane-aim": {
+        "alias": "突破1蓄力缩减",
+        "note": "<b>突破天赋1</b>处于「疾风示现」状态下，瞄准射击所需蓄力时间减少<b>60%</b>"
+      },
+      "faruzan.hurricane-guard": {
+        "alias": "突破2烈风护持加伤",
+        "note": "<b>突破天赋2</b>「祈风之赐」下角色造成风元素伤害时，基于珐露珊<b>基础攻击力32%</b>提高基础伤害，每<b>0.8秒</b>至多触发1次"
+      },
+      "faruzan.directEnergy.c4": {
+        "alias": "4命风涡回能",
+        "note": "<b>4命</b>风压坍陷风涡命中1名敌人恢复<b>2</b>点能量，每额外命中1名再回<b>0.5</b>点，单次上限<b>4</b>点"
+      },
+      "faruzan.c6-wind-crit": {
+        "alias": "6命风伤暴伤+40%",
+        "note": "<b>6命</b>处于「祈风之赐」影响下的全队角色造成风元素伤害时暴击伤害提升<b>40%</b>，且场上角色造成伤害每3秒自动触发一次风压坍陷"
+      }
+    }
+  }
 }

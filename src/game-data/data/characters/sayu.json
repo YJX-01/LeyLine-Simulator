@@ -1446,5 +1446,141 @@
         "maxInput": 6
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "sayu.skill.param4",
+      "sayu.skill.param5",
+      "sayu.skill.param1",
+      "sayu.burst.param4",
+      "sayu.burst.param1"
+    ],
+    "hits": {
+      "sayu.skill.param1": {
+        "code": "e1",
+        "alias": "风风轮滚动",
+        "note": "<b>元素战技</b>长按化身风风轮高速滚动碰撞敌人的风元素持续伤害"
+      },
+      "sayu.skill.param2": {
+        "code": "e4",
+        "alias": "风风轮附伤",
+        "note": "<b>元素战技</b>风风轮滚动期间接触水/火/冰/雷转化后附带的对应元素持续伤害"
+      },
+      "sayu.skill.param3": {
+        "code": "e2",
+        "alias": "点按舞踢",
+        "note": "<b>元素战技</b>点按立刻施展的风风轮舞踢风元素伤害（<b>2命</b>增伤3.3%）"
+      },
+      "sayu.skill.param4": {
+        "code": "e3",
+        "alias": "长按舞踢",
+        "note": "<b>元素战技</b>结束长按滚动时施展的高倍率风元素舞踢伤害（<b>2命</b>随滚动时间至多增伤66%）"
+      },
+      "sayu.skill.param5": {
+        "code": "e5",
+        "alias": "舞踢附伤",
+        "note": "<b>元素战技</b>长按风风轮发生元素转化时，结束舞踢额外附带的对应元素伤害（同享<b>2命</b>增伤）"
+      },
+      "sayu.burst.param1": {
+        "code": "q1",
+        "alias": "爆发发动",
+        "note": "<b>元素爆发</b>召唤「不倒貉貉」瞬间的风元素范围伤害并触发全队瞬抬治疗"
+      },
+      "sayu.burst.param4": {
+        "code": "q2",
+        "alias": "不倒貉貉",
+        "note": "<b>元素爆发</b>不倒貉貉周围存在敌人时周期性跳出的风元素伤害（<b>6命</b>额外享元素精通基础加成）"
+      },
+      "sayu.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段物理大剑斩击"
+      },
+      "sayu.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段物理大剑斩击"
+      },
+      "sayu.normal.param3": {
+        "code": "a3-1",
+        "alias": "普攻三段（第1击）",
+        "note": "<b>普通攻击</b>第三段第一击物理斩击"
+      },
+      "sayu.normal.param4": {
+        "code": "a3-2",
+        "alias": "普攻三段（第2击）",
+        "note": "<b>普通攻击</b>第三段第二击物理斩击"
+      },
+      "sayu.normal.param5": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>普通攻击</b>第四段物理大剑重劈"
+      },
+      "sayu.normal.param6": {
+        "code": "z1",
+        "alias": "重击循环",
+        "note": "<b>普通攻击</b>双手剑大风车旋转循环物理伤害"
+      },
+      "sayu.normal.param7": {
+        "code": "z2",
+        "alias": "重击终结",
+        "note": "<b>普通攻击</b>旋转重击收招时的终结物理斩击"
+      },
+      "sayu.normal.param10": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>空中下落路径造成的物理伤害"
+      },
+      "sayu.normal.param11": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空落地造成的物理范围冲击伤害"
+      },
+      "sayu.normal.param12": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空落地造成的物理范围冲击伤害"
+      }
+    },
+    "buffs": {
+      "sayu.c2.press-kick": {
+        "alias": "2命点按舞踢增伤",
+        "note": "<b>2命</b>点按施放风风轮舞踢时，舞踢造成的伤害提升<b>3.3%</b>"
+      },
+      "sayu.c2.hold-kick": {
+        "alias": "2命长按滚踢增伤",
+        "note": "<b>2命</b>长按风风轮状态每持续<b>0.5秒</b>使结束时的舞踢及附带元素伤害提升<b>3.3%</b>，上限<b>66%</b>（满10秒）"
+      },
+      "sayu.directEnergy.c4": {
+        "alias": "4命扩散回能",
+        "note": "<b>4命</b>早柚在场上触发扩散或星扩散反应时恢复<b>1.2</b>点元素能量，每<b>2秒</b>至多1次"
+      },
+      "sayu.c6.daruma-attack": {
+        "alias": "6命貉貉精通转伤害",
+        "note": "<b>6命</b>早柚每点元素精通使不倒貉貉的攻击额外造成<b>0.2%攻击力</b>基础伤害，至多提升<b>400%攻击力</b>（2000精通满）"
+      }
+    }
+  }
 }

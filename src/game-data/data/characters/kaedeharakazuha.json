@@ -1519,5 +1519,165 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "plunge",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "kaedeharakazuha.skill.param3",
+      "kaedeharakazuha.skill.param1",
+      "kaedeharakazuha.a0.absorbed-plunge",
+      "kaedeharakazuha.burst.param1",
+      "kaedeharakazuha.burst.param2",
+      "kaedeharakazuha.burst.param3"
+    ],
+    "hits": {
+      "kaedeharakazuha.skill.param1": {
+        "code": "e1",
+        "alias": "点按千早振",
+        "note": "<b>元素战技</b>点按快速聚怪升空并造成风元素范围伤害，冷却较短"
+      },
+      "kaedeharakazuha.skill.param3": {
+        "code": "e2",
+        "alias": "长按千早振",
+        "note": "<b>元素战技</b>长按蓄力后在更大范围强力聚怪升空，造成更高风元素范围伤害"
+      },
+      "kaedeharakazuha.burst.param1": {
+        "code": "q1",
+        "alias": "万叶之一刀斩击",
+        "note": "<b>元素爆发</b>初段拔刀挥斩的高倍率风元素范围伤害"
+      },
+      "kaedeharakazuha.burst.param2": {
+        "code": "q2",
+        "alias": "流风秋野持续",
+        "note": "<b>元素爆发</b>流风秋野领域期间周期性斩击的风元素范围伤害"
+      },
+      "kaedeharakazuha.burst.param3": {
+        "code": "q3",
+        "alias": "流风附加元素",
+        "note": "<b>元素爆发</b>流风秋野接触水/火/冰/雷转化后每次持续斩击附带的对应元素伤害"
+      },
+      "kaedeharakazuha.a0.absorbed-plunge": {
+        "code": "x4",
+        "alias": "乱岚拨止附伤",
+        "note": "<b>突破天赋1</b>千早振接触水/火/冰/雷后，后续「乱岚拨止」额外附加<b>200%攻击力</b>对应元素<b>下落攻击</b>伤害"
+      },
+      "kaedeharakazuha.normal.param10": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>下落攻击坠落过程伤害（<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param11": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空下落坠地冲击伤害（<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param12": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空下落坠地冲击伤害（<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段单手剑伤害（<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段单手剑伤害（<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param3": {
+        "code": "a3-1",
+        "alias": "普攻三段（第1击）",
+        "note": "<b>普通攻击</b>第三段第一击伤害（<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param4": {
+        "code": "a3-2",
+        "alias": "普攻三段（第2击）",
+        "note": "<b>普通攻击</b>第三段第二击伤害（<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param5": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>普通攻击</b>第四段单手剑伤害（<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param6": {
+        "code": "a5",
+        "alias": "普攻五段",
+        "note": "<b>普通攻击</b>第五段连斩单击伤害（实战命中3次；<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param7": {
+        "code": "z1",
+        "alias": "重击第1击",
+        "note": "<b>普通攻击</b>重击第一段斩击（<b>6命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.param8": {
+        "code": "z2",
+        "alias": "重击第2击",
+        "note": "<b>普通攻击</b>重击第二段斩击（<b>6命</b>附魔期间转为风伤）"
+      }
+    },
+    "buffs": {
+      "kaedeharakazuha.a1.poetics-pyro": {
+        "alias": "火风物之诗咏增伤",
+        "note": "<b>突破天赋2</b>触发火扩散或星扩散后<b>8秒</b>内，万叶每点可转换元素精通为全队提供<b>0.04%</b>火元素伤害加成"
+      },
+      "kaedeharakazuha.a1.poetics-hydro": {
+        "alias": "水风物之诗咏增伤",
+        "note": "<b>突破天赋2</b>触发水扩散或星扩散后<b>8秒</b>内，万叶每点可转换元素精通为全队提供<b>0.04%</b>水元素伤害加成"
+      },
+      "kaedeharakazuha.a1.poetics-cryo": {
+        "alias": "冰风物之诗咏增伤",
+        "note": "<b>突破天赋2</b>触发冰扩散或星扩散后<b>8秒</b>内，万叶每点可转换元素精通为全队提供<b>0.04%</b>冰元素伤害加成"
+      },
+      "kaedeharakazuha.a1.poetics-electro": {
+        "alias": "雷风物之诗咏增伤",
+        "note": "<b>突破天赋2</b>触发雷扩散或星扩散后<b>8秒</b>内，万叶每点可转换元素精通为全队提供<b>0.04%</b>雷元素伤害加成"
+      },
+      "kaedeharakazuha.stamina-sprint": {
+        "scope": "exploration"
+      },
+      "kaedeharakazuha.c1.chihayaburu-cooldown": {
+        "alias": "1命战技冷却-10%",
+        "note": "<b>1命</b>元素战技「千早振」冷却时间减少<b>10%</b>"
+      },
+      "kaedeharakazuha.skillReset": {
+        "alias": "1命大招重置战技",
+        "note": "<b>1命</b>施放元素爆发「万叶之一刀」时，立刻重置「千早振」的冷却时间"
+      },
+      "kaedeharakazuha.c2.autumn-em": {
+        "alias": "2命流风精通+200",
+        "note": "<b>2命</b>「流风秋野」持续期间提升万叶自身及领域内当前场上角色各<b>200</b>点元素精通（不可叠加）"
+      },
+      "kaedeharakazuha.directEnergy.c4": {
+        "alias": "4命低能回能",
+        "note": "<b>4命</b>能量低于<b>45</b>点时，点按/长按千早振分别回复<b>3/4</b>点能量，处于滑翔状态每秒回复<b>2</b>点"
+      },
+      "kaedeharakazuha.c6.crimson-momiji": {
+        "alias": "6命附魔与精通增伤",
+        "note": "<b>6命</b>施放战技或爆发后<b>5秒</b>内获得风元素附魔，且万叶每点元素精通使普攻/重击/下落攻击伤害提升<b>0.2%</b>"
+      }
+    }
+  }
 }

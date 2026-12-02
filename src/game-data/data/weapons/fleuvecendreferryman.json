@@ -285,5 +285,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "fleuvecendreferryman.skill-crit": {
+        "alias": "战技暴击率",
+        "note": "常驻提升装备者<b>元素战技</b>的<b>暴击率</b>"
+      },
+      "fleuvecendreferryman.skill-recharge": {
+        "alias": "战技后充能效率",
+        "note": "施放<b>元素战技</b>后<b>5秒</b>内提升自身<b>元素充能效率</b>"
+      }
+    }
+  }
 }

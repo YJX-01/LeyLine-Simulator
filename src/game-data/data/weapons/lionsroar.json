@@ -256,5 +256,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "lionsroar.targetBonus": {
+        "alias": "火雷附着增伤",
+        "note": "攻击处于<b>火元素或雷元素</b>影响下的敌人时，造成的伤害提升"
+      }
+    }
+  }
 }

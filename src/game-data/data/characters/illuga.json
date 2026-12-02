@@ -1698,9 +1698,87 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "illuga.burst.param1",
+      "illuga.burst.c2-adong",
+      "illuga.skill.param1",
+      "illuga.skill.param3"
+    ],
+    "hits": {
+      "illuga.skill.param1": {
+        "code": "e1",
+        "alias": "E点按",
+        "note": "点按<b>衔莺破晓</b>派出阿咚冲锋的岩元素伤害，吃<b>元素精通</b>与<b>防御力</b>双倍率"
+      },
+      "illuga.skill.param3": {
+        "code": "e2",
+        "alias": "E长按",
+        "note": "长按瞄准施放<b>衔莺破晓</b>的岩元素伤害，吃<b>元素精通</b>与<b>防御力</b>双倍率"
+      },
+      "illuga.burst.param1": {
+        "code": "q1",
+        "alias": "Q鉴照无影",
+        "note": "施放<b>鉴照无影</b>的范围岩伤，吃<b>元素精通</b>与<b>防御力</b>双倍率，并获得<b>21层</b>夜莺之歌"
+      },
+      "illuga.burst.c2-adong": {
+        "code": "2命阿咚",
+        "alias": "二命Q阿咚协同",
+        "note": "二命，<b>魇夜的莺歌</b>期间每消耗<b>7层</b>夜莺之歌触发，基于<b>400%精通+200%防御力</b>造成爆发岩伤"
+      }
+    },
     "buffs": {
+      "illuga.nightingale-song": {
+        "alias": "夜莺之歌加伤",
+        "note": "消耗<b>夜莺之歌</b>层数，基于叶洛亚<b>元素精通</b>大幅提升场上角色造成的<b>岩直伤</b>与<b>月结晶</b>反应基础伤害"
+      },
+      "illuga.lamp-oath": {
+        "alias": "执灯之誓双暴",
+        "note": "施放E或Q后<b>20秒</b>内，附近其他角色造成的<b>岩元素伤害</b>暴击率提升<b>5%</b>、暴击伤害提升<b>10%</b>"
+      },
+      "illuga.lamp-oath-full-moon": {
+        "alias": "满辉执灯之誓精通",
+        "note": "<b>月兆·满辉</b>下，处于<b>执灯之誓</b>影响下的角色元素精通提升<b>50</b>点"
+      },
+      "illuga.hunter-dusk-1": {
+        "alias": "1水岩强化夜莺",
+        "note": "队内存在<b>1名</b>水/岩角色时，<b>夜莺之歌</b>额外提升叶洛亚精通的<b>7%</b>（直伤）或<b>48%</b>（月结晶）"
+      },
+      "illuga.hunter-dusk-2": {
+        "alias": "2水岩强化夜莺",
+        "note": "队内存在<b>2名</b>水/岩角色时，<b>夜莺之歌</b>额外提升叶洛亚精通的<b>14%</b>（直伤）或<b>96%</b>（月结晶）"
+      },
+      "illuga.hunter-dusk-3": {
+        "alias": "3水岩强化夜莺",
+        "note": "队内存在<b>3名+</b>水/岩角色时，<b>夜莺之歌</b>额外提升叶洛亚精通的<b>24%</b>（直伤）或<b>160%</b>（月结晶）"
+      },
       "illuga.swift-stride": {
         "scope": "exploration"
+      },
+      "illuga.directEnergy.c1": {
+        "alias": "一命岩反应回能",
+        "note": "一命，叶洛亚在场上触发<b>岩元素相关反应</b>后恢复<b>12点</b>元素能量（每15秒至多1次）"
+      },
+      "illuga.c4-night-defense": {
+        "alias": "四命Q场上加防",
+        "note": "四命，<b>魇夜的莺歌</b>持续期间，当前场上角色防御力提升<b>200</b>点"
+      },
+      "illuga.lamp-oath-c6": {
+        "alias": "六命执灯强化双暴",
+        "note": "六命强化<b>执灯之誓</b>，岩伤暴击率再加<b>5%</b>、暴伤再加<b>20%</b>（含天赋合计<b>+10%暴击/+30%暴伤</b>）"
+      },
+      "illuga.lamp-oath-c6-full-moon": {
+        "alias": "六命满辉执灯精通",
+        "note": "六命，<b>月兆·满辉</b>下<b>执灯之誓</b>角色元素精通再加<b>30</b>点（含天赋合计<b>+80</b>点精通）"
       }
     }
   }

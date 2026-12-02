@@ -410,5 +410,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "thedaybreakchronicles.audience-normal": {
+        "alias": "晓风普攻增伤",
+        "note": "脱战<b>3秒</b>叠满、战时每秒降1层；<b>普攻</b>命中(+1层，<b>魔导·秘仪</b>全类+2层)提升普攻伤害，后台可触发"
+      },
+      "thedaybreakchronicles.audience-skill": {
+        "alias": "晓风战技增伤",
+        "note": "脱战<b>3秒</b>叠满、战时每秒降1层；<b>战技</b>命中(+1层，<b>魔导·秘仪</b>全类+2层)提升战技伤害，后台可触发"
+      },
+      "thedaybreakchronicles.audience-burst": {
+        "alias": "晓风爆发增伤",
+        "note": "脱战<b>3秒</b>叠满、战时每秒降1层；<b>爆发</b>命中(+1层，<b>魔导·秘仪</b>全类+2层)提升爆发伤害，后台可触发"
+      }
+    }
+  }
 }

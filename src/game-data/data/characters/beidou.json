@@ -1376,5 +1376,88 @@
         "equals": "stellar-conduct"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "beidou.burst.param2",
+      "beidou.burst.param1",
+      "beidou.skill.param3",
+      "beidou.skill.perfect-counter",
+      "beidou.normal.c4-retaliation"
+    ],
+    "hits": {
+      "beidou.burst.param1": {
+        "code": "q1",
+        "alias": "斫雷",
+        "note": "施放<b>元素爆发</b>展开雷兽之盾时对周围造成一次<b>雷元素范围伤害</b>"
+      },
+      "beidou.burst.param2": {
+        "code": "q2",
+        "alias": "闪雷协同",
+        "note": "<b>斫雷</b>雷兽之盾存在期间，普通攻击或重击命中引来的跃动闪雷<b>雷元素伤害</b>（每秒至多触发1次）"
+      },
+      "beidou.skill.param3": {
+        "code": "e1",
+        "alias": "捉浪基础",
+        "note": "<b>元素战技</b>捉浪的基础及1次受击加成段伤害，造成<b>雷元素伤害</b>（支持在选项中设置受击次数0至2次）"
+      },
+      "beidou.skill.perfect-counter": {
+        "code": "e2",
+        "alias": "捉浪满反",
+        "note": "受击瞬间松开或受击达到<b>2次</b>上限时的最高伤害加成捉浪挥砍，造成高额<b>雷元素伤害</b>"
+      },
+      "beidou.normal.c4-retaliation": {
+        "code": "4命追加",
+        "alias": "牵星觅乡岸",
+        "note": "解锁<b>4命</b>后受击后10秒内，普通攻击额外附带的<b>20%攻击力</b><b>雷元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "beidou.shield-absorption": {
+        "alias": "捉浪护盾",
+        "note": "长按<b>元素战技</b>形成受益于北斗生命值上限的护盾，对<b>雷元素伤害</b>有<b>250%</b>吸收效果"
+      },
+      "beidou.stormbreaker-reduction": {
+        "alias": "斫雷减伤",
+        "note": "<b>元素爆发</b>雷兽之盾庇护当前场上角色时，按天赋倍率降低所受伤害并提高抗打断能力"
+      },
+      "beidou.lightning-storm": {
+        "alias": "霹雳连霄",
+        "note": "施放最高伤害加成的<b>捉浪</b>后<b>10秒</b>内，普通攻击与重击伤害提高<b>15%</b>，普通攻击速度提高<b>15%</b>"
+      },
+      "beidou.stamina-swim": {
+        "scope": "exploration"
+      },
+      "beidou.c1-shield": {
+        "alias": "1命雷兽盾",
+        "note": "解锁<b>1命</b>后施放<b>斫雷</b>生成相当于生命值上限<b>16%</b>的护盾，持续<b>15秒</b>，对<b>雷元素伤害</b>有<b>250%</b>吸收效果"
+      },
+      "beidou.stormbreaker-shred": {
+        "alias": "6命减雷抗",
+        "note": "解锁<b>6命</b>后<b>斫雷</b>持续期间，使周围敌人<b>雷元素抗性</b>降低<b>15%</b>"
+      },
+      "beidou.stormbreaker-stellar-cryo-shred": {
+        "alias": "6命星超导减冰抗",
+        "note": "解锁<b>6命</b>且队伍处于<b>辉映·星超导</b>状态时，<b>斫雷</b>持续期间还会使附近敌人<b>冰元素抗性</b>降低<b>15%</b>"
+      },
+      "beidou.stormbreaker-stellar-mastery": {
+        "alias": "6命星超导精通",
+        "note": "解锁<b>6命</b>且处于<b>辉映·星超导</b>状态时，<b>斫雷</b>持续期间使当前场上角色元素精通提升<b>200</b>点"
+      }
+    }
+  }
 }

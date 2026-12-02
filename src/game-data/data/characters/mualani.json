@@ -1094,5 +1094,80 @@
         "maxInput": 3
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "mualani.skill.param1",
+      "mualani.skill.shark-missile",
+      "mualani.burst.param1"
+    ],
+    "hits": {
+      "mualani.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>降温处理</b>第一段抛投水豚造成的<b>水元素伤害</b>"
+      },
+      "mualani.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>降温处理</b>第二段抛投水豚造成的<b>水元素伤害</b>"
+      },
+      "mualani.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>降温处理</b>第三段收尾造成的<b>水元素伤害</b>"
+      },
+      "mualani.skill.param1": {
+        "code": "e1",
+        "alias": "鲨鲨撕咬",
+        "note": "夜魂加持下进行普攻触发的<b>鲨鲨撕咬</b>，基于生命值上限与<b>浪势充能</b>层数造成具有夜魂性质的<b>水元素伤害</b>，视为普通攻击伤害"
+      },
+      "mualani.skill.shark-missile": {
+        "code": "e2",
+        "alias": "鲨鲨飞弹",
+        "note": "<b>鲨鲨撕咬</b>命中后向其他带有猎物标记的敌人发射的飞弹，单枚伤害等同当次鲨鲨撕咬，视为普通攻击伤害"
+      },
+      "mualani.burst.param1": {
+        "code": "q1",
+        "alias": "爆瀑飞弹",
+        "note": "施放<b>爆瀑飞弹</b>追踪目标，基于生命值上限造成具有夜魂性质的<b>水元素范围伤害</b>"
+      }
+    },
+    "buffs": {
+      "mualani.full-charge-base": {
+        "alias": "满层巨浪撕咬倍率",
+        "note": "积攒至<b>3层浪势充能</b>时转为<b>巨浪鲨鲨撕咬</b>，基于玛拉妮生命值上限额外提升本次撕咬与飞弹的基础伤害"
+      },
+      "mualani.bite-target-decay": {
+        "alias": "多目标撕咬伤害衰减",
+        "note": "当本次<b>鲨鲨撕咬</b>与<b>鲨鲨飞弹</b>命中敌人达到<b>2名/3名及以上</b>时，伤害倍率按独立乘区衰减至<b>86%/72%</b>"
+      },
+      "mualani.a1.wavechaser-hp": {
+        "alias": "逐浪心得爆发增伤",
+        "note": "固有天赋<b>纳塔最好的向导</b>效果，消耗<b>1/2/3层逐浪心得</b>使<b>爆瀑飞弹</b>基础伤害按生命值上限提升<b>15%/30%/45%</b>"
+      },
+      "mualani.c1.first-surging-bite": {
+        "alias": "一命首咬生命加成",
+        "note": "1命<b>悠闲的「梅兹特利」…</b>效果，夜魂加持期间首次<b>巨浪鲨鲨撕咬</b>与飞弹按生命值上限的<b>66%</b>提升基础伤害，6命移除每次夜魂加持限一次的限制"
+      },
+      "mualani.c4.stormburst-bonus": {
+        "alias": "四命爆发增伤",
+        "note": "4命<b>鲨鲨主食是豚豚。</b>效果，<b>爆瀑飞弹</b>造成的伤害永久提升<b>75%</b>"
+      },
+      "mualani.directEnergy.c4": {
+        "alias": "四命豚豚球回能",
+        "note": "4命效果，拾取<b>豚豚球</b>时为玛拉妮恢复<b>8点</b>元素能量（需解锁固有天赋耐热型淡水豚豚）"
+      }
+    }
+  }
 }

@@ -255,5 +255,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "blacktassel.targetBonus": {
+        "alias": "对史莱姆增伤",
+        "note": "对<b>史莱姆类敌人</b>造成的伤害提升"
+      }
+    }
+  }
 }

@@ -1662,12 +1662,116 @@
     }
   ],
   "calculator": {
-    "hits": {
-      "raidenshogun.skill.param2": {
-        "alias": "雷眼协同"
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
       },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "raidenshogun.burst.param1",
+      "raidenshogun.burst.param11",
+      "raidenshogun.burst.param12",
+      "raidenshogun.burst.param5",
+      "raidenshogun.skill.param2",
+      "raidenshogun.skill.param1"
+    ],
+    "hits": {
       "raidenshogun.burst.param1": {
-        "alias": "梦想一刀"
+        "code": "q1",
+        "alias": "梦想一刀",
+        "note": "施放<b>元素爆发</b>「奥义·梦想真说」斩出的高额第一刀，基于愿力层数（0~60层）叠加额外倍率，造成<b>雷元素范围伤害</b>"
+      },
+      "raidenshogun.burst.param5": {
+        "code": "q2",
+        "alias": "梦想一心1段",
+        "note": "<b>梦想一心</b>状态下第一段普通攻击斩击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param6": {
+        "code": "q3",
+        "alias": "梦想一心2段",
+        "note": "<b>梦想一心</b>状态下第二段普通攻击斩击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param7": {
+        "code": "q4",
+        "alias": "梦想一心3段",
+        "note": "<b>梦想一心</b>状态下第三段普通攻击斩击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param8": {
+        "code": "q5",
+        "alias": "梦想一心4段1击",
+        "note": "<b>梦想一心</b>状态下第四段普通攻击第1击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param9": {
+        "code": "q6",
+        "alias": "梦想一心4段2击",
+        "note": "<b>梦想一心</b>状态下第四段普通攻击第2击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param10": {
+        "code": "q7",
+        "alias": "梦想一心5段",
+        "note": "<b>梦想一心</b>状态下第五段普通攻击终结斩击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param11": {
+        "code": "q8",
+        "alias": "梦想一心重击1击",
+        "note": "<b>梦想一心</b>状态下二连拔刀重击的第一击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param12": {
+        "code": "q9",
+        "alias": "梦想一心重击2击",
+        "note": "<b>梦想一心</b>状态下二连拔刀重击的第二击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param14": {
+        "code": "q10",
+        "alias": "梦想一心下坠",
+        "note": "<b>梦想一心</b>状态下下坠期间斩击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param15": {
+        "code": "q11",
+        "alias": "梦想一心低空下落",
+        "note": "<b>梦想一心</b>状态下低空坠地冲击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.burst.param16": {
+        "code": "q12",
+        "alias": "梦想一心高空下落",
+        "note": "<b>梦想一心</b>状态下高空坠地冲击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+      },
+      "raidenshogun.skill.param1": {
+        "code": "e1",
+        "alias": "神变·恶曜开眼",
+        "note": "施放<b>元素战技</b>为周围敌人施加范围<b>雷元素伤害</b>，并赋予全队「雷罚恶曜之眼」"
+      },
+      "raidenshogun.skill.param2": {
+        "code": "e2",
+        "alias": "雷眼协同",
+        "note": "获授雷罚恶曜之眼的队友攻击命中时协同降下的<b>雷元素范围伤害</b>（每<b>0.9秒</b>至多1次）"
+      }
+    },
+    "buffs": {
+      "raidenshogun.eye": {
+        "alias": "雷眼大招增伤",
+        "note": "获授「雷罚恶曜之眼」的角色按其自身<b>元素爆发能量上限</b>与雷电将军<b>元素战技</b>等级倍率提升<b>元素爆发伤害</b>"
+      },
+      "raidenshogun.a1.enlightened-electro": {
+        "alias": "殊胜之御体雷伤",
+        "note": "元素充能效率超过<b>100%</b>的部分，每<b>1%</b>使雷电将军自身<b>雷元素伤害加成</b>提升<b>0.4%</b>"
+      },
+      "raidenshogun.c2.musou-defense-ignore": {
+        "alias": "2命无视60%防御",
+        "note": "解锁<b>2命</b>使「梦想一刀」与「梦想一心」状态下的全套攻击无视敌人<b>60%</b>防御力"
+      },
+      "raidenshogun.c4.musou-retirement": {
+        "alias": "4命退场全队加攻",
+        "note": "解锁<b>4命</b>后「梦想一心」状态结束时，为除雷电将军以外的附近队友提升<b>30%</b>攻击力，持续<b>10秒</b>"
+      },
+      "raidenshogun.c6.wishbearer-cooldown": {
+        "alias": "6命大招减冷却",
+        "note": "解锁<b>6命</b>梦想一心命中敌人使除自身外队友元素爆发冷却缩短<b>1秒</b>（每1秒至多1次，至多<b>5次</b>共5秒）"
       }
     }
   }

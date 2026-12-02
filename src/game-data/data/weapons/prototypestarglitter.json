@@ -271,5 +271,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "prototypestarglitter.cast-stacks": {
+        "alias": "战技叠层普重",
+        "note": "施放<b>元素战技</b>后提升<b>普通攻击</b>与<b>重击</b>伤害，持续<b>12秒</b>，至多叠加<b>2层</b>"
+      }
+    }
+  }
 }

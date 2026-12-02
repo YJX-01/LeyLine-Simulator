@@ -90,5 +90,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "longnightsoath.damageBonus": {
+        "alias": "2件长夜下落增伤",
+        "note": "常驻提供<b>25%</b>下落攻击伤害加成"
+      },
+      "longnightsoath.everlasting-radiance": {
+        "alias": "4件长夜流辉叠层",
+        "note": "下落/重击/战技命中分别获<b>1/2/2</b>层「永照的流辉」，每层提高<b>15%</b>下落伤害，持续6秒，上限<b>5层</b>（<b>75%</b>）"
+      }
+    }
+  }
 }

@@ -262,5 +262,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "fluteofezpitzal.skill-defense": {
+        "alias": "战技后加防",
+        "note": "施放<b>元素战技</b>后提升自身<b>防御力</b>，持续<b>15秒</b>"
+      }
+    }
+  }
 }

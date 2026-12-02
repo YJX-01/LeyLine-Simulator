@@ -1050,5 +1050,118 @@
       },
       "label": "轰轰火花持续期间，本次到达3秒回复间隔"
     }
+  },
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "klee.normal.param4",
+      "klee.skill.param1",
+      "klee.burst.param1",
+      "klee.normal.param1",
+      "klee.c4.departure-explosion",
+      "klee.c1.chained-reactions"
+    ],
+    "hits": {
+      "klee.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "普通攻击<b>第一段</b>投掷炸弹的<b>火元素范围伤害</b>，可触发爆裂火花并附着弱火"
+      },
+      "klee.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "普通攻击<b>第二段</b>投掷炸弹的<b>火元素范围伤害</b>"
+      },
+      "klee.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "普通攻击<b>第三段</b>高倍率抛投炸弹的<b>火元素范围伤害</b>"
+      },
+      "klee.normal.param4": {
+        "code": "z1",
+        "alias": "重击轰击",
+        "note": "高倍率激光轰炸的<b>火元素范围重击伤害</b>，消耗<b>爆裂火花</b>时免体力且额外<b>+50%</b>伤害"
+      },
+      "klee.skill.param1": {
+        "code": "e弹",
+        "alias": "蹦蹦炸弹弹跳单段",
+        "note": "<b>元素战技</b>投出蹦蹦炸弹每次弹跳爆炸造成的<b>火元素范围伤害</b>（共弹跳3次）"
+      },
+      "klee.skill.param4": {
+        "code": "e雷",
+        "alias": "诡雷单枚爆炸",
+        "note": "蹦蹦炸弹分裂出共8枚<b>诡雷</b>的单枚爆炸<b>火元素范围伤害</b>，命中敌人可触发<b>二命减防23%</b>"
+      },
+      "klee.burst.param1": {
+        "code": "q花",
+        "alias": "轰轰火花单发",
+        "note": "<b>元素爆发</b>期间持续召唤「轰轰火花」的<b>单发火元素范围伤害</b>"
+      },
+      "klee.c1.chained-reactions": {
+        "code": "1命q",
+        "alias": "一命连环轰隆火花",
+        "note": "<b>一命</b>攻击或施放技能时概率召唤的连环火花，基础倍率为「轰轰火花」的<b>120%</b>"
+      },
+      "klee.c4.departure-explosion": {
+        "code": "4命爆",
+        "alias": "四命退场一触即发",
+        "note": "<b>四命</b>「轰轰火花」状态期间可莉退场时触发的爆发爆炸，造成<b>555%</b>攻击力的<b>火元素范围伤害</b>"
+      }
+    },
+    "buffs": {
+      "klee.a0.explosive-spark": {
+        "alias": "爆裂火花重击增伤50%",
+        "note": "突破天赋「砰砰礼物」，普攻与战技50%概率赋予<b>爆裂火花</b>，消耗时下一次<b>重击</b>不消耗体力且伤害提升<b>50%</b>"
+      },
+      "klee.directEnergy.p1": {
+        "alias": "突破天赋重击暴击回能",
+        "note": "突破天赋「火花无限」，可莉的重击造成暴击后为全队恢复<b>2</b>点元素能量"
+      },
+      "klee.c1.chained-reactions-factor": {
+        "alias": "一命连环火花倍率系数",
+        "note": "<b>一命</b>额外召唤的连环火花按<b>元素爆发「轰轰火花」120%</b>的基础倍率结算"
+      },
+      "klee.c1.chained-reactions-attack": {
+        "alias": "一命魔导仪式加攻60%",
+        "note": "<b>一命（魔导强化）</b>激活魔导仪轨并触发连环轰隆后，可莉攻击力提升<b>60%</b>，持续<b>12</b>秒"
+      },
+      "klee.c2.mine-defence": {
+        "alias": "二命诡雷减防23%",
+        "note": "<b>二命</b>「破破弹片」，<b>元素战技诡雷</b>命中敌人后使敌人防御力降低<b>23%</b>，持续<b>10</b>秒"
+      },
+      "klee.c6.blazing-delight": {
+        "alias": "六命全队10%火伤",
+        "note": "<b>六命</b>「火力全开」，施放<b>元素爆发</b>后为队伍中所有角色提供<b>10%</b>火元素伤害加成，持续<b>25</b>秒"
+      },
+      "klee.directEnergy.c6": {
+        "alias": "六命轰轰火花持续回能",
+        "note": "<b>六命</b>「轰轰火花」持续期间每3秒为除可莉外全队恢复<b>3</b>点元素能量"
+      },
+      "klee.c6.hexerei-pyro-bonus": {
+        "alias": "六命魔导额外40%火伤",
+        "note": "<b>六命（魔导强化）</b>激活魔导仪轨后，六命火伤效果下额外获得<b>40%</b>火元素伤害加成"
+      }
+    }
   }
 }

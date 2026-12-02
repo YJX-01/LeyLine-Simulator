@@ -264,5 +264,14 @@
         "output": "base"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "theviridescenthunt.cyclone": {
+        "code": "风之眼",
+        "alias": "风之眼单跳",
+        "note": "<b>普攻/重击</b>命中<b>50%</b>概率生成风之眼，每<b>0.5秒</b>造成一次范围<b>物理</b>伤害，持续<b>4秒</b>，冷却随精炼缩短"
+      }
+    }
+  }
 }

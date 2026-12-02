@@ -107,5 +107,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "huskofopulentdreams.static-defensePercent": {
+        "alias": "2件华馆防御",
+        "note": "常驻提供<b>30%</b>防御力加成"
+      },
+      "huskofopulentdreams.curiosity": {
+        "alias": "4件华馆问答叠层",
+        "note": "在场岩伤命中或后台每3秒获1层「问答」，每层提供<b>6%</b>防御与<b>6%</b>岩伤，上限<b>4层</b>（各<b>24%</b>）"
+      }
+    }
+  }
 }

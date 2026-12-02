@@ -1150,5 +1150,91 @@
         "maxInput": 20
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "sethos.normal.param7",
+      "sethos.burst.dusk-bolt-1",
+      "sethos.burst.dusk-bolt-2",
+      "sethos.burst.dusk-bolt-3",
+      "sethos.skill.param1"
+    ],
+    "hits": {
+      "sethos.normal.param7": {
+        "code": "z3",
+        "alias": "贯影箭",
+        "note": "二段蓄力释放的穿透敌人的<b>贯影箭</b><b>雷元素重击伤害</b>（基于攻击力与元素精通双倍率结算，享突破4<b>700%精通</b>与1命<b>15%暴击</b>）"
+      },
+      "sethos.burst.dusk-bolt-1": {
+        "code": "q1",
+        "alias": "瞑弦矢1段",
+        "note": "<b>元素爆发</b>「寂想瞑影」期间普通攻击转换的第一段<b>瞑弦矢</b>（基于攻击力与元素精通双倍率，视为<b>重击雷元素伤害</b>）"
+      },
+      "sethos.burst.dusk-bolt-2": {
+        "code": "q2",
+        "alias": "瞑弦矢2段(双矢)",
+        "note": "「寂想瞑影」期间转换的第二段二连<b>瞑弦矢</b>（基于攻击力与元素精通双倍率，视为<b>重击雷元素伤害</b>）"
+      },
+      "sethos.burst.dusk-bolt-3": {
+        "code": "q3",
+        "alias": "瞑弦矢3段",
+        "note": "「寂想瞑影」期间转换的第三段终结<b>瞑弦矢</b>（基于攻击力与元素精通双倍率，视为<b>重击雷元素伤害</b>）"
+      },
+      "sethos.normal.param6": {
+        "code": "z2",
+        "alias": "一段蓄力箭",
+        "note": "一段蓄力瞄准射击发射的附雷箭矢，造成<b>雷元素伤害</b>"
+      },
+      "sethos.normal.param5": {
+        "code": "z1",
+        "alias": "未蓄力瞄准",
+        "note": "未完成蓄力的弓箭瞄准射击<b>物理伤害</b>"
+      },
+      "sethos.skill.param1": {
+        "code": "e1",
+        "alias": "古仪·鸣砂掣雷",
+        "note": "施放<b>元素战技</b>后撤并对前方造成范围<b>雷元素伤害</b>，对目标触发雷元素相关反应可返还能量"
+      }
+    },
+    "buffs": {
+      "sethos.directEnergy.t1": {
+        "alias": "战技反应回能",
+        "note": "<b>元素战技</b>对敌人触发感电、月感电、超激化、超载、超导、星超导等相关反应时，恢复<b>12点</b>元素能量"
+      },
+      "sethos.a1.black-kite-aim-rate": {
+        "alias": "黑鸢密喻快蓄",
+        "note": "突破1「黑鸢的密喻」使瞄准射击每<b>1点</b>当前能量减少<b>0.285秒</b>蓄力（至多计入20点缩减至0.3秒，发射时消耗能量）"
+      },
+      "sethos.sand-king": {
+        "alias": "热砂炫影加伤",
+        "note": "突破4「热砂炫影」基于赛索斯元素精通的<b>700%</b>提升<b>贯影箭</b>基础伤害（首次命中后5秒或命中4枚后移除，15秒冷却）"
+      },
+      "sethos.c1-piercing-crit": {
+        "alias": "1命贯影暴击",
+        "note": "解锁<b>1命</b>使<b>贯影箭</b>的暴击率提升<b>15%</b>"
+      },
+      "sethos.c2-arcane-electro": {
+        "alias": "2命叠层雷伤",
+        "note": "解锁<b>2命</b>通过蓄力耗能、战技反应回能或施放大招获得<b>15%</b>雷伤加成，持续<b>10秒</b>，至多<b>2层</b>（满层<b>+30%</b>）"
+      },
+      "sethos.c4-piercing-em": {
+        "alias": "4命双目标加精通",
+        "note": "解锁<b>4命</b>「贯影箭」或「瞑弦矢」命中至少<b>2名</b>敌人时，为全队提供<b>80</b>点元素精通，持续<b>10秒</b>"
+      },
+      "sethos.directEnergy.c6": {
+        "alias": "6命贯影返能",
+        "note": "解锁<b>6命</b>后「贯影箭」命中敌人时返还因「黑鸢的密喻」消耗的能量（每<b>15秒</b>至多触发1次）"
+      }
+    }
+  }
 }

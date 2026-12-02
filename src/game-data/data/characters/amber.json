@@ -1009,5 +1009,92 @@
       },
       "label": "本次投出并生成兔兔伯爵"
     }
+  },
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "amber.normal.param7",
+      "amber.skill.param2",
+      "amber.burst.param1",
+      "amber.normal.c1-full"
+    ],
+    "hits": {
+      "amber.normal.param6": {
+        "code": "z1",
+        "alias": "未蓄力瞄准",
+        "note": "普通攻击下的未蓄满<b>瞄准射击</b>，造成<b>物理伤害</b>"
+      },
+      "amber.normal.param7": {
+        "code": "z2",
+        "alias": "满蓄力火箭",
+        "note": "完成蓄力后的炽热箭矢，造成<b>火元素重击伤害</b>，命中弱点可触发天赋加攻"
+      },
+      "amber.normal.c1-aimed": {
+        "code": "z3",
+        "alias": "一命副箭（未蓄满）",
+        "note": "<b>一命</b>瞄准射击额外射出的第二支箭矢，基础倍率按主箭的<b>20%</b>计算"
+      },
+      "amber.normal.c1-full": {
+        "code": "z4",
+        "alias": "一命副箭（满蓄力）",
+        "note": "<b>一命</b>满蓄力瞄准额外射出的第二支炽热箭矢，造成<b>火元素重击伤害</b>，基础倍率为<b>20%</b>"
+      },
+      "amber.skill.param2": {
+        "code": "e1",
+        "alias": "兔兔伯爵爆炸",
+        "note": "<b>元素战技</b>兔兔伯爵持续时间结束、被摧毁或二命蓄力箭手动引爆时造成的<b>火元素范围伤害</b>"
+      },
+      "amber.burst.param1": {
+        "code": "q1",
+        "alias": "箭雨单段伤害",
+        "note": "<b>元素爆发</b>「箭雨」2秒内持续发射共<b>18段</b>火雨的单次<b>火元素范围伤害</b>"
+      }
+    },
+    "buffs": {
+      "amber.summon-initial-hp": {
+        "alias": "兔兔伯爵继承生命",
+        "note": "<b>元素战技</b>召唤物兔兔伯爵的初始生命值上限按安柏自身生命值上限的战技倍率继承"
+      },
+      "amber.fiery-rain-crit": {
+        "alias": "固有天赋箭雨暴击范围提升",
+        "note": "突破天赋「百发百中」，<b>元素爆发</b>箭雨的暴击率提高<b>10%</b>，影响范围扩大<b>30%</b>"
+      },
+      "amber.precise-shot": {
+        "alias": "弱点命中加攻",
+        "note": "突破天赋「压制射击」，瞄准射击命中弱点后攻击力提高<b>15%</b>，持续<b>10</b>秒"
+      },
+      "amber.stamina-glide": {
+        "scope": "exploration"
+      },
+      "amber.second-arrow": {
+        "alias": "一命副箭倍率系数",
+        "note": "<b>一命</b>额外发射的第二支箭矢按主箭基础倍率的<b>20%</b>独立结算"
+      },
+      "amber.manual-detonation": {
+        "alias": "二命手动引爆增伤",
+        "note": "<b>二命</b>满蓄力瞄准射击命中兔兔伯爵脚部时手动引爆，使本次爆炸额外获得<b>200%</b>伤害加成"
+      },
+      "amber.doll-cooldown": {
+        "alias": "四命战技冷却缩减",
+        "note": "<b>四命</b>「才不是普通的布偶」，<b>元素战技</b>兔兔伯爵的冷却时间减少<b>20%</b>并增加1次可用次数"
+      },
+      "amber.c6-cast": {
+        "alias": "六命大招全队加速加攻",
+        "note": "<b>六命</b>施放<b>元素爆发</b>后，全队移动速度提升<b>15%</b>、攻击力提升<b>15%</b>，持续<b>10</b>秒"
+      }
+    }
   }
 }

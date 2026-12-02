@@ -264,5 +264,14 @@
         "output": "base"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "endoftheline.net-snap": {
+        "code": "沿洄",
+        "alias": "沿洄范围伤",
+        "note": "施放<b>元素战技</b>后触发沿洄，攻击命中造成范围<b>物理</b>伤害（每2秒一次，15秒或3次后移除）"
+      }
+    }
+  }
 }

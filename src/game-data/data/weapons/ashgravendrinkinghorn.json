@@ -283,5 +283,14 @@
         "confirmedFact": "ashgravendrinkinghorn.impactTriggered"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "ashgravendrinkinghorn.impact": {
+        "code": "角杯波",
+        "alias": "角杯范围物理伤",
+        "note": "攻击命中敌人时在目标位置基于<b>生命值上限</b>造成<b>物理</b>范围伤害，冷却<b>15秒</b>"
+      }
+    }
+  }
 }

@@ -99,5 +99,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "songofdayspast.static-healingBonus": {
+        "alias": "2件昔时治疗",
+        "note": "常驻提供<b>15%</b>治疗加成"
+      },
+      "songofdayspast.waves": {
+        "alias": "4件昔时彼时浪潮",
+        "note": "6秒「渴盼」记录治疗量（含溢出，上限<b>15000</b>），随后10秒内前<b>5次</b>场上普/重/下/战/爆命中提升记录量<b>8%</b>基础伤害（上限<b>1200</b>）"
+      }
+    }
+  }
 }

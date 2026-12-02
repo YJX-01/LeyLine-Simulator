@@ -263,5 +263,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "songofstillness.after-trigger": {
+        "alias": "受疗全伤加成",
+        "note": "<b>受到治疗</b>后全伤害提升，持续<b>8秒</b>，角色处于<b>队伍后台</b>也能触发"
+      }
+    }
+  }
 }

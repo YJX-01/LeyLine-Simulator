@@ -1262,9 +1262,132 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "lynette.skill.param1",
+      "lynette.burst.param1",
+      "lynette.burst.param2",
+      "lynette.burst.param3",
+      "lynette.c2.second-vivid-shot"
+    ],
+    "hits": {
+      "lynette.skill.param1": {
+        "code": "e1",
+        "alias": "谜影突刺",
+        "note": "<b>元素战技</b>高速突刺造成的风元素伤害，命中时回复生命并挂上「刺影征标」（<b>4命</b>可存2次充能）"
+      },
+      "lynette.skill.param3": {
+        "code": "e2",
+        "alias": "流涌之刃",
+        "note": "<b>元素战技</b>谜影突刺后额外降下的<b>荒性</b>风元素伤害（不挂强弱附着，独立间隔）"
+      },
+      "lynette.burst.param1": {
+        "code": "q1",
+        "alias": "爆发初段",
+        "note": "<b>元素爆发</b>召唤「惊奇猫猫盒」瞬间的风元素范围伤害"
+      },
+      "lynette.burst.param2": {
+        "code": "q2",
+        "alias": "惊奇猫猫盒",
+        "note": "<b>元素爆发</b>惊奇猫猫盒嘲讽周围敌人并周期性造成的风元素范围伤害"
+      },
+      "lynette.burst.param3": {
+        "code": "q3",
+        "alias": "彩练术弹",
+        "note": "<b>元素爆发</b>惊奇猫猫盒接触水/火/冰/雷转化后周期性发射的对应元素彩练术弹伤害"
+      },
+      "lynette.c2.second-vivid-shot": {
+        "code": "2命q弹",
+        "alias": "2命额外彩练术弹",
+        "note": "<b>2命</b>惊奇猫猫盒发射彩练术弹时，额外发射1枚等倍率的对应元素彩练术弹"
+      },
+      "lynette.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段单手剑伤害（<b>6命</b>谜影突刺后6秒获得风元素附魔）"
+      },
+      "lynette.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段单手剑伤害（<b>6命</b>风附魔期间转为风伤）"
+      },
+      "lynette.normal.param3": {
+        "code": "a3-1",
+        "alias": "普攻三段（第1击）",
+        "note": "<b>普通攻击</b>第三段第一击（<b>6命</b>风附魔期间转为风伤）"
+      },
+      "lynette.normal.param4": {
+        "code": "a3-2",
+        "alias": "普攻三段（第2击）",
+        "note": "<b>普通攻击</b>第三段第二击（<b>6命</b>风附魔期间转为风伤）"
+      },
+      "lynette.normal.param5": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>普通攻击</b>第四段单手剑伤害（<b>6命</b>风附魔期间转为风伤）"
+      },
+      "lynette.normal.param6": {
+        "code": "z1",
+        "alias": "重击第1击",
+        "note": "<b>普通攻击</b>重击第一段斩击（<b>6命</b>风附魔期间转为风伤）"
+      },
+      "lynette.normal.param7": {
+        "code": "z2",
+        "alias": "重击第2击",
+        "note": "<b>普通攻击</b>重击第二段斩击（<b>6命</b>风附魔期间转为风伤）"
+      },
+      "lynette.normal.param9": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>空中下落路径伤害（<b>6命</b>风附魔期间转为风伤）"
+      },
+      "lynette.normal.param10": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空坠地冲击伤害（<b>6命</b>风附魔期间转为风伤）"
+      },
+      "lynette.normal.param11": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空坠地冲击伤害（<b>6命</b>风附魔期间转为风伤）"
+      }
+    },
     "buffs": {
+      "lynette.a0.sophisticated-synergy": {
+        "alias": "突破1多色加攻",
+        "note": "<b>突破天赋1</b>施放元素爆发后<b>10秒</b>内，依队内<b>1/2/3/4种</b>元素类型数量使全队攻击力提升<b>8%/12%/16%/20%</b>"
+      },
+      "lynette.a1.box-converted-bonus": {
+        "alias": "突破2猫猫盒转化大招增伤",
+        "note": "<b>突破天赋2</b>惊奇猫猫盒发生元素转化后，琳妮特自身元素爆发伤害提升<b>15%</b>，持续至猫猫盒结束"
+      },
       "lynette.recovery-orb-stamina": {
         "scope": "exploration"
+      },
+      "lynette.c6.enigma-anemo": {
+        "alias": "6命附魔风伤+20%",
+        "note": "<b>6命</b>施放谜影突刺后获得<b>风元素附魔</b>，且风元素伤害加成提升<b>20%</b>，持续<b>6秒</b>"
       }
     }
   }

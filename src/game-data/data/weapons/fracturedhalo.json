@@ -299,5 +299,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "fracturedhalo.cast-attack": {
+        "alias": "战技爆发加攻",
+        "note": "施放<b>元素战技</b>或<b>元素爆发</b>后的<b>20秒</b>内提升<b>攻击力</b>"
+      },
+      "fracturedhalo.electro-edict": {
+        "alias": "流电圣敕月感电",
+        "note": "加攻期间装备者<b>创造护盾</b>后<b>20秒</b>内生效，提升附近<b>全队</b>触发的<b>月感电</b>反应伤害"
+      }
+    }
+  }
 }

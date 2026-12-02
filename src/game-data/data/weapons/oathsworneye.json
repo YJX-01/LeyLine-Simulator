@@ -262,5 +262,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "oathsworneye.recharge": {
+        "alias": "战技加充能",
+        "note": "施放<b>元素战技</b>后提升<b>元素充能效率</b>，持续<b>10秒</b>"
+      }
+    }
+  }
 }

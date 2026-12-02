@@ -365,5 +365,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "fadingtwilight.twilight1": {
+        "alias": "夕暮伤害加成",
+        "note": "处于<b>夕暮</b>状态时提升全伤害；攻击命中每<b>7秒</b>轮换下一种状态，后台可触发"
+      },
+      "fadingtwilight.twilight2": {
+        "alias": "流霞伤害加成",
+        "note": "处于<b>流霞</b>状态时提升全伤害；攻击命中每<b>7秒</b>轮换下一种状态，后台可触发"
+      },
+      "fadingtwilight.twilight3": {
+        "alias": "朝晖伤害加成",
+        "note": "处于<b>朝晖</b>状态时提升全伤害；攻击命中每<b>7秒</b>轮换下一种状态，后台可触发"
+      }
+    }
+  }
 }

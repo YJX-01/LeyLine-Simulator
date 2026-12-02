@@ -424,5 +424,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "hereticsmoltenblade.first-light-minimum": {
+        "alias": "初光最低加攻",
+        "note": "施放<b>元素战技</b>后<b>14秒</b>内获「映落瞳中的初光」（退场移除），在场期间按<b>最低档</b>提升<b>攻击力</b>"
+      },
+      "hereticsmoltenblade.first-light-maximum": {
+        "alias": "初光最高加攻",
+        "note": "施放<b>元素战技</b>后<b>14秒</b>内获「映落瞳中的初光」（退场移除），在场期间按<b>最高档</b>提升<b>攻击力</b>"
+      },
+      "hereticsmoltenblade.first-light-distance": {
+        "alias": "初光移动距离加攻",
+        "note": "施放<b>元素战技</b>后<b>14秒</b>内获「映落瞳中的初光」（退场移除），依<b>上一秒移动距离</b>在最低与最高档间提升<b>攻击力</b>"
+      }
+    }
+  }
 }

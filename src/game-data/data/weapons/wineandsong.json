@@ -256,5 +256,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "wineandsong.dash": {
+        "alias": "冲刺加攻",
+        "note": "使用<b>冲刺</b>或替代冲刺的能力后提升<b>攻击力</b>，持续<b>5秒</b>"
+      }
+    }
+  }
 }

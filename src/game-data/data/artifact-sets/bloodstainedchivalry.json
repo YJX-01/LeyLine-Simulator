@@ -87,5 +87,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "bloodstainedchivalry.static-physicalBonus": {
+        "alias": "2件染血物伤",
+        "note": "常驻提供<b>25%</b>物理伤害加成"
+      },
+      "bloodstainedchivalry.vanquished": {
+        "alias": "4件染血击杀重击",
+        "note": "在场击败敌人后<b>10秒</b>内，<b>重击</b>不消耗体力且造成的伤害提升<b>50%</b>"
+      }
+    }
+  }
 }

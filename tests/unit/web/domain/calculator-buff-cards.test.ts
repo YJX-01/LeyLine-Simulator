@@ -636,6 +636,7 @@ describe('calculator buff cards & normalization', () => {
     const pjcBuff = kChoices.find(c => c.effect.id === 'primordialjadecutter.hp-to-attack.attack')!;
     expect(pjcBuff.description).toBe('攻击力 +生命值 × 1.2%');
     expect(pjcBuff.autoNote).toContain('1.2%');
+    expect(pjcBuff.intro).toBeTruthy();
     const kPanel = resolveEquipmentPanel(kaeyaActor);
     const kGroups = buildCalculatorBuffCards({
       choices: kChoices,

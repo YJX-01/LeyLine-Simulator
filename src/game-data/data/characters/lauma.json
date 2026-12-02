@@ -1778,5 +1778,120 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "lauma.skill.param3",
+      "lauma.skill.c6-frostgrove",
+      "lauma.skill.param4",
+      "lauma.skill.param2",
+      "lauma.skill.param1",
+      "lauma.normal.c6-lunar",
+      "lauma.normal.param1"
+    ],
+    "hits": {
+      "lauma.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>林麓旅踏</b>第一段法器攻击造成的<b>草元素伤害</b>"
+      },
+      "lauma.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>林麓旅踏</b>第二段法器攻击造成的<b>草元素伤害</b>"
+      },
+      "lauma.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>林麓旅踏</b>第三段法器攻击造成的<b>草元素伤害</b>"
+      },
+      "lauma.normal.c6-lunar": {
+        "code": "6命a1",
+        "alias": "满命苍色普攻月绽放",
+        "note": "6命<b>我愿将这血与泪奉予月明</b>效果，拥有<b>苍色祷歌</b>时普攻消耗1层转为按<b>150%元素精通</b>造成的<b>月绽放伤害</b>"
+      },
+      "lauma.normal.param9": {
+        "code": "z1",
+        "alias": "唤灵之祷",
+        "note": "灵使化形冷却期间代替化形的常规重击<b>草元素范围伤害</b>"
+      },
+      "lauma.skill.param1": {
+        "code": "e1",
+        "alias": "点按战技",
+        "note": "点按<b>圣言述咏·终宵永眠</b>展开<b>霜林圣域</b>造成的<b>草元素范围伤害</b>，受<b>奉向甘泉的沐濯</b>增伤并触发双减抗"
+      },
+      "lauma.skill.param2": {
+        "code": "e2",
+        "alias": "长按战技一段",
+        "note": "至少持有1枚<b>草露</b>长按战技的第一段常规<b>草元素范围伤害</b>"
+      },
+      "lauma.skill.param3": {
+        "code": "月e",
+        "alias": "长按二段月绽放",
+        "note": "长按战技消耗1至3枚<b>草露</b>触发的核心爆发，按元素精通造成视为<b>月绽放反应</b>的<b>草元素范围伤害</b>并转化等量<b>月咏</b>"
+      },
+      "lauma.skill.param4": {
+        "code": "e3",
+        "alias": "霜林圣域",
+        "note": "<b>霜林圣域</b>协同周期性攻击造成的<b>草元素范围伤害</b>（吃攻击力与元素精通双倍率），命中降低敌人水/草抗性"
+      },
+      "lauma.skill.c6-frostgrove": {
+        "code": "6命月e",
+        "alias": "满命霜林月绽放",
+        "note": "6命效果，霜林圣域攻击时额外按<b>185%元素精通</b>造成1次视为<b>月绽放反应</b>的<b>草元素范围伤害</b>并获2层苍色祷歌，单次圣域至多8次"
+      }
+    },
+    "buffs": {
+      "lauma.frostgrove-shred": {
+        "alias": "霜林圣域双减抗",
+        "note": "<b>圣言述咏·终宵永眠</b>或<b>霜林圣域</b>命中敌人时，使其<b>水元素抗性</b>与<b>草元素抗性</b>降低，持续10秒"
+      },
+      "lauma.pale-hymn": {
+        "alias": "苍色祷歌基础增伤",
+        "note": "<b>圣言述咏·众心为月</b>赐予全队（基础<b>18层</b>，消耗月咏每层再<b>+6层</b>），基于菈乌玛元素精通提升<b>绽放、超绽放、烈绽放与月绽放</b>基础伤害"
+      },
+      "lauma.skill-first-moon": {
+        "alias": "月兆初辉绽放暴击",
+        "note": "固有天赋<b>奉向霜夜的明光</b>初辉效果，施放战技后20秒内全队绽放、超绽放、烈绽放可暴击，提供<b>15%暴击率</b>与<b>100%暴击伤害</b>（暴击率可同类叠加）"
+      },
+      "lauma.skill-full-moon": {
+        "alias": "月兆满辉月绽放双暴",
+        "note": "固有天赋<b>奉向霜夜的明光</b>满辉效果，施放战技后20秒内全队造成的<b>月绽放</b>伤害暴击率提升<b>10%</b>、暴击伤害提升<b>20%</b>"
+      },
+      "lauma.skill-em-damage": {
+        "alias": "精通转战技常规增伤",
+        "note": "固有天赋<b>奉向甘泉的沐濯</b>效果，每点元素精通使元素战技常规草伤提升<b>0.04%</b>，至多提升<b>32%</b>（800精通吃满），同时缩短灵使化形冷却"
+      },
+      "lauma.reaction-blessing": {
+        "alias": "月兆祝赐月绽放基础伤",
+        "note": "固有天赋<b>月兆祝赐·千籁恩宠</b>效果，队伍绽放转为<b>月绽放</b>且月兆+1，每点元素精通提升月绽放基础伤害<b>0.0175%</b>，至多提升<b>14%</b>（800精通吃满）"
+      },
+      "lauma.c2-pale-hymn": {
+        "alias": "二命强化苍色祷歌",
+        "note": "2命<b>纺出那终北的告诫与述说</b>效果，<b>苍色祷歌</b>生效期间额外为全队普通绽放类提供<b>500%精通</b>、为<b>月绽放</b>提供<b>400%精通</b>的固定基础伤害加成"
+      },
+      "lauma.c2-skill-full-moon": {
+        "alias": "二命满辉月绽放增伤",
+        "note": "2命<b>月兆·满辉</b>强化，队伍中附近所有角色造成的<b>月绽放</b>反应伤害提升<b>40%</b>"
+      },
+      "lauma.c6-skill-full-moon": {
+        "alias": "满命月绽放全队擢升",
+        "note": "6命<b>月兆·满辉</b>强化，队伍中附近所有角色造成的<b>月绽放</b>反应伤害获得<b>25%擢升</b>独立加成"
+      }
+    }
+  }
 }

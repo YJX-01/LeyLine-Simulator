@@ -475,5 +475,21 @@
         "endOnNewTrigger": true
       }
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "peakpatrolsong.ode-defense": {
+        "alias": "荣花之歌加防",
+        "note": "普攻或下落命中获<b>荣花之歌</b>，持续<b>6秒</b>（每0.1秒至多1层，上限<b>2层</b>），提升<b>防御力</b>"
+      },
+      "peakpatrolsong.ode-elements": {
+        "alias": "荣花之歌全元素增伤",
+        "note": "普攻或下落命中获<b>荣花之歌</b>，持续<b>6秒</b>（每0.1秒至多1层，上限<b>2层</b>），提升全<b>元素伤害加成</b>"
+      },
+      "peakpatrolsong.ode-team": {
+        "alias": "满层全队元素增伤",
+        "note": "<b>荣花之歌</b>叠至2层或刷新满层时，每<b>1000点防御力</b>提升<b>全队</b>全元素伤害加成，持续<b>15秒</b>"
+      }
+    }
+  }
 }

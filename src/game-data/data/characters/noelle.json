@@ -1325,5 +1325,110 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "noelle.normal.param1",
+      "noelle.normal.param4",
+      "noelle.normal.param5",
+      "noelle.burst.param1",
+      "noelle.c4.breastplate-break"
+    ],
+    "hits": {
+      "noelle.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "常态物理伤害，开启<b>大扫除</b>后转为不可被覆盖的<b>岩元素附魔</b>伤害"
+      },
+      "noelle.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "开启<b>大扫除</b>后转为不可被覆盖的<b>岩元素附魔</b>伤害"
+      },
+      "noelle.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "开启<b>大扫除</b>后转为不可被覆盖的<b>岩元素附魔</b>伤害"
+      },
+      "noelle.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "尾段高倍率大剑横扫，开启<b>大扫除</b>后转为不可被覆盖的<b>岩元素附魔</b>伤害"
+      },
+      "noelle.normal.param5": {
+        "code": "z1",
+        "alias": "重击旋转",
+        "note": "大剑连续旋转斩击（二命<b>+15%</b>增伤），开启<b>大扫除</b>后转为<b>岩元素附魔</b>"
+      },
+      "noelle.normal.param6": {
+        "code": "z2",
+        "alias": "重击终结",
+        "note": "停转时的重击终结一击（二命<b>+15%</b>增伤），开启<b>大扫除</b>后转为<b>岩元素附魔</b>"
+      },
+      "noelle.burst.param1": {
+        "code": "q1",
+        "alias": "Q爆发伤害",
+        "note": "施放<b>大扫除</b>瞬间的初次大范围岩伤"
+      },
+      "noelle.burst.param2": {
+        "code": "q2",
+        "alias": "Q大扫除挥击",
+        "note": "聚拢岩元素的大范围挥斩伤害，之后进入长达<b>15秒</b>的岩元素附魔状态"
+      },
+      "noelle.skill.param6": {
+        "code": "e1",
+        "alias": "E护心铠",
+        "note": "展开<b>护心铠</b>瞬间对周围造成的岩伤，基于<b>防御力</b>计算"
+      },
+      "noelle.c4.breastplate-break": {
+        "code": "4命爆盾",
+        "alias": "四命护心铠爆裂",
+        "note": "四命，<b>护心铠</b>效果结束或因伤害破碎时造成<b>400%</b>攻击力的范围岩伤"
+      }
+    },
+    "buffs": {
+      "noelle.shield-absorption": {
+        "alias": "护心铠护盾吸收量",
+        "note": "基于诺艾尔<b>防御力</b>吸收伤害的岩元素护盾，对全元素与物理伤害有<b>150%</b>吸收效果，持续<b>12秒</b>"
+      },
+      "noelle.breastplate-healing-chance": {
+        "alias": "护心铠命中回血几率",
+        "note": "护心铠期间普攻或重击命中时按技能等级几率全队回血，<b>一命</b>在开Q大扫除时提升至<b>100%</b>"
+      },
+      "noelle.t2.sweeping-time-attack": {
+        "alias": "Q防转攻",
+        "note": "<b>大扫除</b>持续期间，基于诺艾尔施放时的<b>防御力</b>按比例大幅提升攻击力"
+      },
+      "noelle.a1.devotion": {
+        "alias": "后台救急护盾",
+        "note": "固有天赋<b>全心全意</b>，诺艾尔在后台且场上角色生命低于<b>30%</b>时生成防御力<b>400%</b>的护盾（150%全系吸收，每60秒1次）"
+      },
+      "noelle.c2.combat-maid": {
+        "alias": "二命重击增伤",
+        "note": "二命，诺艾尔的<b>重击</b>造成的伤害提升<b>15%</b>（且重击体力消耗降低20%）"
+      },
+      "noelle.c6.sweeping-time-extra-attack": {
+        "alias": "六命Q额外防转攻",
+        "note": "六命，<b>大扫除</b>额外提高相当于诺艾尔防御力<b>50%</b>的攻击力（击败敌人可延长时间）"
+      }
+    }
+  }
 }

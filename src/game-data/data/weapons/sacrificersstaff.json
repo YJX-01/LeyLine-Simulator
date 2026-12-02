@@ -279,5 +279,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "sacrificersstaff.skill-stacks": {
+        "alias": "战技叠层攻充",
+        "note": "<b>元素战技</b>命中后<b>6秒</b>内提升<b>攻击力</b>与<b>元素充能效率</b>，至多<b>3层</b>，后台可触发"
+      }
+    }
+  }
 }

@@ -303,5 +303,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "dodocotales.charged-bonus": {
+        "alias": "普攻后重击增伤",
+        "note": "<b>普通攻击</b>命中敌人后提升<b>重击</b>造成的伤害，持续<b>6秒</b>"
+      },
+      "dodocotales.charged-attack": {
+        "alias": "重击后加攻",
+        "note": "<b>重击</b>命中敌人后提升<b>攻击力</b>，持续<b>6秒</b>"
+      }
+    }
+  }
 }

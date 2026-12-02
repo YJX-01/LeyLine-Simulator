@@ -973,12 +973,74 @@
     }
   },
   "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "xiangling.burst.param4",
+      "xiangling.skill.param1",
+      "xiangling.burst.param3",
+      "xiangling.c2.implosion"
+    ],
     "hits": {
       "xiangling.skill.param1": {
-        "alias": "锅巴喷火"
+        "code": "e喷",
+        "alias": "锅巴喷火",
+        "note": "<b>元素战技</b>召唤锅巴持续喷火<b>4</b>次的单口<b>火元素范围伤害</b>，<b>一命</b>命中可降火抗"
+      },
+      "xiangling.burst.param1": {
+        "code": "q1",
+        "alias": "旋火轮一段挥舞",
+        "note": "<b>元素爆发</b>启动时挥舞长枪的第一段<b>火元素伤害</b>"
+      },
+      "xiangling.burst.param2": {
+        "code": "q2",
+        "alias": "旋火轮二段挥舞",
+        "note": "<b>元素爆发</b>启动时挥舞长枪的第二段<b>火元素伤害</b>"
+      },
+      "xiangling.burst.param3": {
+        "code": "q3",
+        "alias": "旋火轮三段挥舞",
+        "note": "<b>元素爆发</b>启动时挥舞长枪的第三段高倍率<b>火元素伤害</b>"
       },
       "xiangling.burst.param4": {
-        "alias": "风火轮"
+        "code": "q转",
+        "alias": "风火轮",
+        "note": "香菱核心脱手锁面板输出：<b>旋火轮</b>每次旋转命中的<b>火元素伤害</b>，无附着冷却，<b>四命</b>延长至14秒"
+      },
+      "xiangling.c2.implosion": {
+        "code": "2命爆",
+        "alias": "二命大火宽油内爆",
+        "note": "<b>二命</b>普攻最后一段对敌人施加内爆，2秒后造成<b>75%</b>攻击力的<b>火元素范围伤害</b>（其他伤害）"
+      }
+    },
+    "buffs": {
+      "xiangling.guoba-flame-reach": {
+        "alias": "锅巴喷火射程提升",
+        "note": "突破天赋「交叉火力」，锅巴的喷火距离提高<b>20%</b>"
+      },
+      "xiangling.a1.chili-attack": {
+        "alias": "拾取辣椒加攻10%",
+        "note": "突破天赋「绝云朝天椒」，锅巴退场留下辣椒，拾取者攻击力提高<b>10%</b>，持续<b>10</b>秒（团队共享）"
+      },
+      "xiangling.c1.guoba-shred": {
+        "alias": "一命锅巴减火抗15%",
+        "note": "<b>一命</b>「外酥里嫩」，受到锅巴攻击的敌人<b>火元素抗性降低15%</b>，持续<b>6</b>秒"
+      },
+      "xiangling.c6.pyronado-team-pyro": {
+        "alias": "六命风火轮全队15%火伤",
+        "note": "<b>六命</b>「大龙卷旋火轮」，旋火轮持续期间队伍中所有角色获得<b>15%</b>火元素伤害加成（旋火轮自身因锁面板不吃当轮加成）"
       }
     }
   }

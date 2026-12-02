@@ -130,5 +130,25 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "silkenmoonsserenade.static-energyRecharge": {
+        "alias": "2件纺月充能",
+        "note": "常驻提供<b>20%</b>元素充能效率"
+      },
+      "silkenmoonsserenade.moonlight-first": {
+        "alias": "4件纺月初辉精通",
+        "note": "造成元素伤害后获8秒「月辉明光崇信」（后台可触发），月兆为<b>初辉</b>时全队元素精通提高<b>60</b>点"
+      },
+      "silkenmoonsserenade.moonlight-full": {
+        "alias": "4件纺月满辉精通",
+        "note": "拥有「月辉明光崇信」且月兆为<b>满辉</b>时，全队元素精通进一步提高<b>60</b>点（总计<b>120</b>点）"
+      },
+      "silkenmoonsserenade.moonlight-lunar": {
+        "alias": "4件纺月月曜增伤",
+        "note": "「月辉明光崇信」生效期间，使全队<b>月曜反应</b>伤害提高<b>10%</b>（不同月辉明光各计10%，不叠加）"
+      }
+    }
+  }
 }

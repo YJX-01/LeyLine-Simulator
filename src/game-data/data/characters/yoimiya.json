@@ -1409,5 +1409,177 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "yoimiya.normal.param5.pyro",
+      "yoimiya.normal.param3.pyro",
+      "yoimiya.normal.param1.pyro",
+      "yoimiya.c6.kindling-arrow-5",
+      "yoimiya.burst.param2",
+      "yoimiya.burst.param1"
+    ],
+    "hits": {
+      "yoimiya.normal.param1.pyro": {
+        "code": "a1",
+        "alias": "炽焰箭一段（单箭）",
+        "note": "开E<b>焰硝庭火舞</b>期间普通攻击<b>第一段</b>（连射2箭）的单箭<b>炽焰箭火伤</b>，享受战技独立乘区放大"
+      },
+      "yoimiya.normal.param2.pyro": {
+        "code": "a2",
+        "alias": "炽焰箭二段",
+        "note": "开E期间普通攻击<b>第二段</b>射出的<b>炽焰箭火伤</b>，享受战技独立倍率乘区"
+      },
+      "yoimiya.normal.param3.pyro": {
+        "code": "a3",
+        "alias": "炽焰箭三段",
+        "note": "开E期间普通攻击<b>第三段</b>（可稳定触发蒸发/融化）的<b>炽焰箭火伤</b>"
+      },
+      "yoimiya.normal.param4.pyro": {
+        "code": "a4",
+        "alias": "炽焰箭四段（单箭）",
+        "note": "开E期间普通攻击<b>第四段</b>（连射2箭）的单箭<b>炽焰箭火伤</b>"
+      },
+      "yoimiya.normal.param5.pyro": {
+        "code": "a5",
+        "alias": "炽焰箭五段",
+        "note": "开E期间最高倍率核心段：普通攻击<b>第五段炽焰箭火伤</b>（稳定触发蒸发/融化）"
+      },
+      "yoimiya.c6.kindling-arrow-1": {
+        "code": "6命a1",
+        "alias": "六命第1段额外箭（单箭）",
+        "note": "<b>六命</b>焰硝庭火舞期间第1段普攻50%概率追射的额外炽焰箭，按原箭<b>60%</b>倍率并受E乘区加成（附着同组，不抢关键反应或错开附着）"
+      },
+      "yoimiya.c6.kindling-arrow-2": {
+        "code": "6命a2",
+        "alias": "六命第2段额外箭",
+        "note": "<b>六命</b>第2段普攻追射的额外炽焰箭，按第2段原箭<b>60%</b>倍率并受战技乘区加成"
+      },
+      "yoimiya.c6.kindling-arrow-3": {
+        "code": "6命a3",
+        "alias": "六命第3段额外箭",
+        "note": "<b>六命</b>第3段普攻追射的额外炽焰箭，按第3段原箭<b>60%</b>倍率并受战技乘区加成"
+      },
+      "yoimiya.c6.kindling-arrow-4": {
+        "code": "6命a4",
+        "alias": "六命第4段额外箭（单箭）",
+        "note": "<b>六命</b>第4段普攻追射的额外炽焰箭，按第4段原箭<b>60%</b>倍率并受战技乘区加成"
+      },
+      "yoimiya.c6.kindling-arrow-5": {
+        "code": "6命a5",
+        "alias": "六命第5段额外箭",
+        "note": "<b>六命</b>第5段普攻追射的额外炽焰箭，按第5段原箭<b>60%</b>倍率并受战技乘区加成"
+      },
+      "yoimiya.normal.param1": {
+        "code": "物a1",
+        "alias": "白箭一段（单箭）",
+        "note": "未开E时的普通攻击第一段物理单箭伤害"
+      },
+      "yoimiya.normal.param2": {
+        "code": "物a2",
+        "alias": "白箭二段",
+        "note": "未开E时的普通攻击第二段物理伤害"
+      },
+      "yoimiya.normal.param3": {
+        "code": "物a3",
+        "alias": "白箭三段",
+        "note": "未开E时的普通攻击第三段物理伤害"
+      },
+      "yoimiya.normal.param4": {
+        "code": "物a4",
+        "alias": "白箭四段（单箭）",
+        "note": "未开E时的普通攻击第四段物理单箭伤害"
+      },
+      "yoimiya.normal.param5": {
+        "code": "物a5",
+        "alias": "白箭五段",
+        "note": "未开E时的普通攻击第五段物理伤害"
+      },
+      "yoimiya.normal.param6": {
+        "code": "z1",
+        "alias": "未蓄力瞄准",
+        "note": "常规未蓄满的物理瞄准射击"
+      },
+      "yoimiya.normal.param7": {
+        "code": "z2",
+        "alias": "满蓄力火箭",
+        "note": "完成一/二段蓄力的<b>火元素瞄准射击</b>"
+      },
+      "yoimiya.normal.param8": {
+        "code": "焰硝",
+        "alias": "二段蓄力焰硝矢",
+        "note": "二段蓄力额外生成的追踪<b>焰硝矢</b>单枚火元素重击伤害（至多3枚）"
+      },
+      "yoimiya.burst.param1": {
+        "code": "q1",
+        "alias": "琉金云间草起跳",
+        "note": "<b>元素爆发</b>腾空射出造成的初始<b>火元素范围伤害</b>，同时附着「琉金火光」标记"
+      },
+      "yoimiya.burst.param2": {
+        "code": "q爆",
+        "alias": "琉金火光爆炸",
+        "note": "队友命中带「琉金火光」敌人时每2秒引爆一次的后台<b>火元素范围伤害</b>"
+      }
+    },
+    "buffs": {
+      "yoimiya.niwabi-multiplier": {
+        "alias": "开E炽焰箭独立乘区",
+        "note": "<b>元素战技</b>「焰硝庭火舞」持续<b>10</b>秒内，使普攻（含六命额外箭）转为火伤并直接乘算<b>炽焰箭独立伤害系数</b>"
+      },
+      "yoimiya.a1.tricks-of-the-trouble-maker": {
+        "alias": "袖火百景普攻叠火伤",
+        "note": "突破天赋「袖火百景图」，焰硝庭火舞期间普通攻击每次命中使自身<b>火伤+2%</b>，持续3秒，至多<b>10</b>层（满层<b>20%</b>）"
+      },
+      "yoimiya.a1.summer-dawn": {
+        "alias": "炎昼风物诗全队加攻",
+        "note": "突破天赋「炎昼风物诗」，施放<b>元素爆发</b>后15秒内除宵宫外队友攻击力提升<b>10%</b>，且每层「袖火百景图」额外+1%（至高<b>20%</b>）"
+      },
+      "yoimiya.c1.agate-ryuukin": {
+        "alias": "一命大招击杀加攻20%",
+        "note": "<b>一命</b>处于「琉金火光」状态下的敌人被击败时，宵宫攻击力提升<b>20%</b>，持续<b>20</b>秒（且大招延长4秒）"
+      },
+      "yoimiya.c2.procession-pyro": {
+        "alias": "二命火伤暴击加25%火伤",
+        "note": "<b>二命</b>「万灯送火」，宵宫的火元素伤害造成暴击后<b>6</b>秒内获得<b>25%</b>火元素伤害加成（后台亦可触发）"
+      },
+      "yoimiya.c4.niwabi-cooldown": {
+        "alias": "四命引爆琉金火光减E冷却",
+        "note": "<b>四命</b>「花火职人心得」，宵宫自己的「琉金火光」每次发生爆炸时，<b>元素战技</b>冷却时间减少<b>1.2</b>秒"
+      },
+      "yoimiya.c6.kindling-arrow-1-factor": {
+        "alias": "六命第1段额外箭60%系数",
+        "note": "<b>六命</b>第1段普攻追射的额外炽焰箭按原第1段<b>60%</b>基础倍率结算（并叠乘战技系数）"
+      },
+      "yoimiya.c6.kindling-arrow-2-factor": {
+        "alias": "六命第2段额外箭60%系数",
+        "note": "<b>六命</b>第2段普攻追射的额外炽焰箭按原第2段<b>60%</b>基础倍率结算"
+      },
+      "yoimiya.c6.kindling-arrow-3-factor": {
+        "alias": "六命第3段额外箭60%系数",
+        "note": "<b>六命</b>第3段普攻追射的额外炽焰箭按原第3段<b>60%</b>基础倍率结算"
+      },
+      "yoimiya.c6.kindling-arrow-4-factor": {
+        "alias": "六命第4段额外箭60%系数",
+        "note": "<b>六命</b>第4段普攻追射的额外炽焰箭按原第4段<b>60%</b>基础倍率结算"
+      },
+      "yoimiya.c6.kindling-arrow-5-factor": {
+        "alias": "六命第5段额外箭60%系数",
+        "note": "<b>六命</b>第5段普攻追射的额外炽焰箭按原第5段<b>60%</b>基础倍率结算"
+      }
+    }
+  }
 }

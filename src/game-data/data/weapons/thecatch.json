@@ -272,5 +272,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "thecatch.burst.damageBonus": {
+        "alias": "爆发伤害加成",
+        "note": "常驻提升<b>元素爆发</b>造成的伤害"
+      },
+      "thecatch.burst.critRate": {
+        "alias": "爆发暴击提升",
+        "note": "常驻提升<b>元素爆发</b>的暴击率"
+      }
+    }
+  }
 }

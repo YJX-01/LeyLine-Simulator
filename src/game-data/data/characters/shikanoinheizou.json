@@ -1186,5 +1186,132 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "shikanoinheizou.skill.param1",
+      "shikanoinheizou.burst.param1",
+      "shikanoinheizou.burst.param2",
+      "shikanoinheizou.normal.param8"
+    ],
+    "hits": {
+      "shikanoinheizou.skill.param1": {
+        "code": "e1",
+        "alias": "勠心拳",
+        "note": "<b>元素战技</b>核心单段高倍率风拳爆发；每层「变格」（0~4层）追加基础倍率，满4层激活「正论」大幅加伤并吃满<b>6命</b>双暴"
+      },
+      "shikanoinheizou.burst.param1": {
+        "code": "q1",
+        "alias": "不动流·真空弹",
+        "note": "<b>元素爆发</b>飞踢爆裂的真空弹风元素范围伤害并产生短暂牵引风穴"
+      },
+      "shikanoinheizou.burst.param2": {
+        "code": "q2",
+        "alias": "聚风真眼",
+        "note": "<b>元素爆发</b>真空弹命中附着水/火/冰/雷的敌人后附加聚风真眼并延后引爆，造成对应元素范围伤害（至多4个目标）"
+      },
+      "shikanoinheizou.normal.param8": {
+        "code": "z1",
+        "alias": "重击",
+        "note": "<b>普通攻击</b>低前后摇旋风踢击风元素重击，常搭配普攻穿插触发扩散叠「变格」"
+      },
+      "shikanoinheizou.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段风元素近战体术攻击"
+      },
+      "shikanoinheizou.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段风元素近战体术攻击"
+      },
+      "shikanoinheizou.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>普通攻击</b>第三段风元素近战体术攻击"
+      },
+      "shikanoinheizou.normal.param4": {
+        "code": "a4-1",
+        "alias": "普攻四段（第1击）",
+        "note": "<b>普通攻击</b>第四段第一击风元素连踢"
+      },
+      "shikanoinheizou.normal.param5": {
+        "code": "a4-2",
+        "alias": "普攻四段（第2击）",
+        "note": "<b>普通攻击</b>第四段第二击风元素连踢"
+      },
+      "shikanoinheizou.normal.param6": {
+        "code": "a4-3",
+        "alias": "普攻四段（第3击）",
+        "note": "<b>普通攻击</b>第四段第三击风元素连踢"
+      },
+      "shikanoinheizou.normal.param7": {
+        "code": "a5",
+        "alias": "普攻五段",
+        "note": "<b>普通攻击</b>第五段回旋终结风伤攻击"
+      },
+      "shikanoinheizou.normal.param10": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>空中下落路径造成的风元素伤害"
+      },
+      "shikanoinheizou.normal.param11": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空落地造成的风元素范围伤害"
+      },
+      "shikanoinheizou.normal.param12": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空落地造成的风元素范围伤害"
+      }
+    },
+    "buffs": {
+      "shikanoinheizou.full-charge-base": {
+        "alias": "满层正论基础加伤",
+        "note": "<b>元素战技</b>叠满<b>4层「变格」</b>进入「正论」时，为本次勠心拳额外提供正论高额攻击力倍率基础伤害（1~4层变格每层倍率已计入命中基础）"
+      },
+      "shikanoinheizou.a1.penetrative-reasoning": {
+        "alias": "突破2全队精通+80",
+        "note": "<b>突破天赋2</b>勠心拳命中敌人后，队伍中除鹿野院平藏外所有角色元素精通提升<b>80</b>点，持续<b>10秒</b>"
+      },
+      "shikanoinheizou.stamina-sprint": {
+        "scope": "exploration"
+      },
+      "shikanoinheizou.c1.field-entry-speed": {
+        "alias": "1命登场攻速+15%",
+        "note": "<b>1命</b>鹿野院平藏登场后<b>5秒</b>内普通攻击速度提升<b>15%</b>并获得1层变格，每<b>10秒</b>至多1次"
+      },
+      "shikanoinheizou.directEnergy.c4": {
+        "alias": "4命聚风真眼回能",
+        "note": "<b>4命</b>单次聚风蹴中，聚风真眼首次爆发恢复<b>9</b>点能量，此后每次再回<b>1.5</b>点，单次爆发上限<b>13.5</b>点"
+      },
+      "shikanoinheizou.c6.declension-crit": {
+        "alias": "6命变格双暴",
+        "note": "<b>6命</b>施放勠心拳时每层变格提升<b>4%</b>暴击率（满4层+16%），拥有「正论」时暴击伤害提升<b>32%</b>"
+      }
+    }
+  }
 }

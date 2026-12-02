@@ -1228,5 +1228,89 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "chevreuse.skill.param3",
+      "chevreuse.burst.param1",
+      "chevreuse.burst.param2",
+      "chevreuse.skill.param2",
+      "chevreuse.c2.chain-explosion-1"
+    ],
+    "hits": {
+      "chevreuse.skill.param1": {
+        "code": "e点按",
+        "alias": "战技点按",
+        "note": "<b>元素战技</b>快速举铳点按射击造成的<b>火元素范围伤害</b>"
+      },
+      "chevreuse.skill.param2": {
+        "code": "e长按",
+        "alias": "战技长按",
+        "note": "<b>元素战技</b>未消耗超量装药弹头时的常规长按瞄准射击<b>火元素范围伤害</b>"
+      },
+      "chevreuse.skill.param3": {
+        "code": "装药弹",
+        "alias": "超量装药弹头",
+        "note": "队伍触发超载后获得「超量装药弹头」，长按<b>元素战技</b>打出的高倍率<b>火元素范围伤害</b>，并触发突破天赋全队加攻"
+      },
+      "chevreuse.skill.param7": {
+        "code": "流涌刃",
+        "alias": "荒性流涌之刃",
+        "note": "施放<b>元素战技</b>命中后周期落下的<b>荒性火元素伤害</b>（战技标签）"
+      },
+      "chevreuse.c2.chain-explosion-1": {
+        "code": "2命1",
+        "alias": "二命连锁殉爆1",
+        "note": "<b>二命</b>长按战技命中后在命中位置附近引发连锁殉爆（共2次）的第1段，造成<b>120%</b>攻击力的<b>火元素战技伤害</b>"
+      },
+      "chevreuse.c2.chain-explosion-2": {
+        "code": "2命2",
+        "alias": "二命连锁殉爆2",
+        "note": "<b>二命</b>长按战技命中后引发连锁殉爆的第2段，造成<b>120%</b>攻击力的<b>火元素战技伤害</b>"
+      },
+      "chevreuse.burst.param1": {
+        "code": "q榴弹",
+        "alias": "爆轰榴弹直伤",
+        "note": "<b>元素爆发</b>射出爆轰榴弹命中的首段高倍率<b>火元素范围伤害</b>"
+      },
+      "chevreuse.burst.param2": {
+        "code": "q小弹",
+        "alias": "二重毁伤弹单发",
+        "note": "<b>元素爆发</b>榴弹命中后分裂出的<b>二重毁伤弹</b>（多枚）单发<b>火元素范围伤害</b>"
+      }
+    },
+    "buffs": {
+      "chevreuse.a0.overloaded-shred": {
+        "alias": "雷火限定超载减抗",
+        "note": "突破天赋「尖兵协同战法」，全队仅含<b>火、雷</b>元素角色且至少各1名时，超载后敌人<b>火、雷抗性降低40%</b>，持续<b>6</b>秒"
+      },
+      "chevreuse.a1.overcharged-armament": {
+        "alias": "长按消耗弹头全队加攻",
+        "note": "突破天赋「纵阵武力统筹」，发射<b>超量装药弹头</b>后基于夏沃蕾生命值上限（每1000点提供<b>1%</b>攻击力），为全队<b>火、雷</b>角色至多提升<b>40%</b>攻击力（4万血吃满），持续<b>30</b>秒"
+      },
+      "chevreuse.stamina-sprint": {
+        "scope": "exploration",
+        "alias": "全队冲刺减体力",
+        "note": "固有天赋，队伍中自己的角色冲刺消耗的体力降低<b>20%</b>，无法与同类固有天赋叠加"
+      },
+      "chevreuse.directEnergy.c1": {
+        "alias": "一命超载前台回能",
+        "note": "<b>一命</b>带有「协同战法」状态的当前场上非夏沃蕾角色触发超载时恢复<b>6</b>点元素能量，每10秒至多1次"
+      },
+      "chevreuse.c6.healing-element-bonus": {
+        "alias": "六命战技治疗雷火增伤",
+        "note": "<b>六命</b>「近迫阻止射程炮」治疗队友后，使受治疗者<b>火伤与雷伤提高20%</b>，持续8秒，至多叠加<b>3</b>层（满层<b>60%</b>）"
+      }
+    }
+  }
 }

@@ -359,6 +359,10 @@
         {
           "id": "chiori.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -369,6 +373,10 @@
         {
           "id": "chiori.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -379,6 +387,10 @@
         {
           "id": "chiori.normal.param3",
           "name": "三段伤害（第1击）",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -389,6 +401,10 @@
         {
           "id": "chiori.normal.param4",
           "name": "三段伤害（第2击）",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -399,6 +415,10 @@
         {
           "id": "chiori.normal.param5",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -410,6 +430,10 @@
           "id": "chiori.normal.param6",
           "name": "重击伤害（第1击）",
           "category": "charged",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -421,6 +445,10 @@
           "id": "chiori.normal.param7",
           "name": "重击伤害（第2击）",
           "category": "charged",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -432,6 +460,10 @@
           "id": "chiori.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -443,6 +475,10 @@
           "id": "chiori.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -454,6 +490,10 @@
           "id": "chiori.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "chiori.tailorMadeInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
@@ -818,11 +858,11 @@
           "base": [
             {
               "stat": "attack",
-              "parameter": "param1"
+              "parameter": "param5"
             },
             {
               "stat": "defense",
-              "parameter": "param2"
+              "parameter": "param6"
             }
           ],
           "when": [
@@ -947,11 +987,11 @@
           "base": [
             {
               "stat": "attack",
-              "parameter": "param5"
+              "parameter": "param1"
             },
             {
               "stat": "defense",
-              "parameter": "param6"
+              "parameter": "param2"
             }
           ],
           "when": [
@@ -1112,6 +1152,13 @@
         "kind": "boolean"
       },
       "label": "千织本次触发量体裁衣的织锦或裁锦"
+    },
+    "chiori.tailorMadeInfusion": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "千织处于裁锦岩元素附魔状态"
     }
   },
   "formulas": [
@@ -1131,9 +1178,102 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "chiori.skill.param1",
+      "chiori.skill.param5",
+      "chiori.a0.tamoto-coordinated",
+      "chiori.burst.param1",
+      "chiori.c2.kinu"
+    ],
+    "hits": {
+      "chiori.skill.param1": {
+        "code": "e1",
+        "alias": "袖斩切",
+        "note": "召唤物<b>袖</b>的间歇性斩切岩伤，吃<b>攻击力</b>与<b>防御力</b>双倍率"
+      },
+      "chiori.skill.param5": {
+        "code": "e2",
+        "alias": "E上挑",
+        "note": "施放<b>羽袖一触</b>突进结束时的上挑范围岩伤，吃<b>攻击力</b>与<b>防御力</b>双倍率"
+      },
+      "chiori.a0.tamoto-coordinated": {
+        "code": "a0协同",
+        "alias": "织锦协同",
+        "note": "<b>量体裁衣·织锦</b>切人后8秒内场上角色普攻/重击/下落命中触发，造成上挑伤害<b>100%</b>的范围岩伤（至多2次）"
+      },
+      "chiori.c2.kinu": {
+        "code": "2命绢",
+        "alias": "绢协同",
+        "note": "二命（大招后10秒内）或四命（触发<b>量体裁衣</b>后8秒内）唤出的<b>绢</b>，造成袖<b>170%</b>的范围岩伤"
+      },
+      "chiori.burst.param1": {
+        "code": "q1",
+        "alias": "Q双刀",
+        "note": "施放<b>二刀之形·比翼</b>的范围岩伤，吃<b>攻击力</b>与<b>防御力</b>双倍率"
+      },
+      "chiori.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "常态为物理伤害，触发<b>量体裁衣·裁锦</b>后5秒内转为<b>岩元素附魔</b>伤害"
+      },
+      "chiori.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "常态为物理伤害，触发<b>量体裁衣·裁锦</b>后5秒内转为<b>岩元素附魔</b>伤害"
+      },
+      "chiori.normal.param3": {
+        "code": "a3-1",
+        "alias": "普攻三段第一击",
+        "note": "三段斩第1击，触发<b>量体裁衣·裁锦</b>后5秒内转为<b>岩元素附魔</b>伤害"
+      },
+      "chiori.normal.param4": {
+        "code": "a3-2",
+        "alias": "普攻三段第二击",
+        "note": "三段斩第2击，触发<b>量体裁衣·裁锦</b>后5秒内转为<b>岩元素附魔</b>伤害"
+      },
+      "chiori.normal.param5": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "尾段普通攻击，触发<b>量体裁衣·裁锦</b>后5秒内转为<b>岩元素附魔</b>伤害"
+      }
+    },
     "buffs": {
+      "chiori.a1.construct-geo": {
+        "alias": "岩造物岩伤",
+        "note": "附近创造<b>岩元素创造物</b>时，千织获得<b>20%</b>岩元素伤害加成，持续20秒（一命有岩队友时施放E即可触发）"
+      },
       "chiori.swift-stride": {
         "scope": "exploration"
+      },
+      "chiori.c1.tamoto-range": {
+        "alias": "一命袖攻击范围",
+        "note": "一命，<b>羽袖一触</b>召唤的<b>袖</b>攻击范围提升<b>50%</b>"
+      },
+      "chiori.c2.kinu-factor": {
+        "alias": "二命绢倍率",
+        "note": "二命/四命召唤的<b>绢</b>固有造成<b>袖</b>伤害<b>170%</b>的基础倍率修正"
+      },
+      "chiori.c6.normal-defence": {
+        "alias": "六命普攻防转伤",
+        "note": "六命，千织自己的<b>普通攻击</b>获得相当于自身防御力<b>235%</b>的基础伤害提升"
+      },
+      "chiori.c6.flutter-cooldown": {
+        "alias": "六命E减冷却",
+        "note": "六命，触发<b>量体裁衣</b>的织锦或裁锦后，<b>羽袖一触</b>冷却时间减少<b>12秒</b>"
       }
     }
   }

@@ -293,5 +293,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "skywardharp.ballad": {
+        "code": "回响",
+        "alias": "回响物理伤",
+        "note": "攻击命中概率触发小范围<b>物理</b>伤害（固定<b>125%</b>攻击力），冷却随精炼缩短"
+      }
+    },
+    "buffs": {
+      "skywardharp.critDamage": {
+        "alias": "常驻暴伤加成",
+        "note": "装备武器常驻提升<b>暴击伤害</b>"
+      }
+    }
+  }
 }

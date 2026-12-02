@@ -1232,5 +1232,161 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": false
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "chasca.skill.param4",
+      "chasca.skill.param3",
+      "chasca.a1.covering-fire-converted",
+      "chasca.burst.param3",
+      "chasca.c2.converted-explosion",
+      "chasca.c4.converted-explosion"
+    ],
+    "hits": {
+      "chasca.skill.param4": {
+        "code": "e4",
+        "alias": "焕光追影弹",
+        "note": "<b>元素战技</b>多重瞄准蓄力弹匣中发生<b>元素转化</b>的子弹，造成火/水/冰/雷对应元素<b>重击</b>伤害，享受<b>焕影之灵</b>增伤"
+      },
+      "chasca.skill.param3": {
+        "code": "e3",
+        "alias": "追影弹",
+        "note": "<b>元素战技</b>多重瞄准蓄力装填的风元素子弹，造成视为<b>重击</b>的风元素伤害"
+      },
+      "chasca.a1.covering-fire": {
+        "code": "e5",
+        "alias": "流焰追影弹（风）",
+        "note": "<b>突破天赋2</b>触发夜魂迸发时发射，造成相当于追影弹<b>150%</b>基础倍率的风元素<b>重击</b>伤害"
+      },
+      "chasca.a1.covering-fire-converted": {
+        "code": "e6",
+        "alias": "流焰追影弹（转化）",
+        "note": "<b>突破天赋2</b>队内含火/水/冰/雷角色且触发夜魂迸发时发射，造成相当于焕光追影弹<b>150%</b>基础倍率的对应元素<b>重击</b>伤害"
+      },
+      "chasca.c2.converted-explosion": {
+        "code": "2命e爆",
+        "alias": "2命焕光爆炸",
+        "note": "<b>2命</b>多重瞄准期间焕光追影弹命中时，造成<b>400%攻击力</b>对应元素<b>重击</b>范围伤害，每次多重瞄准至多1次"
+      },
+      "chasca.c4.converted-explosion": {
+        "code": "4命q爆",
+        "alias": "4命溢光爆炸",
+        "note": "<b>4命</b>爆发溢光索魂弹命中时，造成<b>400%攻击力</b>对应元素<b>重击</b>范围伤害，每次索魂命袭至多1次"
+      },
+      "chasca.normal.param5": {
+        "code": "z1",
+        "alias": "未蓄力瞄准",
+        "note": "<b>普通攻击</b>弓箭未满蓄力时的物理瞄准射击"
+      },
+      "chasca.normal.param6": {
+        "code": "z2",
+        "alias": "满蓄力重击",
+        "note": "<b>普通攻击</b>弓箭满蓄力瞄准射击，造成风元素重击伤害"
+      },
+      "chasca.burst.param1": {
+        "code": "q1",
+        "alias": "裂风索魂弹",
+        "note": "<b>元素爆发</b>起手发射的初始风元素范围伤害"
+      },
+      "chasca.burst.param2": {
+        "code": "q2",
+        "alias": "索魂弹",
+        "note": "<b>元素爆发</b>分裂后的风元素索魂弹单枚伤害"
+      },
+      "chasca.burst.param3": {
+        "code": "q3",
+        "alias": "溢光索魂弹",
+        "note": "<b>元素爆发</b>依据队伍火/水/冰/雷元素转化而成的对应元素索魂弹单枚伤害"
+      },
+      "chasca.skill.param1": {
+        "code": "e1",
+        "alias": "战技起手风伤",
+        "note": "<b>元素战技</b>施放灵缰追影进入夜魂加持时造成的风元素共鸣伤害"
+      },
+      "chasca.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段物理箭矢伤害"
+      },
+      "chasca.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段物理箭矢伤害"
+      },
+      "chasca.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>普通攻击</b>第三段物理箭矢伤害（单段，实战命中2次）"
+      },
+      "chasca.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>普通攻击</b>第四段物理箭矢伤害（单段，实战命中3次）"
+      },
+      "chasca.skill.param2": {
+        "code": "e2",
+        "alias": "点按多重瞄准",
+        "note": "<b>元素战技</b>夜魂加持下短按施放多重瞄准的风元素普通攻击伤害"
+      },
+      "chasca.normal.param7": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>空中下落路径造成的物理伤害"
+      },
+      "chasca.normal.param8": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空落地造成的物理范围冲击伤害"
+      },
+      "chasca.normal.param9": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空落地造成的物理范围冲击伤害"
+      }
+    },
+    "buffs": {
+      "chasca.a0.shining-spirit-bonus": {
+        "alias": "焕影之灵增伤",
+        "note": "<b>突破天赋1</b>依队内异色火/水/冰/雷数量叠<b>1/2/3层</b>（<b>2命</b>登场自带1层），使<b>焕光追影弹</b>伤害提升<b>15%/35%/65%</b>"
+      },
+      "chasca.a1.covering-fire-factor": {
+        "alias": "流焰弹倍率（风）",
+        "note": "<b>突破天赋2</b>风元素流焰追影弹的基础伤害倍率为追影弹的<b>150%</b>"
+      },
+      "chasca.a1.covering-fire-converted-factor": {
+        "alias": "流焰弹倍率（转化）",
+        "note": "<b>突破天赋2</b>元素转化流焰追影弹的基础伤害倍率为焕光追影弹的<b>150%</b>"
+      },
+      "chasca.directEnergy.c4": {
+        "alias": "4命溢光回能",
+        "note": "<b>4命</b>溢光索魂弹命中敌人时，为恰斯卡恢复<b>1.5</b>点元素能量"
+      },
+      "chasca.c6.fatal-round-crit": {
+        "alias": "6命命袭暴伤与瞬蓄",
+        "note": "<b>6命</b>触发附灵转化后<b>3秒</b>内下一次多重瞄准立即完成蓄力，且追影弹与焕光追影弹暴击伤害提升<b>120%</b>"
+      }
+    }
+  }
 }

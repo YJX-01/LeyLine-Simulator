@@ -329,5 +329,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "staffofthescarletsands.mastery-attack": {
+        "alias": "常驻精通转攻",
+        "note": "基于装备者可转化<b>元素精通</b>按比例提供<b>固定攻击力</b>加成"
+      },
+      "staffofthescarletsands.scarlet-dream": {
+        "alias": "赤沙之梦叠层",
+        "note": "<b>元素战技</b>命中产生<b>10秒</b>赤沙之梦，按<b>元素精通</b>额外转攻击力，至多叠加<b>3层</b>"
+      }
+    }
+  }
 }

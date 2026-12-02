@@ -360,5 +360,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "calamityqueller.elemental": {
+        "alias": "全元素增伤",
+        "note": "常驻获得所有<b>元素伤害加成</b>（不含物理伤害）"
+      },
+      "calamityqueller.consummation": {
+        "alias": "圆顿叠层加攻",
+        "note": "施放<b>元素战技</b>后<b>20秒</b>内每秒叠加<b>1层</b>圆顿提升攻击力，至多叠加<b>6层</b>"
+      },
+      "calamityqueller.consummation-off-field": {
+        "alias": "圆顿后台翻倍",
+        "note": "装备者处于<b>队伍后台</b>时，<b>圆顿</b>提供的攻击力提升效果额外翻倍"
+      }
+    }
+  }
 }

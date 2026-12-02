@@ -464,6 +464,44 @@
               "parameter": "param11"
             }
           ]
+        },
+        {
+          "id": "lumine-geo.normal.cragbreak-1",
+          "name": "重击·崩岩-1",
+          "element": "geo",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param6"
+            },
+            {
+              "stat": "attack",
+              "ratio": 1.2
+            }
+          ],
+          "when": [
+            "lumine-geo.cragbreakCharged"
+          ]
+        },
+        {
+          "id": "lumine-geo.normal.cragbreak-2",
+          "name": "重击·崩岩-2",
+          "element": "geo",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param7"
+            },
+            {
+              "stat": "attack",
+              "ratio": 1.2
+            }
+          ],
+          "when": [
+            "lumine-geo.cragbreakCharged"
+          ]
         }
       ]
     },
@@ -975,6 +1013,13 @@
         "kind": "boolean"
       },
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
+    },
+    "lumine-geo.cragbreakCharged": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次重击消耗磐岩之刃触发重击·崩岩"
     }
   },
   "formulas": [
@@ -1143,6 +1188,161 @@
           }
         }
       ]
+    },
+    {
+      "id": "lumine-geo.cragbreak-shield",
+      "recipient": "team",
+      "trigger": {
+        "kind": "event",
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "hitIds": [
+            "lumine-geo.normal.cragbreak-1",
+            "lumine-geo.normal.cragbreak-2"
+          ]
+        }
+      },
+      "lifetime": {
+        "kind": "interval",
+        "durationMs": 15000,
+        "phase": "after"
+      },
+      "modifiers": [
+        {
+          "target": "attribute.shieldStrength",
+          "value": {
+            "amount": 0.2,
+            "unit": "scalar"
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "lumine-geo.skill.param1",
+      "lumine-geo.c2.rockcore-meltdown",
+      "lumine-geo.burst.param1",
+      "lumine-geo.normal.cragbreak-2",
+      "lumine-geo.normal.cragbreak-1"
+    ],
+    "hits": {
+      "lumine-geo.normal.param6": {
+        "code": "z1",
+        "alias": "常规重击一段",
+        "note": "常规<b>重击</b>物理伤害的第一击"
+      },
+      "lumine-geo.normal.param7": {
+        "code": "z2",
+        "alias": "常规重击二段",
+        "note": "常规<b>重击</b>物理伤害的第二击"
+      },
+      "lumine-geo.normal.cragbreak-1": {
+        "code": "z3",
+        "alias": "重击崩岩一段",
+        "note": "消耗3层「磐岩之刃」施放<b>重击·崩岩</b>第一击，转为岩元素伤害并提升<b>120%</b>攻击力倍率"
+      },
+      "lumine-geo.normal.cragbreak-2": {
+        "code": "z4",
+        "alias": "重击崩岩二段",
+        "note": "消耗3层「磐岩之刃」施放<b>重击·崩岩</b>第二击，转为岩元素伤害并提升<b>120%</b>攻击力倍率"
+      },
+      "lumine-geo.a1.collapse": {
+        "code": "a6",
+        "alias": "突破二末段崩毁",
+        "note": "固有天赋二<b>狂乱的崩岩</b>：普通攻击第五段附带范围崩毁，造成<b>60%</b>攻击力岩元素普攻伤害"
+      },
+      "lumine-geo.skill.param1": {
+        "code": "e1",
+        "alias": "e星陨剑",
+        "note": "施放<b>星陨剑</b>升起荒星引发爆炸的范围岩元素伤害"
+      },
+      "lumine-geo.c2.rockcore-meltdown": {
+        "code": "2命e",
+        "alias": "二命荒星碎裂",
+        "note": "二命，完整生成的<b>荒星</b>被摧毁或到期碎裂时再次引发等同于星陨剑倍率的范围岩伤（锁生成时面板）"
+      },
+      "lumine-geo.burst.param1": {
+        "code": "q1",
+        "alias": "q地震波单次",
+        "note": "<b>岩潮叠嶂</b>连续爆发扩散震荡波的单次岩元素伤害（单次施放共造成4波）"
+      }
+    },
+    "buffs": {
+      "lumine-geo.traveler.enhanced-resonance.anemo": {
+        "alias": "共鸣风·暴击",
+        "note": "汲取风元素力量，旅行者暴击率提升<b>10%</b>"
+      },
+      "lumine-geo.traveler.enhanced-resonance.geo": {
+        "alias": "共鸣岩·防御",
+        "note": "汲取岩元素力量，旅行者防御力提升<b>20%</b>"
+      },
+      "lumine-geo.traveler.enhanced-resonance.electro": {
+        "alias": "共鸣雷·充能",
+        "note": "汲取雷元素力量，旅行者元素充能效率提升<b>20%</b>"
+      },
+      "lumine-geo.traveler.enhanced-resonance.dendro": {
+        "alias": "共鸣草·精通",
+        "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
+      },
+      "lumine-geo.traveler.enhanced-resonance.hydro": {
+        "alias": "共鸣水·生命",
+        "note": "汲取水元素力量，旅行者生命值上限提升<b>20%</b>"
+      },
+      "lumine-geo.traveler.enhanced-resonance.pyro": {
+        "alias": "共鸣火·攻击",
+        "note": "汲取火元素力量，旅行者攻击力提升<b>20%</b>"
+      },
+      "lumine-geo.traveler.enhanced-resonance.cryo": {
+        "alias": "共鸣冰·暴伤",
+        "note": "汲取冰元素力量，旅行者暴击伤害提升<b>20%</b>"
+      },
+      "lumine-geo.traveler.enhanced-attribute.first": {
+        "alias": "旅途初阶加成",
+        "note": "基础攻击力提升<b>3</b>点"
+      },
+      "lumine-geo.traveler.enhanced-attribute.second": {
+        "alias": "旅途进阶加成",
+        "note": "基础攻击力提升<b>7</b>点、基础生命值提升<b>50</b>点、精通提升<b>15</b>点"
+      },
+      "lumine-geo.cragbreak-shield": {
+        "alias": "崩岩全队盾强",
+        "note": "<b>重击·崩岩</b>命中敌人后15秒内，队伍中附近角色护盾强效提升<b>20%</b>"
+      },
+      "lumine-geo.a1.starfall-sword-cooldown": {
+        "alias": "突破一减E冷却",
+        "note": "固有天赋一，<b>星陨剑</b>冷却时间减少<b>2秒</b>"
+      },
+      "lumine-geo.c1.invincible-stonewall": {
+        "alias": "一命岩嶂加暴击",
+        "note": "一命，队伍角色处于<b>岩潮叠嶂</b>岩嶂包围中时暴击率提升<b>10%</b>"
+      },
+      "lumine-geo.c1.stonewall-poise": {
+        "alias": "一命岩嶂强抗打断",
+        "note": "一命，处于<b>岩潮叠嶂</b>岩嶂包围中的角色受削韧倍率降至<b>0.7</b>，提高抗打断能力"
+      },
+      "lumine-geo.directEnergy.c4": {
+        "alias": "四命Q命中回能",
+        "note": "四命，<b>岩潮叠嶂</b>震荡波每命中1名敌人恢复<b>5</b>点元素能量，单次施放至多恢复<b>25</b>点"
+      }
+    }
+  }
 }

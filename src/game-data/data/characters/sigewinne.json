@@ -752,6 +752,27 @@
               }
             }
           ]
+        },
+        {
+          "id": "sigewinne.skill.bubble-charge",
+          "appliesTo": {
+            "hitIds": [
+              "sigewinne.skill.param1"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.damageBonus",
+              "value": {
+                "call": "sigewinne.bubble-charge",
+                "inputs": {
+                  "tier": {
+                    "fact": "sigewinne.bubbleTier"
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -1166,6 +1187,102 @@
               }
             }
           ]
+        },
+        {
+          "id": "sigewinne.c2.bubble-shield",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "sigewinne.c2.bubbleShieldActive"
+              },
+              "term1": {
+                "fact": "onField",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.shieldAbsorption",
+              "value": {
+                "call": "shield.hp-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "hp"
+                  },
+                  "rate": 0.3,
+                  "flat": {
+                    "amount": 0,
+                    "unit": "hp"
+                  }
+                }
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.hp-base",
+                    "inputs": {
+                      "basis": {
+                        "stat": "hp"
+                      },
+                      "rate": 0.3,
+                      "flat": {
+                        "amount": 0,
+                        "unit": "hp"
+                      }
+                    }
+                  },
+                  "rate": 2.5
+                }
+              },
+              "condition": {
+                "call": "sigewinne.bubble-shield.hydro",
+                "inputs": {
+                  "mode": {
+                    "fact": "incomingShieldElement"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "hp"
+                  },
+                  "rate": 0.3,
+                  "flat": {
+                    "amount": 0,
+                    "unit": "hp"
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "sigewinne.bubble-shield.hydro",
+                    "inputs": {
+                      "mode": {
+                        "fact": "incomingShieldElement"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            }
+          ]
         }
       ]
     },
@@ -1308,6 +1425,21 @@
         "unit": "hp"
       },
       "label": "本次清除前累计实际偿还的生命之契（生命值）"
+    },
+    "sigewinne.bubbleTier": {
+      "scope": "query",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "长按蓄力使激愈水球变大的等级（0–2级）"
+    },
+    "sigewinne.c2.bubbleShieldActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "正在施放战技或爆发，水球护盾庇护中"
     }
   },
   "formulas": [
@@ -1412,6 +1544,116 @@
         "cap": 5,
         "output": "energy"
       }
+    },
+    {
+      "id": "sigewinne.bubble-charge",
+      "template": {
+        "id": "linear-bonus",
+        "revision": "1",
+        "input": "tier",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.05,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 2,
+        "output": "value"
+      }
+    },
+    {
+      "id": "sigewinne.bubble-shield.hydro",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "physical",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "hydro",
+        "revision": "1"
+      }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "sigewinne.skill.param1",
+      "sigewinne.burst.param1"
+    ],
+    "hits": {
+      "sigewinne.skill.param1": {
+        "code": "e1",
+        "alias": "激愈水球",
+        "note": "<b>弹跳水疗法</b>吹出的弹跳激愈水球命中敌人时基于生命值上限造成的<b>水元素伤害</b>，长按蓄力至多放大两级，每级提升5%伤害"
+      },
+      "sigewinne.skill.param7": {
+        "code": "e2",
+        "alias": "荒性流涌之刃",
+        "note": "激愈水球命中位置每隔一段时间降下的<b>荒性</b>攻击，基于生命值上限造成<b>水元素伤害</b>"
+      },
+      "sigewinne.burst.param1": {
+        "code": "q1",
+        "alias": "过饱和心意注射",
+        "note": "施放<b>过饱和心意注射</b>持续冲击前方区域，基于生命值上限造成的<b>水元素范围伤害</b>"
+      }
+    },
+    "buffs": {
+      "sigewinne.skill.bubble-charge": {
+        "alias": "长按蓄力水球增伤",
+        "note": "长按施放<b>弹跳水疗法</b>时激愈水球至多变大<b>2级</b>，每级使该次水球造成的伤害提升<b>5%</b>，弹跳后逐级缩小"
+      },
+      "sigewinne.directEnergy.t1": {
+        "alias": "水滴生命之契回能",
+        "note": "拾取战技生成的源水之滴获得生命之契并在清除时，每清除<b>2000点</b>为希格雯恢复<b>1点</b>元素能量，至多恢复<b>5点</b>"
+      },
+      "sigewinne.a0.rest-hydro": {
+        "alias": "半强制静养水伤",
+        "note": "固有天赋<b>应有适当的休憩</b>效果，施放<b>弹跳水疗法</b>后18秒内，希格雯获得<b>8%水元素伤害加成</b>"
+      },
+      "sigewinne.a0.rest-flat": {
+        "alias": "半强制静养战技增伤",
+        "note": "<b>半强制静养</b>持有的10层计数效果，队伍后台角色元素战技命中时消耗1层，希格雯生命值上限超出<b>30000点</b>部分每1000点提升<b>80点</b>伤害，至多提升<b>2800点</b>"
+      },
+      "sigewinne.a4.diagnosis-outgoing-healing": {
+        "alias": "生命之契转治疗加成",
+        "note": "固有天赋<b>细致入微的诊疗</b>效果，依据队伍所有角色当前生命之契总和，每<b>1000点</b>提升希格雯<b>3%治疗加成</b>，至多提升<b>30%</b>"
+      },
+      "sigewinne.passive.acute-dosage-resistance": {
+        "scope": "exploration",
+        "alias": "水下急性剂量减抗",
+        "note": "固有天赋<b>急性剂量</b>效果，水下角色生命值降至<b>50%</b>以下触发急救回血后，在<b>10秒</b>内使该角色全元素与物理抗性降低<b>10%</b>"
+      },
+      "sigewinne.c1.rest-enhanced-flat": {
+        "alias": "一命静养增强战技增伤",
+        "note": "1命效果，强化<b>半强制静养</b>收益，希格雯生命值上限超出<b>30000点</b>部分每1000点提升<b>100点</b>后台战技伤害，至多提升<b>3500点</b>，水球弹跳还会额外加层"
+      },
+      "sigewinne.c2.bubble-shield": {
+        "alias": "二命施放水球护盾",
+        "note": "2命<b>「最仁慈的精灵，可否化解仇敌」</b>效果，施放战技与爆发期间生成吸收量为<b>30%生命值上限</b>的水球护盾，对水元素有<b>250%</b>吸收效果"
+      },
+      "sigewinne.c2.bubble-burst-shred": {
+        "alias": "二命水球爆发减水抗",
+        "note": "2命效果，<b>激愈水球</b>或<b>过饱和心意注射</b>命中敌人后，使目标<b>水元素抗性降低35%</b>，持续8秒"
+      },
+      "sigewinne.c6.super-saturated-crit": {
+        "alias": "六命治疗转大招双暴",
+        "note": "6命<b>「最光辉的精灵，可否为我祷告」</b>效果，进行治疗后15秒内，每<b>1000点</b>生命值上限使<b>过饱和心意注射</b>提升<b>0.4%暴击率</b>与<b>2.2%暴击伤害</b>，至多<b>20%暴击率</b>与<b>110%暴击伤害</b>"
+      }
+    }
+  }
 }

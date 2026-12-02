@@ -59,5 +59,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "wandererstroupe.static-elementalMastery": {
+        "alias": "2件乐团精通",
+        "note": "常驻提高<b>80</b>点元素精通"
+      },
+      "wandererstroupe.charged": {
+        "alias": "4件乐团重击增伤",
+        "note": "装备者为<b>法器或弓箭</b>角色时，<b>重击</b>造成的伤害提高<b>35%</b>"
+      }
+    }
+  }
 }

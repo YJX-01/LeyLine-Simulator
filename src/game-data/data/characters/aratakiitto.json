@@ -1289,5 +1289,100 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "aratakiitto.normal.param6",
+      "aratakiitto.normal.param7",
+      "aratakiitto.skill.param1",
+      "aratakiitto.normal.param5",
+      "aratakiitto.normal.param4"
+    ],
+    "hits": {
+      "aratakiitto.normal.param6": {
+        "code": "z1",
+        "alias": "逆袈裟连斩",
+        "note": "消耗<b>乱神之怪力</b>施展的连续<b>荒泷逆袈裟</b>斩击，开Q后转为不可覆盖的<b>岩元素附魔</b>"
+      },
+      "aratakiitto.normal.param7": {
+        "code": "z2",
+        "alias": "逆袈裟终结",
+        "note": "消耗<b>乱神之怪力</b>结束时的终结斩击，倍率最高，开Q后转为<b>岩元素附魔</b>"
+      },
+      "aratakiitto.normal.param5": {
+        "code": "z0",
+        "alias": "左一文字斩",
+        "note": "无<b>乱神之怪力</b>时施展的普通重击，开Q后转为不可覆盖的<b>岩元素附魔</b>"
+      },
+      "aratakiitto.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "常态物理伤害，开启<b>怒目鬼王</b>期间转为不可覆盖的<b>岩元素附魔</b>"
+      },
+      "aratakiitto.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "命中获得<b>1层</b>乱神之怪力，开Q期间转为不可覆盖的<b>岩元素附魔</b>"
+      },
+      "aratakiitto.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "开启<b>怒目鬼王</b>期间转为不可覆盖的<b>岩元素附魔</b>"
+      },
+      "aratakiitto.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "命中获得<b>2层</b>乱神之怪力，开Q期间转为不可覆盖的<b>岩元素附魔</b>"
+      },
+      "aratakiitto.skill.param1": {
+        "code": "e1",
+        "alias": "阿丑投掷",
+        "note": "投掷<b>阿丑</b>造成的岩元素伤害，命中敌人为自身叠加<b>1层</b>乱神之怪力"
+      }
+    },
+    "buffs": {
+      "aratakiitto.summon-initial-hp": {
+        "alias": "阿丑初始生命值",
+        "note": "投掷<b>阿丑</b>视为岩元素创造物，初始继承荒泷一斗<b>100%</b>生命值上限，持续<b>6秒</b>"
+      },
+      "aratakiitto.t2.oni-king": {
+        "alias": "Q怒目鬼王防转攻",
+        "note": "元素爆发<b>怒目鬼王</b>期间将防御力按比例转化为<b>攻击力</b>、普攻攻速提升<b>10%</b>，且自身全抗性降低<b>20%</b>"
+      },
+      "aratakiitto.a0.kesagiri-speed": {
+        "alias": "逆袈裟攻速与抗打断",
+        "note": "连续施展<b>荒泷逆袈裟</b>时每次斩击重击攻速提升<b>10%</b>（上限<b>30%</b>），并提升抗打断能力"
+      },
+      "aratakiitto.bloodline-of-the-crimson-oni": {
+        "alias": "逆袈裟防转伤",
+        "note": "固有天赋，<b>荒泷逆袈裟</b>连斩与终结斩击提升相当于荒泷一斗防御力<b>35%</b>的基础伤害"
+      },
+      "aratakiitto.directEnergy.c2": {
+        "alias": "二命Q全岩回能减CD",
+        "note": "二命，队内每有1名<b>岩元素</b>角色使Q冷却减少<b>1.5秒</b>、回能<b>6点</b>，上限减<b>4.5秒</b>与回<b>18点</b>"
+      },
+      "aratakiitto.c4.oni-retirement": {
+        "alias": "四命Q结束全队加防攻",
+        "note": "四命，<b>怒目鬼王</b>状态结束后<b>10秒</b>内，附近全队防御力与攻击力均提升<b>20%</b>"
+      },
+      "aratakiitto.c6.charged-crit": {
+        "alias": "六命重击爆伤",
+        "note": "六命，荒泷一斗的<b>重击</b>暴击伤害提高<b>70%</b>（逆袈裟还有50%几率不消耗怪力层数）"
+      }
+    }
+  }
 }

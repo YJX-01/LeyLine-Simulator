@@ -1489,5 +1489,136 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "yanfei.normal.param7",
+      "yanfei.normal.param8",
+      "yanfei.a1.blazing-eye",
+      "yanfei.skill.param1",
+      "yanfei.burst.param1",
+      "yanfei.normal.param1"
+    ],
+    "hits": {
+      "yanfei.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "普通攻击<b>第一段</b>发射火球，命中敌人赋予烟绯1枚<b>丹火印</b>"
+      },
+      "yanfei.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "普通攻击<b>第二段</b>，命中赋予1枚<b>丹火印</b>"
+      },
+      "yanfei.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "普通攻击<b>第三段</b>火球，命中赋予1枚<b>丹火印</b>（常用A3Z或A2Z攒印循环）"
+      },
+      "yanfei.normal.param4": {
+        "code": "z0",
+        "alias": "重击（0枚丹火印）",
+        "note": "未消耗丹火印时的基础<b>火元素范围重击伤害</b>"
+      },
+      "yanfei.normal.param5": {
+        "code": "z1",
+        "alias": "重击（1枚丹火印）",
+        "note": "消耗<b>1枚丹火印</b>释放的强化<b>火元素范围重击伤害</b>"
+      },
+      "yanfei.normal.param6": {
+        "code": "z2",
+        "alias": "重击（2枚丹火印）",
+        "note": "消耗<b>2枚丹火印</b>释放的强化<b>火元素范围重击伤害</b>"
+      },
+      "yanfei.normal.param7": {
+        "code": "z3",
+        "alias": "重击（3枚丹火印）",
+        "note": "0~5命满印核心输出：消耗<b>3枚丹火印</b>的强力<b>火元素范围重击伤害</b>"
+      },
+      "yanfei.normal.param8": {
+        "code": "z4",
+        "alias": "六命重击（4枚丹火印）",
+        "note": "<b>六命专属满印最高档</b>：消耗<b>4枚丹火印</b>的超大范围与超高倍率<b>火元素重击伤害</b>"
+      },
+      "yanfei.a1.blazing-eye": {
+        "code": "灼眼",
+        "alias": "法兽灼眼追击",
+        "note": "突破天赋「法兽灼眼」，<b>重击暴击</b>时额外触发一次<b>80%</b>攻击力的<b>火元素范围重击伤害</b>，可单独反应"
+      },
+      "yanfei.skill.param1": {
+        "code": "e1",
+        "alias": "丹书立约爆发",
+        "note": "<b>元素战技</b>命中敌人直接为烟绯赋予<b>最大数量丹火印</b>，同时造成范围火伤"
+      },
+      "yanfei.burst.param1": {
+        "code": "q1",
+        "alias": "凭此结契爆发",
+        "note": "<b>元素爆发</b>造成范围火伤并赋予满额丹火印，开启15秒「灼灼」自动叠印与高额重击增伤"
+      }
+    },
+    "buffs": {
+      "yanfei.scarlet-seals-held-stamina": {
+        "alias": "持有丹火印降全体力消耗",
+        "note": "每持有1枚<b>丹火印</b>使各类体力消耗降低<b>15%</b>（至多3层<b>45%</b>；<b>六命</b>持4印至高降低<b>60%</b>）"
+      },
+      "yanfei.scarlet-seals-charged-stamina": {
+        "alias": "丹火印重击消耗比例折算",
+        "note": "对应重击消耗1~4枚丹火印档位时按所持层数分别结算<b>15%/30%/45%/60%</b>重击体力减免"
+      },
+      "yanfei.charged-stamina-cost": {
+        "alias": "重击最终体力消耗值",
+        "note": "综合丹火印与一命减耗效果后的单次重击实际耗体数值（基础<b>50</b>点）"
+      },
+      "yanfei.brilliance-bonus": {
+        "alias": "灼灼状态重击增伤",
+        "note": "<b>元素爆发</b>「凭此结契」开启后的<b>灼灼</b>状态（持续<b>15</b>秒）下，按爆发等级大幅提高<b>重击</b>造成的伤害"
+      },
+      "yanfei.a0.edict-scarlet-seals": {
+        "alias": "消耗丹火印加火伤",
+        "note": "突破天赋「关联条款」，重击消耗丹火印时每枚提供<b>5%</b>火元素伤害加成（3枚<b>15%</b>，<b>六命</b>4枚<b>20%</b>），持续<b>6</b>秒"
+      },
+      "yanfei.c1.charged-poise.1": {
+        "alias": "一命1印重击霸体减耗",
+        "note": "<b>一命</b>消耗1枚丹火印重击时提高抗打断（受削韧系数×0.9）并额外降低<b>10%</b>体力消耗"
+      },
+      "yanfei.c1.charged-poise.2": {
+        "alias": "一命2印重击霸体减耗",
+        "note": "<b>一命</b>消耗2枚丹火印重击时提高抗打断（受削韧系数×0.8）并额外降低<b>20%</b>体力消耗"
+      },
+      "yanfei.c1.charged-poise.3": {
+        "alias": "一命3印重击霸体减耗",
+        "note": "<b>一命</b>消耗3枚丹火印重击时提高抗打断（受削韧系数×0.7）并额外降低<b>30%</b>体力消耗"
+      },
+      "yanfei.c1.charged-poise.4": {
+        "alias": "一命4印重击霸体减耗",
+        "note": "<b>一命</b>消耗4枚丹火印重击时提高抗打断（受削韧系数×0.6）并额外降低<b>40%</b>体力消耗"
+      },
+      "yanfei.right-of-final-interpretation": {
+        "alias": "二命低血重击暴击+20%",
+        "note": "<b>二命</b>「最终解释权」，烟绯的<b>重击</b>攻击生命值低于<b>50%</b>的敌人时，暴击率提高<b>20%</b>"
+      },
+      "yanfei.c4-shield": {
+        "alias": "四命大招45%生命护盾",
+        "note": "<b>四命</b>「丹书金铁券」，施放<b>元素爆发</b>时生成吸收量为生命上限<b>45%</b>的护盾（对火伤250%吸收），持续<b>15</b>秒"
+      }
+    }
+  }
 }

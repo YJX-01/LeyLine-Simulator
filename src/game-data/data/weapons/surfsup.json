@@ -308,5 +308,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "surfsup.hpPercent": {
+        "alias": "常驻加生命",
+        "note": "装备武器常驻提高<b>生命值上限</b>"
+      },
+      "surfsup.scorching-summer": {
+        "alias": "炽夏普攻增伤",
+        "note": "每15秒施放战技后<b>14秒</b>内获得<b>4层炽夏</b>提升普攻伤害；每1.5秒普攻命中减1层、蒸发反应加1层，至多<b>4层</b>"
+      }
+    }
+  }
 }

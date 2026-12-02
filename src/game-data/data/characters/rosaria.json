@@ -1112,9 +1112,71 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "rosaria.burst.param3",
+      "rosaria.burst.param1",
+      "rosaria.burst.param2",
+      "rosaria.skill.param2",
+      "rosaria.skill.param1"
+    ],
+    "hits": {
+      "rosaria.burst.param1": {
+        "code": "q1",
+        "alias": "大招扫击",
+        "note": "施放<b>终命的圣礼</b>时的第一击扫击<b>冰元素</b>爆发伤害"
+      },
+      "rosaria.burst.param2": {
+        "code": "q2",
+        "alias": "冰枪砸地",
+        "note": "施放<b>终命的圣礼</b>时极寒冰枪击向地面的第二击<b>冰元素</b>爆发伤害"
+      },
+      "rosaria.burst.param3": {
+        "code": "q3",
+        "alias": "冰枪持续跳伤",
+        "note": "冰枪在场8秒（<b>2命</b>延长至12秒）期间间歇释放寒气的单跳<b>冰元素</b>爆发伤害（每2秒1跳）"
+      },
+      "rosaria.skill.param1": {
+        "code": "e1",
+        "alias": "战技穿刺",
+        "note": "<b>噬罪的告解</b>闪至目标身后的第一击穿刺<b>冰元素</b>战技伤害"
+      },
+      "rosaria.skill.param2": {
+        "code": "e2",
+        "alias": "战技挥砍",
+        "note": "<b>噬罪的告解</b>第二击主力挥砍<b>冰元素</b>战技伤害（6秒短CD，<b>4命</b>暴击回5能量）"
+      }
+    },
     "buffs": {
+      "rosaria.a0.behind-confession": {
+        "alias": "背刺暴击率+12%",
+        "note": "固有天赋1：<b>噬罪的告解</b>从目标背后攻击时，罗莎莉亚自身暴击率提升<b>12%</b>，持续5秒"
+      },
+      "rosaria.a1.shadow-samaritan": {
+        "alias": "大招全队拐暴击",
+        "note": "固有天赋2：施放<b>终命的圣礼</b>后10秒内，基于罗莎莉亚施放时暴击率的<b>15%</b>提升其他队友暴击率（至多<b>15%</b>）"
+      },
       "rosaria.swift-stride": {
-        "scope": "exploration"
+        "scope": "exploration",
+        "alias": "夜行（夜间移速）",
+        "note": "固有天赋3：在夜间（18时至6时），于大世界或非秘境/征讨领域/深境螺旋场景下全队移动速度提高<b>10%</b>"
+      },
+      "rosaria.c1.critical-normal": {
+        "alias": "1命暴击+攻速与普攻",
+        "note": "<b>1命</b>：攻击造成暴击后4秒内，罗莎莉亚自身攻击速度与<b>普通攻击伤害</b>均提升<b>10%</b>"
+      },
+      "rosaria.c6.rites-shred": {
+        "alias": "6命大招减物抗20%",
+        "note": "<b>6命</b>：<b>终命的圣礼</b>攻击命中敌人后，使其<b>物理抗性</b>降低<b>20%</b>，持续10秒"
       }
     }
   }

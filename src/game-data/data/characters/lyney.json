@@ -1401,5 +1401,107 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "lyney.normal.param11",
+      "lyney.normal.param15",
+      "lyney.skill.param1",
+      "lyney.burst.param2",
+      "lyney.burst.param1",
+      "lyney.c6.reprised-strike",
+      "lyney.normal.param16"
+    ],
+    "hits": {
+      "lyney.normal.param9": {
+        "code": "z0",
+        "alias": "未蓄力瞄准",
+        "note": "未蓄满的普通瞄准射击，造成<b>物理伤害</b>"
+      },
+      "lyney.normal.param10": {
+        "code": "z1",
+        "alias": "一段蓄力火箭",
+        "note": "完成一段蓄力的火焰箭矢，造成<b>火元素重击伤害</b>"
+      },
+      "lyney.normal.param11": {
+        "code": "魔术箭",
+        "alias": "隐具魔术箭",
+        "note": "<b>二段蓄力</b>主箭造成的<b>高倍率火元素重击伤害</b>；生命高于60%时烧血并叠1层「隐具余数」"
+      },
+      "lyney.normal.param15": {
+        "code": "礼花弹",
+        "alias": "怪笑猫猫帽礼花弹",
+        "note": "怪笑猫猫帽退场或被战技/攻击引爆时发射的<b>礼花术弹</b>（判定为<b>重击火伤</b>）"
+      },
+      "lyney.normal.param16": {
+        "code": "灵息刺",
+        "alias": "芒性灵息之刺",
+        "note": "隐具魔术箭命中后落下的<b>芒性火元素攻击</b>，判定为<b>重击伤害</b>（每6秒至多1次）"
+      },
+      "lyney.c6.reprised-strike": {
+        "code": "6命弹",
+        "alias": "六命礼花术弹·重奏",
+        "note": "<b>六命</b>发射隐具魔术箭时额外追射1枚礼花术弹·重奏，造成原礼花术弹<b>80%</b>倍率的<b>火元素重击伤害</b>"
+      },
+      "lyney.skill.param1": {
+        "code": "e爆",
+        "alias": "眩惑光戏法引爆",
+        "note": "<b>元素战技</b>直接引爆场上怪笑猫猫帽的<b>火元素范围伤害</b>，按「隐具余数」层数附加攻击力倍率与回血"
+      },
+      "lyney.burst.param1": {
+        "code": "q冲",
+        "alias": "怪笑猫猫帽冲撞",
+        "note": "<b>元素爆发</b>化身怪笑猫猫帽冲锋触碰敌人造成的<b>火元素范围伤害</b>"
+      },
+      "lyney.burst.param2": {
+        "code": "q爆",
+        "alias": "奇术烟花终爆",
+        "note": "<b>元素爆发</b>结束或提前引爆时释放的高倍率<b>火元素范围爆炸伤害</b>，并叠1层隐具余数"
+      }
+    },
+    "buffs": {
+      "lyney.summon-initial-hp": {
+        "alias": "怪笑猫猫帽继承生命",
+        "note": "二段蓄力「隐具魔术箭」召唤的<b>怪笑猫猫帽</b>按林尼自身生命值上限的普攻天赋倍率继承生命"
+      },
+      "lyney.a0.prop-hp-sacrifice": {
+        "alias": "烧血射箭礼花弹增伤",
+        "note": "突破天赋「惊险演出」，林尼烧血发射隐具魔术箭时，命中的<b>怪笑猫猫帽礼花弹</b>额外获得<b>80%攻击力</b>基础伤害加成"
+      },
+      "lyney.directEnergy.p0": {
+        "alias": "烧血射箭猫帽回能",
+        "note": "突破天赋「惊险演出」，林尼通过隐具魔术箭消耗生命后，怪笑猫猫帽命中敌人时为其恢复<b>3</b>点元素能量"
+      },
+      "lyney.a1.conclusive-ovation": {
+        "alias": "纯火队友高额增伤",
+        "note": "突破天赋「完场喝彩」，对处于<b>火元素附着</b>下的敌人伤害提升<b>60%</b>；队伍每有1名火元素队友额外提高<b>20%</b>（含自身3火吃满<b>100%</b>）"
+      },
+      "lyney.c2.locquacious-leverage": {
+        "alias": "二命前台叠暴伤",
+        "note": "<b>二命</b>「巧言贴耳的诱引」，林尼在场上每2秒获1层「聚精」，每层提高<b>20%</b>暴击伤害，至多<b>3</b>层（满层<b>60%</b>）"
+      },
+      "lyney.c4.charged-shred": {
+        "alias": "四命重击减火抗",
+        "note": "<b>四命</b>「熟稔习练的筹谋」，火元素<b>重击</b>命中敌人后使敌人的<b>火抗降低20%</b>，持续<b>6</b>秒"
+      },
+      "lyney.c6.reprised-strike-factor": {
+        "alias": "六命重奏弹倍率系数",
+        "note": "<b>六命</b>「礼花术弹·重奏」的基础倍率按普通礼花术弹的<b>80%</b>独立结算"
+      }
+    }
+  }
 }

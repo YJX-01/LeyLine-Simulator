@@ -1548,5 +1548,133 @@
         "cap": 18000
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "plunge",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": false
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "xianyun.skill.param4",
+      "xianyun.skill.param2",
+      "xianyun.skill.param1",
+      "xianyun.burst.param1",
+      "xianyun.burst.param2"
+    ],
+    "hits": {
+      "xianyun.skill.param2": {
+        "code": "x4",
+        "alias": "冲击波（1次步天梯）",
+        "note": "<b>元素战技</b>在鹤云幻化期间施展1次步天梯后俯冲释放的闲云冲击波风元素<b>下落攻击</b>伤害"
+      },
+      "xianyun.skill.param3": {
+        "code": "x5",
+        "alias": "冲击波（2次步天梯）",
+        "note": "<b>元素战技</b>在鹤云幻化期间施展2次步天梯后俯冲释放的闲云冲击波风元素<b>下落攻击</b>伤害"
+      },
+      "xianyun.skill.param4": {
+        "code": "x6",
+        "alias": "冲击波（3次步天梯）",
+        "note": "<b>元素战技</b>施展满3次步天梯后俯冲释放的高倍率闲云冲击波风元素<b>下落攻击</b>伤害，可叠<b>风翎</b>并享<b>6命</b>+70%暴伤"
+      },
+      "xianyun.normal.param7": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>空中下落路径造成的风元素伤害"
+      },
+      "xianyun.normal.param8": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空落地造成的风元素范围下落冲击伤害"
+      },
+      "xianyun.normal.param9": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空落地造成的风元素范围下落冲击伤害"
+      },
+      "xianyun.skill.param1": {
+        "code": "e1",
+        "alias": "步天梯伤害",
+        "note": "<b>元素战技</b>每次施放「步天梯」向上腾跃时对周围敌人造成的风元素伤害（<b>1命</b>可存2次充能）"
+      },
+      "xianyun.burst.param1": {
+        "code": "q1",
+        "alias": "暮集竹星爆发",
+        "note": "<b>元素爆发</b>召唤竹星时造成的初始风元素范围伤害，并触发全队瞬抬治疗"
+      },
+      "xianyun.burst.param2": {
+        "code": "q2",
+        "alias": "竹星协同",
+        "note": "<b>元素爆发</b>前台角色完成下落攻击时竹星协同发动的风元素范围伤害"
+      },
+      "xianyun.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段风元素法器攻击"
+      },
+      "xianyun.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段风元素法器攻击"
+      },
+      "xianyun.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>普通攻击</b>第三段风元素法器攻击"
+      },
+      "xianyun.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>普通攻击</b>第四段风元素法器攻击"
+      },
+      "xianyun.normal.param5": {
+        "code": "z1",
+        "alias": "重击",
+        "note": "<b>普通攻击</b>消耗体力发射风环的风元素法器重击伤害"
+      }
+    },
+    "buffs": {
+      "xianyun.a0.storm-pinion-crit": {
+        "alias": "突破1风翎下落暴击",
+        "note": "<b>突破天赋1</b>闲云冲击波每命中1个敌人为全队叠<b>1~4层「风翎」</b>，使下落攻击暴击率提升<b>4%/6%/8%/10%</b>，持续20秒"
+      },
+      "xianyun.a1.adeptal-assistance": {
+        "alias": "突破2仙力助推下落加伤",
+        "note": "<b>突破天赋2</b>竹星拥有仙力助推时，前台下落坠地冲击依闲云攻击力的<b>200%</b>提升基础伤害，上限<b>9000</b>（4500攻吃满）"
+      },
+      "xianyun.glide-speed": {
+        "scope": "exploration"
+      },
+      "xianyun.c2.skyladder-attack": {
+        "alias": "2命步天梯加攻20%",
+        "note": "<b>2命</b>施放步天梯后<b>15秒</b>内，闲云自身攻击力提升<b>20%</b>（直接放大仙力助推转化量）"
+      },
+      "xianyun.c2.adeptal-assistance": {
+        "alias": "2命仙力助推强化（400%攻）",
+        "note": "<b>2命</b>强化突破天赋2，仙力助推提升至闲云攻击力的<b>400%</b>，单次下落坠地冲击上限增至<b>18000</b>（4500攻吃满）"
+      },
+      "xianyun.c6.cloudwave-crit": {
+        "alias": "6命冲击波暴伤加成",
+        "note": "<b>6命</b>单次鹤云幻化期间施放<b>1/2/3次</b>步天梯后，本次闲云冲击波暴击伤害分别提升<b>15%/35%/70%</b>"
+      }
+    }
+  }
 }

@@ -1178,5 +1178,63 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "yaoyao.skill.param1",
+      "yaoyao.burst.param1",
+      "yaoyao.burst.param4",
+      "yaoyao.c6.mega-radish"
+    ],
+    "hits": {
+      "yaoyao.skill.param1": {
+        "code": "e1",
+        "alias": "白玉萝卜",
+        "note": "<b>月桂·抛掷型</b>投掷的白玉萝卜炸裂造成的<b>草元素伤害</b>，同时可为范围内角色恢复生命值并触发1命前台草伤加成"
+      },
+      "yaoyao.burst.param4": {
+        "code": "q1",
+        "alias": "桂子仙机启动",
+        "note": "施放<b>玉颗珊珊月中落</b>解放月桂时对周围敌人造成的初始<b>草元素伤害</b>，开启桂子仙机状态"
+      },
+      "yaoyao.burst.param1": {
+        "code": "q2",
+        "alias": "桂子仙机萝卜",
+        "note": "<b>桂子仙机</b>期间投掷的白玉萝卜炸裂造成的<b>草元素伤害</b>（视为元素爆发伤害），同时治疗全队"
+      },
+      "yaoyao.c6.mega-radish": {
+        "code": "6命大萝卜",
+        "alias": "超厉害大萝卜",
+        "note": "6命<b>慈惠仁心</b>效果，月桂·抛掷型每投掷2次后额外投掷的大萝卜炸裂伤害，按<b>75%攻击力</b>造成<b>草元素范围伤害</b>并治疗<b>7.5%生命上限</b>（每个抛掷型至多2次）"
+      }
+    },
+    "buffs": {
+      "yaoyao.burst.adeptal-legacy-dendro-resistance": {
+        "alias": "桂子仙机前台草抗",
+        "note": "处于<b>玉颗珊珊月中落</b>的桂子仙机状态且瑶瑶在场时，获得<b>草元素抗性</b>提升并提升<b>15%</b>移动速度"
+      },
+      "yaoyao.c1.jade-radish-dendro": {
+        "alias": "一命萝卜加前台草伤",
+        "note": "1命<b>妙受琼阁</b>效果，白玉萝卜炸裂时使范围内的当前场上角色获得<b>15%草元素伤害加成</b>，持续8秒（每5秒还可恢复15点体力）"
+      },
+      "yaoyao.c4.experiential-mastery": {
+        "alias": "四命生命上限转精通",
+        "note": "4命<b>爰爰可亲</b>效果，施放元素战技或元素爆发后的8秒内，基于瑶瑶生命值上限的<b>0.3%</b>提升自身元素精通，至多提升<b>120点</b>（40000生命值吃满）"
+      }
+    }
+  }
 }

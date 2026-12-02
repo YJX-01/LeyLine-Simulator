@@ -1346,12 +1346,85 @@
     }
   },
   "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "bennett.burst.param1",
+      "bennett.skill.param1",
+      "bennett.skill.param2",
+      "bennett.skill.param3",
+      "bennett.c4.passionate-followup"
+    ],
+    "hits": {
+      "bennett.skill.param1": {
+        "code": "e1",
+        "alias": "战技点按",
+        "note": "<b>元素战技</b>快速点按的<b>1段火元素伤害</b>，冷却短且充能高效"
+      },
+      "bennett.skill.param2": {
+        "code": "e2",
+        "alias": "一段蓄力第1击",
+        "note": "<b>元素战技</b>一段蓄力上挑第1击的<b>火元素伤害</b>"
+      },
+      "bennett.skill.param3": {
+        "code": "e3",
+        "alias": "一段蓄力第2击",
+        "note": "<b>元素战技</b>一段蓄力下劈第2击的<b>火元素伤害</b>"
+      },
+      "bennett.skill.param4": {
+        "code": "e4",
+        "alias": "二段蓄力第1击",
+        "note": "<b>元素战技</b>二段蓄力连续上挑第1击的<b>火元素伤害</b>"
+      },
+      "bennett.skill.param5": {
+        "code": "e5",
+        "alias": "二段蓄力第2击",
+        "note": "<b>元素战技</b>二段蓄力第2击的<b>火元素伤害</b>"
+      },
+      "bennett.skill.param6": {
+        "code": "e6",
+        "alias": "二段蓄力自爆",
+        "note": "<b>元素战技</b>二段蓄力最终爆炸的<b>火元素伤害</b>（通常在Q领域内可免除击飞自伤惩罚）"
+      },
+      "bennett.c4.passionate-followup": {
+        "code": "4命追击",
+        "alias": "四命一段蓄力追击",
+        "note": "<b>四命</b>施放一段蓄力二段攻击时追加的下劈追击，造成原二段攻击<b>135%</b>倍率的<b>火元素战技伤害</b>"
+      },
+      "bennett.burst.param1": {
+        "code": "q1",
+        "alias": "美妙旅程爆发",
+        "note": "<b>元素爆发</b>落下鼓舞领域时造成的单段<b>火元素伤害</b>"
+      }
+    },
     "buffs": {
       "bennett.inspiration": {
-        "alias": "班尼特加攻"
+        "alias": "班尼特加攻",
+        "note": "<b>元素爆发</b>鼓舞领域内的当前场上角色（生命＞<b>70%</b>，<b>一命</b>移除血量限制且额外加<b>20%</b>基础攻击力），基于班尼特<b>基础攻击力（白字）</b>获得大量额外攻击力加成"
+      },
+      "bennett.a1.passion-overload-cooldown": {
+        "alias": "突破天赋战技减CD",
+        "note": "突破天赋「热情复燃」，<b>元素战技</b>「热情过载」的冷却时间减少<b>20%</b>"
+      },
+      "bennett.a4.passion-overload-cooldown": {
+        "alias": "领域内战技冷却再减半",
+        "note": "突破天赋「无畏的热血」，在美妙旅程领域内施放<b>元素战技</b>时冷却时间额外减少<b>50%</b>，且二段蓄力不会击飞自身"
+      },
+      "bennett.c2-recharge": {
+        "alias": "二命低血加充能",
+        "note": "<b>二命</b>「踏破绝境」，生命值低于<b>70%</b>时元素充能效率提高<b>30%</b>"
       },
       "bennett.c6.inspiration-pyro": {
-        "alias": "六命火伤"
+        "alias": "六命火伤",
+        "note": "<b>六命</b>鼓舞领域内的单手剑、双手剑、长柄武器当前场上角色获得<b>15%</b>火元素伤害加成与<b>火元素附魔</b>（火伤部分全武器生效）"
       }
     }
   }

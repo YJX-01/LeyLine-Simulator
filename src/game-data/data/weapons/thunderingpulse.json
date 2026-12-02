@@ -388,5 +388,25 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "thunderingpulse.attackPercent": {
+        "alias": "常驻加攻",
+        "note": "装备武器常驻提升<b>攻击力</b>"
+      },
+      "thunderingpulse.thunder1": {
+        "alias": "巴印普攻增伤",
+        "note": "<b>普攻伤害</b>(5秒)、<b>战技</b>(10秒)、<b>能量未满100%</b>各获<b>1层</b>飞雷之巴印（上限<b>3层</b>），独立计时，按层数提升<b>普攻</b>伤害"
+      },
+      "thunderingpulse.thunder2": {
+        "alias": "2层巴印普攻",
+        "note": "持有<b>2层</b>飞雷之巴印时提升<b>普通攻击</b>伤害，各层持续时间独立"
+      },
+      "thunderingpulse.thunder3": {
+        "alias": "3层巴印普攻",
+        "note": "持有满层<b>3层</b>飞雷之巴印时大幅提升<b>普通攻击</b>伤害"
+      }
+    }
+  }
 }

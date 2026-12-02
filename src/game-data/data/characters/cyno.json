@@ -1536,5 +1536,186 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "cyno.skill.param2",
+      "cyno.a0.duststalker-bolt",
+      "cyno.burst.param1",
+      "cyno.burst.param2",
+      "cyno.burst.param3",
+      "cyno.burst.param4",
+      "cyno.burst.param5",
+      "cyno.burst.param6",
+      "cyno.skill.param1"
+    ],
+    "hits": {
+      "cyno.normal.param1": {
+        "code": "a1",
+        "alias": "常态普攻1段",
+        "note": "常态长枪第一段普通攻击<b>物理伤害</b>"
+      },
+      "cyno.normal.param2": {
+        "code": "a2",
+        "alias": "常态普攻2段",
+        "note": "常态长枪第二段普通攻击<b>物理伤害</b>"
+      },
+      "cyno.normal.param3": {
+        "code": "a3-1",
+        "alias": "常态普攻3段1击",
+        "note": "常态长枪第三段普通攻击第1击<b>物理伤害</b>"
+      },
+      "cyno.normal.param4": {
+        "code": "a3-2",
+        "alias": "常态普攻3段2击",
+        "note": "常态长枪第三段普通攻击第2击<b>物理伤害</b>"
+      },
+      "cyno.normal.param5": {
+        "code": "a4",
+        "alias": "常态普攻4段",
+        "note": "常态长枪第四段普通攻击<b>物理伤害</b>"
+      },
+      "cyno.burst.param1": {
+        "code": "q1",
+        "alias": "启途普攻1段",
+        "note": "<b>元素爆发</b>「启途誓使」状态第一段爪击，造成不可覆盖的<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+      },
+      "cyno.burst.param2": {
+        "code": "q2",
+        "alias": "启途普攻2段",
+        "note": "「启途誓使」状态第二段爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>，受突破4<b>150%</b>元素精通加伤）"
+      },
+      "cyno.burst.param3": {
+        "code": "q3",
+        "alias": "启途普攻3段",
+        "note": "「启途誓使」状态第三段爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+      },
+      "cyno.burst.param4": {
+        "code": "q4",
+        "alias": "启途普攻4段1击",
+        "note": "「启途誓使」状态第四段第1击爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+      },
+      "cyno.burst.param5": {
+        "code": "q5",
+        "alias": "启途普攻4段2击",
+        "note": "「启途誓使」状态第四段第2击爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+      },
+      "cyno.burst.param6": {
+        "code": "q6",
+        "alias": "启途普攻5段",
+        "note": "「启途誓使」状态第五段终结爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+      },
+      "cyno.skill.param1": {
+        "code": "e1",
+        "alias": "律渊渡魂(常态)",
+        "note": "非爆发状态下施放<b>元素战技</b>突刺造成<b>雷元素伤害</b>"
+      },
+      "cyno.skill.param2": {
+        "code": "e2",
+        "alias": "冥祭伤害",
+        "note": "「启途誓使」状态施放<b>元素战技</b>触发的「冥祭」范围<b>雷元素伤害</b>，在末途真眼期间可享突破1<b>+35%</b>增伤"
+      },
+      "cyno.a0.duststalker-bolt": {
+        "code": "e3",
+        "alias": "渡荒之雷(单道)",
+        "note": "突破1触发「裁定」时发射<b>3道</b>渡荒之雷中的单道伤害（<b>100%攻击力</b><b>雷元素战技伤害</b>，享突破4<b>250%</b>元素精通加伤）"
+      },
+      "cyno.normal.param6": {
+        "code": "z1",
+        "alias": "常态重击",
+        "note": "常态长枪消耗体力向前突进造成的<b>物理伤害</b>"
+      },
+      "cyno.burst.param7": {
+        "code": "q7",
+        "alias": "启途重击",
+        "note": "「启途誓使」状态下的重击爪击<b>雷元素伤害</b>（不享突破4仅针对普攻的150%精通倍率）"
+      },
+      "cyno.normal.param8": {
+        "code": "x1",
+        "alias": "常态下坠期间",
+        "note": "常态空中下坠路径造成的<b>物理伤害</b>"
+      },
+      "cyno.normal.param9": {
+        "code": "x2",
+        "alias": "常态低空下落",
+        "note": "常态低空坠地冲击造成的范围<b>物理伤害</b>"
+      },
+      "cyno.normal.param10": {
+        "code": "x3",
+        "alias": "常态高空下落",
+        "note": "常态高空坠地冲击造成的范围<b>物理伤害</b>"
+      },
+      "cyno.burst.param9": {
+        "code": "x4",
+        "alias": "启途下坠期间",
+        "note": "「启途誓使」状态空中下坠路径造成的<b>雷元素伤害</b>"
+      },
+      "cyno.burst.param10": {
+        "code": "x5",
+        "alias": "启途低空下落",
+        "note": "「启途誓使」状态低空坠地冲击造成的范围<b>雷元素伤害</b>"
+      },
+      "cyno.burst.param11": {
+        "code": "x6",
+        "alias": "启途高空下落",
+        "note": "「启途誓使」状态高空坠地冲击造成的范围<b>雷元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "cyno.t2.pactsworn-elemental-mastery": {
+        "alias": "启途誓使精通",
+        "note": "「启途誓使」状态且赛诺在场时按<b>元素爆发</b>倍率提升元素精通，并提高抗打断与免疫感电伤害"
+      },
+      "cyno.a0.judication-skill": {
+        "alias": "末途真眼裁定",
+        "note": "在「末途真眼」期间施放战技触发「裁定」，使本次<b>冥祭</b>造成的伤害提升<b>35%</b>"
+      },
+      "cyno.a1.pactsworn-mastery": {
+        "alias": "九弓·启途普攻加伤",
+        "note": "突破4基于赛诺元素精通的<b>150%</b>，提升「启途誓使」状态下<b>普通攻击</b>造成的基础伤害值"
+      },
+      "cyno.a1.duskstalker-mastery": {
+        "alias": "九弓·渡荒之雷加伤",
+        "note": "突破4基于赛诺元素精通的<b>250%</b>，提升突破1发射的<b>渡荒之雷</b>造成的基础伤害值"
+      },
+      "cyno.c1.unceasing-vigil-speed": {
+        "alias": "1命普攻攻速",
+        "note": "解锁<b>1命</b>后施放元素爆发或触发「裁定」刷新持续<b>10秒</b>，使普通攻击速度提升<b>20%</b>"
+      },
+      "cyno.c1.together-we-rise-mastery": {
+        "alias": "1命星超导精通",
+        "note": "解锁<b>1命</b>且在<b>辉映·星超导</b>状态下进入「启途誓使」获得「偕日共升」，为自身及继承该状态的登场角色提供<b>200</b>点元素精通"
+      },
+      "cyno.c2.normal-hit-electro": {
+        "alias": "2命普攻叠雷伤",
+        "note": "解锁<b>2命</b>后普通攻击命中敌人获得<b>10%</b>雷伤加成，持续<b>4秒</b>，至多叠加<b>5层</b>（满层<b>+50%</b>）"
+      },
+      "cyno.c2.stellar-conduct-damage": {
+        "alias": "2命星超导增伤",
+        "note": "解锁<b>2命</b>且在<b>辉映·星超导</b>状态拥有「偕日共升」时，按层数提升受益角色触发的<b>星超导</b>反应伤害（每层<b>+10%</b>，至多<b>5层</b>）"
+      },
+      "cyno.directEnergy.c4": {
+        "alias": "4命全队回能",
+        "note": "解锁<b>4命</b>「启途誓使」期间触发感电、超载、超激化或超导等相关雷反应时，为除赛诺外队友恢复<b>3</b>点能量（每次爆发至多<b>5次</b>）"
+      }
+    }
+  }
 }

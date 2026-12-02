@@ -68,5 +68,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "berserker.static-critRate": {
+        "alias": "2件战狂暴击",
+        "note": "常驻提高<b>12%</b>暴击率"
+      },
+      "berserker.4": {
+        "alias": "4件战狂低血暴击",
+        "note": "装备者生命值低于<b>70%</b>时，暴击率额外提升<b>24%</b>"
+      }
+    }
+  }
 }

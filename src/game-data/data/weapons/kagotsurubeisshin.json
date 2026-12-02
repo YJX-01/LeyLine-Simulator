@@ -312,5 +312,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "kagotsurubeisshin.wind": {
+        "code": "切落风",
+        "alias": "切落风",
+        "note": "普攻、重击或下落命中敌人时卷起切落风，造成<b>180%</b>攻击力的<b>物理范围伤害</b>（每8秒至多1次）"
+      }
+    },
+    "buffs": {
+      "kagotsurubeisshin.wind-attack": {
+        "alias": "切落风加攻",
+        "note": "普攻、重击或下落命中触发切落风后，使自身攻击力提升<b>15%</b>，持续<b>8秒</b>（8秒冷却）"
+      }
+    }
+  }
 }

@@ -351,5 +351,29 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "urakumisugiri.normal.damageBonus": {
+        "alias": "常驻普攻增伤",
+        "note": "常驻提升装备者<b>普通攻击</b>造成的伤害"
+      },
+      "urakumisugiri.skill.damageBonus": {
+        "alias": "常驻战技增伤",
+        "note": "常驻提升装备者<b>元素战技</b>造成的伤害"
+      },
+      "urakumisugiri.defense": {
+        "alias": "常驻防御力",
+        "note": "装备此武器常驻提升自身<b>防御力</b>"
+      },
+      "urakumisugiri.geo-normal": {
+        "alias": "岩伤后普攻翻倍增伤",
+        "note": "附近队友在场上造成<b>岩元素伤害</b>后<b>15秒</b>内，普通攻击增伤效果提升<b>100%</b>"
+      },
+      "urakumisugiri.geo-skill": {
+        "alias": "岩伤后战技翻倍增伤",
+        "note": "附近队友在场上造成<b>岩元素伤害</b>后<b>15秒</b>内，元素战技增伤效果提升<b>100%</b>"
+      }
+    }
+  }
 }

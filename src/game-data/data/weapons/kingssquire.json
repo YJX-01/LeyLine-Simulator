@@ -294,5 +294,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "kingssquire.forest-release": {
+        "code": "教诲",
+        "alias": "森林教诲伤害",
+        "note": "<b>森林教诲</b>持续<b>12秒</b>结束或切人移除时，对附近一名敌人造成的<b>物理</b>伤害，每<b>20秒</b>至多一次"
+      }
+    },
+    "buffs": {
+      "kingssquire.forest-teachings": {
+        "alias": "森林教诲精通",
+        "note": "施放<b>战技</b>或<b>爆发</b>时获得森林教诲提升<b>元素精通</b>，持续<b>12秒</b>，切人移除（20秒冷却）"
+      }
+    }
+  }
 }

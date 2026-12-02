@@ -281,5 +281,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "compoundbow.normal-charged-stacks": {
+        "alias": "普攻重击叠层",
+        "note": "<b>普通攻击</b>与<b>重击</b>命中时叠层提升攻击力与普攻攻速，持续<b>6秒</b>，至多<b>4层</b>，每0.3秒一次"
+      }
+    }
+  }
 }

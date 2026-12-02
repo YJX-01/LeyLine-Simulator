@@ -67,5 +67,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "fragmentofharmonicwhimsy.static-attackPercent": {
+        "alias": "2件谐律加攻",
+        "note": "常驻提供<b>18%</b>攻击力加成"
+      },
+      "fragmentofharmonicwhimsy.bond-stacks": {
+        "alias": "4件谐律契变增伤",
+        "note": "<b>生命之契</b>提升或降低时，伤害提高<b>18%</b>，持续<b>6秒</b>，至多叠加<b>3层</b>（<b>54%</b>）"
+      }
+    }
+  }
 }

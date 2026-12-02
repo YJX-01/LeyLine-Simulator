@@ -303,5 +303,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "lightoffoliarincision.critRate": {
+        "alias": "常驻暴击率",
+        "note": "装备此武器常驻提升自身<b>暴击率</b>"
+      },
+      "lightoffoliarincision.foliar-incision": {
+        "alias": "裁叶精通转基础伤",
+        "note": "<b>普攻造成元素伤害</b>后获「裁叶」，基于<b>元素精通</b>提高<b>普攻与战技</b>基础伤害，生效<b>28次</b>或<b>12秒</b>后消失（12秒冷却）"
+      }
+    }
+  }
 }

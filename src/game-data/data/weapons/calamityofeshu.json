@@ -280,5 +280,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "calamityofeshu.shield-damage": {
+        "alias": "护盾下普攻重击增伤",
+        "note": "角色处于<b>护盾庇护</b>下时，<b>普通攻击与重击</b>造成的伤害提升"
+      },
+      "calamityofeshu.shield-crit": {
+        "alias": "护盾下普攻重击暴率",
+        "note": "角色处于<b>护盾庇护</b>下时，<b>普通攻击与重击</b>的<b>暴击率</b>提升"
+      }
+    }
+  }
 }

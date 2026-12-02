@@ -291,5 +291,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "blackmarrowlantern.bloom": {
+        "alias": "绽放增伤",
+        "note": "常驻提升装备者触发的<b>绽放</b>反应伤害"
+      },
+      "blackmarrowlantern.lunar-bloom": {
+        "alias": "月绽放增伤",
+        "note": "常驻提升装备者造成的<b>月绽放</b>反应伤害；处于<b>月兆·满辉</b>时额外进一步提升"
+      }
+    }
+  }
 }

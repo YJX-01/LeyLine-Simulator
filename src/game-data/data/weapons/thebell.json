@@ -290,5 +290,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "thebell.shield-damage": {
+        "alias": "护盾庇护增伤",
+        "note": "装备者处于任意<b>护盾庇护</b>下时，造成的伤害提升"
+      }
+    }
+  }
 }

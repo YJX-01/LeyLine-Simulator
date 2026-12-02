@@ -74,5 +74,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "desertpavilionchronicle.static-anemoBonus": {
+        "alias": "2件楼阁风伤",
+        "note": "常驻提供<b>15%</b>风元素伤害加成"
+      },
+      "desertpavilionchronicle.after-charged": {
+        "alias": "4件楼阁重击启动",
+        "note": "<b>重击</b>命中敌人后<b>15秒</b>内，普攻攻速提高<b>10%</b>，<b>普攻、重击与下落</b>伤害提升<b>40%</b>"
+      }
+    }
+  }
 }

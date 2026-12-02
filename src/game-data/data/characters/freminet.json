@@ -1102,6 +1102,26 @@
               }
             }
           ]
+        },
+        {
+          "id": "freminet.burst.frost-double",
+          "appliesTo": {
+            "hitIds": [
+              "freminet.skill.param3"
+            ]
+          },
+          "condition": {
+            "fact": "freminet.subnauticalHunter"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.baseMultiplier",
+              "value": {
+                "amount": 2,
+                "unit": "scalar"
+              }
+            }
+          ]
         }
       ]
     }
@@ -1436,6 +1456,13 @@
         "kind": "boolean"
       },
       "label": "本次已施放猎影潜袭"
+    },
+    "freminet.subnauticalHunter": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "处于猎影潜袭的潜猎模式"
     }
   },
   "formulas": [
@@ -1478,5 +1505,133 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "freminet.skill.param11",
+      "freminet.skill.param9",
+      "freminet.skill.param10",
+      "freminet.skill.param4",
+      "freminet.skill.param3",
+      "freminet.burst.param1"
+    ],
+    "hits": {
+      "freminet.skill.param1": {
+        "code": "e1",
+        "alias": "战技上挑",
+        "note": "施放<b>浮冰增压</b>上挑攻击造成<b>冰元素</b>战技伤害，进入10秒佩伊刻计状态"
+      },
+      "freminet.skill.param3": {
+        "code": "e霜寒",
+        "alias": "普攻附带霜寒",
+        "note": "佩伊刻计状态下普攻同步释放的<b>霜寒</b>冰元素战技伤害；开启大招<b>潜猎模式</b>期间伤害变为原本<b>200%</b>"
+      },
+      "freminet.skill.param4": {
+        "code": "e0阶",
+        "alias": "零阶高压粉碎",
+        "note": "佩伊刻计0阶直接释放的高压粉碎纵斩，造成纯<b>冰元素</b>战技伤害"
+      },
+      "freminet.skill.param5": {
+        "code": "e1阶冰",
+        "alias": "一阶高压粉碎·冰",
+        "note": "一阶高压粉碎第一击，造成<b>冰元素</b>战技伤害"
+      },
+      "freminet.skill.param6": {
+        "code": "e1阶物",
+        "alias": "一阶高压粉碎·物理",
+        "note": "一阶高压粉碎协同佩伊第二击，造成<b>物理</b>战技伤害"
+      },
+      "freminet.skill.param7": {
+        "code": "e2阶冰",
+        "alias": "二阶高压粉碎·冰",
+        "note": "二阶高压粉碎第一击，造成<b>冰元素</b>战技伤害"
+      },
+      "freminet.skill.param8": {
+        "code": "e2阶物",
+        "alias": "二阶高压粉碎·物理",
+        "note": "二阶高压粉碎协同佩伊第二击，造成<b>物理</b>战技伤害"
+      },
+      "freminet.skill.param9": {
+        "code": "e3阶冰",
+        "alias": "三阶高压粉碎·冰",
+        "note": "三阶高压粉碎第一击，造成<b>冰元素</b>战技伤害"
+      },
+      "freminet.skill.param10": {
+        "code": "e3阶物",
+        "alias": "三阶高压粉碎·物理",
+        "note": "三阶高压粉碎协同佩伊第二击，造成<b>物理</b>战技伤害"
+      },
+      "freminet.skill.param11": {
+        "code": "e4阶",
+        "alias": "四阶高压粉碎",
+        "note": "叠满4阶释放的高倍率佩伊猛击，造成纯<b>物理</b>战技伤害；受<b>1命暴击</b>与<b>A4碎冰增伤</b>核心强化"
+      },
+      "freminet.skill.param2": {
+        "code": "e芒性",
+        "alias": "灵息之刺",
+        "note": "每9秒一次，上挑攻击后形成的芒性<b>冰元素</b>战技伤害"
+      },
+      "freminet.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "双手剑第一段物理挥砍；佩伊刻计中附带霜寒并叠阶（潜猎模式每次升2阶）"
+      },
+      "freminet.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "双手剑第二段物理挥砍；佩伊刻计中附带霜寒并升阶"
+      },
+      "freminet.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "双手剑第三段物理重砍；佩伊刻计中附带霜寒并升阶"
+      },
+      "freminet.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "双手剑第四段末击，四阶时普攻直接触发高压粉碎或衔接战技终结"
+      },
+      "freminet.burst.param1": {
+        "code": "q1",
+        "alias": "猎影潜袭",
+        "note": "造成<b>冰元素</b>爆发范围伤害，立即重置战技冷却并进入10秒<b>潜猎模式</b>（战技减CD70%、霜寒翻倍、升阶翻倍）"
+      }
+    },
+    "buffs": {
+      "freminet.burst.frost-double": {
+        "alias": "潜猎模式霜寒翻倍",
+        "note": "元素爆发<b>猎影潜袭</b>潜猎模式期间，普通攻击释放的<b>霜寒</b>伤害变为原本的<b>200%</b>（退场解除）"
+      },
+      "freminet.parallel-condensers": {
+        "alias": "碎冰增伤高压粉碎",
+        "note": "固有天赋2：菲米尼触发<b>碎冰</b>反应后5秒内，<b>高压粉碎</b>造成的伤害提高<b>40%</b>"
+      },
+      "freminet.constellation-one": {
+        "alias": "1命高压粉碎暴击",
+        "note": "<b>1命</b>：<b>浮冰增压·高压粉碎</b>的暴击率提高<b>15%</b>"
+      },
+      "freminet.snowy-moon": {
+        "alias": "4命冻结碎冰超导加攻",
+        "note": "<b>4命</b>：菲米尼触发冻结、碎冰、超导或星超导后攻击力提升<b>9%</b>，持续6秒，至多叠加<b>2层（18%）</b>"
+      },
+      "freminet.dreams-and-determination": {
+        "alias": "6命冻结碎冰超导爆伤",
+        "note": "<b>6命</b>：菲米尼触发冻结、碎冰、超导或星超导后暴击伤害提升<b>12%</b>，持续6秒，至多叠加<b>3层（36%）</b>"
+      }
+    }
+  }
 }

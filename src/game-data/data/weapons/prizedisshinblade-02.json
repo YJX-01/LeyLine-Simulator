@@ -293,5 +293,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "prizedisshinblade-02.curse": {
+        "code": "祟灵",
+        "alias": "祟灵",
+        "note": "普攻、重击或下落命中敌人时释放祟灵，造成<b>180%</b>攻击力的<b>物理范围伤害</b>（每8秒至多1次）"
+      }
+    },
+    "buffs": {
+      "prizedisshinblade-02.damage-penalty": {
+        "alias": "诅咒降伤减益",
+        "note": "装备该武器时，装备者造成的伤害降低<b>50%</b>"
+      }
+    }
+  }
 }

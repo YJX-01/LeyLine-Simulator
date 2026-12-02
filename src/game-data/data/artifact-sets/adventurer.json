@@ -130,5 +130,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "adventurer.hp": {
+        "alias": "2件冒险家生命",
+        "note": "常驻提高<b>1000</b>点生命值上限"
+      }
+    }
+  }
 }

@@ -661,5 +661,60 @@
     }
   ],
   "passives": [],
-  "constellations": []
+  "constellations": [],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "aether.normal.param7",
+      "aether.normal.param6",
+      "aether.normal.param5",
+      "aether.normal.param4"
+    ],
+    "hits": {
+      "aether.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "普通攻击<b>第一段</b>物理伤害"
+      },
+      "aether.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "普通攻击<b>第二段</b>物理伤害"
+      },
+      "aether.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "普通攻击<b>第三段</b>物理伤害"
+      },
+      "aether.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "普通攻击<b>第四段</b>物理伤害"
+      },
+      "aether.normal.param5": {
+        "code": "a5",
+        "alias": "普攻五段",
+        "note": "普通攻击<b>第五段</b>物理伤害"
+      },
+      "aether.normal.param6": {
+        "code": "z1",
+        "alias": "重击一段",
+        "note": "<b>重击</b>二连斩物理伤害的第一击"
+      },
+      "aether.normal.param7": {
+        "code": "z2",
+        "alias": "重击二段",
+        "note": "<b>重击</b>二连斩物理伤害的第二击"
+      }
+    }
+  }
 }

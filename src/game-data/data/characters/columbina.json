@@ -1153,6 +1153,112 @@
               "value": 0.3
             }
           ]
+        },
+        {
+          "id": "columbina.c1.rainsea-shield",
+          "recipient": "team",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "fact": "columbina.c1.rainseaShieldWindow"
+                  },
+                  "term1": {
+                    "fact": "fullMoonsign"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "onField",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.shieldAbsorption",
+              "value": {
+                "call": "shield.hp-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "hp"
+                  },
+                  "rate": 0.12,
+                  "flat": {
+                    "amount": 0,
+                    "unit": "hp"
+                  }
+                }
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.hp-base",
+                    "inputs": {
+                      "basis": {
+                        "stat": "hp"
+                      },
+                      "rate": 0.12,
+                      "flat": {
+                        "amount": 0,
+                        "unit": "hp"
+                      }
+                    }
+                  },
+                  "rate": 2.5
+                }
+              },
+              "condition": {
+                "call": "columbina.rainsea-shield.hydro",
+                "inputs": {
+                  "mode": {
+                    "fact": "incomingShieldElement"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "hp"
+                  },
+                  "rate": 0.12,
+                  "flat": {
+                    "amount": 0,
+                    "unit": "hp"
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "columbina.rainsea-shield.hydro",
+                    "inputs": {
+                      "mode": {
+                        "fact": "incomingShieldElement"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            }
+          ]
         }
       ]
     },
@@ -1765,6 +1871,13 @@
         "kind": "boolean"
       },
       "label": "一命月绽放引力干涉触发的8秒抗打断状态持续中"
+    },
+    "columbina.c1.rainseaShieldWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "一命月结晶引力干涉唤出的8秒雨海护盾持续中"
     }
   },
   "formulas": [
@@ -1839,6 +1952,181 @@
         "threshold": 0,
         "output": "value"
       }
+    },
+    {
+      "id": "columbina.rainsea-shield.hydro",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "physical",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "hydro",
+        "revision": "1"
+      }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "columbina.skill.param2",
+      "columbina.skill.param3",
+      "columbina.skill.param4",
+      "columbina.skill.param5",
+      "columbina.normal.param6",
+      "columbina.burst.param1"
+    ],
+    "hits": {
+      "columbina.normal.param4": {
+        "code": "z1",
+        "alias": "常规重击",
+        "note": "未持有草露时短暂咏唱后造成的常规<b>水元素范围伤害</b>"
+      },
+      "columbina.normal.param6": {
+        "code": "z2",
+        "alias": "月露涤荡",
+        "note": "消耗1枚<b>草露</b>触发的特殊重击，基于生命值上限造成3次<b>草元素范围伤害</b>，视为<b>月绽放</b>反应伤害"
+      },
+      "columbina.skill.param1": {
+        "code": "e1",
+        "alias": "万古潮汐启动",
+        "note": "施放<b>万古潮汐</b>时基于生命值上限造成的初始<b>水元素范围伤害</b>"
+      },
+      "columbina.skill.param2": {
+        "code": "e2",
+        "alias": "引力涟漪持续",
+        "note": "跟随场上角色的<b>引力涟漪</b>基于生命值上限定期造成的<b>水元素范围伤害</b>"
+      },
+      "columbina.skill.param3": {
+        "code": "e3",
+        "alias": "引力干涉·月感电",
+        "note": "引力值攒满且<b>月感电</b>贡献最多时触发，基于生命值上限造成视为<b>月感电</b>反应伤害的单段攻击"
+      },
+      "columbina.skill.param4": {
+        "code": "e4",
+        "alias": "引力干涉·月绽放",
+        "note": "引力值攒满且<b>月绽放</b>贡献最多时触发，基于生命值上限造成5次视为<b>月绽放</b>反应伤害的攻击"
+      },
+      "columbina.skill.param5": {
+        "code": "e5",
+        "alias": "引力干涉·月结晶",
+        "note": "引力值攒满且<b>月结晶</b>贡献最多时触发，基于生命值上限造成视为<b>月结晶</b>反应伤害的单段攻击"
+      },
+      "columbina.burst.param1": {
+        "code": "q1",
+        "alias": "她的乡愁",
+        "note": "施放<b>她的乡愁</b>展开<b>月之领域</b>瞬间基于生命值上限造成的<b>水元素范围伤害</b>"
+      }
+    },
+    "buffs": {
+      "columbina.lunar-domain": {
+        "alias": "月之领域月曜增伤",
+        "note": "处于<b>月之领域</b>中的所有角色造成的<b>月曜反应</b>获得基于元素爆发等级的<b>伤害提升</b>（10级为<b>40%</b>）"
+      },
+      "columbina.moon-temptation": {
+        "alias": "月诱叠层暴击",
+        "note": "固有天赋<b>月亮诱发的疯狂</b>效果，触发引力干涉后获得每层<b>5%暴击率</b>，至多叠加<b>3层</b>，持续10秒"
+      },
+      "columbina.reaction-blessing": {
+        "alias": "月兆祝赐基础增伤",
+        "note": "<b>月兆祝赐·借汝月光</b>效果，哥伦比娅每<b>1000点</b>生命值上限使全队<b>月曜反应</b>基础伤害提升<b>0.2%</b>，至多提升<b>7%</b>，并使队伍月兆提升1级"
+      },
+      "columbina.c1-elevation": {
+        "alias": "一命月曜擢升",
+        "note": "1命<b>遍照花海，隐入群山</b>效果，队伍中附近所有角色造成的<b>月曜反应</b>伤害永久<b>擢升1.5%</b>"
+      },
+      "columbina.directEnergy.c1": {
+        "alias": "一命月感电回能",
+        "note": "1命效果，<b>月兆·满辉</b>下累计最多为<b>月感电</b>的引力干涉触发时，为当前场上角色恢复<b>6点</b>元素能量"
+      },
+      "columbina.c1.lunar-bloom-poise": {
+        "alias": "一命月绽放抗打断",
+        "note": "1命效果，<b>月兆·满辉</b>下累计最多为<b>月绽放</b>的引力干涉触发后，使当前场上角色<b>抗打断能力提升</b>，持续8秒"
+      },
+      "columbina.c1.rainsea-shield": {
+        "alias": "一命月结晶雨海护盾",
+        "note": "1命效果，<b>月兆·满辉</b>下累计最多为<b>月结晶</b>的引力干涉触发后，唤出吸收量为哥伦比娅<b>12%生命值上限</b>的<b>雨海护盾</b>，对水元素有<b>250%</b>吸收效果，持续8秒"
+      },
+      "columbina.c2-radiance": {
+        "alias": "二命皎辉加生命",
+        "note": "2命<b>为夜增辉，与君遥伴</b>效果，触发引力干涉后哥伦比娅获得<b>皎辉</b>，生命值上限提升<b>40%</b>，持续8秒"
+      },
+      "columbina.c2-radiance-lunar-charged": {
+        "alias": "二命皎辉加攻击",
+        "note": "2命效果，<b>月兆·满辉</b>且由<b>月感电</b>触发的皎辉期间，场上角色基于哥伦比娅生命值上限的<b>1%</b>提升攻击力"
+      },
+      "columbina.c2-radiance-lunar-bloom": {
+        "alias": "二命皎辉加精通",
+        "note": "2命效果，<b>月兆·满辉</b>且由<b>月绽放</b>触发的皎辉期间，场上角色基于哥伦比娅生命值上限的<b>0.35%</b>提升元素精通"
+      },
+      "columbina.c2-radiance-lunar-crystallize": {
+        "alias": "二命皎辉加防御",
+        "note": "2命效果，<b>月兆·满辉</b>且由<b>月结晶</b>触发的皎辉期间，场上角色基于哥伦比娅生命值上限的<b>1%</b>提升防御力"
+      },
+      "columbina.c2-elevation": {
+        "alias": "二命月曜擢升",
+        "note": "2命<b>为夜增辉，与君遥伴</b>效果，队伍中附近所有角色造成的<b>月曜反应</b>伤害永久<b>擢升7%</b>"
+      },
+      "columbina.c3-elevation": {
+        "alias": "三命月曜擢升",
+        "note": "3命<b>柔光凝露，梦湖起波</b>效果，队伍中附近所有角色造成的<b>月曜反应</b>伤害永久<b>擢升1.5%</b>"
+      },
+      "columbina.c4-interference": {
+        "alias": "四命引力干涉基础增伤",
+        "note": "4命<b>花岚云翳，山岩树影</b>效果，每15秒至多触发一次，按哥伦比娅生命值上限提升本次引力干涉月曜反应伤害，月感电与月结晶为<b>12.5%</b>、月绽放为<b>2.5%</b>"
+      },
+      "columbina.c4-elevation": {
+        "alias": "四命月曜擢升",
+        "note": "4命<b>花岚云翳，山岩树影</b>效果，队伍中附近所有角色造成的<b>月曜反应</b>伤害永久<b>擢升1.5%</b>"
+      },
+      "columbina.directEnergy.c4": {
+        "alias": "四命引力干涉回能",
+        "note": "4命<b>花岚云翳，山岩树影</b>效果，触发引力干涉时为哥伦比娅恢复<b>4点</b>元素能量（同15秒冷却）"
+      },
+      "columbina.c5-elevation": {
+        "alias": "五命月曜擢升",
+        "note": "5命<b>万籁俱寂，唯闻君唱</b>效果，队伍中附近所有角色造成的<b>月曜反应</b>伤害永久<b>擢升1.5%</b>"
+      },
+      "columbina.c6-elevation": {
+        "alias": "六命月曜擢升",
+        "note": "6命<b>夜昏且暗，且随月光</b>效果，队伍中附近所有角色造成的<b>月曜反应</b>伤害永久<b>擢升7%</b>"
+      },
+      "columbina.c6-crit-hydro": {
+        "alias": "六命月曜水伤爆伤",
+        "note": "6命效果，处于<b>月之领域</b>的角色触发含<b>水元素</b>的月曜反应后8秒内，全队水元素伤害<b>暴击伤害提升80%</b>"
+      },
+      "columbina.c6-crit-electro": {
+        "alias": "六命月曜雷伤爆伤",
+        "note": "6命效果，处于<b>月之领域</b>的角色触发含<b>雷元素</b>的月曜反应后8秒内，全队雷元素伤害<b>暴击伤害提升80%</b>"
+      },
+      "columbina.c6-crit-dendro": {
+        "alias": "六命月曜草伤爆伤",
+        "note": "6命效果，处于<b>月之领域</b>的角色触发含<b>草元素</b>的月曜反应后8秒内，全队草元素伤害<b>暴击伤害提升80%</b>"
+      },
+      "columbina.c6-crit-geo": {
+        "alias": "六命月曜岩伤爆伤",
+        "note": "6命效果，处于<b>月之领域</b>的角色触发含<b>岩元素</b>的月曜反应后8秒内，全队岩元素伤害<b>暴击伤害提升80%</b>"
+      }
+    }
+  }
 }

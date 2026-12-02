@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
-import { characterMetadataSchema, createTalentRankReader, weaponMetadataSchema, type Build } from '@leyline/schema';
+import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeapon, loadCatalog } from '@leyline/game-data';
+import { characterMetadataSchema, createTalentRankReader, isCalculatorDamageModifier, weaponMetadataSchema, type Build } from '@leyline/schema';
 import { formatMetadata } from '../../../../tools/lib/metadata-order.mjs';
 import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
 
@@ -165,4 +165,169 @@ it('orders character metadata keys deterministically with formatMetadata', () =>
   const reordered = { calculator, ...rest, schemaVersion };
   expect(Object.keys(reordered)[0]).toBe('calculator');
   expect(JSON.stringify(formatMetadata('characters', reordered))).toBe(JSON.stringify(raw));
+});
+
+const placeholderText = /待核实|待核验|待确认|需补充条件/;
+const richTextTagRe = /<\/?(b|strong|i|em|color)(?:=[^>]*)?>/gi;
+
+function assertRichTextBalanced(text: string, label: string) {
+  const stack: string[] = [];
+  for (const match of text.matchAll(richTextTagRe)) {
+    const raw = match[0];
+    const tag = match[1].toLowerCase();
+    const norm = tag === 'strong' ? 'b' : tag === 'em' ? 'i' : tag;
+    if (raw.startsWith('</')) {
+      expect(stack.pop(), `${label}: unmatched closing tag ${raw}`).toBe(norm);
+    } else {
+      stack.push(norm);
+    }
+  }
+  expect(stack, `${label}: unclosed rich-text tags`).toEqual([]);
+}
+
+function assertCleanCardText(value: string | undefined, label: string) {
+  if (value === undefined) return;
+  expect(value.includes(' · '), `${label}: forbidden middle dot`).toBe(false);
+  expect(placeholderText.test(value), `${label}: forbidden placeholder`).toBe(false);
+  expect(/https?:\/\//.test(value), `${label}: forbidden URL`).toBe(false);
+  expect(value.endsWith('。'), `${label}: trailing period creates UI 。，`).toBe(false);
+  assertRichTextBalanced(value, label);
+}
+
+function assertCleanCalculatorStrings(
+  calc: {
+    hits?: Record<string, { code?: string; alias?: string; note?: string }>;
+    buffs?: Record<string, { scope?: 'exploration'; alias?: string; note?: string }>;
+  },
+  ownerLabel: string,
+) {
+  for (const [hitId, entry] of Object.entries(calc.hits ?? {})) {
+    assertCleanCardText(entry.code, `${ownerLabel}.hits.${hitId}.code`);
+    assertCleanCardText(entry.alias, `${ownerLabel}.hits.${hitId}.alias`);
+    assertCleanCardText(entry.note, `${ownerLabel}.hits.${hitId}.note`);
+  }
+  for (const [buffId, entry] of Object.entries(calc.buffs ?? {})) {
+    assertCleanCardText(entry.alias, `${ownerLabel}.buffs.${buffId}.alias`);
+    assertCleanCardText(entry.note, `${ownerLabel}.buffs.${buffId}.note`);
+  }
+}
+
+function assertCombatBuffCoverage(
+  buffs: readonly { id: string; modifiers?: readonly { target: string }[] }[],
+  calcBuffs: Record<string, { scope?: 'exploration'; alias?: string; note?: string }> | undefined,
+  ownerLabel: string,
+): number {
+  let combatCount = 0;
+  for (const buff of buffs) {
+    const entry = calcBuffs?.[buff.id];
+    const isCombat = (buff.modifiers ?? []).some(modifier => isCalculatorDamageModifier(modifier.target, entry));
+    if (!isCombat || entry?.scope === 'exploration') continue;
+    combatCount++;
+    expect(entry?.alias?.trim(), `${ownerLabel}: missing buff alias for ${buff.id}`).toBeTruthy();
+    expect(entry?.note?.trim(), `${ownerLabel}: missing buff note for ${buff.id}`).toBeTruthy();
+  }
+  return combatCount;
+}
+
+it('curates groups, pins, hits, and combat buffs across all 154 characters cleanly', async () => {
+  const catalog = await loadCatalog();
+  expect(catalog.characters).toHaveLength(154);
+
+  const characters = await Promise.all(catalog.characters.map(({ id }) => getCharacter(id)));
+  for (const character of characters) {
+    const calc = character.metadata.calculator;
+    expect(calc, `${character.id}: missing calculator`).toBeDefined();
+    expect(calc!.groups?.length ?? 0, `${character.id}: empty groups`).toBeGreaterThan(0);
+    expect(calc!.pinnedHits?.length ?? 0, `${character.id}: empty pinnedHits`).toBeGreaterThan(0);
+
+    assertCleanCalculatorStrings(calc!, character.id);
+
+    const choices = calculatorHitChoices(character);
+    const choiceIds = new Set(choices.map(choice => choice.hitId));
+    for (const pinnedId of calc!.pinnedHits!) {
+      expect(choiceIds.has(pinnedId), `${character.id}: pinned hit ${pinnedId} missing in choices`).toBe(true);
+    }
+
+    const curatedGroups = new Set(calc!.groups!.map(group => group.type));
+    const codesByGroup = new Map<string, Set<string>>();
+    for (const choice of choices) {
+      if (!curatedGroups.has(choice.group)) continue;
+      const seen = codesByGroup.get(choice.group) ?? new Set<string>();
+      expect(seen.has(choice.code), `${character.id}: duplicate code "${choice.code}" in ${choice.group}`).toBe(false);
+      seen.add(choice.code);
+      codesByGroup.set(choice.group, seen);
+      const entry = calc!.hits?.[choice.hitId];
+      expect(entry?.alias?.trim(), `${character.id}: hit ${choice.hitId} missing alias`).toBeTruthy();
+      expect(entry?.note?.trim(), `${character.id}: hit ${choice.hitId} missing note`).toBeTruthy();
+    }
+
+    const meta = character.metadata;
+    const allBuffs = [meta, ...meta.talents, ...meta.passives, ...meta.constellations].flatMap(owner => owner.buffs ?? []);
+    assertCombatBuffCoverage(allBuffs, calc!.buffs, character.id);
+  }
+});
+
+it('keeps all 16 Traveler and Manekin mirror calculator metadata symmetrical', async () => {
+  const elements = ['', '-anemo', '-geo', '-electro', '-dendro', '-hydro', '-pyro', '-cryo'];
+  const pairs = [
+    ...elements.map(suffix => [`aether${suffix}`, `lumine${suffix}`] as const),
+    ...elements.map(suffix => [`manekin${suffix}`, `manekina${suffix}`] as const),
+  ];
+  expect(pairs).toHaveLength(16);
+
+  for (const [leftId, rightId] of pairs) {
+    const [left, right] = await Promise.all([getCharacter(leftId), getCharacter(rightId)]);
+    const leftCalc = left.metadata.calculator;
+    const rightCalc = right.metadata.calculator;
+    expect(leftCalc).toBeDefined();
+    expect(rightCalc).toBeDefined();
+    expect(JSON.stringify(leftCalc)).toBe(JSON.stringify(rightCalc).replaceAll(`${rightId}.`, `${leftId}.`));
+  }
+});
+
+it('curates combat hits and buffs across all weapons and artifact sets cleanly', async () => {
+  const catalog = await loadCatalog();
+  expect(catalog.weapons).toHaveLength(256);
+  expect(catalog.sets).toHaveLength(63);
+
+  const [weapons, sets] = await Promise.all([
+    Promise.all(catalog.weapons.map(({ id }) => getWeapon(id))),
+    Promise.all(catalog.sets.map(({ id }) => getArtifactSet(id))),
+  ]);
+
+  let combatWeapons = 0;
+  for (const weapon of weapons) {
+    const meta = weapon.metadata;
+    const calc = meta.calculator;
+    if (calc) assertCleanCalculatorStrings(calc, `weapon/${weapon.id}`);
+    const hits = meta.hits ?? [];
+    for (const hit of hits) {
+      const entry = calc?.hits?.[hit.id];
+      expect(entry?.code?.trim(), `${weapon.id}: hit ${hit.id} missing code`).toBeTruthy();
+      expect(/^武器\d+$/.test(entry?.code ?? ''), `${weapon.id}: placeholder code ${entry?.code}`).toBe(false);
+      expect(entry?.alias?.trim(), `${weapon.id}: hit ${hit.id} missing alias`).toBeTruthy();
+      expect(entry?.note?.trim(), `${weapon.id}: hit ${hit.id} missing note`).toBeTruthy();
+    }
+    const combatBuffs = assertCombatBuffCoverage(meta.buffs ?? [], calc?.buffs, `weapon/${weapon.id}`);
+    if (hits.length > 0 || combatBuffs > 0) combatWeapons++;
+  }
+  expect(combatWeapons).toBe(229);
+
+  let combatSets = 0;
+  for (const set of sets) {
+    const meta = set.metadata;
+    const calc = meta.calculator;
+    if (calc) assertCleanCalculatorStrings(calc, `set/${set.id}`);
+    const hits = meta.effects.flatMap(effect => effect.hits ?? []);
+    const buffs = meta.effects.flatMap(effect => effect.buffs ?? []);
+    for (const hit of hits) {
+      const entry = calc?.hits?.[hit.id];
+      expect(entry?.code?.trim(), `${set.id}: hit ${hit.id} missing code`).toBeTruthy();
+      expect(entry?.alias?.trim(), `${set.id}: hit ${hit.id} missing alias`).toBeTruthy();
+      expect(entry?.note?.trim(), `${set.id}: hit ${hit.id} missing note`).toBeTruthy();
+    }
+    const combatBuffs = assertCombatBuffCoverage(buffs, calc?.buffs, `set/${set.id}`);
+    if (hits.length > 0 || combatBuffs > 0) combatSets++;
+  }
+  expect(combatSets).toBe(57);
 });

@@ -303,5 +303,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "absolution.critDamage": {
+        "alias": "常驻暴伤",
+        "note": "装备此武器常驻提升自身<b>暴击伤害</b>"
+      },
+      "absolution.bond-damage": {
+        "alias": "生命之契增伤",
+        "note": "<b>生命之契</b>数值增加时获得增伤，持续<b>6秒</b>，至多叠加<b>3层</b>"
+      }
+    }
+  }
 }

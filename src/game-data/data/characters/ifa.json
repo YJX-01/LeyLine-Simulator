@@ -1367,5 +1367,113 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "ifa.skill.param1",
+      "ifa.c6.tonicshot",
+      "ifa.burst.param1",
+      "ifa.burst.param2"
+    ],
+    "hits": {
+      "ifa.skill.param1": {
+        "code": "e1",
+        "alias": "秘药弹",
+        "note": "<b>元素战技</b>夜魂加持悬浮「援护射击」发射的秘药弹，造成视为<b>普通攻击</b>的夜魂风伤并为全队回血"
+      },
+      "ifa.c6.tonicshot": {
+        "code": "6命e弹",
+        "alias": "6命额外秘药弹",
+        "note": "<b>6命</b>长按援护射击有<b>50%</b>几率额外发射1枚<b>120%攻击力</b>夜魂风伤秘药弹，视为普通攻击"
+      },
+      "ifa.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段风元素法器攻击"
+      },
+      "ifa.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段风元素法器攻击"
+      },
+      "ifa.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>普通攻击</b>第三段风元素法器攻击"
+      },
+      "ifa.burst.param1": {
+        "code": "q1",
+        "alias": "镇静剂直伤",
+        "note": "<b>元素爆发</b>发射复合镇静剂造成的夜魂性质风元素范围伤害与牵引风场"
+      },
+      "ifa.burst.param2": {
+        "code": "q2",
+        "alias": "镇静标记引爆",
+        "note": "<b>元素爆发</b>命中附着火/水/冰/雷的敌人时附加镇静标记并引爆，造成对应元素范围伤害"
+      },
+      "ifa.normal.param4": {
+        "code": "z1",
+        "alias": "重击",
+        "note": "<b>普通攻击</b>消耗体力发射的风元素法器范围伤害"
+      },
+      "ifa.normal.param6": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>空中下落路径造成的风元素伤害"
+      },
+      "ifa.normal.param7": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空落地造成的风元素范围伤害"
+      },
+      "ifa.normal.param8": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空落地造成的风元素范围伤害"
+      }
+    },
+    "buffs": {
+      "ifa.rescue-essentials": {
+        "alias": "场中医者视野要义增伤",
+        "note": "<b>突破天赋1</b>夜魂加持下依全队当前夜魂总和（每点1分，基础上限<b>150</b>点）提升全队<b>扩散、感电、月感电、星扩散</b>反应伤害"
+      },
+      "ifa.a1.nightsoul-burst-mastery": {
+        "alias": "突破2夜魂迸发加精通",
+        "note": "<b>突破天赋2</b>附近角色触发<b>夜魂迸发</b>后，伊法自身元素精通提升<b>80</b>点，持续<b>10秒</b>"
+      },
+      "ifa.saurian.field-medic": {
+        "scope": "exploration"
+      },
+      "ifa.directEnergy.c1": {
+        "alias": "1命援护射击回能",
+        "note": "<b>1命</b>「援护射击」命中敌人时为伊法恢复<b>6</b>点元素能量，每<b>8秒</b>至多1次"
+      },
+      "ifa.c2.rescue-essentials": {
+        "alias": "2命救援要义上限突破",
+        "note": "<b>2命</b>全队当前夜魂总和超出<b>60</b>点部分每点额外提供<b>4</b>点救援要义，持有上限提升<b>50</b>点（总上限<b>200</b>点）"
+      },
+      "ifa.c4.sedation-mastery": {
+        "alias": "4命爆发精通+100",
+        "note": "<b>4命</b>施放元素爆发后伊法元素精通提升<b>100</b>点，持续<b>15秒</b>，并延长固缚风场持续时间至3秒"
+      }
+    }
+  }
 }

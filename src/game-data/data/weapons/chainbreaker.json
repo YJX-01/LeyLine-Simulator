@@ -324,5 +324,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "chainbreaker.eligible-attack": {
+        "alias": "纳塔异色加攻",
+        "note": "队内每有一名<b>纳塔角色</b>或<b>异元素角色</b>（重合只计一次）提升<b>攻击力</b>"
+      },
+      "chainbreaker.three-members": {
+        "alias": "三人达标加精通",
+        "note": "队内满足<b>纳塔或异元素</b>条件的角色不少于<b>3名</b>时，提升<b>元素精通</b>"
+      }
+    }
+  }
 }

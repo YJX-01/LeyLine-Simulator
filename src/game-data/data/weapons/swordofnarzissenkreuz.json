@@ -272,5 +272,14 @@
         "output": "base"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "swordofnarzissenkreuz.arkhe-blast": {
+        "code": "芒荒",
+        "alias": "芒荒能量冲击",
+        "note": "装备者<b>不具备始基力</b>时，普攻、重击或下落命中释放芒性/荒性能量冲击，造成<b>物理伤害</b>（每12秒至多1次）"
+      }
+    }
+  }
 }

@@ -1467,9 +1467,81 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "dehya.skill.param3",
+      "dehya.burst.param1",
+      "dehya.burst.param3",
+      "dehya.skill.param1",
+      "dehya.skill.param2"
+    ],
+    "hits": {
+      "dehya.skill.param1": {
+        "code": "e1",
+        "alias": "战技净焰昂藏",
+        "note": "<b>元素战技</b>初次施放展开「净焰剑狱」领域时的<b>火元素范围伤害</b>"
+      },
+      "dehya.skill.param2": {
+        "code": "e2",
+        "alias": "战技剑域炽焰",
+        "note": "场上已有净焰剑狱时二段施放腾跃斩击造成的<b>火元素范围伤害</b>"
+      },
+      "dehya.skill.param3": {
+        "code": "e协同",
+        "alias": "净焰剑狱协同攻击",
+        "note": "领域内敌人受到伤害时触发的后台协同攻击（倍率含攻击与生命双加成），每2.5秒至多触发1次"
+      },
+      "dehya.burst.param1": {
+        "code": "q拳",
+        "alias": "炽鬃拳单段",
+        "note": "<b>元素爆发</b>炽炎狮子状态期间连续轰出的<b>炽鬃拳</b>单段<b>火元素伤害</b>（攻击+生命双倍率，不触发行秋夜兰协同）"
+      },
+      "dehya.burst.param3": {
+        "code": "q踢",
+        "alias": "焚落踢终结",
+        "note": "<b>元素爆发</b>收尾的强力跃起下劈终结技<b>火元素范围伤害</b>（攻击+生命双倍率）"
+      }
+    },
     "buffs": {
+      "dehya.t1.fiery-sanctum-mitigation": {
+        "alias": "领域伤害消解",
+        "note": "<b>元素战技</b>净焰剑狱领域内当前场上角色受到伤害时，将按战技倍率的比例消解伤害并由赤鬃之血分摊"
+      },
+      "dehya.a1.redmane-blood-mitigation": {
+        "alias": "赤鬃之血承伤减免",
+        "note": "突破天赋「不吝佑助」，收回领域或重开领域后<b>6</b>秒内，迪希雅承担赤鬃之血伤害时受到的伤害降低<b>60%</b>"
+      },
+      "dehya.a1.golden-forged-poise": {
+        "alias": "领域内霸体免击退",
+        "note": "突破天赋「不吝佑助」，净焰剑狱重新展开或施放后<b>9</b>秒内赋予领域内场上角色<b>熔金铸躯</b>强韧霸体状态"
+      },
       "dehya.swift-stride": {
         "scope": "exploration"
+      },
+      "dehya.the-flame-incandescent": {
+        "alias": "一命加血与EQ生命加成",
+        "note": "<b>一命</b>生命上限提升<b>20%</b>；并基于生命值上限，使<b>元素战技</b>额外获得<b>3.6%</b>、<b>元素爆发</b>额外获得<b>6%</b>生命值基础伤害加成"
+      },
+      "dehya.c2.fiery-sanctum-retaliation": {
+        "alias": "二命受击强化协同",
+        "note": "<b>二命</b>「净沙利刃明映万乘」，重开领域延长6秒；领域内角色受击时使净焰剑狱下次<b>协同攻击</b>伤害提升<b>50%</b>"
+      },
+      "dehya.directEnergy.c4": {
+        "alias": "四命大招命中回能",
+        "note": "<b>四命</b>炽鬃拳与焚落踢命中敌人时为迪希雅恢复<b>1.5</b>点能量并回复生命（每0.2秒至多触发1次）"
+      },
+      "dehya.c6.lioness-crit": {
+        "alias": "六命大招双暴提升",
+        "note": "<b>六命</b>「炎啸狮子咬」暴击率提高<b>10%</b>；每次炽鬃拳命中使大招暴击伤害提高<b>15%</b>，至多叠<b>4</b>层（<b>+60%</b>）并延长2秒"
       }
     }
   }

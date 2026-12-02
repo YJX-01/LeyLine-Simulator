@@ -319,5 +319,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "echoesoftheheart.reaction": {
+        "alias": "反应加精通",
+        "note": "触发<b>元素反应</b>后提升装备者<b>元素精通</b>，持续<b>12秒</b>，后台亦可触发"
+      },
+      "echoesoftheheart.stellar": {
+        "alias": "星烁反应增伤",
+        "note": "触发<b>星烁反应</b>后提升装备者造成的<b>星烁反应</b>伤害，持续<b>12秒</b>，后台亦可触发"
+      }
+    }
+  }
 }

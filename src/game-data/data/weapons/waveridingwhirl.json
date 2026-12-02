@@ -349,5 +349,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "waveridingwhirl.whirl-hp": {
+        "alias": "战技加生命",
+        "note": "施放<b>元素战技</b>后<b>10秒</b>内提升生命值上限，冷却<b>15秒</b>"
+      },
+      "waveridingwhirl.hydro-hp": {
+        "alias": "水元素角色额外生命",
+        "note": "施放<b>元素战技</b>后<b>10秒</b>内，队伍中每存在1名<b>水元素</b>角色进一步提升生命值上限（至多计入2名），冷却<b>15秒</b>"
+      }
+    }
+  }
 }

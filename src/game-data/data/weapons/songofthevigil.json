@@ -294,5 +294,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "songofthevigil.stellar-attack": {
+        "alias": "星烁反应加攻",
+        "note": "触发<b>星烁反应</b>后的<b>12秒</b>内提升<b>攻击力</b>，装备者处于<b>队伍后台</b>依然能触发"
+      }
+    }
+  }
 }

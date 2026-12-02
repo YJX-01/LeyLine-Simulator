@@ -316,5 +316,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "cloudforged.mastery1": {
+        "alias": "减能加精通",
+        "note": "元素能量减少后提升<b>元素精通</b>，持续<b>18秒</b>，至多叠加<b>2层</b>（可切换层数）"
+      },
+      "cloudforged.mastery2": {
+        "alias": "2层减能加精通",
+        "note": "叠加至<b>2层</b>能量减少效果时提升<b>元素精通</b>，持续<b>18秒</b>"
+      }
+    }
+  }
 }

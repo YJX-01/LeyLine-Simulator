@@ -88,5 +88,25 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "disenchantmentindeepshadow.static-attackPercent": {
+        "alias": "2件幻灭加攻",
+        "note": "常驻提供<b>18%</b>攻击力加成"
+      },
+      "disenchantmentindeepshadow.superconduct": {
+        "alias": "4件幻灭超导增伤",
+        "note": "造成的<b>超导</b>反应伤害提升<b>80%</b>"
+      },
+      "disenchantmentindeepshadow.stellar-conduct": {
+        "alias": "4件幻灭星超导",
+        "note": "造成的<b>星超导</b>反应伤害提升<b>40%</b>"
+      },
+      "disenchantmentindeepshadow.conditioned-crit": {
+        "alias": "4件幻灭超导暴击",
+        "note": "攻击受<b>超导</b>或<b>星超导</b>影响的敌人时，本次攻击暴击率提高<b>16%</b>"
+      }
+    }
+  }
 }

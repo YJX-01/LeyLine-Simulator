@@ -1905,9 +1905,125 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "furina.skill.param5",
+      "furina.skill.param4",
+      "furina.skill.param3",
+      "furina.burst.param1",
+      "furina.normal.c6-param1",
+      "furina.normal.c6-param5"
+    ],
+    "hits": {
+      "furina.normal.arkhe": {
+        "code": "始基",
+        "alias": "始基力水刃",
+        "note": "普通攻击命中时根据当前始基力降下灵息之刺或流涌之刃造成的<b>水元素伤害</b>"
+      },
+      "furina.normal.c6-param1": {
+        "code": "6命a1",
+        "alias": "满命水附魔一段",
+        "note": "6命<b>万众瞩目</b>状态下无法被附魔覆盖的第一段<b>水元素伤害</b>，享受生命值上限转化"
+      },
+      "furina.normal.c6-param2": {
+        "code": "6命a2",
+        "alias": "满命水附魔二段",
+        "note": "6命<b>万众瞩目</b>状态下无法被附魔覆盖的第二段<b>水元素伤害</b>，享受生命值上限转化"
+      },
+      "furina.normal.c6-param3": {
+        "code": "6命a3",
+        "alias": "满命水附魔三段",
+        "note": "6命<b>万众瞩目</b>状态下无法被附魔覆盖的第三段<b>水元素伤害</b>，享受生命值上限转化"
+      },
+      "furina.normal.c6-param4": {
+        "code": "6命a4",
+        "alias": "满命水附魔四段",
+        "note": "6命<b>万众瞩目</b>状态下无法被附魔覆盖的第四段<b>水元素伤害</b>，享受生命值上限转化"
+      },
+      "furina.normal.c6-param5": {
+        "code": "6命z1",
+        "alias": "满命水附魔重击",
+        "note": "6命<b>万众瞩目</b>状态下转为无法覆盖的<b>水元素伤害</b>，兼具切换始基力与触发满命加成"
+      },
+      "furina.normal.c6-param7": {
+        "code": "6命x1",
+        "alias": "满命水附魔下坠",
+        "note": "6命<b>万众瞩目</b>状态下转为无法覆盖的下坠期间<b>水元素伤害</b>"
+      },
+      "furina.normal.c6-param8": {
+        "code": "6命x2",
+        "alias": "满命水附魔低空",
+        "note": "6命<b>万众瞩目</b>状态下转为无法覆盖的低空坠地<b>水元素范围伤害</b>"
+      },
+      "furina.normal.c6-param9": {
+        "code": "6命x3",
+        "alias": "满命水附魔高空",
+        "note": "6命<b>万众瞩目</b>状态下转为无法覆盖的高空坠地<b>水元素范围伤害</b>"
+      },
+      "furina.skill.param1": {
+        "code": "e1",
+        "alias": "荒性泡沫",
+        "note": "荒性状态下施放<b>孤心沙龙</b>召唤沙龙成员时造成的<b>水元素范围伤害</b>，基于生命值上限"
+      },
+      "furina.skill.param3": {
+        "code": "e2",
+        "alias": "乌瑟勋爵",
+        "note": "沙龙成员乌瑟勋爵（章鱼）的间歇攻击，基于生命值上限造成<b>水元素伤害</b>"
+      },
+      "furina.skill.param4": {
+        "code": "e3",
+        "alias": "海薇玛夫人",
+        "note": "沙龙成员海薇玛夫人（海马）的间歇攻击，基于生命值上限造成<b>水元素伤害</b>"
+      },
+      "furina.skill.param5": {
+        "code": "e4",
+        "alias": "谢贝蕾妲小姐",
+        "note": "沙龙成员谢贝蕾妲小姐（螃蟹）的高倍率重击，基于生命值上限造成<b>水元素伤害</b>"
+      },
+      "furina.burst.param1": {
+        "code": "q1",
+        "alias": "万众狂欢",
+        "note": "施放<b>万众狂欢</b>构筑舞台时基于生命值上限造成的<b>水元素范围伤害</b>"
+      }
+    },
     "buffs": {
+      "furina.salon-allies": {
+        "alias": "沙龙成员耗血增伤",
+        "note": "<b>孤心沙龙</b>沙龙成员攻击时根据周围生命值高于<b>50%</b>的队友数量（1至4名）使伤害变为<b>110%至140%</b>的独立乘区倍率"
+      },
       "furina.fanfare": {
-        "alias": "气氛值"
+        "alias": "气氛值",
+        "note": "<b>万众狂欢</b>基于气氛值为全队提供伤害加成与受治疗加成；1命起手获<b>150点</b>并提升上限<b>100点</b>，2命获取效率提升<b>250%</b>且溢出部分使芙宁娜至多提升<b>140%生命值上限</b>"
+      },
+      "furina.salon-max-hp": {
+        "alias": "无人听的自白增伤",
+        "note": "固有天赋<b>无人听的自白</b>效果，芙宁娜每<b>1000点</b>生命值上限使沙龙成员造成的伤害提升<b>0.7%</b>，至多提升<b>28%</b>"
+      },
+      "furina.utility.fontemer-ability-cooldown": {
+        "scope": "exploration",
+        "alias": "原海异种技能减CD",
+        "note": "固有天赋<b>瀚海亦舞台</b>效果，使用异色原海异种能力时冷却时间降低<b>30%</b>"
+      },
+      "furina.directEnergy.c4": {
+        "alias": "四命沙龙回能",
+        "note": "4命<b>「若非处幽冥，怎知生可贵！」</b>效果，沙龙成员命中或众水的歌者治疗时恢复<b>4点</b>元素能量，每5秒至多触发一次"
+      },
+      "furina.c6-center": {
+        "alias": "六命万众瞩目增伤",
+        "note": "6命<b>「诸君听我颂，共举爱之杯！」</b>效果，<b>万众瞩目</b>持续10秒内普攻、重击与下落攻击造成等同于芙宁娜<b>18%生命值上限</b>的基础伤害提升"
+      },
+      "furina.c6-pneuma": {
+        "alias": "六命芒性额外增伤",
+        "note": "6命<b>始基力：芒性</b>状态下的<b>万众瞩目</b>效果，使普攻、重击与下落坠地冲击额外获得等同于<b>25%生命值上限</b>的基础伤害提升"
       }
     }
   }

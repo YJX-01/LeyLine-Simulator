@@ -247,5 +247,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "balladofthefjords.team-elements": {
+        "alias": "三色队伍精通",
+        "note": "队伍中存在至少<b>三种不同元素类型</b>的角色时，提升<b>元素精通</b>"
+      }
+    }
+  }
 }

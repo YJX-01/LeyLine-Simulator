@@ -262,5 +262,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "windblumeode.skill-attack": {
+        "alias": "战技攻击加成",
+        "note": "施放<b>元素战技</b>后获得风之花的悠古愿望加持，提升<b>攻击力</b>，持续<b>6秒</b>"
+      }
+    }
+  }
 }

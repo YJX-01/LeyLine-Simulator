@@ -1269,5 +1269,109 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "emilie.skill.param3",
+      "emilie.skill.param2",
+      "emilie.a0.clear-dew",
+      "emilie.burst.param1",
+      "emilie.skill.param1",
+      "emilie.normal.c6-fragrance-1",
+      "emilie.normal.c6-fragrance-5"
+    ],
+    "hits": {
+      "emilie.normal.c6-fragrance-1": {
+        "code": "6命a1",
+        "alias": "满命草附魔一段",
+        "note": "6命<b>茉洁香迹</b>持续期间转为无法覆盖的第一段<b>草元素伤害</b>，附加<b>300%攻击力</b>基础伤害加成"
+      },
+      "emilie.normal.c6-fragrance-2": {
+        "code": "6命a2",
+        "alias": "满命草附魔二段",
+        "note": "6命<b>茉洁香迹</b>持续期间转为无法覆盖的第二段<b>草元素伤害</b>，附加<b>300%攻击力</b>基础伤害加成"
+      },
+      "emilie.normal.c6-fragrance-3": {
+        "code": "6命a3",
+        "alias": "满命草附魔三段",
+        "note": "6命<b>茉洁香迹</b>持续期间转为无法覆盖的第三段<b>草元素伤害</b>，附加<b>300%攻击力</b>基础伤害加成"
+      },
+      "emilie.normal.c6-fragrance-4": {
+        "code": "6命a4",
+        "alias": "满命草附魔四段",
+        "note": "6命<b>茉洁香迹</b>持续期间转为无法覆盖的第四段<b>草元素伤害</b>，附加<b>300%攻击力</b>基础伤害加成"
+      },
+      "emilie.normal.c6-fragrance-5": {
+        "code": "6命z1",
+        "alias": "满命草附魔重击",
+        "note": "6命<b>茉洁香迹</b>持续期间转为无法覆盖的挑斩重击<b>草元素伤害</b>，附加<b>300%攻击力</b>基础伤害加成"
+      },
+      "emilie.skill.param1": {
+        "code": "e1",
+        "alias": "创造柔灯之匣",
+        "note": "施放<b>撷萃调香</b>创造柔灯之匣时造成的初始<b>草元素范围伤害</b>"
+      },
+      "emilie.skill.param2": {
+        "code": "e2",
+        "alias": "一阶纯露芳息",
+        "note": "<b>柔灯之匣·一阶</b>间歇发射纯露芳息造成的<b>草元素伤害</b>，萃集2枚香韵后升至二阶"
+      },
+      "emilie.skill.param3": {
+        "code": "e3",
+        "alias": "二阶纯露芳息",
+        "note": "<b>柔灯之匣·二阶</b>一次发射2枚纯露芳息的单枚<b>草元素伤害</b>，主力后台输出段"
+      },
+      "emilie.skill.param5": {
+        "code": "芒性",
+        "alias": "灵息之刺",
+        "note": "创造柔灯之匣后定期降下的芒性穿透<b>草元素伤害</b>"
+      },
+      "emilie.a0.clear-dew": {
+        "code": "清露",
+        "alias": "清露香氛",
+        "note": "固有天赋<b>余薰</b>效果，二阶柔灯之匣每萃集2枚香韵消耗并浸析出的范围伤害，按<b>600%攻击力</b>造成<b>草元素范围伤害</b>（不计入战技伤害）"
+      },
+      "emilie.burst.param1": {
+        "code": "q1",
+        "alias": "三阶香露",
+        "note": "<b>香氛演绎</b>召唤柔灯之匣·三阶持续降下香露造成的<b>草元素伤害</b>，4命延长2秒并缩短同目标间隔0.3秒"
+      }
+    },
+    "buffs": {
+      "emilie.a1.burning-enemy": {
+        "alias": "攻击力转对燃烧增伤",
+        "note": "固有天赋<b>精馏</b>效果，每<b>1000点</b>攻击力使艾梅莉埃对处于燃烧状态下的敌人造成的伤害提升<b>15%</b>，至多提升<b>36%</b>（2400攻击力吃满）"
+      },
+      "emilie.passive.burning-pyro-resistance": {
+        "alias": "全队燃烧火抗",
+        "note": "固有天赋<b>顶空集香</b>效果，场上存在自己创造的柔灯之匣时，全队对燃烧自伤的<b>火元素抗性</b>提升<b>85%</b>"
+      },
+      "emilie.c1.perfume-bonus": {
+        "alias": "一命战技与清露增伤",
+        "note": "1命<b>淡香浸析</b>效果，<b>撷萃调香</b>与固有天赋<b>余薰</b>的清露香氛造成的伤害提升<b>20%</b>，且队伍触发燃烧或草伤命中燃烧敌人每2.9秒额外生成1枚香韵"
+      },
+      "emilie.c2.perfume-shred": {
+        "alias": "二命战技大招减草抗",
+        "note": "2命<b>湖光顶调</b>效果，<b>撷萃调香</b>、<b>香氛演绎</b>或<b>清露香氛</b>命中敌人时使其<b>草元素抗性</b>降低<b>30%</b>，持续10秒"
+      },
+      "emilie.c6.abiding-fragrance": {
+        "alias": "满命附魔攻击加基础伤",
+        "note": "6命<b>茉洁香迹</b>效果，施放战技或爆发后5秒内普攻与重击转为无法覆盖的<b>草元素伤害</b>，并提升相当于艾梅莉埃<b>300%攻击力</b>的伤害（最多4次或5秒后解除）"
+      }
+    }
+  }
 }

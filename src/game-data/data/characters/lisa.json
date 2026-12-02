@@ -953,5 +953,105 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "lisa.skill.param4",
+      "lisa.skill.param3",
+      "lisa.skill.param2",
+      "lisa.skill.param1",
+      "lisa.skill.param6",
+      "lisa.burst.param1",
+      "lisa.normal.param5"
+    ],
+    "hits": {
+      "lisa.skill.param6": {
+        "code": "e1",
+        "alias": "苍雷点按",
+        "note": "点按<b>元素战技</b>释放追踪电球造成<b>雷元素伤害</b>并附着1层引雷（至多叠加3层）"
+      },
+      "lisa.skill.param1": {
+        "code": "e2",
+        "alias": "0层引雷长按",
+        "note": "敌人无引雷状态时，长按<b>苍雷</b>从天而降引雷造成范围<b>雷元素伤害</b>"
+      },
+      "lisa.skill.param2": {
+        "code": "e3",
+        "alias": "1层引雷长按",
+        "note": "敌人带有<b>1层</b>引雷时，长按<b>苍雷</b>清除引雷并造成更高倍率范围<b>雷元素伤害</b>"
+      },
+      "lisa.skill.param3": {
+        "code": "e4",
+        "alias": "2层引雷长按",
+        "note": "敌人带有<b>2层</b>引雷时，长按<b>苍雷</b>清除引雷并造成高额范围<b>雷元素伤害</b>"
+      },
+      "lisa.skill.param4": {
+        "code": "e5",
+        "alias": "3层引雷长按",
+        "note": "敌人满<b>3层</b>引雷时，长按<b>苍雷</b>清除引雷并引爆最高倍率范围<b>雷元素伤害</b>"
+      },
+      "lisa.burst.param1": {
+        "code": "q1",
+        "alias": "蔷薇雷光放电",
+        "note": "<b>元素爆发</b>召唤蔷薇雷光持续放电击中的单次<b>雷元素伤害</b>（命中敌人同时触发突破4减防15%）"
+      },
+      "lisa.normal.param5": {
+        "code": "z1",
+        "alias": "重击伤害",
+        "note": "消耗体力进行大范围雷元素轰击的法器重击<b>雷元素伤害</b>"
+      },
+      "lisa.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "第一段法器普通攻击<b>雷元素伤害</b>"
+      },
+      "lisa.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "第二段法器普通攻击<b>雷元素伤害</b>"
+      },
+      "lisa.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "第三段法器普通攻击<b>雷元素伤害</b>"
+      },
+      "lisa.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "第四段法器普通攻击<b>雷元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "lisa.a1.lightning-rose-defence": {
+        "alias": "突破4爆发减防",
+        "note": "突破4「静电场力」使受到<b>蔷薇的雷光</b>攻击的敌人防御力降低<b>15%</b>，持续<b>10秒</b>"
+      },
+      "lisa.directEnergy.c1": {
+        "alias": "1命长按回能",
+        "note": "解锁<b>1命</b>后长按<b>苍雷</b>每命中1名敌人为丽莎恢复<b>2</b>点能量，单次施放至多恢复<b>10</b>点"
+      },
+      "lisa.c2.violet-arc-defence": {
+        "alias": "2命长按加防霸体",
+        "note": "解锁<b>2命</b>后长按<b>苍雷</b>期间防御力提升<b>25%</b>并提高抗打断能力"
+      }
+    }
+  }
 }

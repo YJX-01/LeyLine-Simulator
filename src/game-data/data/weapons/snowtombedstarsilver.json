@@ -339,5 +339,19 @@
         "confirmedFact": "snowtombedstarsilver.icicleTriggered"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "snowtombedstarsilver.icicle": {
+        "code": "晶核1",
+        "alias": "恒冰晶核",
+        "note": "普通攻击与重击命中概率生成恒冰晶核坠落，对<b>未附着冰元素</b>敌人造成<b>物理范围伤害</b>（每10秒至多1次）"
+      },
+      "snowtombedstarsilver.icicle-cryo": {
+        "code": "晶核2",
+        "alias": "恒冰晶核·冰附着",
+        "note": "普通攻击与重击命中概率生成恒冰晶核坠落，命中<b>冰元素影响下</b>的敌人时造成更高<b>物理范围伤害</b>（10秒冷却）"
+      }
+    }
+  }
 }

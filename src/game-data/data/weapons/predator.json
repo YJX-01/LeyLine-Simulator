@@ -298,5 +298,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "predator.cryo-damage": {
+        "alias": "冰伤强化普重",
+        "note": "<b>PlayStation平台</b>生效：造成<b>冰元素伤害</b>后<b>6秒</b>内提升<b>普攻与重击</b>伤害，至多<b>2层</b>"
+      },
+      "predator.aloy-platform": {
+        "alias": "埃洛伊专属加攻",
+        "note": "<b>PlayStation平台</b>生效：<b>埃洛伊</b>装备此武器时额外提升<b>66</b>点固定攻击力"
+      }
+    }
+  }
 }

@@ -342,5 +342,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "skywardblade.piercing-strike": {
+        "code": "破空",
+        "alias": "破空追加伤害",
+        "note": "施放<b>元素爆发</b>获得破空之势期间（<b>12秒</b>内），普通攻击与重击命中敌人额外造成<b>物理伤害</b>"
+      }
+    },
+    "buffs": {
+      "skywardblade.critRate": {
+        "alias": "常驻暴击率",
+        "note": "装备此武器常驻提升自身<b>暴击率</b>"
+      }
+    }
+  }
 }

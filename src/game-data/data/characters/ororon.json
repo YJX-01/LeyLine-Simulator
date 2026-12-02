@@ -995,5 +995,80 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "other",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "ororon.a0.hypersense",
+      "ororon.c6.hypersense",
+      "ororon.burst.param1",
+      "ororon.burst.param2",
+      "ororon.skill.param1"
+    ],
+    "hits": {
+      "ororon.a0.hypersense": {
+        "code": "追加1",
+        "alias": "显象超感",
+        "note": "突破1「夜翳的通感」在队友触发感电/月感电或夜魂伤害后消耗10点夜魂触发，造成<b>160%攻击力</b><b>雷元素范围伤害</b>（享1命+50%增伤）"
+      },
+      "ororon.c6.hypersense": {
+        "code": "6命追加",
+        "alias": "6命显象超感",
+        "note": "解锁<b>6命</b>施放元素爆发时直接触发的强化显象超感，造成原伤害<b>200%</b>即<b>320%攻击力</b>的<b>雷元素范围伤害</b>"
+      },
+      "ororon.burst.param1": {
+        "code": "q1",
+        "alias": "黯声秘仪",
+        "note": "施放<b>元素爆发</b>「黯声回响」起手造成的具夜魂性质<b>雷元素范围伤害</b>并召唤超音灵眼"
+      },
+      "ororon.burst.param2": {
+        "code": "q2",
+        "alias": "灵眼音波",
+        "note": "超音灵眼旋转并嘲讽敌人发射音波碰撞造成的具夜魂性质<b>雷元素伤害</b>"
+      },
+      "ororon.skill.param1": {
+        "code": "e1",
+        "alias": "宿灵球伤害",
+        "note": "施放<b>元素战技</b>投出宿灵球在敌人间弹跳造成具夜魂性质的<b>雷元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "ororon.directEnergy.p1": {
+        "alias": "灵相之印回能",
+        "note": "宿灵球命中获得「灵相之印」持续<b>15秒</b>，场上角色普攻/重击/下落命中为其恢复<b>3</b>点能量（欧洛伦在后台再获<b>3</b>点），每1秒至多1次，至多3次"
+      },
+      "ororon.glide-speed": {
+        "scope": "exploration"
+      },
+      "ororon.c1.nighttide": {
+        "alias": "1命显象超感+50%",
+        "note": "解锁<b>1命</b>宿灵球额外弹跳<b>2次</b>并施加持续<b>12秒</b>「夜暝」，使对其触发的<b>显象超感</b>伤害提升<b>50%</b>"
+      },
+      "ororon.c2.supersense-electro": {
+        "alias": "2命爆发叠雷伤",
+        "note": "解锁<b>2命</b>施放元素爆发获得<b>8%</b>雷伤加成持续<b>9秒</b>，期间大招或灵眼每额外命中1名敌人再加<b>8%</b>，至多<b>+32%</b>雷伤加成"
+      },
+      "ororon.directEnergy.c4": {
+        "alias": "4命爆发自回8能",
+        "note": "解锁<b>4命</b>超音灵眼旋转速度提升<b>25%</b>，且施放元素爆发后为欧洛伦自身恢复<b>8</b>点元素能量"
+      },
+      "ororon.c6.supersense-attack": {
+        "alias": "6命全队加攻",
+        "note": "解锁<b>6命</b>每次触发「显象超感」使当前场上角色攻击力提升<b>10%</b>，持续<b>9秒</b>，至多叠加<b>3层</b>（满层<b>+30%</b>）"
+      }
+    }
+  }
 }

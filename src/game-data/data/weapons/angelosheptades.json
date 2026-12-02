@@ -434,5 +434,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "angelosheptades.attackPercent": {
+        "alias": "常驻加攻",
+        "note": "装备武器常驻提升<b>攻击力</b>"
+      },
+      "angelosheptades.leading-light": {
+        "alias": "先导之光",
+        "note": "装备者创造护盾后<b>20秒</b>内，依据自身每<b>1000点攻击力</b>提升队伍中自己当前<b>场上角色</b>造成的伤害；后台亦可触发"
+      },
+      "angelosheptades.leading-light-backstage": {
+        "alias": "后台魔导先导之光",
+        "note": "激活<b>魔导·秘仪</b>且创造护盾后<b>20秒</b>内，队伍后台的<b>魔导角色</b>也能获得<b>先导之光</b>中<b>50%</b>的伤害提升效果"
+      }
+    }
+  }
 }

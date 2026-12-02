@@ -299,5 +299,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "flameforgedinsight.reaction-mastery": {
+        "alias": "水雷草岩反应精通",
+        "note": "触发<b>感电、月感电、绽放、月绽放、结晶或月结晶</b>后<b>15秒</b>内提升<b>元素精通</b>（15秒冷却，后台也可触发）"
+      }
+    }
+  }
 }

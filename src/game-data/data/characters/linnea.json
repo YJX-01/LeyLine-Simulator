@@ -1513,5 +1513,117 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "linnea.skill.param3",
+      "linnea.skill.param2",
+      "linnea.skill.param1",
+      "linnea.normal.param5"
+    ],
+    "hits": {
+      "linnea.skill.param1": {
+        "code": "e1",
+        "alias": "露米捶捶乱打",
+        "note": "普通或超厉害形态<b>露米</b>双连击单发范围岩伤，基于<b>防御力</b>计算"
+      },
+      "linnea.skill.param2": {
+        "code": "e2",
+        "alias": "露米加力重锤",
+        "note": "超厉害形态下附近有<b>月笼</b>时追加的单发重击，基于<b>防御力</b>，视为<b>月结晶</b>反应伤害"
+      },
+      "linnea.skill.param3": {
+        "code": "e3",
+        "alias": "露米百万吨重锤",
+        "note": "<b>究极厉害形态</b>下的高倍率终结重击，基于<b>防御力</b>，视为<b>月结晶</b>反应伤害"
+      },
+      "linnea.normal.ultra-convenient-quick-arrow": {
+        "code": "z3",
+        "alias": "超便利快捷矢",
+        "note": "非战斗下快速射出的特殊岩矢，基础伤害为满蓄力瞄准射击的<b>20%</b>"
+      },
+      "linnea.normal.param5": {
+        "code": "z2",
+        "alias": "满蓄力岩箭",
+        "note": "战斗状态下蓄力完成的瞄准射击<b>岩元素伤害</b>"
+      },
+      "linnea.normal.param4": {
+        "code": "z1",
+        "alias": "瞄准射击",
+        "note": "未完成蓄力的普通瞄准射击物理伤害"
+      }
+    },
+    "buffs": {
+      "linnea.a0.lumi-geo-shred": {
+        "alias": "露米在场岩减抗",
+        "note": "<b>露米</b>在场上时，降低其附近敌人<b>15%</b>岩元素抗性"
+      },
+      "linnea.a0.lumi-full-moonsign-shred": {
+        "alias": "满辉露米额外减抗",
+        "note": "<b>月兆·满辉</b>下呼唤露米上场后，附近敌人岩元素抗性再降<b>15%</b>（合计<b>-30%</b>）"
+      },
+      "linnea.a1.other-moonsign": {
+        "alias": "月兆队友加精通",
+        "note": "场上为<b>月兆角色</b>时，提升该角色相当于莉奈娅防御力<b>5%</b>的元素精通"
+      },
+      "linnea.a1.no-moonsign": {
+        "alias": "非月兆自身加精通",
+        "note": "场上不为<b>月兆角色</b>时，提升莉奈娅自己防御力<b>5%</b>的元素精通"
+      },
+      "linnea.reaction-blessing": {
+        "alias": "月兆祝赐月结晶基础伤",
+        "note": "每100点<b>防御力</b>提升全队<b>月结晶</b>反应基础伤害<b>0.7%</b>，上限<b>14%</b>（2000防御力满额）"
+      },
+      "linnea.a3.ultra-convenient-quick-arrow-factor": {
+        "alias": "快捷矢倍率修正",
+        "note": "固有天赋<b>大师级的冒险者</b>，使<b>超便利快捷矢</b>基础伤害降低为满蓄力的<b>20%</b>"
+      },
+      "linnea.c1.catalogue-ordinary": {
+        "alias": "一命历览编录月结晶",
+        "note": "六命以下，消耗1层<b>历览编录</b>提升全队<b>月结晶</b>反应基础伤害，值为莉奈娅防御力的<b>75%</b>"
+      },
+      "linnea.c1.catalogue-megaton": {
+        "alias": "一命百万吨消耗层数",
+        "note": "六命以下，<b>百万吨重锤</b>至多消耗<b>5</b>层历览编录，每层提升其伤害<b>150%</b>防御力（上限<b>750%</b>）"
+      },
+      "linnea.c2.moondrift-team-crit": {
+        "alias": "二命水岩暴伤",
+        "note": "二命，触发<b>月笼谐奏</b>后<b>8秒</b>内，队伍所有<b>水/岩</b>角色暴击伤害提升<b>40%</b>"
+      },
+      "linnea.c2.megaton-crit": {
+        "alias": "二命百万吨暴伤",
+        "note": "二命，触发<b>月笼谐奏</b>后<b>8秒</b>内，露米的<b>百万吨重锤</b>暴击伤害额外提升<b>150%</b>"
+      },
+      "linnea.c4.moondrift-self-defence": {
+        "alias": "四命谐奏自身加防",
+        "note": "四命，触发<b>月笼谐奏</b>后<b>5秒</b>内，莉奈娅自身防御力提升<b>25%</b>（在场可与场上增益叠加）"
+      },
+      "linnea.c4.moondrift-active-defence": {
+        "alias": "四命谐奏场上加防",
+        "note": "四命，触发<b>月笼谐奏</b>后<b>5秒</b>内，当前场上角色防御力提升<b>25%</b>（莉奈娅在场共<b>+50%</b>）"
+      },
+      "linnea.c6.catalogue-ordinary": {
+        "alias": "六命历览编录月结晶",
+        "note": "六命强化，消耗<b>2倍</b>层数并将全队<b>月结晶</b>反应伤害加成提升至莉奈娅防御力的<b>225%</b>"
+      },
+      "linnea.c6.catalogue-megaton": {
+        "alias": "六命百万吨双倍消耗",
+        "note": "六命强化，<b>百万吨重锤</b>至多消耗<b>10</b>层历览编录，每层提升防御力的<b>225%</b>（上限<b>2250%</b>）"
+      },
+      "linnea.c6.moonsign-elevation": {
+        "alias": "六命满辉月结晶擢升",
+        "note": "六命，<b>月兆·满辉</b>下附近全队造成的<b>月结晶</b>反应伤害<b>擢升25%</b>"
+      }
+    }
+  }
 }

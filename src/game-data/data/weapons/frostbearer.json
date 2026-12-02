@@ -339,5 +339,19 @@
         "confirmedFact": "frostbearer.icicleTriggered"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "frostbearer.icicle": {
+        "code": "晶核1",
+        "alias": "晶核物理伤",
+        "note": "普攻与重击命中概率坠落<b>恒冰晶核</b>，对无冰附着目标造成<b>物理</b>范围伤害，冷却<b>10秒</b>"
+      },
+      "frostbearer.icicle-cryo": {
+        "code": "晶核2",
+        "alias": "晶核对冰物理伤",
+        "note": "普攻与重击命中概率坠落<b>恒冰晶核</b>，目标处于<b>冰元素</b>影响下时倍率更高，造成<b>物理</b>范围伤害，冷却<b>10秒</b>"
+      }
+    }
+  }
 }

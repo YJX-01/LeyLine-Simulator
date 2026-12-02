@@ -681,5 +681,25 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "mistsplitterreforged.elements": {
+        "alias": "常驻全元素增伤",
+        "note": "常驻获得全<b>元素伤害加成</b>"
+      },
+      "mistsplitterreforged.emblem-1": {
+        "alias": "雾切之巴印增伤",
+        "note": "元素普攻（5秒）、施放爆发（10秒）或能量低于100%各获1层<b>雾切之巴印</b>（独立计时，上限<b>3层</b>），提升自身对应元素伤害"
+      },
+      "mistsplitterreforged.emblem-2": {
+        "alias": "雾切之巴印2层",
+        "note": "持有<b>2层</b>雾切之巴印时生效（元素普攻、施放爆发、能量未满各提供1层），提升自身对应元素伤害"
+      },
+      "mistsplitterreforged.emblem-3": {
+        "alias": "雾切之巴印3层",
+        "note": "持有满<b>3层</b>雾切之巴印时生效（元素普攻、施放爆发、能量未满各提供1层），提升自身对应元素伤害"
+      }
+    }
+  }
 }

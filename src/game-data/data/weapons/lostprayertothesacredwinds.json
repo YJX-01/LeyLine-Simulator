@@ -305,5 +305,16 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "lostprayertothesacredwinds.movement": {
+        "scope": "exploration"
+      },
+      "lostprayertothesacredwinds.battle-stacks": {
+        "alias": "在场叠加元素增伤",
+        "note": "在场上每<b>4秒</b>获得1层<b>元素伤害加成</b>，至多<b>4层</b>，倒下或离场后清除"
+      }
+    }
+  }
 }

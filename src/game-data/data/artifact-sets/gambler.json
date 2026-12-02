@@ -105,5 +105,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "gambler.damageBonus": {
+        "alias": "2件赌徒战技增伤",
+        "note": "常驻提供<b>20%</b>元素战技伤害加成"
+      }
+    }
+  }
 }

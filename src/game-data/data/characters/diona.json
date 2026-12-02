@@ -1554,12 +1554,80 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "diona.skill.param1",
+      "diona.skill.treasured-paw",
+      "diona.burst.param1",
+      "diona.burst.param2"
+    ],
+    "hits": {
+      "diona.skill.param1": {
+        "code": "e1",
+        "alias": "单枚猫爪",
+        "note": "点按发射2枚、长按发射5枚<b>冻冻猫猫爪</b>的单枚<b>冰元素</b>战技伤害；长按护盾吸收量获得<b>75%</b>加成"
+      },
+      "diona.skill.treasured-paw": {
+        "code": "协同猫爪",
+        "alias": "珍选秘藏协同猫爪",
+        "note": "<b>辉映·珍选秘藏</b>触发的协同猫爪单枚冰元素战技伤害（每4秒至多1次，12秒内至多3次）"
+      },
+      "diona.burst.param1": {
+        "code": "q1",
+        "alias": "特调抛出",
+        "note": "抛出特调造成初始<b>冰元素</b>爆发范围伤害，并产生持续12秒的冰气酒雾领域"
+      },
+      "diona.burst.param2": {
+        "code": "q2",
+        "alias": "酒雾领域跳伤",
+        "note": "冰气酒雾领域对其中的敌人持续造成的单跳<b>冰元素</b>爆发伤害"
+      }
+    },
     "buffs": {
       "diona.shield-absorption.tap": {
-        "alias": "猫爪冻冻（点按）"
+        "alias": "猫爪冻冻（点按）",
+        "note": "点按发射2枚猫爪形成冰护盾（每枚持续2.4秒），对冰伤250%吸收；<b>2命</b>吸收量提高<b>15%</b>"
       },
       "diona.shield-absorption.hold": {
-        "alias": "猫爪冻冻（长按）"
+        "alias": "猫爪冻冻（长按）",
+        "note": "长按发射5枚猫爪形成冰护盾，获得<b>75%</b>吸收量加成，对冰伤250%吸收；<b>2命</b>再提高<b>15%</b>"
+      },
+      "diona.c2.icy-paws-damage": {
+        "alias": "2命猫爪增伤",
+        "note": "<b>2命</b>：使战技<b>猫爪冻冻</b>与协同猫爪造成的伤害提高<b>15%</b>"
+      },
+      "diona.c6.signature-mix": {
+        "alias": "6命酒雾精通/受疗",
+        "note": "<b>6命</b>：处于大招领域内的角色生命值高于50%时提升<b>200精通</b>，低于或等于50%时提升<b>30%受治疗加成</b>"
+      },
+      "diona.c6.stellar-conduct-superconduct": {
+        "alias": "6命辉映超导",
+        "note": "<b>辉映·星超导</b>（6命）：处于大招领域内的角色触发<b>超导</b>反应伤害提升<b>40%</b>"
+      },
+      "diona.c6.stellar-conduct-stellar": {
+        "alias": "6命辉映星超导",
+        "note": "<b>辉映·星超导</b>（6命）：处于大招领域内的角色造成<b>星超导</b>反应伤害提升<b>40%</b>"
+      },
+      "diona.c6.stellar-swirl-cryo-swirl": {
+        "alias": "6命辉映冰扩散",
+        "note": "<b>辉映·星扩散</b>（6命）：处于大招领域内的角色触发<b>冰元素扩散</b>反应伤害提升<b>40%</b>"
+      },
+      "diona.c6.stellar-swirl-stellar": {
+        "alias": "6命辉映星扩散",
+        "note": "<b>辉映·星扩散</b>（6命）：处于大招领域内的角色造成<b>星扩散</b>反应伤害提升<b>40%</b>"
+      },
+      "diona.c6.revelation-hp": {
+        "alias": "6命魔女谕示生命",
+        "note": "<b>魔女的谕示</b>（6命）：完成魔女的谕示后，迪奥娜自身生命值上限提升<b>25%</b>"
       }
     }
   }

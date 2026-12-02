@@ -1138,5 +1138,45 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "mika.skill.param1",
+      "mika.skill.param2",
+      "mika.skill.param3"
+    ],
+    "hits": {
+      "mika.skill.param1": {
+        "code": "e1",
+        "alias": "点按霜流矢",
+        "note": "点按发射穿透敌人的<b>霜流矢</b>冰伤；每额外命中1名敌人（或<b>2命</b>首次命中）产1层侦明"
+      },
+      "mika.skill.param2": {
+        "code": "e2",
+        "alias": "长按冰星信标",
+        "note": "长按瞄准命中的<b>冰星信标</b>冰伤（<b>2命</b>直接产1层侦明），命中后升空分裂破片"
+      },
+      "mika.skill.param3": {
+        "code": "e3",
+        "alias": "冰星破片",
+        "note": "冰星信标爆裂向周围至多3名敌人射出的单枚<b>冰星破片</b>冰伤，每枚命中各产1层侦明"
+      }
+    },
+    "buffs": {
+      "mika.a0.detector-physical": {
+        "alias": "灵风侦明物伤",
+        "note": "固有天赋1：<b>灵风</b>状态下前台角色每层侦明提升<b>10%物理伤害</b>；基础上限3层，A4与6命各+1层至多<b>5层（50%物伤）</b>"
+      },
+      "mika.c6.soulwind-physical-crit": {
+        "alias": "6命灵风+60%物爆伤",
+        "note": "<b>6命</b>：处于<b>灵风</b>状态下的当前场上角色，其<b>物理伤害暴击伤害</b>提高<b>60%</b>"
+      }
+    }
+  }
 }

@@ -464,6 +464,118 @@
               "parameter": "param11"
             }
           ]
+        },
+        {
+          "id": "lumine-hydro.normal.deluge-1",
+          "name": "重击·水狱-1",
+          "element": "hydro",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param6"
+            },
+            {
+              "stat": "attack",
+              "ratio": 1.5
+            }
+          ],
+          "when": [
+            "lumine-hydro.delugeCharged",
+            {
+              "call": "hp.below50",
+              "inputs": {
+                "ratio": {
+                  "fact": "hpRatio"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "lumine-hydro.normal.deluge-1-suffused",
+          "name": "重击·水狱-1·充盈",
+          "element": "hydro",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param6"
+            },
+            {
+              "stat": "attack",
+              "ratio": 2.5
+            }
+          ],
+          "when": [
+            "lumine-hydro.delugeCharged",
+            {
+              "call": "hp.at-least50",
+              "inputs": {
+                "ratio": {
+                  "fact": "hpRatio"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "lumine-hydro.normal.deluge-2",
+          "name": "重击·水狱-2",
+          "element": "hydro",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param7"
+            },
+            {
+              "stat": "attack",
+              "ratio": 1.5
+            }
+          ],
+          "when": [
+            "lumine-hydro.delugeCharged",
+            {
+              "call": "hp.below50",
+              "inputs": {
+                "ratio": {
+                  "fact": "hpRatio"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "lumine-hydro.normal.deluge-2-suffused",
+          "name": "重击·水狱-2·充盈",
+          "element": "hydro",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param7"
+            },
+            {
+              "stat": "attack",
+              "ratio": 2.5
+            }
+          ],
+          "when": [
+            "lumine-hydro.delugeCharged",
+            {
+              "call": "hp.at-least50",
+              "inputs": {
+                "ratio": {
+                  "fact": "hpRatio"
+                }
+              },
+              "output": "active"
+            }
+          ]
         }
       ]
     },
@@ -1240,6 +1352,13 @@
         "kind": "boolean"
       },
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
+    },
+    "lumine-hydro.delugeCharged": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次重击消耗众水之刃触发重击·水狱"
     }
   },
   "formulas": [
@@ -1428,5 +1547,135 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "lumine-hydro.skill.param2",
+      "lumine-hydro.skill.param1",
+      "lumine-hydro.burst.param1",
+      "lumine-hydro.normal.deluge-2-suffused",
+      "lumine-hydro.normal.deluge-1-suffused",
+      "lumine-hydro.skill.param3"
+    ],
+    "hits": {
+      "lumine-hydro.normal.param6": {
+        "code": "z1",
+        "alias": "常规重击一段",
+        "note": "常规<b>重击</b>物理伤害的第一击"
+      },
+      "lumine-hydro.normal.param7": {
+        "code": "z2",
+        "alias": "常规重击二段",
+        "note": "常规<b>重击</b>物理伤害的第二击"
+      },
+      "lumine-hydro.normal.deluge-1": {
+        "code": "z3",
+        "alias": "水狱一段（低血）",
+        "note": "生命值低于<b>50%</b>时施放<b>重击·水狱</b>第一击，转为水伤并提升<b>150%</b>攻击力倍率（命中回复25%生命）"
+      },
+      "lumine-hydro.normal.deluge-1-suffused": {
+        "code": "z4",
+        "alias": "水狱一段（高血）",
+        "note": "生命值不低于<b>50%</b>时消耗10%生命施放<b>重击·水狱</b>第一击，共提升<b>250%</b>攻击力水伤倍率"
+      },
+      "lumine-hydro.normal.deluge-2": {
+        "code": "z5",
+        "alias": "水狱二段（低血）",
+        "note": "生命值低于<b>50%</b>时施放<b>重击·水狱</b>第二击，转为水伤并提升<b>150%</b>攻击力倍率（命中回复25%生命）"
+      },
+      "lumine-hydro.normal.deluge-2-suffused": {
+        "code": "z6",
+        "alias": "水狱二段（高血）",
+        "note": "生命值不低于<b>50%</b>时消耗10%生命施放<b>重击·水狱</b>第二击，共提升<b>250%</b>攻击力水伤倍率"
+      },
+      "lumine-hydro.skill.param1": {
+        "code": "e1",
+        "alias": "e露滴",
+        "note": "长按<b>水纹剑</b>持续瞄准射出的单发露滴水伤，生命高于50%时受充盈加成"
+      },
+      "lumine-hydro.skill.param2": {
+        "code": "e2",
+        "alias": "e喷发激流",
+        "note": "点按或长按<b>水纹剑</b>结束时向前释放的喷发激流范围水元素伤害"
+      },
+      "lumine-hydro.skill.param3": {
+        "code": "e3",
+        "alias": "e灵息之刺",
+        "note": "释放喷发激流后间隔生成的具有<b>芒性</b>的灵息之刺水元素伤害"
+      },
+      "lumine-hydro.burst.param1": {
+        "code": "q1",
+        "alias": "q浮水泡沫",
+        "note": "<b>扬水制流</b>浮水泡沫缓慢移动并对周围敌人持续造成的水元素伤害"
+      }
+    },
+    "buffs": {
+      "lumine-hydro.traveler.enhanced-resonance.anemo": {
+        "alias": "共鸣风·暴击",
+        "note": "汲取风元素力量，旅行者暴击率提升<b>10%</b>"
+      },
+      "lumine-hydro.traveler.enhanced-resonance.geo": {
+        "alias": "共鸣岩·防御",
+        "note": "汲取岩元素力量，旅行者防御力提升<b>20%</b>"
+      },
+      "lumine-hydro.traveler.enhanced-resonance.electro": {
+        "alias": "共鸣雷·充能",
+        "note": "汲取雷元素力量，旅行者元素充能效率提升<b>20%</b>"
+      },
+      "lumine-hydro.traveler.enhanced-resonance.dendro": {
+        "alias": "共鸣草·精通",
+        "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
+      },
+      "lumine-hydro.traveler.enhanced-resonance.hydro": {
+        "alias": "共鸣水·生命",
+        "note": "汲取水元素力量，旅行者生命值上限提升<b>20%</b>"
+      },
+      "lumine-hydro.traveler.enhanced-resonance.pyro": {
+        "alias": "共鸣火·攻击",
+        "note": "汲取火元素力量，旅行者攻击力提升<b>20%</b>"
+      },
+      "lumine-hydro.traveler.enhanced-resonance.cryo": {
+        "alias": "共鸣冰·暴伤",
+        "note": "汲取冰元素力量，旅行者暴击伤害提升<b>20%</b>"
+      },
+      "lumine-hydro.traveler.enhanced-attribute.first": {
+        "alias": "旅途初阶加成",
+        "note": "基础攻击力提升<b>3</b>点"
+      },
+      "lumine-hydro.traveler.enhanced-attribute.second": {
+        "alias": "旅途进阶加成",
+        "note": "基础攻击力提升<b>7</b>点、基础生命值提升<b>50</b>点、精通提升<b>15</b>点"
+      },
+      "lumine-hydro.suffusion": {
+        "alias": "充盈耗血加伤露滴",
+        "note": "长按<b>水纹剑</b>且生命值高于<b>50%</b>时，基于生命值上限为露滴附加基础伤害加成并每秒耗血"
+      },
+      "lumine-hydro.a1.clear-waters": {
+        "alias": "耗血增伤喷发激流",
+        "note": "固有天赋二，长按水纹剑结束时的喷发激流提高伤害，值为此次充盈累计消耗生命值的<b>45%</b>，上限<b>5000</b>点"
+      },
+      "lumine-hydro.directEnergy.c1": {
+        "alias": "一命拾滴回能",
+        "note": "一命，拾取源水之滴时为旅行者恢复<b>2</b>点元素能量（需解锁固有天赋一）"
+      },
+      "lumine-hydro.c4.torrent-surge-shield": {
+        "alias": "四命长按水盾",
+        "note": "四命，施放<b>水纹剑</b>获得相当于生命值上限<b>10%</b>的护盾，对水元素伤害有<b>250%</b>吸收效果"
+      }
+    }
+  }
 }

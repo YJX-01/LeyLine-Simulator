@@ -411,5 +411,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "kagurasverity.skill-dance": {
+        "alias": "神乐舞战技增伤",
+        "note": "施放元素战技获得1层<b>神乐舞</b>，每层提升<b>元素战技</b>伤害，持续<b>24秒</b>，至多<b>3层</b>"
+      },
+      "kagurasverity.stellar-dance": {
+        "alias": "神乐舞星超导增伤",
+        "note": "每层<b>神乐舞</b>同时提升<b>星超导</b>反应伤害，持续<b>24秒</b>，至多<b>3层</b>"
+      },
+      "kagurasverity.full-dance": {
+        "alias": "满层神乐舞全元素伤",
+        "note": "持有满层<b>3层神乐舞</b>时，装备者额外获得<b>全元素伤害加成</b>"
+      }
+    }
+  }
 }

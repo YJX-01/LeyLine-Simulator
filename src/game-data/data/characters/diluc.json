@@ -367,6 +367,10 @@
         {
           "id": "diluc.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "diluc.dawnInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -377,6 +381,10 @@
         {
           "id": "diluc.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "diluc.dawnInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -387,6 +395,10 @@
         {
           "id": "diluc.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "diluc.dawnInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -397,6 +409,10 @@
         {
           "id": "diluc.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "diluc.dawnInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -408,6 +424,10 @@
           "id": "diluc.normal.param5",
           "name": "重击循环伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "diluc.dawnInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -419,6 +439,10 @@
           "id": "diluc.normal.param6",
           "name": "重击终结伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "diluc.dawnInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -430,6 +454,10 @@
           "id": "diluc.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "diluc.dawnInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -441,6 +469,10 @@
           "id": "diluc.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "diluc.dawnInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -452,6 +484,10 @@
           "id": "diluc.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "diluc.dawnInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -1027,6 +1063,124 @@
         "kind": "boolean"
       },
       "label": "施放逆焰之刃后六秒内且仍有强化普攻次数"
+    }
+  },
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "diluc.skill.param1",
+      "diluc.skill.param2",
+      "diluc.skill.param3",
+      "diluc.burst.param1",
+      "diluc.normal.param11",
+      "diluc.normal.param1",
+      "diluc.normal.param4"
+    ],
+    "hits": {
+      "diluc.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "普通攻击<b>第一段</b>；施放<b>元素爆发</b>「黎明」获得<b>火元素附魔</b>后转为<b>火元素伤害</b>"
+      },
+      "diluc.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "普通攻击<b>第二段</b>；黎明附魔期间转为<b>火元素伤害</b>"
+      },
+      "diluc.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "普通攻击<b>第三段</b>；黎明附魔期间转为<b>火元素伤害</b>"
+      },
+      "diluc.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "普通攻击<b>第四段</b>高倍率挥砍；黎明附魔期间转为<b>火元素伤害</b>"
+      },
+      "diluc.normal.param9": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "下落攻击下坠过程中碰触敌人造成的伤害，黎明附魔期间转为<b>火元素伤害</b>"
+      },
+      "diluc.normal.param10": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "低空下落攻击落地冲击伤害，黎明附魔期间转为<b>火元素伤害</b>"
+      },
+      "diluc.normal.param11": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "高空下落攻击落地高倍率冲击伤害（配合闲云下落打法核心段），黎明附魔期间转为<b>火元素伤害</b>"
+      },
+      "diluc.skill.param1": {
+        "code": "e1",
+        "alias": "逆焰之刃一段",
+        "note": "<b>元素战技</b>连续三段斩击的<b>第一段火元素伤害</b>"
+      },
+      "diluc.skill.param2": {
+        "code": "e2",
+        "alias": "逆焰之刃二段",
+        "note": "<b>元素战技</b>的<b>第二段火元素伤害</b>，若衔接<b>四命</b>节奏可获得<b>40%</b>增伤"
+      },
+      "diluc.skill.param3": {
+        "code": "e3",
+        "alias": "逆焰之刃三段",
+        "note": "<b>元素战技</b>高倍率终结斩击的<b>第三段火元素伤害</b>，衔接<b>四命</b>节奏可获<b>40%</b>增伤"
+      },
+      "diluc.burst.param1": {
+        "code": "q斩",
+        "alias": "黎明斩击",
+        "note": "<b>元素爆发</b>挥出火鸟瞬间的首段高倍率<b>火元素斩击伤害</b>，命中后赋予双手剑<b>火元素附魔</b>"
+      },
+      "diluc.burst.param2": {
+        "code": "q持续",
+        "alias": "火鸟持续伤害",
+        "note": "火之翼向前飞行推进时对路径敌人造成的持续<b>火元素伤害</b>"
+      },
+      "diluc.burst.param3": {
+        "code": "q爆",
+        "alias": "火鸟终结爆裂",
+        "note": "火之翼飞行至终点升空时引发的终结<b>火元素爆裂伤害</b>"
+      }
+    },
+    "buffs": {
+      "diluc.a1.dawn-pyro": {
+        "alias": "黎明附魔20%火伤",
+        "note": "突破天赋「熔毁之翼」，<b>元素爆发</b>赋予的<b>火元素附魔</b>期间获得<b>20%</b>火元素伤害加成（总持续12秒）"
+      },
+      "diluc.constellation-one": {
+        "alias": "一命半血以上增伤",
+        "note": "<b>一命</b>「罪罚裁断」，对生命值高于<b>50%</b>的敌人造成的伤害提高<b>15%</b>"
+      },
+      "diluc.c2.damage-taken-buildup": {
+        "alias": "二命受击叠攻加攻速",
+        "note": "<b>二命</b>「炙热余烬」，受到伤害后攻击力提高<b>10%</b>、普通攻击速度提高<b>5%</b>，持续<b>10</b>秒，至多叠<b>3</b>层（满层<b>30%攻/15%攻速</b>）"
+      },
+      "diluc.c4.searing-onslaught-rhythm": {
+        "alias": "四命节奏释放E增伤",
+        "note": "<b>四命</b>施放逆焰之刃<b>2</b>秒后释放下一段，使下一段<b>二段/三段战技</b>伤害提高<b>40%</b>"
+      },
+      "diluc.c6.searing-onslaught-normal": {
+        "alias": "六命放E强化后两段普攻",
+        "note": "<b>六命</b>「清算黑暗的炎之剑」，施放逆焰之刃后接下来6秒内的<b>2次普通攻击</b>伤害提高<b>30%</b>、攻速提高<b>30%</b>（且不打断普攻连段）"
+      }
     }
   }
 }

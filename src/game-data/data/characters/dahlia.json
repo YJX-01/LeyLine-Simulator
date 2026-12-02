@@ -782,6 +782,76 @@
                   }
                 }
               }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.hp-base",
+                    "inputs": {
+                      "basis": {
+                        "stat": "hp"
+                      },
+                      "rate": {
+                        "parameter": "param3",
+                        "skill": "dahlia.burst"
+                      },
+                      "flat": {
+                        "parameter": "param2",
+                        "skill": "dahlia.burst",
+                        "unit": "hp"
+                      }
+                    }
+                  },
+                  "rate": 2.5
+                }
+              },
+              "condition": {
+                "call": "dahlia.sacred-favor-shield.hydro",
+                "inputs": {
+                  "mode": {
+                    "fact": "incomingShieldElement"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "hp"
+                  },
+                  "rate": {
+                    "parameter": "param3",
+                    "skill": "dahlia.burst"
+                  },
+                  "flat": {
+                    "parameter": "param2",
+                    "skill": "dahlia.burst",
+                    "unit": "hp"
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "dahlia.sacred-favor-shield.hydro",
+                    "inputs": {
+                      "mode": {
+                        "fact": "incomingShieldElement"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
             }
           ]
         }
@@ -1094,12 +1164,79 @@
         "cap": 0.2,
         "revision": "1"
       }
+    },
+    {
+      "id": "dahlia.sacred-favor-shield.hydro",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "physical",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "hydro",
+        "revision": "1"
+      }
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "dahlia.burst.param1",
+      "dahlia.skill.param1"
+    ],
+    "hits": {
+      "dahlia.skill.param1": {
+        "code": "e1",
+        "alias": "雾雨秘迹爆炸",
+        "note": "敌人接触<b>圣浸的礼典</b>唤出的雾雨秘迹时触发爆炸造成的<b>水元素范围伤害</b>"
+      },
+      "dahlia.burst.param1": {
+        "code": "q1",
+        "alias": "纯耀的祷咏",
+        "note": "施放<b>纯耀的祷咏</b>赋予西风之眷与圣眷护盾时，对周围敌人造成的<b>水元素范围伤害</b>"
+      }
+    },
     "buffs": {
+      "dahlia.shield-absorption": {
+        "alias": "圣眷护盾",
+        "note": "施放<b>纯耀的祷咏</b>唤出圣眷护盾，基于塔利雅生命值上限吸收伤害，并对<b>水元素伤害</b>有<b>250%</b>吸收效果"
+      },
+      "dahlia.a1.favonian-favor-speed": {
+        "alias": "西风之眷加攻速",
+        "note": "固有天赋<b>黠巧欢愉的祈颂</b>效果，处于<b>西风之眷</b>中的场上角色基于塔利雅每<b>1000点</b>生命值上限提升<b>0.5%攻击速度</b>，至多提升<b>20%</b>"
+      },
       "dahlia.swift-stride": {
-        "scope": "exploration"
+        "scope": "exploration",
+        "alias": "白天迅行移速",
+        "note": "固有天赋<b>归风相随的巡礼</b>效果，白天（6时至18时）在非秘境、征讨领域或深境螺旋场景中移动速度提高<b>10%</b>，同类效果无法叠加"
+      },
+      "dahlia.directEnergy.c1": {
+        "alias": "一命祝颂回能",
+        "note": "1命<b>无瑕之引</b>效果，塔利雅每获得1层<b>祝颂</b>恢复<b>2.5点</b>元素能量"
+      },
+      "dahlia.c2.sacred-favor-strength": {
+        "alias": "二命护盾强效",
+        "note": "2命<b>眷怜启应</b>效果，消耗<b>祝颂</b>重唤圣眷护盾后，受护盾庇护的角色<b>护盾强效提升25%</b>，持续12秒"
+      },
+      "dahlia.c6.favonian-favor-speed": {
+        "alias": "六命西风加攻速",
+        "note": "6命<b>愿一切欢睦陪伴你</b>效果，处于<b>西风之眷</b>效果影响下的当前场上角色<b>攻击速度提升10%</b>"
       }
     }
   }

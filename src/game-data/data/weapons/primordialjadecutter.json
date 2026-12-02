@@ -285,5 +285,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "primordialjadecutter.hp-to-attack.attack": {
+        "alias": "生命值转攻击力",
+        "note": "基于装备者<b>生命值上限</b>按比例直接提升自身<b>攻击力</b>"
+      },
+      "primordialjadecutter.static-hpPercent": {
+        "alias": "常驻生命上限",
+        "note": "装备此武器常驻提升自身<b>生命值上限</b>"
+      }
+    }
+  }
 }

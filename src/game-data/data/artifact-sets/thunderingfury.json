@@ -101,5 +101,29 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "thunderingfury.static-electroBonus": {
+        "alias": "2件如雷雷伤",
+        "note": "常驻提供<b>15%</b>雷元素伤害加成"
+      },
+      "thunderingfury.transformative": {
+        "alias": "4件如雷剧变增伤",
+        "note": "<b>超载、感电、超导、超绽放</b>反应造成的伤害提升<b>40%</b>"
+      },
+      "thunderingfury.aggravate": {
+        "alias": "4件如雷超激化",
+        "note": "<b>超激化</b>反应带来的伤害提升提高<b>20%</b>"
+      },
+      "thunderingfury.lunar-charged": {
+        "alias": "4件如雷月感电",
+        "note": "<b>月感电</b>反应造成的伤害提升<b>20%</b>"
+      },
+      "thunderingfury.stellar-conduct": {
+        "alias": "4件如雷星超导",
+        "note": "<b>星超导</b>反应造成的伤害提升<b>20%</b>"
+      }
+    }
+  }
 }

@@ -266,5 +266,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "tamayurateinoohanashi.swiftness": {
+        "alias": "战技加攻移速",
+        "note": "施放<b>元素战技</b>后提高<b>攻击力</b>与<b>10%移动速度</b>，持续<b>10秒</b>"
+      }
+    }
+  }
 }

@@ -1169,14 +1169,89 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "neuvillette.normal.param5",
+      "neuvillette.c6.current-1",
+      "neuvillette.burst.param1",
+      "neuvillette.skill.param1"
+    ],
     "hits": {
+      "neuvillette.normal.param4": {
+        "code": "z1",
+        "alias": "未满印重击",
+        "note": "重击蓄力未达圆满时停止蓄力释放的水环造成的<b>水元素范围伤害</b>"
+      },
       "neuvillette.normal.param5": {
-        "alias": "水柱"
+        "code": "z2",
+        "alias": "水柱",
+        "note": "蓄力满印或吸收源水之滴加速完成时释放的<b>重击·衡平推裁</b>持续洪流，基于生命值上限造成<b>水元素范围伤害</b>"
+      },
+      "neuvillette.c6.current-1": {
+        "code": "6命z1",
+        "alias": "满命第一道洪流",
+        "note": "6命<b>忿怒的报偿</b>效果，重击·衡平推裁命中时每2秒额外释放的第一道洪流，按<b>10%生命值上限</b>造成<b>水元素伤害</b>，视为衡平推裁伤害"
+      },
+      "neuvillette.c6.current-2": {
+        "code": "6命z2",
+        "alias": "满命第二道洪流",
+        "note": "6命<b>忿怒的报偿</b>效果，重击·衡平推裁命中时每2秒额外释放的第二道洪流，按<b>10%生命值上限</b>造成<b>水元素伤害</b>，视为衡平推裁伤害"
+      },
+      "neuvillette.skill.param1": {
+        "code": "e1",
+        "alias": "泪水啊，我必偿还",
+        "note": "降下汹涌水瀑基于生命值上限造成的<b>水元素范围伤害</b>，命中后产生3枚源水之滴"
+      },
+      "neuvillette.skill.param2": {
+        "code": "e2",
+        "alias": "芒性灵息之刺",
+        "note": "水瀑降下后每隔一段时间额外降下的<b>芒性</b>穿透攻击，基于攻击力造成<b>水元素伤害</b>"
+      },
+      "neuvillette.burst.param1": {
+        "code": "q1",
+        "alias": "潮水啊，我已归来",
+        "note": "施放<b>潮水啊，我已归来</b>释放骇浪时基于生命值上限造成的<b>水元素范围伤害</b>，并产生6枚源水之滴"
+      },
+      "neuvillette.burst.param2": {
+        "code": "q2",
+        "alias": "爆发二段水瀑",
+        "note": "<b>潮水啊，我已归来</b>短暂间隔后在附近降下的2道后续水瀑，基于生命值上限造成<b>水元素伤害</b>"
       }
     },
     "buffs": {
+      "neuvillette.a0.dragon-glory": {
+        "alias": "遗龙之荣独立乘区",
+        "note": "固有天赋<b>古海孑遗的权柄</b>效果，触发1至3种不同水元素反应分别叠层，使<b>重击·衡平推裁</b>伤害变为原本的<b>110%/125%/160%</b>；1命登场自带1层"
+      },
+      "neuvillette.ascension-four.hydro-bonus": {
+        "alias": "生命转水元素加伤",
+        "note": "固有天赋<b>至高仲裁的纪律</b>效果，当前生命值高于<b>30%</b>的部分每1%使那维莱特获得<b>0.6%</b>水元素伤害加成，至多提升<b>30%</b>"
+      },
       "neuvillette.underwater-sprint-speed": {
-        "scope": "exploration"
+        "scope": "exploration",
+        "alias": "水下冲刺移速提升",
+        "note": "固有天赋<b>汇聚如浪潮一般</b>效果，队伍中自己的角色水下冲刺时移动速度提升<b>15%</b>，同类效果不可叠加"
+      },
+      "neuvillette.c1.equitable-judgment-poise": {
+        "alias": "一命重击霸体抗打断",
+        "note": "1命<b>尊荣的创定</b>效果，进行重击蓄力·诉论心证与重击·衡平推裁时免疫常规打断"
+      },
+      "neuvillette.c2.dragon-glory-crit": {
+        "alias": "二命遗龙叠层爆伤",
+        "note": "2命<b>律法的命诫</b>效果，每层<b>遗龙之荣</b>使重击·衡平推裁<b>暴击伤害提升14%</b>，至多提升<b>42%</b>"
       }
     }
   }

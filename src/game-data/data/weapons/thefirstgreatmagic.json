@@ -515,5 +515,25 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "thefirstgreatmagic.charged.damageBonus": {
+        "alias": "常驻重击增伤",
+        "note": "常驻提升<b>重击</b>造成的伤害"
+      },
+      "thefirstgreatmagic.gimmick-1": {
+        "alias": "1层手法加攻",
+        "note": "队内有<b>1名</b>与装备者同元素角色（含自身）获<b>1层手法</b>，提升<b>攻击力</b>"
+      },
+      "thefirstgreatmagic.gimmick-2": {
+        "alias": "2层手法加攻",
+        "note": "队内有<b>2名</b>与装备者同元素角色（含自身）获<b>2层手法</b>，提升<b>攻击力</b>"
+      },
+      "thefirstgreatmagic.gimmick-3": {
+        "alias": "3层手法加攻",
+        "note": "队内有至少<b>3名</b>与装备者同元素角色（含自身）获<b>3层手法</b>，提升<b>攻击力</b>"
+      }
+    }
+  }
 }

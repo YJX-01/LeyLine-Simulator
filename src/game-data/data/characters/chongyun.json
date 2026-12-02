@@ -1009,5 +1009,89 @@
       },
       "label": "受益人本次施放时位于重华叠霜领域内"
     }
+  },
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "other",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "chongyun.burst.param1",
+      "chongyun.c6.fourth-spirit-blade",
+      "chongyun.skill.param1",
+      "chongyun.a1.rimechaser",
+      "chongyun.c1.ice-unleashed"
+    ],
+    "hits": {
+      "chongyun.burst.param1": {
+        "code": "q1",
+        "alias": "灵刃单柄",
+        "note": "召唤三柄灵刃依次落爆（<b>6命</b>额外再召一柄），单柄造成<b>冰元素</b>爆发范围伤害，每柄均可独立触发融化"
+      },
+      "chongyun.c6.fourth-spirit-blade": {
+        "code": "6命q4",
+        "alias": "6命第4柄灵刃",
+        "note": "<b>6命</b>施放<b>灵刃·云开星落</b>额外召唤的第4柄灵刃，倍率与单柄灵刃相同"
+      },
+      "chongyun.skill.param1": {
+        "code": "e1",
+        "alias": "重华叠霜冰爆",
+        "note": "猛击地面引发冰爆造成<b>冰元素</b>战技伤害，并在10秒内为领域内近战武器角色赋予<b>冰元素附魔</b>"
+      },
+      "chongyun.a1.rimechaser": {
+        "code": "e2",
+        "alias": "追冰剑诀灵刃",
+        "note": "固有天赋2：重华叠霜领域消失时自动落下一柄灵刃，造成战技<b>100%</b>冰伤并降低目标冰抗8秒"
+      },
+      "chongyun.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "重剑第一段挥砍；处于<b>重华叠霜</b>领域内可获得<b>冰元素附魔</b>"
+      },
+      "chongyun.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "重剑第二段挥砍；处于<b>重华叠霜</b>领域内可获得<b>冰元素附魔</b>"
+      },
+      "chongyun.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "重剑第三段挥砍；处于<b>重华叠霜</b>领域内可获得<b>冰元素附魔</b>"
+      },
+      "chongyun.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "重剑第四段末击；<b>1命</b>将在末击挥出三道冰之刃"
+      },
+      "chongyun.c1.ice-unleashed": {
+        "code": "1命冰刃",
+        "alias": "1命单道冰之刃",
+        "note": "<b>1命</b>：普通攻击最后一击向前挥出三道冰之刃，每道造成<b>50%攻击力</b>的<b>冰元素</b>附加伤害（无常规普攻增伤加成）"
+      }
+    },
+    "buffs": {
+      "chongyun.a1.rimechaser-shred": {
+        "alias": "追冰剑诀减冰抗",
+        "note": "固有天赋2：重华叠霜领域结束唤出的灵刃命中敌人后，使其<b>冰元素抗性降低10%</b>，持续8秒"
+      },
+      "chongyun.c6.lower-hp-burst": {
+        "alias": "6命大招增伤",
+        "note": "<b>6命</b>：对当前生命值百分比低于重云的敌人，<b>灵刃·云开星落</b>造成的伤害提升<b>15%</b>"
+      }
+    }
   }
 }

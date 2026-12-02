@@ -100,5 +100,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "shimenawasreminiscence.static-attackPercent": {
+        "alias": "2件追忆加攻",
+        "note": "常驻提供<b>18%</b>攻击力加成"
+      },
+      "shimenawasreminiscence.energy-spent": {
+        "alias": "4件追忆耗能增伤",
+        "note": "施放<b>元素战技</b>时能量不低于<b>15</b>点则消耗15点，随后<b>10秒</b>内普攻/重击/下落伤害提高<b>50%</b>"
+      }
+    }
+  }
 }

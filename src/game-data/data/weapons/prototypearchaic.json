@@ -264,5 +264,14 @@
         "output": "base"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "prototypearchaic.crush": {
+        "code": "粉碎",
+        "alias": "普攻重击范围追加",
+        "note": "普通攻击与重击命中时有<b>50%</b>概率对小范围敌人造成<b>物理范围伤害</b>（每15秒至多1次）"
+      }
+    }
+  }
 }

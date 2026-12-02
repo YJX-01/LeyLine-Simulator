@@ -264,5 +264,14 @@
         "output": "base"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "filletblade.gash": {
+        "code": "决",
+        "alias": "单目标追加斩击",
+        "note": "攻击命中时有<b>50%</b>概率对<b>单个敌人</b>造成追加<b>物理伤害</b>（触发间隔随精炼缩短）"
+      }
+    }
+  }
 }

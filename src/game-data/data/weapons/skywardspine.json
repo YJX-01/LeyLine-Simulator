@@ -317,5 +317,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "skywardspine.vacuum-blade": {
+        "code": "真空刃",
+        "alias": "真空刃",
+        "note": "<b>普攻/重击</b>命中时有<b>50%</b>概率触发的小范围<b>物理</b>伤害，每<b>2秒</b>至多一次"
+      }
+    },
+    "buffs": {
+      "skywardspine.critRate": {
+        "alias": "常驻暴击加成",
+        "note": "装备武器常驻提升<b>暴击率</b>（另常驻提升12%普攻速度）"
+      }
+    }
+  }
 }

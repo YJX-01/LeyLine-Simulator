@@ -1039,9 +1039,71 @@
     }
   },
   "calculator": {
+    "groups": [
+      {
+        "type": "plunge",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "gaming.skill.param1",
+      "gaming.burst.param1",
+      "gaming.normal.param11"
+    ],
+    "hits": {
+      "gaming.skill.param1": {
+        "code": "e落",
+        "alias": "踏云献瑞下落",
+        "note": "施放<b>元素战技</b>「瑞兽登高楼」起跳后衔接的强化下落攻击，造成无法覆盖的<b>火元素下落伤害</b>，是嘉明最核心的输出段"
+      },
+      "gaming.normal.param9": {
+        "code": "x空",
+        "alias": "普通下坠期间",
+        "note": "常规下落攻击下坠过程中碰触敌人造成的<b>物理伤害</b>"
+      },
+      "gaming.normal.param10": {
+        "code": "x低",
+        "alias": "普通低空坠地",
+        "note": "常规低空下落攻击落地冲击伤害"
+      },
+      "gaming.normal.param11": {
+        "code": "x高",
+        "alias": "普通高空坠地",
+        "note": "常规高空下落攻击落地冲击伤害（可配合闲云或满命班尼特附魔）"
+      },
+      "gaming.burst.param1": {
+        "code": "q砸",
+        "alias": "猊兽文仔砸击",
+        "note": "<b>元素爆发</b>「璨焰金猊舞」召唤文仔扑击造成的单次高倍率<b>火元素爆发伤害</b>，可接续刷新战技循环"
+      }
+    },
     "buffs": {
+      "gaming.a4-healing": {
+        "alias": "低血受治疗加成",
+        "note": "突破天赋「祥烟瑞气」，嘉明生命值低于<b>50%</b>时，受治疗加成提升<b>20%</b>"
+      },
+      "gaming.a4-plunge": {
+        "alias": "半血以上踏云献瑞增伤",
+        "note": "突破天赋「祥烟瑞气」，生命值≥<b>50%</b>时，<b>下落攻击·踏云献瑞</b>造成的伤害提升<b>20%</b>"
+      },
       "gaming.swift-stride": {
         "scope": "exploration"
+      },
+      "gaming.c2.healing-overflow": {
+        "alias": "二命溢出治疗加攻",
+        "note": "<b>二命</b>「步踏梅花」，嘉明受到过量治疗时攻击力提升<b>20%</b>，持续<b>5</b>秒"
+      },
+      "gaming.directEnergy.c4": {
+        "alias": "四命E下落回能",
+        "note": "<b>四命</b><b>下落攻击·踏云献瑞</b>命中敌人时为嘉明恢复<b>2</b>点元素能量，每0.2秒至多触发1次"
+      },
+      "gaming.c6.charmed-cloudstrider-crit": {
+        "alias": "六命踏云献瑞双暴提升",
+        "note": "<b>六命</b>「百兽俱驯」，<b>下落攻击·踏云献瑞</b>暴击率提升<b>20%</b>、暴击伤害提升<b>40%</b>，并扩大攻击范围"
       }
     }
   }

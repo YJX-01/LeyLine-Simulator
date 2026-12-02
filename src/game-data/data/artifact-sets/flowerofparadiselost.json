@@ -155,5 +155,29 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "flowerofparadiselost.static-elementalMastery": {
+        "alias": "2件乐园精通",
+        "note": "常驻提高<b>80</b>点元素精通"
+      },
+      "flowerofparadiselost.bloom": {
+        "alias": "4件乐园绽放基础",
+        "note": "装备者触发的<b>绽放、超绽放、烈绽放</b>反应伤害提升<b>40%</b>"
+      },
+      "flowerofparadiselost.lunar-bloom": {
+        "alias": "4件乐园月绽放",
+        "note": "装备者造成的<b>月绽放</b>反应伤害提升<b>10%</b>"
+      },
+      "flowerofparadiselost.bloom-stacks": {
+        "alias": "4件乐园绽放叠层",
+        "note": "触发绽放系反应（含月绽放）后（1秒CD，持续10秒，后台可触发），每层提升绽放系加成<b>25%</b>（<b>+10%</b>），上限<b>4层</b>"
+      },
+      "flowerofparadiselost.lunar-stacks": {
+        "alias": "4件乐园月绽放叠层",
+        "note": "触发绽放系反应（含月绽放）后（1秒CD，持续10秒，后台可触发），每层提升月绽放加成<b>25%</b>（<b>+2.5%</b>），上限<b>4层</b>"
+      }
+    }
+  }
 }

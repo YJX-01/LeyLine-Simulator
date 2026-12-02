@@ -1492,5 +1492,77 @@
         "equals": "stellar-swirl"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "qiqi.burst.param3",
+      "qiqi.burst.param7",
+      "qiqi.skill.param8",
+      "qiqi.skill.param5",
+      "qiqi.skill.param9"
+    ],
+    "hits": {
+      "qiqi.skill.param8": {
+        "code": "e1",
+        "alias": "寒病鬼差召唤",
+        "note": "施放<b>仙法·寒病鬼差</b>对周围敌人造成的初始<b>冰元素</b>战技伤害"
+      },
+      "qiqi.skill.param5": {
+        "code": "e2",
+        "alias": "鬼差持续旋转",
+        "note": "寒病鬼差在15秒内跟随角色行动，周期性对路径敌人造成的<b>冰元素</b>战技伤害"
+      },
+      "qiqi.skill.param9": {
+        "code": "e3",
+        "alias": "鬼差协同攻击",
+        "note": "<b>辉映</b>强化后的寒病鬼差协同攻击冰伤（每2.2秒冷却）"
+      },
+      "qiqi.burst.param3": {
+        "code": "q1",
+        "alias": "仙法·救苦度厄",
+        "note": "释放仙力为附近敌人施加15秒<b>度厄真符</b>，并造成高倍率<b>冰元素</b>爆发伤害"
+      },
+      "qiqi.burst.param7": {
+        "code": "q星超导",
+        "alias": "度厄真符·星超导",
+        "note": "<b>辉映·星超导</b>触发的度厄真符额外<b>星超导</b>爆发伤害（属于星超导反应伤害族）"
+      }
+    },
+    "buffs": {
+      "qiqi.a4.stellar-conduct-superconduct": {
+        "alias": "辉映鬼差超导增伤",
+        "note": "<b>辉映·星超导</b>：寒病鬼差存在期间，全队触发<b>超导</b>反应造成的伤害提升<b>50%</b>"
+      },
+      "qiqi.a4.stellar-conduct-stellar": {
+        "alias": "辉映鬼差星超导增伤",
+        "note": "<b>辉映·星超导</b>：寒病鬼差存在期间，全队造成的<b>星超导</b>伤害提升<b>50%</b>"
+      },
+      "qiqi.a4.stellar-swirl-cryo-swirl": {
+        "alias": "辉映鬼差冰扩散增伤",
+        "note": "<b>辉映·星扩散</b>：寒病鬼差存在期间，全队触发<b>冰元素扩散</b>反应伤害提升<b>50%</b>"
+      },
+      "qiqi.a4.stellar-swirl-stellar": {
+        "alias": "辉映鬼差星扩散增伤",
+        "note": "<b>辉映·星扩散</b>：寒病鬼差存在期间，全队造成的<b>星扩散</b>伤害提升<b>50%</b>"
+      },
+      "qiqi.c2.cryo-strikes": {
+        "alias": "2命普攻重击增伤",
+        "note": "<b>2命</b>：对处于<b>冰元素</b>影响下的敌人，七七普通攻击与重击造成的伤害提升<b>15%</b>"
+      },
+      "qiqi.c6.dongxuan-stellar-flat": {
+        "alias": "6命洞玄星反应加伤",
+        "note": "<b>6命</b>（辉映）：洞玄层数生效期间，其他前台角色<b>星超导/星扩散</b>基础伤害固定提升<b>600%七七攻击力</b>"
+      }
+    }
+  }
 }

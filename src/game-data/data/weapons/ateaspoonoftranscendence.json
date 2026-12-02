@@ -336,5 +336,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "ateaspoonoftranscendence.attackPercent": {
+        "alias": "常驻攻击力",
+        "note": "装备此武器常驻提升自身<b>攻击力</b>"
+      },
+      "ateaspoonoftranscendence.stellar-conduct": {
+        "alias": "超越星超导增伤",
+        "note": "<b>重击</b>命中敌人后获得「超越」，持续<b>5秒</b>（每0.2秒至多1层，上限<b>3层</b>），提升<b>星超导</b>反应伤害"
+      },
+      "ateaspoonoftranscendence.stellar-swirl": {
+        "alias": "超越星扩散增伤",
+        "note": "<b>重击</b>命中敌人后获得「超越」，持续<b>5秒</b>（每0.2秒至多1层，上限<b>3层</b>），提升<b>星扩散</b>反应伤害"
+      }
+    }
+  }
 }

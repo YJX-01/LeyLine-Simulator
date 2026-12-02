@@ -461,5 +461,29 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "astralvulturescrimsonplumage.reaction-attack": {
+        "alias": "扩散加攻",
+        "note": "触发<b>扩散</b>或<b>星扩散</b>反应后的<b>12秒</b>内提升<b>攻击力</b>"
+      },
+      "astralvulturescrimsonplumage.charged1": {
+        "alias": "1异色重击增伤",
+        "note": "队内存在<b>1名</b>与装备者元素类型不同的队友时，提升<b>重击</b>造成的伤害"
+      },
+      "astralvulturescrimsonplumage.charged2": {
+        "alias": "2异色重击增伤",
+        "note": "队内存在至少<b>2名</b>与装备者元素类型不同的队友时，大幅提升<b>重击</b>造成的伤害"
+      },
+      "astralvulturescrimsonplumage.burst1": {
+        "alias": "1异色爆发增伤",
+        "note": "队内存在<b>1名</b>与装备者元素类型不同的队友时，提升<b>元素爆发</b>造成的伤害"
+      },
+      "astralvulturescrimsonplumage.burst2": {
+        "alias": "2异色爆发增伤",
+        "note": "队内存在至少<b>2名</b>与装备者元素类型不同的队友时，大幅提升<b>元素爆发</b>造成的伤害"
+      }
+    }
+  }
 }

@@ -1627,5 +1627,153 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "yumemizukimizuki.skill.enhanced-stellar-swirl",
+      "yumemizukimizuki.skill.enhanced-continuous",
+      "yumemizukimizuki.skill.param1",
+      "yumemizukimizuki.c1.night-stellar-swirl",
+      "yumemizukimizuki.c1.night-anemo",
+      "yumemizukimizuki.burst.param2",
+      "yumemizukimizuki.burst.param1"
+    ],
+    "hits": {
+      "yumemizukimizuki.skill.param4": {
+        "code": "e1",
+        "alias": "秋沙起手风伤",
+        "note": "<b>元素战技</b>进入梦浮状态瞬间的风元素范围伤害"
+      },
+      "yumemizukimizuki.skill.param1": {
+        "code": "e2",
+        "alias": "梦浮持续攻击",
+        "note": "<b>元素战技</b>梦浮飘浮期间周期性对周围敌人造成的常规风元素范围伤害"
+      },
+      "yumemizukimizuki.skill.enhanced-continuous": {
+        "code": "e3",
+        "alias": "廓然强化持续",
+        "note": "<b>元素战技</b>处于「廓然梦生」强化状态时更高倍率的梦浮风元素持续攻击伤害"
+      },
+      "yumemizukimizuki.skill.enhanced-stellar-swirl": {
+        "code": "e4",
+        "alias": "廓然额外星扩散",
+        "note": "<b>元素战技</b>辉映星扩散下「廓然梦生」强化持续攻击附带的额外<b>星扩散</b>反应基础伤害"
+      },
+      "yumemizukimizuki.c1.night-anemo": {
+        "code": "1命e1",
+        "alias": "1命二十三夜风伤",
+        "note": "<b>1命</b>触发「二十三夜待」效果时在梦浮风伤基础上额外造成的风元素伤害"
+      },
+      "yumemizukimizuki.c1.night-stellar-swirl": {
+        "code": "1命e2",
+        "alias": "1命二十三夜星扩散",
+        "note": "<b>1命</b>处于二十三夜待状态下的敌人因风伤触发星扩散时，额外触发的<b>星扩散</b>伤害"
+      },
+      "yumemizukimizuki.burst.param1": {
+        "code": "q1",
+        "alias": "秘汤爆发伤害",
+        "note": "<b>元素爆发</b>施放「安乐秘汤疗法」聚怪并造成风元素范围伤害"
+      },
+      "yumemizukimizuki.burst.param2": {
+        "code": "q2",
+        "alias": "点心冲击波",
+        "note": "<b>元素爆发</b>梦见风名物点心在持有者血量>70%（<b>4命</b>不限血量）或到期时爆裂造成的风元素范围伤害"
+      },
+      "yumemizukimizuki.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段风元素法器攻击"
+      },
+      "yumemizukimizuki.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段风元素法器攻击"
+      },
+      "yumemizukimizuki.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>普通攻击</b>第三段风元素法器攻击"
+      },
+      "yumemizukimizuki.normal.param4": {
+        "code": "z1",
+        "alias": "重击",
+        "note": "<b>普通攻击</b>消耗体力释放的风元素法器范围伤害"
+      },
+      "yumemizukimizuki.normal.param6": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>空中下落路径造成的风元素伤害"
+      },
+      "yumemizukimizuki.normal.param7": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空落地造成的风元素范围伤害"
+      },
+      "yumemizukimizuki.normal.param8": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空落地造成的风元素范围伤害"
+      }
+    },
+    "buffs": {
+      "yumemizukimizuki.dreamdrifter-reactions": {
+        "alias": "梦浮扩散与星扩散增伤",
+        "note": "<b>元素战技</b>梦浮状态下依梦见月瑞希每<b>100点</b>元素精通按战技参数提升全队<b>扩散</b>与<b>星扩散</b>反应伤害"
+      },
+      "yumemizukimizuki.enhanced-mastery": {
+        "alias": "廓然梦生精通+10%",
+        "note": "<b>元素战技</b>激活「廓然梦生」强化效果时，梦见月瑞希自身元素精通提升<b>10%</b>"
+      },
+      "yumemizukimizuki.dream-element-hit": {
+        "alias": "突破2队友击中加精通",
+        "note": "<b>突破天赋2</b>梦浮状态下其他队友的火/水/冰/雷攻击命中敌人时，梦见月瑞希元素精通提升<b>100</b>点，持续<b>4秒</b>"
+      },
+      "yumemizukimizuki.c1-stellar-night": {
+        "alias": "1命二十三夜星扩散增伤",
+        "note": "<b>1命</b>对「二十三夜待」目标风伤触发星扩散时移除印记，此次<b>星扩散</b>反应基础伤害提高瑞希元素精通的<b>550%</b>"
+      },
+      "yumemizukimizuki.c1-swirl-night": {
+        "alias": "1命二十三夜扩散增伤",
+        "note": "<b>1命</b>对「二十三夜待」目标风伤触发扩散时移除印记，此次<b>扩散</b>反应基础伤害提高瑞希元素精通的<b>1100%</b>"
+      },
+      "yumemizukimizuki.c2-element-bonuses": {
+        "alias": "2命精通转队友四色增伤",
+        "note": "<b>2命</b>梦浮期间瑞希每点元素精通为附近其他队友提供<b>0.04%</b>火/水/冰/雷元素伤害加成（1000精+40%）"
+      },
+      "yumemizukimizuki.directEnergy.c4": {
+        "alias": "4命点心回能",
+        "note": "<b>4命</b>拾取梦见风名物点心时为瑞希恢复<b>5</b>点元素能量，单次大招至多触发<b>4次</b>（共20点）"
+      },
+      "yumemizukimizuki.c6-stellar-critical": {
+        "alias": "6命星扩散双暴加成",
+        "note": "<b>6命</b>梦浮状态下全队触发的<b>星扩散</b>反应伤害暴击率提升<b>10%</b>、暴击伤害提升<b>20%</b>"
+      },
+      "yumemizukimizuki.c6-swirl-critical": {
+        "alias": "6命扩散固定双暴",
+        "note": "<b>6命</b>梦浮状态下全队触发的<b>扩散</b>反应伤害可以暴击，暴击率固定为<b>30%</b>、暴击伤害固定为<b>100%</b>"
+      }
+    }
+  }
 }

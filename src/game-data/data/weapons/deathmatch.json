@@ -301,5 +301,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "deathmatch.multiple": {
+        "alias": "多敌加攻防",
+        "note": "身边至少有<b>2个</b>敌人时，同时提升<b>攻击力</b>与<b>防御力</b>"
+      },
+      "deathmatch.single": {
+        "alias": "单敌高额加攻",
+        "note": "身边的敌人少于<b>2个</b>时，大幅提升<b>攻击力</b>"
+      }
+    }
+  }
 }

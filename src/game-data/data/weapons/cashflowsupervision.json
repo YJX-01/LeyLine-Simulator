@@ -412,5 +412,25 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "cashflowsupervision.attackPercent": {
+        "alias": "常驻加攻",
+        "note": "装备武器常驻提升<b>攻击力</b>"
+      },
+      "cashflowsupervision.normal-damage": {
+        "alias": "生命变动普攻增伤",
+        "note": "当前生命值提升或降低时提升<b>普通攻击</b>伤害，持续<b>4秒</b>，至多<b>3层</b>，每0.3秒至多触发一次"
+      },
+      "cashflowsupervision.charged-damage": {
+        "alias": "生命变动重击增伤",
+        "note": "当前生命值提升或降低时提升<b>重击</b>伤害，持续<b>4秒</b>，至多<b>3层</b>，每0.3秒至多触发一次"
+      },
+      "cashflowsupervision.stellar-conduct": {
+        "alias": "生命变动星超导增伤",
+        "note": "当前生命值提升或降低时提升<b>星超导</b>反应伤害，持续<b>4秒</b>，至多<b>3层</b>，每0.3秒至多触发一次"
+      }
+    }
+  }
 }

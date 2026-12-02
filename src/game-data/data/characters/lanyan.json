@@ -1103,5 +1103,127 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "lanyan.skill.param1",
+      "lanyan.a0.absorbed-ring",
+      "lanyan.burst.param1"
+    ],
+    "hits": {
+      "lanyan.skill.param1": {
+        "code": "e1",
+        "alias": "翦月环",
+        "note": "<b>元素战技</b>投掷翦月环往返造成的风元素伤害（<b>1命</b>发生元素转化时多抛1枚），享<b>突破2</b>的<b>309%精通</b>基础加伤"
+      },
+      "lanyan.a0.absorbed-ring": {
+        "code": "e2",
+        "alias": "翦月环附加元素",
+        "note": "<b>突破天赋1</b>战技突进触发元素转化后，翦月环额外附加原本<b>50%</b>基础倍率的对应元素战技伤害"
+      },
+      "lanyan.burst.param1": {
+        "code": "q1",
+        "alias": "鹍弦踏月出",
+        "note": "<b>元素爆发</b>牵引周围敌人并连续造成<b>3段</b>风元素范围伤害（单段数值），享<b>突破2</b>的<b>774%精通</b>基础加伤"
+      },
+      "lanyan.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段风元素法器攻击"
+      },
+      "lanyan.normal.param2": {
+        "code": "a2-1",
+        "alias": "普攻二段（第1击）",
+        "note": "<b>普通攻击</b>第二段第一击风元素法器攻击"
+      },
+      "lanyan.normal.param3": {
+        "code": "a2-2",
+        "alias": "普攻二段（第2击）",
+        "note": "<b>普通攻击</b>第二段第二击风元素法器攻击"
+      },
+      "lanyan.normal.param4": {
+        "code": "a3-1",
+        "alias": "普攻三段（第1击）",
+        "note": "<b>普通攻击</b>第三段第一击风元素法器攻击"
+      },
+      "lanyan.normal.param5": {
+        "code": "a3-2",
+        "alias": "普攻三段（第2击）",
+        "note": "<b>普通攻击</b>第三段第二击风元素法器攻击"
+      },
+      "lanyan.normal.param6": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>普通攻击</b>第四段风元素法器攻击"
+      },
+      "lanyan.normal.param7": {
+        "code": "z1",
+        "alias": "重击（单环）",
+        "note": "<b>普通攻击</b>消耗体力向前抛环造成的风元素重击伤害（单段，实战命中3次）"
+      },
+      "lanyan.normal.param9": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>空中下落路径造成的风元素伤害"
+      },
+      "lanyan.normal.param10": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>低空落地造成的风元素范围伤害"
+      },
+      "lanyan.normal.param11": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>高空落地造成的风元素范围伤害"
+      }
+    },
+    "buffs": {
+      "lanyan.shield-absorption": {
+        "alias": "凤缕护盾吸收量",
+        "note": "<b>元素战技</b>基于蓝砚攻击力百分比与固定值生成凤缕护盾；经<b>突破1</b>转化后对对应元素具备<b>250%</b>吸收效率"
+      },
+      "lanyan.a0.absorbed-ring-factor": {
+        "alias": "突破1附伤倍率50%",
+        "note": "<b>突破天赋1</b>护盾触发元素转化后，翦月环附加对应元素伤害的基础倍率为原本的<b>50%</b>"
+      },
+      "lanyan.a1.skill-mastery": {
+        "alias": "突破2战技精通加伤",
+        "note": "<b>突破天赋2</b>使元素战技「翦月环伤害」基础伤害提高蓝砚元素精通的<b>309%</b>"
+      },
+      "lanyan.a1.burst-mastery": {
+        "alias": "突破2爆发精通加伤",
+        "note": "<b>突破天赋2</b>使元素爆发「鹍弦踏月出」基础伤害提高蓝砚元素精通的<b>774%</b>"
+      },
+      "lanyan.c2.swallow-wisp-repair": {
+        "alias": "2命普攻修盾",
+        "note": "<b>2命</b>凤缕护盾存在期间，场上角色普攻造成伤害每<b>2秒</b>至多1次恢复初始吸收量的<b>40%</b>（不超上限）"
+      },
+      "lanyan.c4-cast": {
+        "alias": "4命爆发全队精通+60",
+        "note": "<b>4命</b>施放元素爆发后<b>12秒</b>内，队伍中附近所有角色元素精通提升<b>60</b>点"
+      }
+    }
+  }
 }

@@ -1590,5 +1590,146 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": false
+      },
+      {
+        "type": "other",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "razor.burst.param1",
+      "razor.burst.wolf.1",
+      "razor.normal.param1",
+      "razor.skill.param1",
+      "razor.skill.param2",
+      "razor.c6.lupus-fulgur"
+    ],
+    "hits": {
+      "razor.burst.param1": {
+        "code": "q1",
+        "alias": "雷牙爆发",
+        "note": "施放<b>元素爆发</b>唤醒雷狼对周围造成的初始<b>雷元素伤害</b>，并清除雷之印转化为元素能量"
+      },
+      "razor.burst.wolf.1": {
+        "code": "q2",
+        "alias": "狼魂1段",
+        "note": "雷狼存在期间随普通攻击第一段协同造成的<b>雷元素伤害</b>（按普攻一段×狼魂倍率结算，视为<b>元素爆发伤害</b>）"
+      },
+      "razor.burst.wolf.2": {
+        "code": "q3",
+        "alias": "狼魂2段",
+        "note": "雷狼存在期间随普通攻击第二段协同造成的<b>雷元素伤害</b>（按普攻二段×狼魂倍率结算，视为<b>元素爆发伤害</b>）"
+      },
+      "razor.burst.wolf.3": {
+        "code": "q4",
+        "alias": "狼魂3段",
+        "note": "雷狼存在期间随普通攻击第三段协同造成的<b>雷元素伤害</b>（按普攻三段×狼魂倍率结算，视为<b>元素爆发伤害</b>）"
+      },
+      "razor.burst.wolf.4": {
+        "code": "q5",
+        "alias": "狼魂4段",
+        "note": "雷狼存在期间随普通攻击第四段协同造成的<b>雷元素伤害</b>（按普攻四段×狼魂倍率结算，视为<b>元素爆发伤害</b>）"
+      },
+      "razor.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "大剑第一段普通攻击<b>物理伤害</b>（命中可在狼魂期间同步触发狼魂1段）"
+      },
+      "razor.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "大剑第二段普通攻击<b>物理伤害</b>"
+      },
+      "razor.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "大剑第三段普通攻击<b>物理伤害</b>"
+      },
+      "razor.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "大剑第四段普通攻击<b>物理伤害</b>"
+      },
+      "razor.skill.param1": {
+        "code": "e1",
+        "alias": "捉爪点按",
+        "note": "点按<b>元素战技</b>向前挥动雷狼之爪造成<b>雷元素伤害</b>，命中积攒1枚雷之印（至多3枚）"
+      },
+      "razor.skill.param2": {
+        "code": "e2",
+        "alias": "雷爆长按",
+        "note": "长按<b>元素战技</b>引发小范围雷爆造成高额<b>雷元素伤害</b>，并清除雷之印转化为元素能量"
+      },
+      "razor.c6.lupus-fulgur": {
+        "code": "追加1",
+        "alias": "6命天狼落雷",
+        "note": "解锁<b>6命</b>后每10秒大剑降下落雷造成<b>100%攻击力</b><b>雷元素伤害</b>，非狼魂期间命中还会积攒1个雷之印"
+      }
+    },
+    "buffs": {
+      "razor.t1.electro-sigil-recharge": {
+        "alias": "雷之印充能",
+        "note": "点按战技命中或6命落雷积攒雷之印（至多<b>3枚</b>），每枚按<b>元素战技</b>等级倍率提高雷泽元素充能效率"
+      },
+      "razor.directEnergy.t1": {
+        "alias": "长按清印回能",
+        "note": "长按<b>利爪与苍雷</b>清除已有雷之印，每个被清除的雷之印为雷泽恢复<b>5</b>点元素能量（至多<b>15</b>点）"
+      },
+      "razor.t2.wolf-within-benefits": {
+        "alias": "雷狼攻速与雷抗",
+        "note": "<b>雷牙</b>雷狼存在且雷泽在场时，按<b>元素爆发</b>等级倍率提升普通攻击速度与自身<b>雷元素抗性</b>"
+      },
+      "razor.directEnergy.t2": {
+        "alias": "爆发清印回能",
+        "note": "施放<b>元素爆发</b>「雷牙」清除已有雷之印，每个被清除的雷之印为雷泽恢复<b>5</b>点元素能量（至多<b>15</b>点）"
+      },
+      "razor.directEnergy.burstExit": {
+        "alias": "雷牙退场返能",
+        "note": "雷狼在持续结束前随雷泽退场解除时，依据剩余持续时间返还至多<b>10</b>点元素能量"
+      },
+      "razor.a1.claw-and-thunder-cooldown": {
+        "alias": "觉醒减战技冷却",
+        "note": "突破1「觉醒」常驻使<b>利爪与苍雷</b>的冷却时间缩短<b>18%</b>"
+      },
+      "razor.skillReset": {
+        "alias": "觉醒爆发重置战技",
+        "note": "突破1「觉醒」使施放<b>元素爆发</b>「雷牙」时直接重置<b>利爪与苍雷</b>的冷却时间"
+      },
+      "razor.a1.hunger-recharge": {
+        "alias": "饥饿低能充能",
+        "note": "突破4「饥饿」在雷泽元素能量处于<b>50%</b>以下时，使元素充能效率提高<b>30%</b>"
+      },
+      "razor.stamina-sprint": {
+        "scope": "exploration",
+        "alias": "奔狼冲刺省力",
+        "note": "固有天赋使队伍中角色冲刺消耗的体力降低<b>20%</b>（不可与同类效果叠加）"
+      },
+      "razor.c1.wolf-instinct": {
+        "alias": "1命拾球增伤",
+        "note": "解锁<b>1命</b>获取元素晶球或微粒后的<b>8秒</b>内，雷泽造成的全伤害提高<b>10%</b>"
+      },
+      "razor.c2.suppression": {
+        "alias": "2命压制暴击",
+        "note": "解锁<b>2命</b>攻击生命值低于<b>30%</b>的敌人时，雷泽的暴击率提高<b>10%</b>"
+      },
+      "razor.c4.bite-defence": {
+        "alias": "4命点按减防",
+        "note": "解锁<b>4命</b>点按<b>利爪与苍雷</b>命中敌人时，使其防御力降低<b>15%</b>，持续<b>7秒</b>"
+      }
+    }
+  }
 }

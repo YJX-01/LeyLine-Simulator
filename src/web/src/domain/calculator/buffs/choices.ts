@@ -475,7 +475,7 @@ export function calculatorBuffChoices(
       scene: scene?.name,
       hasStacks: Boolean(controls.stacks),
     });
-    const formulaHint = !card?.note ? effectPart.autoScale?.formulaHint : undefined;
+    const formulaHint = effectPart.autoScale?.formulaHint;
     const autoNote = formulaHint && !autoNoteBase.includes(formulaHint)
       ? (autoNoteBase ? `${autoNoteBase}，${formulaHint}` : formulaHint)
       : autoNoteBase;

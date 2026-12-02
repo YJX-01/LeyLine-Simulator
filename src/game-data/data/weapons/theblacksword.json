@@ -250,5 +250,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "theblacksword.normal-charged.damageBonus": {
+        "alias": "普攻重击增伤",
+        "note": "常驻提升装备者<b>普通攻击与重击</b>造成的伤害"
+      }
+    }
+  }
 }

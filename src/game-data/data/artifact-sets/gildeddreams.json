@@ -136,5 +136,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "gildeddreams.static-elementalMastery": {
+        "alias": "2件饰金精通",
+        "note": "常驻提高<b>80</b>点元素精通"
+      },
+      "gildeddreams.gilded": {
+        "alias": "4件饰金同异色强化",
+        "note": "触发反应后<b>8秒</b>（后台可触发，8秒CD）：每名同元素队友加<b>14%</b>攻击，每名异元素队友加<b>50</b>精通，各计上限<b>3人</b>"
+      }
+    }
+  }
 }

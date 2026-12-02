@@ -1226,5 +1226,61 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "baizhu.skill.param1",
+      "baizhu.burst.param7",
+      "baizhu.c2.gossamer-sprite"
+    ],
+    "hits": {
+      "baizhu.skill.param1": {
+        "code": "e1",
+        "alias": "游丝徵灵",
+        "note": "<b>太素诊要</b>驱役游丝徵灵至多攻击3次造成的<b>草元素伤害</b>，返回时为全队恢复生命值"
+      },
+      "baizhu.c2.gossamer-sprite": {
+        "code": "2命e1",
+        "alias": "二命协同游丝",
+        "note": "2命<b>动静精明</b>效果，场上角色命中敌人时后台释放游丝徵灵·切，按<b>250%攻击力</b>造成<b>草元素伤害</b>（视为元素战技伤害），每5秒至多一次"
+      },
+      "baizhu.burst.param7": {
+        "code": "q1",
+        "alias": "灵气脉",
+        "note": "<b>愈气全形论</b>无郤气护盾刷新或受击破碎时发射灵气脉造成的<b>草元素伤害</b>，同时治疗场上角色并触发<b>在地为化</b>反应增益"
+      }
+    },
+    "buffs": {
+      "baizhu.shield-absorption": {
+        "alias": "无郤气护盾吸收量",
+        "note": "<b>愈气全形论</b>每2.5秒产生的无郤气护盾吸收量，基于白术生命值上限，且对<b>草元素伤害</b>有<b>250%</b>的吸收效果"
+      },
+      "baizhu.a0.five-fortunes": {
+        "alias": "五运终天状态加成",
+        "note": "固有天赋<b>五运终天</b>效果，场上角色生命值低于<b>50%</b>时白术治疗加成提升<b>20%</b>，不低于<b>50%</b>时获得<b>25%草元素伤害加成</b>"
+      },
+      "baizhu.a1.wood-favor": {
+        "alias": "生命上限转反应增伤",
+        "note": "固有天赋<b>在地为化</b>效果，受无郤气护盾治疗的角色每<b>1000点</b>生命值上限使燃烧与绽放类反应增伤<b>2%</b>（上限<b>100%</b>）、激化增伤<b>0.8%</b>（上限<b>40%</b>）、月绽放增伤<b>0.7%</b>（上限<b>35%</b>），50000生命值时吃满"
+      },
+      "baizhu.c4-cast": {
+        "alias": "四命大招全队精通",
+        "note": "4命<b>法古观冥</b>效果，施放<b>愈气全形论</b>后的15秒内，队伍中附近的所有角色元素精通提升<b>80点</b>"
+      },
+      "baizhu.c6.spiritvein-hp": {
+        "alias": "满命灵气脉生命加伤",
+        "note": "6命<b>真邪合离</b>效果，<b>愈气全形论</b>的灵气脉基础伤害提高，提升值相当于白术生命值上限的<b>8%</b>"
+      }
+    }
+  }
 }

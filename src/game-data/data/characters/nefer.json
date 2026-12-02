@@ -1724,5 +1724,148 @@
         "cap": 0.5
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "nefer.skill.phantasm-shadow-1",
+      "nefer.skill.phantasm-shadow-2",
+      "nefer.skill.phantasm-shadow-3",
+      "nefer.skill.c6-phantasm-second",
+      "nefer.skill.c6-phantasm-finish",
+      "nefer.skill.param5",
+      "nefer.skill.param7",
+      "nefer.burst.param1",
+      "nefer.burst.param3",
+      "nefer.skill.param1"
+    ],
+    "hits": {
+      "nefer.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>游虵吐信</b>第一段踢击造成的<b>草元素伤害</b>"
+      },
+      "nefer.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>游虵吐信</b>第二段踢击造成的<b>草元素伤害</b>"
+      },
+      "nefer.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>游虵吐信</b>第三段踢击造成的<b>草元素伤害</b>"
+      },
+      "nefer.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>游虵吐信</b>第四段踢击造成的<b>草元素伤害</b>"
+      },
+      "nefer.normal.param5": {
+        "code": "z1",
+        "alias": "常规重击",
+        "note": "退出蛇行状态时消耗体力释放的常规重击<b>草元素伤害</b>，在<b>月兆·满辉</b>下可吸收诳言之核"
+      },
+      "nefer.skill.param1": {
+        "code": "e1",
+        "alias": "战技突进",
+        "note": "<b>弈术·千夜一舞</b>突进造成<b>草元素范围伤害</b>（按攻击力与元素精通双倍率），进入<b>影舞</b>状态并将草露重击替换为<b>幻戏</b>"
+      },
+      "nefer.skill.param5": {
+        "code": "幻戏a1",
+        "alias": "幻戏自身一段",
+        "note": "处于<b>影舞</b>且持有至少1枚草露时释放<b>幻戏</b>的自身第一段<b>草元素伤害</b>，视为重击并受<b>伪秘之帷</b>独立倍率加成"
+      },
+      "nefer.skill.param7": {
+        "code": "幻戏a2",
+        "alias": "幻戏自身二段",
+        "note": "<b>幻戏</b>自身第二段<b>草元素伤害</b>（双倍率并受<b>伪秘之帷</b>独立倍率加成）；6命时转为按85%精通计算的<b>月绽放</b>伤害"
+      },
+      "nefer.skill.phantasm-shadow-1": {
+        "code": "影1",
+        "alias": "幻戏虚影1段",
+        "note": "<b>幻戏</b>召唤虚影攻击的第1段，按元素精通造成视为<b>月绽放反应</b>的<b>草元素伤害</b>，受<b>伪秘之帷</b>倍率与1命基础加伤放大"
+      },
+      "nefer.skill.phantasm-shadow-2": {
+        "code": "影2",
+        "alias": "幻戏虚影2段",
+        "note": "<b>幻戏</b>召唤虚影攻击的第2段，按元素精通造成视为<b>月绽放反应</b>的<b>草元素伤害</b>，受<b>伪秘之帷</b>倍率与1命基础加伤放大"
+      },
+      "nefer.skill.phantasm-shadow-3": {
+        "code": "影3",
+        "alias": "幻戏虚影3段",
+        "note": "<b>幻戏</b>召唤虚影攻击的高倍率第3段，按元素精通造成视为<b>月绽放反应</b>的<b>草元素伤害</b>，为主力输出段"
+      },
+      "nefer.skill.c6-phantasm-second": {
+        "code": "6命幻戏2",
+        "alias": "六命幻戏二段月绽放",
+        "note": "6命<b>决胜于逆转之时</b>效果，替换幻戏自身二段，按<b>85%元素精通</b>（再乘<b>伪秘之帷</b>倍率）造成视为<b>月绽放</b>的<b>草元素范围伤害</b>"
+      },
+      "nefer.skill.c6-phantasm-finish": {
+        "code": "6命终段",
+        "alias": "六命幻戏终段月绽放",
+        "note": "6命<b>决胜于逆转之时</b>效果，幻戏结束时额外触发，按<b>120%元素精通</b>（再乘<b>伪秘之帷</b>倍率）造成视为<b>月绽放</b>的<b>草元素范围伤害</b>"
+      },
+      "nefer.burst.param1": {
+        "code": "q1",
+        "alias": "大招一段",
+        "note": "<b>圣约·真眸幻戏</b>第一段<b>草元素范围伤害</b>（按攻击力与元素精通双倍率），消耗全部<b>伪秘之帷</b>按层增伤"
+      },
+      "nefer.burst.param3": {
+        "code": "q2",
+        "alias": "大招二段",
+        "note": "<b>圣约·真眸幻戏</b>第二段<b>草元素范围伤害</b>（按攻击力与元素精通双倍率），享受消耗<b>伪秘之帷</b>提供的层数增伤"
+      }
+    },
+    "buffs": {
+      "nefer.spent-veil": {
+        "alias": "消耗伪秘之帷增伤大招",
+        "note": "<b>圣约·真眸幻戏</b>施放时消耗全部<b>伪秘之帷</b>（至多5层），依据消耗层数大幅提升本次元素爆发造成的伤害"
+      },
+      "nefer.phantasm-veil": {
+        "alias": "伪秘之帷幻戏独立倍率",
+        "note": "固有天赋<b>月下的豪赌</b>效果，吸收诳言之核叠层（常态上限<b>3层</b>、2命上限<b>5层</b>），每层使<b>幻戏</b>自身、虚影与6命段基础伤害倍率提高<b>8%</b>（至多提高<b>40%</b>，即原本的<b>140%</b>）"
+      },
+      "nefer.veil-mastery": {
+        "alias": "伪秘之帷满3层加精通",
+        "note": "固有天赋<b>月下的豪赌</b>效果，<b>伪秘之帷</b>叠加至<b>3层</b>或3层刷新时，奈芙尔元素精通提升<b>100点</b>，持续8秒"
+      },
+      "nefer.reaction-blessing": {
+        "alias": "月兆祝赐月绽放基础伤",
+        "note": "固有天赋<b>月兆祝赐·廊下暮影</b>效果，队伍绽放转为<b>月绽放</b>且月兆+1，每点元素精通提升月绽放基础伤害<b>0.0175%</b>，至多提升<b>14%</b>（800精通吃满）"
+      },
+      "nefer.c1-phantasm-lunar": {
+        "alias": "一命幻戏月绽放基础加伤",
+        "note": "1命<b>谋篇乃成败之始</b>效果，<b>幻戏</b>虚影与6命段造成的<b>月绽放</b>伤害提升相当于奈芙尔<b>60%元素精通</b>的基础伤害，且同步享受<b>伪秘之帷</b>倍率放大"
+      },
+      "nefer.c2-veil-mastery": {
+        "alias": "二命满5层额外加精通",
+        "note": "2命<b>明察为筹算之先</b>效果，施放战技即获2层并使<b>伪秘之帷</b>上限提升至<b>5层</b>；叠至<b>5层</b>时元素精通额外再提升<b>100点</b>（共<b>200点</b>），持续8秒"
+      },
+      "nefer.c4-shadow-shred": {
+        "alias": "四命影舞减草抗",
+        "note": "4命<b>眩惑入谜局之网</b>效果，处于<b>影舞</b>状态下使附近敌人<b>草元素抗性</b>降低<b>20%</b>（离开后4.5秒移除），并使草露获取速度提升<b>25%</b>"
+      },
+      "nefer.c6-lunar-elevation": {
+        "alias": "满命月绽放自身擢升",
+        "note": "6命<b>决胜于逆转之时</b><b>月兆·满辉</b>效果，奈芙尔自己造成的<b>月绽放</b>反应伤害获得<b>15%擢升</b>独立加成"
+      }
+    }
+  }
 }

@@ -291,5 +291,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "redhornstonethresher.defensePercent": {
+        "alias": "常驻防御力",
+        "note": "装备此武器常驻提升自身<b>防御力</b>"
+      },
+      "redhornstonethresher.normal-charged-base": {
+        "alias": "防御转普攻重击基础伤",
+        "note": "基于装备者<b>防御力</b>按比例提高<b>普通攻击与重击</b>基础伤害"
+      }
+    }
+  }
 }

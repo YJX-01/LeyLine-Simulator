@@ -1037,5 +1037,125 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": true
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "kaveh.skill.param1",
+      "kaveh.burst.param1",
+      "kaveh.c6.pairidaezas-light",
+      "kaveh.normal.param1",
+      "kaveh.normal.param4",
+      "kaveh.normal.param5"
+    ],
+    "hits": {
+      "kaveh.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "驱动梅赫拉克第一段挥砍；<b>繁绘隅穹</b>持续期间转为无法覆盖的<b>草元素伤害</b>"
+      },
+      "kaveh.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "驱动梅赫拉克第二段挥砍；<b>繁绘隅穹</b>持续期间转为无法覆盖的<b>草元素伤害</b>"
+      },
+      "kaveh.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "驱动梅赫拉克第三段挥砍；<b>繁绘隅穹</b>持续期间转为无法覆盖的<b>草元素伤害</b>"
+      },
+      "kaveh.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "驱动梅赫拉克第四段收尾挥砍；<b>繁绘隅穹</b>持续期间转为无法覆盖的<b>草元素伤害</b>"
+      },
+      "kaveh.normal.param5": {
+        "code": "z1",
+        "alias": "重击循环",
+        "note": "持续消耗体力旋转斩击的单段伤害；<b>繁绘隅穹</b>期间转为无法覆盖的<b>草元素伤害</b>"
+      },
+      "kaveh.normal.param6": {
+        "code": "z2",
+        "alias": "重击终结",
+        "note": "重击结束时进行的强力挥砍；<b>繁绘隅穹</b>期间转为无法覆盖的<b>草元素伤害</b>"
+      },
+      "kaveh.normal.param9": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "从空中下坠路径伤害；<b>繁绘隅穹</b>期间转为无法覆盖的<b>草元素伤害</b>"
+      },
+      "kaveh.normal.param10": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "低空坠地冲击范围伤害；<b>繁绘隅穹</b>期间转为无法覆盖的<b>草元素伤害</b>"
+      },
+      "kaveh.normal.param11": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "高空坠地冲击范围伤害；<b>繁绘隅穹</b>期间转为无法覆盖的<b>草元素伤害</b>"
+      },
+      "kaveh.skill.param1": {
+        "code": "e1",
+        "alias": "画则巧施",
+        "note": "进行圆状测绘扫描造成的<b>草元素范围伤害</b>，并立即引爆范围内所有草原核"
+      },
+      "kaveh.burst.param1": {
+        "code": "q1",
+        "alias": "繁绘隅穹",
+        "note": "展开测绘立方体造成的<b>草元素范围伤害</b>，引爆范围内草原核并开启12秒草附魔与草原核增伤"
+      },
+      "kaveh.c6.pairidaezas-light": {
+        "code": "6命协同",
+        "alias": "满命天园之光",
+        "note": "6命<b>天园的理想</b>效果，<b>繁绘隅穹</b>期间普攻、重击或下落命中时释放，按<b>61.8%攻击力</b>造成<b>草元素范围伤害</b>并引爆草原核，每3秒至多一次"
+      }
+    },
+    "buffs": {
+      "kaveh.painting-bonus": {
+        "alias": "繁绘隅穹草原核增伤",
+        "note": "<b>繁绘隅穹</b>持续期间，队伍中自己的角色触发绽放或月绽放反应产生的草原核迸发时造成的伤害提升"
+      },
+      "kaveh.a1.dream-mastery": {
+        "alias": "普攻重击叠精通",
+        "note": "固有天赋<b>工艺家的奇想</b>效果，<b>繁绘隅穹</b>期间普攻、重击或下落命中每层提升<b>25点</b>元素精通，至多叠加<b>4层</b>（<b>100点</b>）"
+      },
+      "kaveh.c1-cast": {
+        "alias": "一命草抗与受治疗",
+        "note": "1命<b>高门的谒礼</b>效果，施放<b>画则巧施</b>后的3秒内，卡维的<b>草元素抗性</b>提升<b>50%</b>，受治疗加成提升<b>25%</b>"
+      },
+      "kaveh.c2.painted-dome-speed": {
+        "alias": "二命大招加攻速",
+        "note": "2命<b>御驿的径迹</b>效果，<b>繁绘隅穹</b>持续期间，卡维普通攻击的攻击速度提升<b>15%</b>"
+      },
+      "kaveh.c4.bloom-bonuses": {
+        "alias": "四命草原核增伤",
+        "note": "4命<b>百柱的酣宴</b>效果，卡维触发绽放或月绽放反应产生的草原核在迸发时造成的伤害提升<b>60%</b>"
+      }
+    }
+  }
 }

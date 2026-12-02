@@ -682,5 +682,61 @@
       "unlockAscension": 0
     }
   ],
-  "constellations": []
+  "constellations": [],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "manekin.normal.param6",
+      "manekin.normal.param5",
+      "manekin.normal.param4",
+      "manekin.normal.param3"
+    ],
+    "hits": {
+      "manekin.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>外域剑术</b>普通攻击第一段剑击（物理伤害）"
+      },
+      "manekin.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>外域剑术</b>普通攻击第二段剑击（物理伤害）"
+      },
+      "manekin.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>外域剑术</b>普通攻击第三段二连斩物理伤害"
+      },
+      "manekin.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>外域剑术</b>普通攻击第四段剑击（物理伤害）"
+      },
+      "manekin.normal.param5": {
+        "code": "z1",
+        "alias": "重击一段",
+        "note": "<b>重击</b>二连斩物理伤害的第一击"
+      },
+      "manekin.normal.param6": {
+        "code": "z2",
+        "alias": "重击二段",
+        "note": "<b>重击</b>二连斩物理伤害的第二击"
+      }
+    },
+    "buffs": {
+      "manekin.reserve-energy": {
+        "alias": "后台低能回能",
+        "note": "固有天赋二<b>交战持备</b>，奇偶处于后台且元素能量低于<b>30%</b>时每秒恢复<b>2</b>点元素能量"
+      }
+    }
+  }
 }

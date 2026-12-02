@@ -304,5 +304,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "staffofhoma.hp-to-attack.attack": {
+        "alias": "护摩生命转攻",
+        "note": "基于装备者<b>生命值上限</b>获得攻击力加成；生命值低于<b>50%</b>时进一步提高转化比例"
+      },
+      "staffofhoma.static-hpPercent": {
+        "alias": "常驻生命提升",
+        "note": "装备武器常驻提升<b>生命值上限</b>"
+      }
+    }
+  }
 }

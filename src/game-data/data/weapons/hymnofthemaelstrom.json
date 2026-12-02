@@ -577,5 +577,29 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "hymnofthemaelstrom.healing": {
+        "alias": "常驻治疗加成",
+        "note": "装备武器常驻提升<b>治疗加成</b>"
+      },
+      "hymnofthemaelstrom.mead-hp": {
+        "alias": "蜜酿加生命",
+        "note": "进行治疗时获得<b>告真的蜜酿</b>提升生命值上限，持续<b>10秒</b>，至多<b>3层</b>，后台亦可触发"
+      },
+      "hymnofthemaelstrom.mead-hp-reaction": {
+        "alias": "蜜酿冻结/星扩散生命",
+        "note": "队伍附近角色触发<b>冻结</b>或<b>星扩散</b>反应后<b>5秒</b>内，<b>告真的蜜酿</b>的生命值加成额外提高<b>75%</b>，后台亦可触发"
+      },
+      "hymnofthemaelstrom.mead-attack-single": {
+        "alias": "蜜酿场上加攻",
+        "note": "持有<b>告真的蜜酿</b>时，基于装备者超出<b>40000点</b>的生命值上限（每1000点计入，最多计入20000点），按层数提升队伍中自己的<b>当前场上角色</b>攻击力，持续<b>10秒</b>，至多<b>3层</b>"
+      },
+      "hymnofthemaelstrom.mead-attack-single-reaction": {
+        "alias": "蜜酿反应额外加攻",
+        "note": "队伍附近角色触发<b>冻结</b>或<b>星扩散</b>反应后<b>5秒</b>内，<b>告真的蜜酿</b>的场上攻击力加成额外提高<b>75%</b>，后台亦可触发"
+      }
+    }
+  }
 }

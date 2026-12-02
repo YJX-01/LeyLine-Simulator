@@ -320,5 +320,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "aquilafavonia.falcon": {
+        "code": "鹰魂",
+        "alias": "西风鹰之魂",
+        "note": "装备者<b>受到伤害</b>时唤醒西风鹰之魂，回复生命并对周围敌人造成<b>物理范围伤害</b>（每15秒至多1次）"
+      }
+    },
+    "buffs": {
+      "aquilafavonia.attackPercent": {
+        "alias": "常驻攻击力",
+        "note": "装备此武器常驻提升自身<b>攻击力</b>"
+      }
+    }
+  }
 }

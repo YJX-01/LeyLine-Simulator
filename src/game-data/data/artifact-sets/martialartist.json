@@ -75,5 +75,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "martialartist.damageBonus": {
+        "alias": "2件武人普攻重击",
+        "note": "常驻提供<b>15%</b>普通攻击与重击伤害加成"
+      },
+      "martialartist.after-cast": {
+        "alias": "4件武人战技增伤",
+        "note": "施放<b>元素战技</b>后<b>8秒</b>内，<b>普通攻击</b>与<b>重击</b>造成的伤害提升<b>25%</b>"
+      }
+    }
+  }
 }

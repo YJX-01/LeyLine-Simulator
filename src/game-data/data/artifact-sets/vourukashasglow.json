@@ -88,5 +88,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "vourukashasglow.static-hpPercent": {
+        "alias": "2件花海生命",
+        "note": "常驻提供<b>20%</b>生命值加成"
+      },
+      "vourukashasglow.base": {
+        "alias": "4件花海战技爆发",
+        "note": "常驻使<b>元素战技</b>与<b>元素爆发</b>造成的伤害提升<b>10%</b>"
+      },
+      "vourukashasglow.after-damage": {
+        "alias": "4件花海受击叠层",
+        "note": "受到伤害后5秒内（后台可触发），每层使战技与爆发额外增伤<b>8%</b>，至多叠加<b>5层</b>（<b>40%</b>）"
+      }
+    }
+  }
 }

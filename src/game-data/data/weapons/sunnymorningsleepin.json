@@ -347,5 +347,21 @@
         "at": "source-event"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "sunnymorningsleepin.swirl": {
+        "alias": "扩散加精通",
+        "note": "触发<b>扩散</b>或<b>星扩散</b>反应后<b>6秒</b>内提升<b>元素精通</b>"
+      },
+      "sunnymorningsleepin.skill": {
+        "alias": "战技命中加精通",
+        "note": "<b>元素战技</b>命中敌人后<b>9秒</b>内提升<b>元素精通</b>"
+      },
+      "sunnymorningsleepin.burst": {
+        "alias": "爆发命中加精通",
+        "note": "<b>元素爆发</b>命中敌人后<b>30秒</b>内提升<b>元素精通</b>"
+      }
+    }
+  }
 }

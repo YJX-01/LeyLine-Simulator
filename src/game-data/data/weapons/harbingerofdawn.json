@@ -265,5 +265,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "harbingerofdawn.static-critRate": {
+        "alias": "高生命暴击率",
+        "note": "装备者生命值严格高于<b>90%</b>时，常驻提升<b>暴击率</b>"
+      }
+    }
+  }
 }

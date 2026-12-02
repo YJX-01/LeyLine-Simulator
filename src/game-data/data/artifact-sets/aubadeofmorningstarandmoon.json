@@ -95,5 +95,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "aubadeofmorningstarandmoon.static-elementalMastery": {
+        "alias": "2件晨星精通",
+        "note": "常驻提高<b>80</b>点元素精通"
+      },
+      "aubadeofmorningstarandmoon.lunar-base": {
+        "alias": "4件晨星后台月曜",
+        "note": "装备者处于<b>后台</b>（或登场未满3秒）时，造成的<b>月曜反应</b>伤害提升<b>20%</b>"
+      },
+      "aubadeofmorningstarandmoon.lunar-full": {
+        "alias": "4件晨星满辉月曜",
+        "note": "满足后台条件且队伍月兆为<b>满辉</b>时，<b>月曜反应</b>伤害进一步提升<b>40%</b>（总计<b>60%</b>）"
+      }
+    }
+  }
 }

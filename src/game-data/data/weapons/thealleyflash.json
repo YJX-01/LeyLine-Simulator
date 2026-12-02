@@ -256,5 +256,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "thealleyflash.undamaged": {
+        "alias": "未受伤害增伤",
+        "note": "装备者造成的伤害提升；若<b>受到伤害</b>，该效果会失效<b>5秒</b>"
+      }
+    }
+  }
 }

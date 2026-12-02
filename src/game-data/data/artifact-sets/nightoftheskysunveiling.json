@@ -117,5 +117,25 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "nightoftheskysunveiling.static-elementalMastery": {
+        "alias": "2件穹境精通",
+        "note": "常驻提高<b>80</b>点元素精通"
+      },
+      "nightoftheskysunveiling.moonlight-first": {
+        "alias": "4件穹境初辉暴击",
+        "note": "附近队友触发月曜反应且装备者在场时获4秒「月辉明光蓄念」，月兆为<b>初辉</b>时暴击率提高<b>15%</b>"
+      },
+      "nightoftheskysunveiling.moonlight-full": {
+        "alias": "4件穹境满辉暴击",
+        "note": "拥有「月辉明光蓄念」且月兆为<b>满辉</b>时，暴击率进一步提高<b>15%</b>（总计<b>30%</b>）"
+      },
+      "nightoftheskysunveiling.moonlight-lunar": {
+        "alias": "4件穹境月曜增伤",
+        "note": "「月辉明光蓄念」生效期间，使全队<b>月曜反应</b>伤害提高<b>10%</b>（不同月辉明光各计10%，不叠加）"
+      }
+    }
+  }
 }

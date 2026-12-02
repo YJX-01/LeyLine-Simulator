@@ -70,5 +70,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "deepwoodmemories.static-dendroBonus": {
+        "alias": "2件草套草伤",
+        "note": "常驻提供<b>15%</b>草元素伤害加成"
+      },
+      "deepwoodmemories.resistance": {
+        "alias": "4件草套减草抗",
+        "note": "<b>元素战技</b>或<b>元素爆发</b>命中敌人后（后台可触发），降低目标<b>30%</b>草元素抗性，持续<b>8秒</b>"
+      }
+    }
+  }
 }

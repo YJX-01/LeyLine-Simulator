@@ -1199,7 +1199,7 @@
               "target": "enemy",
               "hitIds": [
                 "nilou.skill.param4",
-                "nilou.skill.param6"
+                "nilou.skill.param5"
               ]
             }
           },
@@ -1390,5 +1390,100 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "nilou.skill.param4",
+      "nilou.skill.param5",
+      "nilou.burst.param1",
+      "nilou.burst.param2"
+    ],
+    "hits": {
+      "nilou.skill.param1": {
+        "code": "e1",
+        "alias": "七域舞步起舞",
+        "note": "展开<b>七域舞步</b>进入翩转状态时对身边敌人造成的初始<b>水元素伤害</b>，基于生命值上限"
+      },
+      "nilou.skill.param6": {
+        "code": "e2",
+        "alias": "剑舞步一段",
+        "note": "翩转状态下点按普通攻击挥出第一段<b>剑舞步</b>的<b>水元素伤害</b>，视为元素战技伤害"
+      },
+      "nilou.skill.param2": {
+        "code": "e3",
+        "alias": "旋舞步一段",
+        "note": "翩转状态下点按元素战技挥出第一段<b>旋舞步</b>的<b>水元素伤害</b>，视为元素战技伤害"
+      },
+      "nilou.skill.param7": {
+        "code": "e4",
+        "alias": "剑舞步二段",
+        "note": "翩转状态下普通攻击第二段<b>剑舞步</b>的<b>水元素伤害</b>，视为元素战技伤害"
+      },
+      "nilou.skill.param3": {
+        "code": "e5",
+        "alias": "旋舞步二段",
+        "note": "翩转状态下元素战技第二段<b>旋舞步</b>的<b>水元素伤害</b>，视为元素战技伤害"
+      },
+      "nilou.skill.param4": {
+        "code": "e6",
+        "alias": "剑舞步·水月",
+        "note": "以普通攻击完成第三段<b>剑舞步</b>释放的穿透剑气，基于生命值上限造成<b>水元素伤害</b>并进入祷月状态，视为元素战技伤害"
+      },
+      "nilou.skill.param5": {
+        "code": "e7",
+        "alias": "旋舞步·涤空水轮",
+        "note": "以元素战技完成第三段<b>旋舞步</b>施展的水轮，基于生命值上限造成<b>水元素范围伤害</b>并生成跟随挂水的净天水环，视为元素战技伤害"
+      },
+      "nilou.burst.param1": {
+        "code": "q1",
+        "alias": "遥水莲华初段",
+        "note": "施放<b>浮莲舞步·远梦聆泉</b>展开遥水莲华基于生命值上限造成的首段<b>水元素范围伤害</b>"
+      },
+      "nilou.burst.param2": {
+        "code": "q2",
+        "alias": "永世流沔二段",
+        "note": "命中施加<b>永世流沔</b>后短暂间隔引爆造成的二段<b>水元素伤害</b>，基于生命值上限"
+      }
+    },
+    "buffs": {
+      "nilou.a0.golden-chalice-mastery": {
+        "alias": "金杯丰馈全队精通",
+        "note": "固有天赋<b>折旋落英之庭</b>效果，仅水草配队完成三段舞步后，处于<b>金杯的丰馈</b>中的角色受草元素攻击使全队<b>元素精通提升100点</b>，持续10秒"
+      },
+      "nilou.a1.bountiful-core": {
+        "alias": "丰穰之核生命增伤",
+        "note": "固有天赋<b>翩舞永世之梦</b>效果，仅水草配队处于金杯的丰馈时，妮露生命值上限超出<b>30000点</b>的部分每1000点使丰穰之核伤害提升<b>9%</b>，至多提升<b>400%</b>"
+      },
+      "nilou.c1.luminous-illusion": {
+        "alias": "一命水月增伤",
+        "note": "1命<b>却月的轻舞</b>效果，<b>剑舞步·水月</b>造成的伤害提升<b>65%</b>，且净天水环持续时间延长6秒"
+      },
+      "nilou.c2.starry-shred": {
+        "alias": "二命减水草抗",
+        "note": "2命<b>星天的花雨</b>效果，金杯的丰馈角色造成水元素伤害或绽放/月绽放伤害后，分别降低目标<b>35%水元素抗性</b>与<b>35%草元素抗性</b>，持续10秒"
+      },
+      "nilou.c4.fricative-pulse": {
+        "alias": "四命大招增伤",
+        "note": "4命<b>挽漪的节音</b>效果，翩转第三段舞步命中敌人后使<b>浮莲舞步·远梦聆泉</b>伤害提升<b>50%</b>，持续8秒"
+      },
+      "nilou.directEnergy.c4": {
+        "alias": "四命三段舞步回能",
+        "note": "4命效果，<b>七域舞步</b>翩转状态下的第三段舞步命中敌人时为妮露恢复<b>15点</b>元素能量"
+      },
+      "nilou.c6.frostbreak": {
+        "alias": "六命生命转双暴",
+        "note": "6命<b>断霜的弦歌</b>效果，妮露每<b>1000点</b>生命值上限提升<b>0.6%暴击率</b>与<b>1.2%暴击伤害</b>，至多提升<b>30%暴击率</b>与<b>60%暴击伤害</b>"
+      }
+    }
+  }
 }

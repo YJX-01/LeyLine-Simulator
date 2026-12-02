@@ -1329,14 +1329,77 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "kinich.skill.param2",
+      "kinich.c6.scalespiker-bounce",
+      "kinich.skill.param1",
+      "kinich.burst.param1",
+      "kinich.burst.param2"
+    ],
     "hits": {
+      "kinich.skill.param1": {
+        "code": "e1",
+        "alias": "环绕射击",
+        "note": "夜魂加持状态下以钩索链接敌人进行的普攻环绕射击，造成具有夜魂性质的<b>草元素伤害</b>（视为元素战技伤害）并产生3点夜魂值"
+      },
       "kinich.skill.param2": {
-        "alias": "贯鳞炮"
+        "code": "e2",
+        "alias": "贯鳞炮",
+        "note": "消耗全部20点夜魂值施放的<b>迴猎贯鳞炮</b>，造成具有夜魂性质的高倍率<b>草元素伤害</b>，为核心爆发段"
+      },
+      "kinich.c6.scalespiker-bounce": {
+        "code": "6命e1",
+        "alias": "满命贯鳞炮弹跳",
+        "note": "6命<b>瑞兽之形</b>效果，迴猎贯鳞炮命中后在敌人间弹跳一次，按<b>700%攻击力</b>造成<b>草元素伤害</b>并可继承<b>焰灵的契约</b>与<b>星虎之掌</b>增益"
+      },
+      "kinich.burst.param1": {
+        "code": "q1",
+        "alias": "圣龙爆发",
+        "note": "施放<b>向伟大圣龙致意</b>解放圣龙阿乔造成的具有夜魂性质的<b>草元素范围伤害</b>，可延长夜魂加持1.7秒"
+      },
+      "kinich.burst.param2": {
+        "code": "q2",
+        "alias": "圣龙龙息",
+        "note": "圣龙阿乔存在期间周期性释放龙息造成的具有夜魂性质的<b>草元素范围伤害</b>"
       }
     },
     "buffs": {
+      "kinich.a1.hunter-experience": {
+        "alias": "猎人心得加贯鳞炮基础伤",
+        "note": "固有天赋<b>焰灵的契约</b>效果，队友触发夜魂迸发叠层（至多<b>2层</b>），施放贯鳞炮时每层基于基尼奇<b>320%攻击力</b>提高本次伤害"
+      },
       "kinich.special-gathering-speed": {
         "scope": "exploration"
+      },
+      "kinich.c1.cannon-crit": {
+        "alias": "一命贯鳞炮加暴伤",
+        "note": "1命<b>七鹦之喙</b>效果，<b>迴猎贯鳞炮</b>（及满命弹跳）的暴击伤害提升<b>100%</b>"
+      },
+      "kinich.c1.swing-landing-speed": {
+        "alias": "一命摆荡落地移速",
+        "note": "1命<b>七鹦之喙</b>效果，通过战技进行空中摆荡落地后移动速度提升<b>30%</b>，持续6秒"
+      },
+      "kinich.c2.skill-shred": {
+        "alias": "二命战技减草抗",
+        "note": "2命<b>星虎之掌</b>效果，基尼奇的元素战技命中敌人时使其<b>草元素抗性</b>降低<b>30%</b>，持续6秒"
+      },
+      "kinich.c2.first-cannon": {
+        "alias": "二命首炮增伤",
+        "note": "2命<b>星虎之掌</b>效果，每次进入夜魂加持状态后的首次<b>迴猎贯鳞炮</b>影响范围扩大且伤害提升<b>100%</b>"
+      },
+      "kinich.c4.dragon-damage": {
+        "alias": "四命大招增伤",
+        "note": "4命<b>蜂鸟之羽</b>效果，<b>向伟大圣龙致意</b>造成的伤害提升<b>70%</b>"
       }
     }
   }

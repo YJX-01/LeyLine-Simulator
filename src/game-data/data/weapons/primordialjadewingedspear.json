@@ -324,5 +324,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "primordialjadewingedspear.eagle-attack": {
+        "alias": "命中叠层加攻",
+        "note": "命中敌人提升<b>攻击力</b>，持续<b>6秒</b>，至多叠加<b>7层</b>，每<b>0.3秒</b>至多触发一次"
+      },
+      "primordialjadewingedspear.eagle-damage": {
+        "alias": "满层全伤加成",
+        "note": "达到满层<b>7层</b>状态时，装备者造成的伤害进一步提升"
+      }
+    }
+  }
 }

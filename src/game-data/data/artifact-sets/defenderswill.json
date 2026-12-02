@@ -225,5 +225,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "defenderswill.static-defensePercent": {
+        "alias": "2件守护防御",
+        "note": "常驻提供<b>30%</b>防御力加成"
+      }
+    }
+  }
 }

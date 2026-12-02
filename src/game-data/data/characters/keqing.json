@@ -384,6 +384,10 @@
         {
           "id": "keqing.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -394,6 +398,10 @@
         {
           "id": "keqing.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -404,6 +412,10 @@
         {
           "id": "keqing.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -414,6 +426,10 @@
         {
           "id": "keqing.normal.param4",
           "name": "四段伤害（第1击）",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -424,6 +440,10 @@
         {
           "id": "keqing.normal.param5",
           "name": "四段伤害（第2击）",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -434,6 +454,10 @@
         {
           "id": "keqing.normal.param6",
           "name": "五段伤害",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -445,6 +469,10 @@
           "id": "keqing.normal.param7",
           "name": "重击伤害（第1击）",
           "category": "charged",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -456,6 +484,10 @@
           "id": "keqing.normal.param8",
           "name": "重击伤害（第2击）",
           "category": "charged",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -467,6 +499,10 @@
           "id": "keqing.normal.param10",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -478,6 +514,10 @@
           "id": "keqing.normal.param11",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -489,6 +529,10 @@
           "id": "keqing.normal.param12",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "keqing.electroInfusion",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -1044,6 +1088,13 @@
     }
   ],
   "facts": {
+    "keqing.electroInfusion": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "抵天雷罚雷元素附魔持续中"
+    },
     "keqing.stilettoRecast": {
       "scope": "query",
       "type": {
@@ -1078,6 +1129,155 @@
         "kind": "boolean"
       },
       "label": "最近八秒施放过元素爆发"
+    }
+  },
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": false
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "keqing.normal.param7",
+      "keqing.normal.param8",
+      "keqing.skill.param3",
+      "keqing.burst.param3",
+      "keqing.burst.param2",
+      "keqing.burst.param1",
+      "keqing.skill.param2",
+      "keqing.skill.param1"
+    ],
+    "hits": {
+      "keqing.normal.param7": {
+        "code": "z1",
+        "alias": "重击第1击",
+        "note": "刻晴快速二连重击的第一击；开启突破1「抵天雷罚」<b>雷元素附魔</b>后转为<b>雷元素伤害</b>"
+      },
+      "keqing.normal.param8": {
+        "code": "z2",
+        "alias": "重击第2击",
+        "note": "刻晴快速二连重击的第二击；开启突破1「抵天雷罚」<b>雷元素附魔</b>后转为<b>雷元素伤害</b>"
+      },
+      "keqing.skill.param1": {
+        "code": "e1",
+        "alias": "雷楔投掷",
+        "note": "初次施放<b>元素战技</b>投出雷楔造成的<b>雷元素伤害</b>，并在落点留下雷楔标记"
+      },
+      "keqing.skill.param2": {
+        "code": "e2",
+        "alias": "瞬移斩击",
+        "note": "再次施放<b>星斗归位</b>瞬移至雷楔处进行的范围<b>雷元素斩击</b>，同时触发5秒<b>雷元素附魔</b>"
+      },
+      "keqing.skill.param3": {
+        "code": "e3",
+        "alias": "雷暴连斩",
+        "note": "场上存在雷楔时直接施放<b>重击</b>引爆标记产生的<b>2段</b>范围<b>雷元素伤害</b>"
+      },
+      "keqing.burst.param1": {
+        "code": "q1",
+        "alias": "天街巡游起手",
+        "note": "施放<b>元素爆发</b>爆发雷电起手的范围<b>雷元素伤害</b>，并附带突破4<b>+15%</b>暴击率与充能效果"
+      },
+      "keqing.burst.param2": {
+        "code": "q2",
+        "alias": "巡游连斩(×8)",
+        "note": "<b>天街巡游</b>剑影高速斩击的<b>8段</b>连续范围<b>雷元素伤害</b>"
+      },
+      "keqing.burst.param3": {
+        "code": "q3",
+        "alias": "巡游尾刀",
+        "note": "<b>天街巡游</b>收剑的强力最后一击<b>雷元素范围伤害</b>"
+      },
+      "keqing.c1.thundering-might-departure": {
+        "code": "追加1",
+        "alias": "1命消失处",
+        "note": "解锁<b>1命</b>二段E瞬移时在刻晴原消失位置造成的<b>50%攻击力</b><b>雷元素范围伤害</b>"
+      },
+      "keqing.c1.thundering-might-arrival": {
+        "code": "追加2",
+        "alias": "1命出现处",
+        "note": "解锁<b>1命</b>二段E瞬移时在刻晴出现位置造成的<b>50%攻击力</b><b>雷元素范围伤害</b>"
+      },
+      "keqing.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "第一段剑击（常态为物理伤害，开启「抵天雷罚」附魔后转为<b>雷元素伤害</b>）"
+      },
+      "keqing.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "第二段剑击（常态为物理伤害，开启「抵天雷罚」附魔后转为<b>雷元素伤害</b>）"
+      },
+      "keqing.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "第三段剑击（常态为物理伤害，开启「抵天雷罚」附魔后转为<b>雷元素伤害</b>）"
+      },
+      "keqing.normal.param4": {
+        "code": "a4-1",
+        "alias": "普攻四段1击",
+        "note": "第四段剑击第一击（开启「抵天雷罚」附魔后转为<b>雷元素伤害</b>）"
+      },
+      "keqing.normal.param5": {
+        "code": "a4-2",
+        "alias": "普攻四段2击",
+        "note": "第四段剑击第二击（开启「抵天雷罚」附魔后转为<b>雷元素伤害</b>）"
+      },
+      "keqing.normal.param6": {
+        "code": "a5",
+        "alias": "普攻五段",
+        "note": "第五段突刺收尾剑击（开启「抵天雷罚」附魔后转为<b>雷元素伤害</b>）"
+      },
+      "keqing.normal.param10": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "从空中下坠冲击地面的路径伤害（开启「抵天雷罚」附魔后转为<b>雷元素伤害</b>）"
+      },
+      "keqing.normal.param11": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "低空下落攻击落地造成的范围冲击伤害（开启「抵天雷罚」附魔后转为<b>雷元素伤害</b>）"
+      },
+      "keqing.normal.param12": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "高空下落攻击落地造成的范围冲击伤害（开启「抵天雷罚」附魔后转为<b>雷元素伤害</b>）"
+      }
+    },
+    "buffs": {
+      "keqing.aristocratic-dignity": {
+        "alias": "玉衡之贵双15%",
+        "note": "施放<b>元素爆发</b>「天街巡游」时，刻晴的暴击率提升<b>15%</b>，元素充能效率提升<b>15%</b>，持续<b>8秒</b>"
+      },
+      "keqing.c4.attunement-atk": {
+        "alias": "4命反应加攻",
+        "note": "解锁<b>4命</b>后刻晴触发雷元素相关反应后的<b>10秒</b>内，攻击力提升<b>25%</b>"
+      },
+      "keqing.c6.tenacious-star": {
+        "alias": "6命独立雷伤",
+        "note": "解锁<b>6命</b>后普攻、重击、战技、爆发各自独立提供<b>6%</b>雷伤加成，持续<b>8秒</b>，四项全齐共<b>+24%</b>雷伤"
+      }
     }
   }
 }

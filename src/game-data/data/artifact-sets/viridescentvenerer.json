@@ -232,5 +232,37 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "viridescentvenerer.static-anemoBonus": {
+        "alias": "2件风套风伤",
+        "note": "常驻提供<b>15%</b>风元素伤害加成"
+      },
+      "viridescentvenerer.swirl": {
+        "alias": "4件风套扩散增伤",
+        "note": "装备者触发的<b>扩散</b>反应造成的伤害提升<b>60%</b>"
+      },
+      "viridescentvenerer.stellar-swirl": {
+        "alias": "4件风套星扩散增伤",
+        "note": "装备者触发的<b>星扩散</b>反应造成的伤害提升<b>20%</b>"
+      },
+      "viridescentvenerer.shred-pyro": {
+        "alias": "4件风套减火抗",
+        "note": "在场触发<b>火扩散</b>后，降低敌人<b>40%</b>火元素抗性，持续<b>10秒</b>，同元素不叠加"
+      },
+      "viridescentvenerer.shred-electro": {
+        "alias": "4件风套减雷抗",
+        "note": "在场触发<b>雷扩散</b>后，降低敌人<b>40%</b>雷元素抗性，持续<b>10秒</b>，同元素不叠加"
+      },
+      "viridescentvenerer.shred-hydro": {
+        "alias": "4件风套减水抗",
+        "note": "在场触发<b>水扩散</b>后，降低敌人<b>40%</b>水元素抗性，持续<b>10秒</b>，同元素不叠加"
+      },
+      "viridescentvenerer.shred-cryo": {
+        "alias": "4件风套减冰抗",
+        "note": "在场触发<b>冰扩散</b>或<b>星扩散</b>后，降低敌人<b>40%</b>冰元素抗性，持续<b>10秒</b>，同元素不叠加"
+      }
+    }
+  }
 }

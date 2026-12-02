@@ -1340,5 +1340,140 @@
         "maxInput": 10
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "aloy.burst.param1",
+      "aloy.normal.ice-1",
+      "aloy.normal.ice-5",
+      "aloy.skill.param1",
+      "aloy.skill.param2",
+      "aloy.normal.param7"
+    ],
+    "hits": {
+      "aloy.normal.param1": {
+        "code": "a1-1",
+        "alias": "普攻一段（第1击）",
+        "note": "未触发<b>冰驰</b>时普通攻击第一段第1击，造成物理伤害"
+      },
+      "aloy.normal.param2": {
+        "code": "a1-2",
+        "alias": "普攻一段（第2击）",
+        "note": "未触发<b>冰驰</b>时普通攻击第一段第2击，造成物理伤害"
+      },
+      "aloy.normal.param3": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "未触发<b>冰驰</b>时普通攻击第二段，造成物理伤害"
+      },
+      "aloy.normal.param4": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "未触发<b>冰驰</b>时普通攻击第三段，造成物理伤害"
+      },
+      "aloy.normal.param5": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "未触发<b>冰驰</b>时普通攻击第四段，造成物理伤害"
+      },
+      "aloy.normal.ice-1": {
+        "code": "冰a1-1",
+        "alias": "冰驰一段（第1击）",
+        "note": "叠满<b>4层线圈</b>进入<b>冰驰</b>状态后第一段第1击，转为<b>冰元素</b>普通攻击伤害"
+      },
+      "aloy.normal.ice-2": {
+        "code": "冰a1-2",
+        "alias": "冰驰一段（第2击）",
+        "note": "处于<b>冰驰</b>状态下的第一段第2击，转为<b>冰元素</b>普通攻击伤害"
+      },
+      "aloy.normal.ice-3": {
+        "code": "冰a2",
+        "alias": "冰驰二段",
+        "note": "处于<b>冰驰</b>状态下的第二段攻击，转为<b>冰元素</b>普通攻击伤害"
+      },
+      "aloy.normal.ice-4": {
+        "code": "冰a3",
+        "alias": "冰驰三段",
+        "note": "处于<b>冰驰</b>状态下的第三段攻击，转为<b>冰元素</b>普通攻击伤害"
+      },
+      "aloy.normal.ice-5": {
+        "code": "冰a4",
+        "alias": "冰驰四段",
+        "note": "处于<b>冰驰</b>状态下的第四段攻击，转为<b>冰元素</b>普通攻击伤害"
+      },
+      "aloy.normal.param6": {
+        "code": "z1",
+        "alias": "瞄准射击",
+        "note": "未蓄满寒气的瞄准射击，造成物理重击伤害"
+      },
+      "aloy.normal.param7": {
+        "code": "z2",
+        "alias": "满蓄力重击",
+        "note": "聚满寒气的重击瞄准箭矢，造成<b>冰元素</b>重击伤害"
+      },
+      "aloy.skill.param1": {
+        "code": "e1",
+        "alias": "冰尘弹",
+        "note": "投掷<b>冰尘弹</b>命中后爆炸，造成<b>冰元素</b>战技范围伤害，并分裂出多枚冷冻炸弹、施加<b>1层线圈</b>"
+      },
+      "aloy.skill.param2": {
+        "code": "e2",
+        "alias": "冷冻炸弹",
+        "note": "冰尘弹分裂的<b>冷冻炸弹</b>单枚爆炸，造成<b>冰元素</b>战技伤害并尝试叠加线圈（每0.1秒至多1层）"
+      },
+      "aloy.burst.param1": {
+        "code": "q1",
+        "alias": "曙光预言",
+        "note": "投掷蓄能容器并引爆，造成高倍率<b>冰元素</b>爆发范围伤害，40能量低耗速切爆发"
+      }
+    },
+    "buffs": {
+      "aloy.coil-1": {
+        "alias": "线圈普攻增伤",
+        "note": "战技赋予<b>1/2/3层线圈</b>时提高<b>普通攻击伤害</b>（未达4层进入冰驰前生效，按技能等级提升）"
+      },
+      "aloy.coil-2": {
+        "alias": "2层线圈普攻增伤",
+        "note": "持有<b>2层线圈</b>时提高普通攻击伤害"
+      },
+      "aloy.coil-3": {
+        "alias": "3层线圈普攻增伤",
+        "note": "持有<b>3层线圈</b>时提高普通攻击伤害；叠至第4层将清空线圈转为<b>冰驰</b>"
+      },
+      "aloy.rushing-ice": {
+        "alias": "冰驰普攻增伤",
+        "note": "叠满<b>4层线圈</b>进入<b>冰驰</b>状态，持续10秒提高<b>普通攻击伤害</b>并将普攻转为冰伤"
+      },
+      "aloy.coil-boost-self": {
+        "alias": "战斗覆盖（自身加攻）",
+        "note": "固有天赋1：获得<b>线圈</b>后10秒内，埃洛伊自身攻击力提升<b>16%</b>"
+      },
+      "aloy.coil-boost-team": {
+        "alias": "战斗覆盖（队友加攻）",
+        "note": "固有天赋1：埃洛伊获得<b>线圈</b>后10秒内，附近其他队友攻击力提升<b>8%</b>"
+      },
+      "aloy.rushing-ice-bonus": {
+        "alias": "强力攻击（冰伤叠层）",
+        "note": "固有天赋2：处于<b>冰驰</b>状态期间每秒提升<b>3.5%</b>冰伤加成，至多10秒叠满<b>35%</b>"
+      }
+    }
+  }
 }

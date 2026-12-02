@@ -262,5 +262,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "festeringdesire.skill": {
+        "alias": "战技增伤与暴率",
+        "note": "常驻提升装备者<b>元素战技</b>造成的伤害与<b>暴击率</b>"
+      }
+    }
+  }
 }

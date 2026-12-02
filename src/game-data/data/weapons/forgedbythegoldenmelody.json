@@ -537,5 +537,41 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "forgedbythegoldenmelody.live-attack": {
+        "alias": "谐律乐章加攻",
+        "note": "每<b>10秒</b>按顺序奏响<b>谐律乐章</b>之一，持续<b>10秒</b>，提升自身<b>攻击力</b>（后台也可触发）"
+      },
+      "forgedbythegoldenmelody.live-mastery": {
+        "alias": "谐律乐章加精通",
+        "note": "每<b>10秒</b>按顺序奏响<b>谐律乐章</b>之一，持续<b>10秒</b>，提升自身<b>元素精通</b>（后台也可触发）"
+      },
+      "forgedbythegoldenmelody.live-stellar-conduct": {
+        "alias": "谐律乐章星超导增伤",
+        "note": "每<b>10秒</b>按顺序奏响<b>谐律乐章</b>之一，持续<b>10秒</b>，提升自身<b>星超导</b>反应伤害（后台也可触发）"
+      },
+      "forgedbythegoldenmelody.live-stellar-swirl": {
+        "alias": "谐律乐章星扩散增伤",
+        "note": "每<b>10秒</b>按顺序奏响<b>谐律乐章</b>之一，持续<b>10秒</b>，提升自身<b>星扩散</b>反应伤害（后台也可触发）"
+      },
+      "forgedbythegoldenmelody.echo-attack": {
+        "alias": "复调乐章加攻",
+        "note": "触发<b>星烁反应</b>后<b>12秒</b>内叠加同款<b>谐律乐章·复调</b>（12秒冷却），额外提升自身<b>攻击力</b>"
+      },
+      "forgedbythegoldenmelody.echo-mastery": {
+        "alias": "复调乐章加精通",
+        "note": "触发<b>星烁反应</b>后<b>12秒</b>内叠加同款<b>谐律乐章·复调</b>（12秒冷却），额外提升自身<b>元素精通</b>"
+      },
+      "forgedbythegoldenmelody.echo-stellar-conduct": {
+        "alias": "复调乐章星超导增伤",
+        "note": "触发<b>星烁反应</b>后<b>12秒</b>内叠加同款<b>谐律乐章·复调</b>（12秒冷却），额外提升<b>星超导</b>反应伤害"
+      },
+      "forgedbythegoldenmelody.echo-stellar-swirl": {
+        "alias": "复调乐章星扩散增伤",
+        "note": "触发<b>星烁反应</b>后<b>12秒</b>内叠加同款<b>谐律乐章·复调</b>（12秒冷却），额外提升<b>星扩散</b>反应伤害"
+      }
+    }
+  }
 }

@@ -1428,5 +1428,121 @@
         "equals": "4"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "yaemiko.skill.param3",
+      "yaemiko.skill.param4",
+      "yaemiko.burst.param1",
+      "yaemiko.burst.param2",
+      "yaemiko.a4.enhanced-bolt",
+      "yaemiko.a4.enhanced-bolt-stellar",
+      "yaemiko.a1.extra-thunder",
+      "yaemiko.a1.extra-thunder-stellar"
+    ],
+    "hits": {
+      "yaemiko.skill.param1": {
+        "code": "e1",
+        "alias": "杀生樱·壹阶",
+        "note": "场上仅1株未相连杀生樱时的<b>壹阶</b>落雷<b>雷元素伤害</b>（享突破4元素精通转化与6命无视防御）"
+      },
+      "yaemiko.skill.param2": {
+        "code": "e2",
+        "alias": "杀生樱·贰阶",
+        "note": "2株相连或解锁<b>2命</b>初始时的<b>贰阶</b>杀生樱落雷<b>雷元素伤害</b>（属于<b>元素战技伤害</b>）"
+      },
+      "yaemiko.skill.param3": {
+        "code": "e3",
+        "alias": "杀生樱·叁阶",
+        "note": "3株相连时的0命最高阶<b>叁阶</b>杀生樱落雷<b>雷元素伤害</b>（属于<b>元素战技伤害</b>）"
+      },
+      "yaemiko.skill.param4": {
+        "code": "e4",
+        "alias": "杀生樱·肆阶",
+        "note": "解锁<b>2命</b>且场上存在3株杀生樱互相连接达到的最高阶<b>肆阶</b>落雷<b>雷元素伤害</b>"
+      },
+      "yaemiko.a4.enhanced-bolt": {
+        "code": "e5",
+        "alias": "强化落雷",
+        "note": "突破4「祓所之讬宣」触发的<b>80%攻击力</b>额外落雷（享精通转战技增伤与6命无视防御）"
+      },
+      "yaemiko.a4.enhanced-bolt-stellar": {
+        "code": "e6",
+        "alias": "落雷·星超导",
+        "note": "处于<b>辉映·星超导</b>状态时，突破4触发的<b>200%攻击力</b><b>星超导反应伤害</b>（归类为元素战技并享6命星超导+200%暴伤）"
+      },
+      "yaemiko.a1.extra-thunder-stellar": {
+        "code": "e星",
+        "alias": "额外雷击·星超导",
+        "note": "处于<b>辉映·星超导</b>状态时，突破1触发的<b>50%攻击力</b><b>星超导反应伤害</b>"
+      },
+      "yaemiko.burst.param1": {
+        "code": "q1",
+        "alias": "大密法·天狐显真",
+        "note": "施放<b>元素爆发</b>降下雷电的初始<b>雷元素范围伤害</b>，并将摧毁场上杀生樱转化为天狐霆雷"
+      },
+      "yaemiko.burst.param2": {
+        "code": "q2",
+        "alias": "天狐霆雷",
+        "note": "每摧毁一株杀生樱转化降下的高倍率<b>天狐霆雷</b>范围<b>雷元素伤害</b>（至多3道）"
+      },
+      "yaemiko.a1.extra-thunder": {
+        "code": "q3",
+        "alias": "额外雷击",
+        "note": "突破1「神篱之御荫」在爆发窗口引发的<b>40%攻击力</b>额外<b>雷元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "yaemiko.skillReset": {
+        "alias": "大招重置战技次数",
+        "note": "突破1「神篱之御荫」在施放<b>元素爆发</b>时每摧毁一株杀生樱重置1次<b>野干役咒·杀生樱</b>冷却（至多3次）"
+      },
+      "yaemiko.enlightened-blessing": {
+        "alias": "启蜇精通转伤",
+        "note": "突破4「启蜇之祝词」使八重神子每点元素精通提升<b>杀生樱</b>及强化落雷伤害<b>0.15%</b>"
+      },
+      "yaemiko.directEnergy.c1": {
+        "alias": "1命霆雷回能",
+        "note": "解锁<b>1命</b>后大密法·天狐显真每引发1次天狐霆雷，为八重神子自身恢复<b>8</b>点元素能量（至多24点）"
+      },
+      "yaemiko.c1.stellar-conduct-bonus": {
+        "alias": "1命星超导增伤",
+        "note": "解锁<b>1命</b>在<b>辉映·星超导</b>状态下开启窗口期，提供<b>+50%</b>雷元素伤害加成与<b>+50%</b>星超导反应增伤"
+      },
+      "yaemiko.c2.sesshou-sakura-range": {
+        "alias": "2命杀生樱范围",
+        "note": "解锁<b>2命</b>提升杀生樱初始至贰阶、上限至肆阶，并使杀生樱攻击范围扩大<b>60%</b>"
+      },
+      "yaemiko.c2.stellar-conduct-mastery-owner": {
+        "alias": "2命星超导自精通",
+        "note": "解锁<b>2命</b>且处于<b>辉映·星超导</b>时，依杀生樱当前阶数1/2/3/4阶为八重神子自身提供<b>60/90/120/200</b>点元素精通"
+      },
+      "yaemiko.c2.stellar-conduct-mastery-team": {
+        "alias": "2命星超导队精通",
+        "note": "解锁<b>2命</b>且处于<b>辉映·星超导</b>时，依杀生樱1/2/3/4阶为场上队友提供<b>60/90/120/200</b>点元素精通"
+      },
+      "yaemiko.c4.sakura-electro": {
+        "alias": "4命落雷全队雷伤",
+        "note": "解锁<b>4命</b>后杀生樱落雷命中敌人使附近全队获得<b>20%</b>雷元素伤害加成，持续<b>5秒</b>"
+      },
+      "yaemiko.forbidden-art": {
+        "alias": "6命无视60%防御",
+        "note": "解锁<b>6命</b>「大杀生咒禁」使杀生樱（含强化落雷）攻击时无视敌人<b>60%</b>防御力"
+      },
+      "yaemiko.c6.stellar-conduct-crit-damage": {
+        "alias": "6命星超导+200%爆伤",
+        "note": "解锁<b>6命</b>使八重神子触发的<b>星超导</b>反应暴击伤害提升<b>200%</b>"
+      }
+    }
+  }
 }

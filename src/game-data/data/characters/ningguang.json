@@ -842,5 +842,82 @@
       },
       "label": "璇玑屏碎裂重置的6秒间隔已结束"
     }
+  },
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "ningguang.normal.param2",
+      "ningguang.normal.param3",
+      "ningguang.burst.param1",
+      "ningguang.burst.screen-gem",
+      "ningguang.skill.param2"
+    ],
+    "hits": {
+      "ningguang.normal.param2": {
+        "code": "z1",
+        "alias": "重击巨玉",
+        "note": "凝光释放巨型星玉造成的范围<b>岩元素伤害</b>（持有星璇时不消耗体力）"
+      },
+      "ningguang.normal.param3": {
+        "code": "z2",
+        "alias": "星璇追击",
+        "note": "重击发射的每枚<b>星璇</b>造成的岩元素伤害（普攻至多攒<b>3枚</b>，六命Q后额外获得<b>7枚</b>）"
+      },
+      "ningguang.burst.param1": {
+        "code": "q1",
+        "alias": "Q宝石伤害",
+        "note": "<b>天权崩玉</b>默认召唤的追踪宝石单枚倍率，基于<b>攻击力</b>计算"
+      },
+      "ningguang.burst.screen-gem": {
+        "code": "q2",
+        "alias": "Q璇玑屏宝石",
+        "note": "附近存在<b>璇玑屏</b>时额外发射的追踪宝石单枚倍率"
+      },
+      "ningguang.skill.param2": {
+        "code": "e1",
+        "alias": "E璇玑屏",
+        "note": "展开<b>璇玑屏</b>造成的范围岩伤（二命碎屏可立即刷新冷却，每6秒1次）"
+      },
+      "ningguang.normal.param1": {
+        "code": "a1",
+        "alias": "普攻宝石",
+        "note": "普通攻击射出岩宝石的单枚倍率，命中积攒<b>1枚</b>星璇"
+      }
+    },
+    "buffs": {
+      "ningguang.summon-initial-hp": {
+        "alias": "璇玑屏初始生命值",
+        "note": "展开的<b>璇玑屏</b>按元素战技等级基于凝光<b>生命值上限</b>继承耐久生命值"
+      },
+      "ningguang.a1.strategic-reserve": {
+        "alias": "穿璇玑屏岩伤",
+        "note": "固有天赋<b>储之千日，用之一刻</b>，穿过<b>璇玑屏</b>的角色获得<b>12%</b>岩元素伤害加成，持续<b>10秒</b>"
+      },
+      "ningguang.skillReset": {
+        "alias": "二命碎屏刷新E冷却",
+        "note": "二命，<b>璇玑屏</b>碎裂时立即清除其冷却时间（每6秒至多触发1次）"
+      },
+      "ningguang.c4.jade-screen-resistance": {
+        "alias": "四命璇玑屏全抗提升",
+        "note": "四命，<b>璇玑屏</b>使周围角色的所有元素抗性提升<b>10%</b>"
+      }
+    }
   }
 }

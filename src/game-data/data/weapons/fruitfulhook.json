@@ -306,5 +306,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "fruitfulhook.plunge.critRate": {
+        "alias": "下落暴击率",
+        "note": "常驻提升装备者<b>下落攻击</b>的<b>暴击率</b>"
+      },
+      "fruitfulhook.after-trigger": {
+        "alias": "下落后普攻重击下落增伤",
+        "note": "<b>下落攻击</b>命中敌人后<b>10秒</b>内，提升<b>普通攻击、重击与下落攻击</b>造成的伤害"
+      }
+    }
+  }
 }

@@ -1351,5 +1351,93 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "citlali.burst.param1",
+      "citlali.burst.param2",
+      "citlali.skill.param1",
+      "citlali.skill.param5",
+      "citlali.c4.obsidian-skull"
+    ],
+    "hits": {
+      "citlali.burst.param1": {
+        "code": "q1",
+        "alias": "冰风暴爆发",
+        "note": "唤起冰风暴轰击前方，造成高倍率夜魂性质<b>冰元素</b>爆发范围伤害，固有天赋2额外提供<b>1200%精通</b>基础加伤"
+      },
+      "citlali.burst.param2": {
+        "code": "q2",
+        "alias": "宿灵之髑爆炸",
+        "note": "至多3名敌人附近召唤的<b>宿灵之髑</b>爆炸，造成夜魂性质<b>冰元素</b>爆发范围伤害并回复夜魂值"
+      },
+      "citlali.skill.param1": {
+        "code": "e1",
+        "alias": "黑曜星魔拍击",
+        "note": "展开白曜护盾并召唤<b>伊兹帕帕</b>造成夜魂性质<b>冰元素</b>战技伤害，获得24点夜魂值"
+      },
+      "citlali.skill.param5": {
+        "code": "e2",
+        "alias": "霜陨风暴跳伤",
+        "note": "夜魂值不低于50点进入白燧状态后卷起的<b>霜陨风暴</b>单跳冰伤；固有天赋2附加<b>90%精通</b>基础加伤"
+      },
+      "citlali.c4.obsidian-skull": {
+        "code": "4命黑曜骷",
+        "alias": "4命黑曜灵骷爆炸",
+        "note": "<b>4命</b>：霜陨风暴命中时额外召唤爆炸，造成<b>1800%元素精通</b>夜魂性质冰伤（不视为元素爆发伤害，每8秒至多1次）"
+      }
+    },
+    "buffs": {
+      "citlali.a0.reaction-shred": {
+        "alias": "白曜减火水抗",
+        "note": "固有天赋1：<b>伊兹帕帕</b>存在期间触发<b>冻结或融化</b>反应，降低目标<b>20%火抗与水抗</b>，持续12秒"
+      },
+      "citlali.a1.frostfall-em": {
+        "alias": "霜陨风暴吃精通",
+        "note": "固有天赋2：战技<b>霜陨风暴</b>基础伤害提升<b>90%元素精通</b>数值"
+      },
+      "citlali.a1.ice-storm-em": {
+        "alias": "冰风暴吃精通",
+        "note": "固有天赋2：元素爆发<b>冰风暴</b>基础伤害提升<b>1200%元素精通</b>数值"
+      },
+      "citlali.c1.starblade": {
+        "alias": "1命星刃加伤",
+        "note": "<b>1命</b>：战技赋予<b>10层星刃</b>（冻结/融化可每8秒再获3层），其他前台队友消耗星刃时基础伤害提升<b>200%茜特菈莉精通</b>"
+      },
+      "citlali.c2.reaction-extra-shred": {
+        "alias": "2命额外减火水抗",
+        "note": "<b>2命</b>：强化固有天赋1，触发<b>冻结或融化</b>时额外再降低目标<b>20%火抗与水抗</b>，与A1合计<b>40%</b>减抗"
+      },
+      "citlali.c2.mastery": {
+        "alias": "2命自身+125精通",
+        "note": "<b>2命</b>：永久提升茜特菈莉自身<b>125点元素精通</b>"
+      },
+      "citlali.c2.shield-mastery": {
+        "alias": "2命队友+250精通",
+        "note": "<b>2命</b>：处于白曜护盾庇护或伊兹帕帕跟随下的其他角色，元素精通提升<b>250点</b>"
+      },
+      "citlali.c6.mystery-team": {
+        "alias": "6命全队火水增伤",
+        "note": "<b>6命</b>：基于消耗夜魂值累积的<b>秘律之数</b>（上限40点），每点提升全队<b>1.5%</b>火水伤（满层<b>60%</b>）"
+      },
+      "citlali.c6.mystery-owner": {
+        "alias": "6命自身全增伤",
+        "note": "<b>6命</b>：每点<b>秘律之数</b>提升茜特菈莉自身<b>2.5%</b>所有伤害（满40层<b>100%</b>）"
+      }
+    }
+  }
 }

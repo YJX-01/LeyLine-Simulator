@@ -279,5 +279,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "earthshaker.after-trigger": {
+        "alias": "火反应后战技增伤",
+        "note": "队伍角色触发<b>火元素相关反应</b>后<b>8秒</b>内提升装备者<b>元素战技</b>伤害（后台也可触发）"
+      }
+    }
+  }
 }

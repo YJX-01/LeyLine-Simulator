@@ -68,5 +68,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "theexile.static-energyRecharge": {
+        "alias": "2件流放充能",
+        "note": "常驻提供<b>20%</b>元素充能效率"
+      }
+    }
+  }
 }

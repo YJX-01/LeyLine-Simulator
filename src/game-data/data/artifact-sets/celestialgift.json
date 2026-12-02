@@ -981,5 +981,97 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "celestialgift.static-energyRecharge": {
+        "alias": "2件天赐充能",
+        "note": "常驻提供<b>20%</b>元素充能效率"
+      },
+      "celestialgift.light-anemo": {
+        "alias": "4件天赐天光风伤",
+        "note": "完成魔女课业施放<b>元素战技</b>后20秒（后台可触发），装备者为<b>风</b>元素时全队获<b>20%</b>风伤，同名不叠加"
+      },
+      "celestialgift.hymn-owner-anemo": {
+        "alias": "4件天赐颂歌风伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），装备者为<b>风</b>元素时全队获<b>40%</b>风伤，同元素不叠加"
+      },
+      "celestialgift.hymn-field-anemo": {
+        "alias": "4件天赐场上风伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），己方当前场上为<b>风</b>角色时全队获<b>40%</b>风伤，同元素不叠加"
+      },
+      "celestialgift.light-geo": {
+        "alias": "4件天赐天光岩伤",
+        "note": "完成魔女课业施放<b>元素战技</b>后20秒（后台可触发），装备者为<b>岩</b>元素时全队获<b>20%</b>岩伤，同名不叠加"
+      },
+      "celestialgift.hymn-owner-geo": {
+        "alias": "4件天赐颂歌岩伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），装备者为<b>岩</b>元素时全队获<b>40%</b>岩伤，同元素不叠加"
+      },
+      "celestialgift.hymn-field-geo": {
+        "alias": "4件天赐场上岩伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），己方当前场上为<b>岩</b>角色时全队获<b>40%</b>岩伤，同元素不叠加"
+      },
+      "celestialgift.light-electro": {
+        "alias": "4件天赐天光雷伤",
+        "note": "完成魔女课业施放<b>元素战技</b>后20秒（后台可触发），装备者为<b>雷</b>元素时全队获<b>20%</b>雷伤，同名不叠加"
+      },
+      "celestialgift.hymn-owner-electro": {
+        "alias": "4件天赐颂歌雷伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），装备者为<b>雷</b>元素时全队获<b>40%</b>雷伤，同元素不叠加"
+      },
+      "celestialgift.hymn-field-electro": {
+        "alias": "4件天赐场上雷伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），己方当前场上为<b>雷</b>角色时全队获<b>40%</b>雷伤，同元素不叠加"
+      },
+      "celestialgift.light-hydro": {
+        "alias": "4件天赐天光水伤",
+        "note": "完成魔女课业施放<b>元素战技</b>后20秒（后台可触发），装备者为<b>水</b>元素时全队获<b>20%</b>水伤，同名不叠加"
+      },
+      "celestialgift.hymn-owner-hydro": {
+        "alias": "4件天赐颂歌水伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），装备者为<b>水</b>元素时全队获<b>40%</b>水伤，同元素不叠加"
+      },
+      "celestialgift.hymn-field-hydro": {
+        "alias": "4件天赐场上水伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），己方当前场上为<b>水</b>角色时全队获<b>40%</b>水伤，同元素不叠加"
+      },
+      "celestialgift.light-pyro": {
+        "alias": "4件天赐天光火伤",
+        "note": "完成魔女课业施放<b>元素战技</b>后20秒（后台可触发），装备者为<b>火</b>元素时全队获<b>20%</b>火伤，同名不叠加"
+      },
+      "celestialgift.hymn-owner-pyro": {
+        "alias": "4件天赐颂歌火伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），装备者为<b>火</b>元素时全队获<b>40%</b>火伤，同元素不叠加"
+      },
+      "celestialgift.hymn-field-pyro": {
+        "alias": "4件天赐场上火伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），己方当前场上为<b>火</b>角色时全队获<b>40%</b>火伤，同元素不叠加"
+      },
+      "celestialgift.light-cryo": {
+        "alias": "4件天赐天光冰伤",
+        "note": "完成魔女课业施放<b>元素战技</b>后20秒（后台可触发），装备者为<b>冰</b>元素时全队获<b>20%</b>冰伤，同名不叠加"
+      },
+      "celestialgift.hymn-owner-cryo": {
+        "alias": "4件天赐颂歌冰伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），装备者为<b>冰</b>元素时全队获<b>40%</b>冰伤，同元素不叠加"
+      },
+      "celestialgift.hymn-field-cryo": {
+        "alias": "4件天赐场上冰伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），己方当前场上为<b>冰</b>角色时全队获<b>40%</b>冰伤，同元素不叠加"
+      },
+      "celestialgift.light-dendro": {
+        "alias": "4件天赐天光草伤",
+        "note": "完成魔女课业施放<b>元素战技</b>后20秒（后台可触发），装备者为<b>草</b>元素时全队获<b>20%</b>草伤，同名不叠加"
+      },
+      "celestialgift.hymn-owner-dendro": {
+        "alias": "4件天赐颂歌草伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），装备者为<b>草</b>元素时全队获<b>40%</b>草伤，同元素不叠加"
+      },
+      "celestialgift.hymn-field-dendro": {
+        "alias": "4件天赐场上草伤",
+        "note": "激活<b>魔导秘仪</b>且施放战技后20秒（后台可触发），己方当前场上为<b>草</b>角色时全队获<b>40%</b>草伤，同元素不叠加"
+      }
+    }
+  }
 }

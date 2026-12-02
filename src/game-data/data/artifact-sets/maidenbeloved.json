@@ -69,5 +69,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "maidenbeloved.static-healingBonus": {
+        "alias": "2件少女治疗",
+        "note": "常驻提供<b>15%</b>治疗加成"
+      }
+    }
+  }
 }

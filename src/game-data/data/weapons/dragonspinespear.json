@@ -339,5 +339,19 @@
         "confirmedFact": "dragonspinespear.icicleTriggered"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "dragonspinespear.icicle": {
+        "code": "晶核",
+        "alias": "恒冰晶核",
+        "note": "<b>普攻/重击</b>命中概率坠落晶核造成范围<b>物理</b>伤害，每<b>10秒</b>至多一次"
+      },
+      "dragonspinespear.icicle-cryo": {
+        "code": "冰晶核",
+        "alias": "冰附着晶核",
+        "note": "目标处于<b>冰元素</b>影响下时，<b>恒冰晶核</b>造成的强化范围<b>物理</b>伤害，每<b>10秒</b>至多一次"
+      }
+    }
+  }
 }

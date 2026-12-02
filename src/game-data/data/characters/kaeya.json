@@ -1030,5 +1030,48 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "kaeya.burst.param1",
+      "kaeya.c6.fourth-icicle",
+      "kaeya.skill.param1"
+    ],
+    "hits": {
+      "kaeya.burst.param1": {
+        "code": "q1",
+        "alias": "寒冰之棱",
+        "note": "围绕自身旋转的3枚寒冰之棱单次碰撞<b>冰元素</b>爆发伤害（遵循施放时刻攻击/双暴/冰伤快照）"
+      },
+      "kaeya.c6.fourth-icicle": {
+        "code": "6命冰棱",
+        "alias": "6命第4枚冰棱",
+        "note": "<b>6命</b>额外生成的第4枚寒冰之棱单次碰撞伤害（施放时另返还15点能量）"
+      },
+      "kaeya.skill.param1": {
+        "code": "e1",
+        "alias": "霜袭",
+        "note": "前方扇形急冻寒气，造成<b>冰元素</b>战技伤害（6秒短CD，A1每击中1名敌人回15%攻击力生命）"
+      }
+    },
+    "buffs": {
+      "kaeya.stamina-sprint": {
+        "scope": "exploration"
+      },
+      "kaeya.constellation-one": {
+        "alias": "1命普攻重击暴击",
+        "note": "<b>1命</b>：攻击处于<b>冰元素或冻结</b>影响下的敌人时，凯亚自身普通攻击与重击暴击率提升<b>15%</b>"
+      }
+    }
+  }
 }

@@ -1157,5 +1157,77 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "ganyu.normal.param9",
+      "ganyu.normal.param10",
+      "ganyu.burst.param1",
+      "ganyu.skill.param2"
+    ],
+    "hits": {
+      "ganyu.normal.param7": {
+        "code": "z1",
+        "alias": "无蓄力瞄准",
+        "note": "未蓄力的快速瞄准射击，造成物理重击伤害"
+      },
+      "ganyu.normal.param8": {
+        "code": "z2",
+        "alias": "一段蓄力箭",
+        "note": "一段蓄力射出的附冰箭矢，造成<b>冰元素</b>重击伤害"
+      },
+      "ganyu.normal.param9": {
+        "code": "z3",
+        "alias": "霜华矢命中",
+        "note": "二段蓄力核心箭矢，造成高倍率<b>冰元素</b>重击伤害，命中后必定二次触发霜华绽发"
+      },
+      "ganyu.normal.param10": {
+        "code": "z4",
+        "alias": "霜华绽发",
+        "note": "霜华矢命中后二次绽放的<b>冰元素</b>范围重击伤害，甘雨融化/永冻主输出段"
+      },
+      "ganyu.burst.param1": {
+        "code": "q1",
+        "alias": "降众天华冰棱",
+        "note": "冰灵珠在15秒持续期内落下的单根冰棱<b>冰元素</b>爆发伤害（施放时刻攻击力快照）"
+      },
+      "ganyu.skill.param2": {
+        "code": "e1",
+        "alias": "冰莲伤害",
+        "note": "后撤留下冰莲及结束绽放时造成的<b>冰元素</b>战技范围伤害（<b>2命</b>可使用2次）"
+      }
+    },
+    "buffs": {
+      "ganyu.a0.frostflake-crit": {
+        "alias": "唯此一心（霜华暴击）",
+        "note": "固有天赋1：发射霜华矢后的5秒内，后续<b>霜华矢与霜华绽发</b>暴击率提高<b>20%</b>"
+      },
+      "ganyu.a1.celestial-shower-cryo": {
+        "alias": "天地交泰（领域冰伤）",
+        "note": "固有天赋2：处于<b>降众天华</b>领域内的当前场上角色获得<b>20%冰元素伤害加成</b>"
+      },
+      "ganyu.c1.frostflake-shred": {
+        "alias": "1命霜华减冰抗",
+        "note": "<b>1命</b>：霜华矢或霜华绽发命中敌人时，降低目标<b>15%冰元素抗性</b>，持续6秒（并恢复2点能量）"
+      },
+      "ganyu.c4.celestial-shower-vulnerability": {
+        "alias": "4命大招领域易伤",
+        "note": "<b>4命</b>：处于<b>降众天华</b>领域内的敌人受伤害增加，初始<b>5%</b>、每3秒提升<b>5%</b>，至多<b>25%</b>（离开领域至多维持3秒）"
+      }
+    }
+  }
 }

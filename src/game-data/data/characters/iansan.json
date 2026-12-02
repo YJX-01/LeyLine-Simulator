@@ -1268,5 +1268,77 @@
         "threshold": 1
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "iansan.burst.param1",
+      "iansan.skill.param1",
+      "iansan.normal.param5"
+    ],
+    "hits": {
+      "iansan.burst.param1": {
+        "code": "q1",
+        "alias": "力的三原理",
+        "note": "施放<b>元素爆发</b>踏破大地造成具夜魂性质的<b>雷元素范围伤害</b>，并展开动能标示（获得15点夜魂值）"
+      },
+      "iansan.skill.param1": {
+        "code": "e1",
+        "alias": "电掣雷驰",
+        "note": "施放<b>元素战技</b>向前突进造成具夜魂性质的<b>雷元素伤害</b>，并进入夜魂加持状态"
+      },
+      "iansan.normal.param5": {
+        "code": "z2",
+        "alias": "雷霆飞缒",
+        "note": "夜魂加持状态下不消耗体力的强化快速重击，造成具夜魂性质的<b>雷元素范围伤害</b>并触发突破1「标准动作」"
+      },
+      "iansan.normal.param4": {
+        "code": "z1",
+        "alias": "常态重击",
+        "note": "非夜魂加持状态消耗体力的长枪突刺<b>物理伤害</b>"
+      }
+    },
+    "buffs": {
+      "iansan.t2.kinetic-high": {
+        "alias": "动能标示(≥42夜魂)",
+        "note": "伊安珊拥有至少<b>42点</b>夜魂值时切换至「炽烈声援！」模式，按爆发技能倍率基于自身攻击力为场上角色提供高额固定攻击力（受面板上限约束）"
+      },
+      "iansan.t2.kinetic-low": {
+        "alias": "动能标示(<42夜魂)",
+        "note": "夜魂值少于<b>42点</b>时，按当前夜魂值与爆发倍率比例基于伊安珊攻击力为场上角色提供固定攻击力加成"
+      },
+      "iansan.a0.standard-movement": {
+        "alias": "标准动作自加攻",
+        "note": "「雷霆飞缒」命中或解锁2命施放元素爆发后触发「标准动作」持续<b>15秒</b>，使伊安珊攻击力提升<b>20%</b>"
+      },
+      "iansan.a3.terrain-leap-immunity": {
+        "scope": "exploration"
+      },
+      "iansan.directEnergy.c1": {
+        "alias": "1命夜魂消耗回能",
+        "note": "解锁<b>1命</b>战斗中处于夜魂加持状态时，每消耗<b>6点</b>夜魂值为伊安珊恢复<b>15</b>点能量（每<b>18秒</b>至多触发1次）"
+      },
+      "iansan.c2.standard-movement-team": {
+        "alias": "2命后台加攻30%",
+        "note": "解锁<b>2命</b>在「标准动作」持续且伊安珊处于队伍后台时，使当前场上角色攻击力提升<b>30%</b>（需解锁突破1）"
+      },
+      "iansan.c6.extreme-force": {
+        "alias": "6命极限发力增伤",
+        "note": "解锁<b>6命</b>后动能标示延长<b>3秒</b>，夜魂恢复溢出触发「极限发力」，使当前场上角色全伤害提升<b>25%</b>，持续<b>3秒</b>"
+      }
+    }
+  }
 }

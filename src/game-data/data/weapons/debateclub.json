@@ -264,5 +264,14 @@
         "output": "base"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "debateclub.blunt-conclusion": {
+        "code": "直说",
+        "alias": "战技后范围追加",
+        "note": "施放<b>元素战技</b>后<b>15秒</b>内，普通攻击或重击命中时造成<b>物理范围伤害</b>（每3秒至多1次）"
+      }
+    }
+  }
 }

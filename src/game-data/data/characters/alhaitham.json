@@ -384,6 +384,10 @@
         {
           "id": "alhaitham.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -394,6 +398,10 @@
         {
           "id": "alhaitham.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -404,6 +412,10 @@
         {
           "id": "alhaitham.normal.param3",
           "name": "三段伤害（第1击）",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -414,6 +426,10 @@
         {
           "id": "alhaitham.normal.param4",
           "name": "三段伤害（第2击）",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -424,6 +440,10 @@
         {
           "id": "alhaitham.normal.param5",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -434,6 +454,10 @@
         {
           "id": "alhaitham.normal.param6",
           "name": "五段伤害",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -445,6 +469,10 @@
           "id": "alhaitham.normal.param7",
           "name": "重击伤害（第1击）",
           "category": "charged",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -456,6 +484,10 @@
           "id": "alhaitham.normal.param8",
           "name": "重击伤害（第2击）",
           "category": "charged",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -467,6 +499,10 @@
           "id": "alhaitham.normal.param10",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -478,6 +514,10 @@
           "id": "alhaitham.normal.param11",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -489,6 +529,10 @@
           "id": "alhaitham.normal.param12",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "alhaitham.chiselLightMirror",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
@@ -1307,6 +1351,13 @@
         "kind": "boolean"
       },
       "label": "首次触发，或距上次触发此冷却缩减至少1秒"
+    },
+    "alhaitham.chiselLightMirror": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "持有琢光镜"
     }
   },
   "formulas": [
@@ -1370,5 +1421,147 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "alhaitham.skill.param8",
+      "alhaitham.skill.param6",
+      "alhaitham.skill.param4",
+      "alhaitham.skill.param1",
+      "alhaitham.burst.param1",
+      "alhaitham.normal.param7",
+      "alhaitham.normal.param8",
+      "alhaitham.normal.param1"
+    ],
+    "hits": {
+      "alhaitham.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>溯因反绎法</b>第一段剑击；持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>溯因反绎法</b>第二段剑击；持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param3": {
+        "code": "a3-1",
+        "alias": "普攻三段1击",
+        "note": "<b>溯因反绎法</b>第三段第1击；持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param4": {
+        "code": "a3-2",
+        "alias": "普攻三段2击",
+        "note": "<b>溯因反绎法</b>第三段第2击；持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param5": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>溯因反绎法</b>第四段剑击；持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param6": {
+        "code": "a5",
+        "alias": "普攻五段",
+        "note": "<b>溯因反绎法</b>第五段收尾剑击；持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param7": {
+        "code": "z1",
+        "alias": "重击第1击",
+        "note": "重击两连挥斩的第1击，可触发<b>四因订顽</b>产生1枚<b>琢光镜</b>（每12秒至多一次）；持镜时转为<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param8": {
+        "code": "z2",
+        "alias": "重击第2击",
+        "note": "重击两连挥斩的第2击，持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param10": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "从空中下坠路径伤害；持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param11": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "低空坠地冲击范围伤害，可触发<b>四因订顽</b>产镜；持镜时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.normal.param12": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "高空坠地冲击范围伤害，可触发<b>四因订顽</b>产镜；持镜时转为无法被附魔覆盖的<b>草元素伤害</b>"
+      },
+      "alhaitham.skill.param1": {
+        "code": "e1",
+        "alias": "战技突进",
+        "note": "<b>共相·理式摹写</b>突进结束造成<b>草元素伤害</b>（按攻击力与元素精通倍率），并凝聚1枚（无镜时额外+1枚）<b>琢光镜</b>"
+      },
+      "alhaitham.skill.param4": {
+        "code": "1镜光幕",
+        "alias": "1枚光幕攻击",
+        "note": "持有1枚<b>琢光镜</b>时普攻/重击/下落命中触发的1道光幕<b>草元素范围伤害</b>，吃双倍率并受<b>谜林道破</b>增伤"
+      },
+      "alhaitham.skill.param6": {
+        "code": "2镜光幕",
+        "alias": "2枚光幕攻击",
+        "note": "持有2枚<b>琢光镜</b>时触发的2道光幕单次<b>草元素范围伤害</b>（按攻击力与元素精通倍率），受<b>谜林道破</b>增伤"
+      },
+      "alhaitham.skill.param8": {
+        "code": "3镜光幕",
+        "alias": "3枚光幕攻击",
+        "note": "持有满3枚<b>琢光镜</b>时触发的3道光幕（剑雨）单次<b>草元素范围伤害</b>，核心输出段并受<b>谜林道破</b>增伤"
+      },
+      "alhaitham.burst.param1": {
+        "code": "q1",
+        "alias": "殊境单次",
+        "note": "<b>殊境·显象缚结</b>单次<b>草元素范围伤害</b>（按攻击力与元素精通倍率），消耗0/1/2/3镜共打击4/6/8/10次并受<b>谜林道破</b>增伤"
+      }
+    },
+    "buffs": {
+      "alhaitham.a1.mysteries-laid-bare": {
+        "alias": "精通转光幕大招增伤",
+        "note": "固有天赋<b>谜林道破</b>效果，每点元素精通使<b>光幕攻击</b>与<b>殊境·显象缚结</b>伤害提升<b>0.1%</b>，至多提升<b>100%</b>"
+      },
+      "alhaitham.c1.intuition-cooldown": {
+        "alias": "一命光幕减战技冷却",
+        "note": "1命<b>直观</b>效果，光幕攻击命中敌人时使<b>共相·理式摹写</b>冷却时间减少<b>1.2秒</b>，每1秒至多触发一次"
+      },
+      "alhaitham.c2.mirror-mastery": {
+        "alias": "二命生镜叠精通",
+        "note": "2命<b>辩章</b>效果，每产生1枚<b>琢光镜</b>提升<b>50点</b>元素精通，持续8秒，最多叠加<b>4层</b>（<b>200点</b>），满镜产镜也可触发"
+      },
+      "alhaitham.c4.consumed-mirrors": {
+        "alias": "四命耗镜加全队精通",
+        "note": "4命<b>义贯</b>效果，施放<b>殊境·显象缚结</b>每消耗1枚<b>琢光镜</b>，使附近其他队友元素精通提升<b>30点</b>（至多<b>90点</b>），持续15秒"
+      },
+      "alhaitham.c4.generated-mirrors": {
+        "alias": "四命生镜加草伤",
+        "note": "4命<b>义贯</b>效果，施放<b>殊境·显象缚结</b>每产生1枚<b>琢光镜</b>，使艾尔海森获得<b>10%草元素伤害加成</b>（至多<b>30%</b>），持续15秒"
+      },
+      "alhaitham.c6.excess-mirror": {
+        "alias": "满命溢镜双暴",
+        "note": "6命<b>正理</b>效果，满镜状态下再产生<b>琢光镜</b>时，暴击率提升<b>10%</b>、暴击伤害提升<b>70%</b>，持续6秒，重复触发时剩余时间顺延6秒"
+      }
+    }
+  }
 }

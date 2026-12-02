@@ -129,5 +129,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "finaleofthedeepgalleries.static-cryoBonus": {
+        "alias": "2件深廊冰伤",
+        "note": "常驻提供<b>15%</b>冰元素伤害加成"
+      },
+      "finaleofthedeepgalleries.normal": {
+        "alias": "4件深廊零能普攻",
+        "note": "元素能量为<b>0</b>且爆发未触发失效期（6秒）时，<b>普通攻击</b>伤害提升<b>60%</b>"
+      },
+      "finaleofthedeepgalleries.burst": {
+        "alias": "4件深廊零能爆发",
+        "note": "元素能量为<b>0</b>且普攻未触发失效期（6秒）时，<b>元素爆发</b>伤害提升<b>60%</b>"
+      }
+    }
+  }
 }

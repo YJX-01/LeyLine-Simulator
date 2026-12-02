@@ -1277,5 +1277,83 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "albedo.skill.param2",
+      "albedo.skill.param1",
+      "albedo.burst.param1",
+      "albedo.burst.param2"
+    ],
+    "hits": {
+      "albedo.skill.param2": {
+        "code": "e2",
+        "alias": "刹那之花",
+        "note": "阳华领域内攻击命中触发的后台协同岩伤（每<b>2秒</b>至多1次），基于<b>防御力</b>计算"
+      },
+      "albedo.skill.param1": {
+        "code": "e1",
+        "alias": "E阳华生成",
+        "note": "施放<b>创生法·拟造阳华</b>生成阳华时的起始范围岩伤，基于<b>攻击力</b>计算"
+      },
+      "albedo.burst.param1": {
+        "code": "q1",
+        "alias": "Q爆发伤害",
+        "note": "施放<b>诞生式·大地之潮</b>的起始范围岩伤，基于<b>攻击力</b>，可吃满二命生灭计数加伤"
+      },
+      "albedo.burst.param2": {
+        "code": "q2",
+        "alias": "生灭之花",
+        "note": "在阳华领域内施放元素爆发额外绽放<b>7朵</b>生灭之花的范围岩伤，基于<b>攻击力</b>"
+      }
+    },
+    "buffs": {
+      "albedo.calcite-might": {
+        "alias": "半血以下刹那之花增伤",
+        "note": "固有天赋，<b>刹那之花</b>对生命值低于<b>50%</b>的敌人造成的伤害提高<b>25%</b>"
+      },
+      "albedo.homuncular-nature": {
+        "alias": "Q全队加精通",
+        "note": "施放<b>诞生式·大地之潮</b>后，附近队伍中角色元素精通提高<b>125</b>点，持续<b>10秒</b>"
+      },
+      "albedo.hexerei.isotoma-damage": {
+        "alias": "魔导阳华全队增伤",
+        "note": "<b>魔导·秘仪</b>下炼成<b>阳华</b>后<b>20秒</b>内，每1000防御力提升附近角色普攻/重击/下落/战技/爆发伤害<b>4%</b>，上限<b>12%</b>"
+      },
+      "albedo.hexerei.fumo-damage": {
+        "alias": "魔导瑰银魔导增伤",
+        "note": "<b>魔导·秘仪</b>下炼成<b>瑰银</b>后<b>20秒</b>内，每1000防御力提升附近<b>魔导角色</b>普攻/重击/下落/战技/爆发伤害<b>10%</b>，上限<b>30%</b>"
+      },
+      "albedo.directEnergy.c1": {
+        "alias": "一命刹那之花回能",
+        "note": "一命，<b>刹那之花</b>绽放时为阿贝多自己恢复<b>1.2点</b>元素能量"
+      },
+      "albedo.c2.fatal-reckoning": {
+        "alias": "二命生灭计数Q加伤",
+        "note": "二命，每层<b>生灭计数</b>使<b>诞生式·大地之潮</b>及<b>生灭之花</b>提高阿贝多防御力<b>30%</b>的伤害，上限<b>4</b>层（<b>120%</b>防御力）"
+      },
+      "albedo.c4.isotoma-plunge": {
+        "alias": "四命阳华领域下落增伤",
+        "note": "四命，处于<b>阳华</b>领域中的当前场上角色，造成的<b>下落攻击</b>伤害提高<b>30%</b>"
+      },
+      "albedo.c4.fumo-plunge-impact": {
+        "alias": "四命瑰银下落增伤",
+        "note": "四命，<b>魔导·秘仪</b>下处于<b>瑰银</b>增伤窗口内的场上角色，造成的<b>下落攻击</b>伤害提高<b>30%</b>"
+      },
+      "albedo.c6.isotoma-crystal": {
+        "alias": "六命护盾月笼增伤",
+        "note": "六命，处于<b>阳华</b>领域中的场上角色在<b>结晶护盾</b>庇护下或领域存在<b>月笼</b>时，造成的伤害提高<b>17%</b>"
+      }
+    }
+  }
 }

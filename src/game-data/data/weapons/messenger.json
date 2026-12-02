@@ -267,5 +267,14 @@
       },
       "critical": "always"
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "messenger.archers-message": {
+        "code": "信使",
+        "alias": "传信之箭",
+        "note": "<b>重击</b>命中要害时触发的额外<b>物理</b>伤害且<b>必定暴击</b>，每<b>10秒</b>至多一次"
+      }
+    }
+  }
 }

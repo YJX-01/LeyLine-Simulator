@@ -74,5 +74,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "tenacityofthemillelith.static-hpPercent": {
+        "alias": "2件千岩生命",
+        "note": "常驻提供<b>20%</b>生命值加成"
+      },
+      "tenacityofthemillelith.skill": {
+        "alias": "4件千岩全队加攻",
+        "note": "<b>元素战技</b>命中敌人后<b>3秒</b>（0.5秒CD，后台可触发），全队攻击力提升<b>20%</b>、护盾强效提升<b>30%</b>"
+      }
+    }
+  }
 }

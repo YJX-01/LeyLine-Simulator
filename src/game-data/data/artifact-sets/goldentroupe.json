@@ -81,5 +81,21 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "goldentroupe.damageBonus": {
+        "alias": "2件剧团战技增伤",
+        "note": "常驻提供<b>20%</b>元素战技伤害加成"
+      },
+      "goldentroupe.skill": {
+        "alias": "4件剧团战技常驻",
+        "note": "常驻使<b>元素战技</b>造成的伤害提升<b>25%</b>"
+      },
+      "goldentroupe.backstage": {
+        "alias": "4件剧团后台战技",
+        "note": "处于<b>后台</b>（或登场未满2秒）时，<b>元素战技</b>伤害进一步提升<b>25%</b>（总计<b>70%</b>）"
+      }
+    }
+  }
 }

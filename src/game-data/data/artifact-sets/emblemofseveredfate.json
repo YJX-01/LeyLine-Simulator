@@ -75,5 +75,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "emblemofseveredfate.static-energyRecharge": {
+        "alias": "2件绝缘充能",
+        "note": "常驻提供<b>20%</b>元素充能效率"
+      },
+      "emblemofseveredfate.4": {
+        "alias": "4件绝缘充能转爆发",
+        "note": "基于<b>元素充能效率</b>的<b>25%</b>提高<b>元素爆发</b>伤害，至多提升<b>75%</b>（300%充能满额）"
+      }
+    }
+  }
 }

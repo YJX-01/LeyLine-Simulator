@@ -1262,5 +1262,116 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "kamisatoayato.skill.param1",
+      "kamisatoayato.skill.param2",
+      "kamisatoayato.skill.param3",
+      "kamisatoayato.c6.shunsuiken",
+      "kamisatoayato.burst.param1"
+    ],
+    "hits": {
+      "kamisatoayato.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>神里流·转</b>第一段剑击造成的物理伤害"
+      },
+      "kamisatoayato.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>神里流·转</b>第二段剑击造成的物理伤害"
+      },
+      "kamisatoayato.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>神里流·转</b>第三段剑击造成的物理伤害"
+      },
+      "kamisatoayato.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>神里流·转</b>第四段双连斩击造成的物理伤害"
+      },
+      "kamisatoayato.normal.param5": {
+        "code": "a5",
+        "alias": "普攻五段",
+        "note": "<b>神里流·转</b>第五段收尾剑击造成的物理伤害"
+      },
+      "kamisatoayato.skill.param1": {
+        "code": "e1",
+        "alias": "一段瞬水剑",
+        "note": "<b>泷廻鉴花</b>状态下的第一段瞬水剑，造成无法覆盖的<b>水元素范围伤害</b>并享受<b>浪闪</b>生命值加成"
+      },
+      "kamisatoayato.skill.param2": {
+        "code": "e2",
+        "alias": "二段瞬水剑",
+        "note": "<b>泷廻鉴花</b>状态下的第二段瞬水剑，造成无法覆盖的<b>水元素范围伤害</b>并享受<b>浪闪</b>生命值加成"
+      },
+      "kamisatoayato.skill.param3": {
+        "code": "e3",
+        "alias": "三段瞬水剑",
+        "note": "<b>泷廻鉴花</b>状态下的第三段瞬水剑，造成无法覆盖的<b>水元素范围伤害</b>并享受<b>浪闪</b>生命值加成"
+      },
+      "kamisatoayato.c6.shunsuiken": {
+        "code": "6命e1",
+        "alias": "六命追加第一剑",
+        "note": "6命<b>滥觞无底</b>效果，施放<b>神里流·镜花</b>后首次瞬水剑命中触发的第一段追加斩击，按<b>450%攻击力</b>造成<b>水元素伤害</b>，不享受浪闪增益"
+      },
+      "kamisatoayato.c6.shunsuiken-second": {
+        "code": "6命e2",
+        "alias": "六命追加第二剑",
+        "note": "6命<b>滥觞无底</b>效果，随首次瞬水剑命中触发的第二段追加斩击，按<b>450%攻击力</b>造成<b>水元素伤害</b>，不享受浪闪增益"
+      },
+      "kamisatoayato.skill.param6": {
+        "code": "e4",
+        "alias": "水影破裂",
+        "note": "施放<b>神里流·镜花</b>后在原位凝成的水影遇敌或到时破裂造成的<b>水元素范围伤害</b>"
+      },
+      "kamisatoayato.burst.param1": {
+        "code": "q1",
+        "alias": "水花剑",
+        "note": "<b>神里流·水囿</b>领域内持续降下的水花剑造成的<b>水元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "kamisatoayato.suiyuu": {
+        "alias": "水囿普攻增伤",
+        "note": "处于<b>神里流·水囿</b>领域中的角色普通攻击获得基于元素爆发等级的<b>伤害提升</b>（10级为<b>20%</b>）"
+      },
+      "kamisatoayato.off-field-energy": {
+        "alias": "破月渐盈后台状态",
+        "note": "固有天赋<b>神里流·破月渐盈</b>时间轴周期规则，处于后台且元素能量低于<b>40点</b>时每秒自动触发回能"
+      },
+      "kamisatoayato.directEnergy.p1": {
+        "alias": "破月渐盈后台回能",
+        "note": "固有天赋<b>神里流·破月渐盈</b>效果，神里绫人处于后台且元素能量低于<b>40点</b>时，每1秒恢复<b>2点</b>元素能量"
+      },
+      "kamisatoayato.constellation-one": {
+        "alias": "一命半血增伤",
+        "note": "1命<b>镜华风姿</b>效果，对生命值低于或等于<b>50%</b>的敌人，<b>瞬水剑</b>造成的伤害提升<b>40%</b>"
+      },
+      "kamisatoayato.namisen-hp": {
+        "alias": "二命浪闪加生命",
+        "note": "2命<b>世有源泉</b>效果，<b>浪闪</b>叠加上限提升至<b>5层</b>，且至少拥有<b>3层</b>时生命值上限提升<b>50%</b>"
+      },
+      "kamisatoayato.c4-cast": {
+        "alias": "四命全队加攻速",
+        "note": "4命<b>不厌细流</b>效果，施放<b>神里流·水囿</b>后15秒内，队伍中附近角色普通攻击<b>攻击速度提升15%</b>"
+      }
+    }
+  }
 }

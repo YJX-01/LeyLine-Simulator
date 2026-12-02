@@ -374,5 +374,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "whitelakefrostfeather.lake-attack": {
+        "alias": "湖色哀告叠层加攻",
+        "note": "<b>元素战技</b>命中获「湖色的哀告」<b>8秒</b>（独立计时，每0.1秒至多1层，上限<b>3层</b>），提升<b>攻击力</b>（后台可触发）"
+      },
+      "whitelakefrostfeather.lake-stellar-crit": {
+        "alias": "满层星烁暴伤",
+        "note": "持有满<b>3层</b>「湖色的哀告」时，提升装备者<b>星烁反应</b>伤害的<b>暴击伤害</b>（后台也可触发）"
+      }
+    }
+  }
 }

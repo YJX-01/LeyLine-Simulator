@@ -646,6 +646,76 @@
                   }
                 }
               }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.hp-base",
+                    "inputs": {
+                      "basis": {
+                        "stat": "hp"
+                      },
+                      "rate": {
+                        "parameter": "param1",
+                        "skill": "candace.skill"
+                      },
+                      "flat": {
+                        "parameter": "param2",
+                        "skill": "candace.skill",
+                        "unit": "hp"
+                      }
+                    }
+                  },
+                  "rate": 2.5
+                }
+              },
+              "condition": {
+                "call": "candace.heron-shield.hydro",
+                "inputs": {
+                  "mode": {
+                    "fact": "incomingShieldElement"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "hp"
+                  },
+                  "rate": {
+                    "parameter": "param1",
+                    "skill": "candace.skill"
+                  },
+                  "flat": {
+                    "parameter": "param2",
+                    "skill": "candace.skill",
+                    "unit": "hp"
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "candace.heron-shield.hydro",
+                    "inputs": {
+                      "mode": {
+                        "fact": "incomingShieldElement"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
             }
           ]
         }
@@ -1349,6 +1419,105 @@
         "threshold": 0,
         "output": "value"
       }
+    },
+    {
+      "id": "candace.heron-shield.hydro",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "physical",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "hydro",
+        "revision": "1"
+      }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "candace.burst.param1",
+      "candace.burst.param4",
+      "candace.burst.c6-wave",
+      "candace.skill.param4"
+    ],
+    "hits": {
+      "candace.skill.param3": {
+        "code": "e1",
+        "alias": "点按盾击",
+        "note": "点按<b>圣仪·苍鹭庇卫</b>向前方盾牌冲击造成的<b>水元素伤害</b>，基于生命值上限"
+      },
+      "candace.skill.param4": {
+        "code": "e2",
+        "alias": "长按蓄力冲击",
+        "note": "长按<b>圣仪·苍鹭庇卫</b>完成蓄力后的跳跃盾击造成的<b>水元素伤害</b>，基于生命值上限"
+      },
+      "candace.burst.param1": {
+        "code": "q1",
+        "alias": "灰鸰衒潮启动",
+        "note": "施放<b>圣仪·灰鸰衒潮</b>时召请神佑造成的<b>水元素范围伤害</b>，基于生命值上限"
+      },
+      "candace.burst.param4": {
+        "code": "q2",
+        "alias": "赤冕水波冲击",
+        "note": "<b>赤冕祝祷</b>状态下角色登场发动的水波冲击，基于生命值上限造成<b>水元素伤害</b>，每次爆发期间至多触发3次"
+      },
+      "candace.burst.c6-wave": {
+        "code": "6命q1",
+        "alias": "六命衍潮冲击",
+        "note": "6命<b>衍溢的汐潮</b>效果，赤冕祝祷状态下除坎蒂丝外的场上角色普攻造成元素伤害时触发，按坎蒂丝<b>15%生命值上限</b>造成<b>水元素范围伤害</b>，视为元素爆发伤害，每2.3秒至多触发一次"
+      }
+    },
+    "buffs": {
+      "candace.shield-absorption": {
+        "alias": "苍鹭庇卫护盾",
+        "note": "长按<b>圣仪·苍鹭庇卫</b>格挡期间展开护盾，基于生命值上限吸收伤害，并对<b>水元素伤害</b>有<b>250%</b>吸收效果"
+      },
+      "candace.scarlet-crown": {
+        "alias": "赤冕祝祷普攻增伤",
+        "note": "<b>圣仪·灰鸰衒潮</b>展开期间（0命9秒），当前场上角色普通攻击造成元素伤害时获得基于元素爆发的<b>20%伤害提升</b>"
+      },
+      "candace.scarlet-crown-c1": {
+        "alias": "一命延长赤冕增伤",
+        "note": "1命<b>赤沙的归嗣</b>效果，将<b>赤冕祝祷</b>的普通攻击元素伤害加成持续时间延长至<b>12秒</b>"
+      },
+      "candace.celestial-dome": {
+        "alias": "漫沙陨穹生命转增伤",
+        "note": "固有天赋<b>漫沙陨穹</b>效果，<b>赤冕祝祷</b>期间（0命9秒）坎蒂丝每<b>1000点</b>生命值上限使场上角色普通攻击造成的元素伤害提升<b>0.5%</b>"
+      },
+      "candace.celestial-dome-c1": {
+        "alias": "一命延长漫沙增伤",
+        "note": "1命与固有天赋<b>漫沙陨穹</b>联动效果，在延长至<b>12秒</b>的<b>赤冕祝祷</b>期间每1000点生命值上限使普通攻击元素伤害提升<b>0.5%</b>"
+      },
+      "candace.stamina-climb": {
+        "scope": "exploration",
+        "alias": "攀爬体力消耗降低",
+        "note": "固有天赋<b>向拂晓的初光</b>效果，队伍中自己的角色攀爬消耗的体力降低<b>20%</b>，同类效果不叠加"
+      },
+      "candace.heron-c2-health": {
+        "alias": "二命战技加生命",
+        "note": "2命<b>贯月的耀锋</b>效果，<b>圣仪·苍鹭庇卫</b>命中敌人后，坎蒂丝生命值上限提升<b>20%</b>，持续15秒"
+      },
+      "candace.c4.hold-cooldown": {
+        "alias": "四命长按减CD",
+        "note": "4命<b>守戍的誓命</b>效果，长按<b>圣仪·苍鹭庇卫</b>的冷却时间缩短<b>3秒</b>，与点按冷却相同"
+      }
+    }
+  }
 }

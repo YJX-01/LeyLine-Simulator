@@ -1236,5 +1236,75 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "nicole.burst.projection",
+      "nicole.c1.unity",
+      "nicole.burst.param1",
+      "nicole.skill.param1"
+    ],
+    "hits": {
+      "nicole.skill.param1": {
+        "code": "e1",
+        "alias": "圣言默示·未现之光",
+        "note": "<b>元素战技</b>「圣言默示·未现之光」造成单段<b>火元素范围伤害</b>，并为队友赋予<b>虚己之赐</b>与炽光护盾"
+      },
+      "nicole.burst.param1": {
+        "code": "q爆",
+        "alias": "圣言默示·天路历程",
+        "note": "<b>元素爆发</b>「圣言默示·天路历程」施放瞬间的<b>火元素范围伤害</b>"
+      },
+      "nicole.burst.projection": {
+        "code": "q造影",
+        "alias": "奥迹造影协同",
+        "note": "<b>元素爆发</b>期间后台周期降下<b>奥迹造影</b>，依据当前场上角色元素类型与攻击力造成的对应<b>元素范围伤害</b>（非元素爆发伤害标签）"
+      },
+      "nicole.c1.unity": {
+        "code": "1命合一",
+        "alias": "一命奥迹造影·合一",
+        "note": "<b>一命</b>当前场上角色攻击命中时协同召唤的<b>奥迹造影·合一</b>，基于触发者属性造成<b>600%</b>攻击力的对应<b>元素范围伤害</b>（每6秒至多1次）"
+      }
+    },
+    "buffs": {
+      "nicole.kenosis": {
+        "alias": "虚己之赐全队加攻",
+        "note": "<b>元素战技</b>为全队赋予<b>虚己之赐</b>，基于尼可施放瞬间自身总攻击力（不含额外固定加攻）按战技倍率与上限提升攻击力，持续<b>20</b>秒"
+      },
+      "nicole.shield-absorption": {
+        "alias": "炽光护盾吸收量",
+        "note": "<b>元素战技</b>「圣言默示·未现之光」赋予当前场上角色的<b>炽光护盾</b>，吸收量基于尼可攻击力倍率与固定值（对火元素伤害有250%吸收效率）"
+      },
+      "nicole.a0.blessed-direction": {
+        "alias": "圣祝之引额外加攻300",
+        "note": "突破天赋「分有」与「慕善」，<b>虚己之赐</b>升变为<b>圣祝之引</b>时为场上角色额外提升<b>300</b>点攻击力（魔导角色受观测后直接升变）"
+      },
+      "nicole.kenosis-c2": {
+        "alias": "二命虚己之赐加攻300",
+        "note": "<b>二命</b>强化<b>虚己之赐</b>，额外固定提升<b>300</b>点攻击力（不计入虚己之赐的攻击力加成上限），持续<b>20</b>秒"
+      },
+      "nicole.c2.blessed-direction-shred": {
+        "alias": "二命圣祝之引七元素减抗25%",
+        "note": "<b>二命</b><b>圣祝之引</b>依据角色元素类型使附近敌人对应元素抗性降低<b>25%</b>（支持火水雷冰风岩草七元素）"
+      },
+      "nicole.c4.guiding-favor": {
+        "alias": "四命先导之佑基础增伤",
+        "note": "<b>四命</b>虚己之赐升变为<b>圣祝之引</b>时赋予「先导之佑」，使普攻/重击/下落/战技/爆发伤害提高尼可攻击力的<b>70%</b>（至多生效8次）"
+      },
+      "nicole.c6.guidance-defense-ignore": {
+        "alias": "六命圣祝之引无视40%防御",
+        "note": "<b>六命</b>全队同步升变且不再还原，拥有<b>圣祝之引</b>的角色造成伤害时无视敌人<b>40%</b>防御力"
+      }
+    }
+  }
 }

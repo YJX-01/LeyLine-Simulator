@@ -431,5 +431,29 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "athameartis.burst-crit": {
+        "alias": "爆发暴伤提升",
+        "note": "常驻提升装备者<b>元素爆发</b>造成的<b>暴击伤害</b>"
+      },
+      "athameartis.daybreak-owner": {
+        "alias": "白昼之刃自身加攻",
+        "note": "<b>元素爆发</b>命中敌人后获「白昼之刃」持续<b>3秒</b>，提升自身<b>攻击力</b>（后台也可触发）"
+      },
+      "athameartis.daybreak-team": {
+        "alias": "白昼之刃队友加攻",
+        "note": "<b>元素爆发</b>命中后获「白昼之刃」持续<b>3秒</b>，提升<b>除自身外当前场上角色</b>攻击力（后台也可触发）"
+      },
+      "athameartis.daybreak-owner-hexerei": {
+        "alias": "魔导白昼自身加攻",
+        "note": "队伍激活<b>魔导·秘仪</b>时，「白昼之刃」对自身的<b>攻击力</b>加成额外提升<b>75%</b>"
+      },
+      "athameartis.daybreak-team-hexerei": {
+        "alias": "魔导白昼队友加攻",
+        "note": "队伍激活<b>魔导·秘仪</b>时，「白昼之刃」对<b>场上队友</b>的攻击力加成额外提升<b>75%</b>"
+      }
+    }
+  }
 }

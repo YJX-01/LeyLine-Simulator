@@ -302,5 +302,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "swordofdescension.descent": {
+        "code": "降临",
+        "alias": "降临追加伤害",
+        "note": "仅<b>PlayStation</b>平台生效；普攻与重击命中后<b>50%</b>概率造成<b>200%</b>攻击力的<b>物理范围伤害</b>（每10秒至多1次）"
+      }
+    },
+    "buffs": {
+      "swordofdescension.traveler-platform": {
+        "alias": "旅行者固定加攻",
+        "note": "仅<b>PlayStation</b>平台且<b>旅行者</b>装备时生效，提升固定<b>攻击力</b><b>66</b>点"
+      }
+    }
+  }
 }

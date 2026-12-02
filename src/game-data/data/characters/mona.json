@@ -1257,5 +1257,101 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "mona.burst.param2",
+      "mona.skill.param2",
+      "mona.normal.param5",
+      "mona.normal.c2-charged"
+    ],
+    "hits": {
+      "mona.normal.param5": {
+        "code": "z1",
+        "alias": "重击",
+        "note": "短暂咏唱后引爆星辰水浪造成的<b>水元素范围伤害</b>"
+      },
+      "mona.normal.c2-charged": {
+        "code": "2命z1",
+        "alias": "二命连珠重击",
+        "note": "2命<b>星月的连珠</b>效果，普通攻击命中时有20%概率自动施放一次重击（每5秒至多触发一次），造成等同重击倍率的<b>水元素范围伤害</b>"
+      },
+      "mona.skill.param1": {
+        "code": "e1",
+        "alias": "虚影持续嘲讽",
+        "note": "<b>水中幻愿</b>凝聚的虚影持续嘲讽周围敌人并造成的<b>水元素伤害</b>"
+      },
+      "mona.skill.param2": {
+        "code": "e2",
+        "alias": "虚影爆裂",
+        "note": "<b>水中幻愿</b>虚影持续时间结束破裂时造成的<b>水元素范围伤害</b>"
+      },
+      "mona.skill.illusory-torrent": {
+        "code": "e3",
+        "alias": "虚实虚影破裂",
+        "note": "固有天赋<b>「老太婆来抓我啊！」</b>效果，冲刺隐匿2秒在敌旁自动生成的小虚影破裂造成的<b>水元素范围伤害</b>（享受50%基础倍率）"
+      },
+      "mona.burst.param2": {
+        "code": "q1",
+        "alias": "泡影破裂",
+        "note": "<b>星命定轨</b>的泡影受击解除时触发的高倍率<b>水元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "mona.omen": {
+        "alias": "星异伤害提升",
+        "note": "<b>星命定轨</b>泡影受击触发或破裂后施加<b>星异</b>状态，持续期间提高全队对目标造成的伤害"
+      },
+      "mona.torrent-base": {
+        "alias": "虚实虚影半伤倍率",
+        "note": "固有天赋<b>「老太婆来抓我啊！」</b>效果，冲刺自动生成的虚影破裂伤害仅相当于<b>水中幻愿</b>爆裂伤害的<b>50%</b>"
+      },
+      "mona.waterborne-destiny": {
+        "alias": "充能转水伤加成",
+        "note": "固有天赋<b>「托付于命运吧！」</b>效果，莫娜基于自身<b>元素充能效率</b>的<b>20%</b>获得额外水元素伤害加成"
+      },
+      "mona.hexerei.magus-glow": {
+        "alias": "魔导水星天增蒸发",
+        "note": "<b>魔女的前夜礼·水星天的辉光</b>效果，莫娜普攻或重击叠层至多3层，队内其他角色触发<b>蒸发</b>反应时消耗所有辉光，每层提升<b>5%</b>反应伤害（至多<b>15%</b>）"
+      },
+      "mona.c1-reactions": {
+        "alias": "一命水系反应增伤",
+        "note": "1命<b>沉没的预言</b>效果，攻击命中星异敌人后8秒内，全队触发<b>蒸发</b>、<b>感电</b>、<b>水扩散</b>、<b>月感电</b>、<b>月结晶</b>伤害提升<b>15%</b>"
+      },
+      "mona.c1.hexerei-offfield-reactions": {
+        "alias": "一命魔导后台再增伤",
+        "note": "1命与<b>魔女的课业</b>联动效果，处于后台的角色触发<b>沉没的预言</b>覆盖的反应时伤害额外再提升<b>9%</b>"
+      },
+      "mona.c2.hexerei-mastery": {
+        "alias": "二命魔导重击加精通",
+        "note": "2命与<b>魔女的课业</b>联动效果，莫娜施放重击命中后使全队<b>元素精通提升80点</b>，持续12秒"
+      },
+      "mona.c4-omen-crit": {
+        "alias": "四命星异加暴击",
+        "note": "4命<b>灭绝的预言</b>效果，队伍中所有角色攻击处于<b>星异</b>状态下的敌人时<b>暴击率提升15%</b>"
+      },
+      "mona.c4.hexerei-omen-crit-damage": {
+        "alias": "四命魔导星异加爆伤",
+        "note": "4命与<b>魔女的课业</b>联动效果，<b>魔导角色</b>攻击处于<b>星异</b>状态下的敌人时<b>暴击伤害额外提升15%</b>"
+      },
+      "mona.c6-rhetoric": {
+        "alias": "六命潜行增重击",
+        "note": "6命<b>厄运的修辞</b>效果，处于虚实流动每移动1秒使下一次重击伤害提升<b>60%</b>，至多叠3秒获得<b>180%</b>重击伤害加成"
+      }
+    }
+  }
 }

@@ -928,6 +928,32 @@
               }
             }
           ]
+        },
+        {
+          "id": "wanderer.c1.windfavored-speed",
+          "condition": {
+            "fact": "wanderer.windfavored"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.normalAttackSpeed",
+              "value": 0.1,
+              "appliesTo": {
+                "categories": [
+                  "normal"
+                ]
+              }
+            },
+            {
+              "target": "attribute.chargedAttackSpeed",
+              "value": 0.1,
+              "appliesTo": {
+                "categories": [
+                  "charged"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1229,5 +1255,169 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "normal",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": false
+      },
+      {
+        "type": "other",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "wanderer.normal.param1",
+      "wanderer.normal.param2",
+      "wanderer.normal.param3",
+      "wanderer.normal.param5",
+      "wanderer.burst.param1",
+      "wanderer.a1.descent-arrow",
+      "wanderer.c6.kuugo-param1"
+    ],
+    "hits": {
+      "wanderer.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>普通攻击</b>第一段风元素风刃攻击；在「优风倾姿」空居状态下自动放大为<b>空居·不生断</b>独立倍率"
+      },
+      "wanderer.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>普通攻击</b>第二段风元素风刃攻击；空居状态下享受<b>空居·不生断</b>独立倍率加成"
+      },
+      "wanderer.normal.param3": {
+        "code": "a3-1",
+        "alias": "普攻三段（第1击）",
+        "note": "<b>普通攻击</b>第三段第一击风元素风刃；空居状态下享受<b>空居·不生断</b>独立倍率加成"
+      },
+      "wanderer.normal.param4": {
+        "code": "a3-2",
+        "alias": "普攻三段（第2击）",
+        "note": "<b>普通攻击</b>第三段第二击风元素风刃；空居状态下享受<b>空居·不生断</b>独立倍率加成"
+      },
+      "wanderer.c6.kuugo-param1": {
+        "code": "6命a1",
+        "alias": "6命追击一段",
+        "note": "<b>6命</b>空居·不生断一段命中时额外造成原本<b>40%</b>基础倍率的风元素普通攻击伤害"
+      },
+      "wanderer.c6.kuugo-param2": {
+        "code": "6命a2",
+        "alias": "6命追击二段",
+        "note": "<b>6命</b>空居·不生断二段命中时额外造成原本<b>40%</b>基础倍率的风元素普通攻击伤害"
+      },
+      "wanderer.c6.kuugo-param3": {
+        "code": "6命a3",
+        "alias": "6命追击三段第1击",
+        "note": "<b>6命</b>空居·不生断三段第1击命中时额外造成原本<b>40%</b>基础倍率的风元素普通攻击伤害"
+      },
+      "wanderer.c6.kuugo-param4": {
+        "code": "6命a4",
+        "alias": "6命追击三段第2击",
+        "note": "<b>6命</b>空居·不生断三段第2击命中时额外造成原本<b>40%</b>基础倍率的风元素普通攻击伤害"
+      },
+      "wanderer.normal.param5": {
+        "code": "z1",
+        "alias": "重击（刀风界）",
+        "note": "<b>普通攻击</b>风压重击；在「优风倾姿」空居状态下不消耗体力且自动放大为<b>空居·刀风界</b>独立倍率"
+      },
+      "wanderer.burst.param1": {
+        "code": "q1",
+        "alias": "狂言·式乐五番",
+        "note": "<b>元素爆发</b>五连踩踏单段风元素范围伤害（实战5段）；空居状态下施放结束状态，享<b>2命</b>高额增伤"
+      },
+      "wanderer.skill.param1": {
+        "code": "e1",
+        "alias": "羽画起手",
+        "note": "<b>元素战技</b>跃升悬浮并进入「优风倾姿」时在周身造成的风元素范围伤害"
+      },
+      "wanderer.a1.descent-arrow": {
+        "code": "a1风矢",
+        "alias": "梦迹一风风矢",
+        "note": "<b>突破天赋2</b>消耗「倾落」空中加速射出的风矢单枚伤害（<b>35%攻击力</b>，实战齐射4枚；<b>1命</b>每枚再加<b>25%攻击力</b>基础伤害）"
+      },
+      "wanderer.normal.param7": {
+        "code": "x1",
+        "alias": "下坠期间",
+        "note": "<b>普通攻击</b>非优风倾姿状态下下落路径风元素伤害"
+      },
+      "wanderer.normal.param8": {
+        "code": "x2",
+        "alias": "低空坠地",
+        "note": "<b>普通攻击</b>非优风倾姿状态下低空坠地风元素范围伤害"
+      },
+      "wanderer.normal.param9": {
+        "code": "x3",
+        "alias": "高空坠地",
+        "note": "<b>普通攻击</b>非优风倾姿状态下高空坠地风元素范围伤害"
+      }
+    },
+    "buffs": {
+      "wanderer.stance-normal": {
+        "alias": "优风倾姿普攻倍率",
+        "note": "<b>元素战技</b>处于「优风倾姿」状态下，普通攻击转化为<b>空居·不生断</b>并获得独立伤害倍率放大（随战技等级提升）"
+      },
+      "wanderer.stance-charged": {
+        "alias": "优风倾姿重击倍率",
+        "note": "<b>元素战技</b>处于「优风倾姿」状态下，重击转化为<b>空居·刀风界</b>并获得独立伤害倍率放大（随战技等级提升）"
+      },
+      "wanderer.a0.jade-claimed-pyro": {
+        "alias": "突破1染火加攻30%",
+        "note": "<b>突破天赋1</b>施放羽画·风姿华歌接触火元素时，本次优风倾姿状态下攻击力提升<b>30%</b>"
+      },
+      "wanderer.a0.jade-claimed-cryo": {
+        "alias": "突破1染冰暴击+20%",
+        "note": "<b>突破天赋1</b>施放羽画·风姿华歌接触冰元素时，本次优风倾姿状态下暴击率提升<b>20%</b>"
+      },
+      "wanderer.directEnergy.p0": {
+        "alias": "突破1染雷普重回能",
+        "note": "<b>突破天赋1</b>接触雷元素获得强化后，普攻与重击命中敌人恢复<b>0.8</b>点元素能量，每<b>0.2秒</b>至多1次"
+      },
+      "wanderer.c1.windfavored-speed": {
+        "alias": "1命优风攻速+10%",
+        "note": "<b>1命</b>处于「优风倾姿」状态下，空居·不生断（普攻）与空居·刀风界（重击）攻击速度提升<b>10%</b>"
+      },
+      "wanderer.c1.descent-arrow-strength": {
+        "alias": "1命梦迹风矢加伤",
+        "note": "<b>1命</b>突破天赋「梦迹一风」发射的风矢每枚额外造成<b>25%攻击力</b>的风元素基础伤害"
+      },
+      "wanderer.c2.kugen-burst": {
+        "alias": "2命爆发亏空增伤",
+        "note": "<b>2命</b>优风倾姿状态下施放狂言·式乐五番，依空居力上限与当前值差额每1点增伤<b>4%</b>，最多增伤<b>200%</b>（差值50点满）"
+      },
+      "wanderer.c6.kuugo-param1-factor": {
+        "alias": "6命追击倍率（1段）",
+        "note": "<b>6命</b>空居·不生断第一段命中触发额外攻击时，固定取原本空居·不生断伤害的<b>40%</b>基础倍率"
+      },
+      "wanderer.c6.kuugo-param2-factor": {
+        "alias": "6命追击倍率（2段）",
+        "note": "<b>6命</b>空居·不生断第二段命中触发额外攻击时，固定取原本空居·不生断伤害的<b>40%</b>基础倍率"
+      },
+      "wanderer.c6.kuugo-param3-factor": {
+        "alias": "6命追击倍率（3段1击）",
+        "note": "<b>6命</b>空居·不生断第三段第1击命中触发额外攻击时，固定取原本空居·不生断伤害的<b>40%</b>基础倍率"
+      },
+      "wanderer.c6.kuugo-param4-factor": {
+        "alias": "6命追击倍率（3段2击）",
+        "note": "<b>6命</b>空居·不生断第三段第2击命中触发额外攻击时，固定取原本空居·不生断伤害的<b>40%</b>基础倍率"
+      }
+    }
+  }
 }

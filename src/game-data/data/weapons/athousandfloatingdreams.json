@@ -675,5 +675,29 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "athousandfloatingdreams.matching-1": {
+        "alias": "1名同元素队友精通",
+        "note": "队伍中存在<b>1名</b>与装备者元素类型相同的其他角色时，提升装备者的<b>元素精通</b>"
+      },
+      "athousandfloatingdreams.matching-2": {
+        "alias": "2名同元素队友精通",
+        "note": "队伍中存在<b>2名</b>与装备者元素类型相同的其他角色时，进一步提升装备者的<b>元素精通</b>"
+      },
+      "athousandfloatingdreams.matching-3": {
+        "alias": "3名同元素队友精通",
+        "note": "队伍中存在<b>3名</b>与装备者元素类型相同的其他角色时，获得满额<b>元素精通</b>提升"
+      },
+      "athousandfloatingdreams.different": {
+        "alias": "异元素队友元素增伤",
+        "note": "队伍中每名与装备者元素类型<b>不同</b>的其他角色，提升装备者对应元素类型的<b>元素伤害加成</b>，至多<b>3层</b>"
+      },
+      "athousandfloatingdreams.others": {
+        "alias": "队友常驻精通",
+        "note": "常驻提升队伍中<b>装备者以外</b>的附近角色的<b>元素精通</b>，多件同名武器可叠加"
+      }
+    }
+  }
 }

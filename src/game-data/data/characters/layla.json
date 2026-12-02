@@ -1347,5 +1347,53 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "layla.skill.param2",
+      "layla.burst.param1",
+      "layla.skill.param1"
+    ],
+    "hits": {
+      "layla.skill.param1": {
+        "code": "e1",
+        "alias": "开盾冰伤",
+        "note": "展开安眠帷幕护盾时对周围造成的<b>冰元素</b>战技范围伤害"
+      },
+      "layla.skill.param2": {
+        "code": "e2",
+        "alias": "飞星单发",
+        "note": "集齐4枚晚星后发射的索敌<b>飞星</b>单发伤害，受固有天赋2<b>1.5%生命值上限</b>基础加伤（4枚齐发）"
+      },
+      "layla.burst.param1": {
+        "code": "q1",
+        "alias": "星光弹",
+        "note": "饰梦天球在12秒内持续发射的<b>星光弹</b>单发伤害，基于<b>莱依拉生命值上限</b>结算并高频产出晚星"
+      }
+    },
+    "buffs": {
+      "layla.a1.shooting-star-hp": {
+        "alias": "勿扰沉眠（飞星吃生命）",
+        "note": "固有天赋2：战技发射的<b>飞星</b>基础伤害提高莱依拉<b>1.5%生命值上限</b>"
+      },
+      "layla.c4.dawn-star": {
+        "alias": "4命启明加伤",
+        "note": "<b>4命</b>：开始发射一轮飞星时，提升全队普攻与重击伤害<b>5%莱依拉生命值上限</b>（至多3秒，命中后0.05秒移除）"
+      },
+      "layla.c6.stellar-stars": {
+        "alias": "6命飞星与星光弹增伤",
+        "note": "<b>6命</b>：战技<b>飞星</b>与元素爆发<b>星光弹</b>造成的伤害提升<b>40%</b>，且晚星产生间隔缩短20%"
+      }
+    }
+  }
 }

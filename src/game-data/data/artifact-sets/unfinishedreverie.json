@@ -80,5 +80,17 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "unfinishedreverie.static-attackPercent": {
+        "alias": "2件遐思加攻",
+        "note": "常驻提供<b>18%</b>攻击力加成"
+      },
+      "unfinishedreverie.burning-context": {
+        "alias": "4件遐思燃烧增伤",
+        "note": "脱战3秒后满层，战斗中依附近<b>燃烧</b>敌人每秒增减<b>10%</b>（后台可触发），上限<b>5层</b>（<b>50%</b>增伤）"
+      }
+    }
+  }
 }

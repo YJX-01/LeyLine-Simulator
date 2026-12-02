@@ -256,5 +256,13 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "coolsteel.targetBonus": {
+        "alias": "水冰附着增伤",
+        "note": "攻击处于<b>水元素或冰元素</b>影响下的敌人时，造成的伤害提升"
+      }
+    }
+  }
 }

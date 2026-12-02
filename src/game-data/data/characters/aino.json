@@ -975,5 +975,62 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "aino.burst.param1",
+      "aino.c2.water-shot",
+      "aino.skill.param2"
+    ],
+    "hits": {
+      "aino.skill.param1": {
+        "code": "e1",
+        "alias": "妙思捕手一段",
+        "note": "<b>妙思捕手</b>向前投掷命中造成的首段<b>水元素伤害</b>"
+      },
+      "aino.skill.param2": {
+        "code": "e2",
+        "alias": "妙思捕手二段",
+        "note": "<b>妙思捕手</b>牵引爱诺接近敌人后造成的二段<b>水元素范围伤害</b>"
+      },
+      "aino.burst.param1": {
+        "code": "q1",
+        "alias": "水冷域水弹",
+        "note": "施放<b>精密水冷仪</b>后，冷静一下鸭在<b>对点水冷域</b>内发射的水弹造成的<b>水元素范围伤害</b>"
+      },
+      "aino.c2.water-shot": {
+        "code": "2命q1",
+        "alias": "二命协同水弹",
+        "note": "2命<b>齿轮差分的进位原理</b>效果，爱诺在后台时场上角色攻击命中触发的额外水弹，按爱诺<b>25%攻击力</b>与<b>100%元素精通</b>造成<b>水元素范围伤害</b>，视为元素爆发伤害，每5秒至多触发一次"
+      }
+    },
+    "buffs": {
+      "aino.talent-flat-bonus": {
+        "alias": "水冷域精通增伤",
+        "note": "固有天赋<b>结构化功率提升</b>效果，常驻基于爱诺<b>元素精通</b>的<b>50%</b>为元素爆发提供基础伤害提升"
+      },
+      "aino.c1.field-mastery": {
+        "alias": "一命双人加精通",
+        "note": "1命<b>灰与力场的平衡理论</b>效果，施放<b>妙思捕手</b>或<b>精密水冷仪</b>后15秒内，爱诺与当前场上其他角色各自提升<b>80点元素精通</b>"
+      },
+      "aino.directEnergy.c4": {
+        "alias": "四命战技回能",
+        "note": "4命<b>黄油与猫与供能法则</b>效果，元素战技命中敌人时为爱诺恢复<b>10点</b>元素能量，每10秒至多触发一次"
+      },
+      "aino.c6.field-reactions": {
+        "alias": "六命感电绽放月曜增伤",
+        "note": "6命<b>天才之为构造之责任</b>效果，施放<b>精密水冷仪</b>后15秒内，场上角色触发感电、绽放、月感电、月绽放、月结晶伤害提升<b>15%</b>，处于<b>月兆·满辉</b>下额外再提升<b>20%</b>"
+      }
+    }
+  }
 }

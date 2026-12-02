@@ -1513,5 +1513,83 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "kirara.burst.param1",
+      "kirara.burst.param2",
+      "kirara.c4.cardamom",
+      "kirara.skill.param1",
+      "kirara.skill.param9",
+      "kirara.skill.param7"
+    ],
+    "hits": {
+      "kirara.skill.param1": {
+        "code": "e1",
+        "alias": "点按甩尾飞踢",
+        "note": "点按<b>呜喵町飞足</b>起跳甩尾造成的<b>草元素范围伤害</b>，同时展开安全运输护盾"
+      },
+      "kirara.skill.param7": {
+        "code": "e2",
+        "alias": "猫箱冲撞",
+        "note": "长按进入猫箱急件状态冲撞敌人造成的<b>草元素伤害</b>，每0.5秒至多命中同一敌人一次并可叠<b>加固包装</b>"
+      },
+      "kirara.skill.param9": {
+        "code": "e3",
+        "alias": "翻正爪击",
+        "note": "猫箱急件状态结束或再次施放时使出的强化爪击<b>草元素范围伤害</b>"
+      },
+      "kirara.burst.param1": {
+        "code": "q1",
+        "alias": "快递箱猛砸",
+        "note": "<b>秘法·惊喜特派</b>初始用特派快递箱砸击敌人造成的<b>草元素范围伤害</b>，并分裂出多枚猫草豆蔻"
+      },
+      "kirara.burst.param2": {
+        "code": "q2",
+        "alias": "猫草豆蔻爆炸",
+        "note": "快递箱分裂出的单枚<b>猫草豆蔻</b>接触敌人或延迟爆炸造成的<b>草元素范围伤害</b>，1命按生命值上限至多额外生成4枚"
+      },
+      "kirara.c4.cardamom": {
+        "code": "4命协同",
+        "alias": "四命豆蔻协同",
+        "note": "4命<b>韦驮骏足</b>效果，护盾庇护下的场上角色普攻/重击/下落命中时触发协同攻击，按<b>200%攻击力</b>造成<b>草元素伤害</b>（视为元素爆发伤害），每3.8秒至多一次"
+      }
+    },
+    "buffs": {
+      "kirara.shield-absorption": {
+        "alias": "安全运输护盾",
+        "note": "<b>呜喵町飞足</b>基于生命值上限生成的护盾，可叠加并存在上限，对<b>草元素伤害</b>有<b>250%</b>的吸收效果"
+      },
+      "kirara.a1.reinforced-packaging": {
+        "alias": "加固包装叠盾",
+        "note": "固有天赋<b>妖说歧尾之变</b>效果，猫箱冲撞命中敌人至多叠<b>3层</b>，结束时每层生成相当于战技护盾<b>20%</b>的护盾并叠加"
+      },
+      "kirara.a1.skill-hp-damage": {
+        "alias": "生命上限转战技增伤",
+        "note": "固有天赋<b>应时惑目之灵</b>效果，基于绮良良生命值上限，每<b>1000点</b>使<b>呜喵町飞足</b>造成的伤害提升<b>0.4%</b>"
+      },
+      "kirara.a1.burst-hp-damage": {
+        "alias": "生命上限转大招增伤",
+        "note": "固有天赋<b>应时惑目之灵</b>效果，基于绮良良生命值上限，每<b>1000点</b>使<b>秘法·惊喜特派</b>造成的伤害提升<b>0.3%</b>"
+      },
+      "kirara.c2-shield": {
+        "alias": "二命联机要件护盾",
+        "note": "2命<b>八尖裹术</b>效果，猫箱冲撞队友为其施加相当于安全运输护盾上限<b>40%</b>的要件护盾，持续12秒"
+      },
+      "kirara.c6.courier-elemental": {
+        "alias": "六命全队全元素增伤",
+        "note": "6命<b>沿途百景会心</b>效果，施放元素战技或元素爆发后的15秒内，附近全队所有角色获得<b>12%所有元素伤害加成</b>"
+      }
+    }
+  }
 }

@@ -798,7 +798,35 @@
       "id": "barbara.passive1",
       "name": "光辉的季节",
       "description": "角色在<color=#FFD780FF>演唱，开始♪</color>的歌声之环中时，体力消耗降低12%。",
-      "unlockAscension": 1
+      "unlockAscension": 1,
+      "buffs": [
+        {
+          "id": "barbara.a1.glorious-season",
+          "recipient": "team",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "onField",
+                "of": "recipient"
+              },
+              "term1": {
+                "fact": "barbara.melodyLoop"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.staminaCostReduction",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "barbara.passive2",
@@ -1000,5 +1028,79 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "barbara.normal.param5",
+      "barbara.skill.param5"
+    ],
+    "hits": {
+      "barbara.normal.param1": {
+        "code": "a1",
+        "alias": "普攻一段",
+        "note": "<b>水之浅唱</b>第一段水球造成的<b>水元素伤害</b>"
+      },
+      "barbara.normal.param2": {
+        "code": "a2",
+        "alias": "普攻二段",
+        "note": "<b>水之浅唱</b>第二段水球造成的<b>水元素伤害</b>"
+      },
+      "barbara.normal.param3": {
+        "code": "a3",
+        "alias": "普攻三段",
+        "note": "<b>水之浅唱</b>第三段水球造成的<b>水元素伤害</b>"
+      },
+      "barbara.normal.param4": {
+        "code": "a4",
+        "alias": "普攻四段",
+        "note": "<b>水之浅唱</b>第四段收尾水球造成的<b>水元素伤害</b>"
+      },
+      "barbara.normal.param5": {
+        "code": "z1",
+        "alias": "重击",
+        "note": "短暂咏唱后倾泻水浪造成的<b>水元素范围伤害</b>，也是芭芭拉核心驻场输出与触发全队回血的手段"
+      },
+      "barbara.skill.param5": {
+        "code": "e1",
+        "alias": "歌声之环水珠",
+        "note": "施放<b>演唱，开始♪</b>生成歌声之环瞬间对周围敌人造成的<b>水元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "barbara.a1.glorious-season": {
+        "alias": "歌声之环省体力",
+        "note": "固有天赋<b>光辉的季节</b>效果，处于<b>演唱，开始♪</b>歌声之环中的场上角色体力消耗降低<b>12%</b>"
+      },
+      "barbara.directEnergy.c1": {
+        "alias": "一命定期回能",
+        "note": "1命<b>彩色歌谣</b>效果，每10秒为芭芭拉恢复<b>1点</b>元素能量"
+      },
+      "barbara.c2.melody-loop-hydro": {
+        "alias": "二命环内水伤",
+        "note": "2命<b>元气迸发</b>效果，<b>演唱，开始♪</b>的歌声之环存在期间使当前场上角色获得<b>15%</b>水元素伤害加成"
+      },
+      "barbara.c2.melody-loop-cooldown": {
+        "alias": "二命战技减CD",
+        "note": "2命<b>元气迸发</b>效果，元素战技<b>演唱，开始♪</b>冷却时间永久缩短<b>15%</b>"
+      },
+      "barbara.directEnergy.c4": {
+        "alias": "四命重击回能",
+        "note": "4命<b>努力即魔法</b>效果，重击每命中1名敌人为芭芭拉恢复<b>1点</b>元素能量，单次重击至多恢复<b>5点</b>"
+      }
+    }
+  }
 }

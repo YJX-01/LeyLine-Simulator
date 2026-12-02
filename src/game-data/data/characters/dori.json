@@ -1139,5 +1139,67 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "other",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "dori.burst.param1",
+      "dori.skill.param1",
+      "dori.skill.param2",
+      "dori.c2.jinni-toop"
+    ],
+    "hits": {
+      "dori.burst.param1": {
+        "code": "q1",
+        "alias": "灯中幽精连线",
+        "note": "角色与<b>灯中幽精</b>之间的雷光连接触碰敌人时每<b>0.4秒</b>造成一次<b>雷元素伤害</b>"
+      },
+      "dori.skill.param1": {
+        "code": "e1",
+        "alias": "断除烦恼炮",
+        "note": "施放<b>元素战技</b>发射断除烦恼炮命中的<b>雷元素伤害</b>，命中后分裂出售后服务弹"
+      },
+      "dori.skill.param2": {
+        "code": "e2",
+        "alias": "售后服务弹",
+        "note": "断除烦恼炮命中后自动追踪敌人发射的2枚（1命为3枚）<b>雷元素伤害</b>弹丸"
+      },
+      "dori.c2.jinni-toop": {
+        "code": "2命追加",
+        "alias": "二命镇灵炮",
+        "note": "解锁<b>2命</b>后灯中幽精治疗相连角色时发射的<b>50%攻击力</b>镇灵炮<b>雷元素伤害</b>"
+      }
+    },
+    "buffs": {
+      "dori.directEnergy.t2": {
+        "alias": "大招持续回能",
+        "note": "<b>元素爆发</b>灯中幽精持续为相连的当前场上角色恢复按天赋等级计算的<b>元素能量</b>"
+      },
+      "dori.a1.spiritwarding-lamp-cooldown": {
+        "alias": "突破1减战技冷却",
+        "note": "相连角色触发感电、月感电、超激化、超载、超导等相关反应时，缩短<b>元素战技</b>冷却<b>1秒</b>（每<b>3秒</b>至多触发1次）"
+      },
+      "dori.directEnergy.p1": {
+        "alias": "突破4命中回能",
+        "note": "<b>元素战技</b>命中敌人后，每<b>100%</b>元素充能效率为多莉恢复<b>5</b>点能量，每次施放至多恢复<b>15</b>点（需300%充能上限）"
+      },
+      "dori.c4.jinni-link": {
+        "alias": "4命低血受疗/低能充能",
+        "note": "解锁<b>4命</b>后与灯中幽精相连的场上角色：生命低于<b>50%</b>获<b>+50%</b>受治疗加成，能量低于<b>50%</b>获<b>+30%</b>元素充能效率"
+      }
+    }
+  }
 }

@@ -214,5 +214,29 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "archaicpetra.static-geoBonus": {
+        "alias": "2件磐岩岩伤",
+        "note": "常驻提供<b>15%</b>岩元素伤害加成"
+      },
+      "archaicpetra.crystal-pyro": {
+        "alias": "4件磐岩火伤",
+        "note": "获得<b>火</b>结晶晶片后<b>10秒</b>，全队获得<b>35%</b>火元素伤害加成，同时仅生效一种"
+      },
+      "archaicpetra.crystal-hydro": {
+        "alias": "4件磐岩水伤",
+        "note": "获得<b>水</b>结晶晶片或触发<b>月结晶</b>反应后<b>10秒</b>，全队获得<b>35%</b>水元素伤害加成，同时仅生效一种"
+      },
+      "archaicpetra.crystal-cryo": {
+        "alias": "4件磐岩冰伤",
+        "note": "获得<b>冰</b>结晶晶片后<b>10秒</b>，全队获得<b>35%</b>冰元素伤害加成，同时仅生效一种"
+      },
+      "archaicpetra.crystal-electro": {
+        "alias": "4件磐岩雷伤",
+        "note": "获得<b>雷</b>结晶晶片后<b>10秒</b>，全队获得<b>35%</b>雷元素伤害加成，同时仅生效一种"
+      }
+    }
+  }
 }

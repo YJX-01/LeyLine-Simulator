@@ -465,5 +465,33 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "buffs": {
+      "fruitoffulfillment.wax-mastery-1": {
+        "alias": "盈缺加精通",
+        "note": "触发元素反应获得1层<b>盈缺</b>提升精通（冷却0.3秒，至多<b>5层</b>），每6秒未触发失去1层，后台可触发"
+      },
+      "fruitoffulfillment.wax-mastery-2": {
+        "alias": "2层盈缺加精通",
+        "note": "持有<b>2层</b>盈缺时提升装备者<b>元素精通</b>，至多5层，后台可触发"
+      },
+      "fruitoffulfillment.wax-mastery-3": {
+        "alias": "3层盈缺加精通",
+        "note": "持有<b>3层</b>盈缺时提升装备者<b>元素精通</b>，至多5层，后台可触发"
+      },
+      "fruitoffulfillment.wax-mastery-4": {
+        "alias": "4层盈缺加精通",
+        "note": "持有<b>4层</b>盈缺时提升装备者<b>元素精通</b>，至多5层，后台可触发"
+      },
+      "fruitoffulfillment.wax-mastery-5": {
+        "alias": "满层盈缺加精通",
+        "note": "持有满层<b>5层</b>盈缺时获得最大<b>元素精通</b>提升，后台可触发"
+      },
+      "fruitoffulfillment.wane-attack": {
+        "alias": "盈缺减攻击",
+        "note": "每层<b>盈缺</b>使装备者攻击力降低<b>5%</b>，至多<b>5层</b>（至多降低25%），后台可触发"
+      }
+    }
+  }
 }

@@ -84,5 +84,20 @@
         }
       ]
     }
-  ]
+  ],
+  "calculator": {
+    "hits": {
+      "oceanhuedclam.bubble": {
+        "code": "泡沫",
+        "alias": "海染泡沫",
+        "note": "累计<b>3秒</b>内治疗量（含溢出，上限<b>30000</b>），炸裂造成<b>90%</b>累计值的物理伤害，仅受敌方物抗影响"
+      }
+    },
+    "buffs": {
+      "oceanhuedclam.static-healingBonus": {
+        "alias": "2件海染治疗",
+        "note": "常驻提供<b>15%</b>治疗加成"
+      }
+    }
+  }
 }
