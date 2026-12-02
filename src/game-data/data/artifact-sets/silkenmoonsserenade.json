@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "silkenmoonsserenade",
   "name": "纺月的夜歌",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,15 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
+  "facts": {
+    "silkenmoonsserenade.moonlightWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "月辉明光·崇信已生效（装备者造成元素伤害后的8秒内）"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
@@ -29,54 +38,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "silkenmoonsserenade.static-energyRecharge"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "silkenmoonsserenade.moonlight-first"
-              },
-              {
-                "namespace": "builtin",
-                "id": "silkenmoonsserenade.moonlight-full"
-              },
-              {
-                "namespace": "builtin",
-                "id": "silkenmoonsserenade.moonlight-lunar"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "silkenmoonsserenade.moonlight-first",
@@ -165,14 +130,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "silkenmoonsserenade.moonlightWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "月辉明光·崇信已生效（装备者造成元素伤害后的8秒内）"
-    }
-  }
+  ]
 }

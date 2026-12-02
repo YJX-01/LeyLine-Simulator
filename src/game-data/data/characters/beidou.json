@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "beidou",
@@ -397,8 +397,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.normal.param2",
@@ -408,8 +407,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.normal.param3",
@@ -419,8 +417,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.normal.param4",
@@ -430,8 +427,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.normal.param5",
@@ -441,8 +437,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.normal.param6",
@@ -453,8 +448,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.normal.param7",
@@ -465,8 +459,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.normal.param10",
@@ -477,8 +470,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.normal.param11",
@@ -489,8 +481,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.normal.param12",
@@ -501,8 +492,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -513,6 +503,7 @@
       "flavorText": "渺渺征船，追电捉浪。",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "护盾吸收量",
@@ -529,18 +520,6 @@
         {
           "label": "冷却时间",
           "template": "{param5:F1}秒"
-        }
-      ],
-      "inputs": [
-        {
-          "id": "counterCharge",
-          "min": 0,
-          "max": 2,
-          "integer": true,
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          }
         }
       ],
       "parameters": [
@@ -650,6 +629,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "counterCharge",
+          "min": 0,
+          "max": 2,
+          "integer": true,
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          }
+        }
+      ],
       "hits": [
         {
           "id": "beidou.skill.param3",
@@ -664,11 +655,9 @@
               "parameter": "param4",
               "count": "counterCharge"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "beidou.shield-absorption",
@@ -717,6 +706,10 @@
       "flavorText": "赫赫雷来，斫灭海山。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -880,8 +873,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "beidou.burst.param2",
@@ -891,14 +883,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "beidou.stormbreaker-reduction",
@@ -935,9 +922,9 @@
         {
           "id": "beidou.skill.perfect-counter",
           "name": "受击瞬间反击",
+          "skill": "beidou.skill",
           "element": "electro",
           "category": "skill",
-          "skill": "beidou.skill",
           "base": [
             {
               "stat": "attack",
@@ -952,7 +939,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "beidou.instantCounter"
           ]
@@ -1146,16 +1132,15 @@
         {
           "id": "beidou.normal.c4-retaliation",
           "name": "牵星觅乡岸附加雷伤",
+          "skill": "beidou.normal",
           "element": "electro",
           "category": "other",
-          "skill": "beidou.normal",
           "base": [
             {
               "stat": "attack",
               "ratio": 0.2
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "beidou.c4RetaliationWindow"
           ]
@@ -1306,82 +1291,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "hit-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "independently-checked",
-      "reason": "单次命中已审核至0命；超出此命座范围或缺少其他队员、武器、套装所需证据时，伤害待确认。",
-      "mechanisms": [
-        {
-          "id": "base",
-          "resolution": "implemented",
-          "reason": "捉浪单次雷伤动态读取攻击力和增伤；param3基础攻击项加param4乘显式0/1/2档；不推导格挡或受击历史。"
-        },
-        {
-          "id": "beidou.passive1",
-          "resolution": "implemented",
-          "reason": "完美反击映射到显式counterCharge=2，不与受击次数重复相加。"
-        },
-        {
-          "id": "beidou.passive2",
-          "resolution": "irrelevant",
-          "reason": "最高档反击后增益限后续普攻、重击与攻速，不修饰本次战技伤害。"
-        },
-        {
-          "id": "beidou.passive3",
-          "resolution": "irrelevant",
-          "reason": "游泳体力消耗不修饰本次伤害。"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "捉浪和一命护盾可按本次配装与来伤元素计算吸收量。护盾实例的剩余量、斫雷减伤后的实际扣血、二命闪雷跳数与折返对象仍需受击记录。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "beidou.perfectCounterWindow": {
       "scope": "owner",

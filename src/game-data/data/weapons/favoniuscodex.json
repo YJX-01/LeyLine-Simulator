@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "favoniuscodex",
   "name": "西风秘典",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.1,
   "stat": "energyRecharge",
@@ -221,23 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "按精炼、造成伤害的目标数和持有者站场状态判定触发。微粒按实际拾取队员、队伍人数和各自充能效率结算。",
-    "mechanisms": [
-      {
-        "id": "favoniuscodex.windfall",
-        "resolution": "implemented",
-        "ruleIds": [],
-        "reason": "按精炼、造成伤害的目标数和持有者站场状态判定触发。微粒按实际拾取队员、队伍人数和各自充能效率结算。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "favoniuscodex.windfall",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lisa",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.normal.param4",
@@ -355,8 +352,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.normal.param5",
@@ -367,8 +363,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.normal.param7",
@@ -379,8 +374,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.normal.param8",
@@ -391,8 +385,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.normal.param9",
@@ -403,8 +396,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -603,8 +595,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.skill.param1",
@@ -614,8 +605,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.skill.param2",
@@ -625,8 +615,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.skill.param3",
@@ -636,8 +625,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lisa.skill.param4",
@@ -647,8 +635,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -659,6 +646,10 @@
       "flavorText": "这朵蔷薇固然美丽，却也有着致命的刺。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "放电伤害",
@@ -772,14 +763,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -927,33 +913,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "lisa.holdingVioletArc": {
       "scope": "owner",

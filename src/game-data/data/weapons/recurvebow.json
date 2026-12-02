@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "recurvebow",
   "name": "反曲弓",
   "weaponType": "WEAPON_BOW",
   "rarity": 3,
+  "maxRefinement": 5,
   "baseAttack": 37.6075,
   "baseStat": 0.102133,
   "stat": "hpPercent",
@@ -221,34 +225,6 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "已支持按精炼和持有者生命值、治疗及受治疗加成查询一次已确认的回复。实际击败的归属与多目标连续触发待接入。",
-    "mechanisms": [
-      {
-        "id": "confirmed-healing",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "recurvebow.healing"
-          }
-        ],
-        "reason": "已支持按精炼和持有者生命值、治疗及受治疗加成查询一次已确认的回复。"
-      },
-      {
-        "id": "automatic-healing-trigger",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "实际击败的归属与多目标连续触发待接入。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "recurvebow.defeatHealing": {
       "label": "持有者本次击败敌人",

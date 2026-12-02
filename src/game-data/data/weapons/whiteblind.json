@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "whiteblind",
   "name": "白影剑",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.1126,
   "stat": "defensePercent",
@@ -221,32 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "whiteblind.normal-charged-stacks"
-          },
-          {
-            "namespace": "builtin",
-            "id": "whiteblind.normal-charged-stacks.1"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "whiteblind.normal-charged-stacks",

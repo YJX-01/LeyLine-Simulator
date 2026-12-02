@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "shimenawasreminiscence",
   "name": "追忆之注连",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,36 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
+  "facts": {
+    "shimenawasreminiscence.energy-spentActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "已消耗15点元素能量，且处于施放战技后的10秒内"
+    },
+    "shimenawasreminiscence.energyAtCast": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "energy"
+      },
+      "label": "触发追忆四件时，施放战技前的元素能量"
+    }
+  },
+  "formulas": [
+    {
+      "id": "shimenawasreminiscence.energy-threshold",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "energy",
+        "unit": "energy",
+        "relation": "gte",
+        "threshold": 15
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -29,46 +59,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "shimenawasreminiscence.static-attackPercent"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "按施放战技时的能量门槛及当次有效窗口计算普通攻击、重击和下落攻击增伤。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "shimenawasreminiscence.energy-spent"
-              }
-            ],
-            "reason": "施放战技时至少有15点能量，且消耗后10秒窗口内，普通攻击、重击和下落攻击伤害提高50%。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "shimenawasreminiscence.energy-spent",
@@ -105,36 +99,6 @@
           ]
         }
       ]
-    }
-  ],
-  "facts": {
-    "shimenawasreminiscence.energy-spentActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "已消耗15点元素能量，且处于施放战技后的10秒内"
-    },
-    "shimenawasreminiscence.energyAtCast": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "energy"
-      },
-      "label": "触发追忆四件时，施放战技前的元素能量"
-    }
-  },
-  "formulas": [
-    {
-      "id": "shimenawasreminiscence.energy-threshold",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "energy",
-        "unit": "energy",
-        "relation": "gte",
-        "threshold": 15
-      }
     }
   ]
 }

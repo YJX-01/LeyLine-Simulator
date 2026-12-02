@@ -11,7 +11,6 @@ export function copyCharacterDefinition(character: CharacterDefinition, dataVers
   metadata.id = 'custom-' + token;
   metadata.derivedFrom = { id: character.derivedFrom?.id ?? character.id, name: character.derivedFrom?.name ?? character.identity.name };
   metadata.identity.name += ' · 自定义';
-  for (const profile of Object.values(metadata.support)) profile.evidence = 'declared';
   return linkCharacterFile(metadata, dataVersion, collectCalculationRoots);
 }
 export function parseCharacterDefinition(content: string, registry: readonly CharacterDefinition[] = []): CharacterDefinition {
@@ -32,7 +31,6 @@ export function prepareCharacterDefinition(draft: CharacterDefinition, edits: Re
     if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text.trim()) || !Number.isFinite(Number(text))) throw new Error('技能倍率须为非负有限数值。');
     parameter.values[level] = Number(text);
   }
-  if (Object.keys(edits).length) for (const record of Object.values(file.support)) record.evidence = 'declared';
   return linkCharacterFile(file, draft.dataVersion, collectCalculationRoots);
 }
 export function applyCharacterDefinition(project: Project, actorId: string, file: CharacterDefinition, schema = projectSchema): Project {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "qiqi",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.normal.param3",
@@ -372,8 +370,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.normal.param4",
@@ -386,8 +383,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.normal.param5",
@@ -397,23 +393,21 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.normal.param6",
           "name": "重击伤害",
+          "category": "charged",
           "selection": {
             "repetitions": 2
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.normal.param8",
@@ -424,8 +418,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.normal.param9",
@@ -436,8 +429,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.normal.param10",
@@ -448,8 +440,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -740,8 +731,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.skill.param5",
@@ -751,8 +741,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.skill.param9",
@@ -762,8 +751,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "heals": [
@@ -792,6 +780,10 @@
       "flavorText": "「真名，救苦度厄真君，起死回骸童子。」\n——七七并不能记起这句话。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -976,29 +968,23 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "qiqi.burst.param7",
           "name": "度厄真符·星超导",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
-          "family": "stellar-conduct",
           "when": [
             "qiqi.stellarConduct"
           ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5",
       "heals": [
         {
           "id": "qiqi.burst.heal.param1",
@@ -1406,33 +1392,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "qiqi.stellarConduct": {
       "scope": "owner",

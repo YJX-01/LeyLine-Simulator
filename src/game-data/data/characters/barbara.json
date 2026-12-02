@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "barbara",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "barbara.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "barbara.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "barbara.normal.param4",
@@ -355,8 +352,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "barbara.normal.param5",
@@ -367,8 +363,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "barbara.normal.param7",
@@ -379,8 +374,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "barbara.normal.param8",
@@ -391,8 +385,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "barbara.normal.param9",
@@ -403,8 +396,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
       ]
     },
@@ -415,6 +407,7 @@
       "flavorText": "芭芭拉的音乐就是治疗大家的魔法。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "命中治疗量",
@@ -595,11 +588,9 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param7",
       "heals": [
         {
           "id": "barbara.skill.heal.param1",
@@ -643,6 +634,11 @@
       "flavorText": "治愈大家的心就是芭芭拉战斗与歌唱的力量。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
+      "noIndependentDamage": true,
       "details": [
         {
           "label": "治疗量",
@@ -657,7 +653,6 @@
           "template": "{param4:I}"
         }
       ],
-      "noIndependentDamage": true,
       "parameters": [
         {
           "id": "param1",
@@ -745,10 +740,6 @@
         }
       ],
       "hits": [],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3",
       "heals": [
         {
           "id": "barbara.burst.heal.param1",
@@ -948,66 +939,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-complete": {
-      "maxConstellation": 1,
-      "resolution": "complete",
-      "evidence": "independently-checked",
-      "reason": "单次命中已审核至1命；超出此命座范围或缺少其他队员、武器、套装所需证据时，伤害待确认。",
-      "mechanisms": [
-        {
-          "id": "base",
-          "resolution": "implemented",
-          "reason": "水元素普通、重击及下落单次命中动态攻击缩放；仅用户选择的命中类型，不自动生成四段连击、命中次数或治疗。"
-        },
-        {
-          "id": "barbara.passive1",
-          "resolution": "irrelevant",
-          "reason": "歌声之环减少体力消耗，不改变普攻族单次伤害。"
-        },
-        {
-          "id": "barbara.passive2",
-          "resolution": "irrelevant",
-          "reason": "获取微粒延长歌声之环，不改变C0—C1普攻族伤害；不外推C2水伤增益。"
-        },
-        {
-          "id": "barbara.passive3",
-          "resolution": "irrelevant",
-          "reason": "治疗食物烹饪产出不改变本次伤害。"
-        },
-        {
-          "id": "constellation:1",
-          "resolution": "irrelevant",
-          "reason": "每10秒恢复能量，不改变普攻族单次伤害。"
-        }
-      ]
-    },
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "barbara.melodyLoop": {
       "scope": "owner",

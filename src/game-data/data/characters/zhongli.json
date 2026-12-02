@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "zhongli",
@@ -372,8 +372,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.normal.param2",
@@ -383,8 +382,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.normal.param3",
@@ -394,8 +392,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.normal.param4",
@@ -405,8 +402,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.normal.param5",
@@ -419,8 +415,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.normal.param6",
@@ -430,8 +425,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.normal.param7",
@@ -442,8 +436,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.normal.param9",
@@ -454,8 +447,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.normal.param10",
@@ -466,8 +458,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.normal.param11",
@@ -478,8 +469,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -702,8 +692,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.skill.param2",
@@ -716,8 +705,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "zhongli.skill.param4",
@@ -727,8 +715,26 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
+        }
+      ],
+      "heals": [
+        {
+          "id": "zhongli.skill.heal.chrysos",
+          "label": "玉璋护盾受击回复",
+          "origin": {
+            "constellation": 5
+          },
+          "basisAmount": {
+            "fact": "chrysosShieldDamage"
+          },
+          "rate": 0.4,
+          "recipient": "on-field",
+          "recipientHpCap": 0.08,
+          "bonusInteraction": "unverified",
+          "condition": {
+            "fact": "chrysosJadeShieldHit"
+          }
         }
       ],
       "buffs": [
@@ -845,25 +851,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "zhongli.skill.heal.chrysos",
-          "label": "玉璋护盾受击回复",
-          "origin": {
-            "constellation": 5
-          },
-          "basisAmount": {
-            "fact": "chrysosShieldDamage"
-          },
-          "rate": 0.4,
-          "recipient": "on-field",
-          "recipientHpCap": 0.08,
-          "bonusInteraction": "unverified",
-          "condition": {
-            "fact": "chrysosJadeShieldHit"
-          }
-        }
       ]
     },
     {
@@ -873,6 +860,10 @@
       "flavorText": "以陨天苍岩星，昭命理昏暝者。",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -986,14 +977,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1181,33 +1167,45 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "zhongli.jadeShieldActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "当前场上角色由玉璋护盾庇护"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "zhongli.jadeShieldNear": {
+      "scope": "target",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "目标处于玉璋护盾附近小范围内"
+    },
+    "zhongli.jadeShieldFortificationStacks": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前玉璋护盾实例在本次受击前确认的坚璧层数（最多5层）"
+    },
+    "chrysosJadeShieldHit": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次为钟离的玉璋护盾有效受击（排除环境伤害和侵蚀）"
+    },
+    "chrysosShieldDamage": {
+      "scope": "query",
+      "type": {
+        "kind": "quantity",
+        "unit": "hp"
+      },
+      "label": "本次玉璋护盾触发回复所采用的伤害量"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "zhongli.dominance-normal-hp",
@@ -1267,45 +1265,6 @@
       }
     }
   ],
-  "facts": {
-    "zhongli.jadeShieldActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "当前场上角色由玉璋护盾庇护"
-    },
-    "zhongli.jadeShieldNear": {
-      "scope": "target",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "目标处于玉璋护盾附近小范围内"
-    },
-    "zhongli.jadeShieldFortificationStacks": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前玉璋护盾实例在本次受击前确认的坚璧层数（最多5层）"
-    },
-    "chrysosJadeShieldHit": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次为钟离的玉璋护盾有效受击（排除环境伤害和侵蚀）"
-    },
-    "chrysosShieldDamage": {
-      "scope": "query",
-      "type": {
-        "kind": "quantity",
-        "unit": "hp"
-      },
-      "label": "本次玉璋护盾触发回复所采用的伤害量"
-    }
-  },
   "calculator": {
     "buffs": {
       "zhongli.shield-absorption": {

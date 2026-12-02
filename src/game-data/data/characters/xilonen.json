@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "xilonen",
@@ -418,8 +418,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xilonen.normal.param2",
@@ -429,8 +428,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xilonen.normal.param3",
@@ -440,8 +438,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xilonen.normal.param4",
@@ -451,8 +448,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xilonen.normal.param5",
@@ -463,8 +459,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xilonen.normal.param7",
@@ -475,8 +470,7 @@
               "stat": "defense",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xilonen.normal.param8",
@@ -487,8 +481,7 @@
               "stat": "defense",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xilonen.normal.param9",
@@ -499,8 +492,7 @@
               "stat": "defense",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xilonen.normal.roller10",
@@ -513,7 +505,6 @@
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "xilonen.nightsoul"
           ]
@@ -529,7 +520,6 @@
               "parameter": "param11"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "xilonen.nightsoul"
           ]
@@ -545,7 +535,6 @@
               "parameter": "param12"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "xilonen.nightsoul"
           ]
@@ -561,7 +550,6 @@
               "parameter": "param13"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "xilonen.nightsoul"
           ]
@@ -577,7 +565,6 @@
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "xilonen.nightsoul"
           ]
@@ -593,7 +580,6 @@
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "xilonen.nightsoul"
           ]
@@ -609,7 +595,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "xilonen.nightsoul"
           ]
@@ -623,6 +608,7 @@
       "flavorText": "从某种意义上来说，锻造宝石与混音的原理或许有一定相通之处：滤除杂质，只保留最为闪耀之物。\n不过希诺宁向来是无所谓的，毕竟两者对她而言都是无比快乐的事情嘛。",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "突进伤害",
@@ -786,11 +772,9 @@
               "stat": "defense",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param6",
       "buffs": [
         {
           "id": "xilonen.t1.geo-sample-resistance",
@@ -1115,6 +1099,10 @@
       "flavorText": "「好，先在这里停顿一下！」\n「没关系没关系，刚才的节拍我已经记录下来了。让我试试看，把我们的旋律混合在一起，会演奏出怎样的音色吧。」",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "技能伤害",
@@ -1299,8 +1287,7 @@
               "stat": "defense",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xilonen.burst.param5",
@@ -1310,14 +1297,9 @@
               "stat": "defense",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6",
       "heals": [
         {
           "id": "xilonen.burst.heal.param2",
@@ -1735,33 +1717,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "xilonen.nightsoul": {
       "scope": "owner",

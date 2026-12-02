@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "verdict",
   "name": "裁断",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 47.537,
   "baseStat": 0.048,
   "stat": "critRate",
@@ -221,31 +225,28 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "verdict.attackPercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "verdict.seals"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "verdict.sealLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前约印数（结晶/触发月结晶取得，战技伤害后0.2秒清除）"
+    }
   },
+  "formulas": [
+    {
+      "id": "verdict.damage-per-seal",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "verdict.attackPercent",
@@ -306,29 +307,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "verdict.sealLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前约印数（结晶/触发月结晶取得，战技伤害后0.2秒清除）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "verdict.damage-per-seal",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

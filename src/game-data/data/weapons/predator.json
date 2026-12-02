@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "predator",
   "name": "掠食者",
   "weaponType": "WEAPON_BOW",
   "rarity": 4,
+  "maxRefinement": 1,
   "baseAttack": 42.401,
   "baseStat": 0.09,
   "stat": "attackPercent",
@@ -221,32 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "predator.cryo-damage"
-          },
-          {
-            "namespace": "builtin",
-            "id": "predator.aloy-platform"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
-  },
-  "maxRefinement": 1,
   "facts": {
     "predator.playStationCryoLayers": {
       "scope": "owner",

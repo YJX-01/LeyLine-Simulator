@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "emblemofseveredfate",
   "name": "绝缘之旗印",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,23 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
+  "formulas": [
+    {
+      "id": "emblemofseveredfate.conversion",
+      "template": {
+        "id": "linear-bonus",
+        "revision": "1",
+        "input": "basis",
+        "inputUnit": "scalar",
+        "outputUnit": "scalar",
+        "rate": 0.25,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "cap": 0.75
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -29,46 +46,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "emblemofseveredfate.static-energyRecharge"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。",
-        "mechanisms": [
-          {
-            "id": "emblemofseveredfate.4",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "emblemofseveredfate.4"
-              }
-            ],
-            "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "emblemofseveredfate.4",
@@ -93,23 +74,6 @@
           }
         }
       ]
-    }
-  ],
-  "formulas": [
-    {
-      "id": "emblemofseveredfate.conversion",
-      "template": {
-        "id": "linear-bonus",
-        "revision": "1",
-        "input": "basis",
-        "inputUnit": "scalar",
-        "outputUnit": "scalar",
-        "rate": 0.25,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "cap": 0.75
-      }
     }
   ]
 }

@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "songofdayspast",
   "name": "昔时之歌",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,33 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
+  "facts": {
+    "songofdayspast.recordedHealing": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "hp"
+      },
+      "label": "渴盼6秒内记录的治疗总量含溢出（彼时的浪潮超时或已生效5次填0）"
+    }
+  },
+  "formulas": [
+    {
+      "id": "songofdayspast.healing-to-damage",
+      "template": {
+        "id": "linear-bonus",
+        "revision": "1",
+        "input": "healing",
+        "inputUnit": "hp",
+        "outputUnit": "damage",
+        "rate": 0.08,
+        "offset": 0,
+        "threshold": 0,
+        "cap": 1200,
+        "output": "value"
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -29,46 +56,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "songofdayspast.static-healingBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "songofdayspast.waves"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "songofdayspast.waves",
@@ -107,33 +98,6 @@
           ]
         }
       ]
-    }
-  ],
-  "facts": {
-    "songofdayspast.recordedHealing": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "hp"
-      },
-      "label": "渴盼6秒内记录的治疗总量含溢出（彼时的浪潮超时或已生效5次填0）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "songofdayspast.healing-to-damage",
-      "template": {
-        "id": "linear-bonus",
-        "revision": "1",
-        "input": "healing",
-        "inputUnit": "hp",
-        "outputUnit": "damage",
-        "rate": 0.08,
-        "offset": 0,
-        "threshold": 0,
-        "cap": 1200,
-        "output": "value"
-      }
     }
   ]
 }

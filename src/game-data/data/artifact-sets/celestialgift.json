@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "celestialgift",
   "name": "天之美赐",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,174 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
+  "facts": {
+    "celestialgift.songWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "天光之引或凡世颂歌有效（完成魔女课业并施放战技后20秒）"
+    },
+    "celestialgift.hexerei": {
+      "scope": "team",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "队伍已激活魔导·秘仪"
+    },
+    "celestialgift.onFieldElement": {
+      "scope": "team",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "none",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ]
+      },
+      "label": "己方当前场上角色的元素"
+    }
+  },
+  "formulas": [
+    {
+      "id": "celestialgift.field-is-anemo",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "anemo"
+      }
+    },
+    {
+      "id": "celestialgift.field-is-geo",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "geo"
+      }
+    },
+    {
+      "id": "celestialgift.field-is-electro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "electro"
+      }
+    },
+    {
+      "id": "celestialgift.field-is-hydro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "hydro"
+      }
+    },
+    {
+      "id": "celestialgift.field-is-pyro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "pyro"
+      }
+    },
+    {
+      "id": "celestialgift.field-is-cryo",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "cryo"
+      }
+    },
+    {
+      "id": "celestialgift.field-is-dendro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "dendro"
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -29,126 +197,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.static-energyRecharge"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.light-anemo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-anemo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-field-anemo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.light-geo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-geo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-field-geo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.light-electro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-electro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-field-electro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.light-hydro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-hydro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-field-hydro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.light-pyro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-pyro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-field-pyro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.light-cryo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-cryo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-field-cryo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.light-dendro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-owner-dendro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "celestialgift.hymn-field-dendro"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "celestialgift.light-anemo",
@@ -928,174 +980,6 @@
           ]
         }
       ]
-    }
-  ],
-  "facts": {
-    "celestialgift.songWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "天光之引或凡世颂歌有效（完成魔女课业并施放战技后20秒）"
-    },
-    "celestialgift.hexerei": {
-      "scope": "team",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍已激活魔导·秘仪"
-    },
-    "celestialgift.onFieldElement": {
-      "scope": "team",
-      "type": {
-        "kind": "enum",
-        "values": [
-          "none",
-          "anemo",
-          "geo",
-          "electro",
-          "hydro",
-          "pyro",
-          "cryo",
-          "dendro"
-        ]
-      },
-      "label": "己方当前场上角色的元素"
-    }
-  },
-  "formulas": [
-    {
-      "id": "celestialgift.field-is-anemo",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "anemo",
-          "geo",
-          "electro",
-          "hydro",
-          "pyro",
-          "cryo",
-          "dendro"
-        ],
-        "equals": "anemo"
-      }
-    },
-    {
-      "id": "celestialgift.field-is-geo",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "anemo",
-          "geo",
-          "electro",
-          "hydro",
-          "pyro",
-          "cryo",
-          "dendro"
-        ],
-        "equals": "geo"
-      }
-    },
-    {
-      "id": "celestialgift.field-is-electro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "anemo",
-          "geo",
-          "electro",
-          "hydro",
-          "pyro",
-          "cryo",
-          "dendro"
-        ],
-        "equals": "electro"
-      }
-    },
-    {
-      "id": "celestialgift.field-is-hydro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "anemo",
-          "geo",
-          "electro",
-          "hydro",
-          "pyro",
-          "cryo",
-          "dendro"
-        ],
-        "equals": "hydro"
-      }
-    },
-    {
-      "id": "celestialgift.field-is-pyro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "anemo",
-          "geo",
-          "electro",
-          "hydro",
-          "pyro",
-          "cryo",
-          "dendro"
-        ],
-        "equals": "pyro"
-      }
-    },
-    {
-      "id": "celestialgift.field-is-cryo",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "anemo",
-          "geo",
-          "electro",
-          "hydro",
-          "pyro",
-          "cryo",
-          "dendro"
-        ],
-        "equals": "cryo"
-      }
-    },
-    {
-      "id": "celestialgift.field-is-dendro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "anemo",
-          "geo",
-          "electro",
-          "hydro",
-          "pyro",
-          "cryo",
-          "dendro"
-        ],
-        "equals": "dendro"
-      }
     }
   ]
 }

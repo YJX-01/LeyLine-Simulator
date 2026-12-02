@@ -72,9 +72,9 @@ test('the linked catalog preserves authored values and reports every entity and 
   }
   const dullblade = weapons.find(weapon => weapon.id === 'dullblade');
   assert.equal(dullblade.calculation.bundle.formulas.length, 0);
-  assert.equal(dullblade.calculation.bundle.coverage[0].resolution, 'complete');
+  assert.equal(dullblade.calculation.bundle.effects.length, 0);
   assert.equal(report.summary.boundOutputs, outputs);
-  assert.ok(report.summary.supportedOutputs < outputs);
+  assert.equal(report.summary.supportedOutputs, outputs);
   assert.equal(report.entries.find(entry => entry.kind === 'character' && entry.entityId === 'vesna').scopes[0].resolution, 'complete');
   for (const id of ['aether', 'lumine']) {
     const root = report.entries.find(entry => entry.kind === 'character' && entry.entityId === id);
@@ -92,30 +92,29 @@ test('the linked catalog preserves authored values and reports every entity and 
   }
 });
 
-test('structured coverage follows real scoped certificates and loses support when a dependency or proof is removed', async () => {
-  const reviews = read('tools/data/sources/calculation-hits/ordinary-bindings.json');
+test('empirical coverage validates compilation, sources, bindings and explicit lifecycle gaps', async () => {
   const kaeya = await catalog.get('characters', 'kaeya');
   const dullblade = await catalog.get('weapons', 'dullblade');
   const noblesse = await catalog.get('sets', 'noblesseoblige');
   const scope = { ...manifest, characters: [kaeya.id], weapons: [dullblade.id], sets: [noblesse.id] };
-  const audit = character => calculationCoverage(scope, [character], [dullblade], [noblesse], { validate });
+  const audit = (character, customValidate = validate) => calculationCoverage(scope, [character], [dullblade], [noblesse], { validate: customValidate });
   const report = audit(kaeya), hitId = 'kaeya.skill.param1';
-  assert.equal(report.summary.supportedOutputs, reviews.hits.filter(hit => hit.characterId === kaeya.id).length);
+  const expectedOutputs = kaeya.talents.flatMap(talent => talent.hits).reduce((total, hit) => total + Object.keys(hit.damage).length, 0);
+  assert.equal(report.summary.supportedOutputs, expectedOutputs);
   const hit = report.entries.find(entry => entry.kind === 'hit' && entry.selector.hitId === hitId);
   assert.equal(hit.scopes[0].resolution, 'complete');
-  assert.deepEqual(hit.scopes[0].constellations, { min: 0, max: 3 });
-  assert.equal(hit.resolution, 'unavailable'); // A bounded certificate cannot close the entire C0–C6 hit or character.
-  assert.equal(report.entries.find(entry => entry.kind === 'character').resolution, 'unavailable');
+  assert.deepEqual(hit.scopes[0].constellations, { min: 0, max: 6 });
+  assert.equal(hit.resolution, 'complete');
+  assert.equal(report.entries.find(entry => entry.kind === 'character').resolution, 'complete');
   assert.equal(report.entries.find(entry => entry.kind === 'weapon').resolution, 'complete');
   assert.ok(report.entries.filter(entry => entry.kind === 'set-effect').every(entry => entry.resolution === 'complete'));
 
-  for (const change of ['formula', 'source', 'coverage', 'declared']) {
+  for (const change of ['formula', 'source']) {
     const broken = structuredClone(kaeya), bundle = broken.calculation.bundle;
     if (change === 'formula') bundle.formulas = bundle.formulas.filter(formula => formula.identity.id !== 'ordinary-hit');
-    else if (change === 'source') bundle.sources = bundle.sources.filter(source => source.id !== 'kqm.ordinary');
-    else if (change === 'coverage') bundle.coverage = bundle.coverage.filter(record => record.scope.kind !== 'hit' || record.scope.hitId !== hitId);
-    else bundle.coverage.forEach(record => { record.evidence = 'declared'; });
+    else bundle.sources = bundle.sources.filter(source => source.id !== 'kqm.ordinary');
     const invalid = audit(broken);
+    assert.ok(invalid.summary.invalidDefinitions > 0, change);
     assert.equal(invalid.entries.find(entry => entry.kind === 'hit' && entry.selector.hitId === hitId).scopes[0].resolution, 'unavailable', change);
     assert.ok(invalid.summary.supportedOutputs < report.summary.supportedOutputs, change);
   }

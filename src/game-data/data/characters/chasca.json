@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "chasca",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.normal.param3",
@@ -347,8 +345,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.normal.param4",
@@ -361,8 +358,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.normal.param5",
@@ -373,8 +369,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.normal.param6",
@@ -386,8 +381,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.normal.param7",
@@ -398,8 +392,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.normal.param8",
@@ -410,8 +403,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.normal.param9",
@@ -422,8 +414,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -434,6 +425,7 @@
       "flavorText": "理论上，只要她愿意，那缰绳可以牵起任何一样东西…但是，能有什么比一把巨大的手炮更帅呢？",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "共鸣伤害",
@@ -597,8 +589,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.skill.param2",
@@ -609,8 +600,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.skill.param3",
@@ -621,24 +611,21 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.skill.param4",
           "name": "焕光追影弹伤害",
+          "category": "charged",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement",
-          "category": "charged"
+          ]
         }
-      ],
-      "cooldownParameter": "param6"
+      ]
     },
     {
       "id": "chasca.burst",
@@ -647,6 +634,10 @@
       "flavorText": "没人可以从夜晚的絮语与月光之中逃脱，正如没有被盯上的敌人可以逃离她专注的眼睛。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "裂风索魂弹伤害",
@@ -785,8 +776,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.burst.param2",
@@ -796,26 +786,20 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.burst.param3",
           "name": "溢光索魂弹伤害",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -893,8 +877,8 @@
       "hits": [
         {
           "id": "chasca.a1.covering-fire",
-          "skill": "chasca.skill",
           "name": "流焰追影弹·风元素",
+          "skill": "chasca.skill",
           "element": "anemo",
           "category": "charged",
           "base": [
@@ -929,15 +913,15 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chasca.a1.covering-fire-converted",
-          "skill": "chasca.skill",
           "name": "流焰追影弹·元素转化",
+          "skill": "chasca.skill",
           "element": "anemo",
           "category": "charged",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
@@ -964,9 +948,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
       ],
       "buffs": [
@@ -1034,10 +1016,11 @@
       "hits": [
         {
           "id": "chasca.c2.converted-explosion",
-          "skill": "chasca.skill",
           "name": "元素转化·命中爆炸",
+          "skill": "chasca.skill",
           "element": "anemo",
           "category": "charged",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
@@ -1046,9 +1029,7 @@
           ],
           "when": [
             "chasca.radiantRoundHit"
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
       ]
     },
@@ -1071,10 +1052,11 @@
       "hits": [
         {
           "id": "chasca.c4.converted-explosion",
-          "skill": "chasca.burst",
           "name": "元素转化·命中爆炸",
+          "skill": "chasca.burst",
           "element": "anemo",
           "category": "charged",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
@@ -1083,9 +1065,7 @@
           ],
           "when": [
             "chasca.soulseekerHit"
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
       ],
       "buffs": [
@@ -1158,33 +1138,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "chasca.nightsoulBurst": {
       "scope": "query",

@@ -12,23 +12,13 @@ const attributeKeys = ['hp', 'hpPercent', 'attack', 'attackPercent', 'defense', 
 
 /** Load one authored definition. Shared curves and content version are supplied by the caller. */
 export function assembleCharacter(metadata, curves, dataVersion) {
-  const { namespace, id, identity, attributes, progression, talents, passives, constellations, support, facts = {}, formulas = [] } = metadata;
+  const { namespace, id, identity, attributes, progression, talents, passives, constellations, facts = {}, formulas = [] } = metadata;
   if (metadata.schemaVersion !== APP_VERSION || metadata.kind !== 'character-definition') throw new Error('Unsupported character metadata: ' + id);
   for (const key of Object.keys(metadata.curves ?? {})) {
     if (Object.hasOwn(curves, key)) throw new Error('自定义曲线与公共曲线 ID 冲突：' + key);
   }
   const growthCurves = { ...curves, ...metadata.curves };
-  const entity = ref(id, namespace);
   const sources = ['character.' + namespace + '.' + id];
-  const coverage = [];
-  function certify(profile, scope, coverageId) {
-    if (!Object.hasOwn(support, profile)) throw new Error(id + ': unknown support scope ' + profile);
-    const { maxConstellation, mechanisms, ...fields } = support[profile];
-    const identity = ref(coverageId, namespace);
-    coverage.push({ identity, entity, scope: { ...scope, maxConstellation }, ...fields, sources,
-      mechanisms: mechanisms.map(({ rules = [], reason = fields.reason, ...entry }) => ({ ...entry, reason, ruleIds: rules.map(id => ref(id)) })) });
-    return [identity];
-  }
   const effects = [];
   const localFormulas = [...formulas];
   const grant = (owner, unlock, talent) => grantBuffs(owner, effects, sources, facts, unlock, talent, talents);
@@ -36,8 +26,7 @@ export function assembleCharacter(metadata, curves, dataVersion) {
   const builtTalents = talents.map(({ buffs, ...talent }) => {
     const ruleIds = grant({ buffs }, {}, talent);
     return { ...talent, sources, ruleIds, hits: authoredHitEntries(metadata, talent.id).map(({ hit: declaration, unlock }) => {
-      const { support: profile, coverageId, family = 'ordinary', when = [], skill: owningSkill, origin = owningSkill ? 'triggered' : 'talent', ...hit } = declaration;
-      const coverageRefs = certify(profile, { kind: 'hit', skillId: talent.id, hitId: hit.id }, coverageId ?? 'coverage.' + hit.id);
+      const { family = 'ordinary', when = [], skill: owningSkill, origin = owningSkill ? 'triggered' : 'talent', ...hit } = declaration;
       const conditions = when.map(v => expression(typeof v === 'string' ? { fact: v } : v, facts));
       if (hit.coordinated) conditions.push(expression({ fact: hit.coordinated.readyFact }, facts));
       if (unlock?.rank) conditions.unshift(expression({ call: 'rank.at-least-' + unlock.rank,
@@ -47,13 +36,12 @@ export function assembleCharacter(metadata, curves, dataVersion) {
       const predicate = all(conditions);
       const branches = family === 'unresolved' ? [] : [{ family, condition: predicate }];
       return assembleHit({ ...hit, origin, category: hit.category ?? talent.category, element: hit.element ?? talent.element,
-        sources, coverageRefs }, talent.id, branches, facts);
+        sources }, talent.id, branches, facts);
     }) };
   });
-  const contextCoverageRefs = certify(metadata.contextSupport, { kind: 'context' }, metadata.contextCoverageId ?? 'coverage.' + id + '.context');
   const builtPassives = passives.map(({ buffs, hits, ...p }) => ({ ...p, ruleIds: grant({ buffs }, p.unlockAscension ? { ascension: p.unlockAscension } : {}) }));
   const builtConstellations = constellations.map(({ buffs, hits, ...c }) => ({ ...c, ruleIds: grant({ buffs }, { constellation: c.rank }) }));
-  const definition = { schemaVersion: APP_VERSION, kind: metadata.kind, ...entity, origin: namespace === 'builtin' ? 'builtin' : 'custom', dataVersion, identity,
+  const definition = { schemaVersion: APP_VERSION, kind: metadata.kind, namespace, id, origin: namespace === 'builtin' ? 'builtin' : 'custom', dataVersion, identity,
     ...(metadata.derivedFrom ? { derivedFrom: metadata.derivedFrom } : {}), sources,
     progression: { curves: mapValues(progression.curveIds, key => {
       if (!Object.hasOwn(growthCurves, key)) throw new Error(id + ': unknown growth curve ' + key);
@@ -61,14 +49,14 @@ export function assembleCharacter(metadata, curves, dataVersion) {
     }), promotion: progression.promotion },
     attributes: { ...attributes, outputs: Object.fromEntries(attributeKeys.map(key => [key, ref('attribute.' + key)])) },
     talents: builtTalents, passives: builtPassives, constellations: builtConstellations,
-    calculation: { ruleIds: innateRules, contextCoverageRefs,
+    calculation: { ruleIds: innateRules,
       gleam: {name:publicData.gleam.name,ruleIds:publicData.gleam.buffs.flatMap(b=>b.modifiers.flatMap((m,i)=>
         m.ownerElements.includes(identity.element)?[ref(i ? b.id+'.'+i : b.id)]:[]))},
       resonances: publicData.resonances.map(({ element, name, buffs, particles }) => ({ element, name, ruleIds: buffs.flatMap(buff => buff.modifiers.map((_,i) => ref(i ? buff.id + '.' + i : buff.id))), ...(particles ? { particles } : {}) })),
-      bundle: { schemaVersion: APP_VERSION, runtimeVersion: APP_VERSION, requiredFeatures: ['fixed-templates-v1', 'formula-call-v1', 'table-lookup-v1', 'combat-binding-v1', ...(effects.length ? ['effect-v1'] : []), 'coverage-v1'], sources: [{ kind: 'definition', id: sources[0] }],
+      bundle: { schemaVersion: APP_VERSION, runtimeVersion: APP_VERSION, requiredFeatures: ['fixed-templates-v1', 'formula-call-v1', 'table-lookup-v1', 'combat-binding-v1', ...(effects.length ? ['effect-v1'] : [])], sources: [{ kind: 'definition', id: sources[0] }],
         tables: [], attributes: [], stateMachines: [], aggregates: [], damageFamilies: [...new Set(['ordinary', ...builtTalents.flatMap(t => t.hits.flatMap(h => Object.keys(h.damage)))])],
         formulas: localFormulas.map(({ id, template }) => ({ schemaVersion: APP_VERSION, identity: ref(id), sources, template })),
-        effects, coverage } },
+        effects } },
   };
   if (namespace !== 'builtin') {
     const owned = new Set([...localFormulas.map(entry => entry.id), ...effects.map(entry => entry.identity.id)]);

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "mitya",
@@ -348,8 +348,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mitya.normal.param2",
@@ -359,8 +358,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mitya.normal.param3",
@@ -370,8 +368,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mitya.normal.param4",
@@ -382,8 +379,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mitya.normal.param6",
@@ -394,8 +390,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mitya.normal.param7",
@@ -406,8 +401,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mitya.normal.param8",
@@ -418,39 +412,36 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mitya.normal.param9",
           "name": "递变聚爆（首击）",
+          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mitya.overloadedWithBeacon"
-          ],
-          "category": "charged"
+          ]
         },
         {
           "id": "mitya.normal.param10",
           "name": "递变聚爆（每枚信标）",
+          "category": "charged",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "elementalMastery",
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mitya.overloadedWithBeacon"
-          ],
-          "category": "charged",
-          "family": "stellar-conduct"
+          ]
         }
       ]
     },
@@ -460,6 +451,7 @@
       "description": "以理论上比较安全的当量，适度进行理论上比较安全的实验，造成<color=#FFACFFFF>雷元素范围伤害</color>，并依据点按、长按，以不同的方式创造<color=#FFD780FF>{LINK#N11360002}侦测炉心{/LINK}</color>。\n\n施放元素战技<color=#FFD780FF>律定·变量侦测</color>后的6秒内，再次点按元素战技，可以切换<color=#FFD780FF>侦测炉心</color>的状态；每1.5秒至多通过这种方式切换一次状态。",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "短按技能伤害",
@@ -639,76 +631,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "mitya.skill.param1",
-          "name": "短按技能伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mitya.skill.param2",
-          "name": "长按技能伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param2"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mitya.skill.param3",
-          "name": "稳态炉心伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param3"
-            }
-          ],
-          "support": "hit-unavailable",
-          "when": [
-            "mitya.stable"
-          ]
-        },
-        {
-          "id": "mitya.skill.param4",
-          "name": "稳态炉心消耗递变信标",
-          "base": [
-            {
-              "stat": "elementalMastery",
-              "parameter": "param4"
-            }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-conduct",
-          "when": [
-            "mitya.stable",
-            "mitya.excessBeacon"
-          ]
-        },
-        {
-          "id": "mitya.skill.param5",
-          "name": "稳态炉心引爆",
-          "base": [
-            {
-              "stat": "elementalMastery",
-              "parameter": "param5",
-              "count": "mitya.beacons"
-            }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-conduct",
-          "when": [
-            "mitya.stable"
-          ]
-        }
-      ],
       "inputs": [
         {
           "id": "mitya.beacons",
@@ -727,7 +649,71 @@
           ]
         }
       ],
-      "cooldownParameter": "param7"
+      "hits": [
+        {
+          "id": "mitya.skill.param1",
+          "name": "短按技能伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
+        },
+        {
+          "id": "mitya.skill.param2",
+          "name": "长按技能伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ]
+        },
+        {
+          "id": "mitya.skill.param3",
+          "name": "稳态炉心伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ],
+          "when": [
+            "mitya.stable"
+          ]
+        },
+        {
+          "id": "mitya.skill.param4",
+          "name": "稳态炉心消耗递变信标",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "elementalMastery",
+              "parameter": "param4"
+            }
+          ],
+          "when": [
+            "mitya.stable",
+            "mitya.excessBeacon"
+          ]
+        },
+        {
+          "id": "mitya.skill.param5",
+          "name": "稳态炉心引爆",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "elementalMastery",
+              "parameter": "param5",
+              "count": "mitya.beacons"
+            }
+          ],
+          "when": [
+            "mitya.stable"
+          ]
+        }
+      ]
     },
     {
       "id": "mitya.burst",
@@ -735,6 +721,10 @@
       "description": "让元素像灵感一样爆发吧！造成<color=#FFACFFFF>雷元素范围伤害</color>，并创造3枚<color=#FFD780FF>{LINK#N11360001}递变信标{/LINK}</color>。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -873,14 +863,9 @@
               "stat": "elementalMastery",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1116,10 +1101,11 @@
       "hits": [
         {
           "id": "mitya.c4.beacon-consumption",
-          "skill": "mitya.skill",
           "name": "侦测炉心·递变信标耗用",
+          "skill": "mitya.skill",
           "element": "electro",
           "category": "skill",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "elementalMastery",
@@ -1128,9 +1114,7 @@
           ],
           "when": [
             "mitya.fiveBeaconsConsumed"
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-conduct"
+          ]
         }
       ]
     },
@@ -1193,33 +1177,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "mitya.stable": {
       "scope": "owner",
@@ -1330,12 +1287,121 @@
     }
   ],
   "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "mitya.skill.param5",
+      "mitya.skill.param4",
+      "mitya.c4.beacon-consumption",
+      "mitya.normal.param10",
+      "mitya.normal.param9",
+      "mitya.skill.param3",
+      "mitya.burst.param1"
+    ],
     "hits": {
+      "mitya.normal.param4": {
+        "code": "z1",
+        "alias": "常规重击",
+        "note": "未触发递变聚爆时的常规雷元素范围重击"
+      },
+      "mitya.normal.param9": {
+        "code": "z2",
+        "alias": "递变聚爆首击",
+        "note": "过载炉心且持有信标时，特殊重击<b>递变聚爆</b>的初始雷伤"
+      },
+      "mitya.normal.param10": {
+        "code": "z3",
+        "alias": "递变聚爆信标段",
+        "note": "长按消耗<b>递变信标</b>时，每枚信标触发的<b>星超导</b>反应伤害"
+      },
+      "mitya.skill.param1": {
+        "code": "e1",
+        "alias": "短按e雷伤",
+        "note": "点按<b>元素战技</b>在近处制造侦测炉心的初始雷伤"
+      },
+      "mitya.skill.param2": {
+        "code": "e2",
+        "alias": "长按e雷伤",
+        "note": "长按<b>元素战技</b>选点投掷并展开炉心的初始雷伤"
+      },
+      "mitya.skill.param3": {
+        "code": "e3",
+        "alias": "稳态炉心雷伤",
+        "note": "<b>稳态</b>炉心周期脉冲造成的雷元素范围伤害"
+      },
       "mitya.skill.param4": {
-        "alias": "稳态消耗信标"
+        "code": "e4",
+        "alias": "稳态消耗信标",
+        "note": "<b>稳态</b>炉心消耗溢出信标时追加的<b>星超导</b>反应伤害"
       },
       "mitya.skill.param5": {
-        "alias": "稳态引爆"
+        "code": "e5",
+        "alias": "稳态引爆",
+        "note": "<b>稳态</b>炉心结束或重放引爆造成的<b>星超导</b>反应伤害"
+      },
+      "mitya.c4.beacon-consumption": {
+        "code": "4命e1",
+        "alias": "四命耗标星超导",
+        "note": "四命，每累计消耗<b>5</b>枚信标触发<b>300%</b>精通的<b>星超导</b>伤害"
+      },
+      "mitya.burst.param1": {
+        "code": "q1",
+        "alias": "q爆发雷伤",
+        "note": "施放<b>元素爆发</b>造成雷元素范围伤害并立即创造<b>3</b>枚递变信标"
+      }
+    },
+    "buffs": {
+      "mitya.a0.steady-mastery": {
+        "alias": "稳态信标精通",
+        "note": "<b>稳态</b>炉心下每携带1枚递变信标使全队精通提升<b>30</b>点"
+      },
+      "mitya.a1.beacon-crit": {
+        "alias": "信标叠层暴击",
+        "note": "创造信标后米提亚暴击率提升<b>5%</b>，上限<b>4</b>层共<b>20%</b>"
+      },
+      "mitya.stellar-base": {
+        "alias": "米提亚星耀祝礼",
+        "note": "米提亚每点精通提升队伍<b>0.028%</b>星超导基础伤害，上限<b>14%</b>"
+      },
+      "mitya.c1.core-crit": {
+        "alias": "一命炉心暴伤",
+        "note": "一命，侦测炉心存在期间前台角色暴击伤害提升<b>40%</b>"
+      },
+      "mitya.directEnergy.c1": {
+        "alias": "一命信标回能",
+        "note": "一命，创造递变信标时为米提亚恢复<b>10</b>点能量，每8秒至多一次"
+      },
+      "mitya.c2.polar-field-shred": {
+        "alias": "二命极域减抗",
+        "note": "二命，极星辉域内敌人的<b>冰/雷</b>元素抗性降低<b>20%</b>"
+      },
+      "mitya.c2.steady-extra-em": {
+        "alias": "二命稳态加精通",
+        "note": "二命，<b>稳态</b>炉心存在时队伍所有角色精通额外提升<b>123</b>点"
+      },
+      "mitya.c2.overload-extra-em": {
+        "alias": "二命过载加精通",
+        "note": "二命，<b>过载</b>炉心存在时前台角色精通额外提升<b>234</b>点"
+      },
+      "mitya.c6-conduct-elevation": {
+        "alias": "六命星超导擢升",
+        "note": "六命，队伍所有角色造成的<b>星超导</b>反应伤害<b>擢升20%</b>"
+      },
+      "mitya.c6-steady-core-damage": {
+        "alias": "六命稳态炉心增威",
+        "note": "六命，<b>稳态</b>侦测炉心造成的伤害提高至原本的<b>115%</b>"
       }
     }
   }

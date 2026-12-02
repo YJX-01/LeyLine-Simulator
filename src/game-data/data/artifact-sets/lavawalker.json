@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "lavawalker",
   "name": "渡过烈火的贤人",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,35 +16,9 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "火元素抗性提高40%。",
-        "mechanisms": [
-          {
-            "id": "lavawalker.resistances",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "lavawalker.resistances"
-              }
-            ],
-            "reason": "火元素抗性提高40%。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "lavawalker.resistances",
@@ -51,24 +33,6 @@
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。",
-        "mechanisms": [
-          {
-            "id": "lavawalker.4",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "lavawalker.4"
-              }
-            ],
-            "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "lavawalker.4",

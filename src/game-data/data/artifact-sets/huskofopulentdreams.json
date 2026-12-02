@@ -1,110 +1,20 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "huskofopulentdreams",
   "name": "华馆梦醒形骸记",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
     "sands",
     "goblet",
     "circlet"
-  ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
-  "effects": [
-    {
-      "pieces": 2,
-      "buffs": [
-        {
-          "id": "huskofopulentdreams.static-defensePercent",
-          "modifiers": [
-            {
-              "target": "attribute.defensePercent",
-              "value": 0.3
-            }
-          ]
-        }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "huskofopulentdreams.static-defensePercent"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
-    },
-    {
-      "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "huskofopulentdreams.curiosity"
-              },
-              {
-                "namespace": "builtin",
-                "id": "huskofopulentdreams.curiosity.1"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
-      "buffs": [
-        {
-          "id": "huskofopulentdreams.curiosity",
-          "modifiers": [
-            {
-              "target": "attribute.defensePercent",
-              "value": {
-                "call": "huskofopulentdreams.defense-per-layer",
-                "inputs": {
-                  "layers": {
-                    "fact": "huskofopulentdreams.curiosityLayers"
-                  }
-                },
-                "output": "value"
-              }
-            },
-            {
-              "target": "attribute.geoBonus",
-              "value": {
-                "call": "huskofopulentdreams.geo-per-layer",
-                "inputs": {
-                  "layers": {
-                    "fact": "huskofopulentdreams.curiosityLayers"
-                  }
-                },
-                "output": "value"
-              }
-            }
-          ]
-        }
-      ]
-    }
   ],
   "facts": {
     "huskofopulentdreams.curiosityLayers": {
@@ -146,6 +56,56 @@
         "maxInput": 4,
         "output": "value"
       }
+    }
+  ],
+  "effects": [
+    {
+      "pieces": 2,
+      "buffs": [
+        {
+          "id": "huskofopulentdreams.static-defensePercent",
+          "modifiers": [
+            {
+              "target": "attribute.defensePercent",
+              "value": 0.3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "buffs": [
+        {
+          "id": "huskofopulentdreams.curiosity",
+          "modifiers": [
+            {
+              "target": "attribute.defensePercent",
+              "value": {
+                "call": "huskofopulentdreams.defense-per-layer",
+                "inputs": {
+                  "layers": {
+                    "fact": "huskofopulentdreams.curiosityLayers"
+                  }
+                },
+                "output": "value"
+              }
+            },
+            {
+              "target": "attribute.geoBonus",
+              "value": {
+                "call": "huskofopulentdreams.geo-per-layer",
+                "inputs": {
+                  "layers": {
+                    "fact": "huskofopulentdreams.curiosityLayers"
+                  }
+                },
+                "output": "value"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

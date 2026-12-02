@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "ningguang",
@@ -275,8 +275,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ningguang.normal.param2",
@@ -287,8 +286,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ningguang.normal.param3",
@@ -299,8 +297,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ningguang.normal.param5",
@@ -311,8 +308,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ningguang.normal.param6",
@@ -323,8 +319,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ningguang.normal.param7",
@@ -335,8 +330,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -347,6 +341,7 @@
       "flavorText": "星罗棋布，璇玑合屏。",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "继承生命",
@@ -456,11 +451,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param4",
       "buffs": [
         {
           "id": "ningguang.summon-initial-hp",
@@ -494,6 +487,10 @@
       "flavorText": "星散玉崩，尽灭群丑。",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "宝石伤害",
@@ -580,12 +577,6 @@
           "selection": {
             "repetitions": 6
           },
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
           "snapshot": {
             "sourceSkillId": "ningguang.burst",
             "sourceKind": "action-or-capture",
@@ -596,7 +587,12 @@
               "geoBonus"
             ]
           },
-          "support": "hit-unavailable"
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
         },
         {
           "id": "ningguang.burst.screen-gem",
@@ -604,12 +600,6 @@
           "selection": {
             "repetitions": 6
           },
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
           "snapshot": {
             "sourceSkillId": "ningguang.skill",
             "attributes": [
@@ -619,13 +609,14 @@
               "geoBonus"
             ]
           },
-          "support": "hit-unavailable"
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -815,33 +806,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "ningguang.jadeScreenCrossed": {
       "scope": "recipient",

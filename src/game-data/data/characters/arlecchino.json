@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "arlecchino",
@@ -459,51 +459,52 @@
         {
           "id": "arlecchino.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "arlecchino.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "arlecchino.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "arlecchino.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "selection": {
             "repetitions": 2
           },
@@ -512,106 +513,95 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "arlecchino.normal.param5",
           "name": "五段伤害",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "arlecchino.normal.param6",
           "name": "六段伤害",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "arlecchino.normal.param7",
           "name": "重击伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "arlecchino.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "arlecchino.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "arlecchino.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "arlecchino.masqueRedDeath",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "arlecchino.masqueRedDeath",
-            "element": "pyro"
-          }
+          ]
         }
       ],
       "buffs": [
@@ -661,6 +651,7 @@
       "flavorText": "在她看来，孤独的麦粒落入大地中并不总会结出麦穗，有可能只是无声地腐败。而阻拦她的一切若是烧为灰烬，肯定能拿来滋养花朵。",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "尖刺伤害",
@@ -837,8 +828,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "arlecchino.skill.param2",
@@ -848,8 +838,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "arlecchino.skill.param3",
@@ -859,11 +848,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param5"
+      ]
     },
     {
       "id": "arlecchino.burst",
@@ -872,6 +859,10 @@
       "flavorText": "就提瓦特常识来说，满月以外的月相皆是仅炼金术与占星术会用到的厄运隐喻。\n她梦中曾数次梦见的这一轮赤色之月，是噩兆吗？是，不过悲惨命运是属于激怒她的那些人的。",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -1027,14 +1018,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5",
       "heals": [
         {
           "id": "arlecchino.burst.heal.burst-bond",
@@ -1259,6 +1245,34 @@
       "name": "「所有的赏与罚皆自我出…」",
       "description": "<color=#FFD780FF>血偿勒令</color>施加时即为血偿勒令·结。\n阿蕾奇诺回收血偿勒令·结时，将在前方唤出厄月血火，造成相当于她的攻击力900%的<color=#FF9999FF>火元素范围伤害</color>，并使她的所有元素抗性与物理抗性提升20%，持续15秒。此效果每10秒至多触发一次。\n需要解锁突破天赋「唯苦痛可偿还」。",
       "talentBonuses": [],
+      "hits": [
+        {
+          "id": "arlecchino.c2.balemoon-bloodfire",
+          "name": "二命·厄月血火",
+          "skill": "arlecchino.skill",
+          "element": "pyro",
+          "category": "other",
+          "origin": "triggered",
+          "base": [
+            {
+              "stat": "attack",
+              "ratio": 9
+            }
+          ],
+          "when": [
+            "arlecchino.c2BloodfireReady",
+            {
+              "call": "rank.at-least-1",
+              "inputs": {
+                "rank": {
+                  "state": "ascension"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ],
       "buffs": [
         {
           "id": "arlecchino.c2.bloodfire-resistance",
@@ -1338,35 +1352,6 @@
               }
             }
           ]
-        }
-      ],
-      "hits": [
-        {
-          "id": "arlecchino.c2.balemoon-bloodfire",
-          "skill": "arlecchino.skill",
-          "name": "二命·厄月血火",
-          "element": "pyro",
-          "category": "other",
-          "base": [
-            {
-              "stat": "attack",
-              "ratio": 9
-            }
-          ],
-          "when": [
-            "arlecchino.c2BloodfireReady",
-            {
-              "call": "rank.at-least-1",
-              "inputs": {
-                "rank": {
-                  "state": "ascension"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "origin": "triggered",
-          "support": "hit-unavailable"
         }
       ]
     },
@@ -1505,64 +1490,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
-  "formulas": [
-    {
-      "id": "arlecchino.excess-attack-resistance",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "attack",
-        "outputUnit": "scalar",
-        "rate": 0.0001,
-        "offset": 0,
-        "threshold": 1000,
-        "output": "value",
-        "cap": 0.2,
-        "revision": "1"
-      }
-    },
-    {
-      "id": "arlecchino.burst-bond-attack",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "attack",
-        "outputUnit": "damage",
-        "rate": 7,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "revision": "1"
-      }
-    }
-  ],
   "facts": {
     "arlecchino.inCombat": {
       "scope": "owner",
@@ -1622,5 +1549,36 @@
       },
       "label": "本次厄月将升已完成冷却清除"
     }
-  }
+  },
+  "formulas": [
+    {
+      "id": "arlecchino.excess-attack-resistance",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "attack",
+        "outputUnit": "scalar",
+        "rate": 0.0001,
+        "offset": 0,
+        "threshold": 1000,
+        "output": "value",
+        "cap": 0.2,
+        "revision": "1"
+      }
+    },
+    {
+      "id": "arlecchino.burst-bond-attack",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "attack",
+        "outputUnit": "damage",
+        "rate": 7,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "revision": "1"
+      }
+    }
+  ]
 }

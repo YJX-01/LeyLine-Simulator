@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "odette",
@@ -368,8 +368,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.normal.param2",
@@ -379,8 +378,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.normal.param3",
@@ -390,8 +388,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.normal.param4",
@@ -401,8 +398,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.normal.param5",
@@ -412,8 +408,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.normal.param6",
@@ -423,8 +418,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.normal.param7",
@@ -435,8 +429,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.normal.param9",
@@ -447,8 +440,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.normal.param10",
@@ -459,8 +451,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.normal.param11",
@@ -471,8 +462,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -808,8 +798,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.skill.param2",
@@ -819,8 +808,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.skill.param5",
@@ -830,8 +818,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.skill.param8",
@@ -841,21 +828,19 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.skill.param3",
           "name": "破晓终奏·星超导",
+          "element": "cryo",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "family": "stellar-conduct",
           "when": [
             {
               "call": "odette.radiant",
@@ -877,15 +862,14 @@
         {
           "id": "odette.skill.param4",
           "name": "破晓终奏·星扩散",
+          "element": "cryo",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "family": "stellar-swirl",
           "when": [
             {
               "call": "odette.swirl-radiance",
@@ -901,15 +885,14 @@
         {
           "id": "odette.skill.param6",
           "name": "拂羽舞步·星超导",
+          "element": "cryo",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "family": "stellar-conduct",
           "when": [
             {
               "call": "odette.mirror-radiance-stellar-conduct",
@@ -925,15 +908,14 @@
         {
           "id": "odette.skill.param7",
           "name": "拂羽舞步·星扩散",
+          "element": "cryo",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "family": "stellar-swirl",
           "when": [
             {
               "call": "odette.swirl-radiance",
@@ -949,15 +931,14 @@
         {
           "id": "odette.skill.param9",
           "name": "旋翼舞步·星超导",
+          "element": "cryo",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "family": "stellar-conduct",
           "when": [
             {
               "call": "odette.mirror-radiance-stellar-conduct",
@@ -973,15 +954,14 @@
         {
           "id": "odette.skill.param10",
           "name": "旋翼舞步·星扩散",
+          "element": "cryo",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "family": "stellar-swirl",
           "when": [
             {
               "call": "odette.swirl-radiance",
@@ -1002,6 +982,10 @@
       "description": "呈现迅疾的舞步，造成多次<color=#99FFFFFF>冰元素范围伤害</color>，召唤出自身的{LINK#N11500001}<color=#FFD780FF>独舞倒影</color>{/LINK}，并获得<color=#FFD780FF>雪鹄之梦</color>：提升奥黛塔造成的星烁反应伤害。\n此外，施放元素爆发<color=#FFD780FF>疾板·苍羽一梦</color>后的6秒内，奥黛塔的元素战技<color=#FFD780FF>柔板·幻灵夜舞</color>将会被替换为特殊的元素战技{LINK#N11500002}<color=#FFD780FF>柔板·破晓终奏</color>{/LINK}{LINK#N11500004}{/LINK}。\n\n若场上存在奥黛塔自己召唤的独舞倒影，则将其召唤至身边，并重置其持续时间。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "斩击伤害",
@@ -1193,8 +1177,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "odette.burst.param2",
@@ -1204,8 +1187,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1232,11 +1214,7 @@
             }
           ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6"
+      ]
     }
   ],
   "passives": [
@@ -1409,10 +1387,11 @@
       "hits": [
         {
           "id": "odette.c1.finale-conduct",
-          "skill": "odette.skill",
           "name": "共舞结束·额外·星超导",
+          "skill": "odette.skill",
           "element": "cryo",
           "category": "skill",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
@@ -1436,16 +1415,15 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-conduct"
+          ]
         },
         {
           "id": "odette.c1.finale-swirl",
-          "skill": "odette.skill",
           "name": "共舞结束·额外·星扩散",
+          "skill": "odette.skill",
           "element": "cryo",
           "category": "skill",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
@@ -1463,9 +1441,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-swirl"
+          ]
         }
       ]
     },
@@ -1593,10 +1569,11 @@
       "hits": [
         {
           "id": "odette.c4.coordinated-conduct",
-          "skill": "odette.burst",
           "name": "星烁·协同·星超导",
+          "skill": "odette.burst",
           "element": "cryo",
           "category": "burst",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
@@ -1620,16 +1597,15 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-conduct"
+          ]
         },
         {
           "id": "odette.c4.coordinated-swirl",
-          "skill": "odette.burst",
           "name": "星烁·协同·星扩散",
+          "skill": "odette.burst",
           "element": "cryo",
           "category": "burst",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
@@ -1647,9 +1623,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-swirl"
+          ]
         }
       ],
       "buffs": [
@@ -1787,33 +1761,44 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "odette.finaleReady": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "施放柔板·破晓终奏后共舞结束"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "odette.coordinatedReady": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "队伍造成星烁反应伤害且奥黛塔协同可触发"
+    },
+    "odette.mirrorNearTarget": {
+      "scope": "target",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "目标在自己的独舞倒影附近"
+    },
+    "odette.swanDream": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "雪鹄之梦持续中"
+    },
+    "odette.splendorStacks": {
+      "scope": "recipient",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前持有的华彩层数"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "odette.radiant",
@@ -1932,44 +1917,6 @@
       }
     }
   ],
-  "facts": {
-    "odette.finaleReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "施放柔板·破晓终奏后共舞结束"
-    },
-    "odette.coordinatedReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍造成星烁反应伤害且奥黛塔协同可触发"
-    },
-    "odette.mirrorNearTarget": {
-      "scope": "target",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "目标在自己的独舞倒影附近"
-    },
-    "odette.swanDream": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "雪鹄之梦持续中"
-    },
-    "odette.splendorStacks": {
-      "scope": "recipient",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前持有的华彩层数"
-    }
-  },
   "calculator": {
     "groups": [
       {

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "cashflowsupervision",
   "name": "金流监督",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 47.537,
   "baseStat": 0.048,
   "stat": "critRate",
@@ -221,42 +225,14 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "cashflowsupervision.attackPercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "cashflowsupervision.normal-damage"
-          },
-          {
-            "namespace": "builtin",
-            "id": "cashflowsupervision.charged-damage"
-          },
-          {
-            "namespace": "builtin",
-            "id": "cashflowsupervision.stellar-conduct"
-          },
-          {
-            "namespace": "builtin",
-            "id": "cashflowsupervision.full-stack-speed"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "cashflowsupervision.full-stack-speedActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "当前有3层金流监督效果"
+    }
   },
   "buffs": [
     {
@@ -436,15 +412,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "cashflowsupervision.full-stack-speedActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "当前有3层金流监督效果"
-    }
-  }
+  ]
 }

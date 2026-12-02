@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "keyofkhajnisut",
   "name": "圣显之钥",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 0.144,
   "stat": "hpPercent",
@@ -221,43 +225,92 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "前台持有者的已记录战技命中可共刷新宏大诗篇；轴前历史、零伤护盾接触和多持有者同名队伍效果的覆盖仍待确认，旧手动事实优先。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "keyofkhajnisut.hpPercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "keyofkhajnisut.hymn-1"
-          },
-          {
-            "namespace": "builtin",
-            "id": "keyofkhajnisut.hymn-2"
-          },
-          {
-            "namespace": "builtin",
-            "id": "keyofkhajnisut.hymn-3"
-          },
-          {
-            "namespace": "builtin",
-            "id": "keyofkhajnisut.grand-hymn-team"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "keyofkhajnisut.grandHymnLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "宏大诗篇当前层数（0至3，战技命中后20秒）"
+    },
+    "keyofkhajnisut.grand-hymn-teamActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "宏大诗篇已达到或刷新3层并在全队精通20秒有效期内"
+    }
   },
+  "formulas": [
+    {
+      "id": "keyofkhajnisut.hp-mastery",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "hp",
+        "to": "elementalMastery",
+        "per": 1
+      }
+    },
+    {
+      "id": "keyofkhajnisut.hymn-is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "keyofkhajnisut.hymn-is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "keyofkhajnisut.hymn-is3",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 3
+      }
+    }
+  ],
+  "sharedEventStacks": [
+    {
+      "countFact": "keyofkhajnisut.grandHymnLayers",
+      "fullFact": "keyofkhajnisut.grand-hymn-teamActive",
+      "selector": {
+        "kinds": [
+          "hit"
+        ],
+        "actor": "owner",
+        "target": "enemy",
+        "categories": [
+          "skill"
+        ],
+        "zeroDamage": "unknown"
+      },
+      "sourceOwnerFact": "onField",
+      "durationMs": 20000,
+      "cooldownMs": 300,
+      "maxStacks": 3
+    }
+  ],
   "buffs": [
     {
       "id": "keyofkhajnisut.hpPercent",
@@ -435,93 +488,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "keyofkhajnisut.grandHymnLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "宏大诗篇当前层数（0至3，战技命中后20秒）"
-    },
-    "keyofkhajnisut.grand-hymn-teamActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "宏大诗篇已达到或刷新3层并在全队精通20秒有效期内"
-    }
-  },
-  "formulas": [
-    {
-      "id": "keyofkhajnisut.hp-mastery",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "hp",
-        "to": "elementalMastery",
-        "per": 1
-      }
-    },
-    {
-      "id": "keyofkhajnisut.hymn-is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "keyofkhajnisut.hymn-is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "keyofkhajnisut.hymn-is3",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 3,
-        "maxInput": 3
-      }
-    }
-  ],
-  "sharedEventStacks": [
-    {
-      "countFact": "keyofkhajnisut.grandHymnLayers",
-      "fullFact": "keyofkhajnisut.grand-hymn-teamActive",
-      "selector": {
-        "kinds": [
-          "hit"
-        ],
-        "actor": "owner",
-        "target": "enemy",
-        "categories": [
-          "skill"
-        ],
-        "zeroDamage": "unknown"
-      },
-      "sourceOwnerFact": "onField",
-      "durationMs": 20000,
-      "cooldownMs": 300,
-      "maxStacks": 3
     }
   ]
 }

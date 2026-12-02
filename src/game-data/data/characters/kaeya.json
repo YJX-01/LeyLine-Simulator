@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kaeya",
@@ -368,8 +368,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "kaeya.normal.param2",
@@ -379,8 +378,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "kaeya.normal.param3",
@@ -390,8 +388,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "kaeya.normal.param4",
@@ -401,8 +398,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "kaeya.normal.param5",
@@ -412,8 +408,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "kaeya.normal.param6",
@@ -424,8 +419,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "kaeya.normal.param7",
@@ -436,8 +430,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "kaeya.normal.param9",
@@ -448,8 +441,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "kaeya.normal.param10",
@@ -460,8 +452,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "kaeya.normal.param11",
@@ -472,8 +463,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
       ]
     },
@@ -484,6 +474,7 @@
       "flavorText": "看上去如此亲切的凯亚，是谁也无法融化的坚冰。",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -547,11 +538,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete-2"
+          ]
         }
       ],
-      "cooldownParameter": "param2",
       "heals": [
         {
           "id": "kaeya.skill.heal.cold-blooded-strike",
@@ -575,6 +564,10 @@
       "flavorText": "亲切的笑容、和善的话语，和潜藏在这两者之下的毫不留情的冰霜，都是凯亚的武器。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -683,12 +676,6 @@
         {
           "id": "kaeya.burst.param1",
           "name": "技能伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
           "snapshot": {
             "sourceSkillId": "kaeya.burst",
             "attributes": [
@@ -698,13 +685,14 @@
               "cryoBonus"
             ]
           },
-          "support": "hit-complete-3"
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -935,20 +923,10 @@
       "hits": [
         {
           "id": "kaeya.c6.fourth-icicle",
-          "skill": "kaeya.burst",
           "name": "轮旋的冰凌·额外冰棱",
-          "category": "burst",
+          "skill": "kaeya.burst",
           "element": "cryo",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "when": [
-            "kaeya.fourthIcicleContact"
-          ],
-          "support": "hit-unavailable",
+          "category": "burst",
           "snapshot": {
             "sourceSkillId": "kaeya.burst",
             "attributes": [
@@ -958,7 +936,16 @@
               "cryoBonus",
               "damageBonus"
             ]
-          }
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ],
+          "when": [
+            "kaeya.fourthIcicleContact"
+          ]
         }
       ],
       "buffs": [
@@ -981,122 +968,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "逐项保留原始参数、元素与类别；显式单输出范围。零命下相关固有天赋的直接增伤已建模，回复、体力、能量及自动时序不计作伤害输出。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "irrelevant"
-        }
-      ]
-    },
-    "hit-complete-2": {
-      "maxConstellation": 3,
-      "resolution": "complete",
-      "evidence": "independently-checked",
-      "reason": "单次命中已审核至3命；超出此命座范围或缺少其他队员、武器、套装所需证据时，伤害待确认。",
-      "mechanisms": [
-        {
-          "id": "base",
-          "resolution": "implemented",
-          "reason": "霜袭为动态攻击力缩放的单次冰伤，攻击成长、天赋参数、命座加级共用正式图。"
-        },
-        {
-          "id": "kaeya.passive1",
-          "resolution": "irrelevant",
-          "reason": "战技命中后的治疗不修饰本次战技伤害；治疗量未交付。"
-        },
-        {
-          "id": "kaeya.passive2",
-          "resolution": "irrelevant",
-          "reason": "冻结触发额外微粒不修饰本次战技伤害，不证明充能轴可执行。"
-        },
-        {
-          "id": "kaeya.passive3",
-          "resolution": "irrelevant",
-          "reason": "冲刺体力消耗不修饰本次伤害。"
-        },
-        {
-          "id": "constellation:1",
-          "resolution": "irrelevant",
-          "reason": "目标冰附着下的暴击率仅作用普攻和重击，不作用战技；普攻未获本证明。"
-        },
-        {
-          "id": "constellation:2",
-          "resolution": "irrelevant",
-          "reason": "击败敌人延长爆发持续时间，不修饰战技单次伤害。"
-        },
-        {
-          "id": "constellation:3",
-          "resolution": "implemented",
-          "reason": "战技天赋提高3级，复用talentLevelBonus及原参数表，不加到基础天赋存值。"
-        }
-      ]
-    },
-    "hit-complete-3": {
-      "maxConstellation": 1,
-      "resolution": "complete",
-      "evidence": "independently-checked",
-      "reason": "单次命中已审核至1命；超出此命座范围或缺少其他队员、武器、套装所需证据时，伤害待确认。",
-      "mechanisms": [
-        {
-          "id": "base",
-          "resolution": "implemented",
-          "reason": "零至一命已明确记录的单次冰棱伤害；攻击力、暴击和冰伤依照命中snapshot从显式来源时刻读取，不自动推导施放、延迟、冰棱命中数或持续可执行性。"
-        },
-        {
-          "id": "kaeya.passive1",
-          "resolution": "irrelevant",
-          "reason": "霜袭命中后的治疗不修饰冰棱伤害；不交付治疗。"
-        },
-        {
-          "id": "kaeya.passive2",
-          "resolution": "irrelevant",
-          "reason": "霜袭冻结额外微粒不修饰冰棱单次伤害；充能和施放可行性未证明。"
-        },
-        {
-          "id": "kaeya.passive3",
-          "resolution": "irrelevant",
-          "reason": "冲刺体力消耗不改变本次冰棱伤害。"
-        },
-        {
-          "id": "constellation:1",
-          "resolution": "irrelevant",
-          "reason": "目标冰附着下的暴击率仅作用普通攻击和重击，不作用爆发冰棱；未扩展普攻支持。"
-        }
-      ]
-    },
-    "context-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "零命、明确输出范围的自身与队伍直接增伤已审核；能量、回复与自动动作不作为已执行事实。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "irrelevant"
-        }
-      ]
-    },
-    "hit-unavailable": {
-      "maxConstellation": 6,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "额外冰棱沿用凛冽轮舞的单击倍率与施放捕获；冰棱接触与能量返还须分别记录。",
-      "mechanisms": [
-        {
-          "id": "ice-contact",
-          "resolution": "unavailable",
-          "reason": "当次冰棱的接触需由事件事实提供。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-complete",
   "facts": {
     "kaeya.fourthIcicleContact": {
       "scope": "query",

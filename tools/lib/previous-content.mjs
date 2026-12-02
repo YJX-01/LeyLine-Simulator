@@ -39,10 +39,13 @@ export function convertPreviousCharacter(input, version) {
   if (effects.size) throw new Error('旧版效果缺少授予：' + [...effects.keys()].join(', '));
   delete character.effects;
   delete character.innateEffects;
+  delete character.support;
+  delete character.contextSupport;
+  delete character.contextCoverageId;
   for (const talent of character.talents) {
     const rows = talent.details.map(row => ({ ...row, keys: [...new Set([...row.template.matchAll(/\{([^}:]+)(?::[^}]*)?\}/g)].map(match => match[1]))] }));
     const firstParams = new Set(talent.hits.map(hit => hit.scaling[0].parameter));
-    talent.hits = talent.hits.flatMap(({ id, parameter, scaling, element, category, outputs, ...rest }) => {
+    talent.hits = talent.hits.flatMap(({ id, parameter, scaling, element, category, outputs, support: _support, coverageId: _coverageId, ...rest }) => {
       const key = parameter ?? scaling[0].parameter;
       const row = rows.find(row => row.keys.includes(key));
       let name = row?.label.trim() || talent.name;
@@ -58,7 +61,7 @@ export function convertPreviousCharacter(input, version) {
         return [
           { id, name: '六命翔风剑灵剑', ...base, ...(outputs[0]?.origin ? { origin: outputs[0].origin } : {}), when: [outputs[0].condition], ...rest },
           { id: id + '.stellar', name: '六命翔风剑灵剑·星扩散', ...base, family: 'stellar-swirl', ...(outputs[1]?.origin ? { origin: outputs[1].origin } : {}),
-            when: [outputs[1].condition], ...rest, ...(rest.coverageId ? { coverageId: rest.coverageId + '.stellar' } : {}) },
+            when: [outputs[1].condition], ...rest },
         ];
       }
       const family = outputs[0]?.family ?? 'unresolved';
@@ -115,14 +118,8 @@ export function convertPreviousEquipment(input, version) {
     });
     return buffs.length ? { buffs } : {};
   }
-  function support(refs) {
-    const matches = select(refs, 'coverage');
-    if (matches.length !== 1) throw new Error(fields.id + ' 无法还原装备覆盖范围。');
-    const { resolution, evidence, reason, mechanisms } = matches[0];
-    return { resolution, evidence, reason, mechanisms: stripContentRevision(mechanisms) };
-  }
   const result = { ...fields, schemaVersion: version, ...grants(calculation.ruleIds),
-    ...(effects ? { effects: effects.map(e => ({ pieces: e.pieces, ...grants(e.ruleIds), support: support(e.coverageRefs) })) } : { support: support(coverageRefs) }) };
+    ...(effects ? { effects: effects.map(e => ({ pieces: e.pieces, ...grants(e.ruleIds) })) } : {}) };
   if (Object.keys(facts).length) result.facts = facts;
   // The old portable bundle includes common dependencies. Keep only formulas owned by the equipment.
   const owned = bundle.formulas.filter(f => formulas.has(f.identity.id) && f.identity.id.startsWith(fields.id + '.'));

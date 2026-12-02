@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "sandrone",
@@ -372,8 +372,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sandrone.normal.param2",
@@ -383,8 +382,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sandrone.normal.param3",
@@ -394,21 +392,19 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sandrone.normal.param4",
           "name": "重击扫射",
+          "element": "cryo",
+          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "category": "charged",
           "when": [
             {
               "call": "sandrone.not",
@@ -424,16 +420,15 @@
         {
           "id": "sandrone.normal.param5",
           "name": "重击冷凝射线",
+          "element": "cryo",
+          "category": "charged",
+          "family": "ordinary",
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "category": "charged",
-          "family": "ordinary",
           "when": [
             {
               "call": "sandrone.not",
@@ -458,16 +453,15 @@
         {
           "id": "sandrone.normal.param6",
           "name": "重击冷凝射线·星超导",
+          "element": "cryo",
+          "category": "charged",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "category": "charged",
-          "family": "stellar-conduct",
           "when": [
             {
               "call": "sandrone.not",
@@ -492,16 +486,15 @@
         {
           "id": "sandrone.normal.param11",
           "name": "重击冷凝射线·星扩散",
+          "element": "cryo",
+          "category": "charged",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "category": "charged",
-          "family": "stellar-swirl",
           "when": [
             {
               "call": "sandrone.not",
@@ -526,15 +519,14 @@
         {
           "id": "sandrone.normal.param7",
           "name": "功率过载射击",
+          "element": "cryo",
+          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "cryo",
-          "category": "charged",
           "when": [
             "sandrone.overload"
           ]
@@ -548,8 +540,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sandrone.normal.param9",
@@ -560,8 +551,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sandrone.normal.param10",
@@ -572,8 +562,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -583,6 +572,7 @@
       "description": "秉持淑女完美的法度，搭乘<color=#FFD780FF>茶会用战术突击悬浮机关</color>，并持续向前浮行6秒。期间，桑多涅可以控制浮行的方向，并且点按冲刺时，将会消耗10点体力，进入优雅的高速悬浮模式，每秒消耗15点体力，以更快的速度进行浮行。\n\n开始浮行时，若附近存在敌人，桑多涅还会召唤出一台棱晶谐振炮，向没有冷静下来的敌人发射两枚棱晶弹，造成<color=#99FFFFFF>冰元素伤害</color>。\n{LINK#N11500004}<color=#FFD780FF>辉映·星烁</color>{/LINK}：第二枚棱晶弹将转为造成视为对应星烁反应伤害的<color=#99FFFFFF>冰元素伤害</color>。\n\n搭乘茶会用战术突击悬浮机关时，桑多涅还会优雅地悄悄维修法洁欧，使其<color=#FFD780FF>{LINK#N11330002}解算功率{/LINK}</color>快速降低。",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "棱晶弹伤害",
@@ -696,20 +686,18 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sandrone.skill.second",
           "name": "棱晶弹（第二枚）",
+          "family": "ordinary",
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
-          "family": "ordinary",
           "when": [
             {
               "call": "sandrone.radiance-none",
@@ -725,14 +713,13 @@
         {
           "id": "sandrone.skill.param2",
           "name": "棱晶弹（第二枚）·星超导",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
-          "family": "stellar-conduct",
           "when": [
             {
               "call": "sandrone.radiance-stellar-conduct",
@@ -748,14 +735,13 @@
         {
           "id": "sandrone.skill.param4",
           "name": "棱晶弹（第二枚）·星扩散",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
-          "family": "stellar-swirl",
           "when": [
             {
               "call": "sandrone.radiance-stellar-swirl",
@@ -768,8 +754,7 @@
             }
           ]
         }
-      ],
-      "cooldownParameter": "param3"
+      ]
     },
     {
       "id": "sandrone.burst",
@@ -777,6 +762,10 @@
       "description": "秉持淑女优雅的礼仪，召唤出大量棱晶谐振炮对前方进行广域轰炸，并在随后发射负温聚能光束轰击敌人，造成<color=#99FFFFFF>冰元素范围伤害</color>。\n{LINK#N11500004}<color=#FFD780FF>辉映·星烁</color>{/LINK}：负温聚能光束将转为造成视为对应星烁反应伤害的<color=#99FFFFFF>冰元素范围伤害</color>。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "轰炸伤害",
@@ -931,91 +920,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "sandrone.burst.param1",
-          "name": "轰炸伤害",
-          "selection": {
-            "repetitions": 3
-          },
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "sandrone.burst.param2",
-          "name": "聚能光束伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param2"
-            }
-          ],
-          "family": "ordinary",
-          "when": [
-            {
-              "call": "sandrone.radiance-none",
-              "inputs": {
-                "value": {
-                  "fact": "radiance"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "sandrone.burst.param3",
-          "name": "聚能光束星超导伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param3"
-            }
-          ],
-          "family": "stellar-conduct",
-          "when": [
-            {
-              "call": "sandrone.radiance-stellar-conduct",
-              "inputs": {
-                "value": {
-                  "fact": "radiance"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "sandrone.burst.param6",
-          "name": "聚能光束星扩散伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param6"
-            }
-          ],
-          "family": "stellar-swirl",
-          "when": [
-            {
-              "call": "sandrone.radiance-stellar-swirl",
-              "inputs": {
-                "value": {
-                  "fact": "radiance"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
       "inputs": [
         {
           "id": "sandrone.tactics",
@@ -1028,10 +932,87 @@
           }
         }
       ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      "hits": [
+        {
+          "id": "sandrone.burst.param1",
+          "name": "轰炸伤害",
+          "selection": {
+            "repetitions": 3
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
+        },
+        {
+          "id": "sandrone.burst.param2",
+          "name": "聚能光束伤害",
+          "family": "ordinary",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ],
+          "when": [
+            {
+              "call": "sandrone.radiance-none",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "sandrone.burst.param3",
+          "name": "聚能光束星超导伤害",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ],
+          "when": [
+            {
+              "call": "sandrone.radiance-stellar-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "sandrone.burst.param6",
+          "name": "聚能光束星扩散伤害",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param6"
+            }
+          ],
+          "when": [
+            {
+              "call": "sandrone.radiance-stellar-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ]
     }
   ],
   "passives": [
@@ -1290,10 +1271,11 @@
       "hits": [
         {
           "id": "sandrone.c4.resonator-stellar-conduct",
-          "skill": "sandrone.normal",
           "name": "棱晶谐振炮·星超导",
+          "skill": "sandrone.normal",
           "element": "cryo",
           "category": "charged",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
@@ -1311,16 +1293,15 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-conduct"
+          ]
         },
         {
           "id": "sandrone.c4.resonator-stellar-swirl",
-          "skill": "sandrone.normal",
           "name": "棱晶谐振炮·星扩散",
+          "skill": "sandrone.normal",
           "element": "cryo",
           "category": "charged",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
@@ -1338,9 +1319,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-swirl"
+          ]
         }
       ]
     },
@@ -1363,10 +1342,11 @@
       "hits": [
         {
           "id": "sandrone.c6.cluster-laser-ordinary",
-          "skill": "sandrone.normal",
           "name": "集束型冷凝射线·普通直伤单段",
+          "skill": "sandrone.normal",
           "element": "cryo",
           "category": "charged",
+          "family": "ordinary",
           "base": [
             {
               "stat": "attack",
@@ -1384,16 +1364,15 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "family": "ordinary"
+          ]
         },
         {
           "id": "sandrone.c6.cluster-laser-stellar-conduct",
-          "skill": "sandrone.normal",
           "name": "集束型冷凝射线·星超导单段",
+          "skill": "sandrone.normal",
           "element": "cryo",
           "category": "charged",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
@@ -1411,16 +1390,15 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-conduct"
+          ]
         },
         {
           "id": "sandrone.c6.cluster-laser-stellar-swirl",
-          "skill": "sandrone.normal",
           "name": "集束型冷凝射线·星扩散单段",
+          "skill": "sandrone.normal",
           "element": "cryo",
           "category": "charged",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
@@ -1438,9 +1416,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "family": "stellar-swirl"
+          ]
         }
       ],
       "buffs": [
@@ -1476,33 +1452,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "sandrone.overload": {
       "scope": "owner",
@@ -1688,5 +1637,155 @@
         "revision": "1"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "sandrone.normal.param6",
+      "sandrone.normal.param11",
+      "sandrone.c6.cluster-laser-stellar-conduct",
+      "sandrone.c6.cluster-laser-stellar-swirl",
+      "sandrone.c4.resonator-stellar-conduct",
+      "sandrone.c4.resonator-stellar-swirl",
+      "sandrone.skill.param2",
+      "sandrone.skill.param4",
+      "sandrone.burst.param3",
+      "sandrone.burst.param6"
+    ],
+    "hits": {
+      "sandrone.normal.param4": {
+        "code": "z1",
+        "alias": "法洁欧扫射",
+        "note": "解算模式下机关<b>法洁欧</b>的周期扫射冰伤"
+      },
+      "sandrone.normal.param5": {
+        "code": "z2",
+        "alias": "冷凝射线冰伤",
+        "note": "未处于辉映时，<b>法洁欧</b>发射的冷凝射线冰伤"
+      },
+      "sandrone.normal.param6": {
+        "code": "z3",
+        "alias": "冷凝射线星超导",
+        "note": "<b>辉映星超导</b>下，冷凝射线转为视为<b>星超导</b>反应伤害"
+      },
+      "sandrone.normal.param11": {
+        "code": "z4",
+        "alias": "冷凝射线星扩散",
+        "note": "<b>辉映星扩散</b>下，冷凝射线转为视为<b>星扩散</b>反应伤害"
+      },
+      "sandrone.normal.param7": {
+        "code": "z5",
+        "alias": "功率过载射击",
+        "note": "解算功率达到<b>100</b>点后切换<b>功率过载</b>模式的单发冰伤"
+      },
+      "sandrone.c4.resonator-stellar-conduct": {
+        "code": "4命协同1",
+        "alias": "四命协同星超导",
+        "note": "四命，触发星烁后棱晶谐振炮协同造成的<b>125%</b>攻击力<b>星超导</b>伤害"
+      },
+      "sandrone.c4.resonator-stellar-swirl": {
+        "code": "4命协同2",
+        "alias": "四命协同星扩散",
+        "note": "四命，触发星烁后棱晶谐振炮协同造成的<b>187.5%</b>攻击力<b>星扩散</b>伤害"
+      },
+      "sandrone.c6.cluster-laser-ordinary": {
+        "code": "6命z1",
+        "alias": "六命集束射线冰伤",
+        "note": "六命，第三次射线转为<b>集束型</b>追加的<b>100%</b>攻击力冰伤"
+      },
+      "sandrone.c6.cluster-laser-stellar-conduct": {
+        "code": "6命z2",
+        "alias": "六命集束星超导",
+        "note": "六命，<b>辉映星超导</b>下集束射线追加<b>80%</b>攻击力<b>星超导</b>伤害"
+      },
+      "sandrone.c6.cluster-laser-stellar-swirl": {
+        "code": "6命z3",
+        "alias": "六命集束星扩散",
+        "note": "六命，<b>辉映星扩散</b>下集束射线追加<b>120%</b>攻击力<b>星扩散</b>伤害"
+      },
+      "sandrone.skill.param1": {
+        "code": "e1",
+        "alias": "棱晶弹首枚",
+        "note": "施放<b>元素战技</b>悬浮时棱晶谐振炮发射的<b>第一枚</b>冰伤"
+      },
+      "sandrone.skill.second": {
+        "code": "e2",
+        "alias": "棱晶弹次枚冰伤",
+        "note": "未处于辉映时，棱晶谐振炮发射的<b>第二枚</b>冰伤"
+      },
+      "sandrone.skill.param2": {
+        "code": "e3",
+        "alias": "棱晶弹星超导",
+        "note": "<b>辉映星超导</b>下，第二枚棱晶弹转为视为<b>星超导</b>反应伤害"
+      },
+      "sandrone.skill.param4": {
+        "code": "e4",
+        "alias": "棱晶弹星扩散",
+        "note": "<b>辉映星扩散</b>下，第二枚棱晶弹转为视为<b>星扩散</b>反应伤害"
+      },
+      "sandrone.burst.param1": {
+        "code": "q1",
+        "alias": "q广域轰炸",
+        "note": "施放<b>元素爆发</b>召唤大量谐振炮的广域冰伤，默认<b>3段</b>"
+      },
+      "sandrone.burst.param2": {
+        "code": "q2",
+        "alias": "聚能光束冰伤",
+        "note": "未处于辉映时，元素爆发后续<b>负温聚能光束</b>的冰伤"
+      },
+      "sandrone.burst.param3": {
+        "code": "q3",
+        "alias": "聚能光束星超导",
+        "note": "<b>辉映星超导</b>下，负温聚能光束转为视为<b>星超导</b>反应伤害"
+      },
+      "sandrone.burst.param6": {
+        "code": "q4",
+        "alias": "聚能光束星扩散",
+        "note": "<b>辉映星扩散</b>下，负温聚能光束转为视为<b>星扩散</b>反应伤害"
+      }
+    },
+    "buffs": {
+      "sandrone.second-ray": {
+        "alias": "棱晶倍化",
+        "note": "解算功率超过<b>50</b>点施放E时，第二枚棱晶弹星烁大权区提高至<b>400%</b>"
+      },
+      "sandrone.beam-tactics": {
+        "alias": "改进战术光束",
+        "note": "消耗最多<b>10层</b>改进战术，每层使聚能光束星烁大权区提高<b>10%</b>"
+      },
+      "sandrone.a1.attack-mastery": {
+        "alias": "攻击转精通",
+        "note": "每<b>100</b>点攻击力提升桑多涅<b>8</b>点元素精通，上限<b>160</b>点"
+      },
+      "sandrone.reaction-blessing": {
+        "alias": "桑多涅星耀祝礼",
+        "note": "桑多涅每100点攻击力提升队伍<b>0.7%</b>星烁基础伤害，上限<b>14%</b>"
+      },
+      "sandrone.c1.analysis-stellar": {
+        "alias": "一命解算星烁增伤",
+        "note": "一命，解算模式下全队造成的<b>星烁反应</b>伤害提升<b>30%</b>"
+      },
+      "sandrone.c2.laser-crit": {
+        "alias": "二命射线暴伤",
+        "note": "二命，<b>辉映星烁</b>下冷凝射线暴伤提升<b>40%</b>，每次发射再叠<b>20%</b>至多3层"
+      },
+      "sandrone.c6.stellar-elevation": {
+        "alias": "六命星烁擢升",
+        "note": "六命，桑多涅自身造成的<b>星烁反应</b>伤害<b>擢升20%</b>"
+      }
+    }
+  }
 }

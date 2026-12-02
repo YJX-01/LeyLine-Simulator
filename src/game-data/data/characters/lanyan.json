@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lanyan",
@@ -364,8 +364,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lanyan.normal.param2",
@@ -375,8 +374,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lanyan.normal.param3",
@@ -386,8 +384,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lanyan.normal.param4",
@@ -397,8 +394,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lanyan.normal.param5",
@@ -408,8 +404,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lanyan.normal.param6",
@@ -419,23 +414,21 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lanyan.normal.param7",
           "name": "重击伤害",
+          "category": "charged",
           "selection": {
             "repetitions": 3
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lanyan.normal.param9",
@@ -446,8 +439,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lanyan.normal.param10",
@@ -458,8 +450,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lanyan.normal.param11",
@@ -470,8 +461,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -482,6 +472,8 @@
       "flavorText": "「剪云舞影月华悠，银影翩然韵盈眸。」",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param5",
+      "skillCharges": 1,
       "details": [
         {
           "label": "翦月环伤害",
@@ -616,12 +608,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
-      "skillCharges": 1,
       "buffs": [
         {
           "id": "lanyan.shield-absorption",
@@ -671,6 +660,10 @@
       "flavorText": "从字面意义上来说，如果只有蓝砚一个人，其实是不能称之为「阵」的。不过，要是把她随身携带的那些藤编小人也算在内的话，大概就能满足要求了…应该是这样吧？",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -762,14 +755,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -781,18 +769,17 @@
       "hits": [
         {
           "id": "lanyan.a0.absorbed-ring",
-          "skill": "lanyan.skill",
           "name": "翦月环·附加元素伤害",
+          "skill": "lanyan.skill",
           "element": "anemo",
           "category": "skill",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
       ],
       "buffs": [
@@ -1023,37 +1010,42 @@
       "rank": 6,
       "name": "「愿随风兮鸣银鸾」",
       "description": "<color=#FFD780FF>凤缕随翦舞</color>的可使用次数增加1次。",
-      "talentBonuses": [],
-      "extraSkillCharge": 1
+      "extraSkillCharge": 1,
+      "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "lanyan.swallowWispShieldActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "当前场上角色由凤缕护盾庇护"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "lanyan.c2.swallow-wisp-repair.eligible-hit": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次普攻已造成伤害，且凤缕护盾修复的2秒间隔已满足"
+    },
+    "lanyan.c2.swallow-wisp-repair.initial": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "hp"
+      },
+      "label": "当前凤缕护盾生成时的原始吸收量"
+    },
+    "lanyan.c2.swallow-wisp-repair.remaining": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "scalar"
+      },
+      "label": "当前凤缕护盾修复前的剩余比例（0至1）"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "lanyan.skill-mastery",
@@ -1111,37 +1103,5 @@
         "revision": "1"
       }
     }
-  ],
-  "facts": {
-    "lanyan.swallowWispShieldActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "当前场上角色由凤缕护盾庇护"
-    },
-    "lanyan.c2.swallow-wisp-repair.eligible-hit": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次普攻已造成伤害，且凤缕护盾修复的2秒间隔已满足"
-    },
-    "lanyan.c2.swallow-wisp-repair.initial": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "hp"
-      },
-      "label": "当前凤缕护盾生成时的原始吸收量"
-    },
-    "lanyan.c2.swallow-wisp-repair.remaining": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "scalar"
-      },
-      "label": "当前凤缕护盾修复前的剩余比例（0至1）"
-    }
-  }
+  ]
 }

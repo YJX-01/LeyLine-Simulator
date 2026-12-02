@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "vividnotions",
   "name": "溢彩心念",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 47.537,
   "baseStat": 0.096,
   "stat": "critDamage",
@@ -221,34 +225,21 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "vividnotions.attackPercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "vividnotions.dawn"
-          },
-          {
-            "namespace": "builtin",
-            "id": "vividnotions.twilight"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "vividnotions.dawnActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "初霞之彩对本次下落有效（下落攻击启动后）"
+    },
+    "vividnotions.twilightActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "苍暮之辉对本次下落有效（战技或爆发后15秒内）"
+    }
   },
   "buffs": [
     {
@@ -321,22 +312,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "vividnotions.dawnActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "初霞之彩对本次下落有效（下落攻击启动后）"
-    },
-    "vividnotions.twilightActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "苍暮之辉对本次下落有效（战技或爆发后15秒内）"
-    }
-  }
+  ]
 }

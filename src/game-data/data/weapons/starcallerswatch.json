@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "starcallerswatch",
   "name": "祭星者之望",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 57.6,
   "stat": "elementalMastery",
@@ -221,32 +225,15 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "记录装备者创造护盾后，当前场上队员获得照夜之镜，持续15秒，每14秒至多触发一次。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "starcallerswatch.mastery"
-          },
-          {
-            "namespace": "builtin",
-            "id": "starcallerswatch.night-mirror"
-          }
-        ],
-        "reason": "记录装备者创造护盾后，当前场上队员获得照夜之镜，持续15秒，每14秒至多触发一次。"
-      }
-    ]
+  "facts": {
+    "starcallerswatch.night-mirrorActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "照夜之镜有效（装备者造盾后15秒内）"
+    }
   },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "starcallerswatch.mastery",
@@ -323,14 +310,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "starcallerswatch.night-mirrorActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "照夜之镜有效（装备者造盾后15秒内）"
-    }
-  }
+  ]
 }

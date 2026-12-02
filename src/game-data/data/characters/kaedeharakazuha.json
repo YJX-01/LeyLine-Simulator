@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kaedeharakazuha",
@@ -384,81 +384,80 @@
         {
           "id": "kaedeharakazuha.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param3",
           "name": "三段伤害（第1击）",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param4",
           "name": "三段伤害（第2击）",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param5",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param6",
           "name": "五段伤害",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "selection": {
             "repetitions": 3
           },
@@ -467,92 +466,82 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param7",
           "name": "重击伤害（第1击）",
           "category": "charged",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param8",
           "name": "重击伤害（第2击）",
           "category": "charged",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param10",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param11",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "kaedeharakazuha.normal.param12",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaedeharakazuha.crimsonMomijiInfusion",
-            "element": "anemo"
-          }
+          ]
         }
       ]
     },
@@ -676,8 +665,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kaedeharakazuha.skill.param3",
@@ -687,8 +675,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -699,6 +686,10 @@
       "flavorText": "「须臾照见万世长，一叶便知天下秋。我欲凭切枫一闪，做万世之问叩——」",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "斩击伤害",
@@ -862,8 +853,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kaedeharakazuha.burst.param2",
@@ -873,26 +863,20 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kaedeharakazuha.burst.param3",
           "name": "附加元素伤害",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5"
+      ]
     }
   ],
   "passives": [
@@ -904,18 +888,17 @@
       "hits": [
         {
           "id": "kaedeharakazuha.a0.absorbed-plunge",
-          "skill": "kaedeharakazuha.skill",
           "name": "乱岚拨止·相闻之剑法",
+          "skill": "kaedeharakazuha.skill",
           "element": "anemo",
           "category": "plunge",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
               "ratio": 2
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
       ]
     },
@@ -1400,33 +1383,56 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "kaedeharakazuha.autumnWhirlwind": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "流风秋野持续中"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "kaedeharakazuha.autumnWhirlwindArea": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "处于流风秋野范围内"
+    },
+    "kaedeharakazuha.crimsonMomijiInfusion": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "六命血赤叶红风元素附魔持续中"
+    },
+    "kaedeharakazuha.directEnergy.c4.mode": {
+      "scope": "query",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "none",
+          "点按千早振",
+          "长按千早振",
+          "滑翔满一秒"
+        ]
+      },
+      "label": "触发大空幻法的动作"
+    },
+    "kaedeharakazuha.directEnergy.c4": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次符合大空幻法的回复时点"
+    },
+    "kaedeharakazuha.skillReset.confirmed": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次已施放万叶之一刀"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "kaedeharakazuha.poetics-em",
@@ -1513,55 +1519,5 @@
         "revision": "1"
       }
     }
-  ],
-  "facts": {
-    "kaedeharakazuha.autumnWhirlwind": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "流风秋野持续中"
-    },
-    "kaedeharakazuha.autumnWhirlwindArea": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "处于流风秋野范围内"
-    },
-    "kaedeharakazuha.crimsonMomijiInfusion": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "六命血赤叶红风元素附魔持续中"
-    },
-    "kaedeharakazuha.directEnergy.c4.mode": {
-      "scope": "query",
-      "type": {
-        "kind": "enum",
-        "values": [
-          "none",
-          "点按千早振",
-          "长按千早振",
-          "滑翔满一秒"
-        ]
-      },
-      "label": "触发大空幻法的动作"
-    },
-    "kaedeharakazuha.directEnergy.c4": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次符合大空幻法的回复时点"
-    },
-    "kaedeharakazuha.skillReset.confirmed": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次已施放万叶之一刀"
-    }
-  }
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "hutao",
@@ -393,8 +393,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param2",
@@ -404,8 +403,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param3",
@@ -415,8 +413,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param4",
@@ -426,8 +423,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param5",
@@ -437,8 +433,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param6",
@@ -448,8 +443,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param7",
@@ -459,8 +453,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param8",
@@ -471,8 +464,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param10",
@@ -483,8 +475,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param11",
@@ -495,8 +486,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "hutao.normal.param12",
@@ -507,8 +497,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -519,6 +508,7 @@
       "flavorText": "胡桃所习得的秘传枪法，其口诀第一句是：「枪开黄泉路，蝶引来世桥。」",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "技能消耗",
@@ -703,11 +693,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param6",
       "buffs": [
         {
           "id": "hutao.t1.paramita-attack",
@@ -762,6 +750,10 @@
       "flavorText": "已经离开人世之物如果还在活蹦乱跳，就会让往生堂十分焦虑。火葬是最能让胡桃安定心神的手段，而她越焦虑，火力就越大。",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -941,13 +933,21 @@
         {
           "id": "hutao.burst.param1",
           "name": "技能伤害",
+          "snapshot": {
+            "sourceSkillId": "hutao.burst",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "pyroBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "hp.above50",
@@ -958,7 +958,11 @@
               },
               "output": "active"
             }
-          ],
+          ]
+        },
+        {
+          "id": "hutao.burst.param2",
+          "name": "低血量时技能伤害",
           "snapshot": {
             "sourceSkillId": "hutao.burst",
             "attributes": [
@@ -967,18 +971,13 @@
               "critDamage",
               "pyroBonus"
             ]
-          }
-        },
-        {
-          "id": "hutao.burst.param2",
-          "name": "低血量时技能伤害",
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "hp.at-most50",
@@ -989,22 +988,9 @@
               },
               "output": "active"
             }
-          ],
-          "snapshot": {
-            "sourceSkillId": "hutao.burst",
-            "attributes": [
-              "attack",
-              "critRate",
-              "critDamage",
-              "pyroBonus"
-            ]
-          }
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5",
       "heals": [
         {
           "id": "hutao.burst.heal.param3",
@@ -1273,78 +1259,6 @@
       ]
     }
   ],
-  "formulas": [
-    {
-      "id": "hutao.ascension-four",
-      "template": {
-        "id": "conditional-bonus",
-        "revision": "1",
-        "input": "hp-ratio",
-        "relation": "lte",
-        "threshold": 0.5,
-        "value": 0.33,
-        "otherwise": 0,
-        "output": "value"
-      }
-    },
-    {
-      "id": "hutao.blood-blossom-hp",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "hp",
-        "outputUnit": "damage",
-        "rate": 0.1,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "hutao.paramita-attack",
-      "template": {
-        "id": "capped-conversion",
-        "from": "hp",
-        "to": "attack",
-        "per": 1,
-        "revision": "1"
-      }
-    }
-  ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable",
-          "rules": [
-            "hutao.ascension-four.pyro-bonus"
-          ]
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable",
-          "rules": [
-            "hutao.ascension-four.pyro-bonus"
-          ]
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "hutao.butterflyRetirement": {
       "scope": "owner",
@@ -1391,6 +1305,45 @@
       "label": "进入彼岸蝶舞时的生命值上限"
     }
   },
+  "formulas": [
+    {
+      "id": "hutao.ascension-four",
+      "template": {
+        "id": "conditional-bonus",
+        "revision": "1",
+        "input": "hp-ratio",
+        "relation": "lte",
+        "threshold": 0.5,
+        "value": 0.33,
+        "otherwise": 0,
+        "output": "value"
+      }
+    },
+    {
+      "id": "hutao.blood-blossom-hp",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "hp",
+        "outputUnit": "damage",
+        "rate": 0.1,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "hutao.paramita-attack",
+      "template": {
+        "id": "capped-conversion",
+        "from": "hp",
+        "to": "attack",
+        "per": 1,
+        "revision": "1"
+      }
+    }
+  ],
   "calculator": {
     "hits": {
       "hutao.normal.param8": {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "collei",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "collei.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "collei.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "collei.normal.param4",
@@ -355,8 +352,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "collei.normal.param5",
@@ -367,8 +363,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "collei.normal.param6",
@@ -380,8 +375,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "collei.normal.param7",
@@ -392,8 +386,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "collei.normal.param8",
@@ -404,8 +397,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "collei.normal.param9",
@@ -416,8 +408,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -428,6 +419,7 @@
       "flavorText": "柯莱对付那些狂躁不安的野兽用的可靠小道具。被这东西敲过几下后，一般都会再度变得温顺起来。对于那些不怀好意的恶徒也同样好使。",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -491,11 +483,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param2"
+      ]
     },
     {
       "id": "collei.burst",
@@ -504,6 +494,10 @@
       "flavorText": "「怎么样，很厉害吧！…哎？你问柯里安巴的名字是怎么来的？呜，这、这个…」",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "爆发伤害",
@@ -642,8 +636,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "collei.burst.param2",
@@ -653,14 +646,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -672,10 +660,20 @@
       "hits": [
         {
           "id": "collei.a0.sprout",
-          "skill": "collei.skill",
           "name": "新叶·单次伤害",
+          "skill": "collei.skill",
           "element": "dendro",
           "category": "skill",
+          "snapshot": {
+            "sourceSkillId": "collei.skill",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "dendroBonus",
+              "damageBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -702,18 +700,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "snapshot": {
-            "sourceSkillId": "collei.skill",
-            "attributes": [
-              "attack",
-              "critRate",
-              "critDamage",
-              "dendroBonus",
-              "damageBonus"
-            ]
-          }
+          ]
         }
       ]
     },
@@ -851,8 +838,8 @@
       "hits": [
         {
           "id": "collei.c6.mini-cuilein-anbar",
-          "skill": "collei.skill",
           "name": "迷你柯里安巴",
+          "skill": "collei.skill",
           "element": "dendro",
           "category": "other",
           "base": [
@@ -863,39 +850,11 @@
           ],
           "when": [
             "collei.miniCuileinAnbarReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "collei.sproutWindow": {
       "scope": "query",

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "flameforgedinsight",
   "name": "拾慧铸熔",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 36,
   "stat": "elementalMastery",
@@ -221,45 +225,15 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "flameforgedinsight.reaction-mastery"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
+  "facts": {
+    "flameforgedinsight.directEnergyTriggered": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
       },
-      {
-        "id": "confirmed-direct-energy",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "flameforgedinsight.directEnergy"
-          }
-        ],
-        "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"
-      },
-      {
-        "id": "direct-energy-timeline",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。"
-      }
-    ]
+      "label": "本次装备者触发感电、月感电、绽放、月绽放、结晶或月结晶，且回能已就绪（15秒，后台可触发）"
+    }
   },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "flameforgedinsight.reaction-mastery",
@@ -325,14 +299,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "flameforgedinsight.directEnergyTriggered": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次装备者触发感电、月感电、绽放、月绽放、结晶或月结晶，且回能已就绪（15秒，后台可触发）"
-    }
-  }
+  ]
 }

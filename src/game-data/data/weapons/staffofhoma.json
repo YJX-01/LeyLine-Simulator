@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "staffofhoma",
   "name": "护摩之杖",
   "weaponType": "WEAPON_POLE",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.144,
   "stat": "critDamage",
@@ -221,9 +225,26 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
+  "formulas": [
+    {
+      "id": "staffofhoma.hp-to-attack",
+      "template": {
+        "id": "attribute-conversion",
+        "revision": "1",
+        "stat": "hp",
+        "target": "attack",
+        "attribute": "hp",
+        "rate": "rate",
+        "output": "total",
+        "conditionalRate": {
+          "input": "hp-ratio",
+          "relation": "lt",
+          "threshold": 0.5,
+          "rate": "low-rate"
+        }
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "staffofhoma.hp-to-attack.attack",
@@ -283,48 +304,5 @@
         }
       ]
     }
-  ],
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用规则按精炼、作用域及明确适用事实求单次输出；触发次数和可执行性另查。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "staffofhoma.hp-to-attack.attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "staffofhoma.static-hpPercent"
-          }
-        ],
-        "reason": "已采用规则按精炼、作用域及明确适用事实求单次输出；触发次数和可执行性另查。"
-      }
-    ]
-  },
-  "formulas": [
-    {
-      "id": "staffofhoma.hp-to-attack",
-      "template": {
-        "id": "attribute-conversion",
-        "revision": "1",
-        "stat": "hp",
-        "target": "attack",
-        "attribute": "hp",
-        "rate": "rate",
-        "output": "total",
-        "conditionalRate": {
-          "input": "hp-ratio",
-          "relation": "lt",
-          "threshold": 0.5,
-          "rate": "low-rate"
-        }
-      }
-    }
-  ],
-  "maxRefinement": 5
+  ]
 }

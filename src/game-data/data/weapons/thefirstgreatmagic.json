@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "thefirstgreatmagic",
   "name": "最初的大魔术",
   "weaponType": "WEAPON_BOW",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.144,
   "stat": "critDamage",
@@ -221,51 +225,80 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "thefirstgreatmagic.charged.damageBonus"
-          },
-          {
-            "namespace": "builtin",
-            "id": "thefirstgreatmagic.gimmick-1"
-          },
-          {
-            "namespace": "builtin",
-            "id": "thefirstgreatmagic.gimmick-2"
-          },
-          {
-            "namespace": "builtin",
-            "id": "thefirstgreatmagic.gimmick-3"
-          },
-          {
-            "namespace": "builtin",
-            "id": "thefirstgreatmagic.theatrics-1"
-          },
-          {
-            "namespace": "builtin",
-            "id": "thefirstgreatmagic.theatrics-2"
-          },
-          {
-            "namespace": "builtin",
-            "id": "thefirstgreatmagic.theatrics-3"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
+  "formulas": [
+    {
+      "id": "thefirstgreatmagic.gimmick-.is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 3
       }
-    ]
-  },
+    },
+    {
+      "id": "thefirstgreatmagic.gimmick-.is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "thefirstgreatmagic.gimmick-.is3",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "thefirstgreatmagic.theatrics-.is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "thefirstgreatmagic.theatrics-.is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "thefirstgreatmagic.theatrics-.is3",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 3
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "thefirstgreatmagic.charged.damageBonus",
@@ -481,81 +514,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "formulas": [
-    {
-      "id": "thefirstgreatmagic.gimmick-.is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "thefirstgreatmagic.gimmick-.is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "thefirstgreatmagic.gimmick-.is3",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 3,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "thefirstgreatmagic.theatrics-.is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "thefirstgreatmagic.theatrics-.is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "thefirstgreatmagic.theatrics-.is3",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 3,
-        "maxInput": 3
-      }
     }
   ]
 }

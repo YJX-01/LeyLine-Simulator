@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "lightoffoliarincision",
   "name": "裁叶萃光",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 0.192,
   "stat": "critDamage",
@@ -221,31 +225,29 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "lightoffoliarincision.critRate"
-          },
-          {
-            "namespace": "builtin",
-            "id": "lightoffoliarincision.foliar-incision"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "lightoffoliarincision.foliar-incisionActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "裁叶对本击有效（元素普攻后12秒内且未用满28次）"
+    }
   },
+  "formulas": [
+    {
+      "id": "lightoffoliarincision.mastery-damage",
+      "template": {
+        "id": "attribute-conversion",
+        "revision": "1",
+        "stat": "elementalMastery",
+        "target": "damage",
+        "attribute": "basis",
+        "rate": "rate",
+        "output": "value"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "lightoffoliarincision.critRate",
@@ -301,29 +303,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5,
-  "formulas": [
-    {
-      "id": "lightoffoliarincision.mastery-damage",
-      "template": {
-        "id": "attribute-conversion",
-        "revision": "1",
-        "stat": "elementalMastery",
-        "target": "damage",
-        "attribute": "basis",
-        "rate": "rate",
-        "output": "value"
-      }
-    }
-  ],
-  "facts": {
-    "lightoffoliarincision.foliar-incisionActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "裁叶对本击有效（元素普攻后12秒内且未用满28次）"
-    }
-  }
+  ]
 }

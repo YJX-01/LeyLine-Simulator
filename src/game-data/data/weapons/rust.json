@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "rust",
   "name": "弓藏",
   "weaponType": "WEAPON_BOW",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.09,
   "stat": "attackPercent",
@@ -221,38 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用武器各精炼档的完整常驻条款。",
-    "mechanisms": [
-      {
-        "id": "rust.normal.damageBonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "rust.normal.damageBonus"
-          }
-        ],
-        "reason": "已采用武器各精炼档的完整常驻条款。"
-      },
-      {
-        "id": "rust.charged.damageBonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "rust.charged.damageBonus"
-          }
-        ],
-        "reason": "已采用武器各精炼档的完整常驻条款。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "rust.normal.damageBonus",
@@ -300,6 +272,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

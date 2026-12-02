@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yaemiko",
@@ -297,8 +297,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.normal.param2",
@@ -308,8 +307,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.normal.param3",
@@ -319,8 +317,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.normal.param4",
@@ -331,8 +328,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.normal.param6",
@@ -343,8 +339,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.normal.param7",
@@ -355,8 +350,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.normal.param8",
@@ -367,8 +361,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -379,6 +372,32 @@
       "flavorText": "「封在枝条里的狐灵都是堕为害人妖鬼的野干。野干天然要低我们天狐两等，使唤起来心安理得。不过我们狐狸分三六九等，你们人类可不要这样哦。至于你问狐狸和人谁比较高级，哼哼…」",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param6",
+      "skillCharges": 3,
+      "summon": {
+        "durationParameter": "param5",
+        "capacity": 3,
+        "rankHits": [
+          "yaemiko.skill.param1",
+          "yaemiko.skill.param2",
+          "yaemiko.skill.param3",
+          "yaemiko.skill.param4"
+        ],
+        "extraRankAt": 2,
+        "fps": 60,
+        "spawn": 34,
+        "firstShot": 120,
+        "interval": 176,
+        "impactDelay": 1,
+        "release": {
+          "skill": "yaemiko.burst",
+          "hit": "yaemiko.burst.param1",
+          "additionalHit": "yaemiko.burst.param2",
+          "impact": 100,
+          "firstAdditional": 154,
+          "spacing": 24
+        }
+      },
       "details": [
         {
           "label": "杀生樱伤害·壹阶",
@@ -542,8 +561,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.skill.param2",
@@ -553,8 +571,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.skill.param3",
@@ -564,8 +581,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.skill.param4",
@@ -575,8 +591,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.a4.enhanced-bolt",
@@ -591,8 +606,7 @@
           ],
           "when": [
             "yaemiko.a4EnhancedBoltReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.a4.enhanced-bolt-stellar",
@@ -617,36 +631,9 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "summon": {
-        "durationParameter": "param5",
-        "capacity": 3,
-        "rankHits": [
-          "yaemiko.skill.param1",
-          "yaemiko.skill.param2",
-          "yaemiko.skill.param3",
-          "yaemiko.skill.param4"
-        ],
-        "extraRankAt": 2,
-        "fps": 60,
-        "spawn": 34,
-        "firstShot": 120,
-        "interval": 176,
-        "impactDelay": 1,
-        "release": {
-          "skill": "yaemiko.burst",
-          "hit": "yaemiko.burst.param1",
-          "additionalHit": "yaemiko.burst.param2",
-          "impact": 100,
-          "firstAdditional": 154,
-          "spacing": 24
-        }
-      },
-      "cooldownParameter": "param6",
-      "skillCharges": 3
+      ]
     },
     {
       "id": "yaemiko.burst",
@@ -655,6 +642,10 @@
       "flavorText": "八重仅在此时需要露出天狐之凭证，号令雷霆。而看过宫司大人露出尾巴的家伙，都已经灰都不剩了。因此，谨记于心——八重大人是没有尾巴的。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -768,8 +759,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.burst.param2",
@@ -779,8 +769,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.a1.extra-thunder",
@@ -795,8 +784,7 @@
           ],
           "when": [
             "yaemiko.a1ExtraStrikeReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaemiko.a1.extra-thunder-stellar",
@@ -821,14 +809,9 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1279,33 +1262,73 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "yaemiko.directEnergy.c1": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "天狐显真本次引发一道天狐霆雷"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "yaemiko.skillReset.confirmed": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次已施放大密法·天狐显真"
+    },
+    "yaemiko.skillReset.availableCharges": {
+      "scope": "query",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "重置前战技可用次数"
+    },
+    "yaemiko.skillReset.destroyedSesshouSakura": {
+      "scope": "query",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "本次爆发实际摧毁的杀生樱株数"
+    },
+    "yaemiko.c1StellarConductWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "野狐供真篇辉映·星超导增益持续中"
+    },
+    "yaemiko.c2SakuraRank": {
+      "scope": "owner",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "none",
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "label": "望月吼哕声在场杀生樱最高位阶"
+    },
+    "yaemiko.a1ExtraStrikeReady": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "神篱之御荫本次触发额外雷击"
+    },
+    "yaemiko.a4EnhancedBoltReady": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "祓所之讬宣本次触发强化落雷"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "yaemiko.mastery-to-skill-bonus",
@@ -1405,72 +1428,5 @@
         "equals": "4"
       }
     }
-  ],
-  "facts": {
-    "yaemiko.directEnergy.c1": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "天狐显真本次引发一道天狐霆雷"
-    },
-    "yaemiko.skillReset.confirmed": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次已施放大密法·天狐显真"
-    },
-    "yaemiko.skillReset.availableCharges": {
-      "scope": "query",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "重置前战技可用次数"
-    },
-    "yaemiko.skillReset.destroyedSesshouSakura": {
-      "scope": "query",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "本次爆发实际摧毁的杀生樱株数"
-    },
-    "yaemiko.c1StellarConductWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "野狐供真篇辉映·星超导增益持续中"
-    },
-    "yaemiko.c2SakuraRank": {
-      "scope": "owner",
-      "type": {
-        "kind": "enum",
-        "values": [
-          "none",
-          "1",
-          "2",
-          "3",
-          "4"
-        ]
-      },
-      "label": "望月吼哕声在场杀生樱最高位阶"
-    },
-    "yaemiko.a1ExtraStrikeReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "神篱之御荫本次触发额外雷击"
-    },
-    "yaemiko.a4EnhancedBoltReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "祓所之讬宣本次触发强化落雷"
-    }
-  }
+  ]
 }

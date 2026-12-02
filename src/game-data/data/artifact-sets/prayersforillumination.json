@@ -1,38 +1,20 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "prayersforillumination",
   "name": "祭火之人",
-  "slots": [
-    "circlet"
-  ],
+  "rarity": 4,
   "rarities": [
     3,
     4
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 4,
+  "slots": [
+    "circlet"
+  ],
   "effects": [
     {
       "pieces": 1,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "受到的火元素附着效果的持续时间减少40%。",
-        "mechanisms": [
-          {
-            "id": "prayersforillumination.aura",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "prayersforillumination.aura"
-              }
-            ],
-            "reason": "受到的火元素附着效果的持续时间减少40%。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "prayersforillumination.aura",

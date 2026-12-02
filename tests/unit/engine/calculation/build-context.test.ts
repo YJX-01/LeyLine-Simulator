@@ -28,7 +28,7 @@ describe('current snapshot assembly and parameter-bound catalog outputs', () => 
     for (const id of ['favoniussword', 'harbingerofdawn', 'primordialjadecutter']) weapons.set(id, await getWeapon(id));
   });
   function build(id: string, weaponId = 'favoniussword'): schemas.StructuredBuild {
-    return { schemaVersion: '0.4.0', kind: 'calculation-build', dataVersion: DATA_VERSION, character: structuredClone(characters.get(id)!), weapon: structuredClone(weapons.get(weaponId)!),
+    return { schemaVersion: '0.5.0', kind: 'calculation-build', dataVersion: DATA_VERSION, character: structuredClone(characters.get(id)!), weapon: structuredClone(weapons.get(weaponId)!),
       sets: [], artifacts: [], artifactMain: structuredClone(main), level: 90, ascension: 6, constellation: 0, talents: { normal: 1, skill: 1, burst: 1 }, weaponLevel: 90, weaponAscension: 6, refinement: 1,
       sources: [{ id: 'artifact-main-source', kind: 'repo', repository: 'DimbreathBot/AnimeGameData', commit: 'bd35e243fa436f141f015cf221a6e19d0c34b7ca', path: 'ExcelBinOutput/ReliquaryLevelExcelConfigData.json' }], artifactMainSourceRefs: ['artifact-main-source'] };
   }
@@ -174,7 +174,7 @@ describe('current snapshot assembly and parameter-bound catalog outputs', () => 
     const input = build('kaeya'), teammate = build('kaeya'); teammate.character = await getCharacter('aether-cryo');
     const prepared = prepareStructuredBuilds([{ id: 'actor', build: input }, { id: 'teammate', build: teammate }]); expect(prepared.ok).toBe(true); if (!prepared.ok) return;
     const { setup, request } = setting('kaeya', 'kaeya.skill', 'kaeya.skill.param1'), result = evaluateStructuredHit(prepared.team, setup, request);
-    expect(result.execution).toBe('partial'); expect(result.outputs[0].value.state).toBe('known');
+    expect(result.execution).toBe('complete'); expect(result.outputs[0].value.state).toBe('known');
     expect(result.trace.find(node => node.id === result.outputs[0].value.traceId)?.state).toBe('known');
     const character = teammate.character, hit = schemas.characterHitRef(character, 'aether-cryo.burst.param1');
     const selected = schemas.findCharacterHit(character, hit)!;

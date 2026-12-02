@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "mualani",
@@ -297,8 +297,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mualani.normal.param2",
@@ -308,8 +307,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mualani.normal.param3",
@@ -319,8 +317,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mualani.normal.param4",
@@ -331,8 +328,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mualani.normal.param6",
@@ -343,8 +339,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mualani.normal.param7",
@@ -355,8 +350,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mualani.normal.param8",
@@ -367,8 +361,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -379,6 +372,7 @@
       "flavorText": "首先鲨鲨不只是一个冲浪板，它还是淡水鲨。其次，它也不是真的要吃，只是真的会咬。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "鲨鲨撕咬基础伤害",
@@ -533,54 +527,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "mualani.skill.param1",
-          "name": "鲨鲨撕咬基础伤害",
-          "category": "normal",
-          "base": [
-            {
-              "stat": "hp",
-              "parameter": "param1"
-            },
-            {
-              "stat": "hp",
-              "parameter": "param2",
-              "count": "mualani.waveMomentum"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mualani.skill.shark-missile",
-          "name": "鲨鲨飞弹伤害（单枚）",
-          "category": "normal",
-          "base": [
-            {
-              "stat": "hp",
-              "parameter": "param1"
-            },
-            {
-              "stat": "hp",
-              "parameter": "param2",
-              "count": "mualani.waveMomentum"
-            }
-          ],
-          "support": "hit-unavailable",
-          "when": [
-            "mualani.sharkMissileTriggered",
-            {
-              "call": "mualani.missile-targets-valid",
-              "inputs": {
-                "count": {
-                  "fact": "mualani.biteTargets"
-                }
-              },
-              "output": "active"
-            }
-          ]
-        }
-      ],
       "inputs": [
         {
           "id": "mualani.waveMomentum",
@@ -601,6 +547,52 @@
             "kind": "quantity",
             "unit": "count"
           }
+        }
+      ],
+      "hits": [
+        {
+          "id": "mualani.skill.param1",
+          "name": "鲨鲨撕咬基础伤害",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param1"
+            },
+            {
+              "stat": "hp",
+              "parameter": "param2",
+              "count": "mualani.waveMomentum"
+            }
+          ]
+        },
+        {
+          "id": "mualani.skill.shark-missile",
+          "name": "鲨鲨飞弹伤害（单枚）",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param1"
+            },
+            {
+              "stat": "hp",
+              "parameter": "param2",
+              "count": "mualani.waveMomentum"
+            }
+          ],
+          "when": [
+            "mualani.sharkMissileTriggered",
+            {
+              "call": "mualani.missile-targets-valid",
+              "inputs": {
+                "count": {
+                  "fact": "mualani.biteTargets"
+                }
+              },
+              "output": "active"
+            }
+          ]
         }
       ],
       "buffs": [
@@ -662,8 +654,7 @@
             }
           ]
         }
-      ],
-      "cooldownParameter": "param6"
+      ]
     },
     {
       "id": "mualani.burst",
@@ -672,6 +663,10 @@
       "flavorText": "玛拉妮之所以把鲨鲨导弹叫这个名字，是因为里面有水有火，听起来很温泉。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -760,14 +755,9 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -975,33 +965,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "mualani.waveMomentum": {
       "scope": "query",

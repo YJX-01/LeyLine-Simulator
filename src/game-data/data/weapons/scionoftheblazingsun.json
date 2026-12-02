@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "scionoftheblazingsun",
   "name": "烈阳之嗣",
   "weaponType": "WEAPON_BOW",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 0.04,
   "stat": "critRate",
@@ -221,28 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。阳炎矢按独立输出计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "scionoftheblazingsun.heartsearer"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。阳炎矢按独立输出计算。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "scionoftheblazingsun.sunfire-arrowTriggered": {
       "scope": "query",

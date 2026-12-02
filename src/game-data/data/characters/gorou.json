@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "gorou",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "gorou.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "gorou.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "gorou.normal.param4",
@@ -355,8 +352,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "gorou.normal.param5",
@@ -367,8 +363,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "gorou.normal.param6",
@@ -380,8 +375,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "gorou.normal.param7",
@@ -392,8 +386,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "gorou.normal.param8",
@@ -404,8 +397,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "gorou.normal.param9",
@@ -416,8 +408,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -428,6 +419,7 @@
       "flavorText": "「只要进入此阵中，便能保证性命安全无虞！」无论何时何地，作为领军的大将，五郎最不希望看到的就是跟随其身后的同伴受到伤害吧。",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -566,11 +558,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "gorou.banner-domain",
@@ -660,6 +650,10 @@
       "flavorText": "「地势在我！」五郎能够稍许改变战场的地势以获得胜利，此为对抗强敌的不二秘诀。",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -798,8 +792,7 @@
               "stat": "defense",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "gorou.burst.param2",
@@ -808,77 +801,6 @@
             {
               "stat": "defense",
               "parameter": "param2"
-            }
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4",
-      "buffs": [
-        {
-          "id": "gorou.burst-domain",
-          "trigger": {
-            "kind": "event",
-            "selector": {
-              "kinds": [
-                "action"
-              ],
-              "actor": "owner",
-              "target": "any",
-              "skillIds": [
-                "gorou.burst"
-              ]
-            }
-          },
-          "lifetime": {
-            "kind": "interval",
-            "durationMs": 9000,
-            "phase": "after"
-          },
-          "windowFact": "gorou.burstDomain",
-          "recipient": "team",
-          "condition": {
-            "fact": "onField",
-            "of": "recipient"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.flatDefense",
-              "value": {
-                "skill": "gorou.skill",
-                "parameter": "param2",
-                "unit": "defense"
-              }
-            },
-            {
-              "target": "attribute.geoBonus",
-              "value": {
-                "skill": "gorou.skill",
-                "parameter": "param3"
-              },
-              "condition": {
-                "call": "gorou.geo-count-three",
-                "inputs": {
-                  "value": {
-                    "teamCount": {
-                      "elements": [
-                        "geo"
-                      ],
-                      "match": "include",
-                      "excludeOwner": false
-                    }
-                  }
-                },
-                "output": "active"
-              },
-              "appliesTo": {
-                "elements": [
-                  "geo"
-                ]
-              }
             }
           ]
         }
@@ -956,6 +878,72 @@
             },
             "output": "active"
           }
+        }
+      ],
+      "buffs": [
+        {
+          "id": "gorou.burst-domain",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "gorou.burst"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 9000,
+            "phase": "after"
+          },
+          "windowFact": "gorou.burstDomain",
+          "recipient": "team",
+          "condition": {
+            "fact": "onField",
+            "of": "recipient"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.flatDefense",
+              "value": {
+                "skill": "gorou.skill",
+                "parameter": "param2",
+                "unit": "defense"
+              }
+            },
+            {
+              "target": "attribute.geoBonus",
+              "value": {
+                "skill": "gorou.skill",
+                "parameter": "param3"
+              },
+              "condition": {
+                "call": "gorou.geo-count-three",
+                "inputs": {
+                  "value": {
+                    "teamCount": {
+                      "elements": [
+                        "geo"
+                      ],
+                      "match": "include",
+                      "excludeOwner": false
+                    }
+                  }
+                },
+                "output": "active"
+              },
+              "appliesTo": {
+                "elements": [
+                  "geo"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
@@ -1289,38 +1277,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "旗指物离开后的两秒余效、大将威仪互斥与二命延长、一命冷却变化与四命治疗仍需角色位置、结晶或月结晶及治疗事件。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "gorou.bannerDomain": {
       "scope": "owner",

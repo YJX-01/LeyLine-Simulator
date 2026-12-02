@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "lionsroar",
   "name": "匣里龙吟",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.09,
   "stat": "attackPercent",
@@ -221,27 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。",
-    "mechanisms": [
-      {
-        "id": "lionsroar.targetBonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "lionsroar.targetBonus"
-          }
-        ],
-        "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "lionsroar.targetBonus",
@@ -273,6 +256,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

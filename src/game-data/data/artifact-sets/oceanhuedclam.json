@@ -1,100 +1,20 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "oceanhuedclam",
   "name": "海染砗磲",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
     "sands",
     "goblet",
     "circlet"
-  ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
-  "effects": [
-    {
-      "pieces": 2,
-      "buffs": [
-        {
-          "id": "oceanhuedclam.static-healingBonus",
-          "modifiers": [
-            {
-              "target": "attribute.healingBonus",
-              "value": 0.15
-            }
-          ]
-        }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "oceanhuedclam.static-healingBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
-    },
-    {
-      "pieces": 4,
-      "support": {
-        "resolution": "unavailable",
-        "evidence": "independently-checked",
-        "reason": "按创建者累计治疗及溢出量，对所选命中结算物理抗性。全队同时一个泡沫，生成冷却按佩戴者计算。范围内多个目标的命中尚未核验。",
-        "mechanisms": [
-          {
-            "id": "oceanhuedclam.bubble",
-            "resolution": "implemented",
-            "ruleIds": [],
-            "reason": "按来源、累计上限、到期与个人冷却结算泡沫。"
-          },
-          {
-            "id": "oceanhuedclam.targets",
-            "resolution": "unavailable",
-            "ruleIds": [],
-            "reason": "尚未按各目标与泡沫的距离选择范围内的所有敌人。"
-          }
-        ]
-      },
-      "hits": [
-        {
-          "id": "oceanhuedclam.bubble",
-          "name": "海染泡沫",
-          "element": "physical",
-          "category": null,
-          "family": "resistance-only",
-          "base": {
-            "template": "oceanhuedclam.bubble-base",
-            "inputs": {
-              "healing": {
-                "fact": "oceanhuedclam.healing"
-              }
-            },
-            "output": "base"
-          },
-          "accumulate": {
-            "eventFact": "healingDone",
-            "hitFact": "oceanhuedclam.healing",
-            "durationMs": 3000,
-            "cooldownMs": 3500
-          }
-        }
-      ]
-    }
   ],
   "facts": {
     "oceanhuedclam.healing": {
@@ -120,6 +40,49 @@
         "cap": 27000,
         "output": "base"
       }
+    }
+  ],
+  "effects": [
+    {
+      "pieces": 2,
+      "buffs": [
+        {
+          "id": "oceanhuedclam.static-healingBonus",
+          "modifiers": [
+            {
+              "target": "attribute.healingBonus",
+              "value": 0.15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "hits": [
+        {
+          "id": "oceanhuedclam.bubble",
+          "name": "海染泡沫",
+          "element": "physical",
+          "category": null,
+          "family": "resistance-only",
+          "base": {
+            "template": "oceanhuedclam.bubble-base",
+            "inputs": {
+              "healing": {
+                "fact": "oceanhuedclam.healing"
+              }
+            },
+            "output": "base"
+          },
+          "accumulate": {
+            "eventFact": "healingDone",
+            "hitFact": "oceanhuedclam.healing",
+            "durationMs": 3000,
+            "cooldownMs": 3500
+          }
+        }
+      ]
     }
   ]
 }

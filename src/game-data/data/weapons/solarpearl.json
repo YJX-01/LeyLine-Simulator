@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "solarpearl",
   "name": "匣里日月",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.06,
   "stat": "critRate",
@@ -221,38 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。",
-    "mechanisms": [
-      {
-        "id": "solarpearl.skill-burst-bonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "solarpearl.skill-burst-bonus"
-          }
-        ],
-        "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。"
-      },
-      {
-        "id": "solarpearl.normal-bonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "solarpearl.normal-bonus"
-          }
-        ],
-        "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "solarpearl.skill-burst-bonus",
@@ -338,6 +310,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

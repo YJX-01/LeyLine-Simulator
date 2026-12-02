@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "sigewinne",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sigewinne.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sigewinne.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sigewinne.normal.param7",
@@ -356,8 +353,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sigewinne.normal.param8",
@@ -369,8 +365,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sigewinne.normal.param9",
@@ -382,8 +377,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sigewinne.normal.param4",
@@ -394,8 +388,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sigewinne.normal.param5",
@@ -406,8 +399,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sigewinne.normal.param6",
@@ -418,8 +410,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -430,6 +421,7 @@
       "flavorText": "「怎么样，用这样的水疗法，既能刺激循环，又能让复健的病人感受到乐趣，而且，也会让应该睡着的病人好好睡一会儿呢…」",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param9",
       "details": [
         {
           "label": "激愈水球伤害",
@@ -677,8 +669,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sigewinne.skill.param7",
@@ -688,11 +679,9 @@
               "stat": "hp",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param9",
       "heals": [
         {
           "id": "sigewinne.skill.heal.param2",
@@ -773,6 +762,10 @@
       "flavorText": "「啊呀，超过剂量的药与毒无异，可是很危险的，但是病人需要的关心与爱护，不管超过多少也不为过哦。」",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -886,14 +879,9 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -1269,33 +1257,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "sigewinne.restWindow": {
       "scope": "owner",

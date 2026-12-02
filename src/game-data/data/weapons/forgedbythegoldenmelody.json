@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "forgedbythegoldenmelody",
   "name": "金律铸影",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.06,
   "stat": "critRate",
@@ -221,56 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.live-attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.live-mastery"
-          },
-          {
-            "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.live-stellar-conduct"
-          },
-          {
-            "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.live-stellar-swirl"
-          },
-          {
-            "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.echo-attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.echo-mastery"
-          },
-          {
-            "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.echo-stellar-conduct"
-          },
-          {
-            "namespace": "builtin",
-            "id": "forgedbythegoldenmelody.echo-stellar-swirl"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "forgedbythegoldenmelody.melody": {
       "scope": "owner",

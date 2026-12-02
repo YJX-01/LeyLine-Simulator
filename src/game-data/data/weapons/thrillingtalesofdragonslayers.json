@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "thrillingtalesofdragonslayers",
   "name": "讨龙英杰谭",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 3,
+  "maxRefinement": 5,
   "baseAttack": 38.7413,
   "baseStat": 0.0766,
   "stat": "hpPercent",
@@ -221,28 +225,6 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "thrillingtalesofdragonslayers.handoff-attack"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "thrillingtalesofdragonslayers.switchRecipient": {
       "scope": "recipient",

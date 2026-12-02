@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "urakumisugiri",
   "name": "有乐御簾切",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 0.192,
   "stat": "critDamage",
@@ -221,42 +225,14 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "urakumisugiri.normal.damageBonus"
-          },
-          {
-            "namespace": "builtin",
-            "id": "urakumisugiri.skill.damageBonus"
-          },
-          {
-            "namespace": "builtin",
-            "id": "urakumisugiri.defense"
-          },
-          {
-            "namespace": "builtin",
-            "id": "urakumisugiri.geo-normal"
-          },
-          {
-            "namespace": "builtin",
-            "id": "urakumisugiri.geo-skill"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "urakumisugiri.geoHitWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "队员在场造成岩伤后的15秒内"
+    }
   },
   "buffs": [
     {
@@ -375,15 +351,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "urakumisugiri.geoHitWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队员在场造成岩伤后的15秒内"
-    }
-  }
+  ]
 }

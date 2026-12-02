@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "aquilafavonia",
   "name": "风鹰剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 47.537,
   "baseStat": 0.09,
   "stat": "physicalBonus",
@@ -221,50 +225,46 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "已支持攻击力加成、西风鹰之魂的独立物理伤害和持有者本次治疗量。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "aquilafavonia.attackPercent"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。西风鹰之魂按独立输出计算。"
+  "facts": {
+    "aquilafavonia.falconTriggered": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
       },
-      {
-        "id": "confirmed-falcon-healing",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "aquilafavonia.falcon-healing"
-          }
-        ],
-        "reason": "确认持有者承伤并触发西风鹰之魂后，按精炼、攻击力、治疗与受治疗加成计算本次治疗量。"
-      },
-      {
-        "id": "automatic-falcon-and-hp",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "受击判定与15秒限次的自动处理、治疗实际到账量待接入。",
-        "impact": {
-          "recipient": "owner",
-          "attributes": [
-            "attribute.equipmentHealing"
-          ]
-        }
-      }
-    ]
+      "label": "持有者承伤后西风鹰之魂已触发（15秒间隔）"
+    }
   },
+  "hits": [
+    {
+      "id": "aquilafavonia.falcon",
+      "name": "西风鹰之魂",
+      "element": "physical",
+      "category": null,
+      "family": "ordinary",
+      "when": [
+        "aquilafavonia.falconTriggered"
+      ],
+      "base": {
+        "template": "attack-damage-base",
+        "inputs": {
+          "attribute": {
+            "stat": "attack"
+          },
+          "ratio": {
+            "refinement": [
+              2,
+              2.3,
+              2.6,
+              2.9,
+              3.2
+            ],
+            "unit": "scalar"
+          }
+        },
+        "output": "base"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "aquilafavonia.attackPercent",
@@ -319,47 +319,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "aquilafavonia.falconTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "持有者承伤后西风鹰之魂已触发（15秒间隔）"
-    }
-  },
-  "hits": [
-    {
-      "id": "aquilafavonia.falcon",
-      "name": "西风鹰之魂",
-      "element": "physical",
-      "category": null,
-      "family": "ordinary",
-      "when": [
-        "aquilafavonia.falconTriggered"
-      ],
-      "base": {
-        "template": "attack-damage-base",
-        "inputs": {
-          "attribute": {
-            "stat": "attack"
-          },
-          "ratio": {
-            "refinement": [
-              2,
-              2.3,
-              2.6,
-              2.9,
-              3.2
-            ],
-            "unit": "scalar"
-          }
-        },
-        "output": "base"
-      }
     }
   ]
 }

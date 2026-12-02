@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "defenderswill",
   "name": "守护之心",
+  "rarity": 4,
+  "rarities": [
+    3,
+    4
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,20 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    3,
-    4
+  "formulas": [
+    {
+      "id": "defenderswill.party-element",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "members",
+        "relation": "gte",
+        "threshold": 1,
+        "maxInput": 4,
+        "unit": "count"
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 4,
   "effects": [
     {
       "pieces": 2,
@@ -29,112 +43,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "defenderswill.static-defensePercent"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。",
-        "mechanisms": [
-          {
-            "id": "defenderswill.resistance.pyro",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "defenderswill.resistance.pyro"
-              }
-            ],
-            "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
-          },
-          {
-            "id": "defenderswill.resistance.hydro",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "defenderswill.resistance.hydro"
-              }
-            ],
-            "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
-          },
-          {
-            "id": "defenderswill.resistance.cryo",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "defenderswill.resistance.cryo"
-              }
-            ],
-            "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
-          },
-          {
-            "id": "defenderswill.resistance.electro",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "defenderswill.resistance.electro"
-              }
-            ],
-            "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
-          },
-          {
-            "id": "defenderswill.resistance.anemo",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "defenderswill.resistance.anemo"
-              }
-            ],
-            "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
-          },
-          {
-            "id": "defenderswill.resistance.geo",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "defenderswill.resistance.geo"
-              }
-            ],
-            "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
-          },
-          {
-            "id": "defenderswill.resistance.dendro",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "defenderswill.resistance.dendro"
-              }
-            ],
-            "reason": "队伍里每有不同一种元素类型的自己的角色，自身获得30%相应的元素抗性。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "defenderswill.resistance.pyro",
@@ -312,20 +224,6 @@
           ]
         }
       ]
-    }
-  ],
-  "formulas": [
-    {
-      "id": "defenderswill.party-element",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "members",
-        "relation": "gte",
-        "threshold": 1,
-        "maxInput": 4,
-        "unit": "count"
-      }
     }
   ]
 }

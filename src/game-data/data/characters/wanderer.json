@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "wanderer",
@@ -318,8 +318,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wanderer.normal.param2",
@@ -329,8 +328,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wanderer.normal.param3",
@@ -340,8 +338,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wanderer.normal.param4",
@@ -351,8 +348,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wanderer.normal.param5",
@@ -363,8 +359,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wanderer.normal.param7",
@@ -376,7 +371,6 @@
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "wanderer.outside-stance",
@@ -399,7 +393,6 @@
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "wanderer.outside-stance",
@@ -422,7 +415,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "wanderer.outside-stance",
@@ -444,6 +436,7 @@
       "flavorText": "「浮世倾舞，秘则为花。」",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -624,8 +617,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -676,8 +668,7 @@
             }
           ]
         }
-      ],
-      "cooldownParameter": "param5"
+      ]
     },
     {
       "id": "wanderer.burst",
@@ -686,6 +677,10 @@
       "flavorText": "「仄仄天将明，今昔旧梦如尘影，浮沉萩风中。」",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -777,14 +772,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -868,21 +858,10 @@
       "hits": [
         {
           "id": "wanderer.a1.descent-arrow",
-          "skill": "wanderer.skill",
           "name": "梦迹一风·单枚风矢",
+          "skill": "wanderer.skill",
           "element": "anemo",
           "category": "other",
-          "base": [
-            {
-              "stat": "attack",
-              "ratio": 0.35
-            }
-          ],
-          "when": [
-            "wanderer.windfavored",
-            "wanderer.descentDash"
-          ],
-          "support": "hit-unavailable",
           "snapshot": {
             "sourceSkillId": "wanderer.skill",
             "attributes": [
@@ -892,7 +871,17 @@
               "damageBonus",
               "anemoBonus"
             ]
-          }
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "ratio": 0.35
+            }
+          ],
+          "when": [
+            "wanderer.windfavored",
+            "wanderer.descentDash"
+          ]
         }
       ]
     },
@@ -1010,8 +999,8 @@
       "hits": [
         {
           "id": "wanderer.c6.kuugo-param1",
-          "skill": "wanderer.normal",
           "name": "空居·不生断·追加命中1",
+          "skill": "wanderer.normal",
           "element": "anemo",
           "category": "normal",
           "base": [
@@ -1023,13 +1012,12 @@
           "when": [
             "wanderer.windfavored",
             "wanderer.extraKuugo"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wanderer.c6.kuugo-param2",
-          "skill": "wanderer.normal",
           "name": "空居·不生断·追加命中2",
+          "skill": "wanderer.normal",
           "element": "anemo",
           "category": "normal",
           "base": [
@@ -1041,13 +1029,12 @@
           "when": [
             "wanderer.windfavored",
             "wanderer.extraKuugo"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wanderer.c6.kuugo-param3",
-          "skill": "wanderer.normal",
           "name": "空居·不生断·追加命中3",
+          "skill": "wanderer.normal",
           "element": "anemo",
           "category": "normal",
           "base": [
@@ -1059,13 +1046,12 @@
           "when": [
             "wanderer.windfavored",
             "wanderer.extraKuugo"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wanderer.c6.kuugo-param4",
-          "skill": "wanderer.normal",
           "name": "空居·不生断·追加命中4",
+          "skill": "wanderer.normal",
           "element": "anemo",
           "category": "normal",
           "base": [
@@ -1077,8 +1063,7 @@
           "when": [
             "wanderer.windfavored",
             "wanderer.extraKuugo"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1153,33 +1138,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "wanderer.windfavored": {
       "scope": "owner",

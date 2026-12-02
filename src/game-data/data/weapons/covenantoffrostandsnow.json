@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "covenantoffrostandsnow",
   "name": "霜雪誓约",
   "weaponType": "WEAPON_BOW",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.1126,
   "stat": "defensePercent",
@@ -221,27 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。",
-    "mechanisms": [
-      {
-        "id": "covenantoffrostandsnow.skill-mastery",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "covenantoffrostandsnow.skill-mastery"
-          }
-        ],
-        "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "covenantoffrostandsnow.skill-mastery",
@@ -282,6 +265,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

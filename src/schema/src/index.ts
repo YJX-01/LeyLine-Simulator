@@ -16,7 +16,6 @@ export * from './calculation/effect';
 export * from './calculation/context';
 export * from './calculation/party-infusion.mjs';
 export * from './calculation/query';
-export * from './calculation/coverage';
 export * from './calculation/closure';
 export * from './content/structured-content';
 export * from './content/actions';

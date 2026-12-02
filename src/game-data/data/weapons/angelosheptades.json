@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "angelosheptades",
   "name": "尘光七谕",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 49.1377,
   "baseStat": 0.036,
   "stat": "attackPercent",
@@ -221,52 +225,41 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "angelosheptades.attackPercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "angelosheptades.leading-light"
-          },
-          {
-            "namespace": "builtin",
-            "id": "angelosheptades.leading-light-backstage"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
+  "facts": {
+    "angelosheptades.leading-lightActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
       },
-      {
-        "id": "confirmed-direct-energy",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "angelosheptades.directEnergy"
-          }
-        ],
-        "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"
+      "label": "先导之光已生效（装备者创造护盾后20秒内）"
+    },
+    "angelosheptades.hexereiRecipient": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
       },
-      {
-        "id": "direct-energy-timeline",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。"
-      }
-    ]
+      "label": "队伍的魔导·秘仪已激活，且此受益者为自己的魔导角色"
+    },
+    "angelosheptades.directEnergyTriggered": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次装备者创造护盾，或脱战开启宝箱，且指引者的餍足已就绪（14秒，上场或后台）"
+    }
   },
+  "formulas": [
+    {
+      "id": "angelosheptades.attack-to-damage",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "attack",
+        "to": "scalar",
+        "per": 1000
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "angelosheptades.attackPercent",
@@ -441,41 +434,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5,
-  "formulas": [
-    {
-      "id": "angelosheptades.attack-to-damage",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "attack",
-        "to": "scalar",
-        "per": 1000
-      }
-    }
-  ],
-  "facts": {
-    "angelosheptades.leading-lightActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "先导之光已生效（装备者创造护盾后20秒内）"
-    },
-    "angelosheptades.hexereiRecipient": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍的魔导·秘仪已激活，且此受益者为自己的魔导角色"
-    },
-    "angelosheptades.directEnergyTriggered": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次装备者创造护盾，或脱战开启宝箱，且指引者的餍足已就绪（14秒，上场或后台）"
-    }
-  }
+  ]
 }

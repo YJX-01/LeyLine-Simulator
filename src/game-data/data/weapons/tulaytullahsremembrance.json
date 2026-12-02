@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "tulaytullahsremembrance",
   "name": "图莱杜拉的回忆",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 47.537,
   "baseStat": 0.096,
   "stat": "critDamage",
@@ -221,32 +225,28 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "tulaytullahsremembrance.normal-speed"
-          },
-          {
-            "namespace": "builtin",
-            "id": "tulaytullahsremembrance.normal-boost"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "tulaytullahsremembrance.normalBoostSteps": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "正常生效的普攻增伤层数（战技后每秒1层，每次合格普攻命中2层，至多10层）"
+    }
   },
-  "maxRefinement": 5,
+  "formulas": [
+    {
+      "id": "tulaytullahsremembrance.normal-damage-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "tulaytullahsremembrance.normal-speed",
@@ -307,28 +307,6 @@
           }
         }
       ]
-    }
-  ],
-  "facts": {
-    "tulaytullahsremembrance.normalBoostSteps": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "正常生效的普攻增伤层数（战技后每秒1层，每次合格普攻命中2层，至多10层）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "tulaytullahsremembrance.normal-damage-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

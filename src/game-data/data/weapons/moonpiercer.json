@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "moonpiercer",
   "name": "贯月矢",
   "weaponType": "WEAPON_POLE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 24,
   "stat": "elementalMastery",
@@ -221,28 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "moonpiercer.leaf"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "moonpiercer.leafRecipient": {
       "scope": "recipient",

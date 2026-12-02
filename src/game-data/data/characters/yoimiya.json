@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yoimiya",
@@ -376,7 +376,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "yoimiya.outside-stance",
@@ -398,7 +397,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "yoimiya.outside-stance",
@@ -420,7 +418,6 @@
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "yoimiya.outside-stance",
@@ -445,7 +442,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "yoimiya.outside-stance",
@@ -467,7 +463,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "yoimiya.outside-stance",
@@ -489,8 +484,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.normal.param7",
@@ -502,8 +496,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.normal.param8",
@@ -516,7 +509,6 @@
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "yoimiya.outside-stance",
@@ -538,8 +530,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.normal.param10",
@@ -550,8 +541,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.normal.param11",
@@ -562,12 +552,12 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.normal.param1.pyro",
           "name": "一段伤害·炽焰箭",
+          "element": "pyro",
           "selection": {
             "repetitions": 2
           },
@@ -577,45 +567,42 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "yoimiya.niwabi"
-          ],
-          "element": "pyro"
+          ]
         },
         {
           "id": "yoimiya.normal.param2.pyro",
           "name": "二段伤害·炽焰箭",
+          "element": "pyro",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "yoimiya.niwabi"
-          ],
-          "element": "pyro"
+          ]
         },
         {
           "id": "yoimiya.normal.param3.pyro",
           "name": "三段伤害·炽焰箭",
+          "element": "pyro",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "yoimiya.niwabi"
-          ],
-          "element": "pyro"
+          ]
         },
         {
           "id": "yoimiya.normal.param4.pyro",
           "name": "四段伤害·炽焰箭",
+          "element": "pyro",
           "selection": {
             "repetitions": 2
           },
@@ -625,26 +612,23 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "yoimiya.niwabi"
-          ],
-          "element": "pyro"
+          ]
         },
         {
           "id": "yoimiya.normal.param5.pyro",
           "name": "五段伤害·炽焰箭",
+          "element": "pyro",
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "yoimiya.niwabi"
-          ],
-          "element": "pyro"
+          ]
         }
       ]
     },
@@ -655,6 +639,13 @@
       "flavorText": "「庭火」是宵宫自己开发的线香烟火，不需要事前准备与训练就能燃放，因此很受欢迎。天领奉行在多次祝融事件后下令禁止在城内燃放庭火，但小小的明亮火星仍然常常在夜里亮起。如果从高处看，或许会像闪烁的星光一样。",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param3",
+      "castWindow": {
+        "fact": "yoimiya.niwabi",
+        "durationParameter": "param2",
+        "cancelOnLeave": true
+      },
+      "noIndependentDamage": true,
       "details": [
         {
           "label": "炽焰箭伤害",
@@ -669,7 +660,6 @@
           "template": "{param3:F1}秒"
         }
       ],
-      "noIndependentDamage": true,
       "parameters": [
         {
           "id": "param1",
@@ -784,13 +774,7 @@
             }
           ]
         }
-      ],
-      "cooldownParameter": "param3",
-      "castWindow": {
-        "fact": "yoimiya.niwabi",
-        "durationParameter": "param2",
-        "cancelOnLeave": true
-      }
+      ]
     },
     {
       "id": "yoimiya.burst",
@@ -799,6 +783,10 @@
       "flavorText": "烟火是人造的星光、向天而行的彗星。即使只能停留一瞬间，煌煌的光也能在大家的心中长留吧。",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -958,8 +946,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.burst.param2",
@@ -969,14 +956,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5"
+      ]
     }
   ],
   "passives": [
@@ -1161,8 +1143,8 @@
       "hits": [
         {
           "id": "yoimiya.c6.kindling-arrow-1",
-          "skill": "yoimiya.normal",
           "name": "长野原龙势流星群·第1段额外箭",
+          "skill": "yoimiya.normal",
           "element": "pyro",
           "category": "normal",
           "base": [
@@ -1174,13 +1156,12 @@
           "when": [
             "yoimiya.niwabi",
             "yoimiya.extraKindlingArrow"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.c6.kindling-arrow-2",
-          "skill": "yoimiya.normal",
           "name": "长野原龙势流星群·第2段额外箭",
+          "skill": "yoimiya.normal",
           "element": "pyro",
           "category": "normal",
           "base": [
@@ -1192,13 +1173,12 @@
           "when": [
             "yoimiya.niwabi",
             "yoimiya.extraKindlingArrow"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.c6.kindling-arrow-3",
-          "skill": "yoimiya.normal",
           "name": "长野原龙势流星群·第3段额外箭",
+          "skill": "yoimiya.normal",
           "element": "pyro",
           "category": "normal",
           "base": [
@@ -1210,13 +1190,12 @@
           "when": [
             "yoimiya.niwabi",
             "yoimiya.extraKindlingArrow"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.c6.kindling-arrow-4",
-          "skill": "yoimiya.normal",
           "name": "长野原龙势流星群·第4段额外箭",
+          "skill": "yoimiya.normal",
           "element": "pyro",
           "category": "normal",
           "base": [
@@ -1228,13 +1207,12 @@
           "when": [
             "yoimiya.niwabi",
             "yoimiya.extraKindlingArrow"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yoimiya.c6.kindling-arrow-5",
-          "skill": "yoimiya.normal",
           "name": "长野原龙势流星群·第5段额外箭",
+          "skill": "yoimiya.normal",
           "element": "pyro",
           "category": "normal",
           "base": [
@@ -1246,8 +1224,7 @@
           "when": [
             "yoimiya.niwabi",
             "yoimiya.extraKindlingArrow"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1339,33 +1316,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "yoimiya.niwabi": {
       "scope": "owner",

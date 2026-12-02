@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "mappamare",
   "name": "万国诸海图谱",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 24,
   "stat": "elementalMastery",
@@ -221,27 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。",
-    "mechanisms": [
-      {
-        "id": "mappamare.reaction-elements",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "mappamare.reaction-elements"
-          }
-        ],
-        "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "mappamare.reaction-elements",
@@ -290,6 +273,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

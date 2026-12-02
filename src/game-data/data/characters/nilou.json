@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "nilou",
@@ -318,8 +318,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.normal.param2",
@@ -329,8 +328,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.normal.param3",
@@ -340,8 +338,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.normal.param4",
@@ -352,8 +349,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.normal.param5",
@@ -364,8 +360,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.normal.param7",
@@ -376,8 +371,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.normal.param8",
@@ -388,8 +382,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.normal.param9",
@@ -400,8 +393,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -412,6 +404,7 @@
       "flavorText": "「她纤巧的足尖轻轻点过水面，摇漾的涟光宛如七天的流绚。」",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param9",
       "details": [
         {
           "label": "技能伤害",
@@ -688,8 +681,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.skill.param6",
@@ -702,8 +694,7 @@
               "stat": "hp",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.skill.param2",
@@ -716,8 +707,7 @@
               "stat": "hp",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.skill.param7",
@@ -730,8 +720,7 @@
               "stat": "hp",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.skill.param3",
@@ -744,8 +733,7 @@
               "stat": "hp",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.skill.param4",
@@ -758,8 +746,7 @@
               "stat": "hp",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.skill.param5",
@@ -772,11 +759,9 @@
               "stat": "hp",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param9"
+      ]
     },
     {
       "id": "nilou.burst",
@@ -785,6 +770,10 @@
       "flavorText": "「纵然我们不曾将那遥远的梦目睹，唯有这支舞，仍将似梦的遐景摹录。」",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -898,8 +887,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nilou.burst.param2",
@@ -909,14 +897,9 @@
               "stat": "hp",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1300,33 +1283,43 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "nilou.goldenChaliceDendroHit": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "处于金杯的丰馈的角色受草元素攻击后十秒内"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "nilou.goldenChalice": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "处于金杯的丰馈状态"
+    },
+    "nilou.starryHydroShred": {
+      "scope": "target",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "丰馈角色造成水元素伤害后十秒内"
+    },
+    "nilou.starryDendroShred": {
+      "scope": "target",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "丰馈角色造成绽放或月绽放伤害后十秒内"
+    },
+    "nilou.directEnergy.c4": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "翩转状态下的第三段舞步本次命中敌人"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "nilou.only-hydro-dendro",
@@ -1397,42 +1390,5 @@
         "revision": "1"
       }
     }
-  ],
-  "facts": {
-    "nilou.goldenChaliceDendroHit": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "处于金杯的丰馈的角色受草元素攻击后十秒内"
-    },
-    "nilou.goldenChalice": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "处于金杯的丰馈状态"
-    },
-    "nilou.starryHydroShred": {
-      "scope": "target",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "丰馈角色造成水元素伤害后十秒内"
-    },
-    "nilou.starryDendroShred": {
-      "scope": "target",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "丰馈角色造成绽放或月绽放伤害后十秒内"
-    },
-    "nilou.directEnergy.c4": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "翩转状态下的第三段舞步本次命中敌人"
-    }
-  }
+  ]
 }

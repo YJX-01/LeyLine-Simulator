@@ -12,7 +12,7 @@ import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domai
 
 // Independent legal calculation settings from pinned genshin-db and KQM. No player build/observed axis.
 async function buildFor(id: string, weapon: string, constellation = 0): Promise<Build> {
-  return { schemaVersion: '0.4.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon), artifactMain: await getArtifactMain(),
+  return { schemaVersion: '0.5.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon), artifactMain: await getArtifactMain(),
     level: 90, ascension: 6, constellation, talents: { normal: 9, skill: 9, burst: 9 }, weaponLevel: 70, weaponAscension: 4, refinement: 1, artifacts: [], sets: [] };
 }
 const request = (build: Build): DamageRequest => ({ ...selectCatalogHit(build, `${build.character.id}.skill`, 0), crit: 'noncritical', reaction: 'none', ...(build.character.id === 'beidou' ? { facts: eventCounts({ counterCharge: 2 }) } : {}) });
@@ -49,23 +49,27 @@ describe('source-backed query coverage preserves all other guards', () => {
     record.damage!.capture!.phase = 'before';
     reopened.project.candidate.actors[0].build!.constellation = 2;
     expect(evaluateTimeline(reopened.project).totalValue).toBeCloseTo(expected, 8);
-    expect(evaluateTimeline(reopened.project).status).toBe('partial');
+    expect(evaluateTimeline(reopened.project).status).toBe('complete');
   });
 
   it('prepares a reviewed content replacement without mutating the saved snapshot, baseline or custom definition', async () => {
     const build = await buildFor('kaeya', 'dullblade', 3);
-    // A closed current-format snapshot with an earlier, narrower proof scope.
-    for (const proof of build.character.calculation.bundle.coverage) {
-      if (proof.scope.kind === 'hit' && proof.scope.skillId === 'kaeya.skill') proof.scope.maxConstellation = 0;
+    // An earlier current-format snapshot with older halved Kaeya skill multipliers.
+    for (const group of [build.character.talents, build.character.metadata.talents]) {
+      const param = group.find(talent => talent.id === 'kaeya.skill')?.parameters.find(item => item.id === 'param1');
+      if (param) param.values = param.values.map(value => value * 0.5);
     }
     const document = createDamageCalculation(build, request(build), defaultEnemy());
     const original = JSON.stringify(document);
-    expect(evaluateTimeline(document.project).status).toBe('partial');
+    const fullDamage = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 3.824 * 0.45;
+    expect(evaluateTimeline(document.project).totalValue).toBeCloseTo(fullDamage * 0.5, 8);
     const update = await prepareCalculatorContentUpdate(document);
     expect(update.changes).toContain('角色定义');
     const owner = update.document.project.candidate.actors[0];
     expect(update.document.project.definitions.find(definition => definition.id === owner.weapon)!.source.reference).toBe(`dullblade@${build.dataVersion}`);
-    expect(evaluateTimeline(update.document.project).status).toBe('complete');
+    const updated = evaluateTimeline(update.document.project);
+    expect(updated.status).toBe('complete');
+    expect(updated.totalValue).toBeCloseTo(fullDamage, 8);
     expect(JSON.stringify(document)).toBe(original);
     document.baseline = structuredClone(document.project);
     await expect(prepareCalculatorContentUpdate(document)).rejects.toThrow('结束对照');
@@ -88,24 +92,14 @@ describe('source-backed query coverage preserves all other guards', () => {
     expect(reopened.project.candidate.actors[0].build!.talents.skill).toBe(9);
   });
 
-  it('blocks absent/stale/incomplete proofs and does not extend the whole character or constellation range', async () => {
+  it('isolates copied definitions and blocks stale hit references without mutating inputs', async () => {
     const build = await buildFor('beidou', 'wastergreatsword');
     const original = JSON.stringify(build);
-    expect(resolveBuild(build).status).toBe('partial'); // A whole panel has no path proof.
-    const missing = structuredClone(build), incomplete = structuredClone(build);
-    missing.character.calculation.bundle.coverage = missing.character.calculation.bundle.coverage.filter(record => record.scope.kind !== 'hit' || record.scope.skillId !== 'beidou.skill');
-    const proof = incomplete.character.calculation.bundle.coverage.find(record => record.scope.kind === 'hit' && record.scope.skillId === 'beidou.skill')!;
-    proof.resolution = 'unavailable';
+    expect(evaluateDamage(build, request(build), defaultEnemy()).status).toBe('complete');
     const staleHit = request(build);
     staleHit.hit.definition.id = 'other';
-    for (const [derivative, req] of [[missing, request(build)], [build, staleHit]] as const) expect(evaluateDamage(derivative, req, defaultEnemy()).value).toBeNull();
-    for (const derivative of [incomplete, { ...build, constellation: 1 }]) {
-      const result = evaluateDamage(derivative, request(build), defaultEnemy());
-      expect(result.status).toBe('partial');
-      expect(result.value).toBeGreaterThan(0);
-    }
+    expect(evaluateDamage(build, staleHit, defaultEnemy()).value).toBeNull();
     const copied = copyCharacterDefinition(build.character, build.dataVersion);
-    expect(copied.calculation.bundle.coverage.every(record => record.evidence === 'declared')).toBe(true);
     expect(evaluateDamage({ ...build, character: copied }, request(build), defaultEnemy()).value).toBeNull();
     expect(evaluateDamage({ ...build, character: copied }, { ...request(build), hit: { definition: { group: 'characters', id: copied.id, namespace: copied.namespace }, hitId: request(build).hit.hitId } }, defaultEnemy()).value).toBeGreaterThan(0);
     expect(JSON.stringify(build)).toBe(original);
@@ -129,13 +123,14 @@ describe('source-backed query coverage preserves all other guards', () => {
     expect(evaluateDamage({ ...build, refinement: 2 }, request(build), defaultEnemy()).status).toBe('invalid');
   });
 
-  it('does not reuse the Kaeya E proof for C1 normal/charged or C4 E', async () => {
+  it('requires Kaeya C1 Cryo/Frozen aura inputs for normal hits while keeping C4 Skill damage complete', async () => {
     const build = await buildFor('kaeya', 'dullblade', 1);
     const normal = build.character.talents.find(talent => talent.category === 'normal')!;
     const output = evaluateDamage(build, { ...selectCatalogHit(build, normal.id, 0), crit: 'expected', reaction: 'none' }, defaultEnemy());
-    expect(output.status).toBe('partial'); // C1 target Cryo condition/effect has not been implemented.
-    expect(output.issues.some(issue => issue.code === 'unsupported')).toBe(true);
-    expect(evaluateDamage({ ...build, constellation: 4 }, request(build), defaultEnemy()).status).toBe('partial');
+    expect(output.status).toBe('partial');
+    expect(output.issues.some(issue => issue.code === 'unknown')).toBe(true);
+    expect(output.structured?.requiredInputs.map(input => input.key)).toEqual(expect.arrayContaining(['aura.cryo', 'aura.frozen']));
+    expect(evaluateDamage({ ...build, constellation: 4 }, request(build), defaultEnemy()).status).toBe('complete');
   });
 
   it('recomputes isolated candidates through the exported service, domain request and file reopening', async () => {
@@ -181,7 +176,8 @@ describe('source-backed query coverage preserves all other guards', () => {
     ['ironpoint', 32.93], ['oldmercspal', 32.93], ['pocketgrimoire', 32.93], ['seasonedhuntersbow', 32.93],
   ] as const)('carries reviewed no-passive semantics and unchanged growth for %s', async (id, base) => {
     const weapon = await getWeapon(id);
-    expect(weapon.calculation.bundle.coverage[0]).toMatchObject({ resolution: 'complete', mechanisms: [{ id: 'no-passive', resolution: 'irrelevant' }] });
+    expect(weapon.calculation.bundle.formulas).toEqual([]);
+    expect(weapon.calculation.bundle.effects).toEqual([]);
     expect(weapon.baseAttack * weapon.attackCurve[70] + weapon.promotion[4]).toBeCloseTo(base * 5.968 + 46.7, 10);
     expect(weapon.promotion).toHaveLength(5);
     expect(weapon.calculation.ruleIds).toEqual([]);

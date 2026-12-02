@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yaoyao",
@@ -343,8 +343,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaoyao.normal.param2",
@@ -354,8 +353,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaoyao.normal.param3",
@@ -365,8 +363,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaoyao.normal.param4",
@@ -376,8 +373,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaoyao.normal.param5",
@@ -387,8 +383,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaoyao.normal.param6",
@@ -399,8 +394,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaoyao.normal.param8",
@@ -411,8 +405,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaoyao.normal.param9",
@@ -423,8 +416,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaoyao.normal.param10",
@@ -435,8 +427,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -447,6 +438,7 @@
       "flavorText": "「萝卜上市，郎中无事！啊，这不是说萝卜治百病的意思，不过，多吃萝卜确实有好处！」",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "白玉萝卜伤害",
@@ -606,11 +598,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param6",
       "heals": [
         {
           "id": "yaoyao.skill.heal.param2",
@@ -664,6 +654,10 @@
       "flavorText": "「咦，你问我这一个和那一个里哪个是月桂？奇怪，这里的每一个都是月桂呀！」",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param8"
+      },
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "技能伤害",
@@ -873,8 +867,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yaoyao.burst.param1",
@@ -884,14 +877,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param8"
-      },
-      "cooldownParameter": "param7",
       "heals": [
         {
           "id": "yaoyao.burst.heal.param2",
@@ -1095,21 +1083,10 @@
       "hits": [
         {
           "id": "yaoyao.c6.mega-radish",
-          "skill": "yaoyao.skill",
           "name": "六命·超厉害·大萝卜",
+          "skill": "yaoyao.skill",
           "element": "dendro",
           "category": "other",
-          "base": [
-            {
-              "stat": "attack",
-              "ratio": 0.75
-            }
-          ],
-          "when": [
-            "yaoyao.c6MegaRadishReady"
-          ],
-          "origin": "triggered",
-          "support": "hit-unavailable",
           "snapshot": {
             "sourceSkillId": "yaoyao.skill",
             "attributes": [
@@ -1119,38 +1096,21 @@
               "dendroBonus",
               "damageBonus"
             ]
-          }
+          },
+          "origin": "triggered",
+          "base": [
+            {
+              "stat": "attack",
+              "ratio": 0.75
+            }
+          ],
+          "when": [
+            "yaoyao.c6MegaRadishReady"
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "yaoyao.radishBurstArea": {
       "scope": "recipient",

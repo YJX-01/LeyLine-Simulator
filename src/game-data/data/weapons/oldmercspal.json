@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "oldmercspal",
   "name": "佣兵重剑",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 2,
+  "maxRefinement": 1,
   "baseAttack": 32.93,
   "baseStat": 0,
   "stat": "attackPercent",
@@ -218,22 +222,5 @@
     23.3,
     35,
     46.7
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "independently-checked",
-    "reason": "武器原始资料无被动效果，直接伤害仅使用其基础成长。",
-    "mechanisms": [
-      {
-        "id": "no-passive",
-        "resolution": "irrelevant",
-        "ruleIds": [],
-        "reason": "已对照原始武器资料，未声明被动。"
-      }
-    ]
-  },
-  "maxRefinement": 1
+  ]
 }

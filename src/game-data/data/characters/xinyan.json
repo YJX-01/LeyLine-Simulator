@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "xinyan",
@@ -372,8 +372,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xinyan.normal.param2",
@@ -383,8 +382,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xinyan.normal.param3",
@@ -394,8 +392,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xinyan.normal.param4",
@@ -405,8 +402,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xinyan.normal.param5",
@@ -417,8 +413,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xinyan.normal.param6",
@@ -429,8 +424,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xinyan.normal.param9",
@@ -441,8 +435,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xinyan.normal.param10",
@@ -453,8 +446,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xinyan.normal.param11",
@@ -465,8 +457,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -477,6 +468,7 @@
       "flavorText": "辛焱坚称这些火花是演奏技术到极致时的表现，是物理现象，和神之眼无关。",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param10",
       "details": [
         {
           "label": "挥舞伤害",
@@ -728,8 +720,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xinyan.skill.param8",
@@ -739,11 +730,9 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param10",
       "buffs": [
         {
           "id": "xinyan.shield-absorption.level-1",
@@ -889,6 +878,10 @@
       "flavorText": "曾经辛焱每次演出结束都会来这么一出。后来不这么弄了倒不是因为危险。要是被喊了「安可」的话，她弄不出更炸裂的闭幕了。",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -1028,8 +1021,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xinyan.burst.param2",
@@ -1039,14 +1031,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1239,76 +1226,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "hit-complete": {
-      "maxConstellation": 3,
-      "resolution": "complete",
-      "evidence": "independently-checked",
-      "reason": "单次命中已审核至3命；超出此命座范围或缺少其他队员、武器、套装所需证据时，伤害待确认。",
-      "mechanisms": [
-        {
-          "id": "base",
-          "resolution": "implemented",
-          "reason": "仅热情拂扫初始挥舞火伤，动态攻击缩放；护盾等级和存在性不改变此挥舞倍率，不计算后续脉冲。"
-        },
-        {
-          "id": "xinyan.passive1",
-          "resolution": "irrelevant",
-          "reason": "减少护盾所需命中敌人数，不改变初始挥舞火伤。"
-        },
-        {
-          "id": "xinyan.passive2",
-          "resolution": "irrelevant",
-          "reason": "护盾保护下物理伤害提高，不作用本次火伤。"
-        },
-        {
-          "id": "xinyan.passive3",
-          "resolution": "irrelevant",
-          "reason": "防御食物烹饪产出不改变本次伤害。"
-        },
-        {
-          "id": "constellation:1",
-          "resolution": "irrelevant",
-          "reason": "暴击后的普攻重击攻速不改变战技挥舞伤害。"
-        },
-        {
-          "id": "constellation:2",
-          "resolution": "irrelevant",
-          "reason": "爆发物理暴击与生成三级盾不修饰战技初始挥舞；脉冲存在性不在本证明内。"
-        },
-        {
-          "id": "constellation:3",
-          "resolution": "implemented",
-          "reason": "战技加3级，使用共同talentLevelBonus和原参数表。"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "xinyan.sweepingFervorShield": {
       "scope": "recipient",

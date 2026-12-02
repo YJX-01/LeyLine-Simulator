@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { attackTypeSchema } from './effects';
 import { calculationBundleSchema } from '../calculation/bundle';
-import { definitionKey, definitionRefSchema } from '../calculation/values';
 import { reactionRulesSchema } from './reactions';
 import { contentSourceSchema, idSchema } from '../common/values';
 import { elements, statSchema } from './stats';
@@ -28,7 +27,6 @@ export const structuredHitSchema = z.object({
     sourceKind: z.enum(['capture-only', 'action-or-capture']).optional(), source: contentSourceSchema.optional() }).strict().optional(),
   base: boundFormulaSchema, sources: z.array(idSchema).min(1).max(1000),
   origin: z.enum(['talent', 'triggered']), damage: z.record(idSchema, boundFormulaSchema),
-  coverageRefs: z.array(definitionRefSchema).min(1).max(1000),
 }).strict();
 
 export const equipmentHitSchema = structuredHitSchema.extend({ category: structuredHitSchema.shape.category.nullable(),

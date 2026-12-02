@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "flins",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.normal.param3",
@@ -369,8 +367,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.normal.param4",
@@ -383,8 +380,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.normal.param5",
@@ -394,8 +390,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.normal.param6",
@@ -406,8 +401,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.normal.param8",
@@ -418,8 +412,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.normal.param9",
@@ -430,8 +423,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.normal.param10",
@@ -442,8 +434,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -717,8 +708,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.skill.param2",
@@ -729,8 +719,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.skill.param3",
@@ -741,23 +730,21 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.skill.param4",
           "name": "四段伤害",
+          "category": "normal",
           "selection": {
             "repetitions": 2
           },
-          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.skill.param5",
@@ -768,8 +755,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.skill.param6",
@@ -780,8 +766,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.skill.param7",
@@ -791,8 +776,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -802,6 +786,10 @@
       "description": "菲林斯解放提灯中真正的力量，造成<color=#FFACFFFF>雷元素范围伤害</color>，并在短暂间隔后，分别造成2次中间段、以及一次最终段的视为月感电反应伤害的<color=#FFACFFFF>雷元素范围伤害</color>。\n<color=#FFD780FF>月兆·满辉</color>：技能获得强化：若附近存在雷暴云，还会额外造成2次中间段的视为月感电反应伤害的<color=#FFACFFFF>雷元素范围伤害</color>。\n\n施放特殊元素战技<color=#FFD780FF>北国枪阵</color>后6秒内，菲林斯的元素爆发<color=#FFD780FF>旧仪·夜客致访</color>将会被替换为特殊的元素爆发<color=#FFD780FF>雷霆交响</color>。\n\n<color=#FFD780FF>雷霆交响</color>\n消耗更少的元素能量便可以施放的特殊元素爆发。菲林斯造成一次视为月感电反应伤害的<color=#FFACFFFF>雷元素范围伤害</color>。\n<color=#FFD780FF>月兆·满辉</color>：技能获得强化：若附近存在雷暴云，还会额外造成一次视为月感电反应伤害的<color=#FFACFFFF>雷元素范围伤害</color>。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能初始伤害",
@@ -1015,89 +1003,79 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "flins.burst.param2",
           "name": "中间段月感电伤害",
+          "family": "lunar-charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "family": "lunar-charged",
-          "support": "lunar-hit-unavailable"
+          ]
         },
         {
           "id": "flins.burst.param3",
           "name": "最终段月感电伤害",
+          "family": "lunar-charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "family": "lunar-charged",
-          "support": "lunar-hit-unavailable"
+          ]
         },
         {
           "id": "flins.burst.symphony",
           "name": "雷霆交响伤害",
+          "family": "lunar-charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
           ],
-          "family": "lunar-charged",
           "when": [
             "flins.symphonyWindow"
-          ],
-          "support": "lunar-hit-unavailable"
+          ]
         },
         {
           "id": "flins.burst.symphony-extra",
           "name": "雷霆交响额外伤害",
+          "family": "lunar-charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
           ],
-          "family": "lunar-charged",
           "when": [
             "flins.symphonyWindow",
             "fullMoonsign",
             "nearThundercloud"
-          ],
-          "support": "lunar-hit-unavailable"
+          ]
         },
         {
           "id": "flins.burst.param2-extra",
           "name": "满辉雷暴云额外中间段月感电伤害",
+          "selection": {
+            "repetitions": 2
+          },
+          "family": "lunar-charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
           ],
-          "family": "lunar-charged",
           "when": [
             "fullMoonsign",
             "nearThundercloud"
-          ],
-          "selection": {
-            "repetitions": 2
-          },
-          "support": "lunar-hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param5"
+      ]
     }
   ],
   "passives": [
@@ -1173,6 +1151,7 @@
       "name": "月兆祝赐·旧世潜藏",
       "description": "队伍中的角色触发感电反应时，将转为触发月感电反应，且基于菲林斯的攻击力，提升月感电反应的基础伤害：每100点攻击力都将提升0.7%基础伤害，至多通过这种方式提升14%伤害。\n\n此外，菲林斯在队伍中时，队伍的<color=#FFD780FF>月兆</color>将会上升一级。",
       "unlockAscension": null,
+      "moonsignLevel": 1,
       "buffs": [
         {
           "id": "flins.reaction-blessing",
@@ -1196,8 +1175,7 @@
             }
           ]
         }
-      ],
-      "moonsignLevel": 1
+      ]
     },
     {
       "id": "flins.passive4",
@@ -1266,10 +1244,11 @@
       "hits": [
         {
           "id": "flins.c2.thunder-followup",
-          "skill": "flins.skill",
           "name": "渡越魍魉之墙·追加月感电",
+          "skill": "flins.skill",
           "element": "electro",
           "category": "normal",
+          "family": "lunar-charged",
           "base": [
             {
               "stat": "attack",
@@ -1278,9 +1257,7 @@
           ],
           "when": [
             "flins.c2Followup"
-          ],
-          "support": "hit-unavailable",
-          "family": "lunar-charged"
+          ]
         }
       ],
       "buffs": [
@@ -1468,49 +1445,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "lunar-hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单段月伤倍率和乘区已接入，角色及装备的附加机制待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "direct-lunar-formula",
-          "resolution": "implemented"
-        },
-        {
-          "id": "lunar-kit",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "flins.symphonyWindow": {
       "scope": "owner",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "diluc",
@@ -372,8 +372,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.normal.param2",
@@ -383,8 +382,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.normal.param3",
@@ -394,8 +392,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.normal.param4",
@@ -405,8 +402,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.normal.param5",
@@ -417,8 +413,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.normal.param6",
@@ -429,8 +424,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.normal.param9",
@@ -441,8 +435,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.normal.param10",
@@ -453,8 +446,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.normal.param11",
@@ -465,8 +457,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -477,6 +468,7 @@
       "flavorText": "分别象征迪卢克所秉持的正义、勇气与责任。",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "一段伤害",
@@ -590,8 +582,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.skill.param2",
@@ -601,8 +592,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.skill.param3",
@@ -612,11 +602,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param4"
+      ]
     },
     {
       "id": "diluc.burst",
@@ -625,6 +613,10 @@
       "flavorText": "在黑暗中行走，是为了带来光明。看远方那在静夜中亮起的火光，是破晓的先兆。",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "斩击伤害",
@@ -788,8 +780,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.burst.param2",
@@ -799,8 +790,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "diluc.burst.param3",
@@ -810,14 +800,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1021,33 +1006,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "diluc.dawnInfusion": {
       "scope": "owner",

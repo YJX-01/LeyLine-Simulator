@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "blackcliffpole",
   "name": "黑岩刺枪",
   "weaponType": "WEAPON_POLE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.12,
   "stat": "critDamage",
@@ -221,28 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "击败敌人后，攻击力提升12%，持续30秒。该效果至多叠加3层，每层持续时间独立。",
-    "mechanisms": [
-      {
-        "id": "blackcliffpole.defeat",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "blackcliffpole.defeat"
-          }
-        ],
-        "reason": "击败敌人后，攻击力提升12%，持续30秒。该效果至多叠加3层，每层持续时间独立。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "blackcliffpole.defeat",

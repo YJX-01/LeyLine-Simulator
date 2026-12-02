@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "crimsonwitchofflames",
   "name": "炽烈的炎之魔女",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,6 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -29,54 +29,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "crimsonwitchofflames.static-pyroBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "crimsonwitchofflames.transformative"
-              },
-              {
-                "namespace": "builtin",
-                "id": "crimsonwitchofflames.amplifying"
-              },
-              {
-                "namespace": "builtin",
-                "id": "crimsonwitchofflames.skill-pyro"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "crimsonwitchofflames.transformative",

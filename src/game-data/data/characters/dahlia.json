@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "dahlia",
@@ -364,8 +364,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dahlia.normal.param2",
@@ -375,8 +374,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dahlia.normal.param3",
@@ -386,8 +384,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dahlia.normal.param4",
@@ -397,8 +394,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dahlia.normal.param5",
@@ -408,8 +404,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dahlia.normal.param6",
@@ -420,8 +415,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dahlia.normal.param7",
@@ -432,8 +426,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dahlia.normal.param9",
@@ -444,8 +437,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dahlia.normal.param10",
@@ -456,8 +448,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dahlia.normal.param11",
@@ -468,8 +459,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -542,8 +532,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -553,6 +542,10 @@
       "description": "以虔诚的心意与歌声向神明祷告，对周围的敌人造成<color=#80C0FFFF>水元素范围伤害</color>，为队伍中自己的角色赋予「西风之眷」效果，并唤出圣眷护盾。\n圣眷护盾的伤害吸收量受益于塔利雅的生命值上限，对<color=#80C0FFFF>水元素伤害</color>有250%的吸收效果。\n\n<color=#FFD780FF>西风之眷</color>\n持续期间，圣眷护盾因伤害破碎时，塔利雅可以消耗一层祝颂效果，重新唤出圣眷护盾。\n\n塔利雅可以通过以下方式获得祝颂效果：\n·队伍中自己的当前场上角色处于西风之眷效果影响下时，普通攻击每命中敌人4次，塔利雅将获得1层祝颂效果；\n·触发突破天赋「风色柔愿的眷宠」的效果后（需要解锁突破天赋「风色柔愿的眷宠」）。\n每次西风之眷效果持续期间，塔利雅至多获得4层祝颂效果。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "技能伤害",
@@ -712,14 +705,46 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param6",
+      "heals": [
+        {
+          "id": "dahlia.burst.heal.revival",
+          "label": "已确认复苏时的生命值恢复",
+          "origin": {
+            "constellation": 5
+          },
+          "stat": "hp",
+          "rate": 1,
+          "basisActor": "recipient",
+          "recipient": "on-field",
+          "bonusInteraction": "unverified",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "fact": "reviveFallenRecipient",
+                    "of": "recipient"
+                  },
+                  "term1": {
+                    "fact": "dahlia.favonianFavor",
+                    "of": "recipient"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "dahliaRevivalReady"
+              }
+            },
+            "output": "active"
+          }
+        }
+      ],
       "buffs": [
         {
           "id": "dahlia.shield-absorption",
@@ -759,43 +784,6 @@
               }
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "dahlia.burst.heal.revival",
-          "label": "已确认复苏时的生命值恢复",
-          "origin": {
-            "constellation": 5
-          },
-          "stat": "hp",
-          "rate": 1,
-          "basisActor": "recipient",
-          "recipient": "on-field",
-          "bonusInteraction": "unverified",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "reviveFallenRecipient",
-                    "of": "recipient"
-                  },
-                  "term1": {
-                    "fact": "dahlia.favonianFavor",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "dahliaRevivalReady"
-              }
-            },
-            "output": "active"
-          }
         }
       ]
     }
@@ -1025,50 +1013,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
-  "formulas": [
-    {
-      "id": "dahlia.favonian-favor-speed",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "hp",
-        "outputUnit": "scalar",
-        "rate": 0.000005,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "cap": 0.2,
-        "revision": "1"
-      }
-    }
-  ],
   "facts": {
     "dahlia.favonianFavor": {
       "scope": "recipient",
@@ -1135,6 +1079,23 @@
       "label": "游戏时间（午夜起的分钟数，0–1439）"
     }
   },
+  "formulas": [
+    {
+      "id": "dahlia.favonian-favor-speed",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "hp",
+        "outputUnit": "scalar",
+        "rate": 0.000005,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "cap": 0.2,
+        "revision": "1"
+      }
+    }
+  ],
   "calculator": {
     "buffs": {
       "dahlia.swift-stride": {

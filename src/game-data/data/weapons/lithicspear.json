@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "lithicspear",
   "name": "千岩长枪",
   "weaponType": "WEAPON_POLE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 0.06,
   "stat": "attackPercent",
@@ -221,32 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "队伍中每有一位璃月角色，装备此武器的角色便获得7%攻击力提升与3%暴击率提升。至多获得4层提升效果。",
-    "mechanisms": [
-      {
-        "id": "lithicspear.liyue",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "lithicspear.liyue"
-          },
-          {
-            "namespace": "builtin",
-            "id": "lithicspear.liyue.1"
-          }
-        ],
-        "reason": "队伍中每有一位璃月角色，装备此武器的角色便获得7%攻击力提升与3%暴击率提升。至多获得4层提升效果。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "lithicspear.liyue",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lumine-cryo",
@@ -363,163 +363,154 @@
         {
           "id": "lumine-cryo.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.param5",
           "name": "五段伤害",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.param6",
           "name": "重击伤害（第1击）",
           "category": "charged",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.param7",
           "name": "重击伤害（第2击）",
           "category": "charged",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "lumine-cryo.cryoFroststarInfusion",
+            "element": "cryo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lumine-cryo.cryoFroststarInfusion",
-            "element": "cryo"
-          }
+          ]
         },
         {
           "id": "lumine-cryo.normal.ice-condensation-1",
           "name": "重击·冰凝-1",
           "element": "cryo",
           "category": "charged",
+          "family": "ordinary",
           "base": [
             {
               "stat": "attack",
@@ -530,7 +521,6 @@
               "ratio": 1.4
             }
           ],
-          "family": "ordinary",
           "when": [
             "lumine-cryo.iceCondensationCharged",
             {
@@ -542,14 +532,14 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-cryo.normal.ice-condensation-1-stellar-conduct",
           "name": "重击·冰凝-1·星超导",
           "element": "cryo",
           "category": "charged",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
@@ -560,7 +550,6 @@
               "ratio": 1.4
             }
           ],
-          "family": "stellar-conduct",
           "when": [
             "lumine-cryo.iceCondensationCharged",
             {
@@ -572,14 +561,14 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-cryo.normal.ice-condensation-1-stellar-swirl",
           "name": "重击·冰凝-1·星扩散",
           "element": "cryo",
           "category": "charged",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
@@ -590,7 +579,6 @@
               "ratio": 1.4
             }
           ],
-          "family": "stellar-swirl",
           "when": [
             "lumine-cryo.iceCondensationCharged",
             {
@@ -602,14 +590,14 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-cryo.normal.ice-condensation-2",
           "name": "重击·冰凝-2",
           "element": "cryo",
           "category": "charged",
+          "family": "ordinary",
           "base": [
             {
               "stat": "attack",
@@ -620,7 +608,6 @@
               "ratio": 1.4
             }
           ],
-          "family": "ordinary",
           "when": [
             "lumine-cryo.iceCondensationCharged",
             {
@@ -632,14 +619,14 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-cryo.normal.ice-condensation-2-stellar-conduct",
           "name": "重击·冰凝-2·星超导",
           "element": "cryo",
           "category": "charged",
+          "family": "stellar-conduct",
           "base": [
             {
               "stat": "attack",
@@ -650,7 +637,6 @@
               "ratio": 1.4
             }
           ],
-          "family": "stellar-conduct",
           "when": [
             "lumine-cryo.iceCondensationCharged",
             {
@@ -662,14 +648,14 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-cryo.normal.ice-condensation-2-stellar-swirl",
           "name": "重击·冰凝-2·星扩散",
           "element": "cryo",
           "category": "charged",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
@@ -680,7 +666,6 @@
               "ratio": 1.4
             }
           ],
-          "family": "stellar-swirl",
           "when": [
             "lumine-cryo.iceCondensationCharged",
             {
@@ -692,8 +677,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -704,6 +688,7 @@
       "flavorText": "和派蒙一起观察过雾凇的凝成。",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -817,8 +802,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-cryo.skill.param2",
@@ -828,11 +812,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param3"
+      ]
     },
     {
       "id": "lumine-cryo.burst",
@@ -841,6 +823,10 @@
       "flavorText": "和派蒙一起感受过冰凌的锋利。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "投矛单段伤害",
@@ -1116,92 +1102,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "lumine-cryo.burst.param1",
-          "name": "投矛单段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            },
-            {
-              "stat": "attack",
-              "parameter": "param2",
-              "count": "frostglow"
-            }
-          ],
-          "family": "ordinary",
-          "when": [
-            {
-              "call": "lumine-cryo.radiance-none",
-              "inputs": {
-                "value": {
-                  "fact": "radiance"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "lumine-cryo.burst.param8",
-          "name": "投矛单段星超导伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param8"
-            },
-            {
-              "stat": "attack",
-              "parameter": "param9",
-              "count": "frostglow"
-            }
-          ],
-          "family": "stellar-conduct",
-          "when": [
-            {
-              "call": "lumine-cryo.radiance-stellar-conduct",
-              "inputs": {
-                "value": {
-                  "fact": "radiance"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "lumine-cryo.burst.param10",
-          "name": "投矛单段星扩散伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param10"
-            },
-            {
-              "stat": "attack",
-              "parameter": "param11",
-              "count": "frostglow"
-            }
-          ],
-          "family": "stellar-swirl",
-          "when": [
-            {
-              "call": "lumine-cryo.radiance-stellar-swirl",
-              "inputs": {
-                "value": {
-                  "fact": "radiance"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
       "inputs": [
         {
           "id": "frostglow",
@@ -1214,10 +1114,89 @@
           }
         }
       ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6"
+      "hits": [
+        {
+          "id": "lumine-cryo.burst.param1",
+          "name": "投矛单段伤害",
+          "family": "ordinary",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            },
+            {
+              "stat": "attack",
+              "parameter": "param2",
+              "count": "frostglow"
+            }
+          ],
+          "when": [
+            {
+              "call": "lumine-cryo.radiance-none",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "lumine-cryo.burst.param8",
+          "name": "投矛单段星超导伤害",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param8"
+            },
+            {
+              "stat": "attack",
+              "parameter": "param9",
+              "count": "frostglow"
+            }
+          ],
+          "when": [
+            {
+              "call": "lumine-cryo.radiance-stellar-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "lumine-cryo.burst.param10",
+          "name": "投矛单段星扩散伤害",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param10"
+            },
+            {
+              "stat": "attack",
+              "parameter": "param11",
+              "count": "frostglow"
+            }
+          ],
+          "when": [
+            {
+              "call": "lumine-cryo.radiance-stellar-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ]
     }
   ],
   "passives": [
@@ -1485,33 +1464,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "lumine-cryo.cryoFroststarInfusion": {
       "scope": "owner",
@@ -1620,6 +1572,94 @@
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
     }
   },
+  "formulas": [
+    {
+      "id": "lumine-cryo.froststar-infused",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "attack",
+        "outputUnit": "damage",
+        "rate": 0.8,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-cryo.froststar-mastery",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "attack",
+        "outputUnit": "elementalMastery",
+        "rate": 0.08,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "cap": 160,
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-cryo.frostglow-shared",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.05,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "maxInput": 8,
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-cryo.radiance-none",
+      "template": {
+        "id": "enum-condition",
+        "input": "value",
+        "values": [
+          "none",
+          "stellar-conduct",
+          "stellar-swirl"
+        ],
+        "equals": "none",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-cryo.radiance-stellar-conduct",
+      "template": {
+        "id": "enum-condition",
+        "input": "value",
+        "values": [
+          "none",
+          "stellar-conduct",
+          "stellar-swirl"
+        ],
+        "equals": "stellar-conduct",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-cryo.radiance-stellar-swirl",
+      "template": {
+        "id": "enum-condition",
+        "input": "value",
+        "values": [
+          "none",
+          "stellar-conduct",
+          "stellar-swirl"
+        ],
+        "equals": "stellar-swirl",
+        "revision": "1"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "lumine-cryo.traveler.enhanced-resonance.anemo",
@@ -1771,92 +1811,160 @@
       ]
     }
   ],
-  "formulas": [
-    {
-      "id": "lumine-cryo.froststar-infused",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "attack",
-        "outputUnit": "damage",
-        "rate": 0.8,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "revision": "1"
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "lumine-cryo.burst.param8",
+      "lumine-cryo.burst.param10",
+      "lumine-cryo.normal.ice-condensation-1-stellar-conduct",
+      "lumine-cryo.normal.ice-condensation-1-stellar-swirl",
+      "lumine-cryo.normal.ice-condensation-2-stellar-conduct",
+      "lumine-cryo.normal.ice-condensation-2-stellar-swirl",
+      "lumine-cryo.burst.param1",
+      "lumine-cryo.skill.param2",
+      "lumine-cryo.skill.param1"
+    ],
+    "hits": {
+      "lumine-cryo.normal.param6": {
+        "code": "z1",
+        "alias": "常规重击一段",
+        "note": "常规<b>重击</b>物理伤害的第一段"
+      },
+      "lumine-cryo.normal.param7": {
+        "code": "z2",
+        "alias": "常规重击二段",
+        "note": "常规<b>重击</b>物理伤害的第二段"
+      },
+      "lumine-cryo.normal.ice-condensation-1": {
+        "code": "z3",
+        "alias": "重击冰凝一段",
+        "note": "未处于辉映时，<b>重击·冰凝</b>第一段冰元素直伤"
+      },
+      "lumine-cryo.normal.ice-condensation-1-stellar-conduct": {
+        "code": "z4",
+        "alias": "冰凝一段星超导",
+        "note": "<b>辉映星超导</b>下，<b>重击·冰凝</b>第一段转为视为<b>星超导</b>伤害"
+      },
+      "lumine-cryo.normal.ice-condensation-1-stellar-swirl": {
+        "code": "z5",
+        "alias": "冰凝一段星扩散",
+        "note": "<b>辉映星扩散</b>下，<b>重击·冰凝</b>第一段转为视为<b>星扩散</b>伤害"
+      },
+      "lumine-cryo.normal.ice-condensation-2": {
+        "code": "z6",
+        "alias": "重击冰凝二段",
+        "note": "未处于辉映时，<b>重击·冰凝</b>第二段冰元素直伤"
+      },
+      "lumine-cryo.normal.ice-condensation-2-stellar-conduct": {
+        "code": "z7",
+        "alias": "冰凝二段星超导",
+        "note": "<b>辉映星超导</b>下，<b>重击·冰凝</b>第二段转为视为<b>星超导</b>伤害"
+      },
+      "lumine-cryo.normal.ice-condensation-2-stellar-swirl": {
+        "code": "z8",
+        "alias": "冰凝二段星扩散",
+        "note": "<b>辉映星扩散</b>下，<b>重击·冰凝</b>第二段转为视为<b>星扩散</b>伤害"
+      },
+      "lumine-cryo.skill.param1": {
+        "code": "e1",
+        "alias": "e冰雾剑",
+        "note": "施放<b>元素战技</b>刺击前方的冰元素伤害并凝结栗烈寒星"
+      },
+      "lumine-cryo.skill.param2": {
+        "code": "e2",
+        "alias": "冰晶协同",
+        "note": "<b>栗烈寒星</b>发射冰晶协同攻击的冰伤，命中积攒<b>寒辉</b>"
+      },
+      "lumine-cryo.burst.param1": {
+        "code": "q1",
+        "alias": "投矛冰伤",
+        "note": "未处于辉映时，消耗<b>寒辉</b>掷出冰元素投矛的单段直伤"
+      },
+      "lumine-cryo.burst.param8": {
+        "code": "q2",
+        "alias": "投矛星超导",
+        "note": "<b>辉映星超导</b>下，冰元素投矛转为视为<b>星超导</b>反应伤害"
+      },
+      "lumine-cryo.burst.param10": {
+        "code": "q3",
+        "alias": "投矛星扩散",
+        "note": "<b>辉映星扩散</b>下，冰元素投矛转为视为<b>星扩散</b>反应伤害"
       }
     },
-    {
-      "id": "lumine-cryo.froststar-mastery",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "attack",
-        "outputUnit": "elementalMastery",
-        "rate": 0.08,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "cap": 160,
-        "revision": "1"
-      }
-    },
-    {
-      "id": "lumine-cryo.frostglow-shared",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "count",
-        "outputUnit": "scalar",
-        "rate": 0.05,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "maxInput": 8,
-        "revision": "1"
-      }
-    },
-    {
-      "id": "lumine-cryo.radiance-none",
-      "template": {
-        "id": "enum-condition",
-        "input": "value",
-        "values": [
-          "none",
-          "stellar-conduct",
-          "stellar-swirl"
-        ],
-        "equals": "none",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "lumine-cryo.radiance-stellar-conduct",
-      "template": {
-        "id": "enum-condition",
-        "input": "value",
-        "values": [
-          "none",
-          "stellar-conduct",
-          "stellar-swirl"
-        ],
-        "equals": "stellar-conduct",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "lumine-cryo.radiance-stellar-swirl",
-      "template": {
-        "id": "enum-condition",
-        "input": "value",
-        "values": [
-          "none",
-          "stellar-conduct",
-          "stellar-swirl"
-        ],
-        "equals": "stellar-swirl",
-        "revision": "1"
+    "buffs": {
+      "lumine-cryo.traveler.enhanced-resonance.anemo": {
+        "alias": "共鸣风·暴击",
+        "note": "汲取风元素力量，旅行者暴击率提升<b>10%</b>"
+      },
+      "lumine-cryo.traveler.enhanced-resonance.geo": {
+        "alias": "共鸣岩·防御",
+        "note": "汲取岩元素力量，旅行者防御力提升<b>20%</b>"
+      },
+      "lumine-cryo.traveler.enhanced-resonance.electro": {
+        "alias": "共鸣雷·充能",
+        "note": "汲取雷元素力量，旅行者元素充能效率提升<b>20%</b>"
+      },
+      "lumine-cryo.traveler.enhanced-resonance.dendro": {
+        "alias": "共鸣草·精通",
+        "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
+      },
+      "lumine-cryo.traveler.enhanced-resonance.hydro": {
+        "alias": "共鸣水·生命",
+        "note": "汲取水元素力量，旅行者生命值上限提升<b>20%</b>"
+      },
+      "lumine-cryo.traveler.enhanced-resonance.pyro": {
+        "alias": "共鸣火·攻击",
+        "note": "汲取火元素力量，旅行者攻击力提升<b>20%</b>"
+      },
+      "lumine-cryo.traveler.enhanced-resonance.cryo": {
+        "alias": "共鸣冰·暴伤",
+        "note": "汲取冰元素力量，旅行者暴击伤害提升<b>20%</b>"
+      },
+      "lumine-cryo.traveler.enhanced-attribute.first": {
+        "alias": "旅途初阶加成",
+        "note": "基础攻击力提升<b>3</b>点"
+      },
+      "lumine-cryo.traveler.enhanced-attribute.second": {
+        "alias": "旅途进阶加成",
+        "note": "基础攻击力提升<b>7</b>点、基础生命值提升<b>50</b>点、精通提升<b>15</b>点"
+      },
+      "lumine-cryo.a0.froststar-infused": {
+        "alias": "寒星附魔加伤",
+        "note": "<b>辉映星超导</b>下，普攻、重击与下落攻击伤害提高<b>80%</b>攻击力"
+      },
+      "lumine-cryo.a1.froststar-mastery": {
+        "alias": "攻击转精通",
+        "note": "旅行者获得相当于攻击力<b>8%</b>的元素精通，上限<b>160</b>点"
+      },
+      "lumine-cryo.reaction-blessing": {
+        "alias": "冰主星耀祝礼",
+        "note": "每100点攻击力提升队伍<b>0.35%</b>星烁基础伤害，上限<b>7%</b>"
+      },
+      "lumine-cryo.directEnergy.c1": {
+        "alias": "一命星烁回能",
+        "note": "一命，造成<b>星烁</b>反应伤害时恢复<b>5</b>点能量，每0.5秒至多一次"
+      },
+      "lumine-cryo.c2.ice-mote-mastery": {
+        "alias": "二命冰晶加精通",
+        "note": "二命，冰晶命中使前台精通提升<b>60</b>点，触发星烁后翻倍至<b>120</b>点"
+      },
+      "lumine-cryo.c6.frostglow-shared": {
+        "alias": "六命寒辉共享增伤",
+        "note": "六命，爆发每消耗1层寒辉使队友<b>星烁反应</b>伤害提升<b>5%</b>，上限<b>40%</b>"
       }
     }
-  ]
+  }
 }

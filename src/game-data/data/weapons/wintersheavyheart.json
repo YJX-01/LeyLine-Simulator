@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "wintersheavyheart",
   "name": "凝雪沉心",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.12,
   "stat": "critDamage",
@@ -221,44 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "wintersheavyheart.cryo-mastery"
-          },
-          {
-            "namespace": "builtin",
-            "id": "wintersheavyheart.electro-attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "wintersheavyheart.gleam-mastery"
-          },
-          {
-            "namespace": "builtin",
-            "id": "wintersheavyheart.stellar-conduct"
-          },
-          {
-            "namespace": "builtin",
-            "id": "wintersheavyheart.stellar-swirl"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "wintersheavyheart.stellarGleam": {
       "scope": "owner",

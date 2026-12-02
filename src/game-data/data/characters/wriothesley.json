@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "wriothesley",
@@ -368,8 +368,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.param2",
@@ -379,8 +378,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.param3",
@@ -390,8 +388,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.param4",
@@ -401,8 +398,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.param5",
@@ -412,8 +408,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.param6",
@@ -423,8 +418,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.param7",
@@ -435,8 +429,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.param9",
@@ -447,8 +440,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.param10",
@@ -459,8 +451,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.param11",
@@ -471,8 +462,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.stellar-hit3",
@@ -518,8 +508,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.stellar-hit5",
@@ -565,8 +554,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.celestial-vaulting-fist",
@@ -581,8 +569,7 @@
           ],
           "when": [
             "wriothesley.celestialVaultingFist"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.celestial-vaulting-fist-stellar",
@@ -607,8 +594,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.stellar-hit5-icicle",
@@ -646,8 +632,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.normal.celestial-icicle-stellar",
@@ -685,8 +670,30 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
+        }
+      ],
+      "heals": [
+        {
+          "id": "wriothesley.normal.heal.rebuke",
+          "origin": {
+            "passive": 0
+          },
+          "stat": "hp",
+          "rate": 1,
+          "recipient": "self",
+          "condition": {
+            "fact": "wriothesley.graciousRebuke"
+          },
+          "basisFactor": {
+            "call": "wriothesley.rebuke-healing-rate",
+            "inputs": {
+              "constellation": {
+                "state": "constellation"
+              }
+            }
+          },
+          "label": "惩戒·凌跃拳"
         }
       ],
       "buffs": [
@@ -713,29 +720,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "wriothesley.normal.heal.rebuke",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "hp",
-          "rate": 1,
-          "recipient": "self",
-          "condition": {
-            "fact": "wriothesley.graciousRebuke"
-          },
-          "basisFactor": {
-            "call": "wriothesley.rebuke-healing-rate",
-            "inputs": {
-              "constellation": {
-                "state": "constellation"
-              }
-            }
-          },
-          "label": "惩戒·凌跃拳"
-        }
       ]
     },
     {
@@ -745,6 +729,8 @@
       "flavorText": "「过去的裁罚已成定局，未来的选择犹在掌握。」\n「若是不愿命运被一时的罪恶吞尽，还请珍重此刻的光阴。」",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param4",
+      "noIndependentDamage": true,
       "details": [
         {
           "label": "强化斥逐拳伤害",
@@ -763,7 +749,6 @@
           "template": "{param4:F1}秒"
         }
       ],
-      "noIndependentDamage": true,
       "parameters": [
         {
           "id": "param1",
@@ -913,8 +898,7 @@
             }
           ]
         }
-      ],
-      "cooldownParameter": "param4"
+      ]
     },
     {
       "id": "wriothesley.burst",
@@ -923,6 +907,10 @@
       "flavorText": "总有一些事情，就算是梅洛彼得堡的公爵也会感到无可奈何——例如繁冗的文书工作，琐细的监管职责，或是…小小的友人们在自己拳套上偷偷贴一堆难撕的可爱贴纸的执着。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -1064,8 +1052,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "wriothesley.burst.param2",
@@ -1075,14 +1062,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1094,8 +1076,8 @@
       "hits": [
         {
           "id": "wriothesley.a0.rebuke-vaulting-fist",
-          "skill": "wriothesley.normal",
           "name": "惩戒·凌跃拳",
+          "skill": "wriothesley.normal",
           "element": "cryo",
           "category": "charged",
           "base": [
@@ -1106,8 +1088,7 @@
           ],
           "when": [
             "wriothesley.graciousRebuke"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1337,8 +1318,8 @@
       "hits": [
         {
           "id": "wriothesley.c6.gracious-icicle",
-          "skill": "wriothesley.normal",
           "name": "惩戒·凌跃拳·额外冰锥",
+          "skill": "wriothesley.normal",
           "element": "cryo",
           "category": "charged",
           "base": [
@@ -1358,8 +1339,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1415,33 +1395,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "wriothesley.chillingPenalty": {
       "scope": "owner",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "nefer",
@@ -373,8 +373,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nefer.normal.param2",
@@ -384,8 +383,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nefer.normal.param3",
@@ -398,8 +396,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nefer.normal.param4",
@@ -409,8 +406,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nefer.normal.param5",
@@ -422,7 +418,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -444,8 +439,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nefer.normal.param9",
@@ -456,8 +450,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nefer.normal.param10",
@@ -468,8 +461,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -480,6 +472,7 @@
       "flavorText": "「世事如棋局，棋手们总是隐藏在帷幕之后。若是不想在不知不觉间坠入罗网，就必须掌握充足的情报，这便是『秘闻』的意义。」",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param12",
       "details": [
         {
           "label": "技能伤害",
@@ -772,6 +765,24 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "nefer.phantasmVeil",
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          },
+          "min": 0,
+          "max": 3,
+          "integer": true,
+          "constellationLimits": [
+            {
+              "rank": 2,
+              "max": 5
+            }
+          ]
+        }
+      ],
       "hits": [
         {
           "id": "nefer.skill.param1",
@@ -785,8 +796,7 @@
               "stat": "elementalMastery",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nefer.skill.param5",
@@ -802,7 +812,6 @@
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "nefer.phantasm"
           ]
@@ -821,7 +830,6 @@
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "nefer.phantasm",
             {
@@ -846,6 +854,8 @@
           "name": "幻戏虚影第一段",
           "element": "dendro",
           "category": "charged",
+          "origin": "triggered",
+          "family": "lunar-bloom",
           "base": {
             "template": "product.damage",
             "inputs": {
@@ -872,20 +882,19 @@
               }
             }
           },
-          "support": "conditional-branch",
           "when": [
             {
               "fact": "nefer.phantasm"
             }
-          ],
-          "family": "lunar-bloom",
-          "origin": "triggered"
+          ]
         },
         {
           "id": "nefer.skill.phantasm-shadow-2",
           "name": "幻戏虚影第二段",
           "element": "dendro",
           "category": "charged",
+          "origin": "triggered",
+          "family": "lunar-bloom",
           "base": {
             "template": "product.damage",
             "inputs": {
@@ -912,20 +921,19 @@
               }
             }
           },
-          "support": "conditional-branch",
           "when": [
             {
               "fact": "nefer.phantasm"
             }
-          ],
-          "family": "lunar-bloom",
-          "origin": "triggered"
+          ]
         },
         {
           "id": "nefer.skill.phantasm-shadow-3",
           "name": "幻戏虚影第三段",
           "element": "dendro",
           "category": "charged",
+          "origin": "triggered",
+          "family": "lunar-bloom",
           "base": {
             "template": "product.damage",
             "inputs": {
@@ -952,31 +960,9 @@
               }
             }
           },
-          "support": "conditional-branch",
           "when": [
             {
               "fact": "nefer.phantasm"
-            }
-          ],
-          "family": "lunar-bloom",
-          "origin": "triggered"
-        }
-      ],
-      "cooldownParameter": "param12",
-      "inputs": [
-        {
-          "id": "nefer.phantasmVeil",
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          },
-          "min": 0,
-          "max": 3,
-          "integer": true,
-          "constellationLimits": [
-            {
-              "rank": 2,
-              "max": 5
             }
           ]
         }
@@ -989,6 +975,10 @@
       "flavorText": "在热砂的歌者们所传唱的古老诗篇中，鹮之王的馈赠与其说是祝福，不如说更像是诅咒。",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "一段伤害",
@@ -1160,42 +1150,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "nefer.burst.param1",
-          "name": "一段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            },
-            {
-              "stat": "elementalMastery",
-              "parameter": "param2"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "nefer.burst.param3",
-          "name": "二段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param3"
-            },
-            {
-              "stat": "elementalMastery",
-              "parameter": "param4"
-            }
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6",
       "inputs": [
         {
           "id": "nefer.consumedVeil",
@@ -1210,6 +1164,36 @@
             {
               "rank": 2,
               "max": 5
+            }
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "id": "nefer.burst.param1",
+          "name": "一段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            },
+            {
+              "stat": "elementalMastery",
+              "parameter": "param2"
+            }
+          ]
+        },
+        {
+          "id": "nefer.burst.param3",
+          "name": "二段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            },
+            {
+              "stat": "elementalMastery",
+              "parameter": "param4"
             }
           ]
         }
@@ -1360,6 +1344,7 @@
       "name": "月兆祝赐·廊下暮影",
       "description": "队伍中的角色触发绽放反应时，将转为触发月绽放反应，且基于奈芙尔的元素精通，提升队伍中角色造成的月绽放反应的基础伤害：每点元素精通都将提升0.0175%月绽放反应的基础伤害，至多通过这种方式提升14%伤害。\n\n此外，奈芙尔在队伍中时，队伍的<color=#FFD780FF>月兆</color>将会上升一级。",
       "unlockAscension": null,
+      "moonsignLevel": 1,
       "buffs": [
         {
           "id": "nefer.reaction-blessing",
@@ -1383,8 +1368,7 @@
             }
           ]
         }
-      ],
-      "moonsignLevel": 1
+      ]
     },
     {
       "id": "nefer.passive4",
@@ -1532,9 +1516,10 @@
         {
           "id": "nefer.skill.c6-phantasm-finish",
           "name": "幻戏终段",
+          "skill": "nefer.skill",
           "element": "dendro",
           "category": "charged",
-          "skill": "nefer.skill",
+          "family": "lunar-bloom",
           "base": {
             "template": "product.damage",
             "inputs": {
@@ -1558,20 +1543,19 @@
               }
             }
           },
-          "support": "conditional-branch",
           "when": [
             {
               "fact": "nefer.phantasm"
             }
-          ],
-          "family": "lunar-bloom"
+          ]
         },
         {
           "id": "nefer.skill.c6-phantasm-second",
           "name": "幻戏自身第二段（六命）",
+          "skill": "nefer.skill",
           "element": "dendro",
           "category": "charged",
-          "skill": "nefer.skill",
+          "family": "lunar-bloom",
           "base": {
             "template": "product.damage",
             "inputs": {
@@ -1595,13 +1579,11 @@
               }
             }
           },
-          "support": "conditional-branch",
           "when": [
             {
               "fact": "nefer.phantasm"
             }
-          ],
-          "family": "lunar-bloom"
+          ]
         }
       ],
       "buffs": [
@@ -1625,54 +1607,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "影舞次数、草露和山月草露消耗、诳言之核转化与获取频率、伪秘之帷逐层计时、四命伤害外的草露变化尚需资源事件。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "nefer.phantasm": {
       "scope": "query",

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "sacrificialjade",
   "name": "遗祀玉珑",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 41.0671,
   "baseStat": 0.08,
   "stat": "critRate",
@@ -221,32 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "sacrificialjade.jade"
-          },
-          {
-            "namespace": "builtin",
-            "id": "sacrificialjade.jade.1"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "sacrificialjade.jadeActive": {
       "scope": "owner",

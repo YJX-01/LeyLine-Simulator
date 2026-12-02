@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "fruitfulhook",
   "name": "硕果钩",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 0.06,
   "stat": "attackPercent",
@@ -221,38 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "本地条款给出触发事件和加成，但未标明持有者处于后台时能否触发。场上或已明确记录后台触发结果时可求值。",
-    "mechanisms": [
-      {
-        "id": "fruitfulhook.plunge.critRate",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "fruitfulhook.plunge.critRate"
-          }
-        ],
-        "reason": "下落攻击的暴击率提升16%；下落攻击命中敌人后，普通攻击、重击、下落攻击造成的伤害提升16%，持续10秒。"
-      },
-      {
-        "id": "fruitfulhook.after-trigger",
-        "resolution": "unavailable",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "fruitfulhook.after-trigger"
-          }
-        ],
-        "reason": "本地条款给出触发事件和加成，但未标明持有者处于后台时能否触发。场上或已明确记录后台触发结果时可求值。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "fruitfulhook.plunge.critRate",
@@ -334,6 +306,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

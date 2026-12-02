@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "ultimateoverlordsmegamagicsword",
   "name": "「究极霸王超级魔剑」",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 0.066667,
   "stat": "energyRecharge",
@@ -221,35 +225,82 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "按当次已完成的声援任务检查项求值。每项独立增加攻击力，最多计六项，效果仅适用于装备者。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "ultimateoverlordsmegamagicsword.attackPercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "ultimateoverlordsmegamagicsword.melusine-support"
-          },
-          {
-            "namespace": "builtin",
-            "id": "ultimateoverlordsmegamagicsword.melusine-task-support"
-          }
-        ],
-        "reason": "按当次已完成的声援任务检查项求值。每项独立增加攻击力，最多计六项，效果仅适用于装备者。"
-      }
-    ]
+  "facts": {
+    "ultimateoverlordsmegamagicsword.melusineSupportState": {
+      "scope": "owner",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "无声援",
+          "满额声援",
+          "按任务进度"
+        ]
+      },
+      "label": "美露莘声援当次进度"
+    },
+    "ultimateoverlordsmegamagicsword.melusineTaskCount": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "已完成的魔剑声援任务检查项（0至12项）"
+    }
   },
+  "formulas": [
+    {
+      "id": "ultimateoverlordsmegamagicsword.full-melusine-support",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "state",
+        "equals": "满额声援",
+        "values": [
+          "无声援",
+          "满额声援",
+          "按任务进度"
+        ]
+      }
+    },
+    {
+      "id": "ultimateoverlordsmegamagicsword.melusine-task-support-state",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "state",
+        "equals": "按任务进度",
+        "values": [
+          "无声援",
+          "满额声援",
+          "按任务进度"
+        ]
+      }
+    },
+    {
+      "id": "ultimateoverlordsmegamagicsword.melusine-task-support-factor",
+      "template": {
+        "id": "linear-bonus",
+        "revision": "1",
+        "input": "basis",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 1,
+        "offset": 0,
+        "threshold": 0,
+        "cap": 6,
+        "output": "factor",
+        "maxInput": 12
+      }
+    },
+    {
+      "id": "ultimateoverlordsmegamagicsword.melusine-task-support-attack",
+      "template": {
+        "id": "stat-product",
+        "revision": "1",
+        "unit": "scalar"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "ultimateoverlordsmegamagicsword.attackPercent",
@@ -337,83 +388,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "ultimateoverlordsmegamagicsword.melusineSupportState": {
-      "scope": "owner",
-      "type": {
-        "kind": "enum",
-        "values": [
-          "无声援",
-          "满额声援",
-          "按任务进度"
-        ]
-      },
-      "label": "美露莘声援当次进度"
-    },
-    "ultimateoverlordsmegamagicsword.melusineTaskCount": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "已完成的魔剑声援任务检查项（0至12项）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "ultimateoverlordsmegamagicsword.full-melusine-support",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "state",
-        "equals": "满额声援",
-        "values": [
-          "无声援",
-          "满额声援",
-          "按任务进度"
-        ]
-      }
-    },
-    {
-      "id": "ultimateoverlordsmegamagicsword.melusine-task-support-state",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "state",
-        "equals": "按任务进度",
-        "values": [
-          "无声援",
-          "满额声援",
-          "按任务进度"
-        ]
-      }
-    },
-    {
-      "id": "ultimateoverlordsmegamagicsword.melusine-task-support-factor",
-      "template": {
-        "id": "linear-bonus",
-        "revision": "1",
-        "input": "basis",
-        "inputUnit": "count",
-        "outputUnit": "scalar",
-        "rate": 1,
-        "offset": 0,
-        "threshold": 0,
-        "cap": 6,
-        "output": "factor",
-        "maxInput": 12
-      }
-    },
-    {
-      "id": "ultimateoverlordsmegamagicsword.melusine-task-support-attack",
-      "template": {
-        "id": "stat-product",
-        "revision": "1",
-        "unit": "scalar"
-      }
     }
   ]
 }

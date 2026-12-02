@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "luxurioussealord",
   "name": "衔珠海皇",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 41.0671,
   "baseStat": 0.12,
   "stat": "attackPercent",
@@ -221,53 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。大鲔冲击按独立输出计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "luxurioussealord.burst.damageBonus"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。大鲔冲击按独立输出计算。"
-      }
-    ]
-  },
-  "buffs": [
-    {
-      "id": "luxurioussealord.burst.damageBonus",
-      "appliesTo": {
-        "categories": [
-          "burst"
-        ]
-      },
-      "modifiers": [
-        {
-          "target": "attribute.damageBonus",
-          "value": {
-            "refinement": [
-              0.12,
-              0.15,
-              0.18,
-              0.21,
-              0.24
-            ],
-            "unit": "scalar"
-          }
-        }
-      ]
-    }
-  ],
-  "maxRefinement": 5,
   "facts": {
     "luxurioussealord.tunaTriggered": {
       "scope": "query",
@@ -306,6 +263,31 @@
         },
         "output": "base"
       }
+    }
+  ],
+  "buffs": [
+    {
+      "id": "luxurioussealord.burst.damageBonus",
+      "appliesTo": {
+        "categories": [
+          "burst"
+        ]
+      },
+      "modifiers": [
+        {
+          "target": "attribute.damageBonus",
+          "value": {
+            "refinement": [
+              0.12,
+              0.15,
+              0.18,
+              0.21,
+              0.24
+            ],
+            "unit": "scalar"
+          }
+        }
+      ]
     }
   ]
 }

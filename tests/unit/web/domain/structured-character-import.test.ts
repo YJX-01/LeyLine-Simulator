@@ -29,7 +29,7 @@ describe('current self-contained character import transactions', () => {
     const result = prepareResolvedCharacterImport(file, current); expect(result.ok).toBe(true); if (!result.ok) return;
     expect(result.prepared.disposition).toBe('add'); expect(result.prepared.conflicts).toEqual([]);
     const preview = preparedCharacterSnapshot(result.prepared);
-    expect(preview.calculation.bundle.coverage.every(record => record.evidence === 'declared')).toBe(true);
+    expect(preview.id).toBe(original.id);
     preview.identity.name = 'edited preview copy';
     const next = applyCharacterImport(current, result.prepared);
     expect(next).toHaveLength(2); expect(next[1].identity.name).toBe(original.identity.name); expect(format(current)).toBe(before);
@@ -55,7 +55,7 @@ describe('current self-contained character import transactions', () => {
     expect(() => applyCharacterImport(current, valid.prepared)).toThrow('变化');
     const legacy = { ...original, schemaVersion: 2 };
     expect(prepareCharacterImport(format(legacy), [original]).ok).toBe(false);
-    const duplicate = exportCharacterSnapshot(original).replace('"schemaVersion": "0.4.0"', '"schemaVersion": "0.4.0", "schemaVersion": "0.4.0"');
+    const duplicate = exportCharacterSnapshot(original).replace('"schemaVersion": "0.5.0"', '"schemaVersion": "0.5.0", "schemaVersion": "0.5.0"');
     expect(prepareCharacterImport(duplicate, [original]).ok).toBe(false);
     const missing = custom(); missing.calculation.bundle.formulas = missing.calculation.bundle.formulas.filter(formula => formula.identity.id !== 'ordinary-hit');
     expect(prepareResolvedCharacterImport(missing, [original]).ok).toBe(false);
@@ -99,7 +99,7 @@ describe('current self-contained character import transactions', () => {
     const imported = prepareCharacterImport(format(file.metadata), [original]); expect(imported.ok).toBe(true); if (!imported.ok) return;
     const next = applyCharacterImport([original], imported.prepared), reopened = JSON.parse(format(next[1]));
     const compiled = compileStructuredCharacter(reopened); expect(compiled.ok).toBe(true);
-    const build: schemas.StructuredBuild = { schemaVersion: '0.4.0', kind: 'calculation-build', dataVersion: original.dataVersion, character: reopened, weapon, sets: [], artifacts: [], artifactMain: main,
+    const build: schemas.StructuredBuild = { schemaVersion: '0.5.0', kind: 'calculation-build', dataVersion: original.dataVersion, character: reopened, weapon, sets: [], artifacts: [], artifactMain: main,
       level: 90, ascension: 6, constellation: 0, talents: { normal: 1, skill: 1, burst: 1 }, weaponLevel: 90, weaponAscension: 6, refinement: 1,
       sources: [{ id: 'main', kind: 'repo', repository: 'Rafs-kk/LunaGC-6.6-res', commit: 'b0501c5d89767ead5f647869a2412521447f7682', path: 'ExcelBinOutput/ReliquaryLevelExcelConfigData.json' }], artifactMainSourceRefs: ['main'] };
     const prepared = prepareStructuredBuilds([{ id: 'kaeya-query', build }]); expect(prepared.ok).toBe(true); if (!prepared.ok) return;
@@ -111,7 +111,7 @@ describe('current self-contained character import transactions', () => {
     expect(result.execution).toBe('complete');
     const white = 18.6984 * 8.349 + 66.90411 + 41.0671 * 7.275 + 155.6, value = result.totals.all;
     if (value.state === 'known') expect(value.value.value).toBeCloseTo(white * previous * 1.01 * 0.5 * 0.9, 8);
-    expect(result.outputs[0].evidence).toBe('declared');
+    expect(result.outputs).toHaveLength(1);
     expect(original.talents.find(talent => talent.id === 'kaeya.skill')!.parameters.find(parameter => parameter.id === 'param1')!.values[0]).toBe(previous);
   });
 
@@ -123,7 +123,7 @@ describe('current self-contained character import transactions', () => {
     expect(exported.endsWith('\n')).toBe(true); expect(exported.includes('\r')).toBe(false); expect(exported.startsWith('{\n  "')).toBe(true);
     expect(value.formulas?.some((formula: { id: string }) => formula.id === unused.identity.id) ?? false).toBe(false);
     expect(value.attributes).not.toHaveProperty('outputs');
-    expect(value.schemaVersion).toBe('0.4.0');
+    expect(value.schemaVersion).toBe('0.5.0');
     expect(prepareCharacterImport(exported, [original]).ok).toBe(true);
     expect(format(file)).toBe(before);
   });

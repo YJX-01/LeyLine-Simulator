@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "astralvulturescrimsonplumage",
   "name": "星鹫赤羽",
   "weaponType": "WEAPON_BOW",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.144,
   "stat": "critDamage",
@@ -221,44 +225,56 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.reaction-attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.charged1"
-          },
-          {
-            "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.charged2"
-          },
-          {
-            "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.burst1"
-          },
-          {
-            "namespace": "builtin",
-            "id": "astralvulturescrimsonplumage.burst2"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
+  "formulas": [
+    {
+      "id": "astralvulturescrimsonplumage.charged.is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 2
       }
-    ]
-  },
-  "maxRefinement": 5,
+    },
+    {
+      "id": "astralvulturescrimsonplumage.charged.is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 2
+      }
+    },
+    {
+      "id": "astralvulturescrimsonplumage.burst.is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 2
+      }
+    },
+    {
+      "id": "astralvulturescrimsonplumage.burst.is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 2
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "astralvulturescrimsonplumage.reaction-attack",
@@ -444,56 +460,6 @@
           }
         }
       ]
-    }
-  ],
-  "formulas": [
-    {
-      "id": "astralvulturescrimsonplumage.charged.is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 2
-      }
-    },
-    {
-      "id": "astralvulturescrimsonplumage.charged.is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 2
-      }
-    },
-    {
-      "id": "astralvulturescrimsonplumage.burst.is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 2
-      }
-    },
-    {
-      "id": "astralvulturescrimsonplumage.burst.is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 2
-      }
     }
   ]
 }

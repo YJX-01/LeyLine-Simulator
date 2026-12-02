@@ -19,7 +19,6 @@ describe('current optional action companion transactions from actual Vesna metad
     expect(compileCharacterActions(file, JSON.parse(format(character))).ok).toBe(true);
     expect(file.calculation.bundle.stateMachines).toHaveLength(1);
     expect(file.calculation.bundle.effects).toHaveLength(0);
-    expect(file.calculation.bundle.coverage).toHaveLength(0);
     expect(text.endsWith('\n')).toBe(true); expect(text.includes('\r')).toBe(false);
     expect(file.actions).toEqual(original.actions);
   });

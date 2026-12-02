@@ -8,18 +8,15 @@ import { loadContentSchema } from './load-content-schema.mjs';
 const data = new URL('../../src/game-data/data/', import.meta.url);
 const read = name => readContentSource(new URL(name, data));
 const folders = { characters: 'characters', weapons: 'weapons', sets: 'artifact-sets', actions: 'actions' };
-function supported(complete) {
-  return { supported: complete, reason: complete ? '具有已核验的明确查询范围；以所选输出为准。' : '相关查询机制尚未闭合。' };
-}
 export function catalogList(inventory = catalogInventory()) {
   return { version: inventory.dataVersion,
     characters: inventory.characters.map(id => {
-      const { identity, support } = read('characters/' + id + '.json');
-      return { id, name: identity.name, element: identity.element, weaponType: identity.weaponType, ...supported(Object.values(support).some(s => s.resolution === 'complete')) };
+      const { identity } = read('characters/' + id + '.json');
+      return { id, name: identity.name, element: identity.element, weaponType: identity.weaponType };
     }),
     weapons: inventory.weapons.map(id => {
       const w = read('weapons/' + id + '.json');
-      return { id, name: w.name, weaponType: w.weaponType, rarity: w.rarity, ...supported(w.support.resolution === 'complete') };
+      return { id, name: w.name, weaponType: w.weaponType, rarity: w.rarity };
     }),
     sets: inventory.sets.map(id => {
       const { name, rarity, rarities, slots } = read('artifact-sets/' + id + '.json');

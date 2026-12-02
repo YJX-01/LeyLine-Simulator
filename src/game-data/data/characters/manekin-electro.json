@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "manekin-electro",
@@ -11,10 +11,10 @@
     "weaponType": "WEAPON_SWORD_ONE_HAND",
     "rarity": 5,
     "gameId": 10000117,
+    "region": "",
     "notes": [
       "奇偶没有命座；固有天赋与对应元素形态按实际配置收录。"
-    ],
-    "region": ""
+    ]
   },
   "attributes": {
     "base": {
@@ -551,36 +551,38 @@
         {
           "id": "manekin-electro.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "manekin.infused",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete",
-          "infusion": {
-            "fact": "manekin.infused",
-            "element": "electro"
-          }
+          ]
         },
         {
           "id": "manekin-electro.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "manekin.infused",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-complete",
-          "infusion": {
-            "fact": "manekin.infused",
-            "element": "electro"
-          }
+          ]
         },
         {
           "id": "manekin-electro.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "manekin.infused",
+            "element": "electro"
+          },
           "selection": {
             "repetitions": 2
           },
@@ -589,107 +591,96 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-complete",
-          "infusion": {
-            "fact": "manekin.infused",
-            "element": "electro"
-          }
+          ]
         },
         {
           "id": "manekin-electro.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "manekin.infused",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-complete",
-          "infusion": {
-            "fact": "manekin.infused",
-            "element": "electro"
-          }
+          ]
         },
         {
           "id": "manekin-electro.normal.param5",
           "name": "重击伤害（第1击）",
           "category": "charged",
+          "infusion": {
+            "fact": "manekin.infused",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-complete",
-          "infusion": {
-            "fact": "manekin.infused",
-            "element": "electro"
-          }
+          ]
         },
         {
           "id": "manekin-electro.normal.param6",
           "name": "重击伤害（第2击）",
           "category": "charged",
+          "infusion": {
+            "fact": "manekin.infused",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-complete",
-          "infusion": {
-            "fact": "manekin.infused",
-            "element": "electro"
-          }
+          ]
         },
         {
           "id": "manekin-electro.normal.param8",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "manekin.infused",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-complete",
-          "infusion": {
-            "fact": "manekin.infused",
-            "element": "electro"
-          }
+          ]
         },
         {
           "id": "manekin-electro.normal.param9",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "manekin.infused",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-complete",
-          "infusion": {
-            "fact": "manekin.infused",
-            "element": "electro"
-          }
+          ]
         },
         {
           "id": "manekin-electro.normal.param10",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "manekin.infused",
+            "element": "electro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-complete",
-          "infusion": {
-            "fact": "manekin.infused",
-            "element": "electro"
-          }
+          ]
         }
       ]
     },
@@ -700,6 +691,13 @@
       "flavorText": "「恰到好处的打击，是必要的警告。」",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param3",
+      "skillCharges": 2,
+      "castWindow": {
+        "fact": "manekin.infused",
+        "durationParameter": "param2",
+        "cancelOnLeave": true
+      },
       "details": [
         {
           "label": "技能伤害",
@@ -1145,17 +1143,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
-      ],
-      "cooldownParameter": "param3",
-      "castWindow": {
-        "fact": "manekin.infused",
-        "durationParameter": "param2",
-        "cancelOnLeave": true
-      },
-      "skillCharges": 2
+      ]
     },
     {
       "id": "manekin-electro.burst",
@@ -1164,6 +1154,24 @@
       "flavorText": "「执意踏入禁区的对象，可被视为敌人，理应以最大武力进行驱逐。」",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
+      "castWindow": {
+        "fact": "manekin.zone",
+        "durationParameter": "param3",
+        "cancelOnLeave": true,
+        "contact": {
+          "hit": "manekin-electro.burst.param2",
+          "ready": "manekin.contactReady",
+          "intervalMs": 500
+        },
+        "exit": {
+          "hit": "manekin-electro.passive.zone-exit",
+          "ready": "manekin.zoneExit"
+        }
+      },
       "details": [
         {
           "label": "禁限区域生成伤害",
@@ -1617,8 +1625,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "manekin-electro.burst.param2",
@@ -1629,31 +1636,12 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-complete",
           "when": [
             "manekin.zone",
             "manekin.contactReady"
           ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "castWindow": {
-        "fact": "manekin.zone",
-        "durationParameter": "param3",
-        "cancelOnLeave": true,
-        "contact": {
-          "hit": "manekin-electro.burst.param2",
-          "ready": "manekin.contactReady",
-          "intervalMs": 500
-        },
-        "exit": {
-          "hit": "manekin-electro.passive.zone-exit",
-          "ready": "manekin.zoneExit"
-        }
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1667,6 +1655,7 @@
           "id": "manekin-electro.passive.zone-exit",
           "name": "战域重划 · 禁限区域爆炸",
           "skill": "manekin-electro.burst",
+          "category": "other",
           "base": [
             {
               "stat": "attack",
@@ -1675,9 +1664,7 @@
           ],
           "when": [
             "manekin.zoneExit"
-          ],
-          "support": "hit-complete",
-          "category": "other"
+          ]
         }
       ]
     },
@@ -1707,44 +1694,6 @@
     }
   ],
   "constellations": [],
-  "support": {
-    "hit-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "各段的倍率、元素、归属及生效条件按持有者配装和当前施放状态计算。",
-      "mechanisms": [
-        {
-          "id": "talent-hits",
-          "resolution": "implemented"
-        }
-      ]
-    },
-    "context-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "战技按可用次数施放，转化和禁限区域在离场时解除。爆发消耗持有者能量。",
-      "mechanisms": [
-        {
-          "id": "manekin-electro.passive1",
-          "resolution": "implemented",
-          "reason": "在自己创建的区域中离场时，按当前形态元素触发一次独立伤害。"
-        },
-        {
-          "id": "manekin-electro.passive2",
-          "resolution": "implemented",
-          "reason": "在后台且元素能量低于上限的30%时，每秒仅为自己恢复2点。"
-        },
-        {
-          "id": "manekin-electro.passive3",
-          "resolution": "irrelevant",
-          "reason": "只切换已有装扮搭配。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-complete",
   "facts": {
     "manekin.infused": {
       "scope": "owner",

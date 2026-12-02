@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "shikanoinheizou",
@@ -389,8 +389,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param2",
@@ -400,8 +399,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param3",
@@ -411,8 +409,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param4",
@@ -422,8 +419,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param5",
@@ -433,8 +429,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param6",
@@ -444,8 +439,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param7",
@@ -455,8 +449,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param8",
@@ -467,8 +460,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param10",
@@ -479,8 +471,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param11",
@@ -491,8 +482,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.normal.param12",
@@ -503,8 +493,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -515,6 +504,7 @@
       "flavorText": "看似只是简单的蓄力冲拳，但是包含了平藏想要令罪人们乖乖认罪忏悔的心意。",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -644,6 +634,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "shikanoinheizou.declension",
+          "min": 0,
+          "max": 4,
+          "integer": true,
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          }
+        }
+      ],
       "hits": [
         {
           "id": "shikanoinheizou.skill.param1",
@@ -658,20 +660,7 @@
               "parameter": "param2",
               "count": "shikanoinheizou.declension"
             }
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
-      "inputs": [
-        {
-          "id": "shikanoinheizou.declension",
-          "min": 0,
-          "max": 4,
-          "integer": true,
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          }
+          ]
         }
       ],
       "buffs": [
@@ -710,8 +699,7 @@
             }
           ]
         }
-      ],
-      "cooldownParameter": "param4"
+      ]
     },
     {
       "id": "shikanoinheizou.burst",
@@ -720,6 +708,10 @@
       "flavorText": "将风元素聚集一处并踢出的独特招式，往往能在罪人暴露、四处逃窜之时，稳当踢中其后背。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "不动流·真空弹伤害",
@@ -833,26 +825,20 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shikanoinheizou.burst.param2",
           "name": "聚风真眼伤害",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1096,33 +1082,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "shikanoinheizou.declension": {
       "scope": "query",

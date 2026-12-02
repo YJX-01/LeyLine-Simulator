@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "alhaitham",
@@ -389,8 +389,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param2",
@@ -400,8 +399,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param3",
@@ -411,8 +409,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param4",
@@ -422,8 +419,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param5",
@@ -433,8 +429,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param6",
@@ -444,8 +439,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param7",
@@ -456,8 +450,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param8",
@@ -468,8 +461,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param10",
@@ -480,8 +472,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param11",
@@ -492,8 +483,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.normal.param12",
@@ -504,8 +494,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -516,6 +505,7 @@
       "flavorText": "「真理本就存在于不确定性当中，即便再伟大的学者也不能免于错谬。」",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param11",
       "details": [
         {
           "label": "突进攻击伤害",
@@ -792,8 +782,7 @@
               "stat": "elementalMastery",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.skill.param4",
@@ -807,8 +796,7 @@
               "stat": "elementalMastery",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.skill.param6",
@@ -825,8 +813,7 @@
               "stat": "elementalMastery",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alhaitham.skill.param8",
@@ -843,11 +830,9 @@
               "stat": "elementalMastery",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param11"
+      ]
     },
     {
       "id": "alhaitham.burst",
@@ -856,6 +841,10 @@
       "flavorText": "「学者如果将追求智慧作为自己的目标，那么他就必须与他所读到的每一个字为敌，这样才有可能免于偏见。」",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param8"
+      },
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "单次伤害",
@@ -1069,14 +1058,9 @@
               "stat": "elementalMastery",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param8"
-      },
-      "cooldownParameter": "param7"
+      ]
     }
   ],
   "passives": [
@@ -1278,33 +1262,53 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "alhaitham.mirrorMasteryStacks": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "八秒内诞生的琢光镜有效层数，最多四层"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "alhaitham.consumedMirrors": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "消耗后十五秒内的琢光镜数量"
+    },
+    "alhaitham.generatedMirrors": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "产生后十五秒内的琢光镜数量"
+    },
+    "alhaitham.excessMirrorWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "达到上限后产生琢光镜触发的六秒窗口"
+    },
+    "alhaitham.c1.projectionHit": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "艾尔海森自己的光幕攻击本次命中敌人"
+    },
+    "alhaitham.c1.cooldownIntervalReady": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "首次触发，或距上次触发此冷却缩减至少1秒"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "alhaitham.mirror-mastery",
@@ -1366,52 +1370,5 @@
         "revision": "1"
       }
     }
-  ],
-  "facts": {
-    "alhaitham.mirrorMasteryStacks": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "八秒内诞生的琢光镜有效层数，最多四层"
-    },
-    "alhaitham.consumedMirrors": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "消耗后十五秒内的琢光镜数量"
-    },
-    "alhaitham.generatedMirrors": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "产生后十五秒内的琢光镜数量"
-    },
-    "alhaitham.excessMirrorWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "达到上限后产生琢光镜触发的六秒窗口"
-    },
-    "alhaitham.c1.projectionHit": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "艾尔海森自己的光幕攻击本次命中敌人"
-    },
-    "alhaitham.c1.cooldownIntervalReady": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "首次触发，或距上次触发此冷却缩减至少1秒"
-    }
-  }
+  ]
 }

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "thebell",
   "name": "钟剑",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.09,
   "stat": "hpPercent",
@@ -221,49 +225,14 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "已支持持有者受到伤害后新生成的钟剑护盾初始吸收量，以及持有者处于护盾庇护下时的伤害加成。",
-    "mechanisms": [
-      {
-        "id": "shielded-damage",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "thebell.shield-damage"
-          }
-        ],
-        "reason": "持有者处于任意护盾庇护下时，按精炼计算伤害加成。"
+  "facts": {
+    "thebell.rebelliousGuardianTriggered": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
       },
-      {
-        "id": "confirmed-triggered-shield",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "thebell.triggered-shield"
-          }
-        ],
-        "reason": "确认承伤触发后，按持有者生命上限和精炼计算初始吸收量。护盾仅保护持有者，持续10秒或直到护盾失效。"
-      },
-      {
-        "id": "automatic-shield-and-damage-taken",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "承伤与45秒限次的自动判定、10秒存续及提前破盾、后续来伤的实际吸收待接入。",
-        "impact": {
-          "recipient": "owner",
-          "attributes": [
-            "attribute.effectiveShieldAbsorption"
-          ]
-        }
-      }
-    ]
+      "label": "持有者承伤后本次已生成钟剑护盾（持续10秒或至破盾，45秒间隔）"
+    }
   },
   "buffs": [
     {
@@ -321,15 +290,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "thebell.rebelliousGuardianTriggered": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "持有者承伤后本次已生成钟剑护盾（持续10秒或至破盾，45秒间隔）"
-    }
-  }
+  ]
 }

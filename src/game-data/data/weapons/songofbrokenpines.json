@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "songofbrokenpines",
   "name": "松籁响起之时",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 49.1377,
   "baseStat": 0.045,
   "stat": "physicalBonus",
@@ -221,36 +225,15 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "songofbrokenpines.attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "songofbrokenpines.banner-normalAttackSpeed"
-          },
-          {
-            "namespace": "builtin",
-            "id": "songofbrokenpines.banner-attackPercent"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "songofbrokenpines.bannerSong": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "揭旗之歌已生效（4枚低语之符后12秒内）"
+    }
   },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "songofbrokenpines.attack",
@@ -328,14 +311,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "songofbrokenpines.bannerSong": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "揭旗之歌已生效（4枚低语之符后12秒内）"
-    }
-  }
+  ]
 }

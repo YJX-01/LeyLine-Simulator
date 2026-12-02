@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "festeringdesire",
   "name": "腐殖之剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.1,
   "stat": "energyRecharge",
@@ -221,9 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
   "buffs": [
     {
       "id": "festeringdesire.skill",
@@ -261,28 +262,5 @@
         }
       ]
     }
-  ],
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "元素战技伤害和暴击率按精炼分别提升。",
-    "mechanisms": [
-      {
-        "id": "festeringdesire.skill",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "festeringdesire.skill"
-          },
-          {
-            "namespace": "builtin",
-            "id": "festeringdesire.skill.1"
-          }
-        ],
-        "reason": "元素战技伤害和暴击率按精炼分别提升。"
-      }
-    ]
-  },
-  "maxRefinement": 5
+  ]
 }

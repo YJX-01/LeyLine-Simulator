@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "tighnari",
@@ -372,8 +372,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param2",
@@ -383,8 +382,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param3",
@@ -397,8 +395,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param4",
@@ -408,8 +405,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param5",
@@ -420,8 +416,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param6",
@@ -433,8 +428,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param7",
@@ -446,8 +440,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param8",
@@ -459,8 +452,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param9",
@@ -471,8 +463,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param10",
@@ -483,8 +474,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.normal.param11",
@@ -495,8 +485,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -507,6 +496,7 @@
       "flavorText": "「种子若在土壤之外枯萎死去，死去时仍是一粒。若它归壤于故土，就将结出千万粒来。」",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -620,11 +610,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param4",
       "buffs": [
         {
           "id": "tighnari.skill.vijnana-suffusion-aim",
@@ -661,6 +649,10 @@
       "flavorText": "「别想这么轻易摆脱，藤蔓之后再生藤蔓，如果不能彻底清理干净，后果可是很麻烦的。」",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "缠藤箭伤害",
@@ -774,8 +766,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tighnari.burst.param2",
@@ -785,14 +776,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1016,8 +1002,8 @@
       "hits": [
         {
           "id": "tighnari.c6.clusterbloom-arrow",
-          "skill": "tighnari.normal",
           "name": "六命额外藏蕴花矢",
+          "skill": "tighnari.normal",
           "element": "dendro",
           "category": "charged",
           "base": [
@@ -1028,8 +1014,7 @@
           ],
           "when": [
             "tighnari.c6ClusterbloomReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1053,33 +1038,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "tighnari.wreathArrowFired": {
       "scope": "owner",

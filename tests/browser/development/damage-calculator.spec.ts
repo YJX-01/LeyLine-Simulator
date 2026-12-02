@@ -481,7 +481,7 @@ test('calculator shares the team and character pickers and retains a four-member
     useSavedTeamsStore().save(name,project);
     return name;
   }, { raw: JSON.parse(readFileSync(vesnaRecording,'utf8')), members });
-  const storage = () => page.evaluate(() => ['leyline-account-0.4.0','leyline-saved-teams-0.4.0','leyline-axis-recovery-0.4.0'].map(key => localStorage.getItem(key)));
+  const storage = () => page.evaluate(() => ['leyline-account-0.5.0','leyline-saved-teams-0.5.0','leyline-axis-recovery-0.5.0'].map(key => localStorage.getItem(key)));
   const before = await storage();
   const sizes = (card: Locator) => card.locator('.team-row-members > .game-icon').evaluateAll(nodes =>
     nodes.map(node => [node.getBoundingClientRect().width, node.getBoundingClientRect().height]));
@@ -1142,7 +1142,7 @@ test('missing-build derivative of the original account stays selectable and carr
   expect(copied.artifacts.map(item => item.id)).toEqual(Object.values(before.equipment));
   expect(copied.artifacts).toHaveLength(5);
   expect(copied.weapon?.id).toBe('dullblade');
-  const storedAccount = await page.evaluate(() => localStorage.getItem('leyline-account-0.4.0')!);
+  const storedAccount = await page.evaluate(() => localStorage.getItem('leyline-account-0.5.0')!);
   const linked = (await readDocument<LocalAccount>(page, 'account', storedAccount)).characters[0];
   expect(linked.id).toBe(before.characterId);
   expect(linked.equipment).toEqual(before.equipment);
@@ -1154,11 +1154,10 @@ test('old saved content changes only after review and explicit adoption in the c
     ...await catalogSnapshotFields('kaeya', 'dullblade'),
     sets: [], artifacts: [], level: 90, ascension: 6, constellation: 3, talents: { normal: 9, skill: 9, burst: 9 }, weaponLevel: 70, weaponAscension: 4, refinement: 1,
   };
-  // An earlier proof scope carried in a current-format derivative.
-  const profile = build.character.metadata.talents.find(skill => skill.id === 'kaeya.skill')!.hits[0].support;
-  build.character.metadata.support[profile].maxConstellation = 0;
-  for (const proof of build.character.calculation.bundle.coverage) {
-    if (proof.scope.kind === 'hit' && proof.scope.skillId === 'kaeya.skill') proof.scope.maxConstellation = 0;
+  // Earlier multiplier values carried in a current-format derivative.
+  for (const group of [build.character.talents, build.character.metadata.talents]) {
+    const param = group.find(skill => skill.id === 'kaeya.skill')?.parameters.find(item => item.id === 'param1');
+    if (param) param.values = param.values.map(value => value * 0.5);
   }
   await page.goto('/');
   const content = await page.evaluate(async build => {
@@ -1175,13 +1174,14 @@ test('old saved content changes only after review and explicit adoption in the c
   await calculator.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({ name: '内容快照.json', mimeType: 'application/json', buffer: Buffer.from(content) });
   const expected = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 3.824 * 0.45;
   await expect(calculator.getByText(/模型估算|计算条件与支持范围/)).toHaveCount(0);
-  await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 1.5, 5);
+  await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 0.5 * 1.5, 5);
   await calculator.getByText('角色定义', { exact: true }).click();
   await calculator.getByRole('button', { name: '检查当前内容', exact: true }).click();
   const review = page.getByRole('dialog', { name: '更新计算副本内容', exact: true });
   await expect(review).toContainText('角色定义');
   await review.getByRole('button', { name: '关闭更新计算副本内容', exact: true }).click();
   await expect(calculator.getByText(/模型估算|计算条件与支持范围/)).toHaveCount(0);
+  await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 0.5 * 1.5, 5);
   await calculator.getByRole('button', { name: '检查当前内容', exact: true }).click();
   await review.getByRole('button', { name: '采用当前内容并重算', exact: true }).click();
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 1.5, 5);
@@ -1245,7 +1245,6 @@ for (const entry of [
   const content = readFileSync((await (await downloadPromise).path())!, 'utf8');
   const saved = await readDocument<DamageCalculatorDocument>(page, 'damage-calculator', content);
   expect(saved.project.timeline).toHaveLength(1);
-  expect(saved.project.candidate.actors[0].build!.character.calculation.bundle.coverage.some(proof => proof.scope.kind === 'context' && proof.resolution === 'unavailable')).toBe(true);
   await calculator.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({ name: `${entry.name}单次计算.json`, mimeType: 'application/json', buffer: Buffer.from(content) });
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo((entry.expected + entry.delta) * 1.5, 5);
   if (entry.id === 'barbara') {

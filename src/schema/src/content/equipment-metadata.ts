@@ -4,12 +4,10 @@ import { APP_VERSION } from '../version.mjs';
 import { idSchema } from '../common/values';
 import { definitionRefSchema } from '../calculation/values';
 import { calculationEventSelectorSchema } from '../calculation/event';
-import { calculationCoverageRecordSchema } from '../calculation/coverage';
 import { artifactSetFieldsSchema, weaponFieldsSchema } from './entity-fields';
 import { calculatorDisplaySchema, validateCalculatorDisplay } from './calculator-display';
 import { buffsSchema, buffExpressionSchema, characterMetadataSchema, namedHitBaseSchema, validateMetadataFields } from './character-metadata';
 
-const coverage = z.object(calculationCoverageRecordSchema.shape).pick({ resolution: true, evidence: true, reason: true, mechanisms: true });
 const hits = z.array(z.object({ id: idSchema, name: idSchema, element: equipmentHitSchema.shape.element,
   category: equipmentHitSchema.shape.category, critical: equipmentHitSchema.shape.critical, reactions: equipmentHitSchema.shape.reactions, accumulate: equipmentHitSchema.shape.accumulate, confirmedProc: equipmentHitSchema.shape.confirmedProc,
   base: namedHitBaseSchema, family: z.enum(['ordinary', 'resistance-only']), when: z.array(z.union([idSchema, buffExpressionSchema])).optional() }).strict()).optional();
@@ -26,7 +24,7 @@ export const weaponMetadataSchema = weaponFieldsSchema.extend({
   sharedEventStacks: z.array(z.object({ countFact: idSchema, fullFact: idSchema.optional(), initialStacks: z.literal(0).optional(), selector: calculationEventSelectorSchema,
     sourceOwnerFact: idSchema.optional(), durationMs: z.number().int().positive().max(3600000), cooldownMs: z.number().int().nonnegative().max(3600000),
     maxStacks: z.number().int().min(1).max(10), refresh: z.literal('unverified').optional(), fullTriggerFact: idSchema.optional() }).strict()).max(10).optional(),
-  ...fields, kind: z.literal('weapon-definition'), hits, support: coverage }).strict()
+  ...fields, kind: z.literal('weapon-definition'), hits }).strict()
   .superRefine(validateMetadataFields).superRefine((weapon, ctx) => {
     for (const [index, rule] of (weapon.sharedEventStacks ?? []).entries()) {
       const count = weapon.facts?.[rule.countFact], full = rule.fullFact ? weapon.facts?.[rule.fullFact] : undefined;
@@ -57,7 +55,7 @@ export const weaponMetadataSchema = weaponFieldsSchema.extend({
     }
   });
 export const artifactSetMetadataSchema = artifactSetFieldsSchema.extend({ ...fields, kind: z.literal('artifact-set-definition'),
-  rarity: z.number().int().min(1).max(5), effects: z.array(z.object({ pieces: z.number().int().min(1).max(5), buffs: buffsSchema, hits, support: coverage }).strict()).max(5),
+  rarity: z.number().int().min(1).max(5), effects: z.array(z.object({ pieces: z.number().int().min(1).max(5), buffs: buffsSchema, hits }).strict()).max(5),
 }).strict().superRefine(validateMetadataFields).superRefine((set, ctx) => {
   for (const [index, rule] of (set.categoryStacks ?? []).entries()) {
     const fact = set.facts?.[rule.fact];

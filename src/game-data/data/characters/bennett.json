@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "bennett",
@@ -368,8 +368,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.normal.param2",
@@ -379,8 +378,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.normal.param3",
@@ -390,8 +388,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.normal.param4",
@@ -401,8 +398,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.normal.param5",
@@ -412,8 +408,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.normal.param6",
@@ -424,8 +419,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.normal.param7",
@@ -436,8 +430,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.normal.param9",
@@ -448,8 +441,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.normal.param10",
@@ -460,8 +452,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.normal.param11",
@@ -472,8 +463,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -706,8 +696,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.skill.param2",
@@ -717,8 +706,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.skill.param3",
@@ -728,8 +716,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.skill.param4",
@@ -739,8 +726,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.skill.param5",
@@ -750,8 +736,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "bennett.skill.param6",
@@ -761,8 +746,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -773,6 +757,10 @@
       "flavorText": "班尼冒险团每一次探险之旅都充满意外风险。尽管唯一的成员班尼特更倾向于说这是「精彩、刺激又美妙的旅程」。",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "技能伤害",
@@ -957,8 +945,42 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
+        }
+      ],
+      "heals": [
+        {
+          "id": "bennett.burst.heal.param2",
+          "detail": 1,
+          "stat": "hp",
+          "rate": "param2",
+          "flat": "param3",
+          "recipient": "on-field",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "bennett.inField"
+              },
+              "term1": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "hp.above70",
+                    "inputs": {
+                      "ratio": {
+                        "fact": "hpRatio",
+                        "of": "recipient"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          }
         }
       ],
       "buffs": [
@@ -1051,45 +1073,6 @@
               }
             }
           ]
-        }
-      ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6",
-      "heals": [
-        {
-          "id": "bennett.burst.heal.param2",
-          "detail": 1,
-          "stat": "hp",
-          "rate": "param2",
-          "flat": "param3",
-          "recipient": "on-field",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "bennett.inField"
-              },
-              "term1": {
-                "call": "condition.not",
-                "inputs": {
-                  "term0": {
-                    "call": "hp.above70",
-                    "inputs": {
-                      "ratio": {
-                        "fact": "hpRatio",
-                        "of": "recipient"
-                      }
-                    },
-                    "output": "active"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          }
         }
       ]
     }
@@ -1242,8 +1225,8 @@
       "hits": [
         {
           "id": "bennett.c4.passionate-followup",
-          "skill": "bennett.skill",
           "name": "热情不灭·一段蓄力追击",
+          "skill": "bennett.skill",
           "element": "pyro",
           "category": "skill",
           "base": {
@@ -1267,8 +1250,7 @@
           },
           "when": [
             "bennett.c4FollowupReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1341,33 +1323,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "bennett.inField": {
       "scope": "recipient",

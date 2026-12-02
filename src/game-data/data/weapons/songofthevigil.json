@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "songofthevigil",
   "name": "戍望谣歌",
   "weaponType": "WEAPON_POLE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 24,
   "stat": "elementalMastery",
@@ -221,45 +225,15 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "songofthevigil.stellar-attack"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
+  "facts": {
+    "songofthevigil.directEnergyTriggered": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
       },
-      {
-        "id": "confirmed-direct-energy",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "songofthevigil.directEnergy"
-          }
-        ],
-        "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"
-      },
-      {
-        "id": "direct-energy-timeline",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。"
-      }
-    ]
+      "label": "本次装备者触发元素反应，且回能已就绪（9秒，后台可触发）"
+    }
   },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "songofthevigil.stellar-attack",
@@ -320,14 +294,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "songofthevigil.directEnergyTriggered": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次装备者触发元素反应，且回能已就绪（9秒，后台可触发）"
-    }
-  }
+  ]
 }

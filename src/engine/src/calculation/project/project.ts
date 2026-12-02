@@ -245,10 +245,6 @@ export function readRuntimePanel(runtime: Runtime, actorId: string, record: Reco
   panel.issues = read.diagnostics.map(diagnostic => ({ code: diagnostic.code === 'missing-fact' ? 'unknown' : 'invalid-input', message: diagnostic.message,
     affects: diagnostic.affectedOutputIds.filter(key => statKeys.includes(key as StatKey)).map(stat => ({ stat: stat as StatKey })) }));
   panel.status = read.execution; panel.diagnostics = panel.issues.map(issue => issue.message);
-  if (!frame.hit && panel.status === 'complete' && build.character.calculation.contextCoverageRefs.some(reference => {
-    const proof = data.coverage.get(definitionKey(reference));
-    return proof?.resolution !== 'complete' || proof.scope.kind === 'context' && proof.scope.maxConstellation < build.constellation;
-  })) panel.status = 'partial';
   const actor = runtime.context.actors.find(actor => actor.id === actorId)!;
   const white = (key: string) => { const value = actor.inputs[key]?.value; return value?.kind === 'quantity' ? value.value : NaN; };
   panel.baseStats = { hp: white('whiteHp'), attack: white('whiteAttack'), defense: white('whiteDefense') };

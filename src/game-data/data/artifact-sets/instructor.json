@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "instructor",
   "name": "教官",
+  "rarity": 4,
+  "rarities": [
+    3,
+    4
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,6 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    3,
-    4
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 4,
   "effects": [
     {
       "pieces": 2,
@@ -32,46 +32,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "instructor.static-elementalMastery"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "装备者在场期间对敌人触发反应，在触发后向全队授予120点精通，持续8秒。新触发刷新有效期。",
-        "mechanisms": [
-          {
-            "id": "instructor.reaction-mastery",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "instructor.reaction-mastery"
-              }
-            ],
-            "reason": "装备者在场期间对敌人触发反应，在触发后向全队授予120点精通，持续8秒。新触发刷新有效期。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "instructor.reaction-mastery",

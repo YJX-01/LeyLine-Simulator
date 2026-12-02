@@ -1,6 +1,15 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "travelingdoctor",
   "name": "游医",
+  "rarity": 3,
+  "rarities": [
+    1,
+    2,
+    3
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,15 +17,15 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    1,
-    2,
-    3
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 3,
+  "facts": {
+    "travelingdoctor.burstHealing": {
+      "label": "持有者本次施放元素爆发",
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      }
+    }
+  },
   "effects": [
     {
       "pieces": 2,
@@ -30,52 +39,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "travelingdoctor.static-healingBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "unavailable",
-        "evidence": "adopted",
-        "reason": "四件套在持有者施放元素爆发时，按其生命值上限的20%和治疗相关加成计算一次回复。由爆发记录自动产生治疗及其实际到账量待接入。",
-        "mechanisms": [
-          {
-            "id": "confirmed-burst-healing",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "travelingdoctor.burst-healing"
-              }
-            ],
-            "reason": "四件套在持有者施放元素爆发时，按其生命值上限的20%和治疗相关加成计算一次回复。"
-          },
-          {
-            "id": "automatic-healing-trigger",
-            "resolution": "unavailable",
-            "ruleIds": [],
-            "reason": "由爆发记录自动产生治疗及其实际到账量待接入。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "travelingdoctor.burst-healing",
@@ -106,14 +73,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "travelingdoctor.burstHealing": {
-      "label": "持有者本次施放元素爆发",
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      }
-    }
-  }
+  ]
 }

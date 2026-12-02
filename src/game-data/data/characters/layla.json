@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "layla",
@@ -318,8 +318,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "layla.normal.param2",
@@ -329,8 +328,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "layla.normal.param3",
@@ -340,8 +338,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "layla.normal.param4",
@@ -352,8 +349,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "layla.normal.param5",
@@ -364,8 +360,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "layla.normal.param7",
@@ -376,8 +371,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "layla.normal.param8",
@@ -388,8 +382,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "layla.normal.param9",
@@ -400,8 +393,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -412,6 +404,7 @@
       "flavorText": "「我与她像两位未曾谋面的神匠，同坐在一个椅垫上，同描绣一朵梦之花。」",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "技能伤害",
@@ -571,8 +564,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "layla.skill.param2",
@@ -582,11 +574,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param6",
       "buffs": [
         {
           "id": "layla.shield-absorption",
@@ -745,6 +735,10 @@
       "flavorText": "「睡吧，睡吧，我知道那诸多星轨在你梦中，诸多命运在你朦胧的睡眼前展露。」",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "星光弹伤害",
@@ -858,14 +852,9 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1241,33 +1230,44 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "layla.dawnStarRecipient": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "飞星开始发射后三秒内且启明未消耗"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "layla.curtainOfSlumberActive": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "当前受益角色受安眠帷幕主护盾庇护"
+    },
+    "layla.directEnergy.c2": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "垂裳端凝之夜的一枚飞星首次命中敌人"
+    },
+    "layla.deepSleepStacks": {
+      "scope": "recipient",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前主护盾有效的深眠层数"
+    },
+    "layla.curtainOfSlumberCoopShield": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "队友因寐领围垣获得的联机护盾仍有效"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "layla.shooting-star-hp",
@@ -1347,43 +1347,5 @@
         "revision": "1"
       }
     }
-  ],
-  "facts": {
-    "layla.dawnStarRecipient": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "飞星开始发射后三秒内且启明未消耗"
-    },
-    "layla.curtainOfSlumberActive": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "当前受益角色受安眠帷幕主护盾庇护"
-    },
-    "layla.directEnergy.c2": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "垂裳端凝之夜的一枚飞星首次命中敌人"
-    },
-    "layla.deepSleepStacks": {
-      "scope": "recipient",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前主护盾有效的深眠层数"
-    },
-    "layla.curtainOfSlumberCoopShield": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队友因寐领围垣获得的联机护盾仍有效"
-    }
-  }
+  ]
 }

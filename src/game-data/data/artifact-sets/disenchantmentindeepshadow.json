@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "disenchantmentindeepshadow",
   "name": "影中沉凝的幻灭",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,15 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
+  "facts": {
+    "disenchantmentindeepshadow.conductAffected": {
+      "scope": "target",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "目标受超导或星超导反应影响"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
@@ -29,54 +38,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "disenchantmentindeepshadow.static-attackPercent"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "disenchantmentindeepshadow.superconduct"
-              },
-              {
-                "namespace": "builtin",
-                "id": "disenchantmentindeepshadow.stellar-conduct"
-              },
-              {
-                "namespace": "builtin",
-                "id": "disenchantmentindeepshadow.conditioned-crit"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "disenchantmentindeepshadow.superconduct",
@@ -123,14 +88,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "disenchantmentindeepshadow.conductAffected": {
-      "scope": "target",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "目标受超导或星超导反应影响"
-    }
-  }
+  ]
 }

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "swordofnarzissenkreuz",
   "name": "水仙十字之剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.09,
   "stat": "attackPercent",
@@ -221,23 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "芒性与荒性冲击均为独立物理伤害，按装备者攻击力、合法精炼和当次触发计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [],
-        "reason": "芒性与荒性冲击均为独立物理伤害，按装备者攻击力、合法精炼和当次触发计算。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "swordofnarzissenkreuz.wielderWithoutArkhe": {
       "scope": "query",

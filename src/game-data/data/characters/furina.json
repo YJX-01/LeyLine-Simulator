@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "furina",
@@ -394,7 +394,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -431,7 +430,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -468,7 +466,6 @@
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -505,7 +502,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -543,7 +539,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -581,7 +576,6 @@
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -619,7 +613,6 @@
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -657,7 +650,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -689,14 +681,13 @@
           "id": "furina.normal.arkhe",
           "name": "灵息之刺/流涌之刃伤害",
           "element": "hydro",
+          "origin": "triggered",
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "origin": "triggered",
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -707,6 +698,7 @@
       "flavorText": "芙宁娜的孤心沙龙总有固定成员到访。其他时候都是谢贝蕾妲小姐、海薇玛夫人和乌瑟勋爵，而忧郁的星期三出现的则是歌者。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param11",
       "details": [
         {
           "label": "荒性泡沫伤害",
@@ -982,6 +974,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "furina.salonAllies",
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          },
+          "min": 0,
+          "max": 4,
+          "integer": true
+        }
+      ],
       "hits": [
         {
           "id": "furina.skill.param1",
@@ -991,8 +995,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "furina.skill.param3",
@@ -1002,8 +1005,7 @@
               "stat": "hp",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "furina.skill.param4",
@@ -1013,8 +1015,7 @@
               "stat": "hp",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "furina.skill.param5",
@@ -1024,11 +1025,9 @@
               "stat": "hp",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param11",
       "heals": [
         {
           "id": "furina.skill.heal.param9",
@@ -1102,18 +1101,6 @@
           }
         }
       ],
-      "inputs": [
-        {
-          "id": "furina.salonAllies",
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          },
-          "min": 0,
-          "max": 4,
-          "integer": true
-        }
-      ],
       "buffs": [
         {
           "id": "furina.salon-allies",
@@ -1147,6 +1134,10 @@
       "flavorText": "「喝彩吧！赞美吧！刮目相看吧！举起酒杯吧！每个没有欢宴的夜晚都是对痛苦、清醒白日的浪费…呃，那，没成年的就换成葡萄汁！」",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param8"
+      },
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "技能伤害",
@@ -1356,8 +1347,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1440,11 +1430,7 @@
             "overflowFact": "furina.excessFanfare"
           }
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param8"
-      },
-      "cooldownParameter": "param7"
+      ]
     }
   ],
   "passives": [
@@ -1578,16 +1564,15 @@
         {
           "id": "furina.normal.c6-param1",
           "name": "一段伤害（万众瞩目）",
+          "skill": "furina.normal",
           "element": "hydro",
           "category": "normal",
-          "skill": "furina.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "furina.c6Center"
           ]
@@ -1595,16 +1580,15 @@
         {
           "id": "furina.normal.c6-param2",
           "name": "二段伤害（万众瞩目）",
+          "skill": "furina.normal",
           "element": "hydro",
           "category": "normal",
-          "skill": "furina.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "furina.c6Center"
           ]
@@ -1612,16 +1596,15 @@
         {
           "id": "furina.normal.c6-param3",
           "name": "三段伤害（万众瞩目）",
+          "skill": "furina.normal",
           "element": "hydro",
           "category": "normal",
-          "skill": "furina.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "furina.c6Center"
           ]
@@ -1629,16 +1612,15 @@
         {
           "id": "furina.normal.c6-param4",
           "name": "四段伤害（万众瞩目）",
+          "skill": "furina.normal",
           "element": "hydro",
           "category": "normal",
-          "skill": "furina.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "furina.c6Center"
           ]
@@ -1646,16 +1628,15 @@
         {
           "id": "furina.normal.c6-param5",
           "name": "重击伤害（万众瞩目）",
+          "skill": "furina.normal",
           "element": "hydro",
           "category": "charged",
-          "skill": "furina.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "furina.c6Center"
           ]
@@ -1663,16 +1644,15 @@
         {
           "id": "furina.normal.c6-param7",
           "name": "下坠期间伤害（万众瞩目）",
+          "skill": "furina.normal",
           "element": "hydro",
           "category": "plunge",
-          "skill": "furina.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "furina.c6Center"
           ]
@@ -1680,16 +1660,15 @@
         {
           "id": "furina.normal.c6-param8",
           "name": "低空坠地冲击伤害（万众瞩目）",
+          "skill": "furina.normal",
           "element": "hydro",
           "category": "plunge",
-          "skill": "furina.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param8"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "furina.c6Center"
           ]
@@ -1697,16 +1676,15 @@
         {
           "id": "furina.normal.c6-param9",
           "name": "高空坠地冲击伤害（万众瞩目）",
+          "skill": "furina.normal",
           "element": "hydro",
           "category": "plunge",
-          "skill": "furina.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "furina.c6Center"
           ]
@@ -1790,54 +1768,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "初始沙龙状态、气氛之外的治疗间隔和溢出治疗、四命回能、六命芒荒效果的治疗与生命消耗及六次触发后结束需观察事件。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "furina.fanfarePoints": {
       "scope": "owner",

@@ -6,11 +6,10 @@ import { formulaDefinitionSchema } from './template';
 import { aggregateDefinitionSchema } from './aggregate';
 import { attributeDefinitionSchema, effectDefinitionSchema } from './effect';
 import { calculationSourceSchema } from './source';
-import { calculationCoverageRecordSchema } from './coverage';
 import { stateMachineDefinitionSchema } from './state-machine';
 export { calculationSourceSchema, type SourceRecord } from './source';
 
-export const calculationRuntimeFeatures = ['fixed-templates-v1', 'formula-call-v1', 'table-lookup-v1', 'modifier-port-v1', 'aggregate-v1', 'bound-aggregate-v1', 'event-state-v1', 'probability-enumeration-v1', 'combat-binding-v1', 'effect-v1', 'coverage-v1'] as const;
+export const calculationRuntimeFeatures = ['fixed-templates-v1', 'formula-call-v1', 'table-lookup-v1', 'modifier-port-v1', 'aggregate-v1', 'bound-aggregate-v1', 'event-state-v1', 'probability-enumeration-v1', 'combat-binding-v1', 'effect-v1'] as const;
 
 export const calculationTableSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('integer'), identity: definitionRefSchema, start: z.number().int().nonnegative().safe(),
@@ -38,7 +37,7 @@ export const calculationBundleSchema = z.object({
   formulas: z.array(formulaDefinitionSchema).max(20000),
   attributes: z.array(attributeDefinitionSchema).max(10000), effects: z.array(effectDefinitionSchema).max(10000),
   damageFamilies: z.array(idSchema).max(1000).refine(families => new Set(families).size === families.length, '伤害族标识重复。').optional(),
-  stateMachines: z.array(stateMachineDefinitionSchema).max(1000), aggregates: z.array(aggregateDefinitionSchema).max(1000), coverage: z.array(calculationCoverageRecordSchema).max(10000),
+  stateMachines: z.array(stateMachineDefinitionSchema).max(1000), aggregates: z.array(aggregateDefinitionSchema).max(1000),
 }).strict();
 
 export type TableDefinition = z.infer<typeof calculationTableSchema>;

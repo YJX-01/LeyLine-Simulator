@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "darkironsword",
   "name": "暗铁剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 3,
+  "maxRefinement": 5,
   "baseAttack": 38.7413,
   "baseStat": 30.6,
   "stat": "elementalMastery",
@@ -221,28 +225,6 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "本地条款给出触发事件和加成，但未标明持有者处于后台时能否触发。场上或已明确记录后台触发结果时可求值。",
-    "mechanisms": [
-      {
-        "id": "darkironsword.after-trigger",
-        "resolution": "unavailable",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "darkironsword.after-trigger"
-          }
-        ],
-        "reason": "本地条款给出触发事件和加成，但未标明持有者处于后台时能否触发。场上或已明确记录后台触发结果时可求值。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "darkironsword.after-trigger",

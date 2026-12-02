@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "aether-pyro",
@@ -363,157 +363,147 @@
         {
           "id": "aether-pyro.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "aether-pyro.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "aether-pyro.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "aether-pyro.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "aether-pyro.normal.param5",
           "name": "五段伤害",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "aether-pyro.normal.param6",
           "name": "重击伤害（第1击）",
           "category": "charged",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "aether-pyro.normal.param7",
           "name": "重击伤害（第2击）",
           "category": "charged",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "aether-pyro.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "aether-pyro.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         },
         {
           "id": "aether-pyro.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "aether-pyro.nightsoulPyroInfusion",
+            "element": "pyro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aether-pyro.nightsoulPyroInfusion",
-            "element": "pyro"
-          }
+          ]
         }
       ]
     },
@@ -524,6 +514,7 @@
       "flavorText": "和派蒙一起观察过灼火流变的焰色。",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "焰烈之槛伤害",
@@ -662,8 +653,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aether-pyro.skill.param2",
@@ -673,8 +663,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aether-pyro.skill.param3",
@@ -684,11 +673,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param5"
+      ]
     },
     {
       "id": "aether-pyro.burst",
@@ -697,6 +684,10 @@
       "flavorText": "和派蒙一起研究过使火燃烧不熄的条件。",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -785,14 +776,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -983,33 +969,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "aether-pyro.thresholdActive": {
       "scope": "owner",

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "prizedisshinblade-01",
   "name": "「一心传」名刀",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 4,
+  "maxRefinement": 1,
   "baseAttack": 42.401,
   "baseStat": 0,
   "stat": "attackPercent",
@@ -221,28 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。祟灵按独立输出计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "prizedisshinblade-01.damage-penalty"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。祟灵按独立输出计算。"
-      }
-    ]
-  },
-  "maxRefinement": 1,
   "facts": {
     "prizedisshinblade-01.curseTriggered": {
       "scope": "query",

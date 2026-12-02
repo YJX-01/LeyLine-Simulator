@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "dodocotales",
   "name": "嘟嘟可故事集",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 41.0671,
   "baseStat": 0.12,
   "stat": "attackPercent",
@@ -221,38 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。",
-    "mechanisms": [
-      {
-        "id": "dodocotales.charged-bonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "dodocotales.charged-bonus"
-          }
-        ],
-        "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。"
-      },
-      {
-        "id": "dodocotales.charged-attack",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "dodocotales.charged-attack"
-          }
-        ],
-        "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "dodocotales.charged-bonus",
@@ -331,6 +303,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

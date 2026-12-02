@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "aino",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aino.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aino.normal.param3",
@@ -372,8 +370,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aino.normal.param4",
@@ -384,8 +381,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aino.normal.param5",
@@ -396,8 +392,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aino.normal.param8",
@@ -408,8 +403,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aino.normal.param9",
@@ -420,8 +414,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aino.normal.param10",
@@ -432,8 +425,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -443,6 +435,7 @@
       "description": "向前方投出<color=#FFD780FF>「妙思捕手」</color>，造成<color=#80C0FFFF>水元素伤害</color>，同时将自己牵引至前方，并在移动结束时对身边的敌人造成<color=#80C0FFFF>水元素范围伤害</color>。\n长按时将以不同的方式施放。\n\n<color=#FFD780FF>长按</color>\n进入瞄准状态，以调整投出「妙思捕手」的方向。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "一段伤害",
@@ -531,8 +524,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aino.skill.param2",
@@ -542,11 +534,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param3"
+      ]
     },
     {
       "id": "aino.burst",
@@ -554,6 +544,10 @@
       "description": "抛出特制的超级喷水机关<color=#FFD780FF>「冷静一下鸭」</color>，展开<color=#FFD780FF>对点水冷域</color>。\n持续期间，「冷静一下鸭」会间歇性对附近的敌人发射水弹，造成<color=#80C0FFFF>水元素伤害</color>。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "水弹伤害",
@@ -667,14 +661,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -794,8 +783,8 @@
       "hits": [
         {
           "id": "aino.c2.water-shot",
-          "skill": "aino.burst",
           "name": "齿轮差分·额外水弹",
+          "skill": "aino.burst",
           "element": "hydro",
           "category": "burst",
           "base": [
@@ -810,8 +799,7 @@
           ],
           "when": [
             "aino.coolingFieldAllyHit"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -958,47 +946,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
-  "formulas": [
-    {
-      "id": "aino.talent-flat",
-      "template": {
-        "id": "attribute-conversion",
-        "stat": "elementalMastery",
-        "target": "damage",
-        "attribute": "basis",
-        "rate": "rate",
-        "output": "bonus",
-        "revision": "1"
-      }
-    }
-  ],
   "facts": {
     "aino.coolingFieldAllyHit": {
       "scope": "query",
@@ -1014,5 +961,19 @@
       },
       "label": "妙思捕手命中敌人，本次可回复能量（间隔至少10秒）"
     }
-  }
+  },
+  "formulas": [
+    {
+      "id": "aino.talent-flat",
+      "template": {
+        "id": "attribute-conversion",
+        "stat": "elementalMastery",
+        "target": "damage",
+        "attribute": "basis",
+        "rate": "rate",
+        "output": "bonus",
+        "revision": "1"
+      }
+    }
+  ]
 }

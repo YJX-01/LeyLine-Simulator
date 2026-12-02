@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yunjin",
@@ -389,8 +389,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param2",
@@ -400,8 +399,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param3",
@@ -411,8 +409,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param4",
@@ -422,8 +419,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param5",
@@ -433,8 +429,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param6",
@@ -444,8 +439,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param7",
@@ -455,8 +449,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param8",
@@ -467,8 +460,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param10",
@@ -479,8 +471,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param11",
@@ -491,8 +482,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.normal.param12",
@@ -503,8 +493,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -515,6 +504,7 @@
       "flavorText": "台上一刹光华，台下十年辛苦。",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "点按伤害",
@@ -674,8 +664,7 @@
               "stat": "defense",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.skill.param4",
@@ -685,8 +674,7 @@
               "stat": "defense",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yunjin.skill.param5",
@@ -696,11 +684,9 @@
               "stat": "defense",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param6",
       "buffs": [
         {
           "id": "yunjin.shield-absorption",
@@ -749,6 +735,10 @@
       "flavorText": "「桴鼓声中，刀枪剑戟空翻影，女婵娟今扮作掌旗大将。」\n「红毹上琴笛铙钹齐鸣，且看她如何荡平妖魔。」",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -912,8 +902,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -974,11 +963,7 @@
             ]
           }
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1246,6 +1231,22 @@
       ]
     }
   ],
+  "facts": {
+    "yunjin.flagFormation": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "处于飞云旗阵且仍可获得普攻伤害提升"
+    },
+    "yunjin.openingFlourishGuard": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "云堇正在长按战技蓄力格挡"
+    }
+  },
   "formulas": [
     {
       "id": "yunjin.flying-cloud-base",
@@ -1300,55 +1301,6 @@
       }
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable",
-          "rules": [
-            "yunjin.flying-cloud-base.base"
-          ]
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "飞云旗阵实际作用于命中时，完整基数仍需核验固有天赋与命座等相关增益。明确未生效时无需读取此未核验增益。",
-      "mechanisms": [
-        {
-          "id": "flying-cloud-full-base",
-          "resolution": "unavailable",
-          "rules": [
-            "yunjin.flying-cloud-base.base"
-          ]
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
-  "facts": {
-    "yunjin.flagFormation": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "处于飞云旗阵且仍可获得普攻伤害提升"
-    },
-    "yunjin.openingFlourishGuard": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "云堇正在长按战技蓄力格挡"
-    }
-  },
   "calculator": {
     "buffs": {
       "yunjin.flying-cloud-base.base": {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lynette",
@@ -359,157 +359,147 @@
         {
           "id": "lynette.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "lynette.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "lynette.normal.param3",
           "name": "三段伤害（第1击）",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "lynette.normal.param4",
           "name": "三段伤害（第2击）",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "lynette.normal.param5",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "lynette.normal.param6",
           "name": "重击伤害（第1击）",
           "category": "charged",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "lynette.normal.param7",
           "name": "重击伤害（第2击）",
           "category": "charged",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "lynette.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "lynette.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "lynette.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "lynette.enigmaInfusion",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "lynette.enigmaInfusion",
-            "element": "anemo"
-          }
+          ]
         }
       ]
     },
@@ -520,6 +510,8 @@
       "flavorText": "「现在就将视线转回台上，继续观赏表演吧。当我再次出现，就会是在你意想不到的地方了。」",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param7",
+      "skillCharges": 1,
       "details": [
         {
           "label": "谜影突刺伤害",
@@ -729,8 +721,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lynette.skill.param3",
@@ -740,12 +731,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param7",
-      "skillCharges": 1,
       "heals": [
         {
           "id": "lynette.skill.heal.param4",
@@ -789,6 +777,10 @@
       "flavorText": "「就看向这个方向，看仔细。这是独属于我们的，奇迹时刻。」",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -952,8 +944,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lynette.burst.param2",
@@ -963,26 +954,20 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lynette.burst.param3",
           "name": "彩练术弹伤害",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5"
+      ]
     }
   ],
   "passives": [
@@ -1124,8 +1109,9 @@
       "hits": [
         {
           "id": "lynette.c2.second-vivid-shot",
-          "skill": "lynette.burst",
           "name": "二命·额外彩练术弹",
+          "skill": "lynette.burst",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
@@ -1134,9 +1120,7 @@
           ],
           "when": [
             "lynette.vividShotFired"
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
       ]
     },
@@ -1155,8 +1139,8 @@
       "rank": 4,
       "name": "灵犀默应的配合",
       "description": "<color=#FFD780FF>谜影障身法</color>的可使用次数增加1次。",
-      "talentBonuses": [],
-      "extraSkillCharge": 1
+      "extraSkillCharge": 1,
+      "talentBonuses": []
     },
     {
       "rank": 5,
@@ -1193,33 +1177,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "lynette.vividShotFired": {
       "scope": "query",

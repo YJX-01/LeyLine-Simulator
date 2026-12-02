@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yelan",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.normal.param3",
@@ -369,8 +367,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.normal.param4",
@@ -383,8 +380,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.normal.param5",
@@ -395,8 +391,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.normal.param6",
@@ -408,8 +403,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.normal.param7",
@@ -421,8 +415,7 @@
               "stat": "hp",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.normal.param8",
@@ -433,8 +426,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.normal.param9",
@@ -445,8 +437,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.normal.param10",
@@ -457,8 +448,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -491,6 +481,8 @@
       "flavorText": "直到她钩指扯线，恶党贼寇之辈、阴谋诡计之徒才会发现，自己已是在劫难逃。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param4",
+      "skillCharges": 1,
       "details": [
         {
           "label": "技能伤害",
@@ -600,12 +592,9 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param4",
-      "skillCharges": 1
+      ]
     },
     {
       "id": "yelan.burst",
@@ -614,6 +603,10 @@
       "flavorText": "「嗜赌可不行哦。作为大庄家，我拿比大小来比喻一下吧。你用一个骰子，怎么赢得过我的七个骰子呢？」",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -752,8 +745,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yelan.burst.param2",
@@ -766,14 +758,9 @@
               "stat": "hp",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -956,8 +943,8 @@
       "rank": 1,
       "name": "与谋者，以局入局",
       "description": "<color=#FFD780FF>萦络纵命索</color>的可使用次数增加1次。",
-      "talentBonuses": [],
-      "extraSkillCharge": 1
+      "extraSkillCharge": 1,
+      "talentBonuses": []
     },
     {
       "rank": 2,
@@ -967,8 +954,8 @@
       "hits": [
         {
           "id": "yelan.c2.exquisite-arrow",
-          "skill": "yelan.burst",
           "name": "玄掷玲珑·额外水箭",
+          "skill": "yelan.burst",
           "element": "hydro",
           "category": "burst",
           "base": [
@@ -979,8 +966,7 @@
           ],
           "when": [
             "yelan.exquisiteArrowReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1042,8 +1028,8 @@
       "hits": [
         {
           "id": "yelan.c6.mastermind-barb",
-          "skill": "yelan.normal",
           "name": "运筹帷幄·特殊破局矢",
+          "skill": "yelan.normal",
           "element": "hydro",
           "category": "charged",
           "base": [
@@ -1054,8 +1040,7 @@
           ],
           "when": [
             "yelan.mastermind"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1079,33 +1064,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "yelan.exquisiteArrowReady": {
       "scope": "query",

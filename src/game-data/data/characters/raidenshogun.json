@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "raidenshogun",
@@ -368,8 +368,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.normal.param2",
@@ -379,8 +378,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.normal.param3",
@@ -390,8 +388,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.normal.param4",
@@ -401,8 +398,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.normal.param5",
@@ -412,8 +408,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.normal.param6",
@@ -423,8 +418,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.normal.param7",
@@ -435,8 +429,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.normal.param9",
@@ -447,8 +440,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.normal.param10",
@@ -459,8 +451,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.normal.param11",
@@ -471,8 +462,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -483,6 +473,7 @@
       "flavorText": "「手眼」之意，本指大神通者，其所见即是其所作为。雷神可以部署凶星之手眼，使其加护眷属，代行雷罚。",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -621,8 +612,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.skill.param2",
@@ -632,11 +622,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "raidenshogun.eye",
@@ -678,6 +666,10 @@
       "flavorText": "此为雷神最近领悟的全新秘剑。摒弃了「无想」，转而去背负众人之「梦想」。「真说」一语乃「新说」之意，稻妻之事也已迈向新篇。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param20"
+      },
+      "cooldownParameter": "param19",
       "details": [
         {
           "label": "梦想一刀基础伤害",
@@ -742,18 +734,6 @@
         {
           "label": "元素能量",
           "template": "{param20:I}"
-        }
-      ],
-      "inputs": [
-        {
-          "id": "resolve",
-          "min": 0,
-          "max": 60,
-          "integer": false,
-          "type": {
-            "kind": "quantity",
-            "unit": "scalar"
-          }
         }
       ],
       "parameters": [
@@ -1178,6 +1158,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "resolve",
+          "min": 0,
+          "max": 60,
+          "integer": false,
+          "type": {
+            "kind": "quantity",
+            "unit": "scalar"
+          }
+        }
+      ],
       "hits": [
         {
           "id": "raidenshogun.burst.param1",
@@ -1194,8 +1186,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param5",
@@ -1212,8 +1203,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param6",
@@ -1230,8 +1220,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param7",
@@ -1248,8 +1237,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param8",
@@ -1266,8 +1254,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param9",
@@ -1284,8 +1271,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param10",
@@ -1302,8 +1288,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param11",
@@ -1320,8 +1305,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param12",
@@ -1338,8 +1322,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param14",
@@ -1356,8 +1339,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param15",
@@ -1374,8 +1356,7 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "raidenshogun.burst.param16",
@@ -1392,14 +1373,9 @@
               "countUnit": "scalar",
               "formula": "raidenshogun.resolve-damage-base"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param20"
-      },
-      "cooldownParameter": "param19"
+      ]
     }
   ],
   "passives": [
@@ -1591,6 +1567,44 @@
       ]
     }
   ],
+  "facts": {
+    "raidenshogun.musouEnded": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "梦想一心状态结束后十秒内"
+    },
+    "raidenshogun.c6.wishbearerCooldownUses": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "本轮梦想一心中已触发的冷却缩减次数"
+    },
+    "raidenshogun.c6.musouIsshinBurstHit": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "梦想一心状态下，雷电将军本次元素爆发伤害命中敌人"
+    },
+    "raidenshogun.c6.cooldownIntervalReady": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本轮首次触发，或距上次触发此冷却缩减至少1秒"
+    },
+    "raidenshogun.c6.nearbyCooldownTeammate": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "受益队员在雷电将军附近"
+    }
+  },
   "formulas": [
     {
       "id": "raidenshogun.resolve-damage-base",
@@ -1647,71 +1661,6 @@
       }
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
-  "facts": {
-    "raidenshogun.musouEnded": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "梦想一心状态结束后十秒内"
-    },
-    "raidenshogun.c6.wishbearerCooldownUses": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "本轮梦想一心中已触发的冷却缩减次数"
-    },
-    "raidenshogun.c6.musouIsshinBurstHit": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "梦想一心状态下，雷电将军本次元素爆发伤害命中敌人"
-    },
-    "raidenshogun.c6.cooldownIntervalReady": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本轮首次触发，或距上次触发此冷却缩减至少1秒"
-    },
-    "raidenshogun.c6.nearbyCooldownTeammate": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "受益队员在雷电将军附近"
-    }
-  },
   "calculator": {
     "hits": {
       "raidenshogun.skill.param2": {

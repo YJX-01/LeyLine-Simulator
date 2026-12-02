@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "escoffier",
@@ -318,8 +318,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "escoffier.normal.param2",
@@ -329,8 +328,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "escoffier.normal.param3",
@@ -340,8 +338,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "escoffier.normal.param4",
@@ -351,8 +348,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "escoffier.normal.param5",
@@ -363,8 +359,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "escoffier.normal.param7",
@@ -375,8 +370,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "escoffier.normal.param8",
@@ -387,8 +381,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "escoffier.normal.param9",
@@ -399,8 +392,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -598,8 +590,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "escoffier.skill.param2",
@@ -609,8 +600,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "escoffier.skill.param4",
@@ -620,8 +610,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -631,6 +620,10 @@
       "description": "展现极致的刀工，造成<color=#99FFFFFF>冰元素范围伤害</color>，并为队伍中附近的所有角色恢复生命值，回复量受益于爱可菲的攻击力。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -765,14 +758,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4",
       "heals": [
         {
           "id": "escoffier.burst.heal.param2",
@@ -1105,8 +1093,8 @@
       "hits": [
         {
           "id": "escoffier.c6.frosty-parfait",
-          "skill": "escoffier.skill",
           "name": "特级冻霜芭菲",
+          "skill": "escoffier.skill",
           "element": "cryo",
           "category": "skill",
           "base": [
@@ -1117,39 +1105,11 @@
           ],
           "when": [
             "escoffier.parfaitReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "escoffier.parfaitReady": {
       "scope": "query",

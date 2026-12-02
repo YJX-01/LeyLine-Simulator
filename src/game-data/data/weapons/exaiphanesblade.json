@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "exaiphanesblade",
   "name": "星锋剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.072,
   "stat": "critRate",
@@ -221,49 +225,6 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。历史共鸣进度由用户确认。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "exaiphanesblade.traveler-attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "exaiphanesblade.traveler-crit"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      },
-      {
-        "id": "confirmed-direct-energy",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "exaiphanesblade.directEnergy"
-          }
-        ],
-        "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"
-      },
-      {
-        "id": "direct-energy-timeline",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。历史共鸣进度由用户确认。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "exaiphanesblade.resonatedElements": {
       "scope": "owner",
@@ -288,6 +249,23 @@
       "label": "本次旅行者的攻击命中敌人，且回能已就绪（5秒，后台可触发）"
     }
   },
+  "formulas": [
+    {
+      "id": "exaiphanesblade.crit-per-element",
+      "template": {
+        "id": "linear-bonus",
+        "revision": "1",
+        "input": "elements",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.06,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 7,
+        "output": "value"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "exaiphanesblade.traveler-attack",
@@ -366,23 +344,6 @@
           10000005,
           10000007
         ]
-      }
-    }
-  ],
-  "formulas": [
-    {
-      "id": "exaiphanesblade.crit-per-element",
-      "template": {
-        "id": "linear-bonus",
-        "revision": "1",
-        "input": "elements",
-        "inputUnit": "count",
-        "outputUnit": "scalar",
-        "rate": 0.06,
-        "offset": 0,
-        "threshold": 0,
-        "maxInput": 7,
-        "output": "value"
       }
     }
   ]

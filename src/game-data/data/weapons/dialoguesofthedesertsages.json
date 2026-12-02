@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "dialoguesofthedesertsages",
   "name": "沙中伟贤的对答",
   "weaponType": "WEAPON_POLE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.09,
   "stat": "hpPercent",
@@ -220,22 +224,5 @@
     103.7,
     129.7,
     155.6
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "武器全部相关伤害机制尚未闭合。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "武器全部相关伤害机制尚未闭合。"
-      }
-    ]
-  },
-  "maxRefinement": 5
+  ]
 }

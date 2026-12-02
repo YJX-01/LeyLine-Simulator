@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "sangonomiyakokomi",
@@ -297,8 +297,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sangonomiyakokomi.normal.param2",
@@ -308,8 +307,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sangonomiyakokomi.normal.param3",
@@ -319,8 +317,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sangonomiyakokomi.normal.param4",
@@ -331,8 +328,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sangonomiyakokomi.normal.param6",
@@ -343,8 +339,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sangonomiyakokomi.normal.param7",
@@ -355,8 +350,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sangonomiyakokomi.normal.param8",
@@ -367,8 +361,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -379,6 +372,7 @@
       "flavorText": "为了保持完美的工作状态，心海需要及时补充自己的「能量」。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "治疗量",
@@ -513,11 +507,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
       "heals": [
         {
           "id": "sangonomiyakokomi.skill.heal.param1",
@@ -565,6 +557,15 @@
       "flavorText": "萦绕在周身的清光化为羽衣，辉映着珊瑚宫大人的堂堂之姿。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param8"
+      },
+      "cooldownParameter": "param7",
+      "castWindow": {
+        "fact": "sangonomiyakokomi.garment",
+        "durationParameter": "param6",
+        "cancelOnLeave": true
+      },
       "details": [
         {
           "label": "技能伤害",
@@ -799,19 +800,57 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param8"
-      },
-      "cooldownParameter": "param7",
-      "castWindow": {
-        "fact": "sangonomiyakokomi.garment",
-        "durationParameter": "param6",
-        "cancelOnLeave": true
-      },
+      "heals": [
+        {
+          "id": "sangonomiyakokomi.burst.heal.param2",
+          "detail": 4,
+          "stat": "hp",
+          "rate": "param2",
+          "flat": "param3",
+          "recipient": "party"
+        },
+        {
+          "id": "sangonomiyakokomi.burst.heal.ceremonial-garment-bonus",
+          "label": "仪来羽衣低生命治疗追加量",
+          "origin": {
+            "constellation": 1
+          },
+          "stat": "hp",
+          "rate": 0.006,
+          "recipient": "party",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "hp.at-most50",
+                    "inputs": {
+                      "ratio": {
+                        "fact": "hpRatio",
+                        "of": "recipient"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "fact": "sangonomiyakokomi.garment"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "sangonomiyakokomi.garmentHealingHit"
+              }
+            },
+            "output": "active"
+          }
+        }
+      ],
       "buffs": [
         {
           "id": "sangonomiyakokomi.garment-damage",
@@ -891,54 +930,6 @@
               }
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "sangonomiyakokomi.burst.heal.param2",
-          "detail": 4,
-          "stat": "hp",
-          "rate": "param2",
-          "flat": "param3",
-          "recipient": "party"
-        },
-        {
-          "id": "sangonomiyakokomi.burst.heal.ceremonial-garment-bonus",
-          "label": "仪来羽衣低生命治疗追加量",
-          "origin": {
-            "constellation": 1
-          },
-          "stat": "hp",
-          "rate": 0.006,
-          "recipient": "party",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "call": "hp.at-most50",
-                    "inputs": {
-                      "ratio": {
-                        "fact": "hpRatio",
-                        "of": "recipient"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "fact": "sangonomiyakokomi.garment"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "sangonomiyakokomi.garmentHealingHit"
-              }
-            },
-            "output": "active"
-          }
         }
       ]
     }
@@ -1049,16 +1040,15 @@
         {
           "id": "sangonomiyakokomi.normal.c1-fish",
           "name": "决水于溪·游鱼",
+          "skill": "sangonomiyakokomi.normal",
           "element": "hydro",
           "category": "other",
-          "skill": "sangonomiyakokomi.normal",
           "base": [
             {
               "stat": "hp",
               "ratio": 0.3
             }
           ],
-          "support": "conditional-branch",
           "when": [
             {
               "fact": "sangonomiyakokomi.garment"
@@ -1167,54 +1157,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "化海月刷新、二命低生命队友的额外治疗、四命命中回能与六命治疗后四秒窗口仍待事件跟踪。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "sangonomiyakokomi.garment": {
       "scope": "owner",

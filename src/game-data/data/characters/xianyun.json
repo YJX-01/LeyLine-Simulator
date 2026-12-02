@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "xianyun",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.normal.param4",
@@ -355,8 +352,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.normal.param5",
@@ -367,8 +363,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.normal.param7",
@@ -379,8 +374,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.normal.param8",
@@ -391,8 +385,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.normal.param9",
@@ -403,8 +396,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -415,6 +407,7 @@
       "flavorText": "不敢握留云借风真君的手，因为那是仙人掌。",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -545,56 +538,51 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.skill.param2",
           "name": "闲云冲击波伤害（施放1次步天梯）",
+          "category": "plunge",
           "selection": {
             "kind": "variant"
           },
-          "category": "plunge",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.skill.param3",
           "name": "闲云冲击波伤害（施放2次步天梯）",
+          "category": "plunge",
           "selection": {
             "kind": "variant"
           },
-          "category": "plunge",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.skill.param4",
           "name": "闲云冲击波伤害（施放3次步天梯）",
+          "category": "plunge",
           "selection": {
             "kind": "variant"
           },
-          "category": "plunge",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
       "heals": [
         {
           "id": "xianyun.skill.heal.cloudwave-1",
@@ -716,6 +704,10 @@
       "flavorText": "这是继机关烹饪神机、追风滑雪神机、杂务扫理神机、流木运物神机、花羽叶月神机之后的新发明，属于「星月造化」系列。该系列是用来送给欣赏的人类小辈的，所以并没有某位半仙的份。只可惜面对这件竹星时，某女徒弟面无表情地说了：「不要。」\n留云只好把竹星留在身边。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param11"
+      },
+      "cooldownParameter": "param10",
       "details": [
         {
           "label": "技能伤害",
@@ -988,8 +980,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xianyun.burst.param2",
@@ -999,14 +990,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param11"
-      },
-      "cooldownParameter": "param10",
       "heals": [
         {
           "id": "xianyun.burst.heal.param4",
@@ -1389,33 +1375,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "xianyun.stormPinionStacks": {
       "scope": "owner",

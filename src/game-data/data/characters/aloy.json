@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "aloy",
@@ -334,259 +334,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "aloy.normal.param1",
-          "name": "一段伤害（第1击）",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "support": "hit-unavailable",
-          "when": [
-            {
-              "call": "condition.not",
-              "inputs": {
-                "term0": {
-                  "fact": "aloy.rushingIce"
-                }
-              },
-              "output": "active"
-            }
-          ]
-        },
-        {
-          "id": "aloy.normal.param2",
-          "name": "一段伤害（第2击）",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param2"
-            }
-          ],
-          "support": "hit-unavailable",
-          "when": [
-            {
-              "call": "condition.not",
-              "inputs": {
-                "term0": {
-                  "fact": "aloy.rushingIce"
-                }
-              },
-              "output": "active"
-            }
-          ]
-        },
-        {
-          "id": "aloy.normal.param3",
-          "name": "二段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param3"
-            }
-          ],
-          "support": "hit-unavailable",
-          "when": [
-            {
-              "call": "condition.not",
-              "inputs": {
-                "term0": {
-                  "fact": "aloy.rushingIce"
-                }
-              },
-              "output": "active"
-            }
-          ]
-        },
-        {
-          "id": "aloy.normal.param4",
-          "name": "三段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param4"
-            }
-          ],
-          "support": "hit-unavailable",
-          "when": [
-            {
-              "call": "condition.not",
-              "inputs": {
-                "term0": {
-                  "fact": "aloy.rushingIce"
-                }
-              },
-              "output": "active"
-            }
-          ]
-        },
-        {
-          "id": "aloy.normal.param5",
-          "name": "四段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param5"
-            }
-          ],
-          "support": "hit-unavailable",
-          "when": [
-            {
-              "call": "condition.not",
-              "inputs": {
-                "term0": {
-                  "fact": "aloy.rushingIce"
-                }
-              },
-              "output": "active"
-            }
-          ]
-        },
-        {
-          "id": "aloy.normal.param6",
-          "name": "瞄准射击",
-          "category": "charged",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param6"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "aloy.normal.param7",
-          "name": "满蓄力瞄准射击",
-          "element": "cryo",
-          "category": "charged",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param7"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "aloy.normal.param8",
-          "name": "下坠期间伤害",
-          "category": "plunge",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param8"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "aloy.normal.param9",
-          "name": "低空坠地冲击伤害",
-          "category": "plunge",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param9"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "aloy.normal.param10",
-          "name": "高空坠地冲击伤害",
-          "category": "plunge",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param10"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "aloy.normal.ice-1",
-          "name": "一段伤害（第1击）（冰驰）",
-          "element": "cryo",
-          "category": "normal",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "support": "conditional-branch",
-          "when": [
-            "aloy.rushingIce"
-          ]
-        },
-        {
-          "id": "aloy.normal.ice-2",
-          "name": "一段伤害（第2击）（冰驰）",
-          "element": "cryo",
-          "category": "normal",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param2"
-            }
-          ],
-          "support": "conditional-branch",
-          "when": [
-            "aloy.rushingIce"
-          ]
-        },
-        {
-          "id": "aloy.normal.ice-3",
-          "name": "二段伤害（冰驰）",
-          "element": "cryo",
-          "category": "normal",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param3"
-            }
-          ],
-          "support": "conditional-branch",
-          "when": [
-            "aloy.rushingIce"
-          ]
-        },
-        {
-          "id": "aloy.normal.ice-4",
-          "name": "三段伤害（冰驰）",
-          "element": "cryo",
-          "category": "normal",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param4"
-            }
-          ],
-          "support": "conditional-branch",
-          "when": [
-            "aloy.rushingIce"
-          ]
-        },
-        {
-          "id": "aloy.normal.ice-5",
-          "name": "四段伤害（冰驰）",
-          "element": "cryo",
-          "category": "normal",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param5"
-            }
-          ],
-          "support": "conditional-branch",
-          "when": [
-            "aloy.rushingIce"
-          ]
-        }
-      ],
       "inputs": [
         {
           "id": "aloy.coilStacks",
@@ -608,6 +355,244 @@
           "max": 10,
           "integer": true
         }
+      ],
+      "hits": [
+        {
+          "id": "aloy.normal.param1",
+          "name": "一段伤害（第1击）",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ],
+          "when": [
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "fact": "aloy.rushingIce"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.param2",
+          "name": "一段伤害（第2击）",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ],
+          "when": [
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "fact": "aloy.rushingIce"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.param3",
+          "name": "二段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ],
+          "when": [
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "fact": "aloy.rushingIce"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.param4",
+          "name": "三段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param4"
+            }
+          ],
+          "when": [
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "fact": "aloy.rushingIce"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.param5",
+          "name": "四段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param5"
+            }
+          ],
+          "when": [
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "fact": "aloy.rushingIce"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.param6",
+          "name": "瞄准射击",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param6"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.param7",
+          "name": "满蓄力瞄准射击",
+          "element": "cryo",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param7"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.param8",
+          "name": "下坠期间伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param8"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.param9",
+          "name": "低空坠地冲击伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param9"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.param10",
+          "name": "高空坠地冲击伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param10"
+            }
+          ]
+        },
+        {
+          "id": "aloy.normal.ice-1",
+          "name": "一段伤害（第1击）（冰驰）",
+          "element": "cryo",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ],
+          "when": [
+            "aloy.rushingIce"
+          ]
+        },
+        {
+          "id": "aloy.normal.ice-2",
+          "name": "一段伤害（第2击）（冰驰）",
+          "element": "cryo",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ],
+          "when": [
+            "aloy.rushingIce"
+          ]
+        },
+        {
+          "id": "aloy.normal.ice-3",
+          "name": "二段伤害（冰驰）",
+          "element": "cryo",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ],
+          "when": [
+            "aloy.rushingIce"
+          ]
+        },
+        {
+          "id": "aloy.normal.ice-4",
+          "name": "三段伤害（冰驰）",
+          "element": "cryo",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param4"
+            }
+          ],
+          "when": [
+            "aloy.rushingIce"
+          ]
+        },
+        {
+          "id": "aloy.normal.ice-5",
+          "name": "四段伤害（冰驰）",
+          "element": "cryo",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param5"
+            }
+          ],
+          "when": [
+            "aloy.rushingIce"
+          ]
+        }
       ]
     },
     {
@@ -617,6 +602,7 @@
       "flavorText": "挥刀断崖那里的温度可要冷得多。",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param10",
       "details": [
         {
           "label": "冰尘弹伤害",
@@ -872,8 +858,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "aloy.skill.param2",
@@ -883,11 +868,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param10",
       "buffs": [
         {
           "id": "aloy.coil-1",
@@ -1057,6 +1040,10 @@
       "flavorText": "零之曙光的本质究竟是希望还是灭绝已经并不重要了。埃洛伊已经拯救了她自己的那个世界。这个世界的命运有它自己的勇者去操心。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -1145,14 +1132,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -1267,54 +1249,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "当次敌方攻击力降低由目标条件提供。命中后的线圈积累、四层转冰驰、脱战清除与冰驰每秒递增由显式条件提供。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "aloy.coilStacks": {
       "scope": "query",

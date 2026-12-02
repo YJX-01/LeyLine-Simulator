@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "vodyanitsa",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "vodyanitsa.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "vodyanitsa.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "vodyanitsa.normal.param4",
@@ -355,8 +352,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "vodyanitsa.normal.param5",
@@ -367,8 +363,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "vodyanitsa.normal.param7",
@@ -379,8 +374,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "vodyanitsa.normal.param8",
@@ -391,8 +385,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "vodyanitsa.normal.param9",
@@ -403,8 +396,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -673,8 +665,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "vodyanitsa.skill.param4",
@@ -684,8 +675,7 @@
               "stat": "hp",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "heals": [
@@ -758,6 +748,10 @@
       "description": "领唱引诱沉沦的水妖之歌，造成<color=#80C0FFFF>水元素范围伤害</color>。\n处于<color=#FFD780FF>{LINK#S11402}遥久之歌{/LINK}</color>状态下时，造成的伤害还会进一步提升。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -871,14 +865,9 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3",
       "buffs": [
         {
           "id": "vodyanitsa.long-song-damage",
@@ -1358,38 +1347,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "遥久之歌的自动间歇治疗、四命生命层数的自动授予与独立到期、低血量治疗倍率与治疗加成的叠加、领唱与重唱的资源变化、流荡风旋实体及动态区域、二命区域延长仍待核验。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "vodyanitsa.longSong": {
       "scope": "owner",
@@ -1535,5 +1492,81 @@
         "output": "value"
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "vodyanitsa.skill.param4",
+      "vodyanitsa.burst.param1",
+      "vodyanitsa.skill.param1"
+    ],
+    "hits": {
+      "vodyanitsa.skill.param1": {
+        "code": "e1",
+        "alias": "e水伤",
+        "note": "施放<b>元素战技</b>进入<b>遥久之歌</b>状态的水元素范围伤害（生命值倍率）"
+      },
+      "vodyanitsa.skill.param4": {
+        "code": "e2",
+        "alias": "唤春角笛协同",
+        "note": "<b>遥久之歌</b>期间唤春角笛间歇追击的水元素伤害（生命值倍率）"
+      },
+      "vodyanitsa.burst.param1": {
+        "code": "q1",
+        "alias": "q水伤",
+        "note": "施放<b>元素爆发</b>的水元素范围伤害（生命值倍率）"
+      }
+    },
+    "buffs": {
+      "vodyanitsa.horn-shred": {
+        "alias": "战技水冰减抗",
+        "note": "元素战技与唤春角笛命中后降低目标<b>水/冰</b>元素抗性"
+      },
+      "vodyanitsa.long-song-damage": {
+        "alias": "遥久之歌大招增伤",
+        "note": "处于<b>遥久之歌</b>状态下施放元素爆发时提高该技能伤害加成"
+      },
+      "vodyanitsa.wandering-vortex-shred": {
+        "alias": "流荡风旋减风抗",
+        "note": "创造或引爆<b>流荡风旋</b>时，附近敌人风元素抗性降低<b>35%</b>"
+      },
+      "vodyanitsa.a4.tearsong-ordinary": {
+        "alias": "泪歌直伤附伤",
+        "note": "消耗<b>领唱</b>时，超过40000的生命值每点提高直伤<b>14%</b>基础伤害，上限<b>3500</b>"
+      },
+      "vodyanitsa.a4.tearsong-stellar": {
+        "alias": "泪歌星扩散附伤",
+        "note": "消耗<b>重唱</b>时，超过40000的生命值每点提高星扩散<b>26%</b>基础伤害，上限<b>6500</b>"
+      },
+      "vodyanitsa.c1-song-attack": {
+        "alias": "一命生命转全队攻",
+        "note": "一命，遥久之歌治疗触发时全队获得相当于沃雅妮莎生命上限<b>0.8%</b>的攻击力"
+      },
+      "vodyanitsa.c2-duet-hydro-cryo": {
+        "alias": "二命水冰暴伤",
+        "note": "二命，唤春角笛命中后使水伤与冰伤暴击伤害提升<b>50%</b>（六命改全队）"
+      },
+      "vodyanitsa.c2-duet-vortex": {
+        "alias": "二命星扩散暴伤",
+        "note": "二命，场上存在或刚引爆<b>流荡风旋</b>时改为提升星扩散暴伤<b>60%</b>（六命改全队）"
+      },
+      "vodyanitsa.c4-health-stacks": {
+        "alias": "四命高血量加生命",
+        "note": "四命，治疗目标生命不低于40%时自身生命值上限提升<b>20%</b>，上限<b>3</b>层"
+      },
+      "vodyanitsa.c6-song-bonus": {
+        "alias": "六命星扩散擢升",
+        "note": "六命，遥久之歌期间全队<b>星扩散</b>伤害<b>擢升25%</b>，水伤与冰伤提升<b>60%</b>"
+      }
+    }
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "tartaglia",
@@ -447,8 +447,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param2",
@@ -458,8 +457,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param3",
@@ -469,8 +467,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param4",
@@ -480,8 +477,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param5",
@@ -491,8 +487,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param6",
@@ -502,8 +497,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param7",
@@ -514,8 +508,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param8",
@@ -527,8 +520,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param11",
@@ -539,8 +531,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param12",
@@ -551,8 +542,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param13",
@@ -563,12 +553,12 @@
               "stat": "attack",
               "parameter": "param13"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.normal.param9",
           "name": "断流·闪（单段）",
+          "element": "hydro",
           "selection": {
             "repetitions": 3
           },
@@ -578,8 +568,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "hydro",
           "when": [
             "tartaglia.riptideFlash"
           ]
@@ -587,14 +575,13 @@
         {
           "id": "tartaglia.normal.param10",
           "name": "断流·破",
+          "element": "hydro",
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "hydro",
           "when": [
             "tartaglia.riptideBurst"
           ]
@@ -1009,8 +996,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param2",
@@ -1021,8 +1007,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param3",
@@ -1033,8 +1018,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param4",
@@ -1045,8 +1029,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param5",
@@ -1057,8 +1040,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param6",
@@ -1069,8 +1051,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param7",
@@ -1081,8 +1062,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param8",
@@ -1093,8 +1073,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param9",
@@ -1105,8 +1084,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param10",
@@ -1117,8 +1095,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.skill.param11",
@@ -1128,8 +1105,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1140,6 +1116,10 @@
       "flavorText": "湍流的水，在他的雪国故土并不常见。或许能将流水握在手中，正是因为明白流水的珍贵吧。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害·近战",
@@ -1303,8 +1283,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.burst.param3",
@@ -1314,8 +1293,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.burst.param2",
@@ -1325,14 +1303,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "tartaglia.directEnergy.t2",
@@ -1445,13 +1418,13 @@
       "hits": [
         {
           "id": "tartaglia.c4.riptide-flash",
-          "skill": "tartaglia.normal",
           "name": "凝水盛放·断流闪（单段）",
+          "skill": "tartaglia.normal",
+          "element": "hydro",
+          "category": "normal",
           "selection": {
             "repetitions": 3
           },
-          "category": "normal",
-          "element": "hydro",
           "base": [
             {
               "stat": "attack",
@@ -1469,15 +1442,14 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "tartaglia.c4.riptide-slash",
-          "skill": "tartaglia.skill",
           "name": "凝水盛放·断流斩",
-          "category": "normal",
+          "skill": "tartaglia.skill",
           "element": "hydro",
+          "category": "normal",
           "base": [
             {
               "stat": "attack",
@@ -1487,8 +1459,7 @@
           "when": [
             "tartaglia.c4RiptideTick",
             "tartaglia.ragingTideMelee"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1547,33 +1518,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "tartaglia.riptideFlash": {
       "scope": "query",

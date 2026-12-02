@@ -25,7 +25,7 @@ export function compileCharacterActions(input: unknown, characterInput: unknown,
   for (const additions of [actions.calculation.bundle, ...dependencies?.success ? [dependencies.data] : []]) {
     bundle.requiredFeatures = [...new Set([...bundle.requiredFeatures, ...additions.requiredFeatures])];
     bundle.damageFamilies = [...new Set([...bundle.damageFamilies ?? [], ...additions.damageFamilies ?? []])];
-    for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'coverage', 'stateMachines'] as const) (bundle[key] as unknown[]).push(...additions[key]);
+    for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) (bundle[key] as unknown[]).push(...additions[key]);
   }
   const sourceIds = [...new Set([...actions.sources, ...actions.actions.flatMap(action => action.sources), ...actions.gaps.flatMap(gap => gap.sources)])];
   const closure = collectCalculationRoots(deduplicateCalculationBundle(bundle), { roots: [actions.calculation.stateMachine], sourceIds, families: [] });
@@ -33,7 +33,7 @@ export function compileCharacterActions(input: unknown, characterInput: unknown,
   bundle = structuredClone(character.calculation.bundle);
   bundle.requiredFeatures = [...new Set([...bundle.requiredFeatures, ...closure.bundle.requiredFeatures])];
   bundle.damageFamilies = [...new Set([...bundle.damageFamilies ?? [], ...closure.bundle.damageFamilies ?? []])];
-  for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'coverage', 'stateMachines'] as const) (bundle[key] as unknown[]).push(...closure.bundle[key]);
+  for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) (bundle[key] as unknown[]).push(...closure.bundle[key]);
   bundle = deduplicateCalculationBundle(bundle);
   const compiled = compileStructuredCharacter({ ...character, calculation: { ...character.calculation, bundle } });
   if (!compiled.ok) return { ok: false, diagnostics: [...diagnostics, ...compiled.diagnostics] };

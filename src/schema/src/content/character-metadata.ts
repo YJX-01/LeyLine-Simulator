@@ -8,13 +8,11 @@ import { constellationSchema, damageScalingStatSchema, passiveSchema, talentFiel
 import { effectDefinitionSchema, teamHealthCounterSchema } from '../calculation/effect';
 import { formulaDefinitionSchema } from '../calculation/template';
 import { calculationValueTypeSchema, definitionRefSchema } from '../calculation/values';
-import { calculationCoverageRecordSchema, coverageImpactSchema } from '../calculation/coverage';
 import { combatExpressionSchema as expression } from './combat-expression';
 import { metadataAcquisitionPath } from './metadata-fields.mjs';
 import { directLunarFamilies } from './reactions';
 import { characterCalculatorDisplaySchema, validateCalculatorDisplay } from './calculator-display';
 
-const ids = z.array(idSchema).max(1000);
 const scaling = z.object({ stat: damageScalingStatSchema, parameter: idSchema.optional(), skill: idSchema.optional(), ratio: finiteSchema.optional(),
   count: idSchema.optional(), countUnit: z.enum(['count','scalar']).optional(), formula: idSchema.optional() }).strict()
   .refine(term => (term.parameter !== undefined) !== (term.ratio !== undefined) && (!term.countUnit || !!term.count), '缩放项须指定一个倍率来源及有效计数。');
@@ -28,13 +26,8 @@ const hit = z.object({
   base: z.union([z.array(scaling).min(1).max(128), namedHitBaseSchema]),
   family: z.union([damageFamily, z.literal('unresolved')]).optional(),
   origin: z.enum(['talent', 'triggered']).optional(), when: z.array(z.union([idSchema, expression])).min(1).max(32).optional(),
-  support: idSchema, coverageId: idSchema.optional(),
 }).strict();
 const grantedHits = z.array(hit.extend({ skill: idSchema }).strict()).max(1000).optional();
-const support = z.object(calculationCoverageRecordSchema.shape).pick({ resolution: true, evidence: true, reason: true }).extend({
-  maxConstellation: z.number().int().min(0).max(6), mechanisms: z.array(z.object({ id: idSchema, resolution: z.enum(['implemented','irrelevant','unavailable']),
-    reason: z.string().min(1).optional(), rules: ids.optional(), impact: coverageImpactSchema.optional() }).strict()).min(1),
-});
 const modifier = z.object({ target: idSchema, value: expression, nonConvertible: z.literal(true).optional(), extraAttack: z.literal(true).optional(), condition: expression.optional(), ownerElements:effectDefinitionSchema.shape.activation.shape.elements, appliesTo: effectDefinitionSchema.shape.appliesTo.optional(),
   recipientElements: effectDefinitionSchema.shape.activation.shape.elements, recipientWeaponTypes: effectDefinitionSchema.shape.activation.shape.weaponTypes,
   recipient: z.enum(['owner', 'team', 'target']).optional(), constellation: z.number().int().min(1).max(6).optional() }).strict()
@@ -78,7 +71,7 @@ export const characterMetadataSchema = characterFieldsSchema.pick({ kind: true, 
   talents: z.array(talentFieldsSchema.extend({ hits: z.array(hit).max(1000), buffs })).max(30),
   passives: z.array(passiveSchema.extend({ buffs, hits: grantedHits })).max(30),
   constellations: z.array(constellationSchema.extend({ buffs, hits: grantedHits })).max(6),
-  support: z.record(idSchema, support), contextSupport: idSchema, contextCoverageId: idSchema.optional(), curves: z.record(idSchema, z.array(finiteSchema.nonnegative()).min(91).max(101)).optional(),
+  curves: z.record(idSchema, z.array(finiteSchema.nonnegative()).min(91).max(101)).optional(),
   facts: z.record(idSchema, z.object({ scope: z.enum(['owner','recipient','query','team','target','contributor','source-event']),
     type: calculationValueTypeSchema, label: idSchema.optional() }).strict()).optional(),
   formulas: z.array(z.object({ id: idSchema, template: formulaDefinitionSchema.shape.template }).strict()).optional(), buffs,

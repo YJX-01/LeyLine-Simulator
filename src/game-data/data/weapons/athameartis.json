@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "athameartis",
   "name": "黑蚀",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.072,
   "stat": "critRate",
@@ -221,44 +225,22 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "装备者爆发命中敌人后，白昼之刃持续3秒。装备者和当前场上其他角色按各自倍率获得攻击力，魔导·秘仪提供额外加成。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "athameartis.burst-crit"
-          },
-          {
-            "namespace": "builtin",
-            "id": "athameartis.daybreak-owner"
-          },
-          {
-            "namespace": "builtin",
-            "id": "athameartis.daybreak-team"
-          },
-          {
-            "namespace": "builtin",
-            "id": "athameartis.daybreak-owner-hexerei"
-          },
-          {
-            "namespace": "builtin",
-            "id": "athameartis.daybreak-team-hexerei"
-          }
-        ],
-        "reason": "装备者爆发命中敌人后，白昼之刃持续3秒。装备者和当前场上其他角色按各自倍率获得攻击力，魔导·秘仪提供额外加成。"
-      }
-    ]
+  "facts": {
+    "athameartis.daybreakWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "白昼之刃已生效（装备者爆发命中后3秒内）"
+    },
+    "athameartis.hexerei": {
+      "scope": "team",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "队伍已激活魔导·秘仪"
+    }
   },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "athameartis.burst-crit",
@@ -449,21 +431,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "athameartis.daybreakWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "白昼之刃已生效（装备者爆发命中后3秒内）"
-    },
-    "athameartis.hexerei": {
-      "scope": "team",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍已激活魔导·秘仪"
-    }
-  }
+  ]
 }

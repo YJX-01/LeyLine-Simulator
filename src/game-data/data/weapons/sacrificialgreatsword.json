@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "sacrificialgreatsword",
   "name": "祭礼大剑",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 0.066667,
   "stat": "energyRecharge",
@@ -221,23 +225,22 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "按精炼、造成伤害的目标数和持有者站场状态判定触发。重置当前正在恢复的一次战技冷却。",
-    "mechanisms": [
-      {
-        "id": "sacrificialgreatsword.composed",
-        "resolution": "implemented",
-        "ruleIds": [],
-        "reason": "按精炼、造成伤害的目标数和持有者站场状态判定触发。重置当前正在恢复的一次战技冷却。"
-      }
-    ]
+  "facts": {
+    "sacrificial.resetReady": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "祭礼效果的触发间隔已结束"
+    },
+    "sacrificial.resetTriggered": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次祭礼重置的概率判定已成功"
+    }
   },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "sacrificialgreatsword.composed",
@@ -335,21 +338,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "sacrificial.resetReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "祭礼效果的触发间隔已结束"
-    },
-    "sacrificial.resetTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次祭礼重置的概率判定已成功"
-    }
-  }
+  ]
 }

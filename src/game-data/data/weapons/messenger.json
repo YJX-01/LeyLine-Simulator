@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "messenger",
   "name": "信使",
   "weaponType": "WEAPON_BOW",
   "rarity": 3,
+  "maxRefinement": 5,
   "baseAttack": 39.8751,
   "baseStat": 0.068,
   "stat": "critDamage",
@@ -221,23 +225,6 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。传信之箭额外伤害按独立输出计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。传信之箭额外伤害按独立输出计算。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "messenger.arrowTriggered": {
       "scope": "query",

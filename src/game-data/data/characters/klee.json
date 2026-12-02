@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "klee",
@@ -297,8 +297,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "klee.normal.param2",
@@ -308,8 +307,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "klee.normal.param3",
@@ -319,8 +317,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "klee.normal.param4",
@@ -331,8 +328,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "klee.normal.param6",
@@ -343,8 +339,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "klee.normal.param7",
@@ -355,8 +350,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "klee.normal.param8",
@@ -367,8 +361,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -379,6 +372,8 @@
       "flavorText": "蹦蹦是可莉的「好朋友」…可莉总是忍不住向人介绍他们。",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param6",
+      "skillCharges": 2,
       "details": [
         {
           "label": "蹦蹦炸弹伤害",
@@ -534,8 +529,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "klee.skill.param4",
@@ -545,12 +539,9 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param6",
-      "skillCharges": 2
+      ]
     },
     {
       "id": "klee.burst",
@@ -559,6 +550,10 @@
       "flavorText": "骑士团的人相信，可莉从来不被自己的炸弹所伤，一定有幸运星眷顾着她吧…",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "轰轰火花伤害",
@@ -693,14 +688,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -773,8 +763,8 @@
       "hits": [
         {
           "id": "klee.c1.chained-reactions",
-          "skill": "klee.burst",
           "name": "连环轰隆·火花",
+          "skill": "klee.burst",
           "element": "pyro",
           "category": "burst",
           "base": [
@@ -785,8 +775,7 @@
           ],
           "when": [
             "klee.chainedSpark"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -892,8 +881,8 @@
       "hits": [
         {
           "id": "klee.c4.departure-explosion",
-          "skill": "klee.burst",
           "name": "一触即发·退场爆炸",
+          "skill": "klee.burst",
           "element": "pyro",
           "category": "other",
           "base": [
@@ -904,8 +893,7 @@
           ],
           "when": [
             "klee.sparksDeparture"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1012,33 +1000,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "klee.hexereiAwakened": {
       "scope": "owner",

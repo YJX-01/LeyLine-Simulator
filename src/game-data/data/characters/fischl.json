@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "fischl",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.normal.param3",
@@ -369,8 +367,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.normal.param4",
@@ -380,8 +377,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.normal.param5",
@@ -391,8 +387,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.normal.param6",
@@ -403,8 +398,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.normal.param7",
@@ -416,8 +410,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.normal.param8",
@@ -428,8 +421,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.normal.param9",
@@ -440,8 +432,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.normal.param10",
@@ -452,8 +443,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -464,6 +454,7 @@
       "flavorText": "「本皇女的精力，可是很宝贵的，不值得浪费在你们这种人身上…奥兹，请你替我降下那撕开永夜的断罪之雷吧。」\n——《菲谢尔皇女夜谭·卷四·「永别世界夫人」》",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "奥兹攻击伤害",
@@ -608,8 +599,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "fischl.skill.param2",
@@ -619,11 +609,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param5"
+      ]
     },
     {
       "id": "fischl.burst",
@@ -632,6 +620,10 @@
       "flavorText": "…追随着受诅咒的断罪之血而来的群兽当中，只有那见证过一千世界寂灭的夜鸦亲王，能明白她的崇高。于是它张开至夜织成的双翼荫蔽高贵的皇女，并发誓永远守护她。\n——《菲谢尔皇女夜谭·卷一·「末日解体概要」》",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "落雷伤害",
@@ -720,14 +712,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5"
+      ]
     }
   ],
   "passives": [
@@ -739,8 +726,8 @@
       "hits": [
         {
           "id": "fischl.a0.stellar-predator",
-          "skill": "fischl.normal",
           "name": "噬星魔鸦·圣裁之雷",
+          "skill": "fischl.normal",
           "element": "electro",
           "category": "charged",
           "base": [
@@ -751,8 +738,7 @@
           ],
           "when": [
             "fischl.chargedArrowStruckOz"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -783,10 +769,20 @@
       "hits": [
         {
           "id": "fischl.a1.sinful-hex-skill",
-          "skill": "fischl.skill",
           "name": "断罪雷影·战技召唤",
+          "skill": "fischl.skill",
           "element": "electro",
           "category": "skill",
+          "snapshot": {
+            "sourceSkillId": "fischl.skill",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "damageBonus",
+              "electroBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -804,10 +800,16 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
+          ]
+        },
+        {
+          "id": "fischl.a1.sinful-hex-burst",
+          "name": "断罪雷影·爆发召唤",
+          "skill": "fischl.skill",
+          "element": "electro",
+          "category": "skill",
           "snapshot": {
-            "sourceSkillId": "fischl.skill",
+            "sourceSkillId": "fischl.burst",
             "attributes": [
               "attack",
               "critRate",
@@ -815,14 +817,7 @@
               "damageBonus",
               "electroBonus"
             ]
-          }
-        },
-        {
-          "id": "fischl.a1.sinful-hex-burst",
-          "skill": "fischl.skill",
-          "name": "断罪雷影·爆发召唤",
-          "element": "electro",
-          "category": "skill",
+          },
           "base": [
             {
               "stat": "attack",
@@ -840,18 +835,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "snapshot": {
-            "sourceSkillId": "fischl.burst",
-            "attributes": [
-              "attack",
-              "critRate",
-              "critDamage",
-              "damageBonus",
-              "electroBonus"
-            ]
-          }
+          ]
         }
       ]
     },
@@ -1017,8 +1001,8 @@
       "hits": [
         {
           "id": "fischl.c1.deep-gaze",
-          "skill": "fischl.normal",
           "name": "幽邃鸦眼·鸦眼协同",
+          "skill": "fischl.normal",
           "element": "physical",
           "category": "normal",
           "base": [
@@ -1029,8 +1013,7 @@
           ],
           "when": [
             "fischl.ravenEyeJointAttack"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1091,8 +1074,8 @@
       "hits": [
         {
           "id": "fischl.c4.bleak-pilgrimage",
-          "skill": "fischl.burst",
           "name": "皇女幻绮谭·范围伤害",
+          "skill": "fischl.burst",
           "element": "electro",
           "category": "burst",
           "base": [
@@ -1100,8 +1083,7 @@
               "stat": "attack",
               "ratio": 2.22
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1124,10 +1106,20 @@
       "hits": [
         {
           "id": "fischl.c6.evernight-raven-skill",
-          "skill": "fischl.skill",
           "name": "永夜之禽·战技召唤",
+          "skill": "fischl.skill",
           "element": "electro",
           "category": "skill",
+          "snapshot": {
+            "sourceSkillId": "fischl.skill",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "damageBonus",
+              "electroBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -1145,10 +1137,16 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
+          ]
+        },
+        {
+          "id": "fischl.c6.evernight-raven-burst",
+          "name": "永夜之禽·爆发召唤",
+          "skill": "fischl.skill",
+          "element": "electro",
+          "category": "skill",
           "snapshot": {
-            "sourceSkillId": "fischl.skill",
+            "sourceSkillId": "fischl.burst",
             "attributes": [
               "attack",
               "critRate",
@@ -1156,14 +1154,7 @@
               "damageBonus",
               "electroBonus"
             ]
-          }
-        },
-        {
-          "id": "fischl.c6.evernight-raven-burst",
-          "skill": "fischl.skill",
-          "name": "永夜之禽·爆发召唤",
-          "element": "electro",
-          "category": "skill",
+          },
           "base": [
             {
               "stat": "attack",
@@ -1181,49 +1172,11 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable",
-          "snapshot": {
-            "sourceSkillId": "fischl.burst",
-            "attributes": [
-              "attack",
-              "critRate",
-              "critDamage",
-              "damageBonus",
-              "electroBonus"
-            ]
-          }
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "fischl.chargedArrowStruckOz": {
       "scope": "query",

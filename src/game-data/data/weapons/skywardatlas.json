@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "skywardatlas",
   "name": "天空之卷",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 47.537,
   "baseStat": 0.072,
   "stat": "attackPercent",
@@ -221,59 +225,6 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。高天流云按独立输出计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "skywardatlas.elements"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。高天流云按独立输出计算。"
-      }
-    ]
-  },
-  "buffs": [
-    {
-      "id": "skywardatlas.elements",
-      "appliesTo": {
-        "elements": [
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro",
-          "geo",
-          "anemo",
-          "dendro"
-        ]
-      },
-      "modifiers": [
-        {
-          "target": "attribute.damageBonus",
-          "value": {
-            "refinement": [
-              0.12,
-              0.15,
-              0.18,
-              0.21,
-              0.24
-            ],
-            "unit": "scalar"
-          }
-        }
-      ]
-    }
-  ],
-  "maxRefinement": 5,
   "facts": {
     "skywardatlas.cloudTriggered": {
       "scope": "query",
@@ -312,6 +263,37 @@
         },
         "output": "base"
       }
+    }
+  ],
+  "buffs": [
+    {
+      "id": "skywardatlas.elements",
+      "appliesTo": {
+        "elements": [
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro",
+          "geo",
+          "anemo",
+          "dendro"
+        ]
+      },
+      "modifiers": [
+        {
+          "target": "attribute.damageBonus",
+          "value": {
+            "refinement": [
+              0.12,
+              0.15,
+              0.18,
+              0.21,
+              0.24
+            ],
+            "unit": "scalar"
+          }
+        }
+      ]
     }
   ]
 }

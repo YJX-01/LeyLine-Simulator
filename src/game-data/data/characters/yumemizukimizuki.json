@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yumemizukimizuki",
@@ -297,8 +297,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.normal.param2",
@@ -308,8 +307,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.normal.param3",
@@ -319,8 +317,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.normal.param4",
@@ -331,8 +328,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.normal.param6",
@@ -343,8 +339,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.normal.param7",
@@ -355,8 +350,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.normal.param8",
@@ -367,8 +361,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -379,6 +372,7 @@
       "flavorText": "「宵宵夕月梦相逢，心曲缱绻绕意中。」",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -542,8 +536,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.skill.param1",
@@ -553,8 +546,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.skill.enhanced-continuous",
@@ -573,8 +565,7 @@
           ],
           "when": [
             "yumemizukimizuki.enhancedContinuous"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.skill.enhanced-stellar-swirl",
@@ -599,8 +590,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.c1.night-anemo",
@@ -618,18 +608,17 @@
           ],
           "when": [
             "yumemizukimizuki.c1Night"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.c1.night-stellar-swirl",
           "name": "一命：二十三夜待额外星扩散伤害",
           "element": "anemo",
           "category": "skill",
-          "family": "stellar-swirl",
           "selection": {
             "minConstellation": 1
           },
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "elementalMastery",
@@ -647,11 +636,9 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param3",
       "buffs": [
         {
           "id": "yumemizukimizuki.dreamdrifter-reactions",
@@ -757,6 +744,10 @@
       "flavorText": "「晦暗的情绪要是埋藏太久，就会变成『噩梦』了喔。所以呀，不妨趁着这个机会，将它们作为『美味的点心』吃掉吧？」",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -932,6 +923,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "yumemizukimizuki.snackCollectorHp",
+          "type": {
+            "kind": "quantity",
+            "unit": "scalar"
+          },
+          "min": 0,
+          "max": 1,
+          "integer": false
+        }
+      ],
       "hits": [
         {
           "id": "yumemizukimizuki.burst.param1",
@@ -941,8 +944,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yumemizukimizuki.burst.param2",
@@ -953,7 +955,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.any",
@@ -998,22 +999,6 @@
               "output": "active"
             }
           ]
-        }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4",
-      "inputs": [
-        {
-          "id": "yumemizukimizuki.snackCollectorHp",
-          "type": {
-            "kind": "quantity",
-            "unit": "scalar"
-          },
-          "min": 0,
-          "max": 1,
-          "integer": false
         }
       ],
       "heals": [
@@ -1498,38 +1483,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "梦浮延时、点心的实际掉落与治疗、四命回能和二十三夜待的周期消耗仍需事件状态。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "yumemizukimizuki.dreamdrifter": {
       "scope": "owner",

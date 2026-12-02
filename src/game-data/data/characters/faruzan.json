@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "faruzan",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "faruzan.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "faruzan.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "faruzan.normal.param4",
@@ -355,8 +352,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "faruzan.normal.param5",
@@ -367,8 +363,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "faruzan.normal.param6",
@@ -381,7 +376,6 @@
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -403,8 +397,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "faruzan.normal.param8",
@@ -415,8 +408,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "faruzan.normal.param9",
@@ -427,8 +419,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -439,6 +430,7 @@
       "flavorText": "摧破俗见的迷障，真理之风终将吹拂求知者的灵囿。",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -573,8 +565,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "faruzan.skill.param2",
@@ -584,8 +575,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "faruzan.skill.hurricane-arrow",
@@ -599,13 +589,11 @@
               "skill": "faruzan.normal"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "faruzan.hurricaneArrow"
           ]
         }
-      ],
-      "cooldownParameter": "param5"
+      ]
     },
     {
       "id": "faruzan.burst",
@@ -614,6 +602,10 @@
       "flavorText": "对于隐藏在古老遗迹中未知的智慧，理应抱有足够的敬畏之心。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param8"
+      },
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "技能伤害",
@@ -827,14 +819,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param8"
-      },
-      "cooldownParameter": "param7",
       "buffs": [
         {
           "id": "faruzan.wind-prayer",
@@ -1195,54 +1182,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "蓄力缩短、烈风波随顶点重新施加、祈风之赐附加伤害的消费与间隔、四命回能和六命自动风压坍陷仍需事件跟踪。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "faruzan.prayer": {
       "scope": "owner",

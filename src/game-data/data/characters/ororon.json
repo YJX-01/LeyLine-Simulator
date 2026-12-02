@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "ororon",
@@ -297,8 +297,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ororon.normal.param2",
@@ -308,8 +307,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ororon.normal.param3",
@@ -319,8 +317,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ororon.normal.param4",
@@ -331,8 +328,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ororon.normal.param5",
@@ -344,8 +340,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ororon.normal.param6",
@@ -356,8 +351,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ororon.normal.param7",
@@ -368,8 +362,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ororon.normal.param8",
@@ -380,8 +373,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -392,6 +384,7 @@
       "flavorText": "「人们总是想要预见未来，但那或许是因为他们还没有找到自己该做的事…抱歉，又在说难懂的话了。」",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "宿灵球伤害",
@@ -455,11 +448,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param2"
+      ]
     },
     {
       "id": "ororon.burst",
@@ -468,6 +459,10 @@
       "flavorText": "拥有足够感知的人，能够听见万物细微的声响。那样即便是在无光的长夜，也不会失去行路的方向。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "秘仪伤害",
@@ -606,8 +601,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ororon.burst.param2",
@@ -617,14 +611,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -636,10 +625,11 @@
       "hits": [
         {
           "id": "ororon.a0.hypersense",
-          "skill": "ororon.skill",
           "name": "显象超感",
+          "skill": "ororon.skill",
           "element": "electro",
           "category": "other",
+          "origin": "triggered",
           "base": [
             {
               "stat": "attack",
@@ -648,9 +638,7 @@
           ],
           "when": [
             "ororon.a1HypersenseReady"
-          ],
-          "origin": "triggered",
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -848,6 +836,34 @@
       "name": "致深泉的颂赞",
       "description": "触发突破天赋「夜翳的通感」的「显象超感」后，会使队伍中自己的当前场上角色的攻击力提升10%，持续9秒。该效果至多叠加3层，每层独立计算持续时间。\n此外，施放元素爆发<color=#FFD780FF>黯声回响</color>时，将触发一次等同于「显象超感」的效果，造成原本200%的伤害。\n该效果需要解锁突破天赋「夜翳的通感」。",
       "talentBonuses": [],
+      "hits": [
+        {
+          "id": "ororon.c6.hypersense",
+          "name": "六命·显象超感",
+          "skill": "ororon.burst",
+          "element": "electro",
+          "category": "other",
+          "origin": "triggered",
+          "base": [
+            {
+              "stat": "attack",
+              "ratio": 3.2
+            }
+          ],
+          "when": [
+            "ororon.c6HypersenseReady",
+            {
+              "call": "rank.at-least-1",
+              "inputs": {
+                "rank": {
+                  "state": "ascension"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ],
       "buffs": [
         {
           "id": "ororon.c6.supersense-attack",
@@ -873,65 +889,9 @@
             }
           ]
         }
-      ],
-      "hits": [
-        {
-          "id": "ororon.c6.hypersense",
-          "skill": "ororon.burst",
-          "name": "六命·显象超感",
-          "element": "electro",
-          "category": "other",
-          "base": [
-            {
-              "stat": "attack",
-              "ratio": 3.2
-            }
-          ],
-          "when": [
-            "ororon.c6HypersenseReady",
-            {
-              "call": "rank.at-least-1",
-              "inputs": {
-                "rank": {
-                  "state": "ascension"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "origin": "triggered",
-          "support": "hit-unavailable"
-        }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "ororon.burstEnemies": {
       "scope": "query",

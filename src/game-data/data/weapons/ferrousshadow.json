@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "ferrousshadow",
   "name": "铁影阔剑",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 3,
+  "maxRefinement": 5,
   "baseAttack": 38.7413,
   "baseStat": 0.0766,
   "stat": "hpPercent",
@@ -221,50 +225,6 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "各精炼低生命值的重击伤害已采用。抗打断档位待接入。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r1"
-          },
-          {
-            "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r2"
-          },
-          {
-            "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r3"
-          },
-          {
-            "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r4"
-          },
-          {
-            "namespace": "builtin",
-            "id": "ferrousshadow.low-hp-charged-r5"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      },
-      {
-        "id": "pending-output-scope",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "各精炼低生命值的重击伤害已采用。抗打断档位待接入。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "formulas": [
     {
       "id": "ferrousshadow.is-r1",

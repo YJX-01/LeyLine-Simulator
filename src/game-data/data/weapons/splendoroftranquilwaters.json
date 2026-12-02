@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "splendoroftranquilwaters",
   "name": "静水流涌之辉",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 0.192,
   "stat": "critDamage",
@@ -221,32 +225,28 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "splendoroftranquilwaters.owner-hp-change"
-          },
-          {
-            "namespace": "builtin",
-            "id": "splendoroftranquilwaters.teammate-hp-change"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "splendoroftranquilwaters.teammateHpLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "其他队员生命值变化后仍有效的生命上限层数（6秒，最多2层）"
+    }
   },
-  "maxRefinement": 5,
+  "formulas": [
+    {
+      "id": "splendoroftranquilwaters.hp-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "splendoroftranquilwaters.owner-hp-change",
@@ -330,28 +330,6 @@
           }
         }
       ]
-    }
-  ],
-  "facts": {
-    "splendoroftranquilwaters.teammateHpLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "其他队员生命值变化后仍有效的生命上限层数（6秒，最多2层）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "splendoroftranquilwaters.hp-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

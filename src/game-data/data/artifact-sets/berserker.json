@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "berserker",
   "name": "战狂",
+  "rarity": 4,
+  "rarities": [
+    3,
+    4
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,20 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    3,
-    4
+  "formulas": [
+    {
+      "id": "berserker.threshold",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "value",
+        "relation": "lt",
+        "threshold": 0.7,
+        "unit": "scalar",
+        "maxInput": 1
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 4,
   "effects": [
     {
       "pieces": 2,
@@ -29,46 +43,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "berserker.static-critRate"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。",
-        "mechanisms": [
-          {
-            "id": "berserker.4",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "berserker.4"
-              }
-            ],
-            "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "berserker.4",
@@ -89,20 +67,6 @@
           }
         }
       ]
-    }
-  ],
-  "formulas": [
-    {
-      "id": "berserker.threshold",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "value",
-        "relation": "lt",
-        "threshold": 0.7,
-        "unit": "scalar",
-        "maxInput": 1
-      }
     }
   ]
 }

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "mailedflower",
   "name": "饰铁之花",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 24,
   "stat": "elementalMastery",
@@ -221,32 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "持有者在场时，元素战技命中敌人或触发元素反应后提升攻击力和元素精通，持续八秒。再次满足条件刷新持续时间。",
-    "mechanisms": [
-      {
-        "id": "mailedflower.whispers-of-wind-and-flower",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "mailedflower.whispers-of-wind-and-flower"
-          },
-          {
-            "namespace": "builtin",
-            "id": "mailedflower.whispers-of-wind-and-flower.1"
-          }
-        ],
-        "reason": "持有者在场时，元素战技命中敌人或触发元素反应后提升攻击力和元素精通，持续八秒。再次满足条件刷新持续时间。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "mailedflower.whispers-of-wind-and-flower",

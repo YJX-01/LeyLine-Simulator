@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "missivewindspear",
   "name": "风信之锋",
   "weaponType": "WEAPON_POLE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.09,
   "stat": "attackPercent",
@@ -221,32 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "本地条款给出触发事件和加成，但未标明持有者处于后台时能否触发。场上或已明确记录后台触发结果时可求值。",
-    "mechanisms": [
-      {
-        "id": "missivewindspear.after-trigger",
-        "resolution": "unavailable",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "missivewindspear.after-trigger"
-          },
-          {
-            "namespace": "builtin",
-            "id": "missivewindspear.after-trigger.1"
-          }
-        ],
-        "reason": "本地条款给出触发事件和加成，但未标明持有者处于后台时能否触发。场上或已明确记录后台触发结果时可求值。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "missivewindspear.after-trigger",

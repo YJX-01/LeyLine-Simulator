@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "calamityqueller",
   "name": "息灾",
   "weaponType": "WEAPON_POLE",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 49.1377,
   "baseStat": 0.036,
   "stat": "attackPercent",
@@ -221,36 +225,28 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "calamityqueller.elemental"
-          },
-          {
-            "namespace": "builtin",
-            "id": "calamityqueller.consummation"
-          },
-          {
-            "namespace": "builtin",
-            "id": "calamityqueller.consummation-off-field"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "calamityqueller.consummationLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "圆顿当前层数（战技后20秒内，每秒1层，至多6层）"
+    }
   },
-  "maxRefinement": 5,
+  "formulas": [
+    {
+      "id": "calamityqueller.attack-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "calamityqueller.elemental",
@@ -363,28 +359,6 @@
           }
         }
       ]
-    }
-  ],
-  "facts": {
-    "calamityqueller.consummationLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "圆顿当前层数（战技后20秒内，每秒1层，至多6层）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "calamityqueller.attack-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kinich",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kinich.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kinich.normal.param3",
@@ -344,23 +342,21 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kinich.normal.param4",
           "name": "重击伤害",
+          "category": "charged",
           "selection": {
             "repetitions": 3
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kinich.normal.param6",
@@ -371,8 +367,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kinich.normal.param7",
@@ -383,8 +378,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kinich.normal.param8",
@@ -395,8 +389,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kinich.normal.param9",
@@ -407,7 +400,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "kinich.airborneAttack"
           ]
@@ -421,6 +413,7 @@
       "flavorText": "「凡事皆有代价，希望你能给出合适的价码…什么？我可不接受分期付款。」",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "环绕射击伤害",
@@ -537,8 +530,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kinich.skill.param2",
@@ -548,11 +540,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param3",
       "buffs": [
         {
           "id": "kinich.skill.forward-swing-cooldown",
@@ -590,6 +580,10 @@
       "flavorText": "「没错！站在汝等面前的便是伟大圣龙库胡勒阿乔，还不快快上前亲吻吾的脚背！」",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -728,8 +722,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kinich.burst.param2",
@@ -739,14 +732,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1139,8 +1127,8 @@
       "hits": [
         {
           "id": "kinich.c6.scalespiker-bounce",
-          "skill": "kinich.skill",
           "name": "六命·迴猎贯鳞炮弹跳",
+          "skill": "kinich.skill",
           "element": "dendro",
           "category": "skill",
           "base": [
@@ -1151,57 +1139,11 @@
           ],
           "when": [
             "kinich.c6CannonBounceReady"
-          ],
-          "support": "c6-cannon-bounce"
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "c6-cannon-bounce": {
-      "maxConstellation": 6,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "弹跳为700%攻击力草元素战技伤害，沿用本次原炮的猎人心得、首次贯鳞炮及暴击伤害条件。",
-      "mechanisms": [
-        {
-          "id": "cannon-bounce",
-          "resolution": "implemented",
-          "reason": "弹跳为700%攻击力草元素战技伤害，沿用本次原炮的猎人心得、首次贯鳞炮及暴击伤害条件。"
-        },
-        {
-          "id": "cannon-bounce-context",
-          "resolution": "unavailable",
-          "reason": "弹跳目标选择及原炮发射和弹跳之间的面板变化时序仍待战斗观测。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "kinich.airborneAttack": {
       "scope": "query",

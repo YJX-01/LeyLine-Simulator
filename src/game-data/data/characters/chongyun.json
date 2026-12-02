@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "chongyun",
@@ -372,8 +372,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chongyun.normal.param2",
@@ -383,8 +382,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chongyun.normal.param3",
@@ -394,8 +392,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chongyun.normal.param4",
@@ -405,8 +402,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chongyun.normal.param5",
@@ -417,8 +413,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chongyun.normal.param6",
@@ -429,8 +424,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chongyun.normal.param9",
@@ -441,8 +435,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chongyun.normal.param10",
@@ -453,8 +446,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chongyun.normal.param11",
@@ -465,8 +457,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -474,10 +465,11 @@
       "id": "chongyun.skill",
       "name": "灵刃·重华叠霜",
       "description": "重云挥动巨剑猛击地面，在前方圆形范围内引发冰爆，并对敌人造成<color=#99FFFFFF>冰元素伤害</color>。\n短暂延迟后，冰爆引发的寒气汇聚成重华叠霜领域，其中的单手剑、大剑、长柄武器角色获得<color=#99FFFFFF>冰元素附魔</color>。",
-      "partyInfusion": "cryo",
       "flavorText": "「琳琅振响，十方静默。江河不动，重云凝霜。如法开坛，诸邪退散。」",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param3",
+      "partyInfusion": "cryo",
       "details": [
         {
           "label": "技能伤害",
@@ -591,11 +583,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param3"
+      ]
     },
     {
       "id": "chongyun.burst",
@@ -604,6 +594,10 @@
       "flavorText": "「卓剑天地动，冰凌霜寒生。如律令！」",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -692,14 +686,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -745,20 +734,10 @@
       "hits": [
         {
           "id": "chongyun.a1.rimechaser",
-          "skill": "chongyun.skill",
           "name": "追冰剑诀·灵刃",
+          "skill": "chongyun.skill",
           "element": "cryo",
           "category": "skill",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "when": [
-            "chongyun.frostFieldEnded"
-          ],
-          "support": "hit-unavailable",
           "snapshot": {
             "sourceSkillId": "chongyun.skill",
             "sourceKind": "action-or-capture",
@@ -769,7 +748,16 @@
               "damageBonus",
               "cryoBonus"
             ]
-          }
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ],
+          "when": [
+            "chongyun.frostFieldEnded"
+          ]
         }
       ],
       "buffs": [
@@ -822,8 +810,8 @@
       "hits": [
         {
           "id": "chongyun.c1.ice-unleashed",
-          "skill": "chongyun.normal",
           "name": "释凌咏冰·单道冰之刃",
+          "skill": "chongyun.normal",
           "element": "cryo",
           "category": "other",
           "base": [
@@ -834,8 +822,7 @@
           ],
           "when": [
             "chongyun.c1IceBladeReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -943,8 +930,8 @@
       "hits": [
         {
           "id": "chongyun.c6.fourth-spirit-blade",
-          "skill": "chongyun.burst",
           "name": "四灵捧圣·额外灵刃",
+          "skill": "chongyun.burst",
           "element": "cryo",
           "category": "burst",
           "base": [
@@ -952,8 +939,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -980,33 +966,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "chongyun.lowerHpEnemy": {
       "scope": "target",

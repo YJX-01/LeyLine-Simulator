@@ -9,7 +9,7 @@ export function createContentLinker({ schemas, collectCalculationRoots, library 
   };
   function link(input, schema, kind) {
     const entity = schema.parse(input), roots = [], sourceIds = new Set(entity.sources), families = new Set(entity.calculation.bundle.damageFamilies ?? []);
-    for (const collection of ['tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates', 'coverage']) {
+    for (const collection of ['tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates']) {
       roots.push(...entity.calculation.bundle[collection].map(definition => definition.identity));
     }
     entity.calculation.bundle.sources.forEach(source => sourceIds.add(source.id));
@@ -26,7 +26,7 @@ export function createContentLinker({ schemas, collectCalculationRoots, library 
         'scene.autumn-platform.pyro','scene.autumn-platform.cryo',
         ...['sprint','glide','swim','climb'].map(mode=>'attribute.staminaCostReduction.'+mode)]) roots.push({ namespace: 'builtin', id });
       if (entity.talents.some(t => t.cooldownParameter)) roots.push({ namespace: 'builtin', id: 'attribute.skillCooldownReduction' });
-      roots.push(...Object.values(entity.attributes.outputs), ...entity.calculation.contextCoverageRefs,
+      roots.push(...Object.values(entity.attributes.outputs),
         ...entity.passives.flatMap(passive => passive.ruleIds), ...entity.constellations.flatMap(constellation => constellation.ruleIds));
       for (const talent of entity.talents) {
         roots.push(...talent.ruleIds);
@@ -36,7 +36,7 @@ export function createContentLinker({ schemas, collectCalculationRoots, library 
         }
         talent.sources.forEach(source => sourceIds.add(source));
         for (const hit of talent.hits) {
-          hit.sources.forEach(source => sourceIds.add(source)); roots.push(...hit.coverageRefs);
+          hit.sources.forEach(source => sourceIds.add(source));
           Object.keys(hit.damage).forEach(family => families.add(family));
           const invocations = hitInvocations(hit, talent.category === 'normal' ? entity.identity.weaponType : undefined);
           for (const invocation of invocations) {
@@ -49,7 +49,7 @@ export function createContentLinker({ schemas, collectCalculationRoots, library 
     } else {
       const owners = kind === 'weapon' ? [entity] : entity.effects;
       for (const owner of owners) {
-        roots.push(...owner.ruleIds ?? [], ...owner.coverageRefs);
+        roots.push(...owner.ruleIds ?? []);
         for (const hit of owner.hits ?? []) for (const invocation of hitInvocations(hit)) {
           roots.push(invocation.formula);
           Object.values(invocation.bindings).forEach(binding => bindingRoots(binding, roots));

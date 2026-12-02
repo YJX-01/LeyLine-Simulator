@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "moonweaversdawn",
   "name": "织月者的曙色",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 0.06,
   "stat": "attackPercent",
@@ -221,42 +225,52 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "元素爆发造成的伤害提高20%；装备者的元素能量上限不超过60/40点时，元素爆发造成的伤害额外提高16%/28%。",
-    "mechanisms": [
-      {
-        "id": "moonweaversdawn.burst.damageBonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "moonweaversdawn.burst.damageBonus"
-          }
-        ],
-        "reason": "元素爆发造成的伤害提高20%；装备者的元素能量上限不超过60/40点时，元素爆发造成的伤害额外提高16%/28%。"
-      },
-      {
-        "id": "moonweaversdawn.capacity",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "moonweaversdawn.capacity"
-          },
-          {
-            "namespace": "builtin",
-            "id": "moonweaversdawn.capacity.1"
-          }
-        ],
-        "reason": "元素爆发造成的伤害提高20%；装备者的元素能量上限不超过60/40点时，元素爆发造成的伤害额外提高16%/28%。"
+  "formulas": [
+    {
+      "id": "moonweaversdawn.gt0",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "energy",
+        "unit": "energy",
+        "relation": "gt",
+        "threshold": 0
       }
-    ]
-  },
+    },
+    {
+      "id": "moonweaversdawn.lte40",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "energy",
+        "unit": "energy",
+        "relation": "lte",
+        "threshold": 40
+      }
+    },
+    {
+      "id": "moonweaversdawn.gt40",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "energy",
+        "unit": "energy",
+        "relation": "gt",
+        "threshold": 40
+      }
+    },
+    {
+      "id": "moonweaversdawn.lte60",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "energy",
+        "unit": "energy",
+        "relation": "lte",
+        "threshold": 60
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "moonweaversdawn.burst.damageBonus",
@@ -364,53 +378,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "formulas": [
-    {
-      "id": "moonweaversdawn.gt0",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "energy",
-        "unit": "energy",
-        "relation": "gt",
-        "threshold": 0
-      }
-    },
-    {
-      "id": "moonweaversdawn.lte40",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "energy",
-        "unit": "energy",
-        "relation": "lte",
-        "threshold": 40
-      }
-    },
-    {
-      "id": "moonweaversdawn.gt40",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "energy",
-        "unit": "energy",
-        "relation": "gt",
-        "threshold": 40
-      }
-    },
-    {
-      "id": "moonweaversdawn.lte60",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "energy",
-        "unit": "energy",
-        "relation": "lte",
-        "threshold": 60
-      }
     }
   ]
 }

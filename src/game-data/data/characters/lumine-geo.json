@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lumine-geo",
@@ -368,8 +368,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-geo.normal.param2",
@@ -379,8 +378,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-geo.normal.param3",
@@ -390,8 +388,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-geo.normal.param4",
@@ -401,8 +398,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-geo.normal.param5",
@@ -412,8 +408,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-geo.normal.param6",
@@ -424,8 +419,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-geo.normal.param7",
@@ -436,8 +430,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-geo.normal.param9",
@@ -448,8 +441,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-geo.normal.param10",
@@ -460,8 +452,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-geo.normal.param11",
@@ -472,8 +463,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -484,6 +474,7 @@
       "flavorText": "和派蒙讨论过流星的终点。",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -572,11 +563,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param3"
+      ]
     },
     {
       "id": "lumine-geo.burst",
@@ -585,6 +574,10 @@
       "flavorText": "和派蒙一起研究过群山深处的脉动。",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "地震波单次伤害",
@@ -698,14 +691,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -737,8 +725,8 @@
       "hits": [
         {
           "id": "lumine-geo.a1.collapse",
-          "skill": "lumine-geo.normal",
           "name": "狂乱的崩岩·末段崩毁",
+          "skill": "lumine-geo.normal",
           "element": "geo",
           "category": "normal",
           "base": [
@@ -749,8 +737,7 @@
           ],
           "when": [
             "lumine-geo.lastNormalSlash"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     }
@@ -808,18 +795,8 @@
       "hits": [
         {
           "id": "lumine-geo.c2.rockcore-meltdown",
-          "skill": "lumine-geo.skill",
           "name": "二命·荒星摧毁爆炸",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "when": [
-            "lumine-geo.rockcoreDestroyed"
-          ],
-          "support": "hit-unavailable",
+          "skill": "lumine-geo.skill",
           "snapshot": {
             "sourceSkillId": "lumine-geo.skill",
             "attributes": [
@@ -828,7 +805,16 @@
               "critDamage",
               "geoBonus"
             ]
-          }
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ],
+          "when": [
+            "lumine-geo.rockcoreDestroyed"
+          ]
         }
       ]
     },
@@ -890,33 +876,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "lumine-geo.rockcoreDestroyed": {
       "scope": "query",
@@ -1018,6 +977,23 @@
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
     }
   },
+  "formulas": [
+    {
+      "id": "lumine-geo.directEnergy.c4.amount",
+      "template": {
+        "id": "linear-bonus",
+        "input": "basis",
+        "inputUnit": "count",
+        "outputUnit": "energy",
+        "rate": 5,
+        "offset": 0,
+        "threshold": 0,
+        "output": "energy",
+        "cap": 25,
+        "revision": "1"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "lumine-geo.traveler.enhanced-resonance.anemo",
@@ -1167,23 +1143,6 @@
           }
         }
       ]
-    }
-  ],
-  "formulas": [
-    {
-      "id": "lumine-geo.directEnergy.c4.amount",
-      "template": {
-        "id": "linear-bonus",
-        "input": "basis",
-        "inputUnit": "count",
-        "outputUnit": "energy",
-        "rate": 5,
-        "offset": 0,
-        "threshold": 0,
-        "output": "energy",
-        "cap": 25,
-        "revision": "1"
-      }
     }
   ]
 }

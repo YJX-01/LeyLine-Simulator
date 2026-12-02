@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "redhornstonethresher",
   "name": "赤角石溃杵",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 0.192,
   "stat": "critDamage",
@@ -221,38 +225,20 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "防御力提高28%；普通攻击与重击造成的伤害值提高，提高数值相当于防御力的40%。",
-    "mechanisms": [
-      {
-        "id": "redhornstonethresher.defensePercent",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "redhornstonethresher.defensePercent"
-          }
-        ],
-        "reason": "防御力提高28%；普通攻击与重击造成的伤害值提高，提高数值相当于防御力的40%。"
-      },
-      {
-        "id": "redhornstonethresher.normal-charged-base",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "redhornstonethresher.normal-charged-base"
-          }
-        ],
-        "reason": "防御力提高28%；普通攻击与重击造成的伤害值提高，提高数值相当于防御力的40%。"
+  "formulas": [
+    {
+      "id": "redhornstonethresher.defense-damage",
+      "template": {
+        "id": "attribute-conversion",
+        "revision": "1",
+        "stat": "defense",
+        "target": "damage",
+        "attribute": "defense",
+        "rate": "rate",
+        "output": "bonus"
       }
-    ]
-  },
+    }
+  ],
   "buffs": [
     {
       "id": "redhornstonethresher.defensePercent",
@@ -304,21 +290,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "formulas": [
-    {
-      "id": "redhornstonethresher.defense-damage",
-      "template": {
-        "id": "attribute-conversion",
-        "revision": "1",
-        "stat": "defense",
-        "target": "damage",
-        "attribute": "defense",
-        "rate": "rate",
-        "output": "bonus"
-      }
     }
   ]
 }

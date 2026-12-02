@@ -110,16 +110,6 @@ export function characterCalculationSignature(character: CharacterDefinition): s
         damageFamilies: bundle.damageFamilies,
         stateMachines: bundle.stateMachines,
         aggregates: bundle.aggregates,
-        coverage: bundle.coverage.map(({
-          reason: _reason,
-          evidence: _evidence,
-          sources: _sources,
-          mechanisms,
-          ...record
-        }) => ({
-          ...record,
-          mechanisms: mechanisms.map(({ reason: _mechReason, ...mechanism }) => mechanism),
-        })),
       },
     },
     facts: character.metadata.facts

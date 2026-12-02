@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "valeriy",
@@ -422,8 +422,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "valeriy.normal.param2",
@@ -433,8 +432,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "valeriy.normal.param3",
@@ -444,8 +442,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "valeriy.normal.param4",
@@ -457,7 +454,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "valeriy.low",
@@ -479,8 +475,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "valeriy.normal.param12",
@@ -491,8 +486,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "valeriy.normal.param13",
@@ -503,21 +497,19 @@
               "stat": "attack",
               "parameter": "param13"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "valeriy.normal.param5",
           "name": "臼炮直射·抵近轰击伤害",
+          "element": "electro",
+          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "charged",
-          "element": "electro",
           "when": [
             {
               "call": "valeriy.ready",
@@ -637,6 +629,7 @@
       "description": "举盾并向前冲刺，造成<color=#FFACFFFF>雷元素范围伤害</color>，获得40点<color=#FFD780FF>{LINK#N11370003}冲击势能{/LINK}</color>，并展开蓄雷护盾。\n蓄雷护盾的伤害吸收量受益于瓦列里的攻击力，对<color=#FFACFFFF>雷元素伤害</color>有250%的吸收效果。",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -771,11 +764,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "valeriy.shield-absorption",
@@ -824,6 +815,10 @@
       "description": "对附近的敌人造成<color=#FFACFFFF>雷元素范围伤害</color>，并向高空发射<color=#FFD780FF>雷霰重弹</color>。<color=#FFD780FF>雷霰重弹</color>会分散成大量弹幕坠向地面，对附近的敌人造成<color=#FFACFFFF>雷元素范围伤害</color>。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -962,8 +957,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "valeriy.burst.param2",
@@ -973,14 +967,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1357,38 +1346,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "攻斥指令与一命回能使用明确条件。指令层数得失、冲击势能自动变化、一命回能的十五秒时序及中间档位、二命盾量溢出转化仍待表达或核验。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "valeriy.impactPotential": {
       "scope": "owner",
@@ -1562,5 +1519,88 @@
         "maxInput": 100
       }
     }
-  ]
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "charged",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "valeriy.normal.param5",
+      "valeriy.burst.param2",
+      "valeriy.burst.param1",
+      "valeriy.skill.param1"
+    ],
+    "hits": {
+      "valeriy.normal.param4": {
+        "code": "z1",
+        "alias": "常规重击",
+        "note": "冲击势能不足40点时的物理跃砸重击"
+      },
+      "valeriy.normal.param5": {
+        "code": "z2",
+        "alias": "臼炮抵近轰击",
+        "note": "消耗至少40点<b>冲击势能</b>打出的特殊雷伤重击，六命伤害提升<b>100%</b>"
+      },
+      "valeriy.skill.param1": {
+        "code": "e1",
+        "alias": "举盾冲刺",
+        "note": "施放<b>元素战技</b>冲刺的雷伤，获得40点势能并展开蓄雷护盾"
+      },
+      "valeriy.burst.param1": {
+        "code": "q1",
+        "alias": "q初始雷伤",
+        "note": "施放<b>元素爆发</b>对附近敌人造成的初始雷元素范围伤害"
+      },
+      "valeriy.burst.param2": {
+        "code": "q2",
+        "alias": "雷霰重弹弹幕",
+        "note": "高空坠落的<b>雷霰重弹</b>分散弹幕雷伤，六命伤害提升<b>100%</b>"
+      }
+    },
+    "buffs": {
+      "valeriy.assault-order": {
+        "alias": "攻斥指令附伤",
+        "note": "消耗势能打出特殊重击后，按瓦列里攻击力提高全队<b>雷伤</b>与<b>星超导</b>基础伤害"
+      },
+      "valeriy.shield-absorption": {
+        "alias": "蓄雷护盾吸收",
+        "note": "战技展开的<b>蓄雷护盾</b>吸收量，按瓦列里攻击力加固定值计算"
+      },
+      "valeriy.cannon-potency": {
+        "alias": "势能转雷直伤加成",
+        "note": "每消耗1点<b>冲击势能</b>额外提高攻斥指令<b>0.3%</b>攻击力附伤"
+      },
+      "valeriy.cannon-potency-stellar": {
+        "alias": "势能转星超导附伤",
+        "note": "<b>辉映星超导</b>下，每消耗1点势能改为额外提高<b>0.9%</b>攻击力星超导附伤"
+      },
+      "valeriy.directEnergy.c1": {
+        "alias": "一命势能回能",
+        "note": "一命，特殊重击基础回能<b>6</b>点，超40点每10点再回<b>1.5</b>点上限<b>15</b>点"
+      },
+      "valeriy.c2-bastion-em": {
+        "alias": "二命战技加精通",
+        "note": "二命，施放<b>元素战技</b>后18秒内全队元素精通提升<b>100</b>点"
+      },
+      "valeriy.c6-cannon-damage": {
+        "alias": "六命炮弹增伤",
+        "note": "六命，<b>臼炮抵近轰击</b>与<b>雷霰重弹</b>造成的伤害提升<b>100%</b>"
+      },
+      "valeriy.c6-suppression-crit": {
+        "alias": "六命双暴拐",
+        "note": "六命，命中后7秒内使目标受到雷伤暴击率提升<b>10%</b>、星超导暴伤提升<b>40%</b>"
+      }
+    }
+  }
 }

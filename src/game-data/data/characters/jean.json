@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "jean",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "jean.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "jean.normal.param3",
@@ -369,8 +367,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "jean.normal.param4",
@@ -380,8 +377,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "jean.normal.param5",
@@ -391,8 +387,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "jean.normal.param6",
@@ -403,8 +398,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "jean.normal.param8",
@@ -415,8 +409,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "jean.normal.param9",
@@ -427,8 +420,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "jean.normal.param10",
@@ -439,8 +431,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
       ],
       "heals": [
@@ -475,6 +466,7 @@
       "flavorText": "与一心守护的琴同行的，是能将危险驱离伙伴身边的守护之风。",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -588,11 +580,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
-      ],
-      "cooldownParameter": "param4"
+      ]
     },
     {
       "id": "jean.burst",
@@ -601,6 +591,10 @@
       "flavorText": "风的恩泽如同广布大地的蒲公英，这就是琴守护的根源与心意。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param8"
+      },
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "爆发伤害",
@@ -806,18 +800,11 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "jean.burst.param2",
           "name": "出入领域伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param2"
-            }
-          ],
           "snapshot": {
             "sourceSkillId": "jean.burst",
             "attributes": [
@@ -827,13 +814,14 @@
               "anemoBonus"
             ]
           },
-          "support": "hit-complete"
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param8"
-      },
-      "cooldownParameter": "param7",
       "heals": [
         {
           "id": "jean.burst.heal.param3",
@@ -1024,33 +1012,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "逐项保留原始参数、元素与类别；显式单输出范围。零命下相关固有天赋的直接增伤已建模，回复、体力、能量及自动时序不计作伤害输出。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "irrelevant"
-        }
-      ]
-    },
-    "context-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "零命、明确输出范围的自身与队伍直接增伤已审核；能量、回复与自动动作不作为已执行事实。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "irrelevant"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-complete",
   "facts": {
     "jean.galeBladeHeld": {
       "scope": "query",

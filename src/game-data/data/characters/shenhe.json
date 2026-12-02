@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "shenhe",
@@ -368,8 +368,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.normal.param2",
@@ -379,8 +378,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.normal.param3",
@@ -390,8 +388,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.normal.param4",
@@ -401,8 +398,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.normal.param5",
@@ -412,8 +408,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.normal.param6",
@@ -423,8 +418,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.normal.param7",
@@ -435,8 +429,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.normal.param9",
@@ -447,8 +440,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.normal.param10",
@@ -459,8 +451,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.normal.param11",
@@ -471,8 +462,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -704,6 +694,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "shenhe.frostStacks",
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          },
+          "min": 0,
+          "max": 50,
+          "integer": true
+        }
+      ],
       "hits": [
         {
           "id": "shenhe.skill.param1",
@@ -713,8 +715,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.skill.param2",
@@ -724,8 +725,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -775,18 +775,6 @@
             }
           ]
         }
-      ],
-      "inputs": [
-        {
-          "id": "shenhe.frostStacks",
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          },
-          "min": 0,
-          "max": 50,
-          "integer": true
-        }
       ]
     },
     {
@@ -796,6 +784,10 @@
       "flavorText": "「仙道法门并非证于虚玄，唯有观象天地万化，洞明红尘因果，方能得悟本真。」",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -959,19 +951,11 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "shenhe.burst.param3",
           "name": "持续伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param3"
-            }
-          ],
-          "support": "hit-unavailable",
           "snapshot": {
             "sourceSkillId": "shenhe.burst",
             "sourceKind": "capture-only",
@@ -979,13 +963,15 @@
               "attack",
               "damageBonus"
             ]
-          }
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "shenhe.spirit-shred",
@@ -1121,8 +1107,8 @@
       "rank": 1,
       "name": "心斋",
       "description": "<color=#FFD780FF>仰灵威召将役咒</color>的可使用次数增加1次。",
-      "talentBonuses": [],
-      "extraSkillCharge": 1
+      "extraSkillCharge": 1,
+      "talentBonuses": []
     },
     {
       "rank": 2,
@@ -1218,38 +1204,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "冰翎点按五次和长按七次需按受益角色与命中敌人数逐次消费，六命普攻和重击不扣次数，领域位置与二命延时也需事件表达。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "shenhe.burstField": {
       "scope": "owner",

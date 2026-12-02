@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "nymphsdream",
   "name": "水仙之梦",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,13 +16,90 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
+  "facts": {
+    "nymphsdream.nymphLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "镜中水仙当前层数（普攻、重击、下落、战技、爆发各计8秒）"
+    }
+  },
+  "formulas": [
+    {
+      "id": "nymphsdream.nymph-attack-.is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "nymphsdream.nymph-attack-.is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "nymphsdream.nymph-attack-.is3",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "nymphsdream.nymph-hydro-.is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "nymphsdream.nymph-hydro-.is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "nymphsdream.nymph-hydro-.is3",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 3
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "categoryStacks": [
     {
       "fact": "nymphsdream.nymphLayers",
@@ -30,7 +115,6 @@
       "pieces": 4
     }
   ],
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -44,66 +128,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "nymphsdream.static-hydroBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "nymphsdream.nymph-attack-1"
-              },
-              {
-                "namespace": "builtin",
-                "id": "nymphsdream.nymph-attack-2"
-              },
-              {
-                "namespace": "builtin",
-                "id": "nymphsdream.nymph-attack-3"
-              },
-              {
-                "namespace": "builtin",
-                "id": "nymphsdream.nymph-hydro-1"
-              },
-              {
-                "namespace": "builtin",
-                "id": "nymphsdream.nymph-hydro-2"
-              },
-              {
-                "namespace": "builtin",
-                "id": "nymphsdream.nymph-hydro-3"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "nymphsdream.nymph-attack-1",
@@ -214,90 +242,6 @@
           ]
         }
       ]
-    }
-  ],
-  "facts": {
-    "nymphsdream.nymphLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "镜中水仙当前层数（普攻、重击、下落、战技、爆发各计8秒）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "nymphsdream.nymph-attack-.is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "nymphsdream.nymph-attack-.is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "nymphsdream.nymph-attack-.is3",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 3,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "nymphsdream.nymph-hydro-.is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "nymphsdream.nymph-hydro-.is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "nymphsdream.nymph-hydro-.is3",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 3,
-        "maxInput": 3
-      }
     }
   ]
 }

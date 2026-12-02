@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "adaycarvedfromrisingwinds",
   "name": "风起之日",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,15 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
+  "facts": {
+    "adaycarvedfromrisingwinds.lessonComplete": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者已完成魔女的课业"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
@@ -29,50 +38,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "adaycarvedfromrisingwinds.static-attackPercent"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "adaycarvedfromrisingwinds.pastoral-favor"
-              },
-              {
-                "namespace": "builtin",
-                "id": "adaycarvedfromrisingwinds.pastoral-favor.1"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "adaycarvedfromrisingwinds.pastoral-favor",
@@ -114,14 +83,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "adaycarvedfromrisingwinds.lessonComplete": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者已完成魔女的课业"
-    }
-  }
+  ]
 }

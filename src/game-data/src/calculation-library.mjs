@@ -1,7 +1,7 @@
 import resonanceData from '../data/calculation/resonances.json' with { type: 'json' };
 import { grantBuffs } from '@leyline/schema/buffs';
 import { APP_VERSION } from '@leyline/schema/version';
-const collections = ['sources', 'tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates', 'coverage'];
+const collections = ['sources', 'tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates'];
 const key = reference => JSON.stringify([reference.namespace, reference.id]);
 
 /** Assemble the explicit authored owners. Duplicate ownership is an error even for equal bytes. */

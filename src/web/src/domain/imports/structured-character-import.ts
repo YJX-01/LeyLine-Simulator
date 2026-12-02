@@ -44,19 +44,7 @@ export function prepareResolvedCharacterImport(value: unknown, registry: readonl
     seenCharacters.add(key);
     current.push(compiled.character);
   }
-  let character = incoming.character;
-  if (character.origin === 'custom') {
-    const existing = current.find(entry => definitionKey(entry) === definitionKey(character));
-    const metadata = structuredClone(character.metadata);
-    for (const [id, scope] of Object.entries(metadata.support)) {
-      if (canonicalJson(existing?.metadata.support[id]) !== canonicalJson(scope)) scope.evidence = 'declared';
-    }
-    const normalizedSource = linkCharacterFile(metadata, character.dataVersion, collectCalculationRoots);
-    const normalized = compileStructuredCharacter({ ...character, metadata, calculation: { ...character.calculation,
-      bundle: { ...character.calculation.bundle, coverage: normalizedSource.calculation.bundle.coverage } } });
-    if (!normalized.ok) return normalized;
-    character = normalized.character;
-  }
+  const character = incoming.character;
   const identity = reference(character), key = definitionKey(identity), conflicts: CharacterImportConflict[] = [];
   const existing = current.find(entry => definitionKey(reference(entry)) === key);
   const identical = existing !== undefined && canonicalJson(existing) === canonicalJson(character);
@@ -64,7 +52,7 @@ export function prepareResolvedCharacterImport(value: unknown, registry: readonl
   if (existing && !identical) conflicts.push({ kind: 'character', identity: key, message: '相同角色完整身份对应不同内容，须明确修改命名空间或修订后重新准备。' });
   const definitions = new Map<string, string>(), sources = new Map<string, string>();
   for (const entry of current) {
-    for (const kind of ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'coverage', 'stateMachines'] as const) for (const definition of entry.calculation.bundle[kind]) {
+    for (const kind of ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) for (const definition of entry.calculation.bundle[kind]) {
       const id = definitionKey(definition.identity), content = canonicalJson({ kind, definition });
       if (definitions.has(id) && definitions.get(id) !== content) return { ok: false, diagnostics: [{ code: 'conflicting-definition', severity: 'error', jsonPointer: '/registry', message: '现有注册表已有计算定义冲突。', affectedOutputIds: [] }] };
       definitions.set(id, content);
@@ -75,7 +63,7 @@ export function prepareResolvedCharacterImport(value: unknown, registry: readonl
       sources.set(source.id, content);
     }
   }
-  for (const kind of ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'coverage', 'stateMachines'] as const) for (const definition of character.calculation.bundle[kind]) {
+  for (const kind of ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) for (const definition of character.calculation.bundle[kind]) {
     const id = definitionKey(definition.identity);
     if (definitions.has(id) && definitions.get(id) !== canonicalJson({ kind, definition })) conflicts.push({ kind: 'calculation', identity: id, message: '同一计算定义完整身份的内容冲突。' });
   }

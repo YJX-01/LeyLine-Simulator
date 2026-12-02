@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "finaleofthedeep",
   "name": "海渊终曲",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 43.7349,
   "baseStat": 0.06,
   "stat": "attackPercent",
@@ -221,32 +225,28 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "finaleofthedeep.skill-attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "finaleofthedeep.cleared-bond-attack"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "finaleofthedeep.clearedBond": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "hp"
+      },
+      "label": "15秒内清除的生命之契数值（未清除填0）"
+    }
   },
-  "maxRefinement": 5,
+  "formulas": [
+    {
+      "id": "finaleofthedeep.bond-to-attack",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "hp",
+        "to": "attack",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "finaleofthedeep.skill-attack",
@@ -321,28 +321,6 @@
           }
         }
       ]
-    }
-  ],
-  "facts": {
-    "finaleofthedeep.clearedBond": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "hp"
-      },
-      "label": "15秒内清除的生命之契数值（未清除填0）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "finaleofthedeep.bond-to-attack",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "hp",
-        "to": "attack",
-        "per": 1
-      }
     }
   ]
 }

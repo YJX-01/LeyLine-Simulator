@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kamisatoayato",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayato.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayato.normal.param3",
@@ -369,8 +367,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayato.normal.param4",
@@ -383,8 +380,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayato.normal.param5",
@@ -394,8 +390,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayato.normal.param6",
@@ -406,8 +401,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayato.normal.param8",
@@ -418,8 +412,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayato.normal.param9",
@@ -430,8 +423,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayato.normal.param10",
@@ -442,8 +434,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -454,6 +445,37 @@
       "flavorText": "「你什么时候产生了自己得手的错觉？」\n——不止是武艺，权谋之事上也是如此。但是为了照顾其他两方奉行大人的颜面，这句话不方便说出来。因此只有托马、一斗和绫华听过。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param8",
+      "castWindow": {
+        "fact": "kamisatoayato.stance",
+        "durationParameter": "param4",
+        "cancelOnLeave": true,
+        "cancelOnDefeat": true,
+        "hitCounter": {
+          "input": "namisen",
+          "hits": [
+            "kamisatoayato.skill.param1",
+            "kamisatoayato.skill.param2",
+            "kamisatoayato.skill.param3"
+          ],
+          "intervalMs": 100,
+          "ascension": {
+            "rank": 1,
+            "initial": 2,
+            "fillHit": "kamisatoayato.skill.param6"
+          }
+        },
+        "followUp": {
+          "triggers": [
+            "kamisatoayato.skill.param1",
+            "kamisatoayato.skill.param2",
+            "kamisatoayato.skill.param3"
+          ],
+          "hit": "kamisatoayato.c6.shunsuiken",
+          "ready": "kamisatoayato.extraSlash",
+          "recordedHits": 2
+        }
+      },
       "details": [
         {
           "label": "一段瞬水剑伤害",
@@ -486,24 +508,6 @@
         {
           "label": "冷却时间",
           "template": "{param8:F1}秒"
-        }
-      ],
-      "inputs": [
-        {
-          "id": "namisen",
-          "min": 0,
-          "max": 4,
-          "integer": true,
-          "constellationLimits": [
-            {
-              "rank": 2,
-              "max": 5
-            }
-          ],
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          }
         }
       ],
       "parameters": [
@@ -676,6 +680,24 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "namisen",
+          "min": 0,
+          "max": 4,
+          "integer": true,
+          "constellationLimits": [
+            {
+              "rank": 2,
+              "max": 5
+            }
+          ],
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          }
+        }
+      ],
       "hits": [
         {
           "id": "kamisatoayato.skill.param1",
@@ -692,7 +714,6 @@
               "count": "namisen"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "kamisatoayato.stance"
           ]
@@ -712,7 +733,6 @@
               "count": "namisen"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "kamisatoayato.stance"
           ]
@@ -732,7 +752,6 @@
               "count": "namisen"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "kamisatoayato.stance"
           ]
@@ -745,41 +764,9 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param8",
-      "castWindow": {
-        "fact": "kamisatoayato.stance",
-        "durationParameter": "param4",
-        "cancelOnLeave": true,
-        "cancelOnDefeat": true,
-        "hitCounter": {
-          "input": "namisen",
-          "hits": [
-            "kamisatoayato.skill.param1",
-            "kamisatoayato.skill.param2",
-            "kamisatoayato.skill.param3"
-          ],
-          "intervalMs": 100,
-          "ascension": {
-            "rank": 1,
-            "initial": 2,
-            "fillHit": "kamisatoayato.skill.param6"
-          }
-        },
-        "followUp": {
-          "triggers": [
-            "kamisatoayato.skill.param1",
-            "kamisatoayato.skill.param2",
-            "kamisatoayato.skill.param3"
-          ],
-          "hit": "kamisatoayato.c6.shunsuiken",
-          "ready": "kamisatoayato.extraSlash",
-          "recordedHits": 2
-        }
-      }
+      ]
     },
     {
       "id": "kamisatoayato.burst",
@@ -788,6 +775,10 @@
       "flavorText": "「看到了哦，在这片静水之中，你心跳的波纹。」",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "水花剑伤害",
@@ -926,8 +917,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -961,11 +951,7 @@
             }
           ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1176,8 +1162,8 @@
           "id": "kamisatoayato.c6.shunsuiken",
           "name": "滥觞无底·第一段追加瞬水剑",
           "skill": "kamisatoayato.skill",
-          "category": "normal",
           "element": "hydro",
+          "category": "normal",
           "base": [
             {
               "stat": "attack",
@@ -1186,15 +1172,14 @@
           ],
           "when": [
             "kamisatoayato.extraSlash"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayato.c6.shunsuiken-second",
           "name": "滥觞无底·第二段追加瞬水剑",
           "skill": "kamisatoayato.skill",
-          "category": "normal",
           "element": "hydro",
+          "category": "normal",
           "base": [
             {
               "stat": "attack",
@@ -1203,74 +1188,11 @@
           ],
           "when": [
             "kamisatoayato.extraSlash"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     }
   ],
-  "formulas": [
-    {
-      "id": "kamisatoayato-shunsuiken-base",
-      "template": {
-        "id": "scaled-damage",
-        "terms": [
-          {
-            "stat": "attack",
-            "attribute": "attack",
-            "ratio": "attackRate"
-          },
-          {
-            "stat": "hp",
-            "attribute": "hp",
-            "ratio": "hpRate",
-            "count": "namisen"
-          }
-        ],
-        "output": "base",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "kamisatoayato.directEnergy.below-40",
-      "template": {
-        "id": "quantity-condition",
-        "input": "energy",
-        "unit": "energy",
-        "relation": "lt",
-        "threshold": 40,
-        "maxInput": 80,
-        "revision": "1"
-      }
-    }
-  ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "kamisatoayato.inGarden": {
       "scope": "recipient",
@@ -1305,5 +1227,40 @@
       },
       "label": "破月渐盈本次到达1秒回复间隔"
     }
-  }
+  },
+  "formulas": [
+    {
+      "id": "kamisatoayato-shunsuiken-base",
+      "template": {
+        "id": "scaled-damage",
+        "terms": [
+          {
+            "stat": "attack",
+            "attribute": "attack",
+            "ratio": "attackRate"
+          },
+          {
+            "stat": "hp",
+            "attribute": "hp",
+            "ratio": "hpRate",
+            "count": "namisen"
+          }
+        ],
+        "output": "base",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "kamisatoayato.directEnergy.below-40",
+      "template": {
+        "id": "quantity-condition",
+        "input": "energy",
+        "unit": "energy",
+        "relation": "lt",
+        "threshold": 40,
+        "maxInput": 80,
+        "revision": "1"
+      }
+    }
+  ]
 }

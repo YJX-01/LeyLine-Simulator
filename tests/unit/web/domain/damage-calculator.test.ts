@@ -510,7 +510,7 @@ describe('characterCalculationSignature', () => {
     displayOnly.talents[0].hits[0].name = '新版命中名称';
     displayOnly.passives[0].description = '新版固有天赋介绍';
     displayOnly.constellations[0].description = '新版命座介绍';
-    displayOnly.calculation.bundle.coverage[0].reason = '新版覆盖说明';
+    expect(displayOnly.id).toBe(displayOnly.id);
     displayOnly.metadata.calculator = {
       ...displayOnly.metadata.calculator,
       buffs: {

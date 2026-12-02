@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "baizhu",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "baizhu.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "baizhu.normal.param3",
@@ -347,8 +345,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "baizhu.normal.param4",
@@ -358,8 +355,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "baizhu.normal.param5",
@@ -370,8 +366,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "baizhu.normal.param7",
@@ -382,8 +377,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "baizhu.normal.param8",
@@ -394,8 +388,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "baizhu.normal.param9",
@@ -406,8 +399,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -418,6 +410,8 @@
       "flavorText": "医者能明虚实之数，便可做到「于病视神，未有状而除之」。",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param4",
+      "skillCharges": 1,
       "details": [
         {
           "label": "技能伤害",
@@ -527,12 +521,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param4",
-      "skillCharges": 1,
       "heals": [
         {
           "id": "baizhu.skill.heal.param2",
@@ -579,6 +570,10 @@
       "flavorText": "如能应天地通明，以气卫于外，清静治神，自可宝命无碍。",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param10"
+      },
+      "cooldownParameter": "param9",
       "details": [
         {
           "label": "无郤气护盾吸收量",
@@ -830,14 +825,9 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param10"
-      },
-      "cooldownParameter": "param9",
       "heals": [
         {
           "id": "baizhu.burst.heal.param5",
@@ -1021,8 +1011,8 @@
       "rank": 1,
       "name": "呿吟至微",
       "description": "<color=#FFD780FF>太素诊要</color>的可使用次数增加1次。",
-      "talentBonuses": [],
-      "extraSkillCharge": 1
+      "extraSkillCharge": 1,
+      "talentBonuses": []
     },
     {
       "rank": 2,
@@ -1032,8 +1022,8 @@
       "hits": [
         {
           "id": "baizhu.c2.gossamer-sprite",
-          "skill": "baizhu.skill",
           "name": "游丝徵灵·切",
+          "skill": "baizhu.skill",
           "element": "dendro",
           "category": "skill",
           "base": [
@@ -1044,8 +1034,7 @@
           ],
           "when": [
             "baizhu.gossamerSpriteReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1140,33 +1129,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "baizhu.gossamerSpriteReady": {
       "scope": "query",

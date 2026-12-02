@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "xiao",
@@ -409,186 +409,174 @@
         {
           "id": "xiao.normal.param1",
           "name": "一段伤害（第1击）",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param2",
           "name": "一段伤害（第2击）",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param3",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param4",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param5",
           "name": "四段伤害（第1击）",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param6",
           "name": "四段伤害（第2击）",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param7",
           "name": "五段伤害",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param8",
           "name": "六段伤害",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param9",
           "name": "重击伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param11",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param12",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         },
         {
           "id": "xiao.normal.param13",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "xiao.mask",
+            "element": "anemo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param13"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "xiao.mask",
-            "element": "anemo"
-          }
+          ]
         }
       ]
     },
@@ -599,6 +587,8 @@
       "flavorText": "在他乡的传说里，世界会被两大风轮碾碎。魈的枪术已臻化境，来回之间仿佛两座风轮同时撕裂敌人。",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param2",
+      "skillCharges": 2,
       "details": [
         {
           "label": "技能伤害",
@@ -662,12 +652,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param2",
-      "skillCharges": 2
+      ]
     },
     {
       "id": "xiao.burst",
@@ -676,6 +663,16 @@
       "flavorText": "戴上降魔的傩面，现出令诸恶胆寒，除尽妖魔奸邪的「护法夜叉」之姿。获得强大的力量，也会引导出巨大的痛苦。其式即名「靖妖傩舞」。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
+      "castWindow": {
+        "fact": "xiao.mask",
+        "durationParameter": "param3",
+        "cancelOnLeave": true
+      },
+      "noIndependentDamage": true,
       "details": [
         {
           "label": "普通攻击/重击/下落攻击伤害提升",
@@ -698,7 +695,6 @@
           "template": "{param5:I}"
         }
       ],
-      "noIndependentDamage": true,
       "parameters": [
         {
           "id": "param1",
@@ -807,15 +803,6 @@
         }
       ],
       "hits": [],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "castWindow": {
-        "fact": "xiao.mask",
-        "durationParameter": "param3",
-        "cancelOnLeave": true
-      },
-      "cooldownParameter": "param4",
       "buffs": [
         {
           "id": "xiao.mask-bonus",
@@ -929,8 +916,8 @@
       "rank": 1,
       "name": "坏劫·毁坏三界",
       "description": "<color=#FFD780FF>风轮两立</color>的可使用次数增加1次。",
-      "talentBonuses": [],
-      "extraSkillCharge": 1
+      "extraSkillCharge": 1,
+      "talentBonuses": []
     },
     {
       "rank": 2,
@@ -1013,33 +1000,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "xiao.mask": {
       "scope": "owner",

@@ -7,7 +7,7 @@ import { defaultEnemy } from '../../../../src/web/src/domain/workbench/real-proj
 
 async function sampleBuild(): Promise<Build> {
   return {
-    schemaVersion: '0.4.0',
+    schemaVersion: '0.5.0',
     kind: 'calculation-build',
     ...await getBuildSources(),
     dataVersion: DATA_VERSION,

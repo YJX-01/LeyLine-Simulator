@@ -33,7 +33,7 @@ describe.skipIf(!existsSync(path))('recorded Vesna through the production calcul
     const expected = (rank: 1 | 2) => recordedVesnaDamage(rank, 1, true, 'expected', 1);
     const baseline = evaluateTimeline(document.project);
     expect(baseline.totalValue).toBeCloseTo(expected(1), 8);
-    expect(baseline.diagnostics.map(diagnostic => diagnostic.message)).toEqual([expect.stringContaining('瓦雷莎 ·')]);
+    expect(baseline.diagnostics).toEqual([]);
     delete document.project.candidate.actors.find(actor => actor.id === teammate)!.build;
     const incomplete = evaluateTimeline(document.project);
     expect(incomplete.points[0].value).toBeCloseTo(expected(1), 8);

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "rainbowserpentsrainbow",
   "name": "虹蛇的雨弦",
   "weaponType": "WEAPON_BOW",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.1,
   "stat": "energyRecharge",
@@ -221,28 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "装备者处于队伍后台时，装备者的攻击命中敌人后的8秒内，攻击力提升28%。",
-    "mechanisms": [
-      {
-        "id": "rainbowserpentsrainbow.off-field-hit",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "rainbowserpentsrainbow.off-field-hit"
-          }
-        ],
-        "reason": "装备者处于队伍后台时，装备者的攻击命中敌人后的8秒内，攻击力提升28%。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "rainbowserpentsrainbow.off-field-hit",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "yanfei",
@@ -557,8 +557,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param2",
@@ -568,8 +567,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param3",
@@ -579,84 +577,78 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param4",
           "name": "重击伤害（消耗0枚丹火印）",
+          "category": "charged",
           "selection": {
             "kind": "variant"
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param5",
           "name": "重击伤害（消耗1枚丹火印）",
+          "category": "charged",
           "selection": {
             "kind": "variant"
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param6",
           "name": "重击伤害（消耗2枚丹火印）",
+          "category": "charged",
           "selection": {
             "kind": "variant"
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param7",
           "name": "重击伤害（消耗3枚丹火印）",
+          "category": "charged",
           "selection": {
             "kind": "variant"
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param8",
           "name": "重击伤害（消耗4枚丹火印）",
+          "category": "charged",
           "selection": {
             "kind": "variant",
             "minConstellation": 6
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param16",
@@ -667,8 +659,7 @@
               "stat": "attack",
               "parameter": "param16"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param17",
@@ -679,8 +670,7 @@
               "stat": "attack",
               "parameter": "param17"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "yanfei.normal.param18",
@@ -691,8 +681,7 @@
               "stat": "attack",
               "parameter": "param18"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -825,6 +814,7 @@
       "flavorText": "以火烧制的印除了法律效应之外，还带着烟绯自己的附加条款。毕竟自然法则只靠总务司是改不掉的。",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -888,11 +878,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param2"
+      ]
     },
     {
       "id": "yanfei.burst",
@@ -901,6 +889,16 @@
       "flavorText": "「条款齐备，依此立下生死之契。当然，是你死我生啦！」",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
+      "castWindow": {
+        "fact": "yanfei.brilliance",
+        "durationParameter": "param3",
+        "cancelOnLeave": true,
+        "cancelOnDefeat": true
+      },
       "details": [
         {
           "label": "技能伤害",
@@ -1064,20 +1062,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "castWindow": {
-        "fact": "yanfei.brilliance",
-        "durationParameter": "param3",
-        "cancelOnLeave": true,
-        "cancelOnDefeat": true
-      },
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "yanfei.brilliance-bonus",
@@ -1135,8 +1122,8 @@
       "hits": [
         {
           "id": "yanfei.a1.blazing-eye",
-          "skill": "yanfei.normal",
           "name": "法兽灼眼",
+          "skill": "yanfei.normal",
           "element": "pyro",
           "category": "charged",
           "base": [
@@ -1147,8 +1134,7 @@
           ],
           "when": [
             "yanfei.chargedCritical"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1408,33 +1394,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "yanfei.brilliance": {
       "scope": "owner",

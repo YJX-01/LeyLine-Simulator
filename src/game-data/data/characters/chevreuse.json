@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "chevreuse",
@@ -343,8 +343,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.normal.param2",
@@ -354,8 +353,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.normal.param3",
@@ -365,8 +363,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.normal.param4",
@@ -376,8 +373,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.normal.param5",
@@ -387,8 +383,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.normal.param6",
@@ -399,8 +394,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.normal.param8",
@@ -411,8 +405,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.normal.param9",
@@ -423,8 +416,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.normal.param10",
@@ -435,8 +427,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -447,6 +438,7 @@
       "flavorText": "「其实训练条令里只有『拦射』这个术语，但有本小说的主角认为，包含专业词汇的招式名能让自己人更有干劲，让敌人输在气势的起跑线上…我觉得很有道理，就改了改条令！」",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param9",
       "details": [
         {
           "label": "点按伤害",
@@ -681,8 +673,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.skill.param2",
@@ -692,8 +683,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.skill.param3",
@@ -703,8 +693,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.skill.param7",
@@ -714,11 +703,9 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param9",
       "heals": [
         {
           "id": "chevreuse.skill.heal.param5",
@@ -737,6 +724,10 @@
       "flavorText": "「照理来说，轰炸一块方形的区域，就能有效打击结阵的敌人，可惜爆炸的冲击波截面就像大部分蛋糕，是圆形的，所以飞散的榴弹也只能像蛋糕边缘的水果那样，呈环形排布开来。」",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "爆轰榴弹伤害",
@@ -850,8 +841,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.burst.param2",
@@ -861,14 +851,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1060,8 +1045,8 @@
       "hits": [
         {
           "id": "chevreuse.c2.chain-explosion-1",
-          "skill": "chevreuse.skill",
           "name": "连锁殉爆·第一段",
+          "skill": "chevreuse.skill",
           "element": "pyro",
           "category": "skill",
           "base": [
@@ -1072,13 +1057,12 @@
           ],
           "when": [
             "chevreuse.chainExplosionReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chevreuse.c2.chain-explosion-2",
-          "skill": "chevreuse.skill",
           "name": "连锁殉爆·第二段",
+          "skill": "chevreuse.skill",
           "element": "pyro",
           "category": "skill",
           "base": [
@@ -1089,8 +1073,7 @@
           ],
           "when": [
             "chevreuse.chainExplosionReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1159,33 +1142,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "chevreuse.chainExplosionReady": {
       "scope": "query",

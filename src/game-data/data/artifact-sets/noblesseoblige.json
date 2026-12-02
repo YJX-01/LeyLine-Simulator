@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "noblesseoblige",
   "name": "昔日宗室之仪",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,34 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
+  "formulas": [
+    {
+      "id": "noblesseoblige.burst-bonus",
+      "template": {
+        "id": "constant-bonus",
+        "revision": "1",
+        "value": {
+          "kind": "quantity",
+          "unit": "scalar",
+          "value": 0.2
+        },
+        "output": "bonus"
+      }
+    },
+    {
+      "id": "noblesseoblige.burst-team-attack",
+      "template": {
+        "id": "constant-bonus",
+        "revision": "1",
+        "value": {
+          "kind": "quantity",
+          "unit": "scalar",
+          "value": 0.2
+        },
+        "output": "bonus"
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -38,25 +66,7 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "noblesseoblige.burst-bonus.bonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
@@ -98,53 +108,7 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "noblesseoblige.burst-team-attack.team-attack"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
-    }
-  ],
-  "formulas": [
-    {
-      "id": "noblesseoblige.burst-bonus",
-      "template": {
-        "id": "constant-bonus",
-        "revision": "1",
-        "value": {
-          "kind": "quantity",
-          "unit": "scalar",
-          "value": 0.2
-        },
-        "output": "bonus"
-      }
-    },
-    {
-      "id": "noblesseoblige.burst-team-attack",
-      "template": {
-        "id": "constant-bonus",
-        "revision": "1",
-        "value": {
-          "kind": "quantity",
-          "unit": "scalar",
-          "value": 0.2
-        },
-        "output": "bonus"
-      }
+      ]
     }
   ]
 }

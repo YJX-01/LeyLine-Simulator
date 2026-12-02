@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "mona",
@@ -313,100 +313,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "mona.normal.param1",
-          "name": "一段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mona.normal.param2",
-          "name": "二段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param2"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mona.normal.param3",
-          "name": "三段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param3"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mona.normal.param4",
-          "name": "四段伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param4"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mona.normal.param5",
-          "name": "重击伤害",
-          "category": "charged",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param5"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mona.normal.param7",
-          "name": "下坠期间伤害",
-          "category": "plunge",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param7"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mona.normal.param8",
-          "name": "低空坠地冲击伤害",
-          "category": "plunge",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param8"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "mona.normal.param9",
-          "name": "高空坠地冲击伤害",
-          "category": "plunge",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param9"
-            }
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
       "inputs": [
         {
           "id": "mona.c6SlideSeconds",
@@ -418,6 +324,92 @@
           "max": 3,
           "integer": true
         }
+      ],
+      "hits": [
+        {
+          "id": "mona.normal.param1",
+          "name": "一段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
+        },
+        {
+          "id": "mona.normal.param2",
+          "name": "二段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ]
+        },
+        {
+          "id": "mona.normal.param3",
+          "name": "三段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ]
+        },
+        {
+          "id": "mona.normal.param4",
+          "name": "四段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param4"
+            }
+          ]
+        },
+        {
+          "id": "mona.normal.param5",
+          "name": "重击伤害",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param5"
+            }
+          ]
+        },
+        {
+          "id": "mona.normal.param7",
+          "name": "下坠期间伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param7"
+            }
+          ]
+        },
+        {
+          "id": "mona.normal.param8",
+          "name": "低空坠地冲击伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param8"
+            }
+          ]
+        },
+        {
+          "id": "mona.normal.param9",
+          "name": "高空坠地冲击伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param9"
+            }
+          ]
+        }
       ]
     },
     {
@@ -427,6 +419,7 @@
       "flavorText": "高深的占星术士一直试图制造自身的虚影来转嫁将要到来的厄运。但是如此嘲讽厄运的人，莫娜应该是提瓦特第一个。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "持续伤害",
@@ -515,8 +508,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mona.skill.param2",
@@ -526,11 +518,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param5"
+      ]
     },
     {
       "id": "mona.burst",
@@ -539,6 +529,10 @@
       "flavorText": "自从神的目光开始牵引着天上的光明，命运自此被称之为命运。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "泡影持续时间",
@@ -723,14 +717,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "mona.omen",
@@ -772,16 +761,15 @@
         {
           "id": "mona.skill.illusory-torrent",
           "name": "虚实流动虚影破裂",
+          "skill": "mona.skill",
           "element": "hydro",
           "category": "skill",
-          "skill": "mona.skill",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "mona.illusoryTorrent"
           ]
@@ -1011,16 +999,15 @@
         {
           "id": "mona.normal.c2-charged",
           "name": "星月连珠重击",
+          "skill": "mona.normal",
           "element": "hydro",
           "category": "charged",
-          "skill": "mona.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "mona.c2Charged"
           ]
@@ -1171,54 +1158,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "泡影破裂到星异结束、冻结延长、虚实流动虚影自动触发、二命重击触发概率与五秒间隔、六命蓄力加成消费仍需事件状态。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "mona.omen": {
       "scope": "target",

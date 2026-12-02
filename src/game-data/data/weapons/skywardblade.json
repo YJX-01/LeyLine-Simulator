@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "skywardblade",
   "name": "天空之刃",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.12,
   "stat": "energyRecharge",
@@ -221,35 +225,54 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "装备者施放爆发后，破空之势的移速与攻速加成持续12秒。追加伤害取当次命中条件。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "skywardblade.critRate"
-          },
-          {
-            "namespace": "builtin",
-            "id": "skywardblade.piercing-might"
-          },
-          {
-            "namespace": "builtin",
-            "id": "skywardblade.piercing-might.1"
-          }
-        ],
-        "reason": "装备者施放爆发后，破空之势的移速与攻速加成持续12秒。追加伤害取当次命中条件。"
-      }
-    ]
+  "facts": {
+    "skywardblade.piercingMight": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "破空之势已生效（施放爆发后的12秒内）"
+    },
+    "skywardblade.piercing-strikeTriggered": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "破空之势期间普攻或重击触发追加伤害并命中"
+    }
   },
+  "hits": [
+    {
+      "id": "skywardblade.piercing-strike",
+      "name": "破空之势追加伤害",
+      "element": "physical",
+      "category": null,
+      "family": "ordinary",
+      "when": [
+        "skywardblade.piercing-strikeTriggered",
+        "skywardblade.piercingMight"
+      ],
+      "base": {
+        "template": "attack-damage-base",
+        "inputs": {
+          "attribute": {
+            "stat": "attack"
+          },
+          "ratio": {
+            "refinement": [
+              0.2,
+              0.25,
+              0.3,
+              0.35,
+              0.4
+            ],
+            "unit": "scalar"
+          }
+        },
+        "output": "base"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "skywardblade.critRate",
@@ -318,55 +341,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "skywardblade.piercingMight": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "破空之势已生效（施放爆发后的12秒内）"
-    },
-    "skywardblade.piercing-strikeTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "破空之势期间普攻或重击触发追加伤害并命中"
-    }
-  },
-  "hits": [
-    {
-      "id": "skywardblade.piercing-strike",
-      "name": "破空之势追加伤害",
-      "element": "physical",
-      "category": null,
-      "family": "ordinary",
-      "when": [
-        "skywardblade.piercing-strikeTriggered",
-        "skywardblade.piercingMight"
-      ],
-      "base": {
-        "template": "attack-damage-base",
-        "inputs": {
-          "attribute": {
-            "stat": "attack"
-          },
-          "ratio": {
-            "refinement": [
-              0.2,
-              0.25,
-              0.3,
-              0.35,
-              0.4
-            ],
-            "unit": "scalar"
-          }
-        },
-        "output": "base"
-      }
     }
   ]
 }

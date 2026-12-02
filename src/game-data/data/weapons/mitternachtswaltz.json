@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "mitternachtswaltz",
   "name": "幽夜华尔兹",
   "weaponType": "WEAPON_BOW",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.1126,
   "stat": "physicalBonus",
@@ -221,38 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。",
-    "mechanisms": [
-      {
-        "id": "mitternachtswaltz.skill-bonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "mitternachtswaltz.skill-bonus"
-          }
-        ],
-        "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。"
-      },
-      {
-        "id": "mitternachtswaltz.normal-bonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "mitternachtswaltz.normal-bonus"
-          }
-        ],
-        "reason": "按精炼读取技能说明中的倍率，按命中类别、触发来源和持续时间授予。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "mitternachtswaltz.skill-bonus",
@@ -336,6 +308,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "citlali",
@@ -297,8 +297,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "citlali.normal.param2",
@@ -308,8 +307,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "citlali.normal.param3",
@@ -319,8 +317,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "citlali.normal.param4",
@@ -331,8 +328,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "citlali.normal.param6",
@@ -343,8 +339,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "citlali.normal.param7",
@@ -355,8 +350,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "citlali.normal.param8",
@@ -367,8 +361,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -379,6 +372,7 @@
       "flavorText": "一般来说，象征不同星曜的意志是无法共存的：纯粹的黑如何能映入绝对的白呢？\n不过，茜特菈莉对于颜色本身没有什么特殊的偏好，事情便也就这样成了。",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param8",
       "details": [
         {
           "label": "黑曜星魔伤害",
@@ -613,8 +607,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "citlali.skill.param5",
@@ -624,11 +617,9 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param8",
       "buffs": [
         {
           "id": "citlali.shield-absorption",
@@ -678,6 +669,10 @@
       "flavorText": "「呜啊，好了！别管什么黑曜白曜了！茜特菈琳、伊兹帕帕，给我一起上！」",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "冰风暴伤害",
@@ -841,8 +836,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "citlali.burst.param2",
@@ -852,14 +846,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5"
+      ]
     }
   ],
   "passives": [
@@ -1138,10 +1127,11 @@
       "hits": [
         {
           "id": "citlali.c4.obsidian-skull",
-          "skill": "citlali.skill",
           "name": "四命·黑曜灵骷",
+          "skill": "citlali.skill",
           "element": "cryo",
           "category": "other",
+          "origin": "triggered",
           "base": [
             {
               "stat": "elementalMastery",
@@ -1150,9 +1140,7 @@
           ],
           "when": [
             "citlali.c4SkullReady"
-          ],
-          "origin": "triggered",
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1238,33 +1226,58 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "citlali.itzpapaPresent": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "伊兹帕帕在场"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "citlali.whiteShieldOrItzpapa": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "处于白曜护盾庇护下或伊兹帕帕跟随"
+    },
+    "citlali.starbladeRemaining": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "伊兹帕帕在场且星刃仍有剩余"
+    },
+    "citlali.mysteryCount": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前持有的秘律之数"
+    },
+    "citlali.c4SkullReady": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次霜陨风暴命中触发额外黑曜灵骷爆炸"
+    },
+    "citlali.opalShieldActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "当前场上角色由白曜护盾庇护"
+    },
+    "citlali.directEnergy.c4": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "霜陨风暴命中后额外召唤的宿灵之髑已爆炸，本次可回复能量（间隔至少8秒）"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "citlali.frostfall-em",
@@ -1338,57 +1351,5 @@
         "revision": "1"
       }
     }
-  ],
-  "facts": {
-    "citlali.itzpapaPresent": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "伊兹帕帕在场"
-    },
-    "citlali.whiteShieldOrItzpapa": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "处于白曜护盾庇护下或伊兹帕帕跟随"
-    },
-    "citlali.starbladeRemaining": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "伊兹帕帕在场且星刃仍有剩余"
-    },
-    "citlali.mysteryCount": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前持有的秘律之数"
-    },
-    "citlali.c4SkullReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次霜陨风暴命中触发额外黑曜灵骷爆炸"
-    },
-    "citlali.opalShieldActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "当前场上角色由白曜护盾庇护"
-    },
-    "citlali.directEnergy.c4": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "霜陨风暴命中后额外召唤的宿灵之髑已爆炸，本次可回复能量（间隔至少8秒）"
-    }
-  }
+  ]
 }

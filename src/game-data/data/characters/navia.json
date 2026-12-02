@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "navia",
@@ -367,36 +367,38 @@
         {
           "id": "navia.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "navia.crystallineInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "navia.crystallineInfusion",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "navia.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "navia.crystallineInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "navia.crystallineInfusion",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "navia.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "navia.crystallineInfusion",
+            "element": "geo"
+          },
           "selection": {
             "repetitions": 3
           },
@@ -405,107 +407,96 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "navia.crystallineInfusion",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "navia.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "navia.crystallineInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "navia.crystallineInfusion",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "navia.normal.param5",
           "name": "重击循环伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "navia.crystallineInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "navia.crystallineInfusion",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "navia.normal.param6",
           "name": "重击终结伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "navia.crystallineInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "navia.crystallineInfusion",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "navia.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "navia.crystallineInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "navia.crystallineInfusion",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "navia.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "navia.crystallineInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "navia.crystallineInfusion",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "navia.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "navia.crystallineInfusion",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "navia.crystallineInfusion",
-            "element": "geo"
-          }
+          ]
         }
       ]
     },
@@ -516,6 +507,7 @@
       "flavorText": "「对应保持距离的人保持应有的距离，也是社交礼仪的一部分，不过，手段毕竟也有很多种啦…」",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "玫瑰晶弹基础伤害",
@@ -675,8 +667,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "navia.skill.param5",
@@ -686,11 +677,9 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param4"
+      ]
     },
     {
       "id": "navia.burst",
@@ -699,6 +688,10 @@
       "flavorText": "「刺玫会的礼炮，会为了预先庆祝谈判成功而在谈判前稍稍开火，别误会，一点都没有威吓的意思哦。」",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -858,8 +851,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "navia.burst.param2",
@@ -869,14 +861,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1000,8 +987,8 @@
       "hits": [
         {
           "id": "navia.c2.supporting-fire",
-          "skill": "navia.burst",
           "name": "总指挥的乘胜追击·支援炮击",
+          "skill": "navia.burst",
           "element": "geo",
           "category": "burst",
           "base": [
@@ -1012,8 +999,7 @@
           ],
           "when": [
             "navia.barrageReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1142,33 +1128,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "navia.barrageReady": {
       "scope": "query",

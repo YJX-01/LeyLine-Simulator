@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "summitshaper",
   "name": "斫峰之刃",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.108,
   "stat": "attackPercent",
@@ -221,35 +225,28 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "summitshaper.shield-strength"
-          },
-          {
-            "namespace": "builtin",
-            "id": "summitshaper.stacked-attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "summitshaper.shielded-attack"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "summitshaper.attackLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "命中后的当前攻击层数（8秒内，每0.3秒至多1层）"
+    }
   },
+  "formulas": [
+    {
+      "id": "summitshaper.attack-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "summitshaper.shield-strength",
@@ -345,29 +342,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "summitshaper.attackLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "命中后的当前攻击层数（8秒内，每0.3秒至多1层）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "summitshaper.attack-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

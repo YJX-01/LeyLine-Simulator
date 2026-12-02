@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "venti",
@@ -401,7 +401,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "venti.no-windsunder",
@@ -426,7 +425,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "venti.no-windsunder",
@@ -451,7 +449,6 @@
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "venti.no-windsunder",
@@ -479,7 +476,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "venti.no-windsunder",
@@ -504,7 +500,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "venti.no-windsunder",
@@ -529,7 +524,6 @@
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "venti.no-windsunder",
@@ -554,8 +548,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param8",
@@ -567,8 +560,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param9",
@@ -579,8 +571,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param10",
@@ -591,8 +582,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param11",
@@ -603,8 +593,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param1.windsunder",
@@ -635,8 +624,7 @@
           "when": [
             "venti.stormeye",
             "venti.hexerei"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param2.windsunder",
@@ -667,8 +655,7 @@
           "when": [
             "venti.stormeye",
             "venti.hexerei"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param3.windsunder",
@@ -699,8 +686,7 @@
           "when": [
             "venti.stormeye",
             "venti.hexerei"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param4.windsunder",
@@ -731,8 +717,7 @@
           "when": [
             "venti.stormeye",
             "venti.hexerei"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param5.windsunder",
@@ -763,8 +748,7 @@
           "when": [
             "venti.stormeye",
             "venti.hexerei"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.normal.param6.windsunder",
@@ -795,8 +779,7 @@
           "when": [
             "venti.stormeye",
             "venti.hexerei"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -920,8 +903,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.skill.param3",
@@ -931,8 +913,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -943,6 +924,10 @@
       "flavorText": "称颂风之神的诗篇有许多已经佚失。其中这一首描述的是他与风的力量。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "持续伤害",
@@ -1091,12 +1076,12 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.burst.param2",
           "name": "附加元素伤害",
+          "elementBy": "absorbedElement",
           "snapshot": {
             "sourceSkillId": "venti.burst",
             "sourceKind": "action-or-capture",
@@ -1116,15 +1101,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1227,8 +1206,8 @@
       "hits": [
         {
           "id": "venti.c1.split-arrow-aimed",
-          "skill": "venti.normal",
           "name": "弦发的苍风·瞄准射击单枚分裂箭",
+          "skill": "venti.normal",
           "element": "physical",
           "category": "charged",
           "base": {
@@ -1252,13 +1231,12 @@
           },
           "when": [
             "venti.c1SplitArrowHit"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "venti.c1.split-arrow-fully-charged",
-          "skill": "venti.normal",
           "name": "弦发的苍风·满蓄力瞄准射击单枚分裂箭",
+          "skill": "venti.normal",
           "element": "anemo",
           "category": "charged",
           "base": {
@@ -1282,8 +1260,7 @@
           },
           "when": [
             "venti.c1SplitArrowHit"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1557,33 +1534,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "venti.stormeye": {
       "scope": "owner",

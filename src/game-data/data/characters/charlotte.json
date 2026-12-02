@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "charlotte",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.normal.param3",
@@ -369,8 +367,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.normal.param4",
@@ -381,8 +378,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.normal.param6",
@@ -393,8 +389,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.normal.param7",
@@ -405,8 +400,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.normal.param8",
@@ -417,14 +411,15 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.normal.param9",
           "name": "灵息之刺伤害",
           "element": "cryo",
           "category": "charged",
+          "reactions": false,
+          "origin": "triggered",
           "base": [
             {
               "stat": "attack",
@@ -433,10 +428,7 @@
           ],
           "when": [
             "charlotte.spiritbreathReady"
-          ],
-          "reactions": false,
-          "origin": "triggered",
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -447,6 +439,7 @@
       "flavorText": "「新闻留影讲究一个画面简洁，主题突出，不过最关键的，还是要有能抓住动人时刻的天赋！」",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param9",
       "details": [
         {
           "label": "点按拍照伤害",
@@ -710,8 +703,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.skill.param2",
@@ -721,8 +713,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.skill.param3",
@@ -732,8 +723,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.skill.param6",
@@ -743,11 +733,9 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param9"
+      ]
     },
     {
       "id": "charlotte.burst",
@@ -756,6 +744,10 @@
       "flavorText": "「取得各方立场，还原发生的事态，一份好的报道，当然要从多个角度进行取证了解…这样才能选择最好的进行报道的角度！」",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param9"
+      },
+      "cooldownParameter": "param8",
       "details": [
         {
           "label": "施放治疗量",
@@ -986,8 +978,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "charlotte.burst.param6",
@@ -997,14 +988,9 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param9"
-      },
-      "cooldownParameter": "param8",
       "heals": [
         {
           "id": "charlotte.burst.heal.param1",
@@ -1277,127 +1263,20 @@
         {
           "id": "charlotte.burst.c6-coordinated",
           "name": "聚焦印象·温亨廷先生协同攻击",
+          "skill": "charlotte.burst",
           "element": "cryo",
           "category": "burst",
-          "skill": "charlotte.burst",
           "base": [
             {
               "stat": "attack",
               "ratio": 1.8
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "charlotte.c6-focus"
           ]
         }
       ]
-    }
-  ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "一命治疗、四命回能和六命协同治疗可按确认的触发与受益人计算。重复触发的间隔、延长聚焦印象以及实际到账仍需事件记录。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
-  "formulas": [
-    {
-      "id": "charlotte.fontaine-bonus",
-      "template": {
-        "revision": "1",
-        "id": "linear-bonus",
-        "input": "basis",
-        "inputUnit": "count",
-        "outputUnit": "scalar",
-        "rate": 0.05,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "charlotte.outside-fontaine-bonus",
-      "template": {
-        "revision": "1",
-        "id": "linear-bonus",
-        "input": "basis",
-        "inputUnit": "count",
-        "outputUnit": "scalar",
-        "rate": 0.05,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "charlotte.camera-bonus",
-      "template": {
-        "revision": "1",
-        "id": "linear-bonus",
-        "input": "basis",
-        "inputUnit": "count",
-        "outputUnit": "scalar",
-        "rate": 0.1,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "charlotte.a1.framing-cooldown-limit",
-      "template": {
-        "id": "quantity-condition",
-        "input": "count",
-        "unit": "count",
-        "relation": "lt",
-        "threshold": 4,
-        "revision": "1"
-      }
     }
   ],
   "facts": {
@@ -1480,5 +1359,63 @@
       },
       "label": "本次击败带有聚焦印象印记的敌人"
     }
-  }
+  },
+  "formulas": [
+    {
+      "id": "charlotte.fontaine-bonus",
+      "template": {
+        "revision": "1",
+        "id": "linear-bonus",
+        "input": "basis",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.05,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "charlotte.outside-fontaine-bonus",
+      "template": {
+        "revision": "1",
+        "id": "linear-bonus",
+        "input": "basis",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.05,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "charlotte.camera-bonus",
+      "template": {
+        "revision": "1",
+        "id": "linear-bonus",
+        "input": "basis",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.1,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "charlotte.a1.framing-cooldown-limit",
+      "template": {
+        "id": "quantity-condition",
+        "input": "count",
+        "unit": "count",
+        "relation": "lt",
+        "threshold": 4,
+        "revision": "1"
+      }
+    }
+  ]
 }

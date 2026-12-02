@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lumine-dendro",
@@ -368,8 +368,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.normal.param2",
@@ -379,8 +378,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.normal.param3",
@@ -390,8 +388,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.normal.param4",
@@ -401,8 +398,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.normal.param5",
@@ -412,8 +408,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.normal.param6",
@@ -424,8 +419,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.normal.param7",
@@ -436,8 +430,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.normal.param9",
@@ -448,8 +441,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.normal.param10",
@@ -460,8 +452,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.normal.param11",
@@ -472,8 +463,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -484,6 +474,7 @@
       "flavorText": "和派蒙一起观察过草叶边缘锋利的流形。",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -547,11 +538,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param2"
+      ]
     },
     {
       "id": "lumine-dendro.burst",
@@ -560,6 +549,10 @@
       "flavorText": "和派蒙一起研究过雨后草叶抽芽的声响。",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "草灯莲攻击伤害",
@@ -740,8 +733,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-dendro.burst.param2",
@@ -751,14 +743,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6"
+      ]
     }
   ],
   "passives": [
@@ -1068,33 +1055,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "lumine-dendro.lotusField": {
       "scope": "recipient",
@@ -1195,6 +1155,96 @@
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
     }
   },
+  "formulas": [
+    {
+      "id": "lumine-dendro.lotus-light",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "count",
+        "outputUnit": "elementalMastery",
+        "rate": 6,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "maxInput": 10,
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-dendro.verdant-luxury-skill",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "elementalMastery",
+        "outputUnit": "scalar",
+        "rate": 0.0015,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-dendro.verdant-luxury-burst",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "elementalMastery",
+        "outputUnit": "scalar",
+        "rate": 0.001,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-dendro.lotus-transfiguration-hydro",
+      "template": {
+        "id": "enum-condition",
+        "input": "value",
+        "values": [
+          "none",
+          "hydro",
+          "electro",
+          "pyro"
+        ],
+        "equals": "hydro",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-dendro.lotus-transfiguration-electro",
+      "template": {
+        "id": "enum-condition",
+        "input": "value",
+        "values": [
+          "none",
+          "hydro",
+          "electro",
+          "pyro"
+        ],
+        "equals": "electro",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "lumine-dendro.lotus-transfiguration-pyro",
+      "template": {
+        "id": "enum-condition",
+        "input": "value",
+        "values": [
+          "none",
+          "hydro",
+          "electro",
+          "pyro"
+        ],
+        "equals": "pyro",
+        "revision": "1"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "lumine-dendro.traveler.enhanced-resonance.anemo",
@@ -1344,96 +1394,6 @@
           }
         }
       ]
-    }
-  ],
-  "formulas": [
-    {
-      "id": "lumine-dendro.lotus-light",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "count",
-        "outputUnit": "elementalMastery",
-        "rate": 6,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "maxInput": 10,
-        "revision": "1"
-      }
-    },
-    {
-      "id": "lumine-dendro.verdant-luxury-skill",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "elementalMastery",
-        "outputUnit": "scalar",
-        "rate": 0.0015,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "lumine-dendro.verdant-luxury-burst",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "elementalMastery",
-        "outputUnit": "scalar",
-        "rate": 0.001,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "lumine-dendro.lotus-transfiguration-hydro",
-      "template": {
-        "id": "enum-condition",
-        "input": "value",
-        "values": [
-          "none",
-          "hydro",
-          "electro",
-          "pyro"
-        ],
-        "equals": "hydro",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "lumine-dendro.lotus-transfiguration-electro",
-      "template": {
-        "id": "enum-condition",
-        "input": "value",
-        "values": [
-          "none",
-          "hydro",
-          "electro",
-          "pyro"
-        ],
-        "equals": "electro",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "lumine-dendro.lotus-transfiguration-pyro",
-      "template": {
-        "id": "enum-condition",
-        "input": "value",
-        "values": [
-          "none",
-          "hydro",
-          "electro",
-          "pyro"
-        ],
-        "equals": "pyro",
-        "revision": "1"
-      }
     }
   ]
 }

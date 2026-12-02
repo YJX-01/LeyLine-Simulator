@@ -247,7 +247,7 @@ export function rosterEquipmentEvaluation(entities, engine, observationUnits, on
     return character ? auditBuild(character, weaponById.get(novice[character.identity.weaponType])) : null;
   }
   function whiteBase(c) { return c.attributes.base.attack * c.progression.curves.attack[1] + c.progression.promotion[0].attack; }
-  function assess(rows, support, hits) {
+  function assess(rows, hits) {
     const row = rows.at(-1);
     const issued = rows.flatMap(entry => [entry.issue, ...(entry.modifiers ?? []).map(modifier => modifier.issue)]).filter(Boolean);
     const status = verified.has(row.entity + row.field);
@@ -258,7 +258,6 @@ export function rosterEquipmentEvaluation(entities, engine, observationUnits, on
       ...(entry.unverified ?? []),
     ]);
     if (!status && hits?.length) pending.push('装备独立命中需要对应的数值证明');
-    if (support.resolution !== 'complete') pending.push(support.reason);
     const reasons = [...new Set([...issued, ...pending])];
     if (reasons.length) gaps.push({ ...row, reasons, reason: reasons.join('；') });
   }
@@ -283,7 +282,7 @@ export function rosterEquipmentEvaluation(entities, engine, observationUnits, on
       const row = evaluateEquipmentCase(engine, build, weapon, { kind: 'weapon', entity: weapon.id, field: '/buffs', refinement, description: text ?? '' },
         whiteBase(c) + data.stats.base.attack + data.stats.promotion[0].attack, capacityCases, observationUnits, onQuery, chooseRecipient);
       rows.push(row);
-      assess([row], weapon.metadata.support, weapon.hits);
+      assess([row], weapon.hits);
     }
   }
   for (const set of entities.sets) for (const [i, piece] of set.metadata.effects.entries()) {
@@ -317,7 +316,7 @@ export function rosterEquipmentEvaluation(entities, engine, observationUnits, on
     if (ids.some(id => pair[0].grants?.includes(id)) || included.some(id => !pair[1].grants?.includes(id))) pair[1].issue = '件数门槛的授予与排除不符';
     if (ids.length !== included.length) pair[1].unverified = ['另有持有者条件，需相应配装样例'];
     rows.push(...pair);
-    assess(pair, piece.support, set.effects[i].hits);
+    assess(pair, set.effects[i].hits);
   }
   const modifiers = rows.flatMap(row => row.modifiers ?? []);
   return { rows, gaps, summary: { weaponRefinementsEvaluated: rows.filter(r => r.kind === 'weapon').length,

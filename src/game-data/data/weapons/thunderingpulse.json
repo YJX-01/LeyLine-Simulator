@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "thunderingpulse",
   "name": "飞雷之弦振",
   "weaponType": "WEAPON_BOW",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.144,
   "stat": "critDamage",
@@ -221,39 +225,54 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "thunderingpulse.attackPercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "thunderingpulse.thunder1"
-          },
-          {
-            "namespace": "builtin",
-            "id": "thunderingpulse.thunder2"
-          },
-          {
-            "namespace": "builtin",
-            "id": "thunderingpulse.thunder3"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "thunderingpulse.thunderLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前飞雷之巴印层数（普通攻击、施放战技、能量未满）"
+    }
   },
+  "formulas": [
+    {
+      "id": "thunderingpulse.thunder.is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "thunderingpulse.thunder.is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "thunderingpulse.thunder.is3",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 3
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "thunderingpulse.attackPercent",
@@ -368,55 +387,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "thunderingpulse.thunderLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前飞雷之巴印层数（普通攻击、施放战技、能量未满）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "thunderingpulse.thunder.is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "thunderingpulse.thunder.is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "thunderingpulse.thunder.is3",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 3,
-        "maxInput": 3
-      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kamisatoayaka",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.normal.param3",
@@ -369,8 +367,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.normal.param4",
@@ -383,8 +380,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.normal.param7",
@@ -394,23 +390,21 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.normal.param8",
           "name": "重击伤害",
+          "category": "charged",
           "selection": {
             "repetitions": 3
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.normal.param10",
@@ -421,8 +415,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.normal.param11",
@@ -433,8 +426,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.normal.param12",
@@ -445,8 +437,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -457,6 +448,7 @@
       "flavorText": "「晴云胧月夜，妄执如雾，心野凄迷恋羁旅。」",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -520,11 +512,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param2"
+      ]
     },
     {
       "id": "kamisatoayaka.burst",
@@ -533,6 +523,10 @@
       "flavorText": "「吹雪濡鹭时，积思若霜，胸底思重焉哀怜。」",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "切割伤害",
@@ -671,8 +665,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.burst.param2",
@@ -682,14 +675,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -780,8 +768,8 @@
       "hits": [
         {
           "id": "kamisatoayaka.c2.smaller-frostflake-cut",
-          "skill": "kamisatoayaka.burst",
           "name": "小型霜见雪关扉·切割",
+          "skill": "kamisatoayaka.burst",
           "element": "cryo",
           "category": "burst",
           "base": [
@@ -789,13 +777,12 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kamisatoayaka.c2.smaller-frostflake-bloom",
-          "skill": "kamisatoayaka.burst",
           "name": "小型霜见雪关扉·绽放",
+          "skill": "kamisatoayaka.burst",
           "element": "cryo",
           "category": "burst",
           "base": [
@@ -803,8 +790,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -937,33 +923,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "kamisatoayaka.senhoContact": {
       "scope": "owner",

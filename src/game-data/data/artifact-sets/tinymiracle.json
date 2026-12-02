@@ -1,275 +1,20 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "tinymiracle",
   "name": "奇迹",
+  "rarity": 4,
+  "rarities": [
+    3,
+    4
+  ],
   "slots": [
     "flower",
     "plume",
     "sands",
     "goblet",
     "circlet"
-  ],
-  "rarities": [
-    3,
-    4
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 4,
-  "effects": [
-    {
-      "pieces": 2,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "所有元素抗性提高20%。",
-        "mechanisms": [
-          {
-            "id": "tinymiracle.resistances",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.resistances"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.resistances.1"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.resistances.2"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.resistances.3"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.resistances.4"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.resistances.5"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.resistances.6"
-              }
-            ],
-            "reason": "所有元素抗性提高20%。"
-          }
-        ]
-      },
-      "buffs": [
-        {
-          "id": "tinymiracle.resistances",
-          "modifiers": [
-            {
-              "target": "attribute.resistance.pyro",
-              "value": 0.2
-            },
-            {
-              "target": "attribute.resistance.hydro",
-              "value": 0.2
-            },
-            {
-              "target": "attribute.resistance.cryo",
-              "value": 0.2
-            },
-            {
-              "target": "attribute.resistance.electro",
-              "value": 0.2
-            },
-            {
-              "target": "attribute.resistance.anemo",
-              "value": 0.2
-            },
-            {
-              "target": "attribute.resistance.geo",
-              "value": 0.2
-            },
-            {
-              "target": "attribute.resistance.dendro",
-              "value": 0.2
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.protect-anemo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.protect-geo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.protect-electro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.protect-hydro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.protect-pyro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.protect-cryo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "tinymiracle.protect-dendro"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
-      "buffs": [
-        {
-          "id": "tinymiracle.protect-anemo",
-          "condition": {
-            "call": "tinymiracle.received-anemo",
-            "inputs": {
-              "element": {
-                "fact": "tinymiracle.receivedDamageElement"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.resistance.anemo",
-              "value": 0.3
-            }
-          ]
-        },
-        {
-          "id": "tinymiracle.protect-geo",
-          "condition": {
-            "call": "tinymiracle.received-geo",
-            "inputs": {
-              "element": {
-                "fact": "tinymiracle.receivedDamageElement"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.resistance.geo",
-              "value": 0.3
-            }
-          ]
-        },
-        {
-          "id": "tinymiracle.protect-electro",
-          "condition": {
-            "call": "tinymiracle.received-electro",
-            "inputs": {
-              "element": {
-                "fact": "tinymiracle.receivedDamageElement"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.resistance.electro",
-              "value": 0.3
-            }
-          ]
-        },
-        {
-          "id": "tinymiracle.protect-hydro",
-          "condition": {
-            "call": "tinymiracle.received-hydro",
-            "inputs": {
-              "element": {
-                "fact": "tinymiracle.receivedDamageElement"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.resistance.hydro",
-              "value": 0.3
-            }
-          ]
-        },
-        {
-          "id": "tinymiracle.protect-pyro",
-          "condition": {
-            "call": "tinymiracle.received-pyro",
-            "inputs": {
-              "element": {
-                "fact": "tinymiracle.receivedDamageElement"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.resistance.pyro",
-              "value": 0.3
-            }
-          ]
-        },
-        {
-          "id": "tinymiracle.protect-cryo",
-          "condition": {
-            "call": "tinymiracle.received-cryo",
-            "inputs": {
-              "element": {
-                "fact": "tinymiracle.receivedDamageElement"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.resistance.cryo",
-              "value": 0.3
-            }
-          ]
-        },
-        {
-          "id": "tinymiracle.protect-dendro",
-          "condition": {
-            "call": "tinymiracle.received-dendro",
-            "inputs": {
-              "element": {
-                "fact": "tinymiracle.receivedDamageElement"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.resistance.dendro",
-              "value": 0.3
-            }
-          ]
-        }
-      ]
-    }
   ],
   "facts": {
     "tinymiracle.receivedDamageElement": {
@@ -423,6 +168,177 @@
         ],
         "equals": "dendro"
       }
+    }
+  ],
+  "effects": [
+    {
+      "pieces": 2,
+      "buffs": [
+        {
+          "id": "tinymiracle.resistances",
+          "modifiers": [
+            {
+              "target": "attribute.resistance.pyro",
+              "value": 0.2
+            },
+            {
+              "target": "attribute.resistance.hydro",
+              "value": 0.2
+            },
+            {
+              "target": "attribute.resistance.cryo",
+              "value": 0.2
+            },
+            {
+              "target": "attribute.resistance.electro",
+              "value": 0.2
+            },
+            {
+              "target": "attribute.resistance.anemo",
+              "value": 0.2
+            },
+            {
+              "target": "attribute.resistance.geo",
+              "value": 0.2
+            },
+            {
+              "target": "attribute.resistance.dendro",
+              "value": 0.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "buffs": [
+        {
+          "id": "tinymiracle.protect-anemo",
+          "condition": {
+            "call": "tinymiracle.received-anemo",
+            "inputs": {
+              "element": {
+                "fact": "tinymiracle.receivedDamageElement"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.resistance.anemo",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "id": "tinymiracle.protect-geo",
+          "condition": {
+            "call": "tinymiracle.received-geo",
+            "inputs": {
+              "element": {
+                "fact": "tinymiracle.receivedDamageElement"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.resistance.geo",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "id": "tinymiracle.protect-electro",
+          "condition": {
+            "call": "tinymiracle.received-electro",
+            "inputs": {
+              "element": {
+                "fact": "tinymiracle.receivedDamageElement"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.resistance.electro",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "id": "tinymiracle.protect-hydro",
+          "condition": {
+            "call": "tinymiracle.received-hydro",
+            "inputs": {
+              "element": {
+                "fact": "tinymiracle.receivedDamageElement"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.resistance.hydro",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "id": "tinymiracle.protect-pyro",
+          "condition": {
+            "call": "tinymiracle.received-pyro",
+            "inputs": {
+              "element": {
+                "fact": "tinymiracle.receivedDamageElement"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.resistance.pyro",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "id": "tinymiracle.protect-cryo",
+          "condition": {
+            "call": "tinymiracle.received-cryo",
+            "inputs": {
+              "element": {
+                "fact": "tinymiracle.receivedDamageElement"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.resistance.cryo",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "id": "tinymiracle.protect-dendro",
+          "condition": {
+            "call": "tinymiracle.received-dendro",
+            "inputs": {
+              "element": {
+                "fact": "tinymiracle.receivedDamageElement"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.resistance.dendro",
+              "value": 0.3
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "xingqiu",
@@ -410,8 +410,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param2",
@@ -421,8 +420,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param3",
@@ -432,8 +430,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param4",
@@ -443,8 +440,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param5",
@@ -454,8 +450,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param6",
@@ -465,8 +460,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param7",
@@ -476,8 +470,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param8",
@@ -488,8 +481,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param9",
@@ -500,8 +492,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param11",
@@ -512,8 +503,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param12",
@@ -524,8 +514,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.normal.param13",
@@ -536,8 +525,7 @@
               "stat": "attack",
               "parameter": "param13"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
       ]
     },
@@ -548,6 +536,7 @@
       "flavorText": "「蛟龙易斩，雨线难画」。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -682,8 +671,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "xingqiu.skill.param2",
@@ -693,11 +681,37 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
+      "heals": [
+        {
+          "id": "xingqiu.skill.heal.rain-sword-broken",
+          "label": "雨帘剑受击破碎治疗",
+          "origin": {
+            "passive": 0
+          },
+          "stat": "hp",
+          "rate": 0.06,
+          "recipient": "on-field",
+          "condition": {
+            "fact": "xingqiu.rainSword-broken"
+          }
+        },
+        {
+          "id": "xingqiu.skill.heal.rain-sword-expired",
+          "label": "雨帘剑持续时间结束治疗",
+          "origin": {
+            "passive": 0
+          },
+          "stat": "hp",
+          "rate": 0.06,
+          "recipient": "on-field",
+          "condition": {
+            "fact": "xingqiu.rainSword-expired"
+          }
+        }
+      ],
       "buffs": [
         {
           "id": "xingqiu.rain-sword-reduction",
@@ -736,34 +750,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "xingqiu.skill.heal.rain-sword-broken",
-          "label": "雨帘剑受击破碎治疗",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "hp",
-          "rate": 0.06,
-          "recipient": "on-field",
-          "condition": {
-            "fact": "xingqiu.rainSword-broken"
-          }
-        },
-        {
-          "id": "xingqiu.skill.heal.rain-sword-expired",
-          "label": "雨帘剑持续时间结束治疗",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "hp",
-          "rate": 0.06,
-          "recipient": "on-field",
-          "condition": {
-            "fact": "xingqiu.rainSword-expired"
-          }
-        }
       ]
     },
     {
@@ -773,6 +759,10 @@
       "flavorText": "「裁雨法」不传绝学，古华镇派秘诀之一。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "剑雨伤害",
@@ -886,14 +876,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1048,54 +1033,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "逐项保留原始参数、元素与类别；显式单输出范围。零命下相关固有天赋的直接增伤已建模，回复、体力、能量及自动时序不计作伤害输出。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "implemented",
-          "rules": [
-            "xingqiu.static-hydroBonus"
-          ]
-        }
-      ]
-    },
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable",
-          "rules": [
-            "xingqiu.static-hydroBonus"
-          ]
-        }
-      ]
-    },
-    "context-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "零命、明确输出范围的自身与队伍直接增伤已审核；能量、回复与自动动作不作为已执行事实。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "implemented",
-          "rules": [
-            "xingqiu.static-hydroBonus"
-          ]
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-complete",
   "facts": {
     "xingqiu.raincutterActive": {
       "scope": "owner",

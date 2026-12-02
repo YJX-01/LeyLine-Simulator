@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "hunterspath",
   "name": "猎人之径",
   "weaponType": "WEAPON_BOW",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 0.096,
   "stat": "critRate",
@@ -221,32 +225,29 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "hunterspath.elements"
-          },
-          {
-            "namespace": "builtin",
-            "id": "hunterspath.tireless-hunt"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "hunterspath.tireless-huntActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "无休止的狩猎对本次重击有效（10秒内且未用满12次）"
+    }
   },
-  "maxRefinement": 5,
+  "formulas": [
+    {
+      "id": "hunterspath.mastery-to-damage",
+      "template": {
+        "id": "attribute-conversion",
+        "revision": "1",
+        "stat": "elementalMastery",
+        "target": "damage",
+        "attribute": "basis",
+        "rate": "rate",
+        "output": "value"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "hunterspath.elements",
@@ -312,28 +313,5 @@
         }
       ]
     }
-  ],
-  "formulas": [
-    {
-      "id": "hunterspath.mastery-to-damage",
-      "template": {
-        "id": "attribute-conversion",
-        "revision": "1",
-        "stat": "elementalMastery",
-        "target": "damage",
-        "attribute": "basis",
-        "rate": "rate",
-        "output": "value"
-      }
-    }
-  ],
-  "facts": {
-    "hunterspath.tireless-huntActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "无休止的狩猎对本次重击有效（10秒内且未用满12次）"
-    }
-  }
+  ]
 }

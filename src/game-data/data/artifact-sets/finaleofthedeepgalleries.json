@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "finaleofthedeepgalleries",
   "name": "深廊终曲",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,35 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
+  "facts": {
+    "finaleofthedeepgalleries.normalAvailable": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "爆发伤害造成后的6秒失效期已结束"
+    },
+    "finaleofthedeepgalleries.burstAvailable": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "普攻伤害造成后的6秒失效期已结束"
+    }
+  },
+  "formulas": [
+    {
+      "id": "finaleofthedeepgalleries.empty-energy",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "energy",
+        "relation": "eq",
+        "threshold": 0
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -29,50 +58,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "finaleofthedeepgalleries.static-cryoBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "finaleofthedeepgalleries.normal"
-              },
-              {
-                "namespace": "builtin",
-                "id": "finaleofthedeepgalleries.burst"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "finaleofthedeepgalleries.normal",
@@ -140,34 +129,5 @@
         }
       ]
     }
-  ],
-  "formulas": [
-    {
-      "id": "finaleofthedeepgalleries.empty-energy",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "energy",
-        "relation": "eq",
-        "threshold": 0
-      }
-    }
-  ],
-  "facts": {
-    "finaleofthedeepgalleries.normalAvailable": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "爆发伤害造成后的6秒失效期已结束"
-    },
-    "finaleofthedeepgalleries.burstAvailable": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "普攻伤害造成后的6秒失效期已结束"
-    }
-  }
+  ]
 }

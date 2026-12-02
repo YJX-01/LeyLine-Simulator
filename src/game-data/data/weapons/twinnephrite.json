@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "twinnephrite",
   "name": "甲级宝珏",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 3,
+  "maxRefinement": 5,
   "baseAttack": 39.8751,
   "baseStat": 0.034,
   "stat": "critRate",
@@ -221,28 +225,6 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "击败敌人后的15秒内，移动速度和攻击力提升12%。",
-    "mechanisms": [
-      {
-        "id": "twinnephrite.defeat",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "twinnephrite.defeat"
-          }
-        ],
-        "reason": "击败敌人后的15秒内，移动速度和攻击力提升12%。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "twinnephrite.defeat",

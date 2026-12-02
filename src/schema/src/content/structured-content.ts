@@ -30,18 +30,12 @@ function validateProfile(bundle: CalculationBundle, ruleIds: z.infer<typeof refs
 export const structuredCharacterDefinitionSchema = characterFieldsSchema.extend({
   metadata: characterMetadataSchema, schemaVersion: z.literal(APP_VERSION), namespace: definitionRefSchema.shape.namespace, attributes: characterFieldsSchema.shape.attributes.extend({ outputs: z.record(statSchema, definitionRefSchema) }),
   talents: z.array(structuredTalentSchema).max(30), passives: z.array(structuredPassiveSchema).max(30),
-  constellations: z.array(structuredConstellationSchema).max(6), sources, calculation: profile.extend({ contextCoverageRefs: refs.min(1), gleam:z.object({name:idSchema,ruleIds:refs}).strict().optional(), resonances: z.array(z.object({ element: z.union([z.enum(elements), z.literal('distinct')]), name: idSchema, ruleIds: refs, particles: resonanceParticles.optional() }).strict()).max(8).optional() }).strict(),
+  constellations: z.array(structuredConstellationSchema).max(6), sources, calculation: profile.extend({ gleam:z.object({name:idSchema,ruleIds:refs}).strict().optional(), resonances: z.array(z.object({ element: z.union([z.enum(elements), z.literal('distinct')]), name: idSchema, ruleIds: refs, particles: resonanceParticles.optional() }).strict()).max(8).optional() }).strict(),
 }).strict().superRefine((character, validation) => {
   const bundle = character.calculation.bundle;
   const allRules = [...character.calculation.ruleIds, ...character.talents.flatMap(talent => talent.ruleIds), ...character.passives.flatMap(passive => passive.ruleIds), ...character.constellations.flatMap(constellation => constellation.ruleIds)];
   validateProfile(bundle, allRules, validation);
-  const entity = { namespace: character.namespace, id: character.id };
   if ((character.origin === 'builtin') !== (character.namespace === 'builtin')) validation.addIssue({ code: 'custom', path: ['namespace'], message: '内容来源与命名空间不匹配。' });
-  const coverage = new Map(bundle.coverage.map(record => [definitionKey(record.identity), record]));
-  for (const reference of character.calculation.contextCoverageRefs) {
-    const record = coverage.get(definitionKey(reference));
-    if (!record || definitionKey(record.entity) !== definitionKey(entity) || record.scope.kind !== 'context') validation.addIssue({ code: 'custom', path: ['calculation', 'contextCoverageRefs'], message: '角色上下文覆盖记录归属不匹配。' });
-  }
   if (new Set(allRules.map(definitionKey)).size !== allRules.length) validation.addIssue({ code: 'custom', path: ['calculation', 'ruleIds'], message: '角色规则重复归属。' });
   for (const passive of character.passives) for (const reference of passive.ruleIds) {
     const effect = bundle.effects.find(effect => definitionKey(effect.identity) === definitionKey(reference));
@@ -78,11 +72,6 @@ export const structuredCharacterDefinitionSchema = characterFieldsSchema.extend(
         if (binding.kind === 'formula') Object.values(binding.inputs).forEach(validateBaseInput);
       }
       Object.values(hit.base.bindings).forEach(validateBaseInput);
-      const references = hit.coverageRefs;
-      for (const reference of references) {
-        const record = coverage.get(definitionKey(reference));
-        if (!record || definitionKey(record.entity) !== definitionKey(entity) || record.scope.kind !== 'hit' || record.scope.skillId !== talent.id || record.scope.hitId !== hit.id) validation.addIssue({ code: 'custom', path: ['talents', index, 'hits'], message: '命中覆盖记录的实体或查询范围不匹配。' });
-      }
       for (const invocation of [hit.base, ...Object.values(hit.damage)]) {
         Object.values(invocation.bindings).forEach(visit);
         if (invocation.predicate) visit(invocation.predicate);
@@ -93,24 +82,16 @@ export const structuredCharacterDefinitionSchema = characterFieldsSchema.extend(
 });
 
 export const structuredWeaponDefinitionSchema = weaponFieldsSchema.extend({
-  metadata: weaponMetadataSchema, schemaVersion: z.literal(APP_VERSION), kind: z.literal('weapon-definition'), hits: z.array(equipmentHitSchema).optional(), namespace: definitionRefSchema.shape.namespace, sources, calculation: profile, coverageRefs: refs.min(1),
+  metadata: weaponMetadataSchema, schemaVersion: z.literal(APP_VERSION), kind: z.literal('weapon-definition'), hits: z.array(equipmentHitSchema).optional(), namespace: definitionRefSchema.shape.namespace, sources, calculation: profile,
 }).strict().superRefine((weapon, validation) => {
   validateProfile(weapon.calculation.bundle, weapon.calculation.ruleIds, validation);
-  for (const reference of weapon.coverageRefs) {
-    const record = weapon.calculation.bundle.coverage.find(record => definitionKey(record.identity) === definitionKey(reference));
-    if (!record || definitionKey(record.entity) !== definitionKey(weapon) || record.scope.kind !== 'equipment' || record.scope.pieces !== undefined) validation.addIssue({ code: 'custom', path: ['coverageRefs'], message: '武器覆盖记录归属不匹配。' });
-  }
 });
 export const structuredArtifactSetDefinitionSchema = artifactSetFieldsSchema.extend({
   metadata: artifactSetMetadataSchema, schemaVersion: z.literal(APP_VERSION), kind: z.literal('artifact-set-definition'), namespace: definitionRefSchema.shape.namespace, sources, rarity: z.number().int().min(1).max(5),
-  effects: z.array(z.object({ pieces: z.number().int().min(1).max(5), hits: z.array(equipmentHitSchema).optional(), ruleIds: refs, coverageRefs: refs.min(1) }).strict()).max(5), calculation: profile,
+  effects: z.array(z.object({ pieces: z.number().int().min(1).max(5), hits: z.array(equipmentHitSchema).optional(), ruleIds: refs }).strict()).max(5), calculation: profile,
 }).strict().superRefine((set, validation) => {
   validateProfile(set.calculation.bundle, [...set.calculation.ruleIds, ...set.effects.flatMap(effect => effect.ruleIds)], validation);
   if (new Set(set.effects.map(effect => effect.pieces)).size !== set.effects.length) validation.addIssue({ code: 'custom', path: ['effects'], message: '套装件数重复。' });
-  for (const effect of set.effects) for (const reference of effect.coverageRefs) {
-    const record = set.calculation.bundle.coverage.find(record => definitionKey(record.identity) === definitionKey(reference));
-    if (!record || definitionKey(record.entity) !== definitionKey(set) || record.scope.kind !== 'equipment' || record.scope.pieces !== effect.pieces) validation.addIssue({ code: 'custom', path: ['effects'], message: '套装覆盖记录归属或件数不匹配。' });
-  }
 });
 export type StructuredCharacterDefinition = z.infer<typeof structuredCharacterDefinitionSchema>;
 export type StructuredWeaponDefinition = z.infer<typeof structuredWeaponDefinitionSchema>;

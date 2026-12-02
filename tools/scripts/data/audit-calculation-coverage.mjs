@@ -143,7 +143,7 @@ const uncovered = report.entries.filter(entry => entry.resolution !== 'complete'
   kind: entry.kind,
   entity: entry.entityId,
   ...missingFields(entry),
-  field: entry.pointer || (entry.kind === 'character' ? '/contextSupport' : entry.kind === 'weapon' ? '/support' : '/effects'),
+  field: entry.pointer || '/',
   selector: entry.selector,
   reasons: [...new Set([entry.reason, ...entry.scopes.flatMap(scope => scope.gaps)])],
   evidence: '独立核验尚未闭合',

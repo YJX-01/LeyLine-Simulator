@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "skyridersword",
   "name": "飞天御剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 3,
+  "maxRefinement": 5,
   "baseAttack": 37.6075,
   "baseStat": 0.113333,
   "stat": "energyRecharge",
@@ -221,28 +225,6 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "施放元素爆发后，提高12%攻击力和移动速度，持续15秒。",
-    "mechanisms": [
-      {
-        "id": "skyridersword.swiftness",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "skyridersword.swiftness"
-          }
-        ],
-        "reason": "施放元素爆发后，提高12%攻击力和移动速度，持续15秒。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "skyridersword.swiftness",

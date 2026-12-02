@@ -1,6 +1,6 @@
 import { APP_VERSION } from '@leyline/schema/version';
 import { calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, calculationRuntimeFeatures, calculationTemplateIds, canonicalJson, definitionKey, inspectCalculationStructure, sameValueType, valueTypeAssignable,
-  type AggregateDefinition, type AttributeDefinition, type EffectDefinition, type SourceRecord, type CalculationBundle, type CalculationCoverageRecord, type CalculationDiagnostic, type CalculationDiagnosticCode, type DefinitionRef, type FormulaDefinition, type StateMachineDefinition, type StateValueSource, type TableDefinition, type ValueType } from '@leyline/schema';
+  type AggregateDefinition, type AttributeDefinition, type EffectDefinition, type SourceRecord, type CalculationBundle, type CalculationDiagnostic, type CalculationDiagnosticCode, type DefinitionRef, type FormulaDefinition, type StateMachineDefinition, type StateValueSource, type TableDefinition, type ValueType } from '@leyline/schema';
 import { validateBinding, validateBoundFormula } from './binding-validation';
 import { formulaNodeReferences, type FormulaGraph, type FormulaNode } from './formula-ir';
 import { instantiateCalculationTemplate } from '../templates/templates';
@@ -21,7 +21,6 @@ export interface CompiledData {
   aggregates: ReadonlyMap<string, AggregateDefinition>;
   attributes: ReadonlyMap<string, AttributeDefinition>;
   effects: ReadonlyMap<string, EffectDefinition>;
-  coverage: ReadonlyMap<string, CalculationCoverageRecord>;
   stateMachines: ReadonlyMap<string, StateMachineDefinition>;
   sources: readonly SourceRecord[];
   damageFamilies: readonly string[];
@@ -37,7 +36,7 @@ export type CompileResult = { ok: true; program: CompiledCalculation; diagnostic
 /** Coalesce shared snapshots before applying the document budget. Conflicts stay visible to the compiler. */
 export function deduplicateCalculationBundle(bundle: CalculationBundle): CalculationBundle {
   const result = {...bundle};
-  for (const field of ['sources','formulas','tables','attributes','effects','aggregates','coverage','stateMachines'] as const) {
+  for (const field of ['sources','formulas','tables','attributes','effects','aggregates','stateMachines'] as const) {
     const seen = new Map<string, unknown>();
     const definitions = bundle[field].filter(definition => {
       const key = 'identity' in definition ? definitionKey(definition.identity) : definition.id;
@@ -281,19 +280,12 @@ export function compileCalculation(input: unknown): CompileResult {
     sourceRefs(effect.sources, pointer);
     requireFeature('combat-binding-v1', pointer); requireFeature('effect-v1', pointer);
   }
-  const coverage = new Map<string, CalculationCoverageRecord>();
-  for (const [index, record] of bundle.coverage.entries()) {
-    const pointer = `/coverage/${index}`, key = addIdentity(record.identity, record, 'coverage', pointer);
-    if (!coverage.has(key)) coverage.set(key, record);
-    requireFeature('coverage-v1', pointer); sourceRefs(record.sources, pointer);
-    for (const mechanism of record.mechanisms) for (const reference of mechanism.ruleIds) if (!effects.has(definitionKey(reference))) report('missing-dependency', pointer + '/mechanisms', '覆盖记录缺少规则的精确版本。');
-  }
   const stateMachines = new Map<string, StateMachineDefinition>();
   for (const [index, machine] of bundle.stateMachines.entries()) {
     const pointer = `/stateMachines/${index}`, key = addIdentity(machine.identity, machine, 'state-machine', pointer);
     stateMachines.set(key, machine); sourceRefs(machine.sources, pointer); requireFeature('event-state-v1', pointer);
   }
-  const data: CompiledData = { formulas: compiled, tables, aggregates, attributes, effects, coverage, stateMachines, sources: bundle.sources,
+  const data: CompiledData = { formulas: compiled, tables, aggregates, attributes, effects, stateMachines, sources: bundle.sources,
     damageFamilies: bundle.damageFamilies ?? [], features: bundle.requiredFeatures };
   for (const [index, attribute] of bundle.attributes.entries()) {
     if (attribute.base.kind !== 'input') validateBinding(data, attribute.base, `/attributes/${index}/base`, report, attribute.type);

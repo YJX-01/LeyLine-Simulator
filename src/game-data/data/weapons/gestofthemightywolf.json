@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "gestofthemightywolf",
   "name": "狼的武功歌",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.072,
   "stat": "critRate",
@@ -221,36 +225,45 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "gestofthemightywolf.attack-speed"
-          },
-          {
-            "namespace": "builtin",
-            "id": "gestofthemightywolf.song-damage"
-          },
-          {
-            "namespace": "builtin",
-            "id": "gestofthemightywolf.song-crit"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "gestofthemightywolf.songLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前四风诗系层数（普通命中1、战技或开始重击2，持续4秒）"
+    },
+    "gestofthemightywolf.hexerei": {
+      "scope": "team",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "队伍已激活魔导·秘仪"
+    }
   },
-  "maxRefinement": 5,
+  "formulas": [
+    {
+      "id": "gestofthemightywolf.damage-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    },
+    {
+      "id": "gestofthemightywolf.crit-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "gestofthemightywolf.attack-speed",
@@ -337,45 +350,6 @@
           }
         }
       ]
-    }
-  ],
-  "facts": {
-    "gestofthemightywolf.songLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前四风诗系层数（普通命中1、战技或开始重击2，持续4秒）"
-    },
-    "gestofthemightywolf.hexerei": {
-      "scope": "team",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍已激活魔导·秘仪"
-    }
-  },
-  "formulas": [
-    {
-      "id": "gestofthemightywolf.damage-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
-    },
-    {
-      "id": "gestofthemightywolf.crit-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "vesna",
@@ -383,9 +383,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param1"
+          ]
         },
         {
           "id": "vesna.normal.param2",
@@ -406,9 +404,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param2"
+          ]
         },
         {
           "id": "vesna.normal.param3",
@@ -432,9 +428,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param3"
+          ]
         },
         {
           "id": "vesna.normal.param4",
@@ -455,9 +449,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param4"
+          ]
         },
         {
           "id": "vesna.normal.param5",
@@ -478,9 +470,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param5"
+          ]
         },
         {
           "id": "vesna.normal.param6",
@@ -501,9 +491,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param6"
+          ]
         },
         {
           "id": "vesna.normal.param7",
@@ -525,9 +513,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param7"
+          ]
         },
         {
           "id": "vesna.normal.param9",
@@ -549,9 +535,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param9"
+          ]
         },
         {
           "id": "vesna.normal.param10",
@@ -573,9 +557,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param10"
+          ]
         },
         {
           "id": "vesna.normal.param11",
@@ -597,9 +579,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param11"
+          ]
         },
         {
           "id": "vesna.normal.param1.anemo",
@@ -615,9 +595,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param1.anemo"
+          ]
         },
         {
           "id": "vesna.normal.param2.anemo",
@@ -633,17 +611,15 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param2.anemo"
+          ]
         },
         {
           "id": "vesna.normal.param3.anemo",
           "name": "三段伤害",
+          "element": "anemo",
           "selection": {
             "repetitions": 2
           },
-          "element": "anemo",
           "base": [
             {
               "stat": "attack",
@@ -654,9 +630,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param3.anemo"
+          ]
         },
         {
           "id": "vesna.normal.param4.anemo",
@@ -672,9 +646,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param4.anemo"
+          ]
         },
         {
           "id": "vesna.normal.param5.anemo",
@@ -690,9 +662,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param5.anemo"
+          ]
         },
         {
           "id": "vesna.normal.param6.anemo",
@@ -708,9 +678,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param6.anemo"
+          ]
         },
         {
           "id": "vesna.normal.param7.anemo",
@@ -727,9 +695,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param7.anemo"
+          ]
         },
         {
           "id": "vesna.normal.param9.anemo",
@@ -746,9 +712,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param9.anemo"
+          ]
         },
         {
           "id": "vesna.normal.param10.anemo",
@@ -765,9 +729,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param10.anemo"
+          ]
         },
         {
           "id": "vesna.normal.param11.anemo",
@@ -784,9 +746,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.normal.param11.anemo"
+          ]
         }
       ]
     },
@@ -796,6 +756,7 @@
       "description": "唤起风仙一族传承的灵剑，造成<color=#80FFD7FF>风元素范围伤害</color>，切换至<color=#FFD780FF>{LINK#N11430001}巡风列装{/LINK}</color>模式，并获得两层<color=#FFD780FF>{LINK#N11430002}「剑气」{/LINK}</color>。\n\n<color=#FFD780FF>巡风列装</color>\n薇斯纳进行普通攻击、重击与下落攻击时，将转为造成无法被附魔覆盖的<color=#80FFD7FF>风元素伤害</color>，并唤出风翎协同攻击敌人，造成额外的<color=#80FFD7FF>风元素伤害</color>；每次唤出风翎时，都会为薇斯纳恢复一定的<color=#FFD780FF>剑气</color>。\n薇斯纳可以消耗<color=#FFD780FF>剑气</color>，施放特殊的元素战技<color=#FFD780FF>{LINK#N11430003}翔风剑{/LINK}</color>，对敌人造成<color=#80FFD7FF>风元素伤害</color>。\n每次施放特殊元素战技<color=#FFD780FF>翔风剑</color>后，本次<color=#FFD780FF>巡风列装</color>模式持续期间，其境界都会提升，造成更高的<color=#80FFD7FF>风元素伤害</color>；<color=#FFD780FF>翔风剑</color>的初始境界为一阶，至多提升至三阶；施放境界提升后的<color=#FFD780FF>翔风剑</color>时，还会唤出<color=#FFD780FF>{LINK#N11430004}灵剑{/LINK}</color>，对敌人造成<color=#80FFD7FF>风元素伤害</color>。\n持续时间结束时，或施放三次最高境界的<color=#FFD780FF>翔风剑</color>后，薇斯纳将退出该模式，并清除所有<color=#FFD780FF>剑气</color>。\n此外，在该模式下，薇斯纳的抗打断能力将会提升。\n<color=#FFD780FF>辉映·星扩散</color>：<color=#FFD780FF>灵剑</color>转为造成视为星扩散反应伤害的<color=#80FFD7FF>风元素伤害</color>。",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param14",
       "details": [
         {
           "label": "技能伤害",
@@ -1130,9 +1091,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param1"
+          ]
         },
         {
           "id": "vesna.skill.param2",
@@ -1147,9 +1106,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param2"
+          ]
         },
         {
           "id": "vesna.skill.param3",
@@ -1164,9 +1121,7 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param3"
+          ]
         },
         {
           "id": "vesna.skill.param4",
@@ -1202,9 +1157,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param4"
+          ]
         },
         {
           "id": "vesna.skill.param6",
@@ -1243,9 +1196,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param6"
+          ]
         },
         {
           "id": "vesna.skill.param8",
@@ -1281,9 +1232,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param8"
+          ]
         },
         {
           "id": "vesna.skill.param10",
@@ -1298,20 +1247,18 @@
             {
               "fact": "vesna.stance"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param10"
+          ]
         },
         {
           "id": "vesna.skill.param5",
           "name": "翔风剑二阶灵剑星扩散伤害",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
           ],
-          "family": "stellar-swirl",
           "when": [
             {
               "call": "vesna.condition.all2",
@@ -1331,9 +1278,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param5"
+          ]
         },
         {
           "id": "vesna.skill.param7",
@@ -1341,13 +1286,13 @@
           "selection": {
             "repetitions": 4
           },
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
           ],
-          "family": "stellar-swirl",
           "when": [
             {
               "call": "vesna.condition.all2",
@@ -1367,20 +1312,18 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param7"
+          ]
         },
         {
           "id": "vesna.skill.param9",
           "name": "翔风剑三阶灵剑最终段星扩散伤害",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
           ],
-          "family": "stellar-swirl",
           "when": [
             {
               "call": "vesna.condition.all2",
@@ -1400,12 +1343,9 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.param9"
+          ]
         }
-      ],
-      "cooldownParameter": "param14"
+      ]
     },
     {
       "id": "vesna.burst",
@@ -1413,6 +1353,10 @@
       "description": "召唤众多<color=#FFD780FF>{LINK#N11430004}灵剑{/LINK}</color>，造成<color=#80FFD7FF>风元素范围伤害</color>，并获得一层<color=#FFD780FF>{LINK#N11430002}「剑气」{/LINK}</color>。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "灵剑伤害",
@@ -1543,20 +1487,18 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.burst.param1"
+          ]
         },
         {
           "id": "vesna.burst.param2",
           "name": "灵剑星扩散伤害",
+          "family": "stellar-swirl",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
           ],
-          "family": "stellar-swirl",
           "when": [
             {
               "call": "vesna.radiance",
@@ -1567,15 +1509,9 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.burst.param2"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1958,6 +1894,76 @@
       "name": "不移的赤忱",
       "description": "施放最高境界<color=#FFD780FF>{LINK#N11430003}翔风剑{/LINK}</color>后的5秒内，薇斯纳可以点按普通攻击或元素战技，施放风仙一族秘传的<color=#FFD780FF>翔风剑·变移</color>：造成薇斯纳150%攻击力的<color=#80FFD7FF>风元素伤害</color>，并召唤出<color=#FFD780FF>{LINK#N11430004}灵剑{/LINK}</color>，额外造成薇斯纳200%攻击力的<color=#80FFD7FF>风元素伤害</color>。若薇斯纳处于<color=#FFD780FF>{LINK#N11430001}巡风列装{/LINK}</color>模式，还会额外唤出风翎协同攻击敌人。\n此外，薇斯纳造成的星扩散反应伤害{LINK#N11190007}<color=#FFD780FF>擢升</color>{/LINK}20%。",
       "talentBonuses": [],
+      "hits": [
+        {
+          "id": "vesna.skill.c6.slash",
+          "name": "六命翔风剑斩击",
+          "skill": "vesna.skill",
+          "base": [
+            {
+              "stat": "attack",
+              "ratio": 1.5
+            }
+          ],
+          "when": [
+            "vesna.c6Window"
+          ]
+        },
+        {
+          "id": "vesna.skill.c6.spirit",
+          "name": "六命翔风剑灵剑",
+          "skill": "vesna.skill",
+          "family": "ordinary",
+          "base": [
+            {
+              "stat": "attack",
+              "ratio": 2
+            }
+          ],
+          "when": [
+            "vesna.c6Window",
+            {
+              "call": "vesna.condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "vesna.radiance",
+                  "inputs": {
+                    "mode": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "vesna.skill.c6.spirit.stellar",
+          "name": "六命翔风剑灵剑·星扩散",
+          "skill": "vesna.skill",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "ratio": 2
+            }
+          ],
+          "when": [
+            "vesna.c6Window",
+            {
+              "call": "vesna.radiance",
+              "inputs": {
+                "mode": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ],
       "buffs": [
         {
           "id": "vesna.c6-elevation.effect",
@@ -1977,85 +1983,30 @@
             }
           ]
         }
-      ],
-      "hits": [
-        {
-          "id": "vesna.skill.c6.slash",
-          "name": "六命翔风剑斩击",
-          "base": [
-            {
-              "stat": "attack",
-              "ratio": 1.5
-            }
-          ],
-          "when": [
-            "vesna.c6Window"
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.c6.slash",
-          "skill": "vesna.skill"
-        },
-        {
-          "id": "vesna.skill.c6.spirit",
-          "name": "六命翔风剑灵剑",
-          "base": [
-            {
-              "stat": "attack",
-              "ratio": 2
-            }
-          ],
-          "family": "ordinary",
-          "when": [
-            "vesna.c6Window",
-            {
-              "call": "vesna.condition.not",
-              "inputs": {
-                "term0": {
-                  "call": "vesna.radiance",
-                  "inputs": {
-                    "mode": {
-                      "fact": "radiance"
-                    }
-                  },
-                  "output": "active"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.c6.spirit",
-          "skill": "vesna.skill"
-        },
-        {
-          "id": "vesna.skill.c6.spirit.stellar",
-          "name": "六命翔风剑灵剑·星扩散",
-          "base": [
-            {
-              "stat": "attack",
-              "ratio": 2
-            }
-          ],
-          "family": "stellar-swirl",
-          "when": [
-            "vesna.c6Window",
-            {
-              "call": "vesna.radiance",
-              "inputs": {
-                "mode": {
-                  "fact": "radiance"
-                }
-              },
-              "output": "active"
-            }
-          ],
-          "support": "hit-complete",
-          "coverageId": "coverage.vesna.vesna.skill.c6.spirit.stellar",
-          "skill": "vesna.skill"
-        }
       ]
     }
   ],
+  "facts": {
+    "vesna.stance": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      }
+    },
+    "vesna.c6Window": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      }
+    },
+    "vesna.disciplineStacks": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      }
+    }
+  },
   "formulas": [
     {
       "id": "vesna.condition.not",
@@ -2199,144 +2150,104 @@
       }
     }
   ],
-  "facts": {
-    "vesna.stance": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      }
-    },
-    "vesna.c6Window": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      }
-    },
-    "vesna.disciplineStacks": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      }
-    }
-  },
-  "support": {
-    "hit-complete": {
-      "maxConstellation": 6,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "单段明确条件查询；动作合法性、重复段数及具体状态由项目事件提供，不宣称已自动调度。",
-      "mechanisms": [
-        {
-          "id": "single-output",
-          "resolution": "implemented",
-          "rules": [
-            "vesna.discipline.ordinary.effect",
-            "vesna.discipline.stellar-swirl.effect",
-            "vesna.cryo-anemo-attack.effect",
-            "vesna.other-element-mastery.effect",
-            "vesna.cryo-anemo-attack-c4.effect",
-            "vesna.other-element-mastery-c4.effect",
-            "vesna.linchpin-base.effect",
-            "vesna.c1-bonus.effect",
-            "vesna.c2-attack.effect",
-            "vesna.c6-elevation.effect"
-          ],
-          "reason": "真实参数绑定、前置状态、普通或直接星扩散乘区及明确条件下的单段输出。"
-        }
-      ]
-    },
-    "context-complete": {
-      "maxConstellation": 6,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "C0–C6的明确单段伤害查询；前置条件、层数及窗口未知保持未知。自动动作、资源消耗与可达性验证不属于此证书。",
-      "mechanisms": [
-        {
-          "id": "vesna.passive1",
-          "resolution": "implemented",
-          "rules": [
-            "vesna.discipline.ordinary.effect",
-            "vesna.discipline.stellar-swirl.effect"
-          ],
-          "reason": "效果由所属规则及明确的辉映、整肃和队伍身份读取实现；状态变化仍由项目事实提供。"
-        },
-        {
-          "id": "vesna.passive2",
-          "resolution": "implemented",
-          "rules": [
-            "vesna.cryo-anemo-attack.effect",
-            "vesna.other-element-mastery.effect"
-          ],
-          "reason": "效果由所属规则及明确的辉映、整肃和队伍身份读取实现；状态变化仍由项目事实提供。"
-        },
-        {
-          "id": "vesna.passive3",
-          "resolution": "implemented",
-          "rules": [
-            "vesna.linchpin-base.effect"
-          ],
-          "reason": "效果由所属规则及明确的辉映、整肃和队伍身份读取实现；状态变化仍由项目事实提供。"
-        },
-        {
-          "id": "vesna.passive4",
-          "resolution": "irrelevant",
-          "reason": "探索移动不参与单次伤害。"
-        },
-        {
-          "id": "constellation:1",
-          "resolution": "implemented",
-          "rules": [
-            "vesna.c1-bonus.effect"
-          ],
-          "reason": "天赋加级、伤害增益或C6独立输出按命座执行；次数、剑气与五秒窗口使用明确事件/状态事实，不声称自动动作可达性。"
-        },
-        {
-          "id": "constellation:2",
-          "resolution": "implemented",
-          "rules": [
-            "vesna.c2-attack.effect"
-          ],
-          "reason": "天赋加级、伤害增益或C6独立输出按命座执行；次数、剑气与五秒窗口使用明确事件/状态事实，不声称自动动作可达性。"
-        },
-        {
-          "id": "constellation:3",
-          "resolution": "implemented",
-          "reason": "天赋加级、伤害增益或C6独立输出按命座执行；次数、剑气与五秒窗口使用明确事件/状态事实，不声称自动动作可达性。"
-        },
-        {
-          "id": "constellation:4",
-          "resolution": "implemented",
-          "rules": [
-            "vesna.cryo-anemo-attack-c4.effect",
-            "vesna.other-element-mastery-c4.effect"
-          ],
-          "reason": "天赋加级、伤害增益或C6独立输出按命座执行；次数、剑气与五秒窗口使用明确事件/状态事实，不声称自动动作可达性。"
-        },
-        {
-          "id": "constellation:5",
-          "resolution": "implemented",
-          "reason": "天赋加级、伤害增益或C6独立输出按命座执行；次数、剑气与五秒窗口使用明确事件/状态事实，不声称自动动作可达性。"
-        },
-        {
-          "id": "constellation:6",
-          "resolution": "implemented",
-          "rules": [
-            "vesna.c6-elevation.effect"
-          ],
-          "reason": "天赋加级、伤害增益或C6独立输出按命座执行；次数、剑气与五秒窗口使用明确事件/状态事实，不声称自动动作可达性。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-complete",
   "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "vesna.skill.param9",
+      "vesna.skill.param7",
+      "vesna.skill.param5",
+      "vesna.skill.c6.spirit.stellar",
+      "vesna.burst.param2",
+      "vesna.skill.param10",
+      "vesna.skill.param8",
+      "vesna.skill.param6",
+      "vesna.skill.param4",
+      "vesna.burst.param1"
+    ],
     "hits": {
+      "vesna.skill.param1": {
+        "code": "e1",
+        "alias": "e风伤",
+        "note": "施放<b>元素战技</b>进入<b>巡风列装</b>时的风元素范围伤害"
+      },
+      "vesna.skill.param2": {
+        "code": "e2",
+        "alias": "一阶翔风剑",
+        "note": "巡风列装下消耗<b>剑气</b>施放的<b>一阶</b>特殊战技风伤"
+      },
+      "vesna.skill.param3": {
+        "code": "e3",
+        "alias": "二阶翔风剑",
+        "note": "消耗<b>剑气</b>施放的<b>二阶</b>特殊战技风伤"
+      },
+      "vesna.skill.param4": {
+        "code": "e4",
+        "alias": "二阶灵剑风伤",
+        "note": "未处于辉映时，二阶翔风剑唤出<b>灵剑</b>的风直伤"
+      },
       "vesna.skill.param5": {
-        "alias": "二阶灵剑星扩散"
+        "code": "e5",
+        "alias": "二阶灵剑星扩散",
+        "note": "<b>辉映星扩散</b>下，二阶灵剑转为视为<b>星扩散</b>反应伤害"
+      },
+      "vesna.skill.param6": {
+        "code": "e6",
+        "alias": "三阶灵剑风伤",
+        "note": "未处于辉映时，三阶翔风剑唤出<b>灵剑</b>的连续风直伤，最多<b>4段</b>"
+      },
+      "vesna.skill.param7": {
+        "code": "e7",
+        "alias": "三阶灵剑星扩散",
+        "note": "<b>辉映星扩散</b>下，三阶灵剑转为视为<b>星扩散</b>反应伤害，最多<b>4段</b>"
+      },
+      "vesna.skill.param8": {
+        "code": "e8",
+        "alias": "三阶灵剑尾段风伤",
+        "note": "未处于辉映时，三阶灵剑的<b>最终段</b>高倍率风直伤"
       },
       "vesna.skill.param9": {
-        "alias": "三阶灵剑尾段"
+        "code": "e9",
+        "alias": "三阶灵剑尾段",
+        "note": "<b>辉映星扩散</b>下，三阶灵剑的<b>最终段</b>转为视为<b>星扩散</b>反应伤害"
+      },
+      "vesna.skill.param10": {
+        "code": "e10",
+        "alias": "风翎协同风伤",
+        "note": "巡风列装期间普攻、重击或下落触发的<b>风翎</b>协同风伤"
+      },
+      "vesna.skill.c6.slash": {
+        "code": "6命e1",
+        "alias": "六命变移斩击",
+        "note": "六命，三阶翔风剑后5秒内追击<b>翔风剑·变移</b>的<b>150%</b>攻击力风伤"
+      },
+      "vesna.skill.c6.spirit": {
+        "code": "6命e2",
+        "alias": "六命变移灵剑",
+        "note": "六命，未处于辉映时变移唤出<b>灵剑</b>的<b>200%</b>攻击力风伤"
+      },
+      "vesna.skill.c6.spirit.stellar": {
+        "code": "6命e3",
+        "alias": "六命灵剑星扩散",
+        "note": "六命，<b>辉映星扩散</b>下变移灵剑转为<b>200%</b>攻击力<b>星扩散</b>伤害"
+      },
+      "vesna.burst.param1": {
+        "code": "q1",
+        "alias": "q灵剑风伤",
+        "note": "未处于辉映时，施放<b>元素爆发</b>召唤<b>灵剑</b>的风范围直伤"
+      },
+      "vesna.burst.param2": {
+        "code": "q2",
+        "alias": "q灵剑星扩散",
+        "note": "<b>辉映星扩散</b>下，元素爆发<b>灵剑</b>转为视为<b>星扩散</b>反应伤害"
       }
     },
     "buffs": {

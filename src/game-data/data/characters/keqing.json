@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "keqing",
@@ -389,8 +389,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param2",
@@ -400,8 +399,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param3",
@@ -411,8 +409,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param4",
@@ -422,8 +419,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param5",
@@ -433,8 +429,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param6",
@@ -444,8 +439,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param7",
@@ -456,8 +450,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param8",
@@ -468,8 +461,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param10",
@@ -480,8 +472,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param11",
@@ -492,8 +483,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.normal.param12",
@@ -504,8 +494,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -516,6 +505,7 @@
       "flavorText": "「人像是蛾子，总奔着名叫神仙的火光而去。但是我这光是自己点的。」",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "雷楔伤害",
@@ -629,8 +619,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.skill.param2",
@@ -640,8 +629,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.skill.param3",
@@ -654,11 +642,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param4"
+      ]
     },
     {
       "id": "keqing.burst",
@@ -667,6 +653,10 @@
       "flavorText": "刻晴自己剑术中最为迅捷的一招，可将诸星斩落。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -805,8 +795,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.burst.param2",
@@ -819,8 +808,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.burst.param3",
@@ -830,14 +818,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -902,8 +885,8 @@
       "hits": [
         {
           "id": "keqing.c1.thundering-might-departure",
-          "skill": "keqing.skill",
           "name": "雷厉·消失位置",
+          "skill": "keqing.skill",
           "element": "electro",
           "category": "other",
           "base": [
@@ -914,13 +897,12 @@
           ],
           "when": [
             "keqing.stilettoRecast"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "keqing.c1.thundering-might-arrival",
-          "skill": "keqing.skill",
           "name": "雷厉·出现位置",
+          "skill": "keqing.skill",
           "element": "electro",
           "category": "other",
           "base": [
@@ -931,8 +913,7 @@
           ],
           "when": [
             "keqing.stilettoRecast"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1062,33 +1043,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "keqing.stilettoRecast": {
       "scope": "query",

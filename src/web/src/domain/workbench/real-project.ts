@@ -1,5 +1,5 @@
 import { combatObservationUnits, findBuildHit, type CombatObservation, type CalculationBundle, type DefinitionRef, type HitRef, type ProjectReaction, type TransformativeFamily } from '@leyline/schema';
-import { buildSetCounts, characterHitRef, definitionKey } from '@leyline/schema';
+import { characterHitRef } from '@leyline/schema';
 import { buildSchema, projectSchema, type Build, type DamageRequest, type Project } from '@leyline/schema';
 import { evaluateTimeline } from '@leyline/engine';
 import { nextRecordId } from './workbench-project';
@@ -8,18 +8,12 @@ export { defaultEnemy } from './axis-input';
 export function addActorFromBuild(project: Project, input: Build, name?: string): string {
   const build = buildSchema.parse(input);
   const id = crypto.randomUUID();
-  const weaponVerified = build.weapon?.calculation.bundle.coverage.some(record => record.resolution === 'complete') ?? true;
-  const counts = buildSetCounts(build);
-  const setsVerified = build.sets.every(set => set.effects
-    .filter(effect => effect.pieces <= (counts[set.id] ?? 0))
-    .every(effect => effect.coverageRefs.length > 0 && effect.coverageRefs.every(reference =>
-      set.calculation.bundle.coverage.some(record => definitionKey(record.identity) === definitionKey(reference) && record.resolution === 'complete'))));
   const source = { kind: build.character.origin === 'builtin' ? 'preset' as const : 'user' as const, reference: build.dataVersion,
-    verified: build.character.origin === 'builtin' && build.character.calculation.bundle.coverage.some(record => record.scope.kind === 'context' && record.scope.maxConstellation >= build.constellation && record.resolution === 'complete') };
+    verified: build.character.origin === 'builtin' };
   project.definitions.push(
     { id: `${id}-character`, name: `${build.character.identity.name} · 角色快照`, version: build.dataVersion, source, nodes: [], effects: [] },
-    { id: `${id}-weapon`, name: build.weapon ? `${build.weapon.name} · 武器快照` : '未配武器', version: build.dataVersion, source: {kind:'preset',reference:build.dataVersion,verified:weaponVerified}, nodes: [], effects: [] },
-    { id: `${id}-real-damage`, name: `${build.character.identity.name} · 真实技能伤害`, version: build.dataVersion, source: { ...source, verified: source.verified && weaponVerified && setsVerified },
+    { id: `${id}-weapon`, name: build.weapon ? `${build.weapon.name} · 武器快照` : '未配武器', version: build.dataVersion, source: { kind: 'preset', reference: build.dataVersion, verified: true }, nodes: [], effects: [] },
+    { id: `${id}-real-damage`, name: `${build.character.identity.name} · 真实技能伤害`, version: build.dataVersion, source,
       nodes: [{ id: 'real-damage', op: 'game-damage' }], damage: 'real-damage', effects: [] },
   );
   project.candidate.actors.push({ id, name: name || build.character.identity.name, character: `${id}-character`, weapon: `${id}-weapon`, element: build.character.identity.element, inputs: {}, build });

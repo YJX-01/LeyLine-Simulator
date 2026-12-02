@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "iansan",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "iansan.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "iansan.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "iansan.normal.param4",
@@ -356,8 +353,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "iansan.normal.param7",
@@ -368,8 +364,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "iansan.normal.param8",
@@ -380,8 +375,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "iansan.normal.param9",
@@ -392,8 +386,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "iansan.normal.param5",
@@ -406,7 +399,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "iansan.nightsoul"
           ]
@@ -420,6 +412,7 @@
       "flavorText": "「更快，更强！平时的不懈努力就是为了这一刻。」",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -508,11 +501,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param3"
+      ]
     },
     {
       "id": "iansan.burst",
@@ -521,6 +512,10 @@
       "flavorText": "「力量并非天生的馈赠，力量源于不懈的努力，力量需要正确的方法。」",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param8"
+      },
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "技能伤害",
@@ -734,14 +729,48 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param8"
-      },
-      "cooldownParameter": "param7",
+      "heals": [
+        {
+          "id": "iansan.burst.heal.warm-up",
+          "label": "热身效应恢复夜魂时治疗",
+          "origin": {
+            "passive": 1
+          },
+          "stat": "attack",
+          "rate": 0.6,
+          "recipient": "on-field",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "fact": "iansan.warmUpActive"
+                  },
+                  "term1": {
+                    "call": "iansan.warm-up-restored",
+                    "inputs": {
+                      "value": {
+                        "fact": "iansan.nightsoulRestored"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "iansan.warmUpHealingReady"
+              }
+            },
+            "output": "active"
+          }
+        }
+      ],
       "buffs": [
         {
           "id": "iansan.t2.kinetic-high",
@@ -873,45 +902,6 @@
               }
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "iansan.burst.heal.warm-up",
-          "label": "热身效应恢复夜魂时治疗",
-          "origin": {
-            "passive": 1
-          },
-          "stat": "attack",
-          "rate": 0.6,
-          "recipient": "on-field",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "iansan.warmUpActive"
-                  },
-                  "term1": {
-                    "call": "iansan.warm-up-restored",
-                    "inputs": {
-                      "value": {
-                        "fact": "iansan.nightsoulRestored"
-                      }
-                    },
-                    "output": "active"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "iansan.warmUpHealingReady"
-              }
-            },
-            "output": "active"
-          }
         }
       ]
     }
@@ -1153,33 +1143,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "iansan.nightsoul": {
       "scope": "owner",

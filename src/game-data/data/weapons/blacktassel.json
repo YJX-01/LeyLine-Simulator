@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "blacktassel",
   "name": "黑缨枪",
   "weaponType": "WEAPON_POLE",
   "rarity": 3,
+  "maxRefinement": 5,
   "baseAttack": 37.6075,
   "baseStat": 0.102133,
   "stat": "hpPercent",
@@ -221,27 +225,6 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。",
-    "mechanisms": [
-      {
-        "id": "blacktassel.targetBonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "blacktassel.targetBonus"
-          }
-        ],
-        "reason": "正式条款已采用，数值与适用条件按精炼或件数分别核对。"
-      }
-    ]
-  },
   "facts": {
     "enemy.slime": {
       "scope": "target",
@@ -272,6 +255,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

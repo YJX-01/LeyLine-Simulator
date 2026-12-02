@@ -106,19 +106,6 @@ def merge_parameters(talent, incoming):
     return changed
 
 
-def flag_changed_parameters(candidate, skill_id):
-    talent = next(t for t in candidate['talents'] if t['id'] == skill_id)
-    def invalidate(key):
-        name = key + '-pending'
-        candidate['support'][name] = {**candidate['support'][key], 'evidence': 'declared',
-            'resolution': 'unavailable', 'reason': '候选参数发生变化，须重新核验。'}
-        return name
-    for hit in talent['hits']:
-        hit['support'] = invalidate(hit['support'])
-    if not candidate['contextSupport'].endswith('-pending'):
-        candidate['contextSupport'] = invalidate(candidate['contextSupport'])
-
-
 app_version = read(ROOT / 'package.json')['version']
 changes = []
 directory = ROOT / 'src/game-data/data/characters'
@@ -137,8 +124,8 @@ for identifier, path in sorted(paths.items()):
             if [item['id'] for item in candidate[group]] != [item['id'] for item in text_candidate[group]]:
                 raise ValueError(f'{identifier}: {group} identities changed; review the bindings before refreshing')
             for current, source in zip(candidate[group], text_candidate[group]):
-                if group == 'talents' and merge_parameters(current, source['parameters']):
-                    flag_changed_parameters(candidate, current['id'])
+                if group == 'talents':
+                    merge_parameters(current, source['parameters'])
                 for key in ['name', 'description', 'flavorText', 'details']:
                     if key in source:
                         current[key] = source[key]

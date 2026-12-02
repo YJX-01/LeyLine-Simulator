@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "waveridingwhirl",
   "name": "乘浪的回旋",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 41.0671,
   "baseStat": 0.133333,
   "stat": "energyRecharge",
@@ -221,32 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "装备者施放战技后，生命值上限加成持续10秒，每15秒可触发一次。水元素人数按队伍取值，最多计两人。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "waveridingwhirl.whirl-hp"
-          },
-          {
-            "namespace": "builtin",
-            "id": "waveridingwhirl.hydro-hp"
-          }
-        ],
-        "reason": "装备者施放战技后，生命值上限加成持续10秒，每15秒可触发一次。水元素人数按队伍取值，最多计两人。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "waveridingwhirl.whirlWindow": {
       "scope": "owner",
@@ -256,6 +234,18 @@
       "label": "施放战技后10秒内（15秒间隔）"
     }
   },
+  "formulas": [
+    {
+      "id": "waveridingwhirl.hp-per-hydro",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "waveridingwhirl.whirl-hp",
@@ -358,18 +348,6 @@
           }
         }
       ]
-    }
-  ],
-  "formulas": [
-    {
-      "id": "waveridingwhirl.hp-per-hydro",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

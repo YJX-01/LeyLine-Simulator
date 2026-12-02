@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "dullblade",
   "name": "无锋剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 1,
+  "maxRefinement": 1,
   "baseAttack": 23.245,
   "baseStat": 0,
   "stat": "attackPercent",
@@ -218,22 +222,5 @@
     23.3,
     35,
     46.7
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "在明确的一次伤害输出范围内不增加伤害乘区；能量、暴击触发产球与冷却刷新不在此证书内，动作与伤害必须明确提供。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "irrelevant",
-        "ruleIds": [],
-        "reason": "在明确的一次伤害输出范围内不增加伤害乘区；能量、暴击触发产球与冷却刷新不在此证书内，动作与伤害必须明确提供。"
-      }
-    ]
-  },
-  "maxRefinement": 1
+  ]
 }

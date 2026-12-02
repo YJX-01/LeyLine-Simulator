@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "nahida",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nahida.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nahida.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nahida.normal.param4",
@@ -355,8 +352,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nahida.normal.param5",
@@ -367,8 +363,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nahida.normal.param7",
@@ -379,8 +374,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nahida.normal.param8",
@@ -391,8 +385,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nahida.normal.param9",
@@ -403,8 +396,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -624,8 +616,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nahida.skill.param2",
@@ -635,8 +626,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "nahida.skill.param3",
@@ -650,8 +640,7 @@
               "stat": "elementalMastery",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -662,6 +651,11 @@
       "flavorText": "在智慧之神的眼中，或许森罗万象也不过是颠倒幻成的摩耶之梦。",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param9"
+      },
+      "cooldownParameter": "param8",
+      "noIndependentDamage": true,
       "details": [
         {
           "label": "火：伤害提升",
@@ -700,7 +694,6 @@
           "template": "{param9:I}"
         }
       ],
-      "noIndependentDamage": true,
       "parameters": [
         {
           "id": "param1",
@@ -893,10 +886,6 @@
         }
       ],
       "hits": [],
-      "energyCapacity": {
-        "parameter": "param9"
-      },
-      "cooldownParameter": "param8",
       "buffs": [
         {
           "id": "nahida.shrine-pyro-one",
@@ -1397,9 +1386,9 @@
         {
           "id": "nahida.skill.c6-remedy",
           "name": "灭净三业·业障除",
+          "skill": "nahida.skill",
           "element": "dendro",
           "category": "skill",
-          "skill": "nahida.skill",
           "base": [
             {
               "stat": "attack",
@@ -1410,7 +1399,6 @@
               "ratio": 4
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "nahida.c6Remedy"
           ]
@@ -1418,6 +1406,43 @@
       ]
     }
   ],
+  "facts": {
+    "nahida.inShrine": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      }
+    },
+    "nahida.seedMark": {
+      "scope": "target",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "目标被纳西妲施加蕴种印"
+    },
+    "nahida.seedQuicken": {
+      "scope": "target",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "蕴种印目标受到激化相关反应后的八秒"
+    },
+    "nahida.markedTargets": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "附近被纳西妲标记的目标数量（最多计四名）"
+    },
+    "nahida.c6Remedy": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次普攻或重击触发业障除"
+    }
+  },
   "formulas": [
     {
       "id": "nahida.ascension-four",
@@ -1569,99 +1594,6 @@
       }
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable",
-          "rules": [
-            "nahida.ascension-four.tri-karma-bonus",
-            "nahida.ascension-four.tri-karma-crit"
-          ]
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable",
-          "rules": [
-            "nahida.ascension-four.tri-karma-bonus",
-            "nahida.ascension-four.tri-karma-crit"
-          ]
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "摩耶之殿雷元素触发间隔与水元素持续时间及相应一命加算、蕴种印连结和六命十秒六次触发尚需事件追踪。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
-  "facts": {
-    "nahida.inShrine": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      }
-    },
-    "nahida.seedMark": {
-      "scope": "target",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "目标被纳西妲施加蕴种印"
-    },
-    "nahida.seedQuicken": {
-      "scope": "target",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "蕴种印目标受到激化相关反应后的八秒"
-    },
-    "nahida.markedTargets": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "附近被纳西妲标记的目标数量（最多计四名）"
-    },
-    "nahida.c6Remedy": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次普攻或重击触发业障除"
-    }
-  },
   "calculator": {
     "hits": {
       "nahida.skill.param3": {

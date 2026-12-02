@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { characterMetadataSchema, createTalentRankReader, weaponMetadataSchema, type Build } from '@leyline/schema';
+import { formatMetadata } from '../../../../tools/lib/metadata-order.mjs';
 import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
 
 it('keeps the damage category independent of the casting talent and the curated pin order', async () => {
@@ -106,4 +108,61 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
   for (const id of ['odette.c1.finale-conduct', 'odette.c1.finale-swirl']) {
     expect(c1Hits.find(hit => hit.hitId === id)).toMatchObject({ available: true, common: true });
   }
+});
+
+it('curates Stellar-system calculator groups, pinned hits, unique codes, and rich notes without middle dots', async () => {
+  const stellarIds = ['vesna', 'sandrone', 'mitya', 'aether-cryo', 'lumine-cryo', 'alyosha', 'valeriy', 'vodyanitsa'] as const;
+  const characters = new Map(await Promise.all(stellarIds.map(async id => [id, await getCharacter(id)] as const)));
+
+  for (const id of stellarIds) {
+    const character = characters.get(id)!;
+    const calculator = character.metadata.calculator;
+    expect(calculator, id).toBeDefined();
+    expect(calculator!.groups?.length, id).toBeGreaterThan(0);
+    expect(calculator!.pinnedHits?.length, id).toBeGreaterThan(0);
+    const curatedHits = Object.entries(calculator!.hits ?? {});
+    const curatedBuffs = Object.entries(calculator!.buffs ?? {});
+    expect(curatedHits.length, id).toBeGreaterThan(0);
+    expect(curatedBuffs.length, id).toBeGreaterThan(0);
+
+    const choices = calculatorHitChoices(character);
+    const choicesById = new Map(choices.map(choice => [choice.hitId, choice]));
+    const curatedGroups = new Set(calculator!.groups!.map(group => group.type));
+    const codesByGroup = new Map<string, Set<string>>();
+    for (const choice of choices.filter(item => curatedGroups.has(item.group))) {
+      const seen = codesByGroup.get(choice.group) ?? new Set<string>();
+      expect(seen.has(choice.code), `${id}:${choice.group}:${choice.code}`).toBe(false);
+      seen.add(choice.code);
+      codesByGroup.set(choice.group, seen);
+    }
+
+    for (const [hitId, entry] of curatedHits) {
+      const choice = choicesById.get(hitId);
+      expect(choice, `${id}:${hitId}`).toBeDefined();
+      expect(entry.alias?.trim(), `${id}:${hitId} alias`).toBeTruthy();
+      expect(entry.note?.trim(), `${id}:${hitId} note`).toBeTruthy();
+      expect(entry.note, `${id}:${hitId} middle dot`).not.toContain(' · ');
+      expect(choice!.alias, `${id}:${hitId} resolved alias`).toBeTruthy();
+      expect(choice!.note, `${id}:${hitId} resolved note`).toBeTruthy();
+      expect(choice!.note, `${id}:${hitId} resolved middle dot`).not.toContain(' · ');
+    }
+
+    for (const [buffId, entry] of curatedBuffs) {
+      expect(entry.alias?.trim(), `${id}:${buffId} buff alias`).toBeTruthy();
+      expect(entry.note?.trim(), `${id}:${buffId} buff note`).toBeTruthy();
+      expect(entry.note, `${id}:${buffId} buff middle dot`).not.toContain(' · ');
+    }
+  }
+
+  const aetherCalc = characters.get('aether-cryo')!.metadata.calculator!;
+  const lumineCalc = characters.get('lumine-cryo')!.metadata.calculator!;
+  expect(JSON.stringify(aetherCalc)).toBe(JSON.stringify(lumineCalc).replaceAll('lumine-cryo.', 'aether-cryo.'));
+});
+
+it('orders character metadata keys deterministically with formatMetadata', () => {
+  const raw = JSON.parse(readFileSync(new URL('../../../../src/game-data/data/characters/sandrone.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+  const { schemaVersion, calculator, ...rest } = raw;
+  const reordered = { calculator, ...rest, schemaVersion };
+  expect(Object.keys(reordered)[0]).toBe('calculator');
+  expect(JSON.stringify(formatMetadata('characters', reordered))).toBe(JSON.stringify(raw));
 });

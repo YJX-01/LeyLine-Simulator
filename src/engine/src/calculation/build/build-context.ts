@@ -7,7 +7,7 @@ import { APP_VERSION } from '@leyline/schema/version';
 import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
   talentInputIssues, createTalentRankReader, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
   type DamageOccurrence, type DefinitionRef, type InventoryAllocation, type PanelStaticBreakdown, type StructuredBuild, type StructuredDamageEvaluation, type Value, type ValueType } from '@leyline/schema';
-import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation, type CompiledData } from '../core/compile';
+import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation } from '../core/compile';
 import { validateCharacterBindings } from './character';
 import { evaluateDamageQuery } from '../runtime/queries';
 import type { BoundAttributeReader } from '../runtime/context';
@@ -108,7 +108,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   }
   const parsed = structuredBuildActorsSchema.safeParse(input);
   if (!parsed.success) { for (const issue of parsed.error.issues) report('invalid-range', calculationJsonPointer(issue.path), issue.message); return { ok: false, diagnostics }; }
-  const merged: CalculationBundle = { schemaVersion: APP_VERSION, runtimeVersion: APP_VERSION, requiredFeatures: ['fixed-templates-v1'], sources: [], formulas: [], tables: [], attributes: [], effects: [], aggregates: [], coverage: [], stateMachines: [], damageFamilies: [] };
+  const merged: CalculationBundle = { schemaVersion: APP_VERSION, runtimeVersion: APP_VERSION, requiredFeatures: ['fixed-templates-v1'], sources: [], formulas: [], tables: [], attributes: [], effects: [], aggregates: [], stateMachines: [], damageFamilies: [] };
   const features = new Set(merged.requiredFeatures), families = new Set<string>(), identities = new Map<string, string>();
   const selected = sceneSelectionsSchema.safeParse(scenesInput);
   if (!selected.success) return { ok: false, diagnostics: selected.error.issues.map(issue => ({ code: 'invalid-range', severity: 'error',
@@ -116,7 +116,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   const data: TeamData = { builds: new Map(), actors: [], inventory: [], scenes: selected.data, sceneGrants:new Map() };
   const appendBundle = (bundle: CalculationBundle) => {
     bundle.requiredFeatures.forEach(feature => features.add(feature)); (bundle.damageFamilies ?? []).forEach(family => families.add(family));
-    for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'coverage', 'stateMachines'] as const) (merged[key] as unknown[]).push(...bundle[key]);
+    for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) (merged[key] as unknown[]).push(...bundle[key]);
   };
   for (const input of Array.isArray(dependenciesInput) ? dependenciesInput : dependenciesInput === undefined ? [] : [dependenciesInput]) {
     const dependencies = calculationBundleSchema.safeParse(input);
@@ -255,7 +255,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   }
   const inventory = inventoryAllocationsSchema.safeParse(data.inventory);
   if (!inventory.success) { for (const issue of inventory.error.issues) report('invalid-range', '/inventory' + calculationJsonPointer(issue.path), issue.message); return { ok: false, diagnostics }; }
-  for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'coverage', 'stateMachines'] as const) {
+  for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) {
     const seen = new Set<string>();
     (merged[key] as unknown[]) = merged[key].filter(definition => {
       const content = canonicalJson(definition);
@@ -268,8 +268,6 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   const programData = compiledData(compiled.program)!;
   for (const build of data.builds.values()) {
     validateCharacterBindings(programData, build.character, report);
-    const allRefs = [...build.character.calculation.contextCoverageRefs, ...build.weapon?.coverageRefs ?? [], ...build.sets.flatMap(set => set.effects.flatMap(effect => effect.coverageRefs))];
-    if (allRefs.some(reference => !programData.coverage.has(definitionKey(reference)))) report('missing-dependency', '/coverage', '配装快照缺少覆盖记录的精确版本。');
   }
   const sources = new Set(programData.sources.map(source => source.id));
   for (const actor of data.actors) if (Object.values(actor.inputs).some(fact => fact.sourceRefs.some(source => !sources.has(source))) || actor.talents.some(talent => talent.sourceRefs.some(source => !sources.has(source)))) report('missing-dependency', '/sources', '配装属性或参数缺少来源记录。');
@@ -320,11 +318,8 @@ export function structuredTeamFeasibility(team: PreparedStructuredTeam) {
 
 export function evaluateStructuredReaction(team: PreparedStructuredTeam, context: CombatContext, output: DamageOccurrence, attributeReader?: BoundAttributeReader) {
   const data = teams.get(team)!;
-  const result = evaluateDamageQuery(team.program, context, { kind: 'event', eventId: output.eventId, outputs: [output], inventoryAllocations: data.inventory },
+  return evaluateDamageQuery(team.program, context, { kind: 'event', eventId: output.eventId, outputs: [output], inventoryAllocations: data.inventory },
     { limits: { trace: calculationBudgets.trace - 2 }, attributeReader });
-  const program = compiledData(team.program)!;
-  applyDamageCoverage(result, coverageGaps(data, program, result, output.family, undefined, [], !!attributeReader));
-  return result;
 }
 type FieldFrame = Pick<CombatFrame, 'eventId' | 'targetId' | 'phase'> & Partial<Pick<CombatFrame, 'factOverrides'>>;
 export function actorIsOnField(team: PreparedStructuredTeam, context: CombatContext, frame: FieldFrame, actorId: string) {
@@ -380,7 +375,7 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
       message: missingBranch ? query.hit.hitId + ' 缺少分支条件 ' + missingBranch : pending ? query.hit.hitId + ' 尚缺伤害公式。' : pendingBuild ? '命中归属队员的配装尚未提供。' : '角色、技能、命中或输出引用已失效。' });
     const state = (pending || pendingBuild) && result.execution !== 'invalid' ? 'unknown' : 'invalid';
     const traceId = `trace-${result.trace.length + 1}`;
-    result.trace.push({ id: traceId, kind: 'coverage', definition: hit?.coverageRefs[0] ?? reference({ namespace: 'builtin', id: 'runtime.damage-query' }), nodeId: 'unavailable-output', dependencies: [result.totals.all.traceId], value: null, state, sourceRefs: hit?.sources ?? [] });
+    result.trace.push({ id: traceId, kind: 'node', definition: reference({ namespace: 'builtin', id: 'runtime.damage-query' }), nodeId: 'unavailable-output', dependencies: [result.totals.all.traceId], value: null, state, sourceRefs: hit?.sources ?? [] });
     if (missingBranch && build) result.requiredInputs.push({ key: missingBranch, type: combatFactDeclaration(build.character.metadata.facts, missingBranch)?.type ?? { kind: 'enum', values: ['anemo', 'pyro', 'hydro', 'electro', 'cryo'] },
       scope: missingBranch === 'partyPriorityElement' || combatFactDeclaration(build.character.metadata.facts, missingBranch)?.scope === 'team' ? 'team' : combatFactDeclaration(build.character.metadata.facts, missingBranch)?.scope === 'query' ? 'query' : 'actor:' + query.actorId, requiredBy: [query.hit.hitId], sourceRefs: hit?.sources ?? [] });
     const value: EvaluatedValue = { state, reasons: [reason], traceId };
@@ -400,91 +395,6 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
       reactionMode: { value: query.reactionMode === null ? null : { kind: 'enum' as const, value: query.reactionMode }, provenance: 'explicit' as const, sourceRefs: [] } },
     hit: { skillId: talent?.id ?? null, hitId: hit.id, element, category: hit.category, family: selectedFamily, origin: hit.origin,
       reactionId: query.reactionMode && query.reactionMode !== 'none' ? query.reactionMode : null } };
-  const result = evaluateDamageQuery(team.program, context, { kind: 'hit', output: { eventId: frame.eventId, outputId: hit.id, actorId: dealingActor, contributorIds: hit.coordinated ? [query.actorId] : [], family: selectedFamily,
+  return evaluateDamageQuery(team.program, context, { kind: 'hit', output: { eventId: frame.eventId, outputId: hit.id, actorId: dealingActor, contributorIds: hit.coordinated ? [query.actorId] : [], family: selectedFamily,
     computation: { kind: 'formula', invocation, frame } }, inventoryAllocations: data.inventory }, { limits: { trace: calculationBudgets.trace - 2 }, attributeReader: options.attributeReader });
-  const program = compiledData(team.program)!;
-  const refs = hit.coverageRefs;
-  const evidenceOrder = ['declared', 'adopted', 'independently-checked', 'observed'] as const;
-  const evidence = Math.min(...refs.map(reference => evidenceOrder.indexOf(program.coverage.get(definitionKey(reference))!.evidence)));
-  for (const occurrence of result.outputs) occurrence.evidence = evidenceOrder[evidence] ?? 'declared';
-  const gaps = coverageGaps(data, program, result, selectedFamily, query.actorId, refs, !!options.attributeReader);
-  applyDamageCoverage(result, gaps);
-  return result;
-}
-
-interface CoverageGap {
-  definition: DefinitionRef;
-  sources: string[];
-  message: string;
-  nodeId?: string;
-}
-
-function coverageGaps(data: TeamData, program: CompiledData, result: StructuredDamageEvaluation, family: string,
-  actorId?: string, hitRefs: DefinitionRef[] = [], externalAttributes = false): CoverageGap[] {
-  const gaps: CoverageGap[] = [];
-  const attributes = result.trace.filter(node => node.kind === 'attribute');
-  const effects = result.trace.filter(node => node.kind === 'effect');
-  const fallback = hitRefs[0] ?? result.outputs[0]?.computation.definition;
-  for (const actor of data.actors) {
-    const build = data.builds.get(actor.id);
-    if (!build) {
-      if (fallback) gaps.push({ definition: fallback, sources: [], message: '队员 ' + actor.id + ' 的装备效果尚未提供。' });
-      continue;
-    }
-    const name = build.character.identity.name;
-    const checked = new Set<string>();
-    const add = (refs: DefinitionRef[], owner: string) => {
-      for (const ref of new Map(refs.map(ref => [definitionKey(ref), ref])).values()) {
-        const identity = definitionKey(ref);
-        if (checked.has(identity)) continue;
-        checked.add(identity);
-        const record = program.coverage.get(identity)!;
-        const { scope } = record;
-        const outOfRange = scope.kind !== 'equipment' && build.constellation > scope.maxConstellation;
-        const missing = record.mechanisms.filter(mechanism => mechanism.resolution === 'unavailable');
-        const relevant = missing.filter(({ impact, ruleIds }) => {
-          if (impact?.families && !impact.families.includes(family)) return false;
-          if (impact?.recipient === 'owner' && !externalAttributes) {
-            return attributes.some(node => node.context?.actorId === actor.id && (!impact.attributes || impact.attributes.includes(node.nodeId)));
-          }
-          if (impact?.attributes && !externalAttributes && !attributes.some(node => impact.attributes!.includes(node.nodeId))) return false;
-          if (scope.kind === 'context' && ruleIds.length && !externalAttributes) {
-            return effects.some(node => ruleIds.some(ref => definitionKey(ref) === definitionKey(node.definition))
-              && node.context?.actorId === actor.id);
-          }
-          return true;
-        });
-        if (record.resolution === 'complete' ? !outOfRange : missing.length > 0 && !relevant.length) continue;
-        const targets = new Set(relevant.flatMap(mechanism => mechanism.ruleIds).flatMap(reference => {
-          const effect = program.effects.get(definitionKey(reference));
-          return effect?.target.kind === 'attribute' ? [effect.target.attribute.id] : [];
-        }));
-        gaps.push({ definition: ref, sources: record.sources,
-          message: record.resolution === 'complete' && outOfRange
-            ? `${owner}的命座为${build.constellation}命，此项仅核验至${scope.maxConstellation}命 · ${record.reason}`
-            : owner + ' · ' + record.reason,
-          ...(targets.size === 1 ? { nodeId: [...targets][0] } : {}) });
-      }
-    };
-    add(actor.id === actorId ? hitRefs : build.character.calculation.contextCoverageRefs, name);
-    if (build.weapon) add(build.weapon.coverageRefs, name + '的' + build.weapon.name);
-    for (const set of build.sets) for (const effect of set.effects) {
-      if ((actor.setCounts[set.id] ?? 0) >= effect.pieces) add(effect.coverageRefs, name + '的' + set.name + effect.pieces + '件套');
-    }
-  }
-  return gaps;
-}
-
-function applyDamageCoverage(result: StructuredDamageEvaluation, gaps: CoverageGap[]) {
-  if (!gaps.length || result.execution === 'invalid') return;
-  const reasons = gaps.map(({ message, nodeId }) => {
-    const id = `diagnostic-${result.diagnostics.length + 1}`;
-    result.diagnostics.push({ code: 'unreviewed-mechanism', severity: 'warning', jsonPointer: '/coverage', affectedOutputIds: result.outputs.map(output => output.id), message, ...(nodeId ? { nodeId } : {}) });
-    return id;
-  });
-  for (const output of result.outputs) {
-    output.execution = 'partial';
-    output.diagnosticIds.push(...reasons);
-  }
-  result.execution = 'partial';
 }

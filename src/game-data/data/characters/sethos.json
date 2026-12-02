@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "sethos",
@@ -365,7 +365,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -387,7 +386,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -409,7 +407,6 @@
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -431,7 +428,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -454,7 +450,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -478,7 +473,6 @@
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -506,7 +500,6 @@
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -528,8 +521,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sethos.normal.param10",
@@ -540,8 +532,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "sethos.normal.param11",
@@ -552,8 +543,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -564,6 +554,7 @@
       "flavorText": "「神灵凭依的司祭、点穴成泉的术师，沙海的歌者间流传着他们的故事…但我知道那并非传说，因为他们就是我们的先辈。」",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -652,11 +643,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param3",
       "buffs": [
         {
           "id": "sethos.directEnergy.t1",
@@ -684,6 +673,10 @@
       "flavorText": "缄默之殿的藏书室中保存着不少从赤王时代的阿赫塔蒙遗留下来的书籍，书中记载了许多威力强大的秘仪。但即便在缄默之殿中，也只有少数人能够习得掌握它们的力量。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "瞑弦矢伤害提升",
@@ -805,7 +798,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "sethos.twilightMeditation"
           ]
@@ -831,7 +823,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "sethos.twilightMeditation"
           ]
@@ -852,16 +843,11 @@
               "parameter": "param1"
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "sethos.twilightMeditation"
           ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1076,54 +1062,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "瞑弦矢生效与退场解除使用显式状态。能量缩短蓄力、热砂炫影冷却与命中消耗、六命返还仍需资源和序列记录。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "sethos.twilightMeditation": {
       "scope": "owner",

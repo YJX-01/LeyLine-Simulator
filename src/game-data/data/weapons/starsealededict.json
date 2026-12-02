@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "starsealededict",
   "name": "秘星典谕",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 0.192,
   "stat": "critDamage",
@@ -221,47 +225,78 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "starsealededict.critDamage"
-          },
-          {
-            "namespace": "builtin",
-            "id": "starsealededict.crystal-mastery"
-          },
-          {
-            "namespace": "builtin",
-            "id": "starsealededict.torch-mastery-1"
-          },
-          {
-            "namespace": "builtin",
-            "id": "starsealededict.torch-mastery-2"
-          },
-          {
-            "namespace": "builtin",
-            "id": "starsealededict.torch-mastery-3"
-          },
-          {
-            "namespace": "builtin",
-            "id": "starsealededict.torch-crit"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "starsealededict.crystalWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "晶质调合有效（战技后20秒）"
+    },
+    "starsealededict.torchLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前炬中法度层数（晶质调合期间队伍反应，最多3层）"
+    },
+    "starsealededict.stellarConduct": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者已激活辉映·星超导"
+    }
   },
+  "formulas": [
+    {
+      "id": "starsealededict.torch-is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "starsealededict.torch-is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "starsealededict.torch-is3",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "starsealededict.crit-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "starsealededict.critDamage",
@@ -463,79 +498,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "starsealededict.crystalWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "晶质调合有效（战技后20秒）"
-    },
-    "starsealededict.torchLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前炬中法度层数（晶质调合期间队伍反应，最多3层）"
-    },
-    "starsealededict.stellarConduct": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者已激活辉映·星超导"
-    }
-  },
-  "formulas": [
-    {
-      "id": "starsealededict.torch-is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "starsealededict.torch-is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "starsealededict.torch-is3",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 3,
-        "maxInput": 3
-      }
-    },
-    {
-      "id": "starsealededict.crit-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

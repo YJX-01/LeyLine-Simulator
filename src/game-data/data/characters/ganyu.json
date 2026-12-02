@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "ganyu",
@@ -422,8 +422,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param2",
@@ -433,8 +432,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param3",
@@ -444,8 +442,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param4",
@@ -455,8 +452,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param5",
@@ -466,8 +462,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param6",
@@ -477,8 +472,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param7",
@@ -489,8 +483,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param8",
@@ -502,48 +495,45 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param9",
           "name": "霜华矢命中伤害",
           "element": "cryo",
           "category": "charged",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param9"
-            }
-          ],
-          "support": "hit-unavailable",
           "snapshot": {
             "sourceSkillId": "ganyu.normal",
             "sourceKind": "action-or-capture",
             "attributes": [
               "attack"
             ]
-          }
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param9"
+            }
+          ]
         },
         {
           "id": "ganyu.normal.param10",
           "name": "霜华矢·霜华绽发伤害",
           "element": "cryo",
           "category": "charged",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param10"
-            }
-          ],
-          "support": "hit-unavailable",
           "snapshot": {
             "sourceSkillId": "ganyu.normal",
             "sourceKind": "action-or-capture",
             "attributes": [
               "attack"
             ]
-          }
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param10"
+            }
+          ]
         },
         {
           "id": "ganyu.normal.param11",
@@ -554,8 +544,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param12",
@@ -566,8 +555,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ganyu.normal.param13",
@@ -578,8 +566,7 @@
               "stat": "attack",
               "parameter": "param13"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -590,6 +577,8 @@
       "flavorText": "「你说你看到我了？那应该是错觉吧。那个时间我应该在加班才对。」",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param4",
+      "skillCharges": 1,
       "details": [
         {
           "label": "继承生命",
@@ -703,12 +692,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param4",
-      "skillCharges": 1,
       "buffs": [
         {
           "id": "ganyu.summon-initial-hp",
@@ -742,6 +728,10 @@
       "flavorText": "甘雨当然可以降下清甜之雨。但是对于邪魔外道，这些都会变成寒苦之雪。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "冰棱伤害",
@@ -850,26 +840,21 @@
         {
           "id": "ganyu.burst.param1",
           "name": "冰棱伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "support": "hit-unavailable",
           "snapshot": {
             "sourceSkillId": "ganyu.burst",
             "sourceKind": "action-or-capture",
             "attributes": [
               "attack"
             ]
-          }
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1004,8 +989,8 @@
       "rank": 2,
       "name": "获麟",
       "description": "<color=#FFD780FF>山泽麟迹</color>的可使用次数增加1次。",
-      "talentBonuses": [],
-      "extraSkillCharge": 1
+      "extraSkillCharge": 1,
+      "talentBonuses": []
     },
     {
       "rank": 3,
@@ -1104,33 +1089,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "ganyu.undividedHeartWindow": {
       "scope": "query",

@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "scrolloftheheroofcindercity",
   "name": "烬城勇者绘卷",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,41 +16,116 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
+  "facts": {
+    "scrolloftheheroofcindercity.anemoReactionWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者触发与自身元素相关且涉及风元素的反应，12%增益仍有效（15秒）"
+    },
+    "scrolloftheheroofcindercity.anemoNightsoulWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发涉及风元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
+    },
+    "scrolloftheheroofcindercity.geoReactionWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者触发与自身元素相关且涉及岩元素的反应，12%增益仍有效（15秒）"
+    },
+    "scrolloftheheroofcindercity.geoNightsoulWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发涉及岩元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
+    },
+    "scrolloftheheroofcindercity.electroReactionWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者触发与自身元素相关且涉及雷元素的反应，12%增益仍有效（15秒）"
+    },
+    "scrolloftheheroofcindercity.electroNightsoulWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发涉及雷元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
+    },
+    "scrolloftheheroofcindercity.hydroReactionWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者触发与自身元素相关且涉及水元素的反应，12%增益仍有效（15秒）"
+    },
+    "scrolloftheheroofcindercity.hydroNightsoulWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发涉及水元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
+    },
+    "scrolloftheheroofcindercity.pyroReactionWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者触发与自身元素相关且涉及火元素的反应，12%增益仍有效（15秒）"
+    },
+    "scrolloftheheroofcindercity.pyroNightsoulWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发涉及火元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
+    },
+    "scrolloftheheroofcindercity.cryoReactionWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者触发与自身元素相关且涉及冰元素的反应，12%增益仍有效（15秒）"
+    },
+    "scrolloftheheroofcindercity.cryoNightsoulWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发涉及冰元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
+    },
+    "scrolloftheheroofcindercity.dendroReactionWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者触发与自身元素相关且涉及草元素的反应，12%增益仍有效（15秒）"
+    },
+    "scrolloftheheroofcindercity.dendroNightsoulWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发涉及草元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
+    },
+    "scrolloftheheroofcindercity.directEnergyTriggered": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次队伍中附近角色已触发夜魂迸发"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
-      "support": {
-        "resolution": "unavailable",
-        "evidence": "adopted",
-        "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。",
-        "mechanisms": [
-          {
-            "id": "confirmed-direct-energy",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.directEnergy"
-              }
-            ],
-            "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"
-          },
-          {
-            "id": "direct-energy-timeline",
-            "resolution": "unavailable",
-            "ruleIds": [],
-            "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "scrolloftheheroofcindercity.directEnergy",
@@ -64,76 +147,6 @@
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-anemo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-anemo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-geo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-geo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-electro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-electro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-hydro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-hydro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-pyro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-pyro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-cryo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-cryo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.base-dendro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "scrolloftheheroofcindercity.nightsoul-dendro"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "scrolloftheheroofcindercity.base-anemo",
@@ -389,112 +402,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "scrolloftheheroofcindercity.anemoReactionWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者触发与自身元素相关且涉及风元素的反应，12%增益仍有效（15秒）"
-    },
-    "scrolloftheheroofcindercity.anemoNightsoulWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发涉及风元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
-    },
-    "scrolloftheheroofcindercity.geoReactionWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者触发与自身元素相关且涉及岩元素的反应，12%增益仍有效（15秒）"
-    },
-    "scrolloftheheroofcindercity.geoNightsoulWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发涉及岩元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
-    },
-    "scrolloftheheroofcindercity.electroReactionWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者触发与自身元素相关且涉及雷元素的反应，12%增益仍有效（15秒）"
-    },
-    "scrolloftheheroofcindercity.electroNightsoulWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发涉及雷元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
-    },
-    "scrolloftheheroofcindercity.hydroReactionWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者触发与自身元素相关且涉及水元素的反应，12%增益仍有效（15秒）"
-    },
-    "scrolloftheheroofcindercity.hydroNightsoulWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发涉及水元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
-    },
-    "scrolloftheheroofcindercity.pyroReactionWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者触发与自身元素相关且涉及火元素的反应，12%增益仍有效（15秒）"
-    },
-    "scrolloftheheroofcindercity.pyroNightsoulWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发涉及火元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
-    },
-    "scrolloftheheroofcindercity.cryoReactionWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者触发与自身元素相关且涉及冰元素的反应，12%增益仍有效（15秒）"
-    },
-    "scrolloftheheroofcindercity.cryoNightsoulWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发涉及冰元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
-    },
-    "scrolloftheheroofcindercity.dendroReactionWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者触发与自身元素相关且涉及草元素的反应，12%增益仍有效（15秒）"
-    },
-    "scrolloftheheroofcindercity.dendroNightsoulWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发涉及草元素的对应反应时装备者处于夜魂加持，28%增益仍有效（20秒）"
-    },
-    "scrolloftheheroofcindercity.directEnergyTriggered": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次队伍中附近角色已触发夜魂迸发"
-    }
-  }
+  ]
 }

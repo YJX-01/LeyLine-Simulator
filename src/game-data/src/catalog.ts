@@ -11,8 +11,8 @@ import type { ArtifactItem, ArtifactMainTable, Build, CalculationBundle, Charact
 export type { CharacterDefinition, WeaponDefinition, ArtifactSetDefinition, StatKey, Element, ContentSource, Support, Modifier } from '@leyline/schema';
 export interface GameCatalog {
   version: string;
-  characters: { id: string; name: string; element: Element; weaponType: string; supported: boolean; reason: string }[];
-  weapons: { id: string; name: string; weaponType: string; rarity: number; supported: boolean; reason: string }[];
+  characters: { id: string; name: string; element: Element; weaponType: string }[];
+  weapons: { id: string; name: string; weaponType: string; rarity: number }[];
   sets: { id: string; name: string; rarity: number; rarities: number[]; slots: ArtifactItem['slot'][] }[];
 }
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;

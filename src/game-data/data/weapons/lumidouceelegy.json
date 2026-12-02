@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "lumidouceelegy",
   "name": "柔灯挽歌",
   "weaponType": "WEAPON_POLE",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.072,
   "stat": "critRate",
@@ -221,48 +225,47 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "lumidouceelegy.attackPercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "lumidouceelegy.burning-damage"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
+  "facts": {
+    "lumidouceelegy.burningLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
       },
-      {
-        "id": "confirmed-direct-energy",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "lumidouceelegy.directEnergy"
-          }
-        ],
-        "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"
+      "label": "燃烧或命中燃烧目标后的当前增伤层数（8秒，至多2层）"
+    },
+    "lumidouceelegy.directEnergyTriggered": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
       },
-      {
-        "id": "direct-energy-timeline",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。"
-      }
-    ]
+      "label": "本次装备者触发燃烧或以草伤命中燃烧中的敌人，叠满或刷新2层且回能已就绪（12秒，后台可触发）"
+    }
   },
+  "formulas": [
+    {
+      "id": "lumidouceelegy.damage-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    },
+    {
+      "id": "lumidouceelegy.directEnergy.fullLayers",
+      "template": {
+        "id": "quantity-condition",
+        "input": "count",
+        "unit": "count",
+        "relation": "gte",
+        "threshold": 2,
+        "maxInput": 2,
+        "revision": "1"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "lumidouceelegy.attackPercent",
@@ -355,48 +358,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "lumidouceelegy.burningLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "燃烧或命中燃烧目标后的当前增伤层数（8秒，至多2层）"
-    },
-    "lumidouceelegy.directEnergyTriggered": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次装备者触发燃烧或以草伤命中燃烧中的敌人，叠满或刷新2层且回能已就绪（12秒，后台可触发）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "lumidouceelegy.damage-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
-    },
-    {
-      "id": "lumidouceelegy.directEnergy.fullLayers",
-      "template": {
-        "id": "quantity-condition",
-        "input": "count",
-        "unit": "count",
-        "relation": "gte",
-        "threshold": 2,
-        "maxInput": 2,
-        "revision": "1"
-      }
     }
   ]
 }

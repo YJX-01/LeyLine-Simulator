@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "alyosha",
@@ -343,8 +343,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.normal.param2",
@@ -354,8 +353,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.normal.param3",
@@ -365,8 +363,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.normal.param4",
@@ -376,8 +373,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.normal.param5",
@@ -387,8 +383,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.normal.param6",
@@ -399,8 +394,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.normal.param8",
@@ -411,8 +405,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.normal.param9",
@@ -423,8 +416,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.normal.param10",
@@ -435,8 +427,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -447,6 +438,7 @@
       "flavorText": "莽撞的猎手曾向枪尖攀爬，随后，有幸熬过血的教训，领悟雪原的生存至理。",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "点按伤害",
@@ -610,8 +602,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.skill.param2",
@@ -621,11 +612,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param3",
       "buffs": [
         {
           "id": "alyosha.t1.hunter-precision-attack",
@@ -679,6 +668,10 @@
       "flavorText": "等待，等待到不再心焦，便有赤腹兰鸻飞越白桦林，迎接他的射击。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "轰霆猎场伤害",
@@ -817,8 +810,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "alyosha.burst.param2",
@@ -828,14 +820,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4",
       "heals": [
         {
           "id": "alyosha.burst.heal.tugarin-active",
@@ -1108,76 +1095,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
-  "formulas": [
-    {
-      "id": "alyosha.recharge-damage",
-      "template": {
-        "id": "linear-bonus",
-        "input": "input",
-        "inputUnit": "scalar",
-        "outputUnit": "scalar",
-        "rate": 0.35,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "cap": 0.7,
-        "revision": "1"
-      }
-    },
-    {
-      "id": "alyosha.conduct-radiance",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "value",
-        "values": [
-          "none",
-          "stellar-conduct",
-          "stellar-swirl"
-        ],
-        "equals": "stellar-conduct"
-      }
-    },
-    {
-      "id": "alyosha.hunted-precision-2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "value",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 2
-      }
-    }
-  ],
   "facts": {
     "alyosha.hunterPrecision": {
       "scope": "recipient",
@@ -1221,6 +1138,111 @@
         "kind": "boolean"
       },
       "label": "本次图加林攻击时，受益角色在附近且被选为生命值百分比最低者"
+    }
+  },
+  "formulas": [
+    {
+      "id": "alyosha.recharge-damage",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "scalar",
+        "outputUnit": "scalar",
+        "rate": 0.35,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "cap": 0.7,
+        "revision": "1"
+      }
+    },
+    {
+      "id": "alyosha.conduct-radiance",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "value",
+        "values": [
+          "none",
+          "stellar-conduct",
+          "stellar-swirl"
+        ],
+        "equals": "stellar-conduct"
+      }
+    },
+    {
+      "id": "alyosha.hunted-precision-2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "value",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 2
+      }
+    }
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      }
+    ],
+    "pinnedHits": [
+      "alyosha.burst.param2",
+      "alyosha.burst.param1",
+      "alyosha.skill.param2",
+      "alyosha.skill.param1"
+    ],
+    "hits": {
+      "alyosha.skill.param1": {
+        "code": "e1",
+        "alias": "点按射击",
+        "note": "点按<b>元素战技</b>向前射击雷伤并施加<b>弋猎印记</b>"
+      },
+      "alyosha.skill.param2": {
+        "code": "e2",
+        "alias": "长按瞄准射击",
+        "note": "长按瞄准选定敌人造成的雷伤并施加<b>弋猎印记</b>"
+      },
+      "alyosha.burst.param1": {
+        "code": "q1",
+        "alias": "轰霆猎场雷伤",
+        "note": "元素爆发展开<b>轰霆猎场</b>的周期性雷元素范围伤害"
+      },
+      "alyosha.burst.param2": {
+        "code": "q2",
+        "alias": "图加林撕咬",
+        "note": "伙伴<b>图加林</b>每2秒追击敌人的雷元素伤害，命中激活印记"
+      }
+    },
+    "buffs": {
+      "alyosha.t1.hunter-precision-attack": {
+        "alias": "猎者之准加攻",
+        "note": "激活<b>弋猎印记</b>后提升前台攻击力，六命下可叠加<b>2</b>层"
+      },
+      "alyosha.a1.recharge-damage": {
+        "alias": "充能转双技增伤",
+        "note": "每<b>1%</b>元素充能效率使自身战技与爆发伤害提升<b>0.35%</b>，上限<b>70%</b>"
+      },
+      "alyosha.a2.stellar-conduct": {
+        "alias": "猎者之准星超导增伤",
+        "note": "<b>辉映星超导</b>下，猎者之准使前台<b>星超导</b>伤害提升<b>20%</b>，六命叠加至<b>40%</b>"
+      },
+      "alyosha.directEnergy.c1": {
+        "alias": "一命雷反应回能",
+        "note": "一命，全队触发雷元素相关反应后为阿罗夏恢复<b>15</b>点能量"
+      },
+      "alyosha.c6.hunter-precision-mastery": {
+        "alias": "六命猎者精通",
+        "note": "六命，<b>猎者之准</b>叠满2层时使当前场上角色精通提升<b>100</b>点"
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "mavuika",
@@ -323,7 +323,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "mavuika.outside-stance",
@@ -348,7 +347,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "mavuika.outside-stance",
@@ -373,7 +371,6 @@
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "mavuika.outside-stance",
@@ -395,7 +392,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "mavuika.outside-stance",
@@ -418,7 +414,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "mavuika.outside-stance",
@@ -441,7 +436,6 @@
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "mavuika.outside-stance",
@@ -464,7 +458,6 @@
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "mavuika.outside-stance",
@@ -487,7 +480,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "mavuika.outside-stance",
@@ -509,6 +501,7 @@
       "flavorText": "如果你告诉玛薇卡，驰轮车类似的东西在别的世界需要上标识作用的牌照，她也会很开心：\n「我这可是唯一一台，靓号不是随我选了吗？」",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param14",
       "details": [
         {
           "label": "技能伤害",
@@ -863,6 +856,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "mavuika.fightingSpirit",
+          "type": {
+            "kind": "quantity",
+            "unit": "scalar"
+          },
+          "min": 50,
+          "max": 200,
+          "integer": false
+        }
+      ],
       "hits": [
         {
           "id": "mavuika.skill.param1",
@@ -872,8 +877,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mavuika.skill.param2",
@@ -883,8 +887,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mavuika.skill.param4",
@@ -896,7 +899,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mavuika.flamestrider"
           ]
@@ -911,7 +913,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mavuika.flamestrider"
           ]
@@ -926,7 +927,6 @@
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mavuika.flamestrider"
           ]
@@ -941,7 +941,6 @@
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mavuika.flamestrider"
           ]
@@ -956,7 +955,6 @@
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mavuika.flamestrider"
           ]
@@ -971,7 +969,6 @@
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mavuika.flamestrider"
           ]
@@ -986,7 +983,6 @@
               "parameter": "param11"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mavuika.flamestrider"
           ]
@@ -1001,7 +997,6 @@
               "parameter": "param12"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "mavuika.flamestrider"
           ]
@@ -1009,31 +1004,17 @@
         {
           "id": "mavuika.skill.param9",
           "name": "驰轮车冲刺伤害",
+          "element": "pyro",
+          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
-          "element": "pyro",
-          "category": "normal",
           "when": [
             "mavuika.flamestrider"
           ]
-        }
-      ],
-      "cooldownParameter": "param14",
-      "inputs": [
-        {
-          "id": "mavuika.fightingSpirit",
-          "type": {
-            "kind": "quantity",
-            "unit": "scalar"
-          },
-          "min": 50,
-          "max": 200,
-          "integer": false
         }
       ]
     },
@@ -1044,6 +1025,8 @@
       "flavorText": "「——但这次，我想亲手打碎这样的宿命。」",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": 0,
+      "cooldownParameter": "param8",
       "details": [
         {
           "label": "技能伤害",
@@ -1265,21 +1248,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "mavuika.burst.param1",
-          "name": "技能伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
-      "energyCapacity": 0,
-      "cooldownParameter": "param8",
       "inputs": [
         {
           "id": "mavuika.fightingSpirit",
@@ -1290,6 +1258,18 @@
           "min": 50,
           "max": 200,
           "integer": false
+        }
+      ],
+      "hits": [
+        {
+          "id": "mavuika.burst.param1",
+          "name": "技能伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
         }
       ],
       "buffs": [
@@ -1784,10 +1764,12 @@
       "hits": [
         {
           "id": "mavuika.c6.flamestrider-crash",
-          "skill": "mavuika.skill",
           "name": "六命·驰轮车撞击",
+          "skill": "mavuika.skill",
           "element": "pyro",
           "category": "skill",
+          "reactions": false,
+          "origin": "triggered",
           "base": [
             {
               "stat": "attack",
@@ -1797,17 +1779,16 @@
           "when": [
             "mavuika.c6CrashReady",
             "mavuika.ringActive"
-          ],
-          "reactions": false,
-          "origin": "triggered",
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "mavuika.c6.scorching-ring",
-          "skill": "mavuika.skill",
           "name": "六命·焚曜之环·灼象",
+          "skill": "mavuika.skill",
           "element": "pyro",
           "category": "skill",
+          "reactions": false,
+          "origin": "triggered",
           "base": [
             {
               "stat": "attack",
@@ -1817,46 +1798,11 @@
           "when": [
             "mavuika.c6RidingRingReady",
             "mavuika.flamestrider"
-          ],
-          "reactions": false,
-          "origin": "triggered",
-          "support": "hit-unavailable"
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "夜魂值与战意的获取、基扬戈兹从施放时战意到当前值的时序及六命附加攻击的自动调度尚待验证，已知输入可按单击提供。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "mavuika.flamestrider": {
       "scope": "owner",

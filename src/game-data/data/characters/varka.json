@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "varka",
@@ -453,7 +453,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -475,7 +474,6 @@
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -497,7 +495,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -519,7 +516,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -541,7 +537,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -563,7 +558,6 @@
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -585,7 +579,6 @@
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -607,7 +600,6 @@
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -629,7 +621,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -652,7 +643,6 @@
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -675,7 +665,6 @@
               "parameter": "param11"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -698,7 +687,6 @@
               "parameter": "param13"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -721,7 +709,6 @@
               "parameter": "param14"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -744,7 +731,6 @@
               "parameter": "param15"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "varka.outside-stance",
@@ -1250,22 +1236,20 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varka.skill.param3",
           "name": "狂飙突进·一段伤害（右手单击）",
+          "element": "physical",
+          "category": "normal",
+          "elementBy": "partyPriorityElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "normal",
-          "element": "physical",
-          "elementBy": "partyPriorityElement",
           "when": [
             "varka.stance"
           ]
@@ -1273,15 +1257,14 @@
         {
           "id": "varka.skill.param5",
           "name": "狂飙突进·二段伤害（左手单击）",
+          "element": "anemo",
+          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "normal",
-          "element": "anemo",
           "when": [
             "varka.stance"
           ]
@@ -1289,16 +1272,15 @@
         {
           "id": "varka.skill.param4",
           "name": "狂飙突进·二段伤害（右手单击）",
+          "element": "physical",
+          "category": "normal",
+          "elementBy": "partyPriorityElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "normal",
-          "element": "physical",
-          "elementBy": "partyPriorityElement",
           "when": [
             "varka.stance"
           ]
@@ -1306,15 +1288,14 @@
         {
           "id": "varka.skill.param7",
           "name": "狂飙突进·三段伤害（左手单击）",
+          "element": "anemo",
+          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "normal",
-          "element": "anemo",
           "when": [
             "varka.stance"
           ]
@@ -1322,16 +1303,15 @@
         {
           "id": "varka.skill.param6",
           "name": "狂飙突进·三段伤害（右手单击）",
+          "element": "physical",
+          "category": "normal",
+          "elementBy": "partyPriorityElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "normal",
-          "element": "physical",
-          "elementBy": "partyPriorityElement",
           "when": [
             "varka.stance"
           ]
@@ -1339,16 +1319,15 @@
         {
           "id": "varka.skill.param8",
           "name": "狂飙突进·四段伤害（右手单击）",
+          "element": "physical",
+          "category": "normal",
+          "elementBy": "partyPriorityElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param8"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "normal",
-          "element": "physical",
-          "elementBy": "partyPriorityElement",
           "when": [
             "varka.stance"
           ]
@@ -1356,15 +1335,14 @@
         {
           "id": "varka.skill.param9",
           "name": "狂飙突进·四段伤害（左手单击）",
+          "element": "anemo",
+          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "normal",
-          "element": "anemo",
           "when": [
             "varka.stance"
           ]
@@ -1372,16 +1350,15 @@
         {
           "id": "varka.skill.param10",
           "name": "狂飙突进·五段伤害（右手单击）",
+          "element": "physical",
+          "category": "normal",
+          "elementBy": "partyPriorityElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "normal",
-          "element": "physical",
-          "elementBy": "partyPriorityElement",
           "when": [
             "varka.stance"
           ]
@@ -1389,15 +1366,14 @@
         {
           "id": "varka.skill.param11",
           "name": "狂飙突进·五段伤害（左手单击）",
+          "element": "anemo",
+          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "normal",
-          "element": "anemo",
           "when": [
             "varka.stance"
           ]
@@ -1405,16 +1381,15 @@
         {
           "id": "varka.skill.param12",
           "name": "狂飙突进·重击伤害（右手单击）",
+          "element": "physical",
+          "category": "charged",
+          "elementBy": "partyPriorityElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param12"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "charged",
-          "element": "physical",
-          "elementBy": "partyPriorityElement",
           "when": [
             "varka.stance"
           ]
@@ -1422,15 +1397,14 @@
         {
           "id": "varka.skill.param13",
           "name": "狂飙突进·重击伤害（左手单击）",
+          "element": "anemo",
+          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param13"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "charged",
-          "element": "anemo",
           "when": [
             "varka.stance"
           ]
@@ -1438,16 +1412,15 @@
         {
           "id": "varka.skill.param14",
           "name": "四风将起伤害（右手单击）",
+          "element": "anemo",
+          "category": "skill",
+          "elementBy": "partyPriorityElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param14"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "skill",
-          "element": "anemo",
-          "elementBy": "partyPriorityElement",
           "when": [
             "varka.stance",
             {
@@ -1473,15 +1446,14 @@
         {
           "id": "varka.skill.param15",
           "name": "四风将起伤害（左手单击）",
+          "element": "anemo",
+          "category": "skill",
           "base": [
             {
               "stat": "attack",
               "parameter": "param15"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "skill",
-          "element": "anemo",
           "when": [
             "varka.stance",
             {
@@ -1507,6 +1479,9 @@
         {
           "id": "varka.skill.param16",
           "name": "苍噬伤害（右手单击）",
+          "element": "anemo",
+          "category": "charged",
+          "elementBy": "partyPriorityElement",
           "selection": {
             "repetitions": 2
           },
@@ -1516,10 +1491,6 @@
               "parameter": "param16"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "charged",
-          "element": "anemo",
-          "elementBy": "partyPriorityElement",
           "when": [
             "varka.stance",
             {
@@ -1545,6 +1516,8 @@
         {
           "id": "varka.skill.param17",
           "name": "苍噬伤害（左手单击）",
+          "element": "anemo",
+          "category": "charged",
           "selection": {
             "repetitions": 2
           },
@@ -1554,9 +1527,6 @@
               "parameter": "param17"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "charged",
-          "element": "anemo",
           "when": [
             "varka.stance",
             {
@@ -1587,6 +1557,10 @@
       "description": "以最强的北风骑士之名，向前方挥出强力的二连斩，造成两次<color=#80FFD7FF>风元素伤害</color>。\n若队伍中存在<color=#FF9999FF>火元素</color>、<color=#80C0FFFF>水元素</color>、<color=#FFACFFFF>雷元素</color>或<color=#99FFFFFF>冰元素</color>角色，则第一次斩击将会按照上述元素类型的优先级，转为造成对应元素伤害。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能第一段伤害",
@@ -1695,15 +1669,14 @@
         {
           "id": "varka.burst.param1",
           "name": "技能第一段伤害",
+          "element": "anemo",
+          "elementBy": "partyPriorityElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "element": "anemo",
-          "elementBy": "partyPriorityElement",
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varka.burst.param2",
@@ -1713,14 +1686,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -2602,10 +2570,10 @@
       "hits": [
         {
           "id": "varka.c2.four-winds",
-          "skill": "varka.skill",
           "name": "四风将起·二命额外一击",
-          "category": "skill",
+          "skill": "varka.skill",
           "element": "anemo",
+          "category": "skill",
           "base": [
             {
               "stat": "attack",
@@ -2641,15 +2609,14 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varka.c2.azure-fang",
-          "skill": "varka.skill",
           "name": "苍噬·二命额外一击",
-          "category": "charged",
+          "skill": "varka.skill",
           "element": "anemo",
+          "category": "charged",
           "base": [
             {
               "stat": "attack",
@@ -2685,8 +2652,7 @@
               },
               "output": "active"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -2838,38 +2804,75 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "varka.stance": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      }
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "苍牙之誓按触发者计时、长按战技在野外的冷却、狂飙突进的特殊战技次数和六命额外衔接仍需动作及资源事件。"
-        }
-      ]
+    "varka.specialAttack": {
+      "scope": "query",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "none",
+          "four-winds",
+          "azure-fang"
+        ]
+      }
+    },
+    "varka.azureOath": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "苍牙之誓层数"
+    },
+    "varka.kingWine": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次四风将起或苍噬消耗歌中的佳酿"
+    },
+    "varka.c4Gift": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "法尔伽触发扩散或星扩散后的十秒"
+    },
+    "varka.c4Gift.pyro": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发对应扩散后的十秒（火）"
+    },
+    "varka.c4Gift.hydro": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发对应扩散后的十秒（水）"
+    },
+    "varka.c4Gift.electro": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发对应扩散后的十秒（雷）"
+    },
+    "varka.c4Gift.cryo": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发对应扩散后的十秒（冰）"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "varka.outside-stance",
@@ -3088,74 +3091,5 @@
         "maxInput": 4
       }
     }
-  ],
-  "facts": {
-    "varka.stance": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      }
-    },
-    "varka.specialAttack": {
-      "scope": "query",
-      "type": {
-        "kind": "enum",
-        "values": [
-          "none",
-          "four-winds",
-          "azure-fang"
-        ]
-      }
-    },
-    "varka.azureOath": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "苍牙之誓层数"
-    },
-    "varka.kingWine": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次四风将起或苍噬消耗歌中的佳酿"
-    },
-    "varka.c4Gift": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "法尔伽触发扩散或星扩散后的十秒"
-    },
-    "varka.c4Gift.pyro": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发对应扩散后的十秒（火）"
-    },
-    "varka.c4Gift.hydro": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发对应扩散后的十秒（水）"
-    },
-    "varka.c4Gift.electro": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发对应扩散后的十秒（雷）"
-    },
-    "varka.c4Gift.cryo": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发对应扩散后的十秒（冰）"
-    }
-  }
+  ]
 }

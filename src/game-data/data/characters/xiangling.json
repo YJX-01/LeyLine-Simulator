@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "xiangling",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.normal.param3",
@@ -372,8 +370,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.normal.param4",
@@ -386,8 +383,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.normal.param5",
@@ -397,8 +393,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.normal.param6",
@@ -409,8 +404,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.normal.param8",
@@ -421,8 +415,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.normal.param9",
@@ -433,8 +426,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.normal.param10",
@@ -445,8 +437,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -457,6 +448,7 @@
       "flavorText": "锅巴喜欢吃火辣的食物。但锅巴承受不了如此火辣的食物。",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "喷火伤害",
@@ -520,11 +512,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param2"
+      ]
     },
     {
       "id": "xiangling.burst",
@@ -533,6 +523,10 @@
       "flavorText": "火力永远不够。远远不够。",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "一段挥舞伤害",
@@ -721,8 +715,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.burst.param2",
@@ -732,8 +725,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.burst.param3",
@@ -754,8 +746,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "xiangling.burst.param4",
@@ -776,14 +767,9 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6"
+      ]
     }
   ],
   "passives": [
@@ -888,8 +874,8 @@
       "hits": [
         {
           "id": "xiangling.c2.implosion",
-          "skill": "xiangling.normal",
           "name": "大火宽油·内爆",
+          "skill": "xiangling.normal",
           "element": "pyro",
           "category": "other",
           "base": [
@@ -900,8 +886,7 @@
           ],
           "when": [
             "xiangling.implosionExpired"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -964,33 +949,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "xiangling.chiliPicked": {
       "scope": "recipient",

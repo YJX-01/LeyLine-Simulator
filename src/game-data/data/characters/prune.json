@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "prune",
@@ -297,8 +297,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "prune.normal.param2",
@@ -308,8 +307,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "prune.normal.param3",
@@ -319,8 +317,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "prune.normal.param4",
@@ -331,8 +328,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "prune.normal.param6",
@@ -343,8 +339,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "prune.normal.param7",
@@ -355,8 +350,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "prune.normal.param8",
@@ -367,8 +361,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -378,6 +371,7 @@
       "description": "怀揣着打败「邪恶」魔女、拯救「德斯卡戴」的决心，解放风的力量吧！布伦妮使用「狩灾誓锤」敲击「诱巫饵铃」，造成<color=#80FFD7FF>风元素伤害</color>。\n若布伦妮通过该次攻击对敌人触发了扩散或星扩散反应，则在接下来6秒内，<color=#FFD780FF>叮铃铃·猎魔之音</color>将被替换为<color=#FFD780FF>咚锵锵·裁魔之惩</color>。\n\n<color=#FFD780FF>咚锵锵·裁魔之惩</color>\n将先前参与扩散或星扩散反应的元素类型缠绕于锤，并使{LINK#N11320001}<color=#FFD780FF>「狩灾誓锤」</color>{/LINK}发生元素转化，点按施放时，布伦妮跃起并将「狩灾誓锤」向前踢出，对面前的敌人造成对应的元素类型伤害。",
       "category": "skill",
       "element": "anemo",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "叮铃铃·猎魔之音伤害",
@@ -466,26 +460,23 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "prune.skill.param2",
           "name": "咚锵锵·裁魔之惩伤害",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement",
           "when": [
             "prune.hammerWindow"
           ]
         }
-      ],
-      "cooldownParameter": "param3"
+      ]
     },
     {
       "id": "prune.burst",
@@ -493,6 +484,10 @@
       "description": "布伦妮轻摇「诱巫饵铃」，对周围的敌人造成<color=#80FFD7FF>风元素伤害</color>。随后「诱巫饵铃」将进入「寻猎」模式。\n\n<color=#FFD780FF>诱巫饵铃·寻猎</color>\n在该模式下，「诱巫饵铃」将跟随当前场上角色，并间歇性攻击周围的敌人，造成<color=#80FFD7FF>风元素范围伤害</color>，该伤害视为元素爆发伤害。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -631,8 +626,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "prune.burst.param2",
@@ -642,14 +636,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -661,10 +650,11 @@
       "hits": [
         {
           "id": "prune.a0.absorbed-hammer",
-          "skill": "prune.burst",
           "name": "裁断追惩·转化狩灾誓锤",
+          "skill": "prune.burst",
           "element": "anemo",
           "category": "burst",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
@@ -673,9 +663,7 @@
           ],
           "when": [
             "prune.hunterChimeSwirl"
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
       ]
     },
@@ -850,8 +838,8 @@
       "hits": [
         {
           "id": "prune.c4.oathhammer-ricochet",
-          "skill": "prune.skill",
           "name": "四命·狩灾誓锤弹跳",
+          "skill": "prune.skill",
           "category": "other",
           "elementBy": "absorbedElement",
           "reactions": false,
@@ -863,8 +851,7 @@
           ],
           "when": [
             "prune.c4OathhammerRicochetReady"
-          ],
-          "support": "c4-oathhammer-ricochet"
+          ]
         }
       ]
     },
@@ -939,51 +926,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "c4-oathhammer-ricochet": {
-      "maxConstellation": 6,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "按能力配置的独立弹跳标签计入80%攻击力和转化元素。四种转化的弹跳均无元素附着。",
-      "mechanisms": [
-        {
-          "id": "oathhammer-ricochet",
-          "resolution": "implemented",
-          "reason": "按能力配置的独立弹跳标签计入80%攻击力和转化元素。四种转化的弹跳均无元素附着。"
-        },
-        {
-          "id": "oathhammer-ricochet-context",
-          "resolution": "unavailable",
-          "reason": "两个母段分别是元素战技和元素爆发。弹跳独立标签是否继承对应类别增伤，以及面板的取值时点，仍待实测区分。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "prune.hammerWindow": {
       "scope": "owner",

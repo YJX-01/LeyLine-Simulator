@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lauma",
@@ -399,7 +399,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -436,7 +435,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -473,7 +471,6 @@
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -510,8 +507,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lauma.normal.param10",
@@ -522,8 +518,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lauma.normal.param11",
@@ -534,8 +529,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lauma.normal.param12",
@@ -546,8 +540,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -557,6 +550,7 @@
       "description": "默咏古老的祷歌，展开{LINK#N11190001}<color=#FFD780FF>霜林圣域</color>{/LINK}，并依据点按、长按，以不同的方式产生效果。\n\n<color=#FFD780FF>点按</color>\n咏唱狩猎的祷歌，造成<color=#99FF88FF>草元素范围伤害</color>。\n\n<color=#FFD780FF>长按</color>\n拥有至少1枚{LINK#N11190008}<color=#FFD780FF>草露</color>{/LINK}时可以施放。菈乌玛将消耗所有草露，咏唱永眠的祷歌，造成一次<color=#99FF88FF>草元素范围伤害</color>与一次视为月绽放反应伤害的<color=#99FF88FF>草元素范围伤害</color>。依据消耗的草露数，每一枚草露还会使菈乌玛获得一层{LINK#N11190002}<color=#FFD780FF>「月咏」</color>{/LINK}，每次长按施放元素战技时，至多通过这种方式消耗3枚草露。\n\n此外，菈乌玛的元素战技或霜林圣域的攻击命中敌人时，将使该敌人的<color=#99FF88FF>草元素抗性</color>与<color=#80C0FFFF>水元素抗性</color>降低，持续10秒。",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param10",
       "details": [
         {
           "label": "点按伤害",
@@ -807,6 +801,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "lauma.consumedDew",
+          "min": 0,
+          "max": 3,
+          "integer": true,
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          }
+        }
+      ],
       "hits": [
         {
           "id": "lauma.skill.param1",
@@ -816,8 +822,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lauma.skill.param2",
@@ -828,7 +833,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lauma.has-dew",
@@ -844,6 +848,7 @@
         {
           "id": "lauma.skill.param3",
           "name": "长按二段伤害",
+          "family": "lunar-bloom",
           "base": [
             {
               "stat": "elementalMastery",
@@ -851,8 +856,6 @@
               "count": "lauma.consumedDew"
             }
           ],
-          "family": "lunar-bloom",
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lauma.has-dew",
@@ -876,57 +879,6 @@
             {
               "stat": "elementalMastery",
               "parameter": "param5"
-            }
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
-      "inputs": [
-        {
-          "id": "lauma.consumedDew",
-          "min": 0,
-          "max": 3,
-          "integer": true,
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          }
-        }
-      ],
-      "cooldownParameter": "param10",
-      "buffs": [
-        {
-          "id": "lauma.frostgrove-shred",
-          "recipient": "target",
-          "condition": {
-            "fact": "lauma.frostgroveShred"
-          },
-          "modifiers": [
-            {
-              "target": "target.resistance.hydro",
-              "value": {
-                "call": "product.scalar",
-                "inputs": {
-                  "basis": {
-                    "skill": "lauma.skill",
-                    "parameter": "param8"
-                  },
-                  "rate": -1
-                }
-              }
-            },
-            {
-              "target": "target.resistance.dendro",
-              "value": {
-                "call": "product.scalar",
-                "inputs": {
-                  "basis": {
-                    "skill": "lauma.skill",
-                    "parameter": "param8"
-                  },
-                  "rate": -1
-                }
-              }
             }
           ]
         }
@@ -963,6 +915,43 @@
             "output": "active"
           }
         }
+      ],
+      "buffs": [
+        {
+          "id": "lauma.frostgrove-shred",
+          "recipient": "target",
+          "condition": {
+            "fact": "lauma.frostgroveShred"
+          },
+          "modifiers": [
+            {
+              "target": "target.resistance.hydro",
+              "value": {
+                "call": "product.scalar",
+                "inputs": {
+                  "basis": {
+                    "skill": "lauma.skill",
+                    "parameter": "param8"
+                  },
+                  "rate": -1
+                }
+              }
+            },
+            {
+              "target": "target.resistance.dendro",
+              "value": {
+                "call": "product.scalar",
+                "inputs": {
+                  "basis": {
+                    "skill": "lauma.skill",
+                    "parameter": "param8"
+                  },
+                  "rate": -1
+                }
+              }
+            }
+          ]
+        }
       ]
     },
     {
@@ -971,6 +960,11 @@
       "description": "让众生的心愿，成为照亮大地的月光。菈乌玛默咏终北的圣歌，并获得18层{LINK#N11190003}<color=#FFD780FF>「苍色祷歌」</color>{/LINK}。\n此外，菈乌玛在拥有{LINK#N11190002}<color=#FFD780FF>「月咏」</color>{/LINK}的情况下施放元素爆发时，或是在施放元素爆发后的15秒内获得「月咏」时，菈乌玛将消耗所有的「月咏」，并依据消耗的层数，每层使菈乌玛获得6层「苍色祷歌」。每次施放元素爆发以及施放元素爆发后的15秒内，该效果至多触发一次。\n\n<color=#FFD780FF>苍色祷歌</color>\n队伍中附近的角色造成绽放、超绽放、烈绽放、月绽放反应伤害时，将消耗一层「苍色祷歌」，提升造成的伤害，提升值基于菈乌玛的元素精通。上述伤害同时命中多名敌人时，会依据命中敌人的数量消耗「苍色祷歌」层数。\n每层「苍色祷歌」独立计算持续时间。",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
+      "noIndependentDamage": true,
       "details": [
         {
           "label": "施放元素爆发时获得苍色祷歌",
@@ -1001,7 +995,6 @@
           "template": "{param7:I}"
         }
       ],
-      "noIndependentDamage": true,
       "parameters": [
         {
           "id": "param1",
@@ -1152,10 +1145,6 @@
         }
       ],
       "hits": [],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6",
       "buffs": [
         {
           "id": "lauma.pale-hymn",
@@ -1413,6 +1402,7 @@
       "name": "月兆祝赐·千籁恩宠",
       "description": "队伍中的角色触发绽放反应时，将转为触发月绽放反应，且基于菈乌玛的元素精通，提升队伍中角色造成的月绽放反应的基础伤害：每点元素精通都将提升0.0175%月绽放反应的基础伤害，至多通过这种方式提升14%伤害。\n\n此外，菈乌玛在队伍中时，队伍的<color=#FFD780FF>月兆</color>将会上升一级。",
       "unlockAscension": null,
+      "moonsignLevel": 1,
       "buffs": [
         {
           "id": "lauma.reaction-blessing",
@@ -1436,8 +1426,7 @@
             }
           ]
         }
-      ],
-      "moonsignLevel": 1
+      ]
     },
     {
       "id": "lauma.passive4",
@@ -1584,38 +1573,36 @@
         {
           "id": "lauma.normal.c6-lunar",
           "name": "苍色祷歌普通攻击",
+          "skill": "lauma.normal",
           "element": "dendro",
           "category": "normal",
-          "skill": "lauma.normal",
+          "family": "lunar-bloom",
           "base": [
             {
               "stat": "elementalMastery",
               "ratio": 1.5
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "lauma.c6PaleHymn"
-          ],
-          "family": "lunar-bloom"
+          ]
         },
         {
           "id": "lauma.skill.c6-frostgrove",
           "name": "霜林圣域额外月绽放",
+          "skill": "lauma.skill",
           "element": "dendro",
           "category": "skill",
-          "skill": "lauma.skill",
+          "family": "lunar-bloom",
           "base": [
             {
               "stat": "elementalMastery",
               "ratio": 1.85
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "lauma.frostgrove"
-          ],
-          "family": "lunar-bloom"
+          ]
         }
       ],
       "buffs": [
@@ -1640,54 +1627,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "生之纺线已能按确认的月绽放触发和受益人计算治疗。苍色祷歌按敌人数消费、月咏转层、六命八次限制与回补、灵使化形的体力和冷却仍需事件记录。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "lauma.consumedDew": {
       "scope": "query",

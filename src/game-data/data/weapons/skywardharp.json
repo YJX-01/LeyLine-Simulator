@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "skywardharp",
   "name": "天空之翼",
   "weaponType": "WEAPON_BOW",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 47.537,
   "baseStat": 0.048,
   "stat": "critRate",
@@ -221,48 +225,6 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。回响物理伤害按独立输出计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "skywardharp.critDamage"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。回响物理伤害按独立输出计算。"
-      }
-    ]
-  },
-  "buffs": [
-    {
-      "id": "skywardharp.critDamage",
-      "modifiers": [
-        {
-          "target": "attribute.critDamage",
-          "value": {
-            "refinement": [
-              0.2,
-              0.25,
-              0.3,
-              0.35,
-              0.4
-            ],
-            "unit": "scalar"
-          }
-        }
-      ]
-    }
-  ],
-  "maxRefinement": 5,
   "facts": {
     "skywardharp.balladTriggered": {
       "scope": "query",
@@ -310,6 +272,26 @@
         },
         "output": "base"
       }
+    }
+  ],
+  "buffs": [
+    {
+      "id": "skywardharp.critDamage",
+      "modifiers": [
+        {
+          "target": "attribute.critDamage",
+          "value": {
+            "refinement": [
+              0.2,
+              0.25,
+              0.3,
+              0.35,
+              0.4
+            ],
+            "unit": "scalar"
+          }
+        }
+      ]
     }
   ]
 }

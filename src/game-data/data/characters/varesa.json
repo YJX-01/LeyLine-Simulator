@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "varesa",
@@ -493,8 +493,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.normal.param2",
@@ -504,8 +503,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.normal.param3",
@@ -515,8 +513,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.normal.param4",
@@ -527,8 +524,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.normal.param6",
@@ -539,8 +535,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.normal.param7",
@@ -551,8 +546,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.normal.param8",
@@ -563,8 +557,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.normal.param9",
@@ -576,7 +569,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "varesa.fieryPassion"
           ]
@@ -591,7 +583,6 @@
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "varesa.fieryPassion"
           ]
@@ -606,7 +597,6 @@
               "parameter": "param11"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "varesa.fieryPassion"
           ]
@@ -621,7 +611,6 @@
               "parameter": "param12"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "varesa.fieryPassion"
           ]
@@ -636,7 +625,6 @@
               "parameter": "param14"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "varesa.fieryPassion"
           ]
@@ -651,7 +639,6 @@
               "parameter": "param15"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "varesa.fieryPassion"
           ]
@@ -666,7 +653,6 @@
               "parameter": "param16"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "varesa.fieryPassion"
           ]
@@ -680,6 +666,8 @@
       "flavorText": "「现在，我便是我的英雄。」",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param5",
+      "skillCharges": 2,
       "details": [
         {
           "label": "突进伤害",
@@ -818,8 +806,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.skill.param2",
@@ -829,12 +816,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param5",
-      "skillCharges": 2
+      ]
     },
     {
       "id": "varesa.burst",
@@ -843,6 +827,10 @@
       "flavorText": "其实瓦雷莎一开始给这一招起的名字是「最终超必杀绝技·闪电空烈正义英雄降临究极无敌音速爆裂飞踢」，只是这个名字实在是太长了，而她就算戴上面具，也不太好意思在大庭广众之下大声喊出这个名字，所以最后还是选用了现在的叫法。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "飞踢伤害",
@@ -1006,8 +994,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.burst.param2",
@@ -1017,8 +1004,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "varesa.burst.param5",
@@ -1029,14 +1015,9 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1584,33 +1565,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "varesa.fieryPassion": {
       "scope": "owner",

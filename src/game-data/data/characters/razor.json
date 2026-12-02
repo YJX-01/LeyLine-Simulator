@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "razor",
@@ -372,8 +372,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.normal.param2",
@@ -383,8 +382,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.normal.param3",
@@ -394,8 +392,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.normal.param4",
@@ -405,8 +402,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.normal.param5",
@@ -417,8 +413,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.normal.param6",
@@ -429,8 +424,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.normal.param9",
@@ -441,8 +435,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.normal.param10",
@@ -453,8 +446,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.normal.param11",
@@ -465,8 +457,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -665,8 +656,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "razor.skill.param2",
@@ -676,8 +666,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
       ],
       "buffs": [
@@ -751,6 +740,10 @@
       "flavorText": "狼苏醒了。狩猎的时候到了。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "爆发伤害",
@@ -939,12 +932,14 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.burst.wolf.1",
           "name": "狼魂·一段伤害",
+          "element": "electro",
+          "category": "burst",
+          "origin": "triggered",
           "base": {
             "template": "attack-damage-base",
             "inputs": {
@@ -967,17 +962,16 @@
             },
             "output": "base"
           },
-          "element": "electro",
-          "category": "burst",
-          "origin": "triggered",
           "when": [
             "razor.wolfWithin"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.burst.wolf.2",
           "name": "狼魂·二段伤害",
+          "element": "electro",
+          "category": "burst",
+          "origin": "triggered",
           "base": {
             "template": "attack-damage-base",
             "inputs": {
@@ -1000,17 +994,16 @@
             },
             "output": "base"
           },
-          "element": "electro",
-          "category": "burst",
-          "origin": "triggered",
           "when": [
             "razor.wolfWithin"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.burst.wolf.3",
           "name": "狼魂·三段伤害",
+          "element": "electro",
+          "category": "burst",
+          "origin": "triggered",
           "base": {
             "template": "attack-damage-base",
             "inputs": {
@@ -1033,17 +1026,16 @@
             },
             "output": "base"
           },
-          "element": "electro",
-          "category": "burst",
-          "origin": "triggered",
           "when": [
             "razor.wolfWithin"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "razor.burst.wolf.4",
           "name": "狼魂·四段伤害",
+          "element": "electro",
+          "category": "burst",
+          "origin": "triggered",
           "base": {
             "template": "attack-damage-base",
             "inputs": {
@@ -1066,19 +1058,11 @@
             },
             "output": "base"
           },
-          "element": "electro",
-          "category": "burst",
-          "origin": "triggered",
           "when": [
             "razor.wolfWithin"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6",
       "buffs": [
         {
           "id": "razor.t2.wolf-within-benefits",
@@ -1395,8 +1379,8 @@
       "hits": [
         {
           "id": "razor.c6.lupus-fulgur",
-          "skill": "razor.normal",
           "name": "天狼·大剑落雷",
+          "skill": "razor.normal",
           "element": "electro",
           "category": "other",
           "base": [
@@ -1407,67 +1391,11 @@
           ],
           "when": [
             "razor.lupusFulgurReady"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "hit-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "independently-checked",
-      "reason": "单次命中已审核至0命；超出此命座范围或缺少其他队员、武器、套装所需证据时，伤害待确认。",
-      "mechanisms": [
-        {
-          "id": "base",
-          "resolution": "implemented",
-          "reason": "点按和长按战技分别为动态攻击缩放单次雷伤；雷之印提高充能与长按能量返还，不是伤害层数；雷牙协同伤害仅跟随普攻，不为E生成协同命中。"
-        },
-        {
-          "id": "razor.passive1",
-          "resolution": "irrelevant",
-          "reason": "减冷却及爆发重置冷却不改变E伤害；未证明施放可行性。"
-        },
-        {
-          "id": "razor.passive2",
-          "resolution": "irrelevant",
-          "reason": "低能量提高元素充能效率，不改变本次E伤害。"
-        },
-        {
-          "id": "razor.passive3",
-          "resolution": "irrelevant",
-          "reason": "冲刺体力消耗不改变本次伤害。"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "razor.wolfWithin": {
       "scope": "owner",

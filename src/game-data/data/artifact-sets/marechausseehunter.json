@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "marechausseehunter",
   "name": "逐影猎人",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,35 +16,9 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "普通攻击与重击造成的伤害提高15%。",
-        "mechanisms": [
-          {
-            "id": "marechausseehunter.damageBonus",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "marechausseehunter.damageBonus"
-              }
-            ],
-            "reason": "普通攻击与重击造成的伤害提高15%。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "marechausseehunter.damageBonus",
@@ -57,24 +39,6 @@
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "marechausseehunter.hp-change"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "marechausseehunter.hp-change",

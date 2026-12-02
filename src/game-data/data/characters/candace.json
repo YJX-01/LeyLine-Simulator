@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "candace",
@@ -343,8 +343,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.normal.param2",
@@ -354,8 +353,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.normal.param3",
@@ -365,8 +363,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.normal.param4",
@@ -376,8 +373,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.normal.param5",
@@ -387,8 +383,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.normal.param6",
@@ -399,8 +394,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.normal.param8",
@@ -411,8 +405,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.normal.param9",
@@ -423,8 +416,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.normal.param10",
@@ -435,8 +427,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -606,8 +597,7 @@
               "stat": "hp",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.skill.param4",
@@ -617,8 +607,7 @@
               "stat": "hp",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -666,10 +655,14 @@
       "id": "candace.burst",
       "name": "圣仪·灰鸰衒潮",
       "description": "高举武器，召请神佑，基于坎蒂丝的生命值上限，造成<color=#80C0FFFF>水元素范围伤害</color>，并持续为当前场上自己的角色赋予「赤冕祝祷」状态。\n\n<color=#FFD780FF>赤冕祝祷</color>\n具有如下特性：\n·角色的普通攻击对敌人造成元素伤害时，提高造成的伤害；\n·角色登场时，会发动水波冲击，对周围的敌人造成<color=#80C0FFFF>水元素伤害</color>。该效果在持续时间内触发的次数有限；\n·处于这种状态下的单手剑、双手剑、长柄武器角色会获得<color=#80C0FFFF>水元素附魔</color>。",
-      "partyInfusion": "hydro",
       "flavorText": "坎蒂丝家族世代传承的秘仪。尽管古老的信仰早已消逝在千年的岁月中，沙海依然庇护着古国的后人。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
+      "partyInfusion": "hydro",
       "details": [
         {
           "label": "技能伤害",
@@ -858,8 +851,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "candace.burst.param4",
@@ -869,14 +861,9 @@
               "stat": "hp",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6",
       "buffs": [
         {
           "id": "candace.scarlet-crown",
@@ -1295,16 +1282,15 @@
         {
           "id": "candace.burst.c6-wave",
           "name": "衍潮冲击",
+          "skill": "candace.burst",
           "element": "hydro",
           "category": "burst",
-          "skill": "candace.burst",
           "base": [
             {
               "stat": "hp",
               "ratio": 0.15
             }
           ],
-          "support": "conditional-branch",
           "when": [
             "candace.c6Wave"
           ]
@@ -1312,54 +1298,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "蓄力受击即时完成、长按冷却分支、登场水波次数仍需事件绑定。六命的符合条件命中可显式选择，每2.3秒触发一次尚需事件追踪。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "candace.prayer": {
       "scope": "owner",

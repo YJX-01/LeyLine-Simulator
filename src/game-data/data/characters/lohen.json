@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lohen",
@@ -369,7 +369,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -391,7 +390,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -416,7 +414,6 @@
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -438,7 +435,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -460,7 +456,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -482,7 +477,6 @@
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -498,17 +492,16 @@
         {
           "id": "lohen.normal.param7",
           "name": "重击伤害",
+          "category": "charged",
           "selection": {
             "repetitions": 2
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -531,7 +524,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -554,7 +546,6 @@
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -577,7 +568,6 @@
               "parameter": "param11"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "lohen.outside-masterstroke",
@@ -599,6 +589,7 @@
       "flavorText": "「骑士道？哈，那倒确实是绝佳的诱饵。当敌人还幻想着堂堂正正一决胜负时，绝不会想到等待他们的是怎样的『惊喜』。」",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param19",
       "details": [
         {
           "label": "一段伤害",
@@ -1054,6 +1045,24 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "lohen.will",
+          "min": 0,
+          "max": 100,
+          "integer": false,
+          "type": {
+            "kind": "quantity",
+            "unit": "scalar"
+          },
+          "constellationLimits": [
+            {
+              "rank": 1,
+              "max": 300
+            }
+          ]
+        }
+      ],
       "hits": [
         {
           "id": "lohen.skill.param1",
@@ -1065,7 +1074,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1080,7 +1088,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1088,17 +1095,16 @@
         {
           "id": "lohen.skill.param3",
           "name": "三段伤害",
+          "category": "normal",
           "selection": {
             "repetitions": 3
           },
-          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1113,7 +1119,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1128,7 +1133,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1143,7 +1147,6 @@
               "parameter": "param6"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1151,17 +1154,16 @@
         {
           "id": "lohen.skill.param7",
           "name": "重击伤害",
+          "category": "charged",
           "selection": {
             "repetitions": 2
           },
-          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1176,7 +1178,6 @@
               "parameter": "param9"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1191,7 +1192,6 @@
               "parameter": "param10"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1206,7 +1206,6 @@
               "parameter": "param11"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             "lohen.masterstroke"
           ]
@@ -1225,25 +1224,6 @@
           ],
           "when": [
             "lohen.masterstroke"
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
-      "inputs": [
-        {
-          "id": "lohen.will",
-          "min": 0,
-          "max": 100,
-          "integer": false,
-          "type": {
-            "kind": "quantity",
-            "unit": "scalar"
-          },
-          "constellationLimits": [
-            {
-              "rank": 1,
-              "max": 300
-            }
           ]
         }
       ],
@@ -1298,8 +1278,7 @@
             }
           ]
         }
-      ],
-      "cooldownParameter": "param19"
+      ]
     },
     {
       "id": "lohen.burst",
@@ -1308,6 +1287,10 @@
       "flavorText": "「这么快就全说了？我都还没尽兴呢。」",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -1412,22 +1395,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "lohen.burst.param1",
-          "name": "技能伤害",
-          "selection": {
-            "repetitions": 6
-          },
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "support": "hit-unavailable"
-        }
-      ],
       "inputs": [
         {
           "id": "lohen.will",
@@ -1442,6 +1409,21 @@
             {
               "rank": 1,
               "max": 300
+            }
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "id": "lohen.burst.param1",
+          "name": "技能伤害",
+          "selection": {
+            "repetitions": 6
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
             }
           ]
         }
@@ -1509,11 +1491,7 @@
             "output": "active"
           }
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1676,6 +1654,26 @@
       "name": "凡飞翔者，皆为靶标",
       "description": "处于{LINK#N11290001}<color=#FFD780FF>奇谋</color>{/LINK}状态下时，特殊元素战技{LINK#N11290002}<color=#FFD780FF>镂骨彻心</color>{/LINK}命中敌人或施放元素爆发<color=#FFD780FF>裁罚遂成</color>后的4秒内，洛恩将获得「破邪之刃」效果：在奇谋状态下，洛恩的下一次普通攻击或重击命中敌人时，将会额外追加进行一次攻击，造成相当于洛恩攻击力500%的<color=#99FFFFFF>冰元素范围伤害</color>，并使队伍中附近的其他角色的元素精通提升200点，持续8秒，每4秒至多获得一次「破邪之刃」效果。",
       "talentBonuses": [],
+      "hits": [
+        {
+          "id": "lohen.c2.evilsbane-blade",
+          "name": "二命·破邪之刃",
+          "skill": "lohen.normal",
+          "element": "cryo",
+          "category": "other",
+          "origin": "triggered",
+          "base": [
+            {
+              "stat": "attack",
+              "ratio": 5
+            }
+          ],
+          "when": [
+            "lohen.c2EvilsbaneBladeReady",
+            "lohen.masterstroke"
+          ]
+        }
+      ],
       "buffs": [
         {
           "id": "lohen.c2.baneblade-mastery",
@@ -1693,27 +1691,6 @@
               }
             }
           ]
-        }
-      ],
-      "hits": [
-        {
-          "id": "lohen.c2.evilsbane-blade",
-          "skill": "lohen.normal",
-          "name": "二命·破邪之刃",
-          "element": "cryo",
-          "category": "other",
-          "base": [
-            {
-              "stat": "attack",
-              "ratio": 5
-            }
-          ],
-          "when": [
-            "lohen.c2EvilsbaneBladeReady",
-            "lohen.masterstroke"
-          ],
-          "origin": "triggered",
-          "support": "hit-unavailable"
         }
       ]
     },
@@ -1837,33 +1814,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "lohen.masterstroke": {
       "scope": "owner",

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "harangeppakufutsu",
   "name": "波乱月白经津",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.072,
   "stat": "critRate",
@@ -221,32 +225,28 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "harangeppakufutsu.elemental"
-          },
-          {
-            "namespace": "builtin",
-            "id": "harangeppakufutsu.waves"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "harangeppakufutsu.consumedWaves": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "8秒波乱期间消耗的波穗层数（未生效填0）"
+    }
   },
-  "maxRefinement": 5,
+  "formulas": [
+    {
+      "id": "harangeppakufutsu.damage-per-wave",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "harangeppakufutsu.elemental",
@@ -318,28 +318,6 @@
           }
         }
       ]
-    }
-  ],
-  "facts": {
-    "harangeppakufutsu.consumedWaves": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "8秒波乱期间消耗的波穗层数（未生效填0）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "harangeppakufutsu.damage-per-wave",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

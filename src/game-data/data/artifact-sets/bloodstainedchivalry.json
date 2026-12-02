@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "bloodstainedchivalry",
   "name": "染血的骑士道",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,15 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
+  "facts": {
+    "bloodstainedchivalry.vanquishedActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "击败敌人后的10秒内"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
@@ -29,57 +38,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "bloodstainedchivalry.static-physicalBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "unavailable",
-        "evidence": "adopted",
-        "reason": "支持已记录的在场击败及手动窗口；项目当前使用单一抽象目标，重击起手体力不单独模拟。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "bloodstainedchivalry.vanquished"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          },
-          {
-            "id": "charged-stamina",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "bloodstainedchivalry.vanquished.1"
-              }
-            ],
-            "reason": "生效时重击体力消耗降低100%；动作开始所需最低体力仍需另行判断。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "bloodstainedchivalry.vanquished",
@@ -125,14 +87,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "bloodstainedchivalry.vanquishedActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "击败敌人后的10秒内"
-    }
-  }
+  ]
 }

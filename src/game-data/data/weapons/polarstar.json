@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "polarstar",
   "name": "冬极白星",
   "weaponType": "WEAPON_BOW",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.072,
   "stat": "critRate",
@@ -221,9 +225,66 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
+  "facts": {
+    "polarstar.starLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前白夜极星层数（普通、重击、战技、爆发各1层，12秒）"
+    }
+  },
+  "formulas": [
+    {
+      "id": "polarstar.star.is1",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 4
+      }
+    },
+    {
+      "id": "polarstar.star.is2",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 4
+      }
+    },
+    {
+      "id": "polarstar.star.is3",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 4
+      }
+    },
+    {
+      "id": "polarstar.star.is4",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 4,
+        "maxInput": 4
+      }
+    }
+  ],
   "categoryStacks": [
     {
       "fact": "polarstar.starLayers",
@@ -237,40 +298,6 @@
       "maxStacks": 4
     }
   ],
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "polarstar.skill-burst.damageBonus"
-          },
-          {
-            "namespace": "builtin",
-            "id": "polarstar.star1"
-          },
-          {
-            "namespace": "builtin",
-            "id": "polarstar.star2"
-          },
-          {
-            "namespace": "builtin",
-            "id": "polarstar.star3"
-          },
-          {
-            "namespace": "builtin",
-            "id": "polarstar.star4"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "polarstar.skill-burst.damageBonus",
@@ -403,67 +430,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "polarstar.starLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前白夜极星层数（普通、重击、战技、爆发各1层，12秒）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "polarstar.star.is1",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 1,
-        "maxInput": 4
-      }
-    },
-    {
-      "id": "polarstar.star.is2",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 2,
-        "maxInput": 4
-      }
-    },
-    {
-      "id": "polarstar.star.is3",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 3,
-        "maxInput": 4
-      }
-    },
-    {
-      "id": "polarstar.star.is4",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "eq",
-        "threshold": 4,
-        "maxInput": 4
-      }
     }
   ]
 }

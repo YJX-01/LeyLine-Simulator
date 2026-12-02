@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "thecatch",
   "name": "「渔获」",
   "weaponType": "WEAPON_POLE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.1,
   "stat": "energyRecharge",
@@ -221,38 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用武器各精炼档的完整常驻条款。",
-    "mechanisms": [
-      {
-        "id": "thecatch.burst.damageBonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "thecatch.burst.damageBonus"
-          }
-        ],
-        "reason": "已采用武器各精炼档的完整常驻条款。"
-      },
-      {
-        "id": "thecatch.burst.critRate",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "thecatch.burst.critRate"
-          }
-        ],
-        "reason": "已采用武器各精炼档的完整常驻条款。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "thecatch.burst.damageBonus",
@@ -300,6 +272,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

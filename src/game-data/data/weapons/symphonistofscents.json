@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "symphonistofscents",
   "name": "香韵奏者",
   "weaponType": "WEAPON_POLE",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.144,
   "stat": "critDamage",
@@ -221,38 +225,21 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "symphonistofscents.attackPercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "symphonistofscents.off-field-attack"
-          },
-          {
-            "namespace": "builtin",
-            "id": "symphonistofscents.recital-owner"
-          },
-          {
-            "namespace": "builtin",
-            "id": "symphonistofscents.recital-others"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "symphonistofscents.recitalWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者最近3秒内进行了治疗"
+    },
+    "symphonistofscents.recitalRecipient": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本角色是仍处于甘美回奏3秒有效期内的受治疗者"
+    }
   },
   "buffs": [
     {
@@ -344,22 +331,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "symphonistofscents.recitalWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者最近3秒内进行了治疗"
-    },
-    "symphonistofscents.recitalRecipient": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本角色是仍处于甘美回奏3秒有效期内的受治疗者"
-    }
-  }
+  ]
 }

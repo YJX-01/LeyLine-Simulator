@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "cyno",
@@ -343,8 +343,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.normal.param2",
@@ -354,8 +353,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.normal.param3",
@@ -365,8 +363,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.normal.param4",
@@ -376,8 +373,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.normal.param5",
@@ -387,8 +383,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.normal.param6",
@@ -399,8 +394,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.normal.param8",
@@ -411,8 +405,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.normal.param9",
@@ -423,8 +416,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.normal.param10",
@@ -435,8 +427,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -447,6 +438,7 @@
       "flavorText": "「这场审判，你无权选择接受或拒绝。你与我…都早已置身其中了。」",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -585,8 +577,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.skill.param2",
@@ -596,11 +587,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param4"
+      ]
     },
     {
       "id": "cyno.burst",
@@ -609,6 +598,10 @@
       "flavorText": "古国传承的秘仪，对于大风纪官而言，也意味着最终的审判。\n无论是彼时还是现世，无论是风暴还是巨蟒，都无法撼动律令的威严。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param15"
+      },
+      "cooldownParameter": "param14",
       "details": [
         {
           "label": "一段伤害",
@@ -990,8 +983,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.burst.param2",
@@ -1002,8 +994,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.burst.param3",
@@ -1014,8 +1005,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.burst.param4",
@@ -1026,8 +1016,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.burst.param5",
@@ -1038,8 +1027,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.burst.param6",
@@ -1050,8 +1038,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.burst.param7",
@@ -1062,8 +1049,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.burst.param9",
@@ -1074,8 +1060,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.burst.param10",
@@ -1086,8 +1071,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "cyno.burst.param11",
@@ -1098,14 +1082,9 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param15"
-      },
-      "cooldownParameter": "param14",
       "buffs": [
         {
           "id": "cyno.t2.pactsworn-elemental-mastery",
@@ -1144,8 +1123,8 @@
       "hits": [
         {
           "id": "cyno.a0.duststalker-bolt",
-          "skill": "cyno.skill",
           "name": "渡荒之雷·单道",
+          "skill": "cyno.skill",
           "element": "electro",
           "category": "skill",
           "base": [
@@ -1156,8 +1135,7 @@
           ],
           "when": [
             "cyno.endseer"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1462,33 +1440,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "cyno.endseer": {
       "scope": "query",

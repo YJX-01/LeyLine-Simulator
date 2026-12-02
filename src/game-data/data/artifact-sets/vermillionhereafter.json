@@ -1,105 +1,20 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "vermillionhereafter",
   "name": "辰砂往生录",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
     "sands",
     "goblet",
     "circlet"
-  ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
-  "effects": [
-    {
-      "pieces": 2,
-      "buffs": [
-        {
-          "id": "vermillionhereafter.static-attackPercent",
-          "modifiers": [
-            {
-              "target": "attribute.attackPercent",
-              "value": 0.18
-            }
-          ]
-        }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "vermillionhereafter.static-attackPercent"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
-    },
-    {
-      "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "vermillionhereafter.nascent-light"
-              },
-              {
-                "namespace": "builtin",
-                "id": "vermillionhereafter.nascent-light.1"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
-      "buffs": [
-        {
-          "id": "vermillionhereafter.nascent-light",
-          "condition": {
-            "fact": "vermillionhereafter.nascentLight"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.attackPercent",
-              "value": 0.08
-            },
-            {
-              "target": "attribute.attackPercent",
-              "value": {
-                "call": "vermillionhereafter.attack-per-layer",
-                "inputs": {
-                  "layers": {
-                    "fact": "vermillionhereafter.hpLossLayers"
-                  }
-                },
-                "output": "value"
-              }
-            }
-          ]
-        }
-      ]
-    }
   ],
   "facts": {
     "vermillionhereafter.nascentLight": {
@@ -133,6 +48,51 @@
         "maxInput": 4,
         "output": "value"
       }
+    }
+  ],
+  "effects": [
+    {
+      "pieces": 2,
+      "buffs": [
+        {
+          "id": "vermillionhereafter.static-attackPercent",
+          "modifiers": [
+            {
+              "target": "attribute.attackPercent",
+              "value": 0.18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "buffs": [
+        {
+          "id": "vermillionhereafter.nascent-light",
+          "condition": {
+            "fact": "vermillionhereafter.nascentLight"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.attackPercent",
+              "value": 0.08
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "call": "vermillionhereafter.attack-per-layer",
+                "inputs": {
+                  "layers": {
+                    "fact": "vermillionhereafter.hpLossLayers"
+                  }
+                },
+                "output": "value"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -12,7 +12,7 @@
 
 当前运行校验定义在src/exchange、src/account及src/project，应用操作遵循[文件与状态规范](../../docs/files-and-state.md)。
 
-根 package.json 的 version 同时用于软件版本、第一方文件的 schemaVersion、计算库的 runtimeVersion 和内置目录的 dataVersion。当前值为字符串 `"0.4.0"`。文件以 kind 区分。内容实体不再携带手工 `revision`，以 `(namespace, id)` 标识身份并在序列化内容表内以 `(namespace, id, contentHash)` 去重与校验；仅 `rulesVersion`、`algorithmRevision` 与模板 `revision` 保留为求值协议标识。外部来源的版本沿用其原始记录。
+根 package.json 的 version 同时用于软件版本、第一方文件的 schemaVersion、计算库的 runtimeVersion 和内置目录的 dataVersion。当前值为字符串 `"0.5.0"`。文件以 kind 区分。内容实体不再携带手工 `revision`，以 `(namespace, id)` 标识身份并在序列化内容表内以 `(namespace, id, contentHash)` 去重与校验；仅 `rulesVersion`、`algorithmRevision` 与模板 `revision` 保留为求值协议标识。外部来源的版本沿用其原始记录。
 
 | 文档 | 当前契约 |
 | --- | --- |
@@ -22,7 +22,7 @@
 | 轴项目规则 | rulesVersion=timeline-v1，统一依赖求值 |
 | 独立计算器 | kind=damage-calculator，document 内含 project、可选 baseline、actorId 和可选 recordId，最大 8 MiB |
 
-浏览器按用途分别存储账号、项目恢复、角色配置、队伍、定义库、收藏与偏好。键名由 storageKeyFor 生成，例如 `leyline-account-0.4.0`。
+浏览器按用途分别存储账号、项目恢复、角色配置、队伍、定义库、收藏与偏好。键名由 storageKeyFor 生成，例如 `leyline-account-0.5.0`。
 
 读取按当前严格schema校验，旧版本标签或退休字段返回拒绝，当前编辑保留。磁盘文件及旧存储字节由用户维护，显式替换前完成备份。角色培养中的退休hpRatio字段按严格契约拒绝，生命条件由项目上下文提供。
 
@@ -54,7 +54,7 @@ calculation/bundle.ts 要求 schemaVersion 与 runtimeVersion 都等于软件版
 
 effect.ts 定义解锁、接收者、动作/命中筛选、伤害族、时效、适用事实、优先级及叠加规则。context.ts 保存有类型的角色/目标输入、来源事实、有效天赋等级、明确事件、状态区间和单次覆盖。生命比例范围、站场/护盾布尔类型、区间重叠及重复覆盖分别校验。缺失与显式null均不能自动成为false或0。
 
-coverage.ts 定义按具体输出范围的覆盖记录、最高命座、机制处理和证据层次。非空覆盖记录须声明 coverage-v1。来源、规则与完整身份须可解析，声明完整的记录要求每项相关机制已实现。无规则装备可使用空公式闭包。动作状态见[动作与事件状态契约](#动作与事件状态契约)。
+计算包承载来源、公式、表、属性、效果、状态机与聚合定义（不再附带手工 `coverage` / `support` 声明证书），完整性由编译校验、结构绑定、求值验证与外部生命周期缺口共同决定。动作状态见[动作与事件状态契约](#动作与事件状态契约)。
 
 query.ts 区分技能命中与事件输出请求。独立反应描述允许空技能/命中/攻击类别，多人聚合无需伪造施放者；输出用eventId+outputId定位。CalculationSelection明确选择单个输出或事件合计，缺失/失效选择拒绝。装备占用按明确账号与库存物品身份检查，返回独立feasibility；缺账号及脱离库存的快照保持unknown。StructuredDamageEvaluation保留逐输出、事件合计、追踪、所需事实与聚合状态，数学execution和库存冲突分开。
 

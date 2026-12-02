@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "gildeddreams",
   "name": "饰金之梦",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,47 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
+  "facts": {
+    "gildeddreams.reactionWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "触发元素反应后的8秒内"
+    }
+  },
+  "formulas": [
+    {
+      "id": "gildeddreams.attack-per-member",
+      "template": {
+        "id": "linear-bonus",
+        "revision": "1",
+        "input": "layers",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.14,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "output": "value"
+      }
+    },
+    {
+      "id": "gildeddreams.mastery-per-member",
+      "template": {
+        "id": "linear-bonus",
+        "revision": "1",
+        "input": "layers",
+        "inputUnit": "count",
+        "outputUnit": "elementalMastery",
+        "rate": 50,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "output": "value"
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -32,50 +73,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "gildeddreams.static-elementalMastery"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "gildeddreams.gilded"
-              },
-              {
-                "namespace": "builtin",
-                "id": "gildeddreams.gilded.1"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "gildeddreams.gilded",
@@ -134,47 +135,6 @@
           }
         }
       ]
-    }
-  ],
-  "facts": {
-    "gildeddreams.reactionWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发元素反应后的8秒内"
-    }
-  },
-  "formulas": [
-    {
-      "id": "gildeddreams.attack-per-member",
-      "template": {
-        "id": "linear-bonus",
-        "revision": "1",
-        "input": "layers",
-        "inputUnit": "count",
-        "outputUnit": "scalar",
-        "rate": 0.14,
-        "offset": 0,
-        "threshold": 0,
-        "maxInput": 3,
-        "output": "value"
-      }
-    },
-    {
-      "id": "gildeddreams.mastery-per-member",
-      "template": {
-        "id": "linear-bonus",
-        "revision": "1",
-        "input": "layers",
-        "inputUnit": "count",
-        "outputUnit": "elementalMastery",
-        "rate": 50,
-        "offset": 0,
-        "threshold": 0,
-        "maxInput": 3,
-        "output": "value"
-      }
     }
   ]
 }

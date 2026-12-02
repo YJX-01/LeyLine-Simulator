@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "clorinde",
@@ -410,8 +410,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param2",
@@ -421,8 +420,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param3",
@@ -432,8 +430,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param4",
@@ -443,8 +440,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param5",
@@ -454,8 +450,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param6",
@@ -465,8 +460,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param7",
@@ -476,8 +470,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param10",
@@ -487,8 +480,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param11",
@@ -499,8 +491,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param13",
@@ -511,8 +502,7 @@
               "stat": "attack",
               "parameter": "param13"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param14",
@@ -523,8 +513,7 @@
               "stat": "attack",
               "parameter": "param14"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.normal.param15",
@@ -535,8 +524,7 @@
               "stat": "attack",
               "parameter": "param15"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -547,6 +535,7 @@
       "flavorText": "夜影中潜伏的邪祟之物早已在千年间被诛讨殆尽，然而人心中亦有光明难及的阴影。\n时至今日，她依然铭记着「黄金猎人」留下的告诫：点燃烛火的巡夜之人更应时刻保持警惕，莫要被冰冷的黑暗浸染。",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param13",
       "details": [
         {
           "label": "驰猎伤害",
@@ -864,78 +853,73 @@
         {
           "id": "clorinde.skill.param1",
           "name": "驰猎伤害（生命之契≥100%）",
+          "category": "normal",
           "selection": {
             "kind": "variant"
           },
-          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.skill.param2",
           "name": "驰猎伤害（生命之契<100%）",
+          "category": "normal",
           "selection": {
             "kind": "variant"
           },
-          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.skill.param4",
           "name": "贯夜伤害（生命之契为0%）",
+          "category": "normal",
           "selection": {
             "kind": "variant"
           },
-          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.skill.param5",
           "name": "贯夜伤害（生命之契大于0%且小于100%）",
+          "category": "normal",
           "selection": {
             "kind": "variant"
           },
-          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.skill.param7",
           "name": "贯夜·契令伤害（生命之契≥100%）",
+          "category": "normal",
           "selection": {
             "kind": "variant",
             "repetitions": 3
           },
-          "category": "normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.skill.param10",
@@ -945,11 +929,9 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param13",
       "heals": [
         {
           "id": "clorinde.skill.heal.low-bond",
@@ -1087,6 +1069,10 @@
       "flavorText": "以凡人之躯对抗非人之物的古老技艺，据说其传承最早可以追溯到反抗雷穆利亚帝国的纯水骑士。\n话虽如此，只要能想办法控制住力道，倒也不是完全不能在决斗中对普通的敌人使用。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -1203,14 +1189,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1367,8 +1348,8 @@
       "hits": [
         {
           "id": "clorinde.c1.nightwatch-shadow-1",
-          "skill": "clorinde.skill",
           "name": "夜巡之影·第一段",
+          "skill": "clorinde.skill",
           "element": "electro",
           "category": "normal",
           "base": [
@@ -1379,13 +1360,12 @@
           ],
           "when": [
             "clorinde.nightwatchShadow"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "clorinde.c1.nightwatch-shadow-2",
-          "skill": "clorinde.skill",
           "name": "夜巡之影·第二段",
+          "skill": "clorinde.skill",
           "element": "electro",
           "category": "normal",
           "base": [
@@ -1396,8 +1376,7 @@
           ],
           "when": [
             "clorinde.nightwatchShadow"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1563,8 +1542,8 @@
       "hits": [
         {
           "id": "clorinde.c6.candle-shadow",
-          "skill": "clorinde.skill",
           "name": "明烛之影·追击",
+          "skill": "clorinde.skill",
           "element": "electro",
           "category": "normal",
           "base": [
@@ -1575,8 +1554,7 @@
           ],
           "when": [
             "clorinde.candleShadow"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1641,33 +1619,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "clorinde.nightwatchShadow": {
       "scope": "query",

@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "theexile",
   "name": "流放者",
+  "rarity": 4,
+  "rarities": [
+    3,
+    4
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,15 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    3,
-    4
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 4,
+  "facts": {
+    "theexile.directEnergyTriggered": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次施放爆发后的第2、4或6秒回复已到达（每跳一次，同名效果不叠加）"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
@@ -29,52 +38,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "theexile.static-energyRecharge"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "unavailable",
-        "evidence": "adopted",
-        "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。",
-        "mechanisms": [
-          {
-            "id": "confirmed-direct-energy",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "theexile.directEnergy"
-              }
-            ],
-            "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"
-          },
-          {
-            "id": "direct-energy-timeline",
-            "resolution": "unavailable",
-            "ruleIds": [],
-            "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "theexile.directEnergy",
@@ -101,14 +68,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "theexile.directEnergyTriggered": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次施放爆发后的第2、4或6秒回复已到达（每跳一次，同名效果不叠加）"
-    }
-  }
+  ]
 }

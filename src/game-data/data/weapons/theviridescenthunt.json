@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "theviridescenthunt",
   "name": "苍翠猎弓",
   "weaponType": "WEAPON_BOW",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.06,
   "stat": "critRate",
@@ -221,23 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。风之眼单次伤害按独立输出计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。风之眼单次伤害按独立输出计算。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "theviridescenthunt.cycloneTriggered": {
       "scope": "query",

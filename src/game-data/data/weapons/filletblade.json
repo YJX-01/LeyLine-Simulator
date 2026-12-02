@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "filletblade",
   "name": "吃虎鱼刀",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 3,
+  "maxRefinement": 5,
   "baseAttack": 38.7413,
   "baseStat": 0.0766,
   "stat": "attackPercent",
@@ -221,23 +225,6 @@
     97.3,
     116.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。决按独立输出计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。决按独立输出计算。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "filletblade.gashTriggered": {
       "scope": "query",

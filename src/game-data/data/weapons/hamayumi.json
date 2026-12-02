@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "hamayumi",
   "name": "破魔之弓",
   "weaponType": "WEAPON_BOW",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 41.0671,
   "baseStat": 0.12,
   "stat": "attackPercent",
@@ -221,53 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "普通攻击造成的伤害提升16%，重击造成的伤害提升12%。当装备该武器的角色元素能量等于100%时，这个效果提升100%。",
-    "mechanisms": [
-      {
-        "id": "hamayumi.normal.damageBonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "hamayumi.normal.damageBonus"
-          }
-        ],
-        "reason": "普通攻击造成的伤害提升16%，重击造成的伤害提升12%。当装备该武器的角色元素能量等于100%时，这个效果提升100%。"
-      },
-      {
-        "id": "hamayumi.charged.damageBonus",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "hamayumi.charged.damageBonus"
-          }
-        ],
-        "reason": "普通攻击造成的伤害提升16%，重击造成的伤害提升12%。当装备该武器的角色元素能量等于100%时，这个效果提升100%。"
-      },
-      {
-        "id": "hamayumi.full-energy",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "hamayumi.full-energy"
-          },
-          {
-            "namespace": "builtin",
-            "id": "hamayumi.full-energy.1"
-          }
-        ],
-        "reason": "普通攻击造成的伤害提升16%，重击造成的伤害提升12%。当装备该武器的角色元素能量等于100%时，这个效果提升100%。"
-      }
-    ]
-  },
   "buffs": [
     {
       "id": "hamayumi.normal.damageBonus",
@@ -368,6 +325,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5
+  ]
 }

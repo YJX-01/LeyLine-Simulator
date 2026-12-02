@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "katsuragikirinagamasa",
   "name": "桂木斩长正",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.1,
   "stat": "energyRecharge",
@@ -221,41 +225,73 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。",
-    "mechanisms": [
-      {
-        "id": "confirmed-direct-energy",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "katsuragikirinagamasa.directEnergy"
-          },
-          {
-            "namespace": "builtin",
-            "id": "katsuragikirinagamasa.directEnergySpend"
-          },
-          {
-            "namespace": "builtin",
-            "id": "katsuragikirinagamasa.directEnergy.1"
-          }
-        ],
-        "reason": "按当次触发、装备件数或精炼档位、实际受益者和已确认的触发条件计算。"
+  "facts": {
+    "katsuragikirinagamasa.directEnergyStage": {
+      "scope": "owner",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "未触发",
+          "扣除",
+          "回能"
+        ]
       },
-      {
-        "id": "direct-energy-timeline",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "按已确认的本次触发计算固定元素能量。跨事件的自动触发、冷却、排程和实际到账量待接入。"
-      }
-    ]
+      "label": "本次战技命中后（10秒间隔，后台可触发）：到达扣能时刻，或触发后的第2、4、6秒之一"
+    }
   },
+  "formulas": [
+    {
+      "id": "katsuragikirinagamasa.directEnergy.restoreStage",
+      "template": {
+        "id": "enum-condition",
+        "input": "stage",
+        "values": [
+          "未触发",
+          "扣除",
+          "回能"
+        ],
+        "equals": "回能",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "katsuragikirinagamasa.directEnergySpend.amount",
+      "template": {
+        "id": "linear-bonus",
+        "input": "energy",
+        "inputUnit": "energy",
+        "outputUnit": "energy",
+        "rate": 1,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "cap": 3,
+        "revision": "1"
+      }
+    },
+    {
+      "id": "katsuragikirinagamasa.directEnergySpend.delta",
+      "template": {
+        "id": "stat-product",
+        "unit": "energy",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "katsuragikirinagamasa.directEnergy.spendStage",
+      "template": {
+        "id": "enum-condition",
+        "input": "stage",
+        "values": [
+          "未触发",
+          "扣除",
+          "回能"
+        ],
+        "equals": "扣除",
+        "revision": "1"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "katsuragikirinagamasa.skill.damageBonus",
@@ -355,74 +391,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "katsuragikirinagamasa.directEnergyStage": {
-      "scope": "owner",
-      "type": {
-        "kind": "enum",
-        "values": [
-          "未触发",
-          "扣除",
-          "回能"
-        ]
-      },
-      "label": "本次战技命中后（10秒间隔，后台可触发）：到达扣能时刻，或触发后的第2、4、6秒之一"
-    }
-  },
-  "formulas": [
-    {
-      "id": "katsuragikirinagamasa.directEnergy.restoreStage",
-      "template": {
-        "id": "enum-condition",
-        "input": "stage",
-        "values": [
-          "未触发",
-          "扣除",
-          "回能"
-        ],
-        "equals": "回能",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "katsuragikirinagamasa.directEnergySpend.amount",
-      "template": {
-        "id": "linear-bonus",
-        "input": "energy",
-        "inputUnit": "energy",
-        "outputUnit": "energy",
-        "rate": 1,
-        "offset": 0,
-        "threshold": 0,
-        "output": "value",
-        "cap": 3,
-        "revision": "1"
-      }
-    },
-    {
-      "id": "katsuragikirinagamasa.directEnergySpend.delta",
-      "template": {
-        "id": "stat-product",
-        "unit": "energy",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "katsuragikirinagamasa.directEnergy.spendStage",
-      "template": {
-        "id": "enum-condition",
-        "input": "stage",
-        "values": [
-          "未触发",
-          "扣除",
-          "回能"
-        ],
-        "equals": "扣除",
-        "revision": "1"
-      }
     }
   ]
 }

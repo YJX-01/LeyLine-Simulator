@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "nighttimewhispersintheechoingwoods",
   "name": "回声之林夜话",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,22 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
+  "facts": {
+    "nighttimewhispersintheechoingwoods.skillWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "施放元素战技后的10秒内"
+    },
+    "nighttimewhispersintheechoingwoods.crystallizeWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "结晶护盾或月笼仍存在，或条件消失后未满1秒"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
@@ -29,50 +45,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "nighttimewhispersintheechoingwoods.static-attackPercent"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "nighttimewhispersintheechoingwoods.skill-geo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "nighttimewhispersintheechoingwoods.crystallize-geo"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "nighttimewhispersintheechoingwoods.skill-geo",
@@ -109,21 +85,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "nighttimewhispersintheechoingwoods.skillWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "施放元素战技后的10秒内"
-    },
-    "nighttimewhispersintheechoingwoods.crystallizeWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "结晶护盾或月笼仍存在，或条件消失后未满1秒"
-    }
-  }
+  ]
 }

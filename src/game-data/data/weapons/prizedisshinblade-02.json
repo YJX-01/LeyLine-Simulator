@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "prizedisshinblade-02",
   "name": "「一心传」名刀",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 4,
+  "maxRefinement": 1,
   "baseAttack": 42.401,
   "baseStat": 0.045,
   "stat": "attackPercent",
@@ -221,38 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "已采用祟灵独立伤害、确认触发后的单次自疗与装备者伤害降低。连续攻击的自动触发和实际恢复到账量待核验。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "prizedisshinblade-02.damage-penalty"
-          },
-          {
-            "namespace": "builtin",
-            "id": "prizedisshinblade-02.curse-healing"
-          }
-        ],
-        "reason": "已采用当次条件与合法精炼。祟灵伤害和持有者自疗分别计算。"
-      },
-      {
-        "id": "pending-output-scope",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "连续攻击的自动触发和实际恢复到账量待核验。"
-      }
-    ]
-  },
-  "maxRefinement": 1,
   "facts": {
     "prizedisshinblade-02.curseTriggered": {
       "scope": "query",

@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "obsidiancodex",
   "name": "黑曜秘典",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,35 +16,24 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
+  "facts": {
+    "nightsoul": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      }
+    },
+    "obsidiancodex.nightsoul-consumedActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "场上消耗夜魂值后的6秒内"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "装备者处于夜魂加持状态，并且在场上时，造成的伤害提高15%。",
-        "mechanisms": [
-          {
-            "id": "obsidiancodex.damageBonus",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "obsidiancodex.damageBonus"
-              }
-            ],
-            "reason": "装备者处于夜魂加持状态，并且在场上时，造成的伤害提高15%。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "obsidiancodex.damageBonus",
@@ -63,24 +60,6 @@
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "obsidiancodex.nightsoul-consumed"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "obsidiancodex.nightsoul-consumed",
@@ -96,20 +75,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "nightsoul": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      }
-    },
-    "obsidiancodex.nightsoul-consumedActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "场上消耗夜魂值后的6秒内"
-    }
-  }
+  ]
 }

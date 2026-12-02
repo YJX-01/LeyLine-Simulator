@@ -58,7 +58,7 @@ it('provides initial and enabled card values for every modifier in the calculati
     const card = { ...controls, id, ownerId: 'owner', disabled: false, checked: false,
       explicit: effect.application === 'explicit', confirmTrigger: effect.trigger.kind === 'event' };
     expect(calculatorBuffChecked(card, damage), id).toBe(!card.explicit && !card.confirmTrigger
-      && !controls.requirements.length && !controls.hp && !controls.stacks);
+      && !controls.requirements.length && !controls.anyRequirements.length && !controls.hp && !controls.stacks);
     for (const binding of [effect.predicate, effect.value]) {
       for (const expected of editableFacts(binding)) expect(controls.fields, id).toContainEqual(expected);
     }
@@ -156,15 +156,27 @@ it('guards calculator copy in the page and its imported Vue components, includin
   expect([...visited].some(url => url.endsWith('/CalculatorBuffPicker.vue'))).toBe(true);
 });
 
-it('presents current catalog evidence and older calculator notes without pending-status placeholders', () => {
+it('presents current catalog evidence and older calculator notes without pending-status placeholders', async () => {
   const forbidden = /待核实|待核验|待确认|需补充条件/;
-  const notes = library.coverage.flatMap(record => [record.reason, ...record.mechanisms.map(mechanism => mechanism.reason)]);
+  const inventory = catalogInventory();
+  const entities = await Promise.all([
+    ...inventory.characters.map((id: string) => getCharacter(id)),
+    ...inventory.weapons.map((id: string) => getWeapon(id)),
+    ...inventory.sets.map((id: string) => getArtifactSet(id)),
+  ]);
+  const notes = entities.flatMap(entity => {
+    const calculator = entity.metadata.calculator;
+    if (!calculator) return [];
+    const hitNotes = Object.values(calculator.hits ?? {}).map(entry => entry.note ?? '');
+    const buffNotes = Object.values(calculator.buffs ?? {}).map(entry => entry.note ?? '');
+    return [...hitNotes, ...buffNotes];
+  }).filter(Boolean);
   for (const note of new Set(notes)) expect(calculatorSupportText(note)).not.toMatch(forbidden);
   for (const wording of ['待核实', '待核验', '待确认']) {
     expect(calculatorSupportText('伤害元素' + wording)).toBe('伤害元素尚无验证结论');
   }
   expect(calculatorSupportText('需补充条件')).not.toMatch(forbidden);
-});
+}, 20000);
 
 it('excludes non-damage modifiers while keeping damage-relevant modifiers in isCalculatorDamageModifier', () => {
   const excludedTargets = [

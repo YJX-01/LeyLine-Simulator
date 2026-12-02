@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "deathmatch",
   "name": "决斗之枪",
   "weaponType": "WEAPON_POLE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 41.0671,
   "baseStat": 0.08,
   "stat": "critRate",
@@ -221,45 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "攻击与防御按持有者上次刷新时的敌人数结算，离场保留该档。重新登场后的首次刷新时刻需要确认。",
-    "mechanisms": [
-      {
-        "id": "deathmatch.multiple",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "deathmatch.multiple"
-          }
-        ],
-        "reason": "身边至少有2个敌人时，获得16%攻击力提升与16%防御力提升；身边的敌人少于2个时，获得24%攻击力提升。"
-      },
-      {
-        "id": "deathmatch.single",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "deathmatch.single"
-          }
-        ],
-        "reason": "身边至少有2个敌人时，获得16%攻击力提升与16%防御力提升；身边的敌人少于2个时，获得24%攻击力提升。"
-      },
-      {
-        "id": "deathmatch.refresh",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "重新登场后的精确刷新间隔缺少本地实测值。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "deathmatch.multiple",

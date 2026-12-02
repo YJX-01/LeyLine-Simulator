@@ -11,7 +11,7 @@ export interface PreparedActionsImport {
 }
 interface PreparedData { character: string; current: string; actions: CharacterActionsDefinition; disposition: PreparedActionsImport['disposition'] }
 const preparedImports = new WeakMap<PreparedActionsImport, PreparedData>();
-const collections = ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'coverage', 'stateMachines'] as const;
+const collections = ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const;
 type ImportResult = { ok: true; prepared: PreparedActionsImport; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
 
 function closedSnapshot(checked: Extract<CompiledCharacterActions, { ok: true }>): CharacterActionsDefinition {

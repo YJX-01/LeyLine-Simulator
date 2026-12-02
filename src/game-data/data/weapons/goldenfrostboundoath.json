@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "goldenfrostboundoath",
   "name": "霜结的誓金枝",
   "weaponType": "WEAPON_BOW",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 0.192,
   "stat": "critDamage",
@@ -221,42 +225,21 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "goldenfrostboundoath.defensePercent"
-          },
-          {
-            "namespace": "builtin",
-            "id": "goldenfrostboundoath.gift-geo"
-          },
-          {
-            "namespace": "builtin",
-            "id": "goldenfrostboundoath.gift-lunar"
-          },
-          {
-            "namespace": "builtin",
-            "id": "goldenfrostboundoath.mischief-geo"
-          },
-          {
-            "namespace": "builtin",
-            "id": "goldenfrostboundoath.mischief-lunar"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "goldenfrostboundoath.frostFairyGift": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "霜妖精的报恩有效（装备者战技或月结晶攻击命中后6秒）"
+    },
+    "goldenfrostboundoath.moonCage": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者附近有月笼"
+    }
   },
   "buffs": [
     {
@@ -393,22 +376,5 @@
         }
       ]
     }
-  ],
-  "maxRefinement": 5,
-  "facts": {
-    "goldenfrostboundoath.frostFairyGift": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "霜妖精的报恩有效（装备者战技或月结晶攻击命中后6秒）"
-    },
-    "goldenfrostboundoath.moonCage": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者附近有月笼"
-    }
-  }
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "aratakiitto",
@@ -392,158 +392,148 @@
         {
           "id": "aratakiitto.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "aratakiitto.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "aratakiitto.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "aratakiitto.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "aratakiitto.normal.param6",
           "name": "荒泷逆袈裟连斩伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "aratakiitto.normal.param7",
           "name": "荒泷逆袈裟终结伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "aratakiitto.normal.param5",
           "name": "左一文字斩伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "aratakiitto.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "aratakiitto.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "aratakiitto.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "aratakiitto.oniKingActive",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "aratakiitto.oniKingActive",
-            "element": "geo"
-          }
+          ]
         }
       ]
     },
@@ -554,6 +544,7 @@
       "flavorText": "招式名字出自小说《鬼武道》（著者·顺吉），但是照搬原文「鬼杀绝技」似乎有点版权问题，而且一斗是「鬼」啊。",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -688,11 +679,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "aratakiitto.summon-initial-hp",
@@ -726,6 +715,11 @@
       "flavorText": "一斗奥义中的奥义（自称）。为了变强去模仿其他东西没有意义，因为世界上最强最恶的鬼王即「荒泷一斗」是也。那一斗只要去模仿一斗就可以了！\n翔太觉得很帅。",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
+      "noIndependentDamage": true,
       "details": [
         {
           "label": "攻击力提高",
@@ -748,7 +742,6 @@
           "template": "{param6:I}"
         }
       ],
-      "noIndependentDamage": true,
       "parameters": [
         {
           "id": "param1",
@@ -878,10 +871,6 @@
         }
       ],
       "hits": [],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "aratakiitto.t2.oni-king",
@@ -1194,33 +1183,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "aratakiitto.oniKingEnded": {
       "scope": "owner",

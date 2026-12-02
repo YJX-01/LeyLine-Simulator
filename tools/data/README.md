@@ -180,7 +180,7 @@ addPropLevels为5/9/13/17/21，按物品maxLevel截断。appendPropNum含非玩�
 
 数值审计核对 TS 固定算法和 JSON 参数。防御、抗性、增幅、激化、剧变及月/星公式常数统一采用 Meropide 机制与公式事实，模板常数通过 `describeCalculationTemplate` 核对；具体页面快照由 `node tools/scripts/data/capture-meropide.mjs` 保存至 `.references/meropide/`。[Meropide 公式事实](sources/meropide/formulas.json)
 
-`node tools/scripts/data/audit-calculation-coverage.mjs --json` 编译正式目录的依赖闭包，按输出列出证书命座范围、来源和缺口。完整命座、角色和装备分支分别判断，外部 `declared` 证据仍待本地采用，未闭合条目标记 `unavailable`。报告同时包含命中绑定和效果，`--require-complete` 用于全目录验收。[内容包说明](../../src/game-data/README.md)
+`node tools/scripts/data/audit-calculation-coverage.mjs --json` 编译正式目录的依赖闭包，依据编译校验、结构绑定、求值验证与外部生命周期缺口报告角色、武器、套装与命中输出覆盖；未通过校验或存在未决生命周期缺口的条目标记 `unavailable`。报告同时包含命中绑定和效果，`--require-complete` 用于全目录验收。[内容包说明](../../src/game-data/README.md)
 
 逐项报告可用 `node tools/scripts/data/audit-calculation-coverage.mjs --report artifacts/roster-calculation-acceptance.json --gaps artifacts/roster-calculation-gaps.md --check --require-complete` 生成。全目录功能审计聚焦正式命中矩阵、装备/套装窗口与条件、技能治疗、公共场景/共鸣/祝赐与计算器入口。[战斗条款](sources/catalog/combat-lifecycle.json)
 
@@ -194,9 +194,9 @@ tests/unit/engine/calculation/reaction-events.test.ts按真实技能参数独立
 
 tests/unit/engine/calculation/bound-aggregate.test.ts使用薇斯纳、冰旅行者及兼容武器的实际目录成长值，独立核算配装绑定的星扩散贡献、逐状态排序和换装重算；黎明神剑按精一14%暴击率及生命阈值验证条件读取。独立/联合模型、未知资格、捕获协议派生、事件合计与共享预算分别检查。捕获协议派生不宣称星扩散实际采用该捕获策略，这些组件检查不提升完整角色覆盖。
 
-[普通输出采用范围](sources/calculation-hits/ordinary-bindings.json)记录固定来源、命中身份及证书命座范围。`tests/unit/engine/calculation/build-context.test.ts` 用固定参数表核算天赋等级加成、条件暴击、增幅、生命转攻击、真实库存共享和未知队友机制。
+[普通输出采用范围](sources/calculation-hits/ordinary-bindings.json)记录固定来源与命中身份。`tests/unit/engine/calculation/build-context.test.ts` 用固定参数表核算天赋等级加成、条件暴击、增幅、生命转攻击、真实库存共享和未知队友机制。
 
-`tests/integration/calculation-coverage.test.mjs` 检查目录加载后保留原始数值、命中和解锁分支，并核对覆盖证书缺失时的报告。
+`tests/integration/calculation-coverage.test.mjs` 检查目录加载后保留原始数值、命中和解锁分支，并核对依赖或来源缺失及外部生命周期缺口时的报告。
 
 [薇斯纳定义](../../src/game-data/data/characters/vesna.json)登记薇斯纳的状态、单段规则、来源和C0–C6边界。tests/unit/engine/calculation/stellar-character.test.ts从固定成长与原天赋参数独立推导856组可用条件，另检查未知或不满足条件、层数越界、无突破门槛的星耀祝礼、队友元素身份和离线闭包。角色JSON的talents.hits集中维护34个命中及35个输出。
 

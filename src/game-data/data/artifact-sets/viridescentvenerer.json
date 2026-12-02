@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "viridescentvenerer",
   "name": "翠绿之影",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,6 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -29,66 +29,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "viridescentvenerer.static-anemoBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "扩散减抗按持有者触发时的在场状态、反应元素和目标求值。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "viridescentvenerer.swirl"
-              },
-              {
-                "namespace": "builtin",
-                "id": "viridescentvenerer.stellar-swirl"
-              },
-              {
-                "namespace": "builtin",
-                "id": "viridescentvenerer.shred-pyro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "viridescentvenerer.shred-electro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "viridescentvenerer.shred-hydro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "viridescentvenerer.shred-cryo"
-              }
-            ],
-            "reason": "普通扩散与星扩散减抗需持有者在场，持续10秒；同元素减抗不叠加。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "viridescentvenerer.swirl",

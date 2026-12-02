@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "noelle",
@@ -367,142 +367,133 @@
         {
           "id": "noelle.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "noelle.sweepingTime",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "noelle.sweepingTime",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "noelle.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "noelle.sweepingTime",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "noelle.sweepingTime",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "noelle.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "noelle.sweepingTime",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "noelle.sweepingTime",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "noelle.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "noelle.sweepingTime",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "noelle.sweepingTime",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "noelle.normal.param5",
           "name": "重击循环伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "noelle.sweepingTime",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "noelle.sweepingTime",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "noelle.normal.param6",
           "name": "重击终结伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "noelle.sweepingTime",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "noelle.sweepingTime",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "noelle.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "noelle.sweepingTime",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "noelle.sweepingTime",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "noelle.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "noelle.sweepingTime",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "noelle.sweepingTime",
-            "element": "geo"
-          }
+          ]
         },
         {
           "id": "noelle.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "noelle.sweepingTime",
+            "element": "geo"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "noelle.sweepingTime",
-            "element": "geo"
-          }
+          ]
         }
       ]
     },
@@ -513,6 +504,7 @@
       "flavorText": "诺艾尔既是侍奉的女仆，也是坚毅的骑士。",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -718,11 +710,9 @@
               "stat": "defense",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
       ],
-      "cooldownParameter": "param5",
       "heals": [
         {
           "id": "noelle.skill.heal.param2",
@@ -820,6 +810,10 @@
       "flavorText": "需要扫除的，有时不仅仅是灰尘…",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "爆发伤害",
@@ -983,8 +977,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "noelle.burst.param2",
@@ -994,14 +987,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5",
       "buffs": [
         {
           "id": "noelle.t2.sweeping-time-attack",
@@ -1196,8 +1184,8 @@
       "hits": [
         {
           "id": "noelle.c4.breastplate-break",
-          "skill": "noelle.skill",
           "name": "之后会扫干净的·护盾爆炸",
+          "skill": "noelle.skill",
           "element": "geo",
           "category": "skill",
           "base": [
@@ -1208,8 +1196,7 @@
           ],
           "when": [
             "noelle.breastplateEnded"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1252,76 +1239,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "hit-complete": {
-      "maxConstellation": 3,
-      "resolution": "complete",
-      "evidence": "independently-checked",
-      "reason": "单次命中已审核至3命；超出此命座范围或缺少其他队员、武器、套装所需证据时，伤害待确认。",
-      "mechanisms": [
-        {
-          "id": "base",
-          "resolution": "implemented",
-          "reason": "护心铠施放单次岩伤动态读取防御力；大扫除的防御转攻击不改变此防御缩放，不交付护盾和治疗量。"
-        },
-        {
-          "id": "noelle.passive1",
-          "resolution": "irrelevant",
-          "reason": "后台濒血护盾不改变护心铠施放伤害。"
-        },
-        {
-          "id": "noelle.passive2",
-          "resolution": "irrelevant",
-          "reason": "普攻重击命中减少战技冷却，不改变此次伤害；不证明施放可行性。"
-        },
-        {
-          "id": "noelle.passive3",
-          "resolution": "irrelevant",
-          "reason": "防御食物烹饪产出不改变本次伤害。"
-        },
-        {
-          "id": "constellation:1",
-          "resolution": "irrelevant",
-          "reason": "双状态提高治疗触发率，不改变本次岩伤。"
-        },
-        {
-          "id": "constellation:2",
-          "resolution": "irrelevant",
-          "reason": "重击体力和伤害增益不修饰战技。"
-        },
-        {
-          "id": "constellation:3",
-          "resolution": "implemented",
-          "reason": "战技加3级，使用共同talentLevelBonus和原参数表。"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "noelle.sweepingTime": {
       "scope": "owner",

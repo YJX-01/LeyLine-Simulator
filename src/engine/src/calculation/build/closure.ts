@@ -35,8 +35,8 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
     const reference = pending[index], key = definitionKey(reference);
     if (selected.has(key)) continue;
     selected.add(key);
-    const formula = data.formulas.get(key), table = data.tables.get(key), attribute = data.attributes.get(key), effect = data.effects.get(key), aggregate = data.aggregates.get(key), coverage = data.coverage.get(key), stateMachine = data.stateMachines.get(key);
-    const definition = formula?.configuration ?? table ?? attribute ?? effect ?? aggregate ?? coverage ?? stateMachine;
+    const formula = data.formulas.get(key), table = data.tables.get(key), attribute = data.attributes.get(key), effect = data.effects.get(key), aggregate = data.aggregates.get(key), stateMachine = data.stateMachines.get(key);
+    const definition = formula?.configuration ?? table ?? attribute ?? effect ?? aggregate ?? stateMachine;
     if (!definition) { report('/roots/' + index, '缺少依赖的精确版本：' + key); continue; }
     definition.sources.forEach(source => sources.add(source));
     if (formula) for (const node of formula.definition.nodes) {
@@ -50,7 +50,6 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
       (effect.appliesTo.families ?? []).forEach(family => families.add(family));
     }
     if (aggregate) pending.push(aggregate.itemFormula);
-    if (coverage) coverage.mechanisms.forEach(mechanism => pending.push(...mechanism.ruleIds));
     if (stateMachine) {
       const invocations = [...stateMachine.requirements.map(requirement => requirement.predicate), ...stateMachine.states.flatMap(state => state.duration?.kind === 'formula' ? [state.duration.invocation] : []),
         ...stateMachine.transitions.flatMap(transition => [...transition.predicate ? [transition.predicate] : [], ...transition.updates.flatMap(update => update.value?.kind === 'formula' ? [update.value.invocation] : [])])];
@@ -64,13 +63,12 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
   const selectedFormulas = [...data.formulas.entries()].filter(([key]) => selected.has(key)).map(([, formula]) => formula);
   const formulas = selectedFormulas.map(formula => formula.configuration);
   const filter = <T>(map: ReadonlyMap<string, T>): T[] => [...map.entries()].filter(([key]) => selected.has(key)).map(([, definition]) => definition);
-  const attributes = filter(data.attributes), effects = filter(data.effects), aggregates = filter(data.aggregates), coverage = filter(data.coverage), features = new Set(['fixed-templates-v1']);
+  const attributes = filter(data.attributes), effects = filter(data.effects), aggregates = filter(data.aggregates), features = new Set(['fixed-templates-v1']);
   if (selectedFormulas.some(formula => formula.definition.nodes.some(node => node.op === 'call'))) features.add('formula-call-v1');
   if (selectedFormulas.some(formula => formula.definition.nodes.some(node => node.op === 'lookup'))) features.add('table-lookup-v1');
   if (selectedFormulas.some(formula => Object.keys(formula.definition.modifierPorts ?? {}).length)) features.add('modifier-port-v1');
   if (attributes.length || effects.length) features.add('combat-binding-v1');
   if (effects.length) features.add('effect-v1');
-  if (coverage.length) features.add('coverage-v1');
   if (aggregates.length) {
     features.add('aggregate-v1');
     if (data.features.includes('bound-aggregate-v1')) features.add('bound-aggregate-v1');
@@ -79,7 +77,7 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
   const stateMachines = filter(data.stateMachines);
   if (stateMachines.length) { features.add('event-state-v1'); features.add('combat-binding-v1'); }
   return { ok: true, diagnostics, bundle: structuredClone({ schemaVersion: APP_VERSION, runtimeVersion: APP_VERSION, requiredFeatures: [...features],
-    sources: data.sources.filter(source => sources.has(source.id)), formulas, tables: filter(data.tables), attributes, effects, aggregates, coverage, stateMachines, damageFamilies: [...families] }) };
+    sources: data.sources.filter(source => sources.has(source.id)), formulas, tables: filter(data.tables), attributes, effects, aggregates, stateMachines, damageFamilies: [...families] }) };
 }
 
 export function collectCalculationClosure(characterInput: unknown, registry?: unknown): CalculationClosureResult {
@@ -87,7 +85,7 @@ export function collectCalculationClosure(characterInput: unknown, registry?: un
   if (structure.length) return { ok: false, diagnostics: structure };
   const parsed = structuredCharacterDefinitionSchema.safeParse(characterInput);
   if (!parsed.success) return { ok: false, diagnostics: parsed.error.issues.map(issue => ({ code: 'invalid-range', severity: 'error', jsonPointer: calculationJsonPointer(issue.path), message: issue.message, affectedOutputIds: [] })) };
-  const character = parsed.data, roots: DefinitionRef[] = [...Object.values(character.attributes.outputs), ...character.calculation.ruleIds, ...character.calculation.contextCoverageRefs,
+  const character = parsed.data, roots: DefinitionRef[] = [...Object.values(character.attributes.outputs), ...character.calculation.ruleIds,
     ...character.passives.flatMap(passive => passive.ruleIds), ...character.constellations.flatMap(constellation => constellation.ruleIds),
     ...(character.calculation.resonances ?? []).flatMap(entry => entry.ruleIds), ...character.calculation.gleam?.ruleIds ?? []];
   const sourceIds = new Set(character.sources), families = new Set<string>();
@@ -101,7 +99,7 @@ export function collectCalculationClosure(characterInput: unknown, registry?: un
     roots.push(...talent.ruleIds);
     talent.sources.forEach(source => sourceIds.add(source));
     for (const hit of talent.hits) {
-      hit.sources.forEach(source => sourceIds.add(source)); roots.push(...hit.coverageRefs);
+      hit.sources.forEach(source => sourceIds.add(source));
       for (const invocation of hitInvocations(hit, partyInfusion && talent.category === 'normal' ? character.identity.weaponType : undefined)) {
         roots.push(invocation.formula, ...invocation.captures.flatMap(slot => slot.attributes)); Object.values(invocation.bindings).forEach(bindingRoots);
         if (invocation.predicate) bindingRoots(invocation.predicate);

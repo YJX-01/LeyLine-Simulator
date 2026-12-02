@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "hereticsmoltenblade",
   "name": "熔猎异端之刃",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.06,
   "stat": "critRate",
@@ -221,36 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "按当次生效的初光及其记录的上一秒移动距离求值，达到7米时取最高加成。装备者退场时排除。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "hereticsmoltenblade.first-light-minimum"
-          },
-          {
-            "namespace": "builtin",
-            "id": "hereticsmoltenblade.first-light-maximum"
-          },
-          {
-            "namespace": "builtin",
-            "id": "hereticsmoltenblade.first-light-distance"
-          }
-        ],
-        "reason": "按当次生效的初光及其记录的上一秒移动距离求值，达到7米时取最高加成。装备者退场时排除。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "hereticsmoltenblade.firstLightState": {
       "scope": "owner",

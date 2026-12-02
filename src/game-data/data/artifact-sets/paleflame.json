@@ -1,116 +1,20 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "paleflame",
   "name": "苍白之火",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
     "sands",
     "goblet",
     "circlet"
-  ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
-  "effects": [
-    {
-      "pieces": 2,
-      "buffs": [
-        {
-          "id": "paleflame.static-physicalBonus",
-          "modifiers": [
-            {
-              "target": "attribute.physicalBonus",
-              "value": 0.25
-            }
-          ]
-        }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "paleflame.static-physicalBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
-    },
-    {
-      "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "paleflame.skill-atk"
-              },
-              {
-                "namespace": "builtin",
-                "id": "paleflame.full-physical"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
-      "buffs": [
-        {
-          "id": "paleflame.skill-atk",
-          "modifiers": [
-            {
-              "target": "attribute.attackPercent",
-              "value": {
-                "call": "paleflame.attack-per-layer",
-                "inputs": {
-                  "layers": {
-                    "fact": "paleflame.skillLayers"
-                  }
-                },
-                "output": "value"
-              }
-            }
-          ]
-        },
-        {
-          "id": "paleflame.full-physical",
-          "condition": {
-            "call": "paleflame.full-layer",
-            "inputs": {
-              "points": {
-                "fact": "paleflame.skillLayers"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.physicalBonus",
-              "value": 0.25
-            }
-          ]
-        }
-      ]
-    }
   ],
   "facts": {
     "paleflame.skillLayers": {
@@ -149,6 +53,62 @@
         "threshold": 2,
         "maxInput": 2
       }
+    }
+  ],
+  "effects": [
+    {
+      "pieces": 2,
+      "buffs": [
+        {
+          "id": "paleflame.static-physicalBonus",
+          "modifiers": [
+            {
+              "target": "attribute.physicalBonus",
+              "value": 0.25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "buffs": [
+        {
+          "id": "paleflame.skill-atk",
+          "modifiers": [
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "call": "paleflame.attack-per-layer",
+                "inputs": {
+                  "layers": {
+                    "fact": "paleflame.skillLayers"
+                  }
+                },
+                "output": "value"
+              }
+            }
+          ]
+        },
+        {
+          "id": "paleflame.full-physical",
+          "condition": {
+            "call": "paleflame.full-layer",
+            "inputs": {
+              "points": {
+                "fact": "paleflame.skillLayers"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.physicalBonus",
+              "value": 0.25
+            }
+          ]
+        }
+      ]
     }
   ]
 }

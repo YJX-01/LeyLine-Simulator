@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "archaicpetra",
   "name": "悠古的磐岩",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,88 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
+  "facts": {
+    "archaicpetra.currentElement": {
+      "scope": "team",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "none",
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro"
+        ]
+      },
+      "label": "磐岩当前生效的元素（结晶晶片拾取或月结晶触发后10秒，最多一种）"
+    }
+  },
+  "formulas": [
+    {
+      "id": "archaicpetra.is-pyro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro"
+        ],
+        "equals": "pyro"
+      }
+    },
+    {
+      "id": "archaicpetra.is-hydro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro"
+        ],
+        "equals": "hydro"
+      }
+    },
+    {
+      "id": "archaicpetra.is-cryo",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro"
+        ],
+        "equals": "cryo"
+      }
+    },
+    {
+      "id": "archaicpetra.is-electro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "element",
+        "values": [
+          "none",
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro"
+        ],
+        "equals": "electro"
+      }
+    }
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
   "effects": [
     {
       "pieces": 2,
@@ -29,58 +111,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "archaicpetra.static-geoBonus"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "archaicpetra.crystal-pyro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "archaicpetra.crystal-hydro"
-              },
-              {
-                "namespace": "builtin",
-                "id": "archaicpetra.crystal-cryo"
-              },
-              {
-                "namespace": "builtin",
-                "id": "archaicpetra.crystal-electro"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "archaicpetra.crystal-pyro",
@@ -179,88 +213,6 @@
           ]
         }
       ]
-    }
-  ],
-  "facts": {
-    "archaicpetra.currentElement": {
-      "scope": "team",
-      "type": {
-        "kind": "enum",
-        "values": [
-          "none",
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro"
-        ]
-      },
-      "label": "磐岩当前生效的元素（结晶晶片拾取或月结晶触发后10秒，最多一种）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "archaicpetra.is-pyro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro"
-        ],
-        "equals": "pyro"
-      }
-    },
-    {
-      "id": "archaicpetra.is-hydro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro"
-        ],
-        "equals": "hydro"
-      }
-    },
-    {
-      "id": "archaicpetra.is-cryo",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro"
-        ],
-        "equals": "cryo"
-      }
-    },
-    {
-      "id": "archaicpetra.is-electro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "element",
-        "values": [
-          "none",
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro"
-        ],
-        "equals": "electro"
-      }
     }
   ]
 }

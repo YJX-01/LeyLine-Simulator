@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "dori",
@@ -363,151 +363,142 @@
         {
           "id": "dori.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "dori.c6ElectroInfusion",
+            "element": "electro",
+            "minConstellation": 6
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "dori.c6ElectroInfusion",
-            "element": "electro",
-            "minConstellation": 6
-          }
+          ]
         },
         {
           "id": "dori.normal.param2",
           "name": "二段伤害（第1击）",
+          "infusion": {
+            "fact": "dori.c6ElectroInfusion",
+            "element": "electro",
+            "minConstellation": 6
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "dori.c6ElectroInfusion",
-            "element": "electro",
-            "minConstellation": 6
-          }
+          ]
         },
         {
           "id": "dori.normal.param3",
           "name": "二段伤害（第2击）",
+          "infusion": {
+            "fact": "dori.c6ElectroInfusion",
+            "element": "electro",
+            "minConstellation": 6
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "dori.c6ElectroInfusion",
-            "element": "electro",
-            "minConstellation": 6
-          }
+          ]
         },
         {
           "id": "dori.normal.param4",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "dori.c6ElectroInfusion",
+            "element": "electro",
+            "minConstellation": 6
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "dori.c6ElectroInfusion",
-            "element": "electro",
-            "minConstellation": 6
-          }
+          ]
         },
         {
           "id": "dori.normal.param5",
           "name": "重击循环伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "dori.c6ElectroInfusion",
+            "element": "electro",
+            "minConstellation": 6
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "dori.c6ElectroInfusion",
-            "element": "electro",
-            "minConstellation": 6
-          }
+          ]
         },
         {
           "id": "dori.normal.param6",
           "name": "重击终结伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "dori.c6ElectroInfusion",
+            "element": "electro",
+            "minConstellation": 6
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "dori.c6ElectroInfusion",
-            "element": "electro",
-            "minConstellation": 6
-          }
+          ]
         },
         {
           "id": "dori.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "dori.c6ElectroInfusion",
+            "element": "electro",
+            "minConstellation": 6
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "dori.c6ElectroInfusion",
-            "element": "electro",
-            "minConstellation": 6
-          }
+          ]
         },
         {
           "id": "dori.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "dori.c6ElectroInfusion",
+            "element": "electro",
+            "minConstellation": 6
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "dori.c6ElectroInfusion",
-            "element": "electro",
-            "minConstellation": 6
-          }
+          ]
         },
         {
           "id": "dori.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "dori.c6ElectroInfusion",
+            "element": "electro",
+            "minConstellation": 6
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "dori.c6ElectroInfusion",
-            "element": "electro",
-            "minConstellation": 6
-          }
+          ]
         }
       ],
       "heals": [
@@ -533,6 +524,7 @@
       "flavorText": "据说，无论想要解决什么样的烦恼，只要出价足够合适，多莉都能办得到。",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "断除烦恼炮伤害",
@@ -621,8 +613,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "dori.skill.param2",
@@ -632,11 +623,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param3"
+      ]
     },
     {
       "id": "dori.burst",
@@ -645,6 +634,10 @@
       "flavorText": "「嗯？客人是挑中了这盏灯吗？哎呀…您的品味还真好呢！只不过，这个可是无价之宝。就比如说，不管别人出多少摩拉，客人您也不会把您旁边那个小吉祥物卖出去吧？」",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
       "details": [
         {
           "label": "连接伤害",
@@ -829,14 +822,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6",
       "heals": [
         {
           "id": "dori.burst.heal.param2",
@@ -963,10 +951,11 @@
       "hits": [
         {
           "id": "dori.c2.jinni-toop",
-          "skill": "dori.burst",
           "name": "二命·镇灵炮",
+          "skill": "dori.burst",
           "element": "electro",
           "category": "other",
+          "origin": "triggered",
           "base": [
             {
               "stat": "attack",
@@ -975,9 +964,7 @@
           ],
           "when": [
             "dori.c2JinniToopReady"
-          ],
-          "origin": "triggered",
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1064,33 +1051,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "dori.recipientEnergyBelowHalf": {
       "scope": "recipient",

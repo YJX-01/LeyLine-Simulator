@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lumine",
@@ -11,10 +11,10 @@
     "weaponType": "WEAPON_SWORD_ONE_HAND",
     "rarity": 5,
     "gameId": 10000007,
+    "region": "",
     "notes": [
       "当前是未元素化的基础形态，仅配置普通攻击。元素战技与元素爆发请查看对应元素形态。"
-    ],
-    "region": ""
+    ]
   },
   "attributes": {
     "base": {
@@ -560,8 +560,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "lumine.normal.param2",
@@ -571,8 +570,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "lumine.normal.param3",
@@ -582,8 +580,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "lumine.normal.param4",
@@ -593,8 +590,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "lumine.normal.param5",
@@ -604,8 +600,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "lumine.normal.param6",
@@ -616,8 +611,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "lumine.normal.param7",
@@ -628,8 +622,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "lumine.normal.param9",
@@ -640,8 +633,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "lumine.normal.param10",
@@ -652,8 +644,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-complete"
+          ]
         },
         {
           "id": "lumine.normal.param11",
@@ -664,39 +655,11 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-complete"
+          ]
         }
       ]
     }
   ],
   "passives": [],
-  "constellations": [],
-  "support": {
-    "hit-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "逐项保留原始参数、元素与类别；显式单输出范围。零命下相关固有天赋的直接增伤已建模，回复、体力、能量及自动时序不计作伤害输出。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "irrelevant"
-        }
-      ]
-    },
-    "context-complete": {
-      "maxConstellation": 0,
-      "resolution": "complete",
-      "evidence": "adopted",
-      "reason": "零命、明确输出范围的自身与队伍直接增伤已审核；能量、回复与自动动作不作为已执行事实。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "irrelevant"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-complete"
+  "constellations": []
 }

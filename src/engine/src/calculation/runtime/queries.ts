@@ -98,7 +98,7 @@ export function evaluateDamageQuery(program: CompiledCalculation, contextInput: 
     }
     values[id] = value;
     outputs.push({ id, eventId: occurrence.eventId, outputId: occurrence.outputId, actorId: occurrence.actorId, contributorIds: occurrence.contributorIds,
-      family: occurrence.family, computation: { kind: computation.kind, definition: reference }, value, stages, diagnosticIds: [], evidence: 'declared', ...(aggregation ? { aggregation } : {}),
+      family: occurrence.family, computation: { kind: computation.kind, definition: reference }, value, stages, diagnosticIds: [], ...(aggregation ? { aggregation } : {}),
       execution: value.state === 'known' ? 'complete' : value.state === 'unknown' ? 'partial' : 'invalid' });
   }
   const failed = session.inherit(undefined, 'event-total', Object.values(values));

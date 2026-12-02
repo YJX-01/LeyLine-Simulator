@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "kagotsurubeisshin",
   "name": "笼钓瓶一心",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
   "rarity": 4,
+  "maxRefinement": 1,
   "baseAttack": 42.401,
   "baseStat": 0.09,
   "stat": "attackPercent",
@@ -221,28 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "装备者普攻、重击或下落命中后，攻击力提升15%，持续8秒，每8秒至多触发一次。切落风按独立命中计算。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "kagotsurubeisshin.wind-attack"
-          }
-        ],
-        "reason": "装备者普攻、重击或下落命中后，攻击力提升15%，持续8秒，每8秒至多触发一次。切落风按独立命中计算。"
-      }
-    ]
-  },
-  "maxRefinement": 1,
   "facts": {
     "kagotsurubeisshin.windTriggered": {
       "scope": "query",

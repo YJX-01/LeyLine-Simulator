@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "emilie",
@@ -323,7 +323,6 @@
               "parameter": "param1"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -360,7 +359,6 @@
               "parameter": "param2"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -397,7 +395,6 @@
               "parameter": "param3"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -434,7 +431,6 @@
               "parameter": "param4"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -472,7 +468,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -509,8 +504,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "emilie.normal.param8",
@@ -521,8 +515,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "emilie.normal.param9",
@@ -533,8 +526,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -733,8 +725,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "emilie.skill.param2",
@@ -744,8 +735,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "emilie.skill.param3",
@@ -758,8 +748,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "emilie.skill.param5",
@@ -769,8 +758,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -781,6 +769,10 @@
       "flavorText": "无论是什么样的香水，自接触空气的那一刻开始，其香调便会随着时间推移而改变，最终消溶在风与草木的低语中。某种意义上，人们永远也无法欣赏同一瓶香水。\n众生的轨迹也是这样。因此，或许可以说，香水便是人生的演绎。",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "柔灯之匣·三阶攻击伤害",
@@ -894,14 +886,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -913,8 +900,8 @@
       "hits": [
         {
           "id": "emilie.a0.clear-dew",
-          "skill": "emilie.skill",
           "name": "清露香氛",
+          "skill": "emilie.skill",
           "element": "dendro",
           "category": "other",
           "base": [
@@ -925,8 +912,7 @@
           ],
           "when": [
             "emilie.twoScentsRefined"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1106,9 +1092,9 @@
         {
           "id": "emilie.normal.c6-fragrance-1",
           "name": "香迹留驻·一段伤害",
+          "skill": "emilie.normal",
           "element": "dendro",
           "category": "normal",
-          "skill": "emilie.normal",
           "origin": "talent",
           "base": [
             {
@@ -1118,15 +1104,14 @@
           ],
           "when": [
             "emilie.abidingFragrance"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "emilie.normal.c6-fragrance-2",
           "name": "香迹留驻·二段伤害",
+          "skill": "emilie.normal",
           "element": "dendro",
           "category": "normal",
-          "skill": "emilie.normal",
           "origin": "talent",
           "base": [
             {
@@ -1136,15 +1121,14 @@
           ],
           "when": [
             "emilie.abidingFragrance"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "emilie.normal.c6-fragrance-3",
           "name": "香迹留驻·三段伤害",
+          "skill": "emilie.normal",
           "element": "dendro",
           "category": "normal",
-          "skill": "emilie.normal",
           "origin": "talent",
           "base": [
             {
@@ -1154,15 +1138,14 @@
           ],
           "when": [
             "emilie.abidingFragrance"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "emilie.normal.c6-fragrance-4",
           "name": "香迹留驻·四段伤害",
+          "skill": "emilie.normal",
           "element": "dendro",
           "category": "normal",
-          "skill": "emilie.normal",
           "origin": "talent",
           "base": [
             {
@@ -1172,15 +1155,14 @@
           ],
           "when": [
             "emilie.abidingFragrance"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "emilie.normal.c6-fragrance-5",
           "name": "香迹留驻·重击伤害",
+          "skill": "emilie.normal",
           "element": "dendro",
           "category": "charged",
-          "skill": "emilie.normal",
           "origin": "talent",
           "base": [
             {
@@ -1190,8 +1172,7 @@
           ],
           "when": [
             "emilie.abidingFragrance"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1228,33 +1209,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "emilie.twoScentsRefined": {
       "scope": "query",

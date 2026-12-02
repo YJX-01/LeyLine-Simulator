@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "songofstillness",
   "name": "静谧之曲",
   "weaponType": "WEAPON_BOW",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.09,
   "stat": "attackPercent",
@@ -221,28 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "受到治疗后，造成的伤害提升16%，持续8秒。角色处于队伍后台也能触发。",
-    "mechanisms": [
-      {
-        "id": "songofstillness.after-trigger",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "songofstillness.after-trigger"
-          }
-        ],
-        "reason": "受到治疗后，造成的伤害提升16%，持续8秒。角色处于队伍后台也能触发。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "buffs": [
     {
       "id": "songofstillness.after-trigger",

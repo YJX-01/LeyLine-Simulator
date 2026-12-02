@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lyney",
@@ -518,8 +518,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param2",
@@ -529,8 +528,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param3",
@@ -540,8 +538,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param4",
@@ -551,8 +548,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param5",
@@ -562,8 +558,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param9",
@@ -574,8 +569,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param10",
@@ -587,8 +581,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param11",
@@ -600,8 +593,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param6",
@@ -612,8 +604,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param7",
@@ -624,8 +615,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param8",
@@ -636,21 +626,19 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.normal.param15",
           "name": "礼花术弹伤害",
+          "element": "pyro",
+          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param15"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "charged",
-          "element": "pyro",
           "when": [
             "lyney.pyrotechnicStrike"
           ]
@@ -658,15 +646,14 @@
         {
           "id": "lyney.normal.param16",
           "name": "灵息之刺伤害",
+          "element": "pyro",
+          "category": "charged",
           "base": [
             {
               "stat": "attack",
               "parameter": "param16"
             }
           ],
-          "support": "hit-unavailable",
-          "category": "charged",
-          "element": "pyro",
           "when": [
             "lyney.spiritbreath"
           ]
@@ -705,6 +692,7 @@
       "flavorText": "「众所周知，魔术师经常用的手法就是故意引导观众的注意力…对，在你看向这边的同时，那边的帽子和助手就都不见了，怎么样，很有趣吧。」",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -872,6 +860,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "lyney.propSurplus",
+          "min": 0,
+          "max": 5,
+          "integer": true,
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          }
+        }
+      ],
       "hits": [
         {
           "id": "lyney.skill.param1",
@@ -886,23 +886,9 @@
               "parameter": "param2",
               "count": "lyney.propSurplus"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "inputs": [
-        {
-          "id": "lyney.propSurplus",
-          "min": 0,
-          "max": 5,
-          "integer": true,
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          }
-        }
-      ],
-      "cooldownParameter": "param5",
       "heals": [
         {
           "id": "lyney.skill.heal.param3",
@@ -923,6 +909,10 @@
       "flavorText": "「那就让你们稍微见识一下吧，要看仔细咯，这是仅属于我们的，独一无二的，奇迹时刻！」",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -1061,8 +1051,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lyney.burst.param2",
@@ -1072,14 +1061,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -1279,8 +1263,8 @@
       "hits": [
         {
           "id": "lyney.c6.reprised-strike",
-          "skill": "lyney.normal",
           "name": "礼花术弹·重奏",
+          "skill": "lyney.normal",
           "element": "pyro",
           "category": "charged",
           "base": [
@@ -1291,8 +1275,7 @@
           ],
           "when": [
             "lyney.propArrowFired"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1316,33 +1299,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "lyney.pyrotechnicStrike": {
       "scope": "query",

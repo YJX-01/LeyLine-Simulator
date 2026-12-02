@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "chiori",
@@ -364,8 +364,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.normal.param2",
@@ -375,8 +374,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.normal.param3",
@@ -386,8 +384,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.normal.param4",
@@ -397,8 +394,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.normal.param5",
@@ -408,8 +404,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.normal.param6",
@@ -420,8 +415,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.normal.param7",
@@ -432,8 +426,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.normal.param9",
@@ -444,8 +437,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.normal.param10",
@@ -456,8 +448,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.normal.param11",
@@ -468,8 +459,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -480,6 +470,7 @@
       "flavorText": "「锦绘染绯樱，花色余香缀袖中，几度醉流莺。」",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "袖伤害",
@@ -664,8 +655,7 @@
               "stat": "defense",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "chiori.skill.param5",
@@ -679,11 +669,9 @@
               "stat": "defense",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param7"
+      ]
     },
     {
       "id": "chiori.burst",
@@ -692,6 +680,10 @@
       "flavorText": "「一理既达，万法皆通。」",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -805,14 +797,9 @@
               "stat": "defense",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -824,8 +811,8 @@
       "hits": [
         {
           "id": "chiori.a0.tamoto-coordinated",
-          "skill": "chiori.skill",
           "name": "当意即妙·袖协同攻击",
+          "skill": "chiori.skill",
           "element": "geo",
           "category": "skill",
           "base": [
@@ -840,8 +827,7 @@
           ],
           "when": [
             "chiori.tapestryHit"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -954,8 +940,8 @@
       "hits": [
         {
           "id": "chiori.c2.kinu",
-          "skill": "chiori.skill",
           "name": "绢的协同攻击",
+          "skill": "chiori.skill",
           "element": "geo",
           "category": "skill",
           "base": [
@@ -970,8 +956,7 @@
           ],
           "when": [
             "chiori.kinuAttack"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1071,33 +1056,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "chiori.tapestryHit": {
       "scope": "query",

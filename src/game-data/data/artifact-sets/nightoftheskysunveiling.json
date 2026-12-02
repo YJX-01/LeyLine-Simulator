@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "nightoftheskysunveiling",
   "name": "穹境示现之夜",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,14 +16,15 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
+  "facts": {
+    "nightoftheskysunveiling.moonlightWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "月辉明光·蓄念已生效（附近队友触发月曜时装备者在场，仍在4秒有效期）"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
@@ -32,54 +41,10 @@
             }
           ]
         }
-      ],
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用该件数的共同效果，按实际装备件数解锁。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "nightoftheskysunveiling.static-elementalMastery"
-              }
-            ],
-            "reason": "已采用该件数的共同效果，按实际装备件数解锁。"
-          }
-        ]
-      }
+      ]
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "nightoftheskysunveiling.moonlight-first"
-              },
-              {
-                "namespace": "builtin",
-                "id": "nightoftheskysunveiling.moonlight-full"
-              },
-              {
-                "namespace": "builtin",
-                "id": "nightoftheskysunveiling.moonlight-lunar"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "nightoftheskysunveiling.moonlight-first",
@@ -152,14 +117,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "nightoftheskysunveiling.moonlightWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "月辉明光·蓄念已生效（附近队友触发月曜时装备者在场，仍在4秒有效期）"
-    }
-  }
+  ]
 }

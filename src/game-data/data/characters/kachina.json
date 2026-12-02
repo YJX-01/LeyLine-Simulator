@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kachina",
@@ -343,8 +343,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kachina.normal.param2",
@@ -354,8 +353,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kachina.normal.param3",
@@ -365,8 +363,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kachina.normal.param4",
@@ -376,8 +373,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kachina.normal.param5",
@@ -387,8 +383,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kachina.normal.param6",
@@ -399,8 +394,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kachina.normal.param8",
@@ -411,8 +405,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kachina.normal.param9",
@@ -423,8 +416,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kachina.normal.param10",
@@ -435,8 +427,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -447,6 +438,7 @@
       "flavorText": "「冲天转转」只是看着像陀螺，其实是能破开坚固岩石的钻头。",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "冲天转转搭乘伤害",
@@ -560,8 +552,7 @@
               "stat": "defense",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "kachina.skill.param2",
@@ -571,11 +562,9 @@
               "stat": "defense",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param4"
+      ]
     },
     {
       "id": "kachina.burst",
@@ -584,6 +573,10 @@
       "flavorText": "就像是紧张的人上台表演可以把观众想象成木偶，卡齐娜需要把对手想象成最好的宝石矿。可以带回家囤着那种。",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -697,14 +690,9 @@
               "stat": "defense",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -906,10 +894,11 @@
       "hits": [
         {
           "id": "kachina.c6.shield-shockwave",
-          "skill": "kachina.skill",
           "name": "六命·护盾冲击波",
+          "skill": "kachina.skill",
           "element": "geo",
           "category": "other",
+          "origin": "triggered",
           "base": [
             {
               "stat": "defense",
@@ -918,40 +907,42 @@
           ],
           "when": [
             "kachina.c6ShieldShockwaveReady"
-          ],
-          "origin": "triggered",
-          "support": "hit-unavailable"
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+  "facts": {
+    "kachina.turboTwirlyField": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "处于超级钻钻领域"
     },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
+    "kachina.drillEnemies": {
+      "scope": "recipient",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "超级钻钻领域中的敌人数量"
+    },
+    "kachina.c6ShieldShockwaveReady": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次场上角色护盾被替换或摧毁并触发冲击波"
+    },
+    "kachina.directEnergy.c1": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "队员获取晶片或触发月结晶，本次可回复能量（间隔至少5秒）"
     }
   },
-  "contextSupport": "context-unavailable",
   "formulas": [
     {
       "id": "kachina.talent-flat",
@@ -991,36 +982,5 @@
         "revision": "1"
       }
     }
-  ],
-  "facts": {
-    "kachina.turboTwirlyField": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "处于超级钻钻领域"
-    },
-    "kachina.drillEnemies": {
-      "scope": "recipient",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "超级钻钻领域中的敌人数量"
-    },
-    "kachina.c6ShieldShockwaveReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次场上角色护盾被替换或摧毁并触发冲击波"
-    },
-    "kachina.directEnergy.c1": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队员获取晶片或触发月结晶，本次可回复能量（间隔至少5秒）"
-    }
-  }
+  ]
 }

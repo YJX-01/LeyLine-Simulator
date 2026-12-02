@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "engulfinglightning",
   "name": "薙草之稻光",
   "weaponType": "WEAPON_POLE",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.12,
   "stat": "energyRecharge",
@@ -221,38 +225,19 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "independently-checked",
-    "reason": "超出100%的元素充能效率按精炼转为攻击力，并限制提升上限。持有者施放元素爆发后，充能增益持续12秒，退场后保留。",
-    "mechanisms": [
-      {
-        "id": "engulfinglightning.burst-recharge",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "engulfinglightning.burst-recharge"
-          }
-        ],
-        "reason": "在爆发窗口内根据精炼提升充能。"
-      },
-      {
-        "id": "engulfinglightning.attack",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "engulfinglightning.attack"
-          }
-        ],
-        "reason": "持有者的充能和精炼决定转化量及上限。"
+  "formulas": [
+    {
+      "id": "engulfinglightning.excess-recharge",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "scalar",
+        "to": "scalar",
+        "threshold": 1,
+        "per": 1
       }
-    ]
-  },
+    }
+  ],
   "buffs": [
     {
       "id": "engulfinglightning.burst-recharge",
@@ -325,20 +310,6 @@
           }
         }
       ]
-    }
-  ],
-  "maxRefinement": 5,
-  "formulas": [
-    {
-      "id": "engulfinglightning.excess-recharge",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "scalar",
-        "to": "scalar",
-        "threshold": 1,
-        "per": 1
-      }
     }
   ]
 }

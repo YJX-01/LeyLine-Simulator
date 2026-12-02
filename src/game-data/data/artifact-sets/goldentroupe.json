@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "goldentroupe",
   "name": "黄金剧团",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,35 +16,18 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    4,
-    5
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 5,
+  "facts": {
+    "goldentroupe.backstageActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "装备者在后台，或登场未满2秒"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "元素战技造成的伤害提升20%。",
-        "mechanisms": [
-          {
-            "id": "goldentroupe.damageBonus",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "goldentroupe.damageBonus"
-              }
-            ],
-            "reason": "元素战技造成的伤害提升20%。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "goldentroupe.damageBonus",
@@ -56,28 +47,6 @@
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "已采用当次条件、装备件数及输出适用范围。",
-        "mechanisms": [
-          {
-            "id": "explicit-output-scope",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "goldentroupe.skill"
-              },
-              {
-                "namespace": "builtin",
-                "id": "goldentroupe.backstage"
-              }
-            ],
-            "reason": "已采用当次条件、装备件数及输出适用范围。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "goldentroupe.skill",
@@ -112,14 +81,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "goldentroupe.backstageActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者在后台，或登场未满2秒"
-    }
-  }
+  ]
 }

@@ -1,6 +1,14 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "artifact-set-definition",
+  "namespace": "builtin",
   "id": "gambler",
   "name": "赌徒",
+  "rarity": 4,
+  "rarities": [
+    3,
+    4
+  ],
   "slots": [
     "flower",
     "plume",
@@ -8,35 +16,25 @@
     "goblet",
     "circlet"
   ],
-  "rarities": [
-    3,
-    4
-  ],
-  "schemaVersion": "0.4.0",
-  "kind": "artifact-set-definition",
-  "namespace": "builtin",
-  "rarity": 4,
+  "facts": {
+    "gambler.resetReady": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "赌徒四件套的15秒间隔已结束"
+    },
+    "gambler.oneSkillChargeRecovering": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "此时只有一次元素战技正在恢复"
+    }
+  },
   "effects": [
     {
       "pieces": 2,
-      "support": {
-        "resolution": "complete",
-        "evidence": "adopted",
-        "reason": "元素战技造成的伤害提升20%。",
-        "mechanisms": [
-          {
-            "id": "gambler.damageBonus",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "gambler.damageBonus"
-              }
-            ],
-            "reason": "元素战技造成的伤害提升20%。"
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "gambler.damageBonus",
@@ -56,36 +54,6 @@
     },
     {
       "pieces": 4,
-      "support": {
-        "resolution": "unavailable",
-        "evidence": "adopted",
-        "reason": "已确认穿戴者击败敌人且满足15秒间隔，只有一次战技正在恢复时，计算本次冷却重置。多次战技在恢复时的重置范围和实际触发顺序仍待验证。",
-        "mechanisms": [
-          {
-            "id": "gambler.confirmed-reset",
-            "resolution": "implemented",
-            "ruleIds": [
-              {
-                "namespace": "builtin",
-                "id": "gambler.confirmed-reset"
-              }
-            ],
-            "reason": "已确认穿戴者击败敌人且满足15秒间隔，只有一次战技正在恢复时，计算本次冷却重置。"
-          },
-          {
-            "id": "gambler.reset-sequence",
-            "resolution": "unavailable",
-            "ruleIds": [],
-            "reason": "多次战技在恢复时的重置范围和实际触发顺序仍待验证。",
-            "impact": {
-              "recipient": "owner",
-              "attributes": [
-                "attribute.confirmedSkillCooldownResetMs"
-              ]
-            }
-          }
-        ]
-      },
       "buffs": [
         {
           "id": "gambler.confirmed-reset",
@@ -137,21 +105,5 @@
         }
       ]
     }
-  ],
-  "facts": {
-    "gambler.resetReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "赌徒四件套的15秒间隔已结束"
-    },
-    "gambler.oneSkillChargeRecovering": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "此时只有一次元素战技正在恢复"
-    }
-  }
+  ]
 }

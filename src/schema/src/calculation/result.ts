@@ -5,7 +5,7 @@ export type EvaluatedValue = { state: 'known'; value: Value; traceId: string }
   | { state: 'unknown' | 'invalid'; reasons: string[]; traceId: string };
 export interface CalculationTraceNode {
   id: string;
-  kind: 'read' | 'node' | 'call' | 'budget' | 'aggregate' | 'attribute' | 'effect' | 'capture' | 'coverage' | 'state';
+  kind: 'read' | 'node' | 'call' | 'budget' | 'aggregate' | 'attribute' | 'effect' | 'capture' | 'state';
   definition: DefinitionRef;
   nodeId: string;
   dependencies: string[];
@@ -59,9 +59,7 @@ export interface StructuredDamageOutput {
   computation: { kind: 'formula' | 'aggregate' | 'bound-aggregate'; definition: DefinitionRef };
   family: string;
   execution: FormulaEvaluation['execution'];
-  evidence: 'declared' | 'adopted' | 'independently-checked' | 'observed';
   value: EvaluatedValue;
-  /** Formula result before an outstanding content-coverage check. Excluded from certified totals. */
   stages: FormulaEvaluation['stages'];
   diagnosticIds: string[];
   aggregation?: { states: AggregateEvaluation['states'] };

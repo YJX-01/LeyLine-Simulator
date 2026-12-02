@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "kaveh",
@@ -367,142 +367,133 @@
         {
           "id": "kaveh.normal.param1",
           "name": "一段伤害",
+          "infusion": {
+            "fact": "kaveh.painting",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaveh.painting",
-            "element": "dendro"
-          }
+          ]
         },
         {
           "id": "kaveh.normal.param2",
           "name": "二段伤害",
+          "infusion": {
+            "fact": "kaveh.painting",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaveh.painting",
-            "element": "dendro"
-          }
+          ]
         },
         {
           "id": "kaveh.normal.param3",
           "name": "三段伤害",
+          "infusion": {
+            "fact": "kaveh.painting",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaveh.painting",
-            "element": "dendro"
-          }
+          ]
         },
         {
           "id": "kaveh.normal.param4",
           "name": "四段伤害",
+          "infusion": {
+            "fact": "kaveh.painting",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaveh.painting",
-            "element": "dendro"
-          }
+          ]
         },
         {
           "id": "kaveh.normal.param5",
           "name": "重击循环伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "kaveh.painting",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaveh.painting",
-            "element": "dendro"
-          }
+          ]
         },
         {
           "id": "kaveh.normal.param6",
           "name": "重击终结伤害",
           "category": "charged",
+          "infusion": {
+            "fact": "kaveh.painting",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaveh.painting",
-            "element": "dendro"
-          }
+          ]
         },
         {
           "id": "kaveh.normal.param9",
           "name": "下坠期间伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "kaveh.painting",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaveh.painting",
-            "element": "dendro"
-          }
+          ]
         },
         {
           "id": "kaveh.normal.param10",
           "name": "低空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "kaveh.painting",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaveh.painting",
-            "element": "dendro"
-          }
+          ]
         },
         {
           "id": "kaveh.normal.param11",
           "name": "高空坠地冲击伤害",
           "category": "plunge",
+          "infusion": {
+            "fact": "kaveh.painting",
+            "element": "dendro"
+          },
           "base": [
             {
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable",
-          "infusion": {
-            "fact": "kaveh.painting",
-            "element": "dendro"
-          }
+          ]
         }
       ]
     },
@@ -513,6 +504,7 @@
       "flavorText": "「梅赫拉克」是在古代科技的基础上改造而成的，因此除了能辅助完成测绘之类的工作外，说不定还有什么其他的功能…",
       "category": "skill",
       "element": "dendro",
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -576,11 +568,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param2",
       "heals": [
         {
           "id": "kaveh.skill.heal.architects-undertaking",
@@ -613,6 +603,15 @@
       "flavorText": "「每一种建筑形式都包含了建造者对于世界的独特思考，从这一角度而言，可以说建筑本身就是人们凝固的记忆。」",
       "category": "burst",
       "element": "dendro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
+      "castWindow": {
+        "fact": "kaveh.painting",
+        "durationParameter": "param2",
+        "cancelOnLeave": true
+      },
       "details": [
         {
           "label": "技能伤害",
@@ -751,19 +750,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "castWindow": {
-        "fact": "kaveh.painting",
-        "durationParameter": "param2",
-        "cancelOnLeave": true
-      },
-      "cooldownParameter": "param4",
       "buffs": [
         {
           "id": "kaveh.painting-bonus",
@@ -969,8 +958,8 @@
       "hits": [
         {
           "id": "kaveh.c6.pairidaezas-light",
-          "skill": "kaveh.burst",
           "name": "六命·天园之光",
+          "skill": "kaveh.burst",
           "element": "dendro",
           "category": "other",
           "base": [
@@ -982,57 +971,11 @@
           "when": [
             "kaveh.paintedDome",
             "kaveh.c6PairidaezasLightReady"
-          ],
-          "support": "c6-pairidaezas-light"
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "c6-pairidaezas-light": {
-      "maxConstellation": 6,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "繁绘隅穹中触发的天园之光按独立草元素伤害计算，倍率为卡维攻击力的61.8%。",
-      "mechanisms": [
-        {
-          "id": "pairidaezas-light",
-          "resolution": "implemented",
-          "reason": "繁绘隅穹中触发的天园之光按独立草元素伤害计算，倍率为卡维攻击力的61.8%。"
-        },
-        {
-          "id": "pairidaezas-light-context",
-          "resolution": "unavailable",
-          "reason": "同时强制引爆的草原核由各草原核归属对应的反应计算，本击未代计该伤害。"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "kaveh.painting": {
       "scope": "owner",

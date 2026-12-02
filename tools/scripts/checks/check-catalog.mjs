@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRuntimeCatalog } from '../../lib/runtime-catalog.mjs';
 import { loadContentSchema } from '../../lib/load-content-schema.mjs';
+import { formatMetadata } from '../../lib/metadata-order.mjs';
 import { readContentSource } from '../../lib/content-source.mjs';
 
 const root = resolve(import.meta.dirname, '../../..');
@@ -31,7 +32,8 @@ export async function checkCatalog() {
     for (const id of ids) {
       const file = resolve(root, 'src/game-data/data', folder, id + '.json');
       const raw = readContentSource(file);
-      assert.equal(readFileSync(file, 'utf8'), JSON.stringify(raw, null, 2) + '\n', file);
+      const expected = group === 'actions' ? raw : formatMetadata(group, raw);
+      assert.equal(readFileSync(file, 'utf8'), JSON.stringify(expected, null, 2) + '\n', file);
       assert.equal(group === 'actions' ? raw.character.id : raw.id, id, file);
       if (group === 'characters') {
         assert.equal(raw.namespace, 'builtin', file);

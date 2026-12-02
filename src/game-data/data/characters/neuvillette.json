@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "neuvillette",
@@ -414,8 +414,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.normal.param2",
@@ -425,8 +424,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.normal.param3",
@@ -436,8 +434,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.normal.param4",
@@ -448,8 +445,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.normal.param5",
@@ -460,8 +456,7 @@
               "stat": "hp",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.normal.param11",
@@ -472,8 +467,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.normal.param12",
@@ -484,8 +478,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.normal.param13",
@@ -496,8 +489,7 @@
               "stat": "attack",
               "parameter": "param13"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "heals": [
@@ -517,6 +509,7 @@
       "flavorText": "「法律可以遏制诸般罪行，但它并不能消除罪恶本身。」",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -655,8 +648,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.skill.param2",
@@ -666,11 +658,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "cooldownParameter": "param4"
+      ]
     },
     {
       "id": "neuvillette.burst",
@@ -679,6 +669,10 @@
       "flavorText": "「法律在颁布后方才成立，而在此之上，自然的法则从亘古以来便约束着全部的种类与世代。」",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param4"
+      },
+      "cooldownParameter": "param3",
       "details": [
         {
           "label": "技能伤害",
@@ -792,8 +786,7 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.burst.param2",
@@ -803,14 +796,9 @@
               "stat": "hp",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param4"
-      },
-      "cooldownParameter": "param3"
+      ]
     }
   ],
   "passives": [
@@ -1041,8 +1029,8 @@
       "hits": [
         {
           "id": "neuvillette.c6.current-1",
-          "skill": "neuvillette.normal",
           "name": "衡平推裁·第一道洪流",
+          "skill": "neuvillette.normal",
           "element": "hydro",
           "category": "charged",
           "base": [
@@ -1053,13 +1041,12 @@
           ],
           "when": [
             "neuvillette.extraCurrents"
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "neuvillette.c6.current-2",
-          "skill": "neuvillette.normal",
           "name": "衡平推裁·第二道洪流",
+          "skill": "neuvillette.normal",
           "element": "hydro",
           "category": "charged",
           "base": [
@@ -1070,12 +1057,47 @@
           ],
           "when": [
             "neuvillette.extraCurrents"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     }
   ],
+  "facts": {
+    "neuvillette.extraCurrents": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "衡平推裁已命中且额外洪流可触发"
+    },
+    "neuvillette.dragonGloryStacks": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前有效的不同遗龙之荣层数"
+    },
+    "movement.mode": {
+      "scope": "recipient",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "other-movement",
+          "gliding",
+          "underwater-sprint"
+        ]
+      },
+      "label": "受益角色当前移动状态"
+    },
+    "neuvillette.legalEvaluationOrEquitableJudgment": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "正在进行重击蓄力·诉论心证或重击·衡平推裁"
+    }
+  },
   "formulas": [
     {
       "id": "neuvillette.ascension-four",
@@ -1146,75 +1168,6 @@
       }
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable",
-          "rules": [
-            "neuvillette.ascension-four.hydro-bonus"
-          ]
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable",
-          "rules": [
-            "neuvillette.ascension-four.hydro-bonus"
-          ]
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
-  "facts": {
-    "neuvillette.extraCurrents": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "衡平推裁已命中且额外洪流可触发"
-    },
-    "neuvillette.dragonGloryStacks": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前有效的不同遗龙之荣层数"
-    },
-    "movement.mode": {
-      "scope": "recipient",
-      "type": {
-        "kind": "enum",
-        "values": [
-          "other-movement",
-          "gliding",
-          "underwater-sprint"
-        ]
-      },
-      "label": "受益角色当前移动状态"
-    },
-    "neuvillette.legalEvaluationOrEquitableJudgment": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "正在进行重击蓄力·诉论心证或重击·衡平推裁"
-    }
-  },
   "calculator": {
     "hits": {
       "neuvillette.normal.param5": {

@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "lostprayertothesacredwinds",
   "name": "四风原典",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 45.9364,
   "baseStat": 0.072,
   "stat": "critRate",
@@ -221,32 +225,28 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用当次条件、合法精炼及输出适用范围。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "lostprayertothesacredwinds.movement"
-          },
-          {
-            "namespace": "builtin",
-            "id": "lostprayertothesacredwinds.battle-stacks"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "lostprayertothesacredwinds.battleLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前战斗层数（场上每4秒1层，倒下或退场清除）"
+    }
   },
-  "maxRefinement": 5,
+  "formulas": [
+    {
+      "id": "lostprayertothesacredwinds.damage-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "lostprayertothesacredwinds.movement",
@@ -304,28 +304,6 @@
           }
         }
       ]
-    }
-  ],
-  "facts": {
-    "lostprayertothesacredwinds.battleLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前战斗层数（场上每4秒1层，倒下或退场清除）"
-    }
-  },
-  "formulas": [
-    {
-      "id": "lostprayertothesacredwinds.damage-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
     }
   ]
 }

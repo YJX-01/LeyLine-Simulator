@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "hymnofthemaelstrom",
   "name": "漩流颂歌",
   "weaponType": "WEAPON_CATALYST",
   "rarity": 5,
+  "maxRefinement": 5,
   "baseAttack": 44.3358,
   "baseStat": 0.144,
   "stat": "hpPercent",
@@ -221,44 +225,93 @@
     155.6,
     186.7
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "complete",
-    "evidence": "adopted",
-    "reason": "已采用治疗加成、生命值上限以及1至3层告真的蜜酿提供的场上角色攻击力加成与封顶规则。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "hymnofthemaelstrom.healing"
-          },
-          {
-            "namespace": "builtin",
-            "id": "hymnofthemaelstrom.mead-hp"
-          },
-          {
-            "namespace": "builtin",
-            "id": "hymnofthemaelstrom.mead-hp-reaction"
-          },
-          {
-            "namespace": "builtin",
-            "id": "hymnofthemaelstrom.mead-attack-single"
-          },
-          {
-            "namespace": "builtin",
-            "id": "hymnofthemaelstrom.mead-attack-single-reaction"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼、1至3层蜜酿叠加与封顶及输出适用范围。"
-      }
-    ]
+  "facts": {
+    "hymnofthemaelstrom.meadLayers": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "当前告真的蜜酿层数（治疗后持续10秒，最多3层）"
+    },
+    "hymnofthemaelstrom.reactionBuff": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "队伍触发冻结或星扩散后的5秒内"
+    }
   },
-  "maxRefinement": 5,
+  "formulas": [
+    {
+      "id": "hymnofthemaelstrom.hp-per-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    },
+    {
+      "id": "hymnofthemaelstrom.hp-per-reaction-layer",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    },
+    {
+      "id": "hymnofthemaelstrom.has-layer",
+      "template": {
+        "id": "quantity-condition",
+        "revision": "1",
+        "input": "points",
+        "unit": "count",
+        "relation": "gte",
+        "threshold": 1
+      }
+    },
+    {
+      "id": "hymnofthemaelstrom.mead-layer-count",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "count",
+        "to": "scalar",
+        "per": 1
+      }
+    },
+    {
+      "id": "hymnofthemaelstrom.hp-excess",
+      "template": {
+        "id": "bounded-stat-bonus",
+        "revision": "1",
+        "input": "hp",
+        "stat": "hp",
+        "threshold": 40000,
+        "channels": [
+          {
+            "output": "excess",
+            "rate": 1,
+            "cap": 20000
+          }
+        ]
+      }
+    },
+    {
+      "id": "hymnofthemaelstrom.single-layer-attack",
+      "template": {
+        "id": "capped-conversion",
+        "revision": "1",
+        "from": "scalar",
+        "to": "scalar",
+        "per": 1000
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "hymnofthemaelstrom.healing",
@@ -523,93 +576,6 @@
           }
         }
       ]
-    }
-  ],
-  "facts": {
-    "hymnofthemaelstrom.meadLayers": {
-      "scope": "owner",
-      "type": {
-        "kind": "quantity",
-        "unit": "count"
-      },
-      "label": "当前告真的蜜酿层数（治疗后持续10秒，最多3层）"
-    },
-    "hymnofthemaelstrom.reactionBuff": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍触发冻结或星扩散后的5秒内"
-    }
-  },
-  "formulas": [
-    {
-      "id": "hymnofthemaelstrom.hp-per-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
-    },
-    {
-      "id": "hymnofthemaelstrom.hp-per-reaction-layer",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
-    },
-    {
-      "id": "hymnofthemaelstrom.has-layer",
-      "template": {
-        "id": "quantity-condition",
-        "revision": "1",
-        "input": "points",
-        "unit": "count",
-        "relation": "gte",
-        "threshold": 1
-      }
-    },
-    {
-      "id": "hymnofthemaelstrom.mead-layer-count",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
-      }
-    },
-    {
-      "id": "hymnofthemaelstrom.hp-excess",
-      "template": {
-        "id": "bounded-stat-bonus",
-        "revision": "1",
-        "input": "hp",
-        "stat": "hp",
-        "threshold": 40000,
-        "channels": [
-          {
-            "output": "excess",
-            "rate": 1,
-            "cap": 20000
-          }
-        ]
-      }
-    },
-    {
-      "id": "hymnofthemaelstrom.single-layer-attack",
-      "template": {
-        "id": "capped-conversion",
-        "revision": "1",
-        "from": "scalar",
-        "to": "scalar",
-        "per": 1000
-      }
     }
   ]
 }

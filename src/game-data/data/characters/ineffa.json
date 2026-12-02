@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "ineffa",
@@ -343,8 +343,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ineffa.normal.param2",
@@ -354,8 +353,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ineffa.normal.param3",
@@ -365,8 +363,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ineffa.normal.param4",
@@ -376,8 +373,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ineffa.normal.param5",
@@ -387,8 +383,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ineffa.normal.param6",
@@ -399,8 +394,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ineffa.normal.param8",
@@ -411,8 +405,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ineffa.normal.param9",
@@ -423,8 +416,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ineffa.normal.param10",
@@ -435,8 +427,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -446,6 +437,7 @@
       "description": "伊涅芙启动高阶清扫模块，对周围的敌人造成一次<color=#FFACFFFF>雷元素范围伤害</color>，展开光流屏障护盾，并召唤出多用途智能辅助单元{LINK#N11160001}<color=#FFD780FF>「薇尔琪塔」</color>{/LINK}。\n光流屏障护盾的伤害吸收量受益于伊涅芙的攻击力，对<color=#FFACFFFF>雷元素伤害</color>有250%的吸收效果。",
       "category": "skill",
       "element": "electro",
+      "cooldownParameter": "param7",
       "details": [
         {
           "label": "技能伤害",
@@ -630,8 +622,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "ineffa.skill.param4",
@@ -641,11 +632,9 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "cooldownParameter": "param7",
       "buffs": [
         {
           "id": "ineffa.shield-absorption",
@@ -694,6 +683,10 @@
       "description": "借助多用途智能辅助单元{LINK#N11160001}<color=#FFD780FF>「薇尔琪塔」</color>{/LINK}，使用火箭飞拳清扫敌人！伊涅芙发射出薇尔琪塔，造成<color=#FFACFFFF>雷元素范围伤害</color>，并使薇尔琪塔停留在场上。\n\n若场上存在伊涅芙自己召唤的薇尔琪塔，则改为在目标位置重新召唤薇尔琪塔，并重置其持续时间。",
       "category": "burst",
       "element": "electro",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "技能伤害",
@@ -782,14 +775,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -801,10 +789,11 @@
       "hits": [
         {
           "id": "ineffa.a0.thundercloud-discharge",
-          "skill": "ineffa.skill",
           "name": "频率超限·额外放电",
+          "skill": "ineffa.skill",
           "element": "electro",
           "category": "skill",
+          "family": "lunar-charged",
           "base": [
             {
               "stat": "attack",
@@ -813,9 +802,7 @@
           ],
           "when": [
             "ineffa.birgittaNearThundercloud"
-          ],
-          "support": "hit-unavailable",
-          "family": "lunar-charged"
+          ]
         }
       ]
     },
@@ -884,6 +871,7 @@
       "name": "月兆祝赐·象拟中继",
       "description": "队伍中的角色触发感电反应时，将转为触发月感电反应，且基于伊涅芙的攻击力，提升月感电反应的基础伤害：每100点攻击力都将提升0.7%基础伤害，至多通过这种方式提升14%伤害。\n\n此外，伊涅芙在队伍中时，队伍的<color=#FFD780FF>月兆</color>将会上升一级。",
       "unlockAscension": null,
+      "moonsignLevel": 1,
       "buffs": [
         {
           "id": "ineffa.reaction-blessing",
@@ -907,8 +895,7 @@
             }
           ]
         }
-      ],
-      "moonsignLevel": 1
+      ]
     },
     {
       "id": "ineffa.passive4",
@@ -959,10 +946,11 @@
       "hits": [
         {
           "id": "ineffa.c2.edict-burst",
-          "skill": "ineffa.burst",
           "name": "惩戒敕谕·爆发",
+          "skill": "ineffa.burst",
           "element": "electro",
           "category": "burst",
+          "family": "lunar-charged",
           "base": [
             {
               "stat": "attack",
@@ -971,9 +959,7 @@
           ],
           "when": [
             "ineffa.edictBurstReady"
-          ],
-          "support": "hit-unavailable",
-          "family": "lunar-charged"
+          ]
         }
       ]
     },
@@ -1041,10 +1027,11 @@
       "hits": [
         {
           "id": "ineffa.c6.thundercloud-followup",
-          "skill": "ineffa.skill",
           "name": "献予你的明晨·雷云追击",
+          "skill": "ineffa.skill",
           "element": "electro",
           "category": "skill",
+          "family": "lunar-charged",
           "base": [
             {
               "stat": "attack",
@@ -1053,40 +1040,11 @@
           ],
           "when": [
             "ineffa.thundercloudFollowup"
-          ],
-          "support": "hit-unavailable",
-          "family": "lunar-charged"
+          ]
         }
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "ineffa.lunarChargedEnergyTrigger": {
       "scope": "recipient",

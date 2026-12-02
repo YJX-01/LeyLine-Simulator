@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "eula",
@@ -397,8 +397,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.normal.param2",
@@ -408,8 +407,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.normal.param3",
@@ -422,8 +420,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.normal.param4",
@@ -433,8 +430,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.normal.param5",
@@ -447,8 +443,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.normal.param6",
@@ -459,8 +454,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.normal.param7",
@@ -471,8 +465,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.normal.param10",
@@ -483,8 +476,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.normal.param11",
@@ -495,8 +487,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.normal.param12",
@@ -507,8 +498,7 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -845,8 +835,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.skill.param2",
@@ -856,8 +845,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.skill.param3",
@@ -867,8 +855,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -947,6 +934,10 @@
       "flavorText": "沉沦是件很容易的事情。尽管如此，她仍想要冻结住这股潮流。",
       "category": "burst",
       "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param6"
+      },
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "技能伤害",
@@ -971,18 +962,6 @@
         {
           "label": "元素能量",
           "template": "{param6:I}"
-        }
-      ],
-      "inputs": [
-        {
-          "id": "lightfallEnergy",
-          "min": 0,
-          "max": 30,
-          "integer": true,
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          }
         }
       ],
       "parameters": [
@@ -1113,6 +1092,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "lightfallEnergy",
+          "min": 0,
+          "max": 30,
+          "integer": true,
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          }
+        }
+      ],
       "hits": [
         {
           "id": "eula.burst.param1",
@@ -1122,8 +1113,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "eula.burst.param2",
@@ -1139,14 +1129,9 @@
               "parameter": "param3",
               "count": "lightfallEnergy"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param6"
-      },
-      "cooldownParameter": "param5"
+      ]
     }
   ],
   "passives": [
@@ -1158,8 +1143,8 @@
       "hits": [
         {
           "id": "eula.a0.shattered-lightfall",
-          "skill": "eula.skill",
           "name": "残缺光降之剑",
+          "skill": "eula.skill",
           "element": "physical",
           "category": "burst",
           "base": [
@@ -1171,8 +1156,7 @@
           ],
           "when": [
             "eula.spentTwoGrimheart"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1368,33 +1352,6 @@
       "talentBonuses": []
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "eula.grimheartSpentWindow": {
       "scope": "owner",

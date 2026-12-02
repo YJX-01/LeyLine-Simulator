@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "amber",
@@ -347,8 +347,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "amber.normal.param2",
@@ -358,8 +357,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "amber.normal.param3",
@@ -369,8 +367,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "amber.normal.param4",
@@ -380,8 +377,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "amber.normal.param5",
@@ -391,8 +387,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "amber.normal.param6",
@@ -403,8 +398,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "amber.normal.param7",
@@ -416,8 +410,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "amber.normal.param8",
@@ -428,8 +421,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "amber.normal.param9",
@@ -440,8 +432,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "amber.normal.param10",
@@ -452,8 +443,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -464,6 +454,7 @@
       "flavorText": "兔兔伯爵有着悠久的家系。但从兔兔八百九十三世开始，安柏就停止计数了。",
       "category": "skill",
       "element": "pyro",
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "继承生命",
@@ -568,13 +559,6 @@
         {
           "id": "amber.skill.param2",
           "name": "爆炸伤害",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param2"
-            }
-          ],
-          "support": "hit-unavailable",
           "snapshot": {
             "sourceSkillId": "amber.skill",
             "attributes": [
@@ -584,10 +568,15 @@
               "pyroBonus",
               "damageBonus"
             ]
-          }
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ]
         }
       ],
-      "cooldownParameter": "param4",
       "buffs": [
         {
           "id": "amber.summon-initial-hp",
@@ -621,6 +610,10 @@
       "flavorText": "满心热诚的安柏真的很热。",
       "category": "burst",
       "element": "pyro",
+      "energyCapacity": {
+        "parameter": "param3"
+      },
+      "cooldownParameter": "param2",
       "details": [
         {
           "label": "箭雨单次伤害",
@@ -759,14 +752,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param3"
-      },
-      "cooldownParameter": "param2"
+      ]
     }
   ],
   "passives": [
@@ -851,30 +839,28 @@
         {
           "id": "amber.normal.c1-aimed",
           "name": "第二支未蓄满的瞄准箭",
+          "skill": "amber.normal",
           "element": "physical",
           "category": "charged",
-          "skill": "amber.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "conditional-branch"
+          ]
         },
         {
           "id": "amber.normal.c1-full",
           "name": "第二支满蓄力瞄准箭",
+          "skill": "amber.normal",
           "element": "pyro",
           "category": "charged",
-          "skill": "amber.normal",
           "base": [
             {
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "conditional-branch"
+          ]
         }
       ],
       "buffs": [
@@ -935,8 +921,8 @@
       "rank": 4,
       "name": "才不是普通的布偶",
       "description": "<color=#FFD780FF>爆弹玩偶</color>的冷却时间减少20%，并增加1次可使用次数。",
-      "talentBonuses": [],
       "extraSkillCharge": 1,
+      "talentBonuses": [],
       "buffs": [
         {
           "id": "amber.doll-cooldown",
@@ -1001,54 +987,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "箭雨总段数与命中范围仍依赖实际目标和完整命中记录。瞄准命中弱点、主动引爆兔兔伯爵及兔兔伯爵面板快照需对应实际事件。"
-        }
-      ]
-    },
-    "conditional-branch": {
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单次命中的倍率与明确条件已采用，自动触发与全部相关机制仍待逐项核验。",
-      "maxConstellation": 6,
-      "mechanisms": [
-        {
-          "id": "declared-hit",
-          "resolution": "implemented"
-        },
-        {
-          "id": "encounter-context",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "amber.weakPointWindow": {
       "scope": "owner",

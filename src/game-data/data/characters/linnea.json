@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "linnea",
@@ -297,8 +297,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "linnea.normal.param2",
@@ -308,8 +307,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "linnea.normal.param3",
@@ -319,8 +317,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "linnea.normal.param4",
@@ -331,8 +328,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "linnea.normal.param5",
@@ -345,7 +341,6 @@
               "parameter": "param5"
             }
           ],
-          "support": "hit-unavailable",
           "when": [
             {
               "call": "condition.not",
@@ -367,8 +362,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "linnea.normal.param7",
@@ -379,8 +373,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "linnea.normal.param8",
@@ -391,8 +384,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -403,6 +395,7 @@
       "flavorText": "「就交给你了，露米！」",
       "category": "skill",
       "element": "geo",
+      "cooldownParameter": "param5",
       "details": [
         {
           "label": "露米捶捶乱打伤害",
@@ -544,20 +537,18 @@
               "stat": "defense",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "linnea.skill.param2",
           "name": "露米加力重锤伤害",
+          "family": "lunar-crystallize",
           "base": [
             {
               "stat": "defense",
               "parameter": "param2"
             }
           ],
-          "family": "lunar-crystallize",
-          "support": "hit-unavailable",
           "when": [
             "linnea.nearMoondrift"
           ]
@@ -565,20 +556,18 @@
         {
           "id": "linnea.skill.param3",
           "name": "露米百万吨重锤伤害",
+          "family": "lunar-crystallize",
           "base": [
             {
               "stat": "defense",
               "parameter": "param3"
             }
           ],
-          "family": "lunar-crystallize",
-          "support": "hit-unavailable",
           "when": [
             "linnea.ultimateForm"
           ]
         }
-      ],
-      "cooldownParameter": "param5"
+      ]
     },
     {
       "id": "linnea.burst",
@@ -587,6 +576,11 @@
       "flavorText": "「对于专业的冒险家来说，比起前所未有的发现，在绝境中全身而退才是最高法则！」",
       "category": "burst",
       "element": "geo",
+      "energyCapacity": {
+        "parameter": "param7"
+      },
+      "cooldownParameter": "param6",
+      "noIndependentDamage": true,
       "details": [
         {
           "label": "首次治疗量",
@@ -609,7 +603,6 @@
           "template": "{param7:I}"
         }
       ],
-      "noIndependentDamage": true,
       "parameters": [
         {
           "id": "param1",
@@ -760,10 +753,6 @@
         }
       ],
       "hits": [],
-      "energyCapacity": {
-        "parameter": "param7"
-      },
-      "cooldownParameter": "param6",
       "heals": [
         {
           "id": "linnea.burst.heal.param2",
@@ -902,6 +891,7 @@
       "name": "月兆祝赐·栖地考察",
       "description": "队伍中的角色触发水元素结晶反应时，将转为触发月结晶反应，且基于莉奈娅的防御力，提升队伍中角色造成的月结晶反应的基础伤害：每100点防御力都将提升0.7%月结晶反应的基础伤害，至多通过这种方式提升14%伤害。\n\n此外，莉奈娅在队伍中时，队伍的<color=#FFD780FF>月兆</color>将会上升一级。",
       "unlockAscension": null,
+      "moonsignLevel": 1,
       "buffs": [
         {
           "id": "linnea.reaction-blessing",
@@ -925,8 +915,7 @@
             }
           ]
         }
-      ],
-      "moonsignLevel": 1
+      ]
     },
     {
       "id": "linnea.passive4",
@@ -937,9 +926,9 @@
         {
           "id": "linnea.normal.ultra-convenient-quick-arrow",
           "name": "超便利快捷矢",
+          "skill": "linnea.normal",
           "element": "geo",
           "category": "charged",
-          "skill": "linnea.normal",
           "origin": "talent",
           "base": [
             {
@@ -949,8 +938,7 @@
           ],
           "when": [
             "linnea.ultraConvenientQuickArrow"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "buffs": [
@@ -1367,33 +1355,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "linnea.nearMoondrift": {
       "scope": "query",

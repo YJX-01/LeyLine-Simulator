@@ -1,8 +1,12 @@
 {
+  "schemaVersion": "0.5.0",
+  "kind": "weapon-definition",
+  "namespace": "builtin",
   "id": "serpentspine",
   "name": "螭骨剑",
   "weaponType": "WEAPON_CLAYMORE",
   "rarity": 4,
+  "maxRefinement": 5,
   "baseAttack": 42.401,
   "baseStat": 0.06,
   "stat": "critRate",
@@ -221,38 +225,6 @@
     129.7,
     155.6
   ],
-  "schemaVersion": "0.4.0",
-  "kind": "weapon-definition",
-  "namespace": "builtin",
-  "support": {
-    "resolution": "unavailable",
-    "evidence": "adopted",
-    "reason": "给定当次破浪层数可计算造成和受到的伤害修正，驻场叠层和承伤失层的时序仍待验证。",
-    "mechanisms": [
-      {
-        "id": "explicit-output-scope",
-        "resolution": "implemented",
-        "ruleIds": [
-          {
-            "namespace": "builtin",
-            "id": "serpentspine.wave-damage"
-          },
-          {
-            "namespace": "builtin",
-            "id": "serpentspine.wave-incoming-damage"
-          }
-        ],
-        "reason": "已采用当次条件、合法精炼及输出适用范围。"
-      },
-      {
-        "id": "pending-output-scope",
-        "resolution": "unavailable",
-        "ruleIds": [],
-        "reason": "驻场叠层、退场保留和承伤失层的时序仍待验证。"
-      }
-    ]
-  },
-  "maxRefinement": 5,
   "facts": {
     "serpentspine.waveLayers": {
       "scope": "owner",

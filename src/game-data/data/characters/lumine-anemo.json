@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "lumine-anemo",
@@ -368,8 +368,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.normal.param2",
@@ -379,8 +378,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.normal.param3",
@@ -390,8 +388,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.normal.param4",
@@ -401,8 +398,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.normal.param5",
@@ -412,8 +408,7 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.normal.param6",
@@ -424,8 +419,7 @@
               "stat": "attack",
               "parameter": "param6"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.normal.param7",
@@ -436,8 +430,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.normal.param9",
@@ -448,8 +441,7 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.normal.param10",
@@ -460,8 +452,7 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.normal.param11",
@@ -472,8 +463,7 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -647,8 +637,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.skill.param2",
@@ -658,8 +647,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.skill.param3",
@@ -669,8 +657,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.skill.param4",
@@ -680,8 +667,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
       "heals": [
@@ -707,6 +693,10 @@
       "flavorText": "和派蒙一起研究过蝴蝶的振翅。",
       "category": "burst",
       "element": "anemo",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "龙卷风伤害",
@@ -845,26 +835,20 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "lumine-anemo.burst.param2",
           "name": "附加元素伤害",
+          "elementBy": "absorbedElement",
           "base": [
             {
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable",
-          "elementBy": "absorbedElement"
+          ]
         }
-      ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4"
+      ]
     }
   ],
   "passives": [
@@ -876,8 +860,8 @@
       "hits": [
         {
           "id": "lumine-anemo.a0.gale",
-          "skill": "lumine-anemo.normal",
           "name": "裂空之风·末段风刃",
+          "skill": "lumine-anemo.normal",
           "element": "anemo",
           "category": "normal",
           "base": [
@@ -888,8 +872,7 @@
           ],
           "when": [
             "lumine-anemo.lastNormalSlash"
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ]
     },
@@ -1115,33 +1098,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "lumine-anemo.lastNormalSlash": {
       "scope": "query",
@@ -1249,6 +1205,72 @@
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
     }
   },
+  "formulas": [
+    {
+      "id": "lumine-anemo.gust-surge-absorbed-pyro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "value",
+        "values": [
+          "none",
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro"
+        ],
+        "equals": "pyro"
+      }
+    },
+    {
+      "id": "lumine-anemo.gust-surge-absorbed-hydro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "value",
+        "values": [
+          "none",
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro"
+        ],
+        "equals": "hydro"
+      }
+    },
+    {
+      "id": "lumine-anemo.gust-surge-absorbed-cryo",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "value",
+        "values": [
+          "none",
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro"
+        ],
+        "equals": "cryo"
+      }
+    },
+    {
+      "id": "lumine-anemo.gust-surge-absorbed-electro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "value",
+        "values": [
+          "none",
+          "pyro",
+          "hydro",
+          "cryo",
+          "electro"
+        ],
+        "equals": "electro"
+      }
+    }
+  ],
   "buffs": [
     {
       "id": "lumine-anemo.traveler.enhanced-resonance.anemo",
@@ -1398,72 +1420,6 @@
           }
         }
       ]
-    }
-  ],
-  "formulas": [
-    {
-      "id": "lumine-anemo.gust-surge-absorbed-pyro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "value",
-        "values": [
-          "none",
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro"
-        ],
-        "equals": "pyro"
-      }
-    },
-    {
-      "id": "lumine-anemo.gust-surge-absorbed-hydro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "value",
-        "values": [
-          "none",
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro"
-        ],
-        "equals": "hydro"
-      }
-    },
-    {
-      "id": "lumine-anemo.gust-surge-absorbed-cryo",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "value",
-        "values": [
-          "none",
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro"
-        ],
-        "equals": "cryo"
-      }
-    },
-    {
-      "id": "lumine-anemo.gust-surge-absorbed-electro",
-      "template": {
-        "id": "enum-condition",
-        "revision": "1",
-        "input": "value",
-        "values": [
-          "none",
-          "pyro",
-          "hydro",
-          "cryo",
-          "electro"
-        ],
-        "equals": "electro"
-      }
     }
   ]
 }

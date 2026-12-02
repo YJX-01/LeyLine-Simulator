@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "kind": "character-definition",
   "namespace": "builtin",
   "id": "columbina",
@@ -322,8 +322,7 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "columbina.normal.param2",
@@ -333,8 +332,7 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "columbina.normal.param3",
@@ -344,8 +342,7 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "columbina.normal.param4",
@@ -356,8 +353,7 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "columbina.normal.param7",
@@ -368,8 +364,7 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "columbina.normal.param8",
@@ -380,8 +375,7 @@
               "stat": "attack",
               "parameter": "param8"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "columbina.normal.param9",
@@ -392,25 +386,23 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         },
         {
           "id": "columbina.normal.param6",
           "name": "月露涤荡伤害",
+          "element": "dendro",
+          "category": "charged",
           "selection": {
             "repetitions": 3
           },
-          "element": "dendro",
-          "category": "charged",
+          "family": "lunar-bloom",
           "base": [
             {
               "stat": "hp",
               "parameter": "param6"
             }
-          ],
-          "family": "lunar-bloom",
-          "support": "lunar-hit-unavailable"
+          ]
         }
       ]
     },
@@ -420,6 +412,7 @@
       "description": "唤起月海的潮汐，造成<color=#80C0FFFF>水元素范围伤害</color>，并唤出{LINK#N11250001}<color=#FFD780FF>引力涟漪</color>{/LINK}。\n<color=#FFD780FF>引力涟漪</color>将跟随场上角色，并持续对周围的敌人造成<color=#80C0FFFF>水元素范围伤害</color>。<color=#FFD780FF>引力涟漪</color>存在期间，队伍中附近的角色触发月曜反应或造成月曜反应伤害时，将会为哥伦比娅积攒特殊的<color=#FFD780FF>引力值</color>，积攒至上限时，将会依据为哥伦比娅积攒最多<color=#FFD780FF>引力值</color>的月曜反应的类型，对敌人造成不同类型的伤害。\n<color=#FFD780FF>月兆·满辉</color>：<color=#FFD780FF>引力涟漪</color>会造成范围更大的<color=#80C0FFFF>水元素范围伤害</color>。",
       "category": "skill",
       "element": "hydro",
+      "cooldownParameter": "param10",
       "details": [
         {
           "label": "技能伤害",
@@ -666,82 +659,6 @@
           ]
         }
       ],
-      "hits": [
-        {
-          "id": "columbina.skill.param1",
-          "name": "技能伤害",
-          "base": [
-            {
-              "stat": "hp",
-              "parameter": "param1"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "columbina.skill.param2",
-          "name": "引力涟漪·持续伤害",
-          "base": [
-            {
-              "stat": "hp",
-              "parameter": "param2"
-            }
-          ],
-          "support": "hit-unavailable"
-        },
-        {
-          "id": "columbina.skill.param3",
-          "name": "引力干涉·月感电",
-          "element": "electro",
-          "base": [
-            {
-              "stat": "hp",
-              "parameter": "param3"
-            }
-          ],
-          "family": "lunar-charged",
-          "support": "lunar-hit-unavailable",
-          "when": [
-            "columbina.lunar-chargedInterference"
-          ]
-        },
-        {
-          "id": "columbina.skill.param4",
-          "name": "引力干涉·月绽放（单次）",
-          "selection": {
-            "repetitions": 5
-          },
-          "element": "dendro",
-          "base": [
-            {
-              "stat": "hp",
-              "parameter": "param4"
-            }
-          ],
-          "family": "lunar-bloom",
-          "support": "lunar-hit-unavailable",
-          "when": [
-            "columbina.lunar-bloomInterference"
-          ]
-        },
-        {
-          "id": "columbina.skill.param5",
-          "name": "引力干涉·月结晶",
-          "element": "geo",
-          "base": [
-            {
-              "stat": "hp",
-              "parameter": "param5"
-            }
-          ],
-          "family": "lunar-crystallize",
-          "support": "lunar-hit-unavailable",
-          "when": [
-            "columbina.lunar-crystallizeInterference"
-          ]
-        }
-      ],
-      "cooldownParameter": "param10",
       "inputs": [
         {
           "id": "columbina.revival.friendship",
@@ -753,6 +670,76 @@
           "max": 10,
           "integer": true,
           "usage": "healing"
+        }
+      ],
+      "hits": [
+        {
+          "id": "columbina.skill.param1",
+          "name": "技能伤害",
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param1"
+            }
+          ]
+        },
+        {
+          "id": "columbina.skill.param2",
+          "name": "引力涟漪·持续伤害",
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param2"
+            }
+          ]
+        },
+        {
+          "id": "columbina.skill.param3",
+          "name": "引力干涉·月感电",
+          "element": "electro",
+          "family": "lunar-charged",
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param3"
+            }
+          ],
+          "when": [
+            "columbina.lunar-chargedInterference"
+          ]
+        },
+        {
+          "id": "columbina.skill.param4",
+          "name": "引力干涉·月绽放（单次）",
+          "element": "dendro",
+          "selection": {
+            "repetitions": 5
+          },
+          "family": "lunar-bloom",
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param4"
+            }
+          ],
+          "when": [
+            "columbina.lunar-bloomInterference"
+          ]
+        },
+        {
+          "id": "columbina.skill.param5",
+          "name": "引力干涉·月结晶",
+          "element": "geo",
+          "family": "lunar-crystallize",
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param5"
+            }
+          ],
+          "when": [
+            "columbina.lunar-crystallizeInterference"
+          ]
         }
       ],
       "heals": [
@@ -832,6 +819,10 @@
       "description": "以无秽的新月之名连接山与海，将身边的大地短暂变换为{LINK#N11250002}<color=#FFD780FF>月之领域</color>{/LINK}，并造成<color=#80C0FFFF>水元素范围伤害</color>。",
       "category": "burst",
       "element": "hydro",
+      "energyCapacity": {
+        "parameter": "param5"
+      },
+      "cooldownParameter": "param4",
       "details": [
         {
           "label": "技能伤害",
@@ -970,14 +961,9 @@
               "stat": "hp",
               "parameter": "param1"
             }
-          ],
-          "support": "hit-unavailable"
+          ]
         }
       ],
-      "energyCapacity": {
-        "parameter": "param5"
-      },
-      "cooldownParameter": "param4",
       "buffs": [
         {
           "id": "columbina.lunar-domain",
@@ -1041,6 +1027,7 @@
       "name": "月兆祝赐·借汝月光",
       "description": "队伍中的角色触发感电/绽放/水元素结晶反应时，将转为触发月感电/月绽放/月结晶反应，且基于哥伦比娅的生命值上限，提升队伍中角色造成的月曜反应的基础伤害：每1000点生命值上限都将提升0.2%月曜反应的基础伤害，至多通过这种方式提升7%伤害。\n\n此外，哥伦比娅在队伍中时，队伍的<color=#FFD780FF>月兆</color>将会上升一级。",
       "unlockAscension": null,
+      "moonsignLevel": 1,
       "buffs": [
         {
           "id": "columbina.reaction-blessing",
@@ -1066,8 +1053,7 @@
             }
           ]
         }
-      ],
-      "moonsignLevel": 1
+      ]
     },
     {
       "id": "columbina.passive4",
@@ -1619,54 +1605,6 @@
       ]
     }
   ],
-  "support": {
-    "hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "稳定命中身份及原参数关系已保留；伤害族、全部相关机制及新运行时独立检查尚未闭合。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        }
-      ]
-    },
-    "context-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "角色的队伍影响及未表达机制仍待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "explicit-output-scope",
-          "resolution": "unavailable"
-        },
-        {
-          "id": "remaining-talent-context",
-          "resolution": "unavailable",
-          "reason": "引力积累和分支、月诱逐层计时、一命引力干涉间隔及回能、雨海护盾、二命皎辉持续时间、四命回能与月之领域内的额外雷击和月笼攻击仍需事件记录。"
-        }
-      ]
-    },
-    "lunar-hit-unavailable": {
-      "maxConstellation": 0,
-      "resolution": "unavailable",
-      "evidence": "adopted",
-      "reason": "单段月伤倍率和乘区已接入，角色及装备的附加机制待逐项核验。",
-      "mechanisms": [
-        {
-          "id": "direct-lunar-formula",
-          "resolution": "implemented"
-        },
-        {
-          "id": "lunar-kit",
-          "resolution": "unavailable"
-        }
-      ]
-    }
-  },
-  "contextSupport": "context-unavailable",
   "facts": {
     "columbina.lunar-chargedInterference": {
       "scope": "query",

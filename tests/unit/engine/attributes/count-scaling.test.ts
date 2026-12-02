@@ -12,7 +12,7 @@ import { createEmptyProject } from '../../../../src/web/src/domain/workbench/wor
 // These are legal independent single-point calculation settings, not player builds or observed timelines.
 const enemy: Enemy = { level: 90, resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'], defenseReduction: 0, defenseIgnore: 0 };
 async function calculation(id: string, weapon: string): Promise<Build> {
-  return { schemaVersion: '0.4.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon),
+  return { schemaVersion: '0.5.0', kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter(id), weapon: await getWeapon(weapon),
     artifactMain: await getArtifactMain(), sets: [], artifacts: [], level: 90, ascension: 6, constellation: 0,
     talents: { normal: 1, skill: 9, burst: 9 }, weaponLevel: 70, weaponAscension: 4, refinement: 1 };
 }
@@ -30,7 +30,6 @@ describe('explicit skill counts multiply additional base scaling through the com
     expect(direct.scaling[1]).toMatchObject({ multiplier: counterCharge ? 2.72 : null, count: { input: 'counterCharge', value: counterCharge } });
     expect(direct.status).toBe('complete');
     expect(direct.value).toBeCloseTo(expectedBase * 1.24 * 0.5 * 0.9, 8);
-    expect(build.character.calculation.bundle.coverage.some(record => record.scope.kind === 'context' && record.resolution === 'unavailable')).toBe(true);
     const project = createEmptyProject();
     project.enemy = enemy;
     const actor = addActorFromBuild(project, build);
