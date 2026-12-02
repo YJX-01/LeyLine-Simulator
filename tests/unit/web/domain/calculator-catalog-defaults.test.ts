@@ -4,8 +4,8 @@ import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeap
 import { evaluateTimeline } from '@leyline/engine';
 import { authoredHit } from '@leyline/schema/hit-bindings';
 import { grantBuffs } from '@leyline/schema/buffs';
-import { characterHitRef, findBuildHit, isCalculatorDamageModifier, subjectFacts, talentInputIssues, valueMatchesType, type Build,
-  type CalculationBinding, type DamageRequest, type FactSubject, type WeaponDefinition } from '@leyline/schema';
+import { characterHitRef, createTalentRankReader, findBuildHit, isCalculatorDamageModifier, subjectFacts, talentInputIssues, valueMatchesType, type Build,
+  type CalculationBinding, type CharacterDefinition, type DamageRequest, type FactSubject, type HitRef, type Project, type WeaponDefinition } from '@leyline/schema';
 import { catalogInventory, readCalculationData } from '../../../../tools/lib/catalog-data.mjs';
 import { readCalculationLibrary } from '../../../helpers/read-calculation-library';
 import { calculatorBuffChecked, calculatorBuffChoices, calculatorEffectControls, calculatorLayerSeconds, enableCalculatorBuff, resolveBuffSelection } from '../../../../src/web/src/domain/calculator/buffs';
@@ -415,27 +415,57 @@ it('applies default-on and default-off buff policies consistently in resolveBuff
   }
 });
 
-it('evaluates representative and special-mechanism hits across all 154 characters without nulls, critical errors, or non-damage modifiers', async () => {
-  const inventory = catalogInventory();
-  expect(inventory.characters).toHaveLength(154);
-
+async function createTestSetup() {
   const [artifactMain, sources] = await Promise.all([getArtifactMain(), getBuildSources()]);
   const noviceByType = new Map<WeaponDefinition['weaponType'], WeaponDefinition>();
   for (const weaponId of ['dullblade', 'wastergreatsword', 'huntersbow', 'apprenticesnotes', 'beginnersprotector']) {
     const weapon = await getWeapon(weaponId);
     noviceByType.set(weapon.weaponType, weapon);
   }
-  const enemy = defaultEnemy();
+  const makeBuild = (character: CharacterDefinition, constellation: 0 | 6): Build => ({
+    ...sources, schemaVersion: character.schemaVersion, dataVersion: character.dataVersion,
+    kind: 'calculation-build', character, weapon: noviceByType.get(character.identity.weaponType)!, artifactMain,
+    level: 90, ascension: 6, weaponLevel: 70, weaponAscension: 4,
+    constellation, refinement: 1, talents: { normal: 10, skill: 10, burst: 10 },
+    artifacts: [], sets: [],
+  });
+  return { enemy: defaultEnemy(), makeBuild };
+}
+
+function evaluatePreparedHit(project: Project, actorId: string, hitRef: HitRef) {
+  const recordId = 'calc-hit-0';
+  project.timeline = [{
+    id: recordId, actor: actorId, timeMs: 0, order: 0, kind: 'damage',
+    definition: `${actorId}-real-damage`,
+    damage: { hit: hitRef, crit: 'critical', reaction: 'none' },
+  }];
+  const prepared = prepareCalculatorEvaluationProject(project, actorId, recordId);
+  const outcomes = (['critical', 'expected'] as const).map(critMode => {
+    const evaluated = evaluateTimeline(calculatorCritProject(prepared, recordId, critMode));
+    const point = evaluated.points.find(p => p.id === recordId);
+    return { critMode, evaluated, point };
+  });
+  return { recordId, prepared, outcomes };
+}
+
+it('evaluates all 2383 hits across all 154 characters with positive damage and team premise detection', async () => {
+  const inventory = catalogInventory();
+  expect(inventory.characters).toHaveLength(154);
+
+  const { enemy, makeBuild } = await createTestSetup();
+  const [ineffaCharacter, bennettCharacter] = await Promise.all([getCharacter('ineffa'), getCharacter('bennett')]);
+  const ineffaBuild = makeBuild(ineffaCharacter, 0);
+  const bennettBuild = makeBuild(bennettCharacter, 0);
   const forbiddenCodes = new Set(['unknown', 'stale-revision', 'invalid-input']);
   const c0RepresentativeIds = new Set([
     'amber', 'kaeya', 'lisa', 'barbara', 'noelle', 'xiangling', 'xingqiu', 'bennett', 'beidou',
     'aether-anemo', 'lumine-anemo', 'nicole', 'vesna',
   ]);
   const failures: string[] = [];
+  const evaluatedHitIds = new Set<string>();
 
   for (const characterId of inventory.characters) {
     const character = await getCharacter(characterId);
-    const weapon = noviceByType.get(character.identity.weaponType)!;
     const isSpecialHit = (build: Build, choice: ReturnType<typeof calculatorHitChoices>[number]) => {
       const found = findBuildHit(build, choice.ref);
       const hit = found?.hit;
@@ -454,56 +484,60 @@ it('evaluates representative and special-mechanism hits across all 154 character
       return { special, differsByConstellation };
     };
 
-    const c0AvailableIds = new Set<string>();
-    for (const constellation of [0, 6] as const) {
-      const build: Build = {
-        ...sources, schemaVersion: character.schemaVersion, dataVersion: character.dataVersion,
-        kind: 'calculation-build', character, weapon, artifactMain,
-        level: 90, ascension: 6, weaponLevel: 70, weaponAscension: 4,
-        constellation, refinement: 1, talents: { normal: 10, skill: 10, burst: 10 },
-        artifacts: [], sets: [],
-      };
+    const checkEvaluation = (
+      label: string,
+      recordId: string,
+      outcomes: ReturnType<typeof evaluatePreparedHit>['outcomes'],
+      expectZero: boolean,
+    ) => {
+      for (const { critMode, evaluated, point } of outcomes) {
+        const badDiagnostics = evaluated.diagnostics.filter(d =>
+          forbiddenCodes.has(d.code)
+          && (!d.path.startsWith('timeline.') || d.path === 'timeline.' + recordId || d.path.startsWith('timeline.' + recordId + '.')),
+        );
+        if (badDiagnostics.length) failures.push(`${label}[${critMode}]: diagnostics=${JSON.stringify(badDiagnostics)}`);
+        if (point?.value == null || !Number.isFinite(point.value)) {
+          failures.push(`${label}[${critMode}]: value=${String(point?.value)} issues=${JSON.stringify(point?.real?.issues ?? [])}`);
+        } else if (expectZero ? point.value !== 0 : !(point.value > 0)) {
+          failures.push(`${label}[${critMode}]: expected ${expectZero ? '0' : '> 0'}, got ${point.value}`);
+        }
+        const badIssues = (point?.real?.issues ?? []).filter(issue => issue.code === 'unknown' || issue.code === 'invalid-input');
+        if (badIssues.length) failures.push(`${label}[${critMode}]: issues=${JSON.stringify(badIssues)}`);
+      }
+    };
+
+    const c6AvailableIds = new Set<string>();
+    for (const constellation of [6, 0] as const) {
+      const build = makeBuild(character, constellation);
       const availableHits = calculatorHitChoices(character, build).filter(choice => choice.available);
       if (!availableHits.length) {
         failures.push(`${characterId}@C${constellation}: no available selectable hits`);
         continue;
       }
-      if (constellation === 0) {
-        for (const choice of availableHits) c0AvailableIds.add(choice.hitId);
+      if (constellation === 6) {
+        for (const choice of availableHits) c6AvailableIds.add(choice.hitId);
       }
       const classified = availableHits.map(choice => ({ choice, ...isSpecialHit(build, choice) }));
       const selectedHits = constellation === 6
-        ? (() => {
-            const picked = classified
-              .filter(row => row.special || !c0AvailableIds.has(row.choice.hitId))
-              .map(row => row.choice);
-            const nonSpecial = classified.find(row => !row.special && c0AvailableIds.has(row.choice.hitId))?.choice
-              ?? classified.find(row => !row.special)?.choice;
-            if (nonSpecial && !picked.includes(nonSpecial)) picked.push(nonSpecial);
-            return picked;
-          })()
+        ? availableHits
         : (() => {
-            const specialDiffs = classified.filter(row => row.special && row.differsByConstellation).map(row => row.choice);
-            const hasAnySpecial = classified.some(row => row.special);
-            if (!hasAnySpecial || c0RepresentativeIds.has(characterId)) {
+            const picked = classified
+              .filter(row => !c6AvailableIds.has(row.choice.hitId) || (row.special && row.differsByConstellation))
+              .map(row => row.choice);
+            if (!classified.some(row => row.special) || c0RepresentativeIds.has(characterId)) {
               const rep = classified.find(row => !row.special)?.choice ?? availableHits[0];
-              if (!specialDiffs.includes(rep)) specialDiffs.push(rep);
+              if (!picked.includes(rep)) picked.push(rep);
             }
-            return specialDiffs;
+            return picked;
           })();
       if (!selectedHits.length) continue;
 
       const baseProject = createEmptyProject();
       baseProject.enemy = enemy;
       const actorId = addActorFromBuild(baseProject, build);
-      const recordId = 'calc-hit-0';
       for (const hitChoice of selectedHits) {
-        baseProject.timeline = [{
-          id: recordId, actor: actorId, timeMs: 0, order: 0, kind: 'damage',
-          definition: `${actorId}-real-damage`,
-          damage: { hit: hitChoice.ref, crit: 'critical', reaction: 'none' },
-        }];
-        const prepared = prepareCalculatorEvaluationProject(baseProject, actorId, recordId);
+        evaluatedHitIds.add(hitChoice.hitId);
+        const { recordId, prepared, outcomes } = evaluatePreparedHit(baseProject, actorId, hitChoice.ref);
         const choices = calculatorBuffChoices(prepared, actorId, prepared.timeline.find(r => r.id === recordId)!.damage!, 0, recordId);
         for (const buff of choices) {
           for (const mod of buff.modifiers) {
@@ -512,27 +546,122 @@ it('evaluates representative and special-mechanism hits across all 154 character
             }
           }
         }
-        for (const critMode of ['critical', 'expected'] as const) {
-          const variant = calculatorCritProject(prepared, recordId, critMode);
-          const evaluated = evaluateTimeline(variant);
-          const badDiagnostics = evaluated.diagnostics.filter(d =>
-            forbiddenCodes.has(d.code)
-            && (!d.path.startsWith('timeline.') || d.path === 'timeline.' + recordId || d.path.startsWith('timeline.' + recordId + '.')),
-          );
-          if (badDiagnostics.length) {
-            failures.push(`${characterId}@C${constellation}/${hitChoice.hitId}[${critMode}]: diagnostics=${JSON.stringify(badDiagnostics)}`);
+        checkEvaluation(`${characterId}@C${constellation}/${hitChoice.hitId}`, recordId, outcomes, Boolean(hitChoice.teamRequirement));
+
+        if (hitChoice.teamRequirement) {
+          const teamProject = createEmptyProject();
+          teamProject.enemy = enemy;
+          const teamActorId = addActorFromBuild(teamProject, build);
+          addActorFromBuild(teamProject, hitChoice.teamRequirement.includes('月兆') ? ineffaBuild : bennettBuild);
+          const teamChoice = calculatorHitChoices(
+            character,
+            build,
+            createTalentRankReader(teamProject.candidate.actors),
+            character.metadata.calculator,
+            teamProject.candidate.actors,
+            teamActorId,
+          ).find(choice => choice.hitId === hitChoice.hitId);
+          if (teamChoice?.teamRequirement) {
+            failures.push(`${characterId}@C${constellation}/${hitChoice.hitId}: unexpected teamRequirement after adding teammate: ${teamChoice.teamRequirement}`);
           }
-          const point = evaluated.points.find(p => p.id === recordId);
-          if (point?.value == null || !Number.isFinite(point.value)) {
-            failures.push(`${characterId}@C${constellation}/${hitChoice.hitId}[${critMode}]: value=${String(point?.value)} issues=${JSON.stringify(point?.real?.issues ?? [])}`);
-          }
-          const badIssues = (point?.real?.issues ?? []).filter(issue => issue.code === 'unknown' || issue.code === 'invalid-input');
-          if (badIssues.length) {
-            failures.push(`${characterId}@C${constellation}/${hitChoice.hitId}[${critMode}]: issues=${JSON.stringify(badIssues)}`);
-          }
+          const teamResult = evaluatePreparedHit(teamProject, teamActorId, hitChoice.ref);
+          checkEvaluation(`${characterId}@C${constellation}/${hitChoice.hitId}+team`, teamResult.recordId, teamResult.outcomes, false);
         }
       }
     }
   }
   expect(failures).toEqual([]);
+  expect(evaluatedHitIds.size).toBe(2383);
 }, 180000);
+
+it('handles team premises, castWindow actions, preset min fallbacks, base count defaults, and C6 rank replacements cleanly', async () => {
+  const { enemy, makeBuild } = await createTestSetup();
+  const [ineffaCharacter, bennettCharacter] = await Promise.all([getCharacter('ineffa'), getCharacter('bennett')]);
+  const ineffaBuild = makeBuild(ineffaCharacter, 0);
+  const bennettBuild = makeBuild(bennettCharacter, 0);
+
+  for (const spec of [
+    { id: 'flins', constellation: 0 as const, hitIds: ['flins.burst.param2-extra', 'flins.burst.symphony-extra'], snippet: '月兆·满辉', teammate: ineffaBuild },
+    { id: 'chasca', constellation: 0 as const, hitIds: ['chasca.a1.covering-fire-converted'], snippet: '火/水/雷/冰', teammate: bennettBuild },
+    { id: 'varka', constellation: 6 as const, hitIds: ['varka.c2.four-winds'], snippet: '火/水/雷/冰', teammate: bennettBuild },
+  ]) {
+    const character = await getCharacter(spec.id);
+    const build = makeBuild(character, spec.constellation);
+    const soloChoices = calculatorHitChoices(character, build);
+    for (const hitId of spec.hitIds) {
+      const soloChoice = soloChoices.find(choice => choice.hitId === hitId);
+      expect(soloChoice?.teamRequirement).toContain(spec.snippet);
+      const soloProject = createEmptyProject();
+      soloProject.enemy = enemy;
+      const actorId = addActorFromBuild(soloProject, build);
+      const solo = evaluatePreparedHit(soloProject, actorId, soloChoice!.ref);
+      for (const { point } of solo.outcomes) expect(point?.value).toBe(0);
+
+      const teamProject = createEmptyProject();
+      teamProject.enemy = enemy;
+      const teamOwnerId = addActorFromBuild(teamProject, build);
+      addActorFromBuild(teamProject, spec.teammate);
+      const teamChoice = calculatorHitChoices(
+        character,
+        build,
+        createTalentRankReader(teamProject.candidate.actors),
+        character.metadata.calculator,
+        teamProject.candidate.actors,
+        teamOwnerId,
+      ).find(choice => choice.hitId === hitId);
+      expect(teamChoice?.teamRequirement).toBeUndefined();
+      const team = evaluatePreparedHit(teamProject, teamOwnerId, soloChoice!.ref);
+      for (const { point } of team.outcomes) expect(point?.value).toBeGreaterThan(0);
+    }
+  }
+
+  for (const spec of [
+    { id: 'yoimiya', hitIds: ['yoimiya.normal.param1.pyro'], constellation: 0 as const, expectWindow: true },
+    { id: 'sangonomiyakokomi', hitIds: ['sangonomiyakokomi.normal.c1-fish'], constellation: 6 as const, expectWindow: true },
+    { id: 'manekin-anemo', hitIds: ['manekin-anemo.burst.param2'], constellation: 0 as const, expectWindow: true },
+    { id: 'lauma', hitIds: ['lauma.skill.param2', 'lauma.skill.param3'], constellation: 0 as const, expectWindow: false },
+    { id: 'mualani', hitIds: ['mualani.skill.shark-missile'], constellation: 0 as const, expectWindow: false },
+    { id: 'mitya', hitIds: ['mitya.skill.param5'], constellation: 0 as const, expectWindow: false },
+    { id: 'skirk', hitIds: ['skirk.burst.c6-slash'], constellation: 6 as const, expectWindow: false },
+  ]) {
+    const character = await getCharacter(spec.id);
+    const build = makeBuild(character, spec.constellation);
+    for (const hitId of spec.hitIds) {
+      const choice = calculatorHitChoices(character, build).find(row => row.hitId === hitId);
+      expect(choice?.available).toBe(true);
+      const project = createEmptyProject();
+      project.enemy = enemy;
+      const actorId = addActorFromBuild(project, build);
+      const { prepared, outcomes } = evaluatePreparedHit(project, actorId, choice!.ref);
+      if (spec.expectWindow) expect(prepared.timeline.some(entry => entry.id.startsWith('calc-window-'))).toBe(true);
+      for (const { point } of outcomes) expect(point?.value).toBeGreaterThan(0);
+    }
+  }
+
+  const nefer = await getCharacter('nefer');
+  const neferC0Build = makeBuild(nefer, 0);
+  const neferC0Choice = calculatorHitChoices(nefer, neferC0Build).find(row => row.hitId === 'nefer.skill.param7');
+  expect(neferC0Choice).toMatchObject({ available: true, common: true });
+  const neferProject = createEmptyProject();
+  neferProject.enemy = enemy;
+  const neferId = addActorFromBuild(neferProject, neferC0Build);
+  const neferEval = evaluatePreparedHit(neferProject, neferId, neferC0Choice!.ref);
+  for (const { point } of neferEval.outcomes) expect(point?.value).toBeGreaterThan(0);
+
+  const neferC6Choice = calculatorHitChoices(nefer, makeBuild(nefer, 6)).find(row => row.hitId === 'nefer.skill.param7');
+  expect(neferC6Choice).toMatchObject({ available: false, common: false, requirement: '已由高阶效果替代' });
+
+  const ayato = await getCharacter('kamisatoayato');
+  const ayatoBuild = makeBuild(ayato, 6);
+  const ayatoChoice = calculatorHitChoices(ayato, ayatoBuild).find(row => row.hitId === 'kamisatoayato.skill.param1');
+  expect(ayatoChoice?.available).toBe(true);
+  const ayatoProject = createEmptyProject();
+  ayatoProject.enemy = enemy;
+  const ayatoId = addActorFromBuild(ayatoProject, ayatoBuild);
+  const ayatoEval = evaluatePreparedHit(ayatoProject, ayatoId, ayatoChoice!.ref);
+  expect(ayatoEval.prepared.timeline.some(entry => entry.id.startsWith('calc-window-'))).toBe(false);
+  for (const { evaluated, point } of ayatoEval.outcomes) {
+    expect(evaluated.diagnostics.filter(d => d.code === 'unknown' || d.code === 'invalid-input')).toEqual([]);
+    expect(point?.value).toBeGreaterThan(0);
+  }
+}, 60000);

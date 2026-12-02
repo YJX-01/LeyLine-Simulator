@@ -2,9 +2,10 @@ import { createCombatStateReader, effectRecipientMatches, grantedBuildEffects, h
 import { authoredHit, effectiveHitElement } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
 import type { findBuildHit } from '@leyline/schema';
-import { putHitFact, subjectFacts, definitionKey, partyInfusionFact, partyInfusionOptions, type FactSubject, type CalculationBinding, type CalculationBundle, type CombatConditions, type CombatStateField, type DamageRequest, type PartyInfusionElement, type Project, type RequiredInput, type Value, type ValueType } from '@leyline/schema';
+import { putHitFact, subjectFacts, definitionKey, partyInfusionFact, partyInfusionOptions, talentInputMaximum, type FactSubject, type CalculationBinding, type CalculationBundle, type CombatConditions, type CombatStateField, type DamageRequest, type PartyInfusionElement, type Project, type RequiredInput, type Value, type ValueType } from '@leyline/schema';
+import { realElementLabel } from '../shared/workbench-labels';
 import { nextRecordId } from '../workbench/workbench-project';
-import type { CalculationFact, Talent } from '@leyline/schema';
+import type { Build, CalculationFact, Talent } from '@leyline/schema';
 
 export const derivedTeamFactKeys = new Set(['fullMoonsign', 'firstMoonsign', 'threeTeamElements']);
 const defaultRadianceOptions = ['none', 'stellar-conduct', 'stellar-swirl'] as const;
@@ -14,8 +15,9 @@ export function presetCalculatorHitInputs(damage: DamageRequest, inputs: NonNull
   for (const input of inputs) {
     if (input.usage === 'healing' || subjectFacts(damage.facts, event)?.[input.id]?.value != null) continue;
     const prior = recorded?.[input.id]?.value;
-    const value = prior?.kind === 'quantity' && prior.unit === input.type.unit ? prior.value : input.min;
-    putHitFact(damage.facts ??= [], event, input.id, { ...input.type, value });
+    const hasPrior = prior?.kind === 'quantity' && prior.unit === input.type.unit;
+    const value = hasPrior ? prior.value : input.min;
+    putHitFact(damage.facts ??= [], event, input.id, { ...input.type, value }, hasPrior ? 'explicit' : 'preset');
   }
 }
 
@@ -165,7 +167,7 @@ export interface HitPremiseOptions {
   hitInputs?: readonly NonNullable<Talent['inputs']>[number][];
 }
 
-function staticRankSatisfied(binding: CalculationBinding | undefined, bundle: CalculationBundle, options: HitPremiseOptions): boolean | undefined {
+export function staticRankSatisfied(binding: CalculationBinding | undefined, bundle: CalculationBundle, options: HitPremiseOptions): boolean | undefined {
   if (binding?.kind !== 'formula') return undefined;
   const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
   if (!template) return undefined;
@@ -516,4 +518,138 @@ export function calculatorMainPageFactKeys(selected: ReturnType<typeof findBuild
   if (infusion) keys.add(infusion.key);
   for (const field of calculatorMainPageEventFields(selected, 'owner', constellation)) keys.add(field.key);
   return keys;
+}
+
+export type TeamPremiseActor = {
+  id: string;
+  element?: Project['candidate']['actors'][number]['element'];
+  build?: Build;
+};
+
+const TEAM_ELEMENT_ORDER = ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'] as const;
+
+/** Require at least 1 stack when every term of an authored damage base multiplies by a count fact. */
+export function hitBaseRequiredCountFacts(selected: ReturnType<typeof findBuildHit>, actorId: string, constellation = 0): CalculatorFactSetting[] {
+  if (!selected || !('kind' in selected.entity) || selected.entity.kind !== 'character-definition') return [];
+  const base = authoredHit(selected.entity.metadata, selected.talent?.id, selected.hit.id)?.base;
+  if (!Array.isArray(base) || !base.length || base.some(term => typeof term.count !== 'string')) return [];
+  const settings: CalculatorFactSetting[] = [];
+  const seen = new Set<string>();
+  for (const term of base) {
+    if (typeof term.count !== 'string' || seen.has(term.count)) continue;
+    seen.add(term.count);
+    const input = selected.talent?.inputs?.find(entry => entry.id === term.count && entry.usage !== 'healing');
+    if (input) {
+      const value = Math.min(talentInputMaximum(input, constellation), Math.max(1, input.min));
+      if (value > 0) settings.push({ key: input.id, value: { ...input.type, value }, subject: { kind: 'event' } });
+      continue;
+    }
+    const factSpec = selected.entity.metadata.facts?.[term.count];
+    if (factSpec?.type.kind === 'quantity' && factSpec.type.unit === 'count') {
+      settings.push({ key: term.count, value: { kind: 'quantity', unit: 'count', value: 1 }, subject: { kind: 'actor', id: actorId } });
+    }
+  }
+  return settings;
+}
+
+function countActorsMatching(
+  binding: Extract<CalculationBinding, { kind: 'team-count' }>,
+  actors: readonly TeamPremiseActor[],
+  ownerId?: string,
+): number {
+  const owner = ownerId ? actors.find(actor => actor.id === ownerId) : undefined;
+  const ownerElement = owner?.build?.character.identity.element ?? owner?.element;
+  let count = 0;
+  const distinct = new Set<string>();
+  for (const actor of actors) {
+    if (binding.excludeOwner && actor.id === ownerId) continue;
+    const element = actor.build?.character.identity.element ?? actor.element;
+    const matches = binding.elements === 'owner'
+      ? Boolean(ownerElement && element === ownerElement)
+      : Boolean(element && (binding.elements as readonly string[]).includes(element));
+    if (matches === (binding.match === 'include')) {
+      distinct.add(element ?? actor.id);
+      count = binding.distinctElements ? distinct.size : count + 1;
+    }
+    if (binding.cap !== undefined && count >= binding.cap) return binding.cap;
+  }
+  return count;
+}
+
+function formatTeamCountRequirement(
+  binding: Extract<CalculationBinding, { kind: 'team-count' }>,
+  relation: 'gt' | 'gte' | 'lt' | 'lte' | 'eq',
+  threshold: number,
+  actors: readonly TeamPremiseActor[],
+  ownerId?: string,
+): string {
+  const needed = relation === 'gt' ? Math.floor(threshold) + 1 : relation === 'gte' ? Math.ceil(threshold) : undefined;
+  const owner = ownerId ? actors.find(actor => actor.id === ownerId) : undefined;
+  const ownerElement = owner?.build?.character.identity.element ?? owner?.element;
+  const targetElements = binding.elements === 'owner'
+    ? (ownerElement && ownerElement !== 'physical' ? [ownerElement] : [])
+    : [...binding.elements].sort((a, b) => TEAM_ELEMENT_ORDER.indexOf(a as typeof TEAM_ELEMENT_ORDER[number]) - TEAM_ELEMENT_ORDER.indexOf(b as typeof TEAM_ELEMENT_ORDER[number]));
+  if (binding.match === 'include' && targetElements.length && (relation === 'gt' || relation === 'gte')) {
+    const labels = targetElements.map(realElementLabel).join('/');
+    const roleLabel = binding.excludeOwner ? '队友' : '角色';
+    const countPrefix = needed && needed > 1 ? `${needed}名` : '';
+    return `需要队内含${countPrefix}${labels}元素${roleLabel}`;
+  }
+  return '需要满足特定配队条件';
+}
+
+function unmetTeamBindingReason(
+  binding: CalculationBinding | undefined,
+  bundle: CalculationBundle,
+  actors: readonly TeamPremiseActor[],
+  ownerId?: string,
+): string | undefined {
+  if (!binding) return undefined;
+  if (binding.kind === 'fact' && binding.scope === 'team') {
+    const moonsignBearers = actors.filter(actor =>
+      actor.build?.character.passives.some(passive => passive.moonsignLevel === 1 && actor.build!.ascension >= (passive.unlockAscension ?? 0)),
+    ).length;
+    if (binding.key === 'fullMoonsign' && moonsignBearers < 2) return '需要月兆·满辉（队内至少2名月兆角色）';
+    if (binding.key === 'firstMoonsign' && moonsignBearers < 1) return '需要月兆·初辉（队内至少1名月兆角色）';
+    return undefined;
+  }
+  if (binding.kind !== 'formula') return undefined;
+  const formula = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  if (!formula) return undefined;
+  if (formula.id === 'condition-group') {
+    if (formula.negate) return undefined;
+    const reasons = Object.keys(binding.inputs)
+      .sort()
+      .map(key => unmetTeamBindingReason(binding.inputs[key], bundle, actors, ownerId));
+    if (formula.operator === 'all' || formula.terms === 1) {
+      const unmet = reasons.filter((reason): reason is string => Boolean(reason));
+      return unmet.length ? [...new Set(unmet)].join('；') : undefined;
+    }
+    return reasons.length && reasons.every(Boolean) ? reasons[0] : undefined;
+  }
+  if ((formula.id === 'quantity-condition' || formula.id === 'threshold-condition') && formula.threshold !== undefined) {
+    const input = binding.inputs[formula.input];
+    if (input?.kind !== 'team-count') return undefined;
+    const count = countActorsMatching(input, actors, ownerId);
+    const satisfied = formula.relation === 'gt' ? count > formula.threshold
+      : formula.relation === 'gte' ? count >= formula.threshold
+      : formula.relation === 'lt' ? count < formula.threshold
+      : formula.relation === 'lte' ? count <= formula.threshold
+      : count === formula.threshold;
+    if (!satisfied) return formatTeamCountRequirement(input, formula.relation, formula.threshold, actors, ownerId);
+  }
+  return undefined;
+}
+
+/** Describe unmet team composition premises (e.g. fullMoonsign or teammate element counts) for a hit. */
+export function hitUnmetTeamPremise(
+  selected: ReturnType<typeof findBuildHit>,
+  actors: readonly TeamPremiseActor[],
+  ownerId?: string,
+): string | undefined {
+  if (!selected) return undefined;
+  const branches = Object.values(selected.hit.damage);
+  if (!branches.length) return undefined;
+  const reasons = branches.map(branch => unmetTeamBindingReason(branch.predicate, selected.entity.calculation.bundle, actors, ownerId));
+  return reasons.every(Boolean) ? reasons[0] : undefined;
 }

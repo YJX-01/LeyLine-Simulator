@@ -1,8 +1,9 @@
-import { createTalentRankReader, equipmentHits, type Build, characterHitRef, type HitRef, type CharacterDefinition, type CharacterMetadata, type CalculatorDamageGroup } from '@leyline/schema';
+import { createTalentRankReader, equipmentHits, findBuildHit, type Build, characterHitRef, type HitRef, type CharacterDefinition, type CharacterMetadata, type CalculatorDamageGroup } from '@leyline/schema';
 import { authoredHitEntries } from '@leyline/schema/hit-bindings';
 import { damageFamilyLabel, realElementLabel } from '../shared/workbench-labels';
 import { hitScalingReader } from './hit-scaling';
 import { stripRichText } from '../shared/rich-text';
+import { hitUnmetTeamPremise, staticRankSatisfied, type TeamPremiseActor } from './conditions';
 
 export interface CalculatorHitChoice {
   skillId: string;
@@ -10,6 +11,7 @@ export interface CalculatorHitChoice {
   ref: HitRef;
   available: boolean;
   requirement?: string;
+  teamRequirement?: string;
   group: CalculatorDamageGroup;
   source: string;
   code: string;
@@ -30,7 +32,9 @@ const codePrefix = { normal: 'a', charged: 'z', plunge: 'x', skill: 'e', burst: 
 const ordinals = '一二三四五六七八九';
 export function calculatorHitChoices(character: CharacterDefinition, build?: Build,
   rank = createTalentRankReader([{ build }]),
-  display: CharacterMetadata['calculator'] = character.metadata.calculator): CalculatorHitChoice[] {
+  display: CharacterMetadata['calculator'] = character.metadata.calculator,
+  actors?: readonly TeamPremiseActor[],
+  ownerId?: string): CalculatorHitChoice[] {
   const choices: CalculatorHitChoice[] = [];
   const pinned = display?.pinnedHits ?? [];
   const scaling = hitScalingReader(character, character, build, rank);
@@ -54,21 +58,35 @@ export function calculatorHitChoices(character: CharacterDefinition, build?: Bui
         : hit.selection?.kind ? prefix : prefix + (ordinal ? ordinals.indexOf(ordinal) + 1 : stage));
       const alias = card?.alias ?? (name === '技能伤害' ? talent.name : undefined);
       const unlock = grants.get(hit.id);
-      const requirement = build && unlock && build[unlock.state] < unlock.rank
+      const ref = characterHitRef(character, hit.id);
+      const selected = build ? findBuildHit(build, ref) : undefined;
+      const branches = selected ? Object.values(selected.hit.damage) : [];
+      const rankReplaced = Boolean(build && selected && branches.length > 0 && branches.every(branch =>
+        staticRankSatisfied(branch.predicate, selected.entity.calculation.bundle, {
+          constellation: build.constellation,
+          ascension: build.ascension,
+        }) === false));
+      const rankRequirement = build && unlock && build[unlock.state] < unlock.rank
         ? (unlock.state === 'constellation' ? '需要命座 ' : '需要突破 ') + unlock.rank : undefined;
+      const requirement = rankRequirement ?? (rankReplaced ? '已由高阶效果替代' : undefined);
       const count = hit.selection?.repetitions;
       const independent = !talent.noIndependentDamage || hit.origin === 'triggered';
+      const resolvedOwnerId = ownerId ?? 'owner';
+      const teamActors = actors ?? (build ? [{ id: resolvedOwnerId, element: build.character.identity.element, build }] : undefined);
+      const teamRequirement = !requirement && families.length > 0 && independent && selected && teamActors?.length
+        ? hitUnmetTeamPremise(selected, teamActors, resolvedOwnerId)
+        : undefined;
       const notes = [
         card?.note,
         talent.hits.some(other => other.name === name && other.element !== hit.element) ? realElementLabel(hit.element) + '形态' : undefined,
         family && family !== 'ordinary' && !name.includes(damageFamilyLabel(family)) ? damageFamilyLabel(family) : undefined,
         count ? '单击，共' + count + '击' : undefined,
-        requirement ?? (families.length && independent ? undefined : '尚未支持'),
+        requirement ?? (!families.length || !independent ? '尚未支持' : teamRequirement),
       ];
       choices.push({ skillId: talent.id, hitId: hit.id, group: hit.category, source, code, alias, skillName: talent.name,
-        element: hit.element, icon, ref: characterHitRef(character, hit.id), available: !requirement && families.length > 0 && independent,
-        requirement, name, note: notes.filter(Boolean).join('，'), scaling: scaling(hit.base), common: pinned.includes(hit.id) && !requirement,
-        order: choices.length });
+        element: hit.element, icon, ref, available: !requirement && families.length > 0 && independent,
+        requirement, ...(teamRequirement ? { teamRequirement } : {}), name, note: notes.filter(Boolean).join('，'), scaling: scaling(hit.base),
+        common: pinned.includes(hit.id) && !requirement, order: choices.length });
     }
   }
   const equipmentCounts = { weapon: 0, set: 0 };

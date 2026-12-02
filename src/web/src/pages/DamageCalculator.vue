@@ -185,6 +185,8 @@ const hitChoices = computed(() => queryCharacter.value && document.value ? calcu
   hitOwner.value?.build,
   createTalentRankReader(document.value.project.candidate.actors),
   activeCalculatorDisplay.value,
+  document.value.project.candidate.actors,
+  hitOwner.value?.id,
 ) : []);
 const selectedChoice = computed(() => hitChoices.value.find(choice => choice.ref.definition.group === damage.value.hit.definition.group
   && choice.ref.definition.namespace === damage.value.hit.definition.namespace
@@ -810,6 +812,7 @@ defineExpose({ requestLeave: leaveCalculator });
       :critical-delta="criticalDelta"
       :expected-delta="expectedDelta"
       :radiance-status="radianceStatus"
+      :team-requirement="selectedChoice?.teamRequirement"
       :builtin-update-info="builtinUpdateInfo"
       :guaranteed-crit="!standalone && selectedHit?.critical === 'always'"
       :damage="damage"

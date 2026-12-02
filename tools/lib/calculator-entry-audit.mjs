@@ -19,9 +19,13 @@ export async function auditCalculatorEntries(entities, results) {
     const minimum = auditBuild(character, weapons.get(character.identity.weaponType));
     const maximum = { ...minimum, level: 90, ascension: 6, constellation: 6 };
     const available = new Map(calculatorHitChoices(character, maximum).map(choice => [choice.hitId, choice]));
-    const initial = new Map(calculatorHitChoices(character, minimum).map(choice => [choice.hitId, choice.available]));
+    const initial = new Map(calculatorHitChoices(character, minimum).map(choice => [choice.hitId, choice]));
     for (const talent of character.talents) for (const { hit, field, unlock } of authoredHitEntries(character.metadata, talent.id)) {
-      const choice = available.get(hit.id), found = choice && findBuildHit(maximum, choice.ref);
+      const maxChoice = available.get(hit.id), minChoice = initial.get(hit.id);
+      const replacedAtMax = maxChoice?.available === false && maxChoice.requirement === '已由高阶效果替代';
+      const activeBuild = replacedAtMax ? minimum : maximum;
+      const choice = replacedAtMax ? minChoice : maxChoice;
+      const found = choice && findBuildHit(activeBuild, choice.ref);
       const reading = readings.get(character.id + '/' + hit.id);
       const fields = calculatorHitFactFields(found, 'owner');
       const inputs = [...new Map(fields.map(({ key, type, subject, label }) => [key + '/' + JSON.stringify(subject), { key, type, subject, label }])).values()];
@@ -32,7 +36,7 @@ export async function auditCalculatorEntries(entities, results) {
         neutralComparison: reading?.baseComparison, source: hit.sources ?? character.sources,
         execution: reading?.status };
       if (!row.selected) row.issue = '正式命中未能从计算器菜单选中';
-      else if (unlock?.rank && initial.get(hit.id) !== false) row.issue = '解锁前仍能选择此命中';
+      else if (unlock?.rank && minChoice?.available !== false) row.issue = '解锁前仍能选择此命中';
       hits.push(row);
       if (row.issue) failures.push(row);
     }

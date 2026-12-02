@@ -26,6 +26,7 @@ defineProps<{
   criticalDelta?: number;
   expectedDelta?: number;
   radianceStatus?: string;
+  teamRequirement?: string;
   builtinUpdateInfo?: { name: string };
   guaranteedCrit: boolean;
   damage: DamageRequest;
@@ -72,6 +73,9 @@ const emit = defineEmits<{
     </div>
     <div v-if="radianceStatus" class="library-page-actions" data-testid="calculator-radiance">
       星辉状态：{{ radianceStatus }}
+    </div>
+    <div v-if="teamRequirement" class="library-page-actions" role="status" data-testid="calculator-team-requirement">
+      配队前提未满足：{{ teamRequirement }}
     </div>
     <div id="calculator-result-details" v-show="result && expanded" class="result-details">
       <div v-if="builtinUpdateInfo" class="content-update-notice" role="status">

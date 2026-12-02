@@ -5,14 +5,14 @@ import { fileSignature } from '../shared/file-signature';
 import { getArtifactSet, getCharacter, getWeapon } from '@leyline/game-data';
 import { damageCalculatorSchema, projectSchema, type AccountCharacter, type LocalAccount, type AxisRequest, type Build, type CharacterDefinition, type DamageCalculatorDocument, type DamageRequest, type Enemy, type Project, type SceneHitRequest } from '@leyline/schema';
 import { loadAccountGameData } from '../account/account-presentation';
-import { addActorFromBuild, addAttributeCapture } from '../workbench/real-project';
+import { addActorFromBuild, addAttributeCapture, addSkillAction } from '../workbench/real-project';
 import { createEmptyProject, nextRecordId } from '../workbench/workbench-project';
 import { accountSlotLabels, cloneAccount, type AccountArtifact } from '../account/account';
 import { calculationArtifact, physicalArtifact, resolveBuildEquipment } from '../account/build-snapshot';
 import { orderedArtifactContent } from '../account/showcase-inventory';
 import { prepareStructuredBuilds, projectBuffContext } from '@leyline/engine';
 import { applyCalculatorBuffs, calculatorBuffChecked, calculatorBuffChoices, effectInstanceInRuntime, reconcileTeammateCalculatorEffects, resolveBuffSelection } from './buffs';
-import { calculatorFactPreset, calculatorHitFactFields, calculatorHitRadiance, calculatorIntervals, calculatorOnFieldActor, calculatorPersonalInfusion, derivedTeamFactKeys, hitPremiseFacts, presetCalculatorHitInputs, readCalculatorPersonalInfusion, readCalculatorRadiance, selectedHitBranchPredicate, selectionEnumFallback, writeCalculatorPersonalInfusion, writeCalculatorRadiance } from './conditions';
+import { calculatorFactPreset, calculatorHitFactFields, calculatorHitRadiance, calculatorIntervals, calculatorOnFieldActor, calculatorPersonalInfusion, derivedTeamFactKeys, hitBaseRequiredCountFacts, hitPremiseFacts, presetCalculatorHitInputs, readCalculatorPersonalInfusion, readCalculatorRadiance, selectedHitBranchPredicate, selectionEnumFallback, writeCalculatorPersonalInfusion, writeCalculatorRadiance } from './conditions';
 
 /** Read wearing references even when Mona supplied no cultivation/weapon build. Never borrow a showcase. */
 export async function readCalculatorSource(account: LocalAccount, characterId: string, kind: 'local' | 'showcase') {
@@ -308,7 +308,9 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
   const intervals = calculatorIntervals(project, actorId, timeMs, recordId);
   if (!selected) return { project, damage, choices: [] as ReturnType<typeof calculatorBuffChoices>, intervals };
 
-  project.timeline = project.timeline.filter(entry => !entry.id.startsWith('calc-cast-') || (entry.actor === actorId && entry.skillId === selected.talent?.id));
+  project.timeline = project.timeline.filter(entry =>
+    !entry.id.startsWith('calc-window-')
+    && (!entry.id.startsWith('calc-cast-') || (entry.actor === actorId && entry.skillId === selected.talent?.id)));
   damage.crit = selected.hit.critical === 'always' ? 'critical' : (damage.crit ?? 'critical');
   damage.reaction ??= 'none';
   if (selected.hit.selection?.repetitions) damage.hitOrdinal = Math.min(Math.max(1, damage.hitOrdinal ?? 1), selected.hit.selection.repetitions);
@@ -336,6 +338,48 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
     const subject = setting.subject ?? { kind: 'actor' as const, id: actorId };
     const existing = subjectFacts(damage.facts, subject)?.[setting.key];
     if (existing?.value == null || existing.provenance === 'preset') {
+      putHitFact(damage.facts ??= [], subject, setting.key, setting.value, 'preset');
+    }
+    if (build && setting.value.kind === 'boolean' && setting.value.value === true
+      && (!setting.subject || (setting.subject.kind === 'actor' && setting.subject.id === actorId))) {
+      const castTalent = build.character.talents.find(talent => talent.castWindow?.fact === setting.key);
+      const castWindow = castTalent?.castWindow;
+      const skipSyntheticWindow = Boolean(
+        castWindow?.hitCounter?.hits.includes(selected.hit.id)
+        || castWindow?.followUp?.hit === selected.hit.id
+        || castWindow?.followUp?.triggers.includes(selected.hit.id),
+      );
+      const windowId = castTalent ? `calc-window-${actorId}-${castTalent.id}` : undefined;
+      if (castTalent && !skipSyntheticWindow && windowId && !project.timeline.some(entry => entry.id === windowId)) {
+        const hasPriorCast = project.timeline.some(entry =>
+          entry.actor === actorId
+          && entry.kind === 'action'
+          && entry.skillId === castTalent.id
+          && (entry.timeMs < timeMs || (entry.timeMs === timeMs && (!existingRecord || entry.order < existingRecord.order))),
+        );
+        if (!hasPriorCast) {
+          const added = addSkillAction(project, actorId, castTalent.id, timeMs);
+          const created = project.timeline.find(entry => entry.id === added);
+          if (created) {
+            created.id = windowId;
+            if (existingRecord) {
+              const at = existingRecord.order;
+              for (const entry of project.timeline) {
+                if (entry.id !== created.id && entry.timeMs === timeMs && entry.order >= at) entry.order += 1;
+              }
+              created.order = at;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  for (const setting of hitBaseRequiredCountFacts(selected, actorId, build?.constellation ?? 0)) {
+    const subject = setting.subject ?? { kind: 'actor' as const, id: actorId };
+    const existing = subjectFacts(damage.facts, subject)?.[setting.key];
+    const currentValue = typeof existing?.value?.value === 'number' ? existing.value.value : undefined;
+    if (existing?.value == null || (existing.provenance === 'preset' && (currentValue === undefined || currentValue < 1))) {
       putHitFact(damage.facts ??= [], subject, setting.key, setting.value, 'preset');
     }
   }
