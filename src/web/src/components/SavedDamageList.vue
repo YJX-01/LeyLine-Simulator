@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref, shallowRef } from 'vue';
+import { ref, shallowRef, watch } from 'vue';
 import { deleteSavedDamage, listSavedDamage, type SavedDamageSummary } from '../platform/saved-damage';
 import { damageNumber } from '../domain/calculator/factors';
 import WorkbenchDialog from './WorkbenchDialog.vue';
 import ConfirmationDialog from './ConfirmationDialog.vue';
 
+const props = defineProps<{ accountId: string }>();
 const emit = defineEmits<{ close: []; open: [id: string]; deleted: [id: string] }>();
 const criticalFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, maximumFractionDigits: 0 });
 const expectedFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -13,10 +14,19 @@ const formatExpected = (value: number) => Number.isFinite(value) ? expectedForma
 const rows = shallowRef<SavedDamageSummary[]>();
 const removing = shallowRef<SavedDamageSummary>();
 const error = ref('');
-onMounted(async () => {
-  try { rows.value = await listSavedDamage(); }
-  catch { error.value = '无法读取本机伤害列表。'; }
-});
+let loadRequest = 0;
+
+watch(() => props.accountId, async accountId => {
+  const token = ++loadRequest;
+  rows.value = undefined;
+  error.value = '';
+  try {
+    const loaded = await listSavedDamage(accountId);
+    if (token === loadRequest) rows.value = loaded;
+  } catch {
+    if (token === loadRequest) error.value = '无法读取本机伤害列表。';
+  }
+}, { immediate: true });
 async function remove() {
   const row = removing.value;
   if (!row) return;
@@ -43,7 +53,7 @@ async function remove() {
             <span v-if="row.expectedValue != null">期望 {{ formatExpected(row.expectedValue) }}</span>
           </template>
           <span v-else-if="row.value != null">伤害 {{ damageNumber(row.value) }}</span>
-          <small>{{ [row.team, new Date(row.savedAt).toLocaleString('zh-CN')].filter(Boolean).join(' / ') }}</small>
+          <small>{{ [row.team, !row.accountId ? '旧记录（未区分账号）' : '', new Date(row.savedAt).toLocaleString('zh-CN')].filter(Boolean).join(' / ') }}</small>
         </button>
         <button type="button" class="ui-action soft" data-size="md" data-accent="pyro" :aria-label="'删除 ' + row.name" @click="removing = row">删除</button>
       </li>

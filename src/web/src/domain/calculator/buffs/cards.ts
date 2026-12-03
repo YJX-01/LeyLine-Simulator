@@ -1,7 +1,8 @@
 import type { AttributePanel, DamageRequest, DamageResult, FactSubject } from '@leyline/schema';
 import { calculatorFactValue, type CalculatorFactField, type CalculatorFactSetting } from '../conditions';
 import { stripRichText } from '../../shared/rich-text';
-import { calculatorBuffChecked } from './controls';
+import { buffFactValue, calculatorBuffChecked, nullSourceInstanceId } from './controls';
+import { formatBuffTargetAmount } from './describe';
 import { buffDisplayName, buffStatLabel } from './labels';
 import type { BuffAutoScale, BuffRecipientScope, CalculatorBuff } from './types';
 
@@ -165,8 +166,11 @@ function resolveAutoValue(
 
   const liveByTarget = new Map<string, { value: number; unit?: string }>();
   if (realResult?.panel.effectValues?.length) {
+    const nullFallbackId = nullSourceInstanceId(item.id) ? undefined : item.id;
     for (const entry of realResult.panel.effectValues) {
-      if (entry.instanceId !== item.id || entry.value == null) continue;
+      const matches = entry.instanceId === item.id
+        || (Boolean(item.checked || item.guaranteedTrigger) && nullFallbackId !== undefined && nullSourceInstanceId(entry.instanceId) === nullFallbackId);
+      if (!matches || entry.value == null) continue;
       const modTarget = item.modifiers.find(m => m.id === entry.modifierId)?.target;
       if (!modTarget) continue;
       const autoMeta = parts.find(p => p.target === modTarget && p.autoScale)?.autoScale;
@@ -270,7 +274,87 @@ function isFieldControlledByToggle(item: CalculatorBuff, field: CalculatorFactFi
       return true;
     }
   }
+  if (field.type.kind === 'quantity' && !item.stacks) {
+    if (item.requirements.some(r => r.value.kind === 'quantity' && r.key === field.key && subjectKey(r.subject, item.ownerId) === fSubj)) {
+      return true;
+    }
+  }
   return false;
+}
+
+function buildAdditiveCountTiers(
+  item: CalculatorBuff,
+  current: DamageRequest,
+  checked: boolean,
+): {
+  tiers: BuffCardTier[];
+  activeTierId?: string;
+  defaultTierId: string;
+  valueText: string;
+  excludedFieldId: string;
+} | undefined {
+  const specs = item.modifierSpecs;
+  const optReqs = item.optionalRequirements;
+  if (!specs || specs.length < 2 || !optReqs || optReqs.length !== 1) return undefined;
+  const countReq = optReqs[0];
+  if (countReq.value.kind !== 'quantity' || countReq.value.unit !== 'count') return undefined;
+  const threshold = Number(countReq.value.value);
+  if (!Number.isFinite(threshold) || threshold < 2) return undefined;
+
+  const target = specs[0].target;
+  const firstUnit = specs[0].part.unit;
+  if (!firstUnit || specs[0].part.numericValue === undefined || target === 'target.ordinaryDamageReduction') return undefined;
+  if (specs.some(spec => spec.target !== target || spec.part.autoScale || spec.part.numericValue === undefined || spec.part.unit !== firstUnit)) {
+    return undefined;
+  }
+
+  const reqSubject = countReq.subject ?? { kind: 'actor' as const, id: item.ownerId };
+  const reqSubjectKey = JSON.stringify(reqSubject);
+  const isTargetCountReq = (req: CalculatorFactSetting) =>
+    req.key === countReq.key
+    && subjectKey(req.subject, item.ownerId) === reqSubjectKey
+    && req.value.kind === 'quantity'
+    && req.value.unit === 'count'
+    && Number(req.value.value) === threshold;
+
+  const baseSpecs = specs.filter(spec => !spec.requirements.some(isTargetCountReq));
+  const extraSpecs = specs.filter(spec => spec.requirements.some(isTargetCountReq));
+  if (!baseSpecs.length || !extraSpecs.length) return undefined;
+
+  const baseSum = baseSpecs.reduce((sum, spec) => sum + spec.part.numericValue!, 0);
+  const fullSum = baseSum + extraSpecs.reduce((sum, spec) => sum + spec.part.numericValue!, 0);
+  const baseSummary = formatBuffTargetAmount(target, baseSum, firstUnit);
+  const fullSummary = formatBuffTargetAmount(target, fullSum, firstUnit);
+  const baseCompact = compactTierValue(baseSummary);
+  const fullCompact = compactTierValue(fullSummary);
+
+  const baseTier: BuffCardTier = {
+    id: `${item.id}:tier:1`,
+    label: baseCompact !== baseSummary ? `1层 ${baseCompact}` : baseSummary,
+    summary: baseSummary,
+    activeItems: [item],
+    inactiveItems: [],
+    facts: [{ key: countReq.key, subject: reqSubject, value: { kind: 'quantity', unit: 'count', value: 1 } }],
+  };
+  const fullTier: BuffCardTier = {
+    id: `${item.id}:tier:${threshold}`,
+    label: fullCompact !== fullSummary ? `${threshold}层 ${fullCompact}` : fullSummary,
+    summary: fullSummary,
+    activeItems: [item],
+    inactiveItems: [],
+    facts: [{ key: countReq.key, subject: reqSubject, value: countReq.value }],
+  };
+  const tiers = [baseTier, fullTier];
+  const currentCount = Number(buffFactValue(item, current, countReq.key, reqSubject));
+  const activeTier = checked ? (currentCount >= threshold ? fullTier : baseTier) : undefined;
+
+  return {
+    tiers,
+    activeTierId: activeTier?.id,
+    defaultTierId: fullTier.id,
+    valueText: activeTier ? activeTier.summary : `${baseSummary}（满层 ${fullCompact}）`,
+    excludedFieldId: JSON.stringify([reqSubject, countReq.key]),
+  };
 }
 
 function detectTierCountReq(item: CalculatorBuff): CalculatorFactSetting | undefined {
@@ -299,7 +383,7 @@ function makeCardSearchText(card: Omit<CalculatorBuffCard, 'searchText'>): strin
 
 /**
  * Group, merge tiered equipment/set effects into single cards, filter redundant boolean toggles,
- * and partition cards into relevant source groups plus a collapsed "其他" group.
+ * and partition cards into source groups (relevant first, non-relevant dimmed at the end).
  */
 export function buildCalculatorBuffCards(options: {
   choices: readonly CalculatorBuff[];
@@ -469,9 +553,10 @@ export function buildCalculatorBuffCards(options: {
     if (usedIds.has(item.id)) continue;
     const checked = isChecked(item);
     const ownerName = actorNames.get(item.ownerId) ?? item.source;
+    const additiveTiers = buildAdditiveCountTiers(item, current, checked);
     const cardFields = checked
       ? [...new Map(item.fields.map(f => [fieldId(f), f])).values()]
-        .filter(f => !f.fromTrigger && !isFieldControlledByToggle(item, f))
+        .filter(f => !f.fromTrigger && !isFieldControlledByToggle(item, f) && fieldId(f) !== additiveTiers?.excludedFieldId)
         .map(f => fieldLookup.get(fieldId(f)))
         .filter((f): f is BuffFieldWithLabel => Boolean(f))
         .map(f => ({ ...f, displayLabel: cleanCardFieldLabel(f, item.ownerId, ownerName) }))
@@ -484,36 +569,43 @@ export function buildCalculatorBuffCards(options: {
       items: [item],
       relevant: Boolean(item.relevant),
       checked,
-      inherent: Boolean(item.inherent && cardFields.length === 0),
-      locked: Boolean(item.inherent && checked && cardFields.length === 0),
+      inherent: Boolean(item.inherent && cardFields.length === 0 && !additiveTiers),
+      locked: Boolean(item.inherent && checked && cardFields.length === 0 && !additiveTiers),
       disabled: item.disabled,
       title: buffDisplayName(item),
       source: item.source,
       originTag: item.originTag,
       recipientScope: item.recipientScope ?? 'owner',
       note: item.intro || item.autoNote,
-      valueText: auto.valueText ?? item.description,
+      valueText: additiveTiers?.valueText ?? auto.valueText ?? item.description,
+      ...(additiveTiers ? {
+        tiers: additiveTiers.tiers,
+        activeTierId: additiveTiers.activeTierId,
+        defaultTierId: additiveTiers.defaultTierId,
+      } : {}),
       autoReadouts: checked && auto.readouts.length ? auto.readouts : undefined,
       fields: cardFields,
     };
     cards.push({ ...cardBase, searchText: makeCardSearchText(cardBase) });
   }
 
-  // Stable order: initially checked first, then relevant, then original index.
+  // Stable order: preserve initial UI order while open; otherwise relevant first, then checked.
   cards.sort((a, b) => {
-    const aOrder = initialOrder?.get(a.key) ?? (a.primary.checked ? 0 : 1);
-    const bOrder = initialOrder?.get(b.key) ?? (b.primary.checked ? 0 : 1);
-    return aOrder - bOrder || Number(Boolean(b.relevant)) - Number(Boolean(a.relevant));
+    const aOrder = initialOrder?.get(a.key);
+    const bOrder = initialOrder?.get(b.key);
+    if (aOrder !== undefined && bOrder !== undefined) return aOrder - bOrder;
+    if (aOrder !== undefined) return -1;
+    if (bOrder !== undefined) return 1;
+    return Number(Boolean(b.relevant)) - Number(Boolean(a.relevant))
+      || Number(Boolean(b.primary.checked)) - Number(Boolean(a.primary.checked));
   });
 
-  // 4. Partition into relevant source groups + collapsed "其他" group.
+  // 4. Partition into source groups (hit owner, teammates, resonance/gleam/scene).
   const groups: CalculatorBuffGroup[] = [];
-  const relevantCards = cards.filter(card => card.relevant);
-  const otherCards = cards.filter(card => !card.relevant);
+  const isPublicCategory = (card: CalculatorBuffCard) =>
+    ['resonance', 'gleam', 'scene'].includes(card.primary.category ?? '');
 
-  const hitOwnerCards = relevantCards.filter(card =>
-    card.primary.ownerId === hitOwnerId && !['resonance', 'gleam', 'scene'].includes(card.primary.category ?? ''),
-  );
+  const hitOwnerCards = cards.filter(card => card.primary.ownerId === hitOwnerId && !isPublicCategory(card));
   if (hitOwnerCards.length) {
     groups.push({
       id: `actor:${hitOwnerId}`,
@@ -524,9 +616,8 @@ export function buildCalculatorBuffCards(options: {
   }
 
   const teammateGroups = new Map<string, CalculatorBuffCard[]>();
-  for (const card of relevantCards) {
-    if (card.primary.ownerId === hitOwnerId) continue;
-    if (['resonance', 'gleam', 'scene'].includes(card.primary.category ?? '')) continue;
+  for (const card of cards) {
+    if (card.primary.ownerId === hitOwnerId || isPublicCategory(card)) continue;
     const list = teammateGroups.get(card.primary.ownerId) ?? [];
     list.push(card);
     teammateGroups.set(card.primary.ownerId, list);
@@ -535,29 +626,18 @@ export function buildCalculatorBuffCards(options: {
     groups.push({
       id: `actor:${ownerId}`,
       label: actorNames.get(ownerId) ?? ownerCards[0].source,
-      defaultExpanded: true,
+      defaultExpanded: ownerCards.some(card => card.relevant),
       cards: ownerCards,
     });
   }
 
-  const publicCards = relevantCards.filter(card =>
-    ['resonance', 'gleam', 'scene'].includes(card.primary.category ?? ''),
-  );
+  const publicCards = cards.filter(isPublicCategory);
   if (publicCards.length) {
     groups.push({
       id: 'public',
       label: '共鸣与场景',
-      defaultExpanded: true,
+      defaultExpanded: publicCards.some(card => card.relevant),
       cards: publicCards,
-    });
-  }
-
-  if (otherCards.length) {
-    groups.push({
-      id: 'other',
-      label: '其他',
-      defaultExpanded: false,
-      cards: otherCards,
     });
   }
 

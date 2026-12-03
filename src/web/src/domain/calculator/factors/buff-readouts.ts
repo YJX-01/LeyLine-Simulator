@@ -1,5 +1,6 @@
 import type { DamageResult } from '@leyline/schema';
 import { buffShortName, buffTargetLabel } from '../buffs/labels';
+import { nullSourceInstanceId } from '../buffs/controls';
 import type { CalculatorBuff } from '../buffs/types';
 import { damageNumber, formatPercent } from '../../shared/formula-tree';
 import type { Row } from './types';
@@ -26,11 +27,15 @@ export function calculatorBuffReadouts(real: DamageResult | undefined, buffs: re
   const sources = new Map(buffs.map(buff => [buff.id, buff]));
   const bySource = new Map<string, Row[]>();
   for (const entry of real?.panel.effectValues ?? []) {
-    const row = buffRow(sources.get(entry.instanceId), entry.modifierId, entry.value, entry.unit);
-    if (!row) continue;
-    const rows = bySource.get(entry.instanceId);
+    const exact = sources.get(entry.instanceId);
+    const fallbackKey = exact ? undefined : nullSourceInstanceId(entry.instanceId);
+    const candidate = fallbackKey ? sources.get(fallbackKey) : undefined;
+    const source = exact ?? (candidate?.checked ? candidate : undefined);
+    const row = buffRow(source, entry.modifierId, entry.value, entry.unit);
+    if (!source || !row) continue;
+    const rows = bySource.get(source.id);
     if (rows) rows.push(row);
-    else bySource.set(entry.instanceId, [row]);
+    else bySource.set(source.id, [row]);
   }
   return bySource;
 }

@@ -81,6 +81,34 @@ export function bindingFactFields(binding: CalculationBinding | undefined, owner
   return subject ? [{ key: binding.key, type: binding.type, subject }] : [];
 }
 
+/** Collect `maxInput` bounds for editable facts referenced by `quantity-condition` or `linear-bonus` formulas. */
+export function bindingFactMaxes(
+  binding: CalculationBinding | undefined,
+  bundle: CalculationBundle,
+  owner: string,
+  recipient: string,
+  contributor?: string,
+): Record<string, number> {
+  const maxes: Record<string, number> = {};
+  function inspect(node: CalculationBinding | undefined) {
+    if (!node || node.kind !== 'formula') return;
+    const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(node.formula))?.template;
+    if ((template?.id === 'quantity-condition' || template?.id === 'linear-bonus') && template.maxInput !== undefined) {
+      const input = node.inputs[template.input];
+      if (input?.kind === 'fact' && input.at !== 'source-event') {
+        const subject = bindingSubject(input.scope, owner, recipient, contributor);
+        if (subject) {
+          const id = JSON.stringify([subject, input.key]);
+          maxes[id] = maxes[id] === undefined ? template.maxInput : Math.max(maxes[id], template.maxInput);
+        }
+      }
+    }
+    for (const term of Object.values(node.inputs)) inspect(term);
+  }
+  inspect(binding);
+  return maxes;
+}
+
 export function healingBonusFactFields(members: Project['candidate']['actors'], healerId: string, recipientId: string, healingBasis?: 'hp') {
   const fields: (CalculatorFactField & { max?: number })[] = [];
   for (const owner of members) {

@@ -39,6 +39,13 @@ export interface BuffEffectPart {
   autoScale?: BuffAutoScale;
 }
 
+export interface BuffModifierSpec {
+  id: string;
+  target: string;
+  requirements: CalculatorFactSetting[];
+  part: BuffEffectPart;
+}
+
 export interface CalculatorBuff {
   id: string;
   ownerId: string;
@@ -58,6 +65,7 @@ export interface CalculatorBuff {
   note?: string;
   target: string;
   modifiers: { id: string; target: string }[];
+  modifierSpecs?: BuffModifierSpec[];
   effectParts?: BuffEffectPart[];
   nonDamageWhenUnused?: boolean;
   icon: { kind: 'characters' | 'weapons' | 'artifacts' | 'skills' | 'constellations' | 'elements' | 'buffs'; id: string };
@@ -72,9 +80,11 @@ export interface CalculatorBuff {
   teammate?: boolean;
   derivedTeamFacts?: Record<string, CalculationFact>;
   requirements: CalculatorFactSetting[];
+  optionalRequirements?: CalculatorFactSetting[];
   anyRequirements?: CalculatorFactSetting[][][];
   derivedFacts?: Record<string, CalculationFact>;
   fields: CalculatorFactField[];
+  fieldMaxes?: Record<string, number>;
   stacks?: { key: string; max: number; subject?: FactSubject };
   hp?: ReturnType<typeof hpChoice>;
   disabled: boolean;

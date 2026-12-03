@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
 import { previewEnkaImport, confirmEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
-import { calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, characterCalculationSignature, createDamageCalculation, parseDamageCalculator, prepareCalculatorEvaluationProject, readCalculatorSource } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, characterCalculationSignature, createDamageCalculation, displaySnapshotArtifact, parseDamageCalculator, prepareCalculatorEvaluationProject, readCalculatorSource, relinkSnapshotInventory } from '../../../../src/web/src/domain/calculator/damage-calculator';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { projectSchema, putHitFact, subjectFacts, type Build, type DamageCalculatorDocument, type Project } from '@leyline/schema';
 import { recordedVaresaPlunge, vesnaRecording } from '../../../helpers/recorded-vesna';
@@ -536,5 +536,86 @@ describe('characterCalculationSignature', () => {
     const formulaChanged = structuredClone(vesna);
     formulaChanged.calculation.bundle.formulas[0].template = { id: 'crit', revision: '1' };
     expect(characterCalculationSignature(formulaChanged)).not.toBe(baseline);
+  });
+
+  it('hides false unstored badge for matching showcase artifacts and relinks inventory on local save', async () => {
+    const [character, weapon, noblesse, artifactMain, sources] = await Promise.all([
+      getCharacter('kaeya'),
+      getWeapon('dullblade'),
+      getArtifactSet('noblesseoblige'),
+      getArtifactMain(),
+      getBuildSources(),
+    ]);
+    const account = createAccount('大号');
+    const ownedFlower = {
+      id: 'inv-flower-1',
+      name: '昔日宗室之仪 生之花',
+      slot: 'flower' as const,
+      attack: 0,
+      real: {
+        id: 'inv-flower-1',
+        setId: noblesse.id,
+        slot: 'flower' as const,
+        rarity: 5 as const,
+        level: 20,
+        mainStat: 'hp' as const,
+        substats: [{ stat: 'critRate' as const, value: 0.039 }],
+      },
+    };
+    account.artifacts.push(ownedFlower);
+
+    const showcaseBuild: Build = {
+      schemaVersion: character.schemaVersion,
+      kind: 'calculation-build',
+      ...sources,
+      dataVersion: character.dataVersion,
+      character,
+      weapon,
+      sets: [noblesse],
+      artifacts: [
+        { ...ownedFlower.real, id: 'showcase:flower', inventory: null, sourceRefs: [] },
+        {
+          id: 'showcase:plume',
+          setId: noblesse.id,
+          slot: 'plume',
+          rarity: 5,
+          level: 20,
+          mainStat: 'attack',
+          substats: [{ stat: 'critDamage', value: 0.078 }],
+          inventory: null,
+          sourceRefs: [],
+        },
+      ],
+      artifactMain,
+      level: 90,
+      ascension: 6,
+      constellation: 0,
+      weaponLevel: 70,
+      weaponAscension: 4,
+      refinement: 1,
+      talents: { normal: 6, skill: 6, burst: 6 },
+    };
+
+    // Snapshot draft keeps showcase pieces unowned (`inventoryId: null`) so temporary calculator state stays isolated.
+    const draft = calculatorSnapshotDraft(account, showcaseBuild);
+    const flowerId = draft.character.equipment.flower!;
+    const plumeId = draft.character.equipment.plume!;
+    const flowerItem = draft.account.artifacts.find(a => a.id === flowerId)!;
+    const plumeItem = draft.account.artifacts.find(a => a.id === plumeId)!;
+    expect(flowerItem.inventoryId).toBeNull();
+    expect(plumeItem.inventoryId).toBeNull();
+
+    // Display helper removes the bogus 「未入库」 marker when local inventory already holds a matching artifact.
+    const displayedFlower = displaySnapshotArtifact(flowerItem, account, showcaseBuild.artifactMain);
+    const displayedPlume = displaySnapshotArtifact(plumeItem, account, showcaseBuild.artifactMain);
+    expect(displayedFlower.inventoryId).toBeUndefined();
+    expect(displayedPlume.inventoryId).toBeNull();
+
+    // Local save helper relinks matching showcase items to the real inventory ID and prunes the temporary copy.
+    relinkSnapshotInventory(draft.account, draft.character.id, showcaseBuild.artifactMain);
+    expect(draft.character.equipment.flower).toBe(ownedFlower.id);
+    expect(draft.character.equipment.plume).toBe(plumeId);
+    expect(draft.account.artifacts.some(a => a.id === flowerId)).toBe(false);
+    expect(draft.account.artifacts.some(a => a.id === plumeId)).toBe(true);
   });
 });

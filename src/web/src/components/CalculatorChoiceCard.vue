@@ -135,8 +135,12 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
   font-weight: 700;
   color: var(--ink);
 }
+.choice-card[data-muted="true"] .portrait {
+  filter: grayscale(0.85);
+  opacity: 0.68;
+}
 .choice-card[data-muted="true"] .title strong {
-  color: color-mix(in srgb, var(--ink) 78%, var(--muted));
+  color: color-mix(in srgb, var(--ink) 65%, var(--muted));
 }
 .official {
   font-size: var(--font-body);
@@ -251,6 +255,9 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
 .note[data-tone] :deep(strong) {
   color: var(--tone-deep);
 }
+.choice-card[data-muted="true"] .note :deep(strong) {
+  color: color-mix(in srgb, var(--ink) 62%, var(--muted));
+}
 .value {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -272,9 +279,9 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-primary) 30%, transparent);
 }
 .choice-card[data-muted="true"] .value:not(.empty) {
-  color: var(--muted);
-  background: var(--neutral-canvas);
-  box-shadow: none;
+  color: color-mix(in srgb, var(--ink) 62%, var(--muted));
+  background: color-mix(in srgb, var(--surface-raised) 68%, var(--neutral-canvas));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 42%, var(--line));
 }
 .value.empty {
   background: transparent;

@@ -43,6 +43,7 @@ import {
 import { buffConditionsMet, calculatorEffectControls, resolveBuffRecipientScope } from './controls';
 import { describeBuffEffectPart, formatMergedEffectParts, sourceAttributes } from './describe';
 import { describeBuffAutoNote } from './note';
+import type { CalculatorFactSetting } from '../conditions';
 import type { BuffEntity, CalculatorBuff, RuntimeBuffContext } from './types';
 
 const conditionalNonDamageTargets = new Set(['attribute.energyRecharge', 'attribute.healingBonus']);
@@ -225,13 +226,25 @@ function collectInheritedFacts(
 
 function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
   const grouped = new Map<string, CalculatorBuff>();
+  const checkedById = new Map<string, boolean[]>();
   for (const choice of choices) {
     const previous = grouped.get(choice.id);
     if (!previous) {
-      grouped.set(choice.id, choice);
+      grouped.set(choice.id, { ...choice, requirements: [...choice.requirements] });
+      checkedById.set(choice.id, [choice.checked]);
       continue;
     }
+    checkedById.get(choice.id)!.push(choice.checked);
     previous.relevant ||= choice.relevant;
+    if (choice.modifierSpecs?.length) {
+      previous.modifierSpecs = [...(previous.modifierSpecs ?? []), ...choice.modifierSpecs];
+    }
+    if (choice.fieldMaxes) {
+      previous.fieldMaxes = { ...(previous.fieldMaxes ?? {}) };
+      for (const [key, max] of Object.entries(choice.fieldMaxes)) {
+        previous.fieldMaxes[key] = previous.fieldMaxes[key] === undefined ? max : Math.max(previous.fieldMaxes[key], max);
+      }
+    }
     if (previous.effectParts && choice.effectParts) {
       previous.effectParts.push(...choice.effectParts);
       previous.description = formatMergedEffectParts(previous.effectParts);
@@ -285,7 +298,37 @@ function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
       } else previous.capturedStats = choice.capturedStats;
     }
   }
-  return [...grouped.values()];
+  const reqSig = (req: CalculatorFactSetting) => JSON.stringify([req.subject ?? null, req.key, req.value]);
+  const merged = [...grouped.values()];
+  for (const item of merged) {
+    const specs = item.modifierSpecs;
+    const specChecked = checkedById.get(item.id);
+    if (!specs || specs.length < 2 || !specChecked || specChecked.length !== specs.length) continue;
+    const specMaps = specs.map(spec => new Map(spec.requirements.map(req => [reqSig(req), req])));
+    const commonReqs = specs[0].requirements.filter(req => {
+      const sig = reqSig(req);
+      return specMaps.every(map => map.has(sig));
+    });
+    const hasBaseSpec = specs.some(spec => spec.requirements.length === commonReqs.length);
+    const hasExtraSpec = specs.some(spec => spec.requirements.length > commonReqs.length);
+    if (!hasBaseSpec || !hasExtraSpec) continue;
+    const commonSigs = new Set(commonReqs.map(reqSig));
+    const optionalReqs: CalculatorFactSetting[] = [];
+    const seenOptional = new Set<string>();
+    for (const spec of specs) {
+      for (const req of spec.requirements) {
+        const sig = reqSig(req);
+        if (commonSigs.has(sig) || seenOptional.has(sig)) continue;
+        seenOptional.add(sig);
+        optionalReqs.push(req);
+      }
+    }
+    item.requirements = commonReqs;
+    if (optionalReqs.length) item.optionalRequirements = optionalReqs;
+    const baseChecked = specs.some((spec, index) => spec.requirements.length === commonReqs.length && specChecked[index]);
+    item.checked = !item.confirmTrigger && (!item.triggerSkill || Boolean(item.guaranteedTrigger)) && baseChecked;
+  }
+  return merged;
 }
 
 /** Collect and group all applicable buff options for a hit or reaction query at a given timestamp. */
@@ -500,6 +543,7 @@ export function calculatorBuffChoices(
       derivedFacts: derived?.[ownerId],
       derivedTeamFacts: context.teamFacts,
       modifiers: [{ id: effect.identity.id, target }],
+      modifierSpecs: [{ id: effect.identity.id, target, requirements: [...controls.requirements], part: effectPart }],
       effectParts: [effectPart],
       explicit: effect.application === 'explicit',
       ...controls,

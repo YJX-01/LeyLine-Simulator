@@ -31,6 +31,7 @@ import {
   type VaultProfileIndex,
   type VaultRegistry,
 } from '../platform/account-vault';
+import { deleteSavedDamageByAccount } from '../platform/saved-damage';
 import { useAccountStore } from './account';
 import { useArtifactCombinationsStore } from './artifact-combinations';
 import { useArtifactFavoritesStore } from './artifact-favorites';
@@ -661,6 +662,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
       }
 
       await persistBatch(nextActiveId, nextMirrorHash, remaining, [], [targetId]);
+      await deleteSavedDamageByAccount(targetId).catch(() => {});
       activeRecordDirty = false;
       notice.value = `已删除账号「${target.meta.name}」。`;
     });

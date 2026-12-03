@@ -11,6 +11,7 @@ import {buildRollBasis,type EffectiveRollBasis} from '../domain/account/effectiv
 import { markAccountDefinitionsRaw, useAccountStore } from '../stores/account';
 import { localDataErrorLabel } from '../domain/shared/workbench-labels';
 import { loadAccountGameData } from '../domain/account/account-presentation';
+import { displaySnapshotArtifact, relinkSnapshotInventory } from '../domain/calculator/damage-calculator';
 import { showcaseArtifact } from '../domain/imports/enka-import';
 import ArtifactPickerDialog from '../components/ArtifactPickerDialog.vue';
 import WorkbenchDialog from '../components/WorkbenchDialog.vue';
@@ -43,8 +44,12 @@ const props = defineProps<{
   catalogCharacter?: { id: string; name: string };
   selectOnSave?: boolean;
   complete?: boolean;
-  detached?: { account: LocalAccount; effectiveStats: readonly StatKey[];
-    apply: (draft: LocalAccount, stats: readonly StatKey[]) => Promise<void> };
+  detached?: {
+    account: LocalAccount;
+    effectiveStats: readonly StatKey[];
+    linked?: boolean;
+    apply: (draft: LocalAccount, stats: readonly StatKey[]) => Promise<void>;
+  };
 }>();
 const emit = defineEmits<{ close: []; back: []; saved: [id: string]; configurationSaved: [id: string, presetId: string] }>();
 const store = useAccountStore();
@@ -106,7 +111,20 @@ async function openSaveAs() {
   if (cultivationDirty.value && !await characterForm.value?.prepare()) return;
   saveAsOpen.value = true;
 }
-function restoreConfiguration() { const id=editingPresetId.value;resetDraft();if(id)tryPreset(id); }
+function syncDetachedPresetBaseline() {
+  if (!props.detached?.linked || !props.presetId) return;
+  editingPresetId.value = props.presetId;
+  presetBaseline = availableLoadouts.value.find(item => item.id === props.presetId);
+}
+function restoreConfiguration() {
+  const id = editingPresetId.value;
+  resetDraft();
+  if (props.detached) {
+    syncDetachedPresetBaseline();
+    return;
+  }
+  if (id) tryPreset(id);
+}
 function selectConfiguration(id:string) {
   if(id===editingPresetId.value && equipmentView.value==='local')return;
   requestLeave(()=>{equipmentView.value='local';resetDraft();if(id)tryPreset(id);});
@@ -129,8 +147,9 @@ function resetDraft() {
   cultivationDirty.value = false; formRevision.value++;
   detailError.value = '';
 }
-async function saveDetail(asPreset = false) {
+async function saveDetail(mode: 'local' | 'save-as' | 'stage' = 'local') {
   if (!draftAccount.value || !character.value || detailBusy.value) return false;
+  const asPreset = mode === 'save-as';
   const draft = draftAccount.value;
   detailBusy.value = true; detailError.value = '';
   try {
@@ -145,12 +164,16 @@ async function saveDetail(asPreset = false) {
       next.characters[next.characters.findIndex(item => item.id === entry.id)] = entry;
     }
     if (draftAccount.value !== draft || !active || JSON.stringify(toRaw(account.value)) !== baseSnapshot) throw new Error('编辑对象已变化，未保存。');
-    if (!asPreset && presetBaseline && availableLoadouts.value.find(item => item.id === presetBaseline?.id) !== presetBaseline) {
+    if (mode !== 'stage' && !asPreset && presetBaseline && availableLoadouts.value.find(item => item.id === presetBaseline?.id) !== presetBaseline) {
       throw new Error('原配置已变化，请还原并核对后再保存。');
     }
-    if (props.detached && !asPreset) {
+    if (props.detached && mode === 'stage') {
       await props.detached.apply(next, effectiveStats.value);
       return true;
+    }
+    if (props.detached) {
+      relinkSnapshotInventory(next, entry.id, entry.build?.artifactMain, savedCharacter.value?.equipment);
+      entry = next.characters.find(item => item.id === entry.id)!;
     }
     const valid = parseAccount(next);
     if(asPreset && !hasLocalConfiguration(entry))throw new Error('没有本地配置可另存。');
@@ -174,6 +197,7 @@ async function saveDetail(asPreset = false) {
     } else {
       if (draftStats.value) loadouts.setEffectiveStats(account.value.id, entry.id, draftStats.value, () => store.commitEdit(valid));
       else store.commitEdit(valid);
+      saveAsOpen.value = false;
       resetDraft();
     }
     emit('configurationSaved', entry.id, editingPresetId.value);
@@ -350,19 +374,35 @@ function clearShowcase() {
 
 }
 const equipmentView=ref<'local'|'showcase'>('local');
-const equipmentEntries=computed(()=>accountSlots.map(slot=>{
-  const entry=character.value;
-  const item=equipmentView.value==='showcase' && entry ? showcaseArtifact(entry,slot,account.value)
-    : editingAccount.value.artifacts.find(piece=>piece.id===entry?.equipment[slot]);
-  return {slot,item};
+const rawEquipmentEntries = computed(() => accountSlots.map(slot => {
+  const entry = character.value;
+  const item = equipmentView.value === 'showcase' && entry ? showcaseArtifact(entry, slot, account.value)
+    : editingAccount.value.artifacts.find(piece => piece.id === entry?.equipment[slot]);
+  return { slot, item };
 }));
+const equipmentEntries = computed(() => rawEquipmentEntries.value.map(({ slot, item }) => ({
+  slot,
+  item: item && equipmentView.value !== 'showcase' && props.detached
+    ? displaySnapshotArtifact(item, account.value, character.value?.build?.artifactMain, savedCharacter.value?.equipment[slot])
+    : item,
+})));
 const equippedItems=computed(()=>equipmentEntries.value.flatMap(({item})=>item?[item]:[]));
+function rawEquipmentItem(slot: AccountSlot) { return rawEquipmentEntries.value[accountSlots.indexOf(slot)].item; }
 function equipmentItem(slot:AccountSlot) { return equipmentEntries.value[accountSlots.indexOf(slot)].item; }
 const inspectedInventoryId = computed(() => {
   const slot = inspectingSlot.value, entry = character.value;
-  if (equipmentView.value !== 'showcase' || !slot || !entry?.showcase) return;
-  const item = equipmentItem(slot);
-  return item && matchingInventoryArtifact(account.value, item, entry.showcase.build.artifactMain, entry.equipment[slot])?.id;
+  if (!slot || !entry) return;
+  if (equipmentView.value === 'showcase' && entry.showcase) {
+    const item = equipmentItem(slot);
+    return item && matchingInventoryArtifact(account.value, item, entry.showcase.build.artifactMain, entry.equipment[slot])?.id;
+  }
+  if (props.detached) {
+    const rawItem = rawEquipmentItem(slot);
+    if (rawItem?.inventoryId === null) {
+      return matchingInventoryArtifact(account.value, rawItem, entry.build?.artifactMain, savedCharacter.value?.equipment[slot])?.id;
+    }
+  }
+  return undefined;
 });
 const comparisonOptions=computed(()=>character.value?accountConfigurations(account.value,loadouts.loadouts,character.value.id).filter(item=>(equipmentView.value==='showcase' || item.presetId!==editingPresetId.value) && hasLocalConfiguration(item.character)).map(item=>({id:item.id,title:(item.presetId?'备选：':'首选：')+characterLoadoutLabel(item.character,item.source,effectiveStats.value,catalog.value?.sets ?? []),basis:buildRollBasis(item.character.build),items:accountSlots.flatMap(slot=>{const piece=item.source.artifacts.find(piece=>piece.id===item.character.equipment[slot]);return piece?[piece]:[];})})):[]);
 function configurationDeleted(id:string,presetId:string){configurationPickerOpen.value=false;if(id!==characterId.value)return;if(presetId && presetId!==editingPresetId.value)return;const entry=account.value.characters.find(item=>item.id===id);if(!entry || props.configurationDetail && !hasLocalConfiguration(entry)){closeCharacter();return;}resetDraft();}
@@ -376,7 +416,8 @@ function equip(item: AccountArtifact) {
 }
 
 resetDraft();
-if (props.presetId) tryPreset(props.presetId);
+if (props.detached) syncDetachedPresetBaseline();
+else if (props.presetId) tryPreset(props.presetId);
 defineExpose({ requestLeave });
 </script>
 
@@ -397,15 +438,18 @@ defineExpose({ requestLeave });
       </div>
     </template>
     <template #header-leading>
-      <EditorActions v-if="detached" :dirty="detailDirty" :busy="detailBusy" allow-save-as
-        :can-save="!!characterForm?.canSave && (detailDirty || !character.build)" :can-save-as="!!characterForm?.canSave"
-        @save="saveDetail()" @save-as="openSaveAs" @restore="restoreConfiguration" />
+      <EditorActions v-if="detached" :dirty="detailDirty" :busy="detailBusy" allow-save-as allow-stage
+        save-label="保存到本地" save-as-label="另存到本地" stage-label="暂存"
+        :can-save="!!characterForm?.canSave && (!detached.linked || detailDirty || !character.build)"
+        :can-save-as="!!characterForm?.canSave"
+        :can-stage="!!characterForm?.canSave && (detailDirty || !character.build)"
+        @save="saveDetail('local')" @save-as="openSaveAs" @restore="restoreConfiguration" @stage="saveDetail('stage')" />
       <div v-else-if="catalogCharacter" class="character-header-tools">
         <button type="button" class="ui-action soft" data-size="md" aria-label="返回角色列表" @click="requestLeave(()=>emit('back'))">返回</button>
         <EditorActions :dirty="detailDirty" :busy="detailBusy" :can-save="!!characterForm?.canSave"
           :save-label="selectOnSave && useCurrent ? '选用当前配置' : '保存'" @save="saveCatalogCharacter" @restore="restoreConfiguration" />
       </div>
-      <div v-else class="character-header-tools"><div class="equipment-view-tabs" role="group" aria-label="角色资料来源"><button ref="localViewTab" data-view="local" :aria-pressed="equipmentView==='local'" :class="{active:equipmentView==='local'}" @click="equipmentView = 'local'">本地</button><button v-if="character.showcase" data-view="showcase" :aria-pressed="equipmentView==='showcase'" :class="{active:equipmentView==='showcase'}" @click="equipmentView = 'showcase'">展柜</button></div><EditorActions v-if="equipmentView==='local'" :dirty="detailDirty" :busy="detailBusy" :can-save="complete && !character.build ? !!characterForm?.canSave : undefined" allow-save-as @save="saveDetail()" @save-as="openSaveAs" @restore="restoreConfiguration" /><button class="clear-showcase ui-action soft" data-size="md" data-accent="pyro" @click="requestClearShowcase">删除</button></div>
+      <div v-else class="character-header-tools"><div class="equipment-view-tabs" role="group" aria-label="角色资料来源"><button ref="localViewTab" data-view="local" :aria-pressed="equipmentView==='local'" :class="{active:equipmentView==='local'}" @click="equipmentView = 'local'">本地</button><button v-if="character.showcase" data-view="showcase" :aria-pressed="equipmentView==='showcase'" :class="{active:equipmentView==='showcase'}" @click="equipmentView = 'showcase'">展柜</button></div><EditorActions v-if="equipmentView==='local'" :dirty="detailDirty" :busy="detailBusy" :can-save="complete && !character.build ? !!characterForm?.canSave : undefined" allow-save-as @save="saveDetail('local')" @save-as="openSaveAs" @restore="restoreConfiguration" /><button class="clear-showcase ui-action soft" data-size="md" data-accent="pyro" @click="requestClearShowcase">删除</button></div>
     </template>
     <div class="account-editor">
       <p v-if="detailError || loadouts.error" role="alert">{{ detailError || loadouts.error }}</p>
@@ -427,7 +471,7 @@ defineExpose({ requestLeave });
   <ContextMenu v-if="equipmentMenu" :x="equipmentMenu.x" :y="equipmentMenu.y" label="角色圣遗物操作" :options="[{id:'details',label:'查看详情'},...(equipmentView==='showcase'?[{id:'import',label:'入库',accent:'anemo' as const}]:[{id:'replace',label:'替换'},{id:'remove',label:'卸下',danger:true}])]" @close="equipmentMenu=undefined" @select="equipmentAction" />
   <ArtifactDetail v-if="inspectingSlot && equipmentItem(inspectingSlot)" :item="equipmentItem(inspectingSlot)!"
     :reference-item-id="inspectedInventoryId"
-    :account="catalogCharacter || detached ? editingAccount : undefined" :readonly="equipmentView==='showcase' || equipmentItem(inspectingSlot)?.inventoryId===null" @close="closeInspectedArtifact">
+    :account="catalogCharacter || detached ? editingAccount : undefined" :readonly="equipmentView==='showcase' || rawEquipmentItem(inspectingSlot)?.inventoryId===null" @close="closeInspectedArtifact">
     <template v-if="equipmentView==='showcase'" #actions><button class="ui-action soft" data-size="md" data-accent="anemo" @click="requestShowcasePiece(inspectingSlot)">入库</button></template>
   </ArtifactDetail>
   <ConfirmationDialog v-if="importingSlot" title="入库圣遗物？" :danger="false" confirm-label="入库" @cancel="importingSlot=undefined" @confirm="importShowcasePiece"><p>相同内容合并，优先采用展柜强化次数；当前穿戴不变。</p></ConfirmationDialog>
@@ -444,9 +488,9 @@ defineExpose({ requestLeave });
 
   <ContextMenu v-if="preferredMenu" :x="preferredMenu.x" :y="preferredMenu.y" label="配置操作" :options="[{ id: 'prefer', label: canPrefer ? '设为首选' : '已是首选', disabled: !canPrefer }]"
     @close="preferredMenu=undefined" @select="requestPreferred(editingPresetId)" />
-  <UnsavedChangesDialog v-if="discardOpen" :busy="detailBusy" @save="saveAndLeave(()=>saveDetail())" @continue="cancelDiscard" @discard="discardChanges" />
+  <UnsavedChangesDialog v-if="discardOpen" :busy="detailBusy" @save="saveAndLeave(()=>saveDetail(detached ? 'stage' : 'local'))" @continue="cancelDiscard" @discard="discardChanges" />
   <ConfirmationDialog v-if="clearShowcaseOpen" :title="clearTarget==='local'?'清除本地配装？':'清除展柜信息？'" confirm-label="确认清除" @cancel="clearShowcaseOpen=false" @confirm="clearShowcase"><p>{{ clearTarget==='local'?'清除本地培养与穿戴，圣遗物保留在库存。':'清除该角色的展柜信息。' }}</p><p v-if="clearPreview?.promotedId">保存后由下一套备选接替首选。</p><p v-if="clearPreview?.removedCharacter">已无其他配置及展柜，保存后移除角色。</p><p>保存后生效。</p></ConfirmationDialog>
-  <WorkbenchDialog v-if="saveAsOpen && character" title="另存角色配装方案" @close="saveAsOpen=false"><label>方案名称<input :value="`${character.name} | ${draftLabel}`" aria-label="配装方案名称" readonly></label><p>按角色、有效平均词条数、套装和武器自动命名。<template v-if="!detached || hasPreferred">首选配置和实际穿戴不变。</template></p><p v-if="!effectiveStats.length" role="alert">请先在详情中选择有效属性。</p><p v-if="detailError" role="alert">{{ detailError }}</p><button class="ui-action" data-accent="anemo" :disabled="detailBusy || !effectiveStats.length" @click="saveDetail(true)">确认另存</button></WorkbenchDialog>
+  <WorkbenchDialog v-if="saveAsOpen && character" title="另存角色配装方案" @close="saveAsOpen=false"><label>方案名称<input :value="`${character.name} | ${draftLabel}`" aria-label="配装方案名称" readonly></label><p>按角色、有效平均词条数、套装和武器自动命名。<template v-if="!detached || hasPreferred">首选配置和实际穿戴不变。</template></p><p v-if="!effectiveStats.length" role="alert">请先在详情中选择有效属性。</p><p v-if="detailError" role="alert">{{ detailError }}</p><button class="ui-action" data-accent="anemo" :disabled="detailBusy || !effectiveStats.length" @click="saveDetail('save-as')">确认另存</button></WorkbenchDialog>
 </template>
 
 <style scoped>

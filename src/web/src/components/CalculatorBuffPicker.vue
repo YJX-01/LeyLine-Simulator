@@ -191,6 +191,8 @@ function isCountField(field: Field) {
 function fieldMax(card: CalculatorBuffCard, field: Field): number | undefined {
   if (field.key === 'hpRatio') return 100;
   if (card.primary.stacks?.key === field.key) return card.primary.stacks.max;
+  const scopedMax = card.primary.fieldMaxes?.[fieldId(field)];
+  if (scopedMax !== undefined) return scopedMax;
   return factMaximums[field.key];
 }
 
@@ -237,12 +239,22 @@ function selectTier(card: CalculatorBuffCard, tier: BuffCardTier) {
   for (const inactive of tier.inactiveItems) {
     changes.value.set(inactive.id, false);
   }
-  for (const setting of tier.facts) {
-    setCalculatorFact(draft.value, setting, card.primary.ownerId);
-  }
   for (const active of tier.activeItems) {
     enableCalculatorBuff(active, draft.value, props.intervals, props.actorId);
     changes.value.set(active.id, true);
+  }
+  for (const setting of tier.facts) {
+    setCalculatorFact(draft.value, setting, card.primary.ownerId);
+  }
+  const tierFactIds = new Set(
+    tier.facts.map(setting => fieldId({ key: setting.key, subject: setting.subject ?? { kind: 'actor', id: card.primary.ownerId } })),
+  );
+  for (const choice of props.choices) {
+    if (card.items.some(item => item.id === choice.id)) continue;
+    if (!choice.fields.some(entry => tierFactIds.has(fieldId(entry)))) continue;
+    if (!buffConditionsMet(choice, current.value) && changes.value.get(choice.id) === true) {
+      changes.value.delete(choice.id);
+    }
   }
   for (const inactive of tier.inactiveItems) {
     if (!tier.facts.some(fact => fact.key === inactive.toggleFact)) {
@@ -349,7 +361,7 @@ function apply() {
                 :portrait-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
                 :source="card.source"
                 :scope-tag="cardScope(card)?.label"
-                :scope-tone="cardScope(card)?.tone"
+                :scope-tone="card.relevant ? cardScope(card)?.tone : 'neutral'"
                 :note="cardNoteWithHints(card)"
                 :note-tone="card.relevant ? buffValueTone(card.primary, true) : 'neutral'"
                 :value="card.valueText"
@@ -406,7 +418,6 @@ function apply() {
                 <div v-for="item in card.autoReadouts" :key="item.label" class="buff-auto-readout">
                   <span class="auto-label">{{ item.label }}</span>
                   <strong class="auto-val">{{ item.value }}</strong>
-                  <span class="auto-tag">自动读取</span>
                 </div>
               </div>
               <div v-if="card.fields.length" class="buff-fields">
@@ -526,7 +537,8 @@ function apply() {
   background: var(--surface-raised);
 }
 .buff-entry.muted {
-  background: color-mix(in srgb, var(--neutral-canvas) 62%, var(--surface-raised));
+  background: color-mix(in srgb, var(--neutral-canvas) 72%, var(--surface-raised));
+  --card-rest-edge: color-mix(in srgb, var(--line) 75%, transparent);
 }
 .buff-entry.chosen {
   --card-rest-edge: var(--element-hydro-primary);
@@ -654,15 +666,6 @@ button.buff-lock-icon svg {
 .buff-auto-readout .auto-val {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-}
-.buff-auto-readout .auto-tag {
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--surface-raised);
-  color: var(--muted);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 75%, transparent);
-  font-size: var(--font-body);
-  font-weight: 600;
 }
 .buff-fields {
   display: grid;

@@ -10,7 +10,7 @@ import { recordedVaresaPlunge, recordedVesnaDamage, vesnaRecording } from '../..
 
 const buildEditor = (calculator: Locator) => calculator.locator('dialog.character-detail-dialog');
 const editBuild = (calculator: Locator) => calculator.locator('.calculator-selections').getByRole('button', { name: /^查看.+详情$/ }).click();
-const saveBuild = (calculator: Locator) => buildEditor(calculator).getByRole('button', { name: '保存', exact: true }).click();
+const saveBuild = (calculator: Locator) => buildEditor(calculator).getByRole('button', { name: '暂存', exact: true }).click();
 const saveCatalogCharacter = (calculator: Locator, name: string) => calculator.getByRole('dialog', { name, exact: true }).getByRole('button', { name: '保存', exact: true }).click();
 
 async function openSingleBuild(page: Page, build: Build, castSkill?: string, observedRadiance = false) {
@@ -172,7 +172,7 @@ test('odette damage picker supports multi-select quick filters and shows common 
   await expect(common.locator('.hit-options button').first()).toContainText('强化E共舞结束触发，视为星超导反应伤害');
   await expect(common.locator('.hit-options button').first().locator('.note strong')).toHaveText(['星超导']);
   await expect(common.locator('.hit-options button').nth(2)).toContainText('倒影小踢星超导');
-  await expect(common.locator('.hit-options button').nth(6)).toContainText('q冰伤尾段');
+  await expect(common.locator('.hit-options button').nth(6)).toContainText('Q冰伤尾段');
   await expect(common.locator('.hit-options button').nth(6)).toContainText('施放元素爆发的第4段冰伤');
   await expect(common.locator('.hit-options button').nth(6).locator('.note strong')).toHaveText(['元素爆发', '第4段']);
 
@@ -756,17 +756,19 @@ test.describe('calculator character card on a touch-capable device', () => {
     await page.mouse.click(titleBounds.x + titleBounds.width / 2, titleBounds.y + titleBounds.height / 2);
     await expect(editor).toBeVisible();
     await editor.getByRole('button', { name: '3命', exact: true }).click();
-    await saveBuild(calculator);
+    await editor.getByRole('button', { name: '保存到本地', exact: true }).click();
     await expect.poll(stored).toEqual({ preferred: [3], alternates: [] });
-    await expect(editor.getByRole('button', { name: '保存', exact: true })).toBeDisabled();
-    await page.keyboard.press('Escape');
+    await expect(editor).toHaveCount(0);
     await details.press('Enter');
     await expect(editor.getByRole('button', { name: '3命' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(editor.getByRole('button', { name: '保存到本地', exact: true })).toBeDisabled();
+    await expect(editor.getByRole('button', { name: '暂存', exact: true })).toBeDisabled();
+    await expect(editor.getByRole('button', { name: '另存到本地', exact: true })).toBeEnabled();
     await editor.getByRole('button', { name: '4命', exact: true }).click();
-    await editor.getByRole('button', { name: '另存', exact: true }).click();
+    await editor.getByRole('button', { name: '另存到本地', exact: true }).click();
     await calculator.getByRole('dialog', { name: '另存角色配装方案' }).getByRole('button', { name: '确认另存' }).click();
     await expect.poll(stored).toEqual({ preferred: [3], alternates: [4] });
-    await page.keyboard.press('Escape');
+    await expect(editor).toHaveCount(0);
     await details.press('Enter');
     await expect(editor.getByRole('button', { name: '4命' })).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('Escape');
@@ -2020,13 +2022,15 @@ test('layout optimizations: fuller margins, Celtic scrollbar, basics & 4-section
   await expect(homeDamageCard.locator('.note strong')).toHaveText(['召唤物拂羽舞步', '星超导']);
   expect(await homeDamageCard.evaluate(node => getComputedStyle(node).paddingTop)).toBe('12px');
 
-  // Verify Buff picker equal row heights, collapsed "其他" group, curated Odette notes, and zero middle dots.
+  // Verify Buff picker equal row heights, dimmed irrelevant cards inside owner group (no "其他" group), curated Odette notes, and zero middle dots.
   await calc.getByRole('button', { name: '选择增益', exact: true }).click();
   const buffPicker = page.getByRole('dialog', { name: '选择增益', exact: true });
   await expect(buffPicker.getByText('本击条件')).toHaveCount(0);
   await expect(buffPicker.locator('.buff-entry:visible .note').first()).toContainText(/星烁|华彩|独舞倒影|爆发|攻/);
-  const otherToggle = buffPicker.getByRole('region', { name: '其他', exact: true }).getByRole('button', { name: /其他/ });
-  await expect(otherToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(buffPicker.getByRole('region', { name: '其他', exact: true })).toHaveCount(0);
+  await expect(buffPicker.locator('.buff-entry.muted').first()).toBeVisible();
+  const firstGroupToggle = buffPicker.locator('.buff-group .group-toggle').first();
+  await expect(firstGroupToggle).toHaveAttribute('aria-expanded', 'true');
   const buffRowCheck = await buffPicker.locator('.buff-entry:visible').evaluateAll(nodes => {
     const byTop = new Map<number, number[]>();
     for (const node of nodes) {
@@ -2042,11 +2046,11 @@ test('layout optimizations: fuller margins, Celtic scrollbar, basics & 4-section
   });
   expect(buffRowCheck).toBe(true);
   await buffPicker.screenshot({ path: info.outputPath('calculator-buff-picker-1280.png') });
-  await otherToggle.click();
-  await expect(otherToggle).toHaveAttribute('aria-expanded', 'true');
+  await firstGroupToggle.click();
+  await expect(firstGroupToggle).toHaveAttribute('aria-expanded', 'false');
+  await firstGroupToggle.click();
+  await expect(firstGroupToggle).toHaveAttribute('aria-expanded', 'true');
   await expect(buffPicker.locator('.buff-entry:visible').last()).toBeVisible();
-  await otherToggle.click();
-  await expect(otherToggle).toHaveAttribute('aria-expanded', 'false');
   await buffPicker.getByRole('button', { name: '应用增益' }).click();
 
   // Verify Cryo resistance is highlighted as active when Odette Cryo hit is selected.

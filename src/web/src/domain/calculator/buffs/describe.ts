@@ -96,11 +96,21 @@ const fmtNum = (value: number, maximumFractionDigits = 3) =>
 const isScalarPercent = (target: string, unit: string) =>
   unit === 'scalar' && !['actorEndureDelta', 'lohenWillLimit'].includes(target);
 
+const isMultiplierTarget = (target: string) =>
+  target.endsWith('baseMultiplier') || target.endsWith('elevationFactor')
+  || target === 'lohenWillGainMultiplier' || target === 'incomingPoiseDamageMultiplier';
+
 function formatAmount(target: string, amount: number, unit: string, isMultiplier: boolean): string {
   if (isMultiplier) return ' ×' + fmtNum(amount);
   const sign = amount >= 0 ? ' +' : ' -';
   const abs = Math.abs(amount);
   return sign + (isScalarPercent(target, unit) ? fmtNum(abs * 100) + '%' : fmtNum(abs));
+}
+
+/** Format a single stat/attribute modifier amount using the same rules as buff descriptions. */
+export function formatBuffTargetAmount(rawTarget: string, amount: number, unit: string): string {
+  const target = rawTarget.replace(/^attribute\./, '');
+  return `${buffStatLabel(target)}${formatAmount(target, amount, unit, isMultiplierTarget(target))}`;
 }
 
 function formatScaledUnit(unit: string, per: number, rate: number, outputUnit: string, threshold: number | undefined, cap: number | undefined, isMultiplier: boolean): string {
@@ -165,8 +175,7 @@ export function describeBuffEffectPart(
   let label = buffStatLabel(target);
   const binding = effect.value;
   const formulas = new Map(entity.calculation.bundle.formulas.map(entry => [definitionKey(entry.identity), entry.template]));
-  const isMultiplier = target.endsWith('baseMultiplier') || target.endsWith('elevationFactor')
-    || target === 'lohenWillGainMultiplier' || target === 'incomingPoiseDamageMultiplier';
+  const isMultiplier = isMultiplierTarget(target);
 
   const elementMatch = /^target\.resistance\.([a-z]+)$/.exec(target);
   const bonusElementMatch = /^(anemo|geo|electro|hydro|pyro|cryo|dendro|physical)Bonus$/.exec(target);

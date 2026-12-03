@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveEquipmentPanel } from '@leyline/engine';
+import { evaluateTimeline, resolveEquipmentPanel } from '@leyline/engine';
 import {
   getArtifactMain,
   getArtifactSet,
@@ -21,23 +21,27 @@ import {
 } from '@leyline/schema';
 import { catalogInventory } from '../../../../tools/lib/catalog-data.mjs';
 import {
+  applyCalculatorBuffs,
   buildCalculatorBuffCards,
   buffConditionsMet,
   calculatorBuffChecked,
   calculatorBuffChoices,
   disableCalculatorBuff,
   enableCalculatorBuff,
+  resolveBuffSelection,
   type CalculatorBuff,
 } from '../../../../src/web/src/domain/calculator/buffs';
 import {
   calculatorMainPageEventFields,
   calculatorMainPageFactKeys,
+  setCalculatorFact,
 } from '../../../../src/web/src/domain/calculator/conditions';
 import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
 import {
   createDamageCalculation,
   prepareCalculatorEvaluationProject,
 } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorBuffReadouts } from '../../../../src/web/src/domain/calculator/factors';
 import { buildCalculatorFactFields } from '../../../../src/web/src/domain/calculator/presentation';
 import {
   buffOriginTone,
@@ -270,7 +274,7 @@ describe('calculator buff cards & normalization', () => {
     expect(emblemChoices.some(c => c.effect.id.startsWith('fleuvecendreferryman.') && c.target === 'attribute.energyRecharge')).toBe(true);
   });
 
-  it('merges Blizzard Strayer, Mistsplitter, and The Widsith into tiered cards and collapses non-applicable buffs into 其他', async () => {
+  it('merges Blizzard Strayer, Mistsplitter, and The Widsith into tiered cards and keeps non-applicable buffs dimmed under their source group', async () => {
     const [odette, mistsplitter, widsith, blizzard] = await Promise.all([
       getCharacter('odette'),
       getWeapon('mistsplitterreforged'),
@@ -279,7 +283,7 @@ describe('calculator buff cards & normalization', () => {
     ]);
     const lisa = await getCharacter('lisa');
 
-    // Odette on Stellar Conduct reaction hit: Cryo% / DMG% are irrelevant -> folded into collapsed "其他" group.
+    // Odette on Stellar Conduct reaction hit: Cryo% / DMG% are irrelevant -> dimmed inside Odette's group (no separate "其他" group).
     const odetteActor = await buildActor(odette, mistsplitter, { set: blizzard, pieces: 4 });
     const lisaActor = await buildActor(lisa, widsith);
     const { project, ownerId, recordId, damage } = makeProjectWithHit([odetteActor, lisaActor], 0, 'odette.skill.param6');
@@ -295,10 +299,13 @@ describe('calculator buff cards & normalization', () => {
       actorNames: makeActorNames(project),
     });
 
-    const otherGroup = groups.find(g => g.id === 'other');
-    expect(otherGroup).toBeDefined();
-    expect(otherGroup?.label).toBe('其他');
-    expect(otherGroup?.defaultExpanded).toBe(false);
+    expect(groups.find(g => g.id === 'other')).toBeUndefined();
+    const odetteStellarGroup = groups.find(g => g.id === `actor:${ownerId}`)!;
+    expect(odetteStellarGroup).toBeDefined();
+    expect(odetteStellarGroup.defaultExpanded).toBe(true);
+    const firstDimmedIndex = odetteStellarGroup.cards.findIndex(c => !c.relevant);
+    expect(firstDimmedIndex).toBeGreaterThan(0);
+    expect(odetteStellarGroup.cards.slice(firstDimmedIndex).every(c => !c.relevant)).toBe(true);
 
     const allCards = groups.flatMap(g => g.cards);
     const blizzardCard = allCards.find(c => c.key === `tier:${ownerId}:blizzardstrayer`);
@@ -311,7 +318,8 @@ describe('calculator buff cards & normalization', () => {
     expect(mistsplitterCards.length).toBe(2);
     const mistsplitterTiered = mistsplitterCards.find(c => Boolean(c.tiers));
     expect(mistsplitterTiered?.tiers?.length).toBe(3);
-    expect(otherGroup?.cards.some(c => c.key === mistsplitterTiered?.key)).toBe(true);
+    expect(mistsplitterTiered?.relevant).toBe(false);
+    expect(odetteStellarGroup.cards.some(c => c.key === mistsplitterTiered?.key)).toBe(true);
 
     // Switch to Odette Cryo direct hit (param1): Blizzard Strayer & Mistsplitter become relevant!
     const cryoHit = calculatorHitChoices(odette, odetteActor).find(h => h.hitId === 'odette.skill.param1')!;
@@ -789,5 +797,253 @@ describe('calculator buff cards & normalization', () => {
     }
     const vDiscipline = vChoices.find(c => c.effect.id === 'vesna.discipline.stellar-swirl.effect')!;
     expect(vDiscipline.description).toMatch(/^每层 .+ \+/);
+  });
+
+  it('handles Alyosha C0/C6 Hunter Precision 1/2 tiers, C6 mastery toggle, and A4 ER readout accurately', async () => {
+    const [alyosha, sandrone, beginnersProtector, wasterGreatsword] = await Promise.all([
+      getCharacter('alyosha'),
+      getCharacter('sandrone'),
+      getWeapon('beginnersprotector'),
+      getWeapon('wastergreatsword'),
+    ]);
+
+    const c0Team = [
+      await buildActor(sandrone, wasterGreatsword, { constellation: 0 }),
+      await buildActor(alyosha, beginnersProtector, { constellation: 0 }),
+    ];
+    const c0Proj = makeProjectWithHit(c0Team, 0, 'sandrone.normal.param6');
+    c0Proj.project.enemy = defaultEnemy();
+    const c0Choices = overlayBuiltinBuffNotes(
+      calculatorBuffChoices(c0Proj.project, c0Proj.ownerId, c0Proj.damage, 0, c0Proj.recordId),
+      c0Proj.project,
+    );
+    expect(c0Choices.some(c => c.effect.id === 'alyosha.c6.hunter-precision-mastery')).toBe(false);
+
+    const c0Draft = JSON.parse(JSON.stringify(c0Proj.damage)) as DamageRequest;
+    const c0InitCards = buildCalculatorBuffCards({
+      choices: c0Choices,
+      current: c0Draft,
+      changes: new Map(),
+      fields: testFactFields(c0Proj.project, c0Proj.ownerId, c0Draft, c0Choices),
+      hitOwnerId: c0Proj.ownerId,
+      actorNames: makeActorNames(c0Proj.project),
+    }).flatMap(g => g.cards);
+    const c0T1 = c0InitCards.find(c => c.primary.effect.id === 'alyosha.t1.hunter-precision-attack')!;
+    const c0A2 = c0InitCards.find(c => c.primary.effect.id === 'alyosha.a2.stellar-conduct')!;
+    expect(c0T1.tiers).toBeUndefined();
+    expect(c0A2.tiers).toBeUndefined();
+
+    enableCalculatorBuff(c0T1.primary, c0Draft, {}, c0Proj.ownerId);
+    enableCalculatorBuff(c0A2.primary, c0Draft, {}, c0Proj.ownerId);
+    const c0Changes = new Map<string, boolean>([
+      [c0T1.primary.id, true],
+      [c0A2.primary.id, true],
+    ]);
+    const c0EnabledCards = buildCalculatorBuffCards({
+      choices: c0Choices,
+      current: c0Draft,
+      changes: c0Changes,
+      fields: testFactFields(c0Proj.project, c0Proj.ownerId, c0Draft, c0Choices),
+      hitOwnerId: c0Proj.ownerId,
+      actorNames: makeActorNames(c0Proj.project),
+    }).flatMap(g => g.cards);
+    expect(c0EnabledCards.find(c => c.primary.effect.id === 'alyosha.t1.hunter-precision-attack')).toMatchObject({ checked: true, fields: [] });
+    expect(c0EnabledCards.find(c => c.primary.effect.id === 'alyosha.a2.stellar-conduct')).toMatchObject({ checked: true, fields: [] });
+
+    // C6 Alyosha supporting Sandrone's Stellar Conduct hit.
+    const c6Team = [
+      await buildActor(sandrone, wasterGreatsword, { constellation: 0 }),
+      await buildActor(alyosha, beginnersProtector, { constellation: 6 }),
+    ];
+    const c6Proj = makeProjectWithHit(c6Team, 0, 'sandrone.normal.param6');
+    c6Proj.project.enemy = defaultEnemy();
+    const c6Choices = overlayBuiltinBuffNotes(
+      calculatorBuffChoices(c6Proj.project, c6Proj.ownerId, c6Proj.damage, 0, c6Proj.recordId),
+      c6Proj.project,
+    );
+    const c6Fields = testFactFields(c6Proj.project, c6Proj.ownerId, c6Proj.damage, c6Choices);
+    const c6InitCards = buildCalculatorBuffCards({
+      choices: c6Choices,
+      current: c6Proj.damage,
+      changes: new Map(),
+      fields: c6Fields,
+      hitOwnerId: c6Proj.ownerId,
+      actorNames: makeActorNames(c6Proj.project),
+    }).flatMap(g => g.cards);
+
+    const t1Init = c6InitCards.find(c => c.primary.effect.id === 'alyosha.t1.hunter-precision-attack')!;
+    const a2Init = c6InitCards.find(c => c.primary.effect.id === 'alyosha.a2.stellar-conduct')!;
+    const c6Init = c6InitCards.find(c => c.primary.effect.id === 'alyosha.c6.hunter-precision-mastery')!;
+    expect(t1Init.valueText).toBe('攻击力 +25.016%（满层 +50.032%）');
+    expect(t1Init.tiers?.map(t => t.label)).toEqual(['1层 +25.016%', '2层 +50.032%']);
+    expect(t1Init.defaultTierId).toBe(t1Init.tiers![1].id);
+    expect(a2Init.valueText).toBe('星超导伤害加成 +20%（满层 +40%）');
+    expect(a2Init.tiers?.map(t => t.label)).toEqual(['1层 +20%', '2层 +40%']);
+    expect(c6Init.checked).toBe(false);
+
+    // Enable T1, A2, and C6 mastery (defaults to 2 stacks, hiding redundant stack steppers).
+    const c6Draft = JSON.parse(JSON.stringify(c6Proj.damage)) as DamageRequest;
+    enableCalculatorBuff(t1Init.primary, c6Draft, {}, c6Proj.ownerId);
+    enableCalculatorBuff(a2Init.primary, c6Draft, {}, c6Proj.ownerId);
+    enableCalculatorBuff(c6Init.primary, c6Draft, {}, c6Proj.ownerId);
+    const c6Changes = new Map<string, boolean>([
+      [t1Init.primary.id, true],
+      [a2Init.primary.id, true],
+      [c6Init.primary.id, true],
+    ]);
+    const stackFieldKey = JSON.stringify([{ kind: 'actor', id: c6Proj.ownerId }, 'alyosha.hunterPrecisionStacks']);
+    expect(t1Init.primary.fieldMaxes?.[stackFieldKey]).toBe(2);
+
+    const tier2Cards = buildCalculatorBuffCards({
+      choices: c6Choices,
+      current: c6Draft,
+      changes: c6Changes,
+      fields: testFactFields(c6Proj.project, c6Proj.ownerId, c6Draft, c6Choices),
+      hitOwnerId: c6Proj.ownerId,
+      actorNames: makeActorNames(c6Proj.project),
+    }).flatMap(g => g.cards);
+    expect(tier2Cards.find(c => c.primary.effect.id === 'alyosha.t1.hunter-precision-attack')).toMatchObject({
+      checked: true,
+      activeTierId: t1Init.tiers![1].id,
+      valueText: '攻击力 +50.032%',
+      fields: [],
+    });
+    expect(tier2Cards.find(c => c.primary.effect.id === 'alyosha.a2.stellar-conduct')).toMatchObject({
+      checked: true,
+      activeTierId: a2Init.tiers![1].id,
+      valueText: '星超导伤害加成 +40%',
+      fields: [],
+    });
+    expect(tier2Cards.find(c => c.primary.effect.id === 'alyosha.c6.hunter-precision-mastery')).toMatchObject({
+      checked: true,
+      fields: [],
+    });
+
+    const evalWithState = (draft: DamageRequest, changes: ReadonlyMap<string, boolean>) => {
+      const clonedProj: Project = JSON.parse(JSON.stringify(c6Proj.project));
+      const clonedDamage: DamageRequest = JSON.parse(JSON.stringify(draft));
+      const selected = resolveBuffSelection(c6Choices, clonedDamage, {}, c6Proj.ownerId, changes);
+      const applied = applyCalculatorBuffs(clonedProj, clonedDamage, c6Choices, selected, 0, c6Proj.recordId);
+      clonedDamage.effectApplications = applied.applications;
+      applied.project.timeline.find(r => r.id === c6Proj.recordId)!.damage = clonedDamage;
+      const prepared = prepareCalculatorEvaluationProject(applied.project, c6Proj.ownerId, c6Proj.recordId);
+      const evaluated = evaluateTimeline(prepared);
+      const point = evaluated.points.find(p => p.id === c6Proj.recordId)!;
+      expect(evaluated.diagnostics.filter(d => d.code === 'unknown' || d.code === 'invalid-input')).toEqual([]);
+      return { prepared, point };
+    };
+
+    // Baseline (0 stacks): neither T1 nor A2 nor C6 enabled.
+    const baseEval = evalWithState(c6Proj.damage, new Map());
+
+    // 2 stacks (T1 + A2 + C6).
+    const tier2Eval = evalWithState(c6Draft, c6Changes);
+    const sandroneBaseAtk = tier2Eval.point.real!.panel.baseStats!.attack!;
+    const tier2AtkGain = tier2Eval.point.real!.panel.stats.attack! - baseEval.point.real!.panel.stats.attack!;
+    expect(tier2AtkGain).toBeCloseTo(sandroneBaseAtk * 0.50032, 4);
+    expect(tier2Eval.point.real!.panel.attributes!['reaction.stellar-conduct.damageBonus']! - baseEval.point.real!.panel.attributes!['reaction.stellar-conduct.damageBonus']!).toBeCloseTo(0.4, 6);
+    expect(tier2Eval.point.real!.panel.stats.elementalMastery! - baseEval.point.real!.panel.stats.elementalMastery!).toBeCloseTo(100 + tier2AtkGain * 0.08, 6);
+
+    // Switch to 1 stack: T1 & A2 stay checked at 1-stack values, C6 mastery drops off.
+    const tier1Draft = JSON.parse(JSON.stringify(c6Draft)) as DamageRequest;
+    for (const setting of t1Init.tiers![0].facts) {
+      setCalculatorFact(tier1Draft, setting, t1Init.primary.ownerId);
+    }
+    expect(buffConditionsMet(c6Init.primary, tier1Draft)).toBe(false);
+    const tier1Changes = new Map<string, boolean>([
+      [t1Init.primary.id, true],
+      [a2Init.primary.id, true],
+    ]);
+    const tier1Eval = evalWithState(tier1Draft, tier1Changes);
+    expect(tier1Eval.point.value!).toBeGreaterThan(baseEval.point.value!);
+    expect(tier2Eval.point.value!).toBeGreaterThan(tier1Eval.point.value!);
+    const tier1AtkGain = tier1Eval.point.real!.panel.stats.attack! - baseEval.point.real!.panel.stats.attack!;
+    expect(tier1AtkGain).toBeCloseTo(sandroneBaseAtk * 0.25016, 4);
+    expect(tier1Eval.point.real!.panel.attributes!['reaction.stellar-conduct.damageBonus']! - baseEval.point.real!.panel.attributes!['reaction.stellar-conduct.damageBonus']!).toBeCloseTo(0.2, 6);
+    expect(tier1Eval.point.real!.panel.stats.elementalMastery! - baseEval.point.real!.panel.stats.elementalMastery!).toBeCloseTo(tier1AtkGain * 0.08, 6);
+
+    // Re-open buff choices on the prepared 1-stack project: T1 & A2 remain checked at 1层!
+    const reopenedDamage = tier1Eval.prepared.timeline.find(r => r.id === c6Proj.recordId)!.damage!;
+    const reopenedChoices = overlayBuiltinBuffNotes(
+      calculatorBuffChoices(tier1Eval.prepared, c6Proj.ownerId, reopenedDamage, 0, c6Proj.recordId),
+      tier1Eval.prepared,
+    );
+    const reopenedCards = buildCalculatorBuffCards({
+      choices: reopenedChoices,
+      current: reopenedDamage,
+      changes: new Map(),
+      fields: testFactFields(tier1Eval.prepared, c6Proj.ownerId, reopenedDamage, reopenedChoices),
+      hitOwnerId: c6Proj.ownerId,
+      actorNames: makeActorNames(tier1Eval.prepared),
+    }).flatMap(g => g.cards);
+    expect(reopenedCards.find(c => c.primary.effect.id === 'alyosha.t1.hunter-precision-attack')).toMatchObject({
+      checked: true,
+      activeTierId: t1Init.tiers![0].id,
+      valueText: '攻击力 +25.016%',
+      fields: [],
+    });
+    expect(reopenedCards.find(c => c.primary.effect.id === 'alyosha.a2.stellar-conduct')).toMatchObject({
+      checked: true,
+      activeTierId: a2Init.tiers![0].id,
+      valueText: '星超导伤害加成 +20%',
+      fields: [],
+    });
+
+    // Self burst hit: A4 ER conversion is locked & inherent with updated alias; C6 EM stays dimmed inside Alyosha's group.
+    const selfActor = await buildActor(alyosha, beginnersProtector, { constellation: 6 });
+    const selfProj = makeProjectWithHit([selfActor], 0, 'alyosha.burst.param1');
+    selfProj.project.enemy = defaultEnemy();
+    const selfChoices = overlayBuiltinBuffNotes(
+      calculatorBuffChoices(selfProj.project, selfProj.ownerId, selfProj.damage, 0, selfProj.recordId),
+      selfProj.project,
+    );
+    const selfPanel = resolveEquipmentPanel(selfActor);
+    const selfGroups = buildCalculatorBuffCards({
+      choices: selfChoices,
+      current: selfProj.damage,
+      changes: new Map(),
+      fields: testFactFields(selfProj.project, selfProj.ownerId, selfProj.damage, selfChoices),
+      hitOwnerId: selfProj.ownerId,
+      actorNames: makeActorNames(selfProj.project),
+      actorPanels: new Map([[selfProj.ownerId, selfPanel]]),
+    });
+    expect(selfGroups.find(g => g.id === 'other')).toBeUndefined();
+    const selfActorGroup = selfGroups.find(g => g.id === `actor:${selfProj.ownerId}`)!;
+    expect(selfActorGroup).toBeDefined();
+    expect(selfActorGroup.defaultExpanded).toBe(true);
+    const a4Index = selfActorGroup.cards.findIndex(c => c.primary.effect.id === 'alyosha.a1.recharge-damage');
+    const c6MasteryIndex = selfActorGroup.cards.findIndex(c => c.primary.effect.id === 'alyosha.c6.hunter-precision-mastery');
+    expect(a4Index).toBeGreaterThanOrEqual(0);
+    expect(c6MasteryIndex).toBeGreaterThan(a4Index);
+    expect(selfActorGroup.cards[c6MasteryIndex].relevant).toBe(false);
+    const a4Card = selfActorGroup.cards[a4Index];
+    expect(a4Card.primary.alias).toBe('充能转EQ增伤');
+    expect(a4Card.inherent).toBe(true);
+    expect(a4Card.locked).toBe(true);
+  });
+
+  it('resolves hover readouts for guaranteed-trigger 4pc Noblesse Oblige alongside 2pc Noblesse on burst hits', async () => {
+    const [alyosha, favonius, noblesse] = await Promise.all([
+      getCharacter('alyosha'),
+      getWeapon('favoniuslance'),
+      getArtifactSet('noblesseoblige'),
+    ]);
+    const alyoshaNoblesse = await buildActor(alyosha, favonius, { set: noblesse, pieces: 4 });
+    const burstProj = makeProjectWithHit([alyoshaNoblesse], 0, 'alyosha.burst.param1');
+    burstProj.project.enemy = defaultEnemy();
+
+    const rawBuffs = calculatorBuffChoices(burstProj.project, burstProj.ownerId, burstProj.damage, 0, burstProj.recordId);
+    const noblesse2 = rawBuffs.find(b => b.effect.id === 'noblesseoblige.burst-bonus.bonus');
+    const noblesse4 = rawBuffs.find(b => b.effect.id === 'noblesseoblige.burst-team-attack.team-attack');
+    expect(noblesse2).toMatchObject({ checked: true, alias: '2件宗室爆发增伤' });
+    expect(noblesse4).toMatchObject({ checked: true, guaranteedTrigger: true, alias: '4件宗室全队加攻' });
+
+    const prepared = prepareCalculatorEvaluationProject(burstProj.project, burstProj.ownerId, burstProj.recordId);
+    const evaluated = evaluateTimeline(prepared);
+    const point = evaluated.points.find(p => p.id === burstProj.recordId)!;
+    const readouts = calculatorBuffReadouts(point.real, rawBuffs);
+
+    expect(readouts.get(noblesse2!.id)).toEqual([['阿罗夏 / 2件宗室爆发增伤 伤害加成', '20%']]);
+    expect(readouts.get(noblesse4!.id)).toEqual([['阿罗夏 / 4件宗室全队加攻 攻击力加成', '20%']]);
   });
 });

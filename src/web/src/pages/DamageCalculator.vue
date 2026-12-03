@@ -10,6 +10,7 @@ import {
   putHitFact,
   subjectFacts,
   type AttributePanel,
+  type ArtifactSetDefinition,
   type AxisResponse,
   type Build,
   type CharacterDefinition,
@@ -17,9 +18,10 @@ import {
   type DamageRequest,
   type DamageResult,
   type StatKey,
+  type WeaponDefinition,
 } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
-import { getCharacter, getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
+import { getArtifactSet, getCharacter, getReactionCalculationBundle, getWeapon, stellarSwirlCoefficients } from '@leyline/game-data';
 import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef, toRaw, watch } from 'vue';
 import type { AccountArtifact, AccountCharacter, LocalAccount } from '../domain/account/account';
 import { physicalArtifact } from '../domain/account/build-snapshot';
@@ -119,7 +121,7 @@ const pendingTeam = shallowRef<Pick<SavedTeam, 'id' | 'name' | 'project'>>();
 const selectedTeam = computed(() => document.value?.team ?? pendingTeam.value);
 const teamProject = computed(() => document.value?.team ? document.value.project : pendingTeam.value?.project);
 const linkedConfiguration = shallowRef<TeamConfigurationRef>();
-const editor = shallowRef<{ characterId: string; presetId?: string; complete?: boolean; snapshot?: LocalAccount }>();
+const editor = shallowRef<{ characterId: string; presetId?: string; complete?: boolean; snapshot?: LocalAccount; linked?: boolean }>();
 const editorDialog = ref<InstanceType<typeof CharacterDetailDialog>>();
 const catalogCharacter = shallowRef<{ id: string; name: string }>();
 const catalogEditor = ref<InstanceType<typeof ManualCharacterImport>>();
@@ -145,16 +147,46 @@ const queryCharacter = computed(() => hitOwner.value?.build?.character);
 const roleName = computed(() => queryCharacter.value?.identity.name);
 
 const latestBuiltinCharacters = shallowRef<Record<string, CharacterDefinition>>({});
-watch(() => [queryCharacter.value, actor.value?.build?.character] as const, chars => {
-  for (const char of chars) {
-    if (!char || char.origin !== 'builtin' || char.namespace !== 'builtin') continue;
-    if (Object.hasOwn(latestBuiltinCharacters.value, char.id)) continue;
-    const id = char.id;
-    void getCharacter(id).then(latest => {
-      if (Object.hasOwn(latestBuiltinCharacters.value, id)) return;
-      latestBuiltinCharacters.value = { ...latestBuiltinCharacters.value, [id]: latest };
+const latestBuiltinWeapons = shallowRef<Record<string, WeaponDefinition>>({});
+const latestBuiltinSets = shallowRef<Record<string, ArtifactSetDefinition>>({});
+
+function syncLatestBuiltins<T extends { id: string; namespace?: string; origin?: string }>(
+  entities: readonly (T | null | undefined)[],
+  store: { value: Record<string, T> },
+  load: (id: string) => Promise<T>,
+) {
+  for (const entity of entities) {
+    if (!entity || (entity.origin !== undefined && entity.origin !== 'builtin') || entity.namespace !== 'builtin') continue;
+    if (Object.hasOwn(store.value, entity.id)) continue;
+    const id = entity.id;
+    void load(id).then(latest => {
+      if (Object.hasOwn(store.value, id)) return;
+      store.value = { ...store.value, [id]: latest };
     }, () => {});
   }
+}
+
+watch(() => [
+  queryCharacter.value,
+  actor.value?.build,
+  ...(document.value?.project.candidate.actors ?? []).map(entry => entry.build),
+] as const, () => {
+  const actorBuilds = (document.value?.project.candidate.actors ?? []).flatMap(entry => (entry.build ? [entry.build] : []));
+  syncLatestBuiltins(
+    [queryCharacter.value, actor.value?.build?.character, ...actorBuilds.map(build => build.character)],
+    latestBuiltinCharacters,
+    getCharacter,
+  );
+  syncLatestBuiltins(
+    [actor.value?.build?.weapon, ...actorBuilds.map(build => build.weapon)],
+    latestBuiltinWeapons,
+    getWeapon,
+  );
+  syncLatestBuiltins(
+    [...(actor.value?.build?.sets ?? []), ...actorBuilds.flatMap(build => build.sets)],
+    latestBuiltinSets,
+    getArtifactSet,
+  );
 }, { immediate: true });
 
 const activeCalculatorDisplay = computed(() => {
@@ -233,11 +265,34 @@ const rawBuffs = computed(() => document.value && hitOwner.value ? calculatorBuf
   intervals.value,
 ) : []);
 const buffs = computed<CalculatorBuff[]>(() => {
-  const catalog = latestBuiltinCharacters.value;
+  const actorBuilds = new Map<string, Build>();
+  for (const entry of document.value?.project.candidate.actors ?? []) {
+    if (entry.build) actorBuilds.set(entry.id, entry.build);
+  }
+  const chars = latestBuiltinCharacters.value;
+  const weapons = latestBuiltinWeapons.value;
+  const sets = latestBuiltinSets.value;
   return rawBuffs.value.map(buff => {
-    const ownerChar = document.value?.project.candidate.actors.find(entry => entry.id === buff.ownerId)?.build?.character;
-    if (!ownerChar || ownerChar.origin !== 'builtin' || ownerChar.namespace !== 'builtin') return buff;
-    const latestCard = catalog[ownerChar.id]?.metadata.calculator?.buffs?.[buff.effect.id];
+    const ownerBuild = actorBuilds.get(buff.ownerId);
+    if (!ownerBuild) return buff;
+    let latestCard: { alias?: string; code?: string; note?: string } | undefined;
+    if (buff.category === 'character') {
+      const char = ownerBuild.character;
+      if (char.origin === 'builtin' && char.namespace === 'builtin') {
+        latestCard = chars[char.id]?.metadata.calculator?.buffs?.[buff.effect.id];
+      }
+    } else if (buff.category === 'weapon') {
+      const weapon = ownerBuild.weapon;
+      if (weapon?.namespace === 'builtin') {
+        latestCard = weapons[weapon.id]?.metadata.calculator?.buffs?.[buff.effect.id];
+      }
+    } else if (buff.category === 'artifact') {
+      for (const set of ownerBuild.sets) {
+        if (set.namespace !== 'builtin') continue;
+        latestCard = sets[set.id]?.metadata.calculator?.buffs?.[buff.effect.id];
+        if (latestCard) break;
+      }
+    }
     if (!latestCard) return buff;
     return {
       ...buff,
@@ -394,6 +449,7 @@ const {
   reopenDamage,
   openFile,
 } = useCalculatorPersistence({
+  accountId: computed(() => account.account.id),
   document,
   damage,
   enemy,
@@ -488,12 +544,18 @@ function openCharacters() {
 function openCharacterDetails() {
   if (!actor.value?.build) return;
   const linked = linkedConfiguration.value;
-  if (!document.value?.baseline && linked && configurationAccount(linked)?.characters.some(entry => entry.id === linked.characterId && entry.build)) {
-    editor.value = { characterId: linked.characterId, presetId: linked.presetId };
-    return;
-  }
-  const draft = calculatorSnapshotDraft(account.account, actor.value.build);
-  editor.value = { characterId: draft.character.id, snapshot: draft.account };
+  const hasLinkedLocal = Boolean(
+    !document.value?.baseline
+    && linked
+    && configurationAccount(linked)?.characters.some(entry => entry.id === linked.characterId && entry.build),
+  );
+  const draft = calculatorSnapshotDraft(account.account, actor.value.build, hasLinkedLocal ? linked!.characterId : undefined);
+  editor.value = {
+    characterId: draft.character.id,
+    ...(hasLinkedLocal && linked!.presetId ? { presetId: linked!.presetId } : {}),
+    snapshot: draft.account,
+    linked: hasLinkedLocal,
+  };
 }
 
 function chooseTeam(team?: SavedTeam) {
@@ -762,7 +824,7 @@ defineExpose({ requestLeave: leaveCalculator });
     <LibraryCornerOrnaments />
     <header class="library-page-toolbar damage-toolbar">
       <button type="button" class="ui-action soft" data-accent="hydro" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</button>
-      <button type="button" class="ui-action" data-accent="anemo" :disabled="!selectedLabel || savingDamage || listed?.signature === signature()" @click="saveDamage">保存伤害</button>
+      <button type="button" class="ui-action" data-accent="anemo" :disabled="!selectedLabel || savingDamage || (listed?.signature === signature() && listed?.accountId === account.account.id)" @click="saveDamage">保存伤害</button>
     </header>
     <CalculatorBasicsSection
       :expanded="basicsExpanded"
@@ -890,10 +952,10 @@ defineExpose({ requestLeave: leaveCalculator });
       </div>
     </footer>
     <input ref="file" hidden type="file" accept=".json,application/json" aria-label="打开伤害计算文件" @change="openFile">
-    <SavedDamageList v-if="picker === 'list'" @close="picker = undefined" @open="reopenDamage" @deleted="clearListedIfMatch" />
+    <SavedDamageList v-if="picker === 'list'" :account-id="account.account.id" @close="picker = undefined" @open="reopenDamage" @deleted="clearListedIfMatch" />
     <WorkbenchDialog v-if="picker === 'team'" title="选择队伍" center-title @close="picker = undefined">
       <template v-if="selectedTeam" #header-leading><button type="button" class="ui-action soft" data-size="md" @click="chooseTeam()">清除队伍</button></template>
-      <TeamLibrary pick :selected-id="selectedTeam?.id" @select="chooseTeam" />
+      <TeamLibrary pick :selected-id="selectedTeam?.id" @select="chooseTeam" @inspect="(characterId, presetId) => { picker = undefined; editor = { characterId, presetId, complete: true }; }" />
     </WorkbenchDialog>
     <CharacterSelectionDialog v-if="picker === 'character'" :members="teamProject?.candidate.actors" :showcase-only="!teamProject && characterSource === 'showcase'"
       :selected-id="teamProject ? actor?.id : source.startsWith(characterSource + ':') ? source.slice(characterSource.length + 1) : undefined" @close="picker = undefined" @select="chooseCharacter">
@@ -914,7 +976,7 @@ defineExpose({ requestLeave: leaveCalculator });
       :fields="factFields" :hit-facts="hitFacts" :main-page-fact-keys="mainPageFactKeys" :real-result="point?.real" :actor-panels="actorPanels" @close="picker = undefined" @apply="applyBuffs" />
     <CharacterSelectionDialog v-if="picker === 'candidate' && document" title="试配队员" :members="document.project.candidate.actors" :selected-id="document.actorId" @close="picker = undefined" @select="switchActor" />
     <CharacterDetailDialog v-if="editor" ref="editorDialog" :character-id="editor.characterId" :preset-id="editor.presetId" :complete="editor.complete"
-      :detached="editor.snapshot && { account: editor.snapshot, effectiveStats: effectiveStats(character?.name ?? ''), apply: saveSnapshotDraft }"
+      :detached="editor.snapshot && { account: editor.snapshot, effectiveStats: effectiveStats(character?.name ?? ''), linked: editor.linked, apply: saveSnapshotDraft }"
       @configuration-saved="useSavedConfiguration" @close="editor = undefined" />
     <WorkbenchDialog v-if="contentReview" title="更新计算副本内容" @close="contentReview = undefined"><p>替换当前试配队员的内容定义，保留培养与装备选择。账号和原轴保留原记录，已有条件与效果引用继续校验。</p><ul v-if="contentReview.changes.length"><li v-for="change in contentReview.changes" :key="change">{{ change }}</li></ul><p v-else>当前定义已与内置内容一致。</p><button v-if="contentReview.changes.length" class="ui-action" data-accent="hydro" @click="applyContent">采用当前内容并重算</button></WorkbenchDialog>
     <UnsavedChangesDialog v-if="discardOpen" @continue="cancelDiscard" @discard="discardChanges" @save="saveAndLeave(selectedLabel ? saveDamage : save)" />

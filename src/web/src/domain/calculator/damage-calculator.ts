@@ -7,9 +7,9 @@ import { damageCalculatorSchema, projectSchema, type AccountCharacter, type Loca
 import { loadAccountGameData } from '../account/account-presentation';
 import { addActorFromBuild, addAttributeCapture, addSkillAction } from '../workbench/real-project';
 import { createEmptyProject, nextRecordId } from '../workbench/workbench-project';
-import { accountSlotLabels, cloneAccount, type AccountArtifact } from '../account/account';
+import { accountSlotLabels, cloneAccount, type AccountArtifact, type AccountSlot } from '../account/account';
 import { calculationArtifact, physicalArtifact, resolveBuildEquipment } from '../account/build-snapshot';
-import { orderedArtifactContent } from '../account/showcase-inventory';
+import { matchingInventoryArtifact, orderedArtifactContent } from '../account/showcase-inventory';
 import { prepareStructuredBuilds, projectBuffContext } from '@leyline/engine';
 import { applyCalculatorBuffs, calculatorBuffChecked, calculatorBuffChoices, effectInstanceInRuntime, reconcileTeammateCalculatorEffects, resolveBuffSelection } from './buffs';
 import { calculatorFactPreset, calculatorHitFactFields, calculatorHitRadiance, calculatorIntervals, calculatorOnFieldActor, calculatorPersonalInfusion, derivedTeamFactKeys, hitBaseRequiredCountFacts, hitPremiseFacts, presetCalculatorHitInputs, readCalculatorPersonalInfusion, readCalculatorRadiance, selectedHitBranchPredicate, selectionEnumFallback, writeCalculatorPersonalInfusion, writeCalculatorRadiance } from './conditions';
@@ -36,12 +36,13 @@ export async function readCalculatorSource(account: LocalAccount, characterId: s
 }
 
 /** Present independent calculation snapshots in the shared character editor. */
-export function calculatorSnapshotDraft(account: LocalAccount, build: Build) {
-  const current = account.characters.find(entry => {
-    const definition = entry.build?.character ?? entry.showcase?.build.character;
-    return definition ? definition.id === build.character.id && definition.namespace === build.character.namespace
-      : build.character.namespace === 'builtin' && entry.name === build.character.identity.name;
-  });
+export function calculatorSnapshotDraft(account: LocalAccount, build: Build, preferredCharacterId?: string) {
+  const current = (preferredCharacterId ? account.characters.find(entry => entry.id === preferredCharacterId) : undefined)
+    ?? account.characters.find(entry => {
+      const definition = entry.build?.character ?? entry.showcase?.build.character;
+      return definition ? definition.id === build.character.id && definition.namespace === build.character.namespace
+        : build.character.namespace === 'builtin' && entry.name === build.character.identity.name;
+    });
   const draft = cloneAccount(account);
   const character: AccountCharacter = {
     ...current, id: current?.id ?? crypto.randomUUID(), name: build.character.identity.name,
@@ -66,6 +67,42 @@ export function calculatorSnapshotDraft(account: LocalAccount, build: Build) {
   if (current) draft.characters[draft.characters.findIndex(entry => entry.id === current.id)] = character;
   else draft.characters.push(character);
   return { account: draft, character };
+}
+
+/** Hide false unstored badges in snapshot details when an equivalent inventory artifact exists locally. */
+export function displaySnapshotArtifact(
+  item: AccountArtifact,
+  account: LocalAccount,
+  main?: Build['artifactMain'],
+  wornId?: string,
+): AccountArtifact {
+  if (item.inventoryId === null && matchingInventoryArtifact(account, item, main, wornId)) {
+    return { ...item, inventoryId: undefined };
+  }
+  return item;
+}
+
+/** Relink matching local inventory artifacts and prune redundant detached copies before saving a snapshot locally. */
+export function relinkSnapshotInventory(
+  draft: LocalAccount,
+  characterId: string,
+  main?: Build['artifactMain'],
+  preferredEquipment?: Partial<Record<AccountSlot, string>>,
+): void {
+  const entry = draft.characters.find(candidate => candidate.id === characterId);
+  if (!entry) return;
+  const removedIds = new Set<string>();
+  for (const [slot, id] of Object.entries(entry.equipment) as [AccountSlot, string][]) {
+    const item = draft.artifacts.find(candidate => candidate.id === id);
+    if (!item || item.inventoryId !== null) continue;
+    const matched = matchingInventoryArtifact(draft, item, main, preferredEquipment?.[slot]);
+    if (!matched) continue;
+    entry.equipment[slot] = matched.id;
+    removedIds.add(item.id);
+  }
+  if (!removedIds.size) return;
+  const stillReferenced = new Set(draft.characters.flatMap(candidate => Object.values(candidate.equipment)));
+  draft.artifacts = draft.artifacts.filter(candidate => !removedIds.has(candidate.id) || stillReferenced.has(candidate.id));
 }
 
 /** Hash only fields that affect calculation or factor splitting; ignore display/intro prose. */

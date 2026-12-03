@@ -16,6 +16,7 @@ import { useUnsavedChanges } from './use-unsaved-changes';
 type EvaluationPoint = AxisResponse['result']['points'][number];
 
 export interface UseCalculatorPersistenceOptions {
+  accountId: ComputedRef<string>;
   document: ShallowRef<DamageCalculatorDocument | undefined>;
   damage: Ref<DamageRequest>;
   enemy: Ref<Enemy>;
@@ -40,6 +41,7 @@ export interface UseCalculatorPersistenceOptions {
 /** Manage calculator document signatures, dirty checks, file/snapshot persistence, and content updates. */
 export function useCalculatorPersistence(options: UseCalculatorPersistenceOptions) {
   const {
+    accountId,
     document,
     damage,
     enemy,
@@ -62,7 +64,7 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
   } = options;
 
   const savedSignature = ref('');
-  const listed = shallowRef<{ id: string; signature: string }>();
+  const listed = shallowRef<{ id: string; accountId: string; signature: string }>();
   const savingDamage = ref(false);
   const contentReview = ref<Awaited<ReturnType<typeof prepareCalculatorContentUpdate>>>();
   let reviewSignature = '';
@@ -185,11 +187,13 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
       if (!result.value) return false;
       const next = prepareDocument()!;
       const before = signature();
-      if (before === listed.value?.signature) return true;
+      const ownerAccountId = accountId.value;
+      if (before === listed.value?.signature && ownerAccountId === listed.value?.accountId) return true;
       const criticalValue = criticalPoint.value?.value ?? undefined;
       const expectedValue = expectedPoint.value?.value ?? undefined;
       const value = expectedValue ?? criticalValue;
       const id = await saveDamageSnapshot({
+        accountId: ownerAccountId,
         name: [
           roleName.value,
           selectedLabel.value,
@@ -201,7 +205,7 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
         expectedValue,
       }, next);
       if (signature() !== before) return false;
-      listed.value = { id, signature: before };
+      listed.value = { id, accountId: ownerAccountId, signature: before };
       savedSignature.value = before;
       return true;
     } catch (cause) {
@@ -219,13 +223,14 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
     unsaved.requestLeave(async () => {
       const read = bumpSourceRead();
       const before = signature();
+      const ownerAccountId = accountId.value;
       try {
         const next = await loadSavedDamage(id);
         if (read !== sourceRead || signature() !== before) return;
         install(next, true);
         if (next.recordId) void calculate();
         savedSignature.value = signature();
-        listed.value = { id, signature: savedSignature.value };
+        listed.value = { id, accountId: ownerAccountId, signature: savedSignature.value };
       } catch (cause) {
         if (read === sourceRead) showError(cause);
       }

@@ -130,7 +130,7 @@ function closeDeleted() {
     <LibraryCornerOrnaments v-if="!pick" />
     <LibraryToolbar v-model="query" label="搜索队伍" placeholder="搜索队伍名或队员名…"
       :filter-count="filterCount" :sorted="sorted" @filter="filterOpen = true" @sort="sortOpen = true" @reset="resetFilters(); resetSort()">
-      <template v-if="!pick" #actions>
+      <template #actions>
         <button type="button" class="ui-action library-primary-action" @click="activeTeam = 'new'">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>新建队伍
         </button>
@@ -146,7 +146,7 @@ function closeDeleted() {
       </li>
     </ul>
     <LibraryEmptyState v-else title="还没有保存的队伍" filtered-title="没有匹配的队伍" :filtered="!!accountTeams.length"
-      :create-label="pick ? undefined : '新建队伍'" @create="activeTeam = 'new'" @clear="query = ''; resetFilters()" />
+      create-label="新建队伍" @create="activeTeam = 'new'" @clear="query = ''; resetFilters()" />
     <LibraryPagination v-model:page="page" class="team-pagination" :pages="pages" always position="底部" full />
 
     <WorkbenchDialog v-if="filterOpen" title="筛选队伍" size="filter" @close="filterOpen = false">

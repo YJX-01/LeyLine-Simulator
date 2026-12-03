@@ -2003,12 +2003,12 @@
       },
       "odette.burst.param1": {
         "code": "q1",
-        "alias": "q冰伤",
+        "alias": "Q冰伤",
         "note": "施放<b>元素爆发</b>的<b>前3段</b>冰伤"
       },
       "odette.burst.param2": {
         "code": "q2",
-        "alias": "q冰伤尾段",
+        "alias": "Q冰伤尾段",
         "note": "施放<b>元素爆发</b>的<b>第4段</b>冰伤"
       },
       "odette.c4.coordinated-conduct": {

@@ -1,6 +1,7 @@
 import { definitionKey, subjectFacts, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type EffectDefinition } from '@leyline/schema';
 import {
   bindingFactFields,
+  bindingFactMaxes,
   bindingSubject,
   calculatorFactPreset,
   calculatorFactValue,
@@ -104,8 +105,13 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
     }
   }
   if (effect.windowFact) fields.push({ fromTrigger: true, key: effect.windowFact, type: { kind: 'boolean' }, subject: { kind: 'actor', id: owner } });
+  const fieldMaxes = bindingFactMaxes(predicate, bundle, owner, recipient, contributor);
+  for (const [id, max] of Object.entries(bindingFactMaxes(effect.value, bundle, owner, recipient, contributor))) {
+    fieldMaxes[id] = fieldMaxes[id] === undefined ? max : Math.max(fieldMaxes[id], max);
+  }
   return {
     fields,
+    ...(Object.keys(fieldMaxes).length ? { fieldMaxes } : {}),
     toggleFact,
     toggleSubject,
     requirements,
@@ -117,7 +123,7 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
 
 /** Apply the card's editable defaults before evaluating its activation requirements. */
 export function enableCalculatorBuff(
-  item: Pick<CalculatorBuff, 'ownerId' | 'fields' | 'requirements' | 'anyRequirements' | 'hp' | 'stacks' | 'derivedFacts' | 'derivedTeamFacts'>,
+  item: Pick<CalculatorBuff, 'ownerId' | 'fields' | 'requirements' | 'optionalRequirements' | 'anyRequirements' | 'hp' | 'stacks' | 'derivedFacts' | 'derivedTeamFacts'>,
   damage: DamageRequest,
   intervals: CombatConditions,
   actorId: string,
@@ -135,6 +141,10 @@ export function enableCalculatorBuff(
     setCalculatorFact(damage, { ...field, value: calculatorFactPreset(field, actorId) }, actorId);
   }
   for (const setting of item.requirements) setCalculatorFact(damage, setting, item.ownerId);
+  for (const setting of item.optionalRequirements ?? []) {
+    if (setting.subject?.kind === 'team' && derivedTeamFactKeys.has(setting.key)) continue;
+    setCalculatorFact(damage, setting, item.ownerId);
+  }
   for (const group of item.anyRequirements ?? []) {
     const alreadyMet = group.some(branch => branch.every(({ key, value, subject }) => buffFactValue(item, current, key, subject) === value.value));
     if (alreadyMet) continue;
@@ -162,7 +172,7 @@ const protectedActorConditions = new Set(['onField', 'hpRatio', 'shielded']);
 
 /** Reset a buff's exclusive requirements/stacks when unchecked unless kept by hit facts or other active buffs. */
 export function disableCalculatorBuff(
-  item: Pick<CalculatorBuff, 'id' | 'ownerId' | 'toggleFact' | 'toggleSubject' | 'requirements' | 'anyRequirements' | 'stacks'>,
+  item: Pick<CalculatorBuff, 'id' | 'ownerId' | 'toggleFact' | 'toggleSubject' | 'requirements' | 'optionalRequirements' | 'anyRequirements' | 'stacks'>,
   damage: DamageRequest,
   intervals: CombatConditions,
   actorId: string,
@@ -188,6 +198,7 @@ export function disableCalculatorBuff(
     if (!kept) continue;
     if (other.toggleFact) protectedFacts.add(factKey(other.toggleFact, other.toggleSubject, other.ownerId));
     for (const req of other.requirements) protectedFacts.add(factKey(req.key, req.subject, other.ownerId));
+    for (const req of other.optionalRequirements ?? []) protectedFacts.add(factKey(req.key, req.subject, other.ownerId));
     for (const group of other.anyRequirements ?? []) {
       for (const branch of group) {
         for (const req of branch) protectedFacts.add(factKey(req.key, req.subject, other.ownerId));
@@ -209,6 +220,11 @@ export function disableCalculatorBuff(
 
   if (item.toggleFact) resetSetting(item.toggleFact, item.toggleSubject, 'boolean');
   for (const req of item.requirements) {
+    if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
+    else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
+  }
+  for (const req of item.optionalRequirements ?? []) {
+    if (req.subject?.kind === 'team' && derivedTeamFactKeys.has(req.key)) continue;
     if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
     else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
   }
@@ -254,4 +270,15 @@ export function resolveBuffRecipientScope(effect: EffectDefinition, bundle: Calc
   inspect(effect.predicate, false);
   if (recipientOffField) return 'specific';
   return recipientOnField ? 'on-field' : 'team';
+}
+
+/** Return the null-source instance ID counterpart for an event-triggered effect instance ID. */
+export function nullSourceInstanceId(instanceId: string): string | undefined {
+  try {
+    const parsed: unknown = JSON.parse(instanceId);
+    if (!Array.isArray(parsed) || parsed.length !== 4 || parsed[3] === null) return undefined;
+    return JSON.stringify([parsed[0], parsed[1], parsed[2], null]);
+  } catch {
+    return undefined;
+  }
 }

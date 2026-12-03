@@ -70,8 +70,8 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
     'odette.c1.finale-swirl': ['1命e4', '一命额外强化E星扩散'],
   });
   expect(Object.fromEntries(burstHits.map(hit => [hit.hitId, [hit.code, hit.alias]]))).toEqual({
-    'odette.burst.param1': ['q1', 'q冰伤'],
-    'odette.burst.param2': ['q2', 'q冰伤尾段'],
+    'odette.burst.param1': ['q1', 'Q冰伤'],
+    'odette.burst.param2': ['q2', 'Q冰伤尾段'],
     'odette.c4.coordinated-conduct': ['4命协同1', '四命协同星超导'],
     'odette.c4.coordinated-swirl': ['4命协同2', '四命协同星扩散'],
   });

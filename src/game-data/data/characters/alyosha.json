@@ -1101,7 +1101,7 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "该角色处于弋猎印记激活后的猎者之准"
+      "label": "处于猎者之准状态"
     },
     "alyosha.hunterPrecisionStacks": {
       "scope": "recipient",
@@ -1109,7 +1109,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "该角色猎者之准的当前有效层数"
+      "label": "猎者之准层数"
     },
     "alyosha.directEnergy.c1": {
       "scope": "owner",
@@ -1195,53 +1195,53 @@
       }
     ],
     "pinnedHits": [
-      "alyosha.burst.param2",
       "alyosha.burst.param1",
-      "alyosha.skill.param2",
-      "alyosha.skill.param1"
+      "alyosha.burst.param2",
+      "alyosha.skill.param1",
+      "alyosha.skill.param2"
     ],
     "hits": {
       "alyosha.skill.param1": {
         "code": "e1",
         "alias": "点按射击",
-        "note": "点按<b>元素战技</b>向前射击雷伤并施加<b>弋猎印记</b>"
+        "note": "点按战技造成雷伤，并施加<b>弋猎印记</b>"
       },
       "alyosha.skill.param2": {
         "code": "e2",
-        "alias": "长按瞄准射击",
-        "note": "长按瞄准选定敌人造成的雷伤并施加<b>弋猎印记</b>"
+        "alias": "长按射击",
+        "note": "长按战技造成雷伤，并施加<b>弋猎印记</b>"
       },
       "alyosha.burst.param1": {
         "code": "q1",
-        "alias": "轰霆猎场雷伤",
-        "note": "元素爆发展开<b>轰霆猎场</b>的周期性雷元素范围伤害"
+        "alias": "猎场雷伤",
+        "note": "<b>轰霆猎场</b>每2秒一次的雷伤"
       },
       "alyosha.burst.param2": {
         "code": "q2",
-        "alias": "图加林撕咬",
-        "note": "伙伴<b>图加林</b>每2秒追击敌人的雷元素伤害，命中激活印记"
+        "alias": "图加林雷伤",
+        "note": "<b>图加林</b>每2秒追击单体的雷伤，命中激活<b>弋猎印记</b>"
       }
     },
     "buffs": {
       "alyosha.t1.hunter-precision-attack": {
-        "alias": "猎者之准加攻",
-        "note": "激活<b>弋猎印记</b>后提升前台攻击力，六命下可叠加<b>2</b>层"
+        "alias": "印记加攻",
+        "note": "激活<b>弋猎印记</b>后提升前台<b>攻击力</b>，六命可叠至<b>2层</b>"
       },
       "alyosha.a1.recharge-damage": {
-        "alias": "充能转双技增伤",
-        "note": "每<b>1%</b>元素充能效率使自身战技与爆发伤害提升<b>0.35%</b>，上限<b>70%</b>"
+        "alias": "充能转EQ增伤",
+        "note": "按自身<b>充能效率</b>提升战技与爆发伤害，每1%提升<b>0.35%</b>，<b>200%</b>充能达<b>70%</b>上限"
       },
       "alyosha.a2.stellar-conduct": {
-        "alias": "猎者之准星超导增伤",
-        "note": "<b>辉映星超导</b>下，猎者之准使前台<b>星超导</b>伤害提升<b>20%</b>，六命叠加至<b>40%</b>"
+        "alias": "印记前台星超导增伤",
+        "note": "<b>辉映·星超导</b>下，印记激活使前台<b>星超导</b>伤害提升<b>20%</b>，六命叠至<b>40%</b>"
       },
       "alyosha.directEnergy.c1": {
         "alias": "一命雷反应回能",
-        "note": "一命，全队触发雷元素相关反应后为阿罗夏恢复<b>15</b>点能量"
+        "note": "一命，全队触发雷相关反应为阿罗夏恢复<b>15</b>点能量（18秒CD，后台可触发）"
       },
       "alyosha.c6.hunter-precision-mastery": {
         "alias": "六命猎者精通",
-        "note": "六命，<b>猎者之准</b>叠满2层时使当前场上角色精通提升<b>100</b>点"
+        "note": "六命，印记激活叠满<b>2层</b>时，前台精通提升<b>100</b>点"
       }
     }
   }
