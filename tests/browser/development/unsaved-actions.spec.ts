@@ -77,7 +77,7 @@ test('team candidate Save on exit persists only the project and follows the requ
   },JSON.parse(readFileSync(recorded,'utf8')));
   await page.getByTestId('workspace-nav-timeline').click();
   await page.getByLabel('导入轴项目文件',{exact:true}).setInputFiles({name:'recorded-showcase-ui-harness.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
-  await page.getByTestId('workspace-nav-analysis').click();
+  await page.getByRole('button', { name: '伤害构成', exact: true }).click();
   await page.getByRole('button',{name:'调整候选配装',exact:true}).click();
   await page.getByRole('button',{name:'查看与修改配装',exact:true}).click();
   const editor=page.getByRole('dialog',{name:'修改所选队员配装',exact:true});
