@@ -21,6 +21,7 @@
 | `node tools/scripts/checks/check-ui-assets.mjs` | 核对资源格式、来源、别名、预算和角色引用 |
 | `pnpm architecture:check`、`node tools/scripts/checks/check-docs.mjs` | 核对模块边界、文档结构、链接及命令入口 |
 | `node tools/scripts/data/evaluate-project.mjs <项目.json>` | 读取已解包的当前 `Project` JSON，将求值结果写到 stdout |
+| `pnpm account:benchmark`、`node tools/scripts/data/generate-benchmark-account.mjs` | 生成全角色满命与主流配队的离线测试 `.account.json` 备份文件 |
 | `pnpm preview --port=5175` | 本地托管网页与 Enka 服务，支持 `--base` 和 `--dir` |
 | `node tools/scripts/licenses/third-party-notices.mjs --capture` | 读取安装依赖并更新许可原件与清单，元数据核验可联网 |
 | `node tools/scripts/licenses/third-party-notices.mjs`、`node tools/scripts/licenses/third-party-notices.mjs --check` | 离线复制分发许可或只读核对 |
