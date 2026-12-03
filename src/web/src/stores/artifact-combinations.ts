@@ -10,8 +10,9 @@ const key=storageKeyFor('artifact-combinations');
 export const useArtifactCombinationsStore=defineStore('artifact-combinations',()=>{
   const combinations=ref<ArtifactCombination[]>([]),error=ref('');
   let stored:string|null=null;
+  let mirrorSynchronized=true;
   try {
-    stored=localStorage.getItem(key);
+    stored=typeof localStorage==='undefined'?null:localStorage.getItem(key);
     const raw=JSON.parse(stored ?? '[]');
     if(!Array.isArray(raw) || raw.length>200)throw new Error();
     const ids=new Set<string>();
@@ -26,12 +27,28 @@ export const useArtifactCombinationsStore=defineStore('artifact-combinations',()
       return {id:entry.id,accountId:entry.accountId,items:account.artifacts,stats:normalizeEffectiveStats(entry.stats),referenceName:entry.referenceName,...(entry.nameMode===undefined?{}:{nameMode:entry.nameMode}),basis:readRollBasis(entry.basis),...(entry.name===undefined?{}:{name:entry.name}),...(entry.favorite===undefined?{}:{favorite:entry.favorite})};
     });
   }catch {error.value='组合资料无法读取，原始记录未覆盖。';}
+  function writeMirror(next:ArtifactCombination[],checkConflict=false) {
+    const text=JSON.stringify(next);
+    if(typeof localStorage==='undefined'){stored=text;return;}
+    if(checkConflict && mirrorSynchronized && localStorage.getItem(key)!==stored)throw new Error('组合库已在其他窗口更新，请重新打开应用。');
+    try {
+      localStorage.setItem(key,text);stored=text;mirrorSynchronized=true;
+    } catch {
+      try{localStorage.removeItem(key);}catch{/* Keep IndexedDB authoritative when localStorage quota is full. */}
+      stored=null;mirrorSynchronized=false;
+    }
+  }
   function persist(next:ArtifactCombination[]) {
     if(error.value)throw new Error(error.value);
     const text=JSON.stringify(next);
     if(new TextEncoder().encode(text).byteLength>8*1024*1024)throw new Error('组合资料超过本地保存上限，请先导出备份并整理。');
-    if(localStorage.getItem(key)!==stored)throw new Error('组合库已在其他窗口更新，请重新打开应用。');
-    localStorage.setItem(key,text);stored=text;combinations.value=next;
+    writeMirror(next,true);
+    combinations.value=next;
+  }
+  function loadSnapshot(next:ArtifactCombination[]) {
+    error.value='';
+    combinations.value=next;
+    writeMirror(next,false);
   }
   function save(account:LocalAccount,items:AccountArtifact[],stats:StatKey[],referenceName='',id='',commit?:()=>void,name?:string,basis?:EffectiveRollBasis,copy=false) {
     if(copy)id='';
@@ -63,5 +80,5 @@ export const useArtifactCombinationsStore=defineStore('artifact-combinations',()
     persist(combinations.value.map(item=>item.id===id && item.accountId===accountId?{...item,favorite:value}:item));
   }
   function replaceAll(next:ArtifactCombination[],commit:()=>void){const before=combinations.value;persist(next);try{commit();}catch(cause){persist(before);throw cause;}}
-  return {combinations,error,save,remove,replaceAll,setFavorite};
+  return {combinations,error,save,remove,replaceAll,setFavorite,loadSnapshot};
 });

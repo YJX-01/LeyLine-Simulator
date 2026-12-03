@@ -20,6 +20,9 @@ test('recorded showcase files use the current contract and retired local account
   await page.getByRole('button',{name:'导航 账号',exact:true}).click();
   const input=page.getByLabel('导入账号资料文件',{exact:true});
   await input.setInputFiles({name:'recorded-current.account.json',mimeType:'application/json',buffer:Buffer.from(current)});
+  const importDialog=page.getByRole('dialog',{name:'导入账号',exact:true});
+  await expect(importDialog).toContainText('4 位角色');
+  await importDialog.getByRole('button',{name:/^确认/}).click();
   await expect(page.getByRole('region',{name:'账号管理',exact:true})).toContainText('4 位角色');
   await input.setInputFiles({name:'unsupported.account.json',mimeType:'application/json',buffer:Buffer.from(retired)});
   await expect(page.getByRole('alert')).toBeVisible();

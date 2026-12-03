@@ -26,6 +26,7 @@ const library = ref<HTMLElement>();
 const saved = useSavedTeamsStore();
 const accounts = useAccountStore();
 const views = useLibraryViewStore();
+const accountTeams = computed(() => saved.teamsForAccount(accounts.account.id));
 const pickerView = reactive({ teamQuery: '', teamMember: '', teamFavorites: [] as string[], teamOffset: 0, teamSort: teamSortDefaults.key as string, teamDirection: teamSortDefaults.direction as 'asc' | 'desc' });
 const browse = computed(() => props.pick ? pickerView : views.forAccount(accounts.account.id));
 const preferences = useLibraryPreferencesStore();
@@ -40,7 +41,7 @@ const sortOptions = [
 const filterCount = computed(() => Number(!!browse.value.teamMember) + browse.value.teamFavorites.length);
 const sorted = computed(() => browse.value.teamSort !== teamSortDefaults.key || browse.value.teamDirection !== teamSortDefaults.direction);
 const memberOptions = computed(() => {
-  const options = new Map(saved.teams.flatMap(team => team.project.candidate.actors.map(member => {
+  const options = new Map(accountTeams.value.flatMap(team => team.project.candidate.actors.map(member => {
     const name = teamMemberName(member);
     return [name, { id: name, name, icon: teamMemberPortrait(member) }] as const;
   })));
@@ -61,7 +62,7 @@ const query = computed({
 const matches = computed(() => {
   const term = query.value.trim().toLowerCase();
   const { teamMember, teamFavorites, teamSort, teamDirection } = browse.value;
-  const filtered = saved.teams.filter(team => {
+  const filtered = accountTeams.value.filter(team => {
     const members = team.project.candidate.actors;
     if (teamMember && !members.some(member => teamMemberName(member) === teamMember)) return false;
     if (teamFavorites.length && !teamFavorites.includes(String(team.favorite ?? 0))) return false;
@@ -105,6 +106,11 @@ function resetSort() {
 const activeTeam = shallowRef<SavedTeam | 'new'>();
 const editor = ref<InstanceType<typeof import('./TeamEditorDialog.vue')['default']>>();
 useLibraryScroll(() => 'teams', !props.pick);
+watch(() => accounts.account.id, () => {
+  activeTeam.value = undefined;
+  filterOpen.value = false;
+  sortOpen.value = false;
+});
 
 function requestLeave(action: () => void) {
   if (editor.value) editor.value.requestLeave(action);
@@ -131,7 +137,7 @@ function closeDeleted() {
       </template>
     </LibraryToolbar>
     <p v-if="saved.error" role="alert">{{ saved.error }}</p>
-    <LibraryListHeader v-model:page="page" :pages="pages" :count="matches.length" :total="saved.teams.length" unit="支队伍" />
+    <LibraryListHeader v-model:page="page" :pages="pages" :count="matches.length" :total="accountTeams.length" unit="支队伍" />
     <ul v-if="visible.length" class="team-list">
       <li v-for="team in visible" :key="team.id">
         <TeamCard :class="{ 'equipment-slot-card': pick }" :data-density="pick ? 'compact' : undefined" :data-current="pick && team.id === selectedId" :action="pick ? 'select' : 'detail'" :name="team.name" :members="team.project.candidate.actors" :favorite="team.favorite" :selected="pick && team.id === selectedId"
@@ -139,7 +145,7 @@ function closeDeleted() {
           @click="pick ? emit('select', team) : activeTeam = team" />
       </li>
     </ul>
-    <LibraryEmptyState v-else title="还没有保存的队伍" filtered-title="没有匹配的队伍" :filtered="!!saved.teams.length"
+    <LibraryEmptyState v-else title="还没有保存的队伍" filtered-title="没有匹配的队伍" :filtered="!!accountTeams.length"
       :create-label="pick ? undefined : '新建队伍'" @create="activeTeam = 'new'" @clear="query = ''; resetFilters()" />
     <LibraryPagination v-model:page="page" class="team-pagination" :pages="pages" always position="底部" full />
 

@@ -8,7 +8,7 @@
 .workspace-design .nav-group > p { height:20px; line-height:20px; padding:0 12px; margin:0 0 6px; white-space:nowrap; }
 .workspace-design .nav-group > button,.workspace-design .sidebar-control { display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center; gap:8px; box-sizing:border-box; width:100%; height:var(--control-height-lg); min-height:var(--control-height-lg); font-size:var(--font-body); padding:0 8px; margin:3px 0; border:1px solid transparent; border-radius:6px; text-align:left; overflow:hidden; }
 .workspace-design .nav-group svg,.workspace-design .sidebar-control svg { width:20px; height:20px; justify-self:center; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-.workspace-design .nav-label { display:block; min-width:0; overflow:hidden; white-space:nowrap; transition:opacity .12s ease; }
+.workspace-design .nav-label { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:opacity .12s ease; }
 .workspace-design .nav-utilities { flex:none; margin-top:auto; padding-top:12px; }
 .workspace-design .sidebar-control { background:transparent; color:var(--nav-ink); }
 .workspace-design .sidebar-control:not(:disabled):hover { background:var(--nav-hover); }

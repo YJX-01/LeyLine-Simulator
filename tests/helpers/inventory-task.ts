@@ -145,11 +145,11 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await page.getByLabel('搜索圣遗物', { exact: true }).fill('');
   await page.getByRole('button', { name: '导航 账号', exact: true }).click();
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: '保存账号资料', exact: true }).click();
+  await page.getByRole('button', { name: '导出此账号', exact: true }).click();
   const saved = info.outputPath('actual-account.json');
   await (await download).saveAs(saved);
   const savedBytes = await readFile(saved);
-  const account = JSON.parse(savedBytes.toString('utf8')).document;
+  const account = JSON.parse(savedBytes.toString('utf8')).document.accounts[0].account;
   expect(account.artifacts).toHaveLength(458);
   expect(account.artifacts.every((item: { mona?: {setIdentityPending?: boolean} }) => !item.mona?.setIdentityPending)).toBe(true);
   expect(account.characters).toHaveLength(0); // The inventory file cannot invent character builds.
@@ -159,16 +159,24 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await expect(page.locator('.artifact-browser .library-result-count')).toContainText('458 件圣遗物');
   await page.getByRole('button', { name: '导航 账号', exact: true }).click();
   await page.getByRole('button', { name: '新建账号', exact: true }).click();
-  await expect(page.getByLabel('账号管理', { exact: true })).toContainText('0 件圣遗物');
+  await expect(page.getByRole('button', { name: '圣遗物 0', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '导出圣遗物', exact: true })).toBeDisabled();
   await page.getByLabel('导入账号资料文件', { exact: true }).setInputFiles({
     name: 'actual-account.json', mimeType: 'application/json', buffer: savedBytes,
   });
-  await expect(page.getByLabel('账号管理', { exact: true })).toContainText('458 件圣遗物');
+  const importDialog = page.getByRole('dialog', { name: '导入账号', exact: true });
+  await expect(importDialog).toContainText('458 件圣遗物');
+  await importDialog.getByRole('button', { name: /^确认覆盖/ }).click();
+  await expect(page.getByRole('button', { name: '圣遗物 458', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '导出圣遗物', exact: true })).toBeEnabled();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-account-0.5.0')!).document)).toEqual(account);
   await page.getByRole('button', { name: '新建账号', exact: true }).click();
-  await expect(page.getByLabel('账号管理', { exact: true })).toContainText('0 件圣遗物');
-  await page.getByRole('button', { name: '恢复替换前账号', exact: true }).click();
-  await expect(page.getByLabel('账号管理', { exact: true })).toContainText('458 件圣遗物');
+  await expect(page.getByRole('button', { name: '圣遗物 0', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '导出圣遗物', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: /^切换账号（/ }).click();
+  await page.getByRole('dialog', { name: '账号列表', exact: true }).getByRole('button', { name: `切换账号 ${account.name}`, exact: true }).click();
+  await expect(page.getByRole('button', { name: '圣遗物 458', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '导出圣遗物', exact: true })).toBeEnabled();
   await page.getByTestId('workspace-nav-artifacts').click();
   await page.getByRole('group', { name:'卡片密度' }).getByRole('button', { name:'紧凑', exact:true }).click();
   await page.getByTestId('workspace-nav-characters').click();

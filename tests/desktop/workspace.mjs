@@ -40,16 +40,22 @@ try {
   const file=resolve(userData,'actual-account.json');
   await app.evaluate(({dialog},file)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:file});dialog.showOpenDialog=async()=>({canceled:false,filePaths:[file]});},file);
   await page.getByRole('button',{name:'导航 账号',exact:true}).click();
-  await page.getByRole('button',{name:'保存账号资料',exact:true}).click();
-  await expect.poll(async()=>JSON.parse(await readFile(file,'utf8').catch(()=>'{}')).document?.id).toBe(before.id);
+  await page.getByRole('button',{name:'导出此账号',exact:true}).click();
+  await expect.poll(async()=>JSON.parse(await readFile(file,'utf8').catch(()=>'{}')).document?.accounts?.[0]?.account?.id).toBe(before.id);
   const content=await readFile(file,'utf8');
-  if(!content.endsWith('\n') || JSON.stringify(JSON.parse(content).document)!==JSON.stringify(before))throw new Error('Native account export changed the actual snapshot or JSON formatting.');
-  await page.getByRole('button',{name:'打开 / 切换账号',exact:true}).click();
-  await expect(page.getByLabel('账号管理',{exact:true})).toContainText('458 件圣遗物');
+  if(!content.endsWith('\n') || JSON.stringify(JSON.parse(content).document.accounts[0].account)!==JSON.stringify(before))throw new Error('Native account export changed the actual snapshot or JSON formatting.');
+  await page.getByRole('button',{name:'导入账号',exact:true}).click();
+  const importDialog=page.getByRole('dialog',{name:'导入账号',exact:true});
+  await expect(importDialog).toContainText('458 件圣遗物');
+  await importDialog.getByRole('button',{name:/^确认/}).click();
+  await expect(page.getByRole('button',{name:'圣遗物 458',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'导出圣遗物',exact:true})).toBeEnabled();
+  await expect(page.getByRole('button',{name:'复制圣遗物',exact:true})).toBeEnabled();
   if(JSON.stringify(await readAccount())!==JSON.stringify(before))throw new Error('Native account round-trip changed inventory IDs or values.');
   const nameField = page.getByRole('textbox', {name:'账号名称', exact:true});
   const draftName = before.name + '（编辑中）';
   await nameField.fill(draftName);
+  await nameField.press('Enter');
   await app.evaluate(({dialog})=>{
     async function cancelSave() {
       cancelSave.calls++;
@@ -58,12 +64,11 @@ try {
     cancelSave.calls = 0;
     dialog.showSaveDialog = cancelSave;
   });
-  const save = page.getByRole('button',{name:'保存账号资料',exact:true});
+  const save = page.getByRole('button',{name:'导出此账号',exact:true});
   await save.click();
   await expect.poll(()=>app.evaluate(({dialog})=>dialog.showSaveDialog.calls)).toBe(1);
   await expect(save).toBeEnabled();
   await expect(nameField).toHaveValue(draftName);
-  await expect(page.locator('.account-save-state')).toHaveText('账号有未保存修改');
   expect(await readFile(file,'utf8')).toBe(content);
 
   // The public showcase is a separate account, never combined with the private Mona inventory.

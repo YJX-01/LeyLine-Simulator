@@ -67,8 +67,27 @@ const sidebarCompact = computed(() => collapsed.value && !narrow.value);
 const sidebar = ref<HTMLElement>();
 const menuButton = ref<HTMLButtonElement>();
 function updateViewport(event: MediaQueryListEvent) { narrow.value = event.matches; mobileOpen.value = false; }
-onMounted(() => mobileQuery.addEventListener('change', updateViewport));
-onBeforeUnmount(() => mobileQuery.removeEventListener('change', updateViewport));
+let disposed = false;
+let stopAccountIdWatch: (() => void) | undefined;
+onMounted(async () => {
+  mobileQuery.addEventListener('change', updateViewport);
+  try {
+    const [{ useAccountStore }, { useAccountVaultStore }] = await Promise.all([
+      import('../stores/account'),
+      import('../stores/account-vault'),
+    ]);
+    if (disposed) return;
+    const accountStore = useAccountStore(pinia);
+    const accountVault = useAccountVaultStore(pinia);
+    stopAccountIdWatch = watch(() => accountStore.account.id, () => { invalidateReferences(); });
+    await accountVault.hydrate();
+  } catch { /* Keep shell interactive even if vault bootstrap is delayed. */ }
+});
+onBeforeUnmount(() => {
+  disposed = true;
+  stopAccountIdWatch?.();
+  mobileQuery.removeEventListener('change', updateViewport);
+});
 function closeNavigation() { mobileOpen.value = false; if (narrow.value) nextTick(() => menuButton.value?.focus()); }
 function toggleSidebar() { if (narrow.value) closeNavigation(); else collapsed.value = !collapsed.value; }
 function toggleNavigation() {
@@ -429,7 +448,7 @@ async function importFile(event: Event) {
           @settings="navigate('account')"
         />
 
-        <section v-else-if="page === 'account'" class="panel account-page"><AccountSettings /></section>
+        <AccountSettings v-else-if="page === 'account'" @navigate="navigate" />
         <section v-else class="panel settings-page">
           <LibraryPageSettings />
           <details class="theme-settings">

@@ -11,13 +11,24 @@ const key = storageKeyFor('character-loadouts');
 const favoriteKey = storageKeyFor('character-favorites');
 const configurationKey = (accountId: string, characterId: string, presetId: string) => JSON.stringify([accountId, characterId, presetId]);
 
+const effectiveKey = storageKeyFor('effective-stats');
+function writeStorageSafe(storageKey: string, text: string) {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(storageKey, text);
+  } catch {
+    try { localStorage.removeItem(storageKey); } catch { /* Keep IndexedDB authoritative when localStorage quota is full. */ }
+  }
+}
 function writePreferences(storageKey: string, next: Record<string, number | StatKey[]>, commit?: () => void) {
-  const previous = localStorage.getItem(storageKey);
-  localStorage.setItem(storageKey, JSON.stringify(next));
+  const previous = typeof localStorage === 'undefined' ? null : localStorage.getItem(storageKey);
+  if (typeof localStorage !== 'undefined') localStorage.setItem(storageKey, JSON.stringify(next));
   try { commit?.(); }
   catch (cause) {
-    if (previous === null) localStorage.removeItem(storageKey);
-    else localStorage.setItem(storageKey, previous);
+    if (typeof localStorage !== 'undefined') {
+      if (previous === null) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey, previous);
+    }
     throw cause;
   }
 }
@@ -26,7 +37,7 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
   const error = ref('');
   const favorites=ref<Record<string,number>>({});
   try {
-    const raw=JSON.parse(localStorage.getItem(favoriteKey) ?? '{}');
+    const raw=JSON.parse((typeof localStorage==='undefined'?null:localStorage.getItem(favoriteKey)) ?? '{}');
     if(raw && typeof raw==='object' && !Array.isArray(raw))for(const [id,level] of Object.entries(raw)) {
       if(typeof level==='number' && Number.isInteger(level) && level>=0 && level<=3)favorites.value[id]=level;
     }
@@ -60,7 +71,7 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
 
   const effective = ref<Record<string,StatKey[]>>({});
   try {
-    const raw=JSON.parse(localStorage.getItem(storageKeyFor('effective-stats')) ?? '{}');
+    const raw=JSON.parse((typeof localStorage==='undefined'?null:localStorage.getItem(storageKeyFor('effective-stats'))) ?? '{}');
     if(raw && typeof raw==='object' && !Array.isArray(raw)) for(const [id,stats] of Object.entries(raw)) {
       if(Array.isArray(stats) && stats.every(stat=>effectiveStatOptions.includes(stat))) effective.value[id]=[...new Set(stats)] as StatKey[];
     }
@@ -77,7 +88,7 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
   function persist(next:CharacterLoadout[]) {
     const content=JSON.stringify(packDocument('character-loadouts', next));
     if(new TextEncoder().encode(content).byteLength>8*1024*1024)throw new Error('配装方案超过本地保存大小上限。');
-    localStorage.setItem(key,content);loadouts.value=next;
+    writeStorageSafe(key,content);loadouts.value=next;
   }
   function replaceAll(next:CharacterLoadout[],commit:()=>void) {
     if(error.value)throw new Error(error.value);
@@ -106,12 +117,12 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
     }
     delete nextFavorites[preferenceId];delete nextEffective[preferenceId];
     const writes:[[string,unknown],[string,unknown],[string,unknown]]=[[key,packDocument('character-loadouts', next)],[storageKeyFor('character-favorites'),nextFavorites],[storageKeyFor('effective-stats'),nextEffective]];
-    const previous=writes.map(([storageKey])=>[storageKey,localStorage.getItem(storageKey)] as const);
+    const previous=writes.map(([storageKey])=>[storageKey,typeof localStorage==='undefined'?null:localStorage.getItem(storageKey)] as const);
     try{
-      for(const [storageKey,value] of writes)localStorage.setItem(storageKey,JSON.stringify(value));
+      for(const [storageKey,value] of writes)writeStorageSafe(storageKey,JSON.stringify(value));
       commit();
     }catch(cause){
-      try{for(const [storageKey,value] of previous)if(value===null)localStorage.removeItem(storageKey);else localStorage.setItem(storageKey,value);}
+      try{if(typeof localStorage!=='undefined')for(const [storageKey,value] of previous)if(value===null)localStorage.removeItem(storageKey);else localStorage.setItem(storageKey,value);}
       catch{error.value='角色删除回退失败，请保留当前资料并检查本地存储。';}
       throw cause;
     }
@@ -127,7 +138,7 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
     persist(loadouts.value.map(item=>item.id===id?{...item,name,snapshot}:item));
   }
   try {
-    const raw = localStorage.getItem(key);
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(key);
     if (raw) {
       const input = unpackDocument('character-loadouts', JSON.parse(raw));
       if (!Array.isArray(input) || input.length > 50) throw new Error();
@@ -168,5 +179,14 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
     setPreferredMark(marks, account.id, current.id, favoriteLevel(account.id, current.id, selectedId));
     writeFavorites(marks, () => previous ? commit() : replaceAll([...presets, alternate], commit));
   }
-  return { loadouts, error, favoriteLevel, setFavorite, save, update, adoptPreferred, removeConfigurations, removeCharacter, replaceAll, effectiveStats, setEffectiveStats };
+  function loadSnapshot(next: { loadouts: CharacterLoadout[]; favorites: Record<string, number>; effective: Record<string, StatKey[]> }) {
+    error.value = '';
+    loadouts.value = next.loadouts;
+    favorites.value = next.favorites;
+    effective.value = next.effective;
+    writeStorageSafe(key, JSON.stringify(packDocument('character-loadouts', next.loadouts)));
+    writeStorageSafe(favoriteKey, JSON.stringify(next.favorites));
+    writeStorageSafe(effectiveKey, JSON.stringify(next.effective));
+  }
+  return { loadouts, favorites, effective, error, favoriteLevel, setFavorite, save, update, adoptPreferred, removeConfigurations, removeCharacter, replaceAll, effectiveStats, setEffectiveStats, loadSnapshot };
 });

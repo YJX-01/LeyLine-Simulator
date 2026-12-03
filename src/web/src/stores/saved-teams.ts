@@ -2,61 +2,89 @@ import { storageKeyFor } from '@leyline/schema/version';
 import { packDocument, unpackDocument } from '../domain/shared/content-document';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { idSchema, projectSchema, type Project } from '@leyline/schema';
-import { teamSize, type TeamSlot } from '../domain/account/team-members';
+import { projectSchema, type Project } from '@leyline/schema';
+import { parseSavedTeam, readTeamSlots, teamNameLimit, type SavedTeam, type TeamSlot } from '../domain/account/team-members';
 
-export interface SavedTeam { id: string; name: string; project: Project; favorite?: number; slots?: (TeamSlot | null)[] }
-export const teamNameLimit = 160;
+export { teamNameLimit, type SavedTeam };
 const key = storageKeyFor('saved-teams');
 
-function readSlots(input: unknown, project: Project): (TeamSlot | null)[] | undefined {
-  if (input === undefined) return undefined;
-  if (!Array.isArray(input) || input.length < teamSize || input.length > 100) throw new Error('队员槽格式无效。');
-  const slots = input.map(slot => {
-    if (slot === null) return null;
-    const actorId = idSchema.parse(slot?.actorId);
-    if (slot.configuration === undefined) return { actorId };
-    const configuration = {
-      accountId: idSchema.parse(slot.configuration?.accountId),
-      characterId: idSchema.parse(slot.configuration?.characterId),
-      presetId: slot.configuration?.presetId === '' ? '' : idSchema.parse(slot.configuration?.presetId),
-    };
-    return { actorId, configuration };
-  });
-  const placed = slots.filter(slot => slot !== null);
-  const actors = project.candidate.actors;
-  if (placed.length !== actors.length || new Set(placed.map(slot => slot.actorId)).size !== placed.length
-    || placed.some((slot, index) => slot.actorId !== actors[index].id)) throw new Error('队员槽和队伍快照不一致。');
-  return slots;
+function inferTeamAccountId(roster?: readonly (TeamSlot | null)[], project?: Project): string | undefined {
+  for (const slot of roster ?? []) {
+    if (slot?.configuration?.accountId) return slot.configuration.accountId;
+  }
+  for (const actor of project?.candidate.actors ?? []) {
+    if (actor.accountSnapshot?.accountId) return actor.accountSnapshot.accountId;
+    const owned = actor.build?.artifacts.find(piece => piece.inventory?.accountId)?.inventory?.accountId;
+    if (owned) return owned;
+  }
+  return undefined;
 }
 
 export const useSavedTeamsStore = defineStore('saved-teams', () => {
   const teams = ref<SavedTeam[]>([]);
   const error = ref('');
+  const activeAccountId = ref('');
   let stored: string | null = null;
+  let mirrorSynchronized = true;
   try {
-    stored = localStorage.getItem(key);
+    stored = typeof localStorage === 'undefined' ? null : localStorage.getItem(key);
     if (stored) {
       const input: unknown = unpackDocument('saved-teams', JSON.parse(stored));
       if (!Array.isArray(input) || input.length > 100) throw new Error();
-      const next: SavedTeam[] = input.map(entry => {
-        if (!entry || typeof entry.id !== 'string' || typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > teamNameLimit) throw new Error();
-        const { favorite } = entry;
-        if (favorite !== undefined && (!Number.isInteger(favorite) || favorite < 0 || favorite > 3)) throw new Error();
-        const project = projectSchema.parse(entry.project);
-        const slots = readSlots(entry.slots, project);
-        return { id: entry.id, name: entry.name, project, ...(favorite === undefined ? {} : { favorite }), ...(slots ? { slots } : {}) };
-      });
-      teams.value = next;
+      teams.value = input.map(parseSavedTeam);
     }
   } catch { error.value = '保存的队伍无法读取，原始本地资料未覆盖。'; }
+  function writeMirror(next: SavedTeam[], checkWindowConflict = false) {
+    const content = JSON.stringify(packDocument('saved-teams', next));
+    if (typeof localStorage === 'undefined') {
+      stored = content;
+      return;
+    }
+    if (checkWindowConflict && mirrorSynchronized && localStorage.getItem(key) !== stored) {
+      throw new Error('队伍库已在其他窗口更新，请重新打开应用。');
+    }
+    try {
+      localStorage.setItem(key, content);
+      stored = content;
+      mirrorSynchronized = true;
+    } catch {
+      try { localStorage.removeItem(key); } catch { /* Keep IndexedDB authoritative when mirror quota is full. */ }
+      stored = null;
+      mirrorSynchronized = false;
+    }
+  }
   function persist(next: SavedTeam[]) {
     if (error.value) throw new Error(error.value);
-    const content = JSON.stringify(packDocument('saved-teams', next));
-    if (localStorage.getItem(key) !== stored) throw new Error('队伍库已在其他窗口更新，请重新打开应用。');
-    localStorage.setItem(key, content);
-    stored = content;
+    writeMirror(next, true);
     teams.value = next;
+  }
+  function setActiveAccountId(id: string) {
+    activeAccountId.value = id;
+  }
+  function teamsForAccount(accountId: string) {
+    return teams.value.filter(team =>
+      team.accountId === accountId || (!team.accountId && (!activeAccountId.value || activeAccountId.value === accountId)));
+  }
+  function assignMissingAccountIds(defaultAccountId: string, knownAccountIds?: ReadonlySet<string>) {
+    let changed = false;
+    const next = teams.value.map(team => {
+      if (team.accountId) return team;
+      changed = true;
+      const inferred = inferTeamAccountId(team.slots, team.project);
+      const owner = inferred && (!knownAccountIds || knownAccountIds.has(inferred)) ? inferred : defaultAccountId;
+      return { ...team, accountId: owner };
+    });
+    if (changed && !error.value) {
+      persist(next);
+    } else if (changed) {
+      teams.value = next;
+    }
+    return next;
+  }
+  function loadSnapshot(next: SavedTeam[]) {
+    error.value = '';
+    teams.value = next;
+    writeMirror(next, false);
   }
   function teamIndex(team: SavedTeam) {
     const index = teams.value.indexOf(team);
@@ -71,14 +99,22 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     persist(next);
     return teams.value[index];
   }
-  function save(name: string, project: Project, original?: SavedTeam, roster?: readonly (TeamSlot | null)[]): SavedTeam {
+  function save(name: string, project: Project, original?: SavedTeam, roster?: readonly (TeamSlot | null)[], accountId?: string): SavedTeam {
     if (!name.trim() || name.length > teamNameLimit) throw new Error(`请输入不超过 ${teamNameLimit} 字的队伍名称。`);
     if (!project.candidate.actors.length) throw new Error('请先从账号选择队员。');
     const snapshot = projectSchema.parse(project);
     snapshot.timeline = [];
     snapshot.objective = {};
-    const slots = readSlots(roster ?? original?.slots, snapshot);
-    return writeTeam({ ...original, id: original?.id ?? crypto.randomUUID(), name: name.trim(), project: snapshot, ...(slots ? { slots } : {}) }, original);
+    const slots = readTeamSlots(roster ?? original?.slots, snapshot);
+    const ownerAccountId = accountId ?? original?.accountId ?? inferTeamAccountId(slots, snapshot) ?? (activeAccountId.value || undefined);
+    return writeTeam({
+      ...original,
+      id: original?.id ?? crypto.randomUUID(),
+      ...(ownerAccountId ? { accountId: ownerAccountId } : {}),
+      name: name.trim(),
+      project: snapshot,
+      ...(slots ? { slots } : {}),
+    }, original);
   }
   function setFavorite(team: SavedTeam, favorite: number): SavedTeam {
     if (!Number.isInteger(favorite) || favorite < 0 || favorite > 3) throw new Error('收藏等级无效。');
@@ -88,5 +124,5 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     const index = teamIndex(team);
     persist(teams.value.filter((_, current) => current !== index));
   }
-  return { teams, error, save, setFavorite, remove };
+  return { teams, error, setActiveAccountId, teamsForAccount, assignMissingAccountIds, loadSnapshot, save, setFavorite, remove };
 });

@@ -79,15 +79,83 @@ export const useAccountStore = defineStore('local-account', () => {
   } catch { error.value = '本地账号草稿无法读取，未覆盖原始草稿。'; }
   watch(account, value => markAccountDefinitionsRaw(toRaw(value)), { immediate: true, flush: 'sync' });
   const dirty = computed(() => saved.value !== JSON.stringify(account.value));
+  const revision = ref(0);
   let persistedReplacement: LocalAccount | undefined;
+  let suppressMirrorWatch = false;
+  let vaultManaged = false;
+  function setVaultManaged(managed: boolean) { vaultManaged = managed; }
+  function hasUnreadableDraft() { return unreadableDraft !== undefined; }
+  function persistMirrorText(text: string): string | null {
+    if (typeof localStorage === 'undefined') return text;
+    try {
+      localStorage.setItem(storageKey, text);
+      return text;
+    } catch (cause) {
+      if (!vaultManaged) throw cause;
+      try { localStorage.removeItem(storageKey); } catch { /* Keep IndexedDB authoritative when localStorage quota is full. */ }
+      return null;
+    }
+  }
+  function writeMirror(next: LocalAccount): string | null {
+    return persistMirrorText(JSON.stringify(packDocument('account', next)));
+  }
+  function updateMetadata(patch: { name?: string; uid?: string }): string | null {
+    if (patch.name !== undefined) {
+      const trimmed = patch.name.trim();
+      if (!trimmed || trimmed.length > 160) throw new Error('请输入 1 至 160 字的账号名称。');
+    }
+    if (patch.uid !== undefined) {
+      const trimmed = patch.uid.trim();
+      if (trimmed && !/^\d{9,10}$/.test(trimmed)) throw new Error('请输入 9 至 10 位数字 UID。');
+    }
+    suppressMirrorWatch = true;
+    try {
+      if (patch.name !== undefined) account.value.name = patch.name.trim();
+      if (patch.uid !== undefined) {
+        const trimmed = patch.uid.trim();
+        if (trimmed) account.value.uid = trimmed;
+        else delete account.value.uid;
+      }
+    } finally {
+      suppressMirrorWatch = false;
+    }
+    if (typeof localStorage !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { kind?: unknown; document?: { id?: unknown; name?: unknown; uid?: unknown } };
+          if (parsed?.kind === 'account' && parsed.document?.id === account.value.id) {
+            parsed.document.name = account.value.name;
+            if (account.value.uid) parsed.document.uid = account.value.uid;
+            else delete parsed.document.uid;
+            return persistMirrorText(JSON.stringify(parsed));
+          }
+        }
+      } catch { /* Fall back to full mirror write if existing mirror cannot be patched. */ }
+    }
+    return writeMirror(toRaw(account.value));
+  }
+  function loadAccountSnapshot(next: LocalAccount, options?: { savedSnapshot?: string | null; resetNotice?: boolean }): string | null {
+    const validated = parseAccount(next);
+    unreadableDraft = undefined;
+    error.value = '';
+    if (options?.resetNotice) notice.value = '';
+    saved.value = options?.savedSnapshot === undefined ? null : options.savedSnapshot;
+    const mirror = writeMirror(validated);
+    persistedReplacement = validated;
+    try { account.value = validated; }
+    finally { persistedReplacement = undefined; }
+    return mirror;
+  }
   function persistEdit(next: LocalAccount) {
     if (unreadableDraft !== undefined) throw new Error('本地账号草稿无法读取，未覆盖原始草稿。');
-    try { localStorage.setItem(storageKey, JSON.stringify(packDocument('account', next))); }
+    try { writeMirror(next); }
     catch { throw new Error('本地保存失败，请检查存储空间；原配置保持不变，当前草稿仍保留。'); }
     // The synchronous autosave still handles subsequent in-place edits.
     persistedReplacement = next;
     try { account.value = next; }
     finally { persistedReplacement = undefined; }
+    revision.value++;
   }
   function commitEdit(input: LocalAccount) {
     persistEdit(parseAccount(input));
@@ -105,8 +173,8 @@ export const useAccountStore = defineStore('local-account', () => {
     loadouts.adoptPreferred(source, current, name, presetId, () => persistEdit(next));
   }
   watch(account, (value, previousValue) => {
-    if (unreadableDraft !== undefined || (value !== previousValue && toRaw(value) === persistedReplacement)) return;
-    try { if (typeof localStorage !== 'undefined') localStorage.setItem(storageKey, JSON.stringify(packDocument('account', parseAccount(value)))); }
+    if (suppressMirrorWatch || unreadableDraft !== undefined || (value !== previousValue && toRaw(value) === persistedReplacement)) return;
+    try { writeMirror(parseAccount(value)); revision.value++; }
     catch { error.value = '账号草稿未能自动保存，请检查输入并另存文件。'; }
   }, { deep: true, flush: 'sync' });
   function backup() {
@@ -167,6 +235,6 @@ export const useAccountStore = defineStore('local-account', () => {
     try { if (file.size > maximumBytes) throw new Error('文件过大'); importContent(await file.text()); }
     catch { error.value = '账号文件无效或读取失败，现有账号保持不变。'; }
   }
-  return { account, dirty, error, notice, busy, create, save, open, importContent, inputFile, previous, restorePrevious, commitEdit, setPreferredConfiguration,
+  return { account, dirty, revision, error, notice, busy, create, save, open, importContent, inputFile, previous, restorePrevious, commitEdit, setPreferredConfiguration, setVaultManaged, hasUnreadableDraft, loadAccountSnapshot, updateMetadata, writeMirror,
     selectedCharacterId, characterQuery, characterElement, characterWeapon, characterRarity, characterFavoriteFilter, characterSort, characterSortDirection, inventoryQuery, inventorySlot, inventoryStat, inventoryOwner, inventoryFavoriteFilter, inventoryPage, inventoryPageSize, inventorySet, inventorySubstat, inventorySubMatch, inventoryLevel, inventorySort, inventorySortDirection, inventoryDensity };
 });

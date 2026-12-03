@@ -248,7 +248,7 @@ function restore() {
 function save(asCopy = false) {
   error.value = '';
   try {
-    const team = saved.save(name.value, draft.value.project, asCopy ? undefined : original.value, draft.value.roster);
+    const team = saved.save(name.value, draft.value.project, asCopy ? undefined : original.value, draft.value.roster, accounts.account.id);
     original.value = team;
     savedDraft.value = teamDraft(team);
     restore();

@@ -1,7 +1,8 @@
 export interface DesktopBridge {
   lookupEnka?(uid: string): Promise<string>;
   openProject(): Promise<string | null>;
-  saveProject(content: string): Promise<boolean>;
+  saveProject(content: string, filename?: string): Promise<boolean>;
+  writeClipboard?(text: string): Promise<void>;
 }
 
 declare global {

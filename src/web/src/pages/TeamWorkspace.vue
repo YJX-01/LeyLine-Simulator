@@ -29,6 +29,7 @@ const name = ref('');
 const error = ref('');
 const pendingTeam = ref<SavedTeam>();
 const characters = computed(() => accounts.account.characters);
+const accountTeams = computed(() => saved.teamsForAccount(accounts.account.id));
 async function add(id: string) {
   if (adding.value) return;
   error.value = '';
@@ -44,7 +45,7 @@ async function add(id: string) {
   finally { adding.value = false; }
 }
 function save() {
-  try { saved.save(name.value, axis.project);  error.value = ''; }
+  try { saved.save(name.value, axis.project, undefined, undefined, accounts.account.id); error.value = ''; }
   catch (cause) { error.value = cause instanceof Error ? cause.message : '队伍保存失败。'; }
 }
 function newAxis(team: SavedTeam) {
@@ -109,8 +110,8 @@ function applyBuild(id: string, build: Build) {
       <header class="library-page-toolbar">
         <h2 id="saved-teams-heading">已保存的队伍</h2>
       </header>
-      <div v-if="saved.teams.length" class="saved-teams">
-        <article v-for="team in saved.teams" :key="team.id" class="library-section saved-team">
+      <div v-if="accountTeams.length" class="saved-teams">
+        <article v-for="team in accountTeams" :key="team.id" class="library-section saved-team">
           <div>
             <h3>{{ team.name }}</h3>
             <p>{{ team.project.candidate.actors.map(actor => actor.name ?? actor.build?.character.identity.name).join(' / ') }}</p>

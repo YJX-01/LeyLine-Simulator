@@ -3,7 +3,7 @@ import * as schemas from '@leyline/schema';
 import { collectCalculationRoots } from '@leyline/engine';
 import { linkCharacterFile, linkEquipmentFile } from '@leyline/game-data/character-file';
 
-type DocumentKind = 'account' | 'axis' | 'damage-calculator' | 'axis-recovery' | 'character-loadouts' | 'saved-teams';
+type DocumentKind = 'account' | 'account-bundle' | 'axis' | 'damage-calculator' | 'axis-recovery' | 'character-loadouts' | 'saved-teams';
 type Fields = Record<string, unknown>;
 const record = (value: unknown): value is Fields => !!value && typeof value === 'object' && !Array.isArray(value);
 type Library = { characters: Map<string, unknown>; weapons: Map<string, unknown>; sets: Map<string, unknown>; mainStats: Map<string, unknown>; curves: Map<string, unknown> };
