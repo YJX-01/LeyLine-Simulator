@@ -175,7 +175,10 @@
       "energyRecharge"
     ],
     "北斗": [
-      "hp",
+      "attack",
+      "critRate",
+      "critDamage",
+      "elementalMastery",
       "energyRecharge"
     ],
     "刻晴": [
@@ -528,6 +531,8 @@
     ],
     "梦见月瑞希": [
       "elementalMastery",
+      "critRate",
+      "critDamage",
       "energyRecharge"
     ],
     "伊安珊": [

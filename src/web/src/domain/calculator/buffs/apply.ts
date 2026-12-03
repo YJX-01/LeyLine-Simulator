@@ -69,7 +69,12 @@ export function resolveBuffSelection(
       }
       const latest = withCurrentConditions(damage, intervals, actorId);
       const toggleHandlesDisable = Boolean(item.toggleFact && buffFactValue(item, latest, item.toggleFact, item.toggleSubject) === false);
-      if (!toggleHandlesDisable) selected.set(item.id, false);
+      const fields = 'fields' in item ? (item as Pick<CalculatorBuff, 'fields'>).fields : [];
+      const allFactsDefined = fields.every(field => field.fromTrigger
+        || (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key))
+        || buffFactValue(item, latest, field.key, field.subject) !== undefined);
+      const conditionHandlesDisable = toggleHandlesDisable || (allFactsDefined && !buffConditionsMet(item, latest));
+      if (!conditionHandlesDisable) selected.set(item.id, false);
     }
   }
   return selected;

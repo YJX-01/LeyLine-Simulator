@@ -194,7 +194,6 @@ export const buffFactNames: Record<string, string> = {
   'sandrone.overload': '功率过载',
   'sandrone.powerAbove50': '施放时解算功率超过50',
   'sandrone.tactics': '清除的改进战术层数',
-  'qiqi.stellarConduct': '辉映·星超导',
   'mitya.stable': '稳态炉心',
   'mitya.overloadedWithBeacon': '过载炉心与递变信标',
   'mitya.excessBeacon': '超出上限的信标',

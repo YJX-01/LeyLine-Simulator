@@ -13,6 +13,7 @@ import {
 import {
   buffEventSelectors,
   createTalentRankReader,
+  definitionKey,
   findBuildHit,
   isCalculatorDamageModifier,
   isTransformative,
@@ -20,6 +21,7 @@ import {
   subjectFacts,
   type Build,
   type CalculationBinding,
+  type CalculationBundle,
   type CalculationFact,
   type CombatFrame,
   type DamageRequest,
@@ -29,6 +31,7 @@ import {
 } from '@leyline/schema';
 import {
   bindingFactFields,
+  bindingSubject,
   calculatorFactValue,
   calculatorHitElement,
   calculatorHitRadiance,
@@ -199,6 +202,66 @@ function collectConsumedStats(
   return consumed;
 }
 
+function evalHitPredicate(
+  binding: CalculationBinding | undefined,
+  bundle: CalculationBundle,
+  ownerId: string,
+  recipientId: string,
+  sourceId: string,
+  build: Build,
+  hitFactValues: ReadonlyMap<string, boolean | number | string>,
+  teamFacts: Record<string, CalculationFact>,
+): boolean | undefined {
+  if (!binding) return undefined;
+  const readFact = (scope: Extract<CalculationBinding, { kind: 'fact' }>['scope'], key: string) => {
+    if (scope === 'team' && derivedTeamFactKeys.has(key)) return teamFacts[key]?.value?.value ?? undefined;
+    const subject = bindingSubject(scope, ownerId, recipientId, sourceId);
+    if (!subject) return undefined;
+    return hitFactValues.get(JSON.stringify([subject, key]));
+  };
+  if (binding.kind === 'fact') {
+    const value = readFact(binding.scope, binding.key);
+    return typeof value === 'boolean' ? value : undefined;
+  }
+  if (binding.kind !== 'formula') return undefined;
+  const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  if (!template) return undefined;
+  if (template.id === 'condition-group') {
+    const results = Object.values(binding.inputs).map(term =>
+      evalHitPredicate(term, bundle, ownerId, recipientId, sourceId, build, hitFactValues, teamFacts));
+    if (template.terms === 1) return results[0] === undefined ? undefined : results[0] !== template.negate;
+    if (template.operator === 'all') {
+      const value = results.includes(false) ? false : results.every(v => v === true) ? true : undefined;
+      return value === undefined ? undefined : value !== template.negate;
+    }
+    const value = results.includes(true) ? true : results.every(v => v === false) ? false : undefined;
+    return value === undefined ? undefined : value !== template.negate;
+  }
+  if (template.id === 'enum-condition') {
+    const input = binding.inputs[template.input];
+    if (input?.kind !== 'fact') return undefined;
+    const value = readFact(input.scope, input.key);
+    return value === undefined ? undefined : value === template.equals;
+  }
+  if ((template.id === 'threshold-condition' || template.id === 'quantity-condition') && template.threshold !== undefined) {
+    const input = binding.inputs[template.input];
+    const num = input?.kind === 'actor-state'
+      ? (input.property === 'constellation' ? build.constellation : build.ascension)
+      : input?.kind === 'fact'
+        ? readFact(input.scope, input.key)
+        : undefined;
+    if (typeof num !== 'number') return undefined;
+    switch (template.relation) {
+      case 'gt': return num > template.threshold;
+      case 'gte': return num >= template.threshold;
+      case 'lt': return num < template.threshold;
+      case 'lte': return num <= template.threshold;
+      case 'eq': return num === template.threshold;
+    }
+  }
+  return undefined;
+}
+
 function collectInheritedFacts(
   context: RuntimeBuffContext,
   timeMs: number,
@@ -219,7 +282,10 @@ function collectInheritedFacts(
   for (const stateFrame of context.stateFrames ?? []) {
     if (stateFrame.eventId === recordId && stateFrame.phase === 'before') mergeFacts(stateFrame.subject, stateFrame.facts);
   }
-  for (const row of event?.subjectFacts ?? []) mergeFacts(row.subject, row.values);
+  for (const row of event?.subjectFacts ?? []) {
+    const nonPreset = Object.fromEntries(Object.entries(row.values).filter(([, fact]) => fact.provenance !== 'preset'));
+    if (Object.keys(nonPreset).length) mergeFacts(row.subject, nonPreset);
+  }
   if (event) mergeFacts({ kind: 'event' }, event.facts);
   return inherited;
 }
@@ -272,6 +338,10 @@ function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
     }
     previous.explicit ||= choice.explicit;
     previous.disabled ||= choice.disabled;
+    if (choice.priority !== undefined && (previous.priority === undefined || choice.priority > previous.priority)) {
+      previous.priority = choice.priority;
+    }
+    previous.stacking ??= choice.stacking;
     const hitSatisfied = (!previous.hasPredicateFact || Boolean(previous.hitSatisfied))
       && (!choice.hasPredicateFact || Boolean(choice.hitSatisfied));
     previous.hasPredicateFact = Boolean(previous.hasPredicateFact || choice.hasPredicateFact);
@@ -489,16 +559,9 @@ export function calculatorBuffChoices(
         || stackExpiryUncertain(instance, timeMs)));
     const hitSatisfied = Boolean(
       !teammate && trigger.kind === 'permanent' && nonDerivedPredicateFields.length > 0 && effect.application !== 'explicit' && !controls.hp && !controls.stacks && !hasValueFact
-      && controls.requirements.length > 0
-      && nonDerivedPredicateFields.every(field => hitFactValues.has(JSON.stringify([field.subject ?? { kind: 'actor', id: ownerId }, field.key])))
-      && controls.requirements.every(req => {
-        const subject = req.subject ?? { kind: 'actor', id: ownerId };
-        return subject.kind === 'team' && derivedTeamFactKeys.has(req.key)
-          ? context.teamFacts[req.key]?.value?.value === req.value.value
-          : hitFactValues.get(JSON.stringify([subject, req.key])) === req.value.value;
-      }),
+      && evalHitPredicate(effect.predicate, entity.calculation.bundle, ownerId, recipientId, sourceId, build, hitFactValues, context.teamFacts) === true,
     );
-    const hpExplicit = !controls.hp || hasExplicitFact('hpRatio', ownerId);
+    const hpExplicit = !controls.hp || hasExplicitFact('hpRatio', ownerId, controls.hp.subject);
     const predicateFactsExplicit = (!nonDerivedPredicateFields.length || hitSatisfied
       || nonDerivedPredicateFields.some(field => hasExplicitFact(field.key, ownerId, field.subject))) && hpExplicit;
     const valueFactsActive = !hasValueFact || valueFields.every(field => hasExplicitFact(field.key, ownerId, field.subject));
@@ -545,6 +608,8 @@ export function calculatorBuffChoices(
       modifiers: [{ id: effect.identity.id, target }],
       modifierSpecs: [{ id: effect.identity.id, target, requirements: [...controls.requirements], part: effectPart }],
       effectParts: [effectPart],
+      ...(effect.priority !== undefined ? { priority: effect.priority } : {}),
+      ...(effect.stacking ? { stacking: effect.stacking } : {}),
       explicit: effect.application === 'explicit',
       ...controls,
       fields,

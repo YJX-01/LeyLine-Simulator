@@ -20,6 +20,7 @@ export const inputNames: Record<string, string> = {
   namisen: '浪闪层数',
   resolve: '施放时消耗的愿力',
   lightfallEnergy: '光降之剑能量层数',
+  frostglow: '寒辉层数',
 };
 
 export const stellarStages = [

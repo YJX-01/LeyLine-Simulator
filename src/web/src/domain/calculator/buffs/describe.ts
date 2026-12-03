@@ -1,4 +1,5 @@
 import { createTalentRankReader, definitionKey, talentParameterAt, type Build, type CalculationBinding, type EffectDefinition } from '@leyline/schema';
+import { staticRankSatisfied } from '../conditions';
 import { realElementLabel } from '../../shared/workbench-labels';
 import { resolveBuffRecipientScope } from './controls';
 import { buffFactNames, buffStatLabel, buffTargetLabel } from './labels';
@@ -113,8 +114,17 @@ export function formatBuffTargetAmount(rawTarget: string, amount: number, unit: 
   return `${buffStatLabel(target)}${formatAmount(target, amount, unit, isMultiplierTarget(target))}`;
 }
 
-function formatScaledUnit(unit: string, per: number, rate: number, outputUnit: string, threshold: number | undefined, cap: number | undefined, isMultiplier: boolean): string {
-  const unitLabel = buffTargetLabel(unit);
+function formatScaledUnit(
+  unit: string,
+  per: number,
+  rate: number,
+  outputUnit: string,
+  threshold: number | undefined,
+  cap: number | undefined,
+  isMultiplier: boolean,
+  customLabel?: string,
+): string {
+  const unitLabel = customLabel ?? buffTargetLabel(unit);
   const isInputPct = unit === 'scalar' || unit === 'energyRecharge';
   let displayPer = per;
   if (per === 1) {
@@ -144,6 +154,7 @@ function resolvedLinearCap(
   template: Extract<BuffEntity['calculation']['bundle']['formulas'][number]['template'], { id: 'linear-bonus' }>,
   inputs: Record<string, CalculationBinding>,
   build: Build,
+  entity: BuffEntity,
 ): number | undefined {
   let cap = template.cap;
   if (cap !== undefined && template.capIncreases) {
@@ -153,11 +164,16 @@ function resolvedLinearCap(
         cap += increase.amount;
       } else if (bound?.kind === 'constant' && bound.value.kind === 'boolean' && bound.value.value) {
         cap += increase.amount;
+      } else if (bound?.kind === 'formula' && staticRankSatisfied(bound, entity.calculation.bundle, {
+        constellation: build.constellation,
+        ascension: build.ascension,
+      })) {
+        cap += increase.amount;
       }
     }
   }
-  if (cap === undefined && template.inputUnit === 'count' && template.maxInput !== undefined && template.offset === 0 && template.threshold === 0) {
-    cap = template.rate * template.maxInput;
+  if (cap === undefined && template.inputUnit === 'count' && template.maxInput !== undefined && template.threshold === 0) {
+    cap = template.offset + template.rate * template.maxInput;
   }
   return cap;
 }
@@ -233,16 +249,26 @@ export function describeBuffEffectPart(
     if (tpl?.id === 'linear-bonus') {
       if (tpl.inputUnit === 'count') {
         let rate = tpl.rate;
-        let cap = resolvedLinearCap(tpl, binding.inputs, build);
+        let cap = resolvedLinearCap(tpl, binding.inputs, build, entity);
         if (target === 'target.ordinaryDamageReduction' && rate < 0) {
           label = '敌人受伤害提升';
           rate = -rate;
           if (cap !== undefined) cap = -cap;
         }
+        const inputBinding = binding.inputs[tpl.input];
+        let stepPrefix = '每层';
+        if (inputBinding?.kind === 'team-count') {
+          const inputLabel = bindingInputs(inputBinding, entity)[0] ?? '';
+          stepPrefix = inputLabel.endsWith('种数')
+            ? `每种${inputLabel.replace(/种数$/, '')}`
+            : `每名${inputLabel.replace(/队员人数/, '队员')}`;
+        }
         const pct = tpl.outputUnit === 'scalar' && !isMultiplier;
         const sign = rate >= 0 ? '+' : '-';
         const rateStr = pct ? `${fmtNum(Math.abs(rate) * 100)}%` : fmtNum(Math.abs(rate));
-        const capStr = cap !== undefined ? `（上限 ${pct ? fmtNum(Math.abs(cap) * 100) + '%' : fmtNum(Math.abs(cap))}）` : '';
+        const capStr = cap !== undefined
+          ? `（上限 ${isMultiplier ? '×' + fmtNum(cap) : pct ? fmtNum(Math.abs(cap) * 100) + '%' : fmtNum(Math.abs(cap))}）`
+          : '';
         return {
           target: rawTarget,
           scope,
@@ -250,7 +276,7 @@ export function describeBuffEffectPart(
           rateValue: rate,
           maxCount: tpl.maxInput,
           capValue: cap,
-          text: `每层 ${label} ${sign}${rateStr}${capStr}`,
+          text: `${stepPrefix} ${label} ${sign}${rateStr}${capStr}`,
         };
       }
       const inputBinding = binding.inputs[tpl.input];
@@ -259,15 +285,30 @@ export function describeBuffEffectPart(
         : inputBinding?.kind === 'fact'
           ? inputBinding.key
           : tpl.inputUnit;
-      const summary = formatScaledUnit(unitName, 1, tpl.rate, tpl.outputUnit, tpl.threshold, tpl.cap, isMultiplier);
       const statKey = panelStatKey(unitName);
+      if (inputBinding?.kind === 'talent-parameter' && !statKey && tpl.cap === undefined && tpl.capInput === undefined) {
+        const val = magnitude(inputBinding, build, entity, rank);
+        if (val) {
+          return {
+            target: rawTarget,
+            scope,
+            kind: 'other',
+            text: `${label}${formatAmount(target, tpl.offset + tpl.rate * val.value, tpl.outputUnit, isMultiplier)}`,
+          };
+        }
+      }
+      const factUnit = !statKey && inputBinding?.kind === 'fact' && inputBinding.type.kind === 'quantity' ? inputBinding.type.unit : unitName;
+      const customLabel = !statKey && inputBinding?.kind === 'fact' ? bindingInputs(inputBinding, entity)[0] : undefined;
+      const summary = formatScaledUnit(factUnit, 1, tpl.rate, tpl.outputUnit, tpl.threshold, tpl.cap, isMultiplier, customLabel);
       if (statKey) {
         const statLabel = buffTargetLabel(statKey);
         const text = isMultiplier && tpl.offset === 1 && tpl.cap !== undefined
           ? `${label} ×1~${fmtNum(tpl.cap)}（按${statLabel}自动计算）`
-          : tpl.cap !== undefined
-            ? `${label} 最高 ${formatAmount(target, tpl.cap, tpl.outputUnit, isMultiplier).trim()}（按${statLabel}自动计算）`
-            : `${label} 按${statLabel}自动计算`;
+          : tpl.threshold === 0 && tpl.cap === undefined && !isMultiplier
+            ? `${label}${tpl.rate >= 0 ? ' +' : ' -'}${statLabel} × ${fmtNum(Math.abs(tpl.rate) * 100, 4)}%`
+            : tpl.cap !== undefined
+              ? `${label} 最高 ${formatAmount(target, tpl.cap, tpl.outputUnit, isMultiplier).trim()}（按${statLabel}自动计算）`
+              : `${label} 按${statLabel}自动计算`;
         return {
           target: rawTarget,
           scope,
@@ -314,8 +355,10 @@ export function describeBuffEffectPart(
           ? basis.key
           : tpl.from;
       if (rate) {
-        const summary = formatScaledUnit(unitName, tpl.per, rate.value, tpl.to, tpl.threshold, cap?.value, isMultiplier);
         const statKey = panelStatKey(unitName);
+        const factUnit = !statKey && basis?.kind === 'fact' && basis.type.kind === 'quantity' ? basis.type.unit : unitName;
+        const customLabel = !statKey && basis?.kind === 'fact' ? bindingInputs(basis, entity)[0] : undefined;
+        const summary = formatScaledUnit(factUnit, tpl.per, rate.value, tpl.to, tpl.threshold, cap?.value, isMultiplier, customLabel);
         if (statKey) {
           const statLabel = buffTargetLabel(statKey);
           const text = cap !== undefined

@@ -316,10 +316,14 @@ export function selectionEnumFallback(binding: CalculationBinding | undefined, b
     value: typeof value === 'string' ? { kind: 'enum', value } : value! }];
 }
 
-export function stackChoice(binding: CalculationBinding | undefined, bundle: CalculationBundle, recipient?: string) {
+/** Return stack key and cap for linear or positive-count buffs (optionally bound to the recipient actor). */
+export function stackChoice(binding: CalculationBinding | undefined, bundle: CalculationBundle, recipient?: string): { key: string; max: number; subject?: FactSubject } | undefined {
   if (!binding || binding.kind !== 'formula') return;
   const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
   if (!template) return;
+  if (template.id === 'stat-product') {
+    return stackChoice(binding.inputs.basis, bundle, recipient) ?? stackChoice(binding.inputs.rate, bundle, recipient);
+  }
   const isLinearStack = template.id === 'linear-bonus' && template.inputUnit === 'count' && template.maxInput;
   const isCountGate = template.id === 'quantity-condition' && template.unit === 'count' && template.relation === 'gt' && template.threshold === 0 && template.maxInput;
   if (!isLinearStack && !isCountGate) return;
@@ -334,19 +338,38 @@ export function stackChoice(binding: CalculationBinding | undefined, bundle: Cal
 }
 
 /** Keep an entered HP value when it already activates the selected rule. */
-export function hpChoice(binding: CalculationBinding | undefined, bundle: CalculationBundle) {
+export function hpChoice(binding: CalculationBinding | undefined, bundle: CalculationBundle, recipient?: string): {
+  relation: 'gt' | 'gte' | 'lt' | 'lte' | 'eq';
+  threshold: number;
+  preset: number;
+  subject?: { kind: 'actor'; id: string };
+} | undefined {
   if (binding?.kind !== 'formula') return;
   const rule = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
-  if (!rule || !('input' in rule)) return;
+  if (!rule) return;
+  if (rule.id === 'condition-group' && !rule.negate && (rule.terms === 1 || rule.operator === 'all')) {
+    for (const term of Object.values(binding.inputs)) {
+      const match = hpChoice(term, bundle, recipient);
+      if (match) return match;
+    }
+    return;
+  }
+  if (!('input' in rule)) return;
   const input = binding.inputs[rule.input];
-  if (input?.kind !== 'fact' || input.scope !== 'owner' || input.key !== 'hpRatio') return;
+  if (input?.kind !== 'fact' || input.key !== 'hpRatio') return;
+  if (input.scope !== 'owner' && !(input.scope === 'recipient' && Boolean(recipient))) return;
   if (rule.id === 'conditional-bonus' && (rule.otherwise !== 0 || rule.value === 0)) return;
   if (rule.id !== 'threshold-condition' && rule.id !== 'quantity-condition' && rule.id !== 'conditional-bonus' && rule.id !== 'bounded-stat-bonus') return;
   if (rule.threshold === undefined) return;
   const relation = rule.id === 'bounded-stat-bonus' ? 'gt' : rule.relation;
   const preset = relation === 'gt' || relation === 'gte' ? 1 : relation === 'lt' ? rule.threshold / 2 : rule.threshold;
   if (preset < 0 || preset > 1 || relation === 'gt' && preset <= rule.threshold || relation === 'lt' && preset >= rule.threshold) return;
-  return { relation, threshold: rule.threshold, preset };
+  return {
+    relation,
+    threshold: rule.threshold,
+    preset,
+    ...(input.scope === 'recipient' && recipient ? { subject: { kind: 'actor' as const, id: recipient } } : {}),
+  };
 }
 
 export function hpMatches(choice: NonNullable<ReturnType<typeof hpChoice>>, value: ReturnType<typeof calculatorFactValue>) {

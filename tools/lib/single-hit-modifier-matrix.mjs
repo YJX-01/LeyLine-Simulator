@@ -14,6 +14,7 @@ function entries(character) {
 
 function ordinary({ hit, declaration }) {
   return declaration && !declaration.when?.length && !hit.base.captures.length
+    && !declaration.selection?.minConstellation
     && Object.keys(hit.damage).length === 1 && hit.damage.ordinary;
 }
 

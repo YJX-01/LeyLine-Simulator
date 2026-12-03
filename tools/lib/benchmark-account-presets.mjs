@@ -1,4 +1,4 @@
-/** Mainstream C6 benchmark presets, uniform 24-effective-roll archetypes, and 30 meta teams. */
+/** Mainstream C6 benchmark presets, uniform 24-effective-roll archetypes, and 35 meta teams. */
 
 export const ARCHETYPES = {
   atkCrit: {
@@ -97,7 +97,7 @@ export const CHARACTER_BUILD_PRESETS = {
   bennett: { weapon: 'aquilafavonia', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'hpPercent', circlet: 'healingBonus', archetype: 'hpSupport' },
   chongyun: { weapon: 'wolfsgravestone', set: 'emblemofseveredfate', sands: 'attackPercent', goblet: 'cryoBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
   diluc: { weapon: 'beaconofthereedsea', set: 'crimsonwitchofflames', sands: 'elementalMastery', goblet: 'pyroBonus', circlet: 'critAuto', archetype: 'atkCritEm' },
-  diona: { weapon: 'sacrificialbow', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'hpPercent', circlet: 'hpPercent', archetype: 'hpSupport' },
+  diona: { weapon: 'elegyfortheend', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'hpPercent', circlet: 'hpPercent', archetype: 'hpSupport' },
   eula: { weapon: 'songofbrokenpines', set: 'paleflame', sands: 'attackPercent', goblet: 'physicalBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
   fischl: { weapon: 'polarstar', set: 'goldentroupe', sands: 'attackPercent', goblet: 'electroBonus', circlet: 'critAuto', archetype: 'atkCritEm' },
   ganyu: { weapon: 'amosbow', set: 'wandererstroupe', sands: 'elementalMastery', goblet: 'cryoBonus', circlet: 'critAuto', archetype: 'atkCritEm' },
@@ -110,7 +110,7 @@ export const CHARACTER_BUILD_PRESETS = {
   mona: { weapon: 'thrillingtalesofdragonslayers', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'hydroBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
   ningguang: { weapon: 'lostprayertothesacredwinds', set: 'nighttimewhispersintheechoingwoods', sands: 'attackPercent', goblet: 'geoBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
   noelle: { weapon: 'redhornstonethresher', set: 'marechausseehunter', sands: 'defensePercent', goblet: 'geoBonus', circlet: 'critAuto', archetype: 'defCrit' },
-  qiqi: { weapon: 'sacrificialsword', set: 'oceanhuedclam', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'healingBonus', archetype: 'atkSupport' },
+  qiqi: { weapon: 'whitelakefrostfeather', set: 'tenacityofthemillelith', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'attackPercent', archetype: 'atkSupport' },
   razor: { weapon: 'beaconofthereedsea', set: 'paleflame', sands: 'attackPercent', goblet: 'physicalBonus', circlet: 'critAuto', archetype: 'atkCrit' },
   rosaria: { weapon: 'favoniuslance', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'cryoBonus', circlet: 'critRate', archetype: 'atkCritEr' },
   sucrose: { weapon: 'sacrificialfragments', set: 'viridescentvenerer', sands: 'elementalMastery', goblet: 'elementalMastery', circlet: 'elementalMastery', archetype: 'emSupport' },
@@ -138,7 +138,7 @@ export const CHARACTER_BUILD_PRESETS = {
   gorou: { weapon: 'favoniuswarbow', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'defensePercent', circlet: 'critRate', archetype: 'erFavDefSupport' },
   shenhe: { weapon: 'calamityqueller', set: 'noblesseoblige', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'attackPercent', archetype: 'atkSupport' },
   yunjin: { weapon: 'favoniuslance', set: 'huskofopulentdreams', sands: 'defensePercent', goblet: 'defensePercent', circlet: 'defensePercent', archetype: 'erFavDefSupport' },
-  yaemiko: { weapon: 'kagurasverity', set: 'goldentroupe', sands: 'attackPercent', goblet: 'electroBonus', circlet: 'critAuto', archetype: 'atkCritEm' },
+  yaemiko: { weapon: 'kagurasverity', set: 'disenchantmentindeepshadow', sands: 'attackPercent', goblet: 'electroBonus', circlet: 'critAuto', archetype: 'atkCritEm' },
   kamisatoayato: { weapon: 'harangeppakufutsu', set: 'gladiatorsfinale', sands: 'attackPercent', goblet: 'hydroBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
   yelan: { weapon: 'aquasimulacra', set: 'emblemofseveredfate', sands: 'hpPercent', goblet: 'hydroBonus', circlet: 'critAuto', archetype: 'hpCritEr' },
   kukishinobu: { weapon: 'freedomsworn', set: 'flowerofparadiselost', sands: 'elementalMastery', goblet: 'elementalMastery', circlet: 'elementalMastery', archetype: 'emHpSupport' },
@@ -149,7 +149,7 @@ export const CHARACTER_BUILD_PRESETS = {
   collei: { weapon: 'elegyfortheend', set: 'deepwoodmemories', sands: 'energyRecharge', goblet: 'dendroBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
   dori: { weapon: 'favoniusgreatsword', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'hpPercent', circlet: 'healingBonus', archetype: 'erFavHpSupport' },
   candace: { weapon: 'favoniuslance', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'hpPercent', circlet: 'hpPercent', archetype: 'erFavHpSupport' },
-  cyno: { weapon: 'staffofthescarletsands', set: 'gildeddreams', sands: 'elementalMastery', goblet: 'electroBonus', circlet: 'critAuto', archetype: 'emCritEr' },
+  cyno: { weapon: 'staffofthescarletsands', set: 'disenchantmentindeepshadow', sands: 'elementalMastery', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'emCritEr' },
   nilou: { weapon: 'keyofkhajnisut', set: ['tenacityofthemillelith', 'vourukashasglow'], sands: 'hpPercent', goblet: 'hpPercent', circlet: 'hpPercent', archetype: 'hpSupport' },
   nahida: { weapon: 'athousandfloatingdreams', set: 'deepwoodmemories', sands: 'elementalMastery', goblet: 'dendroBonus', circlet: 'critAuto', archetype: 'emCrit' },
   layla: { weapon: 'keyofkhajnisut', set: 'tenacityofthemillelith', sands: 'hpPercent', goblet: 'hpPercent', circlet: 'hpPercent', archetype: 'hpSupport' },
@@ -168,7 +168,7 @@ export const CHARACTER_BUILD_PRESETS = {
   lynette: { weapon: 'favoniussword', set: 'viridescentvenerer', sands: 'energyRecharge', goblet: 'anemoBonus', circlet: 'critRate', archetype: 'atkCritEr' },
   freminet: { weapon: 'songofbrokenpines', set: 'paleflame', sands: 'attackPercent', goblet: 'physicalBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
   neuvillette: { weapon: 'tomeoftheeternalflow', set: 'marechausseehunter', sands: 'hpPercent', goblet: 'hydroBonus', circlet: 'critAuto', archetype: 'hpCritEr' },
-  wriothesley: { weapon: 'cashflowsupervision', set: 'marechausseehunter', sands: 'attackPercent', goblet: 'cryoBonus', circlet: 'critAuto', archetype: 'atkCritEm' },
+  wriothesley: { weapon: 'cashflowsupervision', set: 'disenchantmentindeepshadow', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'atkCritEm' },
   furina: { weapon: 'splendoroftranquilwaters', set: 'goldentroupe', sands: 'hpPercent', goblet: 'hpPercent', circlet: 'critAuto', archetype: 'hpCritEr' },
   charlotte: { weapon: 'favoniuscodex', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'attackPercent', circlet: 'healingBonus', archetype: 'erFavAtkSupport' },
   navia: { weapon: 'verdict', set: 'nighttimewhispersintheechoingwoods', sands: 'attackPercent', goblet: 'geoBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
@@ -192,7 +192,7 @@ export const CHARACTER_BUILD_PRESETS = {
   mavuika: { weapon: 'athousandblazingsuns', set: 'obsidiancodex', sands: 'elementalMastery', goblet: 'pyroBonus', circlet: 'critAuto', archetype: 'atkCritEm' },
   citlali: { weapon: 'starcallerswatch', set: 'scrolloftheheroofcindercity', sands: 'elementalMastery', goblet: 'elementalMastery', circlet: 'elementalMastery', archetype: 'emCritEr' },
   lanyan: { weapon: 'starcallerswatch', set: 'viridescentvenerer', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'attackPercent', archetype: 'atkSupport' },
-  yumemizukimizuki: { weapon: 'sunnymorningsleepin', set: 'viridescentvenerer', sands: 'elementalMastery', goblet: 'elementalMastery', circlet: 'elementalMastery', archetype: 'emSupport' },
+  yumemizukimizuki: { weapon: 'sunnymorningsleepin', set: 'viridescentvenerer', sands: 'elementalMastery', goblet: 'elementalMastery', circlet: 'critAuto', archetype: 'emCritEr' },
   iansan: { weapon: 'symphonistofscents', set: 'scrolloftheheroofcindercity', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'attackPercent', archetype: 'atkSupport' },
   varesa: { weapon: 'vividnotions', set: 'longnightsoath', sands: 'attackPercent', goblet: 'electroBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
   ifa: { weapon: 'sunnymorningsleepin', set: 'viridescentvenerer', sands: 'elementalMastery', goblet: 'elementalMastery', circlet: 'elementalMastery', archetype: 'emSupport' },
@@ -216,13 +216,15 @@ export const CHARACTER_BUILD_PRESETS = {
   nicole: { weapon: 'angelosheptades', set: 'celestialgift', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'attackPercent', archetype: 'atkSupport' },
   prune: { weapon: 'favoniuscodex', set: 'viridescentvenerer', sands: 'energyRecharge', goblet: 'attackPercent', circlet: 'critRate', archetype: 'erFavAtkSupport' },
   lohen: { weapon: 'disasterandremorse', set: 'blizzardstrayer', sands: 'attackPercent', goblet: 'cryoBonus', circlet: 'critAuto', archetype: 'atkCritEr' },
-  sandrone: { weapon: 'ateaspoonoftranscendence', set: 'disenchantmentindeepshadow', sands: 'attackPercent', goblet: 'cryoBonus', circlet: 'critAuto', archetype: 'atkCritEmEr' },
-  odette: { weapon: 'whitelakefrostfeather', set: 'heartofthefurnace', sands: 'attackPercent', goblet: 'cryoBonus', circlet: 'critAuto', archetype: 'atkCritEmEr' },
+  sandrone: { weapon: 'ateaspoonoftranscendence', set: 'disenchantmentindeepshadow', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'atkCritEmEr' },
+  odette: { weapon: 'whitelakefrostfeather', set: 'heartofthefurnace', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'atkCritEmEr' },
   alyosha: { weapon: 'favoniuslance', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'attackPercent', circlet: 'critRate', archetype: 'erFavAtkSupport' },
-  vodyanitsa: { weapon: 'hymnofthemaelstrom', set: 'songofdayspast', sands: 'hpPercent', goblet: 'hpPercent', circlet: 'healingBonus', archetype: 'hpSupport' },
-  vesna: { weapon: 'beyondthechrysalis', set: 'scarletproof', sands: 'attackPercent', goblet: 'anemoBonus', circlet: 'critAuto', archetype: 'atkCritEmEr' },
-  mitya: { weapon: 'starsealededict', set: 'disenchantmentindeepshadow', sands: 'elementalMastery', goblet: 'electroBonus', circlet: 'critAuto', archetype: 'emCritEr' },
-  valeriy: { weapon: 'favoniussword', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'attackPercent', circlet: 'critRate', archetype: 'erFavAtkSupport' },
+  vodyanitsa: { weapon: 'hymnofthemaelstrom', set: 'tenacityofthemillelith', sands: 'hpPercent', goblet: 'hpPercent', circlet: 'healingBonus', archetype: 'hpSupport' },
+  vesna: { weapon: 'beyondthechrysalis', set: 'scarletproof', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'atkCritEmEr' },
+  mitya: { weapon: 'starsealededict', set: 'disenchantmentindeepshadow', sands: 'elementalMastery', goblet: 'elementalMastery', circlet: 'critAuto', archetype: 'emCritEr' },
+  valeriy: { weapon: 'athameartis', set: 'noblesseoblige', sands: 'energyRecharge', goblet: 'attackPercent', circlet: 'attackPercent', archetype: 'atkSupport' },
+  'aether-cryo': { weapon: 'whitelakefrostfeather', set: 'disenchantmentindeepshadow', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'atkCritEmEr' },
+  'lumine-cryo': { weapon: 'whitelakefrostfeather', set: 'disenchantmentindeepshadow', sands: 'attackPercent', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'atkCritEmEr' },
 };
 
 const ELEMENT_GOBLET = {
@@ -307,4 +309,9 @@ export const BENCHMARK_TEAMS = [
   { id: 'sandrone-stellar-superconduct', name: '桑多涅星超导', members: ['sandrone', 'mitya', 'odette', 'alyosha'] },
   { id: 'mitya-stellar-superconduct', name: '米提亚星超导', members: ['mitya', 'lohen', 'odette', 'vodyanitsa'] },
   { id: 'ganyu-melt', name: '融甘', members: ['ganyu', 'xiangling', 'bennett', 'zhongli'] },
+  { id: 'wriothesley-stellar-superconduct', name: '莱米奥阿星超导', members: ['wriothesley', 'mitya', 'odette', 'alyosha'] },
+  { id: 'cyno-stellar-superconduct', name: '赛诺星超导', members: ['cyno', 'odette', 'valeriy', 'qiqi'] },
+  { id: 'yaemiko-stellar-superconduct', name: '八重星超导', members: ['yaemiko', 'sandrone', 'odette', 'diona'] },
+  { id: 'beidou-stellar-superconduct', name: '北斗星超导', members: ['sandrone', 'beidou', 'aether-cryo', 'qiqi'] },
+  { id: 'mizuki-stellar-swirl', name: '瑞希星扩散', members: ['yumemizukimizuki', 'odette', 'vodyanitsa', 'furina'] },
 ];

@@ -16,7 +16,7 @@ const DEFAULT_TIMESTAMP = '2026-01-01T00:00:00.000Z';
 
 export const BENCHMARK_ACCOUNT_ID = 'benchmark-full-c6-v1';
 export const BENCHMARK_ACCOUNT_NAME = '全角色满命测试号';
-export const BENCHMARK_ACCOUNT_NOTE = '全154角色满命 24词条标准 30主流配队';
+export const BENCHMARK_ACCOUNT_NOTE = '全154角色满命 24词条标准 35主流配队';
 
 const ACCOUNT_SLOTS = ['flower', 'plume', 'sands', 'goblet', 'circlet'];
 const SLOT_LABELS = {

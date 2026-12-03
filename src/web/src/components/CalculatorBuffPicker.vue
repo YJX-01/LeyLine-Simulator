@@ -315,7 +315,7 @@ function cardNoteWithHints(card: CalculatorBuffCard): string | undefined {
   const parts: string[] = [];
   if (card.note) parts.push(card.note);
   const hp = card.primary.hp;
-  if (hp && !hpMatches(hp, calculatorFactValue(current.value, 'hpRatio', card.primary.ownerId)) && !card.checked) {
+  if (hp && !hpMatches(hp, calculatorFactValue(current.value, 'hpRatio', card.primary.ownerId, hp.subject)) && !card.checked) {
     parts.push(`勾选自动设为 ${Math.round(hp.preset * 100)}% 生命`);
   }
   return parts.length ? parts.join('，') : undefined;

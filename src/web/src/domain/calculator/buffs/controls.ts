@@ -62,7 +62,7 @@ export function buffConditionsMet(item: Pick<CalculatorBuff, 'requirements' | 'a
   return item.requirements.every(({ key, value, subject }) => buffFactValue(item, damage, key, subject) === value.value)
     && (!item.anyRequirements?.length || item.anyRequirements.every(group =>
       group.some(branch => branch.every(({ key, value, subject }) => buffFactValue(item, damage, key, subject) === value.value))))
-    && (!item.hp || hpMatches(item.hp, calculatorFactValue(damage, 'hpRatio', item.ownerId)))
+    && (!item.hp || hpMatches(item.hp, calculatorFactValue(damage, 'hpRatio', item.ownerId, item.hp.subject)))
     && (!item.stacks || Number(calculatorFactValue(damage, item.stacks.key, item.ownerId, item.stacks.subject)) > 0);
 }
 
@@ -117,7 +117,7 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
     requirements,
     anyRequirements,
     stacks: stackChoice(effect.value, bundle, recipient) ?? stackChoice(predicate, bundle, recipient),
-    hp: hpChoice(predicate, bundle) ?? hpChoice(effect.value, bundle),
+    hp: hpChoice(predicate, bundle, recipient) ?? hpChoice(effect.value, bundle, recipient),
   };
 }
 
@@ -130,13 +130,14 @@ export function enableCalculatorBuff(
 ) {
   const current = withCurrentConditions(damage, intervals, actorId);
   for (const field of item.fields) {
-    if (field.fromTrigger || field.inherited) continue;
+    if (field.fromTrigger) continue;
     const subject = field.subject ?? { kind: 'actor', id: actorId };
     const existing = subjectFacts(damage.facts, subject)?.[field.key];
     if (existing?.value != null && existing.provenance === 'preset') {
       setCalculatorFact(damage, { ...field, value: existing.value }, actorId, 'explicit');
       continue;
     }
+    if (field.inherited) continue;
     if (buffFactValue(item, current, field.key, field.subject) != null) continue;
     setCalculatorFact(damage, { ...field, value: calculatorFactPreset(field, actorId) }, actorId);
   }
@@ -146,8 +147,16 @@ export function enableCalculatorBuff(
     setCalculatorFact(damage, setting, item.ownerId);
   }
   for (const group of item.anyRequirements ?? []) {
-    const alreadyMet = group.some(branch => branch.every(({ key, value, subject }) => buffFactValue(item, current, key, subject) === value.value));
-    if (alreadyMet) continue;
+    const matchedBranch = group.find(branch => branch.every(({ key, value, subject }) => buffFactValue(item, current, key, subject) === value.value));
+    if (matchedBranch) {
+      for (const setting of matchedBranch) {
+        const subject = setting.subject ?? { kind: 'actor', id: item.ownerId };
+        if (subjectFacts(damage.facts, subject)?.[setting.key]?.provenance === 'preset') {
+          setCalculatorFact(damage, setting, item.ownerId, 'explicit');
+        }
+      }
+      continue;
+    }
     const compatible = group.find(branch => branch.every(({ key, value, subject }) => {
       if (!['onField', 'hpRatio', 'shielded'].includes(key)) return true;
       const val = buffFactValue(item, current, key, subject);
@@ -156,11 +165,12 @@ export function enableCalculatorBuff(
     for (const setting of compatible) setCalculatorFact(damage, setting, item.ownerId);
   }
   if (item.hp) {
-    const existing = subjectFacts(damage.facts, { kind: 'actor', id: item.ownerId })?.hpRatio;
-    if (!hpMatches(item.hp, calculatorFactValue(current, 'hpRatio', item.ownerId))) {
-      setCalculatorCondition(damage, item.ownerId, 'hpRatio', item.hp.preset);
+    const hpSubject = item.hp.subject ?? { kind: 'actor', id: item.ownerId };
+    const existing = subjectFacts(damage.facts, hpSubject)?.hpRatio;
+    if (!hpMatches(item.hp, calculatorFactValue(current, 'hpRatio', item.ownerId, item.hp.subject))) {
+      setCalculatorCondition(damage, hpSubject.id, 'hpRatio', item.hp.preset);
     } else if (existing?.provenance === 'preset' && existing.value?.kind === 'quantity') {
-      setCalculatorFact(damage, { key: 'hpRatio', value: existing.value }, item.ownerId, 'explicit');
+      setCalculatorFact(damage, { key: 'hpRatio', subject: hpSubject, value: existing.value }, item.ownerId, 'explicit');
     }
   }
   if (item.stacks && !(Number(calculatorFactValue(damage, item.stacks.key, item.ownerId, item.stacks.subject)) > 0)) {
@@ -172,7 +182,7 @@ const protectedActorConditions = new Set(['onField', 'hpRatio', 'shielded']);
 
 /** Reset a buff's exclusive requirements/stacks when unchecked unless kept by hit facts or other active buffs. */
 export function disableCalculatorBuff(
-  item: Pick<CalculatorBuff, 'id' | 'ownerId' | 'toggleFact' | 'toggleSubject' | 'requirements' | 'optionalRequirements' | 'anyRequirements' | 'stacks'>,
+  item: Pick<CalculatorBuff, 'id' | 'ownerId' | 'toggleFact' | 'toggleSubject' | 'requirements' | 'optionalRequirements' | 'anyRequirements' | 'stacks' | 'fields'>,
   damage: DamageRequest,
   intervals: CombatConditions,
   actorId: string,
@@ -215,6 +225,10 @@ export function disableCalculatorBuff(
       setCalculatorFact(damage, { key, subject, value: { kind: 'boolean', value: false } }, item.ownerId);
     } else if (type === 'quantity') {
       setCalculatorFact(damage, { key, subject, value: { kind: 'quantity', unit: 'count', value: 0 } }, item.ownerId);
+    } else if (type === 'enum') {
+      const field = item.fields?.find(f => factKey(f.key, f.subject, item.ownerId) === id);
+      if (field?.type.kind !== 'enum' || !field.type.values.includes('none')) return;
+      setCalculatorFact(damage, { key, subject, value: { kind: 'enum', value: 'none' } }, item.ownerId);
     }
   };
 
@@ -222,16 +236,19 @@ export function disableCalculatorBuff(
   for (const req of item.requirements) {
     if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
     else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
+    else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');
   }
   for (const req of item.optionalRequirements ?? []) {
     if (req.subject?.kind === 'team' && derivedTeamFactKeys.has(req.key)) continue;
     if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
     else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
+    else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');
   }
   for (const group of item.anyRequirements ?? []) {
     for (const branch of group) {
       for (const req of branch) {
         if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
+        else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');
       }
     }
   }

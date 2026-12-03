@@ -548,9 +548,34 @@ export function buildCalculatorBuffCards(options: {
     cards.push({ ...cardBase, searchText: makeCardSearchText(cardBase) });
   }
 
+  const buffConditionSig = (item: CalculatorBuff) => JSON.stringify([
+    item.toggleFact ?? null,
+    item.toggleSubject ?? null,
+    item.requirements,
+    item.anyRequirements ?? null,
+    item.triggerSkill ?? null,
+    Boolean(item.confirmTrigger),
+  ]);
+  const priorityGroups = new Map<string, CalculatorBuff[]>();
+  for (const item of choices) {
+    if (usedIds.has(item.id) || item.disabled || item.stacking?.retain !== 'highest-priority' || item.stacking.maxStacks !== 1) continue;
+    const key = `${item.ownerId}|${item.stacking.group}`;
+    const list = priorityGroups.get(key) ?? [];
+    list.push(item);
+    priorityGroups.set(key, list);
+  }
+
   // 3. Remaining single cards.
   for (const item of choices) {
     if (usedIds.has(item.id)) continue;
+    if (item.stacking?.retain === 'highest-priority' && item.stacking.maxStacks === 1) {
+      const group = priorityGroups.get(`${item.ownerId}|${item.stacking.group}`);
+      const priority = item.priority ?? 0;
+      const sig = buffConditionSig(item);
+      if (group?.some(other => other.id !== item.id && (other.priority ?? 0) > priority && (isChecked(other) || buffConditionSig(other) === sig))) {
+        continue;
+      }
+    }
     const checked = isChecked(item);
     const ownerName = actorNames.get(item.ownerId) ?? item.source;
     const additiveTiers = buildAdditiveCountTiers(item, current, checked);

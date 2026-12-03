@@ -63,7 +63,7 @@ function excluded({ hit, source, declaration }) {
   if (!hit.damage.ordinary || Object.keys(hit.damage).length !== 1) return '反应或可变伤害族';
   if (hit.base.captures.length) return '锁面板';
   if (declaration.when?.length || declaration.elementBy || hit.coordinated) return '条件命中、可变元素或协同攻击';
-  if (hit.id === 'yanfei.normal.param8') return '四枚丹火印需要六命';
+  if (declaration.selection?.minConstellation) return '需解锁命座';
   if (counts.has(hit.id)) return;
   if (!Array.isArray(declaration.base) || !declaration.base.length || declaration.base.some(term =>
     !['attack', 'hp', 'defense'].includes(term.stat) || Object.keys(term).some(k => !['stat', 'parameter', 'ratio'].includes(k)))) return '其他基础算式';

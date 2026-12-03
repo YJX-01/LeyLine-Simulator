@@ -67,6 +67,8 @@ export interface CalculatorBuff {
   modifiers: { id: string; target: string }[];
   modifierSpecs?: BuffModifierSpec[];
   effectParts?: BuffEffectPart[];
+  priority?: number;
+  stacking?: { group: string; retain: string; maxStacks: number };
   nonDamageWhenUnused?: boolean;
   icon: { kind: 'characters' | 'weapons' | 'artifacts' | 'skills' | 'constellations' | 'elements' | 'buffs'; id: string };
   checked: boolean;

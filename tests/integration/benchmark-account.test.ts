@@ -68,7 +68,7 @@ describe('full-C6 benchmark account generator', () => {
     expect(summary.characters).toBe(154);
     expect(summary.readyCharacters).toBe(154);
     expect(summary.artifacts).toBe(770);
-    expect(summary.teams).toBe(30);
+    expect(summary.teams).toBe(35);
     expect(summary.detachedReferences).toBe(0);
     expect(summary.pendingMonaSets).toBe(0);
 
