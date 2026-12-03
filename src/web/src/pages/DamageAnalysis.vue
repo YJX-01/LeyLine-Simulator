@@ -1,15 +1,23 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import type { RollTierMode } from '@leyline/engine';
 import { createTalentRankReader, findBuildHit, type DamageCalculatorDocument } from '@leyline/schema';
 import { useCalculatorEvaluation } from '../composables/use-calculator-evaluation';
+import { useDamageAnalysis } from '../composables/use-damage-analysis';
 import { teamArtifactEntries } from '../domain/account/team-members';
-import { damageNumber } from '../domain/calculator/factors';
+import { calculatorBuffChoices } from '../domain/calculator/buffs';
+import { calculatorIntervals } from '../domain/calculator/conditions';
+import { emptyDamageRequest } from '../domain/calculator/document';
+import { buildDamageFormulaTree, damageNumber } from '../domain/calculator/factors';
 import { calculatorHitChoices } from '../domain/calculator/hits';
 import { formatCritical, formatExpected } from '../domain/calculator/presentation';
 import { damageFamilyLabel, realElementLabel } from '../domain/shared/workbench-labels';
 import { loadSavedDamage } from '../platform/saved-damage';
 import { useAccountStore } from '../stores/account';
 import { useCalculatorSessionStore } from '../stores/calculator-session';
+import BuffContributionPanel from '../components/analysis/BuffContributionPanel.vue';
+import MultiplierDiffPanel from '../components/analysis/MultiplierDiffPanel.vue';
+import StatGainPanel from '../components/analysis/StatGainPanel.vue';
 import ArtifactSetSummary from '../components/ArtifactSetSummary.vue';
 import ChoiceGroup from '../components/ChoiceGroup.vue';
 import LibraryCornerOrnaments from '../components/LibraryCornerOrnaments.vue';
@@ -32,12 +40,22 @@ const {
   invalidate,
   evaluate,
 } = useCalculatorEvaluation();
+const {
+  loading: analysisLoading,
+  error: analysisError,
+  result: analysisResult,
+  analyze: runVisualization,
+  invalidate: invalidateVisualization,
+  dispose: disposeVisualization,
+} = useDamageAnalysis();
 
 const viewMode = ref<AnalysisViewMode>('visualization');
 const viewOptions = [
   { value: 'visualization', label: '伤害可视化' },
   { value: 'optimizer', label: '圣遗物优化' },
 ];
+const rollTier = ref<RollTierMode>('average');
+const analysisCritMode = ref<'expected' | 'critical'>('expected');
 
 const optimizerSetMode = ref<OptimizerSetMode>('set4');
 const optimizerSetOptions = [
@@ -50,8 +68,12 @@ const loadedSaved = shallowRef<{ id: string; document: DamageCalculatorDocument 
 const loadingSaved = ref(false);
 const loadError = ref('');
 let loadRequest = 0;
+let lastAnalyzedKey = '';
 
-onBeforeUnmount(disposeWorker);
+onBeforeUnmount(() => {
+  disposeWorker();
+  disposeVisualization();
+});
 
 const liveSnapshot = computed(() => {
   const snap = calculatorSession.snapshot;
@@ -165,6 +187,58 @@ const activeExpectedPoint = computed(() => {
 const entries = computed(() => teamArtifactEntries(activeActor.value?.build, account.account));
 const artifacts = computed(() => entries.value.flatMap(entry => entry.item ? [entry.item] : []));
 
+const savedBuffs = computed(() => {
+  const doc = loadedSaved.value?.document;
+  const owner = activeHitOwner.value;
+  const record = activeRecord.value;
+  if (!doc || !owner) return [];
+  const request = record?.damage ?? emptyDamageRequest();
+  const timeMs = record?.timeMs ?? 0;
+  const intervals = calculatorIntervals(doc.project, owner.id, timeMs, record?.id);
+  return calculatorBuffChoices(doc.project, owner.id, request, timeMs, record?.id, intervals);
+});
+
+const activeBuffs = computed(() =>
+  loadedSaved.value ? savedBuffs.value : (liveSnapshot.value?.buffs ?? []),
+);
+
+const activeDamageRequest = computed(() => activeRecord.value?.damage ?? emptyDamageRequest());
+const activeGuaranteedCrit = computed(() =>
+  !activeStandalone.value && findBuildHit(activeHitOwner.value?.build, activeDamageRequest.value.hit)?.hit.critical === 'always',
+);
+
+const formulaTree = computed(() => {
+  const real = activeCriticalPoint.value?.real ?? activeExpectedPoint.value?.real;
+  const doc = activeDocument.value;
+  if (!real || !doc) return null;
+  return buildDamageFormulaTree({
+    real,
+    expected: activeExpectedPoint.value?.real,
+    damage: activeDamageRequest.value,
+    buffs: [...activeBuffs.value],
+    guaranteedCrit: activeGuaranteedCrit.value,
+    build: activeHitOwner.value?.build,
+    actors: doc.project.candidate.actors,
+  });
+});
+
+watch(
+  [viewMode, activeDocument, activeSelectedLabel, rollTier, analysisCritMode],
+  ([mode, doc, label, tier, critMode]) => {
+    if (!doc?.recordId || !label) {
+      lastAnalyzedKey = '';
+      invalidateVisualization();
+      return;
+    }
+    if (mode !== 'visualization') return;
+    const key = JSON.stringify({ doc, tier, critMode });
+    if (key === lastAnalyzedKey && (analysisResult.value || analysisLoading.value)) return;
+    lastAnalyzedKey = key;
+    runVisualization(doc, { tier, critMode });
+  },
+  { immediate: true },
+);
+
 const detectedSets = computed(() => {
   const build = activeActor.value?.build;
   if (!build) {
@@ -211,7 +285,9 @@ function syncWithCalculator() {
   loadingSaved.value = false;
   loadedSaved.value = undefined;
   loadError.value = '';
+  lastAnalyzedKey = '';
   invalidate();
+  invalidateVisualization();
 }
 
 watch(() => account.account.id, () => {
@@ -284,6 +360,7 @@ function onSavedDeleted(id: string) {
     </header>
 
     <p v-if="loadError" class="analysis-alert" role="alert">{{ loadError }}</p>
+    <p v-if="analysisError" class="analysis-alert" role="alert">{{ analysisError }}</p>
 
     <p v-if="loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
     <LibraryEmptyState
@@ -340,25 +417,23 @@ function onSavedDeleted(id: string) {
         />
       </div>
 
-      <div v-if="viewMode === 'visualization'" class="analysis-grid">
-        <section class="library-section analysis-card" aria-label="词条边际收益">
-          <header class="analysis-card-head">
-            <h2>词条边际收益</h2>
-            <span class="analysis-badge">待接入可视化计算</span>
-          </header>
-        </section>
-        <section class="library-section analysis-card" aria-label="增益边际贡献">
-          <header class="analysis-card-head">
-            <h2>增益边际贡献</h2>
-            <span class="analysis-badge">待接入可视化计算</span>
-          </header>
-        </section>
-        <section class="library-section analysis-card" aria-label="乘区归因与双暴">
-          <header class="analysis-card-head">
-            <h2>乘区归因与双暴</h2>
-            <span class="analysis-badge">待接入可视化计算</span>
-          </header>
-        </section>
+      <div v-if="viewMode === 'visualization'" class="analysis-visualizations">
+        <StatGainPanel
+          v-model:tier="rollTier"
+          v-model:crit-mode="analysisCritMode"
+          :result="analysisResult?.marginal"
+          :loading="analysisLoading"
+        />
+        <BuffContributionPanel
+          :result="analysisResult?.attributions"
+          :loading="analysisLoading"
+        />
+        <MultiplierDiffPanel
+          :crit-balance="analysisResult?.critBalance"
+          :diff="analysisResult?.multiplierDiff"
+          :formula-tree="formulaTree"
+          :loading="analysisLoading"
+        />
       </div>
 
       <section v-else class="library-section analysis-optimizer" aria-label="圣遗物优化">
@@ -523,17 +598,11 @@ function onSavedDeleted(id: string) {
   min-width: 0;
 }
 
-.analysis-grid {
+.analysis-visualizations {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
-}
-
-.analysis-card {
-  display: grid;
-  gap: 10px;
-  align-content: start;
 }
 
 .analysis-card-head,
@@ -546,14 +615,12 @@ function onSavedDeleted(id: string) {
   min-width: 0;
 }
 
-.analysis-card-head h2,
 .optimizer-head h2 {
   margin: 0;
   font-size: var(--font-control);
   font-weight: 700;
 }
 
-.analysis-badge,
 .constraint-pill,
 .constraint-detected {
   display: inline-flex;
@@ -563,12 +630,6 @@ function onSavedDeleted(id: string) {
   border-radius: var(--control-radius);
   font-size: var(--font-body);
   overflow-wrap: anywhere;
-}
-
-.analysis-badge {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--muted);
 }
 
 .analysis-optimizer {
