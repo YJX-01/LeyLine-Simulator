@@ -17,6 +17,7 @@ import {
   type DamageCalculatorDocument,
   type DamageRequest,
   type DamageResult,
+  type Enemy,
   type StatKey,
   type WeaponDefinition,
 } from '@leyline/schema';
@@ -768,6 +769,30 @@ function applyBuild(build: Build) {
 }
 
 const calculatorSession = useCalculatorSessionStore();
+function prepareSessionDocument(): DamageCalculatorDocument | undefined {
+  const current = document.value;
+  if (!current) return undefined;
+  const clonedDocument: DamageCalculatorDocument = {
+    ...current,
+    project: {
+      ...current.project,
+      timeline: current.project.timeline.map(entry => ({ ...entry })),
+    },
+  };
+  return prepareCalculatorDocument({
+    document: clonedDocument,
+    damage: JSON.parse(JSON.stringify(damage.value)) as DamageRequest,
+    enemy: JSON.parse(JSON.stringify(enemy.value)) as Enemy,
+    hitTimeSec: hitTime.value,
+    hitOwner: hitOwner.value,
+    hitInputs: hitInputs.value,
+    selectedHit: selectedHit.value,
+    skill: skill.value,
+    standalone: standalone.value,
+    editableStandaloneCrit: editableStandaloneCrit.value,
+  });
+}
+
 watchEffect(() => {
   const current = document.value;
   if (!current) {
@@ -776,7 +801,7 @@ watchEffect(() => {
   }
   let prepared = current;
   try {
-    prepared = prepareDocument() ?? current;
+    prepared = prepareSessionDocument() ?? current;
   } catch {
     /* keep latest valid document snapshot */
   }

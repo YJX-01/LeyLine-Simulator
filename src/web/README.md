@@ -82,6 +82,14 @@ domain/imports/structured-actions-import.ts提供可选动作文件的prepareAct
 
 近战武器的物理攻击可选择已由队伍授予的本击队伍附魔，已解锁自身附魔的招式也可在「命中条件」切换自身附魔。所选元素同步更新可用反应选项、重置不兼容反应并作用于目标抗性。时间轴场景冲击、附着/反应观测与技能治疗等时序机制保留在「项目 → 时间轴」中处理。
 
+#### 伤害分析与圣遗物优化
+
+`DamageAnalysis.vue` 通过只读跨页桥接 `stores/calculator-session.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `axis.worker.ts` 解耦，按需懒加载 `domain/analysis/visualization.ts` 与 `domain/analysis/optimization.ts`，与计算器共用纯函数 `domain/calculator/evaluation-project.ts`）。
+
+「伤害可视化」视角（`StatGainPanel`、`BuffContributionPanel`、`MultiplierDiffPanel`）使用纯 SVG/CSS 图表展示词条边际收益（平均/最高档位切换、+1～+10 曲线）、增益边际贡献、双暴配比与乘区对比/公式树。
+
+「圣遗物优化」视角（`ArtifactOptimizerPanel`、`use-artifact-optimizer.ts`）面向当前账号库存优化期望伤害，支持指定 4 件与多组 2+2 套装约束、沙/杯/冠主词条与穿戴状态筛选、面板上下限约束以及精确分支定界/启发式预筛模式；支持流式进度显示与取消；搜索收敛后将 Top-K 方案经正式 `evaluateTimeline` 与 `computeMultiplierDiff` 复算权威数值；页内预览与「归因对比」通过 `v-show` 保留优化结果，并提供显式回写操作（「应用到计算器」「存为圣遗物组合」「存为角色配置」）。
+
 ### 草稿与退出
 
 保存、还原和退出确认分别处理当前草稿。未保存退出时选择保存、继续编辑或放弃；取消或无效文件保持当前内容。
