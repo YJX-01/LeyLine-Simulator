@@ -17,12 +17,13 @@ import {
   type DamageCalculatorDocument,
   type DamageRequest,
   type DamageResult,
+  type Enemy,
   type StatKey,
   type WeaponDefinition,
 } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
 import { getArtifactSet, getCharacter, getReactionCalculationBundle, getWeapon, stellarSwirlCoefficients } from '@leyline/game-data';
-import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef, toRaw, watch } from 'vue';
+import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef, toRaw, watch, watchEffect } from 'vue';
 import { cloneAccount, type AccountArtifact, type AccountCharacter, type LocalAccount } from '../domain/account/account';
 import { physicalArtifact } from '../domain/account/build-snapshot';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../domain/account/character-loadout-name';
@@ -60,6 +61,7 @@ import {
 } from '../domain/workbench/real-project';
 import { createEmptyProject } from '../domain/workbench/workbench-project';
 import { useAccountStore } from '../stores/account';
+import { useCalculatorSessionStore } from '../stores/calculator-session';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import type { SavedTeam } from '../stores/saved-teams';
 import { useCalculatorEvaluation } from '../composables/use-calculator-evaluation';
@@ -813,6 +815,62 @@ function applyBuild(build: Build) {
   document.value = { ...current, project: nextProject };
   if (selectedLabel.value) void calculate();
 }
+
+const calculatorSession = useCalculatorSessionStore();
+function prepareSessionDocument(): DamageCalculatorDocument | undefined {
+  const current = document.value;
+  if (!current) return undefined;
+  const clonedDocument: DamageCalculatorDocument = {
+    ...current,
+    project: {
+      ...current.project,
+      timeline: current.project.timeline.map(entry => ({ ...entry })),
+    },
+  };
+  return prepareCalculatorDocument({
+    document: clonedDocument,
+    damage: JSON.parse(JSON.stringify(damage.value)) as DamageRequest,
+    enemy: JSON.parse(JSON.stringify(enemy.value)) as Enemy,
+    hitTimeSec: hitTime.value,
+    hitOwner: hitOwner.value,
+    hitInputs: hitInputs.value,
+    selectedHit: selectedHit.value,
+    skill: skill.value,
+    standalone: standalone.value,
+    editableStandaloneCrit: editableStandaloneCrit.value,
+  });
+}
+
+watchEffect(() => {
+  const current = document.value;
+  if (!current) {
+    calculatorSession.clear();
+    return;
+  }
+  let prepared = current;
+  try {
+    prepared = prepareSessionDocument() ?? current;
+  } catch {
+    /* keep latest valid document snapshot */
+  }
+  calculatorSession.publish({
+    accountId: account.account.id,
+    document: prepared,
+    selectedLabel: selectedLabel.value,
+    roleName: roleName.value,
+    teamName: selectedTeam.value?.name,
+    standalone: standalone.value,
+    buffs: buffs.value,
+    criticalPoint: criticalPoint.value,
+    expectedPoint: expectedPoint.value,
+    baselineCriticalPoint: baselineCriticalPoint.value,
+    baselineExpectedPoint: baselineExpectedPoint.value,
+    working: working.value,
+    effectiveStats: effectiveStats(character.value?.name ?? ''),
+    linkedConfiguration: linkedConfiguration.value,
+    applyBuild,
+  });
+});
 
 async function calculate() {
   error.value = '';

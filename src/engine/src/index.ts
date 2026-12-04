@@ -26,3 +26,39 @@ export type { EvaluationResult, DamagePoint, EffectInstance, AttributeRead, Attr
 export { describeCalculationTemplate, standardReactionParameters } from './calculation/templates/templates';
 export { grantedBuildEffects, grantedDamageChanges, grantedGleamEffects, grantedResonances } from './calculation/runtime/grants';
 export { projectCastFact, projectBuffContext } from './calculation/project/combat-changes';
+export {
+  STANDARD_FIVE_STAR_ROLL_STEPS,
+  computeSubstatMarginalGains,
+  computeEffectAttributions,
+  computeMultiplierDiff,
+  computeCritBalance,
+} from './analysis/damage-analysis';
+export type {
+  MarginalStatKey,
+  RollTierMode,
+  SubstatCurvePoint,
+  SubstatMarginalEntry,
+  SubstatMarginalResult,
+  EffectAttributionTarget,
+  EffectAttributionEntry,
+  EffectAttributionResult,
+  MultiplierBucketDiff,
+  MultiplierDiffResult,
+  CritBalanceSummary,
+} from './analysis/damage-analysis';
+export { createFastArtifactEvaluator } from './analysis/fast-evaluator';
+export type {
+  FastArtifactPiece,
+  OptimizerStatConstraints,
+  SetComboEvaluator,
+  FastEvaluatorHandle,
+} from './analysis/fast-evaluator';
+export { optimizeArtifacts } from './analysis/artifact-optimizer';
+export type {
+  OptimizerSetConstraint,
+  OptimizerSearchMode,
+  OptimizerProgress,
+  OptimizerCandidate,
+  ArtifactOptimizeRequest,
+  ArtifactOptimizeResult,
+} from './analysis/artifact-optimizer';

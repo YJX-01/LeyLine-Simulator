@@ -4,6 +4,7 @@ import { getActivePinia } from 'pinia';
 import { elements } from '@leyline/schema';
 import AxisAnalysisView from '../components/AxisAnalysisView.vue';
 import AxisRecordInspector from '../components/AxisRecordInspector.vue';
+import ChoiceGroup from '../components/ChoiceGroup.vue';
 import LibraryCornerOrnaments from '../components/LibraryCornerOrnaments.vue';
 import LibraryNavIcon from '../components/LibraryNavIcon.vue';
 import LibraryPageSettings from '../components/LibraryPageSettings.vue';
@@ -13,7 +14,7 @@ import type { ArtifactReferenceTarget } from '../domain/account/artifact-referen
 import { defaultEnemy, removeTimelineRecord, setDamageSelected } from '../domain/workbench/axis-input';
 import { downloadJsonText } from '../domain/shared/download';
 import { getDamagePresentation } from '../domain/workbench/workbench-display';
-import { diagnosticLabel, errorLabel, projectLabel, realElementLabel, recordLabel } from '../domain/shared/workbench-labels';
+import { diagnosticLabel, errorLabel, realElementLabel, recordLabel } from '../domain/shared/workbench-labels';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
 
 const ThirdPartyCredits = defineAsyncComponent(() => import('./ThirdPartyCredits.vue'));
@@ -22,6 +23,7 @@ const AccountSettings = defineAsyncComponent(() => import('./AccountSettings.vue
 const AccountConfigurations = defineAsyncComponent(() => import('./AccountConfigurations.vue'));
 const CharacterDetailDialog = defineAsyncComponent(() => import('./CharacterDetailDialog.vue'));
 const AccountLibrary = defineAsyncComponent(() => import('./AccountLibrary.vue'));
+const DamageAnalysis = defineAsyncComponent(() => import('./DamageAnalysis.vue'));
 const DamageCalculator = defineAsyncComponent(() => import('./DamageCalculator.vue'));
 const TimelineEditor = defineAsyncComponent(() => import('./TimelineEditor.vue'));
 const TeamWorkspace = defineAsyncComponent(() => import('./TeamWorkspace.vue'));
@@ -98,10 +100,11 @@ function toggleNavigation() {
 const targetOpen = ref(false);
 function openTarget() { if (!project.value.enemy) axisStore.value!.command(draft => { draft.enemy = defaultEnemy(); }); targetOpen.value = true; }
 const fileInput = ref<HTMLInputElement>();
-const isAxisPage = computed(() => page.value === 'timeline' || page.value === 'analysis');
+const timelineView = ref<'editor' | 'summary'>('editor');
+const isAxisPage = computed(() => page.value === 'timeline');
 const needsAxis = computed(() => isAxisPage.value || page.value === 'team');
 watch(page, current => {
-  if (needsAxis.value || current === 'calculator') window.scrollTo(0, 0);
+  if (needsAxis.value || current === 'calculator' || current === 'analysis') window.scrollTo(0, 0);
 }, { flush: 'post' });
 watch(page, async () => {
   if (!needsAxis.value || axisStore.value) return;
@@ -175,6 +178,7 @@ function navigate(target: Page, after?: () => void) {
     clearReferences();
     creditsOpen.value = false;
     activeConfiguration.value = undefined;
+    if (target === 'timeline') timelineView.value = 'editor';
     page.value = target;
     mobileOpen.value = false;
     if (after) void nextTick(after);
@@ -190,7 +194,11 @@ function editAccountConfiguration(characterId: string, presetId: string) { activ
 function focusClickedControl(event: MouseEvent) {
   (event.target as Element).closest<HTMLButtonElement>('button')?.focus({ preventScroll: true });
 }
-function openPoint(id: string) { selectedId.value = id; navigate('timeline'); }
+function openPoint(id: string) {
+  selectedId.value = id;
+  timelineView.value = 'editor';
+  if (page.value !== 'timeline') navigate('timeline');
+}
 function toggleDamageSelection(id: string, checked: boolean) {
   axisStore.value!.command(draft => setDamageSelected(draft, id, checked));
 }
@@ -204,6 +212,7 @@ function closeAxisMenu() {
 }
 function newAxis() {
   closeAxisMenu();
+  timelineView.value = 'editor';
   axisStore.value!.createProject();
   navigate('team');
 }
@@ -299,7 +308,10 @@ async function importFile(event: Event) {
       <KeepAlive>
         <DamageCalculator v-if="page === 'calculator'" ref="calculator" />
       </KeepAlive>
-      <template v-if="page !== 'calculator' && (axisStore || !needsAxis)">
+      <KeepAlive>
+        <DamageAnalysis v-if="page === 'analysis'" @navigate-calculator="navigate('calculator')" />
+      </KeepAlive>
+      <template v-if="page !== 'calculator' && page !== 'analysis' && (axisStore || !needsAxis)">
         <TeamLibrary v-if="page === 'team-library'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
         <TeamWorkspace v-else-if="page === 'team'" ref="teamWorkspace" @timeline="navigate('timeline')" @account="navigate('characters')" />
 
@@ -307,7 +319,6 @@ async function importFile(event: Event) {
           <LibraryCornerOrnaments />
           <header class="library-page-toolbar">
             <input
-              v-if="page === 'timeline'"
               v-model="axisName"
               class="axis-name-input"
               aria-label="轴名称"
@@ -316,7 +327,6 @@ async function importFile(event: Event) {
               maxlength="160"
               placeholder="未命名轴项目"
             >
-            <h2 v-else class="axis-name">{{ projectLabel(project) }}</h2>
             <span class="library-page-status">{{ axisStore.dirty ? '未保存' : '已保存' }}</span>
             <span v-if="axisStore.runState === '计算中'" class="library-page-status" role="status">计算中…</span>
             <span v-else-if="axisStore.runState === '已取消'" class="library-page-status" role="status">计算已取消</span>
@@ -333,13 +343,24 @@ async function importFile(event: Event) {
                     <button class="ui-action soft" data-size="md" :disabled="!axisStore.canUndo" @click="closeAxisMenu(); axisStore.undo()">撤销</button>
                     <button class="ui-action soft" data-size="md" :disabled="!axisStore.canRedo" @click="closeAxisMenu(); axisStore.redo()">重做</button>
                   </template>
-                  <button v-if="page === 'timeline'" class="ui-action soft" data-size="md" :disabled="axisStore.busy" @click="newAxis">新建空轴</button>
+                  <button class="ui-action soft" data-size="md" :disabled="axisStore.busy" @click="newAxis">新建空轴</button>
                   <button class="ui-action soft" data-size="md" @click="closeAxisMenu(); axisStore.run()">重新计算</button>
                   <button class="ui-action soft" data-size="md" :disabled="!axisStore.recoveryAvailable" @click="closeAxisMenu(); axisStore.recover()">恢复上次编辑</button>
                 </div>
               </details>
             </div>
           </header>
+          <div class="timeline-view-bar">
+            <ChoiceGroup
+              joined
+              small
+              label="时间轴视图"
+              tone="hydro"
+              :model-value="timelineView"
+              :options="[{ value: 'editor', label: '轴编辑' }, { value: 'summary', label: '伤害构成' }]"
+              @update:model-value="timelineView = $event as 'editor' | 'summary'"
+            />
+          </div>
           <input ref="fileInput" type="file" accept=".json,application/json" aria-label="导入轴项目文件" hidden @change="importFile">
           <div v-if="axisStore.error" role="alert" class="shell-error">
             {{ errorLabel(axisStore.error) }}
@@ -351,7 +372,7 @@ async function importFile(event: Event) {
             </details>
           </div>
 
-          <div v-if="page === 'timeline'" class="axis-timeline">
+          <div v-if="timelineView === 'editor'" class="axis-timeline">
             <section class="timeline-main library-section" aria-label="时间轴记录">
               <div class="library-page-toolbar axis-tools">
                 <span class="library-page-status">{{ damageRecords.length }} 个伤害点 / {{ actions.length }} 个动作</span>
@@ -380,7 +401,7 @@ async function importFile(event: Event) {
                   <div><dt>全轴总伤害</dt><dd data-testid="workspace-total">{{ damageNumber(result.totalValue, result.knownSubtotal) }}</dd></div>
                   <div><dt>所选目标伤害</dt><dd>{{ damageNumber(result.objectiveValue, result.objectiveKnownSubtotal) }}</dd></div>
                 </dl>
-                <button class="ui-action soft" data-size="md" @click="navigate('analysis')">进入伤害分析</button>
+                <button class="ui-action soft" data-size="md" @click="timelineView = 'summary'">查看伤害构成</button>
               </div>
               <details v-if="sortedRecords.length" class="shell-record-list">
                 <summary>记录列表（{{ sortedRecords.length }}）</summary>
@@ -415,7 +436,7 @@ async function importFile(event: Event) {
             :result="result"
             :record-times="recordTimes"
             @navigate-team="navigate('team')"
-            @navigate-timeline="navigate('timeline')"
+            @navigate-timeline="timelineView = 'editor'"
             @open-point="openPoint"
             @toggle-damage="toggleDamageSelection"
           />
@@ -589,6 +610,15 @@ async function importFile(event: Event) {
 .workspace-design .timeline-main {
   padding: 0;
   overflow: hidden;
+}
+
+.timeline-view-bar {
+  display: flex;
+  align-items: center;
+}
+
+.timeline-view-bar :deep(.choice-group) {
+  width: min(100%, 240px);
 }
 
 .workspace-design .settings-page {

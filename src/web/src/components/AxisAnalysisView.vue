@@ -97,7 +97,7 @@ function toggleDamage(id: string, event: Event) {
           </button>
         </li>
       </ul>
-      <LibraryEmptyState v-else title="还没有伤害点" action="前往时间轴" @action="emit('navigate-timeline')" />
+      <LibraryEmptyState v-else title="还没有伤害点" action="返回轴编辑" @action="emit('navigate-timeline')" />
     </section>
   </div>
 </template>

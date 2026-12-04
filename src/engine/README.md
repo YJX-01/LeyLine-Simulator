@@ -22,6 +22,9 @@
 | prepareStructuredBuilds | 校验内容及配装，根据每名队员的快照汇总原始属性、命座与队伍天赋加级和条件效果 |
 | createStructuredCombatContext / evaluateStructuredHit | 用已准备配装及明确世界事实求值稳定命中/输出，检查相关覆盖缺口 |
 | evaluateAggregate | 逐贡献者求值、按声明依据排序和加权；在每个独立/联合概率状态内重排后求精确期望 |
+| computeSubstatMarginalGains / computeEffectAttributions / computeMultiplierDiff / computeCritBalance | 词条边际收益与曲线、增益边际贡献、乘区差值及双暴配比参考 |
+| createFastArtifactEvaluator | 复用编译闭包与轻量求值会话（跳过追踪与热循环校验），快速评估五部位圣遗物组合 |
+| optimizeArtifacts | 面向期望伤害的指定 4 件与多组 2+2 分支定界圣遗物优化，支持启发式预筛、进度与取消 |
 
 角色、装备和公共效果在各自的授予处定义 Buff。修饰项从持有者、受益者、精炼、天赋参数和记录的战斗事实读取数值，触发器按项目中的动作或命中筛选事件。相加和比较要求单位相容，换算先统一来源单位再乘系数。
 
@@ -88,3 +91,11 @@ evaluateStateMachine使用event-state-v1，算法固定在state-machine.ts。每
 结果stateFrames按对象、事件和阶段保存。共同属性读取优先采用当前显式覆盖、该事件阶段快照、状态区间和静态事实；动作后的状态不泄漏到动作前或其他来源时刻。已有相同对象/事件/阶段/字段的快照拒绝覆盖。只有显式列出的事件参与本次运行；未知动作帧不补零，不自动扩展轮次、命中或风翎。
 
 薇斯纳的来源边界见[动作采用记录](../../tools/data/sources/calculation-hits/vesna-actions.json)，源条件检查在tests/unit/engine/calculation/state-machine.test.ts；这些检查验证软件语义与明确条件，不表示已有玩家动作录制或完整可执行性。
+
+## 伤害分析与圣遗物优化
+
+`analysis/damage-analysis.ts` 提供独立分析纯函数：词条边际收益使用五星四档均值或最高档单步（`STANDARD_FIVE_STAR_ROLL_STEPS`）递推 +1～+10 条收益曲线与等效换算；增益归因逐项关闭当前已激活可切换效果重算边际贡献；乘区对比直接对齐两次 `FormulaEvaluation` 的 `stages` 桶；双暴配比给出同双暴总分下的参考比例。
+
+`analysis/fast-evaluator.ts` 复用编译后的公式、属性图索引（`instancesByAttr` / `instancesByPort`）和 `fast` 求值模式（`session.ts` / `interpret.ts` 跳过追踪、热循环 Zod 校验与对象冻结），仅在五部位圣遗物变化时重算角色与命中期望值，并与 `evaluateTimeline` 保持数值一致。
+
+`analysis/artifact-optimizer.ts` 仅优化期望伤害，套装约束限定为「指定 4 件（`set4`）」与「多组 2+2（`set22`）」。默认 `exact-bnb` 使用槽位 Super Artifact 上界剪枝、动态按候选数重排槽位并支持面板下限/上限约束；超大仓库可选 `heuristic-prefilter` 预筛模式。内层循环支持周期性进度回报与合作式取消（`shouldAbort`），检测到潜在非单调节点时返回告警标记。

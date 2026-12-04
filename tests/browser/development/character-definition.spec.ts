@@ -66,7 +66,7 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
   };
   const before = await readDocument<Project>(page, 'axis', saved);
   expect(before.candidate.actors[0].build!.character.id).toMatch(/^custom-/);
-  await page.getByTestId('workspace-nav-analysis').click();
+  await page.getByRole('button', { name: '伤害构成', exact: true }).click();
   await page.getByRole('button', { name: '调整候选配装', exact: true }).click();
   await page.getByRole('button', { name: '查看与修改配装', exact: true }).click();
   const editor = page.getByRole('dialog', { name: '修改所选队员配装', exact: true });
@@ -90,7 +90,7 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
   const record = timeline.locator('.desk-record.damage').last();
   await record.hover();
   await expect(record).toHaveCSS('border-top-color', 'rgb(76, 169, 139)');
-  await page.getByTestId('workspace-nav-analysis').click();
+  await page.getByRole('button', { name: '伤害构成', exact: true }).click();
   const analysis = page.getByRole('region', { name: '逐点贡献', exact: true });
   const target = analysis.getByRole('checkbox', { name: /^目标 / });
   await expect(target).toBeChecked();
@@ -103,5 +103,8 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
   await details.hover();
   await expect(row).toHaveCSS('border-top-color', 'rgb(76, 169, 139)');
   await details.click();
-  await expect(timeline.getByRole('complementary', { name: '所选记录详情' })).toContainText('古华剑·画雨笼山');
+  await expect(analysis).not.toBeVisible();
+  const inspector = timeline.getByRole('complementary', { name: '所选记录详情' });
+  await expect(inspector).toBeVisible();
+  await expect(inspector).toContainText('古华剑·画雨笼山');
 });

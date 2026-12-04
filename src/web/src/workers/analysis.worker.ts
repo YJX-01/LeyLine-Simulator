@@ -1,0 +1,77 @@
+import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../domain/analysis/types';
+
+let visualizationModule: Promise<typeof import('../domain/analysis/visualization')> | undefined;
+let optimizationModule: Promise<typeof import('../domain/analysis/optimization')> | undefined;
+
+function loadVisualization() {
+  return visualizationModule ??= import('../domain/analysis/visualization');
+}
+
+function loadOptimization() {
+  return optimizationModule ??= import('../domain/analysis/optimization');
+}
+
+self.onmessage = async (event: MessageEvent<AnalysisWorkerRequest>) => {
+  const payload = event.data;
+
+  if (payload.kind === 'visualize') {
+    let response: AnalysisWorkerResponse;
+    try {
+      const { runVisualizationAnalysis } = await loadVisualization();
+      const result = runVisualizationAnalysis(payload.document, payload.options);
+      response = { taskId: payload.taskId, kind: 'visualize', result };
+    } catch (cause) {
+      response = {
+        taskId: payload.taskId,
+        kind: 'visualize',
+        error: cause instanceof Error ? cause.message : '伤害可视化分析失败。',
+      };
+    }
+    self.postMessage(response);
+    return;
+  }
+
+  if (payload.kind === 'optimize') {
+    let response: AnalysisWorkerResponse;
+    try {
+      const { runArtifactOptimization } = await loadOptimization();
+      const result = runArtifactOptimization(
+        {
+          document: payload.document,
+          inventory: payload.inventory,
+          candidateSets: payload.candidateSets,
+          actorId: payload.actorId,
+          equippedByOthersIds: payload.equippedByOthersIds,
+          favoriteIds: payload.favoriteIds,
+          options: payload.options,
+        },
+        {
+          onProgress: progress => {
+            const progressResponse: AnalysisWorkerResponse = {
+              taskId: payload.taskId,
+              kind: 'optimize-progress',
+              progress,
+            };
+            self.postMessage(progressResponse);
+          },
+        },
+      );
+      response = { taskId: payload.taskId, kind: 'optimize-result', result };
+    } catch (cause) {
+      response = {
+        taskId: payload.taskId,
+        kind: 'optimize-result',
+        error: cause instanceof Error ? cause.message : '圣遗物优化失败。',
+      };
+    }
+    self.postMessage(response);
+    return;
+  }
+
+  const unsupportedResponse: AnalysisWorkerResponse = {
+    taskId: (payload as { taskId?: number }).taskId ?? 0,
+    kind: 'visualize',
+    error: `不支持的分析任务类型：${String((payload as { kind?: unknown }).kind)}`,
+  };
+  self.postMessage(unsupportedResponse);
+};

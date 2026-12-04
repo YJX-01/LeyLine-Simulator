@@ -1,8 +1,26 @@
-import { calculationValueSchema, valueMatchesType, type CalculationDiagnostic, type CalculationDiagnosticCode,
+import { calculationUnitSchema, calculationValueSchema, valueMatchesType, type CalculationDiagnostic, type CalculationDiagnosticCode,
   type CalculationTraceNode, type DefinitionRef, type EvaluatedValue, type FormulaEvaluation, type RequiredInput, type Value, type ValueType } from '@leyline/schema';
 import { calculationBudgets } from './compile';
 
 export interface TraceOrigin { definition: { identity: DefinitionRef; sources: readonly string[] }; pointer: string }
+
+const validQuantityUnits = new Set<string>(calculationUnitSchema.options);
+
+/** Lightweight runtime check matching calculationValueSchema without Zod parse overhead. */
+export function isValidCalculationValue(value: unknown): value is Value {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Record<string, unknown>;
+  if (record.kind === 'quantity') {
+    const num = record.value;
+    const unit = record.unit;
+    if (typeof num !== 'number' || !Number.isFinite(num) || typeof unit !== 'string' || !validQuantityUnits.has(unit)) return false;
+    if ((unit === 'count' || unit === 'milliseconds') && (!Number.isSafeInteger(num) || num < 0)) return false;
+    return true;
+  }
+  if (record.kind === 'boolean') return typeof record.value === 'boolean';
+  if (record.kind === 'enum') return typeof record.value === 'string' && record.value.length >= 1 && record.value.length <= 160;
+  return false;
+}
 
 /** One budget, trace namespace and diagnostic namespace across formulas, attributes and effects. */
 export class CalculationSession {
@@ -14,7 +32,14 @@ export class CalculationSession {
   readonly limits = { visits: calculationBudgets.visits as number, depth: calculationBudgets.depth as number, trace: calculationBudgets.trace as number };
   visits = 0;
   budgetValue?: EvaluatedValue;
-  constructor(readonly reference: DefinitionRef) {}
+  constructor(readonly reference: DefinitionRef, readonly fast = false) {}
+  reset(): void {
+    this.visits = 0;
+    this.budgetValue = undefined;
+    if (this.diagnostics.length) { this.diagnostics.length = 0; this.diagnosticIndex.clear(); }
+    if (this.trace.length) this.trace.length = 0;
+    if (this.required.size) { this.required.clear(); this.requiredReasons.clear(); }
+  }
   report(code: CalculationDiagnosticCode, pointer: string, message: string, nodeId?: string, eventId?: string): string {
     const key = JSON.stringify([code, pointer, message, nodeId, eventId]);
     let index = this.diagnosticIndex.get(key);
@@ -30,6 +55,7 @@ export class CalculationSession {
     if (this.budgetValue) return this.budgetValue;
     const reason = this.report('budget', origin?.pointer ?? '', message, nodeId);
     if (truncated) this.report('trace-truncated', origin?.pointer ?? '', '追踪节点达到预算，未静默丢弃诊断。', nodeId);
+    if (this.fast) return this.budgetValue = { state: 'invalid', reasons: [reason], traceId: '' };
     const id = `trace-${this.trace.length + 1}`;
     this.trace.push({ id, kind: 'budget', definition: origin?.definition.identity ?? this.reference, nodeId, dependencies: [], value: null, state: 'invalid', sourceRefs: [...origin?.definition.sources ?? []] });
     return this.budgetValue = { state: 'invalid', reasons: [reason], traceId: id };
@@ -42,6 +68,7 @@ export class CalculationSession {
   emit(origin: TraceOrigin | undefined, nodeId: string, dependencies: string[], value: Value | null,
     state: EvaluatedValue['state'], reasons: string[] = [], kind: CalculationTraceNode['kind'] = 'node', context?: CalculationTraceNode['context']): EvaluatedValue {
     if (this.budgetValue) return this.budgetValue;
+    if (this.fast) return state === 'known' && value ? { state, value, traceId: '' } : { state: state === 'known' ? 'invalid' : state, reasons, traceId: '' };
     if (this.trace.length >= this.limits.trace - 1) return this.budget(origin, nodeId, '计算追踪超过预算。', true);
     const id = `trace-${this.trace.length + 1}`;
     this.trace.push({ id, kind, definition: origin?.definition.identity ?? this.reference, nodeId, dependencies: [...new Set(dependencies)], value,
@@ -53,16 +80,41 @@ export class CalculationSession {
     return this.emit(origin, nodeId, dependencies, null, 'invalid', [this.report(code, pointer, message, nodeId)]);
   }
   known(origin: TraceOrigin | undefined, id: string, value: Value, dependencies: string[] = [], type?: ValueType): EvaluatedValue {
+    if (this.fast) {
+      if (this.budgetValue) return this.budgetValue;
+      if (!isValidCalculationValue(value) || type && !valueMatchesType(value, type)) {
+        return this.invalid(origin, id, origin?.pointer ?? '', '运算结果溢出或不符合数量类型。', 'arithmetic', dependencies);
+      }
+      return { state: 'known', value, traceId: '' };
+    }
     const parsed = calculationValueSchema.safeParse(value);
     return !parsed.success || type && !valueMatchesType(parsed.data, type)
       ? this.invalid(origin, id, origin?.pointer ?? '', '运算结果溢出或不符合数量类型。', 'arithmetic', dependencies)
       : this.emit(origin, id, dependencies, parsed.data, 'known');
   }
   inherit(origin: TraceOrigin | undefined, id: string, values: EvaluatedValue[]): EvaluatedValue | undefined {
-    const failed = values.filter(value => value.state === 'invalid'), unknown = values.filter(value => value.state === 'unknown');
-    const chosen = failed.length ? failed : unknown;
-    return chosen.length ? this.emit(origin, id, values.map(value => value.traceId), null, failed.length ? 'invalid' : 'unknown',
-      [...new Set(chosen.flatMap(value => value.state === 'known' ? [] : value.reasons))]) : undefined;
+    let hasInvalid = false;
+    let hasUnknown = false;
+    for (let i = 0; i < values.length; i++) {
+      const state = values[i].state;
+      if (state === 'invalid') { hasInvalid = true; break; }
+      if (state === 'unknown') hasUnknown = true;
+    }
+    if (!hasInvalid && !hasUnknown) return undefined;
+    const targetState = hasInvalid ? 'invalid' : 'unknown';
+    const reasons: string[] = [];
+    const seenReasons = new Set<string>();
+    const dependencies: string[] = [];
+    for (let i = 0; i < values.length; i++) {
+      const value = values[i];
+      if (!this.fast) dependencies.push(value.traceId);
+      if (value.state === targetState) {
+        for (const reason of value.reasons) {
+          if (!seenReasons.has(reason)) { seenReasons.add(reason); reasons.push(reason); }
+        }
+      }
+    }
+    return this.emit(origin, id, dependencies, null, targetState, reasons);
   }
   missing(origin: TraceOrigin | undefined, key: string, type: ValueType, scope: string, pointer: string, min?: number, max?: number): EvaluatedValue {
     const identity = JSON.stringify([scope, key]);
