@@ -118,6 +118,7 @@ export function grantBuffs(owner, effects, sources, facts, unlock = {}, parentTa
       ...(charges ? { charges } : {}), ...(counter ? { counter } : {}), ...(modifier.nonConvertible && { nonConvertible: true }), ...(modifier.extraAttack ? { extraAttack: true } : {}),
       ...(buff.windowFact ? { windowFact: buff.windowFact } : {}),
       recipient: recipient === 'team' ? { role: 'team', excludeOwner: buff.excludeOwner ?? false,
+        ...(modifier.recipientMoonsign && { moonsign: true }),
         ...(modifier.recipientElements && { elements: modifier.recipientElements }),
         ...(modifier.recipientWeaponTypes && { weaponTypes: modifier.recipientWeaponTypes }) } : { role: recipient },
       target: { kind: 'attribute', attribute: ref(modifier.target) }, value: expression(modifier.value, facts),

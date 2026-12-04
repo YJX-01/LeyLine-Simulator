@@ -56,14 +56,15 @@ export function hitMatches(selector: CalculationHitSelector, hit: CombatFrame['h
     && (!selector.reactionIds || hit.reactionId !== null && selector.reactionIds.includes(hit.reactionId));
 }
 export function effectRecipientMatches(recipient: EffectDefinition['recipient'], ownerId: string, recipientId: string,
-  identity?: Pick<NonNullable<CombatActor['identity']>, 'element' | 'weaponType'>, factActor?: string | null): boolean | null {
+  identity?: Pick<NonNullable<CombatActor['identity']>, 'element' | 'weaponType' | 'suppliesMoonsign'>, factActor?: string | null): boolean | null {
   if (recipient.role === 'owner') return ownerId === recipientId;
   if (recipient.role === 'target') return true;
   if (recipient.role === 'fact-actor') return factActor == null ? null : factActor === recipientId;
-  if (recipient.excludeOwner && ownerId === recipientId
+  if (recipient.moonsign && identity?.suppliesMoonsign === false
+    || recipient.excludeOwner && ownerId === recipientId
     || recipient.elements && identity && !recipient.elements.includes(identity.element)
     || recipient.weaponTypes && identity?.weaponType && !recipient.weaponTypes.includes(identity.weaponType)) return false;
-  return recipient.elements && !identity || recipient.weaponTypes && !identity?.weaponType ? null : true;
+  return recipient.moonsign && identity?.suppliesMoonsign === undefined || recipient.elements && !identity || recipient.weaponTypes && !identity?.weaponType ? null : true;
 }
 
 export function buffTriggerMatches(definition: EffectDefinition, event: CalculationEvent, ownerId: string, targetId: string): boolean | null {

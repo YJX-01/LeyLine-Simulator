@@ -151,6 +151,53 @@ test('Flins checks both direct lunar bases, the event and team gates', async () 
     }
   }
 });
+test('Moonsign buffs follow the actual recipient and current on-field character fact', async () => {
+  const linnea = await build('linnea', 'huntersbow');
+  const jahoda = { ...await build('jahoda', 'huntersbow'), constellation: 6 };
+  const baseCrit = .05;
+  const defenseBonus = linnea.character.attributes.base.defense * linnea.character.progression.curves.defense[90]
+    + linnea.character.progression.promotion[6].defense;
+  for (const [id, weapon, moon] of [['kaeya', 'dullblade', false], ['aino', 'wastergreatsword', true]]) {
+    const dealer = await build(id, weapon);
+    const {createEmptyProject} = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
+    const {addActorFromBuild, addSkillHit, defaultEnemy} = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
+    const {calculatorBuffChoices} = await loadFixtureModule('/src/web/src/domain/calculator/buffs/index.ts');
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const source = addActorFromBuild(project, dealer);
+    addActorFromBuild(project, linnea);
+    addActorFromBuild(project, jahoda);
+    const record = addSkillHit(project, source, id + '.normal', 0, 0, { crit: 'critical', reaction: 'none' });
+    const choices = calculatorBuffChoices(project, source, project.timeline.find(row => row.id === record).damage, 0, record);
+    const jahodaCrit = choices.find(choice => choice.effect.id === 'jahoda.c6.full-bottle-crit');
+    const linneaOther = choices.find(choice => choice.effect.id === 'linnea.a1.other-moonsign');
+    assert.equal(Boolean(jahodaCrit), moon);
+    assert.equal(Boolean(linneaOther), moon);
+    if (moon) {
+      assert.equal(jahodaCrit.recipientScope, 'specific');
+      assert.equal(linneaOther.recipientScope, 'specific');
+    }
+    const team = prepare([{ id: 'actor', build: dealer }, { id: 'support', build: linnea }, { id: 'buffer', build: jahoda }]);
+    const { setup, request } = auditHit(dealer.character, dealer.character.talents[0], dealer.character.talents[0].hits[0]);
+    const context = engine.createStructuredCombatContext(team, setup);
+    const panelValue = (recipient, key, active, moonsignOnField) => {
+      const bindings = { value: { kind: 'attribute', key: { namespace: 'builtin', id: 'attribute.' + key }, actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } } };
+      const factOverrides = ['actor', 'support', 'buffer'].map(actor => ({ subject: { kind: 'actor', id: actor }, facts: {
+        onField: yes(actor === active), 'jahoda.coordinatorHighHpHeal': yes(false), 'jahoda.fullBottleWindow': yes(true), 'jahoda.recipientNearby': yes(true),
+        'linnea.recipientMoonsign': yes(!moon), 'jahoda.recipientMoonsign': yes(!moon), 'linnea.moonsignOnField': yes(moonsignOnField),
+      } }));
+      return engine.evaluateCombatBindings(team.program, context, bindings, { ...request.frame, factOverrides, ownerId: recipient,
+        recipientId: recipient, contributorId: null, hit: null }).outputs.value;
+    };
+    near(panelValue('actor', 'critRate', 'actor', moon).value.value, baseCrit + (moon ? .05 : 0));
+    const initialMastery = id === 'aino' ? 96 : 0;
+    near(panelValue('actor', 'elementalMastery', 'actor', moon).value.value, initialMastery + (moon ? defenseBonus * .05 : 0));
+    near(panelValue('support', 'elementalMastery', 'actor', true).value.value, 0);
+    near(panelValue('support', 'elementalMastery', 'actor', false).value.value, defenseBonus * .05);
+    near(panelValue('support', 'elementalMastery', 'support', true).value.value, defenseBonus * .05);
+  }
+});
+
 test('Bennett uses owner white attack, recipient HP and on-field interval', async () => {
   const b = await build('kaeya', 'dullblade'), support = await build('bennett', 'dullblade');
   const white = support.character.attributes.base.attack * support.character.progression.curves.attack[90] + support.character.progression.promotion[6].attack + support.weapon.baseAttack * support.weapon.attackCurve[1];

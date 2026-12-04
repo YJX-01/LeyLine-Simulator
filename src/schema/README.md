@@ -80,7 +80,7 @@ account/structured-build.ts接收 calculation-build，携带角色与装备定�
 
 正式命中可由技能、突破被动、命座、武器或套装件数授予。独立追加伤害只有在来源确认没有普攻、重击、下落、战技或爆发分类时才用 `other`。`critical: "always"` 表示必定暴击，`reactions: false` 表示该段不能触发元素反应。多段沿用各自的参数、伤害族、来源元素和伤害类型。
 
-装备与角色效果的 `recipientElements`、`recipientWeaponTypes` 限制实际受益队员。场景可以声明带类型的事实、公式和敌人属性修饰。单击条件以角色、队伍、敌人或当前事件为作用对象。`facts` 同时适用于技能命中与单独记录的反应。独立捕获或技能施放记录可用 `captureFacts` 保存当时的条件。读取施放时的属性时，绑定指定取值阶段和作用对象。尼可战技按施放前的非额外攻击力确定上限，并排除她上一次战技的加成。
+装备与角色效果的 `recipientElements`、`recipientWeaponTypes`、`recipientMoonsign` 分别按元素、武器和月兆身份筛选受益队员。场景可以声明带类型的事实、公式和敌人属性修饰。单击条件以角色、队伍、敌人或当前事件为作用对象。`facts` 同时适用于技能命中与单独记录的反应。独立捕获或技能施放记录可用 `captureFacts` 保存当时的条件。读取施放时的属性时，绑定指定取值阶段和作用对象。尼可战技按施放前的非额外攻击力确定上限，并排除她上一次战技的加成。
 
 装备效果的 `activation.characterGameIds` 按持有角色的 `identity.gameId` 授予，空和荧的各元素形态分别共用自己的游戏角色 ID。一次已确认的直接回能用能量单位表示，`directEnergyRestored` 给出回复量，`directEnergyChange` 可以表示扣除或恢复。
 

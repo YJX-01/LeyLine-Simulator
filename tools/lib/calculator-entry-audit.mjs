@@ -102,6 +102,7 @@ export async function auditCalculatorEntries(entities, results) {
             buffs.push(row); failures.push(row); continue;
           }
           const recipient = role === 'team' ? [supplier, ...entities.characters].find(c => (!buff.excludeOwner || c.id !== supplier.id)
+            && (!modifier.recipientMoonsign || c.passives.some(passive => passive.moonsignLevel === 1))
             && (!modifier.recipientElements || modifier.recipientElements.includes(c.identity.element))
             && (!modifier.recipientWeaponTypes || modifier.recipientWeaponTypes.includes(c.identity.weaponType))) : supplier;
           const pieces = owner.pieces ?? 0;

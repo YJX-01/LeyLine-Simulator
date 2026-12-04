@@ -261,7 +261,7 @@ export function resolveBuffRecipientScope(effect: EffectDefinition, bundle: Calc
   if (effect.recipient.role === 'target') return 'target';
   if (effect.recipient.role === 'owner') return 'owner';
   if (effect.recipient.role === 'fact-actor') return 'specific';
-  if (effect.recipient.excludeOwner || effect.recipient.elements?.length || effect.recipient.weaponTypes?.length) {
+  if (effect.recipient.excludeOwner || effect.recipient.elements?.length || effect.recipient.weaponTypes?.length || effect.recipient.moonsign) {
     return 'specific';
   }
   let recipientOnField = false;

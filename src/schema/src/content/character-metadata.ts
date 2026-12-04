@@ -29,7 +29,7 @@ const hit = z.object({
 }).strict();
 const grantedHits = z.array(hit.extend({ skill: idSchema }).strict()).max(1000).optional();
 const modifier = z.object({ target: idSchema, value: expression, nonConvertible: z.literal(true).optional(), extraAttack: z.literal(true).optional(), condition: expression.optional(), ownerElements:effectDefinitionSchema.shape.activation.shape.elements, appliesTo: effectDefinitionSchema.shape.appliesTo.optional(),
-  recipientElements: effectDefinitionSchema.shape.activation.shape.elements, recipientWeaponTypes: effectDefinitionSchema.shape.activation.shape.weaponTypes,
+  recipientMoonsign: z.literal(true).optional(), recipientElements: effectDefinitionSchema.shape.activation.shape.elements, recipientWeaponTypes: effectDefinitionSchema.shape.activation.shape.weaponTypes,
   recipient: z.enum(['owner', 'team', 'target']).optional(), constellation: z.number().int().min(1).max(6).optional() }).strict()
   .refine(entry => !entry.nonConvertible || ['attribute.elementalMastery', 'attribute.energyRecharge'].includes(entry.target), '该标记只适用于精通和充能效率。')
   .refine(entry => !entry.extraAttack || entry.target === 'attribute.attack', '额外攻击力贡献须指向攻击力。');
@@ -55,7 +55,7 @@ const buff = z.object(effectDefinitionSchema.shape).pick({ trigger: true, lifeti
 }).strict().refine(buff => buff.onDamage || buff.periodicEnergy ? !(buff.onDamage && buff.periodicEnergy) && !buff.modifiers.length && !buff.trigger && !buff.condition && !buff.activation
   && !buff.appliesTo && !buff.recipient && !buff.lifetime && !buff.charges && !buff.counter && !buff.stacking && !buff.application && !buff.duration
   : buff.modifiers.length > 0, '即时变化与属性授予各自声明适用条件。')
-  .refine(buff => buff.modifiers.every(modifier => !(modifier.recipientElements || modifier.recipientWeaponTypes)
+  .refine(buff => buff.modifiers.every(modifier => !(modifier.recipientElements || modifier.recipientWeaponTypes || modifier.recipientMoonsign)
     || (modifier.recipient ?? buff.recipient) === 'team'), '受益队员筛选须用于队伍增益。');
 export { expression as buffExpressionSchema };
 export const buffsSchema = z.array(buff).max(1000).optional();

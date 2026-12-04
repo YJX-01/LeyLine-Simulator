@@ -57,6 +57,10 @@ export function suppliesMoonsign(build:Build) {
   return build.character.passives.some(p=>p.moonsignLevel===1 && build.ascension>=(p.unlockAscension??0));
 }
 
+export function buildRecipientIdentity(build: Build | undefined) {
+  return build && { ...build.character.identity, suppliesMoonsign: suppliesMoonsign(build) };
+}
+
 export function grantedGleamEffects(members:readonly {id:string;build?:Build}[]) {
   const grants=new Map<string,Grant[]>();
   if(members.filter(m=>!m.build || suppliesMoonsign(m.build)).length<2) return grants;

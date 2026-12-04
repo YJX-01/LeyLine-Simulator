@@ -1,4 +1,4 @@
-import { createCombatStateReader, effectRecipientMatches, grantedBuildEffects, hitMatches, projectCastFact } from '@leyline/engine';
+import { buildRecipientIdentity, createCombatStateReader, effectRecipientMatches, grantedBuildEffects, hitMatches, projectCastFact, suppliesMoonsign } from '@leyline/engine';
 import { authoredHit, effectiveHitElement } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
 import type { findBuildHit } from '@leyline/schema';
@@ -119,7 +119,7 @@ export function healingBonusFactFields(members: Project['candidate']['actors'], 
       const isBasis = healingBasis === 'hp' && ['attribute.hpPercent', 'attribute.flatHp'].includes(target);
       if (!isBasis && target !== 'attribute.healingBonus' && target !== 'attribute.incomingHealingBonus') continue;
       const beneficiary = target === 'attribute.incomingHealingBonus' ? recipientId : healerId;
-      const identity = members.find(member => member.id === beneficiary)?.build?.character.identity;
+      const identity = buildRecipientIdentity(members.find(member => member.id === beneficiary)?.build);
       if (effectRecipientMatches(effect.recipient, owner.id, beneficiary, identity) === false) continue;
       for (const binding of [effect.predicate, effect.value]) {
         if (!binding) continue;
@@ -657,9 +657,7 @@ function unmetTeamBindingReason(
 ): string | undefined {
   if (!binding) return undefined;
   if (binding.kind === 'fact' && binding.scope === 'team') {
-    const moonsignBearers = actors.filter(actor =>
-      actor.build?.character.passives.some(passive => passive.moonsignLevel === 1 && actor.build!.ascension >= (passive.unlockAscension ?? 0)),
-    ).length;
+    const moonsignBearers = actors.filter(actor => Boolean(actor.build && suppliesMoonsign(actor.build))).length;
     if (binding.key === 'fullMoonsign' && moonsignBearers < 2) return '需要月兆·满辉（队内至少2名月兆角色）';
     if (binding.key === 'firstMoonsign' && moonsignBearers < 1) return '需要月兆·初辉（队内至少1名月兆角色）';
     return undefined;

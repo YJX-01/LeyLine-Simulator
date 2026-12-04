@@ -155,6 +155,75 @@ function testFactFields(project: Project, ownerId: string, damage: DamageRequest
 }
 
 describe('calculator buff cards & normalization', () => {
+  it('filters Moonsign recipients with specific scope, keeps Linnea off-field fact usable, and toggles Linnea catalogue independently', async () => {
+    async function build(id: string, options: Parameters<typeof buildActor>[2] = {}) {
+      const character = await getCharacter(id);
+      return buildActor(character, await getWeapon(defaultWeaponIds[character.identity.weaponType]), options);
+    }
+    const [kaeya, aino, zibai, linnea, jahoda] = await Promise.all([
+      build('kaeya'), build('aino'), build('zibai'),
+      build('linnea', { constellation: 6 }), build('jahoda', { constellation: 6 }),
+    ]);
+
+    function evaluate(builds: Build[], hit: string, effect: string, enabled: boolean) {
+      const { project, ownerId, recordId, damage } = makeProjectWithHit(builds, 0, hit);
+      project.enemy = defaultEnemy();
+      damage.crit = 'noncritical';
+      const choices = calculatorBuffChoices(project, ownerId, damage, 0, recordId);
+      const changes = new Map<string, boolean>();
+      const cards = buildCalculatorBuffCards({
+        choices, current: damage, changes, fields: [], hitOwnerId: ownerId, actorNames: makeActorNames(project),
+      }).flatMap(group => group.cards);
+      const card = cards.find(row => row.primary.effect.id === effect)!;
+      if (enabled) {
+        enableCalculatorBuff(card.primary, damage, {}, ownerId);
+        changes.set(card.primary.id, true);
+      }
+      const selected = resolveBuffSelection(choices, damage, {}, ownerId, changes);
+      const applied = applyCalculatorBuffs(project, damage, choices, selected, 0, recordId);
+      applied.project.timeline.find(row => row.id === recordId)!.damage = { ...damage, effectApplications: applied.applications };
+      const prepared = prepareCalculatorEvaluationProject(applied.project, ownerId, recordId);
+      const point = evaluateTimeline(prepared).points.find(row => row.id === recordId)!;
+      expect(point.value).toBeGreaterThan(0);
+      return { damage: point.value! };
+    }
+
+    const catalogue = (enabled: boolean) => evaluate([zibai, linnea], 'zibai.skill.param2', 'linnea.c6.catalogue-ordinary', enabled);
+    expect(catalogue(false).damage).toBeCloseTo(5731.998461, 4);
+    expect(catalogue(true).damage).toBeCloseTo(8027.574295, 4);
+
+    for (const [dealer, expectedMoonsign] of [[kaeya, false], [aino, true]] as const) {
+      const { project, ownerId, recordId, damage } = makeProjectWithHit([dealer, linnea, jahoda], 0);
+      const choices = calculatorBuffChoices(project, ownerId, damage, 0, recordId);
+      const cards = buildCalculatorBuffCards({
+        choices, current: damage, changes: new Map(), fields: [], hitOwnerId: ownerId, actorNames: makeActorNames(project),
+      }).flatMap(group => group.cards);
+      const jahodaCrit = cards.find(row => row.primary.effect.id === 'jahoda.c6.full-bottle-crit');
+      const linneaOther = cards.find(row => row.primary.effect.id === 'linnea.a1.other-moonsign');
+      expect(Boolean(jahodaCrit)).toBe(expectedMoonsign);
+      expect(Boolean(linneaOther)).toBe(expectedMoonsign);
+      if (expectedMoonsign) {
+        expect(jahodaCrit?.recipientScope).toBe('specific');
+        expect(linneaOther?.recipientScope).toBe('specific');
+      }
+    }
+
+    const offField = makeProjectWithHit([linnea, kaeya], 0, 'linnea.skill.param1');
+    offField.project.enemy = defaultEnemy();
+    setCalculatorFact(offField.damage, { key: 'onField', value: { kind: 'boolean', value: false } }, offField.ownerId, 'explicit');
+    const offChoices = calculatorBuffChoices(offField.project, offField.ownerId, offField.damage, 0, offField.recordId);
+    const noMoonsign = offChoices.find(choice => choice.effect.id === 'linnea.a1.no-moonsign');
+    expect(noMoonsign).toBeDefined();
+    const offChanges = new Map<string, boolean>([[noMoonsign!.id, true]]);
+    enableCalculatorBuff(noMoonsign!, offField.damage, {}, offField.ownerId);
+    const offSelected = resolveBuffSelection(offChoices, offField.damage, {}, offField.ownerId, offChanges);
+    const offApplied = applyCalculatorBuffs(offField.project, offField.damage, offChoices, offSelected, 0, offField.recordId);
+    offApplied.project.timeline.find(row => row.id === offField.recordId)!.damage = { ...offField.damage, effectApplications: offApplied.applications };
+    const offPrepared = prepareCalculatorEvaluationProject(offApplied.project, offField.ownerId, offField.recordId);
+    const offResult = evaluateTimeline(offPrepared);
+    expect(offResult.points.find(row => row.id === offField.recordId)?.value).toBeGreaterThan(0);
+  }, 20000);
+
   it('eliminates negative double signs, middle dots, and leaked keys across all characters, weapons, and sets', async () => {
     const inventory = catalogInventory();
     const defaultWeapons = new Map(

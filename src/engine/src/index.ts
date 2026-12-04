@@ -24,7 +24,7 @@ export type { AggregateEvaluationOptions } from './calculation/runtime/aggregate
 export { compareTimelineLoadouts } from './timeline/loadout-comparison';
 export type { EvaluationResult, DamagePoint, EffectInstance, AttributeRead, AttributePanel, DamageResult } from '@leyline/schema';
 export { describeCalculationTemplate, standardReactionParameters } from './calculation/templates/templates';
-export { grantedBuildEffects, grantedDamageChanges, grantedGleamEffects, grantedResonances } from './calculation/runtime/grants';
+export { buildRecipientIdentity, suppliesMoonsign, grantedBuildEffects, grantedDamageChanges, grantedGleamEffects, grantedResonances } from './calculation/runtime/grants';
 export { projectCastFact, projectBuffContext } from './calculation/project/combat-changes';
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,

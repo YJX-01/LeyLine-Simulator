@@ -215,7 +215,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
       }) };
     });
     data.actors.push({ id, identity: { element: character.identity.element, region:character.identity.region, weaponType: character.identity.weaponType,
-      gameId: character.identity.gameId, sourceRefs: character.sources }, inputs, facts: {}, actorFacts: {}, ascension: build.ascension, constellation: build.constellation, refinement: build.refinement, setCounts, effects, talents }); data.inventory.push(allocation);
+      gameId: character.identity.gameId, suppliesMoonsign: suppliesMoonsign(build), sourceRefs: character.sources }, inputs, facts: {}, actorFacts: {}, ascension: build.ascension, constellation: build.constellation, refinement: build.refinement, setCounts, effects, talents }); data.inventory.push(allocation);
   }
   if (diagnostics.length) return { ok: false, diagnostics };
   const resonance = grantedResonances(parsed.data);

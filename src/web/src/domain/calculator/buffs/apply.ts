@@ -1,4 +1,5 @@
 import {
+  buildRecipientIdentity,
   calculationEffectInstanceId,
   effectRecipientMatches,
   grantedBuildEffects,
@@ -249,7 +250,7 @@ export function reconcileTeammateCalculatorEffects(
 
       for (const member of members) {
         if (member.id === primaryRecipientId) continue;
-        if (effectRecipientMatches(effect.recipient, ownerId, member.id, member.build?.character.identity) === false) continue;
+        if (effectRecipientMatches(effect.recipient, ownerId, member.id, buildRecipientIdentity(member.build)) === false) continue;
         const controls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, member.id, primaryRecipientId);
         const nonDerivedPredicateFields = bindingFactFields(effect.predicate, ownerId, member.id, primaryRecipientId)
           .filter(field => !field.fromTrigger && field.key !== scene?.id && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)));

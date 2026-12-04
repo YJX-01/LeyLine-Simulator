@@ -1317,16 +1317,7 @@
                     "fact": "jahoda.fullBottleWindow"
                   },
                   "term1": {
-                    "call": "condition.all",
-                    "inputs": {
-                      "term0": {
-                        "fact": "jahoda.recipientMoonsign"
-                      },
-                      "term1": {
-                        "fact": "jahoda.recipientNearby"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "jahoda.recipientNearby"
                   }
                 },
                 "output": "active"
@@ -1337,11 +1328,13 @@
           "modifiers": [
             {
               "target": "attribute.critRate",
-              "value": 0.05
+              "value": 0.05,
+              "recipientMoonsign": true
             },
             {
               "target": "attribute.critDamage",
-              "value": 0.4
+              "value": 0.4,
+              "recipientMoonsign": true
             }
           ]
         }
@@ -1362,13 +1355,6 @@
         "kind": "boolean"
       },
       "label": "本击处于雅珂达的呼噜噜秘藏瓶装满后的二十秒内"
-    },
-    "jahoda.recipientMoonsign": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "该队伍成员为月兆角色"
     },
     "jahoda.recipientNearby": {
       "scope": "recipient",

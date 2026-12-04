@@ -833,17 +833,8 @@
           "id": "linnea.a1.other-moonsign",
           "recipient": "team",
           "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "onField",
-                "of": "recipient"
-              },
-              "term1": {
-                "fact": "linnea.recipientMoonsign"
-              }
-            },
-            "output": "active"
+            "fact": "onField",
+            "of": "recipient"
           },
           "modifiers": [
             {
@@ -855,7 +846,8 @@
                     "stat": "defense"
                   }
                 }
-              }
+              },
+              "recipientMoonsign": true
             }
           ]
         },
@@ -1381,13 +1373,6 @@
         "kind": "boolean"
       },
       "label": "队伍中当前场上角色为月兆角色"
-    },
-    "linnea.recipientMoonsign": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "该队伍成员为月兆角色"
     },
     "linnea.catalogueConsumeReady": {
       "scope": "query",

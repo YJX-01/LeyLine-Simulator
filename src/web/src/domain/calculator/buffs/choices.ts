@@ -1,5 +1,6 @@
 import {
   buffEndMs,
+  buildRecipientIdentity,
   calculationEffectInstanceId,
   effectRecipientMatches,
   grantedBuildEffects,
@@ -509,7 +510,7 @@ export function calculatorBuffChoices(
       const interval = scene && project.sceneEffects?.find(s => s.definition.id === scene.id && s.startMs <= timeMs && timeMs < s.endMs);
       if (scene && !interval) continue;
       if (hitMatches(effect.appliesTo, frame) === false) continue;
-      if (effectRecipientMatches(effect.recipient, ownerId, recipientId, builds.get(recipientId)?.character.identity) === false) continue;
+      if (effectRecipientMatches(effect.recipient, ownerId, recipientId, buildRecipientIdentity(builds.get(recipientId))) === false) continue;
       const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
       if (family && target.startsWith('attribute.reaction.stellar-') && !target.startsWith('attribute.reaction.' + family + '.')) continue;
       const card = scene || resonance || gleam ? undefined : grant.entity.metadata.calculator?.buffs?.[effect.buff?.id ?? effect.identity.id];
