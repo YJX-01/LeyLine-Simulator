@@ -577,6 +577,8 @@
       "energyRecharge"
     ],
     "爱诺": [
+      "critRate",
+      "critDamage",
       "elementalMastery",
       "energyRecharge"
     ],
@@ -619,6 +621,7 @@
       "energyRecharge"
     ],
     "叶洛亚": [
+      "defense",
       "elementalMastery",
       "energyRecharge"
     ],

@@ -16,7 +16,7 @@ const DEFAULT_TIMESTAMP = '2026-01-01T00:00:00.000Z';
 
 export const BENCHMARK_ACCOUNT_ID = 'benchmark-full-c6-v1';
 export const BENCHMARK_ACCOUNT_NAME = '全角色满命测试号';
-export const BENCHMARK_ACCOUNT_NOTE = '全154角色满命 24词条标准 35主流配队';
+export const BENCHMARK_ACCOUNT_NOTE = '全154角色满命 按有效属性分档 35主流配队';
 
 const ACCOUNT_SLOTS = ['flower', 'plume', 'sands', 'goblet', 'circlet'];
 const SLOT_LABELS = {
@@ -469,18 +469,15 @@ export async function buildBenchmarkAccountRecord(options = {}) {
 
     const defaultGroups = defaultEffectiveGroups(charDef.identity.name, effectiveMeta);
     const archetypeGroups = new Set(archetype.stats.map(stat => STAT_TO_GROUP[stat]).filter(Boolean));
-    const neededGroups = new Set([...defaultGroups, ...archetypeGroups]);
-    const hasExtraGroups = [...archetypeGroups].some(group => !defaultGroups.includes(group));
     const charAccountId = `bench-char-${charId}`;
-    if (hasExtraGroups) {
+    if (archetypeGroups.size !== defaultGroups.length || defaultGroups.some(group => !archetypeGroups.has(group))) {
       effectiveStatsExtras[`${BENCHMARK_ACCOUNT_ID}/${charAccountId}`] = EFFECTIVE_STAT_GROUPS
-        .filter(group => neededGroups.has(group.stat))
+        .filter(group => archetypeGroups.has(group.stat))
         .flatMap(group => group.members);
     }
 
-    const nonEffectiveFillers = FILLER_CANDIDATES.filter(stat => !neededGroups.has(STAT_TO_GROUP[stat]));
-    const nonArchetypeFillers = FILLER_CANDIDATES.filter(stat => !archetypeGroups.has(STAT_TO_GROUP[stat]));
-    const fillerPriority = [...new Set([...nonEffectiveFillers, ...nonArchetypeFillers, ...FILLER_CANDIDATES])];
+    const nonEffectiveFillers = FILLER_CANDIDATES.filter(stat => !archetypeGroups.has(STAT_TO_GROUP[stat]));
+    const fillerPriority = [...new Set([...nonEffectiveFillers, ...FILLER_CANDIDATES])];
     const minEffPerPiece = Math.max(0, 4 - nonEffectiveFillers.length);
 
     const mainStats = {

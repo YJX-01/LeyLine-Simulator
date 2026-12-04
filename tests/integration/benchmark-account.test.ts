@@ -82,9 +82,10 @@ describe('full-C6 benchmark account generator', () => {
     }
   });
 
-  it('equips all 154 characters at Lv.90 A6 max constellations, Lv.90 R5/maxR weapons, and ~24 effective rolls without CR overcap', () => {
+  it('equips all 154 characters at Lv.90 A6 max constellations, Lv.90 R5/maxR weapons, and tiered effective rolls without CR overcap', () => {
     const artifactById = new Map(importedRecord.account.artifacts.map(item => [item.id, item]));
     const setIdsByCharacter = new Map<string, string[]>();
+    const rollTargets = new Map([[2, 24], [3, 24], [4, 28], [5, 32]]);
 
     for (const char of importedRecord.account.characters) {
       expect(localConfigurationComplete(importedRecord.account, char)).toBe(true);
@@ -115,12 +116,22 @@ describe('full-C6 benchmark account generator', () => {
       const tracked: StatKey[] = importedRecord.extras.effectiveStats[effectiveKey]
         ?? defaultEffectiveStats(char.name);
       const breakdown = effectiveRollBreakdown(equippedItems, buildRollBasis(build));
-      const effectiveTotal = breakdown
-        .filter(group => group.members.some(stat => tracked.includes(stat)))
-        .reduce((sum, group) => sum + (group.value ?? 0), 0);
-
-      expect(effectiveTotal).toBeGreaterThanOrEqual(23.5);
-      expect(effectiveTotal).toBeLessThanOrEqual(24.5);
+      const effectiveGroups = breakdown.filter(group => group.members.some(stat => tracked.includes(stat)));
+      const effectiveTotal = effectiveGroups.reduce((sum, group) => sum + (group.value ?? 0), 0);
+      if (charDef.id === 'vodyanitsa') {
+        expect(effectiveGroups.map(group => group.stat)).toEqual(['hp']);
+        const substats = equippedItems.flatMap(item => item.real!.substats);
+        for (const stat of ['hp', 'hpPercent']) {
+          expect(substats.filter(sub => sub.stat === stat).reduce((sum, sub) => sum + (sub.rolls ?? 0), 0)).toBe(12);
+        }
+      } else {
+        const target = rollTargets.get(effectiveGroups.length);
+        expect(target, char.name).toBeDefined();
+        expect(Math.abs(effectiveTotal - target!), char.name).toBeLessThanOrEqual(0.5);
+      }
+      if (charDef.id === 'skirk') {
+        expect(effectiveGroups.map(group => group.stat).sort()).toEqual(['attack', 'critDamage', 'critRate']);
+      }
 
       const baseCr = resolveEquipmentPanel(build).stats.critRate ?? 0;
       const setBonusCr = [...new Set(equippedItems.map(item => item.real!.setId))]
@@ -178,13 +189,15 @@ describe('full-C6 benchmark account generator', () => {
     expect(averageQuality).toBeLessThanOrEqual(0.86);
   });
 
-  it('links all 30 meta teams cleanly with zero artifact conflicts and matches live configurations', { timeout: 20_000 }, () => {
+  it('preserves benchmark team and member order with zero artifact conflicts and matching live configurations', { timeout: 20_000 }, () => {
     expect(importedRecord.extras.teams).toHaveLength(BENCHMARK_TEAMS.length);
     const configs = accountConfigurations(importedRecord.account, []);
     const configByCharacterId = new Map(configs.map(config => [config.character.id, config]));
 
     for (let teamIndex = 0; teamIndex < importedRecord.extras.teams.length; teamIndex++) {
       const team = importedRecord.extras.teams[teamIndex];
+      const preset = BENCHMARK_TEAMS[teamIndex]!;
+      expect(team.id).toBe(`bench-team-${preset.id}`);
       const parsedProject = projectSchema.parse(team.project);
       expect(parsedProject.candidate.actors).toHaveLength(4);
       expect(team.slots).toHaveLength(4);
@@ -194,6 +207,7 @@ describe('full-C6 benchmark account generator', () => {
         const actor = parsedProject.candidate.actors[slotIndex];
         const slot = team.slots![slotIndex]!;
         const fullBuild = actor.build!;
+        expect(fullBuild.character.id).toBe(preset.members[slotIndex]);
         if (teamIndex === 0) {
           const panel = resolveBuild(fullBuild);
           expect(panel.issues.filter(issue => issue.code === 'invalid-input')).toEqual([]);
