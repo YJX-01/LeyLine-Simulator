@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue';
 import type { RollTierMode } from '@leyline/engine';
-import { createTalentRankReader, findBuildHit, type DamageCalculatorDocument } from '@leyline/schema';
+import { createTalentRankReader, findBuildHit, type Build, type DamageCalculatorDocument, type StatKey } from '@leyline/schema';
 import { useCalculatorEvaluation } from '../composables/use-calculator-evaluation';
 import { useDamageAnalysis } from '../composables/use-damage-analysis';
+import type { AccountCharacter } from '../domain/account/account';
+import { calculationArtifact, resolveBuildEquipment } from '../domain/account/build-snapshot';
 import { teamArtifactEntries } from '../domain/account/team-members';
+import type { OptimizationCandidateView } from '../domain/analysis/types';
 import { calculatorBuffChoices } from '../domain/calculator/buffs';
 import { calculatorIntervals } from '../domain/calculator/conditions';
 import { emptyDamageRequest } from '../domain/calculator/document';
@@ -14,7 +17,11 @@ import { formatCritical, formatExpected } from '../domain/calculator/presentatio
 import { damageFamilyLabel, realElementLabel } from '../domain/shared/workbench-labels';
 import { loadSavedDamage } from '../platform/saved-damage';
 import { useAccountStore } from '../stores/account';
+import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
+import { useArtifactFavoritesStore } from '../stores/artifact-favorites';
 import { useCalculatorSessionStore } from '../stores/calculator-session';
+import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
+import ArtifactOptimizerPanel from '../components/analysis/ArtifactOptimizerPanel.vue';
 import BuffContributionPanel from '../components/analysis/BuffContributionPanel.vue';
 import MultiplierDiffPanel from '../components/analysis/MultiplierDiffPanel.vue';
 import StatGainPanel from '../components/analysis/StatGainPanel.vue';
@@ -26,12 +33,19 @@ import LibraryEmptyState from '../components/LibraryEmptyState.vue';
 const SavedDamageList = defineAsyncComponent(() => import('../components/SavedDamageList.vue'));
 
 type AnalysisViewMode = 'visualization' | 'optimizer';
-type OptimizerSetMode = 'set4' | 'set22';
+
+interface PreviewCandidateState {
+  candidate: OptimizationCandidateView;
+  document: DamageCalculatorDocument;
+}
 
 const emit = defineEmits<{ 'navigate-calculator': [] }>();
 
 const account = useAccountStore();
+const artifactCombinations = useArtifactCombinationsStore();
+const artifactFavorites = useArtifactFavoritesStore();
 const calculatorSession = useCalculatorSessionStore();
+const characterLoadouts = useCharacterLoadoutsStore();
 const {
   working: localWorking,
   criticalResult: localCriticalResult,
@@ -57,17 +71,15 @@ const viewOptions = [
 const rollTier = ref<RollTierMode>('average');
 const analysisCritMode = ref<'expected' | 'critical'>('expected');
 
-const optimizerSetMode = ref<OptimizerSetMode>('set4');
-const optimizerSetOptions = [
-  { value: 'set4', label: '指定 4 件' },
-  { value: 'set22', label: '多组 2+2' },
-];
+const previewCandidate = shallowRef<PreviewCandidateState>();
+const actionFeedback = ref<{ kind: 'success' | 'error'; text: string }>();
 
 const savedPickerOpen = ref(false);
 const loadedSaved = shallowRef<{ id: string; document: DamageCalculatorDocument }>();
 const loadingSaved = ref(false);
 const loadError = ref('');
 let loadRequest = 0;
+let previewRequest = 0;
 let lastAnalyzedKey = '';
 
 onBeforeUnmount(() => {
@@ -84,21 +96,22 @@ const liveSnapshot = computed(() => {
 
 const isViewingSaved = computed(() => Boolean(loadedSaved.value));
 const activeDocument = computed(() => loadedSaved.value?.document ?? liveSnapshot.value?.document);
+const effectiveDisplayDocument = computed(() => previewCandidate.value?.document ?? activeDocument.value);
 
 const activeRecord = computed(() => {
-  const doc = activeDocument.value;
+  const doc = effectiveDisplayDocument.value;
   if (!doc?.recordId) return undefined;
   return doc.project.timeline.find(entry => entry.id === doc.recordId);
 });
 
 const activeActor = computed(() => {
-  const doc = activeDocument.value;
+  const doc = effectiveDisplayDocument.value;
   if (!doc) return undefined;
   return doc.project.candidate.actors.find(entry => entry.id === doc.actorId);
 });
 
 const activeHitOwner = computed(() => {
-  const doc = activeDocument.value;
+  const doc = effectiveDisplayDocument.value;
   if (!doc) return undefined;
   const record = activeRecord.value;
   return record ? doc.project.candidate.actors.find(entry => entry.id === record.actor) : activeActor.value;
@@ -165,10 +178,16 @@ const standaloneElementLabel = computed(() =>
 );
 
 const activeWorking = computed(() =>
-  loadedSaved.value ? (loadingSaved.value || localWorking.value) : (liveSnapshot.value?.working ?? false),
+  previewCandidate.value || loadedSaved.value
+    ? (loadingSaved.value || localWorking.value)
+    : (liveSnapshot.value?.working ?? false),
 );
 
 const activeCriticalPoint = computed(() => {
+  if (previewCandidate.value) {
+    const recordId = previewCandidate.value.document.recordId;
+    return recordId ? localCriticalResult.value?.points.find(entry => entry.id === recordId) : undefined;
+  }
   if (loadedSaved.value) {
     const recordId = loadedSaved.value.document.recordId;
     return recordId ? localCriticalResult.value?.points.find(entry => entry.id === recordId) : undefined;
@@ -177,6 +196,10 @@ const activeCriticalPoint = computed(() => {
 });
 
 const activeExpectedPoint = computed(() => {
+  if (previewCandidate.value) {
+    const recordId = previewCandidate.value.document.recordId;
+    return recordId ? localExpectedResult.value?.points.find(entry => entry.id === recordId) : undefined;
+  }
   if (loadedSaved.value) {
     const recordId = loadedSaved.value.document.recordId;
     return recordId ? localExpectedResult.value?.points.find(entry => entry.id === recordId) : undefined;
@@ -184,11 +207,26 @@ const activeExpectedPoint = computed(() => {
   return liveSnapshot.value?.expectedPoint;
 });
 
-const entries = computed(() => teamArtifactEntries(activeActor.value?.build, account.account));
-const artifacts = computed(() => entries.value.flatMap(entry => entry.item ? [entry.item] : []));
+const activeExpectedDisplayValue = computed(() =>
+  activeExpectedPoint.value?.value ?? previewCandidate.value?.candidate.expectedDamage ?? null,
+);
 
-const savedBuffs = computed(() => {
+const baselineExpectedDamage = computed(() => {
   const doc = loadedSaved.value?.document;
+  if (doc?.recordId) {
+    return localExpectedResult.value?.points.find(entry => entry.id === doc.recordId)?.value ?? null;
+  }
+  return liveSnapshot.value?.expectedPoint?.value ?? null;
+});
+
+const entries = computed(() => teamArtifactEntries(activeActor.value?.build, account.account));
+const artifacts = computed(() => {
+  if (previewCandidate.value) return [...previewCandidate.value.candidate.pieces];
+  return entries.value.flatMap(entry => entry.item ? [entry.item] : []);
+});
+
+const documentBuffs = computed(() => {
+  const doc = effectiveDisplayDocument.value;
   const owner = activeHitOwner.value;
   const record = activeRecord.value;
   if (!doc || !owner) return [];
@@ -199,7 +237,9 @@ const savedBuffs = computed(() => {
 });
 
 const activeBuffs = computed(() =>
-  loadedSaved.value ? savedBuffs.value : (liveSnapshot.value?.buffs ?? []),
+  previewCandidate.value || loadedSaved.value
+    ? documentBuffs.value
+    : (liveSnapshot.value?.buffs ?? []),
 );
 
 const activeDamageRequest = computed(() => activeRecord.value?.damage ?? emptyDamageRequest());
@@ -209,7 +249,7 @@ const activeGuaranteedCrit = computed(() =>
 
 const formulaTree = computed(() => {
   const real = activeCriticalPoint.value?.real ?? activeExpectedPoint.value?.real;
-  const doc = activeDocument.value;
+  const doc = effectiveDisplayDocument.value;
   if (!real || !doc) return null;
   return buildDamageFormulaTree({
     real,
@@ -223,7 +263,7 @@ const formulaTree = computed(() => {
 });
 
 watch(
-  [viewMode, activeDocument, activeSelectedLabel, rollTier, analysisCritMode],
+  [viewMode, effectiveDisplayDocument, activeSelectedLabel, rollTier, analysisCritMode],
   ([mode, doc, label, tier, critMode]) => {
     if (!doc?.recordId || !label) {
       lastAnalyzedKey = '';
@@ -239,51 +279,267 @@ watch(
   { immediate: true },
 );
 
-const detectedSets = computed(() => {
-  const build = activeActor.value?.build;
-  if (!build) {
-    return {
-      defaultMode: 'set4' as OptimizerSetMode,
-      set4Label: '待选 4 件套',
-      set22Label: '待选多组 2+2',
-    };
-  }
-  const counts = new Map<string, { id: string; name: string; count: number }>();
-  for (const piece of build.artifacts) {
-    if (!piece.setId || piece.setId === 'none') continue;
-    const existing = counts.get(piece.setId);
-    if (existing) {
-      existing.count++;
-    } else {
-      const name = build.sets.find(set => set.id === piece.setId)?.name ?? piece.setId;
-      counts.set(piece.setId, { id: piece.setId, name, count: 1 });
-    }
-  }
-  const sorted = [...counts.values()].sort((a, b) => b.count - a.count);
-  const four = sorted.find(entry => entry.count >= 4);
-  const pairs = sorted.filter(entry => entry.count >= 2).slice(0, 2);
-  const defaultMode: OptimizerSetMode = !four && pairs.length >= 2 ? 'set22' : 'set4';
-  const set4Label = four ? `${four.name}（4 件）` : pairs[0] ? `${pairs[0].name}（待选 4 件）` : '待选 4 件套';
-  const set22Label = pairs.length >= 2
-    ? `${pairs[0].name} + ${pairs[1].name}`
-    : pairs.length === 1
-      ? `${pairs[0].name} + 待选 2 件`
-      : '待选多组 2+2';
-  return { defaultMode, set4Label, set22Label };
+const baseActor = computed(() => {
+  const doc = activeDocument.value;
+  if (!doc) return undefined;
+  return doc.project.candidate.actors.find(entry => entry.id === doc.actorId);
 });
 
+const activeAccountCharacter = computed<AccountCharacter | undefined>(() => {
+  const chars = account.account.characters;
+  const linkedId = !loadedSaved.value ? liveSnapshot.value?.linkedConfiguration?.characterId : undefined;
+  if (linkedId) {
+    const linked = chars.find(entry => entry.id === linkedId);
+    if (linked) return linked;
+  }
+  const charId = baseActor.value?.build?.character.id;
+  if (charId) {
+    const matched = chars.find(entry => (entry.build?.character.id ?? entry.showcase?.build.character.id ?? entry.id) === charId);
+    if (matched) return matched;
+  }
+  const role = activeRoleName.value;
+  if (role) return chars.find(entry => entry.name === role);
+  return undefined;
+});
+
+const equippedByOthersIds = computed(() => {
+  const selfId = activeAccountCharacter.value?.id;
+  const selfCharId = baseActor.value?.build?.character.id;
+  const ids = new Set<string>();
+  for (const character of account.account.characters) {
+    const entryCharId = character.build?.character.id ?? character.showcase?.build.character.id ?? character.id;
+    if ((selfId && character.id === selfId) || (selfCharId && entryCharId === selfCharId)) continue;
+    for (const artifactId of Object.values(character.equipment)) {
+      if (artifactId) ids.add(artifactId);
+    }
+  }
+  return [...ids];
+});
+
+const favoriteLevelsMap = computed<Record<string, number>>(() => {
+  const map: Record<string, number> = {};
+  const accountId = account.account.id;
+  for (const item of account.account.artifacts) {
+    const level = artifactFavorites.level(accountId, item.id);
+    if (level > 0) map[item.id] = level;
+  }
+  return map;
+});
+
+const favoriteIds = computed(() => Object.keys(favoriteLevelsMap.value));
+
+function cloneRawDocument(doc: DamageCalculatorDocument): DamageCalculatorDocument {
+  return JSON.parse(JSON.stringify(toRaw(doc))) as DamageCalculatorDocument;
+}
+
+async function buildCandidateBuild(
+  baseBuild: Build,
+  pieces: OptimizationCandidateView['pieces'],
+): Promise<Build> {
+  const rawBase = JSON.parse(JSON.stringify(toRaw(baseBuild))) as Build;
+  const accountId = account.account.id;
+  const calcArtifacts: Build['artifacts'] = [];
+  for (const piece of pieces) {
+    if (!piece.real) throw new Error('候选取件缺少数值属性记录。');
+    const source = account.account.artifacts.find(entry => entry.id === piece.id) ?? piece;
+    calcArtifacts.push(calculationArtifact(toRaw(source.real!), accountId));
+  }
+  const resolved = await resolveBuildEquipment(calcArtifacts, { sets: rawBase.sets });
+  const nextBuild: Build = {
+    ...rawBase,
+    artifacts: resolved.artifacts,
+    sets: resolved.sets,
+  };
+  delete nextBuild.theoreticalSetSlots;
+  return nextBuild;
+}
+
+async function compareCandidate(candidate: OptimizationCandidateView) {
+  const doc = activeDocument.value;
+  const targetBuild = baseActor.value?.build;
+  if (!doc || !targetBuild) return;
+  const token = ++previewRequest;
+  actionFeedback.value = undefined;
+  try {
+    const nextBuild = await buildCandidateBuild(targetBuild, candidate.pieces);
+    if (token !== previewRequest) return;
+    const rawDoc = cloneRawDocument(doc);
+    const baselineProject = cloneRawDocument(doc).project;
+    const candidateDoc: DamageCalculatorDocument = {
+      ...rawDoc,
+      project: {
+        ...rawDoc.project,
+        candidate: {
+          ...rawDoc.project.candidate,
+          actors: rawDoc.project.candidate.actors.map(actor =>
+            actor.id === doc.actorId ? { ...actor, build: nextBuild } : actor,
+          ),
+        },
+      },
+      baseline: baselineProject,
+    };
+    previewCandidate.value = { candidate, document: candidateDoc };
+    lastAnalyzedKey = '';
+    viewMode.value = 'visualization';
+    if (candidateDoc.recordId) {
+      await evaluate(candidateDoc, {
+        onMissingPresets: () => undefined,
+        onError: message => {
+          if (token === previewRequest) actionFeedback.value = { kind: 'error', text: message };
+        },
+        onException: cause => {
+          if (token === previewRequest) {
+            actionFeedback.value = {
+              kind: 'error',
+              text: cause instanceof Error ? cause.message : '候选方案评估失败。',
+            };
+          }
+        },
+      });
+    }
+  } catch (cause) {
+    if (token === previewRequest) {
+      actionFeedback.value = {
+        kind: 'error',
+        text: cause instanceof Error ? cause.message : '无法加载候选对比。',
+      };
+    }
+  }
+}
+
+async function exitPreviewComparison() {
+  previewRequest++;
+  previewCandidate.value = undefined;
+  lastAnalyzedKey = '';
+  const savedDoc = loadedSaved.value?.document;
+  if (savedDoc?.recordId) {
+    await evaluate(savedDoc, {
+      onMissingPresets: () => undefined,
+      onError: message => { loadError.value = message; },
+      onException: cause => { loadError.value = cause instanceof Error ? cause.message : '伤害计算未完成。'; },
+    });
+  } else {
+    invalidate();
+  }
+}
+
+async function applyCandidate(candidate: OptimizationCandidateView) {
+  const snapshot = liveSnapshot.value;
+  const targetBuild = baseActor.value?.build;
+  if (!targetBuild) return;
+  if (!snapshot?.applyBuild) {
+    actionFeedback.value = { kind: 'error', text: '请先前往伤害计算页初始化配装后再应用方案。' };
+    return;
+  }
+  const liveActorCharId = snapshot.document.project.candidate.actors.find(a => a.id === snapshot.document.actorId)?.build?.character.id;
+  if (isViewingSaved.value && liveActorCharId !== targetBuild.character.id) {
+    actionFeedback.value = { kind: 'error', text: '当前查看的已存快照与计算器角色不一致，请先同步计算器后再应用。' };
+    return;
+  }
+  try {
+    const nextBuild = await buildCandidateBuild(targetBuild, candidate.pieces);
+    snapshot.applyBuild(nextBuild);
+    if (isViewingSaved.value) {
+      syncWithCalculator();
+    } else {
+      previewRequest++;
+      previewCandidate.value = undefined;
+      lastAnalyzedKey = '';
+      invalidate();
+    }
+    actionFeedback.value = { kind: 'success', text: `已将第 ${candidate.rank} 名方案应用到伤害计算器` };
+  } catch (cause) {
+    actionFeedback.value = {
+      kind: 'error',
+      text: cause instanceof Error ? cause.message : '应用到伤害计算器失败。',
+    };
+  }
+}
+
+function saveCandidateCombination(candidate: OptimizationCandidateView) {
+  try {
+    const items = candidate.pieces.filter(item => Boolean(item.real));
+    const configured = liveSnapshot.value?.effectiveStats;
+    const stats: StatKey[] = configured?.length
+      ? [...configured]
+      : ['critRate', 'critDamage', 'attackPercent', 'elementalMastery', 'energyRecharge'];
+    const refName = activeRoleName.value || baseActor.value?.build?.character.identity.name || '';
+    const saved = artifactCombinations.save(account.account, items, stats, refName);
+    actionFeedback.value = {
+      kind: 'success',
+      text: saved.duplicate ? '账号组合库中已存在相同的 5 件圣遗物组合' : `已保存第 ${candidate.rank} 名圣遗物组合到账号`,
+    };
+  } catch (cause) {
+    actionFeedback.value = {
+      kind: 'error',
+      text: cause instanceof Error ? cause.message : '保存圣遗物组合失败。',
+    };
+  }
+}
+
+function saveCandidateLoadout(candidate: OptimizationCandidateView) {
+  const matched = activeAccountCharacter.value;
+  if (!matched) {
+    actionFeedback.value = { kind: 'error', text: '当前账号角色列表中尚未添加该角色，请先在账号页收录角色后再保存角色配置。' };
+    return;
+  }
+  try {
+    const equipment: AccountCharacter['equipment'] = { ...matched.equipment };
+    for (const piece of candidate.pieces) {
+      equipment[piece.slot] = piece.id;
+    }
+    const updatedCharacter: AccountCharacter = {
+      ...matched,
+      equipment,
+    };
+    const roleLabel = activeRoleName.value || matched.name;
+    const baseName = `${roleLabel} 优化第${candidate.rank}名`;
+    const existingNames = new Set(
+      characterLoadouts.loadouts
+        .filter(entry => entry.accountId === account.account.id && entry.characterId === matched.id)
+        .map(entry => entry.name),
+    );
+    let finalName = baseName;
+    let suffix = 2;
+    while (existingNames.has(finalName)) {
+      finalName = `${baseName} (${suffix++})`;
+    }
+    characterLoadouts.save(finalName, account.account, updatedCharacter);
+    actionFeedback.value = { kind: 'success', text: `已保存为角色配置「${finalName}」` };
+  } catch (cause) {
+    actionFeedback.value = {
+      kind: 'error',
+      text: cause instanceof Error ? cause.message : '保存角色配置失败。',
+    };
+  }
+}
+
+function formatPreviewDelta(candidate: OptimizationCandidateView): string {
+  if (candidate.delta == null || candidate.deltaPercent == null) return '';
+  const sign = candidate.delta > 0 ? '+' : '';
+  const pct = candidate.deltaPercent * 100;
+  const normalized = Math.abs(pct) < 0.005 ? 0 : pct;
+  return `${sign}${formatExpected(candidate.delta)}（${sign}${normalized.toFixed(2)}%）`;
+}
+
 watch(
-  () => [activeDocument.value?.actorId, detectedSets.value.defaultMode] as const,
-  ([, mode]) => {
-    optimizerSetMode.value = mode;
+  [() => activeDocument.value?.actorId, () => activeDocument.value?.recordId],
+  ([actorId, recordId], [prevActorId, prevRecordId]) => {
+    if (actorId === prevActorId && recordId === prevRecordId) return;
+    previewRequest++;
+    previewCandidate.value = undefined;
+    actionFeedback.value = undefined;
+    lastAnalyzedKey = '';
   },
-  { immediate: true },
 );
 
 function syncWithCalculator() {
   loadRequest++;
+  previewRequest++;
   loadingSaved.value = false;
   loadedSaved.value = undefined;
+  previewCandidate.value = undefined;
+  actionFeedback.value = undefined;
   loadError.value = '';
   lastAnalyzedKey = '';
   invalidate();
@@ -297,6 +553,9 @@ watch(() => account.account.id, () => {
 
 async function openSavedDamage(id: string) {
   savedPickerOpen.value = false;
+  previewRequest++;
+  previewCandidate.value = undefined;
+  actionFeedback.value = undefined;
   const token = ++loadRequest;
   loadingSaved.value = true;
   loadError.value = '';
@@ -361,6 +620,11 @@ function onSavedDeleted(id: string) {
 
     <p v-if="loadError" class="analysis-alert" role="alert">{{ loadError }}</p>
     <p v-if="analysisError" class="analysis-alert" role="alert">{{ analysisError }}</p>
+    <p
+      v-if="actionFeedback"
+      :class="actionFeedback.kind === 'error' ? 'analysis-alert' : 'analysis-notice'"
+      :role="actionFeedback.kind === 'error' ? 'alert' : 'status'"
+    >{{ actionFeedback.text }}</p>
 
     <p v-if="loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
     <LibraryEmptyState
@@ -400,8 +664,8 @@ function onSavedDeleted(id: string) {
           <div class="damage-stat expected-stat">
             <dt>期望伤害</dt>
             <dd
-              :title="activeExpectedPoint?.value != null ? '精确值：' + damageNumber(activeExpectedPoint.value) : undefined"
-            >{{ formatExpected(activeExpectedPoint?.value) }}</dd>
+              :title="activeExpectedDisplayValue != null ? '精确值：' + damageNumber(activeExpectedDisplayValue) : undefined"
+            >{{ formatExpected(activeExpectedDisplayValue) }}</dd>
           </div>
         </dl>
       </section>
@@ -418,6 +682,34 @@ function onSavedDeleted(id: string) {
       </div>
 
       <div v-if="viewMode === 'visualization'" class="analysis-visualizations">
+        <section v-if="previewCandidate" class="library-section preview-banner" aria-label="候选方案对比">
+          <div class="preview-meta">
+            <strong class="preview-title">正在对比第 {{ previewCandidate.candidate.rank }} 名候选方案</strong>
+            <span class="preview-stat">
+              期望伤害 {{ formatExpected(previewCandidate.candidate.expectedDamage) }}
+              <template v-if="formatPreviewDelta(previewCandidate.candidate)">
+                {{ ' ' }}{{ formatPreviewDelta(previewCandidate.candidate) }}
+              </template>
+            </span>
+          </div>
+          <div class="preview-actions">
+            <button
+              type="button"
+              class="ui-action soft"
+              data-accent="anemo"
+              data-size="md"
+              @click="applyCandidate(previewCandidate.candidate)"
+            >应用到计算器</button>
+            <button
+              type="button"
+              class="ui-action soft"
+              data-accent="hydro"
+              data-size="md"
+              @click="exitPreviewComparison"
+            >退出对比</button>
+          </div>
+        </section>
+
         <StatGainPanel
           v-model:tier="rollTier"
           v-model:crit-mode="analysisCritMode"
@@ -430,38 +722,28 @@ function onSavedDeleted(id: string) {
         />
         <MultiplierDiffPanel
           :crit-balance="analysisResult?.critBalance"
-          :diff="analysisResult?.multiplierDiff"
+          :diff="analysisResult?.multiplierDiff ?? previewCandidate?.candidate.multiplierDiff"
           :formula-tree="formulaTree"
           :loading="analysisLoading"
         />
       </div>
 
-      <section v-else class="library-section analysis-optimizer" aria-label="圣遗物优化">
-        <header class="optimizer-head">
-          <h2>圣遗物优化</h2>
-          <button type="button" class="ui-action" data-accent="anemo" disabled>即将上线</button>
-        </header>
-        <dl class="optimizer-constraints">
-          <div class="constraint-item">
-            <dt>优化目标</dt>
-            <dd><span class="constraint-pill">期望伤害</span></dd>
-          </div>
-          <div class="constraint-item">
-            <dt>套装限定</dt>
-            <dd class="constraint-set-control">
-              <ChoiceGroup
-                joined
-                label="套装限定模式"
-                tone="anemo"
-                :model-value="optimizerSetMode"
-                :options="optimizerSetOptions"
-                @update:model-value="optimizerSetMode = $event as OptimizerSetMode"
-              />
-              <span class="constraint-detected">{{ optimizerSetMode === 'set4' ? detectedSets.set4Label : detectedSets.set22Label }}</span>
-            </dd>
-          </div>
-        </dl>
-      </section>
+      <ArtifactOptimizerPanel
+        v-show="viewMode === 'optimizer'"
+        :key="`${account.account.id}:${loadedSaved?.id ?? 'live'}`"
+        :document="activeDocument"
+        :inventory="account.account.artifacts"
+        :actor-id="activeDocument?.actorId"
+        :equipped-by-others-ids="equippedByOthersIds"
+        :favorite-ids="favoriteIds"
+        :favorite-levels="favoriteLevelsMap"
+        :artifact-main="baseActor?.build?.artifactMain"
+        :baseline-expected-damage="baselineExpectedDamage"
+        @compare="compareCandidate"
+        @apply="applyCandidate"
+        @save-combination="saveCandidateCombination"
+        @save-loadout="saveCandidateLoadout"
+      />
     </template>
 
     <SavedDamageList
@@ -690,6 +972,51 @@ function onSavedDeleted(id: string) {
   font-weight: 500;
 }
 
+.analysis-notice {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--element-anemo-primary) 40%, var(--line));
+  border-radius: var(--control-radius);
+  background: var(--element-anemo-light);
+  color: var(--element-anemo-deep);
+  font-size: var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.preview-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  border-color: color-mix(in srgb, var(--element-hydro-primary) 45%, var(--line));
+  background: color-mix(in srgb, var(--element-hydro-light) 55%, var(--surface-raised));
+}
+
+.preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.preview-title {
+  color: var(--element-hydro-deep);
+  font-size: var(--font-control);
+}
+
+.preview-stat {
+  color: var(--ink);
+  font-size: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 @media (max-width: 700px) {
   .analysis-context {
     grid-template-columns: minmax(0, 1fr);
@@ -706,16 +1033,6 @@ function onSavedDeleted(id: string) {
   }
 
   .analysis-switcher {
-    width: 100%;
-  }
-
-  .constraint-item {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-
-  .constraint-set-control :deep(.choice-group) {
-    flex: 1 1 100%;
     width: 100%;
   }
 }

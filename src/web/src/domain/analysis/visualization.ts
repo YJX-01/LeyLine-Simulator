@@ -25,7 +25,7 @@ import {
 import { buffDisplayName, calculatorBuffChoices } from '../calculator/buffs';
 import type { CalculatorBuff } from '../calculator/buffs/types';
 import { calculatorIntervals } from '../calculator/conditions';
-import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../calculator/damage-calculator';
+import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../calculator/evaluation-project';
 import { buffOriginTone, type CardTone } from '../calculator/tones';
 import type { VisualizationAnalysisResult, VisualizationOptions } from './types';
 

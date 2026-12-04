@@ -22,7 +22,11 @@ import {
   type StatKey,
 } from '@leyline/schema';
 import { buildRollSteps, useDamageAnalysis } from '../../../../src/web/src/composables/use-damage-analysis';
-import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../../../src/web/src/domain/analysis/types';
+import type {
+  AnalysisWorkerRequest,
+  AnalysisWorkerResponse,
+  VisualizeWorkerRequest,
+} from '../../../../src/web/src/domain/analysis/types';
 import { runVisualizationAnalysis } from '../../../../src/web/src/domain/analysis/visualization';
 import { applyCalculatorBuffs, calculatorBuffChoices, enableCalculatorBuff, resolveBuffSelection } from '../../../../src/web/src/domain/calculator/buffs';
 import { calculatorCritProject, createDamageCalculation, prepareCalculatorEvaluationProject } from '../../../../src/web/src/domain/calculator/damage-calculator';
@@ -348,12 +352,14 @@ class FakeAnalysisWorker {
   onmessage: ((event: MessageEvent<AnalysisWorkerResponse>) => void) | null = null;
   onmessageerror: (() => void) | null = null;
   onerror: (() => void) | null = null;
-  requests: AnalysisWorkerRequest[] = [];
+  requests: VisualizeWorkerRequest[] = [];
   terminated = false;
 
   postMessage(request: AnalysisWorkerRequest) {
     // structuredClone verifies no Vue reactive proxies leak into postMessage payload.
-    this.requests.push(structuredClone(request));
+    const cloned = structuredClone(request);
+    if (cloned.kind !== 'visualize') throw new Error('Unexpected request kind in visualization test worker');
+    this.requests.push(cloned);
   }
 
   terminate() {

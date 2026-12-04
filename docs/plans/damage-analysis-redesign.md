@@ -265,7 +265,7 @@
 | 前期调研与方案落盘 | 已确认 | 已创建独立 worktree 并已确认仅优化期望伤害、限定指定 4 件或多种 2+2 组合 |
 | Phase 1：导航解耦与桥接骨架 | 已完成 | 已收进 `AxisAnalysisView` 到时间轴（含 `navigate('timeline')` 视图复位）、建成 `calculator-session` 桥接与 `DamageAnalysis.vue` 骨架；`architecture:check`（544 文件）、`typecheck`、`character-definition.spec.ts`、`design-language.spec.ts`、`unsaved-actions.spec.ts`（`team candidate Save on exit`）均在末次改动后通过；既有基线 `b7c7930f` 的 `unsaved-actions.spec.ts:20` 因 `vaultManaged` 吞掉 `localStorage` 异常属主干既有失败 |
 | Phase 2：伤害可视化分析 | 已完成 | 已完成 `src/engine/src/analysis/damage-analysis.ts`（词条边际收益、增益边际贡献、乘区对比、双暴配比）、`analysis.worker.ts` 与 `use-damage-analysis.ts`、三大纯 SVG/CSS 可视化组件并接入 `DamageAnalysis.vue`；`architecture:check`（555 文件）、`typecheck`、`damage-analysis.test.ts`（14 项）、`damage-analysis-visualization.test.ts`（5 项）、`damage-analysis.spec.ts` 与 `design-language.spec.ts`（2 项）均在末次改动后通过 |
-| Phase 3：纯 TS 圣遗物优化 | 未开始 | 依赖 Phase 1；快速求值器需先完成一致性验证 |
+| Phase 3：纯 TS 圣遗物优化 | 已完成 | 已完成快速求值内核（`session.ts`/`interpret.ts`/`context.ts`/`fast-evaluator.ts`，13 场景相对误差 `<= 1.87e-16`、`72.00 μs/eval`）、改进分支定界优化器（`artifact-optimizer.ts`，仅期望伤害、`set4` 与多组 `2+2`，500 件基准：`set4 exact-bnb` `430 ms` / `3-pair set22 exact-bnb` `5,891 ms` / `heuristic-prefilter` `134 ms` & `1,746 ms`，均未触发 WASM 阈值）、Worker ES 分包拆解（`evaluation-project.ts` + `analysis.worker.ts` 懒加载）、`optimization.ts` / `use-artifact-optimizer.ts` / `ArtifactOptimizerPanel.vue` 与 `DamageAnalysis.vue` 全闭环接线 |
 | Phase 4：进阶横评与预算曲线 | 待定 | 视 Phase 3 交付情况与基准数据评估 |
 
 ### 6.2 已知风险与对策

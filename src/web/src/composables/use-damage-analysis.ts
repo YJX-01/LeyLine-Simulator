@@ -139,6 +139,7 @@ export function useDamageAnalysis(options?: UseDamageAnalysisOptions) {
 
       worker.onmessage = (event: MessageEvent<AnalysisWorkerResponse>) => {
         if (activeWorker !== worker || event.data.taskId !== activeTaskId) return;
+        if (event.data.kind !== 'visualize') return;
         inFlight = false;
         loading.value = false;
         if (event.data.error || !event.data.result) {
