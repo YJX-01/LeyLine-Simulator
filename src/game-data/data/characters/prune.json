@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_CATALYST",
     "rarity": 4,
     "gameId": 10000132,
-    "region": "蒙德"
+    "region": "蒙德",
+    "hexerei": true
   },
   "attributes": {
     "base": {
@@ -728,7 +729,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "fact": "prune.hexereiSecretRite"
+                    "fact": "hexereiSecretRite"
                   },
                   "term1": {
                     "fact": "prune.inspirationWindow",
@@ -738,18 +739,8 @@
                 "output": "active"
               },
               "term1": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "prune.recipientHexerei",
-                    "of": "recipient"
-                  },
-                  "term1": {
-                    "fact": "prune.hexereiSwirlAttackWindow",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
+                "fact": "prune.hexereiSwirlAttackWindow",
+                "of": "recipient"
               }
             },
             "output": "active"
@@ -760,7 +751,8 @@
               "value": {
                 "amount": 0.3,
                 "unit": "scalar"
-              }
+              },
+              "recipientHexerei": true
             }
           ]
         }
@@ -990,20 +982,6 @@
         "kind": "boolean"
       },
       "label": "战技或爆发产生的已转化狩灾誓锤命中后，本次弹跳已命中当前目标"
-    },
-    "prune.hexereiSecretRite": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "布伦妮的魔导·秘仪生效"
-    },
-    "prune.recipientHexerei": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "受益者是魔导角色"
     },
     "prune.hexereiSwirlAttackWindow": {
       "scope": "recipient",

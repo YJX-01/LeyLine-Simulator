@@ -71,6 +71,7 @@ export function describeBuffAutoNote(
   entity: BuffEntity,
   options: {
     castSkillName?: string;
+    castCategories?: string[];
     hp?: { relation: 'gt' | 'gte' | 'lt' | 'lte' | 'eq'; threshold: number };
     resonance?: string;
     gleam?: string;
@@ -78,6 +79,21 @@ export function describeBuffAutoNote(
     hasStacks?: boolean;
   } = {},
 ): string {
+  if (options.gleam) {
+    const gleamElement = entity.kind === 'character-definition' ? entity.identity.element : effect.activation.elements?.[0];
+    let gleamPrefix = '';
+    if (gleamElement === 'pyro' || gleamElement === 'electro' || gleamElement === 'cryo') {
+      gleamPrefix = '每 100 点攻击力提升全队<b>0.9%月曜反应伤害</b>，上限36%';
+    } else if (gleamElement === 'hydro') {
+      gleamPrefix = '每 1000 点生命值上限提升全队<b>0.6%月曜反应伤害</b>，上限36%';
+    } else if (gleamElement === 'geo') {
+      gleamPrefix = '每 100 点防御力提升全队<b>1%月曜反应伤害</b>，上限36%';
+    } else if (gleamElement === 'anemo' || gleamElement === 'dendro') {
+      gleamPrefix = '每 100 点元素精通提升全队<b>2.25%月曜反应伤害</b>，上限36%';
+    }
+    const gleamBody = '非月兆队友施放<b>战技</b>或<b>元素爆发</b>后触发，按实时面板结算，持续20秒，不可叠加，后触发覆盖前者';
+    return gleamPrefix ? `${gleamPrefix}；${gleamBody}` : gleamBody;
+  }
   const clauses: string[] = [];
 
   if (effect.trigger.kind === 'event') {
@@ -86,6 +102,8 @@ export function describeBuffAutoNote(
     let triggerClause = '';
     if (options.castSkillName) {
       triggerClause = `施放<b>${options.castSkillName}</b>后触发`;
+    } else if (options.castCategories?.length) {
+      triggerClause = `施放<b>${options.castCategories.join('或')}</b>后触发`;
     } else if (primary?.kinds.includes('reaction')) {
       const families = primary.reactionIds?.slice(0, 3).map(damageFamilyLabel).join('、');
       triggerClause = families ? `触发${families}等反应后生效` : '触发元素反应后生效';

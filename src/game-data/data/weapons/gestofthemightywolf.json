@@ -233,13 +233,6 @@
         "unit": "count"
       },
       "label": "当前四风诗系层数（普通命中1、战技或开始重击2，持续4秒）"
-    },
-    "gestofthemightywolf.hexerei": {
-      "scope": "team",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍已激活魔导·秘仪"
     }
   },
   "formulas": [
@@ -314,7 +307,7 @@
     {
       "id": "gestofthemightywolf.song-crit",
       "condition": {
-        "fact": "gestofthemightywolf.hexerei"
+        "fact": "hexereiSecretRite"
       },
       "modifiers": [
         {

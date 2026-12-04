@@ -963,22 +963,22 @@ test('Scarlet Proof starts only after its holder triggers Stellar Swirl, expires
 });
 
 test('Hexerei grants respect recipient, awakening and trigger windows', async () => {
-  const [fischl, klee, mona, kaeya] = await Promise.all([
-    build('fischl', 'huntersbow'), build('klee', 'apprenticesnotes'),
+  const [albedo, fischl, klee, mona, kaeya] = await Promise.all([
+    build('albedo', 'dullblade'), build('fischl', 'huntersbow'), build('klee', 'apprenticesnotes'),
     build('mona', 'apprenticesnotes'), build('kaeya', 'dullblade'),
   ]);
-  const team = (support, rank = 0) => prepare([{ id: 'actor', build: kaeya }, { id: 'support', build: { ...support, constellation: rank } }]);
-  const fischlTeam = team(fischl);
-  const owner = { 'fischl.hexereiSecretRite': yes(true), 'fischl.hexereiOverloadActive': yes(false),
+  const fischlSolo = prepare([{ id: 'actor', build: kaeya }, { id: 'support', build: fischl }]);
+  const fischlHexerei = prepare([{ id: 'actor', build: kaeya }, { id: 'support', build: fischl }, { id: 'witch', build: albedo }]);
+  const owner = { 'fischl.hexereiOverloadActive': yes(false),
     'fischl.hexereiElectroActive': yes(false), 'fischl.hexereiCoordinationActive': yes(false) };
-  const readFischl = (key, actor, facts) => panel(fischlTeam, kaeya, 'actor', key, { onField: yes(actor) }, facts);
-  const attack = readFischl('attackPercent', true, owner);
-  near(readFischl('attackPercent', true, { ...owner, 'fischl.hexereiOverloadActive': yes(true) }) - attack, .225);
-  near(readFischl('attackPercent', true, { ...owner, 'fischl.hexereiOverloadActive': yes(true), 'fischl.hexereiCoordinationActive': yes(true) }) - attack, .45);
-  near(readFischl('attackPercent', false, { ...owner, 'fischl.hexereiOverloadActive': yes(true) }), attack);
-  const mastery = readFischl('elementalMastery', true, owner);
-  near(readFischl('elementalMastery', true, { ...owner, 'fischl.hexereiElectroActive': yes(true) }) - mastery, 90);
-  near(readFischl('elementalMastery', true, { ...owner, 'fischl.hexereiElectroActive': yes(true), 'fischl.hexereiSecretRite': yes(false) }), mastery);
+  const readFischl = (teamRef, key, actor, facts) => panel(teamRef, kaeya, 'actor', key, { onField: yes(actor) }, facts);
+  const attack = readFischl(fischlHexerei, 'attackPercent', true, owner);
+  near(readFischl(fischlHexerei, 'attackPercent', true, { ...owner, 'fischl.hexereiOverloadActive': yes(true) }) - attack, .225);
+  near(readFischl(fischlHexerei, 'attackPercent', true, { ...owner, 'fischl.hexereiOverloadActive': yes(true), 'fischl.hexereiCoordinationActive': yes(true) }) - attack, .45);
+  near(readFischl(fischlHexerei, 'attackPercent', false, { ...owner, 'fischl.hexereiOverloadActive': yes(true) }), attack);
+  const mastery = readFischl(fischlHexerei, 'elementalMastery', true, owner);
+  near(readFischl(fischlHexerei, 'elementalMastery', true, { ...owner, 'fischl.hexereiElectroActive': yes(true) }) - mastery, 90);
+  near(readFischl(fischlSolo, 'elementalMastery', true, { ...owner, 'fischl.hexereiElectroActive': yes(true) }), readFischl(fischlSolo, 'elementalMastery', true, owner));
 
   const kleeTeam = prepare([{ id: 'actor', build: { ...klee, constellation: 6 } }]);
   const kleeFacts = awakened => ({ 'klee.hexereiAwakened': yes(awakened), 'klee.chainedSparkAttackActive': yes(false) });
@@ -991,17 +991,18 @@ test('Hexerei grants respect recipient, awakening and trigger windows', async ()
   near(attackKlee(true) - attackKlee(false), .6);
   near(panel(kleeTeam, klee, 'actor', 'attackPercent', { ...kleeFacts(false), 'klee.chainedSparkAttackActive': yes(true) }), attackKlee(false));
 
-  const monaTeam = team(mona, 4);
   const monaFacts = { 'mona.hexereiAwakened': yes(true), 'mona.c1Prophecy': yes(false) };
   const charged = { id: 'charged', kind: 'hit', actorId: 'support', targetIds: ['enemy'], timeMs: 0, order: 0,
     skillId: 'mona.normal', category: 'charged', sourceEventIds: [], facts: {} };
-  const monaPanel = (key, time, events, magus, omen) => panel(monaTeam, kaeya, 'actor', key,
-    { 'mona.recipientHexerei': yes(magus) }, monaFacts, time, undefined, [], false, events, { 'mona.omen': yes(omen) });
-  const baseMastery = monaPanel('elementalMastery', 1, [], true, true);
-  near(monaPanel('elementalMastery', 1, [charged], true, true) - baseMastery, 80);
-  near(monaPanel('elementalMastery', 12001, [charged], true, true), baseMastery);
-  near(monaPanel('elementalMastery', 1, [{ ...charged, category: 'normal' }], true, true), baseMastery);
-  const baseCrit = monaPanel('critDamage', 1, [], true, false);
-  near(monaPanel('critDamage', 1, [], true, true) - baseCrit, .15);
-  near(monaPanel('critDamage', 1, [], false, true), baseCrit);
+  const monaNonHexerei = prepare([{ id: 'actor', build: kaeya }, { id: 'support', build: { ...mona, constellation: 4 } }]);
+  const monaHexerei = prepare([{ id: 'actor', build: klee }, { id: 'support', build: { ...mona, constellation: 4 } }]);
+  const monaPanel = (teamRef, recipient, key, time, events, omen) => panel(teamRef, recipient, 'actor', key,
+    {}, monaFacts, time, undefined, [], false, events, { 'mona.omen': yes(omen) });
+  const baseMastery = monaPanel(monaHexerei, klee, 'elementalMastery', 1, [], true);
+  near(monaPanel(monaHexerei, klee, 'elementalMastery', 1, [charged], true) - baseMastery, 80);
+  near(monaPanel(monaHexerei, klee, 'elementalMastery', 12001, [charged], true), baseMastery);
+  near(monaPanel(monaHexerei, klee, 'elementalMastery', 1, [{ ...charged, category: 'normal' }], true), baseMastery);
+  const baseCrit = monaPanel(monaHexerei, klee, 'critDamage', 1, [], false);
+  near(monaPanel(monaHexerei, klee, 'critDamage', 1, [], true) - baseCrit, .15);
+  near(monaPanel(monaNonHexerei, kaeya, 'critDamage', 1, [], true), monaPanel(monaNonHexerei, kaeya, 'critDamage', 1, [], false));
 });

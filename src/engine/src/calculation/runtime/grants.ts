@@ -57,8 +57,12 @@ export function suppliesMoonsign(build:Build) {
   return build.character.passives.some(p=>p.moonsignLevel===1 && build.ascension>=(p.unlockAscension??0));
 }
 
+export function isHexerei(build: Build) {
+  return build.character.identity.hexerei === true;
+}
+
 export function buildRecipientIdentity(build: Build | undefined) {
-  return build && { ...build.character.identity, suppliesMoonsign: suppliesMoonsign(build) };
+  return build && { ...build.character.identity, suppliesMoonsign: suppliesMoonsign(build), hexerei: isHexerei(build) };
 }
 
 export function grantedGleamEffects(members:readonly {id:string;build?:Build}[]) {

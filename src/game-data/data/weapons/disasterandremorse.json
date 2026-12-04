@@ -226,13 +226,6 @@
     186.7
   ],
   "facts": {
-    "disasterandremorse.hexerei": {
-      "scope": "team",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍已激活魔导·秘仪"
-    },
     "disasterandremorse.no-pardonWindow": {
       "scope": "owner",
       "type": {
@@ -285,7 +278,7 @@
             "fact": "disasterandremorse.no-pardonWindow"
           },
           "term1": {
-            "fact": "disasterandremorse.hexerei"
+            "fact": "hexereiSecretRite"
           }
         },
         "output": "active"
@@ -348,7 +341,7 @@
             "fact": "disasterandremorse.no-healingWindow"
           },
           "term1": {
-            "fact": "disasterandremorse.hexerei"
+            "fact": "hexereiSecretRite"
           }
         },
         "output": "active"

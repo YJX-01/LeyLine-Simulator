@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_CLAYMORE",
     "rarity": 4,
     "gameId": 10000020,
-    "region": "蒙德"
+    "region": "蒙德",
+    "hexerei": true
   },
   "attributes": {
     "base": {

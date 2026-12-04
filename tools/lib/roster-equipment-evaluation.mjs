@@ -110,7 +110,9 @@ function baselineFacts(frame) {
 }
 
 function recipientEligible(recipient, character) {
-  return (!recipient.elements || recipient.elements.includes(character.identity.element))
+  return (!recipient.moonsign || character.passives.some(passive => passive.moonsignLevel === 1))
+    && (!recipient.hexerei || character.identity.hexerei === true)
+    && (!recipient.elements || recipient.elements.includes(character.identity.element))
     && (!recipient.weaponTypes || recipient.weaponTypes.includes(character.identity.weaponType));
 }
 

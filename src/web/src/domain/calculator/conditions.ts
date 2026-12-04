@@ -1,4 +1,4 @@
-import { buildRecipientIdentity, createCombatStateReader, effectRecipientMatches, grantedBuildEffects, hitMatches, projectCastFact, suppliesMoonsign } from '@leyline/engine';
+import { buildRecipientIdentity, createCombatStateReader, effectRecipientMatches, grantedBuildEffects, hitMatches, isHexerei, projectCastFact, suppliesMoonsign } from '@leyline/engine';
 import { authoredHit, effectiveHitElement } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
 import type { findBuildHit } from '@leyline/schema';
@@ -7,7 +7,7 @@ import { realElementLabel } from '../shared/workbench-labels';
 import { nextRecordId } from '../workbench/workbench-project';
 import type { Build, CalculationFact, Talent } from '@leyline/schema';
 
-export const derivedTeamFactKeys = new Set(['fullMoonsign', 'firstMoonsign', 'threeTeamElements']);
+export const derivedTeamFactKeys = new Set(['fullMoonsign', 'firstMoonsign', 'hexereiSecretRite', 'threeTeamElements']);
 const defaultRadianceOptions = ['none', 'stellar-conduct', 'stellar-swirl'] as const;
 
 export function presetCalculatorHitInputs(damage: DamageRequest, inputs: NonNullable<Talent['inputs']>, recorded?: Record<string, CalculationFact>) {
@@ -660,6 +660,8 @@ function unmetTeamBindingReason(
     const moonsignBearers = actors.filter(actor => Boolean(actor.build && suppliesMoonsign(actor.build))).length;
     if (binding.key === 'fullMoonsign' && moonsignBearers < 2) return '需要月兆·满辉（队内至少2名月兆角色）';
     if (binding.key === 'firstMoonsign' && moonsignBearers < 1) return '需要月兆·初辉（队内至少1名月兆角色）';
+    const hexereiBearers = actors.filter(actor => Boolean(actor.build && isHexerei(actor.build))).length;
+    if (binding.key === 'hexereiSecretRite' && hexereiBearers < 2) return '需要魔导·秘仪（队内至少2名魔导角色）';
     return undefined;
   }
   if (binding.kind !== 'formula') return undefined;

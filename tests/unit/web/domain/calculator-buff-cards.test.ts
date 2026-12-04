@@ -35,6 +35,7 @@ import {
 import {
   calculatorMainPageEventFields,
   calculatorMainPageFactKeys,
+  hitUnmetTeamPremise,
   setCalculatorFact,
 } from '../../../../src/web/src/domain/calculator/conditions';
 import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
@@ -1413,4 +1414,125 @@ describe('calculator buff cards & normalization', () => {
     expect(xianyunCard.checked).toBe(true);
     expect(xianyunCard.activeTierId).toBe(`${stormPinion.id}:tier:3`);
   });
+
+  it('describes public.gleam E/Q triggers accurately and auto-detects Hexerei team rite and recipients', async () => {
+    const [flins, columbina, kaeya, albedo, fischl, klee, mona, sucrose, nicole, venti, angelos] = await Promise.all([
+      getCharacter('flins'),
+      getCharacter('columbina'),
+      getCharacter('kaeya'),
+      getCharacter('albedo'),
+      getCharacter('fischl'),
+      getCharacter('klee'),
+      getCharacter('mona'),
+      getCharacter('sucrose'),
+      getCharacter('nicole'),
+      getCharacter('venti'),
+      getWeapon('angelosheptades'),
+    ]);
+    const buildWithDefault = async (char: CharacterDefinition, opts: Parameters<typeof buildActor>[2] = {}) =>
+      buildActor(char, await getWeapon(defaultWeaponIds[char.identity.weaponType]), opts);
+
+    const [flinsB, columbinaB, kaeyaB, albedoB, fischlB, kleeB, monaB, sucroseB, nicoleB, ventiB] = await Promise.all([
+      buildWithDefault(flins),
+      buildWithDefault(columbina),
+      buildWithDefault(kaeya),
+      buildWithDefault(albedo),
+      buildWithDefault(fischl),
+      buildWithDefault(klee),
+      buildWithDefault(mona, { constellation: 4 }),
+      buildWithDefault(sucrose, { constellation: 6 }),
+      buildActor(nicole, angelos),
+      buildWithDefault(venti),
+    ]);
+
+    const gleamProj = makeProjectWithHit([flinsB, columbinaB, kaeyaB], 0, 'flins.burst.symphony');
+    const gleamChoices = calculatorBuffChoices(gleamProj.project, gleamProj.ownerId, gleamProj.damage, 0, gleamProj.recordId);
+    const gleamCards = buildCalculatorBuffCards({
+      choices: gleamChoices,
+      current: gleamProj.damage,
+      changes: new Map(),
+      fields: testFactFields(gleamProj.project, gleamProj.ownerId, gleamProj.damage, gleamChoices),
+      hitOwnerId: gleamProj.ownerId,
+      actorNames: makeActorNames(gleamProj.project),
+    }).flatMap(g => g.cards);
+    const gleamCard = gleamCards.find(c => c.primary.effect.id === 'public.gleam')!;
+    expect(gleamCard).toBeDefined();
+    expect(gleamCard.primary.note).toBe('施放元素战技或元素爆发后持续20秒');
+    expect(gleamCard.note).toBe(
+      '每 100 点攻击力提升全队<b>0.9%月曜反应伤害</b>，上限36%；非月兆队友施放<b>战技</b>或<b>元素爆发</b>后触发，按实时面板结算，持续20秒，不可叠加，后触发覆盖前者',
+    );
+    expect(gleamCard.note).not.toContain('霜袭');
+
+    const soloHexProj = makeProjectWithHit([kaeyaB, fischlB], 0);
+    const soloHexChoices = calculatorBuffChoices(soloHexProj.project, soloHexProj.ownerId, soloHexProj.damage, 0, soloHexProj.recordId);
+    const soloOverload = soloHexChoices.find(c => c.effect.id === 'fischl.hexerei.overload-attack')!;
+    const soloCards = buildCalculatorBuffCards({
+      choices: soloHexChoices,
+      current: soloHexProj.damage,
+      changes: new Map(),
+      fields: testFactFields(soloHexProj.project, soloHexProj.ownerId, soloHexProj.damage, soloHexChoices),
+      hitOwnerId: soloHexProj.ownerId,
+      actorNames: makeActorNames(soloHexProj.project),
+    }).flatMap(g => g.cards);
+    const soloOverloadCard = soloCards.find(c => c.primary.effect.id === 'fischl.hexerei.overload-attack')!;
+    expect(soloOverloadCard.fields.some(f => f.key === 'hexereiSecretRite')).toBe(false);
+    setCalculatorFact(soloHexProj.damage, {
+      key: 'onField',
+      subject: { kind: 'actor', id: soloHexProj.ownerId },
+      value: { kind: 'boolean', value: true },
+    }, soloHexProj.ownerId);
+    setCalculatorFact(soloHexProj.damage, {
+      key: 'fischl.hexereiOverloadActive',
+      subject: { kind: 'actor', id: soloOverload.ownerId },
+      value: { kind: 'boolean', value: true },
+    }, soloOverload.ownerId);
+    expect(buffConditionsMet(soloOverload, soloHexProj.damage)).toBe(false);
+
+    const dualHexProj = makeProjectWithHit([kaeyaB, fischlB, albedoB], 0);
+    const dualHexChoices = calculatorBuffChoices(dualHexProj.project, dualHexProj.ownerId, dualHexProj.damage, 0, dualHexProj.recordId);
+    const dualOverload = dualHexChoices.find(c => c.effect.id === 'fischl.hexerei.overload-attack')!;
+    const dualCards = buildCalculatorBuffCards({
+      choices: dualHexChoices,
+      current: dualHexProj.damage,
+      changes: new Map(),
+      fields: testFactFields(dualHexProj.project, dualHexProj.ownerId, dualHexProj.damage, dualHexChoices),
+      hitOwnerId: dualHexProj.ownerId,
+      actorNames: makeActorNames(dualHexProj.project),
+    }).flatMap(g => g.cards);
+    const dualOverloadCard = dualCards.find(c => c.primary.effect.id === 'fischl.hexerei.overload-attack')!;
+    expect(dualOverloadCard.fields.some(f => f.key === 'hexereiSecretRite')).toBe(false);
+    setCalculatorFact(dualHexProj.damage, {
+      key: 'onField',
+      subject: { kind: 'actor', id: dualHexProj.ownerId },
+      value: { kind: 'boolean', value: true },
+    }, dualHexProj.ownerId);
+    setCalculatorFact(dualHexProj.damage, {
+      key: 'fischl.hexereiOverloadActive',
+      subject: { kind: 'actor', id: dualOverload.ownerId },
+      value: { kind: 'boolean', value: true },
+    }, dualOverload.ownerId);
+    expect(buffConditionsMet(dualOverload, dualHexProj.damage)).toBe(true);
+
+    const hexSupports = [albedoB, monaB, sucroseB, nicoleB];
+    for (const [dealer, expectedHexerei] of [[kaeyaB, false], [kleeB, true]] as const) {
+      const proj = makeProjectWithHit([dealer, ...hexSupports], 0);
+      const choices = calculatorBuffChoices(proj.project, proj.ownerId, proj.damage, 0, proj.recordId);
+      for (const id of [
+        'albedo.hexerei.fumo-damage',
+        'mona.c4.hexerei-omen-crit-damage',
+        'sucrose.hexerei.large-spirit-damage',
+        'angelosheptades.leading-light-backstage',
+      ]) {
+        const match = choices.find(c => c.effect.id === id);
+        expect(Boolean(match), `${dealer.character.id}:${id}`).toBe(expectedHexerei);
+        if (expectedHexerei) expect(match?.recipientScope).toBe('specific');
+      }
+    }
+
+    const soloVenti = makeProjectWithHit([ventiB], 0, 'venti.normal.param1.windsunder');
+    const soloSelected = findBuildHit(ventiB, soloVenti.damage.hit);
+    expect(hitUnmetTeamPremise(soloSelected, soloVenti.project.candidate.actors, soloVenti.ownerId)).toBe('需要魔导·秘仪（队内至少2名魔导角色）');
+    const dualVenti = makeProjectWithHit([ventiB, albedoB], 0, 'venti.normal.param1.windsunder');
+    expect(hitUnmetTeamPremise(soloSelected, dualVenti.project.candidate.actors, dualVenti.ownerId)).toBeUndefined();
+  }, 20000);
 });

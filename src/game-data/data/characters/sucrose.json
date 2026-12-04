@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_CATALYST",
     "rarity": 4,
     "gameId": 10000043,
-    "region": "蒙德"
+    "region": "蒙德",
+    "hexerei": true
   },
   "attributes": {
     "base": {
@@ -913,7 +914,7 @@
           },
           "windowFact": "sucrose.hexereiSkillWindow",
           "condition": {
-            "fact": "sucrose.hexereiSecretRite"
+            "fact": "hexereiSecretRite"
           },
           "appliesTo": {
             "categories": [
@@ -957,17 +958,7 @@
           },
           "windowFact": "sucrose.hexereiBurstWindow",
           "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "sucrose.hexereiSecretRite"
-              },
-              "term1": {
-                "fact": "sucrose.recipientHexerei",
-                "of": "recipient"
-              }
-            },
-            "output": "active"
+            "fact": "hexereiSecretRite"
           },
           "appliesTo": {
             "categories": [
@@ -984,7 +975,8 @@
               "value": {
                 "amount": 0.0714285,
                 "unit": "scalar"
-              }
+              },
+              "recipientHexerei": true
             }
           ]
         }
@@ -1134,17 +1126,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "sucrose.hexereiSecretRite"
-                  },
-                  "term1": {
-                    "fact": "sucrose.recipientHexerei",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
+                "fact": "hexereiSecretRite"
               },
               "term1": {
                 "call": "sucrose.spirit-absorbed-pyro",
@@ -1164,7 +1146,8 @@
               "value": {
                 "amount": 0.0857142,
                 "unit": "scalar"
-              }
+              },
+              "recipientHexerei": true
             }
           ]
         },
@@ -1175,17 +1158,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "sucrose.hexereiSecretRite"
-                  },
-                  "term1": {
-                    "fact": "sucrose.recipientHexerei",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
+                "fact": "hexereiSecretRite"
               },
               "term1": {
                 "call": "sucrose.spirit-absorbed-hydro",
@@ -1205,7 +1178,8 @@
               "value": {
                 "amount": 0.0857142,
                 "unit": "scalar"
-              }
+              },
+              "recipientHexerei": true
             }
           ]
         },
@@ -1216,17 +1190,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "sucrose.hexereiSecretRite"
-                  },
-                  "term1": {
-                    "fact": "sucrose.recipientHexerei",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
+                "fact": "hexereiSecretRite"
               },
               "term1": {
                 "call": "sucrose.spirit-absorbed-cryo",
@@ -1246,7 +1210,8 @@
               "value": {
                 "amount": 0.0857142,
                 "unit": "scalar"
-              }
+              },
+              "recipientHexerei": true
             }
           ]
         },
@@ -1257,17 +1222,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "sucrose.hexereiSecretRite"
-                  },
-                  "term1": {
-                    "fact": "sucrose.recipientHexerei",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
+                "fact": "hexereiSecretRite"
               },
               "term1": {
                 "call": "sucrose.spirit-absorbed-electro",
@@ -1287,7 +1242,8 @@
               "value": {
                 "amount": 0.0857142,
                 "unit": "scalar"
-              }
+              },
+              "recipientHexerei": true
             }
           ]
         }
@@ -1309,13 +1265,6 @@
       },
       "label": "当前风灵产生的元素转化类型"
     },
-    "sucrose.hexereiSecretRite": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "砂糖的魔导·秘仪生效"
-    },
     "sucrose.hexereiSkillWindow": {
       "scope": "owner",
       "type": {
@@ -1329,13 +1278,6 @@
         "kind": "boolean"
       },
       "label": "召唤大型风灵后的20秒内"
-    },
-    "sucrose.recipientHexerei": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "受益者是魔导角色"
     }
   },
   "formulas": [

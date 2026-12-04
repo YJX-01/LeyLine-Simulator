@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_BOW",
     "rarity": 4,
     "gameId": 10000031,
-    "region": "蒙德"
+    "region": "蒙德",
+    "hexerei": true
   },
   "attributes": {
     "base": {
@@ -859,7 +860,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "fact": "fischl.hexereiSecretRite"
+                "fact": "hexereiSecretRite"
               },
               "term1": {
                 "fact": "fischl.hexereiOverloadActive"
@@ -928,7 +929,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "fact": "fischl.hexereiSecretRite"
+                "fact": "hexereiSecretRite"
               },
               "term1": {
                 "fact": "fischl.hexereiElectroActive"
@@ -1216,13 +1217,6 @@
         "kind": "boolean"
       },
       "label": "奥兹不在场且菲谢尔普通攻击触发鸦眼协同"
-    },
-    "fischl.hexereiSecretRite": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "菲谢尔的魔导·秘仪生效"
     },
     "fischl.hexereiOverloadActive": {
       "scope": "owner",

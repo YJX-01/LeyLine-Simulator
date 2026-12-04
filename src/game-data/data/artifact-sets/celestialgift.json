@@ -24,13 +24,6 @@
       },
       "label": "天光之引或凡世颂歌有效（完成魔女课业并施放战技后20秒）"
     },
-    "celestialgift.hexerei": {
-      "scope": "team",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍已激活魔导·秘仪"
-    },
     "celestialgift.onFieldElement": {
       "scope": "team",
       "type": {
@@ -221,7 +214,7 @@
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -255,7 +248,7 @@
                 "fact": "celestialgift.songWindow"
               },
               "term1": {
-                "fact": "celestialgift.hexerei"
+                "fact": "hexereiSecretRite"
               }
             },
             "output": "active"
@@ -289,7 +282,7 @@
                     "fact": "celestialgift.songWindow"
                   },
                   "term1": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -332,7 +325,7 @@
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -366,7 +359,7 @@
                 "fact": "celestialgift.songWindow"
               },
               "term1": {
-                "fact": "celestialgift.hexerei"
+                "fact": "hexereiSecretRite"
               }
             },
             "output": "active"
@@ -400,7 +393,7 @@
                     "fact": "celestialgift.songWindow"
                   },
                   "term1": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -443,7 +436,7 @@
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -477,7 +470,7 @@
                 "fact": "celestialgift.songWindow"
               },
               "term1": {
-                "fact": "celestialgift.hexerei"
+                "fact": "hexereiSecretRite"
               }
             },
             "output": "active"
@@ -511,7 +504,7 @@
                     "fact": "celestialgift.songWindow"
                   },
                   "term1": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -554,7 +547,7 @@
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -588,7 +581,7 @@
                 "fact": "celestialgift.songWindow"
               },
               "term1": {
-                "fact": "celestialgift.hexerei"
+                "fact": "hexereiSecretRite"
               }
             },
             "output": "active"
@@ -622,7 +615,7 @@
                     "fact": "celestialgift.songWindow"
                   },
                   "term1": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -665,7 +658,7 @@
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -699,7 +692,7 @@
                 "fact": "celestialgift.songWindow"
               },
               "term1": {
-                "fact": "celestialgift.hexerei"
+                "fact": "hexereiSecretRite"
               }
             },
             "output": "active"
@@ -733,7 +726,7 @@
                     "fact": "celestialgift.songWindow"
                   },
                   "term1": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -776,7 +769,7 @@
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -810,7 +803,7 @@
                 "fact": "celestialgift.songWindow"
               },
               "term1": {
-                "fact": "celestialgift.hexerei"
+                "fact": "hexereiSecretRite"
               }
             },
             "output": "active"
@@ -844,7 +837,7 @@
                     "fact": "celestialgift.songWindow"
                   },
                   "term1": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -887,7 +880,7 @@
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"
@@ -921,7 +914,7 @@
                 "fact": "celestialgift.songWindow"
               },
               "term1": {
-                "fact": "celestialgift.hexerei"
+                "fact": "hexereiSecretRite"
               }
             },
             "output": "active"
@@ -955,7 +948,7 @@
                     "fact": "celestialgift.songWindow"
                   },
                   "term1": {
-                    "fact": "celestialgift.hexerei"
+                    "fact": "hexereiSecretRite"
                   }
                 },
                 "output": "active"

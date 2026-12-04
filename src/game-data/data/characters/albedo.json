@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_SWORD_ONE_HAND",
     "rarity": 5,
     "gameId": 10000038,
-    "region": "蒙德"
+    "region": "蒙德",
+    "hexerei": true
   },
   "attributes": {
     "base": {
@@ -846,7 +847,7 @@
           },
           "windowFact": "albedo.hexereiIsotomaWindow",
           "condition": {
-            "fact": "albedo.hexereiSecretRite"
+            "fact": "hexereiSecretRite"
           },
           "appliesTo": {
             "categories": [
@@ -878,20 +879,10 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "albedo.hexereiSecretRite"
-                  },
-                  "term1": {
-                    "fact": "albedo.hexereiFumoWindow"
-                  }
-                },
-                "output": "active"
+                "fact": "hexereiSecretRite"
               },
               "term1": {
-                "fact": "albedo.recipientHexerei",
-                "of": "recipient"
+                "fact": "albedo.hexereiFumoWindow"
               }
             },
             "output": "active"
@@ -915,7 +906,8 @@
                     "stat": "defense"
                   }
                 }
-              }
+              },
+              "recipientHexerei": true
             }
           ]
         }
@@ -1047,7 +1039,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "fact": "albedo.hexereiSecretRite"
+                    "fact": "hexereiSecretRite"
                   },
                   "term1": {
                     "fact": "onField",
@@ -1181,13 +1173,6 @@
       },
       "label": "阿贝多的拟造阳华生成的刹那之花本次绽放"
     },
-    "albedo.hexereiSecretRite": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "阿贝多的魔导·秘仪生效"
-    },
     "albedo.hexereiIsotomaWindow": {
       "scope": "owner",
       "type": {
@@ -1201,13 +1186,6 @@
         "kind": "boolean"
       },
       "label": "炼成瑰银后的20秒内"
-    },
-    "albedo.recipientHexerei": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "受益者是魔导角色"
     },
     "albedo.fumoPlungeImpactWindow": {
       "scope": "recipient",

@@ -1,5 +1,5 @@
 import type { AttributePanel, DamageRequest, DamageResult, FactSubject } from '@leyline/schema';
-import { calculatorFactValue, type CalculatorFactField, type CalculatorFactSetting } from '../conditions';
+import { calculatorFactValue, derivedTeamFactKeys, type CalculatorFactField, type CalculatorFactSetting } from '../conditions';
 import { stripRichText } from '../../shared/rich-text';
 import { buffFactValue, calculatorBuffChecked, nullSourceInstanceId } from './controls';
 import { formatBuffTargetAmount, formatMergedEffectParts } from './describe';
@@ -606,7 +606,7 @@ export function buildCalculatorBuffCards(options: {
     const excludedFieldId = JSON.stringify([reqSubject ?? { kind: 'actor', id: primary.ownerId }, reqKey]);
     const cardFields = checked
       ? [...new Map(entries.flatMap(e => e.item.fields).map(f => [fieldId(f), f])).values()]
-        .filter(f => !f.fromTrigger && fieldId(f) !== excludedFieldId)
+        .filter(f => !f.fromTrigger && fieldId(f) !== excludedFieldId && !(f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key)))
         .filter(f => entries.every(e => !isFieldControlledByToggle(e.item, f)))
         .map(f => fieldLookup.get(fieldId(f)))
         .filter((f): f is BuffFieldWithLabel => Boolean(f))
@@ -669,7 +669,7 @@ export function buildCalculatorBuffCards(options: {
     const singleTiers = buildAdditiveCountTiers(item, current, checked) ?? buildExclusiveCountTiers(item, current, checked);
     const cardFields = checked
       ? [...new Map(item.fields.map(f => [fieldId(f), f])).values()]
-        .filter(f => !f.fromTrigger && !isFieldControlledByToggle(item, f) && fieldId(f) !== singleTiers?.excludedFieldId)
+        .filter(f => !f.fromTrigger && !isFieldControlledByToggle(item, f) && fieldId(f) !== singleTiers?.excludedFieldId && !(f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key)))
         .map(f => fieldLookup.get(fieldId(f)))
         .filter((f): f is BuffFieldWithLabel => Boolean(f))
         .map(f => ({ ...f, displayLabel: cleanCardFieldLabel(f, item.ownerId, ownerName) }))

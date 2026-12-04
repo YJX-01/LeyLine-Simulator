@@ -598,21 +598,24 @@ export function calculatorBuffChoices(
     const castSelectors = trigger.kind === 'event' ? buffEventSelectors(trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation) : [];
     const matchesCast = (candidateTalent: NonNullable<typeof skill>) => castSelectors.some(branch => (!branch.skillIds || branch.skillIds.includes(candidateTalent.id))
       && (!branch.categories || branch.categories.includes(candidateTalent.category)));
+    const matchedCastSkills = castSelectors.length ? character.talents.filter(matchesCast) : [];
     const matchedCastSkill = castSelectors.length
-      ? (!teammate && skill && matchesCast(skill) ? skill : character.talents.find(matchesCast))
+      ? (!teammate && skill && matchesCast(skill) ? skill : matchedCastSkills[0])
       : undefined;
+    const castCategoryLabels = [...new Set(matchedCastSkills.map(t => ({ normal: '普通攻击', skill: '元素战技', burst: '元素爆发' }[t.category])))];
 
     const autoNoteBase = describeBuffAutoNote(effect, entity, {
-      castSkillName: matchedCastSkill?.name,
+      castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
+      castCategories: matchedCastSkills.length > 1 ? castCategoryLabels : undefined,
       hp: controls.hp,
       resonance,
       gleam,
       scene: scene?.name,
       hasStacks: Boolean(controls.stacks),
     });
-    const formulaHint = effectPart.autoScale?.formulaHint;
+    const formulaHint = gleam ? undefined : effectPart.autoScale?.formulaHint;
     const autoNote = formulaHint && !autoNoteBase.includes(formulaHint)
-      ? (autoNoteBase ? `${autoNoteBase}，${formulaHint}` : formulaHint)
+      ? (autoNoteBase ? `${formulaHint}；${autoNoteBase}` : formulaHint)
       : autoNoteBase;
 
     const common = {
@@ -657,6 +660,7 @@ export function calculatorBuffChoices(
           && !controls.toggleFact && !controls.requirements.length && !controls.anyRequirements.length && !controls.hp && !controls.stacks
           && !hasPredicateFact && !hasValueFact && !effect.windowFact,
         );
+        const triggerLabel = matchedCastSkills.length === 1 ? matchedCastSkill.name : castCategoryLabels.join('或');
         choices.push({
           ...choiceCommon,
           id,
@@ -666,7 +670,7 @@ export function calculatorBuffChoices(
           guaranteedTrigger,
           inherent: false,
           timing: nextLayer,
-          note: '施放' + matchedCastSkill.name + '后' + (effect.lifetime.kind === 'interval' ? '持续' + effect.lifetime.durationMs / 1000 + '秒' : '生效'),
+          note: '施放' + triggerLabel + '后' + (effect.lifetime.kind === 'interval' ? '持续' + effect.lifetime.durationMs / 1000 + '秒' : '生效'),
         });
       }
     } else if (nextLayer && trigger.kind === 'event' && effect.lifetime.kind === 'interval') {

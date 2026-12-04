@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_CATALYST",
     "rarity": 5,
     "gameId": 10000029,
-    "region": "蒙德"
+    "region": "蒙德",
+    "hexerei": true
   },
   "attributes": {
     "base": {

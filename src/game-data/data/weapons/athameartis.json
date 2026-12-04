@@ -232,13 +232,6 @@
         "kind": "boolean"
       },
       "label": "白昼之刃已生效（装备者爆发命中后3秒内）"
-    },
-    "athameartis.hexerei": {
-      "scope": "team",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍已激活魔导·秘仪"
     }
   },
   "buffs": [
@@ -367,7 +360,7 @@
         "phase": "after"
       },
       "condition": {
-        "fact": "athameartis.hexerei"
+        "fact": "hexereiSecretRite"
       },
       "modifiers": [
         {
@@ -407,7 +400,7 @@
         "phase": "after"
       },
       "condition": {
-        "fact": "athameartis.hexerei"
+        "fact": "hexereiSecretRite"
       },
       "recipient": "team",
       "excludeOwner": true,

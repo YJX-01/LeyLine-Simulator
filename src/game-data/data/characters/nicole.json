@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_CATALYST",
     "rarity": 5,
     "gameId": 10000131,
-    "region": ""
+    "region": "",
+    "hexerei": true
   },
   "attributes": {
     "base": {

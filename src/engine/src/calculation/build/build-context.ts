@@ -2,7 +2,7 @@ import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings
 import { combatFactDeclaration, grantBuffs } from '@leyline/schema/buffs';
 import { buildSetCounts, findBuildHit, hitEventFactIssues, sceneSelectionsSchema, weaponRefinementLimit, type CombatFrame, type SceneSelection } from '@leyline/schema';
 import { evaluateCombatBindings } from '../runtime/context';
-import { grantedBuildEffects, grantedGleamEffects, grantedResonances, suppliesMoonsign, type Grant } from '../runtime/grants';
+import { grantedBuildEffects, grantedGleamEffects, grantedResonances, isHexerei, suppliesMoonsign, type Grant } from '../runtime/grants';
 import { APP_VERSION } from '@leyline/schema/version';
 import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
   talentInputIssues, createTalentRankReader, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
@@ -215,7 +215,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
       }) };
     });
     data.actors.push({ id, identity: { element: character.identity.element, region:character.identity.region, weaponType: character.identity.weaponType,
-      gameId: character.identity.gameId, suppliesMoonsign: suppliesMoonsign(build), sourceRefs: character.sources }, inputs, facts: {}, actorFacts: {}, ascension: build.ascension, constellation: build.constellation, refinement: build.refinement, setCounts, effects, talents }); data.inventory.push(allocation);
+      gameId: character.identity.gameId, suppliesMoonsign: suppliesMoonsign(build), hexerei: isHexerei(build), sourceRefs: character.sources }, inputs, facts: {}, actorFacts: {}, ascension: build.ascension, constellation: build.constellation, refinement: build.refinement, setCounts, effects, talents }); data.inventory.push(allocation);
   }
   if (diagnostics.length) return { ok: false, diagnostics };
   const resonance = grantedResonances(parsed.data);
@@ -301,6 +301,10 @@ export function createStructuredCombatContext(team: PreparedStructuredTeam, setu
   for (const [key,required] of [['fullMoonsign',2],['firstMoonsign',1]] as const) {
     if (world.team.facts[key] || bearers.length < required && bearers.length + unknown >= required) continue;
     world.team.facts[key] = derived({kind:'boolean',value:bearers.length >= required},bearers.flatMap(build => build.character.sources));
+  }
+  const hexereiBearers = [...data.builds.values()].filter(isHexerei);
+  if (!world.team.facts.hexereiSecretRite && !(hexereiBearers.length < 2 && hexereiBearers.length + unknown >= 2)) {
+    world.team.facts.hexereiSecretRite = derived({ kind: 'boolean', value: hexereiBearers.length >= 2 }, hexereiBearers.flatMap(build => build.character.sources));
   }
   for (const [i, { definition, startMs, endMs }] of data.scenes.entries()) {
     const state = (value: boolean) => derived({ kind: 'boolean', value }, [definition.id]);

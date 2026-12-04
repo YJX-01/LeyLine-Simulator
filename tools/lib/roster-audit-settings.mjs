@@ -33,7 +33,7 @@ export function auditHit(character, talent, hit, level = 1) {
     if (character.id === 'hutao') capture.subjectFacts = [{ subject, values: { onField: bool(true), 'hutao.paramitaPapilio': bool(false) } }];
     if (character.id === 'yaoyao') capture.subjectFacts = [{ subject, values: { onField: bool(true), 'yaoyao.radishBurstArea': bool(false) } }];
     if (character.id === 'fischl') capture.subjectFacts = [{ subject, values: {
-      onField: bool(true), 'fischl.hexereiSecretRite': bool(false),
+      onField: bool(true),
       'fischl.hexereiOverloadActive': bool(false), 'fischl.hexereiCoordinationActive': bool(false),
     } }];
     if (character.id === 'kujousara') capture.subjectFacts = [{ subject, values: {

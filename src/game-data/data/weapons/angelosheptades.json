@@ -233,13 +233,6 @@
       },
       "label": "先导之光已生效（装备者创造护盾后20秒内）"
     },
-    "angelosheptades.hexereiRecipient": {
-      "scope": "recipient",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍的魔导·秘仪已激活，且此受益者为自己的魔导角色"
-    },
     "angelosheptades.directEnergyTriggered": {
       "scope": "owner",
       "type": {
@@ -344,7 +337,7 @@
     {
       "id": "angelosheptades.leading-light-backstage",
       "condition": {
-        "fact": "angelosheptades.hexereiRecipient"
+        "fact": "hexereiSecretRite"
       },
       "recipient": "team",
       "modifiers": [
@@ -388,7 +381,8 @@
               }
             },
             "output": "active"
-          }
+          },
+          "recipientHexerei": true
         }
       ],
       "windowFact": "angelosheptades.leading-lightActive",

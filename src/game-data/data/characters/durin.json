@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_SWORD_ONE_HAND",
     "rarity": 5,
     "gameId": 10000123,
-    "region": "蒙德"
+    "region": "蒙德",
+    "hexerei": true
   },
   "attributes": {
     "base": {
@@ -1065,7 +1066,7 @@
                 "unit": "scalar"
               },
               "condition": {
-                "fact": "durin.hexereiSecretRite"
+                "fact": "hexereiSecretRite"
               }
             }
           ]
@@ -1100,7 +1101,7 @@
                 "unit": "scalar"
               },
               "condition": {
-                "fact": "durin.hexereiSecretRite"
+                "fact": "hexereiSecretRite"
               }
             }
           ]
@@ -1135,7 +1136,7 @@
                 "unit": "scalar"
               },
               "condition": {
-                "fact": "durin.hexereiSecretRite"
+                "fact": "hexereiSecretRite"
               }
             }
           ]
@@ -1170,7 +1171,7 @@
                 "unit": "scalar"
               },
               "condition": {
-                "fact": "durin.hexereiSecretRite"
+                "fact": "hexereiSecretRite"
               }
             }
           ]
@@ -1205,7 +1206,7 @@
                 "unit": "scalar"
               },
               "condition": {
-                "fact": "durin.hexereiSecretRite"
+                "fact": "hexereiSecretRite"
               }
             }
           ]
@@ -1236,7 +1237,7 @@
                 "unit": "scalar"
               },
               "condition": {
-                "fact": "durin.hexereiSecretRite"
+                "fact": "hexereiSecretRite"
               }
             }
           ]
@@ -1757,13 +1758,6 @@
         "kind": "boolean"
       },
       "label": "战斗中进入白化之是或黑度之否，本次可回复能量（间隔至少6秒）"
-    },
-    "durin.hexereiSecretRite": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "杜林的魔导·秘仪生效"
     }
   },
   "formulas": [

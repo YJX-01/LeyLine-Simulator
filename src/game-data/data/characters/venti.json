@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_BOW",
     "rarity": 5,
     "gameId": 10000022,
-    "region": "蒙德"
+    "region": "蒙德",
+    "hexerei": true
   },
   "attributes": {
     "base": {
@@ -409,7 +410,7 @@
                   "fact": "venti.stormeye"
                 },
                 "term1": {
-                  "fact": "venti.hexerei"
+                  "fact": "hexereiSecretRite"
                 }
               },
               "output": "active"
@@ -433,7 +434,7 @@
                   "fact": "venti.stormeye"
                 },
                 "term1": {
-                  "fact": "venti.hexerei"
+                  "fact": "hexereiSecretRite"
                 }
               },
               "output": "active"
@@ -457,7 +458,7 @@
                   "fact": "venti.stormeye"
                 },
                 "term1": {
-                  "fact": "venti.hexerei"
+                  "fact": "hexereiSecretRite"
                 }
               },
               "output": "active"
@@ -484,7 +485,7 @@
                   "fact": "venti.stormeye"
                 },
                 "term1": {
-                  "fact": "venti.hexerei"
+                  "fact": "hexereiSecretRite"
                 }
               },
               "output": "active"
@@ -508,7 +509,7 @@
                   "fact": "venti.stormeye"
                 },
                 "term1": {
-                  "fact": "venti.hexerei"
+                  "fact": "hexereiSecretRite"
                 }
               },
               "output": "active"
@@ -532,7 +533,7 @@
                   "fact": "venti.stormeye"
                 },
                 "term1": {
-                  "fact": "venti.hexerei"
+                  "fact": "hexereiSecretRite"
                 }
               },
               "output": "active"
@@ -623,7 +624,7 @@
           },
           "when": [
             "venti.stormeye",
-            "venti.hexerei"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -654,7 +655,7 @@
           },
           "when": [
             "venti.stormeye",
-            "venti.hexerei"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -685,7 +686,7 @@
           },
           "when": [
             "venti.stormeye",
-            "venti.hexerei"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -716,7 +717,7 @@
           },
           "when": [
             "venti.stormeye",
-            "venti.hexerei"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -747,7 +748,7 @@
           },
           "when": [
             "venti.stormeye",
-            "venti.hexerei"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -778,7 +779,7 @@
           },
           "when": [
             "venti.stormeye",
-            "venti.hexerei"
+            "hexereiSecretRite"
           ]
         }
       ]
@@ -1256,7 +1257,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "fact": "venti.hexerei"
+                    "fact": "hexereiSecretRite"
                   },
                   "term1": {
                     "fact": "venti.stormeye"
@@ -1633,12 +1634,6 @@
   ],
   "facts": {
     "venti.stormeye": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      }
-    },
-    "venti.hexerei": {
       "scope": "owner",
       "type": {
         "kind": "boolean"

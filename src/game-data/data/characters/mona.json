@@ -11,7 +11,8 @@
     "weaponType": "WEAPON_CATALYST",
     "rarity": 5,
     "gameId": 10000041,
-    "region": "蒙德"
+    "region": "蒙德",
+    "hexerei": true
   },
   "attributes": {
     "base": {
@@ -834,7 +835,7 @@
           "recipient": "team",
           "excludeOwner": true,
           "condition": {
-            "fact": "mona.hexereiSecretRite"
+            "fact": "hexereiSecretRite"
           },
           "modifiers": [
             {
@@ -1090,17 +1091,7 @@
                 "fact": "mona.hexereiAwakened"
               },
               "term1": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "mona.omen"
-                  },
-                  "term1": {
-                    "fact": "mona.recipientHexerei",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
+                "fact": "mona.omen"
               }
             },
             "output": "active"
@@ -1111,7 +1102,8 @@
               "value": {
                 "amount": 0.15,
                 "unit": "scalar"
-              }
+              },
+              "recipientHexerei": true
             }
           ]
         }
@@ -1201,20 +1193,6 @@
         "kind": "boolean"
       },
       "label": "莫娜已完成魔女的课业"
-    },
-    "mona.recipientHexerei": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "受益者是魔导角色"
-    },
-    "mona.hexereiSecretRite": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "魔导·秘仪生效"
     },
     "mona.magusGlowStacks": {
       "scope": "owner",

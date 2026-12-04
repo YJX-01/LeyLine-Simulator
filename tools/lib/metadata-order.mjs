@@ -14,7 +14,7 @@ const characterRootKeys = [
   'schemaVersion', 'kind', 'namespace', 'id', 'derivedFrom', 'identity', 'attributes', 'progression',
   'talents', 'passives', 'constellations', 'curves', 'facts', 'formulas', 'buffs', 'calculator',
 ];
-const identityKeys = ['name', 'title', 'description', 'element', 'weaponType', 'rarity', 'gameId', 'region', 'notes'];
+const identityKeys = ['name', 'title', 'description', 'element', 'weaponType', 'rarity', 'gameId', 'region', 'hexerei', 'notes'];
 const talentKeys = [
   'id', 'name', 'description', 'flavorText', 'category', 'element', 'energyCapacity', 'cooldownParameter',
   'skillCharges', 'castWindow', 'summon', 'noIndependentDamage', 'partyInfusion', 'details', 'parameters',
