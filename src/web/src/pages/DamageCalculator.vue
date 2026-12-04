@@ -23,7 +23,7 @@ import {
 import { APP_VERSION } from '@leyline/schema/version';
 import { getArtifactSet, getCharacter, getReactionCalculationBundle, getWeapon, stellarSwirlCoefficients } from '@leyline/game-data';
 import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef, toRaw, watch } from 'vue';
-import type { AccountArtifact, AccountCharacter, LocalAccount } from '../domain/account/account';
+import { cloneAccount, type AccountArtifact, type AccountCharacter, type LocalAccount } from '../domain/account/account';
 import { physicalArtifact } from '../domain/account/build-snapshot';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../domain/account/character-loadout-name';
 import { buildRollBasis } from '../domain/account/effective-roll-basis';
@@ -83,7 +83,6 @@ const TeamLibrary = defineAsyncComponent(() => import('./TeamLibrary.vue'));
 const CharacterSelectionDialog = defineAsyncComponent(() => import('../components/CharacterSelectionDialog.vue'));
 const ArtifactDetail = defineAsyncComponent(() => import('./ArtifactDetail.vue'));
 const CharacterDetailDialog = defineAsyncComponent(() => import('./CharacterDetailDialog.vue'));
-const ManualCharacterImport = defineAsyncComponent(() => import('./ManualCharacterImport.vue'));
 
 const account = useAccountStore();
 const loadouts = useCharacterLoadoutsStore();
@@ -123,8 +122,13 @@ const teamProject = computed(() => document.value?.team ? document.value.project
 const linkedConfiguration = shallowRef<TeamConfigurationRef>();
 const editor = shallowRef<{ characterId: string; presetId?: string; complete?: boolean; snapshot?: LocalAccount; linked?: boolean }>();
 const editorDialog = ref<InstanceType<typeof CharacterDetailDialog>>();
-const catalogCharacter = shallowRef<{ id: string; name: string }>();
-const catalogEditor = ref<InstanceType<typeof ManualCharacterImport>>();
+const catalogSession = shallowRef<{
+  character: { id: string; name: string };
+  characterId: string;
+  snapshot: LocalAccount;
+  linked: boolean;
+}>();
+const catalogEditor = ref<InstanceType<typeof CharacterDetailDialog>>();
 
 const damage = ref<DamageRequest>(emptyDamageRequest());
 const enemy = ref(defaultEnemy(100));
@@ -598,11 +602,19 @@ function chooseCharacter(id: string) {
 }
 
 function chooseCatalogCharacter(entry: { id: string; name: string }) {
-  requestLeave(() => { catalogCharacter.value = entry; });
-}
-function useSavedCharacter(id: string) {
-  picker.value = undefined;
-  void loadSource('local', id);
+  requestLeave(() => {
+    const owner = account.account;
+    const existing = owner.characters.find(member => {
+      const identity = member.build?.character.id ?? member.showcase?.build.character.id;
+      return identity ? identity === entry.id : member.name === entry.name;
+    });
+    const characterId = existing?.id ?? crypto.randomUUID();
+    const snapshot = cloneAccount(owner);
+    if (!existing) {
+      snapshot.characters.push({ id: characterId, name: entry.name, attack: 0, weapon: '', equipment: {} });
+    }
+    catalogSession.value = { character: entry, characterId, snapshot, linked: Boolean(existing?.build) };
+  });
 }
 
 function selectDamage(choice: CalculatorHitChoice) {
@@ -722,13 +734,11 @@ async function useSavedConfiguration(characterId: string, presetId: string) {
   } catch (cause) { showError(cause); }
 }
 
-async function saveSnapshotDraft(draft: LocalAccount, stats: readonly StatKey[]) {
-  const session = editor.value, snapshot = session?.snapshot, owner = account.account;
-  if (!snapshot) throw new Error('请重新打开角色详情。');
-  const { character: resolved } = await readCalculatorSource(draft, session.characterId, 'local');
-  if (session !== editor.value || owner !== account.account) throw new Error('编辑对象已变化，未保存。');
+async function resolveSnapshotDraftBuild(draft: LocalAccount, snapshot: LocalAccount, characterId: string, owner: LocalAccount) {
+  const { character: resolved } = await readCalculatorSource(draft, characterId, 'local');
+  if (owner !== account.account) throw new Error('编辑对象已变化，未保存。');
   const build = resolved.build!;
-  const before = snapshot.characters.find(entry => entry.id === session.characterId);
+  const before = snapshot.characters.find(entry => entry.id === characterId);
   build.artifacts = build.artifacts.map(piece => {
     const previous = before?.build?.artifacts.find(artifact => artifact.slot === piece.slot);
     const initialItem = snapshot.artifacts.find(item => item.id === before?.equipment[piece.slot]);
@@ -736,9 +746,47 @@ async function saveSnapshotDraft(draft: LocalAccount, stats: readonly StatKey[])
     if (piece.id === initialItem?.id && previous && fileSignature(initialItem.real) === fileSignature(physicalArtifact(piece))) return previous;
     return fileSignature(currentItem?.real) === fileSignature(physicalArtifact(piece)) ? piece : { ...piece, inventory: null };
   });
+  return build;
+}
+
+async function saveSnapshotDraft(draft: LocalAccount, stats: readonly StatKey[]) {
+  const session = editor.value, snapshot = session?.snapshot, owner = account.account;
+  if (!snapshot) throw new Error('请重新打开角色详情。');
+  const build = await resolveSnapshotDraftBuild(draft, snapshot, session.characterId, owner);
+  if (session !== editor.value || owner !== account.account) throw new Error('编辑对象已变化，未保存。');
   applyBuild(build);
   calculationStats.value[definitionKey(build.character)] = [...stats];
   editor.value = undefined;
+}
+
+async function saveCatalogSnapshotDraft(draft: LocalAccount, stats: readonly StatKey[]) {
+  const session = catalogSession.value, owner = account.account;
+  if (!session) throw new Error('请重新选择游戏角色。');
+  const build = await resolveSnapshotDraftBuild(draft, session.snapshot, session.characterId, owner);
+  if (session !== catalogSession.value || owner !== account.account) throw new Error('编辑对象已变化，未保存。');
+  startWithBuild(build);
+  calculationStats.value[definitionKey(build.character)] = [...stats];
+  linkedConfiguration.value = undefined;
+  source.value = '';
+  catalogSession.value = undefined;
+  picker.value = undefined;
+}
+
+async function useSavedCatalogConfiguration(characterId: string, presetId: string) {
+  const current = document.value;
+  const owner = account.account;
+  const link = { accountId: owner.id, characterId, presetId };
+  const saved = configurationAccount(link);
+  if (!saved) return;
+  try {
+    const { character: resolved } = await readCalculatorSource(saved, characterId, 'local');
+    if (document.value !== current || owner !== account.account || configurationAccount(link) !== saved || !resolved.build) return;
+    startWithBuild(resolved.build);
+    linkedConfiguration.value = link;
+    source.value = 'local:' + characterId;
+    catalogSession.value = undefined;
+    picker.value = undefined;
+  } catch (cause) { showError(cause); }
 }
 
 function startWithBuild(build: Build) {
@@ -811,7 +859,7 @@ function closeTransientDialogs() {
 }
 function leaveCalculator(action: () => void) {
   const proceed = () => { closeTransientDialogs(); action(); };
-  if (catalogEditor.value) catalogEditor.value.requestLeave(() => { catalogCharacter.value = undefined; proceed(); });
+  if (catalogEditor.value) catalogEditor.value.requestLeave(() => { catalogSession.value = undefined; proceed(); });
   else if (editorDialog.value) editorDialog.value.requestLeave(() => { editor.value = undefined; proceed(); });
   else proceed();
 }
@@ -965,8 +1013,10 @@ defineExpose({ requestLeave: leaveCalculator });
       </template>
       <template v-if="!teamProject && characterSource === 'catalog'" #browser>
         <CharacterCatalogBrowser :selected-id="queryCharacter?.id" @select="chooseCatalogCharacter" />
-        <ManualCharacterImport v-if="catalogCharacter" ref="catalogEditor" :initial-character="catalogCharacter"
-          @saved="useSavedCharacter" @close="catalogCharacter = undefined" />
+        <CharacterDetailDialog v-if="catalogSession" ref="catalogEditor" :key="catalogSession.characterId"
+          :character-id="catalogSession.characterId" :catalog-character="catalogSession.character"
+          :detached="{ account: catalogSession.snapshot, effectiveStats: effectiveStats(catalogSession.character.name), linked: catalogSession.linked, apply: saveCatalogSnapshotDraft }"
+          @back="catalogSession = undefined" @configuration-saved="useSavedCatalogConfiguration" @close="catalogSession = undefined" />
       </template>
     </CharacterSelectionDialog>
     <CalculatorDamagePicker v-if="picker === 'damage'" :choices="hitChoices" :group-settings="activeCalculatorDisplay?.groups" :selected="selectedChoice"

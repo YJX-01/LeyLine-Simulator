@@ -138,7 +138,7 @@ function resetDraft() {
   equipmentPickerOpen.value=false;
   baseSnapshot = JSON.stringify(toRaw(account.value));
   const next: LocalAccount = props.detached ? cloneAccount(props.detached.account) : JSON.parse(baseSnapshot);
-  if (props.catalogCharacter && !savedCharacter.value) {
+  if (props.catalogCharacter && !next.characters.some(entry => entry.id === characterId.value)) {
     next.characters.push({ id: characterId.value, name: props.catalogCharacter.name, attack: 0, weapon: '', equipment: {} });
   }
   draftStats.value = undefined;
@@ -154,7 +154,7 @@ async function saveDetail(mode: 'local' | 'save-as' | 'stage' = 'local') {
   detailBusy.value = true; detailError.value = '';
   try {
     if (JSON.stringify(toRaw(account.value)) !== baseSnapshot) throw new Error('账号资料已在其他操作中变化，请先核对并还原草稿后重试。');
-    if (props.catalogCharacter && useCurrent.value) return true;
+    if (props.catalogCharacter && !props.detached && useCurrent.value) return true;
     const next = cloneAccount(draft);
     let entry = next.characters.find(item => item.id === characterId.value)!;
     if (cultivationDirty.value || ((props.catalogCharacter || props.complete) && !entry.build)) {
@@ -438,12 +438,15 @@ defineExpose({ requestLeave });
       </div>
     </template>
     <template #header-leading>
-      <EditorActions v-if="detached" :dirty="detailDirty" :busy="detailBusy" allow-save-as allow-stage
-        save-label="保存到本地" save-as-label="另存到本地" stage-label="暂存"
-        :can-save="!!characterForm?.canSave && (!detached.linked || detailDirty || !character.build)"
-        :can-save-as="!!characterForm?.canSave"
-        :can-stage="!!characterForm?.canSave && (detailDirty || !character.build)"
-        @save="saveDetail('local')" @save-as="openSaveAs" @restore="restoreConfiguration" @stage="saveDetail('stage')" />
+      <div v-if="detached" class="character-header-tools">
+        <button v-if="catalogCharacter" type="button" class="ui-action soft" data-size="md" aria-label="返回角色列表" @click="requestLeave(() => emit('back'))">返回</button>
+        <EditorActions :dirty="detailDirty" :busy="detailBusy" allow-save-as allow-stage
+          save-label="保存到本地" save-as-label="另存到本地" stage-label="暂存"
+          :can-save="!!characterForm?.canSave && (!detached.linked || detailDirty || !character.build)"
+          :can-save-as="!!characterForm?.canSave"
+          :can-stage="!!characterForm?.canSave && (detailDirty || !character.build || !!catalogCharacter)"
+          @save="saveDetail('local')" @save-as="openSaveAs" @restore="restoreConfiguration" @stage="saveDetail('stage')" />
+      </div>
       <div v-else-if="catalogCharacter" class="character-header-tools">
         <button type="button" class="ui-action soft" data-size="md" aria-label="返回角色列表" @click="requestLeave(()=>emit('back'))">返回</button>
         <EditorActions :dirty="detailDirty" :busy="detailBusy" :can-save="!!characterForm?.canSave"

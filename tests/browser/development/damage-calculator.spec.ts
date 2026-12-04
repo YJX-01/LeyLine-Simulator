@@ -11,7 +11,7 @@ import { recordedVaresaPlunge, recordedVesnaDamage, vesnaRecording } from '../..
 const buildEditor = (calculator: Locator) => calculator.locator('dialog.character-detail-dialog');
 const editBuild = (calculator: Locator) => calculator.locator('.calculator-selections').getByRole('button', { name: /^查看.+详情$/ }).click();
 const saveBuild = (calculator: Locator) => buildEditor(calculator).getByRole('button', { name: '暂存', exact: true }).click();
-const saveCatalogCharacter = (calculator: Locator, name: string) => calculator.getByRole('dialog', { name, exact: true }).getByRole('button', { name: '保存', exact: true }).click();
+const saveCatalogCharacter = (calculator: Locator, name: string) => calculator.getByRole('dialog', { name, exact: true }).getByRole('button', { name: '保存到本地', exact: true }).click();
 
 async function openSingleBuild(page: Page, build: Build, castSkill?: string, observedRadiance = false) {
   await page.goto('/');
@@ -698,16 +698,29 @@ test.describe('calculator character card on a touch-capable device', () => {
     const creation = calculator.getByRole('dialog', { name: '凯亚', exact: true });
     await expect(creation.getByRole('button', { name: '展开面板' })).toBeVisible();
     await expect(creation.getByRole('button', { name: '应用组合' })).toBeVisible();
+    await expect(creation.getByRole('button', { name: '保存到本地', exact: true })).toBeVisible();
+    await expect(creation.getByRole('button', { name: '另存到本地', exact: true })).toBeVisible();
+    await expect(creation.getByRole('button', { name: '还原', exact: true })).toBeVisible();
+    await expect(creation.getByRole('button', { name: '暂存', exact: true })).toBeEnabled();
     await expect(creation.getByRole('button', { name: '保存到本地库' })).toHaveCount(0);
     expect(await stored()).toEqual({ preferred: [], alternates: [] });
     await creation.getByRole('button', { name: '返回角色列表' }).click();
     await expect(kaeya).toBeFocused();
     await expect(catalogSearch).toHaveValue('凯亚');
     await kaeya.click();
+    await creation.getByRole('button', { name: '暂存', exact: true }).click();
+    await expect(creation).toHaveCount(0);
+    await expect(calculator.getByRole('dialog', { name: '选择角色', exact: true })).toHaveCount(0);
+    await expect(button('查看凯亚详情')).toBeVisible();
+    expect(await stored()).toEqual({ preferred: [], alternates: [] });
+    await button('更换凯亚').click();
+    await calculator.getByLabel('搜索游戏角色', { exact: true }).pressSequentially('凯亚');
+    await button('选择凯亚').click();
+    await page.getByRole('dialog', { name: '有未保存的修改', exact: true }).getByRole('button', { name: '放弃修改', exact: true }).click();
     await saveCatalogCharacter(calculator, '凯亚');
     await expect(creation).toHaveCount(0);
     await expect(calculator.getByRole('dialog', { name: '选择角色', exact: true })).toHaveCount(0);
-    expect(await stored()).toEqual({ preferred: [0], alternates: [] });
+    await expect.poll(stored).toEqual({ preferred: [0], alternates: [] });
     const damage = button('选择伤害');
     const damagePicker = calculator.getByRole('dialog', { name: '选择伤害', exact: true });
     await damage.tap();
