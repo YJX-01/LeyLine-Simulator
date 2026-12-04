@@ -1522,25 +1522,9 @@
       "unlockAscension": 1,
       "buffs": [
         {
-          "id": "vesna.discipline.ordinary.effect",
-          "appliesTo": {
-            "hitIds": [
-              "vesna.skill.param4",
-              "vesna.skill.param5",
-              "vesna.skill.param6",
-              "vesna.skill.param7",
-              "vesna.skill.param8",
-              "vesna.skill.param9",
-              "vesna.burst.param1",
-              "vesna.burst.param2",
-              "vesna.skill.c6.spirit"
-            ],
-            "families": [
-              "ordinary"
-            ]
-          },
+          "id": "vesna.discipline.effect",
           "stacking": {
-            "group": "vesna.discipline.ordinary",
+            "group": "vesna.discipline",
             "retain": "highest-priority"
           },
           "modifiers": [
@@ -1553,33 +1537,20 @@
                     "fact": "vesna.disciplineStacks"
                   }
                 }
+              },
+              "appliesTo": {
+                "hitIds": [
+                  "vesna.skill.param4",
+                  "vesna.skill.param6",
+                  "vesna.skill.param8",
+                  "vesna.burst.param1",
+                  "vesna.skill.c6.spirit"
+                ],
+                "families": [
+                  "ordinary"
+                ]
               }
-            }
-          ]
-        },
-        {
-          "id": "vesna.discipline.stellar-swirl.effect",
-          "appliesTo": {
-            "hitIds": [
-              "vesna.skill.param4",
-              "vesna.skill.param5",
-              "vesna.skill.param6",
-              "vesna.skill.param7",
-              "vesna.skill.param8",
-              "vesna.skill.param9",
-              "vesna.burst.param1",
-              "vesna.burst.param2",
-              "vesna.skill.c6.spirit.stellar"
-            ],
-            "families": [
-              "stellar-swirl"
-            ]
-          },
-          "stacking": {
-            "group": "vesna.discipline.stellar-swirl",
-            "retain": "highest-priority"
-          },
-          "modifiers": [
+            },
             {
               "target": "attribute.reaction.stellar-swirl.baseMultiplier",
               "value": {
@@ -1589,6 +1560,18 @@
                     "fact": "vesna.disciplineStacks"
                   }
                 }
+              },
+              "appliesTo": {
+                "hitIds": [
+                  "vesna.skill.param5",
+                  "vesna.skill.param7",
+                  "vesna.skill.param9",
+                  "vesna.burst.param2",
+                  "vesna.skill.c6.spirit.stellar"
+                ],
+                "families": [
+                  "stellar-swirl"
+                ]
               }
             }
           ]
@@ -1602,7 +1585,7 @@
       "unlockAscension": 4,
       "buffs": [
         {
-          "id": "vesna.cryo-anemo-attack.effect",
+          "id": "vesna.party-composition.effect",
           "condition": {
             "call": "vesna.radiance",
             "inputs": {
@@ -1613,7 +1596,7 @@
             "output": "active"
           },
           "stacking": {
-            "group": "vesna.cryo-anemo-attack",
+            "group": "vesna.party-composition",
             "retain": "highest-priority"
           },
           "modifiers": [
@@ -1634,25 +1617,7 @@
                   }
                 }
               }
-            }
-          ]
-        },
-        {
-          "id": "vesna.other-element-mastery.effect",
-          "condition": {
-            "call": "vesna.radiance",
-            "inputs": {
-              "mode": {
-                "fact": "radiance"
-              }
             },
-            "output": "active"
-          },
-          "stacking": {
-            "group": "vesna.other-element-mastery",
-            "retain": "highest-priority"
-          },
-          "modifiers": [
             {
               "target": "attribute.elementalMastery",
               "value": {
@@ -1797,7 +1762,7 @@
       "talentBonuses": [],
       "buffs": [
         {
-          "id": "vesna.cryo-anemo-attack-c4.effect",
+          "id": "vesna.party-composition-c4.effect",
           "condition": {
             "call": "vesna.radiance",
             "inputs": {
@@ -1809,7 +1774,7 @@
           },
           "priority": 1,
           "stacking": {
-            "group": "vesna.cryo-anemo-attack",
+            "group": "vesna.party-composition",
             "retain": "highest-priority"
           },
           "activation": {
@@ -1833,29 +1798,7 @@
                   }
                 }
               }
-            }
-          ]
-        },
-        {
-          "id": "vesna.other-element-mastery-c4.effect",
-          "condition": {
-            "call": "vesna.radiance",
-            "inputs": {
-              "mode": {
-                "fact": "radiance"
-              }
             },
-            "output": "active"
-          },
-          "priority": 1,
-          "stacking": {
-            "group": "vesna.other-element-mastery",
-            "retain": "highest-priority"
-          },
-          "activation": {
-            "ascension": 4
-          },
-          "modifiers": [
             {
               "target": "attribute.elementalMastery",
               "value": {
@@ -1991,20 +1934,23 @@
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "开E巡风列装"
     },
     "vesna.c6Window": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "六命三阶E后追击"
     },
     "vesna.disciplineStacks": {
       "scope": "owner",
       "type": {
         "kind": "quantity",
         "unit": "count"
-      }
+      },
+      "label": "律令层数"
     }
   },
   "formulas": [
@@ -2174,122 +2120,210 @@
       "vesna.burst.param1"
     ],
     "hits": {
+      "vesna.normal.param1": {
+        "code": "a1",
+        "alias": "物理A一段",
+        "note": "未开E时的第1段<b>物理普攻</b>"
+      },
+      "vesna.normal.param2": {
+        "code": "a2",
+        "alias": "物理A二段",
+        "note": "未开E时的第2段<b>物理普攻</b>"
+      },
+      "vesna.normal.param3": {
+        "code": "a3",
+        "alias": "物理A三段",
+        "note": "未开E时的第3段<b>物理普攻</b>"
+      },
+      "vesna.normal.param4": {
+        "code": "a4",
+        "alias": "物理A四段",
+        "note": "未开E时的第4段<b>物理普攻</b>"
+      },
+      "vesna.normal.param5": {
+        "code": "a5",
+        "alias": "物理A五段",
+        "note": "未开E时的第5段<b>物理普攻</b>"
+      },
+      "vesna.normal.param6": {
+        "code": "a6",
+        "alias": "物理A六段",
+        "note": "未开E时的第6段<b>物理普攻</b>"
+      },
+      "vesna.normal.param7": {
+        "code": "z1",
+        "alias": "物理Z重击",
+        "note": "未开E时的<b>物理重击</b>"
+      },
+      "vesna.normal.param9": {
+        "code": "x1",
+        "alias": "物理下坠",
+        "note": "未开E时的<b>物理</b>下坠期间伤害"
+      },
+      "vesna.normal.param10": {
+        "code": "x2",
+        "alias": "物理低空下落",
+        "note": "未开E时的<b>物理</b>低空坠地伤害"
+      },
+      "vesna.normal.param11": {
+        "code": "x3",
+        "alias": "物理高空下落",
+        "note": "未开E时的<b>物理</b>高空坠地伤害"
+      },
+      "vesna.normal.param1.anemo": {
+        "code": "风a1",
+        "alias": "风A一段",
+        "note": "开E<b>巡风列装</b>风附魔A1段，产出<b>1枚</b>风翎回剑气"
+      },
+      "vesna.normal.param2.anemo": {
+        "code": "风a2",
+        "alias": "风A二段",
+        "note": "开E<b>巡风列装</b>风附魔A2段，产出<b>1枚</b>风翎回剑气"
+      },
+      "vesna.normal.param3.anemo": {
+        "code": "风a3",
+        "alias": "风A三段",
+        "note": "开E<b>巡风列装</b>风附魔A3段，共产出<b>2枚</b>风翎回剑气"
+      },
+      "vesna.normal.param4.anemo": {
+        "code": "风a4",
+        "alias": "风A四段",
+        "note": "开E<b>巡风列装</b>风附魔A4段，产出<b>1枚</b>风翎回剑气"
+      },
+      "vesna.normal.param5.anemo": {
+        "code": "风a5",
+        "alias": "风A五段",
+        "note": "开E<b>巡风列装</b>风附魔A5段，产出<b>1枚</b>风翎回剑气"
+      },
+      "vesna.normal.param6.anemo": {
+        "code": "风a6",
+        "alias": "风A六段",
+        "note": "开E<b>巡风列装</b>风附魔A6段，产出<b>3枚</b>风翎回剑气"
+      },
+      "vesna.normal.param7.anemo": {
+        "code": "风z1",
+        "alias": "风Z重击",
+        "note": "开E<b>巡风列装</b>风附魔重击，产出<b>2枚</b>风翎回剑气"
+      },
+      "vesna.normal.param9.anemo": {
+        "code": "风x1",
+        "alias": "风下坠",
+        "note": "开E<b>巡风列装</b>风附魔下坠期间<b>风伤</b>"
+      },
+      "vesna.normal.param10.anemo": {
+        "code": "风x2",
+        "alias": "风低空下落",
+        "note": "开E<b>巡风列装</b>风附魔低空坠地<b>风伤</b>"
+      },
+      "vesna.normal.param11.anemo": {
+        "code": "风x3",
+        "alias": "风高空下落",
+        "note": "开E<b>巡风列装</b>风附魔高空坠地<b>风伤</b>"
+      },
       "vesna.skill.param1": {
         "code": "e1",
-        "alias": "e风伤",
-        "note": "施放<b>元素战技</b>进入<b>巡风列装</b>时的风元素范围伤害"
+        "alias": "开E风伤",
+        "note": "初次施放<b>战技</b>进入<b>巡风列装</b>时的范围<b>风伤</b>"
       },
       "vesna.skill.param2": {
         "code": "e2",
-        "alias": "一阶翔风剑",
-        "note": "巡风列装下消耗<b>剑气</b>施放的<b>一阶</b>特殊战技风伤"
+        "alias": "一阶特殊E",
+        "note": "列装期间第1次施放<b>特殊E</b>（一阶翔风剑）的<b>风伤</b>"
       },
       "vesna.skill.param3": {
         "code": "e3",
-        "alias": "二阶翔风剑",
-        "note": "消耗<b>剑气</b>施放的<b>二阶</b>特殊战技风伤"
+        "alias": "二阶特殊E",
+        "note": "列装期间第2次施放<b>特殊E</b>（二阶翔风剑）的本体<b>风伤</b>"
       },
       "vesna.skill.param4": {
         "code": "e4",
-        "alias": "二阶灵剑风伤",
-        "note": "未处于辉映时，二阶翔风剑唤出<b>灵剑</b>的风直伤"
+        "alias": "二阶灵剑直伤",
+        "note": "非辉映下，二阶<b>特殊E</b>唤出<b>灵剑</b>的<b>风伤</b>"
       },
       "vesna.skill.param5": {
         "code": "e5",
         "alias": "二阶灵剑星扩散",
-        "note": "<b>辉映星扩散</b>下，二阶灵剑转为视为<b>星扩散</b>反应伤害"
+        "note": "<b>辉映星扩散</b>下，二阶<b>特殊E</b>唤出<b>灵剑</b>转为<b>星扩散</b>反应伤害"
       },
       "vesna.skill.param6": {
         "code": "e6",
-        "alias": "三阶灵剑风伤",
-        "note": "未处于辉映时，三阶翔风剑唤出<b>灵剑</b>的连续风直伤，最多<b>4段</b>"
+        "alias": "三阶连续直伤",
+        "note": "非辉映下，三阶<b>特殊E</b>唤出<b>灵剑</b>的连续<b>风伤</b>"
       },
       "vesna.skill.param7": {
         "code": "e7",
-        "alias": "三阶灵剑星扩散",
-        "note": "<b>辉映星扩散</b>下，三阶灵剑转为视为<b>星扩散</b>反应伤害，最多<b>4段</b>"
+        "alias": "三阶连续星扩散",
+        "note": "<b>辉映星扩散</b>下，三阶<b>特殊E</b>唤出<b>灵剑</b>转为连续<b>星扩散</b>反应伤害"
       },
       "vesna.skill.param8": {
         "code": "e8",
-        "alias": "三阶灵剑尾段风伤",
-        "note": "未处于辉映时，三阶灵剑的<b>最终段</b>高倍率风直伤"
+        "alias": "三阶尾段直伤",
+        "note": "非辉映下，三阶<b>特殊E</b>终结<b>灵剑</b>的高倍率<b>风伤</b>"
       },
       "vesna.skill.param9": {
         "code": "e9",
-        "alias": "三阶灵剑尾段",
-        "note": "<b>辉映星扩散</b>下，三阶灵剑的<b>最终段</b>转为视为<b>星扩散</b>反应伤害"
+        "alias": "三阶尾段星扩散",
+        "note": "<b>辉映星扩散</b>下，三阶<b>特殊E</b>终结<b>灵剑</b>转为<b>星扩散</b>反应伤害"
       },
       "vesna.skill.param10": {
         "code": "e10",
-        "alias": "风翎协同风伤",
-        "note": "巡风列装期间普攻、重击或下落触发的<b>风翎</b>协同风伤"
+        "alias": "E协同风翎",
+        "note": "开E列装期间普攻/重击/下落发射的<b>风翎</b>协同<b>风伤</b>，每枚回1/6剑气"
       },
       "vesna.skill.c6.slash": {
         "code": "6命e1",
-        "alias": "六命变移斩击",
-        "note": "六命，三阶翔风剑后5秒内追击<b>翔风剑·变移</b>的<b>150%</b>攻击力风伤"
+        "alias": "六命追击斩击",
+        "note": "<b>六命</b>，三阶<b>特殊E</b>后<b>5秒</b>内追击斩击的<b>150%</b>攻击力<b>风伤</b>"
       },
       "vesna.skill.c6.spirit": {
         "code": "6命e2",
-        "alias": "六命变移灵剑",
-        "note": "六命，未处于辉映时变移唤出<b>灵剑</b>的<b>200%</b>攻击力风伤"
+        "alias": "六命追击灵剑",
+        "note": "<b>六命</b>，非辉映下，三阶<b>特殊E</b>后追击唤出<b>灵剑</b>的<b>200%</b>攻击力<b>风伤</b>"
       },
       "vesna.skill.c6.spirit.stellar": {
         "code": "6命e3",
-        "alias": "六命灵剑星扩散",
-        "note": "六命，<b>辉映星扩散</b>下变移灵剑转为<b>200%</b>攻击力<b>星扩散</b>伤害"
+        "alias": "六命追击星扩散",
+        "note": "<b>六命</b>，<b>辉映星扩散</b>下，三阶<b>特殊E</b>后追击唤出<b>灵剑</b>的<b>200%</b>攻击力<b>星扩散</b>反应伤害"
       },
       "vesna.burst.param1": {
         "code": "q1",
-        "alias": "q灵剑风伤",
-        "note": "未处于辉映时，施放<b>元素爆发</b>召唤<b>灵剑</b>的风范围直伤"
+        "alias": "Q灵剑直伤",
+        "note": "非辉映下，施放<b>元素爆发</b>召唤<b>灵剑</b>的范围<b>风伤</b>，并获得<b>1层</b>剑气"
       },
       "vesna.burst.param2": {
         "code": "q2",
-        "alias": "q灵剑星扩散",
-        "note": "<b>辉映星扩散</b>下，元素爆发<b>灵剑</b>转为视为<b>星扩散</b>反应伤害"
+        "alias": "Q灵剑星扩散",
+        "note": "<b>辉映星扩散</b>下，施放<b>元素爆发</b>召唤<b>灵剑</b>转为<b>星扩散</b>反应伤害，并获得<b>1层</b>剑气"
       }
     },
     "buffs": {
-      "vesna.discipline.ordinary.effect": {
-        "alias": "律令直伤",
-        "note": "每层<b>整肃</b>使灵剑直伤大权区提高<b>10%</b>，上限6层"
+      "vesna.discipline.effect": {
+        "alias": "整肃独立增伤",
+        "note": "每层<b>整肃</b>使灵剑<b>风伤</b>与<b>星扩散</b>独立造成原本<b>100%+每层10%</b>伤害，至多<b>6层</b>（满层<b>160%</b>，面板名：律令层数）"
       },
-      "vesna.discipline.stellar-swirl.effect": {
-        "alias": "律令星扩散",
-        "note": "每层<b>整肃</b>使灵剑星扩散大权区提高<b>10%</b>，上限6层"
-      },
-      "vesna.cryo-anemo-attack.effect": {
-        "alias": "薇斯纳冰风加攻",
-        "note": "<b>辉映星扩散</b>下，队内每名<b>冰/风</b>角色提升薇斯纳<b>6%</b>攻击力"
-      },
-      "vesna.other-element-mastery.effect": {
-        "alias": "薇斯纳异色精通",
-        "note": "<b>辉映星扩散</b>下，队内每名<b>非冰风</b>角色提升薇斯纳<b>25</b>点元素精通"
+      "vesna.party-composition.effect": {
+        "alias": "配队冰风加攻与异色精通",
+        "note": "<b>辉映星扩散</b>下，全队每有1名冰或风角色提升自身<b>6%攻击力</b>，每有1名其他元素角色提升<b>25点精通</b>"
       },
       "vesna.linchpin-base.effect": {
         "alias": "薇斯纳星耀祝礼",
-        "note": "薇斯纳每100点攻击力提升队伍<b>0.7%</b>星扩散基础伤害，上限14%"
+        "note": "每<b>100</b>点攻击力提升队伍<b>0.7%星扩散基础伤害</b>，2000攻击吃满<b>14%</b>"
       },
       "vesna.c1-bonus.effect": {
-        "alias": "一命列装星扩散增伤",
-        "note": "一命，<b>巡风列装</b>模式下造成的<b>星扩散</b>反应伤害提升<b>20%</b>"
+        "alias": "一命开E星扩散增伤",
+        "note": "<b>一命</b>，开E<b>巡风列装</b>期间造成的<b>星扩散</b>反应伤害提升<b>20%</b>"
       },
       "vesna.c2-attack.effect": {
-        "alias": "二命满整肃加攻",
-        "note": "二命，拥有满层<b>整肃</b>时，薇斯纳攻击力提升<b>40%</b>"
+        "alias": "二命满层整肃加攻",
+        "note": "<b>二命</b>，进入<b>巡风列装</b>直接叠满<b>6层整肃</b>，满层时攻击力提升<b>40%</b>"
       },
-      "vesna.cryo-anemo-attack-c4.effect": {
-        "alias": "四命冰风加攻",
-        "note": "四命，<b>辉映星扩散</b>下，队内每名<b>冰/风</b>角色提升薇斯纳<b>18%</b>攻击力"
-      },
-      "vesna.other-element-mastery-c4.effect": {
-        "alias": "四命异色精通",
-        "note": "四命，<b>辉映星扩散</b>下，队内每名<b>非冰风</b>角色提升薇斯纳<b>75</b>点元素精通"
+      "vesna.party-composition-c4.effect": {
+        "alias": "四命配队冰风加攻与异色精通",
+        "note": "<b>四命</b>，<b>辉映星扩散</b>下，全队每有1名冰或风角色提升自身<b>18%攻击力</b>，每有1名其他元素角色提升<b>75点精通</b>"
       },
       "vesna.c6-elevation.effect": {
         "alias": "六命星扩散擢升",
-        "note": "六命，薇斯纳造成的<b>星扩散</b>反应伤害<b>擢升20%</b>"
+        "note": "<b>六命</b>，薇斯纳造成的<b>星扩散</b>反应伤害<b>擢升20%</b>"
       }
     }
   }

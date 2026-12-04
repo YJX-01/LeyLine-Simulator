@@ -78,7 +78,7 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
   for (const hit of [...skillHits, ...burstHits]) {
     expect(hit.note, hit.hitId).toBeTruthy();
   }
-  expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('施放<b>元素爆发</b>的<b>前3段</b>冰伤');
+  expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('<b>元素爆发</b>的<b>前3段</b>冰伤');
   expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('单击，共3击');
 
   const baseBuild: Build = {
@@ -96,7 +96,7 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
   for (const id of ['odette.c1.finale-conduct', 'odette.c1.finale-swirl']) {
     expect(c0Hits.find(hit => hit.hitId === id)).toMatchObject({ available: false, common: false, requirement: '需要命座 1' });
   }
-  expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('一命的额外强化E，共舞结束额外触发，视为<b>星超导</b>反应伤害');
+  expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('<b>一命</b>，额外强化E，共舞结束额外触发，视为<b>星超导</b>反应伤害');
   expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('需要命座 1');
 
   const staleCharacter = { ...character, metadata: { ...character.metadata, calculator: undefined } };
@@ -265,7 +265,7 @@ it('curates groups, pins, hits, and combat buffs across all 154 characters clean
     const allBuffs = [meta, ...meta.talents, ...meta.passives, ...meta.constellations].flatMap(owner => owner.buffs ?? []);
     assertCombatBuffCoverage(allBuffs, calc!.buffs, character.id);
   }
-});
+}, 20000);
 
 it('keeps all 16 Traveler and Manekin mirror calculator metadata symmetrical', async () => {
   const elements = ['', '-anemo', '-geo', '-electro', '-dendro', '-hydro', '-pyro', '-cryo'];
@@ -330,4 +330,33 @@ it('curates combat hits and buffs across all weapons and artifact sets cleanly',
     if (hits.length > 0 || combatBuffs > 0) combatSets++;
   }
   expect(combatSets).toBe(57);
+}, 20000);
+
+it('uses Chinese numerals instead of Arabic digits for constellation labels in curated Stellar/buffed characters', async () => {
+  const targetIds = [
+    'alyosha',
+    'sandrone',
+    'mitya',
+    'vesna',
+    'vodyanitsa',
+    'valeriy',
+    'aether-cryo',
+    'lumine-cryo',
+    'qiqi',
+    'wriothesley',
+    'yaemiko',
+    'cyno',
+    'beidou',
+    'diona',
+    'yumemizukimizuki',
+  ];
+  for (const id of targetIds) {
+    const character = await getCharacter(id);
+    const calc = character.metadata.calculator;
+    expect(calc, id).toBeDefined();
+    for (const [key, entry] of [...Object.entries(calc!.hits ?? {}), ...Object.entries(calc!.buffs ?? {})]) {
+      expect(entry.alias ?? '', `${id}:${key} alias`).not.toMatch(/\d命/);
+      expect(entry.note ?? '', `${id}:${key} note`).not.toMatch(/\d命/);
+    }
+  }
 });

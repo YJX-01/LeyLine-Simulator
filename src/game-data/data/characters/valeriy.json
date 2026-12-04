@@ -569,6 +569,13 @@
                 "elements": [
                   "electro"
                 ],
+                "categories": [
+                  "normal",
+                  "charged",
+                  "plunge",
+                  "skill",
+                  "burst"
+                ],
                 "families": [
                   "ordinary"
                 ]
@@ -605,6 +612,16 @@
                 "output": "base"
               },
               "appliesTo": {
+                "elements": [
+                  "electro"
+                ],
+                "categories": [
+                  "normal",
+                  "charged",
+                  "plunge",
+                  "skill",
+                  "burst"
+                ],
                 "families": [
                   "stellar-conduct"
                 ]
@@ -804,6 +821,76 @@
                   }
                 }
               }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.attack-base",
+                    "inputs": {
+                      "basis": {
+                        "stat": "attack"
+                      },
+                      "rate": {
+                        "parameter": "param2",
+                        "skill": "valeriy.skill"
+                      },
+                      "flat": {
+                        "parameter": "param3",
+                        "skill": "valeriy.skill",
+                        "unit": "hp"
+                      }
+                    }
+                  },
+                  "rate": 2.5
+                }
+              },
+              "condition": {
+                "call": "valeriy.shield-electro",
+                "inputs": {
+                  "mode": {
+                    "fact": "incomingShieldElement"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.attack-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  },
+                  "rate": {
+                    "parameter": "param2",
+                    "skill": "valeriy.skill"
+                  },
+                  "flat": {
+                    "parameter": "param3",
+                    "skill": "valeriy.skill",
+                    "unit": "hp"
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "valeriy.shield-electro",
+                    "inputs": {
+                      "mode": {
+                        "fact": "incomingShieldElement"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
             }
           ]
         }
@@ -995,38 +1082,17 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "condition.all",
-                    "inputs": {
-                      "term0": {
-                        "fact": "valeriy.assaultOrderWindow"
-                      },
-                      "term1": {
-                        "fact": "onField",
-                        "of": "recipient"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "valeriy.assaultOrderWindow"
                   },
                   "term1": {
-                    "fact": "valeriy.assaultOrder"
+                    "fact": "onField",
+                    "of": "recipient"
                   }
                 },
                 "output": "active"
               },
               "term1": {
-                "call": "condition.not",
-                "inputs": {
-                  "term0": {
-                    "call": "valeriy.stellar-radiance",
-                    "inputs": {
-                      "value": {
-                        "fact": "radiance"
-                      }
-                    },
-                    "output": "active"
-                  }
-                },
-                "output": "active"
+                "fact": "valeriy.assaultOrder"
               }
             },
             "output": "active"
@@ -1045,6 +1111,15 @@
                     "inputs": {
                       "basis": {
                         "fact": "valeriy.spentImpactPotential"
+                      },
+                      "c4": {
+                        "call": "valeriy.impact-cap-upgraded",
+                        "inputs": {
+                          "rank": {
+                            "state": "constellation"
+                          }
+                        },
+                        "output": "active"
                       }
                     }
                   }
@@ -1055,54 +1130,48 @@
                 "elements": [
                   "electro"
                 ],
+                "categories": [
+                  "normal",
+                  "charged",
+                  "plunge",
+                  "skill",
+                  "burst"
+                ],
                 "families": [
                   "ordinary"
                 ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "valeriy.cannon-potency-stellar",
-          "recipient": "team",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
+              },
+              "condition": {
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "condition.all",
+                    "call": "valeriy.ready",
                     "inputs": {
-                      "term0": {
-                        "fact": "valeriy.assaultOrderWindow"
-                      },
-                      "term1": {
-                        "fact": "onField",
-                        "of": "recipient"
+                      "count": {
+                        "fact": "valeriy.spentImpactPotential"
                       }
                     },
                     "output": "active"
                   },
                   "term1": {
-                    "fact": "valeriy.assaultOrder"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "call": "valeriy.stellar-radiance",
-                "inputs": {
-                  "value": {
-                    "fact": "radiance"
+                    "call": "condition.not",
+                    "inputs": {
+                      "term0": {
+                        "call": "valeriy.stellar-radiance",
+                        "inputs": {
+                          "value": {
+                            "fact": "radiance"
+                          }
+                        },
+                        "output": "active"
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
               }
             },
-            "output": "active"
-          },
-          "modifiers": [
             {
               "target": "attribute.reaction.stellar-conduct.flatBaseBonus",
               "value": {
@@ -1116,6 +1185,15 @@
                     "inputs": {
                       "basis": {
                         "fact": "valeriy.spentImpactPotential"
+                      },
+                      "c4": {
+                        "call": "valeriy.impact-cap-upgraded",
+                        "inputs": {
+                          "rank": {
+                            "state": "constellation"
+                          }
+                        },
+                        "output": "active"
                       }
                     }
                   }
@@ -1123,9 +1201,43 @@
                 "output": "base"
               },
               "appliesTo": {
+                "elements": [
+                  "electro"
+                ],
+                "categories": [
+                  "normal",
+                  "charged",
+                  "plunge",
+                  "skill",
+                  "burst"
+                ],
                 "families": [
                   "stellar-conduct"
                 ]
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "valeriy.ready",
+                    "inputs": {
+                      "count": {
+                        "fact": "valeriy.spentImpactPotential"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "valeriy.stellar-radiance",
+                    "inputs": {
+                      "value": {
+                        "fact": "radiance"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
               }
             }
           ]
@@ -1181,40 +1293,10 @@
                 "output": "energy"
               },
               "condition": {
-                "call": "condition.all",
+                "call": "valeriy.ready",
                 "inputs": {
-                  "term0": {
-                    "call": "valeriy.ready",
-                    "inputs": {
-                      "count": {
-                        "fact": "valeriy.spentImpactPotential"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "call": "condition.any",
-                    "inputs": {
-                      "term0": {
-                        "call": "valeriy.impact-cap-upgraded",
-                        "inputs": {
-                          "rank": {
-                            "state": "constellation"
-                          }
-                        },
-                        "output": "active"
-                      },
-                      "term1": {
-                        "call": "valeriy.impact-base-limit",
-                        "inputs": {
-                          "count": {
-                            "fact": "valeriy.spentImpactPotential"
-                          }
-                        },
-                        "output": "active"
-                      }
-                    },
-                    "output": "active"
+                  "count": {
+                    "fact": "valeriy.spentImpactPotential"
                   }
                 },
                 "output": "active"
@@ -1258,6 +1340,49 @@
               "value": {
                 "amount": 100,
                 "unit": "elementalMastery"
+              }
+            }
+          ]
+        },
+        {
+          "id": "valeriy.c2-shield-overflow",
+          "recipient": "team",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "valeriy.stormShieldActive"
+              },
+              "term1": {
+                "fact": "onField",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.shieldAbsorptionAdded",
+              "value": {
+                "call": "shield.attack-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  },
+                  "rate": {
+                    "call": "valeriy.c2-shield-overflow-ratio",
+                    "inputs": {
+                      "overflow": {
+                        "fact": "valeriy.overflowImpactPotential"
+                      }
+                    },
+                    "output": "value"
+                  },
+                  "flat": {
+                    "amount": 0,
+                    "unit": "hp"
+                  }
+                }
               }
             }
           ]
@@ -1352,21 +1477,22 @@
       "type": {
         "kind": "quantity",
         "unit": "count"
-      }
+      },
+      "label": "当前冲击势能（满40点触发强化重击）"
     },
     "valeriy.assaultOrder": {
       "scope": "query",
       "type": {
         "kind": "boolean"
       },
-      "label": "攻斥指令本次生效"
+      "label": "本次命中消耗1层攻斥指令"
     },
     "valeriy.assaultOrderWindow": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "攻斥指令仍有层数且在持续时间内"
+      "label": "处于攻斥指令期间（18秒/15层内）"
     },
     "valeriy.spentImpactPotential": {
       "scope": "owner",
@@ -1374,42 +1500,50 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "抵近轰击已消耗的冲击势能"
+      "label": "强化重击消耗的冲击势能（40~100/130点）"
+    },
+    "valeriy.overflowImpactPotential": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "二命蓄雷护盾期间溢出的冲击势能（上限20点）"
     },
     "valeriy.c2Bastion": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "堡垒骤进施放后的十八秒"
+      "label": "二命战技施放后18秒精通加成期间"
     },
     "valeriy.c6Suppressed": {
       "scope": "target",
       "type": {
         "kind": "boolean"
       },
-      "label": "目标被抵近轰击或雷霰重弹命中后的七秒"
+      "label": "六命强化重击或Q弹幕命中目标后7秒内"
     },
     "valeriy.stormShieldActive": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "当前场上角色由蓄雷护盾庇护"
+      "label": "当前场上角色处于蓄雷护盾庇护下"
     },
     "valeriy.impactEnergyTrigger": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "本次完成特殊重击臼炮直射·抵近轰击"
+      "label": "一命本次打出强化重击"
     },
     "valeriy.impactEnergyCooldownReady": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "本次抵近轰击时已满足十五秒回能间隔"
+      "label": "一命15秒回能冷却已就绪"
     }
   },
   "formulas": [
@@ -1450,6 +1584,25 @@
       }
     },
     {
+      "id": "valeriy.shield-electro",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "mode",
+        "values": [
+          "physical",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "electro"
+      }
+    },
+    {
       "id": "valeriy.ordinary-potency",
       "template": {
         "revision": "1",
@@ -1461,7 +1614,14 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 130
+        "maxInput": 130,
+        "cap": 0.3,
+        "capIncreases": [
+          {
+            "input": "c4",
+            "amount": 0.09
+          }
+        ]
       }
     },
     {
@@ -1476,7 +1636,29 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 130
+        "maxInput": 130,
+        "cap": 0.9,
+        "capIncreases": [
+          {
+            "input": "c4",
+            "amount": 0.27
+          }
+        ]
+      }
+    },
+    {
+      "id": "valeriy.c2-shield-overflow-ratio",
+      "template": {
+        "revision": "1",
+        "id": "linear-bonus",
+        "input": "overflow",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.08,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 20,
+        "output": "value"
       }
     },
     {
@@ -1544,62 +1726,62 @@
     "hits": {
       "valeriy.normal.param4": {
         "code": "z1",
-        "alias": "常规重击",
-        "note": "冲击势能不足40点时的物理跃砸重击"
+        "alias": "普通重击",
+        "note": "<b>冲击势能</b>不足40点时的重击<b>物理伤害</b>"
       },
       "valeriy.normal.param5": {
         "code": "z2",
-        "alias": "臼炮抵近轰击",
-        "note": "消耗至少40点<b>冲击势能</b>打出的特殊雷伤重击，六命伤害提升<b>100%</b>"
+        "alias": "强化重击",
+        "note": "消耗至少40点<b>冲击势能</b>打出的<b>雷伤</b>强化重击（<b>臼炮抵近轰击</b>），六命伤害提升<b>100%</b>"
       },
       "valeriy.skill.param1": {
         "code": "e1",
-        "alias": "举盾冲刺",
-        "note": "施放<b>元素战技</b>冲刺的雷伤，获得40点势能并展开蓄雷护盾"
+        "alias": "E冲刺雷伤",
+        "note": "施放<b>战技</b>举盾冲刺造成<b>雷伤</b>，获得<b>40</b>点冲击势能并展开<b>蓄雷护盾</b>"
       },
       "valeriy.burst.param1": {
         "code": "q1",
-        "alias": "q初始雷伤",
-        "note": "施放<b>元素爆发</b>对附近敌人造成的初始雷元素范围伤害"
+        "alias": "Q初始雷伤",
+        "note": "施放<b>元素爆发</b>对附近敌人造成的初始范围<b>雷伤</b>"
       },
       "valeriy.burst.param2": {
         "code": "q2",
-        "alias": "雷霰重弹弹幕",
-        "note": "高空坠落的<b>雷霰重弹</b>分散弹幕雷伤，六命伤害提升<b>100%</b>"
+        "alias": "Q弹幕雷伤",
+        "note": "<b>元素爆发</b>高空坠落的<b>雷霰重弹</b>分散弹幕<b>雷伤</b>，六命伤害提升<b>100%</b>"
       }
     },
     "buffs": {
       "valeriy.assault-order": {
         "alias": "攻斥指令附伤",
-        "note": "消耗势能打出特殊重击后，按瓦列里攻击力提高全队<b>雷伤</b>与<b>星超导</b>基础伤害"
+        "note": "打出强化重击后获得<b>攻斥指令</b>（15层/<b>18秒</b>），按攻击力提高前台角色<b>雷伤</b>基础伤害（<b>辉映星超导</b>下改为提高<b>星超导</b>基础伤害）"
       },
       "valeriy.shield-absorption": {
-        "alias": "蓄雷护盾吸收",
-        "note": "战技展开的<b>蓄雷护盾</b>吸收量，按瓦列里攻击力加固定值计算"
+        "alias": "E蓄雷护盾量",
+        "note": "<b>战技</b>展开<b>蓄雷护盾</b>的伤害吸收量，按攻击力与固定值计算，对<b>雷伤</b>有<b>250%</b>吸收效果"
       },
       "valeriy.cannon-potency": {
-        "alias": "势能转雷直伤加成",
-        "note": "每消耗1点<b>冲击势能</b>额外提高攻斥指令<b>0.3%</b>攻击力附伤"
-      },
-      "valeriy.cannon-potency-stellar": {
-        "alias": "势能转星超导附伤",
-        "note": "<b>辉映星超导</b>下，每消耗1点势能改为额外提高<b>0.9%</b>攻击力星超导附伤"
+        "alias": "消耗势能加基础伤",
+        "note": "强化重击消耗<b>40~100</b>点势能（四命上限<b>130</b>点），按攻击力额外提升<b>攻斥指令</b>下的前台<b>雷伤</b>或<b>星超导</b>基础伤害"
       },
       "valeriy.directEnergy.c1": {
-        "alias": "一命势能回能",
-        "note": "一命，特殊重击基础回能<b>6</b>点，超40点每10点再回<b>1.5</b>点上限<b>15</b>点"
+        "alias": "一命重击回能",
+        "note": "<b>一命</b>，强化重击回复<b>6</b>点能量，超40点每消耗10点再回<b>1.5</b>点，至多<b>15</b>点（<b>15秒</b>CD）"
       },
       "valeriy.c2-bastion-em": {
-        "alias": "二命战技加精通",
-        "note": "二命，施放<b>元素战技</b>后18秒内全队元素精通提升<b>100</b>点"
+        "alias": "二命全队加精通",
+        "note": "<b>二命</b>，施放<b>战技</b>后全队元素精通提升<b>100</b>点，持续<b>18秒</b>"
+      },
+      "valeriy.c2-shield-overflow": {
+        "alias": "二命溢出势能加盾",
+        "note": "<b>二命</b>，护盾期间每溢出1点<b>冲击势能</b>使盾量提高<b>8%</b>攻击力，至多转化20点（<b>+160%</b>攻击力）"
       },
       "valeriy.c6-cannon-damage": {
-        "alias": "六命炮弹增伤",
-        "note": "六命，<b>臼炮抵近轰击</b>与<b>雷霰重弹</b>造成的伤害提升<b>100%</b>"
+        "alias": "六命重击Q弹幕增伤",
+        "note": "<b>六命</b>，强化重击（<b>臼炮抵近轰击</b>）与元素爆发<b>雷霰重弹</b>伤害提升<b>100%</b>"
       },
       "valeriy.c6-suppression-crit": {
-        "alias": "六命双暴拐",
-        "note": "六命，命中后7秒内使目标受到雷伤暴击率提升<b>10%</b>、星超导暴伤提升<b>40%</b>"
+        "alias": "六命雷伤双暴拐",
+        "note": "<b>六命</b>，强化重击或<b>雷霰重弹</b>命中后<b>7秒</b>内，目标受到的<b>雷伤</b>暴击率提升<b>10%</b>、<b>星超导</b>雷伤暴伤提升<b>40%</b>"
       }
     }
   }

@@ -571,7 +571,7 @@ it('evaluates all 2383 hits across all 154 characters with positive damage and t
     }
   }
   expect(failures).toEqual([]);
-  expect(evaluatedHitIds.size).toBe(2383);
+  expect(evaluatedHitIds.size).toBe(2382);
 }, 180000);
 
 it('handles team premises, castWindow actions, preset min fallbacks, base count defaults, and C6 rank replacements cleanly', async () => {

@@ -694,6 +694,76 @@
                   }
                 }
               }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.hp-base",
+                    "inputs": {
+                      "basis": {
+                        "stat": "hp"
+                      },
+                      "rate": {
+                        "parameter": "param1",
+                        "skill": "beidou.skill"
+                      },
+                      "flat": {
+                        "parameter": "param2",
+                        "skill": "beidou.skill",
+                        "unit": "hp"
+                      }
+                    }
+                  },
+                  "rate": 2.5
+                }
+              },
+              "condition": {
+                "call": "beidou.c1-shield.electro",
+                "inputs": {
+                  "mode": {
+                    "fact": "incomingShieldElement"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "hp"
+                  },
+                  "rate": {
+                    "parameter": "param1",
+                    "skill": "beidou.skill"
+                  },
+                  "flat": {
+                    "parameter": "param2",
+                    "skill": "beidou.skill",
+                    "unit": "hp"
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "beidou.c1-shield.electro",
+                    "inputs": {
+                      "mode": {
+                        "fact": "incomingShieldElement"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
             }
           ]
         }
@@ -878,6 +948,17 @@
         {
           "id": "beidou.burst.param2",
           "name": "闪雷伤害",
+          "snapshot": {
+            "sourceSkillId": "beidou.burst",
+            "sourceKind": "capture-only",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "electroBonus",
+              "damageBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -994,6 +1075,55 @@
             {
               "target": "attribute.staminaCostReduction.swim",
               "value": 0.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beidou.passive4",
+      "name": "引路明星",
+      "description": "长按施放元素战技<color=#FFD780FF>捉浪</color>时，即便不受到攻击，每0.8秒也会主动积攒一层力量，提高释放时造成的伤害。\n此外，长按施放<color=#FFD780FF>捉浪</color>命中敌人时，还会依据积攒的力量，获得额外的增益效果：每积攒一层力量，都会使其元素战技的冷却时间减少4秒，并为自身恢复8点元素能量，该效果每15秒至多触发一次。\n此外，处于<color=#FFD780FF>极星辉域</color>中时，北斗将会进入<color=#FFD780FF>辉映·星超导</color>状态。",
+      "unlockAscension": null,
+      "buffs": [
+        {
+          "id": "beidou.directEnergy.p4",
+          "application": "explicit",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "beidou.directEnergy.p4"
+              },
+              "term1": {
+                "fact": "beidou.p4.cooldownIntervalReady"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.directEnergyRestored",
+              "value": {
+                "call": "beidou.directEnergy.p4.amount",
+                "inputs": {
+                  "basis": {
+                    "fact": "beidou.p4.powerStacks"
+                  }
+                },
+                "output": "energy"
+              }
+            },
+            {
+              "target": "attribute.elementalSkillCooldownReductionMs",
+              "value": {
+                "call": "beidou.p4.cooldown-amount",
+                "inputs": {
+                  "basis": {
+                    "fact": "beidou.p4.powerStacks"
+                  }
+                }
+              }
             }
           ]
         }
@@ -1193,35 +1323,11 @@
             {
               "target": "target.resistance.electro",
               "value": -0.15
-            }
-          ]
-        },
-        {
-          "id": "beidou.stormbreaker-stellar-cryo-shred",
-          "recipient": "target",
-          "trigger": {
-            "kind": "event",
-            "selector": {
-              "kinds": [
-                "action"
-              ],
-              "actor": "owner",
-              "target": "any",
-              "skillIds": [
-                "beidou.burst"
-              ]
-            }
-          },
-          "lifetime": {
-            "kind": "interval",
-            "durationMs": 15000,
-            "phase": "after"
-          },
-          "windowFact": "beidou.stormbreaker",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
+            },
+            {
+              "target": "target.resistance.cryo",
+              "value": -0.15,
+              "condition": {
                 "call": "beidou.radiance-stellar-conduct",
                 "inputs": {
                   "mode": {
@@ -1229,17 +1335,7 @@
                   }
                 },
                 "output": "active"
-              },
-              "term1": {
-                "fact": "beidou.stormbreakerNear"
               }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "target.resistance.cryo",
-              "value": -0.15
             }
           ]
         },
@@ -1297,49 +1393,71 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "满加成捉浪后的十秒"
+      "label": "打出满层弹反后的10秒内"
     },
     "beidou.instantCounter": {
       "scope": "query",
       "type": {
         "kind": "boolean"
       },
-      "label": "受击瞬间的捉浪反击"
+      "label": "受击瞬间触发完美弹反"
     },
     "beidou.c4RetaliationWindow": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "北斗受击后的十秒"
+      "label": "四命北斗受击后的10秒内"
     },
     "beidou.stormbreaker": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "斫雷持续中"
+      "label": "元素爆发雷兽之盾持续期间"
     },
     "beidou.stormbreakerNear": {
       "scope": "target",
       "type": {
         "kind": "boolean"
       },
-      "label": "目标位于雷兽之盾减抗范围内"
+      "label": "目标处于雷兽之盾减抗范围内"
     },
     "beidou.tidecallerGuard": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "北斗正在长按战技格挡"
+      "label": "正在长按E举剑格挡"
     },
     "beidou.stormbreakerShieldActive": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "当前场上角色由斫雷一命护盾庇护"
+      "label": "当前场上角色受一命Q护盾庇护"
+    },
+    "beidou.directEnergy.p4": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "长按E或瞬间弹反命中敌人"
+    },
+    "beidou.p4.cooldownIntervalReady": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "首次触发或距上次引路明星回能减冷却已满15秒"
+    },
+    "beidou.p4.powerStacks": {
+      "scope": "query",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "本次E积攒的力量层数（0至2层）"
     }
   },
   "formulas": [
@@ -1375,6 +1493,38 @@
         ],
         "equals": "stellar-conduct"
       }
+    },
+    {
+      "id": "beidou.directEnergy.p4.amount",
+      "template": {
+        "id": "linear-bonus",
+        "revision": "1",
+        "input": "basis",
+        "inputUnit": "count",
+        "outputUnit": "energy",
+        "rate": 8,
+        "offset": 0,
+        "threshold": 0,
+        "cap": 16,
+        "maxInput": 2,
+        "output": "energy"
+      }
+    },
+    {
+      "id": "beidou.p4.cooldown-amount",
+      "template": {
+        "id": "linear-bonus",
+        "revision": "1",
+        "input": "basis",
+        "inputUnit": "count",
+        "outputUnit": "milliseconds",
+        "rate": 4000,
+        "offset": 0,
+        "threshold": 0,
+        "cap": 8000,
+        "maxInput": 2,
+        "output": "value"
+      }
     }
   ],
   "calculator": {
@@ -1402,61 +1552,61 @@
     "hits": {
       "beidou.burst.param1": {
         "code": "q1",
-        "alias": "斫雷",
-        "note": "施放<b>元素爆发</b>展开雷兽之盾时对周围造成一次<b>雷元素范围伤害</b>"
+        "alias": "Q起手雷伤",
+        "note": "施放<b>元素爆发</b>展开<b>雷兽之盾</b>时的范围<b>雷伤</b>"
       },
       "beidou.burst.param2": {
         "code": "q2",
-        "alias": "闪雷协同",
-        "note": "<b>斫雷</b>雷兽之盾存在期间，普通攻击或重击命中引来的跃动闪雷<b>雷元素伤害</b>（每秒至多触发1次）"
+        "alias": "Q闪雷协同",
+        "note": "<b>元素爆发</b>持续期间，普攻或重击命中引来可弹跳的<b>闪雷</b>造成<b>雷伤</b>（每秒至多1次，<b>二命</b>额外弹跳2个敌人，锁面板）"
       },
       "beidou.skill.param3": {
         "code": "e1",
-        "alias": "捉浪基础",
-        "note": "<b>元素战技</b>捉浪的基础及1次受击加成段伤害，造成<b>雷元素伤害</b>（支持在选项中设置受击次数0至2次）"
+        "alias": "E点按/蓄力",
+        "note": "点按或长按<b>战技</b>挥砍造成<b>雷伤</b>，受击或长按每<b>0.8秒</b>主动攒层可叠至多<b>2层</b>增伤"
       },
       "beidou.skill.perfect-counter": {
         "code": "e2",
-        "alias": "捉浪满反",
-        "note": "受击瞬间松开或受击达到<b>2次</b>上限时的最高伤害加成捉浪挥砍，造成高额<b>雷元素伤害</b>"
+        "alias": "E瞬间满反",
+        "note": "受击瞬间施放<b>战技</b>直接按满<b>2层</b>最高加成挥砍造成<b>雷伤</b>"
       },
       "beidou.normal.c4-retaliation": {
         "code": "4命追加",
-        "alias": "牵星觅乡岸",
-        "note": "解锁<b>4命</b>后受击后10秒内，普通攻击额外附带的<b>20%攻击力</b><b>雷元素伤害</b>"
+        "alias": "四命普攻附雷",
+        "note": "<b>四命</b>，受击后<b>10秒</b>内普攻额外附带<b>20%</b>攻击力的<b>雷伤</b>"
       }
     },
     "buffs": {
       "beidou.shield-absorption": {
-        "alias": "捉浪护盾",
-        "note": "长按<b>元素战技</b>形成受益于北斗生命值上限的护盾，对<b>雷元素伤害</b>有<b>250%</b>吸收效果"
+        "alias": "E长按护盾",
+        "note": "长按<b>战技</b>举剑形成护盾（受益于生命值上限），对<b>雷伤</b>有<b>250%</b>吸收效果"
       },
       "beidou.stormbreaker-reduction": {
-        "alias": "斫雷减伤",
-        "note": "<b>元素爆发</b>雷兽之盾庇护当前场上角色时，按天赋倍率降低所受伤害并提高抗打断能力"
+        "alias": "Q减伤抗打断",
+        "note": "<b>元素爆发</b>的<b>雷兽之盾</b>庇护前台角色时提供减伤与抗打断提升"
       },
       "beidou.lightning-storm": {
-        "alias": "霹雳连霄",
-        "note": "施放最高伤害加成的<b>捉浪</b>后<b>10秒</b>内，普通攻击与重击伤害提高<b>15%</b>，普通攻击速度提高<b>15%</b>"
+        "alias": "满反加AZ伤攻速",
+        "note": "打出满层<b>战技</b>反击后<b>10秒</b>内，<b>普攻与重击</b>伤害提高<b>15%</b>、攻速提高<b>15%</b>并大幅缩短重击准备时间"
       },
       "beidou.stamina-swim": {
         "scope": "exploration"
       },
+      "beidou.directEnergy.p4": {
+        "alias": "E蓄力回能减冷却",
+        "note": "长按<b>战技</b>或瞬间满反命中时，每攒<b>1层</b>减少<b>战技</b>冷却<b>4秒</b>并回能<b>8</b>点（至多2层，15秒CD）"
+      },
       "beidou.c1-shield": {
-        "alias": "1命雷兽盾",
-        "note": "解锁<b>1命</b>后施放<b>斫雷</b>生成相当于生命值上限<b>16%</b>的护盾，持续<b>15秒</b>，对<b>雷元素伤害</b>有<b>250%</b>吸收效果"
+        "alias": "一命Q护盾",
+        "note": "<b>一命</b>，施放<b>元素爆发</b>生成<b>16%</b>生命值上限的护盾，持续<b>15秒</b>，对<b>雷伤</b>有<b>250%</b>吸收效果"
       },
       "beidou.stormbreaker-shred": {
-        "alias": "6命减雷抗",
-        "note": "解锁<b>6命</b>后<b>斫雷</b>持续期间，使周围敌人<b>雷元素抗性</b>降低<b>15%</b>"
-      },
-      "beidou.stormbreaker-stellar-cryo-shred": {
-        "alias": "6命星超导减冰抗",
-        "note": "解锁<b>6命</b>且队伍处于<b>辉映·星超导</b>状态时，<b>斫雷</b>持续期间还会使附近敌人<b>冰元素抗性</b>降低<b>15%</b>"
+        "alias": "六命Q附近减雷冰抗",
+        "note": "<b>六命</b>，<b>元素爆发</b>期间降低周围敌人<b>15%</b>雷抗，<b>辉映星超导</b>下同步降低<b>15%</b>冰抗"
       },
       "beidou.stormbreaker-stellar-mastery": {
-        "alias": "6命星超导精通",
-        "note": "解锁<b>6命</b>且处于<b>辉映·星超导</b>状态时，<b>斫雷</b>持续期间使当前场上角色元素精通提升<b>200</b>点"
+        "alias": "六命星超导Q加精通",
+        "note": "<b>六命</b>，<b>辉映星超导</b>下，<b>元素爆发</b>持续期间使前台角色<b>元素精通</b>提升<b>200</b>点"
       }
     }
   }

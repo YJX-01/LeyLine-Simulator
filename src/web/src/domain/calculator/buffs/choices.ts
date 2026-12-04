@@ -369,6 +369,7 @@ function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
     }
   }
   const reqSig = (req: CalculatorFactSetting) => JSON.stringify([req.subject ?? null, req.key, req.value]);
+  const reqFieldSig = (req: CalculatorFactSetting) => JSON.stringify([req.subject ?? null, req.key]);
   const merged = [...grouped.values()];
   for (const item of merged) {
     const specs = item.modifierSpecs;
@@ -379,24 +380,51 @@ function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
       const sig = reqSig(req);
       return specMaps.every(map => map.has(sig));
     });
+    const commonSigs = new Set(commonReqs.map(reqSig));
     const hasBaseSpec = specs.some(spec => spec.requirements.length === commonReqs.length);
     const hasExtraSpec = specs.some(spec => spec.requirements.length > commonReqs.length);
-    if (!hasBaseSpec || !hasExtraSpec) continue;
-    const commonSigs = new Set(commonReqs.map(reqSig));
-    const optionalReqs: CalculatorFactSetting[] = [];
-    const seenOptional = new Set<string>();
-    for (const spec of specs) {
-      for (const req of spec.requirements) {
-        const sig = reqSig(req);
-        if (commonSigs.has(sig) || seenOptional.has(sig)) continue;
-        seenOptional.add(sig);
-        optionalReqs.push(req);
+    if (hasBaseSpec && hasExtraSpec) {
+      const optionalReqs: CalculatorFactSetting[] = [];
+      const seenOptional = new Set<string>();
+      for (const spec of specs) {
+        for (const req of spec.requirements) {
+          const sig = reqSig(req);
+          if (commonSigs.has(sig) || seenOptional.has(sig)) continue;
+          seenOptional.add(sig);
+          optionalReqs.push(req);
+        }
       }
+      item.requirements = commonReqs;
+      if (optionalReqs.length) item.optionalRequirements = optionalReqs;
+      const baseChecked = specs.some((spec, index) => spec.requirements.length === commonReqs.length && specChecked[index]);
+      item.checked = !item.confirmTrigger && (!item.triggerSkill || Boolean(item.guaranteedTrigger)) && baseChecked;
+      continue;
     }
+
+    const extras = specs.map(spec => spec.requirements.filter(req => !commonSigs.has(reqSig(req))));
+    if (!extras.every(list =>
+      list.length === 1
+      && list[0].value.kind === 'quantity'
+      && list[0].value.unit === 'count'
+      && Number(list[0].value.value) >= 1)) {
+      continue;
+    }
+    const firstFieldSig = reqFieldSig(extras[0][0]);
+    if (!extras.every(list => reqFieldSig(list[0]) === firstFieldSig)) continue;
+    const byCount = new Map<number, CalculatorFactSetting>();
+    for (const [req] of extras) {
+      const count = Number(req.value.value);
+      if (!byCount.has(count)) byCount.set(count, req);
+    }
+    if (byCount.size < 2) continue;
+    // Sort descending so enableCalculatorBuff defaults to the maximum tier when enabling the card.
+    const tierBranches = [...byCount.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .map(([, req]) => [req]);
     item.requirements = commonReqs;
-    if (optionalReqs.length) item.optionalRequirements = optionalReqs;
-    const baseChecked = specs.some((spec, index) => spec.requirements.length === commonReqs.length && specChecked[index]);
-    item.checked = !item.confirmTrigger && (!item.triggerSkill || Boolean(item.guaranteedTrigger)) && baseChecked;
+    item.anyRequirements = [...(item.anyRequirements ?? []), tierBranches];
+    const anyChecked = specChecked.some(Boolean);
+    item.checked = !item.confirmTrigger && (!item.triggerSkill || Boolean(item.guaranteedTrigger)) && anyChecked;
   }
   return merged;
 }

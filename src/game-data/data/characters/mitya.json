@@ -889,6 +889,15 @@
                 "inputs": {
                   "input": {
                     "fact": "mitya.heldBeacons"
+                  },
+                  "c1": {
+                    "call": "rank.at-least-1",
+                    "inputs": {
+                      "rank": {
+                        "state": "constellation"
+                      }
+                    },
+                    "output": "active"
                   }
                 }
               }
@@ -1019,7 +1028,16 @@
           "id": "mitya.c2.polar-field-shred",
           "recipient": "target",
           "condition": {
-            "fact": "mitya.polarFieldEnemy"
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "mitya.detectionCorePresent"
+              },
+              "term1": {
+                "fact": "mitya.polarFieldEnemy"
+              }
+            },
+            "output": "active"
           },
           "modifiers": [
             {
@@ -1182,33 +1200,37 @@
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "稳态炉心在场"
     },
     "mitya.overloadedWithBeacon": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "过载炉心且持有信标"
     },
     "mitya.excessBeacon": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "存在溢出信标（可追加星超导）"
     },
     "mitya.beacons": {
       "scope": "query",
       "type": {
         "kind": "quantity",
         "unit": "count"
-      }
+      },
+      "label": "引爆时持有的信标数量"
     },
     "mitya.fiveBeaconsConsumed": {
       "scope": "query",
       "type": {
         "kind": "boolean"
       },
-      "label": "侦测炉心在场时已消耗五枚递变信标"
+      "label": "炉心在场期间已消耗5枚信标"
     },
     "mitya.heldBeacons": {
       "scope": "owner",
@@ -1216,7 +1238,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "稳态下持有的递变信标数量"
+      "label": "稳态下持有信标数量（零命上限4枚/一命上限5枚）"
     },
     "mitya.createdBeaconStacks": {
       "scope": "owner",
@@ -1224,7 +1246,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "最近十五秒创造递变信标得到的有效层数"
+      "label": "近15秒创造信标叠层数（上限4层）"
     },
     "mitya.detectionCorePresent": {
       "scope": "owner",
@@ -1238,21 +1260,21 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "处于侦测炉心的极星辉域"
+      "label": "敌人处于炉心领域（极星辉域）内"
     },
     "mitya.overload": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "处于过载模式"
+      "label": "过载炉心在场"
     },
     "mitya.directEnergy.c1": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "创造递变信标，本次可回复能量（间隔至少8秒）"
+      "label": "一命创造信标可回能（每8秒1次）"
     }
   },
   "formulas": [
@@ -1266,6 +1288,14 @@
         "rate": 30,
         "offset": 0,
         "threshold": 0,
+        "maxInput": 5,
+        "cap": 120,
+        "capIncreases": [
+          {
+            "input": "c1",
+            "amount": 30
+          }
+        ],
         "output": "value",
         "revision": "1"
       }
@@ -1314,94 +1344,94 @@
       "mitya.normal.param4": {
         "code": "z1",
         "alias": "常规重击",
-        "note": "未触发递变聚爆时的常规雷元素范围重击"
+        "note": "非<b>过载</b>重击时的常规范围<b>雷伤</b>"
       },
       "mitya.normal.param9": {
         "code": "z2",
-        "alias": "递变聚爆首击",
-        "note": "过载炉心且持有信标时，特殊重击<b>递变聚爆</b>的初始雷伤"
+        "alias": "过载重击首击",
+        "note": "<b>过载</b>炉心且持有信标时，特殊重击<b>递变聚爆</b>的初始<b>雷伤</b>，不耗体力"
       },
       "mitya.normal.param10": {
         "code": "z3",
-        "alias": "递变聚爆信标段",
-        "note": "长按消耗<b>递变信标</b>时，每枚信标触发的<b>星超导</b>反应伤害"
+        "alias": "过载重击信标段",
+        "note": "长按特殊重击每消耗1枚<b>递变信标</b>触发的<b>星超导</b>反应伤害"
       },
       "mitya.skill.param1": {
         "code": "e1",
-        "alias": "短按e雷伤",
-        "note": "点按<b>元素战技</b>在近处制造侦测炉心的初始雷伤"
+        "alias": "短按E雷伤",
+        "note": "点按<b>战技</b>在近处展开<b>稳态</b>炉心时的初始<b>雷伤</b>"
       },
       "mitya.skill.param2": {
         "code": "e2",
-        "alias": "长按e雷伤",
-        "note": "长按<b>元素战技</b>选点投掷并展开炉心的初始雷伤"
+        "alias": "长按E雷伤",
+        "note": "长按<b>战技</b>选点投掷并展开<b>过载</b>炉心时的初始<b>雷伤</b>"
       },
       "mitya.skill.param3": {
         "code": "e3",
-        "alias": "稳态炉心雷伤",
-        "note": "<b>稳态</b>炉心周期脉冲造成的雷元素范围伤害"
+        "alias": "稳态E脉冲雷伤",
+        "note": "<b>稳态</b>炉心周期脉冲造成的后台范围<b>雷伤</b>"
       },
       "mitya.skill.param4": {
         "code": "e4",
-        "alias": "稳态消耗信标",
-        "note": "<b>稳态</b>炉心消耗溢出信标时追加的<b>星超导</b>反应伤害"
+        "alias": "稳态E溢标星超导",
+        "note": "<b>稳态</b>炉心消耗溢出<b>递变信标</b>时追加的<b>星超导</b>反应伤害"
       },
       "mitya.skill.param5": {
         "code": "e5",
-        "alias": "稳态引爆",
-        "note": "<b>稳态</b>炉心结束或重放引爆造成的<b>星超导</b>反应伤害"
+        "alias": "稳态E引爆",
+        "note": "<b>稳态</b>炉心结束或重放时，按所持信标数引爆的<b>星超导</b>反应伤害"
       },
       "mitya.c4.beacon-consumption": {
         "code": "4命e1",
         "alias": "四命耗标星超导",
-        "note": "四命，每累计消耗<b>5</b>枚信标触发<b>300%</b>精通的<b>星超导</b>伤害"
+        "note": "<b>四命</b>，炉心期间每消耗<b>5枚</b>信标触发<b>300%</b>精通的<b>星超导</b>反应伤害"
       },
       "mitya.burst.param1": {
         "code": "q1",
-        "alias": "q爆发雷伤",
-        "note": "施放<b>元素爆发</b>造成雷元素范围伤害并立即创造<b>3</b>枚递变信标"
+        "alias": "Q爆发雷伤",
+        "note": "施放<b>元素爆发</b>造成攻击力+高额精通双倍率<b>雷伤</b>，并立即创造<b>3枚</b>信标"
       }
     },
     "buffs": {
       "mitya.a0.steady-mastery": {
-        "alias": "稳态信标精通",
-        "note": "<b>稳态</b>炉心下每携带1枚递变信标使全队精通提升<b>30</b>点"
+        "alias": "稳态信标加精通",
+        "note": "<b>稳态</b>炉心下，每持有1枚信标全队提升<b>30</b>点精通，零命上限<b>120</b>/一命上限<b>150</b>（稳态与过载二选一）"
       },
       "mitya.a1.beacon-crit": {
-        "alias": "信标叠层暴击",
-        "note": "创造信标后米提亚暴击率提升<b>5%</b>，上限<b>4</b>层共<b>20%</b>"
+        "alias": "产信标叠暴击",
+        "note": "创造<b>递变信标</b>时自身暴击率提升<b>5%</b>，持续<b>15秒</b>，至多<b>4层</b>（满层<b>20%</b>）"
       },
       "mitya.stellar-base": {
         "alias": "米提亚星耀祝礼",
-        "note": "米提亚每点精通提升队伍<b>0.028%</b>星超导基础伤害，上限<b>14%</b>"
+        "note": "每点<b>元素精通</b>提升队伍<b>0.028%星超导基础伤害</b>，500精通吃满<b>14%</b>"
       },
       "mitya.c1.core-crit": {
-        "alias": "一命炉心暴伤",
-        "note": "一命，侦测炉心存在期间前台角色暴击伤害提升<b>40%</b>"
+        "alias": "一命炉心加暴伤",
+        "note": "<b>一命</b>，<b>侦测炉心</b>在场期间，前台角色暴伤提升<b>40%</b>"
       },
       "mitya.directEnergy.c1": {
-        "alias": "一命信标回能",
-        "note": "一命，创造递变信标时为米提亚恢复<b>10</b>点能量，每8秒至多一次"
+        "alias": "一命产信标回能",
+        "note": "<b>一命</b>，创造<b>递变信标</b>时为米提亚恢复<b>10</b>点能量（8秒CD）"
       },
       "mitya.c2.polar-field-shred": {
-        "alias": "二命极域减抗",
-        "note": "二命，极星辉域内敌人的<b>冰/雷</b>元素抗性降低<b>20%</b>"
+        "alias": "二命领域冰雷减抗",
+        "note": "<b>二命</b>，<b>侦测炉心</b>存在时，<b>极星辉域</b>内敌人<b>冰</b>与<b>雷</b>抗性降低<b>20%</b>"
       },
       "mitya.c2.steady-extra-em": {
-        "alias": "二命稳态加精通",
-        "note": "二命，<b>稳态</b>炉心存在时队伍所有角色精通额外提升<b>123</b>点"
+        "alias": "二命稳态全队精通",
+        "note": "<b>二命</b>，<b>稳态</b>炉心在场时全队额外提升<b>123</b>点精通（稳态与过载二选一）"
       },
       "mitya.c2.overload-extra-em": {
-        "alias": "二命过载加精通",
-        "note": "二命，<b>过载</b>炉心存在时前台角色精通额外提升<b>234</b>点"
+        "alias": "二命过载前台精通",
+        "note": "<b>二命</b>，<b>过载</b>炉心在场时前台角色额外提升<b>234</b>点精通（稳态与过载二选一）"
       },
       "mitya.c6-conduct-elevation": {
         "alias": "六命星超导擢升",
-        "note": "六命，队伍所有角色造成的<b>星超导</b>反应伤害<b>擢升20%</b>"
+        "note": "<b>六命</b>，全队造成的<b>星超导</b>反应伤害<b>擢升20%</b>"
       },
       "mitya.c6-steady-core-damage": {
-        "alias": "六命稳态炉心增威",
-        "note": "六命，<b>稳态</b>侦测炉心造成的伤害提高至原本的<b>115%</b>"
+        "alias": "六命稳态炉心大权",
+        "note": "<b>六命</b>，<b>稳态</b>炉心伤害独立提升至原本的<b>115%</b>（含脉冲、溢标、引爆与四命）"
       }
     }
   }

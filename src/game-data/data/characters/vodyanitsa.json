@@ -881,10 +881,15 @@
           },
           "modifiers": [
             {
-              "target": "attribute.damageBonus",
+              "target": "attribute.baseMultiplier",
               "value": {
-                "skill": "vodyanitsa.burst",
-                "parameter": "param2"
+                "call": "vodyanitsa.long-song-multiplier",
+                "inputs": {
+                  "basis": {
+                    "skill": "vodyanitsa.burst",
+                    "parameter": "param2"
+                  }
+                }
               }
             }
           ]
@@ -921,67 +926,36 @@
       "unlockAscension": 4,
       "buffs": [
         {
-          "id": "vodyanitsa.a4.tearsong-ordinary",
+          "id": "vodyanitsa.a4.tearsong",
           "recipient": "team",
-          "appliesTo": {
-            "families": [
-              "ordinary"
-            ],
-            "elements": [
-              "hydro",
-              "cryo"
-            ],
-            "categories": [
-              "normal",
-              "charged",
-              "plunge",
-              "skill",
-              "burst"
-            ]
-          },
           "condition": {
-            "call": "condition.all",
+            "call": "condition.any",
             "inputs": {
               "term0": {
-                "call": "condition.not",
+                "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "fact": "vodyanitsa.a4VortexMode"
+                    "fact": "vodyanitsa.a4LeadVocal"
+                  },
+                  "term1": {
+                    "fact": "onField",
+                    "of": "recipient"
                   }
                 },
                 "output": "active"
               },
               "term1": {
-                "call": "condition.any",
+                "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "condition.all",
-                    "inputs": {
-                      "term0": {
-                        "fact": "vodyanitsa.a4LeadVocal"
-                      },
-                      "term1": {
-                        "fact": "onField",
-                        "of": "recipient"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "vodyanitsa.a4EnsembleVocal"
                   },
                   "term1": {
-                    "call": "condition.all",
+                    "call": "condition.not",
                     "inputs": {
                       "term0": {
-                        "fact": "vodyanitsa.a4EnsembleVocal"
-                      },
-                      "term1": {
-                        "call": "condition.not",
-                        "inputs": {
-                          "term0": {
-                            "fact": "onField",
-                            "of": "recipient"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "onField",
+                        "of": "recipient"
                       }
                     },
                     "output": "active"
@@ -1002,66 +976,33 @@
                     "stat": "hp"
                   }
                 }
-              }
-            }
-          ]
-        },
-        {
-          "id": "vodyanitsa.a4.tearsong-stellar",
-          "recipient": "team",
-          "appliesTo": {
-            "families": [
-              "stellar-swirl"
-            ]
-          },
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "vodyanitsa.a4VortexMode"
               },
-              "term1": {
-                "call": "condition.any",
+              "appliesTo": {
+                "families": [
+                  "ordinary"
+                ],
+                "elements": [
+                  "hydro",
+                  "cryo"
+                ],
+                "categories": [
+                  "normal",
+                  "charged",
+                  "plunge",
+                  "skill",
+                  "burst"
+                ]
+              },
+              "condition": {
+                "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "call": "condition.all",
-                    "inputs": {
-                      "term0": {
-                        "fact": "vodyanitsa.a4LeadVocal"
-                      },
-                      "term1": {
-                        "fact": "onField",
-                        "of": "recipient"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "call": "condition.all",
-                    "inputs": {
-                      "term0": {
-                        "fact": "vodyanitsa.a4EnsembleVocal"
-                      },
-                      "term1": {
-                        "call": "condition.not",
-                        "inputs": {
-                          "term0": {
-                            "fact": "onField",
-                            "of": "recipient"
-                          }
-                        },
-                        "output": "active"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "vodyanitsa.a4VortexMode"
                   }
                 },
                 "output": "active"
               }
             },
-            "output": "active"
-          },
-          "modifiers": [
             {
               "target": "attribute.reaction.stellar-swirl.flatBaseBonus",
               "value": {
@@ -1071,6 +1012,14 @@
                     "stat": "hp"
                   }
                 }
+              },
+              "appliesTo": {
+                "families": [
+                  "stellar-swirl"
+                ]
+              },
+              "condition": {
+                "fact": "vodyanitsa.a4VortexMode"
               }
             }
           ]
@@ -1126,7 +1075,7 @@
       "talentBonuses": [],
       "buffs": [
         {
-          "id": "vodyanitsa.c2-duet-hydro-cryo",
+          "id": "vodyanitsa.c2-duet",
           "recipient": "team",
           "trigger": {
             "kind": "event",
@@ -1135,7 +1084,7 @@
                 "hit"
               ],
               "actor": "owner",
-              "target": "enemy",
+              "target": "any",
               "skillIds": [
                 "vodyanitsa.skill"
               ],
@@ -1151,28 +1100,38 @@
           },
           "windowFact": "vodyanitsa.c2Duet",
           "condition": {
-            "call": "condition.all",
+            "call": "condition.any",
             "inputs": {
               "term0": {
-                "call": "condition.any",
+                "call": "rank.at-least-6",
                 "inputs": {
-                  "term0": {
-                    "call": "rank.at-least-6",
-                    "inputs": {
-                      "rank": {
-                        "state": "constellation"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "fact": "onField",
-                    "of": "recipient"
+                  "rank": {
+                    "state": "constellation"
                   }
                 },
                 "output": "active"
               },
               "term1": {
+                "fact": "onField",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": 0.5,
+              "appliesTo": {
+                "families": [
+                  "ordinary"
+                ],
+                "elements": [
+                  "hydro",
+                  "cryo"
+                ]
+              },
+              "condition": {
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
@@ -1182,83 +1141,17 @@
                 "output": "active"
               }
             },
-            "output": "active"
-          },
-          "appliesTo": {
-            "elements": [
-              "hydro",
-              "cryo"
-            ]
-          },
-          "modifiers": [
             {
               "target": "attribute.critDamage",
-              "value": 0.5
-            }
-          ]
-        },
-        {
-          "id": "vodyanitsa.c2-duet-vortex",
-          "recipient": "team",
-          "trigger": {
-            "kind": "event",
-            "selector": {
-              "kinds": [
-                "hit"
-              ],
-              "actor": "owner",
-              "target": "enemy",
-              "skillIds": [
-                "vodyanitsa.skill"
-              ],
-              "hitIds": [
-                "vodyanitsa.skill.param4"
-              ]
-            }
-          },
-          "lifetime": {
-            "kind": "interval",
-            "durationMs": 5000,
-            "phase": "after"
-          },
-          "windowFact": "vodyanitsa.c2Duet",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.any",
-                "inputs": {
-                  "term0": {
-                    "call": "rank.at-least-6",
-                    "inputs": {
-                      "rank": {
-                        "state": "constellation"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "fact": "onField",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
+              "value": 0.6,
+              "appliesTo": {
+                "families": [
+                  "stellar-swirl"
+                ]
               },
-              "term1": {
+              "condition": {
                 "fact": "vodyanitsa.c2VortexDuet"
               }
-            },
-            "output": "active"
-          },
-          "appliesTo": {
-            "families": [
-              "stellar-swirl"
-            ]
-          },
-          "modifiers": [
-            {
-              "target": "attribute.critDamage",
-              "value": 0.6
             }
           ]
         }
@@ -1336,6 +1229,9 @@
               "target": "attribute.damageBonus",
               "value": 0.6,
               "appliesTo": {
+                "families": [
+                  "ordinary"
+                ],
                 "elements": [
                   "hydro",
                   "cryo"
@@ -1353,42 +1249,42 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "遥久之歌持续期间"
+      "label": "开E持续期间(遥久之歌)"
     },
     "vodyanitsa.hornShred": {
       "scope": "target",
       "type": {
         "kind": "boolean"
       },
-      "label": "目标受唤春角笛或战技命中后的六秒减抗"
+      "label": "E首段或唤春角笛命中目标6秒内"
     },
     "vodyanitsa.wanderingVortex": {
       "scope": "target",
       "type": {
         "kind": "boolean"
       },
-      "label": "流荡风旋生成或爆发后的六秒"
+      "label": "生成或引爆强化风旋(流荡风旋)6秒内"
     },
     "vodyanitsa.c1Healed": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "触发遥久之歌治疗后的五秒"
+      "label": "一命触发E治疗后的5秒内"
     },
     "vodyanitsa.c2Duet": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "唤春角笛命中后产生的黑与白的双音"
+      "label": "二命唤春角笛攻击后5秒内"
     },
     "vodyanitsa.c2VortexDuet": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "黑与白的双音为流荡风旋分支"
+      "label": "存在或刚引爆流荡风旋(改为星扩散暴伤)"
     },
     "vodyanitsa.c4HealthStacks": {
       "scope": "owner",
@@ -1396,31 +1292,45 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次治疗前的四命生命加成层数"
+      "label": "四命高血量加生命层数"
     },
     "vodyanitsa.a4LeadVocal": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "十二弦的泪歌·领唱生效"
+      "label": "消耗前台羽毛(领唱)"
     },
     "vodyanitsa.a4EnsembleVocal": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "十二弦的泪歌·重唱生效"
+      "label": "消耗后台羽毛(重唱)"
     },
     "vodyanitsa.a4VortexMode": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "十二弦的泪歌为流荡风旋分支"
+      "label": "存在或刚引爆流荡风旋(改为星扩散羽毛)"
     }
   },
   "formulas": [
+    {
+      "id": "vodyanitsa.long-song-multiplier",
+      "template": {
+        "revision": "1",
+        "id": "linear-bonus",
+        "input": "basis",
+        "inputUnit": "scalar",
+        "outputUnit": "scalar",
+        "rate": 1,
+        "offset": 1,
+        "threshold": 0,
+        "output": "value"
+      }
+    },
     {
       "id": "vodyanitsa.c4-low-hp",
       "template": {
@@ -1512,60 +1422,52 @@
     "hits": {
       "vodyanitsa.skill.param1": {
         "code": "e1",
-        "alias": "e水伤",
-        "note": "施放<b>元素战技</b>进入<b>遥久之歌</b>状态的水元素范围伤害（生命值倍率）"
+        "alias": "E首段水伤",
+        "note": "施放<b>战技</b>进入<b>遥久之歌</b>的范围<b>水伤</b>（生命倍率，挂弱水不产球）"
       },
       "vodyanitsa.skill.param4": {
         "code": "e2",
-        "alias": "唤春角笛协同",
-        "note": "<b>遥久之歌</b>期间唤春角笛间歇追击的水元素伤害（生命值倍率）"
+        "alias": "E角笛协同",
+        "note": "E持续期间<b>唤春角笛</b>每<b>3秒</b>追击一次的<b>水伤</b>（零命5段/二命8段），生命倍率，产1球并挂弱水"
       },
       "vodyanitsa.burst.param1": {
         "code": "q1",
-        "alias": "q水伤",
-        "note": "施放<b>元素爆发</b>的水元素范围伤害（生命值倍率）"
+        "alias": "Q水伤",
+        "note": "施放<b>元素爆发</b>的范围<b>水伤</b>（生命倍率，挂强水），E持续期间享<b>大权区</b>独立乘算加成"
       }
     },
     "buffs": {
       "vodyanitsa.horn-shred": {
-        "alias": "战技水冰减抗",
-        "note": "元素战技与唤春角笛命中后降低目标<b>水/冰</b>元素抗性"
+        "alias": "E水冰减抗",
+        "note": "<b>战技</b>首段或<b>唤春角笛</b>命中后，降低目标<b>水</b>与<b>冰</b>抗性（10级<b>30%</b>），持续<b>6秒</b>"
       },
       "vodyanitsa.long-song-damage": {
-        "alias": "遥久之歌大招增伤",
-        "note": "处于<b>遥久之歌</b>状态下施放元素爆发时提高该技能伤害加成"
+        "alias": "E状态Q大权加伤",
+        "note": "E持续期间施放<b>元素爆发</b>时，进入<b>大权区</b>独立乘算（10级<b>×1.864</b>，13级<b>×2.02</b>），不与增伤区稀释"
       },
       "vodyanitsa.wandering-vortex-shred": {
-        "alias": "流荡风旋减风抗",
-        "note": "创造或引爆<b>流荡风旋</b>时，附近敌人风元素抗性降低<b>35%</b>"
+        "alias": "E风旋减风抗",
+        "note": "E持续期间生成或引爆<b>流荡风旋</b>时，附近敌人<b>风抗</b>降低<b>35%</b>，持续<b>6秒</b>"
       },
-      "vodyanitsa.a4.tearsong-ordinary": {
-        "alias": "泪歌直伤附伤",
-        "note": "消耗<b>领唱</b>（前台）或<b>重唱</b>（后台）时，超出40000的生命值部分按<b>14%</b>提高直伤基础伤害（每点+0.14），上限<b>3500</b>"
-      },
-      "vodyanitsa.a4.tearsong-stellar": {
-        "alias": "泪歌星扩散附伤",
-        "note": "消耗<b>领唱</b>（前台）或<b>重唱</b>（后台）时，超出40000的生命值部分按<b>26%</b>提高星扩散基础伤害（每点+0.26），上限<b>6500</b>"
+      "vodyanitsa.a4.tearsong": {
+        "alias": "十二弦基础加伤",
+        "note": "施放<b>战技</b>后，前台<b>领唱</b>或后台<b>重唱</b>消耗层数，按生命值（<b>40000</b>门槛、<b>65000</b>满额）提高<b>水/冰</b>直伤或风旋期<b>星扩散</b>基础伤害"
       },
       "vodyanitsa.c1-song-attack": {
         "alias": "一命生命转全队攻",
-        "note": "一命，遥久之歌治疗触发时全队获得相当于沃雅妮莎生命上限<b>0.8%</b>的攻击力"
+        "note": "<b>一命</b>，<b>战技</b>持续治疗触发时，全队攻击力提高生命上限的<b>0.8%</b>，持续<b>5秒</b>"
       },
-      "vodyanitsa.c2-duet-hydro-cryo": {
-        "alias": "二命水冰暴伤",
-        "note": "二命，唤春角笛命中后使水伤与冰伤暴击伤害提升<b>50%</b>（六命改全队）"
-      },
-      "vodyanitsa.c2-duet-vortex": {
-        "alias": "二命星扩散暴伤",
-        "note": "二命，场上存在或刚引爆<b>流荡风旋</b>时改为提升星扩散暴伤<b>60%</b>（六命改全队）"
+      "vodyanitsa.c2-duet": {
+        "alias": "二命水冰星扩散暴伤",
+        "note": "<b>二命</b>，<b>唤春角笛</b>命中后<b>5秒</b>内，提升前台<b>水/冰</b>直伤<b>50%暴伤</b>或风旋期<b>星扩散</b><b>60%暴伤</b>（六命后台亦生效）"
       },
       "vodyanitsa.c4-health-stacks": {
         "alias": "四命高血量加生命",
-        "note": "四命，治疗目标生命不低于40%时自身生命值上限提升<b>20%</b>，上限<b>3</b>层"
+        "note": "<b>四命</b>，<b>战技</b>治疗目标生命≥40%时自身生命上限提升<b>20%</b>，至多<b>3层</b>（满层<b>60%</b>）；低于40%时改为该次治疗量提升<b>50%</b>"
       },
       "vodyanitsa.c6-song-bonus": {
-        "alias": "六命星扩散擢升",
-        "note": "六命，遥久之歌期间全队<b>星扩散</b>伤害<b>擢升25%</b>，水伤与冰伤提升<b>60%</b>"
+        "alias": "六命星扩散擢升水冰增伤",
+        "note": "<b>六命</b>，E持续期间全队<b>星扩散</b>伤害<b>擢升25%</b>，<b>水/冰</b>直伤提升<b>60%</b>，且二命暴伤扩至全队"
       }
     }
   }

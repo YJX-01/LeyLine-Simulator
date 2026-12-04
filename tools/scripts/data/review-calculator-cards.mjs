@@ -9,7 +9,7 @@ if (!characterId || extra.length) {
   const catalog = await createRuntimeCatalog();
   const character = await catalog.get('characters', characterId);
   const { calculatorHitChoices, damageGroupNames } = await loadContentSchema('/src/web/src/domain/calculator/hits.ts');
-  const { calculatorDamageGroups, isCalculatorCombatModifier } = await loadContentSchema();
+  const { calculatorDamageGroups, isCalculatorDamageModifier } = await loadContentSchema();
   const { metadata } = character, display = metadata.calculator ?? {};
   const hits = calculatorHitChoices(character);
   const settings = display.groups ?? [];
@@ -32,7 +32,7 @@ if (!characterId || extra.length) {
   for (const owner of [metadata, ...metadata.talents, ...metadata.passives, ...metadata.constellations]) {
     for (const buff of owner.buffs ?? []) {
       const card = display.buffs?.[buff.id];
-      if (card?.scope === 'exploration' || (buff.modifiers.length && !buff.modifiers.some(modifier => isCalculatorCombatModifier(modifier.target, card)))) continue;
+      if (card?.scope === 'exploration' || !buff.modifiers.some(modifier => isCalculatorDamageModifier(modifier.target, card))) continue;
       table([buff.id, owner.name ?? character.identity.name, card?.code, card?.alias, card?.note]);
     }
   }

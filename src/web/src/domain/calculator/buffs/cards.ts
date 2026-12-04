@@ -2,7 +2,7 @@ import type { AttributePanel, DamageRequest, DamageResult, FactSubject } from '@
 import { calculatorFactValue, type CalculatorFactField, type CalculatorFactSetting } from '../conditions';
 import { stripRichText } from '../../shared/rich-text';
 import { buffFactValue, calculatorBuffChecked, nullSourceInstanceId } from './controls';
-import { formatBuffTargetAmount } from './describe';
+import { formatBuffTargetAmount, formatMergedEffectParts } from './describe';
 import { buffDisplayName, buffStatLabel } from './labels';
 import type { BuffAutoScale, BuffRecipientScope, CalculatorBuff } from './types';
 
@@ -357,6 +357,94 @@ function buildAdditiveCountTiers(
   };
 }
 
+function buildExclusiveCountTiers(
+  item: CalculatorBuff,
+  current: DamageRequest,
+  checked: boolean,
+): {
+  tiers: BuffCardTier[];
+  activeTierId?: string;
+  defaultTierId: string;
+  valueText: string;
+  excludedFieldId: string;
+} | undefined {
+  const specs = item.modifierSpecs;
+  if (!specs || specs.length < 2) return undefined;
+
+  const reqSig = (req: CalculatorFactSetting) => JSON.stringify([req.subject ?? null, req.key, req.value]);
+  const commonSigs = new Set(item.requirements.map(reqSig));
+  const extras = specs.map(spec => spec.requirements.filter(req => !commonSigs.has(reqSig(req))));
+  if (!extras.every(list =>
+    list.length === 1
+    && list[0].value.kind === 'quantity'
+    && list[0].value.unit === 'count'
+    && Number(list[0].value.value) >= 1)) {
+    return undefined;
+  }
+
+  const firstReq = extras[0][0];
+  const reqSubject = firstReq.subject ?? { kind: 'actor' as const, id: item.ownerId };
+  const reqSubjectKey = JSON.stringify(reqSubject);
+  if (!extras.every(list => list[0].key === firstReq.key && subjectKey(list[0].subject, item.ownerId) === reqSubjectKey)) {
+    return undefined;
+  }
+
+  const tierField = item.fields.find(f => f.key === firstReq.key && subjectKey(f.subject, item.ownerId) === reqSubjectKey);
+  if (!tierField) return undefined;
+
+  const grouped = new Map<number, { req: CalculatorFactSetting; specs: NonNullable<CalculatorBuff['modifierSpecs']> }>();
+  for (let i = 0; i < specs.length; i++) {
+    const req = extras[i][0];
+    const count = Number(req.value.value);
+    const entry = grouped.get(count);
+    if (entry) entry.specs.push(specs[i]);
+    else grouped.set(count, { req, specs: [specs[i]] });
+  }
+  if (grouped.size < 2) return undefined;
+
+  const unitWord = tierField.label?.includes('阶') ? '阶' : '层';
+  const maxLabel = unitWord === '阶' ? '满阶' : '满层';
+  const sameTarget = new Set(specs.map(s => s.target)).size === 1;
+
+  const sorted = [...grouped.entries()].sort((a, b) => a[0] - b[0]);
+  const tiers: BuffCardTier[] = sorted.map(([count, { req, specs: groupSpecs }]) => {
+    const summary = formatMergedEffectParts(groupSpecs.map(s => s.part));
+    const compact = compactTierValue(summary);
+    const label = sameTarget && compact !== summary
+      ? `${count}${unitWord} ${compact}`
+      : summary.includes(`${count}${unitWord}`)
+        ? summary
+        : `${count}${unitWord} ${summary}`;
+    return {
+      id: `${item.id}:tier:${count}`,
+      label,
+      summary,
+      activeItems: [item],
+      inactiveItems: [],
+      facts: [{ key: req.key, subject: reqSubject, value: req.value }],
+    };
+  });
+
+  const currentCount = Number(buffFactValue(item, current, firstReq.key, reqSubject));
+  const activeTier = checked ? tiers.find(t => Number(t.facts[0].value.value) === currentCount) : undefined;
+  const defaultTierId = tiers.at(-1)!.id;
+  const firstTier = tiers[0];
+  const lastTier = tiers.at(-1)!;
+  const valueText = activeTier
+    ? activeTier.summary
+    : sameTarget
+      ? `${firstTier.summary}（${maxLabel} ${compactTierValue(lastTier.summary)}）`
+      : tiers.map(t => t.label).join(' / ');
+
+  return {
+    tiers,
+    activeTierId: activeTier?.id,
+    defaultTierId,
+    valueText,
+    excludedFieldId: JSON.stringify([reqSubject, firstReq.key]),
+  };
+}
+
 function detectTierCountReq(item: CalculatorBuff): CalculatorFactSetting | undefined {
   const candidates = item.requirements.filter(req =>
     req.value.kind === 'quantity'
@@ -578,10 +666,10 @@ export function buildCalculatorBuffCards(options: {
     }
     const checked = isChecked(item);
     const ownerName = actorNames.get(item.ownerId) ?? item.source;
-    const additiveTiers = buildAdditiveCountTiers(item, current, checked);
+    const singleTiers = buildAdditiveCountTiers(item, current, checked) ?? buildExclusiveCountTiers(item, current, checked);
     const cardFields = checked
       ? [...new Map(item.fields.map(f => [fieldId(f), f])).values()]
-        .filter(f => !f.fromTrigger && !isFieldControlledByToggle(item, f) && fieldId(f) !== additiveTiers?.excludedFieldId)
+        .filter(f => !f.fromTrigger && !isFieldControlledByToggle(item, f) && fieldId(f) !== singleTiers?.excludedFieldId)
         .map(f => fieldLookup.get(fieldId(f)))
         .filter((f): f is BuffFieldWithLabel => Boolean(f))
         .map(f => ({ ...f, displayLabel: cleanCardFieldLabel(f, item.ownerId, ownerName) }))
@@ -594,19 +682,19 @@ export function buildCalculatorBuffCards(options: {
       items: [item],
       relevant: Boolean(item.relevant),
       checked,
-      inherent: Boolean(item.inherent && cardFields.length === 0 && !additiveTiers),
-      locked: Boolean(item.inherent && checked && cardFields.length === 0 && !additiveTiers),
+      inherent: Boolean(item.inherent && cardFields.length === 0 && !singleTiers),
+      locked: Boolean(item.inherent && checked && cardFields.length === 0 && !singleTiers),
       disabled: item.disabled,
       title: buffDisplayName(item),
       source: item.source,
       originTag: item.originTag,
       recipientScope: item.recipientScope ?? 'owner',
       note: item.intro || item.autoNote,
-      valueText: additiveTiers?.valueText ?? auto.valueText ?? item.description,
-      ...(additiveTiers ? {
-        tiers: additiveTiers.tiers,
-        activeTierId: additiveTiers.activeTierId,
-        defaultTierId: additiveTiers.defaultTierId,
+      valueText: singleTiers?.valueText ?? auto.valueText ?? item.description,
+      ...(singleTiers ? {
+        tiers: singleTiers.tiers,
+        activeTierId: singleTiers.activeTierId,
+        defaultTierId: singleTiers.defaultTierId,
       } : {}),
       autoReadouts: checked && auto.readouts.length ? auto.readouts : undefined,
       fields: cardFields,

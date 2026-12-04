@@ -614,22 +614,6 @@
               "parameter": "param1"
             }
           ]
-        },
-        {
-          "id": "diona.skill.treasured-paw",
-          "name": "珍选秘藏：协同猫爪（单枚）",
-          "element": "cryo",
-          "category": "skill",
-          "base": [
-            {
-              "stat": "attack",
-              "parameter": "param1"
-            }
-          ],
-          "when": [
-            "diona.revelationUnlocked",
-            "diona.treasuredConcoctionPaw"
-          ]
         }
       ],
       "buffs": [
@@ -692,6 +676,112 @@
                     }
                   }
                 }
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.hp-scale",
+                    "inputs": {
+                      "basis": {
+                        "call": "shield.hp-base",
+                        "inputs": {
+                          "basis": {
+                            "stat": "hp"
+                          },
+                          "rate": {
+                            "parameter": "param2",
+                            "skill": "diona.skill"
+                          },
+                          "flat": {
+                            "parameter": "param3",
+                            "skill": "diona.skill",
+                            "unit": "hp"
+                          }
+                        }
+                      },
+                      "rate": {
+                        "call": "diona.shield-constellation-rate",
+                        "inputs": {
+                          "progress": {
+                            "call": "diona.shield-c2-progress",
+                            "inputs": {
+                              "rank": {
+                                "state": "constellation"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "rate": 2.5
+                }
+              },
+              "condition": {
+                "call": "diona.icy-paws.cryo",
+                "inputs": {
+                  "mode": {
+                    "fact": "incomingShieldElement"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.hp-base",
+                    "inputs": {
+                      "basis": {
+                        "stat": "hp"
+                      },
+                      "rate": {
+                        "parameter": "param2",
+                        "skill": "diona.skill"
+                      },
+                      "flat": {
+                        "parameter": "param3",
+                        "skill": "diona.skill",
+                        "unit": "hp"
+                      }
+                    }
+                  },
+                  "rate": {
+                    "call": "diona.shield-constellation-rate",
+                    "inputs": {
+                      "progress": {
+                        "call": "diona.shield-c2-progress",
+                        "inputs": {
+                          "rank": {
+                            "state": "constellation"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "diona.icy-paws.cryo",
+                    "inputs": {
+                      "mode": {
+                        "fact": "incomingShieldElement"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
               }
             }
           ]
@@ -761,6 +851,124 @@
                   },
                   "rate": 1.75
                 }
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.hp-scale",
+                    "inputs": {
+                      "basis": {
+                        "call": "shield.hp-scale",
+                        "inputs": {
+                          "basis": {
+                            "call": "shield.hp-base",
+                            "inputs": {
+                              "basis": {
+                                "stat": "hp"
+                              },
+                              "rate": {
+                                "parameter": "param2",
+                                "skill": "diona.skill"
+                              },
+                              "flat": {
+                                "parameter": "param3",
+                                "skill": "diona.skill",
+                                "unit": "hp"
+                              }
+                            }
+                          },
+                          "rate": {
+                            "call": "diona.shield-constellation-rate",
+                            "inputs": {
+                              "progress": {
+                                "call": "diona.shield-c2-progress",
+                                "inputs": {
+                                  "rank": {
+                                    "state": "constellation"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "rate": 1.75
+                    }
+                  },
+                  "rate": 2.5
+                }
+              },
+              "condition": {
+                "call": "diona.icy-paws.cryo",
+                "inputs": {
+                  "mode": {
+                    "fact": "incomingShieldElement"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.hp-scale",
+                    "inputs": {
+                      "basis": {
+                        "call": "shield.hp-base",
+                        "inputs": {
+                          "basis": {
+                            "stat": "hp"
+                          },
+                          "rate": {
+                            "parameter": "param2",
+                            "skill": "diona.skill"
+                          },
+                          "flat": {
+                            "parameter": "param3",
+                            "skill": "diona.skill",
+                            "unit": "hp"
+                          }
+                        }
+                      },
+                      "rate": {
+                        "call": "diona.shield-constellation-rate",
+                        "inputs": {
+                          "progress": {
+                            "call": "diona.shield-c2-progress",
+                            "inputs": {
+                              "rank": {
+                                "state": "constellation"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "rate": 1.75
+                }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "diona.icy-paws.cryo",
+                    "inputs": {
+                      "mode": {
+                        "fact": "incomingShieldElement"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
               }
             }
           ]
@@ -1055,6 +1263,33 @@
       "name": "附赠的下酒菜",
       "description": "完美烹饪恢复类食物时，有12%概率获得2倍产出。",
       "unlockAscension": null
+    },
+    {
+      "id": "diona.passive4",
+      "name": "珍选秘藏",
+      "description": "施放元素战技<color=#FFD780FF>猫爪冻冻</color>后的20秒内，队伍中的角色触发星超导、超导、冰元素扩散、星扩散反应时，迪奥娜还会协同发射3枚<color=#FFD780FF>冻冻猫猫爪</color>；通过这种方式发射的<color=#FFD780FF>冻冻猫猫爪</color>无法产生元素微粒，在命中敌人时也无法产生护盾。该效果每3.5秒至多触发一次。\n此外，处于<color=#FFD780FF>极星辉域</color>中时/队伍中的角色在附近触发星扩散反应后的8秒内，迪奥娜将分别进入<color=#FFD780FF>辉映·星超导</color>/<color=#FFD780FF>辉映·星扩散</color>状态。",
+      "unlockAscension": null,
+      "hits": [
+        {
+          "id": "diona.skill.treasured-paw",
+          "name": "珍选秘藏：协同猫爪（单枚）",
+          "skill": "diona.skill",
+          "element": "cryo",
+          "category": "skill",
+          "selection": {
+            "repetitions": 3
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ],
+          "when": [
+            "diona.treasuredConcoctionPaw"
+          ]
+        }
+      ]
     }
   ],
   "constellations": [
@@ -1168,14 +1403,15 @@
     {
       "rank": 6,
       "name": "猫尾打烊之时",
-      "description": "处在<color=#FFD780FF>最烈特调</color>领域内的角色，依据生命值获得如下效果：\n·生命值低于或等于50%时，受治疗加成提升30%；\n·生命值高于50%时，元素精通提升200。\n辉映·星超导：处在最烈特调领域内的角色造成的超导、星超导反应伤害提升40%。\n辉映·星扩散：处在最烈特调领域内的角色造成的冰元素扩散、星扩散反应伤害提升40%。\n完成魔女的谕示后：迪奥娜的生命值上限提升25%。",
+      "description": "处在<color=#FFD780FF>最烈特调</color>领域内的角色，依据生命值获得如下效果：\n·生命值低于或等于50%时，受治疗加成提升30%；\n·生命值高于50%时，元素精通提升200。\n\n此外，迪奥娜的生命值上限提升25%。\n<color=#FFD780FF>辉映·星烁</color>：处于最烈特调领域内的角色造成的对应反应的伤害提高：\n<color=#FFD780FF>辉映·星超导</color>：超导、星超导反应伤害提升40%；\n<color=#FFD780FF>辉映·星扩散</color>：冰元素扩散、星扩散反应伤害提升40%。",
       "talentBonuses": [],
       "buffs": [
         {
           "id": "diona.c6.signature-mix",
           "recipient": "team",
           "condition": {
-            "fact": "diona.signatureMixArea"
+            "fact": "diona.signatureMixArea",
+            "of": "recipient"
           },
           "modifiers": [
             {
@@ -1215,195 +1451,106 @@
           ]
         },
         {
-          "id": "diona.c6.stellar-conduct-superconduct",
-          "recipient": "team",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "diona.revelationUnlocked"
-              },
-              "term1": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "call": "diona.radiance-stellar-conduct",
-                    "inputs": {
-                      "mode": {
-                        "fact": "radiance"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "fact": "diona.signatureMixArea",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "appliesTo": {
-            "families": [
-              "transformative"
-            ],
-            "reactionIds": [
-              "superconduct"
-            ]
-          },
-          "modifiers": [
-            {
-              "target": "attribute.reaction.transformative.damageBonus",
-              "value": 0.4
-            }
-          ]
-        },
-        {
-          "id": "diona.c6.stellar-conduct-stellar",
-          "recipient": "team",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "diona.revelationUnlocked"
-              },
-              "term1": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "call": "diona.radiance-stellar-conduct",
-                    "inputs": {
-                      "mode": {
-                        "fact": "radiance"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "fact": "diona.signatureMixArea",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "appliesTo": {
-            "families": [
-              "stellar-conduct"
-            ]
-          },
-          "modifiers": [
-            {
-              "target": "attribute.reaction.stellar-conduct.damageBonus",
-              "value": 0.4
-            }
-          ]
-        },
-        {
-          "id": "diona.c6.stellar-swirl-cryo-swirl",
-          "recipient": "team",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "diona.revelationUnlocked"
-              },
-              "term1": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "call": "diona.radiance-stellar-swirl",
-                    "inputs": {
-                      "mode": {
-                        "fact": "radiance"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "fact": "diona.signatureMixArea",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "appliesTo": {
-            "families": [
-              "transformative"
-            ],
-            "reactionIds": [
-              "swirl"
-            ],
-            "elements": [
-              "cryo"
-            ]
-          },
-          "modifiers": [
-            {
-              "target": "attribute.reaction.transformative.damageBonus",
-              "value": 0.4
-            }
-          ]
-        },
-        {
-          "id": "diona.c6.stellar-swirl-stellar",
-          "recipient": "team",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "diona.revelationUnlocked"
-              },
-              "term1": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "call": "diona.radiance-stellar-swirl",
-                    "inputs": {
-                      "mode": {
-                        "fact": "radiance"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "fact": "diona.signatureMixArea",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "appliesTo": {
-            "families": [
-              "stellar-swirl"
-            ]
-          },
-          "modifiers": [
-            {
-              "target": "attribute.reaction.stellar-swirl.damageBonus",
-              "value": 0.4
-            }
-          ]
-        },
-        {
           "id": "diona.c6.revelation-hp",
-          "condition": {
-            "fact": "diona.revelationUnlocked"
-          },
           "modifiers": [
             {
               "target": "attribute.hpPercent",
               "value": 0.25
+            }
+          ]
+        },
+        {
+          "id": "diona.c6.stellar-conduct-bonus",
+          "recipient": "team",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "diona.radiance-stellar-conduct",
+                "inputs": {
+                  "mode": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "diona.signatureMixArea",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.transformative.damageBonus",
+              "value": 0.4,
+              "appliesTo": {
+                "families": [
+                  "transformative"
+                ],
+                "reactionIds": [
+                  "superconduct"
+                ]
+              }
+            },
+            {
+              "target": "attribute.reaction.stellar-conduct.damageBonus",
+              "value": 0.4,
+              "appliesTo": {
+                "families": [
+                  "stellar-conduct"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "diona.c6.stellar-swirl-bonus",
+          "recipient": "team",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "diona.radiance-stellar-swirl",
+                "inputs": {
+                  "mode": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "diona.signatureMixArea",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.transformative.damageBonus",
+              "value": 0.4,
+              "appliesTo": {
+                "families": [
+                  "transformative"
+                ],
+                "reactionIds": [
+                  "swirl"
+                ],
+                "elements": [
+                  "cryo"
+                ]
+              }
+            },
+            {
+              "target": "attribute.reaction.stellar-swirl.damageBonus",
+              "value": 0.4,
+              "appliesTo": {
+                "families": [
+                  "stellar-swirl"
+                ]
+              }
             }
           ]
         }
@@ -1416,14 +1563,14 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "处于最烈特调的领域"
+      "label": "处于Q领域内"
     },
     "diona.drunkardsFarceActive": {
       "scope": "target",
       "type": {
         "kind": "boolean"
       },
-      "label": "目标进入最烈特调领域后的15秒内"
+      "label": "敌人进入Q领域后15秒内"
     },
     "diona.icyPawsShieldMode": {
       "scope": "owner",
@@ -1435,35 +1582,28 @@
           "hold"
         ]
       },
-      "label": "命中后当前场上角色的猫爪冻冻护盾（tap 点按、hold 长按）"
+      "label": "当前E护盾方式（tap 点按 / hold 长按）"
     },
     "diona.directEnergy.c1": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "最烈特调本次效果结束"
+      "label": "Q领域结束触发一命回能"
     },
     "diona.icyPawsShield": {
       "scope": "recipient",
       "type": {
         "kind": "boolean"
       },
-      "label": "当前角色受猫爪冻冻的护盾保护"
-    },
-    "diona.revelationUnlocked": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "迪奥娜已完成魔女的谕示"
+      "label": "处于E护盾保护下"
     },
     "diona.treasuredConcoctionPaw": {
       "scope": "query",
       "type": {
         "kind": "boolean"
       },
-      "label": "珍选秘藏本次触发协同猫爪"
+      "label": "触发珍选秘藏协同猫爪"
     }
   },
   "formulas": [
@@ -1551,6 +1691,25 @@
         ],
         "equals": "stellar-swirl"
       }
+    },
+    {
+      "id": "diona.icy-paws.cryo",
+      "template": {
+        "id": "enum-condition",
+        "revision": "1",
+        "input": "mode",
+        "values": [
+          "physical",
+          "anemo",
+          "geo",
+          "electro",
+          "hydro",
+          "pyro",
+          "cryo",
+          "dendro"
+        ],
+        "equals": "cryo"
+      }
     }
   ],
   "calculator": {
@@ -1573,61 +1732,69 @@
     "hits": {
       "diona.skill.param1": {
         "code": "e1",
-        "alias": "单枚猫爪",
-        "note": "点按发射2枚、长按发射5枚<b>冻冻猫猫爪</b>的单枚<b>冰元素</b>战技伤害；长按护盾吸收量获得<b>75%</b>加成"
+        "alias": "单发猫爪",
+        "note": "点按发射<b>2枚</b>、长按发射<b>5枚</b>的<b>战技</b>单枚<b>冰伤</b>（长按护盾吸收量提高<b>75%</b>）"
       },
       "diona.skill.treasured-paw": {
         "code": "协同猫爪",
-        "alias": "珍选秘藏协同猫爪",
-        "note": "<b>辉映·珍选秘藏</b>触发的协同猫爪单枚冰元素战技伤害（每4秒至多1次，12秒内至多3次）"
+        "alias": "天赋协同猫爪",
+        "note": "施放<b>战技</b>后<b>20秒</b>内，队友触发星超导/超导/冰扩散/星扩散时，协同发射3枚猫爪的单枚<b>冰伤</b>，不产球不生盾，<b>3.5秒</b>CD"
       },
       "diona.burst.param1": {
         "code": "q1",
-        "alias": "特调抛出",
-        "note": "抛出特调造成初始<b>冰元素</b>爆发范围伤害，并产生持续12秒的冰气酒雾领域"
+        "alias": "Q初始伤害",
+        "note": "施放<b>元素爆发</b>造成的初始范围<b>冰伤</b>，并生成持续<b>12秒</b>的酒雾领域"
       },
       "diona.burst.param2": {
         "code": "q2",
-        "alias": "酒雾领域跳伤",
-        "note": "冰气酒雾领域对其中的敌人持续造成的单跳<b>冰元素</b>爆发伤害"
+        "alias": "Q领域跳伤",
+        "note": "<b>元素爆发</b>领域对范围内敌人持续造成的单跳<b>冰伤</b>"
       }
     },
     "buffs": {
       "diona.shield-absorption.tap": {
-        "alias": "猫爪冻冻（点按）",
-        "note": "点按发射2枚猫爪形成冰护盾（每枚持续2.4秒），对冰伤250%吸收；<b>2命</b>吸收量提高<b>15%</b>"
+        "alias": "点按E护盾",
+        "note": "点按<b>战技</b>发射<b>2枚</b>猫爪生成冰盾（每枚至多2.4秒），对<b>冰伤</b>有<b>250%</b>吸收效果，<b>二命</b>吸收量提升<b>15%</b>"
       },
       "diona.shield-absorption.hold": {
-        "alias": "猫爪冻冻（长按）",
-        "note": "长按发射5枚猫爪形成冰护盾，获得<b>75%</b>吸收量加成，对冰伤250%吸收；<b>2命</b>再提高<b>15%</b>"
+        "alias": "长按E护盾",
+        "note": "长按<b>战技</b>发射<b>5枚</b>猫爪生成冰盾（每枚至多2.4秒），吸收量提高<b>75%</b>，对<b>冰伤</b>有<b>250%</b>吸收效果，<b>二命</b>再提升<b>15%</b>"
+      },
+      "diona.a1.icy-paws": {
+        "alias": "开盾加速减耗",
+        "note": "处于<b>战技</b>护盾保护下的前台角色移速提升<b>10%</b>，体力消耗降低<b>10%</b>"
+      },
+      "diona.drunkards-farce": {
+        "alias": "Q领域降敌攻",
+        "note": "敌人进入<b>元素爆发</b>领域后<b>15秒</b>内，攻击力降低<b>10%</b>"
+      },
+      "diona.directEnergy.c1": {
+        "alias": "一命Q结束回能",
+        "note": "<b>一命</b>，<b>元素爆发</b>领域结束时为自身恢复<b>15</b>点能量"
       },
       "diona.c2.icy-paws-damage": {
-        "alias": "2命猫爪增伤",
-        "note": "<b>2命</b>：使战技<b>猫爪冻冻</b>与协同猫爪造成的伤害提高<b>15%</b>"
+        "alias": "二命E猫爪增伤",
+        "note": "<b>二命</b>，<b>战技</b>猫爪与协同猫爪造成的伤害提高<b>15%</b>"
+      },
+      "diona.c4.signature-mix-aim": {
+        "alias": "四命Q内快蓄",
+        "note": "<b>四命</b>，处于<b>元素爆发</b>领域内时，瞄准射击所需蓄力时间减少<b>60%</b>"
       },
       "diona.c6.signature-mix": {
-        "alias": "6命酒雾精通/受疗",
-        "note": "<b>6命</b>：处于大招领域内的角色生命值高于50%时提升<b>200精通</b>，低于或等于50%时提升<b>30%受治疗加成</b>"
+        "alias": "六命Q内加精通/受疗",
+        "note": "<b>六命</b>，处于<b>元素爆发</b>领域内时，生命值><b>50%</b>提升<b>200</b>点<b>元素精通</b>，≤<b>50%</b>提升<b>30%</b>受治疗加成"
       },
-      "diona.c6.stellar-conduct-superconduct": {
-        "alias": "6命辉映超导",
-        "note": "<b>辉映·星超导</b>（6命）：处于大招领域内的角色触发<b>超导</b>反应伤害提升<b>40%</b>"
+      "diona.c6.stellar-conduct-bonus": {
+        "alias": "六命辉映超导与星超导增伤",
+        "note": "<b>六命</b>，<b>辉映星超导</b>下，元素爆发领域内角色造成的超导与<b>星超导</b>伤害提升<b>40%</b>"
       },
-      "diona.c6.stellar-conduct-stellar": {
-        "alias": "6命辉映星超导",
-        "note": "<b>辉映·星超导</b>（6命）：处于大招领域内的角色造成<b>星超导</b>反应伤害提升<b>40%</b>"
-      },
-      "diona.c6.stellar-swirl-cryo-swirl": {
-        "alias": "6命辉映冰扩散",
-        "note": "<b>辉映·星扩散</b>（6命）：处于大招领域内的角色触发<b>冰元素扩散</b>反应伤害提升<b>40%</b>"
-      },
-      "diona.c6.stellar-swirl-stellar": {
-        "alias": "6命辉映星扩散",
-        "note": "<b>辉映·星扩散</b>（6命）：处于大招领域内的角色造成<b>星扩散</b>反应伤害提升<b>40%</b>"
+      "diona.c6.stellar-swirl-bonus": {
+        "alias": "六命辉映冰扩散与星扩散增伤",
+        "note": "<b>六命</b>，<b>辉映星扩散</b>下，元素爆发领域内角色造成的<b>冰扩散</b>与<b>星扩散</b>伤害提升<b>40%</b>"
       },
       "diona.c6.revelation-hp": {
-        "alias": "6命魔女谕示生命",
-        "note": "<b>魔女的谕示</b>（6命）：完成魔女的谕示后，迪奥娜自身生命值上限提升<b>25%</b>"
+        "alias": "六命常驻加生命",
+        "note": "<b>六命</b>，自身<b>生命值上限</b>常驻提升<b>25%</b>"
       }
     }
   }

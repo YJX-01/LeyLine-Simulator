@@ -447,10 +447,11 @@
     {
       "id": "qiqi.skill",
       "name": "仙法·寒病鬼差",
-      "description": "冰血化符，召唤寒病鬼差，并对周围的敌人造成<color=#99FFFFFF>冰元素伤害</color>。\n\n<color=#FFD780FF>寒病鬼差</color>\n·七七的普通攻击与重击命中时，为队伍中自己的角色，以及附近的友方角色恢复生命值，回复量受益于七七的攻击力；\n·每隔一段时间，为当前场上自己的角色恢复生命值；\n·跟随角色行动，对路径上的敌人造成<color=#99FFFFFF>冰元素伤害</color>。",
+      "description": "冰血化符，召唤寒病鬼差，并对周围的敌人造成<color=#99FFFFFF>冰元素伤害</color>。\n\n<color=#FFD780FF>寒病鬼差</color>\n·七七的普通攻击与重击命中时，为队伍中自己的角色，以及附近的友方角色恢复生命值，回复量受益于七七的攻击力；\n·每隔一段时间，为当前场上自己的角色恢复生命值；\n·跟随角色行动，对路径上的敌人造成<color=#99FFFFFF>冰元素伤害</color>；\n·队伍中自己的当前场上角色的攻击命中敌人时，寒病鬼差将进行一次协同攻击，对敌人造成<color=#99FFFFFF>冰元素伤害</color>。",
       "flavorText": "「这家伙主要是用来防止升温腐烂的…嗯，我说的是白先生那些精贵药材。」",
       "category": "skill",
       "element": "cryo",
+      "cooldownParameter": "param11",
       "details": [
         {
           "label": "技能伤害",
@@ -776,7 +777,7 @@
     {
       "id": "qiqi.burst",
       "name": "仙法·救苦度厄",
-      "description": "七七释放体内封印的仙力，以度厄真符标记附近的敌人，并造成<color=#99FFFFFF>冰元素伤害</color>。\n\n<color=#FFD780FF>度厄真符</color>\n处于度厄真符影响下的敌人受到伤害时，为造成伤害的角色恢复生命值。",
+      "description": "七七释放体内封印的仙力，以度厄真符标记附近的敌人，并造成<color=#99FFFFFF>冰元素伤害</color>。\n<color=#FFD780FF>辉映·星超导</color>：额外造成一次视为星超导反应伤害的<color=#99FFFFFF>冰元素伤害</color>。\n\n<color=#FFD780FF>度厄真符</color>\n处于度厄真符影响下的敌人受到伤害时，为造成伤害的角色恢复生命值。",
       "flavorText": "「真名，救苦度厄真君，起死回骸童子。」\n——七七并不能记起这句话。",
       "category": "burst",
       "element": "cryo",
@@ -972,7 +973,7 @@
         },
         {
           "id": "qiqi.burst.param7",
-          "name": "度厄真符·星超导",
+          "name": "星超导伤害",
           "family": "stellar-conduct",
           "base": [
             {
@@ -981,7 +982,15 @@
             }
           ],
           "when": [
-            "qiqi.stellarConduct"
+            {
+              "call": "qiqi.radiance-stellar-conduct",
+              "inputs": {
+                "mode": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
           ]
         }
       ],
@@ -1004,7 +1013,6 @@
           "rate": 0.5,
           "basisActor": "recipient",
           "recipient": "other",
-          "bonusInteraction": "incoming-unverified",
           "condition": {
             "call": "condition.all",
             "inputs": {
@@ -1033,6 +1041,28 @@
               },
               "term1": {
                 "fact": "qiqiRevivalReady"
+              }
+            },
+            "output": "active"
+          }
+        },
+        {
+          "id": "qiqi.burst.heal.c4",
+          "label": "度厄真符额外治疗最低生命比例角色",
+          "origin": {
+            "constellation": 3
+          },
+          "stat": "attack",
+          "rate": 1.8,
+          "recipient": "party",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "qiqi.talismanHealTriggered"
+              },
+              "term1": {
+                "fact": "qiqi.c4TalismanLowestHpRecipient"
               }
             },
             "output": "active"
@@ -1069,164 +1099,122 @@
     {
       "id": "qiqi.passive2",
       "name": "玉签偶开",
-      "description": "七七的普通攻击与重击命中敌人时，有50%的几率为敌人添加一枚度厄真符，持续6秒。该效果每30秒只能触发一次。",
-      "unlockAscension": 4,
-      "buffs": [
-        {
-          "id": "qiqi.a4.stellar-conduct-superconduct",
-          "recipient": "team",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "qiqi.heraldActive"
-              },
-              "term1": {
-                "call": "qiqi.radiance-stellar-conduct",
-                "inputs": {
-                  "mode": {
-                    "fact": "radiance"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "appliesTo": {
-            "families": [
-              "transformative"
-            ],
-            "reactionIds": [
-              "superconduct"
-            ]
-          },
-          "modifiers": [
-            {
-              "target": "attribute.reaction.transformative.damageBonus",
-              "value": 0.5
-            }
-          ]
-        },
-        {
-          "id": "qiqi.a4.stellar-conduct-stellar",
-          "recipient": "team",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "qiqi.heraldActive"
-              },
-              "term1": {
-                "call": "qiqi.radiance-stellar-conduct",
-                "inputs": {
-                  "mode": {
-                    "fact": "radiance"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "appliesTo": {
-            "families": [
-              "stellar-conduct"
-            ]
-          },
-          "modifiers": [
-            {
-              "target": "attribute.reaction.stellar-conduct.damageBonus",
-              "value": 0.5
-            }
-          ]
-        },
-        {
-          "id": "qiqi.a4.stellar-swirl-cryo-swirl",
-          "recipient": "team",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "qiqi.heraldActive"
-              },
-              "term1": {
-                "call": "qiqi.radiance-stellar-swirl",
-                "inputs": {
-                  "mode": {
-                    "fact": "radiance"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "appliesTo": {
-            "families": [
-              "transformative"
-            ],
-            "reactionIds": [
-              "swirl"
-            ],
-            "elements": [
-              "cryo"
-            ]
-          },
-          "modifiers": [
-            {
-              "target": "attribute.reaction.transformative.damageBonus",
-              "value": 0.5
-            }
-          ]
-        },
-        {
-          "id": "qiqi.a4.stellar-swirl-stellar",
-          "recipient": "team",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "qiqi.heraldActive"
-              },
-              "term1": {
-                "call": "qiqi.radiance-stellar-swirl",
-                "inputs": {
-                  "mode": {
-                    "fact": "radiance"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "appliesTo": {
-            "families": [
-              "stellar-swirl"
-            ]
-          },
-          "modifiers": [
-            {
-              "target": "attribute.reaction.stellar-swirl.damageBonus",
-              "value": 0.5
-            }
-          ]
-        }
-      ]
+      "description": "七七的普通攻击与重击命中敌人时，有50%的几率为敌人添加一枚度厄真符，持续6秒。该效果每30秒只能触发一次。\n<color=#FFD780FF>辉映·星烁</color>：该效果的触发几率提升至100%，且冷却时间降低至15秒。",
+      "unlockAscension": 4
     },
     {
       "id": "qiqi.passive3",
       "name": "前尘旧忆",
       "description": "在小地图上显示周围的<color=#FFD780FF>璃月区域特产</color>的位置。",
       "unlockAscension": null
+    },
+    {
+      "id": "qiqi.passive4",
+      "name": "七宝奉真",
+      "description": "元素战技<color=#FFD780FF>仙法·寒病鬼差</color>的冷却时间缩短至15秒。\n<color=#FFD780FF>辉映·星烁</color>：寒病鬼差持续期间，队伍中自己的角色造成的对应反应的伤害提高：\n<color=#FFD780FF>辉映·星超导</color>：超导、星超导反应伤害提升50%。\n<color=#FFD780FF>辉映·星扩散</color>：冰元素扩散、星扩散反应伤害提升50%。\n此外，处于<color=#FFD780FF>极星辉域</color>中时/队伍中的角色在附近触发星扩散反应后的8秒内，七七将分别进入<color=#FFD780FF>辉映·星超导</color>/<color=#FFD780FF>辉映·星扩散</color>状态。",
+      "unlockAscension": null,
+      "buffs": [
+        {
+          "id": "qiqi.p4.stellar-conduct-bonus",
+          "recipient": "team",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "qiqi.heraldActive"
+              },
+              "term1": {
+                "call": "qiqi.radiance-stellar-conduct",
+                "inputs": {
+                  "mode": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.transformative.damageBonus",
+              "value": 0.5,
+              "appliesTo": {
+                "families": [
+                  "transformative"
+                ],
+                "reactionIds": [
+                  "superconduct"
+                ]
+              }
+            },
+            {
+              "target": "attribute.reaction.stellar-conduct.damageBonus",
+              "value": 0.5,
+              "appliesTo": {
+                "families": [
+                  "stellar-conduct"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "qiqi.p4.stellar-swirl-bonus",
+          "recipient": "team",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "qiqi.heraldActive"
+              },
+              "term1": {
+                "call": "qiqi.radiance-stellar-swirl",
+                "inputs": {
+                  "mode": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.transformative.damageBonus",
+              "value": 0.5,
+              "appliesTo": {
+                "families": [
+                  "transformative"
+                ],
+                "reactionIds": [
+                  "swirl"
+                ],
+                "elements": [
+                  "cryo"
+                ]
+              }
+            },
+            {
+              "target": "attribute.reaction.stellar-swirl.damageBonus",
+              "value": 0.5,
+              "appliesTo": {
+                "families": [
+                  "stellar-swirl"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "constellations": [
     {
       "rank": 1,
       "name": "寒苦回向",
-      "description": "寒病鬼差命中被度厄真符标记的敌人时，为七七恢复2点元素能量。",
+      "description": "寒病鬼差命中被度厄真符标记的敌人时，为七七恢复2点元素能量。\n<color=#FFD780FF>辉映·星烁</color>：寒病鬼差的攻击与协同攻击命中敌人时，还会为七七恢复6点元素能量，该效果每6秒至多触发一次。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1244,13 +1232,59 @@
               }
             }
           ]
+        },
+        {
+          "id": "qiqi.directEnergy.c1Stellar",
+          "application": "explicit",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "qiqi.directEnergy.c1Stellar"
+              },
+              "term1": {
+                "call": "condition.any",
+                "inputs": {
+                  "term0": {
+                    "call": "qiqi.radiance-stellar-conduct",
+                    "inputs": {
+                      "mode": {
+                        "fact": "radiance"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "qiqi.radiance-stellar-swirl",
+                    "inputs": {
+                      "mode": {
+                        "fact": "radiance"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.directEnergyRestored",
+              "value": {
+                "amount": 6,
+                "unit": "energy"
+              }
+            }
+          ]
         }
       ]
     },
     {
       "rank": 2,
       "name": "冰寒蚀骨",
-      "description": "对受到<color=#99FFFFFF>冰元素</color>影响的敌人，七七的普通攻击与重击造成的伤害提升15%。",
+      "description": "对受到<color=#99FFFFFF>冰元素</color>影响的敌人，七七的普通攻击与重击造成的伤害提升15%。\n<color=#FFD780FF>辉映·星烁</color>：七七的攻击力提升50%。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1273,6 +1307,43 @@
               }
             }
           ]
+        },
+        {
+          "id": "qiqi.c2.stellar-attack",
+          "recipient": "owner",
+          "condition": {
+            "call": "condition.any",
+            "inputs": {
+              "term0": {
+                "call": "qiqi.radiance-stellar-conduct",
+                "inputs": {
+                  "mode": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "call": "qiqi.radiance-stellar-swirl",
+                "inputs": {
+                  "mode": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.5,
+                "unit": "scalar"
+              }
+            }
+          ]
         }
       ]
     },
@@ -1290,7 +1361,7 @@
     {
       "rank": 4,
       "name": "天威压众",
-      "description": "被度厄真符标记的目标，攻击力下降20%。",
+      "description": "被度厄真符标记的目标，攻击力下降20%。\n此外，触发度厄真符的治疗效果时，还会额外为附近生命值比例最低的角色恢复一次生命值，回复量相当于七七攻击力的180%。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1322,7 +1393,7 @@
     {
       "rank": 6,
       "name": "起死回骸",
-      "description": "施放<color=#FFD780FF>仙法·救苦度厄</color>时，复苏附近队伍中所有倒下的角色，并将其生命值恢复至50%。\n该效果每15分钟只能触发一次。",
+      "description": "施放<color=#FFD780FF>仙法·救苦度厄</color>时，复苏附近队伍中所有倒下的角色，并将其生命值恢复至50%。\n该效果每15分钟只能触发一次。\n此外，施放<color=#FFD780FF>仙法·救苦度厄</color>后，七七还会获得4层<color=#FFD780FF>洞玄</color>；除七七外的队伍中自己的当前场上角色通过天赋与技能直接造成星超导或星扩散反应伤害时，将消耗1层<color=#FFD780FF>洞玄</color>，提升造成的伤害，提升值相当于七七攻击力的600%。<color=#FFD780FF>洞玄</color>至多持续12秒，施放<color=#FFD780FF>仙法·救苦度厄</color>时刷新层数。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1393,74 +1464,89 @@
     }
   ],
   "facts": {
-    "qiqi.stellarConduct": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      }
-    },
     "qiqi.heraldReactionHealing": {
       "scope": "recipient",
       "type": {
         "kind": "boolean"
       },
-      "label": "寒病鬼差状态下触发反应后八秒内"
+      "label": "带E（寒病鬼差）触发元素反应后8秒内"
     },
     "qiqi.directEnergy.c1": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "寒病鬼差本次命中有度厄真符的敌人"
+      "label": "E自身命中带度厄真符（回血印记）的敌人"
+    },
+    "qiqi.directEnergy.c1Stellar": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "E或协同攻击命中敌人且一命辉映回能未冷却（6秒）"
     },
     "qiqi.fortunePreservingTalisman": {
       "scope": "target",
       "type": {
         "kind": "boolean"
       },
-      "label": "目标当前带有七七的度厄真符"
+      "label": "敌人当前带有Q度厄真符（回血印记）"
     },
     "reviveFallenRecipient": {
       "scope": "recipient",
       "type": {
         "kind": "boolean"
       },
-      "label": "该受益角色在本次复苏前已确认倒下"
+      "label": "该受益角色在本次复苏前已倒下"
     },
     "qiqiRevivalReady": {
       "scope": "query",
       "type": {
         "kind": "boolean"
       },
-      "label": "本次复苏距上次已满15分钟，或是首次触发"
+      "label": "本次复苏距上次已满15分钟或首次触发"
     },
     "qiqiRevivalBurstCast": {
       "scope": "query",
       "type": {
         "kind": "boolean"
       },
-      "label": "七七本次成功施放仙法·救苦度厄"
+      "label": "七七本次成功施放元素爆发Q"
     },
     "qiqiRevivalNearby": {
       "scope": "recipient",
       "type": {
         "kind": "boolean"
       },
-      "label": "受益角色在七七施放仙法·救苦度厄时处于附近"
+      "label": "受益角色在七七施放元素爆发Q时处于附近"
+    },
+    "qiqi.talismanHealTriggered": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次触发了Q度厄真符（回血印记）的治疗效果"
+    },
+    "qiqi.c4TalismanLowestHpRecipient": {
+      "scope": "recipient",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "受益角色在附近且当前生命值比例最低"
     },
     "qiqi.heraldActive": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "寒病鬼差持续期间"
+      "label": "E（寒病鬼差）持续期间"
     },
     "qiqi.c6DongxuanActive": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "起死回骸洞玄层数生效中"
+      "label": "六命Q后12秒内尚有洞玄层数"
     }
   },
   "formulas": [
@@ -1496,11 +1582,11 @@
   "calculator": {
     "groups": [
       {
-        "type": "skill",
+        "type": "burst",
         "expanded": true
       },
       {
-        "type": "burst",
+        "type": "skill",
         "expanded": true
       }
     ],
@@ -1514,54 +1600,66 @@
     "hits": {
       "qiqi.skill.param8": {
         "code": "e1",
-        "alias": "寒病鬼差召唤",
-        "note": "施放<b>仙法·寒病鬼差</b>对周围敌人造成的初始<b>冰元素</b>战技伤害"
+        "alias": "E开启冰伤",
+        "note": "施放<b>战技</b>召唤<b>寒病鬼差</b>，对周围敌人造成的初始<b>冰伤</b>"
       },
       "qiqi.skill.param5": {
         "code": "e2",
-        "alias": "鬼差持续旋转",
-        "note": "寒病鬼差在15秒内跟随角色行动，周期性对路径敌人造成的<b>冰元素</b>战技伤害"
+        "alias": "E转圈冰伤",
+        "note": "<b>寒病鬼差</b>在<b>15秒</b>内跟随角色旋转，对路径敌人造成周期性<b>冰伤</b>"
       },
       "qiqi.skill.param9": {
         "code": "e3",
-        "alias": "鬼差协同攻击",
-        "note": "<b>辉映</b>强化后的寒病鬼差协同攻击冰伤（每2.2秒冷却）"
+        "alias": "E协同冰伤",
+        "note": "<b>寒病鬼差</b>持续期间，场上角色攻击命中时协同造成<b>冰伤</b>（每角色独立<b>2.2秒</b>CD，每6秒产2球）"
       },
       "qiqi.burst.param3": {
         "code": "q1",
-        "alias": "仙法·救苦度厄",
-        "note": "释放仙力为附近敌人施加15秒<b>度厄真符</b>，并造成高倍率<b>冰元素</b>爆发伤害"
+        "alias": "Q冰伤",
+        "note": "施放<b>元素爆发</b>为附近敌人施加<b>15秒</b>的<b>度厄真符</b>（回血印记）并造成<b>冰伤</b>"
       },
       "qiqi.burst.param7": {
-        "code": "q星超导",
-        "alias": "度厄真符·星超导",
-        "note": "<b>辉映·星超导</b>触发的度厄真符额外<b>星超导</b>爆发伤害（属于星超导反应伤害族）"
+        "code": "q2",
+        "alias": "Q星超导",
+        "note": "<b>辉映星超导</b>下，施放<b>元素爆发</b>额外造成一段<b>冰伤</b>，视为<b>星超导</b>反应伤害"
       }
     },
     "buffs": {
-      "qiqi.a4.stellar-conduct-superconduct": {
-        "alias": "辉映鬼差超导增伤",
-        "note": "<b>辉映·星超导</b>：寒病鬼差存在期间，全队触发<b>超导</b>反应造成的伤害提升<b>50%</b>"
+      "qiqi.a0.herald-healing": {
+        "alias": "带E触发反应加受治疗",
+        "note": "处于<b>战技</b>（<b>寒病鬼差</b>）状态下触发元素反应后，受治疗加成提升<b>20%</b>，持续<b>8秒</b>"
       },
-      "qiqi.a4.stellar-conduct-stellar": {
-        "alias": "辉映鬼差星超导增伤",
-        "note": "<b>辉映·星超导</b>：寒病鬼差存在期间，全队造成的<b>星超导</b>伤害提升<b>50%</b>"
+      "qiqi.p4.stellar-conduct-bonus": {
+        "alias": "辉映超导与星超导增伤",
+        "note": "<b>辉映星超导</b>下，<b>寒病鬼差</b>持续期间全队触发的超导与<b>星超导</b>伤害提升<b>50%</b>"
       },
-      "qiqi.a4.stellar-swirl-cryo-swirl": {
-        "alias": "辉映鬼差冰扩散增伤",
-        "note": "<b>辉映·星扩散</b>：寒病鬼差存在期间，全队触发<b>冰元素扩散</b>反应伤害提升<b>50%</b>"
+      "qiqi.p4.stellar-swirl-bonus": {
+        "alias": "辉映冰扩散与星扩散增伤",
+        "note": "<b>辉映星扩散</b>下，<b>寒病鬼差</b>持续期间全队触发的<b>冰扩散</b>与<b>星扩散</b>伤害提升<b>50%</b>"
       },
-      "qiqi.a4.stellar-swirl-stellar": {
-        "alias": "辉映鬼差星扩散增伤",
-        "note": "<b>辉映·星扩散</b>：寒病鬼差存在期间，全队造成的<b>星扩散</b>伤害提升<b>50%</b>"
+      "qiqi.directEnergy.c1": {
+        "alias": "一命E命中印记回能",
+        "note": "<b>一命</b>，<b>寒病鬼差</b>命中带有<b>度厄真符</b>（回血印记）的敌人时为七七恢复<b>2</b>点能量（协同攻击不触发）"
+      },
+      "qiqi.directEnergy.c1Stellar": {
+        "alias": "一命辉映E回能",
+        "note": "<b>一命</b>，<b>辉映星烁</b>下，<b>寒病鬼差</b>或其协同攻击命中敌人时额外为七七恢复<b>6</b>点能量（<b>6秒</b>CD）"
       },
       "qiqi.c2.cryo-strikes": {
-        "alias": "2命普攻重击增伤",
-        "note": "<b>2命</b>：对处于<b>冰元素</b>影响下的敌人，七七普通攻击与重击造成的伤害提升<b>15%</b>"
+        "alias": "二命打冰AZ增伤",
+        "note": "<b>二命</b>，攻击处于<b>冰元素</b>影响下的敌人时，七七的普通攻击与重击伤害提升<b>15%</b>"
+      },
+      "qiqi.c2.stellar-attack": {
+        "alias": "二命辉映加攻",
+        "note": "<b>二命</b>，<b>辉映星烁</b>下，七七攻击力提升<b>50%</b>"
+      },
+      "qiqi.c4.divine-suppression": {
+        "alias": "四命Q印记降敌攻",
+        "note": "<b>四命</b>，被<b>度厄真符</b>（爆发回血印记）标记的敌人攻击力降低<b>20%</b>"
       },
       "qiqi.c6.dongxuan-stellar-flat": {
-        "alias": "6命洞玄星反应加伤",
-        "note": "<b>6命</b>（辉映）：洞玄层数生效期间，其他前台角色<b>星超导/星扩散</b>基础伤害固定提升<b>600%七七攻击力</b>"
+        "alias": "六命Q后队友星反应加伤",
+        "note": "<b>六命</b>，施放<b>元素爆发</b>后<b>12秒</b>内，场上队友天赋或技能直接造成的<b>星超导</b>与<b>星扩散</b>基础伤害提高<b>600%</b>七七攻击力（至多<b>4次</b>，不含七七自身）"
       }
     }
   }

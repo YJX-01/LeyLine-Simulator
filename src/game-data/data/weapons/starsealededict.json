@@ -289,11 +289,17 @@
     {
       "id": "starsealededict.crit-per-layer",
       "template": {
-        "id": "capped-conversion",
+        "id": "linear-bonus",
         "revision": "1",
-        "from": "count",
-        "to": "scalar",
-        "per": 1
+        "input": "points",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 1,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "cap": 3,
+        "output": "value"
       }
     }
   ],
@@ -468,10 +474,16 @@
         {
           "target": "attribute.critDamage",
           "value": {
-            "call": "starsealededict.crit-per-layer",
+            "call": "product.scalar",
             "inputs": {
               "basis": {
-                "fact": "starsealededict.torchLayers"
+                "call": "starsealededict.crit-per-layer",
+                "inputs": {
+                  "points": {
+                    "fact": "starsealededict.torchLayers"
+                  }
+                },
+                "output": "value"
               },
               "rate": {
                 "refinement": [
@@ -482,19 +494,8 @@
                   0.24
                 ],
                 "unit": "scalar"
-              },
-              "cap": {
-                "refinement": [
-                  0.36,
-                  0.45,
-                  0.54,
-                  0.63,
-                  0.72
-                ],
-                "unit": "scalar"
               }
-            },
-            "output": "value"
+            }
           }
         }
       ]

@@ -2436,8 +2436,7 @@ test('vesna snapshot with only display/intro differences hides update notice and
   build.character.metadata.calculator = {
     hits: build.character.metadata.calculator?.hits,
     buffs: {
-      'vesna.discipline.ordinary.effect': { alias: '律令直伤' },
-      'vesna.discipline.stellar-swirl.effect': { alias: '律令星扩散' },
+      'vesna.discipline.effect': { alias: '律令' },
     },
   };
   await page.setViewportSize({ width: 1280, height: 900 });

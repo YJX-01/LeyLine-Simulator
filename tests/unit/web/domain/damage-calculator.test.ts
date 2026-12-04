@@ -514,8 +514,7 @@ describe('characterCalculationSignature', () => {
     displayOnly.metadata.calculator = {
       ...displayOnly.metadata.calculator,
       buffs: {
-        'vesna.discipline.ordinary.effect': { alias: '律令直伤' },
-        'vesna.discipline.stellar-swirl.effect': { alias: '律令星扩散' },
+        'vesna.discipline.effect': { alias: '律令' },
       },
     };
     expect(characterCalculationSignature(displayOnly)).toBe(baseline);

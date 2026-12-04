@@ -248,6 +248,7 @@ export function disableCalculatorBuff(
     for (const branch of group) {
       for (const req of branch) {
         if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
+        else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
         else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');
       }
     }

@@ -1210,33 +1210,26 @@
       "buffs": [
         {
           "id": "sandrone.c2.laser-crit",
-          "condition": {
-            "call": "condition.not",
-            "inputs": {
-              "term0": {
-                "call": "sandrone.radiance-none",
-                "inputs": {
-                  "value": {
-                    "fact": "radiance"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
           "appliesTo": {
             "hitIds": [
-              "sandrone.normal.param4",
-              "sandrone.normal.param5",
               "sandrone.normal.param6",
               "sandrone.normal.param11",
-              "sandrone.normal.param7",
               "sandrone.c6.cluster-laser-stellar-conduct",
               "sandrone.c6.cluster-laser-stellar-swirl"
+            ],
+            "families": [
+              "stellar-conduct",
+              "stellar-swirl"
             ]
           },
           "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.4,
+                "unit": "scalar"
+              }
+            },
             {
               "target": "attribute.critDamage",
               "value": {
@@ -1285,10 +1278,10 @@
           "when": [
             "sandrone.resonatorReady",
             {
-              "call": "sandrone.resonator-stellar-conduct",
+              "call": "sandrone.radiance-stellar-conduct",
               "inputs": {
                 "value": {
-                  "fact": "sandrone.resonatorReaction"
+                  "fact": "radiance"
                 }
               },
               "output": "active"
@@ -1311,10 +1304,10 @@
           "when": [
             "sandrone.resonatorReady",
             {
-              "call": "sandrone.resonator-stellar-swirl",
+              "call": "sandrone.radiance-stellar-swirl",
               "inputs": {
                 "value": {
-                  "fact": "sandrone.resonatorReaction"
+                  "fact": "radiance"
                 }
               },
               "output": "active"
@@ -1457,52 +1450,44 @@
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "功率达到100点进入过载射击模式"
     },
     "sandrone.powerAbove50": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "施放E时解算功率超过50点"
     },
     "sandrone.tactics": {
       "scope": "query",
       "type": {
         "kind": "quantity",
         "unit": "count"
-      }
-    },
-    "sandrone.resonatorReaction": {
-      "scope": "query",
-      "type": {
-        "kind": "enum",
-        "values": [
-          "stellar-conduct",
-          "stellar-swirl"
-        ]
       },
-      "label": "触发棱晶谐振炮的星烁类型"
+      "label": "施放Q消耗的改进战术层数（0到10层）"
     },
     "sandrone.resonatorReady": {
       "scope": "query",
       "type": {
         "kind": "boolean"
       },
-      "label": "星烁反应伤害命中且棱晶谐振炮可触发"
+      "label": "队友或自身触发星烁时棱晶炮协同命中"
     },
     "sandrone.clusterLaserReady": {
       "scope": "query",
       "type": {
         "kind": "boolean"
       },
-      "label": "解算模式下第三次冷凝射线触发集束型追加段"
+      "label": "六命第三次射线转为集束型追加段"
     },
     "sandrone.analysisMode": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "处于解算模式"
+      "label": "处于重击解算模式（含Q后秒接重击）"
     },
     "sandrone.laserCritStacks": {
       "scope": "owner",
@@ -1510,7 +1495,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次解算模式冷凝射线已累计的暴击伤害层数"
+      "label": "二命本次解算已发射冷凝射线层数（0到3层）"
     }
   },
   "formulas": [
@@ -1536,32 +1521,6 @@
         "threshold": 0,
         "maxInput": 10,
         "output": "value",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "sandrone.resonator-stellar-conduct",
-      "template": {
-        "id": "enum-condition",
-        "input": "value",
-        "values": [
-          "stellar-conduct",
-          "stellar-swirl"
-        ],
-        "equals": "stellar-conduct",
-        "revision": "1"
-      }
-    },
-    {
-      "id": "sandrone.resonator-stellar-swirl",
-      "template": {
-        "id": "enum-condition",
-        "input": "value",
-        "values": [
-          "stellar-conduct",
-          "stellar-swirl"
-        ],
-        "equals": "stellar-swirl",
         "revision": "1"
       }
     },
@@ -1630,7 +1589,7 @@
         "inputUnit": "count",
         "outputUnit": "scalar",
         "rate": 0.2,
-        "offset": 0.4,
+        "offset": 0,
         "threshold": 0,
         "output": "value",
         "maxInput": 3,
@@ -1645,11 +1604,11 @@
         "expanded": true
       },
       {
-        "type": "skill",
+        "type": "burst",
         "expanded": true
       },
       {
-        "type": "burst",
+        "type": "skill",
         "expanded": true
       }
     ],
@@ -1658,133 +1617,133 @@
       "sandrone.normal.param11",
       "sandrone.c6.cluster-laser-stellar-conduct",
       "sandrone.c6.cluster-laser-stellar-swirl",
-      "sandrone.c4.resonator-stellar-conduct",
-      "sandrone.c4.resonator-stellar-swirl",
+      "sandrone.burst.param3",
+      "sandrone.burst.param6",
       "sandrone.skill.param2",
       "sandrone.skill.param4",
-      "sandrone.burst.param3",
-      "sandrone.burst.param6"
+      "sandrone.c4.resonator-stellar-conduct",
+      "sandrone.c4.resonator-stellar-swirl"
     ],
     "hits": {
       "sandrone.normal.param4": {
         "code": "z1",
-        "alias": "法洁欧扫射",
-        "note": "解算模式下机关<b>法洁欧</b>的周期扫射冰伤"
+        "alias": "重击机关扫射",
+        "note": "长按重击进入<b>解算</b>模式，机关<b>法洁欧</b>的周期<b>冰伤</b>扫射"
       },
       "sandrone.normal.param5": {
         "code": "z2",
-        "alias": "冷凝射线冰伤",
-        "note": "未处于辉映时，<b>法洁欧</b>发射的冷凝射线冰伤"
+        "alias": "重击射线冰伤",
+        "note": "非辉映下，重击间歇发射<b>冷凝射线</b>造成的<b>冰伤</b>"
       },
       "sandrone.normal.param6": {
         "code": "z3",
-        "alias": "冷凝射线星超导",
-        "note": "<b>辉映星超导</b>下，冷凝射线转为视为<b>星超导</b>反应伤害"
+        "alias": "重击射线星超导",
+        "note": "<b>辉映星超导</b>下，重击<b>冷凝射线</b>转为视为<b>星超导</b>反应伤害"
       },
       "sandrone.normal.param11": {
         "code": "z4",
-        "alias": "冷凝射线星扩散",
-        "note": "<b>辉映星扩散</b>下，冷凝射线转为视为<b>星扩散</b>反应伤害"
+        "alias": "重击射线星扩散",
+        "note": "<b>辉映星扩散</b>下，重击<b>冷凝射线</b>转为视为<b>星扩散</b>反应伤害"
       },
       "sandrone.normal.param7": {
         "code": "z5",
-        "alias": "功率过载射击",
-        "note": "解算功率达到<b>100</b>点后切换<b>功率过载</b>模式的单发冰伤"
+        "alias": "重击过载射击",
+        "note": "解算功率攒满<b>100点</b>进入<b>功率过载</b>模式后，间隔更长发射的单发<b>冰伤</b>"
       },
       "sandrone.c4.resonator-stellar-conduct": {
         "code": "4命协同1",
         "alias": "四命协同星超导",
-        "note": "四命，触发星烁后棱晶谐振炮协同造成的<b>125%</b>攻击力<b>星超导</b>伤害"
+        "note": "<b>四命</b>，自身<b>星超导</b>命中时，棱晶炮协同追加<b>125%</b>攻击力的<b>星超导</b>伤害，4秒CD"
       },
       "sandrone.c4.resonator-stellar-swirl": {
         "code": "4命协同2",
         "alias": "四命协同星扩散",
-        "note": "四命，触发星烁后棱晶谐振炮协同造成的<b>187.5%</b>攻击力<b>星扩散</b>伤害"
+        "note": "<b>四命</b>，自身<b>星扩散</b>命中时，棱晶炮协同追加<b>187.5%</b>攻击力的<b>星扩散</b>伤害，4秒CD"
       },
       "sandrone.c6.cluster-laser-ordinary": {
         "code": "6命z1",
         "alias": "六命集束射线冰伤",
-        "note": "六命，第三次射线转为<b>集束型</b>追加的<b>100%</b>攻击力冰伤"
+        "note": "<b>六命</b>，第三次射线转为<b>集束型</b>额外追加至多<b>4段</b>，此处为<b>100%</b>攻击力单段<b>冰伤</b>"
       },
       "sandrone.c6.cluster-laser-stellar-conduct": {
         "code": "6命z2",
         "alias": "六命集束星超导",
-        "note": "六命，<b>辉映星超导</b>下集束射线追加<b>80%</b>攻击力<b>星超导</b>伤害"
+        "note": "<b>六命</b>，<b>辉映星超导</b>下，第三次射线转为<b>集束型</b>额外追加至多<b>4段</b>，此处为<b>80%</b>攻击力单段<b>星超导</b>伤害"
       },
       "sandrone.c6.cluster-laser-stellar-swirl": {
         "code": "6命z3",
         "alias": "六命集束星扩散",
-        "note": "六命，<b>辉映星扩散</b>下集束射线追加<b>120%</b>攻击力<b>星扩散</b>伤害"
+        "note": "<b>六命</b>，<b>辉映星扩散</b>下，第三次射线转为<b>集束型</b>额外追加至多<b>4段</b>，此处为<b>120%</b>攻击力单段<b>星扩散</b>伤害"
       },
       "sandrone.skill.param1": {
         "code": "e1",
-        "alias": "棱晶弹首枚",
-        "note": "施放<b>元素战技</b>悬浮时棱晶谐振炮发射的<b>第一枚</b>冰伤"
+        "alias": "E首枚冰伤",
+        "note": "施放<b>战技</b>进入悬浮时，棱晶炮发射的第1枚<b>冰伤</b>"
       },
       "sandrone.skill.second": {
         "code": "e2",
-        "alias": "棱晶弹次枚冰伤",
-        "note": "未处于辉映时，棱晶谐振炮发射的<b>第二枚</b>冰伤"
+        "alias": "E次枚冰伤",
+        "note": "非辉映下，棱晶炮随后发射的第2枚<b>冰伤</b>"
       },
       "sandrone.skill.param2": {
         "code": "e3",
-        "alias": "棱晶弹星超导",
-        "note": "<b>辉映星超导</b>下，第二枚棱晶弹转为视为<b>星超导</b>反应伤害"
+        "alias": "E次枚星超导",
+        "note": "<b>辉映星超导</b>下，第2枚棱晶弹转为视为<b>星超导</b>反应伤害"
       },
       "sandrone.skill.param4": {
         "code": "e4",
-        "alias": "棱晶弹星扩散",
-        "note": "<b>辉映星扩散</b>下，第二枚棱晶弹转为视为<b>星扩散</b>反应伤害"
+        "alias": "E次枚星扩散",
+        "note": "<b>辉映星扩散</b>下，第2枚棱晶弹转为视为<b>星扩散</b>反应伤害"
       },
       "sandrone.burst.param1": {
         "code": "q1",
-        "alias": "q广域轰炸",
-        "note": "施放<b>元素爆发</b>召唤大量谐振炮的广域冰伤，默认<b>3段</b>"
+        "alias": "Q前段轰炸",
+        "note": "<b>元素爆发</b>前段的广域轰炸<b>冰伤</b>"
       },
       "sandrone.burst.param2": {
         "code": "q2",
-        "alias": "聚能光束冰伤",
-        "note": "未处于辉映时，元素爆发后续<b>负温聚能光束</b>的冰伤"
+        "alias": "Q光束冰伤",
+        "note": "非辉映下，<b>元素爆发</b>后段<b>聚能光束</b>造成的<b>冰伤</b>"
       },
       "sandrone.burst.param3": {
         "code": "q3",
-        "alias": "聚能光束星超导",
-        "note": "<b>辉映星超导</b>下，负温聚能光束转为视为<b>星超导</b>反应伤害"
+        "alias": "Q光束星超导",
+        "note": "<b>辉映星超导</b>下，<b>元素爆发</b>后段<b>聚能光束</b>转为视为<b>星超导</b>反应伤害"
       },
       "sandrone.burst.param6": {
         "code": "q4",
-        "alias": "聚能光束星扩散",
-        "note": "<b>辉映星扩散</b>下，负温聚能光束转为视为<b>星扩散</b>反应伤害"
+        "alias": "Q光束星扩散",
+        "note": "<b>辉映星扩散</b>下，<b>元素爆发</b>后段<b>聚能光束</b>转为视为<b>星扩散</b>反应伤害"
       }
     },
     "buffs": {
       "sandrone.second-ray": {
-        "alias": "棱晶倍化",
-        "note": "解算功率超过<b>50</b>点施放E时，第二枚棱晶弹星烁大权区提高至<b>400%</b>"
+        "alias": "高功率E四倍伤害",
+        "note": "解算功率超过<b>50点</b>施放<b>战技</b>时，第2枚棱晶弹的<b>星烁</b>伤害独立造成原本的<b>400%</b>"
       },
       "sandrone.beam-tactics": {
-        "alias": "改进战术光束",
-        "note": "消耗最多<b>10层</b>改进战术，每层使聚能光束星烁大权区提高<b>10%</b>"
+        "alias": "战术层数加Q大权",
+        "note": "消耗<b>改进战术</b>（0至10层），使辉映下<b>元素爆发</b>的<b>聚能光束</b>独立造成原本<b>100%+每层10%</b>伤害（满层<b>200%</b>）"
       },
       "sandrone.a1.attack-mastery": {
         "alias": "攻击转精通",
-        "note": "每<b>100</b>点攻击力提升桑多涅<b>8</b>点元素精通，上限<b>160</b>点"
+        "note": "每<b>100</b>点攻击力提升自身<b>8</b>点<b>元素精通</b>，2000攻击吃满<b>160</b>点"
       },
       "sandrone.reaction-blessing": {
         "alias": "桑多涅星耀祝礼",
-        "note": "桑多涅每100点攻击力提升队伍<b>0.7%</b>星烁基础伤害，上限<b>14%</b>"
+        "note": "每<b>100</b>点攻击力提升队伍<b>0.7%星烁基础伤害</b>，2000攻击吃满<b>14%</b>"
       },
       "sandrone.c1.analysis-stellar": {
         "alias": "一命解算星烁增伤",
-        "note": "一命，解算模式下全队造成的<b>星烁反应</b>伤害提升<b>30%</b>"
+        "note": "<b>一命</b>，处于重击<b>解算</b>模式时，全队<b>星烁反应</b>伤害提升<b>30%</b>（Q后秒接重击可使光束吃到）"
       },
       "sandrone.c2.laser-crit": {
-        "alias": "二命射线暴伤",
-        "note": "二命，<b>辉映星烁</b>下冷凝射线暴伤提升<b>40%</b>，每次发射再叠<b>20%</b>至多3层"
+        "alias": "二命激光叠层暴伤",
+        "note": "<b>二命</b>，<b>辉映</b>下重击<b>冷凝射线</b>基础提升<b>40%暴伤</b>，每发叠<b>20%暴伤</b>，至多<b>3层</b>（满层共<b>100%</b>）"
       },
       "sandrone.c6.stellar-elevation": {
-        "alias": "六命星烁擢升",
-        "note": "六命，桑多涅自身造成的<b>星烁反应</b>伤害<b>擢升20%</b>"
+        "alias": "六命自身星烁擢升",
+        "note": "<b>六命</b>，桑多涅自身造成的<b>星烁反应</b>伤害<b>擢升20%</b>"
       }
     }
   }

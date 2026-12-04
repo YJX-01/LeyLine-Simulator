@@ -434,7 +434,7 @@
     {
       "id": "cyno.skill",
       "name": "秘仪·律渊渡魂",
-      "description": "疾速突进，对路径上的敌人造成<color=#FFACFFFF>雷元素伤害</color>。\n\n当赛诺处于元素爆发「圣仪·煟煌随狼行」的启途誓使状态下时，将转而施展<color=#FFD780FF>冥祭</color>，释放惊雷的力量，造成<color=#FFACFFFF>雷元素范围伤害</color>，并延长启途誓使状态的持续时间。",
+      "description": "疾速突进，对路径上的敌人造成<color=#FFACFFFF>雷元素伤害</color>。\n\n当赛诺处于「启途誓使」状态下时，将转而施展<color=#FFD780FF>冥祭</color>，释放惊雷的力量，造成<color=#FFACFFFF>雷元素范围伤害</color>。若赛诺通过施放元素爆发<color=#FFD780FF>圣仪·煟煌随狼行</color>进入启途誓使状态，施展冥祭时，还会延长本次启途誓使状态的持续时间。",
       "flavorText": "「这场审判，你无权选择接受或拒绝。你与我…都早已置身其中了。」",
       "category": "skill",
       "element": "electro",
@@ -1118,7 +1118,7 @@
     {
       "id": "cyno.passive1",
       "name": "落羽的裁择",
-      "description": "在<color=#FFD780FF>圣仪·煟煌随狼行</color>的启途誓使状态下时，赛诺将间歇性处于「末途真眼」状态下。在该状态期间施放<color=#FFD780FF>秘仪·律渊渡魂</color>时，将触发「裁定」效果，使此次秘仪·律渊渡魂造成的伤害提升35%，并向前方发射3道渡荒之雷，造成等同于赛诺攻击力100%的<color=#FFACFFFF>雷元素伤害</color>。\n渡荒之雷造成的伤害视为元素战技伤害。",
+      "description": "在启途誓使状态下时，赛诺将间歇性处于「末途真眼」状态下。在该状态期间施放<color=#FFD780FF>秘仪·律渊渡魂</color>时，将触发「裁定」效果，使此次秘仪·律渊渡魂造成的伤害提升35%，并向前方发射3道渡荒之雷，造成等同于赛诺攻击力100%的<color=#FFACFFFF>雷元素伤害</color>。渡荒之雷造成的伤害视为元素战技伤害。\n\n<color=#FFD780FF>辉映·星超导</color>：触发裁定效果时，会转为向前方发射3道<color=#FFD780FF>渡荒之雷·星偕</color>，造成等同于赛诺攻击力200%的<color=#FFACFFFF>雷元素伤害</color>，该伤害视为星超导反应造成的伤害。",
       "unlockAscension": 1,
       "hits": [
         {
@@ -1134,7 +1134,48 @@
             }
           ],
           "when": [
-            "cyno.endseer"
+            "cyno.endseer",
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "cyno.radiance-stellar-conduct",
+                  "inputs": {
+                    "mode": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "cyno.a0.duststalker-stellar",
+          "name": "渡荒之雷·星偕（星超导单道）",
+          "skill": "cyno.skill",
+          "element": "electro",
+          "category": "other",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "ratio": 2
+            }
+          ],
+          "when": [
+            "cyno.endseer",
+            {
+              "call": "cyno.radiance-stellar-conduct",
+              "inputs": {
+                "mode": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
           ]
         }
       ],
@@ -1164,7 +1205,7 @@
     {
       "id": "cyno.passive2",
       "name": "九弓的执命",
-      "description": "基于赛诺的元素精通，提高自身以下攻击造成的伤害值：\n·启途誓使状态下的普通攻击：元素精通的150%；\n·突破天赋「落羽的裁择」的渡荒之雷：元素精通的250%。",
+      "description": "基于赛诺的元素精通，提高自身以下攻击造成的伤害值：\n·启途誓使状态下的普通攻击：元素精通的150%；\n·突破天赋「落羽的裁择」的渡荒之雷：元素精通的250%。\n·突破天赋「落羽的裁择」的渡荒之雷·星偕：元素精通的600%。",
       "unlockAscension": 4,
       "buffs": [
         {
@@ -1211,6 +1252,30 @@
               }
             }
           ]
+        },
+        {
+          "id": "cyno.a1.duskstalker-stellar-mastery",
+          "appliesTo": {
+            "hitIds": [
+              "cyno.a0.duststalker-stellar"
+            ],
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.flatBaseBonus",
+              "value": {
+                "call": "cyno.duskstalker-stellar-mastery",
+                "inputs": {
+                  "input": {
+                    "stat": "elementalMastery"
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -1219,13 +1284,19 @@
       "name": "缄默的惠赐",
       "description": "在须弥执行时长为20小时的探索派遣任务时，获得的奖励增加25%。",
       "unlockAscension": null
+    },
+    {
+      "id": "cyno.passive4",
+      "name": "启途的伴星",
+      "description": "不处于启途誓使状态下时，施放元素战技<color=#FFD780FF>秘仪·律渊渡魂</color>后，赛诺将会短暂进入启途誓使状态，持续6秒。\n此外，处于<color=#FFD780FF>极星辉域</color>中时，赛诺将会进入<color=#FFD780FF>辉映·星超导</color>状态。",
+      "unlockAscension": null
     }
   ],
   "constellations": [
     {
       "rank": 1,
       "name": "立仪·俯览昼冥",
-      "description": "施放<color=#FFD780FF>圣仪·煟煌随狼行</color>后，赛诺普通攻击的攻击速度提升20%，持续10秒。若施放<color=#FFD780FF>秘仪·律渊渡魂</color>时触发了突破天赋「落羽的裁择」的「裁定」效果，将刷新该效果的持续时间。\n需要解锁突破天赋「落羽的裁择」。\n辉映·星超导：进入启途誓使状态时获得偕日共升，元素精通提升200点；期间从赛诺切换角色时，登场角色继承该效果的剩余持续时间。",
+      "description": "施放<color=#FFD780FF>圣仪·煟煌随狼行</color>后，赛诺普通攻击的攻击速度提升20%，持续10秒。若施放<color=#FFD780FF>秘仪·律渊渡魂</color>时触发了突破天赋「落羽的裁择」的「裁定」效果，将刷新该效果的持续时间。\n需要解锁突破天赋「落羽的裁择」。\n\n<color=#FFD780FF>辉映·星超导</color>：进入启途誓使状态时，还会额外获得<color=#FFD780FF>偕日共升</color>效果：元素精通提升200点。持续期间，赛诺在当前场上切换角色时，下一名登场角色将会继承偕日共升效果与其剩余持续时间。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1286,8 +1357,23 @@
           "id": "cyno.c1.together-we-rise-mastery",
           "recipient": "team",
           "condition": {
-            "fact": "cyno.togetherWeRise",
-            "of": "recipient"
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "cyno.radiance-stellar-conduct",
+                "inputs": {
+                  "mode": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "cyno.togetherWeRise",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
           },
           "modifiers": [
             {
@@ -1304,7 +1390,7 @@
     {
       "rank": 2,
       "name": "令仪·引谒归灵",
-      "description": "赛诺的普通攻击命中敌人后，<color=#FFACFFFF>雷元素伤害</color>加成提升10%，持续4秒。该效果每0.1秒至多触发一次，至多叠加5层。",
+      "description": "赛诺的普通攻击命中敌人后，<color=#FFACFFFF>雷元素伤害</color>加成提升10%，持续4秒。该效果每0.1秒至多触发一次，至多叠加5层。\n\n此外，处于<color=#FFD780FF>偕日共升</color>效果影响下的角色的普通攻击与重击命中敌人时，该角色造成的星超导反应伤害提升16%，该效果持续至偕日共升效果结束，每0.1秒至多触发一次，至多叠加5层。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1399,7 +1485,7 @@
     {
       "rank": 4,
       "name": "巡仪·蒇护禁罔",
-      "description": "赛诺处于<color=#FFD780FF>圣仪·煟煌随狼行</color>的启途誓使状态下时，触发感电、月感电、超导、星超导、超载、原激化、超激化、超绽放、雷元素扩散反应后，将为队伍中附近的所有角色（除了赛诺自己）恢复3点元素能量。\n该效果在一次<color=#FFD780FF>圣仪·煟煌随狼行</color>中，至多触发5次。",
+      "description": "赛诺处于<color=#FFD780FF>圣仪·煟煌随狼行</color>的启途誓使状态下时，触发感电、月感电、超导、星超导、超载、原激化、超激化、超绽放、雷元素扩散反应后，将为队伍中附近的所有角色（除了赛诺自己）恢复3点元素能量。该效果在一次<color=#FFD780FF>圣仪·煟煌随狼行</color>中，至多触发5次。\n\n处于<color=#FFD780FF>偕日共升</color>效果影响下的其他角色触发上述反应后，还会为赛诺恢复20点元素能量，该效果每18秒至多触发一次。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1415,6 +1501,37 @@
               "target": "attribute.directEnergyRestored",
               "value": {
                 "amount": 3,
+                "unit": "energy"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cyno.directEnergy.c4Stellar",
+          "application": "explicit",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "cyno.directEnergy.c4Stellar"
+              },
+              "term1": {
+                "call": "cyno.radiance-stellar-conduct",
+                "inputs": {
+                  "mode": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.directEnergyRestored",
+              "value": {
+                "amount": 20,
                 "unit": "energy"
               }
             }
@@ -1436,7 +1553,7 @@
     {
       "rank": 6,
       "name": "羽仪·裁落钧衡",
-      "description": "施放<color=#FFD780FF>圣仪·煟煌随狼行</color>或触发突破天赋「落羽的裁择」的「裁定」后，赛诺将获得4层「豺祭」效果。赛诺的普通攻击命中敌人时，将消耗一层「豺祭」效果，并发射一道渡荒之雷。\n「豺祭」持续8秒，至多叠加8层，并将在圣仪·煟煌随狼行的启途誓使状态结束后移除。\n每0.4秒至多通过这种方式发射一道渡荒之雷。\n需要解锁突破天赋「落羽的裁择」。",
+      "description": "施放<color=#FFD780FF>圣仪·煟煌随狼行</color>或触发突破天赋「落羽的裁择」的「裁定」后，赛诺将获得4层「豺祭」效果。赛诺的普通攻击命中敌人时，将消耗一层「豺祭」效果，并发射一道渡荒之雷。若赛诺处于<color=#FFD780FF>偕日共升</color>效果影响下，将转为发射一道<color=#FFD780FF>渡荒之雷·星偕</color>。\n「豺祭」持续8秒，单次「启途誓使」状态至多叠加8层，并将在圣仪·煟煌随狼行的启途誓使状态结束后移除。\n每0.4秒至多通过这种方式发射一道渡荒之雷或渡荒之雷·星偕。\n需要解锁突破天赋「落羽的裁择」。",
       "talentBonuses": []
     }
   ],
@@ -1446,28 +1563,35 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "启途誓使期间在末途真眼内施放了秘仪·律渊渡魂"
+      "label": "启途誓使期间在「末途真眼」亮起时放E"
     },
     "cyno.pactsworn": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "启途誓使状态持续中"
+      "label": "处于启途誓使状态（开Q或非变身E触发）"
     },
     "cyno.directEnergy.c4": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
-      "label": "启途誓使期间赛诺触发合格的雷元素反应，本次未达每次爆发5次上限"
+      "label": "启途誓使期间赛诺触发雷反应（未达5次上限）"
+    },
+    "cyno.directEnergy.c4Stellar": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "带偕日共升的队友触发雷反应（18秒未冷却）"
     },
     "cyno.togetherWeRise": {
       "scope": "recipient",
       "type": {
         "kind": "boolean"
       },
-      "label": "该角色正受赛诺偕日共升影响（含已转移的剩余时间）"
+      "label": "处于一命「偕日共升」状态（含换人继承）"
     },
     "cyno.c2StellarConductStacks": {
       "scope": "recipient",
@@ -1475,7 +1599,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "偕日共升下普攻或重击叠层的星超导增伤层数"
+      "label": "二命偕日共升普攻或重击叠层（至多5层）"
     }
   },
   "formulas": [
@@ -1508,6 +1632,20 @@
       }
     },
     {
+      "id": "cyno.duskstalker-stellar-mastery",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "elementalMastery",
+        "outputUnit": "damage",
+        "rate": 6,
+        "offset": 0,
+        "threshold": 0,
+        "output": "value",
+        "revision": "1"
+      }
+    },
+    {
       "id": "cyno.radiance-stellar-conduct",
       "template": {
         "id": "enum-condition",
@@ -1529,7 +1667,7 @@
         "input": "stacks",
         "inputUnit": "count",
         "outputUnit": "scalar",
-        "rate": 0.1,
+        "rate": 0.16,
         "offset": 0,
         "threshold": 0,
         "maxInput": 5,
@@ -1548,6 +1686,10 @@
         "expanded": true
       },
       {
+        "type": "other",
+        "expanded": true
+      },
+      {
         "type": "charged",
         "expanded": false
       },
@@ -1558,6 +1700,7 @@
     ],
     "pinnedHits": [
       "cyno.skill.param2",
+      "cyno.a0.duststalker-stellar",
       "cyno.a0.duststalker-bolt",
       "cyno.burst.param1",
       "cyno.burst.param2",
@@ -1570,151 +1713,164 @@
     "hits": {
       "cyno.normal.param1": {
         "code": "a1",
-        "alias": "常态普攻1段",
-        "note": "常态长枪第一段普通攻击<b>物理伤害</b>"
+        "alias": "常态a1段",
+        "note": "常态长枪第一段<b>物理伤害</b>"
       },
       "cyno.normal.param2": {
         "code": "a2",
-        "alias": "常态普攻2段",
-        "note": "常态长枪第二段普通攻击<b>物理伤害</b>"
+        "alias": "常态a2段",
+        "note": "常态长枪第二段<b>物理伤害</b>"
       },
       "cyno.normal.param3": {
         "code": "a3-1",
-        "alias": "常态普攻3段1击",
-        "note": "常态长枪第三段普通攻击第1击<b>物理伤害</b>"
+        "alias": "常态a3段1击",
+        "note": "常态长枪第三段第1击<b>物理伤害</b>"
       },
       "cyno.normal.param4": {
         "code": "a3-2",
-        "alias": "常态普攻3段2击",
-        "note": "常态长枪第三段普通攻击第2击<b>物理伤害</b>"
+        "alias": "常态a3段2击",
+        "note": "常态长枪第三段第2击<b>物理伤害</b>"
       },
       "cyno.normal.param5": {
         "code": "a4",
-        "alias": "常态普攻4段",
-        "note": "常态长枪第四段普通攻击<b>物理伤害</b>"
+        "alias": "常态a4段",
+        "note": "常态长枪第四段<b>物理伤害</b>"
       },
       "cyno.burst.param1": {
         "code": "q1",
-        "alias": "启途普攻1段",
-        "note": "<b>元素爆发</b>「启途誓使」状态第一段爪击，造成不可覆盖的<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "变身A1段",
+        "note": "变身第一段爪击，无法覆盖的<b>雷伤</b>，受到天赋<b>150%</b>精通加伤"
       },
       "cyno.burst.param2": {
         "code": "q2",
-        "alias": "启途普攻2段",
-        "note": "「启途誓使」状态第二段爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>，受突破4<b>150%</b>元素精通加伤）"
+        "alias": "变身A2段",
+        "note": "变身第二段爪击，无法覆盖的<b>雷伤</b>，受到天赋<b>150%</b>精通加伤"
       },
       "cyno.burst.param3": {
         "code": "q3",
-        "alias": "启途普攻3段",
-        "note": "「启途誓使」状态第三段爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "变身A3段",
+        "note": "变身第三段爪击，无法覆盖的<b>雷伤</b>，受到天赋<b>150%</b>精通加伤"
       },
       "cyno.burst.param4": {
         "code": "q4",
-        "alias": "启途普攻4段1击",
-        "note": "「启途誓使」状态第四段第1击爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "变身A4段1击",
+        "note": "变身第四段第1击爪击，无法覆盖的<b>雷伤</b>，受到天赋<b>150%</b>精通加伤"
       },
       "cyno.burst.param5": {
         "code": "q5",
-        "alias": "启途普攻4段2击",
-        "note": "「启途誓使」状态第四段第2击爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "变身A4段2击",
+        "note": "变身第四段第2击爪击，无法覆盖的<b>雷伤</b>，受到天赋<b>150%</b>精通加伤"
       },
       "cyno.burst.param6": {
         "code": "q6",
-        "alias": "启途普攻5段",
-        "note": "「启途誓使」状态第五段终结爪击<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "变身A5段",
+        "note": "变身第五段终结爪击，无法覆盖的<b>雷伤</b>，受到天赋<b>150%</b>精通加伤"
       },
       "cyno.skill.param1": {
         "code": "e1",
-        "alias": "律渊渡魂(常态)",
-        "note": "非爆发状态下施放<b>元素战技</b>突刺造成<b>雷元素伤害</b>"
+        "alias": "e",
+        "note": "非变身状态下，<b>元素战技</b>突刺造成<b>雷伤</b>，之后进入<b>6秒</b>变身状态"
       },
       "cyno.skill.param2": {
         "code": "e2",
-        "alias": "冥祭伤害",
-        "note": "「启途誓使」状态施放<b>元素战技</b>触发的「冥祭」范围<b>雷元素伤害</b>，在末途真眼期间可享突破1<b>+35%</b>增伤"
+        "alias": "强化E",
+        "note": "变身状态下，释放<b>强化E</b>，范围<b>雷伤</b>，Q状态下可延长4秒变身，<b>裁定</b>判定下伤害提升<b>35%</b>"
       },
       "cyno.a0.duststalker-bolt": {
         "code": "e3",
-        "alias": "渡荒之雷(单道)",
-        "note": "突破1触发「裁定」时发射<b>3道</b>渡荒之雷中的单道伤害（<b>100%攻击力</b><b>雷元素战技伤害</b>，享突破4<b>250%</b>元素精通加伤）"
+        "alias": "直伤渡荒之雷",
+        "note": "非辉映星超导下，<b>裁定</b>打出3道<b>100%攻击力</b>雷伤视为战技伤害，受到天赋<b>250%</b>精通加伤。六命普攻<b>豺祭</b>打出1道"
+      },
+      "cyno.a0.duststalker-stellar": {
+        "code": "e星",
+        "alias": "星超导渡荒之雷",
+        "note": "<b>辉映星超导</b>下，<b>裁定</b>打出3道<b>200%攻击力</b><b>星超导反应伤害</b>，不视作战技不叠赤沙，受到天赋<b>600%</b>精通加伤。六命<b>豺祭</b>打出1道"
       },
       "cyno.normal.param6": {
         "code": "z1",
-        "alias": "常态重击",
-        "note": "常态长枪消耗体力向前突进造成的<b>物理伤害</b>"
+        "alias": "z",
+        "note": "常态长枪突进重击<b>物理伤害</b>"
       },
       "cyno.burst.param7": {
         "code": "q7",
-        "alias": "启途重击",
-        "note": "「启途誓使」状态下的重击爪击<b>雷元素伤害</b>（不享突破4仅针对普攻的150%精通倍率）"
+        "alias": "变身Z",
+        "note": "变身爪击重击，无法覆盖的<b>雷伤</b>，不吃天赋的普攻精通加伤"
       },
       "cyno.normal.param8": {
         "code": "x1",
-        "alias": "常态下坠期间",
-        "note": "常态空中下坠路径造成的<b>物理伤害</b>"
+        "alias": "下坠期间",
+        "note": "常态空中下坠路径<b>物理伤害</b>"
       },
       "cyno.normal.param9": {
         "code": "x2",
-        "alias": "常态低空下落",
-        "note": "常态低空坠地冲击造成的范围<b>物理伤害</b>"
+        "alias": "低空下落",
+        "note": "常态低空落地范围<b>物理伤害</b>"
       },
       "cyno.normal.param10": {
         "code": "x3",
-        "alias": "常态高空下落",
-        "note": "常态高空坠地冲击造成的范围<b>物理伤害</b>"
+        "alias": "高空下落",
+        "note": "常态高空落地范围<b>物理伤害</b>"
       },
       "cyno.burst.param9": {
         "code": "x4",
-        "alias": "启途下坠期间",
-        "note": "「启途誓使」状态空中下坠路径造成的<b>雷元素伤害</b>"
+        "alias": "变身下坠期间",
+        "note": "变身空中下坠路径<b>雷伤</b>"
       },
       "cyno.burst.param10": {
         "code": "x5",
-        "alias": "启途低空下落",
-        "note": "「启途誓使」状态低空坠地冲击造成的范围<b>雷元素伤害</b>"
+        "alias": "变身低空下落",
+        "note": "变身低空落地范围<b>雷伤</b>"
       },
       "cyno.burst.param11": {
         "code": "x6",
-        "alias": "启途高空下落",
-        "note": "「启途誓使」状态高空坠地冲击造成的范围<b>雷元素伤害</b>"
+        "alias": "变身高空下落",
+        "note": "变身高空落地范围<b>雷伤</b>"
       }
     },
     "buffs": {
       "cyno.t2.pactsworn-elemental-mastery": {
-        "alias": "启途誓使精通",
-        "note": "「启途誓使」状态且赛诺在场时按<b>元素爆发</b>倍率提升元素精通，并提高抗打断与免疫感电伤害"
+        "alias": "变身精通提升",
+        "note": "处于<b>变身状态</b>且在场时，提升<b>100</b>元素精通，提高抗打断并免疫感电伤害，Q或常态e均可触发"
       },
       "cyno.a0.judication-skill": {
-        "alias": "末途真眼裁定",
-        "note": "在「末途真眼」期间施放战技触发「裁定」，使本次<b>冥祭</b>造成的伤害提升<b>35%</b>"
+        "alias": "真眼QTE放E增伤",
+        "note": "<b>末途真眼</b>亮起时，释放强化E触发<b>裁定</b>，使本次强化E伤害提升<b>35%</b>"
       },
       "cyno.a1.pactsworn-mastery": {
-        "alias": "九弓·启途普攻加伤",
-        "note": "突破4基于赛诺元素精通的<b>150%</b>，提升「启途誓使」状态下<b>普通攻击</b>造成的基础伤害值"
+        "alias": "变身精通转普攻加伤",
+        "note": "按<b>元素精通</b>的<b>150%</b>，提升变身状态<b>普攻</b>直伤基础伤害值"
       },
       "cyno.a1.duskstalker-mastery": {
-        "alias": "九弓·渡荒之雷加伤",
-        "note": "突破4基于赛诺元素精通的<b>250%</b>，提升突破1发射的<b>渡荒之雷</b>造成的基础伤害值"
+        "alias": "精通转渡荒之雷加伤",
+        "note": "按<b>元素精通</b>的<b>250%</b>，提升非星超导下<b>渡荒之雷</b>直伤基础伤害值"
+      },
+      "cyno.a1.duskstalker-stellar-mastery": {
+        "alias": "精通转星超导渡荒之雷加伤",
+        "note": "按<b>元素精通</b>的<b>600%</b>，提升<b>星超导渡荒之雷</b>基础伤害值"
       },
       "cyno.c1.unceasing-vigil-speed": {
-        "alias": "1命普攻攻速",
-        "note": "解锁<b>1命</b>后施放元素爆发或触发「裁定」刷新持续<b>10秒</b>，使普通攻击速度提升<b>20%</b>"
+        "alias": "一命开Q真眼QTE加攻速",
+        "note": "<b>一命</b>，施放<b>元素爆发</b>或触发<b>裁定</b>的<b>10秒</b>内，普通攻击速度提升<b>20%</b>"
       },
       "cyno.c1.together-we-rise-mastery": {
-        "alias": "1命星超导精通",
-        "note": "解锁<b>1命</b>且在<b>辉映·星超导</b>状态下进入「启途誓使」获得「偕日共升」，为自身及继承该状态的登场角色提供<b>200</b>点元素精通"
+        "alias": "一命星超导继承精通",
+        "note": "<b>一命</b>，<b>辉映星超导</b>下，进入变身状态获得<b>偕日共升</b>，为自身或换人后登场队友提供<b>200</b>点元素精通"
       },
       "cyno.c2.normal-hit-electro": {
-        "alias": "2命普攻叠雷伤",
-        "note": "解锁<b>2命</b>后普通攻击命中敌人获得<b>10%</b>雷伤加成，持续<b>4秒</b>，至多叠加<b>5层</b>（满层<b>+50%</b>）"
+        "alias": "二命普攻叠层雷伤",
+        "note": "<b>二命</b>，普攻命中每层提供<b>10%雷伤增伤</b>，持续<b>4秒</b>，至多<b>5层</b>（满层<b>50%</b>）"
       },
       "cyno.c2.stellar-conduct-damage": {
-        "alias": "2命星超导增伤",
-        "note": "解锁<b>2命</b>且在<b>辉映·星超导</b>状态拥有「偕日共升」时，按层数提升受益角色触发的<b>星超导</b>反应伤害（每层<b>+10%</b>，至多<b>5层</b>）"
+        "alias": "二命星超导叠层增伤",
+        "note": "<b>二命</b>，在<b>辉映星超导</b>获得<b>偕日共升</b>时，普攻或重击每层提升<b>16%星超导增伤</b>，至多<b>5层</b>（满层<b>80%</b>）"
       },
       "cyno.directEnergy.c4": {
-        "alias": "4命全队回能",
-        "note": "解锁<b>4命</b>「启途誓使」期间触发感电、超载、超激化或超导等相关雷反应时，为除赛诺外队友恢复<b>3</b>点能量（每次爆发至多<b>5次</b>）"
+        "alias": "四命队友回能",
+        "note": "<b>四命</b>，Q变身期间赛诺触发雷相关反应，为除自己外队友恢复<b>3</b>点能量，单轮Q至多触发<b>5次</b>"
+      },
+      "cyno.directEnergy.c4Stellar": {
+        "alias": "四命队友星超导回能",
+        "note": "<b>四命</b>，<b>辉映星超导</b>下，受<b>偕日共升</b>影响的队友触发雷相关反应，为赛诺恢复<b>20</b>点能量，18秒CD"
       }
     }
   }
