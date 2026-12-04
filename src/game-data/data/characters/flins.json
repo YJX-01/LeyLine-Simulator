@@ -1278,11 +1278,15 @@
                 "flins.skill.param3",
                 "flins.skill.param4",
                 "flins.skill.param5",
+                "flins.skill.param6",
+                "flins.skill.param7",
                 "flins.burst.param1",
                 "flins.burst.param2",
                 "flins.burst.param3",
                 "flins.burst.symphony",
-                "flins.burst.symphony-extra"
+                "flins.burst.symphony-extra",
+                "flins.burst.param2-extra",
+                "flins.c2.thunder-followup"
               ]
             }
           },
@@ -1450,13 +1454,15 @@
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "施放强化战技后的6秒内"
     },
     "nearThundercloud": {
       "scope": "query",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "附近存在月感电产生的雷暴云"
     },
     "flins.c2Followup": {
       "scope": "query",
@@ -1544,33 +1550,33 @@
     "hits": {
       "flins.burst.param1": {
         "code": "大q1",
-        "alias": "大招初始伤",
-        "note": "施放<b>元素爆发</b>「旧仪·夜客致访」的初始<b>雷元素范围伤害</b>"
+        "alias": "大Q起手",
+        "note": "施放常规<b>元素爆发</b>时造成的范围<b>雷伤</b>"
       },
       "flins.burst.param2": {
         "code": "大q2",
-        "alias": "大招中间段(月感电)",
-        "note": "<b>元素爆发</b>中段连续造成<b>2段</b>视为<b>月感电反应伤害</b>的<b>雷元素范围伤害</b>"
+        "alias": "大Q中段",
+        "note": "常规<b>元素爆发</b>连续造成两次<b>月感电</b>，此项为单次伤害"
       },
       "flins.burst.param2-extra": {
         "code": "大q3",
-        "alias": "满辉雷云额外段",
-        "note": "<b>月兆·满辉</b>下附近存在雷暴云时，<b>元素爆发</b>中段额外触发的<b>2段</b><b>月感电反应伤害</b>"
+        "alias": "大Q额外中段",
+        "note": "<b>满辉</b>下附近存在雷暴云时，大Q额外造成两次<b>月感电</b>，此项为单次伤害"
       },
       "flins.burst.param3": {
         "code": "大q4",
-        "alias": "大招尾段(月感电)",
-        "note": "<b>元素爆发</b>最终段收尾爆发，造成高倍率视为<b>月感电反应伤害</b>的<b>雷元素范围伤害</b>"
+        "alias": "大Q尾段",
+        "note": "常规<b>元素爆发</b>最后一击造成的<b>月感电</b>"
       },
       "flins.burst.symphony": {
         "code": "小q1",
-        "alias": "雷霆交响",
-        "note": "「北国枪阵」后的<b>6秒</b>窗口内施放特殊<b>元素爆发</b>替代常规爆发，造成<b>1段</b>视为<b>月感电反应伤害</b>的雷元素范围伤害"
+        "alias": "小Q首段",
+        "note": "施放<b>强化战技</b>后<b>6秒</b>内，元素爆发变为小Q，造成一次<b>月感电</b>"
       },
       "flins.burst.symphony-extra": {
         "code": "小q2",
-        "alias": "雷霆交响额外段",
-        "note": "<b>月兆·满辉</b>下附近存在雷暴云时，<b>雷霆交响</b>额外引发的强化<b>月感电反应伤害</b>"
+        "alias": "小Q额外段",
+        "note": "<b>满辉</b>下附近存在雷暴云时，小Q额外造成一次<b>月感电</b>"
       },
       "flins.skill.param1": {
         "code": "e1",
@@ -1599,8 +1605,8 @@
       },
       "flins.c2.thunder-followup": {
         "code": "2命追",
-        "alias": "2命月感电追击",
-        "note": "解锁<b>2命</b>施放「北国枪阵」后<b>6秒</b>内下次普攻命中的<b>50%攻击力</b>额外伤害（视为<b>月感电反应伤害</b>）"
+        "alias": "二命普攻追击",
+        "note": "<b>二命</b>，施放强化战技后<b>6秒</b>内，下次普攻命中时追加<b>50%攻击力</b>的月感电伤害"
       },
       "flins.normal.param1": {
         "code": "a1",
@@ -1629,13 +1635,13 @@
       },
       "flins.skill.param7": {
         "code": "e0",
-        "alias": "北国枪阵",
-        "note": "幽焰状态下施放的特殊<b>元素战技</b>，挥舞长枪造成范围<b>雷元素伤害</b>并开启<b>雷霆交响</b>窗口"
+        "alias": "强化E枪阵",
+        "note": "开启战技后再次施放<b>战技</b>，造成范围<b>雷伤</b>并开启<b>6秒</b>的小Q窗口"
       },
       "flins.skill.param6": {
         "code": "ez",
-        "alias": "幽焰重击",
-        "note": "「幽焰显迹」状态消耗体力的投枪重击，造成不可覆盖的<b>雷元素伤害</b>"
+        "alias": "强化重击",
+        "note": "战技状态下的重击造成<b>雷伤</b>"
       },
       "flins.normal.param6": {
         "code": "z1",
@@ -1645,44 +1651,44 @@
     },
     "buffs": {
       "flins.a0.full-moonsign-thunder": {
-        "alias": "满辉月感电增伤",
-        "note": "队伍达到<b>月兆·满辉</b>时，菲林斯自身触发的<b>月感电反应伤害</b>提升<b>20%</b>"
+        "alias": "满辉自身月感电增伤",
+        "note": "<b>满辉</b>下，菲林斯造成的<b>月感电</b>伤害提高<b>20%</b>"
       },
       "flins.a1.attack-mastery": {
-        "alias": "幽焰的呢喃(基础)",
-        "note": "基于菲林斯攻击力的<b>8%</b>提升元素精通，至多提升<b>160</b>点（2000攻击力吃满；解锁4命前生效）"
+        "alias": "攻击转精通",
+        "note": "菲林斯获得相当于自身攻击力<b>8%</b>的元素精通，上限<b>160点</b>"
       },
       "flins.reaction-blessing": {
-        "alias": "月兆祝赐·月感电基伤",
-        "note": "队伍感电转为<b>月感电</b>，并每<b>100</b>点攻击力提升月感电基础伤害<b>0.7%</b>，至多提升<b>14%</b>（2000攻击力吃满），且队伍月兆+1级"
+        "alias": "月感电基础伤害",
+        "note": "全队感电转为<b>月感电</b>，菲林斯每100点攻击力提高<b>0.7%</b>月感电基础伤害，至多<b>14%</b>"
       },
       "flins.directEnergy.c1": {
-        "alias": "1命月感电回能",
-        "note": "解锁<b>1命</b>后队伍角色触发月感电反应时，为菲林斯恢复<b>8</b>点元素能量（每<b>5.5秒</b>至多触发1次）"
+        "alias": "一命月感电回能",
+        "note": "<b>一命</b>，队员触发月感电时，菲林斯恢复<b>8点</b>能量，每<b>5.5秒</b>至多一次"
       },
       "flins.c1.northern-spear-array-cooldown": {
-        "alias": "1命枪阵减冷却",
-        "note": "解锁<b>1命</b>使特殊元素战技<b>北国枪阵</b>的基础冷却时间缩短至<b>4秒</b>"
+        "alias": "一命强化E减冷却",
+        "note": "<b>一命</b>，强化战技的基础冷却缩短至<b>4秒</b>"
       },
       "flins.c2.thunder-shred": {
-        "alias": "2命满辉减雷抗",
-        "note": "解锁<b>2命</b>在<b>月兆·满辉</b>且菲林斯在场时，其雷伤攻击命中后使敌人<b>雷元素抗性</b>降低<b>25%</b>，持续<b>7秒</b>"
+        "alias": "二命满辉减雷抗",
+        "note": "<b>二命</b>，满辉下菲林斯在场时造成雷伤，使目标的<b>雷抗</b>降低<b>25%</b>，持续<b>7秒</b>"
       },
       "flins.c4.attack-mastery-enhanced": {
-        "alias": "4命加攻与强化精通",
-        "note": "解锁<b>4命</b>使攻击力提升<b>20%</b>，并将「幽焰的呢喃」精通转化提高至攻击力的<b>10%</b>（上限<b>220</b>点精通，2200攻击力吃满）"
+        "alias": "四命加攻与精通",
+        "note": "<b>四命</b>，自身攻击力提高<b>20%</b>，攻击转精通的比例提高至<b>10%</b>，上限<b>220点</b>"
       },
       "flins.c6-personal-elevation": {
-        "alias": "6命月感电擢升(非满辉)",
-        "note": "解锁<b>6命</b>但在非月兆·满辉状态下，菲林斯造成的<b>月感电反应伤害</b>擢升<b>35%</b>"
+        "alias": "六命初辉自身擢升",
+        "note": "<b>六命</b>，初辉下菲林斯自身的<b>月感电</b>伤害擢升<b>35%</b>"
       },
       "flins.c6-personal-gleam-elevation": {
-        "alias": "6命满辉自身擢升",
-        "note": "解锁<b>6命</b>且处于<b>月兆·满辉</b>时，菲林斯个人<b>35%</b>与全队<b>10%</b>合计使其自身<b>月感电伤害</b>擢升<b>45%</b>"
+        "alias": "六命满辉自身擢升",
+        "note": "<b>六命</b>，满辉下菲林斯自身的<b>月感电</b>伤害合计擢升<b>45%</b>"
       },
       "flins.c6-team-gleam-elevation": {
-        "alias": "6命满辉全队擢升",
-        "note": "解锁<b>6命</b>且处于<b>月兆·满辉</b>时，为队伍中附近队友提供的<b>月感电反应伤害</b>擢升<b>10%</b>"
+        "alias": "六命满辉队友擢升",
+        "note": "<b>六命</b>，满辉下其他队员的<b>月感电</b>伤害擢升<b>10%</b>"
       }
     }
   }

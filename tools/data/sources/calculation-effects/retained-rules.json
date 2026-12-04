@@ -830,6 +830,11 @@
           "scope": "转载署名文章明确每次普通月结晶消耗2层，每层112.5%，共225%防御；百万吨最多10层，每层225%，共2250%。"
         },
         {
+          "kind": "theorycraft-guide",
+          "url": "https://meropide.com/chs/characters/莉奈娅/theorycraft/",
+          "scope": "Meropide 角色页将六命普通月结晶写作一次消耗2层、合计75%×150%防御，与署名转载的225%有分歧。当前计算沿用转载数值，仍缺可区分两种倍率的实测。"
+        },
+        {
           "kind": "original-publication-identity-only",
           "url": "https://www.miyoushe.com/ys/article/74448955",
           "attribution": "Asgater",
