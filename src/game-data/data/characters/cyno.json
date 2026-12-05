@@ -1134,15 +1134,63 @@
             }
           ],
           "when": [
-            "cyno.endseer",
             {
-              "call": "condition.not",
+              "call": "condition.any",
               "inputs": {
                 "term0": {
-                  "call": "cyno.radiance-stellar-conduct",
+                  "call": "condition.all",
                   "inputs": {
-                    "mode": {
-                      "fact": "radiance"
+                    "term0": {
+                      "fact": "cyno.endseer"
+                    },
+                    "term1": {
+                      "call": "condition.not",
+                      "inputs": {
+                        "term0": {
+                          "call": "cyno.radiance-stellar-conduct",
+                          "inputs": {
+                            "mode": {
+                              "fact": "radiance"
+                            }
+                          },
+                          "output": "active"
+                        }
+                      },
+                      "output": "active"
+                    }
+                  },
+                  "output": "active"
+                },
+                "term1": {
+                  "call": "condition.all",
+                  "inputs": {
+                    "term0": {
+                      "call": "condition.all",
+                      "inputs": {
+                        "term0": {
+                          "call": "rank.at-least-6",
+                          "inputs": {
+                            "rank": {
+                              "state": "constellation"
+                            }
+                          },
+                          "output": "active"
+                        },
+                        "term1": {
+                          "fact": "cyno.jackalBolt"
+                        }
+                      },
+                      "output": "active"
+                    },
+                    "term1": {
+                      "call": "condition.not",
+                      "inputs": {
+                        "term0": {
+                          "fact": "cyno.togetherWeRise",
+                          "of": "recipient"
+                        }
+                      },
+                      "output": "active"
                     }
                   },
                   "output": "active"
@@ -1166,12 +1214,54 @@
             }
           ],
           "when": [
-            "cyno.endseer",
             {
-              "call": "cyno.radiance-stellar-conduct",
+              "call": "condition.any",
               "inputs": {
-                "mode": {
-                  "fact": "radiance"
+                "term0": {
+                  "call": "condition.all",
+                  "inputs": {
+                    "term0": {
+                      "fact": "cyno.endseer"
+                    },
+                    "term1": {
+                      "call": "cyno.radiance-stellar-conduct",
+                      "inputs": {
+                        "mode": {
+                          "fact": "radiance"
+                        }
+                      },
+                      "output": "active"
+                    }
+                  },
+                  "output": "active"
+                },
+                "term1": {
+                  "call": "condition.all",
+                  "inputs": {
+                    "term0": {
+                      "call": "condition.all",
+                      "inputs": {
+                        "term0": {
+                          "call": "rank.at-least-6",
+                          "inputs": {
+                            "rank": {
+                              "state": "constellation"
+                            }
+                          },
+                          "output": "active"
+                        },
+                        "term1": {
+                          "fact": "cyno.jackalBolt"
+                        }
+                      },
+                      "output": "active"
+                    },
+                    "term1": {
+                      "fact": "cyno.togetherWeRise",
+                      "of": "recipient"
+                    }
+                  },
+                  "output": "active"
                 }
               },
               "output": "active"
@@ -1600,6 +1690,13 @@
         "unit": "count"
       },
       "label": "二命偕日共升普攻或重击叠层（至多5层）"
+    },
+    "cyno.jackalBolt": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "六命变身普攻命中消耗一层豺祭并发射渡荒之雷"
     }
   },
   "formulas": [
@@ -1779,12 +1876,12 @@
       "cyno.a0.duststalker-bolt": {
         "code": "e3",
         "alias": "直伤渡荒之雷",
-        "note": "非辉映星超导下，<b>裁定</b>打出3道<b>100%攻击力</b>雷伤视为战技伤害，受到天赋<b>250%</b>精通加伤。六命普攻<b>豺祭</b>打出1道"
+        "note": "非辉映星超导下，<b>裁定</b>打出3道<b>100%攻击力</b>雷伤视为战技伤害，受到天赋<b>250%</b>精通加伤。六命普攻<b>豺祭</b>打出1道（赛诺未获得<b>偕日共升</b>时）"
       },
       "cyno.a0.duststalker-stellar": {
         "code": "e星",
         "alias": "星超导渡荒之雷",
-        "note": "<b>辉映星超导</b>下，<b>裁定</b>打出3道<b>200%攻击力</b><b>星超导反应伤害</b>，不视作战技不叠赤沙，受到天赋<b>600%</b>精通加伤。六命<b>豺祭</b>打出1道"
+        "note": "<b>辉映星超导</b>下，<b>裁定</b>打出3道<b>200%攻击力</b><b>星超导反应伤害</b>，不视作战技不叠赤沙，受到天赋<b>600%</b>精通加伤。六命<b>豺祭</b>打出1道（赛诺获得<b>偕日共升</b>时）"
       },
       "cyno.normal.param6": {
         "code": "z1",

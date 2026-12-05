@@ -1161,3 +1161,79 @@ test('Neuvillette and Sigewinne bonuses use separate multiplier and bonus stages
     near(result.outputs.multiplier?.value?.value, 1);
   }
 });
+
+test('Sethos second Dusk Bolt normal attack applies burst mastery to each charged hit', async () => {
+  const b = await build('sethos', 'huntersbow');
+  const burst = b.character.talents.find(talent => talent.id === 'sethos.burst');
+  const team = prepare([{ id: 'actor', build: b }]);
+  const attack = b.character.attributes.base.attack * b.character.progression.curves.attack[90]
+    + b.character.progression.promotion[6].attack + b.weapon.baseAttack * b.weapon.attackCurve[1];
+  const expectedHits = [
+    ['sethos.burst.dusk-bolt-2', 0.470390],
+    ['sethos.burst.dusk-bolt-2-2', 0.525980],
+  ];
+  for (const [id, multiplier] of expectedHits) {
+    const hit = burst.hits.find(candidate => candidate.id === id);
+    assert.equal(hit.category, 'charged');
+    const { setup, request } = auditHit(b.character, burst, hit, 90);
+    const damage = enabled => {
+      setGateFacts(b.character, request.frame, { 'sethos.twilightMeditation': enabled });
+      const result = engine.evaluateStructuredHit(team, setup, request);
+      assert.equal(result.totals.all.state, 'known', JSON.stringify(result.diagnostics));
+      return result.totals.all.value.value;
+    };
+    near(damage(true), (attack * multiplier + 96 * 3.53088) * 0.45);
+    near(damage(false), 0);
+  }
+});
+
+
+test('Sethos timeline derives the burst stance until eight seconds or departure', async () => {
+  const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
+  const { addActorFromBuild, addFieldChange, addSkillAction, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
+  const b = await build('sethos', 'huntersbow');
+  const other = auditBuild(await catalog.get('characters', 'kaeya'), await catalog.get('weapons', 'dullblade'));
+  for (const leave of [false, true]) {
+    const project = createEmptyProject();
+    project.enemy = { ...defaultEnemy(), level: 90 };
+    const owner = addActorFromBuild(project, b);
+    const teammate = addActorFromBuild(project, other);
+    addSkillAction(project, owner, 'sethos.burst', 0);
+    const mode = { crit: 'noncritical', reaction: 'none' };
+    const switched = 2000;
+    const samples = [1, switched + 1, 8000].map(time => addSkillHit(project, owner, 'sethos.burst', 1, time, mode));
+    if (leave) addFieldChange(project, teammate, switched, { mode });
+    const result = engine.evaluateTimeline(project);
+    const damages = samples.map(id => result.points.find(point => point.id === id)?.value);
+    assert.ok(damages[0] > 0, JSON.stringify(result.diagnostics));
+    assert.deepEqual(damages, [damages[0], leave ? 0 : damages[0], 0]);
+  }
+});
+
+test('Cyno C6 Jackal bolts choose the variant by Together We Rise', async () => {
+  const base = await build('cyno', 'beginnersprotector');
+  const skill = base.character.talents.find(talent => talent.id === 'cyno.skill');
+  const plain = skill.hits.find(hit => hit.id === 'cyno.a0.duststalker-bolt');
+  const stellar = skill.hits.find(hit => hit.id === 'cyno.a0.duststalker-stellar');
+  for (const constellation of [5, 6]) {
+    const team = prepare([{ id: 'actor', build: { ...base, constellation } }]);
+    const damage = (hit, { jackal = false, endseer = false, together = false, radiance = 'none' }) => {
+      const { setup, request } = auditHit(base.character, skill, hit, 90);
+      setAuditDefaults(base.character, request.frame);
+      setGateFacts(base.character, request.frame, {
+        'cyno.jackalBolt': jackal, 'cyno.endseer': endseer, 'cyno.togetherWeRise': together, radiance, stellarAttachments: 1,
+      });
+      const result = engine.evaluateStructuredHit(team, setup, request);
+      assert.equal(result.totals.all.state, 'known', JSON.stringify(result.diagnostics));
+      return result.totals.all.value.value;
+    };
+    const plainJudication = damage(plain, { endseer: true });
+    const stellarJudication = damage(stellar, { endseer: true, radiance: 'stellar-conduct' });
+    assert.ok(plainJudication > 0);
+    assert.ok(stellarJudication > 0);
+    near(damage(plain, { jackal: true, radiance: 'stellar-conduct' }), constellation === 6 ? plainJudication : 0);
+    near(damage(stellar, { jackal: true, together: true }), constellation === 6 ? stellarJudication : 0);
+    near(damage(plain, { jackal: true, together: true }), 0);
+    near(damage(stellar, { jackal: true }), 0);
+  }
+});

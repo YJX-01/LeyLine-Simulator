@@ -571,7 +571,7 @@ it('evaluates every catalog hit with positive damage and team premise detection'
     }
   }
   expect(failures).toEqual([]);
-  expect(evaluatedHitIds.size).toBe(2390);
+  expect(evaluatedHitIds.size).toBe(2394);
 }, 180000);
 
 it('handles team premises, castWindow actions, preset min fallbacks, base count defaults, and C6 rank replacements cleanly', async () => {
@@ -714,3 +714,82 @@ it('evaluates Fontaine charged forms and Arkhe follow-ups with their calculator 
     if (id.endsWith('-hydro')) expect(values[1], id).toBeGreaterThan(values[0]);
   }
 }, 20000);
+
+it('uses the lamp snapshot for both Dendro Traveler burst hits and current EM for Spread', async () => {
+  const { enemy, makeBuild } = await createTestSetup();
+  for (const id of ['aether-dendro', 'lumine-dendro']) {
+    const character = await getCharacter(id);
+    const project = createEmptyProject();
+    project.enemy = enemy;
+    const actor = addActorFromBuild(project, makeBuild(character, 0));
+    for (const suffix of ['param1', 'param2']) {
+      const hit = characterHitRef(character, id + '.burst.' + suffix);
+      const { prepared, recordId, outcomes } = evaluatePreparedHit(project, actor, hit);
+      const record = prepared.timeline.find(entry => entry.id === recordId)!;
+      const capture = prepared.timeline.find(entry => entry.id === record.damage!.capture?.recordId)!;
+      expect(capture).toMatchObject({ kind: 'capture', skillId: id + '.burst', actor });
+      expect(outcomes[0].point?.value, id + suffix).toBeGreaterThan(0);
+      expect(outcomes[0].point?.real?.capture?.attributes).toEqual(expect.arrayContaining([
+        'attack', 'critRate', 'critDamage', 'dendroBonus', 'damageBonus',
+      ]));
+      record.timeMs = capture.timeMs + 1000;
+      const owner = { kind: 'actor', id: actor } as const;
+      const key = 'traveler.enhancedResonance.dendro';
+      const damageAt = (resonance: boolean) => {
+        putHitFact(record.damage!.facts ??= [], owner, key, { kind: 'boolean', value: resonance });
+        const result = evaluateTimeline(prepared);
+        const point = result.points.find(point => point.id === recordId);
+        expect(point?.value, JSON.stringify(result.diagnostics)).toBeGreaterThan(0);
+        return point!.value!;
+      };
+      const base = damageAt(false);
+      expect(damageAt(true)).toBeCloseTo(base, 8);
+      putHitFact(capture.captureFacts ??= [], owner, key, { kind: 'boolean', value: true });
+      expect(damageAt(false)).toBeCloseTo(base * 1.06, 6);
+      putHitFact(capture.captureFacts, owner, key, { kind: 'boolean', value: false });
+      record.damage!.reaction = { type: 'spread', trigger: 'record-owner' };
+      expect(damageAt(true)).toBeGreaterThan(damageAt(false));
+    }
+  }
+}, 15000);
+
+it('prepares Cyno’s two bolt variants and both arrows of Sethos’s second Dusk Bolt', async () => {
+  const { makeBuild, enemy } = await createTestSetup();
+  const cases = [
+    ['cyno', ['a0.duststalker-bolt', 'a0.duststalker-stellar']],
+    ['sethos', ['burst.dusk-bolt-2', 'burst.dusk-bolt-2-2']],
+  ] as const;
+  for (const [id, suffixes] of cases) {
+    const character = await getCharacter(id);
+    for (const rank of [0, 6] as const) {
+      const project = createEmptyProject();
+      project.enemy = enemy;
+      const actor = addActorFromBuild(project, makeBuild(character, rank));
+      for (const suffix of suffixes) {
+        const hitId = id + '.' + suffix;
+        const { outcomes } = evaluatePreparedHit(project, actor, characterHitRef(character, hitId));
+        for (const { evaluated, point } of outcomes) {
+          expect(evaluated.diagnostics.filter(d => ['unknown', 'invalid-input'].includes(d.code)), hitId).toEqual([]);
+          expect(point?.value, hitId).toBeGreaterThan(0);
+        }
+      }
+    }
+  }
+}, 15000);
+
+it('anchors Collei’s burst leaps to the initial explosion while keeping the explosion independently selectable', async () => {
+  const { makeBuild, enemy } = await createTestSetup();
+  const character = await getCharacter('collei');
+  const project = createEmptyProject();
+  project.enemy = enemy;
+  const actor = addActorFromBuild(project, makeBuild(character, 0));
+  const cast = evaluatePreparedHit(project, actor, characterHitRef(character, 'collei.burst.param1'));
+  expect(cast.outcomes[0].point?.value).toBeGreaterThan(0);
+  expect(cast.outcomes[0].point?.real?.capture).toBeUndefined();
+  const { prepared, recordId, outcomes } = evaluatePreparedHit(project, actor, characterHitRef(character, 'collei.burst.param2'));
+  expect(outcomes[0].point?.value).toBeGreaterThan(0);
+  const source = prepared.timeline.find(entry => entry.kind === 'capture' && entry.skillId === 'collei.burst')!;
+  expect(outcomes[0].point?.real?.capture).toMatchObject({ recordId: source.id });
+  prepared.timeline.find(entry => entry.id === recordId)!.timeMs = source.timeMs + 1000;
+  expect(evaluateTimeline(prepared).points.find(point => point.id === recordId)?.value).toBeCloseTo(outcomes[0].point!.value!, 8);
+}, 15000);

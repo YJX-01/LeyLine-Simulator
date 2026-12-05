@@ -478,6 +478,9 @@
         {
           "id": "collei.skill.param1",
           "name": "技能伤害",
+          "selection": {
+            "repetitions": 2
+          },
           "base": [
             {
               "stat": "attack",
@@ -641,6 +644,17 @@
         {
           "id": "collei.burst.param2",
           "name": "跃动伤害",
+          "snapshot": {
+            "sourceSkillId": "collei.burst",
+            "sourceKind": "capture-only",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "dendroBonus",
+              "damageBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -917,28 +931,28 @@
       },
       "collei.skill.param1": {
         "code": "e1",
-        "alias": "飞叶轮",
-        "note": "<b>拂花偈叶</b>投掷与返回时各触发一次的飞叶轮<b>草元素伤害</b>"
+        "alias": "E飞叶轮",
+        "note": "飞叶轮<b>去程和回程</b>各造成一次草伤，卡片按单次计算"
       },
       "collei.a0.sprout": {
         "code": "e2",
-        "alias": "新叶持续伤",
-        "note": "固有天赋<b>飞叶迴斜</b>触发的新叶状态持续伤害，按<b>40%攻击力</b>造成<b>草元素伤害</b>（视为元素战技伤害），2命改为返回即触发并可延至6秒"
+        "alias": "新叶单跳",
+        "note": "飞叶轮返回后，新叶每跳造成<b>40%攻击力</b>的战技草伤，需回程前触发指定反应，二命改为必触发且可延长<b>3秒</b>"
       },
       "collei.burst.param1": {
         "code": "q1",
-        "alias": "爆发投掷",
-        "note": "<b>猫猫秘宝</b>投掷柯里安巴玩偶初始爆发造成的<b>草元素范围伤害</b>"
+        "alias": "Q投掷",
+        "note": "投出柯里安巴，首次爆发造成<b>范围草伤</b>"
       },
       "collei.burst.param2": {
         "code": "q2",
-        "alias": "领域跃动",
-        "note": "柯里安巴在领域中持续跃动造成的<b>草元素范围伤害</b>，受<b>徐如旷林</b>影响至多延长3秒"
+        "alias": "Q跃动",
+        "note": "柯里安巴每次跃动造成<b>范围草伤</b>，沿用首次爆炸时的面板，指定草元素反应可使领域最多延长<b>3秒</b>"
       },
       "collei.c6.mini-cuilein-anbar": {
         "code": "6命协同",
         "alias": "六命迷你柯里安巴",
-        "note": "6命<b>坠镞为林</b>效果，飞叶轮命中时额外产生迷你柯里安巴，按<b>200%攻击力</b>造成<b>草元素伤害</b>，每次战技至多产生1次"
+        "note": "<b>六命</b>，每次战技的飞叶轮首次命中时触发，造成<b>200%攻击力</b>的草伤，属于独立草伤"
       }
     },
     "buffs": {
@@ -947,11 +961,11 @@
       },
       "collei.deepwood-patrol": {
         "alias": "一命后台充能",
-        "note": "1命<b>巡护深林</b>效果，柯莱处于队伍后台时，元素充能效率提升<b>20%</b>"
+        "note": "<b>一命</b>，柯莱在后台时提高<b>20%充能效率</b>"
       },
       "collei.gift-of-the-woods": {
-        "alias": "四命全队加精通",
-        "note": "4命<b>骞林馈遗</b>效果，施放<b>猫猫秘宝</b>时使附近队友（不包括柯莱自己）元素精通提升<b>60点</b>，持续12秒"
+        "alias": "四命队友精通",
+        "note": "<b>四命</b>，施放爆发后为<b>其他队友</b>提高<b>60精通</b>，持续<b>12秒</b>"
       }
     }
   }

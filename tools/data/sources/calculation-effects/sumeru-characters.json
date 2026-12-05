@@ -1,0 +1,350 @@
+{
+  "schemaVersion": "0.1.0",
+  "capturedAt": "2026-11-27T15:20:17.051Z",
+  "basis": "按角色文本、单击分类与独立机制记录核对。各文件附本地快照指纹，空与荧共享草灯莲机制条目。",
+  "characters": [
+    {
+      "entity": "aether-dendro",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%97%85%E8%A1%8C%E8%80%85%EF%BC%88%E8%8D%89%EF%BC%89/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/旅行者（草）.theorycraft.html",
+          "sha256": "df7e61dfb4343a82a220053ccce4b9a303a3e96591b3c4ad64b82107577baf7c",
+          "sections": [
+            "偃草若化",
+            "繁庑的丛草"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/dendro/traveler-dendro.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/dendro/traveler-dendro.md",
+          "sha256": "a32132d9e9e34b4b5298053db8f222f775c97e79d72e718a6462b0a4a6aff072",
+          "sections": [
+            "Elemental Burst / Snapshot、Spread",
+            "Ascension 4",
+            "Constellation 6"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/traveler/common/dendro/lealotus.go",
+          "snapshot": ".references/gcsim/internal/characters/traveler/common/dendro/lealotus.go",
+          "sha256": "992baeee57523e1bc51bbcf094fded6daad6c216cb2c64fde76f9a7545349998",
+          "sections": [
+            "草灯莲生成时记录的 burstAtk.Snapshot、QueueAttack、TryBurning"
+          ]
+        }
+      ],
+      "ids": [
+        "aether-dendro.burst.param1",
+        "aether-dendro.burst.param2",
+        "lumine-dendro.burst.param1",
+        "lumine-dendro.burst.param2"
+      ],
+      "scope": "空与荧的草灯莲在生成时记录攻击力、双暴、草伤和伤害加成。持续攻击及火转爆炸沿用本轮取值。突破四每点精通提供的0.1%爆发增伤随面板记录，蔓激化本身的精通在命中时读取。KQM 与 Meropide 对砂糖按比例分享的精通能否再次转化表述不同，本次不调整该转化规则。"
+    },
+    {
+      "entity": "cyno",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%B5%9B%E8%AF%BA/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/赛诺.theorycraft.html",
+          "sha256": "20720277ec1d5e44b7faf7a7df80f3c0db0b29640686fd08d9da274df3ed6199",
+          "sections": [
+            "落羽的裁择",
+            "羽仪·裁落钧衡"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/cyno/cons.go",
+          "snapshot": ".references/gcsim/internal/characters/cyno/cons.go",
+          "sha256": "d9e8e5cfe0dbe999af6ed36bef751ae7237f67f6cc200a1a1049dfc83bf6ac68",
+          "sections": [
+            "makeC6CB"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/cyno/stellar.go",
+          "snapshot": ".references/gcsim/internal/characters/cyno/stellar.go",
+          "sha256": "5b92b050f577aa6eadc0739e5b261907b0e6e6042003b7046183575695d17be0",
+          "sections": [
+            "revelationOnSkill"
+          ]
+        }
+      ],
+      "ids": [
+        "cyno.a0.duststalker-bolt",
+        "cyno.a0.duststalker-stellar"
+      ],
+      "scope": "裁定发射的渡荒之雷按辉映星超导状态选择变体。六命消耗豺祭发射的一道渡荒之雷按偕日共升状态选择变体。每张卡片结算其中一道。"
+    },
+    {
+      "entity": "sethos",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%B5%9B%E7%B4%A2%E6%96%AF/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/赛索斯.theorycraft.html",
+          "sha256": "a71412c60ff6ea671407e86dba22f4e38f1fadeec4e0acd03d78f1eede62b21b",
+          "sections": [
+            "普通攻击",
+            "秘仪·瞑光贯影"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/sethos/attack.go",
+          "snapshot": ".references/gcsim/internal/characters/sethos/attack.go",
+          "sha256": "80199f238e7da35c757a1f9d55bd799c13f58e6d17d2ccd2e072689a2d759c46",
+          "sections": [
+            "Attack / 各箭攻击与瞑弦矢加值"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/sethos/sethos.go",
+          "snapshot": ".references/gcsim/internal/characters/sethos/sethos.go",
+          "sha256": "c2bc2e2b448c267a2d6eb7792bd1e0887ee323993b111fce4a2c25258386da93",
+          "sections": [
+            "onExitField"
+          ]
+        }
+      ],
+      "ids": [
+        "sethos.burst.dusk-bolt-2",
+        "sethos.burst.dusk-bolt-2-2",
+        "sethos.twilightMeditation"
+      ],
+      "scope": "寂想瞑影持续8秒，退场解除。二段瞑弦矢为两次独立的雷元素重击伤害，每箭分别取对应普攻攻击倍率并加一次爆发精通倍率。按当前目录重建旧记录时，原双矢 ID 对应第一箭，第二箭使用独立 ID。"
+    },
+    {
+      "entity": "kaveh",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%8D%A1%E7%BB%B4/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/卡维.theorycraft.html",
+          "sha256": "92fc69856d1a77ab22cce227cb63998ac55f3c1088d32c7d0d1790929bc0d554",
+          "sections": [
+            "繁绘隅穹",
+            "百柱的酣宴"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/kaveh/cons.go",
+          "snapshot": ".references/gcsim/internal/characters/kaveh/cons.go",
+          "sha256": "620d3c021eb5e6d78dcf993f4030ec863d6fee39b25781d9e203e3ada8acbe80",
+          "sections": [
+            "c4 / AttackTagBloom"
+          ]
+        },
+        {
+          "url": "https://keqingmains.com/misc/lunar/",
+          "section": "Lunar-Bloom"
+        }
+      ],
+      "ids": [
+        "kaveh.painting-bonus",
+        "kaveh.c4.bloom-bonuses"
+      ],
+      "scope": "爆发增强己方角色产生的草原核迸发，四命只增强卡维自己产生的草原核迸发。即使原核由月绽放生成，迸发仍按普通绽放结算。四命的60%加成不适用于直接月绽放、超绽放或烈绽放。"
+    },
+    {
+      "entity": "nahida",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E7%BA%B3%E8%A5%BF%E5%A6%B2/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/纳西妲.theorycraft.html",
+          "sha256": "1c656a692b2954ae318b06c1a8413a28059d1e46cc2fe4262875e4f191c77950",
+          "sections": [
+            "所闻遍计",
+            "比量现行之茎"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/evidence/characters/dendro/nahida.md",
+          "snapshot": ".references/kqm-tcl/docs/evidence/characters/dendro/nahida.md",
+          "sha256": "3d00a749c30ee4e049e147ae31683748f9a30b83da61f62f06ec2d750957b541",
+          "sections": [
+            "General Mechanics / Seed of Skandha 多次施放实测"
+          ]
+        }
+      ],
+      "ids": [
+        "nahida.markedTargets",
+        "nahida.c4-marked-em-4"
+      ],
+      "scope": "四命按附近处于蕴种印状态的敌人数计档，1、2、3、4名及以上分别增加100、120、140、160精通。一次战技最多标记8名，连续施放可以维持更多印记。"
+    },
+    {
+      "entity": "nilou",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%A6%AE%E9%9C%B2/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/妮露.theorycraft.html",
+          "sha256": "ccfdbdbe559af81e7c4b407a53def7d83778101d15ed8e3824fc0a99af8c5a09",
+          "sections": [
+            "七域舞步",
+            "却月的轻舞",
+            "挽漪的节音"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/nilou/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/nilou/skill.go",
+          "sha256": "a7bec0f2645b25db4b2e3f7dd85b3236a32838bcecb2362bd085f09c0f8becbf",
+          "sections": [
+            "swordDance"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/nilou/cons.go",
+          "snapshot": ".references/gcsim/internal/characters/nilou/cons.go",
+          "sha256": "54f9490a9eecd1a1ff6c512ebbdf6486a6cc9d70ea068e8234b5dd7b806d3b21",
+          "sections": [
+            "c4cb"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/evidence/characters/hydro/nilou.md",
+          "snapshot": ".references/kqm-tcl/docs/evidence/characters/hydro/nilou.md",
+          "sha256": "4166cc0d7849d62cfebfb2bf8b5665283be917d80ec6732bab3b519f9cc03a33",
+          "sections": [
+            "Skill Mechanics",
+            "C4 Interaction with Burst"
+          ]
+        }
+      ],
+      "ids": [
+        "nilou.skill.param4",
+        "nilou.skill.lunar-prayer-param4",
+        "nilou.skill.lunar-prayer-param6",
+        "nilou.skill.lunar-prayer-param7",
+        "nilou.c1.luminous-illusion",
+        "nilou.c4.fricative-pulse"
+      ],
+      "scope": "翩转的剑舞收尾与祷月的剑舞三段均为水元素战技伤害，两种水月均享受一命。只有翩转的第三步命中时可触发四命回能和后续爆发增伤。祷月三段沿用对应剑舞的生命倍率。"
+    },
+    {
+      "entity": "faruzan",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E7%8F%90%E9%9C%B2%E7%8F%8A/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/珐露珊.theorycraft.html",
+          "sha256": "db94478a371283923e706123a9dbf3d6bdaaf83105df5b99d790c1494440aee5",
+          "sections": [
+            "抟风秘道",
+            "七窟遗智",
+            "妙道合真"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/faruzan/cons.go",
+          "snapshot": ".references/gcsim/internal/characters/faruzan/cons.go",
+          "sha256": "80df7711436f79146f79ce18f1724629ba60db6e6167dfd4c03fba906db3255f",
+          "sections": [
+            "c6Buff、c6Init"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/faruzan/asc.go",
+          "snapshot": ".references/gcsim/internal/characters/faruzan/asc.go",
+          "sha256": "091a76bb82b013476b503b5b0b987083bfa17185fc41fdf5e9e187052ffb481c",
+          "sections": [
+            "a4"
+          ]
+        }
+      ],
+      "ids": [
+        "faruzan.c6-wind-crit",
+        "faruzan.hurricane-guard"
+      ],
+      "scope": "六命风伤暴伤按伤害元素判定，包含流浪者风矢等无普攻、重击、下落、战技或爆发标签的风伤。突破四的攻击力基础加值仍按上述五类命中筛选。"
+    },
+    {
+      "entity": "collei",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%9F%AF%E8%8E%B1/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/柯莱.theorycraft.html",
+          "sha256": "c47d6847b8e0d5690148e2be883a0453306ff5ee14ad7de6d0ba2630a08b3564",
+          "sections": [
+            "拂花偈叶",
+            "坠镞为林"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/collei/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/collei/skill.go",
+          "sha256": "0c816b274d9e542dffb247971b23857b3fd601c64f17014ba45555d8737f5845",
+          "sections": [
+            "Skill"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/collei/cons.go",
+          "snapshot": ".references/gcsim/internal/characters/collei/cons.go",
+          "sha256": "4b3b5108c2842ee7310288bfc9f60a2460ec6b87a2ab662648415f6aa63954a6",
+          "sections": [
+            "c6"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/collei/burst.go",
+          "snapshot": ".references/gcsim/internal/characters/collei/burst.go",
+          "sha256": "24c2d89444775755cb68686e683a1b36886d07ed2c7e9b2209ea1a8220b15fe2",
+          "sections": [
+            "Burst、burstTicks"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/dendro/collei.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/dendro/collei.md",
+          "sha256": "6d21885d5d560689da46907a40244b917aebe05d1379e074e42975c5045d4cb4",
+          "sections": [
+            "Elemental Burst / Snapshot"
+          ]
+        }
+      ],
+      "ids": [
+        "collei.skill.param1",
+        "collei.c6.mini-cuilein-anbar",
+        "collei.burst.param2"
+      ],
+      "scope": "飞叶轮去程与回程各一次战技伤害。六命迷你柯里安巴为独立草伤，每次施放最多触发一次，单击按200%攻击力计算。爆发的跃动伤害沿用初次爆炸时记录的面板，蔓激化的精通仍取命中时。"
+    },
+    {
+      "entity": "tighnari",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%8F%90%E7%BA%B3%E9%87%8C/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/提纳里.theorycraft.html",
+          "sha256": "4aa931aff80486bd1ab1ef1b2b360ddf87ea06671ee12f34c2bad1e8e1d8c470",
+          "sections": [
+            "普通攻击",
+            "造生缠藤箭",
+            "由硕实品论应果"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/tighnari/aimed.go",
+          "snapshot": ".references/gcsim/internal/characters/tighnari/aimed.go",
+          "sha256": "73df60b4a71e1bef71b213b8c523c6b602507aebced436629759d4df0d7ff8cf",
+          "sections": [
+            "藏蕴花矢与六命追加箭"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/tighnari/burst.go",
+          "snapshot": ".references/gcsim/internal/characters/tighnari/burst.go",
+          "sha256": "3558508dc36e9ca5f81391a7ce4e7594135ff9c5abcbc46d207593753774b61f",
+          "sections": [
+            "Burst"
+          ]
+        }
+      ],
+      "ids": [
+        "tighnari.normal.param8",
+        "tighnari.burst.param1",
+        "tighnari.burst.param2",
+        "tighnari.c6.clusterbloom-arrow"
+      ],
+      "scope": "花筥箭命中产生4枚藏蕴花矢，六命另行增加一枚150%攻击力的藏蕴花矢。爆发首轮6箭，每箭可生成一枚次级箭，卡片按选中的一箭结算。"
+    }
+  ]
+}

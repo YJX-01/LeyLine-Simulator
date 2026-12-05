@@ -158,6 +158,80 @@ function testFactFields(project: Project, ownerId: string, damage: DamageRequest
 }
 
 describe('calculator buff cards & normalization', () => {
+  it('distinguishes Nilou’s Pirouette finish from Lunar Prayer in C4 while giving both C1', async () => {
+    const build = await buildActor(await getCharacter('nilou'), await getWeapon('dullblade'), { constellation: 4 });
+    const pirouette = 'nilou.skill.param4';
+    const lunarPrayer = 'nilou.skill.lunar-prayer-param4';
+    const read = (hitId: string) => {
+      const { project, ownerId, recordId, damage } = makeProjectWithHit([build], 0, hitId);
+      project.enemy = defaultEnemy();
+      const bonus = calculatorBuffChoices(project, ownerId, damage, 0, recordId)
+        .find(item => item.effect.id === 'nilou.c1.luminous-illusion')!;
+      const damageAt = (id: string) => evaluateTimeline(prepareCalculatorEvaluationProject(project, ownerId, id))
+        .points.find(point => point.id === id)?.value;
+      expect(bonus.relevant).toBe(true);
+      enableCalculatorBuff(bonus, damage, {}, ownerId);
+      const waterMoon = damageAt(recordId)!;
+      const burst = calculatorHitChoices(build.character, build).find(hit => hit.hitId === 'nilou.burst.param1')!;
+      const burstId = addSelectedHit(project, ownerId, burst.ref, 1000, { crit: 'critical', reaction: 'none' });
+      return { waterMoon, burst: damageAt(burstId)! };
+    };
+    const finish = read(pirouette);
+    const repeat = read(lunarPrayer);
+    expect(finish.waterMoon).toBeGreaterThan(0);
+    expect(finish.waterMoon).toBeCloseTo(repeat.waterMoon, 8);
+    expect(repeat.burst).toBeGreaterThan(0);
+    expect(finish.burst / repeat.burst).toBeCloseTo(1.5, 8);
+  }, 15000);
+
+  it('lets Faruzan’s C6 buff a Wanderer wind arrow without applying Hurricane Guard', async () => {
+    const wanderer = await buildActor(await getCharacter('wanderer'), await getWeapon('apprenticesnotes'));
+    const faruzan = await buildActor(await getCharacter('faruzan'), await getWeapon('huntersbow'), { constellation: 6 });
+    const { project, ownerId, recordId, damage } = makeProjectWithHit([wanderer, faruzan], 0, 'wanderer.a1.descent-arrow');
+    project.enemy = defaultEnemy();
+    const actor = { kind: 'actor', id: ownerId } as const;
+    setCalculatorFact(damage, { key: 'wanderer.windfavored', subject: actor, value: { kind: 'boolean', value: true } }, ownerId);
+    setCalculatorFact(damage, { key: 'wanderer.descentDash', subject: { kind: 'event' }, value: { kind: 'boolean', value: true } }, ownerId);
+    const buffs = calculatorBuffChoices(project, ownerId, damage, 0, recordId);
+    const windCrit = buffs.find(item => item.effect.id === 'faruzan.c6-wind-crit')!;
+    expect(windCrit.relevant).toBe(true);
+    expect(buffs.find(item => item.effect.id === 'faruzan.hurricane-guard')?.relevant).not.toBe(true);
+    const read = (enabled: boolean, crit: DamageRequest['crit']) => {
+      damage.crit = crit;
+      const changes = new Map([[windCrit.id, enabled]]);
+      if (enabled) enableCalculatorBuff(windCrit, damage, {}, ownerId);
+      const selected = resolveBuffSelection(buffs, damage, {}, ownerId, changes);
+      const applied = applyCalculatorBuffs(project, damage, buffs, selected, 0, recordId);
+      applied.project.timeline.find(entry => entry.id === recordId)!.damage = { ...damage, effectApplications: applied.applications };
+      return evaluateTimeline(prepareCalculatorEvaluationProject(applied.project, ownerId, recordId))
+        .points.find(point => point.id === recordId)?.value;
+    };
+    const unbuffed = read(false, 'noncritical')!;
+    expect(unbuffed).toBeGreaterThan(0);
+    expect(read(false, 'critical')! / unbuffed).toBeCloseTo(1.5, 8);
+    expect(read(true, 'critical')! / read(true, 'noncritical')!).toBeCloseTo(1.9, 8);
+  });
+
+  it('uses Wanderer’s actual Airborne Stamina deficit for C2 and caps it at 50', async () => {
+    const build = await buildActor(await getCharacter('wanderer'), await getWeapon('apprenticesnotes'), { constellation: 2 });
+    const { project, ownerId, recordId, damage } = makeProjectWithHit([build], 0, 'wanderer.burst.param1');
+    project.enemy = defaultEnemy();
+    const buffs = calculatorBuffChoices(project, ownerId, damage, 0, recordId);
+    const deficitBonus = buffs.find(item => item.effect.id === 'wanderer.c2.kugen-burst')!;
+    expect(deficitBonus.fields.some(field => field.key === 'wanderer.kugoryokuDepletion')).toBe(true);
+    enableCalculatorBuff(deficitBonus, damage, {}, ownerId);
+    const read = () => evaluateTimeline(prepareCalculatorEvaluationProject(project, ownerId, recordId))
+      .points.find(point => point.id === recordId)?.value;
+    const baseline = read()!;
+    expect(baseline).toBeGreaterThan(0);
+    for (const [deficit, damageRatio] of [[25, 2], [50, 3], [80, 3]]) {
+      setCalculatorFact(damage, {
+        key: 'wanderer.kugoryokuDepletion', subject: { kind: 'event' }, value: { kind: 'quantity', unit: 'scalar', value: deficit },
+      }, ownerId);
+      expect(read()! / baseline).toBeCloseTo(damageRatio, 8);
+    }
+  });
+
   it.each([
     { hitId: 'lohen.skill.param1', parameterId: 'param1', will: 0 },
     { hitId: 'lohen.skill.param17', parameterId: 'param17', will: 25 },

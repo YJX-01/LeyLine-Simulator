@@ -447,6 +447,9 @@
           "name": "藏蕴花矢伤害",
           "element": "dendro",
           "category": "charged",
+          "selection": {
+            "repetitions": 4
+          },
           "base": [
             {
               "stat": "attack",
@@ -761,6 +764,9 @@
         {
           "id": "tighnari.burst.param1",
           "name": "缠藤箭伤害",
+          "selection": {
+            "repetitions": 6
+          },
           "base": [
             {
               "stat": "attack",
@@ -771,6 +777,9 @@
         {
           "id": "tighnari.burst.param2",
           "name": "次级缠藤箭伤害",
+          "selection": {
+            "repetitions": 6
+          },
           "base": [
             {
               "stat": "attack",
@@ -1096,83 +1105,82 @@
       "tighnari.c6.clusterbloom-arrow",
       "tighnari.burst.param1",
       "tighnari.burst.param2",
-      "tighnari.skill.param1",
-      "tighnari.normal.param6"
+      "tighnari.skill.param1"
     ],
     "hits": {
       "tighnari.normal.param5": {
         "code": "z1",
         "alias": "未蓄力瞄准",
-        "note": "未进入蓄力阶段的快速瞄准射击造成的物理伤害"
+        "note": "未蓄力瞄准的<b>物理伤害</b>"
       },
       "tighnari.normal.param6": {
         "code": "z2",
-        "alias": "一段蓄力草箭",
-        "note": "完成第一段蓄力射出的附草箭矢造成的<b>草元素伤害</b>"
+        "alias": "一段蓄力箭",
+        "note": "一段蓄力造成<b>草伤</b>"
       },
       "tighnari.normal.param7": {
         "code": "z3",
         "alias": "花筥箭",
-        "note": "完成二段蓄力发射的核心<b>花筥箭</b><b>草元素伤害</b>，命中后分裂出4枚（6命5枚）藏蕴花矢并触发<b>眼识殊明</b>+50精通"
+        "note": "二段蓄力造成<b>草伤</b>，命中产生<b>4枚</b>藏蕴花矢，六命额外产生<b>1枚</b>"
       },
       "tighnari.normal.param8": {
         "code": "z4",
         "alias": "藏蕴花矢",
-        "note": "<b>花筥箭</b>命中后自动追踪附近敌人的单枚藏蕴花矢<b>草元素伤害</b>，享受<b>诸叶辨通</b>与1命重击暴击加成"
+        "note": "<b>花筥箭</b>命中后产生的追踪箭，视为重击伤害，卡片按<b>单枚</b>计算"
       },
       "tighnari.c6.clusterbloom-arrow": {
         "code": "6命z1",
-        "alias": "满命额外藏蕴花矢",
-        "note": "6命<b>由硕实品论应果</b>效果，<b>花筥箭</b>命中后额外产生的第5枚藏蕴花矢，按<b>150%攻击力</b>造成<b>草元素伤害</b>"
+        "alias": "六命额外花矢",
+        "note": "<b>六命</b>，花筥箭命中额外产生1枚藏蕴花矢，造成<b>150%攻击力</b>的重击伤害"
       },
       "tighnari.skill.param1": {
         "code": "e1",
-        "alias": "识果种雷",
-        "note": "投掷识种心雷造成<b>草元素范围伤害</b>并生成嘲讽领域，同时赋予3次<b>通塞识</b>减蓄力与激活2命领域草伤"
+        "alias": "E投雷",
+        "note": "投雷造成<b>范围草伤</b>并生成识蕴领域，后续至多<b>3次</b>花筥箭缩短蓄力"
       },
       "tighnari.burst.param1": {
         "code": "q1",
-        "alias": "缠藤箭",
-        "note": "<b>造生缠藤箭</b>发射的6枚追踪缠藤箭单箭<b>草元素伤害</b>，受<b>诸叶辨通</b>增伤"
+        "alias": "Q缠藤箭",
+        "note": "发射<b>6枚</b>缠藤箭，卡片按单枚计算"
       },
       "tighnari.burst.param2": {
         "code": "q2",
-        "alias": "次级缠藤箭",
-        "note": "缠藤箭命中后分裂出的追踪次级缠藤箭单箭<b>草元素伤害</b>，受<b>诸叶辨通</b>增伤"
+        "alias": "Q次级箭",
+        "note": "首轮缠藤箭命中后各生成<b>1枚</b>次级缠藤箭，卡片按单枚计算"
       }
     },
     "buffs": {
       "tighnari.skill.vijnana-suffusion-aim": {
-        "alias": "通塞识减蓄力2.4秒",
-        "note": "施放<b>识果种雷</b>获得的<b>通塞识</b>效果，使接下来的<b>3次花筥箭</b>所需蓄力时间减少<b>2.4秒</b>"
+        "alias": "E减蓄力时间",
+        "note": "施放<b>战技</b>后，至多<b>3次</b>花筥箭缩短<b>2.4秒</b>蓄力"
       },
       "tighnari.a0.keen-sight": {
-        "alias": "射花筥箭加50精通",
-        "note": "固有天赋<b>眼识殊明</b>效果，提纳里发射<b>花筥箭</b>后，元素精通提升<b>50点</b>，持续4秒"
+        "alias": "花筥箭加精通",
+        "note": "发射<b>花筥箭</b>后提高<b>50精通</b>，持续<b>4秒</b>"
       },
       "tighnari.scholarly-blade": {
-        "alias": "精通转重击与大招增伤",
-        "note": "固有天赋<b>诸叶辨通</b>效果，每点元素精通使重击与<b>造生缠藤箭</b>伤害提升<b>0.06%</b>，至多提升<b>60%</b>（1000精通吃满）"
+        "alias": "精通转重击与Q增伤",
+        "note": "每点精通使重击与<b>爆发</b>增伤<b>0.06%</b>，上限<b>60%</b>，可二次转化精通"
       },
       "tighnari.beginnings": {
-        "alias": "一命重击暴击+15%",
-        "note": "1命<b>由根须断定肇始</b>效果，提纳里的重击暴击率提高<b>15%</b>"
+        "alias": "一命重击暴击率",
+        "note": "<b>一命</b>，重击暴击率提高<b>15%</b>"
       },
       "tighnari.c2.in-field-dendro": {
-        "alias": "二命领域有敌加草伤",
-        "note": "2命<b>由茎干剖析来缘</b>效果，<b>识蕴领域</b>中存在敌人时提纳里获得<b>20%草元素伤害加成</b>（领域结束或无敌后至多持续6秒）"
+        "alias": "二命领域加草伤",
+        "note": "<b>二命</b>，识蕴领域有敌人时提高<b>20%草伤</b>，领域消失或敌人离开后至多保留<b>6秒</b>"
       },
       "tighnari.c4.fashioners-form-mastery": {
-        "alias": "四命施放大招加精通",
-        "note": "4命<b>由片叶管窥枯荣</b>基础段，施放<b>造生缠藤箭</b>时使队伍附近所有角色元素精通提升<b>60点</b>，持续8秒"
+        "alias": "四命施放Q加精通",
+        "note": "<b>四命</b>，施放爆发为全队提高<b>60精通</b>，持续<b>8秒</b>"
       },
       "tighnari.c4.fashioners-reaction-mastery": {
-        "alias": "四命大招触发反应满层精通",
-        "note": "4命<b>由片叶管窥枯荣</b>强化段，<b>造生缠藤箭</b>触发燃烧、绽放、月绽放、原激化或蔓激化反应后，全队元素精通提升至<b>120点</b>并刷新8秒"
+        "alias": "四命Q反应加精通",
+        "note": "<b>四命</b>，爆发触发燃烧、绽放、月绽放、原激化或蔓激化时，总加成提高至<b>120精通</b>并刷新<b>8秒</b>"
       },
       "tighnari.c6.wreath-arrow-aim": {
-        "alias": "满命花筥箭再减蓄力",
-        "note": "6命<b>由硕实品论应果</b>效果，<b>花筥箭</b>所需蓄力时间再减少<b>0.9秒</b>，命中后额外发射1枚<b>150%攻击力</b>藏蕴花矢"
+        "alias": "六命花筥箭减蓄力",
+        "note": "<b>六命</b>，花筥箭蓄力缩短<b>0.9秒</b>"
       }
     }
   }

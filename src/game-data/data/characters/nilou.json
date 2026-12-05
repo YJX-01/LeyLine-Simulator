@@ -760,6 +760,45 @@
               "parameter": "param5"
             }
           ]
+        },
+        {
+          "id": "nilou.skill.lunar-prayer-param6",
+          "name": "祷月剑舞步一段伤害",
+          "selection": {
+            "kind": "variant"
+          },
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param6"
+            }
+          ]
+        },
+        {
+          "id": "nilou.skill.lunar-prayer-param7",
+          "name": "祷月剑舞步二段伤害",
+          "selection": {
+            "kind": "variant"
+          },
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param7"
+            }
+          ]
+        },
+        {
+          "id": "nilou.skill.lunar-prayer-param4",
+          "name": "祷月水月伤害",
+          "selection": {
+            "kind": "variant"
+          },
+          "base": [
+            {
+              "stat": "hp",
+              "parameter": "param4"
+            }
+          ]
         }
       ]
     },
@@ -1064,7 +1103,8 @@
           "id": "nilou.c1.luminous-illusion",
           "appliesTo": {
             "hitIds": [
-              "nilou.skill.param4"
+              "nilou.skill.param4",
+              "nilou.skill.lunar-prayer-param4"
             ]
           },
           "modifiers": [
@@ -1404,6 +1444,7 @@
     ],
     "pinnedHits": [
       "nilou.skill.param4",
+      "nilou.skill.lunar-prayer-param4",
       "nilou.skill.param5",
       "nilou.burst.param1",
       "nilou.burst.param2"
@@ -1411,8 +1452,8 @@
     "hits": {
       "nilou.skill.param1": {
         "code": "e1",
-        "alias": "七域舞步起舞",
-        "note": "展开<b>七域舞步</b>进入翩转状态时对身边敌人造成的初始<b>水元素伤害</b>，基于生命值上限"
+        "alias": "E起手",
+        "note": "施放<b>战技</b>进入翩转时造成的<b>水伤</b>，基于生命值上限"
       },
       "nilou.skill.param6": {
         "code": "e2",
@@ -1436,53 +1477,68 @@
       },
       "nilou.skill.param4": {
         "code": "e6",
-        "alias": "剑舞步·水月",
-        "note": "以普通攻击完成第三段<b>剑舞步</b>释放的穿透剑气，基于生命值上限造成<b>水元素伤害</b>并进入祷月状态，视为元素战技伤害"
+        "alias": "翩转水月",
+        "note": "以普攻完成翩转第三步，释放<b>水月</b>并进入<b>祷月</b>，视为战技伤害"
       },
       "nilou.skill.param5": {
         "code": "e7",
-        "alias": "旋舞步·涤空水轮",
-        "note": "以元素战技完成第三段<b>旋舞步</b>施展的水轮，基于生命值上限造成<b>水元素范围伤害</b>并生成跟随挂水的净天水环，视为元素战技伤害"
+        "alias": "翩转水轮",
+        "note": "以战技完成翩转第三步，造成<b>水伤</b>并生成随身挂水的<b>净天水环</b>，水环只施加水附着"
       },
       "nilou.burst.param1": {
         "code": "q1",
-        "alias": "遥水莲华初段",
-        "note": "施放<b>浮莲舞步·远梦聆泉</b>展开遥水莲华基于生命值上限造成的首段<b>水元素范围伤害</b>"
+        "alias": "Q首段",
+        "note": "施放<b>元素爆发</b>时造成的首段<b>水伤</b>，基于生命值上限"
       },
       "nilou.burst.param2": {
         "code": "q2",
-        "alias": "永世流沔二段",
-        "note": "命中施加<b>永世流沔</b>后短暂间隔引爆造成的二段<b>水元素伤害</b>，基于生命值上限"
+        "alias": "Q二段",
+        "note": "首段命中后延迟引爆<b>永世流沔</b>，造成基于生命值上限的<b>水伤</b>"
+      },
+      "nilou.skill.lunar-prayer-param6": {
+        "code": "e8",
+        "alias": "祷月剑舞一段",
+        "note": "<b>祷月</b>状态下第一段剑舞的<b>水伤</b>，基于生命值上限，视为战技伤害"
+      },
+      "nilou.skill.lunar-prayer-param7": {
+        "code": "e9",
+        "alias": "祷月剑舞二段",
+        "note": "<b>祷月</b>状态下第二段剑舞的<b>水伤</b>，基于生命值上限，视为战技伤害"
+      },
+      "nilou.skill.lunar-prayer-param4": {
+        "code": "e10",
+        "alias": "祷月水月",
+        "note": "<b>祷月</b>状态下完成剑舞连段时释放的<b>水月</b>，基于生命值上限，视为战技伤害，可获得一命增伤"
       }
     },
     "buffs": {
       "nilou.a0.golden-chalice-mastery": {
-        "alias": "金杯丰馈全队精通",
-        "note": "固有天赋<b>折旋落英之庭</b>效果，仅水草配队完成三段舞步后，处于<b>金杯的丰馈</b>中的角色受草元素攻击使全队<b>元素精通提升100点</b>，持续10秒"
+        "alias": "丰馈全队精通",
+        "note": "纯水草队完成第三步舞后获得<b>金杯的丰馈</b>，受丰馈的角色被草伤命中（含绽放自伤）时，全队获得<b>100精通</b>，持续<b>10秒</b>"
       },
       "nilou.a1.bountiful-core": {
-        "alias": "丰穰之核生命增伤",
-        "note": "固有天赋<b>翩舞永世之梦</b>效果，仅水草配队处于金杯的丰馈时，妮露生命值上限超出<b>30000点</b>的部分每1000点使丰穰之核伤害提升<b>9%</b>，至多提升<b>400%</b>"
+        "alias": "丰穰之核增伤",
+        "note": "触发者有<b>金杯的丰馈</b>时，妮露超过<b>30000</b>的生命值上限每1000点提供<b>9%</b>丰穰之核反应增伤，在约<b>74445生命</b>达到<b>400%</b>上限，与精通反应增伤相加"
       },
       "nilou.c1.luminous-illusion": {
         "alias": "一命水月增伤",
-        "note": "1命<b>却月的轻舞</b>效果，<b>剑舞步·水月</b>造成的伤害提升<b>65%</b>，且净天水环持续时间延长6秒"
+        "note": "<b>一命</b>，翩转收尾和祷月连段的<b>水月</b>均获得<b>65%增伤</b>，净天水环延长<b>6秒</b>"
       },
       "nilou.c2.starry-shred": {
         "alias": "二命减水草抗",
-        "note": "2命<b>星天的花雨</b>效果，金杯的丰馈角色造成水元素伤害或绽放/月绽放伤害后，分别降低目标<b>35%水元素抗性</b>与<b>35%草元素抗性</b>，持续10秒"
+        "note": "<b>二命</b>，丰馈角色造成水伤后降低命中目标的<b>水抗35%</b>，造成绽放或月绽放伤害后独立降低目标的<b>草抗35%</b>，各持续<b>10秒</b>"
       },
       "nilou.c4.fricative-pulse": {
-        "alias": "四命大招增伤",
-        "note": "4命<b>挽漪的节音</b>效果，翩转第三段舞步命中敌人后使<b>浮莲舞步·远梦聆泉</b>伤害提升<b>50%</b>，持续8秒"
+        "alias": "四命Q增伤",
+        "note": "<b>四命</b>，翩转第三步命中后<b>8秒</b>内两段爆发伤害均获得<b>50%增伤</b>"
       },
       "nilou.directEnergy.c4": {
-        "alias": "四命三段舞步回能",
-        "note": "4命效果，<b>七域舞步</b>翩转状态下的第三段舞步命中敌人时为妮露恢复<b>15点</b>元素能量"
+        "alias": "四命翩转回能",
+        "note": "<b>四命</b>，翩转第三步命中后为妮露回复<b>15点能量</b>"
       },
       "nilou.c6.frostbreak": {
         "alias": "六命生命转双暴",
-        "note": "6命<b>断霜的弦歌</b>效果，妮露每<b>1000点</b>生命值上限提升<b>0.6%暴击率</b>与<b>1.2%暴击伤害</b>，至多提升<b>30%暴击率</b>与<b>60%暴击伤害</b>"
+        "note": "<b>六命</b>，每1000点生命值上限提升<b>0.6%暴击率</b>和<b>1.2%暴击伤害</b>，在<b>50000生命</b>达到<b>30%暴击率</b>和<b>60%暴击伤害</b>上限"
       }
     }
   }

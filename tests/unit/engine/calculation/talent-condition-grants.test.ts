@@ -11,8 +11,8 @@ const weaponKeys = {
   WEAPON_POLE: 'beginnersprotector', WEAPON_SWORD_ONE_HAND: 'dullblade',
 } as const;
 const ids = ['aloy', 'amber', 'beidou', 'candace', 'charlotte', 'columbina', 'faruzan', 'furina', 'gorou', 'illuga',
-  'kukishinobu', 'lauma', 'mavuika', 'mitya', 'mona', 'nahida', 'navia', 'nefer', 'sangonomiyakokomi', 'sethos', 'shenhe', 'skirk',
-  'valeriy', 'vodyanitsa', 'yumemizukimizuki', 'varka', 'ororon', 'xilonen', 'chasca', 'varesa', 'wriothesley', 'clorinde', 'emilie'] as const;
+  'kukishinobu', 'lauma', 'mavuika', 'mitya', 'mona', 'alhaitham', 'tighnari', 'collei', 'nahida', 'navia', 'nefer', 'sangonomiyakokomi', 'sethos', 'shenhe', 'skirk',
+  'valeriy', 'vodyanitsa', 'yumemizukimizuki', 'varka', 'kaveh', 'ororon', 'xilonen', 'chasca', 'varesa', 'wriothesley', 'clorinde', 'emilie'] as const;
 type CharacterId = typeof ids[number];
 type WeaponId = typeof weaponKeys[keyof typeof weaponKeys] | 'magicguide' | 'kitaincrossspear';
 const weaponTypes: Record<string, WeaponId> = weaponKeys;
@@ -373,6 +373,35 @@ describe('source-defined hit conditions and grants', () => {
     expect(known(probe('mona', 'burst.param2', { targetChanges: { 'mona.omen': true } }))).toBeCloseTo(neutral * 1.42, 8);
   });
 
+  it('applies Alhaitham C6 excess-mirror crit to ordinary physical normals', () => {
+    const at = (rank: number, active: boolean) => probe('alhaitham', 'normal.param1', {
+      rank, critMode: 'expected', changes: { 'alhaitham.excessMirrorWindow': active },
+    });
+    const base = known(at(6, false));
+    expect(known(at(5, true))).toBeCloseTo(base, 8);
+    expect(known(at(6, true))).toBeCloseTo(base / 1.025 * 1.18, 8);
+  });
+
+  it('requires a qualifying Wreath Arrow hit for Tighnari C6 extra charged damage', () => {
+    const at = (rank: number, ready: boolean) => probe('tighnari', 'c6.clusterbloom-arrow', {
+      rank, changes: { 'tighnari.c6ClusterbloomReady': ready },
+    });
+    const active = at(6, true);
+    expect(known(at(5, true))).toBe(0);
+    expect(known(at(6, false))).toBe(0);
+    expect(known(active)).toBeCloseTo(active.attack * 1.5 * 0.45, 8);
+  });
+
+  it('requires a qualifying Floral Ring hit for Collei C6 separate damage', () => {
+    const at = (rank: number, ready: boolean) => probe('collei', 'c6.mini-cuilein-anbar', {
+      rank, changes: { 'collei.miniCuileinAnbarReady': ready },
+    });
+    const active = at(6, true);
+    expect(known(at(5, true))).toBe(0);
+    expect(known(at(6, false))).toBe(0);
+    expect(known(active)).toBeCloseTo(active.attack * 2 * 0.45, 8);
+  });
+
   it('applies Nahida C1 Shrine pyro counting only to Tri-Karma', () => {
     const changes = { 'nahida.inShrine': true };
     const neutral = known(probe('nahida', 'skill.param3', { changes }));
@@ -388,6 +417,49 @@ describe('source-defined hit conditions and grants', () => {
     const neutral = known(probe('nahida', 'normal.param1', setting));
     expect(known(probe('nahida', 'normal.param1', { ...setting, ...marked, rank: 1 }))).toBeCloseTo(neutral, 8);
     expect(known(probe('nahida', 'normal.param1', { ...setting, ...marked, rank: 2 }))).toBeCloseTo(neutral * 1.2, 8);
+  });
+
+  it('caps Nahida C4 at 160 EM at four or more marked enemies', () => {
+    const at = (markedTargets: number) => probe('nahida', 'skill.param3', {
+      rank: 4, changes: { 'nahida.markedTargets': markedTargets },
+    });
+    const base = at(0);
+    const damagePerEm = multipliers.nahida.combat2.param4[3] * 0.45;
+    for (const [count, em] of [[1, 100], [2, 120], [3, 140], [4, 160], [8, 160], [9, 160]]) {
+      expect(known(at(count)) - known(base)).toBeCloseTo(em * damagePerEm, 8);
+    }
+  });
+
+  it('limits Kaveh Burst and C4 to Dendro Core rupture damage', () => {
+    const burstBonus = multipliers.kaveh.combat3.param3[0];
+    const at = (family: 'bloom' | 'hyperbloom', active: boolean, rank = 0) =>
+      known(probe('kaveh', 'burst.param1', { reaction: [family, 'dendro'], changes: { 'kaveh.painting': active }, rank }));
+    const base = at('bloom', false);
+    expect(at('bloom', true)).toBeCloseTo(base * (1 + burstBonus), 8);
+    expect(at('bloom', false, 4)).toBeCloseTo(base * 1.6, 8);
+    expect(at('hyperbloom', true, 4)).toBeCloseTo(at('hyperbloom', false), 8);
+  });
+
+  it('grants the Kaveh Burst bonus to teammates’ Bloom with direct Lunar Bloom unchanged', () => {
+    const party = [{ id: 'kaveh', characterId: 'kaveh' as const }];
+    const bloom = probe('nahida', 'normal.param1', { party, reaction: ['bloom', 'dendro'] });
+    const direct = probe('nefer', 'skill.phantasm-shadow-1', { party, changes: { 'nefer.phantasm': true } });
+    const painting = { subject: { kind: 'actor' as const, id: 'kaveh' }, facts: { 'kaveh.painting': fact(b(true)) } };
+    const neutral = { ...painting, facts: { 'kaveh.painting': fact(b(false)) } };
+    const bloomAt = (state: typeof painting) => {
+      const frame = { ...bloom.frame, ownerId: 'actor', recipientId: 'actor', contributorId: 'actor', hit: null,
+        factOverrides: [...bloom.frame.factOverrides, state] };
+      const occurrence = reactionOccurrence('hit', { family: 'bloom', element: 'dendro', triggerActorId: 'actor',
+        contributors: [{ actorId: 'actor', qualified: true, crit: 'noncritical' }] }, () => frame, () => true);
+      const context = createStructuredCombatContext(bloom.team, bloom.setup);
+      return known({ ...bloom, result: evaluateDamageQuery(bloom.team.program, context, { kind: 'event', eventId: 'hit', outputs: [occurrence] }) });
+    };
+    const directAt = (state: typeof painting) => {
+      const request = { ...direct.request, frame: { ...direct.frame, factOverrides: [...direct.frame.factOverrides, state] } };
+      return known({ ...direct, result: evaluateStructuredHit(direct.team, direct.setup, request) });
+    };
+    expect(bloomAt(painting)).toBeCloseTo(bloomAt(neutral) * (1 + multipliers.kaveh.combat3.param3[0]), 8);
+    expect(directAt(painting)).toBeCloseTo(directAt(neutral), 8);
   });
 
   it('handles Nefer stacks at zero and before and after the C2 cap', () => {

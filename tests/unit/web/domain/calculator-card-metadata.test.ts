@@ -406,21 +406,47 @@ it('offers Fontaine Arkhe hits without reactions and checks the curated card tex
       expect(choices.find(choice => choice.hitId === controlId)?.available, controlId).toBe(true);
     }
 
-    const calculator = character.metadata.calculator;
-    expect(calculator, id).toBeDefined();
-    assertCleanCalculatorStrings(calculator!, id);
-    for (const [entryId, { alias = '', note = '' }] of [
-      ...Object.entries(calculator!.hits ?? {}), ...Object.entries(calculator!.buffs ?? {}),
-    ]) {
-      const label = `${id}:${entryId}`;
-      for (const text of [alias, note]) {
-        expect(text, label).not.toContain('·');
-        expect(text, label).not.toMatch(/\d+\s*命/);
-        expect(text.replaceAll(/<\/?b>/g, ''), label).not.toMatch(/<[^>]*>/);
-      }
-      const constellation = alias.match(/^([一二三四五六]命)/)?.[1];
-      if (constellation) expect(note, label).toMatch(new RegExp(`^<b>${constellation}</b>，`));
-      if (/^(?:<b>)?[一二三四五六]命/.test(note)) expect(note, label).toMatch(/^<b>[一二三四五六]命<\/b>，/);
+    assertRefinedCharacterCards(character);
+  }
+}, 15000);
+
+function assertRefinedCharacterCards(character: Awaited<ReturnType<typeof getCharacter>>) {
+  const { id } = character;
+  const calculator = character.metadata.calculator;
+  expect(calculator, id).toBeDefined();
+  assertCleanCalculatorStrings(calculator!, id);
+  for (const [entryId, { alias = '', note = '' }] of [
+    ...Object.entries(calculator!.hits ?? {}), ...Object.entries(calculator!.buffs ?? {}),
+  ]) {
+    const label = `${id}:${entryId}`;
+    for (const text of [alias, note]) {
+      expect(text, label).not.toContain('·');
+      expect(text, label).not.toMatch(/\d+\s*命/);
+      expect(text.replaceAll(/<\/?b>/g, ''), label).not.toMatch(/<[^>]*>/);
     }
+    const constellation = alias.match(/^([一二三四五六]命)/)?.[1];
+    if (constellation) expect(note, label).toMatch(new RegExp(`^<b>${constellation}</b>，`));
+    if (/^(?:<b>)?[一二三四五六]命/.test(note)) expect(note, label).toMatch(/^<b>[一二三四五六]命<\/b>，/);
+  }
+}
+
+it('offers each Sumeru character’s main hit with the curated category, aliases and pins', async () => {
+  const cases = [
+    ['aether-dendro', 'burst.param1', 'burst'], ['lumine-dendro', 'burst.param1', 'burst'],
+    ['alhaitham', 'skill.param8', 'skill'], ['candace', 'burst.param1', 'burst'],
+    ['collei', 'skill.param1', 'skill'], ['cyno', 'skill.param2', 'skill'],
+    ['dehya', 'skill.param3', 'skill'], ['dori', 'burst.param1', 'burst'],
+    ['faruzan', 'skill.param2', 'skill'], ['kaveh', 'burst.param1', 'burst'],
+    ['layla', 'skill.param2', 'skill'], ['nahida', 'skill.param3', 'skill'],
+    ['nilou', 'skill.param4', 'skill'], ['sethos', 'burst.dusk-bolt-2', 'charged'],
+    ['tighnari', 'normal.param7', 'charged'], ['wanderer', 'burst.param1', 'burst'],
+  ] as const;
+  for (const [id, suffix, group] of cases) {
+    const character = await getCharacter(id);
+    const hitId = id + '.' + suffix;
+    assertRefinedCharacterCards(character);
+    const choices = calculatorHitChoices(character);
+    expect(choices.find(choice => choice.hitId === hitId), id).toMatchObject({ group, available: true, common: true });
+    expect(choices.filter(row => row.common).map(row => row.hitId)).toEqual(character.metadata.calculator!.pinnedHits);
   }
 }, 15000);

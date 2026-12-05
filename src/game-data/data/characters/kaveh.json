@@ -919,21 +919,6 @@
                   "bloom"
                 ]
               }
-            },
-            {
-              "target": "attribute.reaction.lunar.damageBonus",
-              "value": {
-                "amount": 0.6,
-                "unit": "scalar"
-              },
-              "appliesTo": {
-                "families": [
-                  "lunar-bloom"
-                ],
-                "reactionIds": [
-                  "lunar-bloom"
-                ]
-              }
             }
           ]
         }
@@ -1066,11 +1051,10 @@
       }
     ],
     "pinnedHits": [
-      "kaveh.skill.param1",
       "kaveh.burst.param1",
+      "kaveh.skill.param1",
       "kaveh.c6.pairidaezas-light",
       "kaveh.normal.param1",
-      "kaveh.normal.param4",
       "kaveh.normal.param5"
     ],
     "hits": {
@@ -1121,40 +1105,40 @@
       },
       "kaveh.skill.param1": {
         "code": "e1",
-        "alias": "画则巧施",
-        "note": "进行圆状测绘扫描造成的<b>草元素范围伤害</b>，并立即引爆范围内所有草原核"
+        "alias": "E扫描",
+        "note": "扫描造成<b>范围草伤</b>，并使范围内草原核立即迸发"
       },
       "kaveh.burst.param1": {
         "code": "q1",
-        "alias": "繁绘隅穹",
-        "note": "展开测绘立方体造成的<b>草元素范围伤害</b>，引爆范围内草原核并开启12秒草附魔与草原核增伤"
+        "alias": "Q开场",
+        "note": "爆发开场造成<b>范围草伤</b>并引爆草原核，随后获得<b>12秒</b>草附魔，退场解除"
       },
       "kaveh.c6.pairidaezas-light": {
         "code": "6命协同",
-        "alias": "满命天园之光",
-        "note": "6命<b>天园的理想</b>效果，<b>繁绘隅穹</b>期间普攻、重击或下落命中时释放，按<b>61.8%攻击力</b>造成<b>草元素范围伤害</b>并引爆草原核，每3秒至多一次"
+        "alias": "六命天园之光",
+        "note": "<b>六命</b>，爆发状态中普攻、重击或下落命中时触发<b>61.8%攻击力</b>的范围草伤并引爆草原核，每<b>3秒</b>至多一次"
       }
     },
     "buffs": {
       "kaveh.painting-bonus": {
-        "alias": "繁绘隅穹草原核增伤",
-        "note": "<b>繁绘隅穹</b>持续期间，队伍中自己的角色触发绽放或月绽放反应产生的草原核迸发时造成的伤害提升"
+        "alias": "Q草原核迸发增伤",
+        "note": "爆发持续期间，队友经<b>绽放</b>或<b>月绽放</b>产生的草原核迸发时，提高其<b>普通绽放伤害</b>，包含卡维自己的原核"
       },
       "kaveh.a1.dream-mastery": {
-        "alias": "普攻重击叠精通",
-        "note": "固有天赋<b>工艺家的奇想</b>效果，<b>繁绘隅穹</b>期间普攻、重击或下落命中每层提升<b>25点</b>元素精通，至多叠加<b>4层</b>（<b>100点</b>）"
+        "alias": "爆发期间命中叠精通",
+        "note": "爆发状态中普攻、重击或下落命中后加<b>25精通</b>，每<b>0.1秒</b>至多一次，最多<b>4层</b>，状态结束移除"
       },
       "kaveh.c1-cast": {
-        "alias": "一命草抗与受治疗",
-        "note": "1命<b>高门的谒礼</b>效果，施放<b>画则巧施</b>后的3秒内，卡维的<b>草元素抗性</b>提升<b>50%</b>，受治疗加成提升<b>25%</b>"
+        "alias": "一命E加草抗与受治疗",
+        "note": "<b>一命</b>，施放战技后<b>3秒</b>内获得<b>50%草抗</b>与<b>25%受治疗加成</b>"
       },
       "kaveh.c2.painted-dome-speed": {
-        "alias": "二命大招加攻速",
-        "note": "2命<b>御驿的径迹</b>效果，<b>繁绘隅穹</b>持续期间，卡维普通攻击的攻击速度提升<b>15%</b>"
+        "alias": "二命Q期间加攻速",
+        "note": "<b>二命</b>，爆发状态下普通攻击速度提高<b>15%</b>"
       },
       "kaveh.c4.bloom-bonuses": {
-        "alias": "四命草原核增伤",
-        "note": "4命<b>百柱的酣宴</b>效果，卡维触发绽放或月绽放反应产生的草原核在迸发时造成的伤害提升<b>60%</b>"
+        "alias": "四命自身草原核增伤",
+        "note": "<b>四命</b>，卡维经绽放或月绽放产生的草原核迸发时，<b>普通绽放伤害</b>提高<b>60%</b>"
       }
     }
   }

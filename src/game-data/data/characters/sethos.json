@@ -677,6 +677,11 @@
         "parameter": "param4"
       },
       "cooldownParameter": "param3",
+      "castWindow": {
+        "fact": "sethos.twilightMeditation",
+        "durationParameter": "param2",
+        "cancelOnLeave": true
+      },
       "details": [
         {
           "label": "瞑弦矢伤害提升",
@@ -804,7 +809,7 @@
         },
         {
           "id": "sethos.burst.dusk-bolt-2",
-          "name": "瞑弦矢第二段",
+          "name": "瞑弦矢二段第一击",
           "element": "electro",
           "category": "charged",
           "base": [
@@ -813,6 +818,21 @@
               "parameter": "param2",
               "skill": "sethos.normal"
             },
+            {
+              "stat": "elementalMastery",
+              "parameter": "param1"
+            }
+          ],
+          "when": [
+            "sethos.twilightMeditation"
+          ]
+        },
+        {
+          "id": "sethos.burst.dusk-bolt-2-2",
+          "name": "瞑弦矢二段第二击",
+          "element": "electro",
+          "category": "charged",
+          "base": [
             {
               "stat": "attack",
               "parameter": "param3",
@@ -1083,7 +1103,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "寂秘纸草经雷伤加成层数"
+      "label": "二命雷伤加成层数（至多2层）"
     },
     "sethos.c4PiercedEnemies": {
       "scope": "owner",
@@ -1166,6 +1186,7 @@
       "sethos.normal.param7",
       "sethos.burst.dusk-bolt-1",
       "sethos.burst.dusk-bolt-2",
+      "sethos.burst.dusk-bolt-2-2",
       "sethos.burst.dusk-bolt-3",
       "sethos.skill.param1"
     ],
@@ -1173,22 +1194,22 @@
       "sethos.normal.param7": {
         "code": "z3",
         "alias": "贯影箭",
-        "note": "二段蓄力释放的穿透敌人的<b>贯影箭</b><b>雷元素重击伤害</b>（基于攻击力与元素精通双倍率结算，享突破4<b>700%精通</b>与1命<b>15%暴击</b>）"
+        "note": "二段蓄力发射可穿透的<b>贯影箭</b>，按攻击力与精通造成<b>雷元素重击伤害</b>，<b>热砂炫影</b>生效时额外计入<b>700%精通</b>"
       },
       "sethos.burst.dusk-bolt-1": {
         "code": "q1",
         "alias": "瞑弦矢1段",
-        "note": "<b>元素爆发</b>「寂想瞑影」期间普通攻击转换的第一段<b>瞑弦矢</b>（基于攻击力与元素精通双倍率，视为<b>重击雷元素伤害</b>）"
+        "note": "<b>寂想瞑影</b>状态下普攻发射的第一段箭矢，按攻击力与精通造成<b>雷元素重击伤害</b>"
       },
       "sethos.burst.dusk-bolt-2": {
         "code": "q2",
-        "alias": "瞑弦矢2段(双矢)",
-        "note": "「寂想瞑影」期间转换的第二段二连<b>瞑弦矢</b>（基于攻击力与元素精通双倍率，视为<b>重击雷元素伤害</b>）"
+        "alias": "瞑弦矢2段1击",
+        "note": "<b>寂想瞑影</b>状态下第二段的第一箭，按攻击力与精通造成<b>雷元素重击伤害</b>"
       },
       "sethos.burst.dusk-bolt-3": {
         "code": "q3",
         "alias": "瞑弦矢3段",
-        "note": "「寂想瞑影」期间转换的第三段终结<b>瞑弦矢</b>（基于攻击力与元素精通双倍率，视为<b>重击雷元素伤害</b>）"
+        "note": "<b>寂想瞑影</b>状态下普攻发射的第三段箭矢，按攻击力与精通造成<b>雷元素重击伤害</b>"
       },
       "sethos.normal.param6": {
         "code": "z2",
@@ -1202,8 +1223,13 @@
       },
       "sethos.skill.param1": {
         "code": "e1",
-        "alias": "古仪·鸣砂掣雷",
-        "note": "施放<b>元素战技</b>后撤并对前方造成范围<b>雷元素伤害</b>，对目标触发雷元素相关反应可返还能量"
+        "alias": "E后撤",
+        "note": "施放<b>元素战技</b>后撤并造成范围<b>雷伤</b>，触发符合条件的雷反应可返还能量"
+      },
+      "sethos.burst.dusk-bolt-2-2": {
+        "code": "q2-2",
+        "alias": "瞑弦矢2段2击",
+        "note": "<b>寂想瞑影</b>状态下第二段的第二箭，独立计入爆发的精通倍率，视为<b>雷元素重击伤害</b>"
       }
     },
     "buffs": {
@@ -1220,20 +1246,20 @@
         "note": "突破4「热砂炫影」基于赛索斯元素精通的<b>700%</b>提升<b>贯影箭</b>基础伤害（首次命中后5秒或命中4枚后移除，15秒冷却）"
       },
       "sethos.c1-piercing-crit": {
-        "alias": "1命贯影暴击",
-        "note": "解锁<b>1命</b>使<b>贯影箭</b>的暴击率提升<b>15%</b>"
+        "alias": "一命贯影箭暴击",
+        "note": "<b>一命</b>，<b>贯影箭</b>的暴击率提升<b>15%</b>"
       },
       "sethos.c2-arcane-electro": {
-        "alias": "2命叠层雷伤",
-        "note": "解锁<b>2命</b>通过蓄力耗能、战技反应回能或施放大招获得<b>15%</b>雷伤加成，持续<b>10秒</b>，至多<b>2层</b>（满层<b>+30%</b>）"
+        "alias": "二命叠层雷伤",
+        "note": "<b>二命</b>，蓄力耗能、战技反应回能或施放元素爆发均可获得一层<b>15%雷伤加成</b>，持续<b>10秒</b>，最多<b>2层</b>"
       },
       "sethos.c4-piercing-em": {
-        "alias": "4命双目标加精通",
-        "note": "解锁<b>4命</b>「贯影箭」或「瞑弦矢」命中至少<b>2名</b>敌人时，为全队提供<b>80</b>点元素精通，持续<b>10秒</b>"
+        "alias": "四命双目标加精通",
+        "note": "<b>四命</b>，<b>贯影箭</b>或<b>瞑弦矢</b>命中至少两名敌人时，全队获得<b>80精通</b>，持续<b>10秒</b>"
       },
       "sethos.directEnergy.c6": {
-        "alias": "6命贯影返能",
-        "note": "解锁<b>6命</b>后「贯影箭」命中敌人时返还因「黑鸢的密喻」消耗的能量（每<b>15秒</b>至多触发1次）"
+        "alias": "六命贯影箭返能",
+        "note": "<b>六命</b>，<b>贯影箭</b>命中时返还本箭因<b>黑鸢的密喻</b>消耗的能量，每<b>15秒</b>至多触发一次"
       }
     }
   }

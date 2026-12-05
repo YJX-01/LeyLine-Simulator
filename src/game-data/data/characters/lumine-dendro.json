@@ -781,6 +781,17 @@
         {
           "id": "lumine-dendro.burst.param1",
           "name": "草灯莲攻击伤害",
+          "snapshot": {
+            "sourceSkillId": "lumine-dendro.burst",
+            "sourceKind": "capture-only",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "dendroBonus",
+              "damageBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -791,6 +802,17 @@
         {
           "id": "lumine-dendro.burst.param2",
           "name": "激烈爆发伤害",
+          "snapshot": {
+            "sourceSkillId": "lumine-dendro.burst",
+            "sourceKind": "capture-only",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "dendroBonus",
+              "damageBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -1122,7 +1144,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "草灯莲当前莲光遍照层数"
+      "label": "草灯莲当前总层数（含四命，最多10层）"
     },
     "lumine-dendro.lotusTransfiguration": {
       "scope": "owner",
@@ -1459,11 +1481,11 @@
   "calculator": {
     "groups": [
       {
-        "type": "skill",
+        "type": "burst",
         "expanded": true
       },
       {
-        "type": "burst",
+        "type": "skill",
         "expanded": true
       },
       {
@@ -1472,82 +1494,82 @@
       }
     ],
     "pinnedHits": [
-      "lumine-dendro.skill.param1",
       "lumine-dendro.burst.param1",
       "lumine-dendro.burst.param2",
-      "lumine-dendro.normal.overgrowth-2",
+      "lumine-dendro.skill.param1",
       "lumine-dendro.normal.overgrowth-1",
+      "lumine-dendro.normal.overgrowth-2",
       "lumine-dendro.normal.overgrowth-core"
     ],
     "hits": {
       "lumine-dendro.normal.param6": {
         "code": "z1",
         "alias": "常规重击一段",
-        "note": "常规<b>重击</b>物理伤害的第一击"
+        "note": "常规重击的第一段物理伤害"
       },
       "lumine-dendro.normal.param7": {
         "code": "z2",
         "alias": "常规重击二段",
-        "note": "常规<b>重击</b>物理伤害的第二击"
+        "note": "常规重击的第二段物理伤害"
       },
       "lumine-dendro.normal.overgrowth-1": {
         "code": "z3",
-        "alias": "重击蔓生一段",
-        "note": "消耗3层「青蔓之刃」施放<b>重击·蔓生</b>第一击，转为草元素伤害并提升<b>80%</b>攻击力倍率"
+        "alias": "蔓生重击一段",
+        "note": "消耗<b>3层青蔓之刃</b>，第一段重击转为草伤，额外造成<b>80%攻击力</b>的基础伤害"
       },
       "lumine-dendro.normal.overgrowth-2": {
         "code": "z4",
-        "alias": "重击蔓生二段",
-        "note": "消耗3层「青蔓之刃」施放<b>重击·蔓生</b>第二击，转为草元素伤害并提升<b>80%</b>攻击力倍率"
+        "alias": "蔓生重击二段",
+        "note": "消耗<b>3层青蔓之刃</b>，第二段重击转为草伤，额外造成<b>80%攻击力</b>的基础伤害"
       },
       "lumine-dendro.normal.overgrowth-core": {
         "code": "z5",
-        "alias": "重击蔓生蔓核",
-        "note": "<b>重击·蔓生</b>原地生成2枚蔓核（于4秒和8秒后爆炸），单枚造成<b>120%</b>攻击力草元素重击伤害"
+        "alias": "蔓核单次爆炸",
+        "note": "蔓生重击生成两枚蔓核，分别在<b>4秒和8秒</b>后爆炸，每枚造成<b>120%攻击力</b>的草元素重击伤害"
       },
       "lumine-dendro.skill.param1": {
         "code": "e1",
-        "alias": "e草缘剑",
-        "note": "施放<b>草缘剑</b>向前方挥出锋利叶片造成的范围草元素伤害"
+        "alias": "E草缘剑",
+        "note": "挥出叶片造成一次范围<b>草伤</b>"
       },
       "lumine-dendro.burst.param1": {
         "code": "q1",
-        "alias": "q草灯莲连击",
-        "note": "<b>草灯莲</b>持续攻击领域内敌人的单次草元素伤害（接触水/雷可变大/加速）"
+        "alias": "草灯莲单跳",
+        "note": "<b>草灯莲</b>的一次草伤，取生成时面板，水转化扩大范围，雷转化加快攻击"
       },
       "lumine-dendro.burst.param2": {
         "code": "q2",
-        "alias": "q遇火爆发",
-        "note": "<b>草灯莲</b>接触火元素发生莲光幻变后激烈爆发并提前消失的范围草元素伤害"
+        "alias": "草灯莲火转爆炸",
+        "note": "<b>草灯莲</b>首次转化为火形态后爆炸，沿用生成时面板，造成范围<b>草伤</b>"
       }
     },
     "buffs": {
       "lumine-dendro.traveler.enhanced-resonance.anemo": {
-        "alias": "共鸣风·暴击",
+        "alias": "共鸣风暴击",
         "note": "汲取风元素力量，旅行者暴击率提升<b>10%</b>"
       },
       "lumine-dendro.traveler.enhanced-resonance.geo": {
-        "alias": "共鸣岩·防御",
+        "alias": "共鸣岩防御",
         "note": "汲取岩元素力量，旅行者防御力提升<b>20%</b>"
       },
       "lumine-dendro.traveler.enhanced-resonance.electro": {
-        "alias": "共鸣雷·充能",
+        "alias": "共鸣雷充能",
         "note": "汲取雷元素力量，旅行者元素充能效率提升<b>20%</b>"
       },
       "lumine-dendro.traveler.enhanced-resonance.dendro": {
-        "alias": "共鸣草·精通",
+        "alias": "共鸣草精通",
         "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
       },
       "lumine-dendro.traveler.enhanced-resonance.hydro": {
-        "alias": "共鸣水·生命",
+        "alias": "共鸣水生命",
         "note": "汲取水元素力量，旅行者生命值上限提升<b>20%</b>"
       },
       "lumine-dendro.traveler.enhanced-resonance.pyro": {
-        "alias": "共鸣火·攻击",
+        "alias": "共鸣火攻击",
         "note": "汲取火元素力量，旅行者攻击力提升<b>20%</b>"
       },
       "lumine-dendro.traveler.enhanced-resonance.cryo": {
-        "alias": "共鸣冰·暴伤",
+        "alias": "共鸣冰暴伤",
         "note": "汲取冰元素力量，旅行者暴击伤害提升<b>20%</b>"
       },
       "lumine-dendro.traveler.enhanced-attribute.first": {
@@ -1559,36 +1581,36 @@
         "note": "基础攻击力提升<b>7</b>点、基础生命值提升<b>50</b>点、精通提升<b>15</b>点"
       },
       "lumine-dendro.a0.lotus-light": {
-        "alias": "草灯莲叠精通",
-        "note": "固有天赋一，草灯莲每秒叠加1层（四命幻变直接获5层），每层使领域内场上角色精通提高<b>6</b>点，至多10层共<b>60</b>点"
+        "alias": "草灯莲精通",
+        "note": "填草灯莲当前层数，每层使领域内的场上角色获得<b>6点精通</b>，最多10层，四命转化时额外获得5层"
       },
       "lumine-dendro.a1.verdant-luxury-skill": {
-        "alias": "精通转E增伤",
-        "note": "固有天赋二，旅行者每点元素精通提升<b>草缘剑</b><b>0.15%</b>伤害加成"
+        "alias": "精通转战技增伤",
+        "note": "旅行者每点精通使<b>草缘剑</b>增伤<b>0.15%</b>"
       },
       "lumine-dendro.a1.verdant-luxury-burst": {
-        "alias": "精通转Q增伤",
-        "note": "固有天赋二，旅行者每点元素精通提升<b>偃草若化</b><b>0.1%</b>伤害加成"
+        "alias": "精通转爆发增伤",
+        "note": "旅行者每点精通使<b>草灯莲</b>增伤<b>0.1%</b>，适用于持续攻击和火转爆炸"
       },
       "lumine-dendro.directEnergy.c1": {
-        "alias": "一命E回能",
-        "note": "一命，<b>草缘剑</b>命中敌人后为旅行者恢复<b>3.5</b>点元素能量"
+        "alias": "一命战技回能",
+        "note": "<b>一命</b>，战技命中后为旅行者恢复<b>3.5点能量</b>"
       },
       "lumine-dendro.c6.withering-aggregation-dendro": {
         "alias": "六命领域草伤",
-        "note": "六命，处于<b>草灯莲</b>莲光遍照影响下的场上角色获得<b>12%</b>草元素伤害加成"
+        "note": "<b>六命</b>，草灯莲领域内的场上角色获得<b>12%草伤</b>"
       },
       "lumine-dendro.c6.withering-aggregation-hydro": {
         "alias": "六命幻变水伤",
-        "note": "六命，草灯莲接触<b>水元素</b>发生莲光幻变后，领域内场上角色额外获得<b>12%</b>水元素伤害加成"
+        "note": "<b>六命</b>，草灯莲发生水转化后，领域内的场上角色额外获得<b>12%水伤</b>"
       },
       "lumine-dendro.c6.withering-aggregation-electro": {
         "alias": "六命幻变雷伤",
-        "note": "六命，草灯莲接触<b>雷元素</b>发生莲光幻变后，领域内场上角色额外获得<b>12%</b>雷元素伤害加成"
+        "note": "<b>六命</b>，草灯莲发生雷转化后，领域内的场上角色额外获得<b>12%雷伤</b>"
       },
       "lumine-dendro.c6.withering-aggregation-pyro": {
         "alias": "六命幻变火伤",
-        "note": "六命，草灯莲接触<b>火元素</b>发生莲光幻变后，领域内场上角色额外获得<b>12%</b>火元素伤害加成"
+        "note": "<b>六命</b>，草灯莲发生火转化后，领域内的场上角色额外获得<b>12%火伤</b>"
       }
     }
   }
