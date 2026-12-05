@@ -25,7 +25,7 @@ const damageTargets = new Set([
   'attribute.attack', 'attribute.flatAttack', 'attribute.attackPercent', 'attribute.whiteAttack',
   'attribute.defense', 'attribute.flatDefense', 'attribute.defensePercent', 'attribute.whiteDefense',
   'attribute.critRate', 'attribute.critDamage', 'attribute.elementalMastery',
-  'attribute.energyRecharge', 'attribute.healingBonus',
+  'attribute.energyRecharge', 'attribute.healingBonus', 'attribute.skillTalentLevelBonus',
   'attribute.damageBonus', 'attribute.physicalBonus', 'attribute.anemoBonus', 'attribute.geoBonus',
   'attribute.electroBonus', 'attribute.hydroBonus', 'attribute.pyroBonus', 'attribute.cryoBonus', 'attribute.dendroBonus',
   'attribute.baseDamageBonus', 'base-flat', 'attribute.baseMultiplier', 'attribute.elevationFactor', 'attribute.defenseIgnore',

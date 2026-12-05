@@ -203,7 +203,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     const effects = grantedBuildEffects(build, setCounts).map(grant => grant.effect.identity);
     const talents: CombatActor['talents'] = character.talents.map(talent => {
       const rank = talentRank(build, talent.category);
-      return { id: talent.id, ...rank, sourceRefs: [...new Set([...talent.sources, ...rank.sourceRefs])],
+      return { id: talent.id, category: talent.category, ...rank, sourceRefs: [...new Set([...talent.sources, ...rank.sourceRefs])],
       parameters: talent.parameters.map(parameter => {
         const unit = parameter.unit === 'ratio' || parameter.unit === 'scalar' ? 'scalar' : parameter.unit === 'seconds' ? 'milliseconds' : parameter.unit === 'unknown' ? null : parameter.unit;
         const type: ValueType | null = unit ? { kind: 'quantity', unit } : null;

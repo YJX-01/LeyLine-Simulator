@@ -106,14 +106,20 @@ function collectHitFactValues(
   return hitFactValues;
 }
 
-function collectBindingAttributes(binding: CalculationBinding | undefined, out: Set<string>) {
+type TalentParameterBinding = Extract<CalculationBinding, { kind: 'talent-parameter' }>;
+
+function collectBindingDependencies(
+  binding: CalculationBinding | undefined,
+  out: Set<string> | undefined,
+  readTalentParameter: (binding: TalentParameterBinding) => void,
+) {
   if (!binding) return;
   if (binding.kind === 'attribute' || binding.kind === 'enemy' || binding.kind === 'team-attribute') {
-    out.add(binding.key.id);
-    return;
-  }
-  if (binding.kind === 'formula') {
-    for (const input of Object.values(binding.inputs)) collectBindingAttributes(input, out);
+    out?.add(binding.key.id);
+  } else if (binding.kind === 'talent-parameter') {
+    readTalentParameter(binding);
+  } else if (binding.kind === 'formula') {
+    for (const input of Object.values(binding.inputs)) collectBindingDependencies(input, out, readTalentParameter);
   }
 }
 
@@ -141,16 +147,18 @@ function collectHitTargets(
   frame: CombatFrame['hit'],
   reaction: ProjectReaction | undefined,
   damageReaction: DamageRequest['reaction'] | undefined,
+  readTalentParameter: (binding: TalentParameterBinding) => void,
 ): Set<string> {
   const hitTargets = new Set<string>();
   for (const [key, output] of Object.entries(hit?.damage ?? {})) {
     if (!family || key === family) {
-      for (const binding of Object.values(output.bindings)) collectBindingAttributes(binding, hitTargets);
+      for (const binding of Object.values(output.bindings)) collectBindingDependencies(binding, hitTargets, readTalentParameter);
+      collectBindingDependencies(output.predicate, undefined, readTalentParameter);
     }
   }
   if (family === 'ordinary' && (!damageReaction || damageReaction === 'none')) {
     const baseTargets = new Set<string>();
-    for (const binding of Object.values(hit?.base.bindings ?? {})) collectBindingAttributes(binding, baseTargets);
+    for (const binding of Object.values(hit?.base.bindings ?? {})) collectBindingDependencies(binding, baseTargets, readTalentParameter);
     if (!baseTargets.has('attribute.elementalMastery')) hitTargets.delete('attribute.elementalMastery');
     hitTargets.delete('attribute.amplifyingReactionBonus');
     hitTargets.delete('attribute.additiveReactionBonus');
@@ -183,19 +191,22 @@ function collectHitTargets(
 /** Propagate attribute dependencies backward through conversion effects so consumed ER/healing/stat buffs stay reachable. */
 function collectConsumedStats(
   initialTargets: Set<string>,
-  applicableEffects: readonly { effect: EffectDefinition }[],
+  applicableEffects: readonly { effect: EffectDefinition; ownerId: string }[],
   hasOrdinaryHit: boolean,
+  readTalentParameter: (binding: TalentParameterBinding, ownerId: string) => void,
 ): Set<string> {
   const consumed = new Set(initialTargets);
   let changed = true;
   while (changed) {
     changed = false;
-    for (const { effect } of applicableEffects) {
+    for (const { effect, ownerId } of applicableEffects) {
       const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
       const matches = consumed.has(target) || (target === 'base-flat' && hasOrdinaryHit);
       if (!matches) continue;
       const before = consumed.size;
-      collectBindingAttributes(effect.value, consumed);
+      const readEffectParameter = (binding: TalentParameterBinding) => readTalentParameter(binding, ownerId);
+      collectBindingDependencies(effect.value, consumed, readEffectParameter);
+      collectBindingDependencies(effect.predicate, undefined, readEffectParameter);
       expandStatTargets(consumed);
       if (consumed.size > before) changed = true;
     }
@@ -471,7 +482,18 @@ export function calculatorBuffChoices(
   const hasQueryTarget = Boolean(selected || reaction);
   const hitFactValues = selected && hit ? collectHitFactValues(selected, sourceId, builds.get(sourceId), current) : new Map();
   const order = project.timeline.find(record => record.id === recordId)?.order ?? Infinity;
-  const hitTargets = collectHitTargets(hit, family, frame, reaction, damage.reaction);
+  const skillRankActors = new Set<string>();
+  function readTalentParameter(binding: TalentParameterBinding, ownerId = recipientId) {
+    const actorId = binding.actor.role === 'owner' ? ownerId
+      : binding.actor.role === 'recipient' ? recipientId
+      : binding.actor.role === 'contributor' && hit?.coordinated ? sourceId : undefined;
+    if (!actorId || skillRankActors.has(actorId)) return;
+    const talent = builds.get(actorId)?.character.talents.find(talent => talent.id === binding.skillId);
+    if (talent?.category === 'skill' && talent.parameters.some(parameter => parameter.id === binding.parameterId)) {
+      skillRankActors.add(actorId);
+    }
+  }
+  const hitTargets = collectHitTargets(hit, family, frame, reaction, damage.reaction, readTalentParameter);
   const disabled = new Set(project.effectRevisions?.filter(entry => entry.disabled).map(entry => entry.instanceId));
   const applications = new Map(damage.effectApplications?.map(entry => [entry.instanceId, entry.active]));
   const choices: CalculatorBuff[] = [];
@@ -520,7 +542,7 @@ export function calculatorBuffChoices(
   }
 
   const consumedStats = hasQueryTarget
-    ? collectConsumedStats(hitTargets, matchedGrants, Boolean(hit?.damage.ordinary))
+    ? collectConsumedStats(hitTargets, matchedGrants, Boolean(hit?.damage.ordinary), readTalentParameter)
     : hitTargets;
 
   for (const grant of matchedGrants) {
@@ -528,8 +550,17 @@ export function calculatorBuffChoices(
     const { character } = build;
     const portrait = character.derivedFrom?.id ?? character.id;
     const nonDamageWhenUnused = conditionalNonDamageTargets.has(target);
-    const relevant = !hasQueryTarget || consumedStats.has(target) || (target === 'base-flat' && Boolean(hit?.damage.ordinary));
+    const relevant = !hasQueryTarget || consumedStats.has(target) || (target === 'base-flat' && Boolean(hit?.damage.ordinary))
+      || (target === 'attribute.skillTalentLevelBonus' && skillRankActors.has(recipientId));
     if (hasQueryTarget && nonDamageWhenUnused && !relevant) continue;
+    const { buff, predicate } = effect;
+    // Independent resistance conditions share a card, so only merge the ones used by this damage query.
+    if (frame?.element && target !== 'target.resistance.' + frame.element && buff && target.startsWith('target.resistance.')
+      && predicate?.kind === 'fact' && predicate.type.kind === 'boolean'
+      && matchedGrants.some(other => other.ownerId === ownerId && other.effect.buff
+        && definitionKey(other.effect.buff) === definitionKey(buff) && other.target.startsWith('target.resistance.')
+        && other.effect.predicate?.kind === 'fact' && other.effect.predicate.type.kind === 'boolean'
+        && other.effect.predicate.key !== predicate.key)) continue;
 
     const source = scene ? '场景效果' : resonance ? '元素共鸣' : character.identity.name;
     const name = scene?.name ?? resonance ?? gleam ?? passive?.name ?? constellation?.name ?? talent?.name

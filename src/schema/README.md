@@ -66,6 +66,8 @@ content/calculation.ts 约束装备和公共库的计算定义与规则身份。
 
 talents.hits中的基数及输出使用完整模板身份与受校验的Binding。输出BoundFormula可声明布尔predicate，未知条件保持未知，明确不满足时拒绝该输出。参数、捕获和离线闭包校验包含该条件。
 
+事实绑定的 `at: "hit"` 读取本次求值事件和阶段的状态。温迪风眼在施放时锁定面板，六命暴伤另按每次命中时目标是否处于减抗状态判定。战技参数按配装天赋等级与当前 `attribute.skillTalentLevelBonus` 之和查表。洛恩可在「乘兴」卡片确认加级窗口，奇谋普攻也使用战技的倍率表。
+
 actor-state只读取已提供队员的突破、命座和精炼；team-count按队员identity中的元素身份计算，缺身份保持未知并保留来源。没有突破门槛的被动以unlockAscension:null表达，其规则按自身activation执行；不为星耀祝礼额外增加突破门槛。
 
 content/artifact-rarity.ts统一四/五星输入边界。Build.artifactMain按"4"/"5"、属性、强化等级寻址，分别17/21项，禁止单表或跨星级补配；套装rarities保留来源集合，rarity仅为目录最高星级投影。四星强化0–16，初始2/3条，完整rolls总量与等级一致；五星保留0–20及现行输入语义。上限校验与合法历史推定不等同于玩家观测。

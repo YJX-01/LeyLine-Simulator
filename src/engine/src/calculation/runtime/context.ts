@@ -18,6 +18,8 @@ const emptyInputs: Record<string, Value | null> = Object.freeze({});
 const emptyInstances: readonly EffectInstance[] = [];
 const emptyContributions: Contribution[] = [];
 const emptyExcluded = new Set<string>();
+const skillLevelBonus = { namespace: 'builtin', id: 'attribute.skillTalentLevelBonus' } as const;
+const skillLevelBonusKey = definitionKey(skillLevelBonus);
 const defKeyCache = new WeakMap<DefinitionRef, string>();
 const defPartKeyCache = new WeakMap<DefinitionRef, string>();
 const originCache = new WeakMap<object, TraceOrigin>();
@@ -297,15 +299,28 @@ class BoundEvaluator {
       const talent = actor.talents.find(candidate => candidate.id === binding.skillId);
       const parameter = talent?.parameters.find(candidate => candidate.id === binding.parameterId);
       const pointer = () => '/context/actors/' + this.context.actors.findIndex(actor => actor.id === actorId) + '/talents';
-      if (!parameter) return this.session.invalid(origin, binding.parameterId, pointer(), '队员缺少绑定的技能参数：' + binding.skillId + '.' + binding.parameterId, 'missing-dependency');
+      if (!talent || !parameter) return this.session.invalid(origin, binding.parameterId, pointer(), '队员缺少绑定的技能参数：' + binding.skillId + '.' + binding.parameterId, 'missing-dependency');
       if (parameter.type && !valueTypeAssignable(parameter.type, binding.type)) return this.session.invalid(origin, binding.parameterId, pointer(), '队员参数与绑定的类型或单位不匹配。', 'unit-mismatch');
-      const value = talentCurveValue(parameter.values, talent!, (a, b) => a?.kind === b?.kind && a?.value === b?.value);
-      if (value === undefined && talent?.upperLevel) return this.missing(origin, binding.skillId + '.teamTalentLevel', binding.type, actorId);
+      let rank: Pick<typeof talent, 'level' | 'upperLevel'> = talent;
+      if (talent.category === 'skill' && this.instancesByAttr.has(skillLevelBonusKey)) {
+        const bonus = this.attribute(skillLevelBonus, actorId, frame, depth + 1);
+        if (bonus.state !== 'known') return bonus;
+        if (bonus.value.kind !== 'quantity' || !Number.isInteger(bonus.value.value)) {
+          return this.session.invalid(origin, binding.parameterId, pointer(), '临时天赋加级必须为整数。', 'invalid-range');
+        }
+        const offset = bonus.value.value;
+        if (offset) rank = { level: talent.level + offset, upperLevel: talent.upperLevel === undefined ? undefined : talent.upperLevel + offset };
+      }
+      const value = talentCurveValue(parameter.values, rank, (a, b) => a?.kind === b?.kind && a?.value === b?.value);
+      if (value === undefined && rank.upperLevel) return this.missing(origin, binding.skillId + '.teamTalentLevel', binding.type, actorId);
       if (value == null || !parameter?.type) return this.missing(origin, binding.skillId + '.' + binding.parameterId, binding.type, actorId);
-      return this.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent!.sourceRefs });
+      return this.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent.sourceRefs });
     }
     if (binding.kind === 'fact') {
-      if (binding.at === 'source-event') {
+      if (binding.at === 'hit') {
+        const { eventId, phase, facts, actorFacts } = this.initialFrame;
+        frame = { ...frame, eventId, phase, facts, actorFacts };
+      } else if (binding.at === 'source-event') {
         const source = this.sourceTime(frame, origin, 'before');
         if ('state' in source) return source;
         frame = { ...source, facts: {}, actorFacts: {} };

@@ -1501,6 +1501,14 @@ describe('calculator buff cards & normalization', () => {
     }).flatMap(g => g.cards);
     const dualOverloadCard = dualCards.find(c => c.primary.effect.id === 'fischl.hexerei.overload-attack')!;
     expect(dualOverloadCard.fields.some(f => f.key === 'hexereiSecretRite')).toBe(false);
+    for (const [item, setup, active] of [[soloOverload, soloHexProj, false], [dualOverload, dualHexProj, true]] as const) {
+      const draft = structuredClone(setup.damage);
+      enableCalculatorBuff(item, draft, {}, setup.ownerId);
+      expect(subjectFacts(draft.facts, { kind: 'team' })?.hexereiSecretRite).toBeUndefined();
+      expect(buffConditionsMet(item, draft)).toBe(active);
+      disableCalculatorBuff(item, draft, {}, setup.ownerId, [item], new Map(), new Set(), []);
+      expect(subjectFacts(draft.facts, { kind: 'team' })?.hexereiSecretRite).toBeUndefined();
+    }
     setCalculatorFact(dualHexProj.damage, {
       key: 'onField',
       subject: { kind: 'actor', id: dualHexProj.ownerId },

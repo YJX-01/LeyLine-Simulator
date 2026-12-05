@@ -62,6 +62,7 @@ const effectLabels: Record<string, string> = {
   impactRangeBonus: '影响范围加成',
   flameReachBonus: '喷火距离加成',
   defenseIgnore: '无视防御',
+  skillTalentLevelBonus: '战技等级',
   'reaction.stellar-swirl.baseMultiplier': '星扩散大权区倍率',
   'reaction.stellar-swirl.baseBonus': '星扩散基础增伤',
   'reaction.stellar-swirl.damageBonus': '星扩散伤害加成',

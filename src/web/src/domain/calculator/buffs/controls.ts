@@ -17,6 +17,10 @@ import {
 } from '../conditions';
 import type { BuffFactSource, BuffRecipientScope, BuffSelection, CalculatorBuff } from './types';
 
+function isDerivedTeamFact(key: string, subject?: CalculatorFactSetting['subject']) {
+  return subject?.kind === 'team' && derivedTeamFactKeys.has(key);
+}
+
 function flattenAnyTerms(binding: CalculationBinding, bundle: CalculationBundle): CalculationBinding[] {
   if (binding.kind !== 'formula') return [binding];
   const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
@@ -89,7 +93,7 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
     && (predicate.scope !== 'owner' || !['onField', 'shielded'].includes(predicate.key))
     ? bindingSubject(predicate.scope, owner, recipient, contributor)
     : undefined;
-  const toggleFact = predicate?.kind === 'fact' && toggleSubject ? predicate.key : undefined;
+  const toggleFact = predicate?.kind === 'fact' && toggleSubject && !isDerivedTeamFact(predicate.key, toggleSubject) ? predicate.key : undefined;
   const requirements = selectionFacts(predicate, bundle, true, recipient);
   const anyRequirements = extractAnyBooleanBranches(predicate, bundle, recipient);
   const fields = [...bindingFactFields(predicate, owner, recipient, contributor), ...bindingFactFields(effect.value, owner, recipient, contributor)];
@@ -129,8 +133,11 @@ export function enableCalculatorBuff(
   actorId: string,
 ) {
   const current = withCurrentConditions(damage, intervals, actorId);
+  const applyRequirement = (setting: CalculatorFactSetting) => {
+    if (!isDerivedTeamFact(setting.key, setting.subject)) setCalculatorFact(damage, setting, item.ownerId);
+  };
   for (const field of item.fields) {
-    if (field.fromTrigger) continue;
+    if (field.fromTrigger || isDerivedTeamFact(field.key, field.subject)) continue;
     const subject = field.subject ?? { kind: 'actor', id: actorId };
     const existing = subjectFacts(damage.facts, subject)?.[field.key];
     if (existing?.value != null && existing.provenance === 'preset') {
@@ -141,18 +148,15 @@ export function enableCalculatorBuff(
     if (buffFactValue(item, current, field.key, field.subject) != null) continue;
     setCalculatorFact(damage, { ...field, value: calculatorFactPreset(field, actorId) }, actorId);
   }
-  for (const setting of item.requirements) setCalculatorFact(damage, setting, item.ownerId);
-  for (const setting of item.optionalRequirements ?? []) {
-    if (setting.subject?.kind === 'team' && derivedTeamFactKeys.has(setting.key)) continue;
-    setCalculatorFact(damage, setting, item.ownerId);
-  }
+  for (const setting of item.requirements) applyRequirement(setting);
+  for (const setting of item.optionalRequirements ?? []) applyRequirement(setting);
   for (const group of item.anyRequirements ?? []) {
     const matchedBranch = group.find(branch => branch.every(({ key, value, subject }) => buffFactValue(item, current, key, subject) === value.value));
     if (matchedBranch) {
       for (const setting of matchedBranch) {
         const subject = setting.subject ?? { kind: 'actor', id: item.ownerId };
         if (subjectFacts(damage.facts, subject)?.[setting.key]?.provenance === 'preset') {
-          setCalculatorFact(damage, setting, item.ownerId, 'explicit');
+          applyRequirement(setting);
         }
       }
       continue;
@@ -162,7 +166,7 @@ export function enableCalculatorBuff(
       const val = buffFactValue(item, current, key, subject);
       return val == null || val === value.value;
     })) ?? group[0];
-    for (const setting of compatible) setCalculatorFact(damage, setting, item.ownerId);
+    for (const setting of compatible) applyRequirement(setting);
   }
   if (item.hp) {
     const hpSubject = item.hp.subject ?? { kind: 'actor', id: item.ownerId };
@@ -218,7 +222,7 @@ export function disableCalculatorBuff(
   }
 
   const resetSetting = (key: string, subject: CalculatorFactSetting['subject'] | undefined, type: 'boolean' | 'quantity' | 'enum') => {
-    if (protectedActorConditions.has(key)) return;
+    if (protectedActorConditions.has(key) || isDerivedTeamFact(key, subject)) return;
     const id = factKey(key, subject, item.ownerId);
     if (protectedFacts.has(id)) return;
     if (type === 'boolean') {
@@ -239,7 +243,6 @@ export function disableCalculatorBuff(
     else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');
   }
   for (const req of item.optionalRequirements ?? []) {
-    if (req.subject?.kind === 'team' && derivedTeamFactKeys.has(req.key)) continue;
     if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
     else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
     else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');

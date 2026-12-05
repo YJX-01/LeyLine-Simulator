@@ -4170,6 +4170,29 @@
     {
       "identity": {
         "namespace": "builtin",
+        "id": "attribute.skillTalentLevelBonus"
+      },
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "scope": "actor",
+      "base": {
+        "kind": "constant",
+        "value": {
+          "kind": "quantity",
+          "unit": "count",
+          "value": 0
+        }
+      },
+      "combine": "sum",
+      "sources": [
+        "content.current-talent-values"
+      ]
+    },
+    {
+      "identity": {
+        "namespace": "builtin",
         "id": "attribute.lohenWillLimit"
       },
       "type": {

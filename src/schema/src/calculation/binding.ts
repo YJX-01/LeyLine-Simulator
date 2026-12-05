@@ -32,7 +32,7 @@ export type CalculationBinding =
   | ({ kind: 'team-count' } & z.infer<typeof teamCountSchema>)
   | { kind: 'team-region'; region:string; excludeOwner?: true; match?: 'exclude' }
   | { kind: 'refinement-parameter'; values: number[]; type: Extract<ValueType, { kind: 'quantity' }> }
-  | { kind: 'fact'; key: string; type: ValueType; at?: 'source-event' | 'last-observation'; scope: 'query' | 'owner' | 'recipient' | 'event-actor' | 'contributor' | 'target' | 'team' | 'source-event' }
+  | { kind: 'fact'; key: string; type: ValueType; at?: 'source-event' | 'last-observation' | 'hit'; scope: 'query' | 'owner' | 'recipient' | 'event-actor' | 'contributor' | 'target' | 'team' | 'source-event' }
   | { kind: 'enemy'; key: DefinitionRef; at: Exclude<CalculationReadTime, { kind: 'capture' }> }
   | { kind: 'formula'; formula: DefinitionRef; inputs: Record<string, CalculationBinding>; output: string }
   | { kind: 'constant'; value: Value };
@@ -52,7 +52,7 @@ export const calculationBindingSchema: z.ZodType<CalculationBinding> = z.lazy(()
   z.object({ kind: z.literal('team-region'), region:idSchema, excludeOwner:z.literal(true).optional(), match:z.literal('exclude').optional() }).strict(),
   teamCountSchema.safeExtend({kind:z.literal('team-count')}),
   z.object({ kind: z.literal('refinement-parameter'), values: z.array(finiteSchema).length(5), type: calculationQuantityTypeSchema }).strict(),
-  z.object({ kind: z.literal('fact'), key: idSchema, type: calculationValueTypeSchema, at: z.enum(['source-event','last-observation']).optional(),
+  z.object({ kind: z.literal('fact'), key: idSchema, type: calculationValueTypeSchema, at: z.enum(['source-event','last-observation','hit']).optional(),
     scope: z.enum(['query', 'owner', 'recipient', 'event-actor', 'contributor', 'target', 'team', 'source-event']) }).strict(),
   z.object({ kind: z.literal('enemy'), key: definitionRefSchema, at: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('current'), phase: z.enum(['same', 'before', 'after']) }).strict(),
