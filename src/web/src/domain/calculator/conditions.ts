@@ -13,7 +13,15 @@ const defaultRadianceOptions = ['none', 'stellar-conduct', 'stellar-swirl'] as c
 export function presetCalculatorHitInputs(damage: DamageRequest, inputs: NonNullable<Talent['inputs']>, recorded?: Record<string, CalculationFact>) {
   const event = { kind: 'event' } as const;
   for (const input of inputs) {
-    if (input.usage === 'healing' || subjectFacts(damage.facts, event)?.[input.id]?.value != null) continue;
+    if (input.usage === 'healing') continue;
+    const current = subjectFacts(damage.facts, event)?.[input.id];
+    const priorFact = current?.value != null ? current : recorded?.[input.id];
+    if (priorFact?.provenance === 'preset'
+      && priorFact.value?.kind === 'quantity' && priorFact.value.value < input.min) {
+      putHitFact(damage.facts ??= [], event, input.id, { ...input.type, value: input.min }, 'preset');
+      continue;
+    }
+    if (current?.value != null) continue;
     const prior = recorded?.[input.id]?.value;
     const hasPrior = prior?.kind === 'quantity' && prior.unit === input.type.unit;
     const value = hasPrior ? prior.value : input.min;
@@ -27,6 +35,7 @@ export function calculatorFactPreset(field: CalculatorFactField, actorId: string
   const { type, key, subject } = field;
   if (type.kind === 'boolean') return { kind: 'boolean', value: key === 'onField' && subject?.kind === 'actor' && subject.id === actorId };
   if (type.kind === 'enum') return { kind: 'enum', value: type.values.includes('none') ? 'none' : type.values[0] };
+  if (key === 'mavuika.initialKiongoziSpirit') return { kind: 'quantity', unit: type.unit, value: 100 };
   const value = ['hpRatio', 'targetHpRatio', 'targetsHit', 'targetsDamaged', 'nearbyEnemies', 'reactionCoefficient'].includes(key) ? 1 : 0;
   return { kind: 'quantity', unit: type.unit, value };
 }

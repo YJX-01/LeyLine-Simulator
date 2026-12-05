@@ -1,6 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import type { CalculationBinding, CalculationBundle, DamageRequest, Value } from '@leyline/schema';
-import { selectionEnumFallback, type CalculatorFactField } from '../../../../src/web/src/domain/calculator/conditions';
+import { calculatorFactPreset, presetCalculatorHitInputs, selectionEnumFallback, type CalculatorFactField } from '../../../../src/web/src/domain/calculator/conditions';
+
+it('presets Mavuika C4 to the minimum cast cost while allowing her pre-C4 buff to decay to zero', () => {
+  const type = { kind: 'quantity', unit: 'scalar' } as const;
+  expect(calculatorFactPreset({ key: 'mavuika.initialKiongoziSpirit', type }, 'owner').value).toBe(100);
+  expect(calculatorFactPreset({ key: 'mavuika.remainingSpiritBonus', type }, 'owner').value).toBe(0);
+});
+
+it.each([
+  { actor: 'mavuika', hit: 'burst.param1', key: 'fightingSpirit', unit: 'scalar', min: 100, max: 200, old: 50 },
+  { actor: 'mualani', hit: 'skill.param1', key: 'biteTargets', unit: 'count', min: 1, max: 3, old: 0 },
+] as const)('raises a stale $key preset to its minimum and preserves explicit values', ({ actor, hit, key, unit, min, max, old }) => {
+  const input = { id: actor + '.' + key, type: { kind: 'quantity' as const, unit }, min, max, integer: unit === 'count' };
+  for (const provenance of ['preset', 'explicit'] as const) {
+    const prior = { value: { ...input.type, value: old }, provenance, sourceRefs: [] };
+    const damage: DamageRequest = {
+      hit: { definition: { group: 'characters', namespace: 'builtin', id: actor }, hitId: actor + '.' + hit },
+      facts: [{ subject: { kind: 'event' }, values: { [input.id]: prior } }], crit: 'critical', reaction: 'none',
+    };
+    presetCalculatorHitInputs(damage, [input]);
+    expect(damage.facts![0].values[input.id]).toMatchObject({ value: { value: provenance === 'preset' ? min : old }, provenance });
+  }
+});
 
 const ref = (id: string) => ({ namespace: 'test', id });
 const values = ['none', 'stellar-conduct', 'stellar-swirl'];

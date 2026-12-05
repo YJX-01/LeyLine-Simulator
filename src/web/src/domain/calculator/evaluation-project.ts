@@ -1,4 +1,5 @@
 import { findBuildHit, putHitFact, subjectFacts, type DamageRequest, type Project } from '@leyline/schema';
+import { absorbedElements } from '@leyline/schema/hit-bindings';
 import { projectBuffContext } from '@leyline/engine';
 import { addAttributeCapture, addSkillAction } from '../workbench/real-project';
 import {
@@ -209,6 +210,17 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
   }
 
   const hitFields = calculatorHitFactFields(selected, actorId, dealerId, build?.constellation ?? 0);
+  if (selected.entity.id === 'chasca' && selected.hit.elementBy === 'absorbedElement') {
+    const subject = { kind: 'event' } as const;
+    const prior = subjectFacts(inputDamage.facts, subject)?.absorbedElement ?? existingRecord?.facts?.absorbedElement;
+    const elements = project.candidate.actors.filter(member => member.id !== actorId)
+      .map(member => member.build?.character.identity.element ?? member.element);
+    const eligible = absorbedElements.filter(element => elements.includes(element));
+    const chosen = prior?.value?.kind === 'enum' ? prior.value.value : undefined;
+    const provenance = prior?.value?.kind === 'enum' ? prior.provenance : 'preset';
+    const value = eligible.find(element => element === chosen) ?? (provenance === 'preset' ? eligible[0] ?? 'none' : 'none');
+    putHitFact(damage.facts ??= [], subject, 'absorbedElement', { kind: 'enum', value }, provenance);
+  }
   for (const branch of Object.values(selected.hit.damage)) {
     for (const setting of selectionEnumFallback(branch.predicate, selected.entity.calculation.bundle, hitFields, damage.facts, dealerId)) {
       const subject = setting.subject ?? { kind: 'actor' as const, id: dealerId };

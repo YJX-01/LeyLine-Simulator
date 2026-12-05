@@ -4,7 +4,7 @@ import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeap
 import { evaluateTimeline } from '@leyline/engine';
 import { authoredHit } from '@leyline/schema/hit-bindings';
 import { grantBuffs } from '@leyline/schema/buffs';
-import { characterHitRef, createTalentRankReader, findBuildHit, isCalculatorDamageModifier, subjectFacts, talentInputIssues, valueMatchesType, type Build,
+import { characterHitRef, createTalentRankReader, findBuildHit, isCalculatorDamageModifier, putHitFact, subjectFacts, talentInputIssues, valueMatchesType, type Build,
   type CalculationBinding, type CharacterDefinition, type DamageRequest, type FactSubject, type HitRef, type Project, type WeaponDefinition } from '@leyline/schema';
 import { catalogInventory, readCalculationData } from '../../../../tools/lib/catalog-data.mjs';
 import { readCalculationLibrary } from '../../../helpers/read-calculation-library';
@@ -583,7 +583,7 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
 
   for (const spec of [
     { id: 'flins', constellation: 0 as const, hitIds: ['flins.burst.param2-extra', 'flins.burst.symphony-extra'], snippet: '月兆·满辉', teammate: ineffaBuild },
-    { id: 'chasca', constellation: 0 as const, hitIds: ['chasca.a1.covering-fire-converted'], snippet: '火/水/雷/冰', teammate: bennettBuild },
+    { id: 'chasca', constellation: 6 as const, hitIds: ['chasca.skill.param4', 'chasca.burst.param3', 'chasca.a1.covering-fire-converted', 'chasca.c2.converted-explosion', 'chasca.c4.converted-explosion'], snippet: '火/水/雷/冰', teammate: ineffaBuild },
     { id: 'varka', constellation: 6 as const, hitIds: ['varka.c2.four-winds'], snippet: '火/水/雷/冰', teammate: bennettBuild },
     { id: 'venti', constellation: 6 as const, hitIds: ['venti.c1.windsunder-followup-1'], snippet: '魔导', teammate: kleeBuild },
     { id: 'razor', constellation: 0 as const, hitIds: ['razor.hexerei.sigil-overflow'], snippet: '魔导', teammate: kleeBuild },
@@ -603,7 +603,11 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
       const teamProject = createEmptyProject();
       teamProject.enemy = enemy;
       const teamOwnerId = addActorFromBuild(teamProject, build);
-      addActorFromBuild(teamProject, spec.teammate);
+      const teammateId = addActorFromBuild(teamProject, spec.teammate);
+      if (hitId === 'chasca.skill.param4') {
+        const placeholder = teamProject.candidate.actors.find(member => member.id === teammateId)!;
+        delete placeholder.build;
+      }
       const teamChoice = calculatorHitChoices(
         character,
         build,
@@ -614,6 +618,21 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
       ).find(choice => choice.hitId === hitId);
       expect(teamChoice?.teamRequirement).toBeUndefined();
       const team = evaluatePreparedHit(teamProject, teamOwnerId, soloChoice!.ref);
+      if (spec.id === 'chasca') {
+        const damage = team.prepared.timeline.find(record => record.id === team.recordId)?.damage;
+        expect(subjectFacts(damage?.facts, { kind: 'event' })?.absorbedElement?.value?.value).toBe('electro');
+      }
+      if (hitId === 'chasca.skill.param4') {
+        addActorFromBuild(teamProject, bennettBuild);
+        const damage = teamProject.timeline.find(record => record.id === team.recordId)!.damage!;
+        const subject = { kind: 'event' } as const;
+        for (const [choice, expected] of [['electro', 'electro'], ['hydro', 'none']]) {
+          putHitFact(damage.facts ??= [], subject, 'absorbedElement', { kind: 'enum', value: choice });
+          const proj = prepareCalculatorEvaluationProject(teamProject, teamOwnerId, team.recordId);
+          const hit = proj.timeline.find(record => record.id === team.recordId)!.damage!;
+          expect(subjectFacts(hit.facts, subject)?.absorbedElement?.value?.value).toBe(expected);
+        }
+      }
       for (const { point } of team.outcomes) expect(point?.value).toBeGreaterThan(0);
     }
   }
