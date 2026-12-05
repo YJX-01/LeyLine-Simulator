@@ -849,6 +849,7 @@
         {
           "id": "nicole.burst.projection",
           "name": "奥迹造影",
+          "category": "other",
           "coordinated": {
             "dealer": "on-field",
             "readyFact": "nicole.projectionReady",
@@ -858,6 +859,7 @@
               "charges": "param3"
             }
           },
+          "reactions": false,
           "origin": "triggered",
           "base": [
             {
@@ -880,17 +882,7 @@
           "id": "nicole.a0.blessed-direction",
           "recipient": "team",
           "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "onField",
-                "of": "recipient"
-              },
-              "term1": {
-                "fact": "nicole.blessedDirection"
-              }
-            },
-            "output": "active"
+            "fact": "nicole.blessedDirection"
           },
           "modifiers": [
             {
@@ -915,6 +907,43 @@
       "name": "静念",
       "description": "在提瓦特，不处于战斗状态下时，若已获得当前区域的寻宝罗盘，则尼可的重击将会转而施放「御使之引」：呼唤附近的仙灵指引道路，触发等同于当前区域寻宝罗盘的效果。\n该效果有5秒的冷却时间，且在秘境、征讨领域、深境螺旋中无效。",
       "unlockAscension": null
+    },
+    {
+      "id": "nicole.passive.hexerei-secret-rite",
+      "name": "魔女的前夜礼·光自暗来",
+      "description": "魔导·秘仪生效时，魔导角色的奥迹造影造成的伤害提升，提升值相当于尼可攻击力的300%。",
+      "unlockAscension": null,
+      "buffs": [
+        {
+          "id": "nicole.hexerei.projection-bonus",
+          "recipient": "team",
+          "condition": {
+            "fact": "hexereiSecretRite"
+          },
+          "appliesTo": {
+            "hitIds": [
+              "nicole.burst.projection",
+              "nicole.c1.unity"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.baseDamageBonus",
+              "value": {
+                "call": "attack-damage-base",
+                "inputs": {
+                  "attribute": {
+                    "stat": "attack"
+                  },
+                  "ratio": 3
+                },
+                "output": "base"
+              },
+              "recipientHexerei": true
+            }
+          ]
+        }
+      ]
     }
   ],
   "constellations": [
@@ -928,11 +957,14 @@
           "id": "nicole.c1.unity",
           "name": "奥迹造影·合一",
           "skill": "nicole.burst",
+          "category": "other",
           "coordinated": {
             "dealer": "on-field",
             "readyFact": "nicole.unityReady",
             "cooldownMs": 6000
           },
+          "reactions": false,
+          "origin": "triggered",
           "base": [
             {
               "stat": "attack",
@@ -1149,7 +1181,7 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "受观测角色连续站场三秒后处于圣祝之引"
+      "label": "该角色持有升变后的圣祝之引"
     },
     "nicole.guideProtection": {
       "scope": "recipient",
@@ -1241,12 +1273,16 @@
   "calculator": {
     "groups": [
       {
-        "type": "burst",
+        "type": "other",
         "expanded": true
       },
       {
+        "type": "burst",
+        "expanded": false
+      },
+      {
         "type": "skill",
-        "expanded": true
+        "expanded": false
       }
     ],
     "pinnedHits": [
@@ -1258,53 +1294,57 @@
     "hits": {
       "nicole.skill.param1": {
         "code": "e1",
-        "alias": "圣言默示·未现之光",
-        "note": "<b>元素战技</b>「圣言默示·未现之光」造成单段<b>火元素范围伤害</b>，并为队友赋予<b>虚己之赐</b>与炽光护盾"
+        "alias": "战技起手",
+        "note": "施放<b>战技</b>为全队加攻，造成<b>火伤</b>并展开护盾"
       },
       "nicole.burst.param1": {
         "code": "q爆",
-        "alias": "圣言默示·天路历程",
-        "note": "<b>元素爆发</b>「圣言默示·天路历程」施放瞬间的<b>火元素范围伤害</b>"
+        "alias": "爆发起手",
+        "note": "施放<b>元素爆发</b>时的<b>火伤</b>"
       },
       "nicole.burst.projection": {
         "code": "q造影",
-        "alias": "奥迹造影协同",
-        "note": "<b>元素爆发</b>期间后台周期降下<b>奥迹造影</b>，依据当前场上角色元素类型与攻击力造成的对应<b>元素范围伤害</b>（非元素爆发伤害标签）"
+        "alias": "造影协同",
+        "note": "爆发期间前台命中后触发，按前台的攻击力与元素造成独立伤害，<b>无附着</b>，每3秒一次，至多4次"
       },
       "nicole.c1.unity": {
         "code": "1命合一",
-        "alias": "一命奥迹造影·合一",
-        "note": "<b>一命</b>当前场上角色攻击命中时协同召唤的<b>奥迹造影·合一</b>，基于触发者属性造成<b>600%</b>攻击力的对应<b>元素范围伤害</b>（每6秒至多1次）"
+        "alias": "一命造影追击",
+        "note": "<b>一命</b>，前台攻击命中触发，按前台<b>600%攻击力</b>造成同元素伤害，无附着，<b>6秒</b>一次"
       }
     },
     "buffs": {
       "nicole.kenosis": {
-        "alias": "虚己之赐全队加攻",
-        "note": "<b>元素战技</b>为全队赋予<b>虚己之赐</b>，基于尼可施放瞬间自身总攻击力（不含额外固定加攻）按战技倍率与上限提升攻击力，持续<b>20</b>秒"
+        "alias": "战技全队加攻",
+        "note": "按施放战技时尼可可转化的攻击力为全队加攻，持续<b>20秒</b>，上限随战技等级提高"
       },
       "nicole.shield-absorption": {
-        "alias": "炽光护盾吸收量",
-        "note": "<b>元素战技</b>「圣言默示·未现之光」赋予当前场上角色的<b>炽光护盾</b>，吸收量基于尼可攻击力倍率与固定值（对火元素伤害有250%吸收效率）"
+        "alias": "炽光护盾",
+        "note": "按尼可的<b>攻击力</b>生成护盾，对火伤有<b>250%</b>吸收效果"
       },
       "nicole.a0.blessed-direction": {
-        "alias": "圣祝之引额外加攻300",
-        "note": "突破天赋「分有」与「慕善」，<b>虚己之赐</b>升变为<b>圣祝之引</b>时为场上角色额外提升<b>300</b>点攻击力（魔导角色受观测后直接升变）"
+        "alias": "圣祝额外加攻",
+        "note": "战技后队友连续站场<b>3秒</b>获得<b>300</b>点攻击力，魔导队友立即获得；前台元素伤害命中后，尼可自身也获得加成<b>8秒</b>"
       },
       "nicole.kenosis-c2": {
-        "alias": "二命虚己之赐加攻300",
-        "note": "<b>二命</b>强化<b>虚己之赐</b>，额外固定提升<b>300</b>点攻击力（不计入虚己之赐的攻击力加成上限），持续<b>20</b>秒"
+        "alias": "二命战技加攻",
+        "note": "<b>二命</b>，战技为全队额外提供<b>300</b>点攻击力，持续<b>20秒</b>，独立于战技加攻上限"
       },
       "nicole.c2.blessed-direction-shred": {
-        "alias": "二命圣祝之引七元素减抗25%",
-        "note": "<b>二命</b><b>圣祝之引</b>依据角色元素类型使附近敌人对应元素抗性降低<b>25%</b>（支持火水雷冰风岩草七元素）"
+        "alias": "二命圣祝减抗",
+        "note": "<b>二命</b>，附近持有<b>圣祝之引</b>的角色使敌人对应元素抗性降低<b>25%</b>，同元素不叠加"
       },
       "nicole.c4.guiding-favor": {
-        "alias": "四命先导之佑基础增伤",
-        "note": "<b>四命</b>虚己之赐升变为<b>圣祝之引</b>时赋予「先导之佑」，使普攻/重击/下落/战技/爆发伤害提高尼可攻击力的<b>70%</b>（至多生效8次）"
+        "alias": "四命圣祝基础伤害",
+        "note": "<b>四命</b>，升变后，该角色的普攻、重击、下落、战技和爆发获得尼可<b>70%攻击力</b>的基础伤害加值，<b>20秒</b>内至多8次"
       },
       "nicole.c6.guidance-defense-ignore": {
-        "alias": "六命圣祝之引无视40%防御",
-        "note": "<b>六命</b>全队同步升变且不再还原，拥有<b>圣祝之引</b>的角色造成伤害时无视敌人<b>40%</b>防御力"
+        "alias": "六命圣祝无视防御",
+        "note": "<b>六命</b>，尼可升变时全队同步升变，持有<b>圣祝之引</b>的角色造成伤害时无视<b>40%</b>防御"
+      },
+      "nicole.hexerei.projection-bonus": {
+        "alias": "秘仪造影基础伤害",
+        "note": "<b>魔导秘仪</b>下，魔导角色触发的造影额外获得尼可<b>300%攻击力</b>的基础伤害加值，一命追击同样生效"
       }
     }
   }

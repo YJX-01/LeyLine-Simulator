@@ -849,7 +849,7 @@
     {
       "id": "fischl.passive.hexerei-nocturne",
       "name": "魔导·幽夜",
-      "description": "魔导·秘仪生效且奥兹在场时，附近队员触发超载后，菲谢尔与附近当前场上角色获得22.5%攻击力；触发感电或月感电后获得90点元素精通，各持续10秒。奥兹协同攻击后，上述效果提升100%，持续10秒。",
+      "description": "魔导秘仪下，奥兹在场时触发超载或感电、月感电，分别为菲谢尔与附近场上队友提高攻击力或元素精通，持续10秒。",
       "unlockAscension": null,
       "buffs": [
         {
@@ -897,7 +897,8 @@
               "recipient": "owner",
               "condition": {
                 "fact": "fischl.hexereiCoordinationActive"
-              }
+              },
+              "constellation": 6
             },
             {
               "target": "attribute.attackPercent",
@@ -917,7 +918,8 @@
                   }
                 },
                 "output": "active"
-              }
+              },
+              "constellation": 6
             }
           ]
         },
@@ -966,7 +968,8 @@
               "recipient": "owner",
               "condition": {
                 "fact": "fischl.hexereiCoordinationActive"
-              }
+              },
+              "constellation": 6
             },
             {
               "target": "attribute.elementalMastery",
@@ -986,7 +989,8 @@
                   }
                 },
                 "output": "active"
-              }
+              },
+              "constellation": 6
             }
           ]
         }
@@ -1102,7 +1106,7 @@
     {
       "rank": 6,
       "name": "永夜之禽",
-      "description": "奥兹的存在时间延长2秒。此外，奥兹会协同当前场上自己的角色一起攻击，造成菲谢尔30%攻击力的<color=#FFACFFFF>雷元素伤害</color>。",
+      "description": "奥兹的存在时间延长2秒。此外，奥兹会协同当前场上自己的角色一起攻击，造成菲谢尔30%攻击力的<color=#FFACFFFF>雷元素伤害</color>。\n奥兹进行协同攻击后的10秒内，魔女的前夜礼提供的攻击力与元素精通加成提高100%。",
       "talentBonuses": [],
       "hits": [
         {
@@ -1237,7 +1241,7 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "奥兹协同攻击后的10秒内"
+      "label": "六命奥兹协同攻击后的10秒内"
     }
   },
   "formulas": [
@@ -1292,112 +1296,111 @@
       "fischl.a1.sinful-hex-skill",
       "fischl.c6.evernight-raven-skill",
       "fischl.skill.param2",
-      "fischl.burst.param1",
-      "fischl.a0.stellar-predator"
+      "fischl.burst.param1"
     ],
     "hits": {
       "fischl.skill.param1": {
         "code": "e1",
-        "alias": "奥兹攻击",
-        "note": "<b>夜巡影翼</b>召唤的奥兹发射雷之魔弹持续攻击，造成<b>雷元素伤害</b>（战技面板快照基础段）"
+        "alias": "奥兹单发",
+        "note": "<b>奥兹</b>自动攻击造成的一次<b>雷伤</b>，视为战技伤害"
       },
       "fischl.skill.param2": {
         "code": "e2",
-        "alias": "战技召唤",
-        "note": "施放<b>元素战技</b>召唤奥兹时的范围<b>雷元素伤害</b>（解锁<b>2命</b>额外附加200%攻击力伤害并扩大50%范围）"
+        "alias": "E召唤奥兹",
+        "note": "施放<b>战技</b>时造成的范围<b>雷伤</b>"
       },
       "fischl.a1.sinful-hex-skill": {
         "code": "e3",
-        "alias": "断罪雷影(战技)",
-        "note": "解锁突破4后场上角色触发雷元素相关反应时，战技召唤的奥兹降下<b>80%攻击力</b>圣裁之雷（视为<b>元素战技伤害</b>）"
+        "alias": "断罪雷影（战技召唤）",
+        "note": "战技召唤的<b>奥兹</b>在场时，场上角色触发雷元素相关反应，追加<b>80%攻击力</b>的战技雷伤"
       },
       "fischl.a1.sinful-hex-burst": {
         "code": "e4",
-        "alias": "断罪雷影(爆发)",
-        "note": "爆发召回奥兹在场时由雷元素相关反应触发的<b>80%攻击力</b>圣裁之雷（按爆发施放面板计算，视为<b>元素战技伤害</b>）"
+        "alias": "断罪雷影（爆发召唤）",
+        "note": "爆发召唤的<b>奥兹</b>在场时，场上角色触发雷元素相关反应，追加<b>80%攻击力</b>的战技雷伤"
       },
       "fischl.c6.evernight-raven-skill": {
         "code": "e5",
-        "alias": "6命协同(战技)",
-        "note": "解锁<b>6命</b>后随当前场上角色普攻协同发射的<b>30%攻击力</b>奥兹攻击（战技召唤，视为<b>元素战技伤害</b>）"
+        "alias": "六命协同（战技召唤）",
+        "note": "<b>六命</b>，战技召唤的<b>奥兹</b>随场上角色普攻追加<b>30%攻击力</b>的战技雷伤"
       },
       "fischl.c6.evernight-raven-burst": {
         "code": "e6",
-        "alias": "6命协同(爆发)",
-        "note": "解锁<b>6命</b>后随当前场上角色普攻协同发射的<b>30%攻击力</b>奥兹攻击（爆发召唤，视为<b>元素战技伤害</b>）"
+        "alias": "六命协同（爆发召唤）",
+        "note": "<b>六命</b>，爆发召唤的<b>奥兹</b>随场上角色普攻追加<b>30%攻击力</b>的战技雷伤"
       },
       "fischl.burst.param1": {
         "code": "q1",
-        "alias": "至夜幻现落雷",
-        "note": "施放<b>元素爆发</b>化作奥兹高速移动对附近敌人降下雷电，造成范围<b>雷元素伤害</b>"
+        "alias": "Q落雷",
+        "note": "<b>元素爆发</b>期间经过敌人造成<b>雷伤</b>，每个敌人至多命中一次"
       },
       "fischl.c4.bleak-pilgrimage": {
         "code": "q2",
-        "alias": "4命爆发范围伤",
-        "note": "解锁<b>4命</b>施放至夜幻现时对周围敌人额外造成<b>222%攻击力</b><b>雷元素范围伤害</b>（技能结束还会为菲谢尔回血20%）"
+        "alias": "四命Q额外雷伤",
+        "note": "<b>四命</b>，施放元素爆发时额外造成<b>222%攻击力</b>的范围雷伤"
       },
       "fischl.normal.param6": {
         "code": "z1",
-        "alias": "瞄准射击",
-        "note": "未完成蓄力的弓箭瞄准射击<b>物理伤害</b>"
+        "alias": "未蓄满瞄准射击",
+        "note": "瞄准射击未蓄满时造成<b>物理伤害</b>"
       },
       "fischl.normal.param7": {
         "code": "z2",
         "alias": "满蓄力箭",
-        "note": "完成蓄力的瞄准射击，造成附带雷电的<b>雷元素伤害</b>"
+        "note": "蓄满后射出的箭造成<b>雷伤</b>"
       },
       "fischl.a0.stellar-predator": {
         "code": "z3",
-        "alias": "噬星魔鸦",
-        "note": "解锁突破1后以满蓄力瞄准射击命中奥兹引下的范围<b>雷元素伤害</b>（享受射击伤害<b>152.7%</b>基础倍率乘数）"
+        "alias": "满蓄力射奥兹",
+        "note": "满蓄力箭命中<b>奥兹</b>时，对周围敌人造成<b>满蓄力箭伤害的152.7%</b>的雷伤"
       },
       "fischl.normal.param1": {
         "code": "a1",
-        "alias": "普攻一段",
-        "note": "第一段弓箭普通攻击<b>物理伤害</b>"
+        "alias": "普攻1段",
+        "note": "普攻第1段的<b>物理伤害</b>"
       },
       "fischl.normal.param2": {
         "code": "a2",
-        "alias": "普攻二段",
-        "note": "第二段弓箭普通攻击<b>物理伤害</b>"
+        "alias": "普攻2段",
+        "note": "普攻第2段的<b>物理伤害</b>"
       },
       "fischl.normal.param3": {
         "code": "a3",
-        "alias": "普攻三段",
-        "note": "第三段弓箭普通攻击<b>物理伤害</b>"
+        "alias": "普攻3段",
+        "note": "普攻第3段的<b>物理伤害</b>"
       },
       "fischl.normal.param4": {
         "code": "a4",
-        "alias": "普攻四段",
-        "note": "第四段弓箭普通攻击<b>物理伤害</b>"
+        "alias": "普攻4段",
+        "note": "普攻第4段的<b>物理伤害</b>"
       },
       "fischl.normal.param5": {
         "code": "a5",
-        "alias": "普攻五段",
-        "note": "第五段弓箭普通攻击<b>物理伤害</b>"
+        "alias": "普攻5段",
+        "note": "普攻第5段的<b>物理伤害</b>"
       },
       "fischl.c1.deep-gaze": {
         "code": "a6",
-        "alias": "1命鸦眼协同",
-        "note": "解锁<b>1命</b>后奥兹不在场时，菲谢尔普攻通过鸦眼进行的<b>22%攻击力</b>额外协同<b>物理伤害</b>"
+        "alias": "一命鸦眼协同",
+        "note": "<b>一命</b>，奥兹离场时，菲谢尔普攻追加<b>22%攻击力</b>的物理伤害"
       }
     },
     "buffs": {
       "fischl.a0.stellar-predator-factor": {
-        "alias": "噬星魔鸦倍率",
-        "note": "满蓄力射击命中奥兹触发圣裁之雷时，伤害按蓄力射击伤害的<b>152.7%</b>基础乘区结算"
+        "alias": "射奥兹倍率",
+        "note": "满蓄力箭命中<b>奥兹</b>时，圣裁之雷使用满蓄力箭的<b>152.7%倍率</b>"
       },
       "fischl.hexerei.overload-attack": {
-        "alias": "魔导·超载加攻",
-        "note": "魔导秘仪生效且奥兹在场触发超载后<b>10秒</b>，为菲谢尔与场上角色提供<b>+22.5%</b>攻击力；奥兹协同攻击后再翻倍至<b>+45%</b>"
+        "alias": "秘仪超载加攻",
+        "note": "<b>魔导秘仪</b>下，奥兹在场时队伍触发超载，菲谢尔和场上队友提高<b>22.5%攻击力</b>，持续10秒。六命协同攻击后10秒内翻倍"
       },
       "fischl.hexerei.electro-mastery": {
-        "alias": "魔导·感电精通",
-        "note": "魔导秘仪生效且奥兹在场触发感电或月感电后<b>10秒</b>，为菲谢尔与场上角色提供<b>+90</b>元素精通；奥兹协同攻击后再翻倍至<b>+180</b>"
+        "alias": "秘仪感电加精通",
+        "note": "<b>魔导秘仪</b>下，奥兹在场时队伍触发感电或月感电，菲谢尔和场上队友提高<b>90点精通</b>，持续10秒。六命协同攻击后10秒内翻倍"
       },
       "fischl.c2.nightrider-summon": {
-        "alias": "2命圣裁影羽",
-        "note": "解锁<b>2命</b>使<b>夜巡影翼</b>召唤伤害额外附加<b>200%攻击力</b>基础伤害，并使影响范围扩大<b>50%</b>"
+        "alias": "二命E召唤加伤",
+        "note": "<b>二命</b>，召唤奥兹的战技伤害额外计入<b>200%攻击力</b>，范围扩大50%"
       }
     }
   }

@@ -887,7 +887,7 @@
     },
     {
       "id": "sucrose.passive.hexerei-secret-rite",
-      "name": "魔女的前夜礼·七重变幻",
+      "name": "魔女的前夜礼·七循之理",
       "description": "魔导·秘仪生效时，召唤小型风灵（元素战技）后的15秒内，队伍中附近的角色的普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提升5.71428%；召唤大型风灵（元素爆发）后的20秒内，队伍中附近的魔导角色的普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提升7.14285%。",
       "unlockAscension": null,
       "buffs": [
@@ -1028,7 +1028,7 @@
     {
       "rank": 6,
       "name": "混元熵增论",
-      "description": "<color=#FFD780FF>禁·风灵作成·柒伍同构贰型</color>如果发生了元素转化，则使队伍中所有角色在技能持续时间内获得20%的对应元素伤害加成。",
+      "description": "<color=#FFD780FF>禁·风灵作成·柒伍同构贰型</color>如果发生了元素转化，则使队伍中所有角色在技能持续时间内获得20%的对应元素伤害加成。完成魔女的课业后，魔导角色额外获得8.57142%的对应元素伤害加成。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1126,7 +1126,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "fact": "hexereiSecretRite"
+                "fact": "sucrose.hexereiAwakened"
               },
               "term1": {
                 "call": "sucrose.spirit-absorbed-pyro",
@@ -1158,7 +1158,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "fact": "hexereiSecretRite"
+                "fact": "sucrose.hexereiAwakened"
               },
               "term1": {
                 "call": "sucrose.spirit-absorbed-hydro",
@@ -1190,7 +1190,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "fact": "hexereiSecretRite"
+                "fact": "sucrose.hexereiAwakened"
               },
               "term1": {
                 "call": "sucrose.spirit-absorbed-cryo",
@@ -1222,7 +1222,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "fact": "hexereiSecretRite"
+                "fact": "sucrose.hexereiAwakened"
               },
               "term1": {
                 "call": "sucrose.spirit-absorbed-electro",
@@ -1278,6 +1278,13 @@
         "kind": "boolean"
       },
       "label": "召唤大型风灵后的20秒内"
+    },
+    "sucrose.hexereiAwakened": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "砂糖已完成魔女的课业"
     }
   },
   "formulas": [
@@ -1391,120 +1398,120 @@
     "hits": {
       "sucrose.skill.param1": {
         "code": "e1",
-        "alias": "小型风灵",
-        "note": "<b>元素战技</b>召唤小型风灵造成风元素范围伤害与强力聚怪（<b>1命</b>可用2次），命中全队享<b>突破2</b>精通共享"
+        "alias": "小风灵",
+        "note": "施放<b>战技</b>时，小风灵聚怪并造成范围<b>风伤</b>"
       },
       "sucrose.burst.param1": {
         "code": "q1",
-        "alias": "大型风灵持续",
-        "note": "<b>元素爆发</b>大型风灵每次跃动造成的风元素范围伤害（默认3跳，<b>2命</b>延至4跳）"
+        "alias": "大风灵持续风伤",
+        "note": "<b>大风灵</b>每次跃动的范围风伤，通常3次，二命延长至4次"
       },
       "sucrose.burst.param2": {
         "code": "q2",
-        "alias": "大型风灵转化",
-        "note": "<b>元素爆发</b>大型风灵接触水/火/冰/雷发生转化后，每次跃动附带的对应元素伤害，并触发<b>6命</b>对应元素加伤"
+        "alias": "大风灵染色伤害",
+        "note": "<b>大风灵</b>染上火、水、冰或雷后，每次跃动额外造成一次对应元素伤害"
       },
       "sucrose.normal.param1": {
         "code": "a1",
-        "alias": "普攻一段",
-        "note": "<b>普通攻击</b>第一段风元素法器攻击，可高频触发独立风附着扩散"
+        "alias": "普攻1段",
+        "note": "普通攻击第1段的<b>风伤</b>"
       },
       "sucrose.normal.param2": {
         "code": "a2",
-        "alias": "普攻二段",
-        "note": "<b>普通攻击</b>第二段风元素法器攻击"
+        "alias": "普攻2段",
+        "note": "普通攻击第2段的<b>风伤</b>"
       },
       "sucrose.normal.param3": {
         "code": "a3",
-        "alias": "普攻三段",
-        "note": "<b>普通攻击</b>第三段风元素法器攻击"
+        "alias": "普攻3段",
+        "note": "普通攻击第3段的<b>风伤</b>"
       },
       "sucrose.normal.param4": {
         "code": "a4",
-        "alias": "普攻四段",
-        "note": "<b>普通攻击</b>第四段风元素法器攻击"
+        "alias": "普攻4段",
+        "note": "普通攻击第4段的<b>风伤</b>"
       },
       "sucrose.normal.param5": {
         "code": "z1",
         "alias": "重击",
-        "note": "<b>普通攻击</b>无内置附着冷却的风元素法器重击范围伤害，常配合普攻穿插多段扩散"
+        "note": "重击造成范围<b>风伤</b>"
       },
       "sucrose.normal.param7": {
         "code": "x1",
-        "alias": "下坠期间",
-        "note": "<b>普通攻击</b>空中下落路径造成的风元素伤害"
+        "alias": "下落途中",
+        "note": "下落途中命中敌人造成的<b>风伤</b>"
       },
       "sucrose.normal.param8": {
         "code": "x2",
         "alias": "低空坠地",
-        "note": "<b>普通攻击</b>低空落地造成的风元素范围伤害"
+        "note": "从低处落地时造成的范围<b>风伤</b>"
       },
       "sucrose.normal.param9": {
         "code": "x3",
         "alias": "高空坠地",
-        "note": "<b>普通攻击</b>高空落地造成的风元素范围伤害"
+        "note": "从高处落地时造成的范围<b>风伤</b>"
       }
     },
     "buffs": {
       "sucrose.a0.catalyst-conversion-pyro": {
-        "alias": "突破1火扩散精通+50",
-        "note": "<b>突破天赋1</b>砂糖触发火扩散或星扩散后，全队火元素队友（不含砂糖）元素精通提升<b>50</b>点，持续<b>8秒</b>"
+        "alias": "火扩散加精通",
+        "note": "砂糖扩散火元素（含星扩散）后，火元素队友的精通提高<b>50点</b>，持续8秒"
       },
       "sucrose.a0.catalyst-conversion-hydro": {
-        "alias": "突破1水扩散精通+50",
-        "note": "<b>突破天赋1</b>砂糖触发水扩散或星扩散后，全队水元素队友（不含砂糖）元素精通提升<b>50</b>点，持续<b>8秒</b>"
+        "alias": "水扩散加精通",
+        "note": "砂糖扩散水元素（含星扩散）后，水元素队友的精通提高<b>50点</b>，持续8秒"
       },
       "sucrose.a0.catalyst-conversion-cryo": {
-        "alias": "突破1冰扩散精通+50",
-        "note": "<b>突破天赋1</b>砂糖触发冰扩散或星扩散后，全队冰元素队友（不含砂糖）元素精通提升<b>50</b>点，持续<b>8秒</b>"
+        "alias": "冰扩散加精通",
+        "note": "砂糖扩散冰元素（含星扩散）后，冰元素队友的精通提高<b>50点</b>，持续8秒"
       },
       "sucrose.a0.catalyst-conversion-electro": {
-        "alias": "突破1雷扩散精通+50",
-        "note": "<b>突破天赋1</b>砂糖触发雷扩散或星扩散后，全队雷元素队友（不含砂糖）元素精通提升<b>50</b>点，持续<b>8秒</b>"
+        "alias": "雷扩散加精通",
+        "note": "砂糖扩散雷元素（含星扩散）后，雷元素队友的精通提高<b>50点</b>，持续8秒"
       },
       "sucrose.a1.mollis-favonius": {
-        "alias": "突破2分享20%精通",
-        "note": "<b>突破天赋2</b>战技或爆发命中敌人后<b>8秒</b>内，按砂糖可转换元素精通的<b>20%</b>提升全队其他角色元素精通"
+        "alias": "战技爆发分享精通",
+        "note": "战技或爆发命中时，其他队员获得砂糖可转化精通的<b>20%</b>，持续<b>8秒</b>，这部分精通无法再次转化"
       },
       "sucrose.hexerei.small-spirit-damage": {
-        "alias": "魔导E全队增伤",
-        "note": "<b>魔女的前夜礼</b>魔导秘仪生效时施放战技后<b>15秒</b>内，附近全队普攻/重击/下落/战技/爆发伤害提升<b>5.714%</b>"
+        "alias": "秘仪小风灵全队增伤",
+        "note": "<b>秘仪</b>下施放战技后，全队的普攻、重击、下落、战技和爆发伤害提高<b>5.71428%</b>，持续15秒"
       },
       "sucrose.hexerei.large-spirit-damage": {
-        "alias": "魔导Q魔导队友增伤",
-        "note": "<b>魔女的前夜礼</b>魔导秘仪生效时施放爆发后<b>20秒</b>内，附近魔导队友普攻/重击/下落/战技/爆发伤害提升<b>7.143%</b>"
+        "alias": "秘仪大风灵魔导增伤",
+        "note": "<b>秘仪</b>下施放爆发后，魔导角色的普攻、重击、下落、战技和爆发伤害提高<b>7.14285%</b>，持续20秒"
       },
       "sucrose.c6.spirit-bonus-pyro": {
-        "alias": "6命Q染火全队增伤",
-        "note": "<b>6命</b>大型风灵发生火元素转化时，持续期间全队获得<b>20%</b>火元素伤害加成"
+        "alias": "六命染火加火伤",
+        "note": "<b>六命</b>，大风灵染火后，全队在风灵持续期间获得<b>20%火伤加成</b>"
       },
       "sucrose.c6.spirit-bonus-hydro": {
-        "alias": "6命Q染水全队增伤",
-        "note": "<b>6命</b>大型风灵发生水元素转化时，持续期间全队获得<b>20%</b>水元素伤害加成"
+        "alias": "六命染水加水伤",
+        "note": "<b>六命</b>，大风灵染水后，全队在风灵持续期间获得<b>20%水伤加成</b>"
       },
       "sucrose.c6.spirit-bonus-cryo": {
-        "alias": "6命Q染冰全队增伤",
-        "note": "<b>6命</b>大型风灵发生冰元素转化时，持续期间全队获得<b>20%</b>冰元素伤害加成"
+        "alias": "六命染冰加冰伤",
+        "note": "<b>六命</b>，大风灵染冰后，全队在风灵持续期间获得<b>20%冰伤加成</b>"
       },
       "sucrose.c6.spirit-bonus-electro": {
-        "alias": "6命Q染雷全队增伤",
-        "note": "<b>6命</b>大型风灵发生雷元素转化时，持续期间全队获得<b>20%</b>雷元素伤害加成"
+        "alias": "六命染雷加雷伤",
+        "note": "<b>六命</b>，大风灵染雷后，全队在风灵持续期间获得<b>20%雷伤加成</b>"
       },
       "sucrose.c6.hexerei-spirit-bonus-pyro": {
-        "alias": "6命Q染火魔导加伤",
-        "note": "<b>6命魔导秘仪</b>大型风灵染火且魔导秘仪生效时，魔导队友额外获得<b>8.571%</b>火元素伤害加成"
+        "alias": "六命染火魔导增伤",
+        "note": "<b>六命</b>，完成课业且大风灵染火后，魔导角色额外获得<b>8.57142%火伤加成</b>"
       },
       "sucrose.c6.hexerei-spirit-bonus-hydro": {
-        "alias": "6命Q染水魔导加伤",
-        "note": "<b>6命魔导秘仪</b>大型风灵染水且魔导秘仪生效时，魔导队友额外获得<b>8.571%</b>水元素伤害加成"
+        "alias": "六命染水魔导增伤",
+        "note": "<b>六命</b>，完成课业且大风灵染水后，魔导角色额外获得<b>8.57142%水伤加成</b>"
       },
       "sucrose.c6.hexerei-spirit-bonus-cryo": {
-        "alias": "6命Q染冰魔导加伤",
-        "note": "<b>6命魔导秘仪</b>大型风灵染冰且魔导秘仪生效时，魔导队友额外获得<b>8.571%</b>冰元素伤害加成"
+        "alias": "六命染冰魔导增伤",
+        "note": "<b>六命</b>，完成课业且大风灵染冰后，魔导角色额外获得<b>8.57142%冰伤加成</b>"
       },
       "sucrose.c6.hexerei-spirit-bonus-electro": {
-        "alias": "6命Q染雷魔导加伤",
-        "note": "<b>6命魔导秘仪</b>大型风灵染雷且魔导秘仪生效时，魔导队友额外获得<b>8.571%</b>雷元素伤害加成"
+        "alias": "六命染雷魔导增伤",
+        "note": "<b>六命</b>，完成课业且大风灵染雷后，魔导角色额外获得<b>8.57142%雷伤加成</b>"
       }
     }
   }

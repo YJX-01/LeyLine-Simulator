@@ -448,14 +448,14 @@ function evaluatePreparedHit(project: Project, actorId: string, hitRef: HitRef) 
   return { recordId, prepared, outcomes };
 }
 
-it('evaluates all 2383 hits across all 154 characters with positive damage and team premise detection', async () => {
+it('evaluates every catalog hit with positive damage and team premise detection', async () => {
   const inventory = catalogInventory();
   expect(inventory.characters).toHaveLength(154);
 
   const { enemy, makeBuild } = await createTestSetup();
-  const [ineffaCharacter, bennettCharacter] = await Promise.all([getCharacter('ineffa'), getCharacter('bennett')]);
+  const [ineffaCharacter, kleeCharacter] = await Promise.all([getCharacter('ineffa'), getCharacter('klee')]);
   const ineffaBuild = makeBuild(ineffaCharacter, 0);
-  const bennettBuild = makeBuild(bennettCharacter, 0);
+  const kleeBuild = makeBuild(kleeCharacter, 0);
   const forbiddenCodes = new Set(['unknown', 'stale-revision', 'invalid-input']);
   const c0RepresentativeIds = new Set([
     'amber', 'kaeya', 'lisa', 'barbara', 'noelle', 'xiangling', 'xingqiu', 'bennett', 'beidou',
@@ -552,7 +552,7 @@ it('evaluates all 2383 hits across all 154 characters with positive damage and t
           const teamProject = createEmptyProject();
           teamProject.enemy = enemy;
           const teamActorId = addActorFromBuild(teamProject, build);
-          addActorFromBuild(teamProject, hitChoice.teamRequirement.includes('月兆') ? ineffaBuild : bennettBuild);
+          addActorFromBuild(teamProject, hitChoice.teamRequirement.includes('月兆') ? ineffaBuild : kleeBuild);
           const teamChoice = calculatorHitChoices(
             character,
             build,
@@ -571,19 +571,22 @@ it('evaluates all 2383 hits across all 154 characters with positive damage and t
     }
   }
   expect(failures).toEqual([]);
-  expect(evaluatedHitIds.size).toBe(2382);
+  expect(evaluatedHitIds.size).toBe(2390);
 }, 180000);
 
 it('handles team premises, castWindow actions, preset min fallbacks, base count defaults, and C6 rank replacements cleanly', async () => {
   const { enemy, makeBuild } = await createTestSetup();
-  const [ineffaCharacter, bennettCharacter] = await Promise.all([getCharacter('ineffa'), getCharacter('bennett')]);
+  const [ineffaCharacter, bennettCharacter, kleeCharacter] = await Promise.all([getCharacter('ineffa'), getCharacter('bennett'), getCharacter('klee')]);
   const ineffaBuild = makeBuild(ineffaCharacter, 0);
   const bennettBuild = makeBuild(bennettCharacter, 0);
+  const kleeBuild = makeBuild(kleeCharacter, 0);
 
   for (const spec of [
     { id: 'flins', constellation: 0 as const, hitIds: ['flins.burst.param2-extra', 'flins.burst.symphony-extra'], snippet: '月兆·满辉', teammate: ineffaBuild },
     { id: 'chasca', constellation: 0 as const, hitIds: ['chasca.a1.covering-fire-converted'], snippet: '火/水/雷/冰', teammate: bennettBuild },
     { id: 'varka', constellation: 6 as const, hitIds: ['varka.c2.four-winds'], snippet: '火/水/雷/冰', teammate: bennettBuild },
+    { id: 'venti', constellation: 6 as const, hitIds: ['venti.c1.windsunder-followup-1'], snippet: '魔导', teammate: kleeBuild },
+    { id: 'razor', constellation: 0 as const, hitIds: ['razor.hexerei.sigil-overflow'], snippet: '魔导', teammate: kleeBuild },
   ]) {
     const character = await getCharacter(spec.id);
     const build = makeBuild(character, spec.constellation);

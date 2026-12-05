@@ -1782,6 +1782,10 @@
           "appliesTo": {
             "elements": [
               "anemo"
+            ],
+            "excludeHitIds": [
+              "varka.c2.four-winds",
+              "varka.c2.azure-fang"
             ]
           },
           "modifiers": [
@@ -2532,6 +2536,39 @@
       "name": "归风的凯歌",
       "description": "队伍中每有一名蒙德角色，通过长按施放的元素战技<color=#FFD780FF>烈风终坠</color>的冷却时间就会缩短5%。\n该效果在秘境、征讨领域、深境螺旋中无效。",
       "unlockAscension": null
+    },
+    {
+      "id": "varka.passive.hexerei-secret-rite",
+      "name": "魔女的前夜礼·重光临晨",
+      "description": "魔导·秘仪生效时，法尔伽在狂飙突进模式下的普通攻击命中敌人时，四风将起的冷却时间将会转为缩短1秒。",
+      "unlockAscension": null,
+      "buffs": [
+        {
+          "id": "varka.hexerei.four-winds-cooldown",
+          "application": "explicit",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "hexereiSecretRite"
+              },
+              "term1": {
+                "fact": "varka.hexereiNormalHit"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.elementalSkillCooldownReductionMs",
+              "value": {
+                "amount": 1000,
+                "unit": "milliseconds"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "constellations": [
@@ -2574,7 +2611,9 @@
           "name": "四风将起·二命额外一击",
           "skill": "varka.skill",
           "element": "anemo",
-          "category": "skill",
+          "category": "other",
+          "reactions": false,
+          "origin": "triggered",
           "base": [
             {
               "stat": "attack",
@@ -2617,7 +2656,9 @@
           "name": "苍噬·二命额外一击",
           "skill": "varka.skill",
           "element": "anemo",
-          "category": "charged",
+          "category": "other",
+          "reactions": false,
+          "origin": "triggered",
           "base": [
             {
               "stat": "attack",
@@ -2872,6 +2913,13 @@
         "kind": "boolean"
       },
       "label": "触发对应扩散后的十秒（冰）"
+    },
+    "varka.hexereiNormalHit": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次狂飙普攻命中敌人并缩短四风将起冷却"
     }
   },
   "formulas": [
@@ -3096,16 +3144,20 @@
   "calculator": {
     "groups": [
       {
-        "type": "charged",
-        "expanded": true
-      },
-      {
         "type": "skill",
         "expanded": true
       },
       {
-        "type": "normal",
+        "type": "charged",
         "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "other",
+        "expanded": false
       },
       {
         "type": "burst",
@@ -3122,246 +3174,248 @@
       "varka.skill.param16",
       "varka.skill.param17",
       "varka.c2.four-winds",
-      "varka.c2.azure-fang",
-      "varka.burst.param1",
-      "varka.burst.param2"
+      "varka.c2.azure-fang"
     ],
     "hits": {
       "varka.skill.param14": {
         "code": "四风右",
-        "alias": "四风将起（右手）",
-        "note": "<b>元素战技</b>狂飙突进特殊战技右手挥斩，依队伍火/水/雷/冰优先级发生元素转化，享<b>苍牙之誓</b>与<b>1命</b>倍增"
+        "alias": "强化E右手",
+        "note": "<b>四风将起</b>的右手战技伤害，按队伍火、水、雷、冰顺序转化"
       },
       "varka.skill.param15": {
         "code": "四风左",
-        "alias": "四风将起（左手）",
-        "note": "<b>元素战技</b>狂飙突进特殊战技左手挥斩，造成高倍率风元素伤害，享<b>苍牙之誓</b>与<b>1命</b>倍增"
+        "alias": "强化E左手",
+        "note": "<b>四风将起</b>的左手<b>风伤</b>，视为战技伤害"
       },
       "varka.skill.param16": {
         "code": "苍噬右",
-        "alias": "苍噬（右手）",
-        "note": "<b>元素战技</b>消耗四风将起次数触发的特殊<b>重击</b>右手斩击（实战连击2次），依队友优先级发生元素转化"
+        "alias": "强化重击右手",
+        "note": "<b>苍噬</b>右手两击中的一击，按队伍火、水、雷、冰顺序转化"
       },
       "varka.skill.param17": {
         "code": "苍噬左",
-        "alias": "苍噬（左手）",
-        "note": "<b>元素战技</b>特殊<b>重击</b>苍噬左手斩击（实战连击2次），造成风元素伤害并享<b>1命</b>倍增"
+        "alias": "强化重击左手",
+        "note": "<b>苍噬</b>左手两击中的一击，造成<b>风元素重击伤害</b>"
       },
       "varka.skill.param12": {
         "code": "eZ右",
-        "alias": "狂飙重击（右手）",
-        "note": "<b>元素战技</b>狂飙突进模式下常规<b>重击</b>右手斩击，可依队伍火/水/雷/冰优先级发生元素转化"
+        "alias": "狂飙重击右手",
+        "note": "<b>狂飙突进</b>期间的常规重击，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param13": {
         "code": "eZ左",
-        "alias": "狂飙重击（左手）",
-        "note": "<b>元素战技</b>狂飙突进模式下常规<b>重击</b>左手斩击，造成风元素重击伤害"
+        "alias": "狂飙重击左手",
+        "note": "<b>狂飙突进</b>期间的常规重击，左手造成<b>风伤</b>"
       },
       "varka.c2.four-winds": {
         "code": "2命四风",
-        "alias": "2命四风额外追击",
-        "note": "<b>2命</b>施放特殊战技四风将起时额外发动一次<b>800%攻击力</b>风元素范围伤害（视作战技类命中）"
+        "alias": "二命强化E追击",
+        "note": "<b>二命</b>，四风将起结算后追加<b>800%攻击力</b>的独立风伤，无附着"
       },
       "varka.c2.azure-fang": {
         "code": "2命苍噬",
-        "alias": "2命苍噬额外追击",
-        "note": "<b>2命</b>进行特殊重击苍噬时额外发动一次<b>800%攻击力</b>风元素范围伤害（视作重击类命中）"
+        "alias": "二命强化重击追击",
+        "note": "<b>二命</b>，苍噬结算后追加<b>800%攻击力</b>的独立风伤，无附着"
       },
       "varka.normal.param10": {
         "code": "z1",
         "alias": "常态重击第1击",
-        "note": "<b>普通攻击</b>非狂飙突进状态下的重击第一击物理斩击"
+        "note": "常态重击第一击的<b>物理伤害</b>"
       },
       "varka.normal.param11": {
         "code": "z2",
         "alias": "常态重击第2击",
-        "note": "<b>普通攻击</b>非狂飙突进状态下的重击第二击物理斩击"
+        "note": "常态重击第二击的<b>物理伤害</b>"
       },
       "varka.skill.param1": {
         "code": "e1",
-        "alias": "烈风终坠启动",
-        "note": "<b>元素战技</b>施放烈风终坠时跃斩造成的初始风元素伤害并切换至狂飙突进模式"
+        "alias": "点按e起手",
+        "note": "点按<b>战技</b>造成<b>风伤</b>，进入狂飙突进"
       },
       "varka.skill.param3": {
         "code": "eA1右",
-        "alias": "狂飙一段（右手）",
-        "note": "<b>元素战技</b>狂飙突进普攻第一段右手斩击，可依队伍优先元素转化"
+        "alias": "狂飙A1段右手",
+        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param5": {
         "code": "eA2左",
-        "alias": "狂飙二段（左手）",
-        "note": "<b>元素战技</b>狂飙突进普攻第二段左手风元素斩击"
+        "alias": "狂飙A2段左手",
+        "note": "<b>狂飙突进</b>期间的普攻，左手造成<b>风伤</b>"
       },
       "varka.skill.param4": {
         "code": "eA2右",
-        "alias": "狂飙二段（右手）",
-        "note": "<b>元素战技</b>狂飙突进普攻第二段右手斩击，可依队伍优先元素转化"
+        "alias": "狂飙A2段右手",
+        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param7": {
         "code": "eA3左",
-        "alias": "狂飙三段（左手）",
-        "note": "<b>元素战技</b>狂飙突进普攻第三段左手风元素斩击"
+        "alias": "狂飙A3段左手",
+        "note": "<b>狂飙突进</b>期间的普攻，左手造成<b>风伤</b>"
       },
       "varka.skill.param6": {
         "code": "eA3右",
-        "alias": "狂飙三段（右手）",
-        "note": "<b>元素战技</b>狂飙突进普攻第三段右手斩击，可依队伍优先元素转化"
+        "alias": "狂飙A3段右手",
+        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param8": {
         "code": "eA4右",
-        "alias": "狂飙四段（右手）",
-        "note": "<b>元素战技</b>狂飙突进普攻第四段右手斩击，可依队伍优先元素转化"
+        "alias": "狂飙A4段右手",
+        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param9": {
         "code": "eA4左",
-        "alias": "狂飙四段（左手）",
-        "note": "<b>元素战技</b>狂飙突进普攻第四段左手风元素斩击"
+        "alias": "狂飙A4段左手",
+        "note": "<b>狂飙突进</b>期间的普攻，左手造成<b>风伤</b>"
       },
       "varka.skill.param10": {
         "code": "eA5右",
-        "alias": "狂飙五段（右手）",
-        "note": "<b>元素战技</b>狂飙突进普攻第五段右手斩击，可依队伍优先元素转化"
+        "alias": "狂飙A5段右手",
+        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param11": {
         "code": "eA5左",
-        "alias": "狂飙五段（左手）",
-        "note": "<b>元素战技</b>狂飙突进普攻第五段左手风元素斩击"
+        "alias": "狂飙A5段左手",
+        "note": "<b>狂飙突进</b>期间的普攻，左手造成<b>风伤</b>"
       },
       "varka.normal.param1": {
         "code": "a1",
-        "alias": "常态普攻一段",
-        "note": "<b>普通攻击</b>非狂飙突进状态第一段物理斩击"
+        "alias": "常态A1段",
+        "note": "常态普攻第1段的<b>物理伤害</b>"
       },
       "varka.normal.param3": {
         "code": "a2-1",
-        "alias": "常态普攻二段（第1击）",
-        "note": "<b>普通攻击</b>非狂飙突进状态第二段第一击物理斩击"
+        "alias": "常态A2段第1击",
+        "note": "常态普攻第2段第1击的<b>物理伤害</b>"
       },
       "varka.normal.param2": {
         "code": "a2-2",
-        "alias": "常态普攻二段（第2击）",
-        "note": "<b>普通攻击</b>非狂飙突进状态第二段第二击物理斩击"
+        "alias": "常态A2段第2击",
+        "note": "常态普攻第2段第2击的<b>物理伤害</b>"
       },
       "varka.normal.param5": {
         "code": "a3-1",
-        "alias": "常态普攻三段（第1击）",
-        "note": "<b>普通攻击</b>非狂飙突进状态第三段第一击物理斩击"
+        "alias": "常态A3段第1击",
+        "note": "常态普攻第3段第1击的<b>物理伤害</b>"
       },
       "varka.normal.param4": {
         "code": "a3-2",
-        "alias": "常态普攻三段（第2击）",
-        "note": "<b>普通攻击</b>非狂飙突进状态第三段第二击物理斩击"
+        "alias": "常态A3段第2击",
+        "note": "常态普攻第3段第2击的<b>物理伤害</b>"
       },
       "varka.normal.param6": {
         "code": "a4-1",
-        "alias": "常态普攻四段（第1击）",
-        "note": "<b>普通攻击</b>非狂飙突进状态第四段第一击物理斩击"
+        "alias": "常态A4段第1击",
+        "note": "常态普攻第4段第1击的<b>物理伤害</b>"
       },
       "varka.normal.param7": {
         "code": "a4-2",
-        "alias": "常态普攻四段（第2击）",
-        "note": "<b>普通攻击</b>非狂飙突进状态第四段第二击物理斩击"
+        "alias": "常态A4段第2击",
+        "note": "常态普攻第4段第2击的<b>物理伤害</b>"
       },
       "varka.normal.param8": {
         "code": "a5-1",
-        "alias": "常态普攻五段（第1击）",
-        "note": "<b>普通攻击</b>非狂飙突进状态第五段第一击物理斩击"
+        "alias": "常态A5段第1击",
+        "note": "常态普攻第5段第1击的<b>物理伤害</b>"
       },
       "varka.normal.param9": {
         "code": "a5-2",
-        "alias": "常态普攻五段（第2击）",
-        "note": "<b>普通攻击</b>非狂飙突进状态第五段第二击物理斩击"
+        "alias": "常态A5段第2击",
+        "note": "常态普攻第5段第2击的<b>物理伤害</b>"
       },
       "varka.burst.param1": {
         "code": "q1",
-        "alias": "我即朔风第一段",
-        "note": "<b>元素爆发</b>双持挥斩第一段伤害，依据队伍火/水/雷/冰元素优先级转化元素类型"
+        "alias": "爆发第一斩",
+        "note": "爆发第一斩造成<b>风伤</b>，可按队伍火、水、雷、冰顺序转化"
       },
       "varka.burst.param2": {
         "code": "q2",
-        "alias": "我即朔风第二段",
-        "note": "<b>元素爆发</b>收招第二段风元素范围终结斩击"
+        "alias": "爆发第二斩",
+        "note": "爆发第二斩造成<b>风伤</b>"
       },
       "varka.normal.param13": {
         "code": "x1",
-        "alias": "下坠期间",
-        "note": "<b>普通攻击</b>非狂飙突进状态下坠路径物理伤害"
+        "alias": "下坠",
+        "note": "常态下坠途中的<b>物理伤害</b>"
       },
       "varka.normal.param14": {
         "code": "x2",
         "alias": "低空坠地",
-        "note": "<b>普通攻击</b>非狂飙突进状态低空落地冲击物理伤害"
+        "note": "常态低空落地的<b>物理伤害</b>"
       },
       "varka.normal.param15": {
         "code": "x3",
         "alias": "高空坠地",
-        "note": "<b>普通攻击</b>非狂飙突进状态高空落地冲击物理伤害"
+        "note": "常态高空落地的<b>物理伤害</b>"
       }
     },
     "buffs": {
       "varka.expedition-anemo": {
-        "alias": "突破1攻击转风伤加成",
-        "note": "<b>突破天赋1</b>队内含火/水/雷/冰队友时，法尔伽每<b>1000点</b>攻击力提升<b>10%</b>风元素伤害加成，上限<b>25%</b>（2500攻吃满）"
+        "alias": "攻击转风伤",
+        "note": "队伍有火、水、雷或冰角色时，每1000点攻击力提升<b>10%风伤</b>，上限<b>25%</b>，不含二命追击"
       },
       "varka.expedition-pyro": {
-        "alias": "突破1攻击转火伤加成",
-        "note": "<b>突破天赋1</b>按火>水>雷>冰优先记录火元素时，每<b>1000点</b>攻击力额外提升<b>10%</b>火伤加成，上限<b>25%</b>"
+        "alias": "攻击转火伤",
+        "note": "按队伍火、水、雷、冰顺序选中火元素时，每1000点攻击力提升<b>10%火伤</b>，上限<b>25%</b>"
       },
       "varka.expedition-hydro": {
-        "alias": "突破1攻击转水伤加成",
-        "note": "<b>突破天赋1</b>按火>水>雷>冰优先记录水元素时，每<b>1000点</b>攻击力额外提升<b>10%</b>水伤加成，上限<b>25%</b>"
+        "alias": "攻击转水伤",
+        "note": "按队伍火、水、雷、冰顺序选中水元素时，每1000点攻击力提升<b>10%水伤</b>，上限<b>25%</b>"
       },
       "varka.expedition-electro": {
-        "alias": "突破1攻击转雷伤加成",
-        "note": "<b>突破天赋1</b>按火>水>雷>冰优先记录雷元素时，每<b>1000点</b>攻击力额外提升<b>10%</b>雷伤加成，上限<b>25%</b>"
+        "alias": "攻击转雷伤",
+        "note": "按队伍火、水、雷、冰顺序选中雷元素时，每1000点攻击力提升<b>10%雷伤</b>，上限<b>25%</b>"
       },
       "varka.expedition-cryo": {
-        "alias": "突破1攻击转冰伤加成",
-        "note": "<b>突破天赋1</b>按火>水>雷>冰优先，队内无火/水/雷且含冰队友记录冰元素时，每<b>1000点</b>攻击力额外提升<b>10%</b>冰伤加成，上限<b>25%</b>"
+        "alias": "攻击转冰伤",
+        "note": "按队伍火、水、雷、冰顺序选中冰元素时，每1000点攻击力提升<b>10%冰伤</b>，上限<b>25%</b>"
       },
       "varka.expedition-single-pair": {
-        "alias": "突破1单配对140%倍率",
-        "note": "<b>突破天赋1</b>满足双风或同色双火/水/雷/冰之一时，狂飙突进普攻/重击/苍噬/四风将起造成原本<b>140%</b>的伤害（独立乘区）"
+        "alias": "双风或双同色倍率",
+        "note": "双风或火、水、雷、冰任一同元素双人组合成立时，狂飙普攻、重击和强化战技造成原本<b>140%</b>的伤害"
       },
       "varka.expedition-dual-pair": {
-        "alias": "突破1双配对220%倍率",
-        "note": "<b>突破天赋1</b>同时满足双风与同色双火/水/雷/冰时，狂飙突进普攻/重击/苍噬/四风将起提升至原本<b>220%</b>的伤害（独立乘区）"
+        "alias": "双风双同色倍率",
+        "note": "同时有双风与同元素的双火、双水、双雷或双冰时，狂飙普攻、重击和强化战技造成原本<b>220%</b>的伤害"
       },
       "varka.azure-oath": {
-        "alias": "突破2苍牙之誓增伤",
-        "note": "<b>突破天赋2</b>触发扩散或星扩散叠层（至多<b>4层</b>），每层使普通攻击、重击与苍噬伤害提升<b>7.5%</b>（满层30%）"
+        "alias": "苍牙普攻重击增伤",
+        "note": "队伍角色触发扩散或星扩散后，每层使普攻、重击增伤<b>7.5%</b>，持续<b>8秒</b>，最多4层"
       },
       "varka.azure-oath-special": {
-        "alias": "突破2苍牙四风增伤",
-        "note": "<b>突破天赋2</b>每层「苍牙之誓」（至多<b>4层</b>）同样使特殊元素战技「四风将起」伤害提升<b>7.5%</b>（满层30%）"
+        "alias": "苍牙强化E增伤",
+        "note": "队伍角色触发扩散或星扩散后，每层使<b>四风将起</b>增伤<b>7.5%</b>，持续<b>8秒</b>，最多4层"
       },
       "varka.c1-king-wine": {
-        "alias": "1命歌中佳酿200%倍率",
-        "note": "<b>1命</b>进入狂飙突进额外获1次四风将起次数，并获得「歌中的佳酿」使下次四风将起或苍噬造成原本<b>200%</b>伤害"
+        "alias": "一命首发强化翻倍",
+        "note": "<b>一命</b>，进入狂飙突进后，下次强化战技或特殊重击造成原本<b>200%</b>的伤害"
       },
       "varka.c4-gift-anemo": {
-        "alias": "4命扩散全队风伤+20%",
-        "note": "<b>4命</b>法尔伽触发扩散或星扩散后，全队获得<b>20%</b>风元素伤害加成，持续<b>10秒</b>"
+        "alias": "四命全队风伤",
+        "note": "<b>四命</b>，法尔伽触发扩散或星扩散后，全队获得<b>20%风伤</b>，持续<b>10秒</b>"
       },
       "varka.c4-gift-pyro": {
-        "alias": "4命火扩散全队火伤+20%",
-        "note": "<b>4命</b>法尔伽触发火扩散或星扩散后，全队获得<b>20%</b>火元素伤害加成，持续<b>10秒</b>"
+        "alias": "四命全队火伤",
+        "note": "<b>四命</b>，法尔伽触发火元素扩散或星扩散后，全队获得<b>20%火伤</b>，持续<b>10秒</b>"
       },
       "varka.c4-gift-hydro": {
-        "alias": "4命水扩散全队水伤+20%",
-        "note": "<b>4命</b>法尔伽触发水扩散或星扩散后，全队获得<b>20%</b>水元素伤害加成，持续<b>10秒</b>"
+        "alias": "四命全队水伤",
+        "note": "<b>四命</b>，法尔伽触发水元素扩散或星扩散后，全队获得<b>20%水伤</b>，持续<b>10秒</b>"
       },
       "varka.c4-gift-electro": {
-        "alias": "4命雷扩散全队雷伤+20%",
-        "note": "<b>4命</b>法尔伽触发雷扩散或星扩散后，全队获得<b>20%</b>雷元素伤害加成，持续<b>10秒</b>"
+        "alias": "四命全队雷伤",
+        "note": "<b>四命</b>，法尔伽触发雷元素扩散或星扩散后，全队获得<b>20%雷伤</b>，持续<b>10秒</b>"
       },
       "varka.c4-gift-cryo": {
-        "alias": "4命冰扩散全队冰伤+20%",
-        "note": "<b>4命</b>法尔伽触发冰扩散或星扩散后，全队获得<b>20%</b>冰元素伤害加成，持续<b>10秒</b>"
+        "alias": "四命全队冰伤",
+        "note": "<b>四命</b>，法尔伽触发冰元素扩散或星扩散后，全队获得<b>20%冰伤</b>，持续<b>10秒</b>"
       },
       "varka.c6-azure-oath": {
-        "alias": "6命苍牙暴伤加成",
-        "note": "<b>6命</b>强化突破天赋2「苍牙之誓」，每层额外使法尔伽自身暴击伤害提升<b>20%</b>（满4层提升<b>80%</b>）"
+        "alias": "六命苍牙暴伤",
+        "note": "<b>六命</b>，每层<b>苍牙之誓</b>使法尔伽暴击伤害提升<b>20%</b>，最多<b>80%</b>，二命追击也可享受"
+      },
+      "varka.hexerei.four-winds-cooldown": {
+        "alias": "秘仪强化E减冷却",
+        "note": "<b>魔导秘仪</b>下，狂飙普攻命中后，<b>四风将起</b>的剩余冷却缩短<b>1秒</b>"
       }
     }
   }

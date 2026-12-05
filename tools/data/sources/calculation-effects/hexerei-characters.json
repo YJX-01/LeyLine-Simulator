@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "0.1.0",
+  "basis": "版本公告、同一批角色页中的游戏内天赋与命座文字，以及注明小节的机制研究。条款用于单次命中和显式条件核验，未采用玩家战斗录像。",
+  "capturedAt": "2026-11-27T15:20:17.051Z",
+  "unlockSource": {
+    "url": "https://genshin.hoyoverse.com/es/news/detail/161275",
+    "section": "版本「月之三」更新说明 / 魔女的课业",
+    "facts": {
+      "minimumHexereiPartyMembers": 2,
+      "scope": "完成对应角色的课业解锁其额外天赋与魔导身份。秘仪条款要求队伍中至少两名魔导角色。课业后替换的命座条款按其各自条件生效。"
+    }
+  },
+  "characters": [
+    {
+      "entity": "varka",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%B3%95%E5%B0%94%E4%BC%BD/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/法尔伽.theorycraft.html",
+          "sha256": "6e863f955c1cf837ee00525864553cefac0d96696e3838579d6b7880b6566d9a",
+          "sections": [
+            "命之座 / 二命",
+            "机制 / 2命",
+            "机制 / 6命"
+          ]
+        },
+        {
+          "url": "https://wiki.biligame.com/ys/元素附着论/角色数据",
+          "section": "双手剑 / 法尔伽 / 命座2（范围伤害）"
+        }
+      ],
+      "rules": [
+        {
+          "ids": [
+            "varka.c2.four-winds",
+            "varka.c2.azure-fang"
+          ],
+          "facts": {
+            "attackRatio": 8,
+            "category": "other",
+            "reactions": false,
+            "excludedFrom": "varka.expedition-anemo"
+          },
+          "scope": "两种追击均在各自强化招式全部命中结算后发生。追击无附着，无普攻、重击、下落、战技或爆发标签，排除固有天赋「晓风的行军」的全部加成，包含攻击转风伤与 140%/220% 倍率；六命面板暴伤可作用于追击。"
+        }
+      ]
+    },
+    {
+      "entity": "nicole",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%B0%BC%E5%8F%AF/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/尼可.theorycraft.html",
+          "sha256": "ff9e1723a7ccf6a536588b14d1d96f68c077ed894148bdedd3d321e8547a77f6",
+          "sections": [
+            "机制 / 元素爆发",
+            "机制 / 固有天赋魔女的前夜礼·光自暗来",
+            "机制 / 1命"
+          ]
+        },
+        {
+          "url": "https://wiki.biligame.com/ys/元素附着论/角色数据",
+          "section": "法器 / 尼可 / 爆发（奥迹造影）、命座1（奥迹造影·合一）"
+        }
+      ],
+      "rules": [
+        {
+          "ids": [
+            "nicole.burst.projection",
+            "nicole.c1.unity"
+          ],
+          "facts": {
+            "category": "other",
+            "reactions": false,
+            "dealer": "on-field",
+            "secretRiteFlatDamageSource": "nicole",
+            "secretRiteAttackRatio": 3
+          },
+          "scope": "两段造影由前台触发者独立造成，均无元素附着和五类常规攻击标签。魔导·秘仪生效且触发者为魔导角色时，两段均计入尼可攻击力 300% 的基础伤害加值。"
+        }
+      ]
+    },
+    {
+      "entity": "prune",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%B8%83%E4%BC%A6%E5%A6%AE/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/布伦妮.theorycraft.html",
+          "sha256": "1bc799c9fee7debd33b04523f494515c5aa50e54b5834bcb29c372be3bf5b89a",
+          "sections": [
+            "固有天赋 / 裁断追惩",
+            "机制 / 元素战技、元素爆发及4命"
+          ]
+        },
+        {
+          "url": "https://ys.mihoyo.com/main/m/news/detail/164263",
+          "section": "版本「月之七」更新说明 / 全新角色 / 布伦妮"
+        },
+        {
+          "url": "https://wiki.biligame.com/ys/效果触发学/角色攻击数据",
+          "section": "法器 / 布伦妮"
+        },
+        {
+          "url": "https://wiki.biligame.com/ys/元素附着论/角色数据",
+          "section": "法器 / 布伦妮 / 命座4（额外伤害）"
+        },
+        {
+          "url": "https://a.4399.cn/gl/52971299_359301.html",
+          "section": "命之座 / 四命"
+        }
+      ],
+      "rules": [
+        {
+          "ids": [
+            "prune.skill.param2"
+          ],
+          "facts": {
+            "category": "skill",
+            "elementalGauge": 1
+          },
+          "scope": "战技转化锤按前一次扩散或星扩散的元素转化，附着 1U 转化元素。"
+        },
+        {
+          "ids": [
+            "prune.a0.absorbed-hammer"
+          ],
+          "facts": {
+            "attackRatio": 1.5,
+            "category": "burst",
+            "reactions": false
+          },
+          "scope": "爆发展开的饵铃触发扩散或星扩散后，裁断追惩的转化锤造成爆发伤害，该次锤击无附着。"
+        },
+        {
+          "ids": [
+            "prune.c4.oathhammer-ricochet"
+          ],
+          "status": "source-conflict",
+          "facts": {
+            "attackRatio": 0.8,
+            "category": "other",
+            "reactions": false
+          },
+          "scope": "四命弹跳独立造成 80% 攻击力的对应元素伤害。Meropide 记为无附着和非爆发伤害，BWiki 附着表同记 0U，攻击分类表列为独立锤标签。4399 记述战技引发的弹跳仍有弱附着。当前按前两份资料记录，战技与爆发两条触发路径的附着差异待游戏内对照。"
+        }
+      ]
+    },
+    {
+      "entity": "sucrose",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E7%A0%82%E7%B3%96/",
+          "snapshot": ".references/meropide/pages/characters/砂糖.html",
+          "sha256": "59d7a36c9e66025769117ec94df9de742181926690b4ff838d2c3b6563029672",
+          "sections": [
+            "魔女的前夜礼·七循之理",
+            "命之座 / 混元熵增论"
+          ]
+        }
+      ],
+      "homework": "六命的基础 20% 对应元素伤害加成继续覆盖队伍。砂糖完成课业后，魔导受益者额外获得 8.57142%，条件为爆发转化对应元素。",
+      "secretRite": "战技后的 5.71428% 增伤覆盖队伍，爆发后的 7.14285% 增伤只覆盖魔导受益者。两项均限普攻、重击、下落、战技和爆发。"
+    },
+    {
+      "entity": "albedo",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E9%98%BF%E8%B4%9D%E5%A4%9A/",
+          "snapshot": ".references/meropide/pages/characters/阿贝多.html",
+          "sha256": "f10966c6e65e9a7775d6995a1742697700be1931385026199b08034366200f4f",
+          "sections": [
+            "魔女的前夜礼·白芒之书",
+            "命之座 / 伊甸之花、显生之宙、神性之陨、无垢之土"
+          ]
+        },
+        {
+          "url": "https://meropide.cn/chs/characters/%E9%98%BF%E8%B4%9D%E5%A4%9A/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/阿贝多.theorycraft.html",
+          "sha256": "5be510ad635618803c7952a1424ffa0bd782ac4f675ba1291efcf4a6072e08a1",
+          "sections": [
+            "机制 / 阳华领域、6命"
+          ]
+        }
+      ],
+      "homework": "一命施放战技后自身防御提高 50%，持续 20 秒。二命后台满四层清层并生成三朵 300% 防御力的爆发生灭之花，可触发解锁的精通天赋。",
+      "secretRite": "瑰银以及阳华、瑰银的团队增伤需秘仪。四命瑰银跳跃下落加成及六命爆发摧毁瑰银的四层结算、250% 防御力花伤加值也依赖瑰银。250% 加值作用于符合条件的当次爆发花。",
+      "baseline": "六命 17% 增伤仍走阳华领域内前台受益者的结晶盾或领域内月笼条件。阳华碎裂后该领域加成结束。"
+    },
+    {
+      "entity": "klee",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%8F%AF%E8%8E%89/",
+          "snapshot": ".references/meropide/pages/characters/可莉.html",
+          "sha256": "235129b634613c58de0db4a11dbf81a044a6f71f35bd539ae500c5aafdfb3829",
+          "sections": [
+            "魔女的前夜礼·火花魔法",
+            "命之座 / 连环轰隆、破破弹片、一触即发、火力全开"
+          ]
+        }
+      ],
+      "homework": "一命火花触发后自身 60% 攻击，二命战技弹跳也触发原有 23% 减防，四命爆发自然结束时也爆炸且可莉在场时伤害提高 100%，六命爆发后自身额外 40% 火伤。二命诡雷减防与四命提前退场爆炸保留原触发。",
+      "secretRite": "轰轰勋章倍率以及爆发期间普攻追加的嘭嘭轰击需秘仪。六命保留火花和第一、二段普攻追加机制也明确位于秘仪段落。"
+    },
+    {
+      "entity": "razor",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E9%9B%B7%E6%B3%BD/",
+          "snapshot": ".references/meropide/pages/characters/雷泽.html",
+          "sha256": "ac19b40aaeba218077d4865315a9c2ad5decc0710fdd7df1001691b57582ae05",
+          "sections": [
+            "魔女的前夜礼·苍雷奔涌",
+            "命之座 / 天狼"
+          ]
+        }
+      ],
+      "homework": "雷狼命中增加 70% 雷泽攻击力的伤害基数。六命落雷和战技的积印数变为三，消耗雷之印后 15 秒提升 10% 暴击率与 50% 暴击伤害。",
+      "secretRite": "雷狼存在且雷之印溢出时追加 150% 攻击力的雷伤并恢复 7 点能量，每秒最多一次。"
+    },
+    {
+      "entity": "mona",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%8E%AB%E5%A8%9C/",
+          "snapshot": ".references/meropide/pages/characters/莫娜.html",
+          "sha256": "41b360604c75bd3b27fd910dec1ca1969488aa274815bbdbc9b4afff68a6d414",
+          "sections": [
+            "魔女的前夜礼·天步真原",
+            "命之座 / 沉没的预言、星月的连珠、灭绝的预言、厄运的修辞"
+          ]
+        }
+      ],
+      "homework": "一命增强后台触发者的水相关反应伤害提升至原本 160%，二命重击命中为队伍提供 80 精通并新增爆发后必定触发重击，四命对星异目标另为魔导受益者提供 15% 暴伤，六命可在场靠近星异目标积攒每秒 60% 的重击增伤，且对星异目标的重击按原本 200% 结算。",
+      "secretRite": "普攻或重击命中叠加水星天的辉光供其他队员蒸发消耗，并延长星异状态。"
+    },
+    {
+      "entity": "venti",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%B8%A9%E8%BF%AA/",
+          "snapshot": ".references/meropide/pages/characters/温迪.html",
+          "sha256": "3dca0d2d4cfca227a8f535c8e4da5fda6d8ac431c57674754c49dc8249ee9fc7",
+          "sections": [
+            "魔女的前夜礼·颂时风若",
+            "命之座 / 眷恋的泠风、自由的凛风、抗争的暴风"
+          ]
+        },
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%B8%A9%E8%BF%AA/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/温迪.theorycraft.html",
+          "sha256": "0e02768fc78652f86eb0e3bbcd22ae644cb5761e0ae6b90c13348e88eb93e747",
+          "sections": [
+            "机制 / 6命"
+          ]
+        }
+      ],
+      "homework": "二命战技直接减风抗、物抗各 24%，持续 10 秒，爆发重置战技冷却并获得下一次点按战技的 300% 倍率。四命改为战技或爆发给温迪与场上其他角色 25% 风伤。六命对被爆发减抗的目标追加 100% 暴伤，沿用最后一次爆发命中后的 8 秒窗口。",
+      "secretRite": "飓风箭形态依赖秘仪，二命仅其中的飓风箭触发路径依赖该形态。暴风之眼存在且前台触发相应扩散后，当前角色 50% 增伤与暴风之眼 135% 倍率均走秘仪。"
+    },
+    {
+      "entity": "fischl",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%8F%B2%E8%B0%A2%E5%B0%94/",
+          "snapshot": ".references/meropide/pages/characters/菲谢尔.html",
+          "sha256": "b10d7f9eca69f776aae4e6a7f29cd4511aa64a162dd598ea06f996c2fd03a6a9",
+          "sections": [
+            "魔女的前夜礼·宵世幻奏",
+            "命之座 / 永夜之禽"
+          ]
+        },
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%8F%B2%E8%B0%A2%E5%B0%94/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/菲谢尔.theorycraft.html",
+          "sha256": "c54974a55bb801a8f090c917ad353069d4d54f1f6dcb79adaef78b017d058ad2",
+          "sections": [
+            "机制 / 关于菲谢尔的伤害标签"
+          ]
+        }
+      ],
+      "baseline": "六命奥兹持续时间延长与 30% 攻击力雷元素战技协同保留原有条件。",
+      "secretRite": "奥兹在场，队伍触发超载获得 22.5% 攻击，触发感电或月感电获得 90 精通，受益者为菲谢尔与其他当前场上角色，各持续 10 秒。六命协同命中后的 10 秒内只将前述秘仪增益提高 100%。"
+    }
+  ]
+}

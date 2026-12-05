@@ -656,6 +656,7 @@
           "element": "anemo",
           "category": "burst",
           "elementBy": "absorbedElement",
+          "reactions": false,
           "base": [
             {
               "stat": "attack",
@@ -715,9 +716,30 @@
     {
       "id": "prune.passive.hexerei-oath",
       "name": "魔女的前夜礼·寻魔之誓",
-      "description": "魔导·秘仪生效时，队伍中处于「振铃鼓舞」效果影响下的魔导角色对敌人触发扩散反应后，其自身的攻击力额外提高30%，持续5秒。",
+      "description": "魔导·秘仪生效时，队伍中处于「振铃鼓舞」效果影响下的魔导角色对敌人触发任意元素反应后，布伦妮自身的攻击力提高60%，持续5秒；若该角色触发的元素反应为扩散或星扩散反应，则其自身的攻击力还将额外提高30%，持续5秒。",
       "unlockAscension": null,
       "buffs": [
+        {
+          "id": "prune.hexerei.reaction-attack",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "hexereiSecretRite"
+              },
+              "term1": {
+                "fact": "prune.hexereiReactionAttackWindow"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.attackPercent",
+              "value": 0.6
+            }
+          ]
+        },
         {
           "id": "prune.hexerei.swirl-attack",
           "recipient": "team",
@@ -726,17 +748,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "hexereiSecretRite"
-                  },
-                  "term1": {
-                    "fact": "prune.inspirationWindow",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
+                "fact": "hexereiSecretRite"
               },
               "term1": {
                 "fact": "prune.hexereiSwirlAttackWindow",
@@ -923,7 +935,8 @@
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "战技起手触发扩散或星扩散后的6秒内"
     },
     "prune.hunterChimeSwirl": {
       "scope": "query",
@@ -938,7 +951,7 @@
         "kind": "quantity",
         "unit": "attack"
       },
-      "label": "振铃鼓舞获得时布伦妮的攻击力"
+      "label": "获得鼓舞时布伦妮可转化的攻击力（4000达上限）"
     },
     "prune.inspirationWindow": {
       "scope": "recipient",
@@ -960,7 +973,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "寻猎魔女生效期间的有效命中层数"
+      "label": "寻猎期间饵铃与转化锤的命中层数（0至6）"
     },
     "prune.reactionInspirationWindow": {
       "scope": "owner",
@@ -988,7 +1001,14 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "处于振铃鼓舞的魔导角色触发扩散反应后的5秒内"
+      "label": "受鼓舞的魔导角色触发扩散或星扩散后的5秒内"
+    },
+    "prune.hexereiReactionAttackWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "受鼓舞的魔导队友触发元素反应后的5秒内"
     }
   },
   "formulas": [
@@ -1019,7 +1039,8 @@
         "threshold": 0,
         "output": "value",
         "cap": 0.4,
-        "revision": "1"
+        "revision": "1",
+        "maxInput": 6
       }
     }
   ],
@@ -1054,101 +1075,103 @@
       "prune.a0.absorbed-hammer",
       "prune.burst.param2",
       "prune.skill.param2",
-      "prune.skill.param1",
-      "prune.c4.oathhammer-ricochet",
-      "prune.burst.param1"
+      "prune.c4.oathhammer-ricochet"
     ],
     "hits": {
       "prune.burst.param1": {
         "code": "q1",
-        "alias": "铃鸣起手爆发",
-        "note": "<b>元素爆发</b>施放「铃鸣·狩魔之刻」时造成的初始风元素范围伤害，并进入寻猎模式"
+        "alias": "爆发起手",
+        "note": "施放<b>元素爆发</b>造成<b>风伤</b>，随后饵铃进入寻猎模式"
       },
       "prune.burst.param2": {
         "code": "q2",
-        "alias": "诱巫饵铃",
-        "note": "<b>元素爆发</b>寻猎模式下持续攻击敌人的诱巫饵铃风元素伤害，触发扩散或星扩散时召唤转化誓锤"
+        "alias": "饵铃风伤",
+        "note": "<b>饵铃</b>跟随前台攻击敌人，每次命中造成<b>风元素爆发伤害</b>"
       },
       "prune.a0.absorbed-hammer": {
         "code": "q3",
-        "alias": "转化狩灾誓锤",
-        "note": "<b>突破天赋1</b>寻猎模式诱巫饵铃触发扩散或星扩散后召唤，造成<b>150%攻击力</b>对应转化元素<b>爆发</b>伤害"
+        "alias": "爆发转化锤",
+        "note": "饵铃触发扩散或星扩散后，追加<b>150%攻击力</b>的对应元素爆发伤害，<b>无附着</b>"
       },
       "prune.skill.param1": {
         "code": "e1",
-        "alias": "叮铃铃·猎魔之音",
-        "note": "<b>元素战技</b>挥击猎铃造成的风元素伤害，并开启后续裁魔之惩的释放窗口"
+        "alias": "敲铃",
+        "note": "施放<b>战技</b>敲铃造成<b>风伤</b>，触发扩散或星扩散后可在<b>6秒</b>内踢出转化锤"
       },
       "prune.skill.param2": {
         "code": "e2",
-        "alias": "咚锵锵·裁魔之惩",
-        "note": "<b>元素战技</b>衔接锤击造成的对应转化元素战技伤害"
+        "alias": "战技转化锤",
+        "note": "再次点按<b>战技</b>踢出锤子，造成上次扩散或星扩散所转化的元素伤害"
       },
       "prune.c4.oathhammer-ricochet": {
         "code": "4命弹跳",
-        "alias": "4命誓锤弹跳",
-        "note": "<b>4命</b>元素转化后的狩灾誓锤命中后弹起落下，造成<b>80%攻击力</b>对应元素额外伤害（无反应、不吃特定技能标签）"
+        "alias": "四命弹跳锤",
+        "note": "<b>四命</b>，战技或爆发的转化锤命中后弹跳，造成<b>80%攻击力</b>的同元素独立伤害，无附着"
       },
       "prune.normal.param1": {
         "code": "a1",
-        "alias": "普攻一段",
-        "note": "<b>普通攻击</b>第一段风元素法器攻击"
+        "alias": "A1段",
+        "note": "普攻第一段造成的<b>风伤</b>"
       },
       "prune.normal.param2": {
         "code": "a2",
-        "alias": "普攻二段",
-        "note": "<b>普通攻击</b>第二段风元素法器攻击"
+        "alias": "A2段",
+        "note": "普攻第二段造成的<b>风伤</b>"
       },
       "prune.normal.param3": {
         "code": "a3",
-        "alias": "普攻三段",
-        "note": "<b>普通攻击</b>第三段风元素法器攻击"
+        "alias": "A3段",
+        "note": "普攻第三段造成的<b>风伤</b>"
       },
       "prune.normal.param4": {
         "code": "z1",
         "alias": "重击",
-        "note": "<b>普通攻击</b>消耗体力挥砸的风元素法器重击伤害"
+        "note": "挥锤重击造成的<b>风伤</b>"
       },
       "prune.normal.param6": {
         "code": "x1",
-        "alias": "下坠期间",
-        "note": "<b>普通攻击</b>空中下落路径造成的风元素伤害"
+        "alias": "下坠",
+        "note": "下坠途中造成的<b>风伤</b>"
       },
       "prune.normal.param7": {
         "code": "x2",
         "alias": "低空坠地",
-        "note": "<b>普通攻击</b>低空落地造成的风元素范围冲击伤害"
+        "note": "低空落地造成的<b>风伤</b>"
       },
       "prune.normal.param8": {
         "code": "x3",
         "alias": "高空坠地",
-        "note": "<b>普通攻击</b>高空落地造成的风元素范围冲击伤害"
+        "note": "高空落地造成的<b>风伤</b>"
       }
     },
     "buffs": {
       "prune.a1.inspiration-damage": {
-        "alias": "突破2振铃鼓舞增伤",
-        "note": "<b>突破天赋2</b>转化誓锤命中后为其他队友提供<b>5秒</b>振铃鼓舞：依布伦妮攻击力超<b>2000</b>部分每点提升<b>0.025%</b>全技能伤害，上限<b>50%</b>（4000攻吃满）"
+        "alias": "振铃鼓舞增伤",
+        "note": "转化锤命中后，填写此时布伦妮可转化的攻击力，超过2000的部分每点为其他队友的普攻、重击、下落、战技和爆发增伤<b>0.025%</b>，4000攻达<b>50%</b>上限，持续<b>5秒</b>"
       },
       "prune.hexerei.swirl-attack": {
-        "alias": "魔导秘仪扩散加攻",
-        "note": "<b>魔女的前夜礼</b>魔导秘仪生效时，受振铃鼓舞影响的魔导队友触发扩散后自身攻击力额外提升<b>30%</b>，持续<b>5秒</b>"
+        "alias": "秘仪扩散者加攻",
+        "note": "<b>魔导秘仪</b>下，受鼓舞的魔导队友触发扩散或星扩散后，自身攻击力提升<b>30%</b>，持续<b>5秒</b>"
       },
       "prune.directEnergy.c1": {
-        "alias": "1命誓锤回能",
-        "note": "<b>1命</b>经过元素转化的狩灾誓锤命中敌人后为布伦妮恢复<b>2</b>点元素能量，每<b>1.8秒</b>至多1次"
+        "alias": "一命转化锤回能",
+        "note": "<b>一命</b>，转化锤命中为布伦妮恢复<b>2</b>点能量，每<b>1.8秒</b>至多一次"
       },
       "prune.c2.hunter-attack": {
-        "alias": "2命寻猎魔女加攻",
-        "note": "<b>2命</b>诱巫饵铃处于寻猎模式时基础提升<b>10%</b>攻击力，饵铃与转化誓锤命中每次叠<b>5%</b>，总上限<b>40%</b>"
+        "alias": "二命寻猎叠攻",
+        "note": "<b>二命</b>，寻猎期间布伦妮攻击力提升<b>10%</b>，饵铃或转化锤每次命中再加<b>5%</b>，最多6层，重开爆发清空"
       },
       "prune.c6.reaction-inspiration-owner": {
-        "alias": "6命反应加攻（自身）",
-        "note": "<b>6命</b>受振铃鼓舞影响的队友触发任意元素反应后，布伦妮攻击力固定提升<b>350</b>点，持续<b>5秒</b>"
+        "alias": "六命布伦妮加攻",
+        "note": "<b>六命</b>，受鼓舞的队友触发元素反应后，布伦妮获得<b>350</b>点攻击力，持续<b>5秒</b>"
       },
       "prune.c6.reaction-inspiration-others": {
-        "alias": "6命反应加攻（队友）",
-        "note": "<b>6命</b>受振铃鼓舞影响的队友触发任意元素反应后，附近场上持有鼓舞的其他角色攻击力固定提升<b>350</b>点，持续<b>5秒</b>"
+        "alias": "六命前台加攻",
+        "note": "<b>六命</b>，受鼓舞的队友触发元素反应后，当前受鼓舞的前台队友获得<b>350</b>点攻击力，持续<b>5秒</b>"
+      },
+      "prune.hexerei.reaction-attack": {
+        "alias": "秘仪布伦妮加攻",
+        "note": "<b>魔导秘仪</b>下，受鼓舞的魔导队友触发任意元素反应后，布伦妮攻击力提升<b>60%</b>，持续<b>5秒</b>"
       }
     }
   }

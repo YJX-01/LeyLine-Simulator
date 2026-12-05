@@ -7,6 +7,7 @@ import { readContentSource } from '../../tools/lib/content-source.mjs';
 import { catalogPlugin } from '../../tools/scripts/build/catalog-plugin.mjs';
 import { auditHealingWindows, auditSetConditions } from '../../tools/lib/set-condition-audit.mjs';
 import { auditBuild, auditHit } from '../../tools/lib/roster-evaluation.mjs';
+import { setAuditDefaults, setGateFacts } from '../../tools/lib/roster-audit-settings.mjs';
 
 const catalog = await createRuntimeCatalog(), engine = await loadContentSchema('/src/engine/src/index.ts');
 const fixtureModules = new Map();
@@ -507,16 +508,18 @@ test('Lohen uses skill ranks for Cryo normals and distinct Will multipliers on e
   const cryo = b.character.attributes.specialized === 'cryoBonus' ? b.character.progression.promotion[6].specialized : 0;
   for (const [category, baseIndex, rateIndex] of [['skill', 17, 18], ['burst', 1, 2], ['skill', 1, null]]) {
     const talent = b.character.talents.find(t => t.category === category);
-    const rate = index => talent.parameters.find(p => p.id === 'param' + index).values[9];
+    const rate = (index, rank) => talent.parameters.find(p => p.id === 'param' + index).values[rank - 1];
     const hit = talent.hits.find(h => h.id.endsWith('.param' + baseIndex));
-    for (const will of [0, 25, 100]) {
+    for (const will of [0, 25, 100]) for (const highSpirits of [false, true]) {
       const { setup, request } = auditHit(b.character, talent, hit, 90);
       request.frame.facts['lohen.will'] = number('scalar', will);
       request.frame.factOverrides[0].facts['lohen.masterstroke'] = yes(true);
       request.frame.factOverrides[0].facts['lohen.cryoReactionAttackWindow'] = yes(false);
       request.frame.factOverrides[0].facts['lohen.banebladeAttackWindow'] = yes(false);
+      request.frame.factOverrides[0].facts['lohen.highSpirits'] = yes(highSpirits);
       const result = engine.evaluateStructuredHit(team, setup, request);
-      near(result.totals.all.value?.value, attack * rate(baseIndex) * (1 + will * (rateIndex ? rate(rateIndex) : 0)) * .45 * (1 + cryo));
+      const rank = highSpirits && category === 'skill' ? 11 : 10;
+      near(result.totals.all.value?.value, attack * rate(baseIndex, rank) * (1 + will * (rateIndex ? rate(rateIndex, rank) : 0)) * .45 * (1 + cryo));
       if (category === 'skill') {
         request.frame.factOverrides[0].facts['lohen.masterstroke'] = yes(false);
         near(engine.evaluateStructuredHit(team, setup, request).totals.all.value.value, 0);
@@ -550,7 +553,7 @@ test('Yae resolves 14-second independent Sakura clocks, only destroys nearby sum
   assert.equal(JSON.stringify(p), original);
 });
 
-test('Varka binds each stance hit to its hand and C2 follows the triggering attack category', async () => {
+test('Varka binds each stance hit to its hand and both C2 follow-ups deal untagged Anemo damage', async () => {
   const b = auditBuild(await catalog.get('characters', 'varka'), await catalog.get('weapons', 'wastergreatsword'));
   const skill = b.character.talents[1], attack = b.character.attributes.base.attack + b.weapon.baseAttack;
   const rate = n => skill.parameters.find(p => p.id === 'param' + n).values[0];
@@ -571,7 +574,7 @@ test('Varka binds each stance hit to its hand and C2 follows the triggering atta
   for (const rank of [1, 2]) for (const mode of ['none','four-winds','azure-fang']) {
     const team = prepare([{ id: 'actor', build: { ...b, constellation: rank } }, { id: 'other', element: 'pyro' }]);
     const extra = skill.hits.filter(h => h.id.startsWith('varka.c2.'));
-    assert.deepEqual(extra.map(h => h.category), ['skill','charged']);
+    assert.deepEqual(extra.map(h => [h.category, h.element]), [['other', 'anemo'], ['other', 'anemo']]);
     for (const h of extra) {
       const { setup, request } = auditHit(b.character, skill, h);
       request.frame.factOverrides[0].facts['varka.stance'] = yes(true);
@@ -596,6 +599,29 @@ test('Varka binds each stance hit to its hand and C2 follows the triggering atta
     } else {
       near(pending.totals.all.value?.value, expected);
     }
+  }
+});
+
+test('Varka’s first ascension buffs Four Winds but excludes both C2 follow-ups', async () => {
+  const character = await catalog.get('characters', 'varka');
+  const weapon = await catalog.get('weapons', 'wastergreatsword');
+  const build = { ...auditBuild(character, weapon), level: 40, ascension: 1, constellation: 2 };
+  const skill = character.talents.find(talent => talent.category === 'skill');
+  const attack = character.attributes.base.attack * character.progression.curves.attack[40]
+    + character.progression.promotion[1].attack + weapon.baseAttack;
+  const anemoBonus = Math.min(0.25, attack * 0.0001);
+  const fourWindsRate = skill.parameters.find(parameter => parameter.id === 'param15').values[0];
+  for (const [elements, multiplier] of [[['hydro'], 1], [['hydro', 'hydro'], 1.4], [['hydro', 'hydro', 'anemo'], 2.2]]) {
+    const team = prepare([{ id: 'actor', build }, ...elements.map((element, i) => ({ id: 'ally' + i, element }))]);
+    function damage(hitId, mode) {
+      const hit = skill.hits.find(entry => entry.id === hitId);
+      const { setup, request } = auditHit(character, skill, hit, build.level);
+      setAuditDefaults(character, request.frame);
+      setGateFacts(character, request.frame, { 'varka.stance': true, 'varka.specialAttack': mode });
+      return engine.evaluateStructuredHit(team, setup, request).totals.all.value?.value;
+    }
+    near(damage('varka.skill.param15', 'four-winds'), attack * fourWindsRate * (1 + anemoBonus) * multiplier * 0.45);
+    for (const mode of ['four-winds', 'azure-fang']) near(damage('varka.c2.' + mode, mode), attack * 8 * 0.45);
   }
 });
 
@@ -962,6 +988,27 @@ test('Scarlet Proof starts only after its holder triggers Stellar Swirl, expires
   }
 });
 
+test('Venti C6 checks the Stormeye target at impact while its panel is snapshotted', async () => {
+  const venti = { ...await build('venti', 'huntersbow'), constellation: 6 };
+  const team = prepare([{ id: 'actor', build: venti }]);
+  const burst = venti.character.talents.find(talent => talent.category === 'burst');
+  const hit = burst.hits.find(entry => entry.id === 'venti.burst.param1');
+  assert.ok(hit.base.captures.some(slot => slot.attributes.some(attribute => attribute.id === 'attribute.critDamage')));
+  for (const atImpact of [false, true]) {
+    const { setup, request } = auditHit(venti.character, burst, hit, 90);
+    setAuditDefaults(venti.character, request.frame);
+    setGateFacts(venti.character, request.frame, { 'venti.hexereiAwakened': true, 'venti.stormeyeShredWindow': atImpact });
+    const capture = setup.events.find(event => event.kind === 'capture');
+    capture.subjectFacts = request.frame.factOverrides.map(row => ({ subject: row.subject, values: { ...row.facts } }));
+    capture.subjectFacts.find(row => row.subject.kind === 'target').values['venti.stormeyeShredWindow'] = yes(!atImpact);
+    const damage = critMode => engine.evaluateStructuredHit(team, setup, { ...request, critMode }).totals.all.value?.value;
+    const noncritical = damage('noncritical');
+    const criticalBonus = atImpact ? 1.5 : .5;
+    near(damage('critical') / noncritical, 1 + criticalBonus);
+    near(damage('expected') / noncritical, 1 + .05 * criticalBonus);
+  }
+});
+
 test('Hexerei grants respect recipient, awakening and trigger windows', async () => {
   const [albedo, fischl, klee, mona, kaeya] = await Promise.all([
     build('albedo', 'dullblade'), build('fischl', 'huntersbow'), build('klee', 'apprenticesnotes'),
@@ -974,7 +1021,10 @@ test('Hexerei grants respect recipient, awakening and trigger windows', async ()
   const readFischl = (teamRef, key, actor, facts) => panel(teamRef, kaeya, 'actor', key, { onField: yes(actor) }, facts);
   const attack = readFischl(fischlHexerei, 'attackPercent', true, owner);
   near(readFischl(fischlHexerei, 'attackPercent', true, { ...owner, 'fischl.hexereiOverloadActive': yes(true) }) - attack, .225);
-  near(readFischl(fischlHexerei, 'attackPercent', true, { ...owner, 'fischl.hexereiOverloadActive': yes(true), 'fischl.hexereiCoordinationActive': yes(true) }) - attack, .45);
+  const coordinated = { ...owner, 'fischl.hexereiOverloadActive': yes(true), 'fischl.hexereiCoordinationActive': yes(true) };
+  near(readFischl(fischlHexerei, 'attackPercent', true, coordinated) - attack, .225);
+  const fischlC6 = prepare([{ id: 'actor', build: kaeya }, { id: 'support', build: { ...fischl, constellation: 6 } }, { id: 'witch', build: albedo }]);
+  near(readFischl(fischlC6, 'attackPercent', true, coordinated) - readFischl(fischlC6, 'attackPercent', true, owner), .45);
   near(readFischl(fischlHexerei, 'attackPercent', false, { ...owner, 'fischl.hexereiOverloadActive': yes(true) }), attack);
   const mastery = readFischl(fischlHexerei, 'elementalMastery', true, owner);
   near(readFischl(fischlHexerei, 'elementalMastery', true, { ...owner, 'fischl.hexereiElectroActive': yes(true) }) - mastery, 90);

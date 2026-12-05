@@ -698,7 +698,7 @@
     {
       "id": "klee.passive1",
       "name": "砰砰礼物",
-      "description": "<color=#FFD780FF>蹦蹦炸弹</color>与普通攻击造成伤害时，有50%的几率赋予可莉一朵爆裂火花。\n施放重击时将消耗爆裂火花，使本次重击不消耗体力，造成的伤害提升50%。",
+      "description": "<color=#FFD780FF>蹦蹦炸弹</color>与普通攻击造成伤害时，有50%的几率赋予可莉一朵爆裂火花。\n施放重击时将消耗爆裂火花，使本次重击不消耗体力，造成的伤害提升50%。\n完成魔女的课业后，施放战技或爆发也获得一朵爆裂火花，至多持有三朵。魔导秘仪下，爆发期间第三段普攻可消耗火花，追加一次特殊重击「嘭嘭轰击」。",
       "unlockAscension": 1,
       "buffs": [
         {
@@ -753,13 +753,82 @@
       "name": "全是宝藏",
       "description": "在小地图上显示周围的<color=#FFD780FF>蒙德区域特产</color>的位置。",
       "unlockAscension": null
+    },
+    {
+      "id": "klee.passive.hexerei",
+      "name": "魔女的前夜礼·火花魔法",
+      "description": "魔导秘仪下，普攻、战技、爆发造成伤害时各可获得一枚轰轰勋章，分别持续20秒。1、2、3枚勋章使嘭嘭轰击造成原本115%、130%、150%的伤害。",
+      "unlockAscension": null,
+      "buffs": [
+        {
+          "id": "klee.hexerei.boom-badges",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "hexereiSecretRite"
+              },
+              "term1": {
+                "fact": "klee.explosiveSparkSpent"
+              }
+            },
+            "output": "active"
+          },
+          "appliesTo": {
+            "hitIds": [
+              "klee.normal.param4"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.baseMultiplier",
+              "value": 1.15,
+              "condition": {
+                "call": "klee.boom-badges-1",
+                "inputs": {
+                  "value": {
+                    "fact": "klee.boomBadges"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.baseMultiplier",
+              "value": 1.3,
+              "condition": {
+                "call": "klee.boom-badges-2",
+                "inputs": {
+                  "value": {
+                    "fact": "klee.boomBadges"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.baseMultiplier",
+              "value": 1.5,
+              "condition": {
+                "call": "klee.boom-badges-3",
+                "inputs": {
+                  "value": {
+                    "fact": "klee.boomBadges"
+                  }
+                },
+                "output": "active"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "constellations": [
     {
       "rank": 1,
       "name": "连环轰隆",
-      "description": "攻击与施放技能时，有几率召唤火花轰击敌人，造成相当于<color=#FFD780FF>轰轰火花</color>攻击伤害120%的伤害。",
+      "description": "攻击与施放技能时，有几率召唤火花轰击敌人，造成相当于<color=#FFD780FF>轰轰火花</color>攻击伤害120%的伤害。\n完成魔女的课业后，触发该火花后的12秒内，可莉的攻击力提升60%。",
       "talentBonuses": [],
       "hits": [
         {
@@ -827,7 +896,7 @@
     {
       "rank": 2,
       "name": "破破弹片",
-      "description": "<color=#FFD780FF>蹦蹦炸弹</color>的诡雷会使敌人的防御力降低23%，持续10秒。",
+      "description": "<color=#FFD780FF>蹦蹦炸弹</color>的诡雷会使敌人的防御力降低23%，持续10秒。\n完成魔女的课业后，蹦蹦炸弹的弹跳命中也可触发这项减防。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -859,7 +928,53 @@
                 "unit": "scalar"
               }
             }
-          ]
+          ],
+          "stacking": {
+            "group": "klee.c2.mine-defence",
+            "scope": "owner",
+            "policy": "max",
+            "maxStacks": 1
+          }
+        },
+        {
+          "id": "klee.c2.bounce-defence",
+          "recipient": "target",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "hit"
+              ],
+              "actor": "owner",
+              "target": "query",
+              "hitIds": [
+                "klee.skill.param1"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 10000,
+            "phase": "after"
+          },
+          "modifiers": [
+            {
+              "target": "target.defenseReduction",
+              "value": {
+                "amount": 0.23,
+                "unit": "scalar"
+              }
+            }
+          ],
+          "stacking": {
+            "group": "klee.c2.mine-defence",
+            "scope": "owner",
+            "policy": "max",
+            "maxStacks": 1
+          },
+          "condition": {
+            "fact": "klee.hexereiAwakened"
+          }
         }
       ]
     },
@@ -877,12 +992,12 @@
     {
       "rank": 4,
       "name": "一触即发",
-      "description": "如果在<color=#FFD780FF>轰轰火花</color>持续期间内退场，会引发爆炸，造成555%攻击力的<color=#FF9999FF>火元素范围伤害</color>。",
+      "description": "如果在<color=#FFD780FF>轰轰火花</color>持续期间内退场，会引发爆炸，造成555%攻击力的<color=#FF9999FF>火元素范围伤害</color>。\n完成魔女的课业后，轰轰火花自然结束时也会引发爆炸。触发时可莉在场，则本次伤害提高100%。",
       "talentBonuses": [],
       "hits": [
         {
           "id": "klee.c4.departure-explosion",
-          "name": "一触即发·退场爆炸",
+          "name": "一触即发·爆炸",
           "skill": "klee.burst",
           "element": "pyro",
           "category": "other",
@@ -893,7 +1008,55 @@
             }
           ],
           "when": [
-            "klee.sparksDeparture"
+            {
+              "call": "condition.any",
+              "inputs": {
+                "term0": {
+                  "fact": "klee.sparksDeparture"
+                },
+                "term1": {
+                  "call": "condition.all",
+                  "inputs": {
+                    "term0": {
+                      "fact": "klee.hexereiAwakened"
+                    },
+                    "term1": {
+                      "fact": "klee.sparksEndedOnField"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ],
+      "buffs": [
+        {
+          "id": "klee.c4.on-field-explosion",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "klee.hexereiAwakened"
+              },
+              "term1": {
+                "fact": "klee.sparksEndedOnField"
+              }
+            },
+            "output": "active"
+          },
+          "appliesTo": {
+            "hitIds": [
+              "klee.c4.departure-explosion"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.damageBonus",
+              "value": 1
+            }
           ]
         }
       ]
@@ -912,7 +1075,7 @@
     {
       "rank": 6,
       "name": "火力全开",
-      "description": "在<color=#FFD780FF>轰轰火花</color>的状态下，可莉每3秒会为队伍中所有角色（不包括可莉自己）恢复3点元素能量；\n施放<color=#FFD780FF>轰轰火花</color>后的25秒内，队伍中所有角色获得10%<color=#FF9999FF>火元素伤害加成</color>。",
+      "description": "在<color=#FFD780FF>轰轰火花</color>的状态下，可莉每3秒会为队伍中所有角色（不包括可莉自己）恢复3点元素能量；\n施放<color=#FFD780FF>轰轰火花</color>后的25秒内，队伍中所有角色获得10%<color=#FF9999FF>火元素伤害加成</color>。\n完成魔女的课业后，可莉自身额外获得40%火元素伤害加成。魔导秘仪下，消耗爆裂火花时有50%几率保留火花；爆发期间第一、二段普攻有40%几率消耗一朵火花，追加嘭嘭轰击。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1021,7 +1184,7 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "本次重击消耗了爆裂火花"
+      "label": "本次触发爆裂火花强化重击（含六命保留火花）"
     },
     "klee.chainedSpark": {
       "scope": "query",
@@ -1050,8 +1213,61 @@
         "kind": "boolean"
       },
       "label": "轰轰火花持续期间，本次到达3秒回复间隔"
+    },
+    "klee.boomBadges": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "轰轰勋章层数（0至3层）"
+    },
+    "klee.sparksEndedOnField": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "轰轰火花在可莉场上时自然结束"
     }
   },
+  "formulas": [
+    {
+      "id": "klee.boom-badges-1",
+      "template": {
+        "id": "quantity-condition",
+        "input": "value",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 3,
+        "revision": "1"
+      }
+    },
+    {
+      "id": "klee.boom-badges-2",
+      "template": {
+        "id": "quantity-condition",
+        "input": "value",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 3,
+        "revision": "1"
+      }
+    },
+    {
+      "id": "klee.boom-badges-3",
+      "template": {
+        "id": "quantity-condition",
+        "input": "value",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 3,
+        "revision": "1"
+      }
+    }
+  ],
   "calculator": {
     "groups": [
       {
@@ -1077,91 +1293,103 @@
     ],
     "pinnedHits": [
       "klee.normal.param4",
-      "klee.skill.param1",
       "klee.burst.param1",
-      "klee.normal.param1",
+      "klee.skill.param1",
+      "klee.skill.param4",
       "klee.c4.departure-explosion",
       "klee.c1.chained-reactions"
     ],
     "hits": {
       "klee.normal.param1": {
         "code": "a1",
-        "alias": "普攻一段",
-        "note": "普通攻击<b>第一段</b>投掷炸弹的<b>火元素范围伤害</b>，可触发爆裂火花并附着弱火"
+        "alias": "普攻1段",
+        "note": "普攻第1段投出炸弹，造成范围<b>火伤</b>"
       },
       "klee.normal.param2": {
         "code": "a2",
-        "alias": "普攻二段",
-        "note": "普通攻击<b>第二段</b>投掷炸弹的<b>火元素范围伤害</b>"
+        "alias": "普攻2段",
+        "note": "普攻第2段投出炸弹，造成范围<b>火伤</b>"
       },
       "klee.normal.param3": {
         "code": "a3",
-        "alias": "普攻三段",
-        "note": "普通攻击<b>第三段</b>高倍率抛投炸弹的<b>火元素范围伤害</b>"
+        "alias": "普攻3段",
+        "note": "普攻第3段投出炸弹，造成范围<b>火伤</b>"
       },
       "klee.normal.param4": {
         "code": "z1",
-        "alias": "重击轰击",
-        "note": "高倍率激光轰炸的<b>火元素范围重击伤害</b>，消耗<b>爆裂火花</b>时免体力且额外<b>+50%</b>伤害"
+        "alias": "重击／嘭嘭轰击",
+        "note": "重击造成范围<b>火伤</b>。触发<b>爆裂火花</b>时改为嘭嘭轰击，秘仪下普攻追加的嘭嘭轰击也按此段计算"
       },
       "klee.skill.param1": {
         "code": "e弹",
-        "alias": "蹦蹦炸弹弹跳单段",
-        "note": "<b>元素战技</b>投出蹦蹦炸弹每次弹跳爆炸造成的<b>火元素范围伤害</b>（共弹跳3次）"
+        "alias": "蹦蹦炸弹单跳",
+        "note": "<b>蹦蹦炸弹</b>共弹跳3次，此处计算一次弹跳的范围<b>火伤</b>"
       },
       "klee.skill.param4": {
         "code": "e雷",
-        "alias": "诡雷单枚爆炸",
-        "note": "蹦蹦炸弹分裂出共8枚<b>诡雷</b>的单枚爆炸<b>火元素范围伤害</b>，命中敌人可触发<b>二命减防23%</b>"
+        "alias": "单枚诡雷",
+        "note": "蹦蹦炸弹分裂后，一枚<b>诡雷</b>爆炸造成的范围火伤"
       },
       "klee.burst.param1": {
         "code": "q花",
-        "alias": "轰轰火花单发",
-        "note": "<b>元素爆发</b>期间持续召唤「轰轰火花」的<b>单发火元素范围伤害</b>"
+        "alias": "Q火花单发",
+        "note": "<b>元素爆发</b>期间单发火花的范围<b>火伤</b>"
       },
       "klee.c1.chained-reactions": {
         "code": "1命q",
-        "alias": "一命连环轰隆火花",
-        "note": "<b>一命</b>攻击或施放技能时概率召唤的连环火花，基础倍率为「轰轰火花」的<b>120%</b>"
+        "alias": "一命追加火花",
+        "note": "<b>一命</b>，攻击或施放技能时概率追加火花，造成爆发单发火花<b>120%倍率</b>的火伤"
       },
       "klee.c4.departure-explosion": {
         "code": "4命爆",
-        "alias": "四命退场一触即发",
-        "note": "<b>四命</b>「轰轰火花」状态期间可莉退场时触发的爆发爆炸，造成<b>555%</b>攻击力的<b>火元素范围伤害</b>"
+        "alias": "四命结束爆炸",
+        "note": "<b>四命</b>，爆发期间退场时造成<b>555%攻击力</b>的范围火伤。完成课业后，在场等到爆发结束也会触发"
       }
     },
     "buffs": {
       "klee.a0.explosive-spark": {
-        "alias": "爆裂火花重击增伤50%",
-        "note": "突破天赋「砰砰礼物」，普攻与战技50%概率赋予<b>爆裂火花</b>，消耗时下一次<b>重击</b>不消耗体力且伤害提升<b>50%</b>"
+        "alias": "火花重击增伤",
+        "note": "触发<b>爆裂火花</b>的重击免体力，获得<b>50%重击增伤</b>"
       },
       "klee.directEnergy.p1": {
-        "alias": "突破天赋重击暴击回能",
-        "note": "突破天赋「火花无限」，可莉的重击造成暴击后为全队恢复<b>2</b>点元素能量"
+        "alias": "重击暴击回能",
+        "note": "可莉重击暴击时，全队恢复<b>2点能量</b>"
       },
       "klee.c1.chained-reactions-factor": {
-        "alias": "一命连环火花倍率系数",
-        "note": "<b>一命</b>额外召唤的连环火花按<b>元素爆发「轰轰火花」120%</b>的基础倍率结算"
+        "alias": "一命火花倍率",
+        "note": "<b>一命</b>，追加火花使用元素爆发单发火花的<b>120%倍率</b>"
       },
       "klee.c1.chained-reactions-attack": {
-        "alias": "一命魔导仪式加攻60%",
-        "note": "<b>一命（魔导强化）</b>激活魔导仪轨并触发连环轰隆后，可莉攻击力提升<b>60%</b>，持续<b>12</b>秒"
+        "alias": "一命火花加攻",
+        "note": "<b>一命</b>，完成课业后，追加火花触发时可莉提高<b>60%攻击力</b>，持续12秒"
       },
       "klee.c2.mine-defence": {
-        "alias": "二命诡雷减防23%",
-        "note": "<b>二命</b>「破破弹片」，<b>元素战技诡雷</b>命中敌人后使敌人防御力降低<b>23%</b>，持续<b>10</b>秒"
+        "alias": "二命诡雷减防",
+        "note": "<b>二命</b>，诡雷命中后使敌人降低<b>23%防御力</b>，持续10秒"
       },
       "klee.c6.blazing-delight": {
-        "alias": "六命全队10%火伤",
-        "note": "<b>六命</b>「火力全开」，施放<b>元素爆发</b>后为队伍中所有角色提供<b>10%</b>火元素伤害加成，持续<b>25</b>秒"
+        "alias": "六命全队火伤",
+        "note": "<b>六命</b>，施放元素爆发后，全队获得<b>10%火伤加成</b>，持续25秒"
       },
       "klee.directEnergy.c6": {
-        "alias": "六命轰轰火花持续回能",
-        "note": "<b>六命</b>「轰轰火花」持续期间每3秒为除可莉外全队恢复<b>3</b>点元素能量"
+        "alias": "六命队友回能",
+        "note": "<b>六命</b>，元素爆发期间每3秒为其他队员恢复<b>3点能量</b>"
       },
       "klee.c6.hexerei-pyro-bonus": {
-        "alias": "六命魔导额外40%火伤",
-        "note": "<b>六命（魔导强化）</b>激活魔导仪轨后，六命火伤效果下额外获得<b>40%</b>火元素伤害加成"
+        "alias": "六命课业自身火伤",
+        "note": "<b>六命</b>，完成课业后，施放元素爆发时可莉自身额外获得<b>40%火伤加成</b>，持续25秒"
+      },
+      "klee.c2.bounce-defence": {
+        "alias": "二命弹跳减防",
+        "note": "<b>二命</b>，完成课业后，蹦蹦炸弹弹跳命中也会降低<b>23%防御力</b>，与诡雷共享10秒减防"
+      },
+      "klee.c4.on-field-explosion": {
+        "alias": "四命在场爆炸增伤",
+        "note": "<b>四命</b>，完成课业后，可莉在场等到元素爆发结束，本次爆炸获得<b>100%增伤</b>"
+      },
+      "klee.hexerei.boom-badges": {
+        "alias": "秘仪勋章强化重击",
+        "note": "<b>魔导秘仪</b>下，普攻、战技、爆发造成伤害时各提供1枚勋章，各持续20秒。1/2/3枚时，嘭嘭轰击的基础倍率乘以<b>115%/130%/150%</b>"
       }
     }
   }

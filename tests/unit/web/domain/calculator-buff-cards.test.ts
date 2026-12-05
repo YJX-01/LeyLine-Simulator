@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateTimeline, resolveEquipmentPanel } from '@leyline/engine';
+import { collectCalculationRoots, evaluateTimeline, resolveEquipmentPanel } from '@leyline/engine';
 import {
   getArtifactMain,
   getArtifactSet,
   getBuildSources,
   getCharacter,
+  getReactionCalculationBundle,
   getWeapon,
   type ArtifactSetDefinition,
   type CharacterDefinition,
   type WeaponDefinition,
 } from '@leyline/game-data';
+import { linkCharacterFile } from '@leyline/game-data/character-file';
 import {
   findBuildHit,
   putHitFact,
@@ -53,7 +55,7 @@ import {
   hitChoiceTone,
   reactionTone,
 } from '../../../../src/web/src/domain/calculator/tones';
-import { addActorFromBuild, addSelectedHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, addSelectedHit, addTransformativeReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { stripRichText } from '../../../../src/web/src/domain/shared/rich-text';
 
@@ -156,6 +158,69 @@ function testFactFields(project: Project, ownerId: string, damage: DamageRequest
 }
 
 describe('calculator buff cards & normalization', () => {
+  it.each([
+    { hitId: 'lohen.skill.param1', parameterId: 'param1', will: 0 },
+    { hitId: 'lohen.skill.param17', parameterId: 'param17', will: 25 },
+  ])('applies Lohen’s High Spirits skill level on top of C3 to $hitId', async ({ hitId, parameterId, will }) => {
+    const lohen = await getCharacter('lohen');
+    const build = await buildActor(lohen, await getWeapon('beginnersprotector'), { constellation: 3 });
+    const { project, ownerId, recordId, damage } = makeProjectWithHit([build], 0, hitId);
+    project.enemy = defaultEnemy();
+    if (will) setCalculatorFact(damage, {
+      key: 'lohen.will', subject: { kind: 'event' }, value: { kind: 'quantity', unit: 'scalar', value: will },
+    }, ownerId);
+    const read = () => evaluateTimeline(prepareCalculatorEvaluationProject(project, ownerId, recordId))
+      .points.find(point => point.id === recordId)?.value;
+    const baseline = read();
+    expect(baseline).toBeGreaterThan(0);
+    const choices = calculatorBuffChoices(project, ownerId, damage, 0, recordId);
+    const bonus = choices.find(item => item.effect.id === 'lohen.high-spirits')!;
+    expect(bonus.relevant).toBe(true);
+    enableCalculatorBuff(bonus, damage, {}, ownerId);
+    const parameters = lohen.talents.find(talent => talent.category === 'skill')!.parameters;
+    const rates = parameters.find(parameter => parameter.id === parameterId)!.values;
+    const willRates = parameters.find(parameter => parameter.id === 'param18')!.values;
+    const multiplier = (index: number) => rates[index] * (1 + will * willRates[index]);
+    expect(read()! / baseline!).toBeCloseTo(multiplier(13) / multiplier(12), 8);
+  }, 15000);
+
+  it('finds Lohen’s High Spirits skill level through cross-talent damage and effect bindings', async () => {
+    const lohen = await getCharacter('lohen');
+    const metadata = structuredClone(lohen.metadata);
+    const normal = metadata.talents.find(talent => talent.category === 'normal')!;
+    const base = normal.hits.find(hit => hit.id === 'lohen.normal.param1')!.base;
+    if (!Array.isArray(base)) throw new Error('Expected a normal attack multiplier');
+    base[0].skill = 'lohen.skill';
+    const burst = metadata.talents.find(talent => talent.category === 'burst')!;
+    const willFactor = burst.buffs!.find(buff => buff.id === 'lohen.burst.will-factor')!;
+    willFactor.condition = { fact: 'lohen.masterstroke' };
+    willFactor.modifiers[0].value = { skill: 'lohen.skill', parameter: 'param18' };
+    const character = linkCharacterFile(metadata, lohen.dataVersion, collectCalculationRoots);
+    const build = await buildActor(character, await getWeapon('beginnersprotector'));
+
+    for (const hitId of ['lohen.normal.param1', 'lohen.burst.param1']) {
+      const { project, ownerId, recordId, damage } = makeProjectWithHit([build], 0, hitId);
+      if (hitId === 'lohen.burst.param1') setCalculatorFact(damage, {
+        key: 'lohen.masterstroke', subject: { kind: 'actor', id: ownerId }, value: { kind: 'boolean', value: true },
+      }, ownerId);
+      const choices = calculatorBuffChoices(project, ownerId, damage, 0, recordId);
+      expect(choices.find(item => item.effect.id === 'lohen.high-spirits')?.relevant, hitId).toBe(true);
+    }
+  });
+
+  it('keeps Lohen’s High Spirits skill level irrelevant when a teammate supplies skill-scaled attack', async () => {
+    const [lohen, nicole] = await Promise.all([
+      buildActor(await getCharacter('lohen'), await getWeapon('beginnersprotector')),
+      buildActor(await getCharacter('nicole'), await getWeapon('apprenticesnotes')),
+    ]);
+    for (const hitId of ['lohen.normal.param1', 'lohen.burst.param1']) {
+      const { project, ownerId, recordId, damage } = makeProjectWithHit([lohen, nicole], 0, hitId);
+      const choices = calculatorBuffChoices(project, ownerId, damage, 0, recordId);
+      expect(choices.find(item => item.effect.id === 'nicole.kenosis')?.relevant, hitId).toBe(true);
+      expect(choices.find(item => item.effect.id === 'lohen.high-spirits')?.relevant, hitId).toBe(false);
+    }
+  });
+
   it('filters Moonsign recipients with specific scope, keeps Linnea off-field fact usable, and toggles Linnea catalogue independently', async () => {
     async function build(id: string, options: Parameters<typeof buildActor>[2] = {}) {
       const character = await getCharacter(id);
@@ -316,6 +381,71 @@ describe('calculator buff cards & normalization', () => {
     expect(odetteShred?.description).toMatch(/雷.*冰.*抗性 -20%/);
     expect(odetteShred?.intro).toContain('独舞倒影');
     expect(stripRichText(odetteShred?.intro ?? '')).not.toContain('·');
+  });
+
+  it('defines all seven Nicole C2 resistance reductions without hit-element selectors', async () => {
+    const nicole = await getCharacter('nicole');
+    const c2 = nicole.metadata.constellations.find(entry => entry.rank === 2);
+    const shred = c2?.buffs?.find(buff => buff.id === 'nicole.c2.blessed-direction-shred');
+    expect(shred?.modifiers).toHaveLength(7);
+    expect(shred?.modifiers.every(modifier => modifier.appliesTo?.elements === undefined)).toBe(true);
+  });
+
+  it('selects Nicole C2 resistance by the damage element for an Anemo hit and its Pyro Swirl', async () => {
+    const [venti, nicole, bow, catalyst, reactionRules] = await Promise.all([
+      getCharacter('venti'),
+      getCharacter('nicole'),
+      getWeapon('huntersbow'),
+      getWeapon('apprenticesnotes'),
+      getReactionCalculationBundle(),
+    ]);
+    const team = await Promise.all([buildActor(venti, bow), buildActor(nicole, catalyst, { constellation: 2 })]);
+    const { project, ownerId, recordId: anemoId } = makeProjectWithHit(team, 0, 'venti.skill.param1');
+    project.enemy = defaultEnemy();
+    project.enemy.resistances.pyro = 0.3;
+    const swirlId = addTransformativeReaction(project, ownerId, 'swirl', 'pyro', 1, reactionRules);
+    project.timeline.find(record => record.id === swirlId)!.sourceEventIds = [anemoId];
+
+    const cases = [
+      // 10% Anemo RES becomes -15%, so the negative-resistance branch halves the excess shred.
+      { id: anemoId, element: 'anemo', fact: 'nicole.c2ShredAnemo', damageRatio: 1.075 / 0.9 },
+      // 30% Pyro RES becomes 5%, so both multipliers use the positive-resistance branch.
+      { id: swirlId, element: 'pyro', fact: 'nicole.c2ShredPyro', damageRatio: 0.95 / 0.7 },
+    ];
+    for (const { id, element, fact, damageRatio } of cases) {
+      const record = project.timeline.find(entry => entry.id === id)!;
+      const damage: DamageRequest = record.damage ?? {
+        hit: { definition: { group: 'characters', namespace: 'builtin', id: '' }, hitId: '' },
+        crit: 'noncritical',
+        reaction: 'none',
+      };
+      const readDamage = () => {
+        if (record.reactionEvent) record.reactionEvent.facts = damage.facts;
+        return evaluateTimeline(prepareCalculatorEvaluationProject(project, ownerId, id)).points.find(point => point.id === id)?.value;
+      };
+      const choices = calculatorBuffChoices(project, ownerId, damage, record.timeMs, id);
+      const card = buildCalculatorBuffCards({
+        choices,
+        current: damage,
+        changes: new Map(),
+        fields: testFactFields(project, ownerId, damage, choices),
+        hitOwnerId: ownerId,
+        actorNames: makeActorNames(project),
+      }).flatMap(group => group.cards).find(item => item.primary.effect.id === 'nicole.c2.blessed-direction-shred')!;
+      expect(card.relevant).toBe(true);
+      expect(card.checked).toBe(false);
+      const shred = card.primary;
+      expect(shred.modifiers.map(modifier => modifier.target)).toEqual([`target.resistance.${element}`]);
+      expect(shred.requirements.map(requirement => requirement.key)).toEqual([fact]);
+      expect(shred.toggleFact).toBe(fact);
+
+      const baseline = readDamage();
+      expect(baseline).toBeGreaterThan(0);
+      enableCalculatorBuff(shred, damage, {}, ownerId);
+      expect(readDamage()! / baseline!).toBeCloseTo(damageRatio, 8);
+      disableCalculatorBuff(shred, damage, {}, ownerId, choices, new Map(), new Set(), []);
+      expect(readDamage()).toBeCloseTo(baseline!, 8);
+    }
   });
 
   it('filters unused energyRecharge/healingBonus buffs but keeps ER when consumed', async () => {

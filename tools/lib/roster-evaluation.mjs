@@ -113,6 +113,7 @@ function referenceDamage(build, talent, hit, setup, request, party, withBuffs = 
       if (id.startsWith('furina.normal.c6-param')) flat += .18 * stats.hp;
       if (id.startsWith('kamisatoayaka.c2.smaller-frostflake-')) multiplier *= .2;
       if (id === 'klee.c1.chained-reactions') multiplier *= 1.2;
+      if (id === 'klee.c4.departure-explosion' && valueOfFact('klee.hexereiAwakened') && valueOfFact('klee.sparksEndedOnField')) damageBonus += 1;
       if (id === 'lanyan.a0.absorbed-ring') multiplier *= .5;
       if (id === 'linnea.normal.ultra-convenient-quick-arrow') multiplier *= .2;
       if (['lohen.skill.param17', 'lohen.burst.param1'].includes(id)) multiplier *= 1 + valueOfFact('lohen.will') * parameter(talent.id, talent.category === 'skill' ? 'param18' : 'param2');

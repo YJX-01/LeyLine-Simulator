@@ -808,7 +808,8 @@
                 "unit": "elementalMastery"
               }
             }
-          ]
+          ],
+          "windowFact": "albedo.masteryWindow"
         }
       ]
     },
@@ -918,7 +919,7 @@
     {
       "rank": 1,
       "name": "伊甸之花",
-      "description": "阿贝多的<color=#FFD780FF>创生法·拟造阳华</color>生成的刹那之花绽放时，为阿贝多自己回复1.2点元素能量。",
+      "description": "阿贝多的<color=#FFD780FF>创生法·拟造阳华</color>生成的刹那之花绽放时，为阿贝多自己回复1.2点元素能量。\n完成魔女的课业后，施放元素战技后的20秒内，阿贝多的防御力提升50%。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -936,20 +937,70 @@
               }
             }
           ]
+        },
+        {
+          "id": "albedo.c1.skill-defense",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "albedo.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.defensePercent",
+              "value": 0.5
+            }
+          ],
+          "condition": {
+            "fact": "albedo.hexereiAwakened"
+          }
         }
       ]
     },
     {
       "rank": 2,
       "name": "显生之宙",
-      "description": "<color=#FFD780FF>创生法·拟造阳华</color>的刹那之花绽放时，会为阿贝多赋予生灭计数效果，持续30秒：\n·施放<color=#FFD780FF>诞生式·大地之潮</color>时，清除所有生灭计数效果，并根据清除的层数，提高诞生式·大地之潮的爆发伤害与生灭之花造成的伤害；\n·每层生灭计数，会提高等同于阿贝多防御力的30%的伤害；\n·该效果至多叠加4次。",
+      "description": "<color=#FFD780FF>创生法·拟造阳华</color>的刹那之花绽放时，会为阿贝多赋予生灭计数效果，持续30秒：\n·施放<color=#FFD780FF>诞生式·大地之潮</color>时，清除所有生灭计数效果，并根据清除的层数，提高诞生式·大地之潮的爆发伤害与生灭之花造成的伤害；\n·每层生灭计数，会提高等同于阿贝多防御力的30%的伤害；\n·该效果至多叠加4次。\n完成魔女的课业后，阿贝多处于后台时，积满4层会清除计数并生成3朵生灭之花，每朵造成300%防御力的岩元素爆发伤害，并可触发瓶中人的天慧。",
       "talentBonuses": [],
+      "hits": [
+        {
+          "id": "albedo.c2.off-field-blossom",
+          "name": "后台生灭之花",
+          "skill": "albedo.burst",
+          "element": "geo",
+          "category": "burst",
+          "base": [
+            {
+              "stat": "defense",
+              "ratio": 3
+            }
+          ],
+          "when": [
+            "albedo.hexereiAwakened",
+            "albedo.offFieldBlossom"
+          ]
+        }
+      ],
       "buffs": [
         {
           "id": "albedo.c2.fatal-reckoning",
           "appliesTo": {
-            "skillIds": [
-              "albedo.burst"
+            "hitIds": [
+              "albedo.burst.param1",
+              "albedo.burst.param2"
             ]
           },
           "modifiers": [
@@ -975,6 +1026,68 @@
                     }
                   }
                 }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "condition.all",
+                        "inputs": {
+                          "term0": {
+                            "call": "rank.at-least-6",
+                            "inputs": {
+                              "rank": {
+                                "state": "constellation"
+                              }
+                            },
+                            "output": "active"
+                          },
+                          "term1": {
+                            "fact": "hexereiSecretRite"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "albedo.burstConsumedFumo"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.baseDamageBonus",
+              "value": {
+                "call": "defense-damage-base",
+                "inputs": {
+                  "attribute": {
+                    "stat": "defense"
+                  },
+                  "ratio": {
+                    "amount": 1.2,
+                    "unit": "scalar"
+                  }
+                },
+                "output": "base"
+              },
+              "constellation": 6,
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "fact": "hexereiSecretRite"
+                  },
+                  "term1": {
+                    "fact": "albedo.burstConsumedFumo"
+                  }
+                },
+                "output": "active"
               }
             }
           ]
@@ -995,7 +1108,7 @@
     {
       "rank": 4,
       "name": "神性之陨",
-      "description": "处于阳华的领域中的队伍中当前场上角色，造成的下落攻击伤害提高30%。",
+      "description": "处于阳华的领域中的队伍中当前场上角色，造成的下落攻击伤害提高30%。\n场上角色在瑰银附近跳跃时摧毁瑰银，接下来3秒内首次下落攻击的坠地冲击伤害提高30%。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1086,7 +1199,7 @@
     {
       "rank": 6,
       "name": "无垢之土",
-      "description": "处在阳华的领域中的队伍中当前场上角色，若处于结晶反应产生的护盾庇护下，或阳华的领域中存在月笼时，造成的伤害提高17%。",
+      "description": "处在阳华的领域中的队伍中当前场上角色，若处于结晶反应产生的护盾庇护下，或阳华的领域中存在月笼时，造成的伤害提高17%。\n施放元素爆发摧毁瑰银时，本次爆发按清除4层生灭计数结算，且20秒内生灭之花伤害提高，提升值相当于阿贝多防御力的250%。",
       "talentBonuses": [],
       "buffs": [
         {
@@ -1132,6 +1245,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "albedo.c6.fumo-blossom",
+          "condition": {
+            "fact": "hexereiSecretRite"
+          },
+          "appliesTo": {
+            "hitIds": [
+              "albedo.burst.param2",
+              "albedo.c2.off-field-blossom"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.baseDamageBonus",
+              "value": {
+                "call": "defense-damage-base",
+                "inputs": {
+                  "attribute": {
+                    "stat": "defense"
+                  },
+                  "ratio": {
+                    "amount": 2.5,
+                    "unit": "scalar"
+                  }
+                },
+                "output": "base"
+              },
+              "appliesTo": {
+                "hitIds": [
+                  "albedo.burst.param2"
+                ]
+              },
+              "condition": {
+                "call": "condition.any",
+                "inputs": {
+                  "term0": {
+                    "fact": "albedo.fumoBlossomWindow"
+                  },
+                  "term1": {
+                    "fact": "albedo.burstConsumedFumo"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.baseDamageBonus",
+              "value": {
+                "call": "defense-damage-base",
+                "inputs": {
+                  "attribute": {
+                    "stat": "defense"
+                  },
+                  "ratio": {
+                    "amount": 2.5,
+                    "unit": "scalar"
+                  }
+                },
+                "output": "base"
+              },
+              "appliesTo": {
+                "hitIds": [
+                  "albedo.c2.off-field-blossom"
+                ]
+              },
+              "condition": {
+                "fact": "albedo.fumoBlossomWindow"
+              }
+            }
+          ]
         }
       ]
     }
@@ -1143,7 +1327,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "诞生式·大地之潮清除的生灭计数"
+      "label": "本次元素爆发清除的生灭计数（0至4层）"
     },
     "albedo.isotomaArea": {
       "scope": "recipient",
@@ -1193,6 +1377,41 @@
         "kind": "boolean"
       },
       "label": "在瑰银附近跳跃摧毁瑰银后的3秒内且为下落攻击坠地冲击"
+    },
+    "albedo.offFieldBlossom": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "阿贝多在后台积满4层生灭计数"
+    },
+    "albedo.masteryWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "施放元素爆发或二命后台满层开花后的10秒内"
+    },
+    "albedo.burstConsumedFumo": {
+      "scope": "query",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "本次元素爆发摧毁了瑰银"
+    },
+    "albedo.fumoBlossomWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "元素爆发摧毁瑰银后的20秒内"
+    },
+    "albedo.hexereiAwakened": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "阿贝多已完成魔女的课业"
     }
   },
   "formulas": [
@@ -1269,68 +1488,82 @@
     ],
     "pinnedHits": [
       "albedo.skill.param2",
-      "albedo.skill.param1",
+      "albedo.c2.off-field-blossom",
       "albedo.burst.param1",
-      "albedo.burst.param2"
+      "albedo.burst.param2",
+      "albedo.skill.param1"
     ],
     "hits": {
       "albedo.skill.param2": {
         "code": "e2",
         "alias": "刹那之花",
-        "note": "阳华领域内攻击命中触发的后台协同岩伤（每<b>2秒</b>至多1次），基于<b>防御力</b>计算"
+        "note": "敌人在阳华领域内受伤时触发，以<b>防御力</b>计算一次<b>岩伤</b>，每2秒至多一次。秘仪下阳华消失后，一枚瑰银可继续触发"
       },
       "albedo.skill.param1": {
         "code": "e1",
-        "alias": "E阳华生成",
-        "note": "施放<b>创生法·拟造阳华</b>生成阳华时的起始范围岩伤，基于<b>攻击力</b>计算"
+        "alias": "E放花",
+        "note": "施放<b>战技</b>生成阳华时，按<b>攻击力</b>造成范围岩伤"
       },
       "albedo.burst.param1": {
         "code": "q1",
-        "alias": "Q爆发伤害",
-        "note": "施放<b>诞生式·大地之潮</b>的起始范围岩伤，基于<b>攻击力</b>，可吃满二命生灭计数加伤"
+        "alias": "Q首段",
+        "note": "施放<b>元素爆发</b>时，按<b>攻击力</b>造成范围岩伤"
       },
       "albedo.burst.param2": {
         "code": "q2",
-        "alias": "生灭之花",
-        "note": "在阳华领域内施放元素爆发额外绽放<b>7朵</b>生灭之花的范围岩伤，基于<b>攻击力</b>"
+        "alias": "Q生灭之花",
+        "note": "阳华在场时，元素爆发生成7朵<b>生灭之花</b>，此处按攻击力计算<b>单朵岩伤</b>"
+      },
+      "albedo.c2.off-field-blossom": {
+        "code": "2命q",
+        "alias": "二命后台生灭之花",
+        "note": "<b>二命</b>，完成课业后，后台积满4层生灭计数时生成3朵花，每朵造成<b>300%防御力</b>的爆发岩伤"
       }
     },
     "buffs": {
       "albedo.calcite-might": {
-        "alias": "半血以下刹那之花增伤",
-        "note": "固有天赋，<b>刹那之花</b>对生命值低于<b>50%</b>的敌人造成的伤害提高<b>25%</b>"
+        "alias": "半血刹那之花增伤",
+        "note": "敌人生命值低于<b>50%</b>时，刹那之花增伤<b>25%</b>"
       },
       "albedo.homuncular-nature": {
-        "alias": "Q全队加精通",
-        "note": "施放<b>诞生式·大地之潮</b>后，附近队伍中角色元素精通提高<b>125</b>点，持续<b>10秒</b>"
+        "alias": "全队加精通",
+        "note": "施放元素爆发或二命后台积满4层时，全队提高<b>125点精通</b>，持续<b>10秒</b>"
       },
       "albedo.hexerei.isotoma-damage": {
-        "alias": "魔导阳华全队增伤",
-        "note": "<b>魔导·秘仪</b>下炼成<b>阳华</b>后<b>20秒</b>内，每1000防御力提升附近角色普攻/重击/下落/战技/爆发伤害<b>4%</b>，上限<b>12%</b>"
+        "alias": "秘仪阳华全队增伤",
+        "note": "<b>魔导秘仪</b>下，生成阳华后20秒内，阿贝多每1000防御力为全队提供<b>4%</b>普攻、重击、下落、战技和爆发增伤，上限<b>12%</b>"
       },
       "albedo.hexerei.fumo-damage": {
-        "alias": "魔导瑰银魔导增伤",
-        "note": "<b>魔导·秘仪</b>下炼成<b>瑰银</b>后<b>20秒</b>内，每1000防御力提升附近<b>魔导角色</b>普攻/重击/下落/战技/爆发伤害<b>10%</b>，上限<b>30%</b>"
+        "alias": "秘仪瑰银魔导角色增伤",
+        "note": "<b>魔导秘仪</b>下，生成瑰银后20秒内，阿贝多每1000防御力为魔导角色提供<b>10%</b>普攻、重击、下落、战技和爆发增伤，上限<b>30%</b>"
       },
       "albedo.directEnergy.c1": {
-        "alias": "一命刹那之花回能",
-        "note": "一命，<b>刹那之花</b>绽放时为阿贝多自己恢复<b>1.2点</b>元素能量"
+        "alias": "一命阳华回能",
+        "note": "<b>一命</b>，阳华生成刹那之花时，为阿贝多恢复<b>1.2点能量</b>"
       },
       "albedo.c2.fatal-reckoning": {
-        "alias": "二命生灭计数Q加伤",
-        "note": "二命，每层<b>生灭计数</b>使<b>诞生式·大地之潮</b>及<b>生灭之花</b>提高阿贝多防御力<b>30%</b>的伤害，上限<b>4</b>层（<b>120%</b>防御力）"
+        "alias": "二命Q消层加伤",
+        "note": "<b>二命</b>，每清除一层生灭计数，爆发首段与每朵爆发生成的生灭之花额外计入<b>30%防御力</b>，上限4层。六命爆发摧毁瑰银按4层计算"
       },
       "albedo.c4.isotoma-plunge": {
-        "alias": "四命阳华领域下落增伤",
-        "note": "四命，处于<b>阳华</b>领域中的当前场上角色，造成的<b>下落攻击</b>伤害提高<b>30%</b>"
+        "alias": "四命阳华下落增伤",
+        "note": "<b>四命</b>，场上角色在阳华领域内时获得<b>30%下落攻击增伤</b>"
       },
       "albedo.c4.fumo-plunge-impact": {
-        "alias": "四命瑰银下落增伤",
-        "note": "四命，<b>魔导·秘仪</b>下处于<b>瑰银</b>增伤窗口内的场上角色，造成的<b>下落攻击</b>伤害提高<b>30%</b>"
+        "alias": "四命瑰银坠地增伤",
+        "note": "<b>四命</b>，场上角色跳跃摧毁瑰银后<b>3秒</b>内，首次下落攻击的<b>坠地冲击增伤30%</b>"
       },
       "albedo.c6.isotoma-crystal": {
-        "alias": "六命护盾月笼增伤",
-        "note": "六命，处于<b>阳华</b>领域中的场上角色在<b>结晶护盾</b>庇护下或领域存在<b>月笼</b>时，造成的伤害提高<b>17%</b>"
+        "alias": "六命阳华领域增伤",
+        "note": "<b>六命</b>，阳华领域内的场上角色持有结晶盾，或领域中存在月笼时，获得<b>17%增伤</b>"
+      },
+      "albedo.c1.skill-defense": {
+        "alias": "一命E加防",
+        "note": "<b>一命</b>，完成课业后，施放战技使自身防御力提高<b>50%</b>，持续20秒"
+      },
+      "albedo.c6.fumo-blossom": {
+        "alias": "六命生灭之花加伤",
+        "note": "<b>六命</b>，元素爆发摧毁瑰银后<b>20秒</b>内，每朵生灭之花额外计入<b>250%防御力</b>，包括本次爆发生成的花"
       }
     }
   }

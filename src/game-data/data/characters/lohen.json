@@ -1605,7 +1605,59 @@
       "id": "lohen.passive3",
       "name": "兴尽且去来",
       "description": "施放元素战技<color=#FFD780FF>奇兵诡出</color>后，洛恩还会获得9秒的「乘兴」效果：持续期间，元素战技<color=#FFD780FF>奇兵诡出</color>的技能等级提高1级。\n施放元素战技时，如果队伍中其他角色的普通攻击、元素战技或元素爆发中，任一技能等级不低于洛恩的元素战技的技能等级，则本次「乘兴」效果的持续时间额外延长6秒。\n每18秒至多获得一次「乘兴」效果。",
-      "unlockAscension": null
+      "unlockAscension": null,
+      "buffs": [
+        {
+          "id": "lohen.high-spirits",
+          "condition": {
+            "fact": "lohen.highSpirits"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.skillTalentLevelBonus",
+              "value": {
+                "amount": 1,
+                "unit": "count"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lohen.passive.hexerei-secret-rite",
+      "name": "魔女的前夜礼·不愈之刺",
+      "description": "魔导·秘仪生效时，镂骨彻心命中敌人或施放裁罚遂成时，若争胜至少为上限的50%，洛恩的普通攻击与重击伤害提升40%，持续6秒。",
+      "unlockAscension": null,
+      "buffs": [
+        {
+          "id": "lohen.hexerei.normal-charged",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "hexereiSecretRite"
+              },
+              "term1": {
+                "fact": "lohen.hexereiWillWindow"
+              }
+            },
+            "output": "active"
+          },
+          "appliesTo": {
+            "categories": [
+              "normal",
+              "charged"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.damageBonus",
+              "value": 0.4
+            }
+          ]
+        }
+      ]
     }
   ],
   "constellations": [
@@ -1879,6 +1931,20 @@
         "unit": "damage"
       },
       "label": "该队友此次单次伤害"
+    },
+    "lohen.hexereiWillWindow": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "争胜至少半满时强化战技命中或施放爆发后的6秒内"
+    },
+    "lohen.highSpirits": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "洛恩处于乘兴期间"
     }
   },
   "formulas": [
@@ -1970,148 +2036,156 @@
     "hits": {
       "lohen.skill.param17": {
         "code": "e镂骨",
-        "alias": "镂骨彻心（单段）",
-        "note": "在<b>奇谋</b>状态下积满欢悦施放的4段特殊战技单段冰伤（单轮至多3次，<b>6命</b>增至5次且享<b>+175%爆伤</b>）；每点<b>争胜</b>提升基础倍率"
+        "alias": "强化E单段",
+        "note": "欢悦攒满后施放，四次<b>冰伤</b>中的一击，按本次<b>争胜</b>点数提高伤害"
       },
       "lohen.burst.param1": {
         "code": "q1",
-        "alias": "裁罚遂成（单段）",
-        "note": "消耗全部<b>争胜</b>斩出的6段连续<b>冰元素</b>爆发伤害；每点争胜提升基础倍率，<b>4命</b>奇谋内施放直接按争胜上限结算"
+        "alias": "爆发单段",
+        "note": "连续六次<b>冰伤</b>中的一击，按消耗的<b>争胜</b>提高伤害"
       },
       "lohen.normal.param1": {
         "code": "a1",
-        "alias": "普攻一段",
-        "note": "常态（非奇谋状态）普通攻击第一段，造成物理伤害"
+        "alias": "常态A1段",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "lohen.normal.param2": {
         "code": "a2",
-        "alias": "普攻二段",
-        "note": "常态普通攻击第二段，造成物理伤害"
+        "alias": "常态A2段",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "lohen.normal.param3": {
         "code": "a3",
-        "alias": "普攻三段（单击）",
-        "note": "常态普通攻击第三段3连击单段物理伤害"
+        "alias": "常态A3段单击",
+        "note": "常态普攻的<b>物理伤害</b>，三连击中的一击"
       },
       "lohen.normal.param4": {
         "code": "a4",
-        "alias": "普攻四段",
-        "note": "常态普通攻击第四段，造成物理伤害"
+        "alias": "常态A4段",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "lohen.normal.param5": {
         "code": "a5-1",
-        "alias": "普攻五段（第1击）",
-        "note": "常态普通攻击第五段第1击物理伤害"
+        "alias": "常态A5段第1击",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "lohen.normal.param6": {
         "code": "a5-2",
-        "alias": "普攻五段（第2击）",
-        "note": "常态普通攻击第五段第2击物理伤害"
+        "alias": "常态A5段第2击",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "lohen.normal.param9": {
         "code": "x1",
-        "alias": "下坠期间",
-        "note": "常态下坠冲击路径物理伤害"
+        "alias": "常态下坠",
+        "note": "常态下坠时造成的<b>物理伤害</b>"
       },
       "lohen.normal.param10": {
         "code": "x2",
-        "alias": "低空坠地",
-        "note": "常态低空下落攻击落地范围物理伤害"
+        "alias": "常态低空坠地",
+        "note": "常态低空坠地时造成的<b>物理伤害</b>"
       },
       "lohen.normal.param11": {
         "code": "x3",
-        "alias": "高空坠地",
-        "note": "常态高空下落攻击落地范围物理伤害"
+        "alias": "常态高空坠地",
+        "note": "常态高空坠地时造成的<b>物理伤害</b>"
       },
       "lohen.skill.param1": {
         "code": "eA1",
-        "alias": "奇谋普攻一段",
-        "note": "<b>奇谋</b>状态强化普通攻击第一段，造成<b>冰元素</b>普攻伤害并积攒欢悦"
+        "alias": "奇谋A1段",
+        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
       },
       "lohen.skill.param2": {
         "code": "eA2",
-        "alias": "奇谋普攻二段",
-        "note": "<b>奇谋</b>状态强化普通攻击第二段，造成<b>冰元素</b>普攻伤害"
+        "alias": "奇谋A2段",
+        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
       },
       "lohen.skill.param3": {
         "code": "eA3",
-        "alias": "奇谋普攻三段（单击）",
-        "note": "<b>奇谋</b>状态强化普通攻击第三段3连击单段<b>冰元素</b>伤害"
+        "alias": "奇谋A3段单击",
+        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>，三连击中的一击"
       },
       "lohen.skill.param4": {
         "code": "eA4",
-        "alias": "奇谋普攻四段",
-        "note": "<b>奇谋</b>状态强化普通攻击第四段，造成<b>冰元素</b>普攻伤害"
+        "alias": "奇谋A4段",
+        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
       },
       "lohen.skill.param5": {
         "code": "eA5-1",
-        "alias": "奇谋普攻五段（第1击）",
-        "note": "<b>奇谋</b>状态强化普通攻击第五段第1击<b>冰元素</b>伤害"
+        "alias": "奇谋A5段第1击",
+        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
       },
       "lohen.skill.param6": {
         "code": "eA5-2",
-        "alias": "奇谋普攻五段（第2击）",
-        "note": "<b>奇谋</b>状态强化普通攻击第五段第2击<b>冰元素</b>伤害"
+        "alias": "奇谋A5段第2击",
+        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
       },
       "lohen.normal.param7": {
         "code": "z1",
-        "alias": "常态重击（单击）",
-        "note": "常态2连突刺重击的单段物理伤害"
+        "alias": "常态重击单段",
+        "note": "常态重击两次突刺中的一击造成的<b>物理伤害</b>"
       },
       "lohen.skill.param7": {
         "code": "eZ1",
-        "alias": "奇谋重击（单击）",
-        "note": "<b>奇谋</b>状态强化2连突刺重击的单段<b>冰元素</b>伤害（仅耗10点体力）"
+        "alias": "奇谋重击单段",
+        "note": "奇谋重击两次突刺中的一击造成的<b>冰伤</b>"
       },
       "lohen.skill.param9": {
         "code": "eX1",
-        "alias": "奇谋下坠期间",
-        "note": "<b>奇谋</b>状态强化下落攻击下坠冲击路径<b>冰元素</b>伤害"
+        "alias": "奇谋下坠",
+        "note": "奇谋下坠时造成的<b>冰伤</b>"
       },
       "lohen.skill.param10": {
         "code": "eX2",
         "alias": "奇谋低空坠地",
-        "note": "<b>奇谋</b>状态强化低空下落攻击落地范围<b>冰元素</b>伤害"
+        "note": "奇谋低空坠地时造成的<b>冰伤</b>"
       },
       "lohen.skill.param11": {
         "code": "eX3",
         "alias": "奇谋高空坠地",
-        "note": "<b>奇谋</b>状态强化高空下落攻击落地范围<b>冰元素</b>伤害"
+        "note": "奇谋高空坠地时造成的<b>冰伤</b>"
       },
       "lohen.c2.evilsbane-blade": {
         "code": "2命破邪",
-        "alias": "2命破邪之刃",
-        "note": "<b>2命</b>：奇谋内<b>镂骨彻心</b>命中敌人或施放<b>裁罚遂成</b>后4秒内，下一次普攻或重击命中额外追击，造成<b>500%攻击力</b>冰伤并提升队友200精通"
+        "alias": "二命破邪追击",
+        "note": "<b>二命</b>，奇谋中强化战技命中或施放爆发后<b>4秒</b>内，下次普攻或重击命中追加<b>500%攻击力</b>的独立冰伤"
       }
     },
     "buffs": {
       "lohen.skill.will-factor": {
-        "alias": "争胜增伤（镂骨彻心）",
-        "note": "<b>奇谋</b>期间依据队友积攒的<b>争胜</b>（常态上限100，<b>1命</b>提至300），每点提升<b>镂骨彻心</b>基础伤害倍率"
+        "alias": "争胜强化E倍率",
+        "note": "填写本次强化战技使用的<b>争胜</b>点数，零命上限<b>100</b>，一命起上限<b>300</b>"
       },
       "lohen.burst.will-factor": {
-        "alias": "争胜增伤（裁罚遂成）",
-        "note": "<b>奇谋</b>状态（未到<b>4命</b>）施放<b>裁罚遂成</b>时消耗<b>争胜</b>，按当前点数值提升大招基础伤害倍率"
+        "alias": "争胜爆发倍率",
+        "note": "填写本次爆发消耗的<b>争胜</b>点数，四命起在奇谋中按上限结算"
       },
       "lohen.a1.cryo-reaction-owner": {
-        "alias": "戏言的杰作（自身加攻）",
-        "note": "固有天赋2：奇谋中其他队友触发<b>冰相关反应</b>后8秒内，洛恩自身攻击力提升<b>15%</b>"
+        "alias": "冰反应加攻（洛恩）",
+        "note": "<b>奇谋</b>期间，其他队友触发冰相关反应，使洛恩攻击力提升<b>15%</b>，持续<b>8秒</b>"
       },
       "lohen.a1.cryo-reaction-teammate": {
-        "alias": "戏言的杰作（队友加攻）",
-        "note": "固有天赋2：奇谋中触发<b>冰相关反应</b>的其他队友，自身攻击力提升<b>15%</b>，持续8秒"
+        "alias": "冰反应加攻（队友）",
+        "note": "<b>奇谋</b>期间，触发冰相关反应的队友自身攻击力提升<b>15%</b>，持续<b>8秒</b>"
       },
       "lohen.c2.baneblade-mastery": {
-        "alias": "2命破邪加精通",
-        "note": "<b>2命</b>：追击<b>破邪之刃</b>命中后8秒内，队伍中其他角色元素精通提升<b>200点</b>"
+        "alias": "二命队友精通",
+        "note": "<b>二命</b>，触发破邪追击后，其他队友获得<b>200</b>点精通，持续<b>8秒</b>"
       },
       "lohen.c4.burst-will-cap": {
-        "alias": "4命大招满层争胜",
-        "note": "<b>4命</b>：在<b>奇谋</b>状态下施放<b>裁罚遂成</b>时，直接按当前<b>争胜上限</b>（含1命300上限）计算大招倍率提升"
+        "alias": "四命爆发满争胜",
+        "note": "<b>四命</b>，在<b>奇谋</b>中施放元素爆发时按<b>300</b>点争胜结算"
       },
       "lohen.c6.special-crit": {
-        "alias": "6命特殊战技/爆发+175%爆伤",
-        "note": "<b>6命</b>：奇谋状态下的特殊战技<b>镂骨彻心</b>与元素爆发<b>裁罚遂成</b>暴击伤害提升<b>175%</b>"
+        "alias": "六命强化E与爆发暴伤",
+        "note": "<b>六命</b>，强化战技和奇谋期间的元素爆发获得<b>175%</b>暴击伤害"
+      },
+      "lohen.hexerei.normal-charged": {
+        "alias": "秘仪普攻重击增伤",
+        "note": "<b>魔导秘仪</b>下，争胜至少半满时强化战技命中或施放爆发，普攻与重击增伤<b>40%</b>，持续<b>6秒</b>"
+      },
+      "lohen.high-spirits": {
+        "alias": "乘兴战技加级",
+        "note": "施放战技后，洛恩的<b>战技等级提高1级</b>，持续9秒。施放时若其他队员有任一天赋等级达到洛恩的战技等级，延长至<b>15秒</b>。每18秒至多触发一次"
       }
     }
   }
