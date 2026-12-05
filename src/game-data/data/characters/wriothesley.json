@@ -2165,13 +2165,13 @@
       "wriothesley.normal.stellar-hit3",
       "wriothesley.normal.stellar-hit5",
       "wriothesley.normal.celestial-vaulting-fist",
+      "wriothesley.normal.stellar-hit5-icicle",
+      "wriothesley.normal.celestial-icicle-stellar",
       "wriothesley.normal.param1",
       "wriothesley.normal.param6",
       "wriothesley.a0.rebuke-vaulting-fist",
-      "wriothesley.burst.param1",
-      "wriothesley.normal.stellar-hit5-icicle",
-      "wriothesley.normal.celestial-icicle-stellar",
-      "wriothesley.c6.gracious-icicle"
+      "wriothesley.c6.gracious-icicle",
+      "wriothesley.burst.param1"
     ],
     "hits": {
       "wriothesley.normal.param1": {
@@ -2251,8 +2251,8 @@
       },
       "wriothesley.burst.param2": {
         "code": "q2",
-        "alias": "Q荒性追加",
-        "note": "爆发冰锥后追加<b>荒性冰伤</b>，吃二命爆发增伤，不附着"
+        "alias": "Q荒性补刀",
+        "note": "<b>元素爆发</b>冰锥结束后落下的荒性<b>流涌之刃</b>的<b>冰伤</b>，同样吃二命血量变动层数增伤，不附着冰元素"
       },
       "wriothesley.normal.param9": {
         "code": "x1",
@@ -2277,7 +2277,7 @@
       },
       "wriothesley.stance-normal": {
         "alias": "开E强化普攻",
-        "note": "<b>战技</b>状态下血量高于<b>50%</b>时，普通攻击另乘战技所示倍率（10级为<b>170.31%</b>）"
+        "note": "<b>战技</b>状态下血量高于<b>50%</b>时，常规普攻1至5段按战技独立倍率提升基础伤害（10级为<b>170.3%</b>）"
       },
       "wriothesley.a0.gracious-rebuke": {
         "alias": "零命强化重击增伤",
@@ -2304,16 +2304,16 @@
         "note": "<b>二命</b>，<b>战技</b>期间施放<b>元素爆发</b>，每层血量变动使爆发伤害提升<b>40%</b>（满5层<b>200%</b>）"
       },
       "wriothesley.c2.full-edict-normal": {
-        "alias": "二命满层普攻倍率",
-        "note": "<b>二命</b>，战技期间叠满<b>5层</b>时普攻另乘<b>125%</b>，辉映星超导下只作用于仍为冰伤的A1、A2和A4两击"
+        "alias": "二命满层普攻大权",
+        "note": "<b>二命</b>，非星超导下<b>战技</b>期间叠满<b>5层</b>时，普通攻击独立造成原本<b>125%</b>伤害。辉映星超导下，仍为冰伤的A1、A2和A4两击也享受此倍率"
       },
       "wriothesley.c2.full-edict-charged": {
-        "alias": "二命满层重击倍率",
-        "note": "<b>二命</b>，非辉映时战技叠满<b>5层</b>，重击和六命重击冰锥另乘<b>130%</b>"
+        "alias": "二命满层重击大权",
+        "note": "<b>二命</b>，非星超导下<b>战技</b>期间叠满<b>5层</b>时，重击与六命强化冰锥独立造成原本<b>130%</b>伤害"
       },
       "wriothesley.c2.full-edict-stellar": {
-        "alias": "二命满层星超导倍率",
-        "note": "<b>二命</b>，<b>辉映星超导</b>下，战技叠满<b>5层</b>，星超导A3、A5、天辉重击及冰锥另乘<b>150%</b>"
+        "alias": "二命满层星超导大权",
+        "note": "<b>二命</b>，<b>辉映星超导</b>下<b>战技</b>期间叠满<b>5层</b>时，星超导A3/A5、天辉重击及冰锥独立造成原本<b>150%</b>的<b>星超导</b>伤害（即强化前基础的<b>90%/120%/150%</b>）"
       },
       "wriothesley.c4.overheal-on-field": {
         "alias": "四命过量回血加攻速",
