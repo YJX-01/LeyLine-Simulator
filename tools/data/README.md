@@ -206,6 +206,8 @@ tests/unit/engine/calculation/bound-aggregate.test.ts使用薇斯纳、冰旅行
 
 [须弥角色机制依据](sources/calculation-effects/sumeru-characters.json)记录草灯莲取值时点、草原核与直接月绽放的区别、瞑弦矢二段、渡荒之雷、祷月剑舞及命座生效范围。
 
+风、岩、雷旅行者的爆发取值时点和雷主勾玉充能见[旅行者记录](sources/calculation-effects/remaining-travelers.json)。各角色的独立命中、命座适用范围和快照来源见[璃月记录](sources/calculation-effects/remaining-liyue.json)、[稻妻记录](sources/calculation-effects/remaining-inazuma.json)和[蒙德及其他角色记录](sources/calculation-effects/remaining-mondstadt-other.json)。
+
 [薇斯纳定义](../../src/game-data/data/characters/vesna.json)登记薇斯纳的状态、单段规则、来源和C0–C6边界。tests/unit/engine/calculation/stellar-character.test.ts从固定成长与原天赋参数独立推导856组可用条件，另检查未知或不满足条件、层数越界、无突破门槛的星耀祝礼、队友元素身份和离线闭包。角色JSON的talents.hits集中维护34个命中及35个输出。
 
 [星伤装备采用](sources/calculation-effects/stellar-equipment.json)记录蝶变的两种风及血红之证的套装增益。获授权的Enka展柜原件覆盖薇斯纳90级C2、天赋8/10/10、蝶变精一及血红之证四件。`tests/integration/vesna-production-chain.test.ts`和`tests/browser/development/vesna-production-chain.spec.ts`核验同一真实配装经确认导入、显式补足战斗条件、同步和Worker复算、精炼比较、保存重开及角色参数重导入。展柜证明配装，战斗条件属于明确输入，游戏内伤害观测仍待补。原件缺失时跳过对应检查。

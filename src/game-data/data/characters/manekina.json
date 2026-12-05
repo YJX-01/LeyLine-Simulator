@@ -695,10 +695,10 @@
       }
     ],
     "pinnedHits": [
-      "manekina.normal.param6",
-      "manekina.normal.param5",
+      "manekina.normal.param3",
       "manekina.normal.param4",
-      "manekina.normal.param3"
+      "manekina.normal.param5",
+      "manekina.normal.param6"
     ],
     "hits": {
       "manekina.normal.param1": {
@@ -713,8 +713,8 @@
       },
       "manekina.normal.param3": {
         "code": "a3",
-        "alias": "普攻三段",
-        "note": "<b>外域剑术</b>普通攻击第三段二连斩物理伤害"
+        "alias": "普攻三段单击",
+        "note": "第三段普攻连斩两次，此处计算其中一击的<b>物理伤害</b>"
       },
       "manekina.normal.param4": {
         "code": "a4",

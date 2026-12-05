@@ -1357,17 +1357,16 @@
       }
     ],
     "pinnedHits": [
-      "bennett.burst.param1",
       "bennett.skill.param1",
-      "bennett.skill.param2",
+      "bennett.burst.param1",
       "bennett.skill.param3",
       "bennett.c4.passionate-followup"
     ],
     "hits": {
       "bennett.skill.param1": {
         "code": "e1",
-        "alias": "战技点按",
-        "note": "<b>元素战技</b>快速点按的<b>1段火元素伤害</b>，冷却短且充能高效"
+        "alias": "点按E",
+        "note": "向前快速斩击，造成一段<b>火伤</b>"
       },
       "bennett.skill.param2": {
         "code": "e2",
@@ -1391,24 +1390,24 @@
       },
       "bennett.skill.param6": {
         "code": "e6",
-        "alias": "二段蓄力自爆",
-        "note": "<b>元素战技</b>二段蓄力最终爆炸的<b>火元素伤害</b>（通常在Q领域内可免除击飞自伤惩罚）"
+        "alias": "二段蓄力爆炸",
+        "note": "二段蓄力的第三击爆炸造成范围<b>火伤</b>。班尼特会被击飞且不受爆炸伤害，解锁无畏的热血后可在Q领域内免除击飞"
       },
       "bennett.c4.passionate-followup": {
         "code": "4命追击",
-        "alias": "四命一段蓄力追击",
-        "note": "<b>四命</b>施放一段蓄力二段攻击时追加的下劈追击，造成原二段攻击<b>135%</b>倍率的<b>火元素战技伤害</b>"
+        "alias": "四命蓄力追击",
+        "note": "<b>四命</b>，一段蓄力的<b>第二击</b>期间接普攻，追加一次战技<b>火伤</b>，倍率为第二击的<b>135%</b>"
       },
       "bennett.burst.param1": {
         "code": "q1",
-        "alias": "美妙旅程爆发",
-        "note": "<b>元素爆发</b>落下鼓舞领域时造成的单段<b>火元素伤害</b>"
+        "alias": "Q落地",
+        "note": "落地造成一次范围<b>火伤</b>，并生成美妙旅程领域"
       }
     },
     "buffs": {
       "bennett.inspiration": {
-        "alias": "班尼特加攻",
-        "note": "<b>元素爆发</b>鼓舞领域内的当前场上角色（生命＞<b>70%</b>，<b>一命</b>移除血量限制且额外加<b>20%</b>基础攻击力），基于班尼特<b>基础攻击力（白字）</b>获得大量额外攻击力加成"
+        "alias": "Q领域加攻",
+        "note": "当前场上角色在<b>美妙旅程</b>领域内且生命值高于<b>70%</b>时，按班尼特的<b>基础攻击力</b>获得攻击力加成。一命移除血量限制，加攻倍率额外提高<b>20个百分点</b>"
       },
       "bennett.a1.passion-overload-cooldown": {
         "alias": "突破天赋战技减CD",
@@ -1420,11 +1419,11 @@
       },
       "bennett.c2-recharge": {
         "alias": "二命低血加充能",
-        "note": "<b>二命</b>「踏破绝境」，生命值低于<b>70%</b>时元素充能效率提高<b>30%</b>"
+        "note": "<b>二命</b>，「踏破绝境」，生命值低于<b>70%</b>时元素充能效率提高<b>30%</b>"
       },
       "bennett.c6.inspiration-pyro": {
-        "alias": "六命火伤",
-        "note": "<b>六命</b>鼓舞领域内的单手剑、双手剑、长柄武器当前场上角色获得<b>15%</b>火元素伤害加成与<b>火元素附魔</b>（火伤部分全武器生效）"
+        "alias": "六命领域火伤",
+        "note": "<b>六命</b>，领域内的场上角色获得<b>15%火伤加成</b>。单手剑、双手剑和长柄武器额外获得<b>火附魔</b>"
       }
     }
   }

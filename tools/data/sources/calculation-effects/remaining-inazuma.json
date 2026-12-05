@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "0.1.0",
+  "basis": "以本地 Meropide 角色快照核对技能及命座文本，以固定修订的 KQM 理论库核对倍率归属、锁面板及元素附着。",
+  "characters": [
+    {
+      "entity": "kaedeharakazuha",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%9E%AB%E5%8E%9F%E4%B8%87%E5%8F%B6/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/枫原万叶.theorycraft.html",
+          "sha256": "11cc5530f46ece8d5425183593ae97e0d30ae06f3ea0845800cef834383e890c",
+          "sections": [
+            "千早振",
+            "下落攻击·乱岚拨止",
+            "相闻之剑法"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/anemo/kaedehara-kazuha.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/anemo/kaedehara-kazuha.md",
+          "sha256": "8300620ede62e03d72bed4478b8caa287855a6f1c67dfcce89f07dffd68ea650",
+          "sections": [
+            "Plunging Attack",
+            "Plunging Attack: Midare Ranzan",
+            "Elemental Burst / Snapshot"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/cc504297b85e86172a4744a94ef55522bed2644f/internal/characters/kazuha/burst.go",
+          "snapshot": ".references/gcsim/internal/characters/kazuha/burst.go",
+          "sha256": "4625a93359dba60c0be348f5773053936cfdc2ca97955f8348faaff164144e5f",
+          "sections": [
+            "Burst / qTickSnap and qTickAbsorbSnap"
+          ]
+        }
+      ],
+      "ids": [
+        "kaedeharakazuha.normal.midare-collision",
+        "kaedeharakazuha.normal.midare-low",
+        "kaedeharakazuha.normal.midare-high",
+        "kaedeharakazuha.a0.absorbed-plunge",
+        "kaedeharakazuha.burst.param2",
+        "kaedeharakazuha.burst.param3"
+      ],
+      "scope": "乱岚拨止下坠碰撞、低空坠地和高空坠地使用普通攻击天赋对应下落倍率；伤害类型为下落，固定风元素。相闻之剑法的200%攻击力染色附伤独立结算。 流风秋野风伤与染色伤害的周期段共享初斩前的面板捕获；附着目标与敌方抗性仍按实际命中读取。 伤害捕获攻击力、双暴、通用与对应元素增伤。染色直伤的普通反应共用精通绑定，蒸发、融化无法单独绑定施放时精通。"
+    },
+    {
+      "entity": "shikanoinheizou",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E9%B9%BF%E9%87%8E%E9%99%A2%E5%B9%B3%E8%97%8F/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/鹿野院平藏.theorycraft.html",
+          "sha256": "c79a6fb841143d4d62ed983823e77b7142103a1c1d21ca03f32d33f0e02d25e2",
+          "sections": [
+            "勠心拳",
+            "奇想天开捕物帐"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/anemo/shikanoin-heizou.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/anemo/shikanoin-heizou.md",
+          "sha256": "124c53012256d1630539438e997dac688df90ae7755e12bf65238b8df0eec143",
+          "sections": [
+            "Elemental Skill / Declension and Conviction",
+            "Constellations / C6"
+          ]
+        }
+      ],
+      "ids": [
+        "shikanoinheizou.skill.param1",
+        "shikanoinheizou.full-charge-base",
+        "shikanoinheizou.c6.declension-crit"
+      ],
+      "scope": "同一拳的变格层数同时决定战技逐层倍率和六命暴击率；四层提供正论额外倍率，且六命再加32%暴击伤害。"
+    },
+    {
+      "entity": "yoimiya",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%AE%B5%E5%AE%AB/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/宵宫.theorycraft.html",
+          "sha256": "be674909b78b722f079b9bec0c5efb58da40ec5e37d3aab53f2f7297792268d9",
+          "sections": [
+            "焰硝庭火舞",
+            "长野原龙势流星群"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/pyro/yoimiya.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/pyro/yoimiya.md",
+          "sha256": "96c8f937835163fcaa42a15d2cce122184cde7402c9c23833256e013d260261a",
+          "sections": [
+            "Constellations / C6"
+          ]
+        }
+      ],
+      "ids": [
+        "yoimiya.c6.kindling-arrow-1",
+        "yoimiya.c6.kindling-arrow-2",
+        "yoimiya.c6.kindling-arrow-3",
+        "yoimiya.c6.kindling-arrow-4",
+        "yoimiya.c6.kindling-arrow-5"
+      ],
+      "scope": "六命额外箭按原箭60%倍率，作为普通攻击并享受战技系数；元素附着与火附魔普攻共用冷却。"
+    },
+    {
+      "entity": "aratakiitto",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%8D%92%E6%B3%B7%E4%B8%80%E6%96%97/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/荒泷一斗.theorycraft.html",
+          "sha256": "6b8bfe380eb3757afe85deb4e3850fb0b75506dbec5df31c19d6b55f011c93cc",
+          "sections": [
+            "最恶鬼王·一斗轰临",
+            "赤鬼之血"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/geo/arataki-itto.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/geo/arataki-itto.md",
+          "sha256": "3977357fa90d57a4a497452a433dc2d04f02b070ce57c3f9c0856789ac50b81e",
+          "sections": [
+            "Elemental Burst / Snapshot"
+          ]
+        }
+      ],
+      "ids": [
+        "aratakiitto.t2.oni-king",
+        "aratakiitto.bloodline-of-the-crimson-oni"
+      ],
+      "scope": "爆发防御转攻击读取施放时防御力；逆袈裟另有35%防御力的基础伤害加值。"
+    }
+  ]
+}

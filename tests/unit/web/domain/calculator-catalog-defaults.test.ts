@@ -571,7 +571,7 @@ it('evaluates every catalog hit with positive damage and team premise detection'
     }
   }
   expect(failures).toEqual([]);
-  expect(evaluatedHitIds.size).toBe(2394);
+  expect(evaluatedHitIds.size).toBe(2397);
 }, 180000);
 
 it('handles team premises, castWindow actions, preset min fallbacks, base count defaults, and C6 rank replacements cleanly', async () => {
@@ -792,4 +792,36 @@ it('anchors Collei’s burst leaps to the initial explosion while keeping the ex
   expect(outcomes[0].point?.real?.capture).toMatchObject({ recordId: source.id });
   prepared.timeline.find(entry => entry.id === recordId)!.timeMs = source.timeMs + 1000;
   expect(evaluateTimeline(prepared).points.find(point => point.id === recordId)?.value).toBeCloseTo(outcomes[0].point!.value!, 8);
+}, 15000);
+
+it('uses the cast-time attack for each Anemo, Geo and Electro Traveler burst follow-up', async () => {
+  const { enemy, makeBuild } = await createTestSetup();
+  for (const traveler of ['aether', 'lumine']) {
+    for (const [element, suffix] of [['anemo', 'param1'], ['anemo', 'param2'], ['geo', 'param1'], ['electro', 'param2']]) {
+      const id = traveler + '-' + element;
+      const character = await getCharacter(id);
+      const project = createEmptyProject();
+      project.enemy = enemy;
+      const actor = addActorFromBuild(project, makeBuild(character, 0));
+      const hit = characterHitRef(character, id + '.burst.' + suffix);
+      const { prepared, recordId } = evaluatePreparedHit(project, actor, hit);
+      const record = prepared.timeline.find(entry => entry.id === recordId)!;
+      const capture = prepared.timeline.find(entry => entry.id === record.damage!.capture?.recordId)!;
+      expect(capture, id + suffix).toMatchObject({ kind: 'capture', skillId: id + '.burst', actor });
+      record.timeMs = capture.timeMs + 1000;
+      const damageAt = (onCast: boolean, onHit: boolean) => {
+        const owner = { kind: 'actor', id: actor } as const;
+        const key = 'traveler.enhancedResonance.pyro';
+        putHitFact(capture.captureFacts ??= [], owner, key, { kind: 'boolean', value: onCast });
+        putHitFact(record.damage!.facts ??= [], owner, key, { kind: 'boolean', value: onHit });
+        const result = evaluateTimeline(prepared);
+        const value = result.points.find(point => point.id === recordId)?.value;
+        expect(value, id + suffix).toBeGreaterThan(0);
+        return value!;
+      };
+      const base = damageAt(false, false);
+      expect(damageAt(false, true), id + suffix).toBeCloseTo(base, 8);
+      expect(damageAt(true, false), id + suffix).toBeGreaterThan(base);
+    }
+  }
 }, 15000);

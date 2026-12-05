@@ -1587,13 +1587,14 @@
       }
     ],
     "pinnedHits": [
-      "tartaglia.skill.param1",
-      "tartaglia.skill.param11",
-      "tartaglia.c4.riptide-slash",
-      "tartaglia.burst.param1",
       "tartaglia.burst.param3",
+      "tartaglia.burst.param1",
       "tartaglia.burst.param2",
-      "tartaglia.skill.param9"
+      "tartaglia.skill.param11",
+      "tartaglia.skill.param1",
+      "tartaglia.skill.param9",
+      "tartaglia.skill.param10",
+      "tartaglia.normal.param9"
     ],
     "hits": {
       "tartaglia.normal.param1": {
@@ -1638,111 +1639,111 @@
       },
       "tartaglia.normal.param9": {
         "code": "a7",
-        "alias": "断流·闪",
-        "note": "满蓄力瞄准射击命中处于<b>断流</b>影响下的敌人时触发的3段连续<b>水元素范围伤害</b>，视为普通攻击伤害，每0.7秒至多触发一次"
+        "alias": "断流闪单击",
+        "note": "满蓄力瞄准命中已有<b>断流</b>的敌人时触发三击，本卡计算单次水伤，视为<b>普攻伤害</b>。每0.7秒至多触发一次"
       },
       "tartaglia.normal.param10": {
         "code": "a8",
-        "alias": "断流·破",
-        "note": "击败处于<b>断流</b>影响下的敌人时引发的水之绽放<b>水元素范围伤害</b>，视为普通攻击伤害并向周围敌人施加断流"
+        "alias": "断流破",
+        "note": "击败已有<b>断流</b>的敌人时造成范围水伤，并向周围敌人施加断流。视为<b>普攻伤害</b>"
       },
       "tartaglia.skill.param1": {
         "code": "e1",
-        "alias": "近战切换爆发",
-        "note": "施放<b>魔王武装·狂澜</b>切换进入近战状态时对周围敌人造成的<b>水元素伤害</b>"
+        "alias": "切近战水伤",
+        "note": "施放<b>战技</b>进入近战形态时，对周围敌人造成一次<b>水元素战技伤害</b>"
       },
       "tartaglia.skill.param2": {
         "code": "ea1",
         "alias": "双刀一段",
-        "note": "<b>魔王武装·狂澜</b>近战状态无法被附魔覆盖的第一段<b>水元素斩击</b>"
+        "note": "<b>魔王武装狂澜</b>近战状态无法被附魔覆盖的第一段<b>水元素斩击</b>"
       },
       "tartaglia.skill.param3": {
         "code": "ea2",
         "alias": "双刀二段",
-        "note": "<b>魔王武装·狂澜</b>近战状态无法被附魔覆盖的第二段<b>水元素斩击</b>"
+        "note": "<b>魔王武装狂澜</b>近战状态无法被附魔覆盖的第二段<b>水元素斩击</b>"
       },
       "tartaglia.skill.param4": {
         "code": "ea3",
         "alias": "双刀三段",
-        "note": "<b>魔王武装·狂澜</b>近战状态无法被附魔覆盖的第三段<b>水元素斩击</b>"
+        "note": "<b>魔王武装狂澜</b>近战状态无法被附魔覆盖的第三段<b>水元素斩击</b>"
       },
       "tartaglia.skill.param5": {
         "code": "ea4",
         "alias": "双刀四段",
-        "note": "<b>魔王武装·狂澜</b>近战状态无法被附魔覆盖的第四段<b>水元素斩击</b>"
+        "note": "<b>魔王武装狂澜</b>近战状态无法被附魔覆盖的第四段<b>水元素斩击</b>"
       },
       "tartaglia.skill.param6": {
         "code": "ea5",
         "alias": "双刀五段",
-        "note": "<b>魔王武装·狂澜</b>近战状态无法被附魔覆盖的第五段<b>水元素斩击</b>"
+        "note": "<b>魔王武装狂澜</b>近战状态无法被附魔覆盖的第五段<b>水元素斩击</b>"
       },
       "tartaglia.skill.param7": {
         "code": "ea6-1",
         "alias": "双刀六段第一击",
-        "note": "<b>魔王武装·狂澜</b>近战状态第六段双斩中的第一击<b>水元素伤害</b>"
+        "note": "<b>魔王武装狂澜</b>近战状态第六段双斩中的第一击<b>水元素伤害</b>"
       },
       "tartaglia.skill.param8": {
         "code": "ea6-2",
         "alias": "双刀六段第二击",
-        "note": "<b>魔王武装·狂澜</b>近战状态第六段双斩中的第二击<b>水元素伤害</b>"
+        "note": "<b>魔王武装狂澜</b>近战状态第六段双斩中的第二击<b>水元素伤害</b>"
       },
       "tartaglia.skill.param9": {
         "code": "ez1",
         "alias": "近战重击第一击",
-        "note": "<b>魔王武装·狂澜</b>近战状态重击瞬间双斩的第一段<b>水元素伤害</b>"
+        "note": "<b>魔王武装狂澜</b>近战状态重击瞬间双斩的第一段<b>水元素伤害</b>"
       },
       "tartaglia.skill.param10": {
         "code": "ez2",
         "alias": "近战重击第二击",
-        "note": "<b>魔王武装·狂澜</b>近战状态重击瞬间双斩的第二段<b>水元素伤害</b>"
+        "note": "<b>魔王武装狂澜</b>近战状态重击瞬间双斩的第二段<b>水元素伤害</b>"
       },
       "tartaglia.skill.param11": {
         "code": "e2",
-        "alias": "断流·斩",
-        "note": "近战攻击命中处于<b>断流</b>影响下的敌人引发的<b>水元素范围伤害</b>，视为元素战技伤害，每1.5秒至多触发一次"
+        "alias": "断流斩",
+        "note": "近战攻击命中已有<b>断流</b>的敌人时造成范围<b>战技水伤</b>，每1.5秒至多触发一次"
       },
       "tartaglia.burst.param1": {
         "code": "q1",
-        "alias": "近战·尽灭水光",
-        "note": "近战状态下施放<b>极恶技·尽灭闪</b>的大范围斩击<b>水元素伤害</b>，并能引爆敌人身上的断流效果"
+        "alias": "近战Q",
+        "note": "近战形态下施放<b>元素爆发</b>造成范围<b>水伤</b>，命中带断流的敌人时还会触发断流爆"
       },
       "tartaglia.burst.param3": {
         "code": "q2",
-        "alias": "远程·魔弹一闪",
-        "note": "远程状态下施放<b>极恶技·尽灭闪</b>射出的魔箭<b>水元素范围伤害</b>，命中施加断流并返还部分元素能量"
+        "alias": "远程Q",
+        "note": "远程形态下施放<b>元素爆发</b>造成范围<b>水伤</b>，命中施加断流，施放后返还20点能量"
       },
       "tartaglia.burst.param2": {
         "code": "q3",
-        "alias": "断流·爆",
-        "note": "近战爆发<b>尽灭水光</b>命中处于断流状态下的敌人时消耗断流引爆造成的<b>水元素范围伤害</b>，视为元素爆发伤害"
+        "alias": "断流爆",
+        "note": "近战Q命中已有<b>断流</b>的敌人时清除断流并引爆，额外造成范围<b>爆发水伤</b>"
       },
       "tartaglia.c4.riptide-flash": {
         "code": "4命a1",
-        "alias": "四命自动断流·闪",
-        "note": "4命<b>深渊之灾·凝水盛放</b>效果，非近战状态下场上存在自身施加的断流时每4秒触发3段<b>水元素范围伤害</b>，不占用断流·闪冷却，视为普通攻击伤害"
+        "alias": "四命断流闪单击",
+        "note": "<b>四命</b>，远程形态每4秒可自动触发三击断流闪，本卡计算其中单击的<b>普攻水伤</b>，独立于常规断流闪的冷却"
       },
       "tartaglia.c4.riptide-slash": {
         "code": "4命e1",
-        "alias": "四命自动断流·斩",
-        "note": "4命<b>深渊之灾·凝水盛放</b>效果，近战状态下场上存在自身施加的断流时每4秒触发一次<b>水元素范围伤害</b>，不占用断流·斩冷却，视为元素战技伤害"
+        "alias": "四命断流斩",
+        "note": "<b>四命</b>，近战形态每4秒可自动触发一次<b>断流斩</b>，视为战技水伤，独立于常规断流斩的冷却"
       }
     },
     "buffs": {
       "tartaglia.directEnergy.t2": {
         "alias": "远程爆发返还能量",
-        "note": "远程状态下施放<b>极恶技·尽灭闪</b>后，依据技能配置为达达利亚返还<b>20点</b>元素能量"
+        "note": "远程状态下施放<b>极恶技尽灭闪</b>后，依据技能配置为达达利亚返还<b>20点</b>元素能量"
       },
       "tartaglia.c1.raging-tide-cooldown": {
         "alias": "一命近战减CD",
-        "note": "1命<b>魔王武装·遏浪</b>效果，<b>魔王武装·狂澜</b>的冷却时间降低<b>20%</b>"
+        "note": "<b>一命</b>，<b>魔王武装遏浪</b>效果，<b>魔王武装狂澜</b>的冷却时间降低<b>20%</b>"
       },
       "tartaglia.directEnergy.c2": {
         "alias": "二命击败断流回能",
-        "note": "2命<b>魔王武装·暗流</b>效果，击败处于<b>断流</b>影响下的敌人时为达达利亚恢复<b>4点</b>元素能量"
+        "note": "<b>二命</b>，<b>魔王武装暗流</b>效果，击败处于<b>断流</b>影响下的敌人时为达达利亚恢复<b>4点</b>元素能量"
       },
       "tartaglia.skillReset": {
         "alias": "六命清战技冷却",
-        "note": "6命<b>极恶技·天使灭尽</b>效果，在近战状态下施放<b>极恶技·尽灭闪</b>并在返回远程状态后清除<b>魔王武装·狂澜</b>的冷却时间"
+        "note": "<b>六命</b>，<b>极恶技天使灭尽</b>效果，在近战状态下施放<b>极恶技尽灭闪</b>并在返回远程状态后清除<b>魔王武装狂澜</b>的冷却时间"
       }
     }
   }

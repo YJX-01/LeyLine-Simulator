@@ -12,7 +12,7 @@ const weaponKeys = {
 } as const;
 const ids = ['aloy', 'amber', 'beidou', 'candace', 'charlotte', 'columbina', 'faruzan', 'furina', 'gorou', 'illuga',
   'kukishinobu', 'lauma', 'mavuika', 'mitya', 'mona', 'alhaitham', 'tighnari', 'collei', 'nahida', 'navia', 'nefer', 'sangonomiyakokomi', 'sethos', 'shenhe', 'skirk',
-  'valeriy', 'vodyanitsa', 'yumemizukimizuki', 'varka', 'kaveh', 'ororon', 'xilonen', 'chasca', 'varesa', 'wriothesley', 'clorinde', 'emilie'] as const;
+  'valeriy', 'vodyanitsa', 'yumemizukimizuki', 'varka', 'kaveh', 'ororon', 'xilonen', 'chasca', 'varesa', 'wriothesley', 'clorinde', 'emilie', 'xiangling'] as const;
 type CharacterId = typeof ids[number];
 type WeaponId = typeof weaponKeys[keyof typeof weaponKeys] | 'magicguide' | 'kitaincrossspear';
 const weaponTypes: Record<string, WeaponId> = weaponKeys;
@@ -46,7 +46,7 @@ describe('source-defined hit conditions and grants', () => {
 
   type Options = { rank?: number; ascension?: number; critMode?: schema.StructuredHitRequest['critMode'];
     radiance?: 'stellar-conduct';
-    party?: ({ id: string; element: schema.StructuredCharacterDefinition['identity']['element'] } | { id: string; characterId: CharacterId })[];
+    party?: ({ id: string; element: schema.StructuredCharacterDefinition['identity']['element'] } | { id: string; characterId: CharacterId; rank?: number; facts?: Record<string, schema.CalculationFact> })[];
     changes?: Overrides; targetChanges?: Overrides; teamChanges?: Overrides; weaponId?: WeaponId;
     reaction?: readonly [schema.TransformativeFamily, schema.StructuredCharacterDefinition['identity']['element']] };
 
@@ -63,11 +63,13 @@ describe('source-defined hit conditions and grants', () => {
     const allies = (options.party ?? []).map(member => {
       if (!('characterId' in member)) return member;
       const ally = characters.get(member.characterId)!;
-      return { id: member.id, build: { ...build, character: ally, weapon: weapons.get(weaponTypes[ally.identity.weaponType])!, level: 1, ascension: 0, constellation: 0 } };
+      return { id: member.id, build: { ...build, character: ally, weapon: weapons.get(weaponTypes[ally.identity.weaponType])!, level: 1, ascension: 0, constellation: member.rank ?? 0 } };
     });
     const team = prepareStructuredBuilds([{ id: 'actor', build }, ...allies], options.reaction ? reactions.calculation : undefined);
     expect(team.ok, JSON.stringify(team.diagnostics)).toBe(true);
     if (!team.ok) throw new Error('Invalid equipment');
+    const allyFacts = (options.party ?? []).flatMap(member => 'facts' in member && member.facts
+      ? [{ subject: { kind: 'actor' as const, id: member.id }, facts: member.facts }] : []);
     const actorFacts: Record<string, schema.CalculationFact> = { onField: fact(b(true)), hpRatio: fact(q('scalar', 1)), shielded: fact(b(false)),
       radiance: fact({ kind: 'enum', value: options.radiance ?? 'none' }) };
     const targetFacts: Record<string, schema.CalculationFact> = {};
@@ -96,7 +98,8 @@ describe('source-defined hit conditions and grants', () => {
       hitId: hit.id, category: hit.category, sourceEventIds: [], facts: {} }] };
     const request: schema.StructuredHitRequest = { actorId: 'actor', hit: schema.characterHitRef(character, hit.id), critMode: options.critMode ?? 'noncritical',
       reactionMode: 'none', frame: { eventId: 'hit', targetId: 'enemy', sourceEventId: null, phase: 'before', facts: query,
-        actorFacts: {}, applications: [], captures: {}, factOverrides: [{ subject: { kind: 'actor', id: 'actor' }, facts: actorFacts }] } };
+        actorFacts: {}, applications: [], captures: hit.snapshot ? { panel: { eventId: 'hit', phase: 'before' } } : {},
+        factOverrides: [{ subject: { kind: 'actor', id: 'actor' }, facts: actorFacts }, ...allyFacts] } };
     let result;
     if (options.reaction) {
       const [family, element] = options.reaction;
@@ -519,6 +522,63 @@ describe('source-defined hit conditions and grants', () => {
     const noCrit = known(probe('sethos', 'normal.param7'));
     expect(known(probe('sethos', 'normal.param7', { rank: 1, ...expected }))).toBeCloseTo(noCrit * 1.1, 8);
     expect(known(probe('sethos', 'normal.param6', { rank: 1, ...expected }))).toBeCloseTo(known(probe('sethos', 'normal.param6', expected)), 8);
+  });
+
+  it('applies Xiangling C6 to the third swing, Guoba and teammates', () => {
+    // KQM TCL observes C6 becoming active after the first two swings and after the Pyronado snapshot.
+    const active = { 'xiangling.pyronadoActive': true };
+    for (const [output, factor] of [
+      ['burst.param1', 1], ['burst.param2', 1], ['burst.param3', 1.15],
+      ['burst.param4', 1], ['skill.param1', 1.15],
+    ] as const) {
+      const inactive = known(probe('xiangling', output, { rank: 6 }));
+      expect(known(probe('xiangling', output, { rank: 6, changes: active }))).toBeCloseTo(inactive * factor, 8);
+    }
+    const amberWithXiangling = (rank: number, isActive: boolean) => known(probe('amber', 'burst.param1', {
+      party: [{ id: 'xiangling', characterId: 'xiangling', rank, facts: { 'xiangling.pyronadoActive': fact(b(isActive)) } }],
+    }));
+    const unbuffed = amberWithXiangling(6, false);
+    expect(amberWithXiangling(5, true)).toBeCloseTo(unbuffed, 8);
+    expect(amberWithXiangling(6, true)).toBeCloseTo(unbuffed * 1.15, 8);
+  });
+
+  it('applies Shenhe C2 once to Cryo and reaction Stellar Swirl Anemo damage', () => {
+    // Meropide's C2 test distinguishes the reaction output from direct Stellar Swirl Anemo damage.
+    const stellarWind: NonNullable<schema.CombatFrame['hit']> = {
+      skillId: null, hitId: null, element: 'anemo', category: null,
+      family: 'stellar-swirl', origin: 'reaction', reactionId: 'stellar-swirl',
+    };
+    const directWind = {
+      ...stellarWind, origin: 'talent', reactionId: null, skillId: 'varka.skill', hitId: 'varka.skill.param1', category: 'skill',
+    } as const;
+    function critDamage(sample: ReturnType<typeof probe>, hit: NonNullable<schema.CombatFrame['hit']>): number {
+      const { team, setup, frame } = sample;
+      const reading = evaluateCombatBindings(team.program, createStructuredCombatContext(team, setup), {
+        critDamage: { kind: 'attribute', key: { namespace: 'builtin', id: 'attribute.critDamage' },
+          actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } },
+      }, { ...frame, ownerId: 'actor', recipientId: 'actor', contributorId: 'actor', hit });
+      expect(reading.diagnostics).toEqual([]);
+      const value = reading.outputs.critDamage;
+      if (value?.state !== 'known' || value.value.kind !== 'quantity') throw new Error('Expected known CRIT DMG');
+      return value.value.value;
+    }
+    const self = (rank: number, field: boolean) => probe('shenhe', 'skill.param1', { rank, changes: { 'shenhe.burstField': field } });
+    const ally = (rank: number, field: boolean) => probe('varka', 'skill.param1', {
+      party: [{ id: 'shenhe', characterId: 'shenhe', rank, facts: { 'shenhe.burstField': fact(b(field)) } }],
+    });
+    for (const sample of [self, ally]) {
+      const baseline = critDamage(sample(1, true), stellarWind);
+      const active = sample(2, true);
+      expect(critDamage(active, stellarWind)).toBeCloseTo(baseline + 0.15, 8);
+      expect(critDamage(active, { ...stellarWind, element: 'cryo' })).toBeCloseTo(baseline + 0.15, 8);
+      expect(critDamage(active, directWind)).toBeCloseTo(baseline, 8);
+      expect(critDamage(active, { ...directWind, family: 'ordinary' })).toBeCloseTo(baseline, 8);
+      expect(critDamage(sample(2, false), stellarWind)).toBeCloseTo(baseline, 8);
+      const offField = { ...active, frame: { ...active.frame, factOverrides: active.frame.factOverrides.map(override =>
+        override.subject.kind === 'actor' && override.subject.id === 'actor'
+          ? { ...override, facts: { ...override.facts, onField: fact(b(false)) } } : override) } };
+      expect(critDamage(offField, stellarWind)).toBeCloseTo(baseline, 8);
+    }
   });
 
   it('uses Shenhe attack for one Icy Quill and excludes physical hits', () => {

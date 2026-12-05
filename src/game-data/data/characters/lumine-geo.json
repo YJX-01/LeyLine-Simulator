@@ -724,6 +724,17 @@
         {
           "id": "lumine-geo.burst.param1",
           "name": "地震波单次伤害",
+          "snapshot": {
+            "sourceSkillId": "lumine-geo.burst",
+            "sourceKind": "action-or-capture",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "geoBonus",
+              "damageBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -1241,8 +1252,8 @@
       "lumine-geo.skill.param1",
       "lumine-geo.c2.rockcore-meltdown",
       "lumine-geo.burst.param1",
-      "lumine-geo.normal.cragbreak-2",
-      "lumine-geo.normal.cragbreak-1"
+      "lumine-geo.normal.cragbreak-1",
+      "lumine-geo.normal.cragbreak-2"
     ],
     "hits": {
       "lumine-geo.normal.param6": {
@@ -1257,13 +1268,13 @@
       },
       "lumine-geo.normal.cragbreak-1": {
         "code": "z3",
-        "alias": "重击崩岩一段",
-        "note": "消耗3层「磐岩之刃」施放<b>重击·崩岩</b>第一击，转为岩元素伤害并提升<b>120%</b>攻击力倍率"
+        "alias": "崩岩重击第一剑",
+        "note": "消耗3层磐岩之刃后，重击第一剑转为<b>岩伤</b>，基础伤害额外计入<b>120%攻击力</b>"
       },
       "lumine-geo.normal.cragbreak-2": {
         "code": "z4",
-        "alias": "重击崩岩二段",
-        "note": "消耗3层「磐岩之刃」施放<b>重击·崩岩</b>第二击，转为岩元素伤害并提升<b>120%</b>攻击力倍率"
+        "alias": "崩岩重击第二剑",
+        "note": "消耗3层磐岩之刃后，重击第二剑转为<b>岩伤</b>，基础伤害额外计入<b>120%攻击力</b>"
       },
       "lumine-geo.a1.collapse": {
         "code": "a6",
@@ -1272,47 +1283,47 @@
       },
       "lumine-geo.skill.param1": {
         "code": "e1",
-        "alias": "e星陨剑",
-        "note": "施放<b>星陨剑</b>升起荒星引发爆炸的范围岩元素伤害"
+        "alias": "E荒星生成",
+        "note": "<b>战技</b>生成荒星时造成一次范围<b>岩伤</b>"
       },
       "lumine-geo.c2.rockcore-meltdown": {
         "code": "2命e",
         "alias": "二命荒星碎裂",
-        "note": "二命，完整生成的<b>荒星</b>被摧毁或到期碎裂时再次引发等同于星陨剑倍率的范围岩伤（锁生成时面板）"
+        "note": "<b>二命</b>，已生成的荒星被摧毁或到期时爆炸，沿用生成时的面板和战技倍率"
       },
       "lumine-geo.burst.param1": {
         "code": "q1",
-        "alias": "q地震波单次",
-        "note": "<b>岩潮叠嶂</b>连续爆发扩散震荡波的单次岩元素伤害（单次施放共造成4波）"
+        "alias": "Q震荡波单次",
+        "note": "施放<b>元素爆发</b>时记录面板，四道震荡波各造成一段<b>岩伤</b>，此处计算其中一道"
       }
     },
     "buffs": {
       "lumine-geo.traveler.enhanced-resonance.anemo": {
-        "alias": "共鸣风·暴击",
+        "alias": "共鸣风暴击",
         "note": "汲取风元素力量，旅行者暴击率提升<b>10%</b>"
       },
       "lumine-geo.traveler.enhanced-resonance.geo": {
-        "alias": "共鸣岩·防御",
+        "alias": "共鸣岩防御",
         "note": "汲取岩元素力量，旅行者防御力提升<b>20%</b>"
       },
       "lumine-geo.traveler.enhanced-resonance.electro": {
-        "alias": "共鸣雷·充能",
+        "alias": "共鸣雷充能",
         "note": "汲取雷元素力量，旅行者元素充能效率提升<b>20%</b>"
       },
       "lumine-geo.traveler.enhanced-resonance.dendro": {
-        "alias": "共鸣草·精通",
+        "alias": "共鸣草精通",
         "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
       },
       "lumine-geo.traveler.enhanced-resonance.hydro": {
-        "alias": "共鸣水·生命",
+        "alias": "共鸣水生命",
         "note": "汲取水元素力量，旅行者生命值上限提升<b>20%</b>"
       },
       "lumine-geo.traveler.enhanced-resonance.pyro": {
-        "alias": "共鸣火·攻击",
+        "alias": "共鸣火攻击",
         "note": "汲取火元素力量，旅行者攻击力提升<b>20%</b>"
       },
       "lumine-geo.traveler.enhanced-resonance.cryo": {
-        "alias": "共鸣冰·暴伤",
+        "alias": "共鸣冰暴伤",
         "note": "汲取冰元素力量，旅行者暴击伤害提升<b>20%</b>"
       },
       "lumine-geo.traveler.enhanced-attribute.first": {
@@ -1325,7 +1336,7 @@
       },
       "lumine-geo.cragbreak-shield": {
         "alias": "崩岩全队盾强",
-        "note": "<b>重击·崩岩</b>命中敌人后15秒内，队伍中附近角色护盾强效提升<b>20%</b>"
+        "note": "<b>重击崩岩</b>命中敌人后15秒内，队伍中附近角色护盾强效提升<b>20%</b>"
       },
       "lumine-geo.a1.starfall-sword-cooldown": {
         "alias": "突破一减E冷却",
@@ -1333,15 +1344,15 @@
       },
       "lumine-geo.c1.invincible-stonewall": {
         "alias": "一命岩嶂加暴击",
-        "note": "一命，队伍角色处于<b>岩潮叠嶂</b>岩嶂包围中时暴击率提升<b>10%</b>"
+        "note": "<b>一命</b>，队伍角色处于<b>岩潮叠嶂</b>岩嶂包围中时暴击率提升<b>10%</b>"
       },
       "lumine-geo.c1.stonewall-poise": {
         "alias": "一命岩嶂强抗打断",
-        "note": "一命，处于<b>岩潮叠嶂</b>岩嶂包围中的角色受削韧倍率降至<b>0.7</b>，提高抗打断能力"
+        "note": "<b>一命</b>，处于<b>岩潮叠嶂</b>岩嶂包围中的角色受削韧倍率降至<b>0.7</b>，提高抗打断能力"
       },
       "lumine-geo.directEnergy.c4": {
         "alias": "四命Q命中回能",
-        "note": "四命，<b>岩潮叠嶂</b>震荡波每命中1名敌人恢复<b>5</b>点元素能量，单次施放至多恢复<b>25</b>点"
+        "note": "<b>四命</b>，<b>岩潮叠嶂</b>震荡波每命中1名敌人恢复<b>5</b>点元素能量，单次施放至多恢复<b>25</b>点"
       }
     }
   }

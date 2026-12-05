@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "0.1.0",
+  "basis": "核对固定版本的 KQM Theorycrafting Library 快照机制表、各角色天赋条目和已采集的游戏技能文本。",
+  "characters": [
+    {
+      "entity": "diluc",
+      "sources": [
+        {
+          "url": "https://library.keqingmains.com/combat-mechanics/snapshot-and-dynamic#snapshotting-talents",
+          "sections": [
+            "Snapshotting Talents"
+          ],
+          "snapshot": ".references/kqm-tcl/docs/combat-mechanics/snapshot-and-dynamic.md",
+          "sha256": "73f55c5e4220786915b16e794f3f72b1d607514b3a1d53f131fe585223d8b3e6"
+        },
+        {
+          "url": "https://library.keqingmains.com/characters/pyro/diluc#dawn",
+          "sections": [
+            "Elemental Burst"
+          ],
+          "snapshot": ".references/kqm-tcl/docs/characters/pyro/diluc.md",
+          "sha256": "54f761c223df7f01a6f49980d622d4df5b06887adb54ed7d4b961a50fa91806c"
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/evidence/characters/dendro/nahida.md",
+          "sections": [
+            "Ascension 1 / EM buff can be snapshotted for Amplifying Reactions"
+          ],
+          "snapshot": ".references/kqm-tcl/docs/evidence/characters/dendro/nahida.md",
+          "sha256": "3d00a749c30ee4e049e147ae31683748f9a30b83da61f62f06ec2d750957b541"
+        }
+      ],
+      "ids": [
+        "diluc.burst.param2",
+        "diluc.burst.param3"
+      ],
+      "scope": "火鸟飞行期间的每次命中和终点爆炸沿用爆发施放时的面板，增幅反应沿用施放时精通"
+    },
+    {
+      "entity": "lisa",
+      "sources": [
+        {
+          "url": "https://library.keqingmains.com/combat-mechanics/snapshot-and-dynamic#snapshotting-talents",
+          "sections": [
+            "Snapshotting Talents"
+          ],
+          "snapshot": ".references/kqm-tcl/docs/combat-mechanics/snapshot-and-dynamic.md",
+          "sha256": "73f55c5e4220786915b16e794f3f72b1d607514b3a1d53f131fe585223d8b3e6"
+        },
+        {
+          "url": "https://library.keqingmains.com/characters/electro/lisa#lightning-rose",
+          "sections": [
+            "Elemental Burst"
+          ],
+          "snapshot": ".references/kqm-tcl/docs/characters/electro/lisa.md",
+          "sha256": "4f5bb7ac984afb0eea09f0c19a7f2ed32fd320b7b5511f06117453d58a5e98e9"
+        }
+      ],
+      "ids": [
+        "lisa.burst.param1"
+      ],
+      "scope": "蔷薇雷光放电沿用爆发施放时的面板"
+    },
+    {
+      "entity": "rosaria",
+      "sources": [
+        {
+          "url": "https://library.keqingmains.com/combat-mechanics/snapshot-and-dynamic#snapshotting-talents",
+          "sections": [
+            "Snapshotting Talents"
+          ],
+          "snapshot": ".references/kqm-tcl/docs/combat-mechanics/snapshot-and-dynamic.md",
+          "sha256": "73f55c5e4220786915b16e794f3f72b1d607514b3a1d53f131fe585223d8b3e6"
+        },
+        {
+          "url": "https://library.keqingmains.com/characters/cryo/rosaria#rites-of-termination",
+          "sections": [
+            "Elemental Burst"
+          ],
+          "snapshot": ".references/kqm-tcl/docs/characters/cryo/rosaria.md",
+          "sha256": "d2f160b175040a707005738cecf42c01f4fb6c218248e52cfcc8dca8ac739e5f"
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/evidence/characters/dendro/nahida.md",
+          "sections": [
+            "Ascension 1 / EM buff can be snapshotted for Amplifying Reactions"
+          ],
+          "snapshot": ".references/kqm-tcl/docs/evidence/characters/dendro/nahida.md",
+          "sha256": "3d00a749c30ee4e049e147ae31683748f9a30b83da61f62f06ec2d750957b541"
+        }
+      ],
+      "ids": [
+        "rosaria.burst.param3"
+      ],
+      "scope": "冰枪持续脉冲沿用爆发施放时的面板，增幅反应沿用施放时精通"
+    },
+    {
+      "entity": "skirk",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E4%B8%9D%E6%9F%AF%E5%85%8B/theorycraft/",
+          "sections": [
+            "命之座 / 六命 至源"
+          ],
+          "snapshot": ".references/meropide/pages/characters/丝柯克.theorycraft.html",
+          "sha256": "74d6027fc7fa3bcc6b2d44994de347fc3762b2f783259041c004b45df4f0f62c"
+        }
+      ],
+      "ids": [
+        "skirk.skill.c6-slash",
+        "skirk.skill.c6-retaliation"
+      ],
+      "scope": "七相一闪第三段或第五段普攻命中和七相一闪中受击分别触发三次命中，各为180%攻击力，前者属普通攻击伤害，后者属重击伤害。"
+    }
+  ],
+  "kqmTclCommit": "7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5"
+}

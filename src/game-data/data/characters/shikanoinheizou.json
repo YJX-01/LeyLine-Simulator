@@ -1056,7 +1056,7 @@
                 "call": "shikanoinheizou.declension-crit",
                 "inputs": {
                   "input": {
-                    "fact": "shikanoinheizou.declensionStacks"
+                    "fact": "shikanoinheizou.declension"
                   }
                 }
               }
@@ -1071,7 +1071,7 @@
                 "call": "shikanoinheizou.conviction",
                 "inputs": {
                   "value": {
-                    "fact": "shikanoinheizou.declensionStacks"
+                    "fact": "shikanoinheizou.declension"
                   }
                 },
                 "output": "active"
@@ -1088,7 +1088,8 @@
       "type": {
         "kind": "quantity",
         "unit": "count"
-      }
+      },
+      "label": "本次勠心拳的变格层数（0至4）"
     },
     "shikanoinheizou.declensionStacks": {
       "scope": "query",
@@ -1219,18 +1220,18 @@
     "hits": {
       "shikanoinheizou.skill.param1": {
         "code": "e1",
-        "alias": "勠心拳",
-        "note": "<b>元素战技</b>核心单段高倍率风拳爆发；每层「变格」（0~4层）追加基础倍率，满4层激活「正论」大幅加伤并吃满<b>6命</b>双暴"
+        "alias": "E勠心拳",
+        "note": "按本拳的<b>变格层数（0至4）</b>叠加每层倍率，满层正论另加一段攻击力倍率，六命可获得对应双暴"
       },
       "shikanoinheizou.burst.param1": {
         "code": "q1",
-        "alias": "不动流·真空弹",
-        "note": "<b>元素爆发</b>飞踢爆裂的真空弹风元素范围伤害并产生短暂牵引风穴"
+        "alias": "Q真空弹",
+        "note": "真空弹爆裂造成范围<b>风伤</b>，对附着火、水、雷、冰的敌人施加聚风真眼"
       },
       "shikanoinheizou.burst.param2": {
         "code": "q2",
         "alias": "聚风真眼",
-        "note": "<b>元素爆发</b>真空弹命中附着水/火/冰/雷的敌人后附加聚风真眼并延后引爆，造成对应元素范围伤害（至多4个目标）"
+        "note": "真空弹命中已附着对应元素的敌人时附加真眼，再引发对应元素爆炸；最多<b>4个</b>敌人各带一种真眼"
       },
       "shikanoinheizou.normal.param8": {
         "code": "z1",
@@ -1290,27 +1291,27 @@
     },
     "buffs": {
       "shikanoinheizou.full-charge-base": {
-        "alias": "满层正论基础加伤",
-        "note": "<b>元素战技</b>叠满<b>4层「变格」</b>进入「正论」时，为本次勠心拳额外提供正论高额攻击力倍率基础伤害（1~4层变格每层倍率已计入命中基础）"
+        "alias": "满变格正论倍率",
+        "note": "勠心拳达到<b>4层变格</b>时，除四层的逐层倍率外，额外计入<b>正论</b>倍率"
       },
       "shikanoinheizou.a1.penetrative-reasoning": {
-        "alias": "突破2全队精通+80",
-        "note": "<b>突破天赋2</b>勠心拳命中敌人后，队伍中除鹿野院平藏外所有角色元素精通提升<b>80</b>点，持续<b>10秒</b>"
+        "alias": "E命中队友精通",
+        "note": "勠心拳命中敌人后，附近其他队员获得<b>80点元素精通</b>，持续<b>10秒</b>"
       },
       "shikanoinheizou.stamina-sprint": {
         "scope": "exploration"
       },
       "shikanoinheizou.c1.field-entry-speed": {
-        "alias": "1命登场攻速+15%",
-        "note": "<b>1命</b>鹿野院平藏登场后<b>5秒</b>内普通攻击速度提升<b>15%</b>并获得1层变格，每<b>10秒</b>至多1次"
+        "alias": "一命登场攻速+15%",
+        "note": "<b>一命</b>，鹿野院平藏登场后<b>5秒</b>内普通攻击速度提升<b>15%</b>并获得1层变格，每<b>10秒</b>至多1次"
       },
       "shikanoinheizou.directEnergy.c4": {
-        "alias": "4命聚风真眼回能",
-        "note": "<b>4命</b>单次聚风蹴中，聚风真眼首次爆发恢复<b>9</b>点能量，此后每次再回<b>1.5</b>点，单次爆发上限<b>13.5</b>点"
+        "alias": "四命聚风真眼回能",
+        "note": "<b>四命</b>，单次聚风蹴中，聚风真眼首次爆发恢复<b>9</b>点能量，此后每次再回<b>1.5</b>点，单次爆发上限<b>13.5</b>点"
       },
       "shikanoinheizou.c6.declension-crit": {
-        "alias": "6命变格双暴",
-        "note": "<b>6命</b>施放勠心拳时每层变格提升<b>4%</b>暴击率（满4层+16%），拥有「正论」时暴击伤害提升<b>32%</b>"
+        "alias": "六命变格双暴",
+        "note": "<b>六命</b>，勠心拳每层变格增加<b>4%暴击率</b>，满层正论额外增加<b>32%暴伤</b>"
       }
     }
   }

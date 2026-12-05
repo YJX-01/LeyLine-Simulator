@@ -1006,38 +1006,39 @@
       "kamisatoayaka.burst.param2",
       "kamisatoayaka.skill.param1",
       "kamisatoayaka.normal.param8",
-      "kamisatoayaka.c2.smaller-frostflake-cut"
+      "kamisatoayaka.c2.smaller-frostflake-cut",
+      "kamisatoayaka.c2.smaller-frostflake-bloom"
     ],
     "hits": {
       "kamisatoayaka.burst.param1": {
         "code": "q1",
-        "alias": "大招切割",
-        "note": "<b>神里流·霜灭</b>霜见雪关扉持续推进的单跳切割<b>冰元素</b>爆发伤害（共19段切割）"
+        "alias": "Q切割",
+        "note": "主霜风的单次切割为<b>爆发冰伤</b>，完整命中为<b>19次切割</b>再加终末绽放"
       },
       "kamisatoayaka.burst.param2": {
         "code": "q2",
-        "alias": "大招绽放",
-        "note": "霜见雪关扉持续5秒结束时爆开的终结<b>冰元素</b>爆发范围伤害"
+        "alias": "Q终末绽放",
+        "note": "主霜风持续<b>5秒</b>后爆开造成的范围<b>冰伤</b>"
       },
       "kamisatoayaka.c2.smaller-frostflake-cut": {
         "code": "2命切割",
-        "alias": "2命小雪关扉切割",
-        "note": "<b>2命</b>额外释放两股小型霜见雪关扉的单跳切割伤害，各自造成主风切割<b>20%</b>的<b>冰元素</b>爆发伤害"
+        "alias": "二命小霜风切割",
+        "note": "<b>二命</b>，每股小霜风的单次切割取主霜风切割倍率的<b>20%</b>，共额外释放两股"
       },
       "kamisatoayaka.c2.smaller-frostflake-bloom": {
         "code": "2命绽放",
-        "alias": "2命小雪关扉绽放",
-        "note": "<b>2命</b>两股小型霜见雪关扉持续结束时的终结绽放伤害，各自造成主风绽放<b>20%</b>的<b>冰元素</b>爆发伤害"
+        "alias": "二命小霜风绽放",
+        "note": "<b>二命</b>，每股小霜风的终末绽放取主霜风终末倍率的<b>20%</b>"
       },
       "kamisatoayaka.skill.param1": {
         "code": "e1",
-        "alias": "神里流·冰华",
-        "note": "击飞身边敌人造成<b>冰元素</b>战技范围伤害，并触发固有天赋1在6秒内提升普攻与重击伤害<b>30%</b>"
+        "alias": "E冰华",
+        "note": "击飞近处敌人造成范围<b>冰伤</b>；施放后<b>6秒</b>内普攻与重击增伤<b>30%</b>"
       },
       "kamisatoayaka.normal.param8": {
         "code": "z1",
-        "alias": "重击单剑风",
-        "note": "居合放出3段连续剑风的单段重击伤害；开启<b>神里流·霰步</b>后转为<b>冰元素</b>伤害"
+        "alias": "重击剑风",
+        "note": "重击连出<b>3道剑风</b>，依基础倍率计算单道；结束霰步后的附魔期间转为<b>冰伤</b>"
       },
       "kamisatoayaka.normal.param1": {
         "code": "a1",
@@ -1067,28 +1068,28 @@
     },
     "buffs": {
       "kamisatoayaka.p1-cast": {
-        "alias": "天罪国罪（普攻重击增伤）",
-        "note": "固有天赋1：施放<b>神里流·冰华</b>后6秒内，神里绫华普通攻击与重击造成的伤害提升<b>30%</b>"
+        "alias": "E后普攻重击增伤",
+        "note": "施放<b>战技</b>后普攻与重击获得<b>30%伤害加成</b>，持续<b>6秒</b>"
       },
       "kamisatoayaka.a1.senho-cryo": {
-        "alias": "寒天宣命（霰步冰伤）",
-        "note": "固有天赋2：<b>神里流·霰步</b>结束时散发的寒冰命中敌人后10秒内，神里绫华获得<b>18%冰元素伤害加成</b>（并恢复10点体力）"
+        "alias": "霰步命中加冰伤",
+        "note": "结束霰步时的寒冰命中敌人，获得<b>18%冰伤</b>持续<b>10秒</b>，并恢复<b>10点体力</b>"
       },
       "kamisatoayaka.c2.smaller-frostflake-cut-factor": {
-        "alias": "2命小风切割20%倍率",
-        "note": "<b>2命</b>：小型霜见雪关扉的切割段按主风切割伤害的<b>20%</b>倍率进行结算"
+        "alias": "二命小风切割20%倍率",
+        "note": "<b>二命</b>，小型霜见雪关扉的切割段按主风切割伤害的<b>20%</b>倍率进行结算"
       },
       "kamisatoayaka.c2.smaller-frostflake-bloom-factor": {
-        "alias": "2命小风绽放20%倍率",
-        "note": "<b>2命</b>：小型霜见雪关扉的绽放段按主风绽放伤害的<b>20%</b>倍率进行结算"
+        "alias": "二命小风绽放20%倍率",
+        "note": "<b>二命</b>，小型霜见雪关扉的绽放段按主风绽放伤害的<b>20%</b>倍率进行结算"
       },
       "kamisatoayaka.c4.frostflake-defence": {
-        "alias": "4命大招减防30%",
-        "note": "<b>4命</b>：敌人受到<b>神里流·霜灭</b>（含2命小型雪关扉）伤害后防御力降低<b>30%</b>，持续6秒"
+        "alias": "四命Q减防",
+        "note": "<b>四命</b>，霜风命中后使命中的敌人降低<b>30%防御</b>，持续<b>6秒</b>"
       },
       "kamisatoayaka.c6.usurahi-butou": {
-        "alias": "6命间水月重击+298%",
-        "note": "<b>6命</b>：每10秒获得的「薄冰舞踏」使重击伤害提高<b>298%</b>，重击命中敌人0.5秒后清除并重新计时"
+        "alias": "六命重击增伤",
+        "note": "<b>六命</b>，每<b>10秒</b>获得使重击增伤<b>298%</b>的薄冰舞踏；重击命中<b>0.5秒</b>后消耗并重新计时"
       }
     }
   }

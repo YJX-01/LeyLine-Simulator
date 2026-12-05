@@ -979,6 +979,17 @@
         {
           "id": "aether-anemo.burst.param1",
           "name": "龙卷风伤害",
+          "snapshot": {
+            "sourceSkillId": "aether-anemo.burst",
+            "sourceKind": "action-or-capture",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "anemoBonus",
+              "damageBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -990,6 +1001,20 @@
           "id": "aether-anemo.burst.param2",
           "name": "附加元素伤害",
           "elementBy": "absorbedElement",
+          "snapshot": {
+            "sourceSkillId": "aether-anemo.burst",
+            "sourceKind": "action-or-capture",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "pyroBonus",
+              "hydroBonus",
+              "cryoBonus",
+              "electroBonus",
+              "damageBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -1599,8 +1624,8 @@
       "aether-anemo.skill.param3",
       "aether-anemo.burst.param1",
       "aether-anemo.burst.param2",
-      "aether-anemo.normal.whirlwind-2",
       "aether-anemo.normal.whirlwind-1",
+      "aether-anemo.normal.whirlwind-2",
       "aether-anemo.normal.whirlwind-blade"
     ],
     "hits": {
@@ -1616,18 +1641,18 @@
       },
       "aether-anemo.normal.whirlwind-1": {
         "code": "z3",
-        "alias": "重击旋风一段",
-        "note": "消耗「晨风之刃」施放<b>重击·旋风</b>第一击，转为风元素伤害并提升<b>60%</b>攻击力倍率"
+        "alias": "旋风重击第一剑",
+        "note": "消耗晨风之刃后，重击第一剑转为<b>风伤</b>，基础伤害额外计入<b>60%攻击力</b>"
       },
       "aether-anemo.normal.whirlwind-2": {
         "code": "z4",
-        "alias": "重击旋风二段",
-        "note": "消耗「晨风之刃」施放<b>重击·旋风</b>第二击，转为风元素伤害并提升<b>60%</b>攻击力倍率"
+        "alias": "旋风重击第二剑",
+        "note": "消耗晨风之刃后，重击第二剑转为<b>风伤</b>，基础伤害额外计入<b>60%攻击力</b>"
       },
       "aether-anemo.normal.whirlwind-blade": {
         "code": "z5",
-        "alias": "重击旋风刃风",
-        "note": "<b>重击·旋风</b>每消耗1种元素的「晨风之刃」召唤对应元素刃风，造成<b>50%</b>攻击力重击伤害"
+        "alias": "旋风重击刃风",
+        "note": "每消耗一种元素的晨风之刃，额外发出一道对应元素的刃风，每道造成<b>50%攻击力</b>的重击伤害"
       },
       "aether-anemo.a0.gale": {
         "code": "a6",
@@ -1636,22 +1661,22 @@
       },
       "aether-anemo.skill.param1": {
         "code": "e1",
-        "alias": "e初始切割",
-        "note": "长按<b>风涡剑</b>初期的真空涡流持续风元素切割伤害"
+        "alias": "E初段切割",
+        "note": "长按<b>战技</b>初期一次切割的<b>风伤</b>"
       },
       "aether-anemo.skill.param2": {
         "code": "e2",
-        "alias": "e最大切割",
-        "note": "长按<b>风涡剑</b>蓄力至最大阶段后的持续风元素切割伤害"
+        "alias": "E满蓄切割",
+        "note": "长按<b>战技</b>蓄满后一次切割的<b>风伤</b>"
       },
       "aether-anemo.skill.param3": {
         "code": "e3",
-        "alias": "e初始爆风",
+        "alias": "E点按爆风",
         "note": "点按<b>风涡剑</b>或未满蓄力结束时的风元素爆风伤害"
       },
       "aether-anemo.skill.param4": {
         "code": "e4",
-        "alias": "e最大爆风",
+        "alias": "E满蓄爆风",
         "note": "长按<b>风涡剑</b>蓄力至最大阶段后结束炸裂的高倍率风元素伤害"
       },
       "aether-anemo.skill.absorbed-cutting-initial": {
@@ -1676,42 +1701,42 @@
       },
       "aether-anemo.burst.param1": {
         "code": "q1",
-        "alias": "q龙卷风",
-        "note": "<b>风息激荡</b>唤出前进的龙卷风，持续造成风元素伤害"
+        "alias": "Q龙卷风单跳",
+        "note": "龙卷风每跳造成<b>风伤</b>，按施放元素爆发时的面板结算"
       },
       "aether-anemo.burst.param2": {
         "code": "q2",
-        "alias": "q染色附加",
-        "note": "<b>风息激荡</b>发生元素转化后，龙卷风每跳额外造成对应元素附加伤害（按冰火水雷优先级染色）"
+        "alias": "Q染色单跳",
+        "note": "每跳按所选染色元素另算一段伤害，攻击、双暴和增伤取施放时面板，染色优先级为冰、火、水、雷"
       }
     },
     "buffs": {
       "aether-anemo.traveler.enhanced-resonance.anemo": {
-        "alias": "共鸣风·暴击",
+        "alias": "共鸣风暴击",
         "note": "汲取风元素力量，旅行者暴击率提升<b>10%</b>"
       },
       "aether-anemo.traveler.enhanced-resonance.geo": {
-        "alias": "共鸣岩·防御",
+        "alias": "共鸣岩防御",
         "note": "汲取岩元素力量，旅行者防御力提升<b>20%</b>"
       },
       "aether-anemo.traveler.enhanced-resonance.electro": {
-        "alias": "共鸣雷·充能",
+        "alias": "共鸣雷充能",
         "note": "汲取雷元素力量，旅行者元素充能效率提升<b>20%</b>"
       },
       "aether-anemo.traveler.enhanced-resonance.dendro": {
-        "alias": "共鸣草·精通",
+        "alias": "共鸣草精通",
         "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
       },
       "aether-anemo.traveler.enhanced-resonance.hydro": {
-        "alias": "共鸣水·生命",
+        "alias": "共鸣水生命",
         "note": "汲取水元素力量，旅行者生命值上限提升<b>20%</b>"
       },
       "aether-anemo.traveler.enhanced-resonance.pyro": {
-        "alias": "共鸣火·攻击",
+        "alias": "共鸣火攻击",
         "note": "汲取火元素力量，旅行者攻击力提升<b>20%</b>"
       },
       "aether-anemo.traveler.enhanced-resonance.cryo": {
-        "alias": "共鸣冰·暴伤",
+        "alias": "共鸣冰暴伤",
         "note": "汲取冰元素力量，旅行者暴击伤害提升<b>20%</b>"
       },
       "aether-anemo.traveler.enhanced-attribute.first": {
@@ -1724,31 +1749,31 @@
       },
       "aether-anemo.c2-recharge": {
         "alias": "二命充能提升",
-        "note": "二命，旅行者元素充能效率提升<b>16%</b>"
+        "note": "<b>二命</b>，旅行者元素充能效率提升<b>16%</b>"
       },
       "aether-anemo.palm-vortex-reduction": {
         "alias": "四命蓄力减伤",
-        "note": "四命，施放<b>风涡剑</b>持续期间旅行者受到的伤害降低<b>10%</b>"
+        "note": "<b>四命</b>，施放<b>风涡剑</b>持续期间旅行者受到的伤害降低<b>10%</b>"
       },
       "aether-anemo.c6.gust-surge-shred-anemo": {
         "alias": "六命Q减风抗",
-        "note": "六命，受到<b>风息激荡</b>伤害的目标风元素抗性降低<b>20%</b>"
+        "note": "<b>六命</b>，受到<b>风息激荡</b>伤害的目标风元素抗性降低<b>20%</b>"
       },
       "aether-anemo.c6.gust-surge-shred-pyro": {
         "alias": "六命Q减火抗",
-        "note": "六命，<b>风息激荡</b>转化为火元素时，受击目标火元素抗性同步降低<b>20%</b>"
+        "note": "<b>六命</b>，<b>风息激荡</b>转化为火元素时，受击目标火元素抗性同步降低<b>20%</b>"
       },
       "aether-anemo.c6.gust-surge-shred-hydro": {
         "alias": "六命Q减水抗",
-        "note": "六命，<b>风息激荡</b>转化为水元素时，受击目标水元素抗性同步降低<b>20%</b>"
+        "note": "<b>六命</b>，<b>风息激荡</b>转化为水元素时，受击目标水元素抗性同步降低<b>20%</b>"
       },
       "aether-anemo.c6.gust-surge-shred-cryo": {
         "alias": "六命Q减冰抗",
-        "note": "六命，<b>风息激荡</b>转化为冰元素时，受击目标冰元素抗性同步降低<b>20%</b>"
+        "note": "<b>六命</b>，<b>风息激荡</b>转化为冰元素时，受击目标冰元素抗性同步降低<b>20%</b>"
       },
       "aether-anemo.c6.gust-surge-shred-electro": {
         "alias": "六命Q减雷抗",
-        "note": "六命，<b>风息激荡</b>转化为雷元素时，受击目标雷元素抗性同步降低<b>20%</b>"
+        "note": "<b>六命</b>，<b>风息激荡</b>转化为雷元素时，受击目标雷元素抗性同步降低<b>20%</b>"
       }
     }
   }

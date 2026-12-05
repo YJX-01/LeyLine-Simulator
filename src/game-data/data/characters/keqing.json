@@ -1161,23 +1161,23 @@
     "pinnedHits": [
       "keqing.normal.param7",
       "keqing.normal.param8",
-      "keqing.skill.param3",
-      "keqing.burst.param3",
-      "keqing.burst.param2",
-      "keqing.burst.param1",
       "keqing.skill.param2",
+      "keqing.skill.param3",
+      "keqing.burst.param1",
+      "keqing.burst.param2",
+      "keqing.burst.param3",
       "keqing.skill.param1"
     ],
     "hits": {
       "keqing.normal.param7": {
         "code": "z1",
         "alias": "重击第1击",
-        "note": "刻晴快速二连重击的第一击；开启突破1「抵天雷罚」<b>雷元素附魔</b>后转为<b>雷元素伤害</b>"
+        "note": "两段重击的第一击，处于抵天雷罚的<b>雷附魔</b>窗口时为雷伤"
       },
       "keqing.normal.param8": {
         "code": "z2",
         "alias": "重击第2击",
-        "note": "刻晴快速二连重击的第二击；开启突破1「抵天雷罚」<b>雷元素附魔</b>后转为<b>雷元素伤害</b>"
+        "note": "两段重击的第二击，处于抵天雷罚的<b>雷附魔</b>窗口时为雷伤"
       },
       "keqing.skill.param1": {
         "code": "e1",
@@ -1186,38 +1186,38 @@
       },
       "keqing.skill.param2": {
         "code": "e2",
-        "alias": "瞬移斩击",
-        "note": "再次施放<b>星斗归位</b>瞬移至雷楔处进行的范围<b>雷元素斩击</b>，同时触发5秒<b>雷元素附魔</b>"
+        "alias": "E瞬移斩",
+        "note": "雷楔存在时再次施放战技，瞬移并造成<b>雷元素范围伤害</b>，解锁抵天雷罚后获得<b>5秒雷附魔</b>"
       },
       "keqing.skill.param3": {
         "code": "e3",
-        "alias": "雷暴连斩",
-        "note": "场上存在雷楔时直接施放<b>重击</b>引爆标记产生的<b>2段</b>范围<b>雷元素伤害</b>"
+        "alias": "重击引爆雷楔",
+        "note": "雷楔存在时用重击引爆，共造成<b>2段雷元素战技伤害</b>，此处为单段"
       },
       "keqing.burst.param1": {
         "code": "q1",
-        "alias": "天街巡游起手",
-        "note": "施放<b>元素爆发</b>爆发雷电起手的范围<b>雷元素伤害</b>，并附带突破4<b>+15%</b>暴击率与充能效果"
+        "alias": "Q起手",
+        "note": "元素爆发第一段<b>雷元素范围伤害</b>"
       },
       "keqing.burst.param2": {
         "code": "q2",
-        "alias": "巡游连斩(×8)",
-        "note": "<b>天街巡游</b>剑影高速斩击的<b>8段</b>连续范围<b>雷元素伤害</b>"
+        "alias": "Q连斩",
+        "note": "元素爆发中段共<b>8段雷伤</b>，此处为单段"
       },
       "keqing.burst.param3": {
         "code": "q3",
-        "alias": "巡游尾刀",
-        "note": "<b>天街巡游</b>收剑的强力最后一击<b>雷元素范围伤害</b>"
+        "alias": "Q尾刀",
+        "note": "元素爆发收剑时的最后一段<b>雷元素范围伤害</b>"
       },
       "keqing.c1.thundering-might-departure": {
         "code": "追加1",
-        "alias": "1命消失处",
-        "note": "解锁<b>1命</b>二段E瞬移时在刻晴原消失位置造成的<b>50%攻击力</b><b>雷元素范围伤害</b>"
+        "alias": "一命瞬移起点",
+        "note": "<b>一命</b>，二段战技瞬移时在起点造成<b>50%攻击力</b>的雷元素范围伤害"
       },
       "keqing.c1.thundering-might-arrival": {
         "code": "追加2",
-        "alias": "1命出现处",
-        "note": "解锁<b>1命</b>二段E瞬移时在刻晴出现位置造成的<b>50%攻击力</b><b>雷元素范围伤害</b>"
+        "alias": "一命瞬移终点",
+        "note": "<b>一命</b>，二段战技瞬移时在终点造成<b>50%攻击力</b>的雷元素范围伤害"
       },
       "keqing.normal.param1": {
         "code": "a1",
@@ -1267,16 +1267,16 @@
     },
     "buffs": {
       "keqing.aristocratic-dignity": {
-        "alias": "玉衡之贵双15%",
-        "note": "施放<b>元素爆发</b>「天街巡游」时，刻晴的暴击率提升<b>15%</b>，元素充能效率提升<b>15%</b>，持续<b>8秒</b>"
+        "alias": "开Q暴击与充能",
+        "note": "施放元素爆发后获得<b>15%暴击率</b>和<b>15%充能效率</b>，持续<b>8秒</b>"
       },
       "keqing.c4.attunement-atk": {
-        "alias": "4命反应加攻",
-        "note": "解锁<b>4命</b>后刻晴触发雷元素相关反应后的<b>10秒</b>内，攻击力提升<b>25%</b>"
+        "alias": "四命雷反应加攻",
+        "note": "<b>四命</b>，刻晴触发雷元素相关反应后获得<b>25%攻击力</b>，持续<b>10秒</b>"
       },
       "keqing.c6.tenacious-star": {
-        "alias": "6命独立雷伤",
-        "note": "解锁<b>6命</b>后普攻、重击、战技、爆发各自独立提供<b>6%</b>雷伤加成，持续<b>8秒</b>，四项全齐共<b>+24%</b>雷伤"
+        "alias": "六命叠层雷伤",
+        "note": "<b>六命</b>，普攻、重击、战技和爆发各有独立的<b>8秒</b>窗口，各提供<b>6%雷伤</b>，四项齐全时共<b>24%</b>"
       }
     }
   }

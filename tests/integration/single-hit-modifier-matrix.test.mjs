@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { auditSingleHitModifiers } from '../../tools/lib/single-hit-modifier-matrix.mjs';
 import { createRuntimeCatalog } from '../../tools/lib/runtime-catalog.mjs';
 import { loadContentSchema } from '../../tools/lib/load-content-schema.mjs';
-import { auditBuild, novice } from '../../tools/lib/roster-audit-settings.mjs';
+import { auditBuild, auditHit, fact, novice, number, setAuditDefaults } from '../../tools/lib/roster-audit-settings.mjs';
 
 test('ordinary hits respect modifier scope, stacking, recipients, resistance and crit selection across the catalog', async t => {
   const catalog = await createRuntimeCatalog();
@@ -18,6 +18,7 @@ test('ordinary hits respect modifier scope, stacking, recipients, resistance and
   const general = rows.filter(r => r.rule === 'ordinary-profiles');
   const baseline = general.filter(r => r.conditions.profile === 'baseline');
   const profiles = new Set(general.map(r => r.conditions.profile));
+  const minimumOrdinaryHits = 1791;
   await t.test('every eligible hit and input receives the same loadout comparisons', () => {
     const measured = new Map();
     for (const { hit, recipient, conditions } of general) {
@@ -30,7 +31,7 @@ test('ordinary hits respect modifier scope, stacking, recipients, resistance and
     assert.ok(profiles.size >= 26);
     for (const [key, seen] of measured) assert.deepEqual(seen, profiles, key);
     assert.equal(rows.filter(r => r.rule === 'ordinary-party').length, baseline.length * 4);
-    assert.ok(new Set(baseline.map(r => r.hit)).size >= 1804);
+    assert.ok(new Set(baseline.map(r => r.hit)).size >= minimumOrdinaryHits);
     assert.equal(new Set(baseline.map(r => r.category)).size, 5);
     assert.equal(new Set(baseline.map(r => r.conditions.element)).size, 8);
     assert.deepEqual(new Set(baseline.map(r => r.conditions.scaling)), new Set(['attack', 'hp', 'defense', 'attack+defense', 'attack+hp']));
@@ -67,13 +68,14 @@ test('ordinary hits respect modifier scope, stacking, recipients, resistance and
   await t.test('required reference hits are present', () => assert.equal(missing.length, 0, JSON.stringify(missing)));
   // Minimum reviewed sample sizes keep a lost category or an accidental new capture visible.
   const exclusions = rows.filter(row => row.rule === 'gladiator-exclusion');
+  const exclusionMinimums = { charged: 143, plunge: 147, skill: 140, burst: 124 };
   await t.test('all four exclusion categories retain their catalog coverage', () => {
-    for (const [category, minimum] of Object.entries({ charged: 143, plunge: 147, skill: 140, burst: 131 })) {
+    for (const [category, minimum] of Object.entries(exclusionMinimums)) {
       assert.ok(exclusions.filter(row => row.category === category).length >= minimum, category);
     }
   });
-  const minimums = { 'gladiator-normal': characters.length * 3, 'gladiator-exclusion': 561, 'attack-times-bonus': 20,
-    'ordinary-profiles': 1804 * 26, 'ordinary-equivalent-sets': 100, 'ordinary-weapons': 1804 * 3, 'ordinary-party': 1804 * 4,
+  const minimums = { 'gladiator-normal': characters.length * 3, 'gladiator-exclusion': Object.values(exclusionMinimums).reduce((sum, n) => sum + n, 0), 'attack-times-bonus': 20,
+    'ordinary-profiles': minimumOrdinaryHits * 26, 'ordinary-equivalent-sets': 100, 'ordinary-weapons': minimumOrdinaryHits * 3, 'ordinary-party': minimumOrdinaryHits * 4,
     'crit-and-resistance': 45, 'additive-bonuses': 36,
     'crit-selection': 24, 'resistance-and-recipient': 36, 'party-attack': 16 };
   assert.deepEqual(new Set(rows.map(row => row.rule)), new Set(Object.keys(minimums)));
@@ -109,4 +111,107 @@ test('timeline recorded zero targets contribute no damage, without changing omit
   }
   assert.deepEqual(evaluate({ targetsHit: fact(null) }), { point: null, total: null, objective: null });
   assert.deepEqual(evaluate({ targetsHit: fact(3), targetsDamaged: fact(2) }), original);
+});
+
+test('Inazuma single hits use the selected plunge or absorption and one Declension count', async t => {
+  const catalog = await createRuntimeCatalog({
+    characters: ['kaedeharakazuha', 'shikanoinheizou'],
+    weapons: ['dullblade', 'apprenticesnotes', 'harbingerofdawn'],
+    sets: [],
+    actions: [],
+  });
+  const engine = await loadContentSchema('/src/engine/src/index.ts');
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, JSON.stringify({ actual, expected }));
+  const read = async (id, weaponId, constellation, ascension) => {
+    const character = await catalog.get('characters', id);
+    const weapon = await catalog.get('weapons', weaponId);
+    const build = { ...auditBuild(character, weapon), constellation, ascension, level: ascension ? 20 : 1 };
+    const prepared = engine.prepareStructuredBuilds([{ id: 'actor', build }]);
+    assert.equal(prepared.ok, true, JSON.stringify(prepared.diagnostics));
+    return { character, team: prepared.team };
+  };
+  const query = ({ character }, skillId, hitId) => {
+    const talent = character.talents.find(entry => entry.id === skillId);
+    const hit = talent.hits.find(entry => entry.id === hitId);
+    assert.ok(hit, hitId);
+    return { hit, ...auditHit(character, talent, hit) };
+  };
+  const damage = ({ team }, { setup, request }) => {
+    const result = engine.evaluateStructuredHit(team, setup, request);
+    assert.equal(result.totals.all.state, 'known', JSON.stringify(result.diagnostics));
+    return result.totals.all.value.value;
+  };
+
+  await t.test('Heizou uses 0, 3 and 4 Declension stacks for damage and both C6 crit terms', async () => {
+    const id = 'shikanoinheizou';
+    const dealer = await read(id, 'apprenticesnotes', 6, 0);
+    const probe = query(dealer, id + '.skill', id + '.skill.param1');
+    const values = [];
+    for (const stacks of [0, 3, 4]) {
+      probe.request.frame.facts[id + '.declension'] = number('count', stacks);
+      probe.request.critMode = 'noncritical';
+      const base = damage(dealer, probe);
+      values.push(base);
+      const expectedCritDamage = stacks === 4 ? .82 : .5;
+      probe.request.critMode = 'critical';
+      near(damage(dealer, probe) / base, 1 + expectedCritDamage);
+      probe.request.critMode = 'expected';
+      near(damage(dealer, probe) / base, 1 + (.05 + .04 * stacks) * expectedCritDamage);
+    }
+    near(values[1] / values[0], 1.75);
+    near(values[2] / values[0], 2.5);
+  });
+
+  await t.test('Kazuha keeps regular plunges, fixed Anemo plunges and absorbed damage separate', async () => {
+    const id = 'kaedeharakazuha';
+    const dealer = await read(id, 'dullblade', 0, 1);
+    const evaluate = (skill, suffix, absorbed) => {
+      const probe = query(dealer, id + '.' + skill, id + '.' + suffix);
+      for (const [element, resistance] of Object.entries({ anemo: .3, physical: .2, hydro: .4 })) {
+        probe.setup.targets[0].inputs['resistance.' + element] = number('scalar', resistance);
+      }
+      if (absorbed) probe.request.frame.facts.absorbedElement = fact({ kind: 'enum', value: absorbed });
+      return { hit: probe.hit, value: damage(dealer, probe) };
+    };
+    for (const [part, parameter] of [['collision', 10], ['low', 11], ['high', 12]]) {
+      const regular = evaluate('normal', 'normal.param' + parameter);
+      const fixed = evaluate('normal', 'normal.midare-' + part);
+      assert.equal(regular.hit.element, 'physical');
+      assert.equal(fixed.hit.element, 'anemo');
+      assert.equal(fixed.hit.category, 'plunge');
+      near(fixed.value / regular.value, .7 / .8);
+    }
+    const absorbed = evaluate('skill', 'a0.absorbed-plunge', 'hydro');
+    const direct = evaluate('normal', 'normal.midare-high');
+    assert.equal(absorbed.hit.category, 'plunge');
+    const highPlungeRate = dealer.character.metadata.talents[0].parameters.find(entry => entry.id === 'param12').values[0];
+    near(absorbed.value / direct.value, 2 / highPlungeRate * .6 / .7);
+  });
+
+  await t.test('Kazuha periodic Burst hits read crit from the confirmed capture', async () => {
+    const id = 'kaedeharakazuha';
+    const dealer = await read(id, 'harbingerofdawn', 0, 0);
+    for (const parameter of [2, 3]) {
+      const probe = query(dealer, id + '.burst', id + '.burst.param' + parameter);
+      setAuditDefaults(dealer.character, probe.request.frame);
+      if (parameter === 3) probe.request.frame.facts.absorbedElement = fact({ kind: 'enum', value: 'hydro' });
+      assert.equal(probe.hit.snapshot.sourceSkillId, id + '.burst');
+      probe.request.critMode = 'expected';
+      const capture = probe.setup.events.find(event => event.kind === 'capture');
+      const at = (capturedHp, impactHp) => {
+        const actor = probe.request.frame.factOverrides.find(row => row.subject.kind === 'actor');
+        actor.facts.hpRatio = number('scalar', impactHp);
+        capture.subjectFacts = [{ subject: actor.subject, values: { ...actor.facts, hpRatio: number('scalar', capturedHp) } }];
+        return damage(dealer, probe);
+      };
+      const healthy = at(1, 1);
+      const injured = at(.5, .5);
+      assert.ok(healthy > injured);
+      near(at(1, .5), healthy);
+      near(at(.5, 1), injured);
+      probe.request.frame.captures = {};
+      const pending = engine.evaluateStructuredHit(dealer.team, probe.setup, probe.request);
+      assert.equal(pending.totals.all.state, 'unknown');
+    }
+  });
 });

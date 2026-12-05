@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "0.1.0",
+  "basis": "角色天赋与命座的本地快照，以及注明受益对象和结算顺序的机制研究。蓝砚的命中次数以单枚翦月环为单位。",
+  "characters": [
+    {
+      "entity": "shenhe",
+      "ids": [
+        "shenhe.c2-field-crit"
+      ],
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E7%94%B3%E9%B9%A4/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/申鹤.theorycraft.html",
+          "sha256": "9a6143f72f5ba882195399f0caf267b416945e81c5d5d461ea07768237b24a6d",
+          "sections": [
+            "命之座 / 二命",
+            "机制 / 二命对反应星扩散风伤的测试"
+          ]
+        },
+        {
+          "url": "https://bbs.nga.cn/read.php?tid=47582823&_ff=650",
+          "sections": [
+            "Meropide 申鹤机制页引用的实测帖；本次采用其机制页对结果的记录"
+          ]
+        }
+      ],
+      "scope": "当前场上且位于领域内的受益角色获得15%暴击伤害。除冰元素伤害外，实测反应星扩散的风伤也受益；直伤星扩散的风伤不受益。按输出风元素、星扩散类型和反应来源选取。"
+    },
+    {
+      "entity": "xiangling",
+      "ids": [
+        "xiangling.c6.pyronado-team-pyro",
+        "xiangling.burst.param3",
+        "xiangling.burst.param4"
+      ],
+      "sources": [
+        {
+          "url": "https://library.keqingmains.com/evidence/characters/pyro/xiangling#xl-pyronado-does-not-benefit-from-her-c6",
+          "sections": [
+            "C6: Condensed Pyro",
+            "XL Pyronado Does Not Benefit From Her C6"
+          ]
+        },
+        {
+          "url": "https://keqingmains.com/xiangling/",
+          "sections": [
+            "Constellation 6 | Condensed Pyronado"
+          ]
+        }
+      ],
+      "scope": "六命15%火伤加成在旋火轮生成时生效。前两段挥舞发生在此之前，第三段挥舞可以受益。旋火轮保留加成前的面板，之后召唤的锅巴和队友可以受益。"
+    },
+    {
+      "entity": "lanyan",
+      "ids": [
+        "lanyan.skill.param1",
+        "lanyan.a0.absorbed-ring"
+      ],
+      "sources": [
+        {
+          "url": "https://keqingmains.com/q/lan-yan-quickguide/",
+          "sections": [
+            "Elemental Skill",
+            "Ascension 1 Passive",
+            "Constellation 1"
+          ]
+        }
+      ],
+      "scope": "每枚翦月环可对目标造成至多三次风伤；发生转化时每次风伤带出一段转化附伤。一命符合转化条件时另投一枚。命中编号只表示单枚的序号。"
+    },
+    {
+      "entity": "yelan",
+      "ids": [
+        "yelan.skill.param1",
+        "yelan.lifelineMarks",
+        "yelan.c4.bait-and-switch"
+      ],
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%A4%9C%E5%85%B0/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/夜兰.theorycraft.html",
+          "sha256": "45d48ec89c738bf988ea656d68227432d0deb36992b0fb5ee47efe2921c2b777",
+          "sections": [
+            "命之座 / 四命",
+            "机制 / 四命结算顺序"
+          ]
+        }
+      ],
+      "scope": "四命由多次战技累加并刷新，最多40%生命上限。引爆先按命中标记提高生命上限，再结算本次战技伤害。显式事实输入包含本次引爆后有效的累计层数。"
+    }
+  ]
+}

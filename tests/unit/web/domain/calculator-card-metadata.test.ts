@@ -450,3 +450,19 @@ it('offers each Sumeru character’s main hit with the curated category, aliases
     expect(choices.filter(row => row.common).map(row => row.hitId)).toEqual(character.metadata.calculator!.pinnedHits);
   }
 }, 15000);
+
+it('keeps the remaining 74 character definitions within the refined card naming conventions', async () => {
+  const characters = [
+    'aloy', 'amber', 'aratakiitto', 'arlecchino', 'baizhu', 'barbara', 'bennett', 'chiori', 'chongyun',
+    'dahlia', 'diluc', 'eula', 'gaming', 'ganyu', 'gorou', 'hutao', 'jean', 'kaedeharakazuha', 'kaeya',
+    'kamisatoayaka', 'kamisatoayato', 'keqing', 'kirara', 'kujousara', 'kukishinobu', 'lanyan', 'lisa',
+    'mika', 'ningguang', 'noelle', 'raidenshogun', 'rosaria', 'sangonomiyakokomi', 'sayu', 'shenhe',
+    'shikanoinheizou', 'skirk', 'tartaglia', 'thoma', 'xiangling', 'xianyun', 'xiao', 'xingqiu',
+    'xinyan', 'yanfei', 'yaoyao', 'yelan', 'yoimiya', 'yunjin', 'zhongli',
+    ...['aether', 'lumine'].flatMap(id => ['', '-anemo', '-geo', '-electro'].map(suffix => id + suffix)),
+    ...['manekin', 'manekina'].flatMap(id =>
+      ['', '-anemo', '-geo', '-electro', '-dendro', '-hydro', '-pyro', '-cryo'].map(suffix => id + suffix)),
+  ];
+  expect(new Set(characters).size).toBe(74);
+  for (const id of characters) assertRefinedCharacterCards(await getCharacter(id));
+}, 15000);

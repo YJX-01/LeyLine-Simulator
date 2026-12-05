@@ -542,6 +542,42 @@
               "parameter": "param12"
             }
           ]
+        },
+        {
+          "id": "kaedeharakazuha.normal.midare-collision",
+          "name": "乱岚拨止下坠碰撞伤害",
+          "element": "anemo",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param10"
+            }
+          ]
+        },
+        {
+          "id": "kaedeharakazuha.normal.midare-low",
+          "name": "乱岚拨止低空坠地伤害",
+          "element": "anemo",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param11"
+            }
+          ]
+        },
+        {
+          "id": "kaedeharakazuha.normal.midare-high",
+          "name": "乱岚拨止高空坠地伤害",
+          "element": "anemo",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param12"
+            }
+          ]
         }
       ]
     },
@@ -858,6 +894,17 @@
         {
           "id": "kaedeharakazuha.burst.param2",
           "name": "持续伤害",
+          "snapshot": {
+            "sourceSkillId": "kaedeharakazuha.burst",
+            "sourceKind": "action-or-capture",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "damageBonus",
+              "anemoBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -869,6 +916,20 @@
           "id": "kaedeharakazuha.burst.param3",
           "name": "附加元素伤害",
           "elementBy": "absorbedElement",
+          "snapshot": {
+            "sourceSkillId": "kaedeharakazuha.burst",
+            "sourceKind": "action-or-capture",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "damageBonus",
+              "pyroBonus",
+              "hydroBonus",
+              "electroBonus",
+              "cryoBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -1544,8 +1605,9 @@
       }
     ],
     "pinnedHits": [
-      "kaedeharakazuha.skill.param3",
       "kaedeharakazuha.skill.param1",
+      "kaedeharakazuha.skill.param3",
+      "kaedeharakazuha.normal.midare-high",
       "kaedeharakazuha.a0.absorbed-plunge",
       "kaedeharakazuha.burst.param1",
       "kaedeharakazuha.burst.param2",
@@ -1554,88 +1616,103 @@
     "hits": {
       "kaedeharakazuha.skill.param1": {
         "code": "e1",
-        "alias": "点按千早振",
-        "note": "<b>元素战技</b>点按快速聚怪升空并造成风元素范围伤害，冷却较短"
+        "alias": "点按E",
+        "note": "点按<b>战技</b>牵引并升空，造成范围<b>风伤</b>，冷却<b>6秒</b>"
       },
       "kaedeharakazuha.skill.param3": {
         "code": "e2",
-        "alias": "长按千早振",
-        "note": "<b>元素战技</b>长按蓄力后在更大范围强力聚怪升空，造成更高风元素范围伤害"
+        "alias": "长按E",
+        "note": "长按<b>战技</b>扩大牵引范围并提高风伤倍率，冷却<b>9秒</b>"
       },
       "kaedeharakazuha.burst.param1": {
         "code": "q1",
-        "alias": "万叶之一刀斩击",
-        "note": "<b>元素爆发</b>初段拔刀挥斩的高倍率风元素范围伤害"
+        "alias": "Q初斩",
+        "note": "拔刀初斩造成范围<b>风伤</b>，随后展开流风秋野"
       },
       "kaedeharakazuha.burst.param2": {
         "code": "q2",
-        "alias": "流风秋野持续",
-        "note": "<b>元素爆发</b>流风秋野领域期间周期性斩击的风元素范围伤害"
+        "alias": "流风秋野风伤",
+        "note": "<b>流风秋野</b>一次周期斩击的范围风伤，读取召出领域时捕获的面板"
       },
       "kaedeharakazuha.burst.param3": {
         "code": "q3",
-        "alias": "流风附加元素",
-        "note": "<b>元素爆发</b>流风秋野接触水/火/冰/雷转化后每次持续斩击附带的对应元素伤害"
+        "alias": "流风秋野染色附伤",
+        "note": "领域接触火、水、雷、冰后，周期斩击附加一次转化元素伤害；在<b>转化元素</b>选择实际染色，沿用召出领域时捕获的面板"
       },
       "kaedeharakazuha.a0.absorbed-plunge": {
         "code": "x4",
-        "alias": "乱岚拨止附伤",
-        "note": "<b>突破天赋1</b>千早振接触水/火/冰/雷后，后续「乱岚拨止」额外附加<b>200%攻击力</b>对应元素<b>下落攻击</b>伤害"
+        "alias": "乱岚拨止染色附伤",
+        "note": "战技吸收火、水、雷、冰之一时，下落附加相当于<b>200%攻击力</b>的对应元素伤害，计入<b>下落攻击伤害</b>"
       },
       "kaedeharakazuha.normal.param10": {
         "code": "x1",
         "alias": "下坠期间",
-        "note": "<b>普通攻击</b>下落攻击坠落过程伤害（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>下落攻击坠落过程伤害（<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param11": {
         "code": "x2",
         "alias": "低空坠地",
-        "note": "<b>普通攻击</b>低空下落坠地冲击伤害（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>低空下落坠地冲击伤害（<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param12": {
         "code": "x3",
         "alias": "高空坠地",
-        "note": "<b>普通攻击</b>高空下落坠地冲击伤害（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>高空下落坠地冲击伤害（<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "<b>普通攻击</b>第一段单手剑伤害（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>第一段单手剑伤害（<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "<b>普通攻击</b>第二段单手剑伤害（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>第二段单手剑伤害（<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param3": {
         "code": "a3-1",
         "alias": "普攻三段（第1击）",
-        "note": "<b>普通攻击</b>第三段第一击伤害（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>第三段第一击伤害（<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param4": {
         "code": "a3-2",
         "alias": "普攻三段（第2击）",
-        "note": "<b>普通攻击</b>第三段第二击伤害（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>第三段第二击伤害（<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param5": {
         "code": "a4",
         "alias": "普攻四段",
-        "note": "<b>普通攻击</b>第四段单手剑伤害（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>第四段单手剑伤害（<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param6": {
         "code": "a5",
         "alias": "普攻五段",
-        "note": "<b>普通攻击</b>第五段连斩单击伤害（实战命中3次；<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>第五段连斩单击伤害（实战命中3次；<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param7": {
         "code": "z1",
         "alias": "重击第1击",
-        "note": "<b>普通攻击</b>重击第一段斩击（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>重击第一段斩击（<b>六命</b>附魔期间转为风伤）"
       },
       "kaedeharakazuha.normal.param8": {
         "code": "z2",
         "alias": "重击第2击",
-        "note": "<b>普通攻击</b>重击第二段斩击（<b>6命</b>附魔期间转为风伤）"
+        "note": "<b>普通攻击</b>重击第二段斩击（<b>六命</b>附魔期间转为风伤）"
+      },
+      "kaedeharakazuha.normal.midare-collision": {
+        "code": "x5",
+        "alias": "乱岚拨止下坠碰撞",
+        "note": "<b>战技</b>升空后施展乱岚拨止的下坠碰撞，取普攻天赋的下落倍率，固定造成<b>风元素下落伤害</b>"
+      },
+      "kaedeharakazuha.normal.midare-low": {
+        "code": "x6",
+        "alias": "乱岚拨止低空坠地",
+        "note": "<b>战技</b>升空后施展乱岚拨止的低空坠地，取普攻天赋的下落倍率，固定造成<b>风元素下落伤害</b>"
+      },
+      "kaedeharakazuha.normal.midare-high": {
+        "code": "x7",
+        "alias": "乱岚拨止高空坠地",
+        "note": "<b>战技</b>升空后施展乱岚拨止的高空坠地，取普攻天赋的下落倍率，固定造成<b>风元素下落伤害</b>"
       }
     },
     "buffs": {
@@ -1659,24 +1736,24 @@
         "scope": "exploration"
       },
       "kaedeharakazuha.c1.chihayaburu-cooldown": {
-        "alias": "1命战技冷却-10%",
-        "note": "<b>1命</b>元素战技「千早振」冷却时间减少<b>10%</b>"
+        "alias": "一命战技冷却-10%",
+        "note": "<b>一命</b>，元素战技「千早振」冷却时间减少<b>10%</b>"
       },
       "kaedeharakazuha.skillReset": {
-        "alias": "1命大招重置战技",
-        "note": "<b>1命</b>施放元素爆发「万叶之一刀」时，立刻重置「千早振」的冷却时间"
+        "alias": "一命大招重置战技",
+        "note": "<b>一命</b>，施放元素爆发「万叶之一刀」时，立刻重置「千早振」的冷却时间"
       },
       "kaedeharakazuha.c2.autumn-em": {
-        "alias": "2命流风精通+200",
-        "note": "<b>2命</b>「流风秋野」持续期间提升万叶自身及领域内当前场上角色各<b>200</b>点元素精通（不可叠加）"
+        "alias": "二命领域加精通",
+        "note": "<b>二命</b>，流风秋野存续时万叶自己及领域内场上角色获得<b>200点元素精通</b>，万叶在场时只获得一次"
       },
       "kaedeharakazuha.directEnergy.c4": {
-        "alias": "4命低能回能",
-        "note": "<b>4命</b>能量低于<b>45</b>点时，点按/长按千早振分别回复<b>3/4</b>点能量，处于滑翔状态每秒回复<b>2</b>点"
+        "alias": "四命低能回能",
+        "note": "<b>四命</b>，能量低于<b>45</b>点时，点按/长按千早振分别回复<b>3/4</b>点能量，处于滑翔状态每秒回复<b>2</b>点"
       },
       "kaedeharakazuha.c6.crimson-momiji": {
-        "alias": "6命附魔与精通增伤",
-        "note": "<b>6命</b>施放战技或爆发后<b>5秒</b>内获得风元素附魔，且万叶每点元素精通使普攻/重击/下落攻击伤害提升<b>0.2%</b>"
+        "alias": "六命风附魔与精通增伤",
+        "note": "<b>六命</b>，E或Q后获得<b>5秒</b>可覆盖的风附魔；每点元素精通为普攻、重击和下落提供<b>0.2%伤害加成</b>"
       }
     }
   }

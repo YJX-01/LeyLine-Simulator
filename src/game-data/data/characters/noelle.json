@@ -1350,6 +1350,8 @@
       "noelle.normal.param4",
       "noelle.normal.param5",
       "noelle.burst.param1",
+      "noelle.burst.param2",
+      "noelle.skill.param6",
       "noelle.c4.breastplate-break"
     ],
     "hits": {
@@ -1385,23 +1387,23 @@
       },
       "noelle.burst.param1": {
         "code": "q1",
-        "alias": "Q爆发伤害",
-        "note": "施放<b>大扫除</b>瞬间的初次大范围岩伤"
+        "alias": "Q初段伤害",
+        "note": "施放<b>大扫除</b>时的第一段范围<b>岩伤</b>"
       },
       "noelle.burst.param2": {
         "code": "q2",
-        "alias": "Q大扫除挥击",
-        "note": "聚拢岩元素的大范围挥斩伤害，之后进入长达<b>15秒</b>的岩元素附魔状态"
+        "alias": "Q挥砍伤害",
+        "note": "施放<b>大扫除</b>时的第二段范围<b>岩伤</b>。大扫除期间，武器获得不可覆盖的岩元素转化"
       },
       "noelle.skill.param6": {
         "code": "e1",
-        "alias": "E护心铠",
-        "note": "展开<b>护心铠</b>瞬间对周围造成的岩伤，基于<b>防御力</b>计算"
+        "alias": "E开盾伤害",
+        "note": "展开<b>护心铠</b>时按诺艾尔的<b>防御力</b>对周围敌人造成岩伤"
       },
       "noelle.c4.breastplate-break": {
         "code": "4命爆盾",
-        "alias": "四命护心铠爆裂",
-        "note": "四命，<b>护心铠</b>效果结束或因伤害破碎时造成<b>400%</b>攻击力的范围岩伤"
+        "alias": "四命护心铠爆炸",
+        "note": "<b>四命</b>，护心铠到期或被击破时，造成<b>400%攻击力</b>的范围岩伤"
       }
     },
     "buffs": {
@@ -1414,8 +1416,8 @@
         "note": "护心铠期间普攻或重击命中时按技能等级几率全队回血，<b>一命</b>在开Q大扫除时提升至<b>100%</b>"
       },
       "noelle.t2.sweeping-time-attack": {
-        "alias": "Q防转攻",
-        "note": "<b>大扫除</b>持续期间，基于诺艾尔施放时的<b>防御力</b>按比例大幅提升攻击力"
+        "alias": "Q防御转攻击",
+        "note": "<b>大扫除</b>以施放时的<b>防御力</b>为基准提高攻击力，转化倍率随爆发等级变化"
       },
       "noelle.a1.devotion": {
         "alias": "后台救急护盾",
@@ -1423,11 +1425,11 @@
       },
       "noelle.c2.combat-maid": {
         "alias": "二命重击增伤",
-        "note": "二命，诺艾尔的<b>重击</b>造成的伤害提升<b>15%</b>（且重击体力消耗降低20%）"
+        "note": "<b>二命</b>，诺艾尔的<b>重击</b>造成的伤害提升<b>15%</b>（且重击体力消耗降低20%）"
       },
       "noelle.c6.sweeping-time-extra-attack": {
-        "alias": "六命Q额外防转攻",
-        "note": "六命，<b>大扫除</b>额外提高相当于诺艾尔防御力<b>50%</b>的攻击力（击败敌人可延长时间）"
+        "alias": "六命额外防御转攻击",
+        "note": "<b>六命</b>，<b>大扫除</b>的攻击力转化额外计入施放时防御力的<b>50%</b>。持续期间击败敌人可延长大扫除"
       }
     }
   }

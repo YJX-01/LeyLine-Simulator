@@ -910,6 +910,17 @@
         {
           "id": "aether-electro.burst.param2",
           "name": "威光落雷伤害",
+          "snapshot": {
+            "sourceSkillId": "aether-electro.burst",
+            "sourceKind": "action-or-capture",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "electroBonus",
+              "damageBonus"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -1464,9 +1475,9 @@
       "aether-electro.burst.param2",
       "aether-electro.burst.param1",
       "aether-electro.skill.param1",
-      "aether-electro.normal.detonation-thunder",
+      "aether-electro.normal.detonation-1",
       "aether-electro.normal.detonation-2",
-      "aether-electro.normal.detonation-1"
+      "aether-electro.normal.detonation-thunder"
     ],
     "hits": {
       "aether-electro.normal.param6": {
@@ -1481,62 +1492,62 @@
       },
       "aether-electro.normal.detonation-1": {
         "code": "z3",
-        "alias": "重击起爆一段",
-        "note": "消耗3层「轰雷之刃」施放<b>重击·起爆</b>第一击，转为雷元素伤害并提升<b>100%</b>攻击力倍率"
+        "alias": "起爆重击第一剑",
+        "note": "消耗3层轰雷之刃后，重击第一剑转为<b>雷伤</b>，基础伤害额外计入<b>100%攻击力</b>"
       },
       "aether-electro.normal.detonation-2": {
         "code": "z4",
-        "alias": "重击起爆二段",
-        "note": "消耗3层「轰雷之刃」施放<b>重击·起爆</b>第二击，转为雷元素伤害并提升<b>100%</b>攻击力倍率"
+        "alias": "起爆重击第二剑",
+        "note": "消耗3层轰雷之刃后，重击第二剑转为<b>雷伤</b>，基础伤害额外计入<b>100%攻击力</b>"
       },
       "aether-electro.normal.detonation-thunder": {
         "code": "z5",
-        "alias": "重击起爆落雷",
-        "note": "<b>重击·起爆</b>命中敌人3秒后触发额外落雷，造成<b>200%</b>攻击力雷元素重击伤害并产生1枚丰穰勾玉"
+        "alias": "起爆重击落雷",
+        "note": "强化重击命中<b>3秒</b>后落雷，造成<b>200%攻击力</b>的雷元素重击伤害，产生1枚丰穰勾玉"
       },
       "aether-electro.skill.param1": {
         "code": "e1",
-        "alias": "e雷影剑",
-        "note": "施放<b>雷影剑</b>斩出三道雷影的单道雷元素伤害，命中留下丰穰勾玉"
+        "alias": "E雷影单道",
+        "note": "<b>战技</b>斩出三道雷影，此处计算其中一道的<b>雷伤</b>"
       },
       "aether-electro.burst.param1": {
         "code": "q1",
-        "alias": "q释放雷伤",
-        "note": "施放<b>雷轰电转</b>击退周围敌人的初始雷元素范围伤害"
+        "alias": "Q释放雷伤",
+        "note": "施放<b>元素爆发</b>时造成一次范围<b>雷伤</b>"
       },
       "aether-electro.burst.param2": {
         "code": "q2",
-        "alias": "q威光落雷",
-        "note": "<b>雷轰电转</b>持续期间普攻或重击触发的协同落雷（每0.5秒至多一次，六命每3次变为200%倍率）"
+        "alias": "Q协同落雷",
+        "note": "场上角色普攻或重击命中后触发一次<b>威光落雷</b>，间隔至少<b>0.5秒</b>，沿用爆发施放时的面板"
       }
     },
     "buffs": {
       "aether-electro.traveler.enhanced-resonance.anemo": {
-        "alias": "共鸣风·暴击",
+        "alias": "共鸣风暴击",
         "note": "汲取风元素力量，旅行者暴击率提升<b>10%</b>"
       },
       "aether-electro.traveler.enhanced-resonance.geo": {
-        "alias": "共鸣岩·防御",
+        "alias": "共鸣岩防御",
         "note": "汲取岩元素力量，旅行者防御力提升<b>20%</b>"
       },
       "aether-electro.traveler.enhanced-resonance.electro": {
-        "alias": "共鸣雷·充能",
+        "alias": "共鸣雷充能",
         "note": "汲取雷元素力量，旅行者元素充能效率提升<b>20%</b>"
       },
       "aether-electro.traveler.enhanced-resonance.dendro": {
-        "alias": "共鸣草·精通",
+        "alias": "共鸣草精通",
         "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
       },
       "aether-electro.traveler.enhanced-resonance.hydro": {
-        "alias": "共鸣水·生命",
+        "alias": "共鸣水生命",
         "note": "汲取水元素力量，旅行者生命值上限提升<b>20%</b>"
       },
       "aether-electro.traveler.enhanced-resonance.pyro": {
-        "alias": "共鸣火·攻击",
+        "alias": "共鸣火攻击",
         "note": "汲取火元素力量，旅行者攻击力提升<b>20%</b>"
       },
       "aether-electro.traveler.enhanced-resonance.cryo": {
-        "alias": "共鸣冰·暴伤",
+        "alias": "共鸣冰暴伤",
         "note": "汲取冰元素力量，旅行者暴击伤害提升<b>20%</b>"
       },
       "aether-electro.traveler.enhanced-attribute.first": {
@@ -1548,8 +1559,8 @@
         "note": "基础攻击力提升<b>7</b>点、基础生命值提升<b>50</b>点、精通提升<b>15</b>点"
       },
       "aether-electro.skill.abundance-amulet": {
-        "alias": "勾玉充能加成",
-        "note": "拾取<b>丰穰勾玉</b>后6秒内提升元素充能效率（基础数值随E技能等级提升）"
+        "alias": "拾玉加充能",
+        "note": "拾取丰穰勾玉的角色获得<b>20%元素充能效率</b>，持续<b>6秒</b>"
       },
       "aether-electro.directEnergy.t1": {
         "alias": "勾玉固定回能",
@@ -1569,19 +1580,19 @@
       },
       "aether-electro.c2.falling-thunder-shred": {
         "alias": "二命落雷减雷抗",
-        "note": "二命，<b>威光落雷</b>命中敌人后使其雷元素抗性降低<b>15%</b>，持续8秒"
+        "note": "<b>二命</b>，<b>威光落雷</b>命中敌人后使其雷元素抗性降低<b>15%</b>，持续8秒"
       },
       "aether-electro.directEnergy.c4": {
-        "alias": "四命低能翻倍回玉",
-        "note": "四命，获取丰穰勾玉时若该角色当前能量低于<b>35%</b>，额外恢复等额能量（合计翻倍）"
+        "alias": "四命低能拾玉回能",
+        "note": "<b>四命</b>，拾玉时能量低于<b>35%</b>，该枚勾玉的回能翻倍"
       },
       "aether-electro.c6.falling-thunder-multiplier": {
         "alias": "六命强化落雷",
-        "note": "六命，每引发2次威光落雷后的下一次落雷造成原本<b>200%</b>的伤害"
+        "note": "<b>六命</b>，每引发2次威光落雷后的下一次落雷造成原本<b>200%</b>的伤害"
       },
       "aether-electro.directEnergy.c6": {
         "alias": "六命落雷额外回能",
-        "note": "六命，强化威光落雷命中敌人时为当前角色额外恢复<b>1</b>点元素能量"
+        "note": "<b>六命</b>，强化威光落雷命中敌人时为当前角色额外恢复<b>1</b>点元素能量"
       }
     }
   }

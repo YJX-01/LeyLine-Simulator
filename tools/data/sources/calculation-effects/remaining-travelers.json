@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "0.1.0",
+  "basis": "空与荧共用同元素的技能机制；快照记录角色面板，敌方防御和抗性取命中时状态。",
+  "characters": [
+    {
+      "entity": "aether-anemo",
+      "sources": [
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/anemo/traveler-anemo.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/anemo/traveler-anemo.md",
+          "sha256": "f0772b5ae90ed2dec3cdf97b3741fcac17a89da64c14965cf573341ace8374b5",
+          "sections": [
+            "Elemental Burst / Tornado 与 Additional Elemental DMG / Snapshot、染色优先级"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/combat-mechanics/elemental-effects/additive-reactions.md",
+          "snapshot": ".references/kqm-tcl/docs/combat-mechanics/elemental-effects/additive-reactions.md",
+          "sha256": "02ebee4bdeff051afc527c4f8ee478b4825e747c9c61b112195a083e2ab7d6a9",
+          "sections": [
+            "Additive Reactions / 超激化读取命中时精通"
+          ]
+        }
+      ],
+      "ids": [
+        "aether-anemo.burst.param1",
+        "aether-anemo.burst.param2",
+        "lumine-anemo.burst.param1",
+        "lumine-anemo.burst.param2"
+      ],
+      "scope": "龙卷风及其染色附加伤害按施放时记录的面板结算。染色附加伤害按转化元素取对应增伤。染雷超激化的精通在命中时读取。各染色共用一段命中，当前无法单独指定染火、水、冰触发蒸发或融化时的精通快照。"
+    },
+    {
+      "entity": "aether-geo",
+      "sources": [
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/geo/traveler-geo.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/geo/traveler-geo.md",
+          "sha256": "8ddb61e2fe405600e4452a8bd7ab01af4a43110aa153b49eac30583df8d178af",
+          "sections": [
+            "Elemental Burst / Shockwave DMG / Snapshots"
+          ]
+        }
+      ],
+      "ids": [
+        "aether-geo.burst.param1",
+        "lumine-geo.burst.param1"
+      ],
+      "scope": "岩潮叠嶂的四道震荡波采用施放时面板，单击计算其中一道。"
+    },
+    {
+      "entity": "aether-electro",
+      "sources": [
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/electro/traveler-electro.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/electro/traveler-electro.md",
+          "sha256": "a8315058cec31f9581d07dffbabc2be7c3585b64cb49fe2118eb7c356b24b915",
+          "sections": [
+            "Elemental Skill / Abundance Amulet / Energy Recharge Increase；Elemental Burst / Falling Thunder snapshots on cast"
+          ]
+        }
+      ],
+      "ids": [
+        "aether-electro.burst.param2",
+        "aether-electro.skill.abundance-amulet",
+        "lumine-electro.burst.param2",
+        "lumine-electro.skill.abundance-amulet"
+      ],
+      "scope": "威光落雷沿用雷轰电转施放时的面板。拾取丰穰勾玉后6秒内的基础充能加成各级均为20%，拾玉回能量另按战技等级读取。"
+    }
+  ]
+}

@@ -1061,28 +1061,29 @@
       "kujousara.burst.param1",
       "kujousara.burst.param2",
       "kujousara.skill.param1",
-      "kujousara.c2.weaker-crowfeather"
+      "kujousara.c2.weaker-crowfeather",
+      "kujousara.normal.param7"
     ],
     "hits": {
       "kujousara.burst.param1": {
         "code": "q1",
-        "alias": "金刚坏主伤",
-        "note": "<b>元素爆发</b>煌煌千道镇式落下的「天狗咒雷·金刚坏」高倍率<b>雷元素范围伤害</b>，可触发天狗加攻与6命雷暴伤"
+        "alias": "Q初始落雷",
+        "note": "<b>金刚坏</b>初始落雷造成范围雷伤，为处于咒雷范围内的场上角色授予加攻"
       },
       "kujousara.burst.param2": {
         "code": "q2",
-        "alias": "雷砾余雷",
-        "note": "金刚坏分裂出的多束「天狗咒雷·雷砾」连续<b>雷元素范围伤害</b>，同样可施加攻击力提升效果"
+        "alias": "Q雷砾",
+        "note": "初始落雷分裂的一束<b>雷砾</b>，造成范围雷伤，也可授予天狗加攻"
       },
       "kujousara.skill.param1": {
         "code": "e1",
-        "alias": "天狗咒雷·伏",
-        "note": "乌羽延时引发的「天狗咒雷·伏」<b>雷元素范围伤害</b>，命中范围内的场上角色获得攻击力加成"
+        "alias": "乌羽落雷",
+        "note": "满蓄力箭消耗<b>乌羽护持</b>后留下乌羽，稍后引发范围雷伤并为范围内的场上角色提供加攻"
       },
       "kujousara.c2.weaker-crowfeather": {
         "code": "e2",
-        "alias": "2命较弱咒雷",
-        "note": "解锁<b>2命</b>后施放<b>元素战技</b>后撤原地直接留下的乌羽引爆伤害，为原天狗咒雷·伏的<b>30%</b>倍率"
+        "alias": "二命弱乌羽",
+        "note": "<b>二命</b>，施放战技后撤时在原地留下乌羽，爆炸取常规乌羽<b>30%</b>的倍率，并能正常授予加攻"
       },
       "kujousara.normal.param6": {
         "code": "z1",
@@ -1097,8 +1098,8 @@
     },
     "buffs": {
       "kujousara.t1.tengu-attack": {
-        "alias": "乌羽天狗加攻",
-        "note": "天狗咒雷范围内场上角色基于九条裟罗<b>基础攻击力(白值)</b>按<b>元素战技</b>等级倍率获得固定攻击力提升，同类不能叠加"
+        "alias": "天狗白值转加攻",
+        "note": "天狗咒雷按裟罗的<b>基础攻击力</b>和<b>战技等级</b>为范围内场上角色提供固定攻击力，重复获得时刷新"
       },
       "kujousara.a1.crowfeather-aim": {
         "alias": "乌羽护持快蓄",
@@ -1106,15 +1107,15 @@
       },
       "kujousara.directEnergy.p1": {
         "alias": "突破4全队回能",
-        "note": "天狗咒雷·伏命中敌人后，基于九条充能效率每<b>100%</b>为全队所有角色恢复<b>1.2</b>点元素能量（每<b>3秒</b>至多1次）"
+        "note": "天狗咒雷伏命中敌人后，基于九条充能效率每<b>100%</b>为全队所有角色恢复<b>1.2</b>点元素能量（每<b>3秒</b>至多1次）"
       },
       "kujousara.c1.tengu-cooldown": {
-        "alias": "1命战技减冷却",
-        "note": "解锁<b>1命</b>天狗咒雷施加加攻或命中敌人时，使<b>元素战技</b>冷却减少<b>1秒</b>（每<b>3秒</b>至多1次）"
+        "alias": "一命E减冷却",
+        "note": "<b>一命</b>，天狗咒雷施加加攻或命中敌人时，战技冷却减少<b>1秒</b>，每<b>3秒</b>至多一次"
       },
       "kujousara.c6.tengu-electro-crit": {
-        "alias": "6命雷系+60%暴伤",
-        "note": "解锁<b>6命</b>后，处于天狗咒雷攻击力提升状态下的角色其<b>雷元素伤害</b>暴击伤害提高<b>60%</b>"
+        "alias": "六命天狗雷暴伤",
+        "note": "<b>六命</b>，受天狗咒雷加攻的角色造成<b>雷伤</b>时，暴伤提高<b>60%</b>"
       }
     }
   }

@@ -934,6 +934,11 @@
             "origins": [
               "talent",
               "triggered"
+            ],
+            "excludeHitIds": [
+              "xiangling.burst.param1",
+              "xiangling.burst.param2",
+              "xiangling.burst.param4"
             ]
           },
           "modifiers": [
@@ -990,39 +995,41 @@
     "pinnedHits": [
       "xiangling.burst.param4",
       "xiangling.skill.param1",
+      "xiangling.burst.param1",
+      "xiangling.burst.param2",
       "xiangling.burst.param3",
       "xiangling.c2.implosion"
     ],
     "hits": {
       "xiangling.skill.param1": {
         "code": "e喷",
-        "alias": "锅巴喷火",
-        "note": "<b>元素战技</b>召唤锅巴持续喷火<b>4</b>次的单口<b>火元素范围伤害</b>，<b>一命</b>命中可降火抗"
+        "alias": "锅巴单口喷火",
+        "note": "锅巴每次喷火造成<b>火元素范围战技伤害</b>，一命命中后降低目标火抗"
       },
       "xiangling.burst.param1": {
         "code": "q1",
-        "alias": "旋火轮一段挥舞",
-        "note": "<b>元素爆发</b>启动时挥舞长枪的第一段<b>火元素伤害</b>"
+        "alias": "Q挥舞一段",
+        "note": "施放爆发时第一段挥舞造成<b>火元素爆发伤害</b>"
       },
       "xiangling.burst.param2": {
         "code": "q2",
-        "alias": "旋火轮二段挥舞",
-        "note": "<b>元素爆发</b>启动时挥舞长枪的第二段<b>火元素伤害</b>"
+        "alias": "Q挥舞二段",
+        "note": "施放爆发时第二段挥舞造成<b>火元素爆发伤害</b>"
       },
       "xiangling.burst.param3": {
         "code": "q3",
-        "alias": "旋火轮三段挥舞",
-        "note": "<b>元素爆发</b>启动时挥舞长枪的第三段高倍率<b>火元素伤害</b>"
+        "alias": "Q挥舞三段",
+        "note": "施放爆发时第三段挥舞造成<b>火元素爆发伤害</b>，可享受六命火伤加成"
       },
       "xiangling.burst.param4": {
         "code": "q转",
-        "alias": "风火轮",
-        "note": "香菱核心脱手锁面板输出：<b>旋火轮</b>每次旋转命中的<b>火元素伤害</b>，无附着冷却，<b>四命</b>延长至14秒"
+        "alias": "旋火轮单次命中",
+        "note": "旋火轮绕场上角色旋转，每次接触造成<b>火元素爆发伤害</b>，施放后生成旋火轮时锁定面板"
       },
       "xiangling.c2.implosion": {
         "code": "2命爆",
-        "alias": "二命大火宽油内爆",
-        "note": "<b>二命</b>普攻最后一段对敌人施加内爆，2秒后造成<b>75%</b>攻击力的<b>火元素范围伤害</b>（其他伤害）"
+        "alias": "二命普攻末段内爆",
+        "note": "<b>二命</b>，普攻末段给敌人附加内爆，<b>2秒</b>后造成<b>75%攻击力</b>的火元素范围伤害"
       }
     },
     "buffs": {
@@ -1031,16 +1038,16 @@
         "note": "突破天赋「交叉火力」，锅巴的喷火距离提高<b>20%</b>"
       },
       "xiangling.a1.chili-attack": {
-        "alias": "拾取辣椒加攻10%",
-        "note": "突破天赋「绝云朝天椒」，锅巴退场留下辣椒，拾取者攻击力提高<b>10%</b>，持续<b>10</b>秒（团队共享）"
+        "alias": "拾取辣椒加攻",
+        "note": "锅巴离场时留下辣椒，拾取者获得<b>10%攻击力</b>，持续<b>10秒</b>"
       },
       "xiangling.c1.guoba-shred": {
-        "alias": "一命锅巴减火抗15%",
-        "note": "<b>一命</b>「外酥里嫩」，受到锅巴攻击的敌人<b>火元素抗性降低15%</b>，持续<b>6</b>秒"
+        "alias": "一命锅巴减火抗",
+        "note": "<b>一命</b>，锅巴喷火命中后降低目标<b>15%火抗</b>，持续<b>6秒</b>"
       },
       "xiangling.c6.pyronado-team-pyro": {
-        "alias": "六命风火轮全队15%火伤",
-        "note": "<b>六命</b>「大龙卷旋火轮」，旋火轮持续期间队伍中所有角色获得<b>15%</b>火元素伤害加成（旋火轮自身因锁面板不吃当轮加成）"
+        "alias": "六命旋火轮期间全队火伤",
+        "note": "<b>六命</b>，旋火轮存在时全队获得<b>15%火伤</b>，起手第三段和之后召唤的锅巴可以享受加成，旋火轮保留加成前的面板"
       }
     }
   }

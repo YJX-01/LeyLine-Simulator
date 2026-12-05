@@ -1745,12 +1745,10 @@
     ],
     "pinnedHits": [
       "manekin-electro.burst.param1",
-      "manekin-electro.skill.param1",
-      "manekin-electro.passive.zone-exit",
       "manekin-electro.burst.param2",
-      "manekin-electro.normal.param6",
-      "manekin-electro.normal.param5",
-      "manekin-electro.normal.param4"
+      "manekin-electro.passive.zone-exit",
+      "manekin-electro.skill.param1",
+      "manekin-electro.normal.param3"
     ],
     "hits": {
       "manekin-electro.normal.param1": {
@@ -1765,8 +1763,8 @@
       },
       "manekin-electro.normal.param3": {
         "code": "a3",
-        "alias": "普攻三段",
-        "note": "<b>外域剑术</b>普通攻击第三段二连斩（施放元素战技后转为不可覆盖的<b>雷元素伤害</b>）"
+        "alias": "普攻三段单击",
+        "note": "第三段普攻连斩两次，此处计算其中一击，战技转化期间造成<b>雷伤</b>"
       },
       "manekin-electro.normal.param4": {
         "code": "a4",
@@ -1785,23 +1783,23 @@
       },
       "manekin-electro.skill.param1": {
         "code": "e1",
-        "alias": "e戒惩轰击",
-        "note": "施放<b>戒惩轰击</b>造成范围<b>雷元素伤害</b>并迅速后退，赋予普攻、重击与下落攻击不可覆盖的雷元素附魔（可用2次）"
+        "alias": "E后撤打击",
+        "note": "<b>战技</b>造成范围<b>雷伤</b>并后撤，可用2次。接下来<b>4秒</b>普攻、重击和下落攻击转为无法覆盖的雷伤，离场时结束"
       },
       "manekin-electro.burst.param1": {
         "code": "q1",
-        "alias": "q禁限生成",
-        "note": "施放<b>禁入限区</b>唤出跟随自身的禁限区域并造成一次<b>雷元素伤害</b>（离场时区域消失）"
+        "alias": "Q展开区域",
+        "note": "施放<b>元素爆发</b>造成一次范围<b>雷伤</b>，生成跟随奇偶的禁限区域，持续<b>8秒</b>"
       },
       "manekin-electro.burst.param2": {
         "code": "q2",
-        "alias": "q区域踏入",
-        "note": "敌人踏入<b>禁限区域</b>时受到的<b>雷元素伤害</b>，每0.5秒至多触发一次"
+        "alias": "Q踏入单次",
+        "note": "敌人进入<b>禁限区域</b>时造成一次<b>雷伤</b>，每<b>0.5秒</b>至多触发一次"
       },
       "manekin-electro.passive.zone-exit": {
         "code": "离场爆",
-        "alias": "离场区域爆炸",
-        "note": "固有天赋一<b>战域重划</b>：奇偶离场时若禁限区域仍在，区域立即引爆造成<b>200%</b>攻击力雷元素范围伤害"
+        "alias": "退场引爆区域",
+        "note": "奇偶退场时引爆自己的<b>禁限区域</b>，造成<b>200%攻击力</b>的范围雷伤"
       }
     },
     "buffs": {

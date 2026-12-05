@@ -760,6 +760,18 @@
         {
           "id": "rosaria.burst.param3",
           "name": "冰枪持续伤害",
+          "snapshot": {
+            "sourceSkillId": "rosaria.burst",
+            "sourceKind": "action-or-capture",
+            "attributes": [
+              "attack",
+              "critRate",
+              "critDamage",
+              "cryoBonus",
+              "damageBonus",
+              "elementalMastery"
+            ]
+          },
           "base": [
             {
               "stat": "attack",
@@ -1142,28 +1154,28 @@
       },
       "rosaria.burst.param3": {
         "code": "q3",
-        "alias": "冰枪持续跳伤",
-        "note": "冰枪在场8秒（<b>2命</b>延长至12秒）期间间歇释放寒气的单跳<b>冰元素</b>爆发伤害（每2秒1跳）"
+        "alias": "冰枪单跳",
+        "note": "<b>冰枪</b>每<b>2秒</b>造成一次范围冰伤，本卡计算单跳并沿用施放时的攻击、双暴和增伤。冰枪持续8秒，二命延长至12秒"
       },
       "rosaria.skill.param1": {
         "code": "e1",
-        "alias": "战技穿刺",
-        "note": "<b>噬罪的告解</b>闪至目标身后的第一击穿刺<b>冰元素</b>战技伤害"
+        "alias": "E穿刺",
+        "note": "<b>战技</b>第一击，造成<b>冰伤</b>。成功从目标背后攻击时可触发背刺暴击率"
       },
       "rosaria.skill.param2": {
         "code": "e2",
-        "alias": "战技挥砍",
-        "note": "<b>噬罪的告解</b>第二击主力挥砍<b>冰元素</b>战技伤害（6秒短CD，<b>4命</b>暴击回5能量）"
+        "alias": "E横斩",
+        "note": "<b>战技</b>第二击，造成<b>冰伤</b>。四命时，任意一击暴击可为罗莎莉亚返还5点能量，单次战技至多一次"
       }
     },
     "buffs": {
       "rosaria.a0.behind-confession": {
-        "alias": "背刺暴击率+12%",
-        "note": "固有天赋1：<b>噬罪的告解</b>从目标背后攻击时，罗莎莉亚自身暴击率提升<b>12%</b>，持续5秒"
+        "alias": "背刺加暴击率",
+        "note": "<b>战技</b>从目标背后攻击时，罗莎莉亚提高<b>12%暴击率</b>，持续<b>5秒</b>"
       },
       "rosaria.a1.shadow-samaritan": {
-        "alias": "大招全队拐暴击",
-        "note": "固有天赋2：施放<b>终命的圣礼</b>后10秒内，基于罗莎莉亚施放时暴击率的<b>15%</b>提升其他队友暴击率（至多<b>15%</b>）"
+        "alias": "Q分享暴击率",
+        "note": "施放<b>元素爆发</b>后，其他队友获得罗莎莉亚在施放时暴击率的<b>15%</b>，持续<b>10秒</b>，至多分享<b>15个百分点</b>"
       },
       "rosaria.swift-stride": {
         "scope": "exploration",
@@ -1171,12 +1183,12 @@
         "note": "固有天赋3：在夜间（18时至6时），于大世界或非秘境/征讨领域/深境螺旋场景下全队移动速度提高<b>10%</b>"
       },
       "rosaria.c1.critical-normal": {
-        "alias": "1命暴击+攻速与普攻",
-        "note": "<b>1命</b>：攻击造成暴击后4秒内，罗莎莉亚自身攻击速度与<b>普通攻击伤害</b>均提升<b>10%</b>"
+        "alias": "一命暴击+攻速与普攻",
+        "note": "<b>一命</b>，攻击造成暴击后4秒内，罗莎莉亚自身攻击速度与<b>普通攻击伤害</b>均提升<b>10%</b>"
       },
       "rosaria.c6.rites-shred": {
-        "alias": "6命大招减物抗20%",
-        "note": "<b>6命</b>：<b>终命的圣礼</b>攻击命中敌人后，使其<b>物理抗性</b>降低<b>20%</b>，持续10秒"
+        "alias": "六命大招减物抗20%",
+        "note": "<b>六命</b>，<b>终命的圣礼</b>攻击命中敌人后，使其<b>物理抗性</b>降低<b>20%</b>，持续10秒"
       }
     }
   }

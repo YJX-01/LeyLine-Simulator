@@ -1237,3 +1237,70 @@ test('Cyno C6 Jackal bolts choose the variant by Together We Rise', async () => 
     near(damage(stellar, { jackal: true }), 0);
   }
 });
+
+test('Rosaria ice lance uses the burst cast snapshot and standalone preview supplies a capture', async () => {
+  const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
+  const { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
+  const { prepareCalculatorEvaluationProject } = await loadFixtureModule('/src/web/src/domain/calculator/evaluation-project.ts');
+  const rosaria = await build('rosaria', 'beginnersprotector');
+  const read = (index, useAction) => {
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const actor = addActorFromBuild(project, rosaria);
+    const action = useAction ? addSkillAction(project, actor, 'rosaria.burst', 0) : undefined;
+    const record = addSkillHit(project, actor, 'rosaria.burst', index, 2000, { crit: 'noncritical', reaction: 'none' });
+    const prepared = prepareCalculatorEvaluationProject(project, actor, record);
+    const result = engine.evaluateTimeline(prepared);
+    const point = result.points.find(point => point.id === record);
+    assert.ok(point?.value > 0, JSON.stringify(result.diagnostics));
+    const capture = prepared.timeline.find(entry => entry.id === point.real?.capture?.recordId);
+    return { point, capture, action };
+  };
+  const lance = read(2, true);
+  assert.equal(lance.capture?.id, lance.action);
+  assert.equal(lance.capture?.kind, 'action');
+  assert.equal(lance.capture?.timeMs, 0);
+  assert.ok(lance.point.real.capture.attributes.includes('cryoBonus'));
+  assert.ok(lance.point.real.capture.attributes.includes('elementalMastery'));
+  const preview = read(2, false);
+  assert.equal(preview.capture?.kind, 'capture');
+  near(preview.point.value, lance.point.value);
+  assert.equal(read(0, true).capture, undefined);
+});
+
+test('Skirk C6 follow-ups expose three equal single hits and require their own trigger', async () => {
+  const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
+  const { addActorFromBuild, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
+  const { prepareCalculatorEvaluationProject } = await loadFixtureModule('/src/web/src/domain/calculator/evaluation-project.ts');
+  const skirk = { ...await build('skirk', 'dullblade'), constellation: 6 };
+  const skill = skirk.character.talents.find(talent => talent.id === 'skirk.skill');
+  for (const [suffix, category, trigger] of [
+    ['c6-slash', 'normal', 'skirk.c6NormalSlash'],
+    ['c6-retaliation', 'charged', 'skirk.c6Retaliation'],
+  ]) {
+    const index = skill.hits.findIndex(hit => hit.id === 'skirk.skill.' + suffix);
+    const hit = skill.hits[index];
+    assert.equal(hit.category, category);
+    assert.equal(hit.selection.repetitions, 3);
+    const read = (ordinal, active) => {
+      const project = createEmptyProject();
+      project.enemy = defaultEnemy();
+      const actor = addActorFromBuild(project, skirk);
+      const record = addSkillHit(project, actor, skill.id, index, 0, {
+        crit: 'noncritical', reaction: 'none', hitOrdinal: ordinal,
+        facts: [{ subject: { kind: 'event' }, values: { [trigger]: yes(active) } }],
+      });
+      const prepared = prepareCalculatorEvaluationProject(project, actor, record);
+      assert.equal(prepared.timeline.find(entry => entry.id === record).damage.hitOrdinal, ordinal);
+      const result = engine.evaluateTimeline(prepared);
+      const point = result.points.find(point => point.id === record);
+      assert.ok(Number.isFinite(point?.value), JSON.stringify(result.diagnostics));
+      return point.value;
+    };
+    const first = read(1, true);
+    assert.ok(first > 0);
+    near(read(2, true), first);
+    near(read(3, true), first);
+    near(read(1, false), 0);
+  }
+});
