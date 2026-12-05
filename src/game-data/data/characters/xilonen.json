@@ -1297,6 +1297,26 @@
               "stat": "defense",
               "parameter": "param5"
             }
+          ],
+          "when": [
+            {
+              "call": "xilonen.sample-count",
+              "inputs": {
+                "value": {
+                  "teamCount": {
+                    "elements": [
+                      "pyro",
+                      "hydro",
+                      "cryo",
+                      "electro"
+                    ],
+                    "excludeOwner": true,
+                    "match": "include"
+                  }
+                }
+              },
+              "output": "active"
+            }
           ]
         }
       ],
@@ -1440,7 +1460,100 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "fact": "xilonen.sourceSamplesActive"
+                    "call": "condition.any",
+                    "inputs": {
+                      "term0": {
+                        "call": "condition.all",
+                        "inputs": {
+                          "term0": {
+                            "fact": "xilonen.sourceSamplesActive"
+                          },
+                          "term1": {
+                            "call": "condition.all",
+                            "inputs": {
+                              "term0": {
+                                "call": "rank.at-least-1",
+                                "inputs": {
+                                  "rank": {
+                                    "state": "ascension"
+                                  }
+                                },
+                                "output": "active"
+                              },
+                              "term1": {
+                                "call": "condition.not",
+                                "inputs": {
+                                  "term0": {
+                                    "call": "xilonen.sample-count",
+                                    "inputs": {
+                                      "value": {
+                                        "teamCount": {
+                                          "elements": [
+                                            "pyro",
+                                            "hydro",
+                                            "cryo",
+                                            "electro"
+                                          ],
+                                          "excludeOwner": true,
+                                          "match": "include"
+                                        }
+                                      }
+                                    },
+                                    "output": "active"
+                                  }
+                                },
+                                "output": "active"
+                              }
+                            },
+                            "output": "active"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "call": "condition.all",
+                        "inputs": {
+                          "term0": {
+                            "call": "xilonen.has-geo-sample",
+                            "inputs": {
+                              "value": {
+                                "teamCount": {
+                                  "elements": [
+                                    "pyro",
+                                    "hydro",
+                                    "cryo",
+                                    "electro"
+                                  ],
+                                  "excludeOwner": true,
+                                  "match": "include"
+                                }
+                              }
+                            },
+                            "output": "active"
+                          },
+                          "term1": {
+                            "call": "condition.any",
+                            "inputs": {
+                              "term0": {
+                                "fact": "xilonen.nightsoul"
+                              },
+                              "term1": {
+                                "call": "rank.at-least-2",
+                                "inputs": {
+                                  "rank": {
+                                    "state": "constellation"
+                                  }
+                                },
+                                "output": "active"
+                              }
+                            },
+                            "output": "active"
+                          }
+                        },
+                        "output": "active"
+                      }
+                    },
+                    "output": "active"
                   },
                   "term1": {
                     "fact": "xilonen.c1.nearbySampleRecipient"
@@ -1722,7 +1835,8 @@
       "scope": "owner",
       "type": {
         "kind": "boolean"
-      }
+      },
+      "label": "希诺宁处于夜魂加持（刃轮形态）"
     },
     "xilonen.sourceSamplesActive": {
       "scope": "owner",
@@ -1843,15 +1957,15 @@
   "calculator": {
     "groups": [
       {
-        "type": "normal",
-        "expanded": true
-      },
-      {
         "type": "skill",
         "expanded": true
       },
       {
         "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
         "expanded": true
       },
       {
@@ -1862,29 +1976,31 @@
     "pinnedHits": [
       "xilonen.skill.param1",
       "xilonen.burst.param1",
+      "xilonen.burst.param5",
       "xilonen.normal.roller10",
+      "xilonen.normal.roller11",
       "xilonen.normal.roller13"
     ],
     "hits": {
       "xilonen.normal.roller10": {
         "code": "eA1",
-        "alias": "刃轮一段",
-        "note": "<b>音火锻淬</b>夜魂加持下的刃轮巡猎第1段岩伤，基于<b>防御力</b>计算"
+        "alias": "刃轮A1",
+        "note": "<b>刃轮</b>普攻第1段，按<b>防御力</b>造成岩伤"
       },
       "xilonen.normal.roller11": {
         "code": "eA2",
-        "alias": "刃轮二段",
-        "note": "<b>音火锻淬</b>夜魂加持下的刃轮巡猎第2段岩伤，基于<b>防御力</b>计算"
+        "alias": "刃轮A2",
+        "note": "<b>刃轮</b>普攻第2段，按<b>防御力</b>造成岩伤"
       },
       "xilonen.normal.roller12": {
         "code": "eA3",
-        "alias": "刃轮三段",
-        "note": "<b>音火锻淬</b>夜魂加持下的刃轮巡猎第3段岩伤，基于<b>防御力</b>计算"
+        "alias": "刃轮A3",
+        "note": "<b>刃轮</b>普攻第3段，按<b>防御力</b>造成岩伤"
       },
       "xilonen.normal.roller13": {
         "code": "eA4",
-        "alias": "刃轮四段",
-        "note": "<b>音火锻淬</b>夜魂加持下的刃轮巡猎第4段岩伤，基于<b>防御力</b>计算"
+        "alias": "刃轮A4",
+        "note": "<b>刃轮</b>普攻第4段，按<b>防御力</b>造成岩伤"
       },
       "xilonen.normal.param1": {
         "code": "a1",
@@ -1908,102 +2024,106 @@
       },
       "xilonen.skill.param1": {
         "code": "e1",
-        "alias": "E突进伤害",
-        "note": "施放<b>音火锻淬</b>向前突进造成的夜魂性质岩伤，基于<b>防御力</b>计算"
+        "alias": "E突进",
+        "note": "施放<b>战技</b>向前突进，按<b>防御力</b>造成夜魂性质的岩伤"
       },
       "xilonen.burst.param1": {
         "code": "q1",
-        "alias": "Q豹烈律动",
-        "note": "施放<b>豹烈律动！</b>造成的夜魂性质范围岩伤，基于<b>防御力</b>计算"
+        "alias": "Q首击",
+        "note": "施放<b>元素爆发</b>时，按<b>防御力</b>造成范围岩伤"
       },
       "xilonen.burst.param5": {
         "code": "q2",
         "alias": "Q追加节拍",
-        "note": "队伍转化<b>源音采样</b>少于<b>2枚</b>时，大招额外触发<b>2次</b>节拍范围岩伤，基于<b>防御力</b>计算"
+        "note": "转化的<b>源音采样</b>少于<b>2枚</b>时追加<b>2击</b>，此处为单次岩伤"
       },
       "xilonen.normal.param7": {
         "code": "x1",
-        "alias": "常态下坠期间",
-        "note": "非夜魂状态下的下坠期间物理伤害，基于<b>防御力</b>计算"
+        "alias": "常态下坠命中",
+        "note": "常态下坠途中命中，按<b>防御力</b>造成物伤"
       },
       "xilonen.normal.param8": {
         "code": "x2",
-        "alias": "常态低空坠地",
-        "note": "非夜魂状态下的低空坠地冲击物理伤害，基于<b>防御力</b>计算"
+        "alias": "常态低空落地",
+        "note": "常态低空落地冲击，按<b>防御力</b>造成物伤"
       },
       "xilonen.normal.param9": {
         "code": "x3",
-        "alias": "常态高空坠地",
-        "note": "非夜魂状态下的高空坠地冲击物理伤害，基于<b>防御力</b>计算"
+        "alias": "常态高空落地",
+        "note": "常态高空落地冲击，按<b>防御力</b>造成物伤"
       },
       "xilonen.normal.roller7": {
         "code": "eX1",
-        "alias": "刃轮下坠期间",
-        "note": "夜魂加持<b>刃轮巡猎</b>形态下的下坠期间岩伤，基于<b>防御力</b>计算"
+        "alias": "刃轮下坠命中",
+        "note": "<b>刃轮</b>下坠途中命中，按<b>防御力</b>造成岩伤"
       },
       "xilonen.normal.roller8": {
         "code": "eX2",
-        "alias": "刃轮低空坠地",
-        "note": "夜魂加持<b>刃轮巡猎</b>形态下的低空坠地岩伤，基于<b>防御力</b>计算"
+        "alias": "刃轮低空落地",
+        "note": "<b>刃轮</b>低空落地冲击，按<b>防御力</b>造成岩伤"
       },
       "xilonen.normal.roller9": {
         "code": "eX3",
-        "alias": "刃轮高空坠地",
-        "note": "夜魂加持<b>刃轮巡猎</b>形态下的高空坠地岩伤，基于<b>防御力</b>计算"
+        "alias": "刃轮高空落地",
+        "note": "<b>刃轮</b>高空落地冲击，按<b>防御力</b>造成岩伤"
+      },
+      "xilonen.normal.param5": {
+        "alias": "常态重击",
+        "note": "常态重击，按<b>攻击力</b>造成物伤"
       }
     },
     "buffs": {
       "xilonen.t1.geo-sample-resistance": {
-        "alias": "岩源音采样减抗",
-        "note": "携带的<b>岩元素源音采样</b>激活时降低附近敌人<b>岩抗性</b>（夜魂期间/少于2转化采样常激活/二命常驻激活）"
+        "alias": "岩采样减抗",
+        "note": "有<b>岩采样</b>时，夜魂加持、全采样激活期间或二命常驻降低附近敌人岩抗"
       },
       "xilonen.t1.converted-samples-resistance": {
-        "alias": "转化源音采样减抗",
-        "note": "存在<b>2枚+</b>火/水/冰/雷采样并蓄满激活后，降低敌人对应元素抗性，持续<b>15秒</b>"
+        "alias": "火水冰雷减抗",
+        "note": "至少有<b>2枚转化采样</b>且夜魂蓄满后，降低附近敌人对应元素抗性，持续<b>15秒</b>，同元素不叠加"
       },
       "xilonen.a0.unconverted-samples": {
-        "alias": "单C模式普攻下落增伤",
-        "note": "固有天赋，夜魂加持下转化源音采样少于<b>2枚</b>时，希诺宁普攻与下落攻击伤害提升<b>30%</b>"
+        "alias": "刃轮普攻下落增伤",
+        "note": "夜魂加持下，转化采样少于<b>2枚</b>时，刃轮普攻和下落获得<b>30%增伤</b>"
       },
       "xilonen.a1.nightsoul-burst-defense": {
         "alias": "夜魂迸发加防",
-        "note": "固有天赋，队伍触发<b>夜魂迸发</b>时，希诺宁防御力提升<b>20%</b>，持续<b>15秒</b>"
+        "note": "队伍触发<b>夜魂迸发</b>后，自身防御力提高<b>20%</b>，持续<b>15秒</b>"
       },
       "xilonen.c1.active-samples-poise": {
         "alias": "一命采样抗打断",
-        "note": "一命，<b>源音采样</b>激活期间提升当前场上角色的抗打断能力"
+        "note": "<b>一命</b>，任一采样激活时，附近前台角色获得抗打断"
       },
       "xilonen.c2.chiucue-geo": {
-        "alias": "二命岩采样增伤",
-        "note": "二命，岩源音采样常驻激活并使附近<b>岩元素</b>角色造成的伤害提升<b>50%</b>"
+        "alias": "二命岩角色增伤",
+        "note": "<b>二命</b>，有岩采样时，附近岩元素角色常驻获得<b>50%增伤</b>"
       },
       "xilonen.c2.chiucue-pyro": {
-        "alias": "二命火采样加攻",
-        "note": "二命，源音采样激活时使附近<b>火元素</b>角色攻击力提升<b>45%</b>"
+        "alias": "二命火角色加攻",
+        "note": "<b>二命</b>，火采样激活期间，附近火元素角色攻击力提高<b>45%</b>"
       },
       "xilonen.c2.chiucue-hydro": {
-        "alias": "二命水采样加生",
-        "note": "二命，源音采样激活时使附近<b>水元素</b>角色生命值上限提升<b>45%</b>"
+        "alias": "二命水角色加生命",
+        "note": "<b>二命</b>，水采样激活期间，附近水元素角色生命上限提高<b>45%</b>"
       },
       "xilonen.c2.chiucue-cryo": {
-        "alias": "二命冰采样爆伤",
-        "note": "二命，源音采样激活时使附近<b>冰元素</b>角色暴击伤害提升<b>60%</b>"
+        "alias": "二命冰角色加爆伤",
+        "note": "<b>二命</b>，冰采样激活期间，附近冰元素角色暴击伤害提高<b>60%</b>"
       },
       "xilonen.directEnergy.c2": {
-        "alias": "二命雷采样回能",
-        "note": "二命，源音采样激活时使附近<b>雷元素</b>角色立即恢复<b>25点</b>元素能量"
+        "alias": "二命雷角色回能",
+        "note": "<b>二命</b>，雷采样激活时，附近雷元素角色回复<b>25点能量</b>"
       },
       "xilonen.c2.electro-cooldown": {
-        "alias": "二命雷采样减Q冷却",
-        "note": "二命，源音采样激活时使附近<b>雷元素</b>角色元素爆发冷却时间缩短<b>6秒</b>"
+        "alias": "二命雷角色减Q冷却",
+        "note": "<b>二命</b>，雷采样激活时，附近雷元素角色的元素爆发冷却缩短<b>6秒</b>"
       },
       "xilonen.c4.blooming-blessing": {
-        "alias": "四命荣花之赐防转伤",
-        "note": "四命，E后<b>15秒</b>内全队普攻/重击/下落提升希诺宁防御力<b>65%</b>的伤害（每人各自生效<b>6</b>次）"
+        "alias": "四命普重下基础加伤",
+        "note": "<b>四命</b>，战技后<b>15秒</b>内，普攻、重击和下落增加<b>65%希诺宁防御力</b>的基础伤害，每名角色可用<b>6次</b>，按命中目标数扣除"
       },
       "xilonen.c6.imperishable-blessing": {
-        "alias": "六命永夜之祝福防转伤",
-        "note": "六命，夜魂加持下触发<b>永夜的祝福</b>后<b>5秒</b>内，自身普攻与下落攻击提高防御力的<b>300%</b>"
+        "alias": "六命刃轮基础加伤",
+        "note": "<b>六命</b>，<b>永夜的祝福</b>期间<b>5秒</b>内，刃轮普攻和下落增加<b>300%自身防御力</b>的基础伤害"
       }
     }
   }

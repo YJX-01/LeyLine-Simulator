@@ -863,7 +863,7 @@
             "kind": "quantity",
             "unit": "scalar"
           },
-          "min": 50,
+          "min": 100,
           "max": 200,
           "integer": false
         }
@@ -1255,7 +1255,7 @@
             "kind": "quantity",
             "unit": "scalar"
           },
-          "min": 50,
+          "min": 100,
           "max": 200,
           "integer": false
         }
@@ -1815,7 +1815,7 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "古名解放持续期间"
+      "label": "处于元素爆发后的死生之炉状态"
     },
     "mavuika.fightingSpirit": {
       "scope": "query",
@@ -1823,7 +1823,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "施放时消耗的战意"
+      "label": "施放元素爆发时消耗的战意（100–200点）"
     },
     "mavuika.remainingSpiritBonus": {
       "scope": "owner",
@@ -1831,7 +1831,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "当前基扬戈兹有效战意"
+      "label": "基扬戈兹当前有效战意（起始最多200，随时间降至0）"
     },
     "mavuika.initialKiongoziSpirit": {
       "scope": "owner",
@@ -1839,7 +1839,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "施放时的战意（四命基扬戈兹不衰减）"
+      "label": "四命增伤取施放爆发时的战意（100–200点）"
     },
     "mavuika.nightsoulActive": {
       "scope": "owner",
@@ -1888,7 +1888,7 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "本次骑乘期间焚曜之环·灼象命中"
+      "label": "本次骑乘期间灼象命中"
     },
     "mavuika.utility.nightsoulTransmissionTriggered": {
       "scope": "query",
@@ -1945,20 +1945,20 @@
   "calculator": {
     "groups": [
       {
-        "type": "charged",
-        "expanded": true
-      },
-      {
         "type": "burst",
         "expanded": true
       },
       {
-        "type": "normal",
+        "type": "charged",
         "expanded": true
       },
       {
         "type": "skill",
         "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
       },
       {
         "type": "plunge",
@@ -1970,173 +1970,175 @@
       "mavuika.skill.param10",
       "mavuika.skill.param11",
       "mavuika.skill.param2",
+      "mavuika.skill.param1",
       "mavuika.skill.param4",
       "mavuika.skill.param8",
+      "mavuika.c6.flamestrider-crash",
       "mavuika.c6.scorching-ring"
     ],
     "hits": {
       "mavuika.normal.param1": {
         "code": "a1",
-        "alias": "徒步普攻一段",
-        "note": "未驾驶驰轮车时的常规大剑普通攻击<b>第一段</b>，造成<b>物理伤害</b>"
+        "alias": "徒步A1",
+        "note": "徒步普攻第1段，造成<b>物理伤害</b>"
       },
       "mavuika.normal.param2": {
         "code": "a2",
-        "alias": "徒步普攻二段",
-        "note": "未驾驶驰轮车时的常规大剑普通攻击<b>第二段</b>（连续两击），造成<b>物理伤害</b>"
+        "alias": "徒步A2",
+        "note": "徒步普攻第2段，连续<b>2击</b>"
       },
       "mavuika.normal.param3": {
         "code": "a3",
-        "alias": "徒步普攻三段",
-        "note": "未驾驶驰轮车时的常规大剑普通攻击<b>第三段</b>，造成<b>物理伤害</b>"
+        "alias": "徒步A3",
+        "note": "徒步普攻第3段，连续<b>3击</b>"
       },
       "mavuika.normal.param4": {
         "code": "a4",
-        "alias": "徒步普攻四段",
-        "note": "未驾驶驰轮车时的常规大剑普通攻击<b>第四段</b>，造成<b>物理伤害</b>"
+        "alias": "徒步A4",
+        "note": "徒步普攻第4段，造成<b>物理伤害</b>"
       },
       "mavuika.normal.param5": {
         "code": "z1",
-        "alias": "徒步重击斩击",
-        "note": "未驾驶驰轮车时的常规大剑<b>重击</b>终结斩击，造成<b>物理伤害</b>"
+        "alias": "徒步重击",
+        "note": "徒步重击挥出一刀，造成<b>物理伤害</b>"
       },
       "mavuika.normal.param7": {
         "code": "x空",
-        "alias": "徒步下坠期间",
-        "note": "未驾驶驰轮车时的下落攻击下坠过程伤害"
+        "alias": "徒步下坠",
+        "note": "徒步下落攻击途中命中"
       },
       "mavuika.normal.param8": {
         "code": "x低",
         "alias": "徒步低空坠地",
-        "note": "未驾驶驰轮车时的低空下落攻击落地冲击伤害"
+        "note": "徒步低空下落攻击的落地伤害"
       },
       "mavuika.normal.param9": {
         "code": "x高",
         "alias": "徒步高空坠地",
-        "note": "未驾驶驰轮车时的高空下落攻击落地冲击伤害"
+        "note": "徒步高空下落攻击的落地伤害"
       },
       "mavuika.skill.param1": {
         "code": "e起",
-        "alias": "战技称名之刻",
-        "note": "<b>元素战技</b>点按或长按释放瞬间的夜魂性质<b>火元素范围伤害</b>"
+        "alias": "E起手",
+        "note": "点按或长按<b>战技</b>起手，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param2": {
         "code": "e环",
-        "alias": "焚曜之环后台协同",
-        "note": "点按<b>元素战技</b>唤出「焚曜之环」后台每2秒劈落一次的夜魂性质<b>火元素范围伤害</b>"
+        "alias": "E火环",
+        "note": "点按<b>战技</b>生成随场上角色移动的<b>焚曜之环</b>，每<b>2秒</b>攻击一次"
       },
       "mavuika.skill.param4": {
         "code": "骑a1",
-        "alias": "驰轮车普攻一段",
-        "note": "驾驶<b>驰轮车</b>状态普通攻击<b>第一段</b>，造成夜魂性质<b>火元素伤害</b>，吃战意与二命骑乘基础加成"
+        "alias": "骑车A1",
+        "note": "骑车普攻第1段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param5": {
         "code": "骑a2",
-        "alias": "驰轮车普攻二段",
-        "note": "驾驶<b>驰轮车</b>状态普通攻击<b>第二段</b>，造成夜魂性质<b>火元素伤害</b>"
+        "alias": "骑车A2",
+        "note": "骑车普攻第2段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param6": {
         "code": "骑a3",
-        "alias": "驰轮车普攻三段",
-        "note": "驾驶<b>驰轮车</b>状态普通攻击<b>第三段</b>，造成夜魂性质<b>火元素伤害</b>"
+        "alias": "骑车A3",
+        "note": "骑车普攻第3段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param7": {
         "code": "骑a4",
-        "alias": "驰轮车普攻四段",
-        "note": "驾驶<b>驰轮车</b>状态普通攻击<b>第四段</b>，造成夜魂性质<b>火元素伤害</b>"
+        "alias": "骑车A4",
+        "note": "骑车普攻第4段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param8": {
         "code": "骑a5",
-        "alias": "驰轮车普攻五段",
-        "note": "驾驶<b>驰轮车</b>状态普通攻击<b>第五段</b>高倍率车轮扫击，造成夜魂性质<b>火元素伤害</b>"
+        "alias": "骑车A5",
+        "note": "骑车普攻第5段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param9": {
         "code": "骑冲",
-        "alias": "驰轮车冲刺撞击",
-        "note": "驾驶<b>驰轮车</b>进行冲刺撞击造成的夜魂性质<b>火元素普通攻击伤害</b>"
+        "alias": "骑车冲刺",
+        "note": "骑车冲刺撞击造成夜魂性质的<b>火元素普攻伤害</b>"
       },
       "mavuika.skill.param10": {
         "code": "骑z转",
-        "alias": "驰轮车重击转圈",
-        "note": "玛薇卡核心站场输出段：驰轮车<b>重击循环</b>甩尾转圈造成的夜魂性质<b>火元素伤害</b>，吃满战意与死生之炉加成"
+        "alias": "骑车转圈",
+        "note": "长按重击时的单次转圈伤害，<b>死生之炉</b>内计入战意加成"
       },
       "mavuika.skill.param11": {
         "code": "骑z终",
-        "alias": "驰轮车重击终结",
-        "note": "驰轮车<b>重击终结</b>松手砸地一击造成的高倍率夜魂性质<b>火元素伤害</b>"
+        "alias": "骑车收尾",
+        "note": "松开重击时的收尾砸地，<b>死生之炉</b>内计入战意加成"
       },
       "mavuika.skill.param12": {
         "code": "骑x",
-        "alias": "驰轮车坠地冲击",
-        "note": "驾驶<b>驰轮车</b>时进行的下落攻击坠地夜魂性质<b>火元素冲击伤害</b>"
+        "alias": "骑车下落",
+        "note": "骑车下落攻击坠地，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.burst.param1": {
         "code": "q坠日",
-        "alias": "燔天之时坠日斩",
-        "note": "<b>元素爆发</b>消耗全部战意劈出的超高倍率夜魂性质<b>火元素范围伤害</b>，受战意与二命骑乘基础倍率大幅强化"
+        "alias": "Q坠日斩",
+        "note": "消耗全部<b>战意</b>斩出夜魂性质的<b>火伤</b>，当次基扬戈兹增伤可作用于此击"
       },
       "mavuika.c6.flamestrider-crash": {
         "code": "6命撞",
-        "alias": "六命驰轮车撞击",
-        "note": "<b>六命</b>「焚曜之环」攻击命中敌人时召唤驰轮车撞击，造成<b>200%</b>攻击力的夜魂性质<b>火元素战技伤害</b>"
+        "alias": "六命火环撞击",
+        "note": "<b>六命</b>，火环命中后追加<b>200%攻击力</b>的火元素战技伤害，不附着"
       },
       "mavuika.c6.scorching-ring": {
         "code": "6命灼象",
-        "alias": "六命焚曜之环·灼象",
-        "note": "<b>六命</b>驾驶驰轮车时随身「灼象」每3秒造成的<b>500%</b>攻击力夜魂性质<b>火元素战技伤害</b>，同时提供20%减防"
+        "alias": "六命骑车火环",
+        "note": "<b>六命</b>，骑车时随身火环每<b>3秒</b>造成<b>500%攻击力</b>的火元素战技伤害，不附着"
       }
     },
     "buffs": {
       "mavuika.fighting-spirit-slash": {
-        "alias": "战意加成坠日斩",
-        "note": "<b>元素爆发</b>按施放时消耗的<b>战意</b>点数，为「坠日斩」按战意 × 攻击力 × 爆发倍率附加基础伤害提升（0命上限200点）"
+        "alias": "战意加坠日斩",
+        "note": "按施放时的<b>100–200点战意</b>为坠日斩追加基于攻击力的<b>基础伤害</b>"
       },
       "mavuika.fighting-spirit-rider-normal": {
-        "alias": "战意加成驰轮车普攻",
-        "note": "处于<b>死生之炉</b>状态时，基于大招消耗的战意点数提升<b>驰轮车普通攻击</b>与冲刺的基础伤害"
+        "alias": "战意加骑车A",
+        "note": "<b>死生之炉</b>内，按施放时战意为骑车普攻与冲刺增加<b>基础伤害</b>"
       },
       "mavuika.fighting-spirit-rider-charged": {
-        "alias": "战意加成驰轮车重击",
-        "note": "处于<b>死生之炉</b>状态时，基于大招消耗的战意点数大幅提升<b>驰轮车重击</b>的基础伤害"
+        "alias": "战意加骑车重击",
+        "note": "<b>死生之炉</b>内，按施放时战意为骑车重击增加<b>基础伤害</b>"
       },
       "mavuika.nightsoul-burst": {
-        "alias": "夜魂迸发加攻30%",
-        "note": "突破天赋「炎花献礼」，队伍中附近角色触发<b>夜魂迸发</b>时，玛薇卡攻击力提高<b>30%</b>，持续<b>10</b>秒"
+        "alias": "夜魂迸发加攻",
+        "note": "附近队伍角色触发<b>夜魂迸发</b>后，自身攻击力提高<b>30%</b>，持续<b>10秒</b>"
       },
       "mavuika.kiongozi-damage": {
-        "alias": "基扬戈兹全队增伤",
-        "note": "突破天赋「基扬戈兹」，施放元素爆发后20秒内，每点消耗战意为场上角色提供<b>0.2%</b>增伤（<b>最高40%</b>，随时间衰减）"
+        "alias": "Q场上增伤",
+        "note": "施放<b>元素爆发</b>后为场上角色增伤，每点有效战意提供<b>0.2%</b>，至多<b>40%</b>，在<b>20秒</b>内降至0"
       },
       "mavuika.utility.nightsoul-transmission-cooldown": {
         "scope": "exploration"
       },
       "mavuika.c1-fighting-spirit-attack": {
-        "alias": "一命获取战意加攻40%",
-        "note": "<b>一命</b><b>夜魂值上限</b>升至120点、获取效率+25%，获取战意后<b>8</b>秒内玛薇卡攻击力提升<b>40%</b>"
+        "alias": "一命战意加攻",
+        "note": "<b>一命</b>，获得战意后自身攻击力提高<b>40%</b>，持续<b>8秒</b>"
       },
       "mavuika.c2-base-attack": {
-        "alias": "二命夜魂基础攻+200",
-        "note": "<b>二命</b>「灰烬的代价」，处于夜魂加持或诸火武装状态下时，玛薇卡<b>基础攻击力（白字）</b>提高<b>200</b>点"
+        "alias": "二命加白值",
+        "note": "<b>二命</b>，夜魂加持期间基础攻击力提高<b>200</b>"
       },
       "mavuika.c2-ring-defense": {
-        "alias": "二命焚曜之环减防20%",
-        "note": "<b>二命</b>焚曜之环（或<b>六命</b>驰轮车随行灼象）持续期间，附近敌人<b>防御力降低20%</b>"
+        "alias": "二命火环减防",
+        "note": "<b>二命</b>，火环使附近敌人<b>防御降低20%</b>，六命骑车火环也可触发"
       },
       "mavuika.c2-rider-normal": {
-        "alias": "二命驰轮车普攻基础加伤",
-        "note": "<b>二命</b>驰轮车形态的<b>普通攻击</b>造成的伤害提升，提升值为玛薇卡总攻击力的<b>60%</b>"
+        "alias": "二命骑车A加基础伤",
+        "note": "<b>二命</b>，骑车普攻与冲刺追加<b>60%攻击力</b>的基础伤害"
       },
       "mavuika.c2-rider-charged": {
-        "alias": "二命驰轮车重击基础加伤",
-        "note": "<b>二命</b>驰轮车形态的<b>重击</b>造成的伤害提升，提升值为玛薇卡总攻击力的<b>90%</b>"
+        "alias": "二命骑车重击加基础伤",
+        "note": "<b>二命</b>，骑车重击追加<b>90%攻击力</b>的基础伤害"
       },
       "mavuika.c2-rider-slash": {
-        "alias": "二命坠日斩基础加伤",
-        "note": "<b>二命</b>驰轮车形态中<b>元素爆发·坠日斩</b>造成的伤害提升，提升值为玛薇卡总攻击力的<b>120%</b>"
+        "alias": "二命坠日斩加基础伤",
+        "note": "<b>二命</b>，坠日斩追加<b>120%攻击力</b>的基础伤害"
       },
       "mavuika.c4-kiongozi": {
-        "alias": "四命基扬戈兹不衰减+10%",
-        "note": "<b>四命</b>「领袖的觉悟」，全队增伤不再随时间衰减并额外提高<b>10%</b>（200战意稳定满额<b>50%</b>全伤加成）"
+        "alias": "四命Q场上增伤",
+        "note": "<b>四命</b>，按施放时战意每点增伤<b>0.2%</b>，额外提高<b>10%</b>，合计<b>30%–50%</b>且不衰减"
       }
     }
   }

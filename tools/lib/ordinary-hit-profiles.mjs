@@ -73,7 +73,7 @@ function inputsFor(hit) {
   if (suffusion.has(hit)) return [.49, .5, .50001, 1].map(health => ({ health }));
   const counter = counts.get(hit);
   if (counter) return Array.from({ length: counter[4] + 1 }, (_, count) => ({ count }));
-  if (hit === 'mavuika.burst.param1') return [50, 125, 200].map(spirit => ({ spirit }));
+  if (hit === 'mavuika.burst.param1') return [100, 125, 200].map(spirit => ({ spirit }));
   return [{}];
 }
 

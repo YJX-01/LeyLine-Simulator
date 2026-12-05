@@ -12,7 +12,7 @@ const weaponKeys = {
 } as const;
 const ids = ['aloy', 'amber', 'beidou', 'candace', 'charlotte', 'columbina', 'faruzan', 'furina', 'gorou', 'illuga',
   'kukishinobu', 'lauma', 'mavuika', 'mitya', 'mona', 'nahida', 'nefer', 'sangonomiyakokomi', 'sethos', 'shenhe', 'skirk',
-  'valeriy', 'vodyanitsa', 'yumemizukimizuki', 'varka'] as const;
+  'valeriy', 'vodyanitsa', 'yumemizukimizuki', 'varka', 'ororon', 'xilonen', 'chasca', 'varesa'] as const;
 type CharacterId = typeof ids[number];
 type WeaponId = typeof weaponKeys[keyof typeof weaponKeys] | 'magicguide' | 'kitaincrossspear';
 const weaponTypes: Record<string, WeaponId> = weaponKeys;
@@ -76,6 +76,7 @@ describe('source-defined hit conditions and grants', () => {
       contributor: actorFacts, 'source-event': query };
     const hitInputs = (talent.inputs ?? []).filter(input => input.usage !== 'healing');
     const currentInputs = new Set(hitInputs.map(input => input.id));
+    if (hit.elementBy === 'absorbedElement') query.absorbedElement = fact({ kind: 'enum', value: String(options.changes?.absorbedElement ?? 'none') });
     const otherInputs = new Set(character.talents.flatMap(t => t.inputs?.map(input => input.id) ?? []));
     for (const [key, field] of Object.entries(character.metadata.facts ?? {})) {
       if (field.scope === 'query' && otherInputs.has(key) && !currentInputs.has(key)) continue;
@@ -113,7 +114,7 @@ describe('source-defined hit conditions and grants', () => {
     const em = (innateBaseStats.characters[id]?.elementalMastery ?? 0)
       + (upstream.specialized === 'FIGHT_PROP_ELEMENT_MASTERY' ? upstream.promotion[ascension].specialized : 0)
       + (weapon.stat === 'elementalMastery' ? weapon.baseStat * weapon.statCurve[1] : 0);
-    return { result, attack, hp: base('hp'), defense: base('defense'), em, level };
+    return { result, attack, hp: base('hp'), defense: base('defense'), em, level, team: team.team, setup, frame: request.frame };
   }
 
   function known({ result }: ReturnType<typeof probe>): number {
@@ -227,10 +228,81 @@ describe('source-defined hit conditions and grants', () => {
   });
 
   it('adds Mavuika Fighting Spirit at the legal thresholds', () => {
-    for (const points of [50, 200]) {
+    for (const category of ['skill', 'burst']) {
+      const talent = characters.get('mavuika')!.talents.find(row => row.category === category)!;
+      expect(talent.inputs?.find(row => row.id === 'mavuika.fightingSpirit')).toMatchObject({ min: 100, max: 200 });
+    }
+    for (const points of [100, 200]) {
       const hit = probe('mavuika', 'burst.param1', { changes: { 'mavuika.fightingSpirit': points } });
       expect(known(hit)).toBeCloseTo(hit.attack * (4.448 + 0.016 * points) * 0.45, 8);
     }
+  });
+
+  it('caps Ororon C2 at 32% after hitting three different enemies', () => {
+    const baseline = known(probe('ororon', 'skill.param1', { rank: 2 }));
+    for (const [enemies, bonus] of [[0, 0.08], [1, 0.16], [2, 0.24], [3, 0.32], [4, 0.32]]) {
+      const changes = { 'ororon.burstElectroWindow': true, 'ororon.burstEnemies': enemies };
+      expect(known(probe('ororon', 'skill.param1', { rank: 2, changes }))).toBeCloseTo(baseline * (1 + bonus), 8);
+    }
+  });
+
+  it('counts even same-element converted samples for Xilonen’s additional burst beats', () => {
+    const pyro = { id: 'amber', element: 'pyro' } as const;
+    const doublePyro = [pyro, { id: 'bennett', element: 'pyro' } as const];
+    const solo = known(probe('xilonen', 'burst.param5'));
+    expect(solo).toBeGreaterThan(0);
+    expect(known(probe('xilonen', 'burst.param5', { party: [pyro] }))).toBeCloseTo(solo, 8);
+    expect(known(probe('xilonen', 'burst.param5', { party: doublePyro }))).toBe(0);
+    expect(known(probe('xilonen', 'burst.param1', { party: doublePyro }))).toBeGreaterThan(0);
+  });
+
+  it('keeps Xilonen C1 poise active for a remaining Geo sample during Nightsoul or at C2', () => {
+    function poise(rank: number, nightsoul: boolean, sampleActive: boolean, elements: Array<'pyro' | 'hydro' | 'cryo'>) {
+      const party = elements.map((element, index) => ({ id: 'ally-' + index, element }));
+      const changes = { 'xilonen.nightsoul': nightsoul, 'xilonen.sourceSamplesActive': sampleActive, 'xilonen.c1.nearbySampleRecipient': true };
+      const { team, setup, frame } = probe('xilonen', 'skill.param1', { rank, ascension: 1, changes, party });
+      const read = evaluateCombatBindings(team.program, createStructuredCombatContext(team, setup), {
+        poise: { kind: 'attribute', key: { namespace: 'builtin', id: 'attribute.incomingPoiseDamageMultiplier' }, actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } },
+      }, { ...frame, ownerId: 'actor', recipientId: 'actor', contributorId: null, hit: null });
+      expect(read.diagnostics).toEqual([]);
+      const result = read.outputs.poise;
+      if (result?.state !== 'known') throw new Error('Expected a known poise multiplier');
+      return result.value.value;
+    }
+    expect(poise(1, false, false, [])).toBe(1);
+    expect(poise(1, true, false, [])).toBe(0.5);
+    expect(poise(2, false, false, ['pyro', 'hydro'])).toBe(0.5);
+    expect(poise(2, false, false, ['pyro', 'hydro', 'cryo'])).toBe(1);
+    expect(poise(1, false, true, ['pyro', 'hydro', 'cryo'])).toBe(0.5);
+  });
+
+  it('derives Chasca converted bullet bonuses from distinct teammate elements and C2', () => {
+    const changes = { absorbedElement: 'pyro' };
+    for (const rank of [0, 2]) {
+      const options = { changes, ascension: 1, rank };
+      expect(known(probe('chasca', 'skill.param4', options))).toBe(0);
+      const elements = ['pyro', 'hydro', 'cryo'] as const;
+      for (const [index, bonus] of (rank === 0 ? [0.15, 0.35, 0.65] : [0.35, 0.65, 0.65]).entries()) {
+        const types = index === 0 ? ['pyro', 'pyro'] as const : elements.slice(0, index + 1);
+        const party = types.map((element, slot) => ({ id: 'ally-' + slot, element }));
+        const hit = probe('chasca', 'skill.param4', { ...options, party });
+        expect(known(hit)).toBeCloseTo(hit.attack * multipliers.chasca.combat2.param4[0] * 0.45 * (1 + bonus), 8);
+      }
+    }
+  });
+
+  it('applies Varesa C4 on the fiery burst and special plunge without a second state toggle', () => {
+    for (const [id, factor] of [['burst.param1', 1], ['burst.param2', 2], ['burst.param5', 2]] as const) {
+      const before = known(probe('varesa', id, { rank: 3 }));
+      expect(before).toBeGreaterThan(0);
+      expect(known(probe('varesa', id, { rank: 4 }))).toBeCloseTo(before * factor, 8);
+    }
+  });
+
+  it('consumes Varesa C1 Rainbow Crash on the special plunge that grants it', () => {
+    const before = probe('varesa', 'burst.param5', { ascension: 1 });
+    const after = probe('varesa', 'burst.param5', { ascension: 1, rank: 1 });
+    expect(known(after) - known(before)).toBeCloseTo(1.8 * after.attack * 0.45, 8);
   });
 
   it('checks Mona Omen only on the marked target', () => {

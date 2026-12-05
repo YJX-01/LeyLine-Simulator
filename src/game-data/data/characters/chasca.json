@@ -623,6 +623,26 @@
               "stat": "attack",
               "parameter": "param4"
             }
+          ],
+          "when": [
+            {
+              "call": "chasca.convertible-party",
+              "inputs": {
+                "value": {
+                  "teamCount": {
+                    "elements": [
+                      "pyro",
+                      "hydro",
+                      "cryo",
+                      "electro"
+                    ],
+                    "excludeOwner": true,
+                    "match": "include"
+                  }
+                }
+              },
+              "output": "active"
+            }
           ]
         }
       ]
@@ -797,6 +817,26 @@
               "stat": "attack",
               "parameter": "param3"
             }
+          ],
+          "when": [
+            {
+              "call": "chasca.convertible-party",
+              "inputs": {
+                "value": {
+                  "teamCount": {
+                    "elements": [
+                      "pyro",
+                      "hydro",
+                      "cryo",
+                      "electro"
+                    ],
+                    "excludeOwner": true,
+                    "match": "include"
+                  }
+                }
+              },
+              "output": "active"
+            }
           ]
         }
       ]
@@ -827,7 +867,17 @@
                 "call": "chasca.shining-spirit-1",
                 "inputs": {
                   "value": {
-                    "fact": "chasca.shiningSpiritStacks"
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "cryo",
+                        "electro"
+                      ],
+                      "excludeOwner": true,
+                      "match": "include",
+                      "distinctElements": true
+                    }
                   }
                 },
                 "output": "active"
@@ -843,7 +893,17 @@
                 "call": "chasca.shining-spirit-2",
                 "inputs": {
                   "value": {
-                    "fact": "chasca.shiningSpiritStacks"
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "cryo",
+                        "electro"
+                      ],
+                      "excludeOwner": true,
+                      "match": "include",
+                      "distinctElements": true
+                    }
                   }
                 },
                 "output": "active"
@@ -859,11 +919,75 @@
                 "call": "chasca.shining-spirit-3",
                 "inputs": {
                   "value": {
-                    "fact": "chasca.shiningSpiritStacks"
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "cryo",
+                        "electro"
+                      ],
+                      "excludeOwner": true,
+                      "match": "include",
+                      "distinctElements": true
+                    }
                   }
                 },
                 "output": "active"
               }
+            },
+            {
+              "target": "attribute.damageBonus",
+              "value": {
+                "amount": 0.2,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "chasca.shining-spirit-1",
+                "inputs": {
+                  "value": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "cryo",
+                        "electro"
+                      ],
+                      "excludeOwner": true,
+                      "match": "include",
+                      "distinctElements": true
+                    }
+                  }
+                },
+                "output": "active"
+              },
+              "constellation": 2
+            },
+            {
+              "target": "attribute.damageBonus",
+              "value": {
+                "amount": 0.3,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "chasca.shining-spirit-2",
+                "inputs": {
+                  "value": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "cryo",
+                        "electro"
+                      ],
+                      "excludeOwner": true,
+                      "match": "include",
+                      "distinctElements": true
+                    }
+                  }
+                },
+                "output": "active"
+              },
+              "constellation": 2
             }
           ]
         }
@@ -1028,7 +1152,25 @@
             }
           ],
           "when": [
-            "chasca.radiantRoundHit"
+            "chasca.radiantRoundHit",
+            {
+              "call": "chasca.convertible-party",
+              "inputs": {
+                "value": {
+                  "teamCount": {
+                    "elements": [
+                      "pyro",
+                      "hydro",
+                      "cryo",
+                      "electro"
+                    ],
+                    "excludeOwner": true,
+                    "match": "include"
+                  }
+                }
+              },
+              "output": "active"
+            }
           ]
         }
       ]
@@ -1064,7 +1206,25 @@
             }
           ],
           "when": [
-            "chasca.soulseekerHit"
+            "chasca.soulseekerHit",
+            {
+              "call": "chasca.convertible-party",
+              "inputs": {
+                "value": {
+                  "teamCount": {
+                    "elements": [
+                      "pyro",
+                      "hydro",
+                      "cryo",
+                      "electro"
+                    ],
+                    "excludeOwner": true,
+                    "match": "include"
+                  }
+                }
+              },
+              "output": "active"
+            }
           ]
         }
       ],
@@ -1260,6 +1420,8 @@
       "chasca.skill.param4",
       "chasca.skill.param3",
       "chasca.a1.covering-fire-converted",
+      "chasca.a1.covering-fire",
+      "chasca.burst.param1",
       "chasca.burst.param3",
       "chasca.c2.converted-explosion",
       "chasca.c4.converted-explosion"
@@ -1267,125 +1429,125 @@
     "hits": {
       "chasca.skill.param4": {
         "code": "e4",
-        "alias": "焕光追影弹",
-        "note": "<b>元素战技</b>多重瞄准蓄力弹匣中发生<b>元素转化</b>的子弹，造成火/水/冰/雷对应元素<b>重击</b>伤害，享受<b>焕影之灵</b>增伤"
+        "alias": "E转色弹",
+        "note": "长按<b>多重瞄准</b>装填的单枚转色弹，从队友实际拥有的火、水、冰、雷中选本次元素，视为<b>重击伤害</b>"
       },
       "chasca.skill.param3": {
         "code": "e3",
-        "alias": "追影弹",
-        "note": "<b>元素战技</b>多重瞄准蓄力装填的风元素子弹，造成视为<b>重击</b>的风元素伤害"
+        "alias": "E风弹",
+        "note": "长按<b>多重瞄准</b>装填的单枚风弹，视为<b>重击伤害</b>"
       },
       "chasca.a1.covering-fire": {
         "code": "e5",
-        "alias": "流焰追影弹（风）",
-        "note": "<b>突破天赋2</b>触发夜魂迸发时发射，造成相当于追影弹<b>150%</b>基础倍率的风元素<b>重击</b>伤害"
+        "alias": "迸发风弹",
+        "note": "无火、水、冰、雷队友时，<b>夜魂迸发</b>触发单枚<b>风元素重击</b>，基础倍率为E风弹的<b>150%</b>"
       },
       "chasca.a1.covering-fire-converted": {
         "code": "e6",
-        "alias": "流焰追影弹（转化）",
-        "note": "<b>突破天赋2</b>队内含火/水/冰/雷角色且触发夜魂迸发时发射，造成相当于焕光追影弹<b>150%</b>基础倍率的对应元素<b>重击</b>伤害"
+        "alias": "迸发转色弹",
+        "note": "有火、水、冰或雷队友时，<b>夜魂迸发</b>触发对应元素重击，基础倍率为E转色弹的<b>150%</b>"
       },
       "chasca.c2.converted-explosion": {
         "code": "2命e爆",
-        "alias": "2命焕光爆炸",
-        "note": "<b>2命</b>多重瞄准期间焕光追影弹命中时，造成<b>400%攻击力</b>对应元素<b>重击</b>范围伤害，每次多重瞄准至多1次"
+        "alias": "二命E爆炸",
+        "note": "<b>二命</b>，E转色弹命中时追加对应元素<b>范围重击</b>，倍率<b>400%攻击力</b>，每轮多重瞄准至多一次"
       },
       "chasca.c4.converted-explosion": {
         "code": "4命q爆",
-        "alias": "4命溢光爆炸",
-        "note": "<b>4命</b>爆发溢光索魂弹命中时，造成<b>400%攻击力</b>对应元素<b>重击</b>范围伤害，每次索魂命袭至多1次"
+        "alias": "四命Q爆炸",
+        "note": "<b>四命</b>，Q转色弹命中时追加对应元素<b>范围重击</b>，倍率<b>400%攻击力</b>，每次爆发至多一次"
       },
       "chasca.normal.param5": {
         "code": "z1",
-        "alias": "未蓄力瞄准",
-        "note": "<b>普通攻击</b>弓箭未满蓄力时的物理瞄准射击"
+        "alias": "未蓄力射击",
+        "note": "未蓄满的瞄准射击，造成<b>物理伤害</b>"
       },
       "chasca.normal.param6": {
         "code": "z2",
-        "alias": "满蓄力重击",
-        "note": "<b>普通攻击</b>弓箭满蓄力瞄准射击，造成风元素重击伤害"
+        "alias": "满蓄力射击",
+        "note": "蓄满的瞄准射击，造成<b>风元素重击伤害</b>"
       },
       "chasca.burst.param1": {
         "code": "q1",
-        "alias": "裂风索魂弹",
-        "note": "<b>元素爆发</b>起手发射的初始风元素范围伤害"
+        "alias": "Q起手",
+        "note": "施放<b>元素爆发</b>时的初始<b>风元素范围伤害</b>"
       },
       "chasca.burst.param2": {
         "code": "q2",
-        "alias": "索魂弹",
-        "note": "<b>元素爆发</b>分裂后的风元素索魂弹单枚伤害"
+        "alias": "Q风弹",
+        "note": "爆发分裂出的单枚<b>风弹</b>"
       },
       "chasca.burst.param3": {
         "code": "q3",
-        "alias": "溢光索魂弹",
-        "note": "<b>元素爆发</b>依据队伍火/水/冰/雷元素转化而成的对应元素索魂弹单枚伤害"
+        "alias": "Q转色弹",
+        "note": "爆发分裂出的单枚<b>转色弹</b>，按队伍组成选火、水、冰或雷"
       },
       "chasca.skill.param1": {
         "code": "e1",
-        "alias": "战技起手风伤",
-        "note": "<b>元素战技</b>施放灵缰追影进入夜魂加持时造成的风元素共鸣伤害"
+        "alias": "E起手",
+        "note": "施放<b>战技</b>进入夜魂加持时的<b>风伤</b>"
       },
       "chasca.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "<b>普通攻击</b>第一段物理箭矢伤害"
+        "note": "普攻第1段，造成<b>物理伤害</b>"
       },
       "chasca.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "<b>普通攻击</b>第二段物理箭矢伤害"
+        "note": "普攻第2段，造成<b>物理伤害</b>"
       },
       "chasca.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "<b>普通攻击</b>第三段物理箭矢伤害（单段，实战命中2次）"
+        "note": "普攻第3段，连续<b>2箭</b>"
       },
       "chasca.normal.param4": {
         "code": "a4",
         "alias": "普攻四段",
-        "note": "<b>普通攻击</b>第四段物理箭矢伤害（单段，实战命中3次）"
+        "note": "普攻第4段，连续<b>3箭</b>"
       },
       "chasca.skill.param2": {
         "code": "e2",
-        "alias": "点按多重瞄准",
-        "note": "<b>元素战技</b>夜魂加持下短按施放多重瞄准的风元素普通攻击伤害"
+        "alias": "E点按射击",
+        "note": "夜魂加持下点按射击，视为<b>风元素普攻伤害</b>"
       },
       "chasca.normal.param7": {
         "code": "x1",
         "alias": "下坠期间",
-        "note": "<b>普通攻击</b>空中下落路径造成的物理伤害"
+        "note": "下落攻击途中命中，造成<b>物理伤害</b>"
       },
       "chasca.normal.param8": {
         "code": "x2",
         "alias": "低空坠地",
-        "note": "<b>普通攻击</b>低空落地造成的物理范围冲击伤害"
+        "note": "低空下落攻击的落地范围伤害"
       },
       "chasca.normal.param9": {
         "code": "x3",
         "alias": "高空坠地",
-        "note": "<b>普通攻击</b>高空落地造成的物理范围冲击伤害"
+        "note": "高空下落攻击的落地范围伤害"
       }
     },
     "buffs": {
       "chasca.a0.shining-spirit-bonus": {
         "alias": "焕影之灵增伤",
-        "note": "<b>突破天赋1</b>依队内异色火/水/冰/雷数量叠<b>1/2/3层</b>（<b>2命</b>登场自带1层），使<b>焕光追影弹</b>伤害提升<b>15%/35%/65%</b>"
+        "note": "每种火、水、冰、雷队友提供一层，二命登场多一层，按<b>1/2/3层</b>给战技转色弹<b>15%/35%/65%增伤</b>"
       },
       "chasca.a1.covering-fire-factor": {
-        "alias": "流焰弹倍率（风）",
-        "note": "<b>突破天赋2</b>风元素流焰追影弹的基础伤害倍率为追影弹的<b>150%</b>"
+        "alias": "迸发风弹倍率",
+        "note": "迸发风弹的基础倍率为E风弹的<b>150%</b>"
       },
       "chasca.a1.covering-fire-converted-factor": {
-        "alias": "流焰弹倍率（转化）",
-        "note": "<b>突破天赋2</b>元素转化流焰追影弹的基础伤害倍率为焕光追影弹的<b>150%</b>"
+        "alias": "迸发转色弹倍率",
+        "note": "迸发转色弹的基础倍率为E转色弹的<b>150%</b>"
       },
       "chasca.directEnergy.c4": {
-        "alias": "4命溢光回能",
-        "note": "<b>4命</b>溢光索魂弹命中敌人时，为恰斯卡恢复<b>1.5</b>点元素能量"
+        "alias": "四命Q转色弹回能",
+        "note": "<b>四命</b>，每枚Q转色弹命中时恢复<b>1.5点</b>能量"
       },
       "chasca.c6.fatal-round-crit": {
-        "alias": "6命命袭暴伤与瞬蓄",
-        "note": "<b>6命</b>触发附灵转化后<b>3秒</b>内下一次多重瞄准立即完成蓄力，且追影弹与焕光追影弹暴击伤害提升<b>120%</b>"
+        "alias": "六命瞬蓄暴伤",
+        "note": "<b>六命</b>，附灵转化触发<b>命袭</b>后<b>3秒</b>内，下一轮多重瞄准立即蓄满，两种E蓄力弹暴伤提高<b>120%</b>"
       }
     }
   }

@@ -332,7 +332,7 @@ it('curates combat hits and buffs across all weapons and artifact sets cleanly',
   expect(combatSets).toBe(57);
 }, 20000);
 
-it('uses Chinese numerals instead of Arabic digits for constellation labels in curated Stellar/buffed characters', async () => {
+it('uses Chinese numerals for constellation labels in curated calculator cards', async () => {
   const targetIds = [
     'alyosha',
     'sandrone',
@@ -349,6 +349,8 @@ it('uses Chinese numerals instead of Arabic digits for constellation labels in c
     'beidou',
     'diona',
     'yumemizukimizuki',
+    'mavuika', 'chasca', 'mualani', 'kinich', 'xilonen', 'citlali', 'kachina', 'ororon',
+    'iansan', 'ifa', 'varesa', 'aether-pyro', 'lumine-pyro',
   ];
   for (const id of targetIds) {
     const character = await getCharacter(id);

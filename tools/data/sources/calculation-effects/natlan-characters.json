@@ -1,0 +1,173 @@
+{
+  "schemaVersion": "0.1.0",
+  "capturedAt": "2026-11-27T15:20:17.051Z",
+  "basis": "按已采集的角色文本、机制研究及注明版本的独立实现核对。验证采用单段计算与显式条件。",
+  "characters": [
+    {
+      "entity": "mavuika",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E7%8E%9B%E8%96%87%E5%8D%A1/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/玛薇卡.theorycraft.html",
+          "sha256": "0bc8425311c21f284f27add7769724979e1e52631e64f94ab5ef696d24b5d25e",
+          "sections": [
+            "元素爆发 / 战意、战意上限",
+            "命之座 / 四命"
+          ]
+        }
+      ],
+      "ids": [
+        "mavuika.fightingSpirit",
+        "mavuika.kiongozi-damage",
+        "mavuika.c4-kiongozi"
+      ],
+      "scope": "战意上限200点，施放爆发至少需要上限的一半，即100点。受死生之炉强化的骑乘攻击沿用本次施放时的战意。基扬戈兹随时间衰减的有效战意可以低于100点。"
+    },
+    {
+      "entity": "chasca",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%81%B0%E6%96%AF%E5%8D%A1/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/恰斯卡.theorycraft.html",
+          "sha256": "e9a642fd4f7bead597de928afa6fc56b22098eb286dbf951f0da1feb3b026801",
+          "sections": [
+            "固有天赋 / 子弹的戏法",
+            "命之座 / 二命"
+          ]
+        }
+      ],
+      "ids": [
+        "chasca.skill.param4",
+        "chasca.a0.shining-spirit-bonus"
+      ],
+      "scope": "多重瞄准的焕光追影弹按火、水、冰、雷队友的不同元素计层，同色队友只算一层。二命登场额外一层，合计最多三层。仅存在队伍中相应元素时才可选择对应的转化结果，随机转色按单枚子弹显式选择。"
+    },
+    {
+      "entity": "xilonen",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%B8%8C%E8%AF%BA%E5%AE%81/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/希诺宁.theorycraft.html",
+          "sha256": "e303cc8ef735ab7599ec8a21a576ccff7ab99ba2dfac198af993746f598b28ae",
+          "sections": [
+            "元素战技 / 源音采样",
+            "元素爆发 / 豹烈律动！",
+            "命之座 / 一命、二命",
+            "机制分析 / 岩元素源音采样"
+          ]
+        }
+      ],
+      "ids": [
+        "xilonen.burst.param5",
+        "xilonen.c1.active-samples-poise"
+      ],
+      "scope": "爆发在转化采样少于两枚时追加两次单击，同元素的两名队友各转化一枚。源音采样激活时，一命给附近前台角色抗打断，有剩余岩采样时，夜魂期间激活，二命后常驻。"
+    },
+    {
+      "entity": "varesa",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E7%93%A6%E9%9B%B7%E8%8E%8E/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/瓦雷莎.theorycraft.html",
+          "sha256": "a28c92536a10c24d73e34e0dab16e742372b625d05e456562751c1f9df51ac5c",
+          "sections": [
+            "固有天赋 / 连势，三重腾跃！",
+            "命之座 / 一命、四命"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/cc504297b85e86172a4744a94ef55522bed2644f/internal/characters/varesa/burst.go",
+          "section": "volcanicKablam、a1PlungeBonus"
+        },
+        {
+          "url": "https://keqingmains.com/zh-hans/q/varesa/",
+          "section": "命之座 / 四命"
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/cc504297b85e86172a4744a94ef55522bed2644f/internal/characters/varesa/cons.go",
+          "section": "c4、c4Burst"
+        }
+      ],
+      "ids": [
+        "varesa.a0.rainbow-crash-basic",
+        "varesa.a0.rainbow-crash-fiery",
+        "varesa.c4.fiery-burst-bonus",
+        "varesa.c1.rainbow-crash-constant"
+      ],
+      "scope": "虹色坠击分别按常态和激情的坠地冲击追加50%和180%攻击力的基础伤害。四命在炽热激情或极限驱动状态下施放爆发，本次增伤100%，包括被视为下落攻击的大火山崩落。一命大火山崩落先获得虹色坠击，随该次下落冲击结算并消耗。四命按技能文字的施放状态分档，常态爆发给下一次坠地增加基础伤害。独立实现对爆发增伤还读取命中时状态，施放到命中间切换形态以及零命小Q恰逢已有虹色窗口，均待同版本实测。"
+    },
+    {
+      "entity": "ororon",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%AC%A7%E6%B4%9B%E4%BC%A6/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/欧洛伦.theorycraft.html",
+          "sha256": "dbc97497c1a0549faa201120a18a1e67bc095324825d5146252452323f56b350",
+          "sections": [
+            "命之座 / 藏蜜酒的王蜂"
+          ]
+        },
+        {
+          "url": "https://keqingmains.com/q/ororon-quickguide/",
+          "section": "Constellation 2"
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/cc504297b85e86172a4744a94ef55522bed2644f/internal/characters/ororon/cons.go",
+          "section": "c2OnBurst、makeC2cb"
+        }
+      ],
+      "ids": [
+        "ororon.c2.supersense-electro"
+      ],
+      "scope": "爆发后初始8%雷伤，首次命中不同目标每名增加8%。累计命中0、1、2、3名及更多敌人时依次为8%、16%、24%、32%，32%为总上限。"
+    },
+    {
+      "entity": "mualani",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E7%8E%9B%E6%8B%89%E5%A6%AE/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/玛拉妮.theorycraft.html",
+          "sha256": "411d68a6f2a418710d55f554b507e2f310f8ef2b16e787213b45716a3baf1df2",
+          "sections": [
+            "元素战技 / 浪势充能与猎物标记",
+            "机制 / 双判"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/cc504297b85e86172a4744a94ef55522bed2644f/internal/characters/mualani/attack.go",
+          "section": "鲨鲨撕咬与飞弹的多目标倍率"
+        }
+      ],
+      "ids": [
+        "mualani.bite-target-decay"
+      ],
+      "scope": "一次撕咬和它发出的飞弹按合计目标数衰减，正式技能文字给出三目标72%。普通多目标沿用单目标100%、双目标86%、三目标及以上72%。Meropide在同一敌人双判的特例写每次84%，该特例缺同版本实测，未作为普通双目标系数。"
+    },
+    {
+      "entity": "iansan",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E4%BC%8A%E5%AE%89%E7%8F%8A/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/伊安珊.theorycraft.html",
+          "sha256": "56fcd8ddc295df8ee368736f37491fa997454c31d02ef917d702e077e5f791e8",
+          "sections": [
+            "元素爆发 / 力的三原理"
+          ]
+        },
+        {
+          "url": "https://wiki.biligame.com/ys/Iansan",
+          "section": "元素爆发 / 注2"
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/cc504297b85e86172a4744a94ef55522bed2644f/internal/characters/iansan/burst.go",
+          "section": "updateATKBuff"
+        }
+      ],
+      "ids": [
+        "iansan.t2.kinetic-high",
+        "iansan.t2.kinetic-low"
+      ],
+      "scope": "动能标示在夜魂值42点切换档位，两档均按伊安珊自身可转化的攻击力给前台提供固定攻击力。班尼特领域等已转化的额外攻击力不参与再次转化。"
+    }
+  ]
+}

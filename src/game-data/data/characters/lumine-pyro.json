@@ -1111,7 +1111,7 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "本次重击消耗圣火之刃触发重击·火噬"
+      "label": "本次重击消耗2层圣火之刃且火噬15秒限次已就绪"
     }
   },
   "buffs": [
@@ -1281,113 +1281,127 @@
       },
       {
         "type": "normal",
-        "expanded": true
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
       }
     ],
     "pinnedHits": [
-      "lumine-pyro.burst.param1",
       "lumine-pyro.skill.param3",
-      "lumine-pyro.skill.param2",
       "lumine-pyro.skill.param1",
-      "lumine-pyro.normal.pyrophage-2",
+      "lumine-pyro.burst.param1",
+      "lumine-pyro.skill.param2",
       "lumine-pyro.normal.pyrophage-1",
-      "lumine-pyro.normal.param7",
-      "lumine-pyro.normal.param6"
+      "lumine-pyro.normal.pyrophage-2"
     ],
     "hits": {
       "lumine-pyro.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "普通攻击<b>第一段</b>挥剑（六命夜魂加持下转为无法被覆盖的火元素伤害）"
+        "note": "第1段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "普通攻击<b>第二段</b>挥剑（六命夜魂加持下转为无法被覆盖的火元素伤害）"
+        "note": "第2段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "普通攻击<b>第三段</b>挥剑（六命夜魂加持下转为无法被覆盖的火元素伤害）"
+        "note": "第3段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param4": {
         "code": "a4",
         "alias": "普攻四段",
-        "note": "普通攻击<b>第四段</b>挥剑（六命夜魂加持下转为无法被覆盖的火元素伤害）"
+        "note": "第4段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param5": {
         "code": "a5",
         "alias": "普攻五段",
-        "note": "普通攻击<b>第五段</b>挥剑（六命夜魂加持下转为无法被覆盖的火元素伤害）"
+        "note": "第5段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param6": {
         "code": "z1",
-        "alias": "常规重击一段",
-        "note": "常规<b>重击</b>第一击（六命夜魂加持下转为无法被覆盖的火元素伤害）"
+        "alias": "重击一段",
+        "note": "<b>重击一段</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param7": {
         "code": "z2",
-        "alias": "常规重击二段",
-        "note": "常规<b>重击</b>第二击（六命夜魂加持下转为无法被覆盖的火元素伤害）"
+        "alias": "重击二段",
+        "note": "<b>重击二段</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.pyrophage-1": {
         "code": "z3",
-        "alias": "重击火噬一段",
-        "note": "消耗2层「圣火之刃」施放<b>重击·火噬</b>第一击，造成具有夜魂性质的火元素伤害并提升<b>200%</b>攻击力倍率"
+        "alias": "火噬一段",
+        "note": "消耗<b>2层圣火之刃</b>后的第一段重击火伤，附加<b>200%攻击力</b>倍率，火噬<b>15秒</b>限一次"
       },
       "lumine-pyro.normal.pyrophage-2": {
         "code": "z4",
-        "alias": "重击火噬二段",
-        "note": "消耗2层「圣火之刃」施放<b>重击·火噬</b>第二击，造成具有夜魂性质的火元素伤害并提升<b>200%</b>攻击力倍率"
+        "alias": "火噬二段",
+        "note": "消耗<b>2层圣火之刃</b>后的第二段重击火伤，附加<b>200%攻击力</b>倍率，火噬<b>15秒</b>限一次"
       },
       "lumine-pyro.skill.param1": {
         "code": "e1",
-        "alias": "点按焰烈之槛",
-        "note": "点按<b>流火剑</b>进入夜魂加持并唤出跟随自身的焰烈之槛，间歇造成具有夜魂性质的火元素伤害"
+        "alias": "点按E火环",
+        "note": "点按<b>战技</b>生成焰烈之槛，随场上角色移动并间歇造成<b>夜魂火伤</b>"
       },
       "lumine-pyro.skill.param2": {
         "code": "e2",
-        "alias": "长按流火剑",
-        "note": "长按<b>流火剑</b>时立即造成的具有夜魂性质的火元素范围伤害"
+        "alias": "长按E直伤",
+        "note": "长按<b>战技</b>当下造成<b>范围夜魂火伤</b>并生成灼火之槛"
       },
       "lumine-pyro.skill.param3": {
         "code": "e3",
-        "alias": "长按灼火协同",
-        "note": "<b>灼火之槛</b>随场上角色攻击敌人触发的协同火伤（具有夜魂性质，每3秒至多一次）"
+        "alias": "长按E协同",
+        "note": "<b>灼火之槛</b>在前台攻击敌人后协同造成<b>夜魂火伤</b>，<b>3秒</b>限一次"
       },
       "lumine-pyro.burst.param1": {
         "code": "q1",
-        "alias": "q灼火燎原",
-        "note": "施放<b>灼火燎原</b>造成具有夜魂性质的火元素范围伤害，并在随后4秒内每秒恢复7点夜魂值"
+        "alias": "Q斩击",
+        "note": "施放<b>元素爆发</b>造成<b>范围夜魂火伤</b>，随后<b>4秒</b>每秒恢复<b>7点夜魂</b>"
+      },
+      "lumine-pyro.normal.param9": {
+        "alias": "下坠擦伤",
+        "note": "<b>下坠擦伤</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>"
+      },
+      "lumine-pyro.normal.param10": {
+        "alias": "低空坠地",
+        "note": "<b>低空坠地</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>"
+      },
+      "lumine-pyro.normal.param11": {
+        "alias": "高空坠地",
+        "note": "<b>高空坠地</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>"
       }
     },
     "buffs": {
       "lumine-pyro.traveler.enhanced-resonance.anemo": {
-        "alias": "共鸣风·暴击",
+        "alias": "共鸣风暴击",
         "note": "汲取风元素力量，旅行者暴击率提升<b>10%</b>"
       },
       "lumine-pyro.traveler.enhanced-resonance.geo": {
-        "alias": "共鸣岩·防御",
+        "alias": "共鸣岩防御",
         "note": "汲取岩元素力量，旅行者防御力提升<b>20%</b>"
       },
       "lumine-pyro.traveler.enhanced-resonance.electro": {
-        "alias": "共鸣雷·充能",
+        "alias": "共鸣雷充能",
         "note": "汲取雷元素力量，旅行者元素充能效率提升<b>20%</b>"
       },
       "lumine-pyro.traveler.enhanced-resonance.dendro": {
-        "alias": "共鸣草·精通",
+        "alias": "共鸣草精通",
         "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
       },
       "lumine-pyro.traveler.enhanced-resonance.hydro": {
-        "alias": "共鸣水·生命",
+        "alias": "共鸣水生命",
         "note": "汲取水元素力量，旅行者生命值上限提升<b>20%</b>"
       },
       "lumine-pyro.traveler.enhanced-resonance.pyro": {
-        "alias": "共鸣火·攻击",
+        "alias": "共鸣火攻击",
         "note": "汲取火元素力量，旅行者攻击力提升<b>20%</b>"
       },
       "lumine-pyro.traveler.enhanced-resonance.cryo": {
-        "alias": "共鸣冰·暴伤",
+        "alias": "共鸣冰暴伤",
         "note": "汲取冰元素力量，旅行者暴击伤害提升<b>20%</b>"
       },
       "lumine-pyro.traveler.enhanced-attribute.first": {
@@ -1400,23 +1414,23 @@
       },
       "lumine-pyro.directEnergy.p1.flame": {
         "alias": "火反应回能",
-        "note": "固有天赋二，处于火槛内的场上角色触发火相关反应后恢复<b>5</b>点元素能量，每12秒至多一次"
+        "note": "火槛内前台对敌触发火反应时，旅行者恢复<b>5点能量</b>，<b>12秒</b>限一次"
       },
       "lumine-pyro.directEnergy.p1.nightsoul": {
         "alias": "夜魂迸发回能",
-        "note": "固有天赋二，队伍中附近角色触发<b>夜魂迸发</b>时为旅行者恢复<b>4</b>点元素能量"
+        "note": "队伍触发<b>夜魂迸发</b>时，旅行者恢复<b>4点能量</b>"
       },
       "lumine-pyro.c1.raging-fire": {
-        "alias": "一命火槛全队增伤",
-        "note": "一命，焰烈或灼火之槛存在期间场上角色增伤<b>6%</b>，处于夜魂加持状态额外再提高<b>9%</b>（合计15%）"
+        "alias": "一命火槛前台增伤",
+        "note": "<b>一命</b>，火槛存在期间前台获得<b>6%伤害加成</b>，该角色处于夜魂加持时合计<b>15%</b>"
       },
       "lumine-pyro.c4-cast": {
-        "alias": "四命开大加火伤",
-        "note": "四命，施放<b>灼火燎原</b>后旅行者获得<b>20%</b>火元素伤害加成，持续9秒"
+        "alias": "四命Q加火伤",
+        "note": "<b>四命</b>，施放<b>元素爆发</b>后获得<b>20%火伤加成</b>，持续<b>9秒</b>"
       },
       "lumine-pyro.c6.sacred-flame-crit": {
-        "alias": "六命附魔加爆伤",
-        "note": "六命，夜魂加持下普攻、重击与下落攻击转为无法覆盖的火元素伤害，且暴击伤害提升<b>40%</b>"
+        "alias": "六命火附魔爆伤",
+        "note": "<b>六命</b>，夜魂加持下普攻、重击与下落转为不可覆盖的<b>夜魂火伤</b>，暴伤提高<b>40%</b>"
       }
     }
   }

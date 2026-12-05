@@ -518,6 +518,18 @@
           ]
         }
       ],
+      "inputs": [
+        {
+          "id": "kinich.hunterExperienceSpent",
+          "type": {
+            "kind": "quantity",
+            "unit": "count"
+          },
+          "min": 0,
+          "max": 2,
+          "integer": true
+        }
+      ],
       "hits": [
         {
           "id": "kinich.skill.param1",
@@ -1157,7 +1169,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "迴猎贯鳞炮消耗的猎人心得层数"
+      "label": "本次贯鳞炮消耗的猎人心得（0–2层）"
     },
     "kinich.firstCannon": {
       "scope": "query",
@@ -1337,12 +1349,24 @@
       {
         "type": "burst",
         "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      },
+      {
+        "type": "charged",
+        "expanded": false
+      },
+      {
+        "type": "plunge",
+        "expanded": false
       }
     ],
     "pinnedHits": [
       "kinich.skill.param2",
-      "kinich.c6.scalespiker-bounce",
       "kinich.skill.param1",
+      "kinich.c6.scalespiker-bounce",
       "kinich.burst.param1",
       "kinich.burst.param2"
     ],
@@ -1350,56 +1374,100 @@
       "kinich.skill.param1": {
         "code": "e1",
         "alias": "环绕射击",
-        "note": "夜魂加持状态下以钩索链接敌人进行的普攻环绕射击，造成具有夜魂性质的<b>草元素伤害</b>（视为元素战技伤害）并产生3点夜魂值"
+        "note": "钩索链接时按普攻进行<b>2击</b>，视为夜魂性质的<b>草元素战技伤害</b>，产生<b>3点夜魂值</b>"
       },
       "kinich.skill.param2": {
         "code": "e2",
         "alias": "贯鳞炮",
-        "note": "消耗全部20点夜魂值施放的<b>迴猎贯鳞炮</b>，造成具有夜魂性质的高倍率<b>草元素伤害</b>，为核心爆发段"
+        "note": "消耗<b>20点夜魂值</b>开炮，造成夜魂性质的<b>草元素战技伤害</b>"
       },
       "kinich.c6.scalespiker-bounce": {
         "code": "6命e1",
-        "alias": "满命贯鳞炮弹跳",
-        "note": "6命<b>瑞兽之形</b>效果，迴猎贯鳞炮命中后在敌人间弹跳一次，按<b>700%攻击力</b>造成<b>草元素伤害</b>并可继承<b>焰灵的契约</b>与<b>星虎之掌</b>增益"
+        "alias": "六命贯鳞炮弹跳",
+        "note": "<b>六命</b>，贯鳞炮命中后弹跳一次，倍率<b>700%攻击力</b>，继承该炮的猎人心得与二命首炮增伤"
       },
       "kinich.burst.param1": {
         "code": "q1",
-        "alias": "圣龙爆发",
-        "note": "施放<b>向伟大圣龙致意</b>解放圣龙阿乔造成的具有夜魂性质的<b>草元素范围伤害</b>，可延长夜魂加持1.7秒"
+        "alias": "Q召唤",
+        "note": "召唤<b>阿乔</b>时造成夜魂性质的<b>草元素范围伤害</b>，现有夜魂加持延长<b>1.7秒</b>"
       },
       "kinich.burst.param2": {
         "code": "q2",
-        "alias": "圣龙龙息",
-        "note": "圣龙阿乔存在期间周期性释放龙息造成的具有夜魂性质的<b>草元素范围伤害</b>"
+        "alias": "Q龙息",
+        "note": "<b>阿乔</b>定期吐息的单次<b>草元素范围伤害</b>"
+      },
+      "kinich.normal.param1": {
+        "alias": "普攻一段",
+        "note": "普攻第1段，造成<b>物理伤害</b>"
+      },
+      "kinich.normal.param2": {
+        "alias": "普攻二段",
+        "note": "普攻第2段，造成<b>物理伤害</b>"
+      },
+      "kinich.normal.param3": {
+        "alias": "普攻三段",
+        "note": "普攻第3段，造成<b>物理伤害</b>"
+      },
+      "kinich.normal.param4": {
+        "alias": "投剑重击",
+        "note": "向前旋转投剑，连续<b>3击</b>"
+      },
+      "kinich.normal.param6": {
+        "alias": "下坠期间",
+        "note": "下落攻击途中命中"
+      },
+      "kinich.normal.param7": {
+        "alias": "低空坠地",
+        "note": "低空下落攻击的落地范围伤害"
+      },
+      "kinich.normal.param8": {
+        "alias": "高空坠地",
+        "note": "高空下落攻击的落地范围伤害"
+      },
+      "kinich.normal.param9": {
+        "alias": "摆荡空中A",
+        "note": "战技摆荡后，落地前发出一次<b>空中普攻</b>"
       }
     },
     "buffs": {
       "kinich.a1.hunter-experience": {
-        "alias": "猎人心得加贯鳞炮基础伤",
-        "note": "固有天赋<b>焰灵的契约</b>效果，队友触发夜魂迸发叠层（至多<b>2层</b>），施放贯鳞炮时每层基于基尼奇<b>320%攻击力</b>提高本次伤害"
+        "alias": "猎人心得加基础伤",
+        "note": "夜魂迸发后获得持续<b>15秒</b>的猎人心得，至多<b>2层</b>。贯鳞炮消耗全部层数，每层追加<b>320%攻击力</b>的基础伤害"
       },
       "kinich.special-gathering-speed": {
         "scope": "exploration"
       },
       "kinich.c1.cannon-crit": {
-        "alias": "一命贯鳞炮加暴伤",
-        "note": "1命<b>七鹦之喙</b>效果，<b>迴猎贯鳞炮</b>（及满命弹跳）的暴击伤害提升<b>100%</b>"
+        "alias": "一命贯鳞炮暴伤",
+        "note": "<b>一命</b>，贯鳞炮及六命弹跳暴伤提高<b>100%</b>"
       },
       "kinich.c1.swing-landing-speed": {
         "alias": "一命摆荡落地移速",
-        "note": "1命<b>七鹦之喙</b>效果，通过战技进行空中摆荡落地后移动速度提升<b>30%</b>，持续6秒"
+        "note": "<b>一命</b>，战技摆荡落地后移速提高<b>30%</b>，持续<b>6秒</b>"
       },
       "kinich.c2.skill-shred": {
         "alias": "二命战技减草抗",
-        "note": "2命<b>星虎之掌</b>效果，基尼奇的元素战技命中敌人时使其<b>草元素抗性</b>降低<b>30%</b>，持续6秒"
+        "note": "<b>二命</b>，战技命中后目标<b>草抗降低30%</b>，持续<b>6秒</b>"
       },
       "kinich.c2.first-cannon": {
         "alias": "二命首炮增伤",
-        "note": "2命<b>星虎之掌</b>效果，每次进入夜魂加持状态后的首次<b>迴猎贯鳞炮</b>影响范围扩大且伤害提升<b>100%</b>"
+        "note": "<b>二命</b>，每次夜魂加持的首发贯鳞炮范围扩大并增伤<b>100%</b>，六命弹跳继承增伤"
       },
       "kinich.c4.dragon-damage": {
-        "alias": "四命大招增伤",
-        "note": "4命<b>蜂鸟之羽</b>效果，<b>向伟大圣龙致意</b>造成的伤害提升<b>70%</b>"
+        "alias": "四命Q增伤",
+        "note": "<b>四命</b>，Q召唤和龙息均增伤<b>70%</b>"
+      },
+      "kinich.directEnergy.c4": {
+        "alias": "四命战技回能",
+        "note": "<b>四命</b>，夜魂加持下环绕射击或开炮后回复<b>5点</b>能量，间隔至少<b>2.8秒</b>"
+      },
+      "kinich.skill.forward-swing-cooldown": {
+        "alias": "空钩减冷却",
+        "note": "附近没有可链接目标，向前抛钩摆荡时，战技冷却缩短<b>60%</b>"
+      },
+      "kinich.a1.desolation-nightsoul": {
+        "alias": "噩地回夜魂",
+        "note": "噩地目标受到<b>燃烧</b>或<b>烈绽放</b>伤害后，回复<b>7点夜魂值</b>，间隔至少<b>0.8秒</b>"
       }
     }
   }
