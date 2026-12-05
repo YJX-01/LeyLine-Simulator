@@ -687,3 +687,30 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
     expect(point?.value).toBeGreaterThan(0);
   }
 }, 60000);
+
+it('evaluates Fontaine charged forms and Arkhe follow-ups with their calculator presets', async () => {
+  const { makeBuild, enemy } = await createTestSetup();
+  const cases = [
+    ['aether-hydro', ['normal.deluge-1', 'normal.deluge-1-suffused']],
+    ['lumine-hydro', ['normal.deluge-2', 'normal.deluge-2-suffused']],
+    ['navia', ['skill.param1', 'skill.param5']],
+    ['furina', ['normal.arkhe', 'normal.c6-param9']],
+  ] as const;
+  for (const [id, suffixes] of cases) {
+    const character = await getCharacter(id);
+    const project = createEmptyProject();
+    project.enemy = enemy;
+    const actorId = addActorFromBuild(project, makeBuild(character, 6));
+    const values: number[] = [];
+    for (const suffix of suffixes) {
+      const hitId = id + '.' + suffix;
+      const { outcomes } = evaluatePreparedHit(project, actorId, characterHitRef(character, hitId));
+      for (const { evaluated, point } of outcomes) {
+        expect(evaluated.diagnostics.filter(d => ['unknown', 'invalid-input'].includes(d.code)), hitId).toEqual([]);
+        expect(point?.value, hitId).toBeGreaterThan(0);
+      }
+      values.push(outcomes[0].point!.value!);
+    }
+    if (id.endsWith('-hydro')) expect(values[1], id).toBeGreaterThan(values[0]);
+  }
+}, 20000);

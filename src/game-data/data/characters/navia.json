@@ -672,6 +672,7 @@
         {
           "id": "navia.skill.param5",
           "name": "流涌之刃伤害",
+          "reactions": false,
           "base": [
             {
               "stat": "attack",
@@ -694,7 +695,8 @@
           },
           "appliesTo": {
             "hitIds": [
-              "navia.skill.param1"
+              "navia.skill.param1",
+              "navia.skill.param5"
             ]
           },
           "modifiers": [
@@ -1074,7 +1076,8 @@
           "id": "navia.c2.shrapnel-crit",
           "appliesTo": {
             "hitIds": [
-              "navia.skill.param1"
+              "navia.skill.param1",
+              "navia.skill.param5"
             ]
           },
           "modifiers": [
@@ -1175,7 +1178,8 @@
           },
           "appliesTo": {
             "hitIds": [
-              "navia.skill.param1"
+              "navia.skill.param1",
+              "navia.skill.param5"
             ]
           },
           "modifiers": [
@@ -1238,7 +1242,7 @@
       "type": {
         "kind": "boolean"
       },
-      "label": "11枚玫瑰晶弹全部命中同一敌人"
+      "label": "11枚玫瑰晶弹全部命中同一目标（关闭按单弹）"
     }
   },
   "formulas": [
@@ -1351,90 +1355,91 @@
     ],
     "pinnedHits": [
       "navia.skill.param1",
-      "navia.burst.param1",
-      "navia.burst.param2",
+      "navia.normal.param1",
       "navia.normal.param4",
+      "navia.burst.param2",
+      "navia.burst.param1",
       "navia.c2.supporting-fire"
     ],
     "hits": {
       "navia.skill.param1": {
         "code": "e1",
-        "alias": "玫瑰晶弹",
-        "note": "消耗至多<b>6</b>枚<b>裂晶弹片</b>倾泻玫瑰晶弹的基础岩伤（11枚全中造成<b>200%</b>，超出3枚每枚额外<b>+15%</b>）"
+        "alias": "战技射击",
+        "note": "射击造成岩伤，单弹命中按<b>基础倍率</b>，消耗至少3枚弹片且11弹全中时按<b>200%</b>倍率结算"
       },
       "navia.skill.param5": {
         "code": "e2",
-        "alias": "E荒性流涌刃",
-        "note": "每隔一段时间以铳柄伞射击时唤出的<b>荒性</b>流涌之刃岩伤"
+        "alias": "E荒性追击",
+        "note": "射击时追加<b>荒性岩伤</b>，间隔<b>7秒</b>，不附着"
       },
       "navia.burst.param1": {
         "code": "q1",
-        "alias": "Q礼炮轰击",
-        "note": "施放<b>如霰澄天的鸣礼</b>召唤金花礼炮的起始范围岩伤"
+        "alias": "Q起手",
+        "note": "施放<b>元素爆发</b>时的范围岩伤"
       },
       "navia.burst.param2": {
         "code": "q2",
         "alias": "Q支援炮击",
-        "note": "元素爆发持续<b>12秒</b>期间周期落下的支援炮击岩伤，命中可积攒裂晶弹片"
+        "note": "<b>12秒</b>内持续炮击造成岩伤，命中每<b>2.4秒</b>最多积攒1枚弹片"
       },
       "navia.c2.supporting-fire": {
         "code": "2命支援",
-        "alias": "二命E支援炮击",
-        "note": "二命，<b>典仪式晶火</b>命中敌人时降下<b>1次</b>支援炮击，视为元素爆发伤害"
+        "alias": "二命支援炮击",
+        "note": "<b>二命</b>，战技射击命中时追加<b>1次</b>支援炮击，视为爆发伤害"
       },
       "navia.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "施放<b>典仪式晶火</b>后<b>4秒</b>内转为无法被覆盖的<b>岩元素附魔</b>伤害"
+        "note": "施放<b>战技</b>后<b>4秒</b>内转为不可覆盖的岩附魔"
       },
       "navia.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "施放<b>典仪式晶火</b>后<b>4秒</b>内转为无法被覆盖的<b>岩元素附魔</b>伤害"
+        "note": "施放<b>战技</b>后<b>4秒</b>内转为不可覆盖的岩附魔"
       },
       "navia.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "三段连击单发倍率，施放<b>典仪式晶火</b>后<b>4秒</b>内转为<b>岩元素附魔</b>伤害"
+        "note": "共<b>3击</b>，施放<b>战技</b>后<b>4秒</b>内转为不可覆盖的岩附魔"
       },
       "navia.normal.param4": {
         "code": "a4",
         "alias": "普攻四段",
-        "note": "尾段重劈，施放<b>典仪式晶火</b>后<b>4秒</b>内转为无法被覆盖的<b>岩元素附魔</b>伤害"
+        "note": "施放<b>战技</b>后<b>4秒</b>内转为不可覆盖的岩附魔"
       }
     },
     "buffs": {
       "navia.skill.shrapnel-bonus": {
-        "alias": "超3弹片增伤",
-        "note": "消耗<b>裂晶弹片</b>超过<b>3</b>枚时，超出的每枚使本次<b>玫瑰晶弹</b>伤害额外提升<b>15%</b>（满6枚<b>+45%</b>）"
+        "alias": "超三弹片增伤",
+        "note": "消耗超过<b>3枚弹片</b>时，每多1枚使射击和荒性追击增伤<b>15%</b>，最高<b>45%</b>"
       },
       "navia.skill.full-volley": {
         "alias": "11弹全中倍率",
-        "note": "消耗至少<b>3</b>枚裂晶弹片打出11枚<b>玫瑰晶弹</b>并全部命中同一敌人时，造成原本<b>200%</b>伤害"
+        "note": "消耗至少<b>3枚弹片</b>时打出11弹，全部命中同一目标时按原倍率<b>200%</b>结算"
       },
       "navia.a0.undisclosed-distribution": {
-        "alias": "E后岩附魔增伤",
-        "note": "施放<b>典仪式晶火</b>后<b>4秒</b>内，普攻、重击与下落攻击转为<b>岩附魔</b>且伤害提升<b>40%</b>"
+        "alias": "E后岩附魔",
+        "note": "施放<b>战技</b>后<b>4秒</b>内，普攻、重击和下落攻击转为岩附魔，伤害提升<b>40%</b>"
       },
       "navia.a1.mutual-assistance": {
-        "alias": "双色队友加攻",
-        "note": "队伍每存在一位<b>火/雷/冰/水</b>角色使娜维娅攻击力提升<b>20%</b>，至多叠<b>2</b>层（<b>40%</b>）"
+        "alias": "火水冰雷队友加攻",
+        "note": "每有一名<b>火、水、冰、雷</b>队友，娜维娅提升<b>20%攻击力</b>，最多<b>40%</b>"
       },
       "navia.directEnergy.c1": {
-        "alias": "一命弹片回能减Q冷却",
-        "note": "一命，施放<b>典仪式晶火</b>每消耗<b>1</b>枚裂晶弹片恢复<b>3点</b>能量并减Q冷却<b>1秒</b>，上限回<b>9点</b>/减<b>3秒</b>"
+        "alias": "一命回能减Q冷却",
+        "note": "<b>一命</b>，战技每消耗1枚弹片回<b>3点能量</b>、减<b>1秒爆发冷却</b>，至多回<b>9点</b>、减<b>3秒</b>"
       },
       "navia.c2.shrapnel-crit": {
         "alias": "二命E弹片暴击",
-        "note": "二命，每消耗<b>1</b>枚裂晶弹片使本次<b>典仪式晶火</b>暴击率提升<b>12%</b>，上限<b>36%</b>（3枚即满）"
+        "note": "<b>二命</b>，每消耗1枚弹片使战技射击和荒性追击提升<b>12%暴击率</b>，最高<b>36%</b>"
       },
       "navia.c4.barrage-shred": {
-        "alias": "四命Q岩减抗",
-        "note": "四命，<b>如霰澄天的鸣礼</b>命中敌人时，降低其<b>20%</b>岩元素抗性，持续<b>8秒</b>"
+        "alias": "四命Q减岩抗",
+        "note": "<b>四命</b>，礼炮或支援炮击命中后使目标岩抗降低<b>20%</b>，持续<b>8秒</b>"
       },
       "navia.c6.shrapnel-crit-damage": {
         "alias": "六命E弹片暴伤",
-        "note": "六命，消耗超过<b>3</b>枚裂晶弹片时，超出部分每枚使本次<b>典仪式晶火</b>暴击伤害提升<b>45%</b>（满6枚<b>+135%</b>）"
+        "note": "<b>六命</b>，超过3枚的弹片每枚使战技射击和荒性追击提升<b>45%暴伤</b>，最高<b>135%</b>，超出部分施放后返还"
       }
     }
   }

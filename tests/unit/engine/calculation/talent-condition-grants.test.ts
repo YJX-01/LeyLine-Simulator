@@ -11,8 +11,8 @@ const weaponKeys = {
   WEAPON_POLE: 'beginnersprotector', WEAPON_SWORD_ONE_HAND: 'dullblade',
 } as const;
 const ids = ['aloy', 'amber', 'beidou', 'candace', 'charlotte', 'columbina', 'faruzan', 'furina', 'gorou', 'illuga',
-  'kukishinobu', 'lauma', 'mavuika', 'mitya', 'mona', 'nahida', 'nefer', 'sangonomiyakokomi', 'sethos', 'shenhe', 'skirk',
-  'valeriy', 'vodyanitsa', 'yumemizukimizuki', 'varka', 'ororon', 'xilonen', 'chasca', 'varesa'] as const;
+  'kukishinobu', 'lauma', 'mavuika', 'mitya', 'mona', 'nahida', 'navia', 'nefer', 'sangonomiyakokomi', 'sethos', 'shenhe', 'skirk',
+  'valeriy', 'vodyanitsa', 'yumemizukimizuki', 'varka', 'ororon', 'xilonen', 'chasca', 'varesa', 'wriothesley', 'clorinde', 'emilie'] as const;
 type CharacterId = typeof ids[number];
 type WeaponId = typeof weaponKeys[keyof typeof weaponKeys] | 'magicguide' | 'kitaincrossspear';
 const weaponTypes: Record<string, WeaponId> = weaponKeys;
@@ -45,6 +45,7 @@ describe('source-defined hit conditions and grants', () => {
   });
 
   type Options = { rank?: number; ascension?: number; critMode?: schema.StructuredHitRequest['critMode'];
+    radiance?: 'stellar-conduct';
     party?: ({ id: string; element: schema.StructuredCharacterDefinition['identity']['element'] } | { id: string; characterId: CharacterId })[];
     changes?: Overrides; targetChanges?: Overrides; teamChanges?: Overrides; weaponId?: WeaponId;
     reaction?: readonly [schema.TransformativeFamily, schema.StructuredCharacterDefinition['identity']['element']] };
@@ -68,7 +69,7 @@ describe('source-defined hit conditions and grants', () => {
     expect(team.ok, JSON.stringify(team.diagnostics)).toBe(true);
     if (!team.ok) throw new Error('Invalid equipment');
     const actorFacts: Record<string, schema.CalculationFact> = { onField: fact(b(true)), hpRatio: fact(q('scalar', 1)), shielded: fact(b(false)),
-      radiance: fact({ kind: 'enum', value: 'none' }) };
+      radiance: fact({ kind: 'enum', value: options.radiance ?? 'none' }) };
     const targetFacts: Record<string, schema.CalculationFact> = {};
     const teamFacts: Record<string, schema.CalculationFact> = { firstMoonsign: fact(b(false)), fullMoonsign: fact(b(false)) };
     const query: Record<string, schema.CalculationFact> = { strikingHand: fact({ kind: 'enum', value: 'left' }), stellarAttachments: fact(q('count', 1)) };
@@ -114,7 +115,7 @@ describe('source-defined hit conditions and grants', () => {
     const em = (innateBaseStats.characters[id]?.elementalMastery ?? 0)
       + (upstream.specialized === 'FIGHT_PROP_ELEMENT_MASTERY' ? upstream.promotion[ascension].specialized : 0)
       + (weapon.stat === 'elementalMastery' ? weapon.baseStat * weapon.statCurve[1] : 0);
-    return { result, attack, hp: base('hp'), defense: base('defense'), em, level, team: team.team, setup, frame: request.frame };
+    return { result, attack, hp: base('hp'), defense: base('defense'), em, level, team: team.team, setup, request, frame: request.frame };
   }
 
   function known({ result }: ReturnType<typeof probe>): number {
@@ -123,6 +124,68 @@ describe('source-defined hit conditions and grants', () => {
     expect(value.state).toBe('known');
     return value.state === 'known' && value.value.kind === 'quantity' ? value.value.value : NaN;
   }
+
+  it('applies Wriothesley C2 full edict to ordinary Cryo normals during Stellar Conduct', () => {
+    const changes = { 'wriothesley.chillingPenalty': true, 'wriothesley.prosecutionEdictStacks': 5 };
+    const settings = { ascension: 4, radiance: 'stellar-conduct', changes } as const;
+    for (const parameter of ['param1', 'param2', 'param4', 'param5']) {
+      const unboosted = probe('wriothesley', 'normal.' + parameter, { ...settings, rank: 1 });
+      const expected = unboosted.attack * 1.3 * multipliers.wriothesley.combat1[parameter][0]
+        * multipliers.wriothesley.combat2.param1[0] * 0.45;
+      expect(known(unboosted)).toBeCloseTo(expected, 8);
+      expect(known(probe('wriothesley', 'normal.' + parameter, { ...settings, rank: 2 }))).toBeCloseTo(expected * 1.25, 8);
+    }
+    const third = known(probe('wriothesley', 'normal.stellar-hit3', { ...settings, rank: 1 }));
+    expect(third).toBeGreaterThan(0);
+    expect(known(probe('wriothesley', 'normal.stellar-hit3', { ...settings, rank: 2 }))).toBeCloseTo(third * 1.5, 8);
+  });
+
+  it('applies Navia shrapnel damage and crit bonuses to her Surging Blade', () => {
+    const settings = { rank: 6, critMode: 'expected' } as const;
+    const first = probe('navia', 'skill.param5', { ...settings, changes: { 'navia.crystalShrapnelSpent': 0 } });
+    const full = probe('navia', 'skill.param5', { ...settings, changes: { 'navia.crystalShrapnelSpent': 6, 'navia.skill.fullVolley': true } });
+    const basis = first.attack * multipliers.navia.combat2.param5[3] * 0.45;
+    expect(known(first)).toBeCloseTo(basis * (1 + 0.05 * 0.5), 8);
+    expect(known(full)).toBeCloseTo(basis * 1.45 * (1 + 0.41 * 1.85), 8);
+  });
+
+  it('replaces Clorinde healing conversion with 100 percent at her fourth ascension', () => {
+    for (const ascension of [3, 4]) {
+      for (const confirmed of [true, false]) {
+        const changes = { 'clorinde.nightVigil': true, 'clorinde.nonImpaleHealingConfirmed': confirmed, 'clorinde.convertibleHealingHp': 1000 };
+        const { team, setup, frame } = probe('clorinde', 'skill.param10', { ascension, changes });
+        const read = evaluateCombatBindings(team.program, createStructuredCombatContext(team, setup), {
+          converted: { kind: 'attribute', key: { namespace: 'builtin', id: 'attribute.bondOfLifeFromHealing' },
+            actor: { role: 'owner' }, at: { kind: 'current', phase: 'same' } },
+        }, { ...frame, ownerId: 'actor', recipientId: 'actor', contributorId: null, hit: null });
+        expect(read.diagnostics).toEqual([]);
+        expect(read.outputs.converted).toMatchObject({ state: 'known', value: { value: confirmed ? (ascension === 4 ? 1000 : 800) : 0 } });
+      }
+    }
+  });
+
+  it('applies Emilie C1 damage bonus to Spiritbreath Thorn', () => {
+    const thorn = probe('emilie', 'skill.param5');
+    const expected = thorn.attack * multipliers.emilie.combat2.param5[0] * 0.45;
+    expect(known(thorn)).toBeCloseTo(expected, 8);
+    expect(known(probe('emilie', 'skill.param5', { rank: 1 }))).toBeCloseTo(expected * 1.2, 8);
+  });
+
+  it('starts Emilie C2 dendro shred after Spiritbreath Thorn hits its target', () => {
+    const test = probe('emilie', 'skill.param5', { rank: 2 });
+    const basis = test.attack * multipliers.emilie.combat2.param5[0] * 1.2 * 0.5;
+    expect(known(test)).toBeCloseTo(basis * 0.9, 8);
+
+    const { setup, team, request } = test;
+    const hit = setup.events[0];
+    const priorHit = { ...hit, id: 'thorn', timeMs: 100, order: 0 };
+    setup.events.unshift(priorHit);
+    const currentDamage = () => known({ ...test, result: evaluateStructuredHit(team, setup, request) });
+    expect(currentDamage()).toBeCloseTo(basis * 1.1, 8);
+
+    hit.timeMs = 10100;
+    expect(currentDamage()).toBeCloseTo(basis * 0.9, 8);
+  });
 
   // Independent level-one talent curves and the adopted mechanics text determine these expectations.
   // Each comparison uses a legal catalog build with no player inventory.

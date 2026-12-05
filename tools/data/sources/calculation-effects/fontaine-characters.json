@@ -1,0 +1,471 @@
+{
+  "schemaVersion": "0.1.0",
+  "capturedAt": "2026-11-27T15:20:17.051Z",
+  "basis": "角色文本取自 Meropide 快照。始基力追加段按各自的攻击类别和元素量核查，独立实现附本地文件指纹。",
+  "characters": [
+    {
+      "entity": "lyney",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%9E%97%E5%B0%BC/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/林尼.theorycraft.html",
+          "sha256": "549bb630e750792e3e7caffcf7a4331748c6f4ab40452f29c95b8972c3af4b75",
+          "sections": [
+            "眩惑光戏法",
+            "惊险演出",
+            "完场喝彩"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/lyney/aimed.go",
+          "snapshot": ".references/gcsim/internal/characters/lyney/aimed.go",
+          "sha256": "783918043cc8efd5d75623f123229bc4ce1464fba874fdd712db566b6d23112c",
+          "sections": [
+            "skillAligned"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/pyro/lyney.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/pyro/lyney.md",
+          "sha256": "26ecfa82abea1c175bcbd16f1a56ffc27ffac8ae78ffdc85b0611e319d312d65",
+          "sections": [
+            "Combat Mechanics / Normal Attack"
+          ]
+        }
+      ],
+      "ids": [
+        "lyney.normal.param16"
+      ],
+      "scope": "始基力追加段属于重击伤害，元素量为0。蓄力箭与礼花弹可附着，追加的芒性刺不附着。"
+    },
+    {
+      "entity": "lynette",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E7%90%B3%E5%A6%AE%E7%89%B9/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/琳妮特.theorycraft.html",
+          "sha256": "130719432876f632c4fa83e0542899c73a4d623bd4fc682b5ca87dfc06400382",
+          "sections": [
+            "谜影障身法",
+            "巧施协同",
+            "道具完备"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/lynette/lynette.go",
+          "snapshot": ".references/gcsim/internal/characters/lynette/lynette.go",
+          "sha256": "11cd190b84355eb1e7570799b81b414238396fb872903ed407d761f7b353e3ac",
+          "sections": [
+            "Surging Blade"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/anemo/lynette.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/anemo/lynette.md",
+          "sha256": "107e1a1c01ff32428122fee14c1cd3658e3528f18c6d3eec74795a6e107ae4d5",
+          "sections": [
+            "Combat Mechanics / Elemental Skill"
+          ]
+        }
+      ],
+      "ids": [
+        "lynette.skill.param3"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。队伍中的不同元素种类对应8%、12%、16%、20%攻击力。"
+    },
+    {
+      "entity": "freminet",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%8F%B2%E7%B1%B3%E5%B0%BC/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/菲米尼.theorycraft.html",
+          "sha256": "2e15fb52f8fab5c62eb87ce806c2264d6b52845ef8da115841caa436f22c9897",
+          "sections": [
+            "浮冰增压",
+            "猎影潜袭",
+            "并流式冷凝机关"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/freminet/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/freminet/skill.go",
+          "sha256": "6d7bdcb2bc21d590576a0318aa317d946a07fb5103e4f83f1df4f916e50fdbe4",
+          "sections": [
+            "skillAligned"
+          ]
+        }
+      ],
+      "ids": [
+        "freminet.skill.param2"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。潜猎模式下翻倍的是交替普攻触发的霜寒，碎冰后的40%增伤作用于高压粉碎。"
+    },
+    {
+      "entity": "chevreuse",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%A4%8F%E6%B2%83%E8%95%BE/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/夏沃蕾.theorycraft.html",
+          "sha256": "0ada3e3584bc41c9c809d7106a6e033845af4515d4371b47bc6a8cf638a26f55",
+          "sections": [
+            "近迫式急促拦射",
+            "尖兵协同战法",
+            "纵阵武力统筹"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/chevreuse/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/chevreuse/skill.go",
+          "sha256": "8648c94f0c923f4e1ef0256bd44ec4f29d2c3bbacc60f0ea2c800f4e139b4ca5",
+          "sections": [
+            "arkhe"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/pyro/chevreuse.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/pyro/chevreuse.md",
+          "sha256": "b7cc6eaefbd1e5169fd4e81ecabe7023deac62bc4d1b0646e59137ce66231101",
+          "sections": [
+            "Combat Mechanics / Elemental Skill"
+          ]
+        }
+      ],
+      "ids": [
+        "chevreuse.skill.param7"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。火雷限定配队的减抗与超量装药弹头提供的攻击力分别判定。六命火雷增伤按接受治疗的队员分别计层。"
+    },
+    {
+      "entity": "charlotte",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%A4%8F%E6%B4%9B%E8%92%82/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/夏洛蒂.theorycraft.html",
+          "sha256": "d0aebf5b22b7616ba77b6260a499a8ed4f66bbfd3c155e9f0e5ad67456a042de",
+          "sections": [
+            "冷色摄影律",
+            "命之座第四层和第六层"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/charlotte/charge.go",
+          "snapshot": ".references/gcsim/internal/characters/charlotte/charge.go",
+          "sha256": "5d900dfb0985dca79f72fc7c04b66ac42093b81fae8d304f534014bc2ac53688",
+          "sections": [
+            "arkhe"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/charlotte/cons.go",
+          "snapshot": ".references/gcsim/internal/characters/charlotte/cons.go",
+          "sha256": "afd3b510dfd72c703934054be2bb636cf7a4747b80928e2628dac4385e64446a",
+          "sections": [
+            "c4"
+          ]
+        }
+      ],
+      "ids": [
+        "charlotte.normal.param9"
+      ],
+      "scope": "始基力追加段属于重击伤害，元素量为0。重击追加冰刺与重击闪光分开。四命加成针对爆发本体和领域持续伤害。"
+    },
+    {
+      "entity": "furina",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%8A%99%E5%AE%81%E5%A8%9C/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/芙宁娜.theorycraft.html",
+          "sha256": "602b0cb206ae14bd574588d9e3f4f33cf59df5de6d4196c53970d7c39cc27b41",
+          "sections": [
+            "独舞之邀",
+            "孤心沙龙",
+            "命之座第六层"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/furina/attack.go",
+          "snapshot": ".references/gcsim/internal/characters/furina/attack.go",
+          "sha256": "cb19459fe4b8cf7b8c9a6c0e1f321fdfe890b8720e7be0db0a38571fa13d19d7",
+          "sections": [
+            "arkheCB、c6BonusDMGNoExtra"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/hydro/furina.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/hydro/furina.md",
+          "sha256": "414a373c4649b384b2a121a745b7c94f1f192a959747529311a87d3e1dba224e",
+          "sections": [
+            "Combat Mechanics / Normal Attack"
+          ]
+        }
+      ],
+      "ids": [
+        "furina.normal.arkhe",
+        "furina.c6-center",
+        "furina.c6-pneuma"
+      ],
+      "scope": "始基力追加段属于普攻伤害，元素量为0。六命状态中的荒芒追加攻击均增加18%生命值上限的基础伤害，芒性形态的额外25%不作用于该追加段。"
+    },
+    {
+      "entity": "neuvillette",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E9%82%A3%E7%BB%B4%E8%8E%B1%E7%89%B9/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/那维莱特.theorycraft.html",
+          "sha256": "b0dee16768d4575949fca58d3f6e967a5d5ce2844e22ce6952e9c44f651650c0",
+          "sections": [
+            "重击",
+            "古海孑遗的权柄",
+            "至高仲裁的纪律",
+            "命之座第二层和第六层"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/neuvillette/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/neuvillette/skill.go",
+          "sha256": "e213bc83ca4f0f82d790dcf66fa41ed65fea0d49efa3efa156321159e6ebacdb",
+          "sections": [
+            "Spiritbreath Thorn"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/hydro/neuvillette.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/hydro/neuvillette.md",
+          "sha256": "639470abf9847ca43b4cda87e855183e302ab9f51b80597a32f545139f2ce0be",
+          "sections": [
+            "Combat Mechanics / Elemental Skill"
+          ]
+        }
+      ],
+      "ids": [
+        "neuvillette.skill.param2"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。遗龙之荣使衡平推裁及六命洪流按100%、110%、125%、160%结算。水伤加成随当前生命比例变化，水柱每轮锁生命上限的时点尚未在时间轴自动重建。"
+    },
+    {
+      "entity": "sigewinne",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%B8%8C%E6%A0%BC%E9%9B%AF/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/希格雯.theorycraft.html",
+          "sha256": "fb06790ac7f754b3df840bbe1da897eb3405b3ac10aba267204871d8a1702118",
+          "sections": [
+            "弹跳水疗法",
+            "固有天赋",
+            "命之座第一层"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/sigewinne/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/sigewinne/skill.go",
+          "sha256": "7aeb30c82f97850a405166586b545083bdbac3252e749347dc68c46adb1fe4d2",
+          "sections": [
+            "surgingBladeTask"
+          ]
+        }
+      ],
+      "ids": [
+        "sigewinne.skill.param7"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。水球增大提供的每级5%水球伤害加成不作用于荒性追加段。"
+    },
+    {
+      "entity": "navia",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%A8%9C%E7%BB%B4%E5%A8%85/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/娜维娅.theorycraft.html",
+          "sha256": "efdf6e2b90a3d865cf707292986c75f7b11d317a07e3c10c552ffde15d5a293d",
+          "sections": [
+            "典仪式晶火",
+            "命之座第二层和第六层"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/navia/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/navia/skill.go",
+          "sha256": "d22fa2ebf19e0419fb32f80ed439067b8c58d9d50bb31809960f2b959717bf5c",
+          "sections": [
+            "surgingBlade、addShrapnelBuffs、skillMultiplier"
+          ]
+        }
+      ],
+      "ids": [
+        "navia.skill.param5",
+        "navia.skill.full-volley",
+        "navia.skill.shrapnel-bonus",
+        "navia.c2.shrapnel-crit",
+        "navia.c6.shrapnel-crit-damage"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。射击和荒性追加段均享受弹片增伤、二命暴击和六命暴伤。11弹全部命中目标的200%倍率只作用于射击。目前单目标卡片支持单弹和11弹全中。2至10弹另有非线性倍率，不能按单弹线性外推。"
+    },
+    {
+      "entity": "clorinde",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E5%85%8B%E6%B4%9B%E7%90%B3%E5%BE%B7/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/克洛琳德.theorycraft.html",
+          "sha256": "f1c2c3d26b714e67807b7f70b3b07be2d13dd57a8b9eed3214b476cfc94d45d8",
+          "sections": [
+            "狩夜之巡",
+            "契令的酬偿"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/clorinde/attack.go",
+          "snapshot": ".references/gcsim/internal/characters/clorinde/attack.go",
+          "sha256": "dc9fe45587d7a7b19966ed3fe49392e9f5e9e72e279b78c02b277104752f71d4",
+          "sections": [
+            "arkheAttack"
+          ]
+        }
+      ],
+      "ids": [
+        "clorinde.skill.param10",
+        "clorinde.bond-of-life-from-healing",
+        "clorinde.bond-of-life-from-healing-a4"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。战技期间由贯夜以外的治疗转化生命之契。突破四把原比例80%提升至100%，两者互斥。"
+    },
+    {
+      "entity": "wriothesley",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%8E%B1%E6%AC%A7%E6%96%AF%E5%88%A9/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/莱欧斯利.theorycraft.html",
+          "sha256": "ecd41251965f16cb2017a30b649e9a660261fe9f92096ac5ae9bba89f07e6b0e",
+          "sections": [
+            "黑金狼噬",
+            "机制／2命",
+            "关于倍率与大权区算法"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/wriothesley/burst.go",
+          "snapshot": ".references/gcsim/internal/characters/wriothesley/burst.go",
+          "sha256": "227e09fb5246c8e86a07f92be4e1b9726664c07db297c04a355e5651e5c40db2",
+          "sections": [
+            "Burst 中的 Surging Blade"
+          ]
+        }
+      ],
+      "ids": [
+        "wriothesley.burst.param2",
+        "wriothesley.c2.full-edict-normal"
+      ],
+      "scope": "始基力追加段属于爆发伤害，元素量为0。辉映星超导状态下，满层检偿之敕仍使普通冰伤的A1、A2、A4两击另乘125%。转化的星超导段用其独立反应倍率。爆发追加刃的元素量单独取值。"
+    },
+    {
+      "entity": "emilie",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E8%89%BE%E6%A2%85%E8%8E%89%E5%9F%83/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/艾梅莉埃.theorycraft.html",
+          "sha256": "5349e35e134718040d6db0607312f2391ac56bb95fbf25dc23bf0f2fd851106c",
+          "sections": [
+            "撷萃调香",
+            "命之座第一层和第二层"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/emilie/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/emilie/skill.go",
+          "sha256": "9d581417ecc760a5055b2d7b93dfd79b441f7bde216f9a51562a24833798db5c",
+          "sections": [
+            "arkheAttack、c2 回调"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/emilie/cons.go",
+          "snapshot": ".references/gcsim/internal/characters/emilie/cons.go",
+          "sha256": "2b05c478cea4bbce8c464374312f1d4fa8931720f4c66cf86aa00ec438feb2c1",
+          "sections": [
+            "c1A1、c2"
+          ]
+        }
+      ],
+      "ids": [
+        "emilie.skill.param5",
+        "emilie.c1.perfume-bonus",
+        "emilie.c2.perfume-shred"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。芒性刺吃一命20%增伤，并在命中后施加二命30%草抗降低。首次命中本身不受益，后续命中按10秒窗口结算。"
+    },
+    {
+      "entity": "escoffier",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E7%88%B1%E5%8F%AF%E8%8F%B2/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/爱可菲.theorycraft.html",
+          "sha256": "650f90aad6360c4dc12a2bf46d593f2ee9094088daa28245ded847c9e390caed",
+          "sections": [
+            "低温烹饪",
+            "美食胜过良药",
+            "灵感浸入调味",
+            "机制／1命",
+            "命之座第四层和第六层"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/escoffier/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/escoffier/skill.go",
+          "sha256": "a6f0871279e3888446176e49fc423e95b6a34c59caeec27609a5cc9b1a92367f",
+          "sections": [
+            "Surging Blade"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/escoffier/cons.go",
+          "snapshot": ".references/gcsim/internal/characters/escoffier/cons.go",
+          "sha256": "ede53cf43a0cc788a8ec00bb29dbe3f5ac88859b463358261dbe1f045a0a47fb",
+          "sections": [
+            "c1Init、c4ExtraCount、c6Init"
+          ]
+        }
+      ],
+      "ids": [
+        "escoffier.skill.param4",
+        "escoffier.c1.pairing-crit",
+        "escoffier.a1.pairing-shred",
+        "escoffier.directEnergy.c4"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。六命大芭菲可以施加水冰减抗。四命回能需要突破一。四水冰配队的一命60%暴伤可作用于星扩散反应的风伤。独立实现的星曜反应判定更宽，此处只采用枫丹资料专门核实的星扩散风伤。"
+    },
+    {
+      "entity": "aether-hydro",
+      "sources": [
+        {
+          "url": "https://meropide.cn/chs/characters/%E6%97%85%E8%A1%8C%E8%80%85%EF%BC%88%E6%B0%B4%EF%BC%89/theorycraft/",
+          "snapshot": ".references/meropide/pages/characters/旅行者（水）.theorycraft.html",
+          "sha256": "5131261ae51d5337ef7f3db19e14974e8d42673c7b1875435855a517ef81b621",
+          "sections": [
+            "水纹剑",
+            "澄明的净水",
+            "重击水狱"
+          ]
+        },
+        {
+          "url": "https://github.com/genshinsim/gcsim/blob/HEAD/internal/characters/traveler/common/hydro/skill.go",
+          "snapshot": ".references/gcsim/internal/characters/traveler/common/hydro/skill.go",
+          "sha256": "2d9894c5d3d5b1d04440583e25b39174bcfa907014c9f39ca81c96d4348f44fb",
+          "sections": [
+            "torrentSurge 中的 Spiritbreath Thorn"
+          ]
+        },
+        {
+          "url": "https://github.com/KQM-git/TCL/blob/7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5/docs/characters/hydro/traveler-hydro.md",
+          "snapshot": ".references/kqm-tcl/docs/characters/hydro/traveler-hydro.md",
+          "sha256": "b5e66aaf0cfc1fb9947e5581ad113b3db8ed652831400bdf88e97abbc09246d9",
+          "sections": [
+            "Combat Mechanics / Elemental Skill"
+          ]
+        }
+      ],
+      "ids": [
+        "aether-hydro.skill.param3",
+        "lumine-hydro.skill.param3"
+      ],
+      "scope": "始基力追加段属于战技伤害，元素量为0。空、荧均为喷发激流和露滴各1U，芒性刺0U。生命值严格高于50%才强化露滴，水狱重击恰好50%已进入额外250%攻击力档。"
+    }
+  ]
+}

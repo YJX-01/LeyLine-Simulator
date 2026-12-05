@@ -362,3 +362,65 @@ it('uses Chinese numerals for constellation labels in curated calculator cards',
     }
   }
 });
+
+it('offers Fontaine Arkhe hits without reactions and checks the curated card text', async () => {
+  const arkheHits = [
+    ['aether-hydro', 'skill.param3', 'skill'],
+    ['charlotte', 'normal.param9', 'charged'],
+    ['chevreuse', 'skill.param7', 'skill'],
+    ['clorinde', 'skill.param10', 'skill'],
+    ['emilie', 'skill.param5', 'skill'],
+    ['escoffier', 'skill.param4', 'skill'],
+    ['freminet', 'skill.param2', 'skill'],
+    ['furina', 'normal.arkhe', 'normal'],
+    ['lumine-hydro', 'skill.param3', 'skill'],
+    ['lynette', 'skill.param3', 'skill'],
+    ['lyney', 'normal.param16', 'charged'],
+    ['navia', 'skill.param5', 'skill'],
+    ['neuvillette', 'skill.param2', 'skill'],
+    ['sigewinne', 'skill.param7', 'skill'],
+    ['wriothesley', 'burst.param2', 'burst'],
+  ] as const;
+  const reactionControls: Readonly<Record<string, string>> = {
+    'charlotte': 'normal.param4',
+    'furina': 'skill.param1',
+    'lynette': 'skill.param1',
+    'lyney': 'normal.param11',
+    'wriothesley': 'burst.param1',
+  };
+  const characters = await Promise.all(arkheHits.map(([id]) => getCharacter(id)));
+  for (const [index, [id, suffix, category]] of arkheHits.entries()) {
+    const character = characters[index];
+    const hitId = `${id}.${suffix}`;
+    const hits = character.talents.flatMap(talent => talent.hits);
+    const choices = calculatorHitChoices(character);
+    expect(choices.find(choice => choice.hitId === hitId), hitId).toMatchObject({ available: true, group: category });
+    expect(hits.find(hit => hit.id === hitId), hitId).toMatchObject({ category, reactions: false });
+
+    const controlSuffix = reactionControls[id];
+    if (controlSuffix) {
+      const controlId = `${id}.${controlSuffix}`;
+      const control = hits.find(hit => hit.id === controlId);
+      expect(control, controlId).toBeDefined();
+      expect(control?.reactions, controlId).not.toBe(false);
+      expect(choices.find(choice => choice.hitId === controlId)?.available, controlId).toBe(true);
+    }
+
+    const calculator = character.metadata.calculator;
+    expect(calculator, id).toBeDefined();
+    assertCleanCalculatorStrings(calculator!, id);
+    for (const [entryId, { alias = '', note = '' }] of [
+      ...Object.entries(calculator!.hits ?? {}), ...Object.entries(calculator!.buffs ?? {}),
+    ]) {
+      const label = `${id}:${entryId}`;
+      for (const text of [alias, note]) {
+        expect(text, label).not.toContain('·');
+        expect(text, label).not.toMatch(/\d+\s*命/);
+        expect(text.replaceAll(/<\/?b>/g, ''), label).not.toMatch(/<[^>]*>/);
+      }
+      const constellation = alias.match(/^([一二三四五六]命)/)?.[1];
+      if (constellation) expect(note, label).toMatch(new RegExp(`^<b>${constellation}</b>，`));
+      if (/^(?:<b>)?[一二三四五六]命/.test(note)) expect(note, label).toMatch(/^<b>[一二三四五六]命<\/b>，/);
+    }
+  }
+}, 15000);

@@ -924,6 +924,7 @@
         {
           "id": "clorinde.skill.param10",
           "name": "流涌之刃伤害",
+          "reactions": false,
           "base": [
             {
               "stat": "attack",
@@ -1020,16 +1021,37 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "fact": "clorinde.nightVigil"
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "rank.at-least-4",
+                    "inputs": {
+                      "rank": {
+                        "state": "ascension"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
               },
               "term1": {
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "fact": "onField"
+                    "fact": "clorinde.nightVigil"
                   },
                   "term1": {
-                    "fact": "clorinde.nonImpaleHealingConfirmed"
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "fact": "onField"
+                      },
+                      "term1": {
+                        "fact": "clorinde.nonImpaleHealingConfirmed"
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -1832,144 +1854,143 @@
     ],
     "pinnedHits": [
       "clorinde.skill.param7",
-      "clorinde.skill.param1",
       "clorinde.skill.param2",
+      "clorinde.burst.param1",
       "clorinde.skill.param5",
       "clorinde.skill.param4",
+      "clorinde.skill.param1",
       "clorinde.c1.nightwatch-shadow-1",
-      "clorinde.c1.nightwatch-shadow-2",
       "clorinde.c6.candle-shadow",
-      "clorinde.burst.param1",
       "clorinde.skill.param10"
     ],
     "hits": {
       "clorinde.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "非夜巡状态下的第一段普通攻击<b>物理伤害</b>"
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "clorinde.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "非夜巡状态下的第二段普通攻击<b>物理伤害</b>"
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "clorinde.normal.param3": {
         "code": "a3-1",
-        "alias": "普攻三段1击",
-        "note": "非夜巡状态下的第三段普通攻击第1击<b>物理伤害</b>"
+        "alias": "普攻三段第1击",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "clorinde.normal.param4": {
         "code": "a3-2",
-        "alias": "普攻三段2击",
-        "note": "非夜巡状态下的第三段普通攻击第2击<b>物理伤害</b>"
+        "alias": "普攻三段第2击",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "clorinde.normal.param5": {
         "code": "a4-1",
-        "alias": "普攻四段1击",
-        "note": "非夜巡状态下的第四段普通攻击第1击<b>物理伤害</b>"
+        "alias": "普攻四段第1击",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "clorinde.normal.param6": {
         "code": "a4-2",
-        "alias": "普攻四段2击",
-        "note": "非夜巡状态下的第四段普通攻击第2击<b>物理伤害</b>"
+        "alias": "普攻四段第2击",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "clorinde.normal.param7": {
         "code": "a4-3",
-        "alias": "普攻四段3击",
-        "note": "非夜巡状态下的第四段普通攻击第3击<b>物理伤害</b>"
+        "alias": "普攻四段第3击",
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "clorinde.normal.param10": {
         "code": "a5",
         "alias": "普攻五段",
-        "note": "非夜巡状态下的第五段普通攻击<b>物理伤害</b>"
+        "note": "常态普攻的<b>物理伤害</b>"
       },
       "clorinde.skill.param1": {
         "code": "e1",
-        "alias": "驰猎(≥100%契)",
-        "note": "夜巡状态下生命之契≥<b>100%</b>时的铳枪射击，造成不可覆盖的<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "夜巡射击（满契）",
+        "note": "生命之契达到<b>100%</b>时的射击，视为<b>普攻雷伤</b>"
       },
       "clorinde.skill.param2": {
         "code": "e2",
-        "alias": "驰猎(<100%契)",
-        "note": "夜巡状态下生命之契小于<b>100%</b>时的穿透铳枪射击，造成<b>雷元素伤害</b>并赋予生命之契（视为<b>普通攻击伤害</b>）"
+        "alias": "夜巡穿透射击",
+        "note": "生命之契低于<b>100%</b>时的穿透射击，赋予生命之契，视为<b>普攻雷伤</b>"
       },
       "clorinde.skill.param4": {
         "code": "e3",
-        "alias": "贯夜(0%契)",
-        "note": "夜巡状态下生命之契为<b>0%</b>时施放战技触发的基础突进剑击，造成<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "夜巡突进（零契）",
+        "note": "生命之契为<b>0%</b>时再次施放战技的突进，视为<b>普攻雷伤</b>"
       },
       "clorinde.skill.param5": {
         "code": "e4",
-        "alias": "贯夜(<100%契)",
-        "note": "夜巡状态下生命之契大于0%且小于<b>100%</b>时的突进剑击，造成<b>雷元素伤害</b>并治疗自身（视为<b>普通攻击伤害</b>）"
+        "alias": "夜巡突进（未满契）",
+        "note": "生命之契高于<b>0%</b>且低于<b>100%</b>时的突进并回血，视为<b>普攻雷伤</b>"
       },
       "clorinde.skill.param7": {
         "code": "e5",
-        "alias": "贯夜·契令",
-        "note": "夜巡状态下生命之契≥<b>100%</b>时的强化三连突进剑击，共<b>3段</b><b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "夜巡强化突进",
+        "note": "生命之契达到<b>100%</b>时的强化突进，共<b>3击</b>，视为<b>普攻雷伤</b>"
       },
       "clorinde.c1.nightwatch-shadow-1": {
         "code": "1命1",
-        "alias": "夜巡之影1段",
-        "note": "解锁<b>1命</b>后夜巡状态普攻雷伤命中唤出夜巡之影的第一段<b>30%攻击力</b>协同剑击（视为<b>普通攻击伤害</b>）"
+        "alias": "一命影子第1击",
+        "note": "<b>一命</b>，夜巡普攻雷伤命中后追加两击，第1击为<b>30%攻击力</b>的普攻雷伤"
       },
       "clorinde.c1.nightwatch-shadow-2": {
         "code": "1命2",
-        "alias": "夜巡之影2段",
-        "note": "解锁<b>1命</b>后夜巡之影协同剑击的第二段<b>30%攻击力</b>攻击，造成<b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "一命影子第2击",
+        "note": "<b>一命</b>，夜巡普攻雷伤命中后追加两击，第2击为<b>30%攻击力</b>的普攻雷伤"
       },
       "clorinde.c6.candle-shadow": {
         "code": "6命追",
-        "alias": "明烛之影",
-        "note": "解锁<b>6命</b>后即将受击或施放<b>贯夜·契令</b>时唤出明烛之影追击，造成<b>200%攻击力</b><b>雷元素伤害</b>（视为<b>普通攻击伤害</b>）"
+        "alias": "六命影子追击",
+        "note": "<b>六命</b>，夜巡中即将被击中或强化突进时追加<b>200%攻击力</b>的普攻雷伤"
       },
       "clorinde.skill.param10": {
         "code": "e荒",
-        "alias": "流涌之刃",
-        "note": "驰猎命中周期性降下的荒性追加攻击，造成<b>雷元素伤害</b>（属于<b>元素战技伤害</b>）"
+        "alias": "E荒性追击",
+        "note": "夜巡射击追加<b>荒性战技雷伤</b>，间隔<b>10秒</b>，不附着"
       },
       "clorinde.burst.param1": {
         "code": "q1",
-        "alias": "残光将终",
-        "note": "施放<b>元素爆发</b>赋予自身生命之契并以剑枪连击切斩，共<b>5段</b><b>雷元素范围伤害</b>"
+        "alias": "Q连斩",
+        "note": "施放<b>元素爆发</b>赋予生命之契，并造成<b>5击范围雷伤</b>"
       }
     },
     "buffs": {
       "clorinde.bond-of-life-from-healing": {
-        "alias": "夜巡转契(基础)",
-        "note": "夜巡状态下贯夜以外治疗转为生命之契的转化比例（未解锁突破4「契令的酬偿」时按<b>元素战技</b>等级倍率计算）"
+        "alias": "夜巡治疗转契",
+        "note": "突破四前，夜巡中除突进回血以外的治疗按<b>战技等级</b>所示比例转为生命之契"
       },
       "clorinde.a0.flame-a1": {
-        "alias": "破夜的明焰",
-        "note": "队伍触发雷元素相关反应后持续<b>15秒</b>（至多<b>3层</b>），每层基于攻击力的<b>20%</b>提升雷伤普攻与大招基础伤害，合计至多<b>1800</b>（解锁2命前生效）"
+        "alias": "雷反应叠基础伤",
+        "note": "队伍触发雷相关反应后，每层为普攻与爆发的雷伤增加<b>20%攻击力</b>基础伤害，最多<b>3层</b>、共<b>1800</b>，每层持续<b>15秒</b>"
       },
       "clorinde.a1.pact-crit": {
-        "alias": "契令暴击率",
-        "note": "生命之契≥<b>100%</b>且生命之契数值增减时，每层暴击率提升<b>10%</b>，持续<b>15秒</b>，至多<b>2层</b>（满层<b>+20%</b>）"
+        "alias": "生命之契叠暴击",
+        "note": "生命之契数值变动且达到<b>100%</b>时每层增加<b>10%暴击率</b>，持续<b>15秒</b>，最多<b>2层</b>"
       },
       "clorinde.bond-of-life-from-healing-a4": {
-        "alias": "夜巡100%转契",
-        "note": "解锁突破4「契令的酬偿」后，夜巡状态期间贯夜以外治疗效果转化为生命之契的比例提升至<b>100%</b>"
+        "alias": "夜巡满额转契",
+        "note": "突破四起，夜巡中除突进回血以外的治疗按<b>100%</b>转为生命之契"
       },
       "clorinde.c2.flame-c2": {
-        "alias": "2命破夜明焰",
-        "note": "解锁<b>2命</b>强化突破1「破夜的明焰」，每层提升基于攻击力<b>30%</b>的基础伤害，至多<b>3层</b>合计上限<b>2700</b>"
+        "alias": "二命强化明焰",
+        "note": "<b>二命</b>，每层改为增加<b>30%攻击力</b>的基础伤害，<b>3层</b>合计至多<b>2700</b>"
       },
       "clorinde.c2.flame-poise": {
-        "alias": "2命抗打断",
-        "note": "解锁<b>2命</b>并在「破夜的明焰」达到满层<b>3层</b>时，提高克洛琳德的抗打断能力"
+        "alias": "二命满层抗打断",
+        "note": "<b>二命</b>，破夜的明焰满<b>3层</b>时提高抗打断"
       },
       "clorinde.c4.last-light-pact": {
-        "alias": "4命爆发增伤",
-        "note": "解锁<b>4命</b>后，每<b>1%</b>当前生命之契使<b>残光将终</b>伤害提升<b>2%</b>，至多提升<b>200%</b>（需100%生命之契吃满）"
+        "alias": "四命Q生命之契增伤",
+        "note": "<b>四命</b>，每<b>1%生命之契</b>使元素爆发伤害提高<b>2%</b>，最高<b>200%</b>"
       },
       "clorinde.c6.night-vigil-crit": {
-        "alias": "6命夜巡双暴",
-        "note": "解锁<b>6命</b>后施放<b>狩夜之巡</b>的<b>12秒</b>内，克洛琳德暴击率提升<b>10%</b>、暴击伤害提升<b>70%</b>"
+        "alias": "六命开E加双暴",
+        "note": "<b>六命</b>，施放战技后<b>12秒</b>内增加<b>10%暴击率</b>与<b>70%暴伤</b>"
       },
       "clorinde.c6.night-vigil-poise": {
-        "alias": "6命减伤与霸体",
-        "note": "解锁<b>6命</b>夜巡期间（结束前或唤出6次明烛之影后1秒内），受到的伤害降低<b>80%</b>且抗打断能力大幅提高"
+        "alias": "六命夜巡减伤霸体",
+        "note": "<b>六命</b>，夜巡期间受到的伤害降低<b>80%</b>并大幅提高抗打断，至夜巡结束或第六次影子追击后<b>1秒</b>"
       }
     }
   }

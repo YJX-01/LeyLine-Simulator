@@ -605,6 +605,7 @@
         {
           "id": "escoffier.skill.param4",
           "name": "流涌之刃伤害",
+          "reactions": false,
           "base": [
             {
               "stat": "attack",
@@ -851,7 +852,8 @@
                 "escoffier.skill.param1",
                 "escoffier.skill.param2",
                 "escoffier.skill.param4",
-                "escoffier.burst.param1"
+                "escoffier.burst.param1",
+                "escoffier.c6.frosty-parfait"
               ]
             }
           },
@@ -968,17 +970,35 @@
             "durationMs": 15000,
             "phase": "after"
           },
-          "appliesTo": {
-            "elements": [
-              "cryo"
-            ]
-          },
           "modifiers": [
             {
               "target": "attribute.critDamage",
               "value": {
                 "amount": 0.6,
                 "unit": "scalar"
+              },
+              "appliesTo": {
+                "elements": [
+                  "cryo"
+                ]
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.6,
+                "unit": "scalar"
+              },
+              "appliesTo": {
+                "elements": [
+                  "anemo"
+                ],
+                "families": [
+                  "stellar-swirl"
+                ],
+                "origins": [
+                  "reaction"
+                ]
               }
             }
           ]
@@ -1057,7 +1077,7 @@
           "id": "escoffier.directEnergy.c4",
           "application": "explicit",
           "activation": {
-            "ascension": 4
+            "ascension": 1
           },
           "condition": {
             "fact": "escoffier.directEnergy.c4"
@@ -1206,52 +1226,52 @@
     "pinnedHits": [
       "escoffier.skill.param2",
       "escoffier.burst.param1",
-      "escoffier.skill.param1",
-      "escoffier.c6.frosty-parfait"
+      "escoffier.c6.frosty-parfait",
+      "escoffier.skill.param1"
     ],
     "hits": {
       "escoffier.skill.param1": {
         "code": "e1",
-        "alias": "厨艺机关启动",
-        "note": "点按以<b>低温冷藏模式</b>启动厨艺机关，对周围造成<b>冰元素</b>战技范围伤害"
+        "alias": "E启动",
+        "note": "点按<b>战技</b>启动厨艺机关，造成一次范围冰伤"
       },
       "escoffier.skill.param2": {
         "code": "e2",
-        "alias": "冻霜芭菲",
-        "note": "厨艺机关跟随前台持续20秒间歇发射的<b>冻霜芭菲</b>单枚冰元素战技伤害（核心后台输出段）"
+        "alias": "芭菲",
+        "note": "厨艺机关跟随前台角色，<b>20秒</b>内间歇发射芭菲，此处为一枚冰伤"
       },
       "escoffier.skill.param4": {
         "code": "e3",
-        "alias": "荒性流涌之刃",
-        "note": "启动低温冷藏模式时唤出的荒性<b>流涌之刃</b>冰元素战技伤害（每10秒冷却）"
+        "alias": "荒性刃",
+        "note": "启动冷藏时可追加<b>荒性冰伤</b>，计为战技伤害，不附着"
       },
       "escoffier.c6.frosty-parfait": {
         "code": "6命芭菲",
-        "alias": "6命特级冻霜芭菲",
-        "note": "<b>6命</b>：前台普攻/重击/下落命中时额外发射，造成<b>500%攻击力</b>冰伤（每0.5秒至多1次，单次机关至多6次）"
+        "alias": "六命大芭菲",
+        "note": "<b>六命</b>，前台普攻、重击或下落命中时追加<b>500%攻击力</b>的范围冰伤，视为战技伤害，单次机关至多6次"
       },
       "escoffier.burst.param1": {
         "code": "q1",
-        "alias": "花刀技法",
-        "note": "高倍率瞬发<b>冰元素</b>爆发范围伤害，同时全队回复生命值并开启固有天赋1持续治疗"
+        "alias": "Q",
+        "note": "造成一次<b>范围冰伤</b>并治疗全队，解锁美食胜过良药后继续治疗场上角色"
       }
     },
     "buffs": {
       "escoffier.a1.pairing-shred": {
-        "alias": "水冰配队至高55%减抗",
-        "note": "固有天赋2：队伍含<b>1/2/3/4名</b>水或冰角色时，战技或爆发命中敌人使目标<b>水抗与冰抗</b>降低<b>5%/10%/15%/55%</b>，持续12秒"
+        "alias": "水冰减抗",
+        "note": "战技或爆发命中后减目标<b>水抗和冰抗</b>，按队伍水冰人数1至4名分别降低<b>5%/10%/15%/55%</b>，持续12秒"
       },
       "escoffier.c1.pairing-crit": {
-        "alias": "1命纯水冰+60%冰爆伤",
-        "note": "<b>1命</b>：全队4名角色均为水或冰元素时，施放战技或爆发后15秒内，全队<b>冰元素暴击伤害</b>提升<b>60%</b>（需解锁A4）"
+        "alias": "一命冰伤爆伤",
+        "note": "<b>一命</b>，全队四名均为水冰角色时，施放战技或爆发后15秒内提高<b>冰伤暴击伤害60%</b>，也能加成星扩散风伤"
       },
       "escoffier.c2.cold-dish": {
-        "alias": "2命冷煮5层加伤",
-        "note": "<b>2命</b>：点按战技获得<b>5层冷煮</b>，其他前台队友普攻/重击/下落/E/Q造成冰伤时消耗层数，每命中1名敌人提高<b>240%爱可菲攻击力</b>基础伤害"
+        "alias": "二命冷煮加值",
+        "note": "<b>二命</b>，点按战技获得5层冷煮，15秒内其他前台队友的普攻、重击、下落、战技或爆发造成冰伤时，逐目标耗1层并附加<b>240%爱可菲攻击力</b>的基础伤害"
       },
       "escoffier.directEnergy.c4": {
-        "alias": "4命康复食疗回能",
-        "note": "<b>4命</b>：延长康复食疗6秒，治疗时有相当于自身暴击率的几率使治疗量翻倍并为爱可菲恢复<b>2点</b>能量（至多触发7次，需解锁A4）"
+        "alias": "四命食疗回能",
+        "note": "<b>四命</b>，康复食疗延长6秒，每次食疗按爱可菲暴击率判定，触发时治疗翻倍并回复<b>2点能量</b>，至多7次"
       }
     }
   }

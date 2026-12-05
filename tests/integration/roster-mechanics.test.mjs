@@ -1056,3 +1056,108 @@ test('Hexerei grants respect recipient, awakening and trigger windows', async ()
   near(monaPanel(monaHexerei, klee, 'critDamage', 1, [], true) - baseCrit, .15);
   near(monaPanel(monaNonHexerei, kaeya, 'critDamage', 1, [], true), monaPanel(monaNonHexerei, kaeya, 'critDamage', 1, [], false));
 });
+
+test('Furina C6 adds the same HP scaling to her Arkhe hit in either alignment', async () => {
+  const furina = { ...await build('furina', 'dullblade'), constellation: 6 };
+  const t = furina.character.talents[0], h = t.hits.find(hit => hit.id === 'furina.normal.arkhe');
+  const team = prepare([{ id: 'actor', build: furina }]);
+  const { setup, request } = auditHit(furina.character, t, h, 90);
+  const hp = furina.character.attributes.base.hp * furina.character.progression.curves.hp[90]
+    + furina.character.progression.promotion[6].hp;
+  const binding = { kind: 'attribute', actor: { role: 'owner' }, key: { namespace: 'builtin', id: 'attribute.baseDamageBonus' },
+    at: { kind: 'current', phase: 'same' } };
+  const frame = { ...request.frame, ownerId: 'actor', recipientId: 'actor', contributorId: null,
+    hit: { skillId: t.id, hitId: h.id, category: 'normal', element: 'hydro', family: 'ordinary', origin: 'triggered', reactionId: null } };
+  for (const active of [false, true]) for (const pneuma of [false, true]) {
+    setGateFacts(furina.character, frame, { 'furina.c6Center': active, 'furina.pneuma': pneuma });
+    const result = engine.evaluateCombatBindings(team.program, engine.createStructuredCombatContext(team, setup), { flat: binding }, frame);
+    near(result.outputs.flat?.value?.value, active ? .18 * hp : 0);
+  }
+});
+
+test('Escoffier C6 refreshes paired resistance shred and C1 selects eligible crit damage', async () => {
+  const escoffier = { ...await build('escoffier', 'beginnersprotector'), constellation: 6 };
+  const dealer = await build('kaeya', 'dullblade');
+  const t = dealer.character.talents[0], h = t.hits[0];
+  const { setup, request } = auditHit(dealer.character, t, h, 90);
+  const probe = setup.events[0];
+  setup.events.unshift(
+    { id: 'cast', kind: 'action', actorId: 'support', skillId: 'escoffier.skill', category: 'skill',
+      targetIds: [], timeMs: 0, order: 0, sourceEventIds: [], facts: {} },
+    { id: 'parfait', kind: 'hit', actorId: 'support', skillId: 'escoffier.skill', hitId: 'escoffier.c6.frosty-parfait',
+      category: 'skill', targetIds: ['enemy'], timeMs: 1000, order: 0, sourceEventIds: [], facts: {} },
+  );
+  const at = { kind: 'current', phase: 'same' };
+  const attribute = id => ({ kind: 'attribute', actor: { role: 'owner' }, key: { namespace: 'builtin', id: 'attribute.' + id }, at });
+  const enemy = id => ({ kind: 'enemy', key: { namespace: 'builtin', id: 'target.resistance.' + id }, at });
+  const frame = { ...request.frame, ownerId: 'actor', recipientId: 'actor', contributorId: null,
+    hit: { skillId: t.id, hitId: h.id, category: 'normal', element: 'physical', family: 'ordinary', origin: 'talent', reactionId: null } };
+  for (const [four, shred] of [[false, .1], [true, .55]]) {
+    const team = prepare([{ id: 'actor', build: dealer }, { id: 'support', build: escoffier },
+      { id: 'third', element: four ? 'hydro' : 'pyro' }, { id: 'fourth', element: four ? 'cryo' : 'pyro' }]);
+    for (const [time, active] of [[999, false], [1001, true], [12999, true], [13000, false]]) {
+      probe.timeMs = time;
+      const result = engine.evaluateCombatBindings(team.program, engine.createStructuredCombatContext(team, setup),
+        { cryo: enemy('cryo'), hydro: enemy('hydro'), pyro: enemy('pyro') }, frame);
+      near(result.outputs.cryo?.value?.value, active ? .1 - shred : .1);
+      near(result.outputs.hydro?.value?.value, active ? .1 - shred : .1);
+      near(result.outputs.pyro?.value?.value, .1);
+    }
+    for (const time of [1001, 15000]) {
+      probe.timeMs = time;
+      for (const [element, family, origin, eligible] of [
+        ['cryo', 'ordinary', 'talent', true], ['anemo', 'ordinary', 'talent', false], ['anemo', 'stellar-swirl', 'reaction', true],
+      ]) {
+        const hit = origin === 'reaction'
+          ? { skillId: null, hitId: null, category: null, element, family, origin, reactionId: family }
+          : { ...frame.hit, element, family, origin };
+        const result = engine.evaluateCombatBindings(team.program, engine.createStructuredCombatContext(team, setup),
+          { critDamage: attribute('critDamage') }, { ...frame, hit });
+        assert.equal(result.outputs.critDamage?.state, 'known', JSON.stringify({ four, time, element, family, diagnostics: result.diagnostics, required: result.requiredInputs }));
+        near(result.outputs.critDamage?.value?.value, .5 + (four && time < 15000 && eligible ? .6 : 0));
+      }
+    }
+  }
+});
+
+test('Neuvillette and Sigewinne bonuses use separate multiplier and bonus stages', async () => {
+  const neuvillette = { ...await build('neuvillette', 'apprenticesnotes'), constellation: 6 };
+  const sigewinne = await build('sigewinne', 'huntersbow');
+  const binding = id => ({ kind: 'attribute', actor: { role: 'owner' }, key: { namespace: 'builtin', id: 'attribute.' + id },
+    at: { kind: 'current', phase: 'same' } });
+  const neuvilletteTeam = prepare([{ id: 'actor', build: neuvillette }]);
+  const normal = neuvillette.character.talents[0];
+  const { setup, request } = auditHit(neuvillette.character, normal, normal.hits[0], 90);
+  const context = engine.createStructuredCombatContext(neuvilletteTeam, setup);
+  for (const [hp, stacks, bonus, multiplier] of [[.3, 0, 0, 1], [.5, 1, .12, 1.1], [.8, 2, .30, 1.25], [1, 3, .30, 1.6]]) {
+    for (const [hitId, skillId, category, scales] of [
+      ['neuvillette.normal.param5', normal.id, 'charged', true],
+      ['neuvillette.c6.current-1', normal.id, 'charged', true],
+      ['neuvillette.c6.current-2', normal.id, 'charged', true],
+      ['neuvillette.skill.param1', 'neuvillette.skill', 'skill', false],
+    ]) {
+      const frame = { ...request.frame, ownerId: 'actor', recipientId: 'actor', contributorId: null,
+        hit: { skillId, hitId, category, element: 'hydro', family: 'ordinary', origin: 'talent', reactionId: null } };
+      frame.factOverrides[0].facts.hpRatio = number('scalar', hp);
+      setGateFacts(neuvillette.character, frame, { 'neuvillette.dragonGloryStacks': stacks });
+      const result = engine.evaluateCombatBindings(neuvilletteTeam.program, context,
+        { bonus: binding('hydroBonus'), multiplier: binding('baseMultiplier'), critDamage: binding('critDamage') }, frame);
+      near(result.outputs.bonus?.value?.value, bonus);
+      near(result.outputs.multiplier?.value?.value, scales ? multiplier : 1);
+      near(result.outputs.critDamage?.value?.value, .884 + (scales ? .14 * stacks : 0));
+    }
+  }
+  const sigewinneTeam = prepare([{ id: 'actor', build: sigewinne }]);
+  const skill = sigewinne.character.talents[1];
+  for (const hit of skill.hits) for (const tier of [0, 1, 2]) {
+    const { setup, request } = auditHit(sigewinne.character, skill, hit, 90);
+    const frame = { ...request.frame, ownerId: 'actor', recipientId: 'actor', contributorId: null,
+      hit: { skillId: skill.id, hitId: hit.id, category: 'skill', element: 'hydro', family: 'ordinary', origin: 'talent', reactionId: null } };
+    setGateFacts(sigewinne.character, frame, { 'sigewinne.bubbleTier': tier, 'sigewinne.restWindow': true });
+    const result = engine.evaluateCombatBindings(sigewinneTeam.program, engine.createStructuredCombatContext(sigewinneTeam, setup),
+      { bonus: binding('damageBonus'), hydro: binding('hydroBonus'), multiplier: binding('baseMultiplier') }, frame);
+    near(result.outputs.bonus?.value?.value, hit.id === 'sigewinne.skill.param1' ? .05 * tier : 0);
+    near(result.outputs.hydro?.value?.value, .08);
+    near(result.outputs.multiplier?.value?.value, 1);
+  }
+});

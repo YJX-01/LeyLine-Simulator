@@ -110,7 +110,7 @@ function referenceDamage(build, talent, hit, setup, request, party, withBuffs = 
       if (id.startsWith('emilie.normal.c6-fragrance-')) flat += 3 * stats.attack;
       if (id === 'eula.a0.shattered-lightfall') multiplier *= .5;
       if (id === 'fischl.a0.stellar-predator') multiplier *= 1.527;
-      if (id.startsWith('furina.normal.c6-param')) flat += .18 * stats.hp;
+      if (id.startsWith('furina.normal.c6-param') || (id === 'furina.normal.arkhe' && c6 && valueOfFact('furina.c6Center'))) flat += .18 * stats.hp;
       if (id.startsWith('kamisatoayaka.c2.smaller-frostflake-')) multiplier *= .2;
       if (id === 'klee.c1.chained-reactions') multiplier *= 1.2;
       if (id === 'klee.c4.departure-explosion' && valueOfFact('klee.hexereiAwakened') && valueOfFact('klee.sparksEndedOnField')) damageBonus += 1;
