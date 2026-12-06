@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import type { EvaluationResult, Project } from '@leyline/schema';
 import { createEmptyProject } from '../../src/web/src/domain/workbench/workbench-project';
+import { formatRecordLabel, recordLabel } from '../../src/web/src/domain/shared/workbench-labels';
+import { useAxisEditorStore } from '../../src/web/src/stores/axis-editor';
 import {
   buildRulerTicks,
   clampFps,
@@ -30,6 +33,11 @@ import {
   nextCombatStateId,
   pasteTimelineRecords,
   recordLayerOf,
+  runBatchCloneSelection,
+  runBatchDeleteSelection,
+  runBatchShiftSelection,
+  runDeleteRecord,
+  runMoveRecord,
   selectIdsInBox,
   shiftSelectionRecords,
 } from '../../src/web/src/domain/workbench/timeline-nle';
@@ -276,7 +284,7 @@ describe('timeline-projection', () => {
       ],
     });
 
-    const view = projectTimelineView(project, result, 0);
+    const view = projectTimelineView(project, result);
     const lane = view.byActor.get('a1')!;
     expect(lane.buffs).toHaveLength(1);
     expect(lane.buffs[0]).toMatchObject({ startMs: 1000, endMs: 9000, unconfirmed: true });
@@ -286,5 +294,191 @@ describe('timeline-projection', () => {
     expect(lane.energyWarnings).toHaveLength(1);
     expect(view.warningCount).toBe(1);
     expect(view.dps).toBeCloseTo(50000, 1);
+    expect(formatRecordLabel(project, project.timeline[0], 0)).toBe(recordLabel(project, 'act-1'));
+  });
+
+  it('unifies on-field spans with createFieldPresenceReader when switches and combatStates coexist', () => {
+    const project = makeTwoActorProject();
+    project.timeline.push(
+      { id: 'sw-1', actor: 'a1', kind: 'action', definition: 'a1-char', timeMs: 500, order: 0, fieldSwitch: { crit: null, reaction: null } },
+    );
+    project.combatStates = [
+      { id: 'state-1', actor: 'a2', startMs: 1000, endMs: 3000, values: { onField: true } },
+    ];
+
+    const view = projectTimelineView(project, emptyResult());
+    const a1Spans = view.byActor.get('a1')!.onFieldSpans;
+    const a2Spans = view.byActor.get('a2')!.onFieldSpans;
+
+    expect(a1Spans).toEqual([
+      { actorId: 'a1', startMs: 0, endMs: 1000 },
+      { actorId: 'a1', startMs: 3000, endMs: view.durationMs, openEnded: true },
+    ]);
+    expect(a2Spans).toEqual([
+      { actorId: 'a2', startMs: 1000, endMs: 3000 },
+    ]);
+    // Matches smart-switch inference at every segment
+    expect(inferOnFieldActorAt(project, 600)).toBe('a1');
+    expect(inferOnFieldActorAt(project, 1500)).toBe('a2');
+    expect(inferOnFieldActorAt(project, 3500)).toBe('a1');
+  });
+
+  it('runs shared batch shift/clone/delete respecting locked layers and preserves linkedTeamId across synced project resets', () => {
+    const project = makeTwoActorProject();
+    project.timeline.push(
+      { id: 'act-1', actor: 'a1', kind: 'action', definition: 'a1-char', timeMs: 1000, order: 0 },
+      { id: 'dmg-1', actor: 'a1', kind: 'damage', definition: 'a1-dmg', timeMs: 1200, order: 1 },
+    );
+
+    let selectedIds = ['act-1', 'dmg-1'];
+    let selectedId = 'act-1';
+    const ctx = () => ({
+      project,
+      selectedIds,
+      fallbackSelectedId: selectedId,
+      lockedLayers: { action: true, damage: false, energy: false, state: false },
+      command: (edit: (draft: Project) => void) => edit(project),
+      setSelection: (ids: string[]) => { selectedIds = ids; },
+      setSelectedId: (id: string) => { selectedId = id; },
+    });
+
+    // Action layer locked -> only unlocked damage shifts, clones, and deletes
+    expect(runBatchShiftSelection(ctx(), 300)).toMatchObject({ status: 'applied', count: 1, cascadedCount: 0 });
+    expect(project.timeline.find(r => r.id === 'act-1')!.timeMs).toBe(1000);
+    expect(project.timeline.find(r => r.id === 'dmg-1')!.timeMs).toBe(1500);
+
+    const cloned = runBatchCloneSelection(ctx());
+    expect(cloned.status).toBe('applied');
+    expect(cloned.clonedIds).toHaveLength(1);
+    expect(selectedIds).toEqual(cloned.clonedIds);
+
+    expect(runBatchDeleteSelection(ctx())).toMatchObject({ status: 'applied', count: 1, cascadedCount: 0 });
+    expect(selectedIds).toEqual([]);
+    expect(selectedId).toBe('act-1');
+
+    // Syncing same projectId after explicit reset with linkedTeamId must preserve linkedTeamId
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    try {
+      const editor = useAxisEditorStore();
+      editor.resetProjectScopedState({ projectId: 'proj-team-1', linkedTeamId: 'saved-team-1', resetCursor: true });
+      editor.syncProject('proj-team-1', { resetCursor: true });
+      expect(editor.linkedTeamId).toBe('saved-team-1');
+      editor.syncProject('proj-other-2', { resetCursor: true });
+      expect(editor.linkedTeamId).toBeUndefined();
+    } finally {
+      disposePinia(pinia);
+    }
+  });
+
+  it('blocks cascade delete/move/rewrite when dependent records are on locked layers without pushing undo, and reports full affected counts when unlocked', () => {
+    const project = makeTwoActorProject();
+    project.timeline.push(
+      { id: 'act-src', actor: 'a1', kind: 'action', definition: 'a1-char', timeMs: 1000, order: 0 },
+      { id: 'eng-dep', actor: 'a1', kind: 'state-change', definition: 'a1-char', timeMs: 1500, order: 1, particleSource: 'act-src', sourceEventIds: ['act-src'] },
+      { id: 'dmg-ref', actor: 'a1', kind: 'damage', definition: 'a1-dmg', timeMs: 2000, order: 2, sourceEventIds: ['act-src'] },
+    );
+
+    let commandCalls = 0;
+    let selectedIds = ['act-src'];
+    let selectedId = 'act-src';
+    const lockedLayers = { action: false, damage: false, energy: true, state: false };
+    const ctx = () => ({
+      project,
+      selectedIds,
+      fallbackSelectedId: selectedId,
+      lockedLayers,
+      command: (edit: (draft: Project) => void) => {
+        commandCalls++;
+        edit(project);
+      },
+      setSelection: (ids: string[]) => { selectedIds = ids; },
+      setSelectedId: (id: string) => { selectedId = id; },
+    });
+
+    // 1. Delete source action while energy layer is locked -> blocked completely, zero mutation, zero command call
+    const blockedDel = runDeleteRecord(ctx(), 'act-src');
+    expect(blockedDel.status).toBe('locked');
+    expect(blockedDel.blockedLayers).toEqual(['energy']);
+    expect(blockedDel.message).toContain('充能层');
+    expect(project.timeline.map(r => r.id)).toEqual(['act-src', 'eng-dep', 'dmg-ref']);
+    expect(commandCalls).toBe(0);
+
+    // 2. Move/shift source action past locked out-of-selection dependent energy pickup -> blocked completely
+    const blockedMove = runMoveRecord(ctx(), 'act-src', 1800);
+    expect(blockedMove.status).toBe('locked');
+    expect(blockedMove.blockedLayers).toEqual(['energy']);
+    expect(project.timeline.find(r => r.id === 'act-src')!.timeMs).toBe(1000);
+    expect(project.timeline.find(r => r.id === 'eng-dep')!.timeMs).toBe(1500);
+    expect(commandCalls).toBe(0);
+
+    const blockedShift = runBatchShiftSelection(ctx(), 700);
+    expect(blockedShift.status).toBe('locked');
+    expect(blockedShift.blockedLayers).toEqual(['energy']);
+    expect(commandCalls).toBe(0);
+
+    // 3. Safe move that does not collide with locked energy pickup -> succeeds
+    const safeMove = runMoveRecord(ctx(), 'act-src', 1200);
+    expect(safeMove).toMatchObject({ status: 'applied', count: 1, cascadedCount: 0 });
+    expect(project.timeline.find(r => r.id === 'act-src')!.timeMs).toBe(1200);
+    expect(project.timeline.find(r => r.id === 'eng-dep')!.timeMs).toBe(1500);
+    expect(commandCalls).toBe(1);
+
+    // 4. Unlock energy, lock damage (which has sourceEventIds: ['act-src'] that delete would rewrite) -> blocked!
+    lockedLayers.energy = false;
+    lockedLayers.damage = true;
+    const blockedRewrite = runBatchDeleteSelection(ctx());
+    expect(blockedRewrite.status).toBe('locked');
+    expect(blockedRewrite.blockedLayers).toEqual(['damage']);
+    expect(project.timeline).toHaveLength(3);
+    expect(commandCalls).toBe(1);
+
+    // 5. Unlock damage too -> shift past energy cascades to eng-dep and reports count=2 (cascaded=1)
+    lockedLayers.damage = false;
+    const cascadeShift = runBatchShiftSelection(ctx(), 600);
+    expect(cascadeShift).toMatchObject({ status: 'applied', count: 2, cascadedCount: 1 });
+    expect(project.timeline.find(r => r.id === 'act-src')!.timeMs).toBe(1800);
+    expect(project.timeline.find(r => r.id === 'eng-dep')!.timeMs).toBe(1801);
+    expect(commandCalls).toBe(2);
+
+    // 6. Delete unlocked source action -> deletes both act-src and eng-dep, reports count=2, cascaded=1, rewritten=1
+    const appliedDel = runBatchDeleteSelection(ctx());
+    expect(appliedDel).toMatchObject({ status: 'applied', count: 2, cascadedCount: 1, rewrittenCount: 1 });
+    expect(appliedDel.message).toContain('2');
+    expect(project.timeline.map(r => r.id)).toEqual(['dmg-ref']);
+    expect(project.timeline[0].sourceEventIds).toEqual([]);
+    expect(commandCalls).toBe(3);
+  });
+
+  it('keeps canvas on-field spans and inferOnFieldActorAt identical when explicit false/null overrides ordinary actions', () => {
+    const project = makeTwoActorProject();
+    project.timeline.push(
+      { id: 'act-a1', actor: 'a1', kind: 'action', definition: 'a1-char', timeMs: 500, order: 0 },
+    );
+    project.combatStates = [
+      { id: 'st-off', actor: 'a1', startMs: 1000, endMs: 3000, values: { onField: false } },
+      { id: 'st-null', actor: 'a1', startMs: 4000, endMs: 5000, values: { onField: null } },
+    ];
+
+    const view = projectTimelineView(project, emptyResult());
+    const canvasActorAt = (ms: number): string | undefined => {
+      for (const [actorId, lane] of view.byActor.entries()) {
+        if (lane.onFieldSpans.some(span => ms >= span.startMs && ms < span.endMs)) return actorId;
+      }
+      return undefined;
+    };
+
+    const samples = [
+      { ms: 0, expected: 'a1' },
+      { ms: 600, expected: 'a1' },
+      { ms: 1500, expected: undefined },
+      { ms: 3500, expected: 'a1' },
+      { ms: 4500, expected: undefined },
+      { ms: 5500, expected: 'a1' },
+    ];
+    for (const sample of samples) {
+      expect(inferOnFieldActorAt(project, sample.ms)).toBe(sample.expected);
+      expect(canvasActorAt(sample.ms)).toBe(sample.expected);
+    }
   });
 });

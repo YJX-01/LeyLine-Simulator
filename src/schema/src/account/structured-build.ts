@@ -5,16 +5,39 @@ import { idSchema } from '../common/values';
 import { buildFieldsSchema } from './build-fields';
 import { artifactItemSchema, validateArtifactEnhancement } from './artifact';
 import { calculationSourceSchema } from '../calculation/source';
-import { structuredArtifactSetDefinitionSchema, structuredCharacterDefinitionSchema, structuredWeaponDefinitionSchema } from '../content/structured-content';
+import {
+  isFrozenValidatedArtifactSet,
+  isFrozenValidatedCharacter,
+  isFrozenValidatedWeapon,
+  structuredArtifactSetDefinitionSchema,
+  structuredCharacterDefinitionSchema,
+  structuredWeaponDefinitionSchema,
+  type StructuredArtifactSetDefinition,
+  type StructuredCharacterDefinition,
+  type StructuredWeaponDefinition,
+} from '../content/structured-content';
 import { combatContextSchema, combatFrameSchema } from '../calculation/context';
 import { elements } from '../content/stats';
+
+const fastCharacterSchema = z.union([
+  z.custom<StructuredCharacterDefinition>(isFrozenValidatedCharacter),
+  structuredCharacterDefinitionSchema,
+]);
+const fastWeaponSchema = z.union([
+  z.custom<StructuredWeaponDefinition>(isFrozenValidatedWeapon),
+  structuredWeaponDefinitionSchema,
+]);
+const fastArtifactSetSchema = z.union([
+  z.custom<StructuredArtifactSetDefinition>(isFrozenValidatedArtifactSet),
+  structuredArtifactSetDefinitionSchema,
+]);
 
 export const structuredArtifactItemSchema = z.object(artifactItemSchema.shape).extend({
   inventory: z.object({ accountId: idSchema, itemId: idSchema }).strict().nullable(), sourceRefs: z.array(idSchema).max(1000),
 }).strict().superRefine(validateArtifactEnhancement);
 export const structuredBuildSchema = buildFieldsSchema.extend({
-  schemaVersion: z.literal(APP_VERSION), kind: z.literal('calculation-build'), character: structuredCharacterDefinitionSchema, weapon: structuredWeaponDefinitionSchema.nullable(),
-  sets: z.array(structuredArtifactSetDefinitionSchema).max(100), artifacts: z.array(structuredArtifactItemSchema).max(5),
+  schemaVersion: z.literal(APP_VERSION), kind: z.literal('calculation-build'), character: fastCharacterSchema, weapon: fastWeaponSchema.nullable(),
+  sets: z.array(fastArtifactSetSchema).max(100), artifacts: z.array(structuredArtifactItemSchema).max(5),
   theoreticalSetSlots: z.array(z.object({ slot: artifactItemSchema.shape.slot, setId: idSchema }).strict()).max(5).optional(),
   sources: z.array(calculationSourceSchema).max(1000), artifactMainSourceRefs: z.array(idSchema).min(1).max(1000),
 }).strict();

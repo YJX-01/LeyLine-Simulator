@@ -7,6 +7,7 @@ import type { Project } from '@leyline/schema';
 import { recordedProject } from '../../../helpers/recorded-project';
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
+import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library-preferences';
 import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import type { AxisRequest, AxisResponse } from '../../../../src/web/src/domain/workbench/axis-task';
 
@@ -43,6 +44,100 @@ it('preserves the serialized source of unreadable axis and calculator documents'
     expect((diagnostic as DocumentReadError).original).toBe(original);
     expect((diagnostic as DocumentReadError).message).toBeTruthy();
   }
+});
+
+describe('axis-workspace autosave draft protection', () => {
+  beforeEach(() => {
+    pinia = createPinia();
+    setActivePinia(pinia);
+    adapters.bridge = undefined;
+    adapters.download.mockReset();
+  });
+  afterEach(() => {
+    disposePinia(pinia);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('respects autosave interval, protects untouched old drafts, retries failed/invalid saves, and stops when disabled', () => {
+    vi.useFakeTimers();
+    const data = new Map<string, string>();
+    let failWrites = false;
+    const setItem = vi.fn((key: string, value: string) => {
+      if (failWrites && key === 'leyline-axis-recovery-0.5.0') throw new Error('QuotaExceededError');
+      data.set(key, value);
+    });
+    const recoveryWrites = () => setItem.mock.calls.filter(([key]) => key === 'leyline-axis-recovery-0.5.0').length;
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem,
+    });
+
+    const oldDraft = createEmptyProject('old-draft');
+    oldDraft.name = '旧草稿';
+    oldDraft.revision = '9';
+    data.set('leyline-axis-recovery-0.5.0', JSON.stringify(packDocument('axis-recovery', { project: oldDraft, savedProject: null })));
+
+    const prefs = useLibraryPreferencesStore();
+    const store = useAxisWorkspaceStore();
+    expect(store.recoveryAvailable).toBe(true);
+    expect(recoveryWrites()).toBe(0);
+
+    // 1. Untouched empty axis must not overwrite old draft after a full interval
+    vi.advanceTimersByTime(300_000);
+    expect(recoveryWrites()).toBe(0);
+    expect(store.recover()).toBe(true);
+    expect(store.project.id).toBe('old-draft');
+    expect(store.project.name).toBe('旧草稿');
+
+    // 2. Multiple edits + undo/redo inside one interval do NOT write immediately; writes ONCE on expiry
+    store.command(draft => { draft.revision = '10'; });
+    store.command(draft => { draft.revision = '11'; });
+    store.undo();
+    store.redo();
+    expect(recoveryWrites()).toBe(0);
+
+    vi.advanceTimersByTime(300_000);
+    expect(recoveryWrites()).toBe(1);
+    const written1 = JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project;
+    expect(written1.revision).toBe('11');
+
+    // 3. Subsequent interval with no edits does not repeat writes
+    vi.advanceTimersByTime(300_000);
+    expect(recoveryWrites()).toBe(1);
+    expect(store.runAutosave()).toBe(false);
+
+    // 4. Write failure preserves previous recovery and retries successfully on next tick
+    store.command(draft => { draft.revision = '12'; });
+    failWrites = true;
+    vi.advanceTimersByTime(300_000);
+    expect(recoveryWrites()).toBe(2);
+    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).revision).toBe('11');
+
+    failWrites = false;
+    vi.advanceTimersByTime(300_000);
+    expect(recoveryWrites()).toBe(3);
+    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).revision).toBe('12');
+
+    // 5. Invalid draft preserves last valid recovery and retries once valid again
+    store.project.id = '';
+    vi.advanceTimersByTime(300_000);
+    expect(recoveryWrites()).toBe(3);
+    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).revision).toBe('12');
+
+    store.project.id = 'old-draft';
+    store.project.name = '恢复有效';
+    vi.advanceTimersByTime(300_000);
+    expect(recoveryWrites()).toBe(4);
+    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).name).toBe('恢复有效');
+
+    // 6. Disabling autosave writes nothing on timer or manual runAutosave
+    prefs.axisAutosave.enabled = false;
+    store.command(draft => { draft.revision = '13'; });
+    vi.advanceTimersByTime(600_000);
+    expect(recoveryWrites()).toBe(4);
+    expect(store.runAutosave()).toBe(false);
+  });
 });
 
 describe.skipIf(!existsSync('.references/enka/official-example.json'))('current workspace files and editing', () => {

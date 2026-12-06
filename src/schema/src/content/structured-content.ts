@@ -96,3 +96,47 @@ export const structuredArtifactSetDefinitionSchema = artifactSetFieldsSchema.ext
 export type StructuredCharacterDefinition = z.infer<typeof structuredCharacterDefinitionSchema>;
 export type StructuredWeaponDefinition = z.infer<typeof structuredWeaponDefinitionSchema>;
 export type StructuredArtifactSetDefinition = z.infer<typeof structuredArtifactSetDefinitionSchema>;
+
+const validatedCharacters = new WeakSet<object>();
+const validatedWeapons = new WeakSet<object>();
+const validatedArtifactSets = new WeakSet<object>();
+
+function deepFreezeValue<T>(value: T): T {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const child of Object.values(value as Record<string, unknown>)) deepFreezeValue(child);
+  return value;
+}
+
+export function isFrozenValidatedCharacter(value: unknown): value is StructuredCharacterDefinition {
+  return Boolean(value && typeof value === 'object' && Object.isFrozen(value) && validatedCharacters.has(value));
+}
+
+export function isFrozenValidatedWeapon(value: unknown): value is StructuredWeaponDefinition {
+  return Boolean(value && typeof value === 'object' && Object.isFrozen(value) && validatedWeapons.has(value));
+}
+
+export function isFrozenValidatedArtifactSet(value: unknown): value is StructuredArtifactSetDefinition {
+  return Boolean(value && typeof value === 'object' && Object.isFrozen(value) && validatedArtifactSets.has(value));
+}
+
+export function freezeValidatedCharacter(value: unknown): StructuredCharacterDefinition {
+  if (isFrozenValidatedCharacter(value)) return value;
+  const parsed = deepFreezeValue(structuredCharacterDefinitionSchema.parse(value));
+  validatedCharacters.add(parsed);
+  return parsed;
+}
+
+export function freezeValidatedWeapon(value: unknown): StructuredWeaponDefinition {
+  if (isFrozenValidatedWeapon(value)) return value;
+  const parsed = deepFreezeValue(structuredWeaponDefinitionSchema.parse(value));
+  validatedWeapons.add(parsed);
+  return parsed;
+}
+
+export function freezeValidatedArtifactSet(value: unknown): StructuredArtifactSetDefinition {
+  if (isFrozenValidatedArtifactSet(value)) return value;
+  const parsed = deepFreezeValue(structuredArtifactSetDefinitionSchema.parse(value));
+  validatedArtifactSets.add(parsed);
+  return parsed;
+}

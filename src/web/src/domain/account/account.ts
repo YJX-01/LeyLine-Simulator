@@ -12,7 +12,7 @@ export function parseAccount(input:unknown):LocalAccount {
  const parsed=accountSchema.safeParse(input);
  if(!parsed.success)throw new Error('账号文件格式或装备归属无效，现有账号保持不变。');
  for(const item of parsed.data.artifacts)if(item.real)validateAccountArtifact(item.real);
- return cloneAccount(input as LocalAccount);
+ return parsed.data;
 }
 export function artifactOwners(account: LocalAccount, artifactId: string): AccountCharacter[] {
   return account.characters.filter(character => Object.values(character.equipment).includes(artifactId));

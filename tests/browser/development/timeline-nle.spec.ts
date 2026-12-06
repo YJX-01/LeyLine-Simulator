@@ -198,7 +198,71 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await expect(editor.getByLabel('辅助图层细子列')).toHaveCount(0);
   await page.keyboard.press('F3');
 
-  // Layer lock blocks action insertion and deletion until unlocked
+  // Layer lock blocks action insertion, deletion, and cascaded particle-pickup edits until unlocked
+  await editor.getByRole('button', { name: '充能层', exact: true }).click();
+  await editor.getByRole('button', { name: '锁定充能层', exact: true }).first().click();
+  const cascadeSetup = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const axis = useAxisWorkspaceStore();
+    const ed = useAxisEditorStore();
+    const src = axis.project.timeline.find((entry: { kind: string }) => entry.kind === 'action')!;
+    const depId = 'cascade-particle-test';
+    axis.command((draft: Project) => {
+      draft.timeline.push({
+        id: depId,
+        actor: src.actor,
+        kind: 'state-change',
+        definition: src.definition,
+        timeMs: src.timeMs + 400,
+        order: Math.max(...draft.timeline.map(r => r.order)) + 1,
+        particleSource: src.id,
+        sourceEventIds: [src.id],
+      });
+    });
+    ed.setSelection([src.id]);
+    axis.selectedId = src.id;
+    return { srcId: src.id as string, depId };
+  });
+  await editor.locator('.canvas-scroll').focus();
+  await page.keyboard.press('Delete');
+  const afterLockedDelete = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    return {
+      ids: useAxisWorkspaceStore().project.timeline.map((r: { id: string }) => r.id),
+      hint: useAxisEditorStore().statusHint as string,
+    };
+  });
+  expect(afterLockedDelete.ids).toContain(cascadeSetup.srcId);
+  expect(afterLockedDelete.ids).toContain(cascadeSetup.depId);
+  expect(afterLockedDelete.hint).toContain('充能层');
+  // Unlock energy layer and delete source action -> both source and dependent particle pickup are removed
+  await editor.getByRole('button', { name: '解锁充能层', exact: true }).first().click();
+  await editor.locator('.canvas-scroll').focus();
+  await page.keyboard.press('Delete');
+  const afterUnlockedDelete = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    return {
+      ids: useAxisWorkspaceStore().project.timeline.map((r: { id: string }) => r.id),
+      hint: useAxisEditorStore().statusHint as string,
+    };
+  });
+  expect(afterUnlockedDelete.ids).not.toContain(cascadeSetup.srcId);
+  expect(afterUnlockedDelete.ids).not.toContain(cascadeSetup.depId);
+  expect(afterUnlockedDelete.hint).toContain('已删除 2 条记录');
+  // Undo twice (delete + setup) so subsequent assertions keep the original 4 action clips
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  await editor.getByRole('button', { name: '充能层', exact: true }).click();
+
   const lockActionBtn = editor.getByRole('button', { name: '锁定动作层', exact: true }).first();
   await lockActionBtn.click();
   await editor.locator('.canvas-scroll').focus();
@@ -249,6 +313,56 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await expect(shortcutsDialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(shortcutsDialog).toHaveCount(0);
+
+  // Loading a saved team preserves linkedTeamId so saving locally updates the original team (no duplicate created)
+  const seededTeamCount = await page.evaluate(async ({ kaeyaBuild, jeanBuild }) => {
+    // @ts-expect-error Vite browser source URL.
+    const { useSavedTeamsStore } = await import('/src/stores/saved-teams.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { useAccountStore } = await import('/src/stores/account.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const saved = useSavedTeamsStore();
+    const account = useAccountStore().account;
+    const teamProject = createEmptyProject();
+    teamProject.enemy = defaultEnemy();
+    const a1 = addActorFromBuild(teamProject, kaeyaBuild, '凯亚');
+    const a2 = addActorFromBuild(teamProject, jeanBuild, '琴');
+    saved.save('风冰原队', teamProject, undefined, [{ actorId: a1 }, { actorId: a2 }, null, null], account.id);
+    return saved.teamsForAccount(account.id).length;
+  }, { kaeyaBuild, jeanBuild });
+
+  await timeline.getByRole('button', { name: '从队伍载入', exact: true }).click();
+  const teamPickerDialog = page.getByRole('dialog', { name: '从队伍载入', exact: true });
+  await expect(teamPickerDialog).toBeVisible();
+  await teamPickerDialog.getByRole('button', { name: '选择队伍 风冰原队', exact: true }).click();
+  const replaceConfirmDialog = page.getByRole('dialog', { name: '替换当前时间轴队伍', exact: true });
+  await expect(replaceConfirmDialog).toBeVisible();
+  await replaceConfirmDialog.getByRole('button', { name: '载入并新建独立轴', exact: true }).click();
+  await expect(teamPickerDialog).toHaveCount(0);
+
+  await timeline.getByRole('button', { name: '更多', exact: true }).click();
+  await page.getByRole('menu', { name: '更多轴项目操作', exact: true }).getByRole('menuitem', { name: '调整当前队伍', exact: true }).click();
+  const linkedTeamDialog = page.getByRole('dialog', { name: '调整当前队伍', exact: true });
+  await expect(linkedTeamDialog).toBeVisible();
+  const teamNameInput = linkedTeamDialog.getByLabel('队伍名称', { exact: true });
+  await expect(teamNameInput).toHaveValue('风冰原队');
+  await expect(linkedTeamDialog.getByRole('button', { name: '保存到本地', exact: true })).toBeDisabled();
+  await teamNameInput.fill('风冰改名队');
+  await linkedTeamDialog.getByRole('button', { name: '保存到本地', exact: true }).click();
+  await expect(linkedTeamDialog).toHaveCount(0);
+
+  const afterSaveTeams = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useSavedTeamsStore } = await import('/src/stores/saved-teams.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { useAccountStore } = await import('/src/stores/account.ts');
+    return useSavedTeamsStore().teamsForAccount(useAccountStore().account.id).map((team: { name: string }) => team.name);
+  });
+  expect(afterSaveTeams).toHaveLength(seededTeamCount);
+  expect(afterSaveTeams).toContain('风冰改名队');
 
   // Verify 390x844 zero horizontal overflow & readable text (12px compact timeline / 14px elsewhere) & valid control heights
   await page.setViewportSize({ width: 390, height: 844 });

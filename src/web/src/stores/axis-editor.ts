@@ -83,6 +83,8 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const comboStep = ref(1);
   const pendingSmartSwitch = ref(false);
   const linkedTeamId = ref<string | undefined>();
+  const statusHint = ref('');
+  let syncedProjectId = '';
   const observationDrawerOpen = ref(false);
   const observationTab = ref<'combat' | 'aura' | 'heal' | 'reaction' | 'scene' | 'interval' | 'advanced'>('combat');
   const shortcutsOpen = ref(false);
@@ -200,13 +202,25 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     observationDrawerOpen.value = true;
   }
 
-  function resetProjectScopedState() {
+  function resetProjectScopedState(options?: { projectId?: string; linkedTeamId?: string; resetCursor?: boolean }) {
+    if (options?.projectId !== undefined) syncedProjectId = options.projectId;
     selectedIds.value = [];
     customDurations.value = {};
     markers.value = [];
     comboStep.value = 1;
     pendingSmartSwitch.value = false;
-    linkedTeamId.value = undefined;
+    linkedTeamId.value = options?.linkedTeamId;
+    statusHint.value = '';
+    if (options?.resetCursor) cursorMs.value = 0;
+  }
+
+  function syncProject(projectId: string, options?: { linkedTeamId?: string; resetCursor?: boolean }) {
+    if (syncedProjectId === projectId) return;
+    resetProjectScopedState({
+      projectId,
+      linkedTeamId: options?.linkedTeamId,
+      resetCursor: options?.resetCursor,
+    });
   }
 
   return {
@@ -227,6 +241,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     comboStep,
     pendingSmartSwitch,
     linkedTeamId,
+    statusHint,
     observationDrawerOpen,
     observationTab,
     shortcutsOpen,
@@ -253,5 +268,6 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     toggleDockCollapsed,
     openObservations,
     resetProjectScopedState,
+    syncProject,
   };
 });

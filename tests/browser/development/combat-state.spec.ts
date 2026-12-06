@@ -54,14 +54,22 @@ test('timeline saves a pending hit and evaluates its selected character damage',
   });
   await expect(inspector.locator('.inspector-damage')).toContainText(/\d[\d,]*\.\d/);
 
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project);
+  const saved = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    useAxisWorkspaceStore().runAutosave();
+    return JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project;
+  });
   expect(saved.timeline).toHaveLength(1);
   expect(saved.timeline[0].damage).toMatchObject({ hit: { hitId: 'varesa.burst.param5' }, crit: 'critical', reaction: 'none' });
   await inspector.getByRole('button', { name: '补充观测', exact: true }).click();
   const obsDialog = page.getByRole('dialog', { name: '补充观测与高级条件', exact: true });
   await obsDialog.getByLabel('记录类型').selectOption('shieldCreated');
   await obsDialog.getByRole('button', { name: '在光标处记录', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => {
+  await expect.poll(() => page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    useAxisWorkspaceStore().runAutosave();
     const project: Project = JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project;
     return project.timeline.some(row => row.kind === 'state-change' && row.facts?.shieldCreated?.value?.value === true);
   })).toBe(true);
@@ -299,7 +307,12 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   await picker.locator('[data-hit-id="xingqiu.skill.param2"]').first().click();
   await expect(page.locator('.desk-record')).toHaveCount(2);
   await expect(page.locator('.desk-record.damage')).toHaveCount(1);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project);
+  const saved = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    useAxisWorkspaceStore().runAutosave();
+    return JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project;
+  });
   expect(saved.timeline[0]).toMatchObject({ kind: 'action', skillId: 'xingqiu.skill' });
   expect(saved.timeline[1]).toMatchObject({ kind: 'damage', timeMs: 1234, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param2' }, crit: null, reaction: null } });
   // The new ordinary-attack binding is another explicit format edit, never an inferred combat sequence.
@@ -312,7 +325,12 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   await picker2.locator('[data-hit-id="xingqiu.normal.param3"]').first().click();
   await expect(page.locator('.desk-record')).toHaveCount(3);
   await expect(page.locator('.desk-record.damage')).toHaveCount(2);
-  const withNormal = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project);
+  const withNormal = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    useAxisWorkspaceStore().runAutosave();
+    return JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project;
+  });
   expect(withNormal.timeline[2]).toMatchObject({ kind: 'damage', timeMs: 1235,
     damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.normal.param3' }, crit: null, reaction: null } });
 });

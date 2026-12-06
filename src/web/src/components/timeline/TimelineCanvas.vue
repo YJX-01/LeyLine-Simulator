@@ -78,8 +78,9 @@ function previewTimeMs(id: string, baseMs: number): number {
 }
 
 const TRACK_LEAD_PX = 14;
-const trackLengthPx = computed(() => Math.max(920, TRACK_LEAD_PX + Math.round(props.projection.durationMs / 1000 * props.scale) + 72));
-const ticks = computed(() => buildRulerTicks(props.projection.durationMs, props.scale, props.timeUnit, props.fps));
+const displayDurationMs = computed(() => clampTimeMs(Math.max(props.projection.durationMs, props.cursorMs + 3000)));
+const trackLengthPx = computed(() => Math.max(920, TRACK_LEAD_PX + Math.round(displayDurationMs.value / 1000 * props.scale) + 72));
+const ticks = computed(() => buildRulerTicks(displayDurationMs.value, props.scale, props.timeUnit, props.fps));
 const cursorPx = computed(() => TRACK_LEAD_PX + Math.round(props.cursorMs / 1000 * props.scale));
 const subStepPx = computed(() => Math.max(8, Math.round(props.scale / 8)));
 const showVerticalSubCol = computed(() => props.visibleLayers.energy || props.visibleLayers.buffs);
@@ -691,7 +692,7 @@ function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<strin
                   v-for="(span, idx) in projection.byActor.get(actor.id)?.onFieldSpans ?? []"
                   :key="`${actor.id}-onfield-${idx}`"
                   class="onfield-span"
-                  :style="{ left: `${pxAt(span.startMs)}px`, width: `${Math.max(4, spanPx(span.endMs - span.startMs))}px` }"
+                  :style="{ left: `${pxAt(span.startMs)}px`, width: `${Math.max(4, spanPx((span.openEnded ? displayDurationMs : span.endMs) - span.startMs))}px` }"
                 ></span>
                 <TimelineTrackBlock
                   v-for="clip in projection.byActor.get(actor.id)?.actions ?? []"
@@ -947,7 +948,7 @@ function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<strin
                   v-for="(span, idx) in visibleLayers.action ? (projection.byActor.get(actor.id)?.onFieldSpans ?? []) : []"
                   :key="`${actor.id}-vonfield-${idx}`"
                   class="v-onfield-span"
-                  :style="{ top: `${pxAt(span.startMs)}px`, height: `${Math.max(4, spanPx(span.endMs - span.startMs))}px` }"
+                  :style="{ top: `${pxAt(span.startMs)}px`, height: `${Math.max(4, spanPx((span.openEnded ? displayDurationMs : span.endMs) - span.startMs))}px` }"
                   aria-hidden="true"
                 ></span>
                 <span

@@ -378,8 +378,9 @@ async function selectMember(characterId: string, presetId = '', sourceAtSelectio
   try {
     if (presetId && !preset) throw new Error('配置已变化，请重新选择。');
     const source = preset?.snapshot ?? account;
-    const preview = projectWithoutSlot(current, selection.index);
-    const member = await prepareTeamMember(preview, account, characterId, source);
+    const excludedActorId = current.roster[selection.index]?.actorId;
+    const otherActors = current.project.candidate.actors.filter(actor => actor.id !== excludedActorId);
+    const member = await prepareTeamMember(otherActors, account, characterId, source);
     if (picker.value !== selection || pickerRef.value?.currentSource() !== sourceAtSelection) return;
     if (accounts.account !== account || draft.value !== current || (preset && !loadouts.loadouts.includes(preset))) {
       throw new Error('账号或队伍已变化，请重新选择。');

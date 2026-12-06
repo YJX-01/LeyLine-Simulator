@@ -39,9 +39,11 @@ export function healName(build: Project['candidate']['actors'][number]['build'],
   return id;
 }
 
-export function recordLabel(project: Project, id: string): string {
-  const record = project.timeline.find(entry => entry.id === id);
-  if (!record) return '缺失记录';
+export function formatRecordLabel(
+  project: Project,
+  record: Project['timeline'][number],
+  fallbackIndex?: number,
+): string {
   if (record.talentHeal) {
     const build = project.candidate.actors.find(actor => actor.id === record.actor)?.build;
     return healName(build, record.talentHeal.healId) + '治疗 · ' + actorLabel(project, record.talentHeal.recipientId);
@@ -68,8 +70,13 @@ export function recordLabel(project: Project, id: string): string {
     const selected = findBuildHit(actor?.build, record.damage.hit);
     return selected ? (selected.talent?.name ?? ('name' in selected.entity ? selected.entity.name : selected.entity.identity.name)) + ' · ' + selected.hit.name : record.damage.hit.hitId;
   }
-  const index = project.timeline.filter(entry => entry.kind === record.kind).findIndex(entry => entry.id === id);
+  const index = fallbackIndex ?? project.timeline.filter(entry => entry.kind === record.kind).findIndex(entry => entry.id === record.id);
   return `${record.kind === 'damage' ? '命中' : '动作'}${index + 1}`;
+}
+
+export function recordLabel(project: Project, id: string): string {
+  const record = project.timeline.find(entry => entry.id === id);
+  return record ? formatRecordLabel(project, record) : '缺失记录';
 }
 export function nodeLabel(project: Project, definitionId: string, id: string | null | undefined): string {
   if (!id) return '未指定公式';

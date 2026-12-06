@@ -13,6 +13,26 @@ export const artifactMainTableSchema = z.object({
 }).strict();
 export type ArtifactMainTable = z.infer<typeof artifactMainTableSchema>;
 
+const validatedArtifactMainTables = new WeakSet<object>();
+
+function deepFreezeMainTable<T>(value: T): T {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const child of Object.values(value as Record<string, unknown>)) deepFreezeMainTable(child);
+  return value;
+}
+
+export function isFrozenValidatedArtifactMainTable(value: unknown): value is ArtifactMainTable {
+  return Boolean(value && typeof value === 'object' && Object.isFrozen(value) && validatedArtifactMainTables.has(value));
+}
+
+export function freezeValidatedArtifactMainTable(value: unknown): ArtifactMainTable {
+  if (isFrozenValidatedArtifactMainTable(value)) return value;
+  const parsed = deepFreezeMainTable(artifactMainTableSchema.parse(value));
+  validatedArtifactMainTables.add(parsed);
+  return parsed;
+}
+
 // Conservative display bounds, independently checked against adopted rarity-specific affixes.
 // These are input limits; exact roll decompositions remain distinct from observed history.
 export const artifactSubstatLimits: Record<ArtifactRarity, Partial<Record<StatKey, number>>> = {

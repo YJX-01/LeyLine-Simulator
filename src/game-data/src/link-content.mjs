@@ -8,7 +8,18 @@ export function createContentLinker({ schemas, collectCalculationRoots, library 
     if (binding.kind === 'formula') { roots.push(binding.formula); Object.values(binding.inputs).forEach(value => bindingRoots(value, roots)); }
   };
   function link(input, schema, kind) {
-    const entity = schema.parse(input), roots = [], sourceIds = new Set(entity.sources), families = new Set(entity.calculation.bundle.damageFamilies ?? []);
+    const hasShape = Boolean(
+      input && typeof input === 'object'
+      && Array.isArray(input.sources)
+      && input.calculation && typeof input.calculation === 'object'
+      && input.calculation.bundle && typeof input.calculation.bundle === 'object'
+      && Array.isArray(input.calculation.ruleIds)
+      && (kind !== 'character'
+        || (input.attributes && typeof input.attributes === 'object' && input.attributes.outputs
+          && Array.isArray(input.talents) && Array.isArray(input.passives) && Array.isArray(input.constellations))),
+    );
+    const entity = hasShape ? input : schema.parse(input);
+    const roots = [], sourceIds = new Set(entity.sources), families = new Set(entity.calculation.bundle.damageFamilies ?? []);
     for (const collection of ['tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates']) {
       roots.push(...entity.calculation.bundle[collection].map(definition => definition.identity));
     }

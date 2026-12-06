@@ -10,8 +10,8 @@ import {
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
-import { damageFamilyLabel, realElementLabel, recordLabel } from '../shared/workbench-labels';
-import { estimateActionTiming, formatActionVariantBadge } from './timeline-actions';
+import { damageFamilyLabel, formatRecordLabel, realElementLabel } from '../shared/workbench-labels';
+import { createOnFieldResolver, estimateActionTiming, formatActionVariantBadge, type OnFieldResolver } from './timeline-actions';
 import { recordLayerOf, sortTimelineRecords, stripSeparatorDot } from './timeline-nle';
 import { resolveBuildBuffDisplayName } from './timeline-quick-options';
 import { clampTimeMs } from './timeline-scale';
@@ -102,6 +102,7 @@ export interface ProjectedOnFieldSpan {
   actorId: string;
   startMs: number;
   endMs: number;
+  openEnded?: boolean;
 }
 
 export interface ActorTimelineProjection {
@@ -188,7 +189,6 @@ function mergeBuffInstances(
   project: Project,
   instances: readonly EffectInstance[],
   recipientId: string,
-  durationMs: number,
   snapshotReadInstances: ReadonlySet<string>,
 ): { bars: ProjectedBuffBar[]; rowCount: number } {
   const relevant = instances
@@ -284,27 +284,30 @@ function mergeBuffInstances(
   return { bars: allBars, rowCount: Math.max(1, rowEnds.length) };
 }
 
-function buildOnFieldSpans(project: Project, durationMs: number): ProjectedOnFieldSpan[] {
-  const switches = sortTimelineRecords(project.timeline.filter(record => record.fieldSwitch));
-  const spans: ProjectedOnFieldSpan[] = [];
-  if (switches.length) {
-    const firstActor = project.candidate.actors[0]?.id;
-    if (firstActor && switches[0].timeMs > 0) {
-      spans.push({ actorId: firstActor, startMs: 0, endMs: switches[0].timeMs });
-    }
-    for (let i = 0; i < switches.length; i++) {
-      const current = switches[i];
-      const next = switches[i + 1];
-      const endMs = next ? next.timeMs : durationMs;
-      if (endMs > current.timeMs) {
-        spans.push({ actorId: current.actor, startMs: current.timeMs, endMs });
-      }
-    }
-    return spans;
+function buildOnFieldSpans(resolver: OnFieldResolver, durationMs: number): ProjectedOnFieldSpan[] {
+  const boundarySet = new Set<number>([0, durationMs]);
+  for (const ms of resolver.boundaryTimesMs) {
+    if (ms >= 0 && ms <= durationMs) boundarySet.add(ms);
   }
-  for (const interval of project.combatStates ?? []) {
-    if (interval.values.onField === true) {
-      spans.push({ actorId: interval.actor, startMs: interval.startMs, endMs: interval.endMs });
+  const boundaries = [...boundarySet].sort((a, b) => a - b);
+
+  const spans: ProjectedOnFieldSpan[] = [];
+  for (let i = 0; i < boundaries.length - 1; i++) {
+    const startMs = boundaries[i];
+    const endMs = boundaries[i + 1];
+    if (endMs <= startMs) continue;
+
+    const resolution = resolver.resolveAt(startMs);
+    if (!resolution.actorId) continue;
+
+    const openEnded = endMs === durationMs && resolution.source !== 'interval';
+    const prev = spans[spans.length - 1];
+    if (prev && prev.actorId === resolution.actorId && prev.endMs === startMs) {
+      prev.endMs = endMs;
+      if (openEnded) prev.openEnded = true;
+      else delete prev.openEnded;
+    } else {
+      spans.push({ actorId: resolution.actorId, startMs, endMs, ...(openEnded ? { openEnded: true } : {}) });
     }
   }
   return spans;
@@ -313,8 +316,8 @@ function buildOnFieldSpans(project: Project, durationMs: number): ProjectedOnFie
 export function projectTimelineView(
   project: Project,
   result: EvaluationResult,
-  cursorMs = 0,
   customDurations?: Readonly<Record<string, number>>,
+  cachedOnFieldResolver?: OnFieldResolver,
 ): TimelineProjection {
   const sorted = sortTimelineRecords(project.timeline);
   const pointsById = new Map(result.points.map(point => [point.id, point]));
@@ -334,17 +337,19 @@ export function projectTimelineView(
     maxEventMs = Math.max(maxEventMs, interval.endMs);
   }
   const activeSpanMs = maxEventMs;
-  const durationMs = clampTimeMs(Math.max(15000, cursorMs + 3000, maxEventMs + 3000));
+  const durationMs = clampTimeMs(Math.max(15000, maxEventMs + 3000));
 
   const maxDamage = Math.max(0, ...result.points.map(point => point.value ?? 0));
   const snapshotInstances = new Set(
     (result.reads ?? []).filter(read => read.instanceId).map(read => read.instanceId!),
   );
 
+  const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const byActor = new Map<string, ActorTimelineProjection>();
   const actionEdges = new Set<number>();
   const auraItems: ProjectedAuraItem[] = [];
-  const allOnField = buildOnFieldSpans(project, durationMs);
+  const onFieldResolver = cachedOnFieldResolver ?? createOnFieldResolver(project);
+  const allOnField = buildOnFieldSpans(onFieldResolver, durationMs);
   let warningCount = 0;
 
   for (const actor of project.candidate.actors) {
@@ -354,7 +359,6 @@ export function projectTimelineView(
       project,
       result.effectInstances ?? [],
       actor.id,
-      durationMs,
       snapshotInstances,
     );
     byActor.set(actor.id, {
@@ -374,10 +378,19 @@ export function projectTimelineView(
   }
 
   const recordsById = new Map(sorted.map(record => [record.id, record]));
+  const kindIndexById = new Map<string, number>();
+  const kindCounts = new Map<string, number>();
+  for (const entry of project.timeline) {
+    const idx = kindCounts.get(entry.kind) ?? 0;
+    kindIndexById.set(entry.id, idx);
+    kindCounts.set(entry.kind, idx + 1);
+  }
+
   for (const record of sorted) {
     const lane = byActor.get(record.actor);
     if (!lane) continue;
     const layer = recordLayerOf(record);
+    const fallbackIndex = kindIndexById.get(record.id);
 
     if (layer === 'action') {
       const timing = estimateActionTiming(project, record, customDurations);
@@ -392,7 +405,7 @@ export function projectTimelineView(
       lane.actions.push({
         id: record.id,
         actorId: record.actor,
-        label: stripSeparatorDot(recordLabel(project, record.id)),
+        label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
         variantBadge: formatActionVariantBadge(record.actionVariant),
         timeMs: record.timeMs,
         windupMs: timing.windupMs,
@@ -411,9 +424,9 @@ export function projectTimelineView(
       const value = point?.value ?? null;
       const share = maxDamage > 0 && value !== null ? Math.max(0.15, Math.min(1, value / maxDamage)) : 0.35;
       const selectedInObjective = !project.objective.damageIds || project.objective.damageIds.includes(record.id);
-      const actor = project.candidate.actors.find(entry => entry.id === record.actor);
+      const actor = actorsById.get(record.actor);
       const selectedHit = record.damage ? findBuildHit(actor?.build, record.damage.hit) : undefined;
-      const fullLabel = stripSeparatorDot(recordLabel(project, record.id));
+      const fullLabel = stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex));
       const shortLabel = record.reactionEvent
         ? damageFamilyLabel(record.reactionEvent.family)
         : selectedHit
@@ -438,7 +451,7 @@ export function projectTimelineView(
       lane.energyItems.push({
         id: record.id,
         actorId: record.actor,
-        label: stripSeparatorDot(recordLabel(project, record.id)),
+        label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
         timeMs: record.timeMs,
         sourceId: record.particleSource,
         sourceTimeMs: source?.timeMs,
@@ -465,7 +478,7 @@ export function projectTimelineView(
         id: record.id,
         kind: 'event',
         actorId: record.actor,
-        label: stripSeparatorDot(recordLabel(project, record.id)),
+        label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
         startMs: record.timeMs,
         endMs: clampTimeMs(record.timeMs + 400),
       });

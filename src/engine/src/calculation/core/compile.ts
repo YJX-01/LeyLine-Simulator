@@ -33,6 +33,37 @@ export function compiledData(program: CompiledCalculation): CompiledData | undef
 export type CompileResult = { ok: true; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] }
   | { ok: false; diagnostics: CalculationDiagnostic[] };
 
+interface CompiledBaseRecord {
+  program: CompiledCalculation;
+  data: CompiledData;
+  identities: ReadonlyMap<string, { kind: string; content: string }>;
+  sources: ReadonlyMap<string, string>;
+  groups: ReadonlyMap<string, string>;
+  totalNodes: number;
+}
+const compiledBases = new WeakMap<object, CompiledBaseRecord>();
+
+class OverlayMap<K, V> implements ReadonlyMap<K, V> {
+  constructor(private readonly base: ReadonlyMap<K, V>, private readonly delta: ReadonlyMap<K, V>) {}
+  get size(): number {
+    let count = this.base.size;
+    for (const k of this.delta.keys()) if (!this.base.has(k)) count++;
+    return count;
+  }
+  get(key: K): V | undefined { return this.delta.has(key) ? this.delta.get(key) : this.base.get(key); }
+  has(key: K): boolean { return this.delta.has(key) || this.base.has(key); }
+  *entries(): MapIterator<[K, V]> {
+    for (const [k, v] of this.base.entries()) yield [k, this.delta.has(k) ? this.delta.get(k)! : v];
+    for (const [k, v] of this.delta.entries()) if (!this.base.has(k)) yield [k, v];
+  }
+  *keys(): MapIterator<K> { for (const [k] of this.entries()) yield k; }
+  *values(): MapIterator<V> { for (const [, v] of this.entries()) yield v; }
+  forEach(callbackfn: (value: V, key: K, map: ReadonlyMap<K, V>) => void, thisArg?: unknown): void {
+    for (const [k, v] of this.entries()) callbackfn.call(thisArg, v, k, this);
+  }
+  [Symbol.iterator](): MapIterator<[K, V]> { return this.entries(); }
+}
+
 /** Coalesce shared snapshots before applying the document budget. Conflicts stay visible to the compiler. */
 export function deduplicateCalculationBundle(bundle: CalculationBundle): CalculationBundle {
   const result = {...bundle};
@@ -55,10 +86,10 @@ function freeze(value: unknown): void {
   for (const child of Object.values(value)) freeze(child);
 }
 
-export function compileCalculation(input: unknown): CompileResult {
+function compileBundle(input: unknown, baseRecord?: CompiledBaseRecord): { result: CompileResult; record?: CompiledBaseRecord } {
   // The compiler also accepts the offline union of all catalog dependency closures.
   const diagnostics: CalculationDiagnostic[] = inspectCalculationStructure(input, calculationLibraryValueLimit);
-  if (diagnostics.length) return { ok: false, diagnostics };
+  if (diagnostics.length) return { result: { ok: false, diagnostics } };
   const report = (code: CalculationDiagnosticCode, jsonPointer: string, message: string, nodeId?: string) => {
     if (!diagnostics.some(item => item.code === code && item.jsonPointer === jsonPointer && item.message === message)) {
       diagnostics.push({ code, severity: 'error', jsonPointer, message, affectedOutputIds: [], ...(nodeId ? { nodeId } : {}) });
@@ -68,7 +99,7 @@ export function compileCalculation(input: unknown): CompileResult {
     const raw = input as Record<string, unknown>;
     if (raw.schemaVersion !== APP_VERSION || raw.runtimeVersion !== APP_VERSION) {
       report('unsupported-version', raw.schemaVersion !== APP_VERSION ? '/schemaVersion' : '/runtimeVersion', '计算库或运行时版本不受支持。');
-      return { ok: false, diagnostics };
+      return { result: { ok: false, diagnostics } };
     }
     if (Array.isArray(raw.requiredFeatures)) for (const [index, feature] of raw.requiredFeatures.entries()) {
       if (!(calculationRuntimeFeatures as readonly unknown[]).includes(feature)) report('unsupported-feature', `/requiredFeatures/${index}`, '运行时不支持此能力：' + String(feature));
@@ -81,62 +112,83 @@ export function compileCalculation(input: unknown): CompileResult {
       if (typeof template.id === 'string' && !(calculationTemplateIds as readonly string[]).includes(template.id)) report('unsupported-feature', `/formulas/${index}/template/id`, '运行时不支持此计算模板：' + template.id);
       if (typeof template.revision === 'string' && template.revision !== '1') report('unsupported-version', `/formulas/${index}/template/revision`, '计算模板修订不受支持。');
     }
-    if (diagnostics.length) return { ok: false, diagnostics };
+    if (diagnostics.length) return { result: { ok: false, diagnostics } };
   }
   const parsed = calculationBundleSchema.safeParse(input);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) report(issue.path.at(-1) === 'id' && issue.path.includes('template') ? 'unsupported-feature'
       : ['schemaVersion', 'runtimeVersion', 'revision'].includes(String(issue.path.at(-1))) ? 'unsupported-version' : 'invalid-range', calculationJsonPointer(issue.path), issue.message);
-    return { ok: false, diagnostics };
+    return { result: { ok: false, diagnostics } };
   }
   const bundle: CalculationBundle = parsed.data;
   freeze(bundle);
+
+  if (baseRecord
+    && !bundle.sources.length && !bundle.tables.length && !bundle.formulas.length
+    && !bundle.attributes.length && !bundle.effects.length && !bundle.aggregates.length && !bundle.stateMachines.length
+    && bundle.requiredFeatures.every(f => baseRecord.data.features.includes(f))
+    && (bundle.damageFamilies ?? []).every(f => baseRecord.data.damageFamilies.includes(f))) {
+    return { result: { ok: true, program: baseRecord.program, diagnostics } };
+  }
+
   const formulas = new Map<string, { definition: FormulaGraph; configuration: FormulaDefinition; pointer: string }>();
   const tables = new Map<string, TableDefinition>();
   const sources = new Map<string, string>();
   const identities = new Map<string, { kind: string; content: string }>();
+  const lookupIdentity = (key: string) => identities.get(key) ?? baseRecord?.identities.get(key);
+  const lookupSource = (id: string) => sources.get(id) ?? baseRecord?.sources.get(id);
+  const hasSource = (id: string) => sources.has(id) || Boolean(baseRecord?.sources.has(id));
+  const lookupTable = (key: string) => tables.get(key) ?? baseRecord?.data.tables.get(key);
+
   const addIdentity = (reference: DefinitionRef, definition: unknown, kind: string, pointer: string) => {
-    const key = definitionKey(reference), content = canonicalJson(definition), existing = identities.get(key);
+    const key = definitionKey(reference), content = canonicalJson(definition), existing = lookupIdentity(key);
     if (existing && (existing.kind !== kind || existing.content !== content)) report('conflicting-definition', pointer, '相同完整身份对应不同定义。');
     if (!existing) identities.set(key, { kind, content });
     return key;
   };
   for (const [index, source] of bundle.sources.entries()) {
-    const content = canonicalJson(source), previous = sources.get(source.id);
+    const content = canonicalJson(source), previous = lookupSource(source.id);
     if (previous !== undefined && previous !== content) report('conflicting-definition', `/sources/${index}`, '同一来源标识的内容冲突。');
     sources.set(source.id, content);
   }
   const sourceRefs = (references: string[], pointer: string) => {
-    for (const [index, source] of references.entries()) if (!sources.has(source)) report('missing-dependency', `${pointer}/sources/${index}`, '闭包缺少来源：' + source);
+    for (const [index, source] of references.entries()) if (!hasSource(source)) report('missing-dependency', `${pointer}/sources/${index}`, '闭包缺少来源：' + source);
   };
   for (const [index, table] of bundle.tables.entries()) {
     const pointer = `/tables/${index}`;
     const key = addIdentity(table.identity, table, 'table', pointer);
-    if (!tables.has(key)) tables.set(key, table);
+    if (!lookupTable(key)) tables.set(key, table);
     sourceRefs(table.sources, pointer);
   }
+  let deltaNodes = 0;
   for (const [index, configuration] of bundle.formulas.entries()) {
     const pointer = `/formulas/${index}`, key = addIdentity(configuration.identity, configuration, 'formula', pointer);
-    if (!formulas.has(key)) {
+    if (!formulas.has(key) && !baseRecord?.data.formulas.has(key)) {
       try {
         const definition = instantiateCalculationTemplate(configuration); freeze(definition);
         formulas.set(key, { definition, configuration, pointer });
+        deltaNodes += definition.nodes.length;
       } catch (cause) { report('invalid-range', pointer + '/template', cause instanceof Error ? cause.message : '固定模板配置非法。'); }
     }
     sourceRefs(configuration.sources, pointer);
   }
-  if (Array.from(formulas.values()).reduce((sum, formula) => sum + formula.definition.nodes.length, 0) > calculationBudgets.nodes) {
+  const totalNodes = (baseRecord?.totalNodes ?? 0) + deltaNodes;
+  if (totalNodes > calculationBudgets.nodes) {
     report('budget', '/formulas', '公式闭包总节点超过预算。');
   }
+  const mergedFeatures = baseRecord
+    ? [...new Set([...baseRecord.data.features, ...bundle.requiredFeatures])]
+    : bundle.requiredFeatures;
   const requireFeature = (feature: string, pointer: string) => {
-    if (!bundle.requiredFeatures.includes(feature)) report('unsupported-feature', pointer, '计算库未声明使用的运行能力：' + feature);
+    if (!mergedFeatures.includes(feature)) report('unsupported-feature', pointer, '计算库未声明使用的运行能力：' + feature);
   };
   requireFeature('fixed-templates-v1', '/requiredFeatures');
-  if (diagnostics.length) return { ok: false, diagnostics };
+  if (diagnostics.length) return { result: { ok: false, diagnostics } };
   const compiled = new Map<string, CompiledFormula>();
   const active = new Set<string>();
   function compile(key: string): CompiledFormula | undefined {
-    if (compiled.has(key)) return compiled.get(key)!;
+    const precompiled = compiled.get(key) ?? baseRecord?.data.formulas.get(key);
+    if (precompiled) return precompiled;
     const entry = formulas.get(key);
     if (!entry) return undefined;
     const { definition, configuration, pointer } = entry;
@@ -167,7 +219,7 @@ export function compileCalculation(input: unknown): CompileResult {
       else if (node.op === 'input') type = definition.inputs[node.key].type;
       else if (node.op === 'call') {
         requireFeature('formula-call-v1', location);
-        const calleeKey = definitionKey(node.formula), calleeEntry = formulas.get(calleeKey);
+        const calleeKey = definitionKey(node.formula), calleeEntry = formulas.get(calleeKey) ?? baseRecord?.data.formulas.get(calleeKey);
         if (!calleeEntry) report('missing-dependency', location + '/formula', '缺少公式的精确版本。', id);
         else {
           const callee = compile(calleeKey);
@@ -187,7 +239,7 @@ export function compileCalculation(input: unknown): CompileResult {
         }
       } else if (node.op === 'lookup') {
         requireFeature('table-lookup-v1', location);
-        const table = tables.get(definitionKey(node.table)), index = types.get(node.index);
+        const table = lookupTable(definitionKey(node.table)), index = types.get(node.index);
         if (!table) report('missing-dependency', location + '/table', '缺少参数表的精确版本。', id);
         else {
           if (index && (table.kind === 'integer' ? index.kind !== 'quantity' || index.unit !== 'count'
@@ -252,14 +304,18 @@ export function compileCalculation(input: unknown): CompileResult {
     return result;
   }
   for (const key of formulas.keys()) compile(key);
+
+  const allFormulas: ReadonlyMap<string, CompiledFormula> = baseRecord ? new OverlayMap(baseRecord.data.formulas, compiled) : compiled;
+  const allTables: ReadonlyMap<string, TableDefinition> = baseRecord ? new OverlayMap(baseRecord.data.tables, tables) : tables;
+
   const aggregates = new Map<string, AggregateDefinition>();
   for (const [index, aggregate] of bundle.aggregates.entries()) {
     const pointer = `/aggregates/${index}`;
     requireFeature('aggregate-v1', pointer);
     const key = addIdentity(aggregate.identity, aggregate, 'aggregate', pointer);
-    if (!aggregates.has(key)) aggregates.set(key, aggregate);
+    if (!aggregates.has(key) && !baseRecord?.data.aggregates.has(key)) aggregates.set(key, aggregate);
     sourceRefs(aggregate.sources, pointer);
-    const formula = compiled.get(definitionKey(aggregate.itemFormula));
+    const formula = allFormulas.get(definitionKey(aggregate.itemFormula));
     if (!formula) report('missing-dependency', pointer + '/itemFormula', '聚合缺少逐人公式的精确版本。');
     else for (const output of [aggregate.itemOutput, aggregate.rankMetric.output]) {
       const value = Object.hasOwn(formula.definition.outputs, output) ? formula.definition.outputs[output] : undefined;
@@ -270,13 +326,13 @@ export function compileCalculation(input: unknown): CompileResult {
   const attributes = new Map<string, AttributeDefinition>(), effects = new Map<string, EffectDefinition>();
   for (const [index, attribute] of bundle.attributes.entries()) {
     const pointer = `/attributes/${index}`, key = addIdentity(attribute.identity, attribute, 'attribute', pointer);
-    if (!attributes.has(key)) attributes.set(key, attribute);
+    if (!attributes.has(key) && !baseRecord?.data.attributes.has(key)) attributes.set(key, attribute);
     sourceRefs(attribute.sources, pointer);
     requireFeature('combat-binding-v1', pointer);
   }
   for (const [index, effect] of bundle.effects.entries()) {
     const pointer = `/effects/${index}`, key = addIdentity(effect.identity, effect, 'effect', pointer);
-    if (!effects.has(key)) effects.set(key, effect);
+    if (!effects.has(key) && !baseRecord?.data.effects.has(key)) effects.set(key, effect);
     sourceRefs(effect.sources, pointer);
     requireFeature('combat-binding-v1', pointer); requireFeature('effect-v1', pointer);
   }
@@ -285,8 +341,29 @@ export function compileCalculation(input: unknown): CompileResult {
     const pointer = `/stateMachines/${index}`, key = addIdentity(machine.identity, machine, 'state-machine', pointer);
     stateMachines.set(key, machine); sourceRefs(machine.sources, pointer); requireFeature('event-state-v1', pointer);
   }
-  const data: CompiledData = { formulas: compiled, tables, aggregates, attributes, effects, stateMachines, sources: bundle.sources,
-    damageFamilies: bundle.damageFamilies ?? [], features: bundle.requiredFeatures };
+
+  const allAggregates: ReadonlyMap<string, AggregateDefinition> = baseRecord ? new OverlayMap(baseRecord.data.aggregates, aggregates) : aggregates;
+  const allAttributes: ReadonlyMap<string, AttributeDefinition> = baseRecord ? new OverlayMap(baseRecord.data.attributes, attributes) : attributes;
+  const allEffects: ReadonlyMap<string, EffectDefinition> = baseRecord ? new OverlayMap(baseRecord.data.effects, effects) : effects;
+  const allStateMachines: ReadonlyMap<string, StateMachineDefinition> = baseRecord ? new OverlayMap(baseRecord.data.stateMachines, stateMachines) : stateMachines;
+  const allSources: readonly SourceRecord[] = baseRecord
+    ? [...baseRecord.data.sources, ...bundle.sources.filter(s => !baseRecord.sources.has(s.id))]
+    : bundle.sources;
+  const allDamageFamilies: readonly string[] = baseRecord
+    ? [...new Set([...baseRecord.data.damageFamilies, ...(bundle.damageFamilies ?? [])])]
+    : (bundle.damageFamilies ?? []);
+
+  const data: CompiledData = {
+    formulas: allFormulas,
+    tables: allTables,
+    aggregates: allAggregates,
+    attributes: allAttributes,
+    effects: allEffects,
+    stateMachines: allStateMachines,
+    sources: allSources,
+    damageFamilies: allDamageFamilies,
+    features: mergedFeatures,
+  };
   for (const [index, attribute] of bundle.attributes.entries()) {
     if (attribute.base.kind !== 'input') validateBinding(data, attribute.base, `/attributes/${index}/base`, report, attribute.type);
   }
@@ -297,14 +374,14 @@ export function compileCalculation(input: unknown): CompileResult {
     let type: ValueType | undefined;
     if (effect.target.kind === 'attribute') {
       const reference = effect.target.attribute;
-      const attribute = attributes.get(definitionKey(reference));
+      const attribute = allAttributes.get(definitionKey(reference));
       if (!attribute) report('missing-dependency', pointer + '/target', `效果缺少属性定义（${reference.namespace}/${reference.id}）。`);
       else {
         type = attribute.type;
         if ((effect.recipient.role === 'target') !== (attribute.scope === 'target')) report('unit-mismatch', pointer + '/recipient', '效果接收者与属性作用域不匹配。');
       }
     } else {
-      const formula = compiled.get(definitionKey(effect.target.formula));
+      const formula = allFormulas.get(definitionKey(effect.target.formula));
       const port = formula?.definition.modifierPorts?.[effect.target.port];
       if (!port || !Object.hasOwn(formula!.definition.modifierPorts!, effect.target.port)) report('missing-dependency', pointer + '/target', '效果缺少公式端口的精确版本。');
       else type = port.type;
@@ -314,7 +391,8 @@ export function compileCalculation(input: unknown): CompileResult {
     for (const family of effect.appliesTo.families ?? []) if (!data.damageFamilies.includes(family)) report('missing-dependency', pointer + '/appliesTo/families', '效果引用了未声明的伤害族：' + family);
     const groupKey = JSON.stringify([effect.stacking.group, effect.stacking.scope, effect.target]);
     const policy = canonicalJson({ ...effect.stacking, group: undefined });
-    if (groups.has(groupKey) && groups.get(groupKey) !== policy) report('conflicting-definition', pointer + '/stacking', '同一效果组的叠加策略冲突。');
+    const existingGroup = groups.get(groupKey) ?? baseRecord?.groups.get(groupKey);
+    if (existingGroup !== undefined && existingGroup !== policy) report('conflicting-definition', pointer + '/stacking', '同一效果组的叠加策略冲突。');
     groups.set(groupKey, policy);
   }
   for (const [index, machine] of bundle.stateMachines.entries()) {
@@ -327,7 +405,7 @@ export function compileCalculation(input: unknown): CompileResult {
         if (!valueTypeAssignable(source.type, expected)) report('unit-mismatch', pointer, '状态事实输入与目标类型不符。');
       } else {
         validateBoundFormula(data, source.invocation, (code, location, message) => report(code, pointer + location, message));
-        const type = compiled.get(definitionKey(source.invocation.formula))?.definition.outputs[source.invocation.output]?.type;
+        const type = allFormulas.get(definitionKey(source.invocation.formula))?.definition.outputs[source.invocation.output]?.type;
         if (type && !valueTypeAssignable(type, expected)) report('unit-mismatch', pointer, '状态公式输出与目标类型不符。');
       }
     };
@@ -339,8 +417,24 @@ export function compileCalculation(input: unknown): CompileResult {
       for (const [updateIndex, update] of transition.updates.entries()) if (update.value) valueSource(update.value, machine.states.find(state => state.key === update.state)!.type, pointer + `/updates/${updateIndex}/value`);
     }
   }
-  if (diagnostics.length) return { ok: false, diagnostics };
-  const program = Object.freeze({ runtimeVersion: APP_VERSION, formulaCount: compiled.size }) as CompiledCalculation;
+  if (diagnostics.length) return { result: { ok: false, diagnostics } };
+  const program = Object.freeze({ runtimeVersion: APP_VERSION, formulaCount: allFormulas.size }) as CompiledCalculation;
   programs.set(program, data);
-  return { ok: true, program, diagnostics };
+  const record: CompiledBaseRecord | undefined = baseRecord ? undefined : { program, data, identities, sources, groups, totalNodes };
+  return { result: { ok: true, program, diagnostics }, record };
+}
+
+export function compileCalculation(input: unknown): CompileResult {
+  return compileBundle(input).result;
+}
+
+export function compileCalculationOverlay(baseInput: unknown, deltaInput: unknown): CompileResult {
+  let baseRecord = baseInput && typeof baseInput === 'object' ? compiledBases.get(baseInput) : undefined;
+  if (!baseRecord) {
+    const compiled = compileBundle(baseInput);
+    if (!compiled.result.ok || !compiled.record) return compiled.result;
+    baseRecord = compiled.record;
+    if (baseInput && typeof baseInput === 'object') compiledBases.set(baseInput, baseRecord);
+  }
+  return compileBundle(deltaInput, baseRecord).result;
 }

@@ -63,22 +63,91 @@ export function countNormalComboSteps(actor: Project['candidate']['actors'][numb
   return Math.max(1, Math.min(6, count || 4));
 }
 
-export function inferOnFieldActorAt(project: Project, timeMs: number): string | undefined {
+export type FieldPresenceReader = ReturnType<typeof createFieldPresenceReader>;
+
+export interface OnFieldResolution {
+  actorId: string | undefined;
+  source: 'switch' | 'interval' | 'action' | 'default' | 'none';
+}
+
+export interface OnFieldResolver {
+  readonly boundaryTimesMs: readonly number[];
+  resolveAt(timeMs: number): OnFieldResolution;
+}
+
+function lastRecordAtOrBefore<T extends { timeMs: number }>(records: readonly T[], timeMs: number): T | undefined {
+  let left = 0;
+  let right = records.length;
+  while (left < right) {
+    const mid = (left + right) >>> 1;
+    if (records[mid].timeMs <= timeMs) left = mid + 1;
+    else right = mid;
+  }
+  return records[left - 1];
+}
+
+/**
+ * Unified on-field resolver shared by both timeline canvas spans and smart-switch inference.
+ * Respects explicit `true`, `false`, `null` (unknown) vs missing records from createFieldPresenceReader.
+ */
+export function createOnFieldResolver(project: Project): OnFieldResolver {
   const actors = project.candidate.actors;
-  if (!actors.length) return undefined;
+  const actorIds = new Set(actors.map(actor => actor.id));
+  const firstActorId = actors[0]?.id;
   const reader = createFieldPresenceReader(project);
-  for (const actor of actors) {
-    if (reader(actor.id, timeMs, Infinity, true)?.value === true) return actor.id;
+
+  const actions = project.timeline
+    .filter(record => record.kind === 'action' || Boolean(record.fieldSwitch))
+    .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
+
+  const boundarySet = new Set<number>([0]);
+  for (const record of actions) {
+    if (record.timeMs >= 0) boundarySet.add(record.timeMs);
   }
-  let latest: Project['timeline'][number] | undefined;
-  for (const record of project.timeline) {
-    if (record.timeMs > timeMs) continue;
-    if (record.kind !== 'action' && !record.fieldSwitch) continue;
-    if (!latest || record.timeMs > latest.timeMs || (record.timeMs === latest.timeMs && record.order > latest.order)) {
-      latest = record;
+  for (const interval of project.combatStates ?? []) {
+    if (interval.values.onField === undefined) continue;
+    if (interval.startMs >= 0) boundarySet.add(interval.startMs);
+    if (interval.endMs >= 0) boundarySet.add(interval.endMs);
+  }
+  const boundaryTimesMs = [...boundarySet].sort((a, b) => a - b);
+
+  function resolveAt(timeMs: number): OnFieldResolution {
+    if (!actors.length) return { actorId: undefined, source: 'none' };
+
+    const readings = new Map<string, ReturnType<FieldPresenceReader>>();
+    for (const actor of actors) {
+      const reading = reader(actor.id, timeMs, Infinity, true);
+      if (reading?.value === true) {
+        return { actorId: actor.id, source: reading.source };
+      }
+      readings.set(actor.id, reading);
     }
+
+    const latestAction = lastRecordAtOrBefore(actions, timeMs);
+    if (latestAction) {
+      // Only infer from an ordinary action when that actor has no explicit false/null presence record.
+      if (actorIds.has(latestAction.actor) && readings.get(latestAction.actor) === undefined) {
+        return { actorId: latestAction.actor, source: 'action' };
+      }
+      return { actorId: undefined, source: 'none' };
+    }
+
+    if (firstActorId && readings.get(firstActorId) === undefined) {
+      return { actorId: firstActorId, source: 'default' };
+    }
+    return { actorId: undefined, source: 'none' };
   }
-  return latest?.actor ?? actors[0]?.id;
+
+  return { boundaryTimesMs, resolveAt };
+}
+
+export function inferOnFieldActorAt(
+  project: Project,
+  timeMs: number,
+  cachedResolver?: OnFieldResolver,
+): string | undefined {
+  const resolver = cachedResolver ?? createOnFieldResolver(project);
+  return resolver.resolveAt(timeMs).actorId;
 }
 
 export function estimateActionTiming(

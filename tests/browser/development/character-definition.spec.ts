@@ -64,7 +64,12 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
   await file.setInputFiles({ name: 'recorded-showcase-custom-axis.json', mimeType: 'application/json', buffer: Buffer.from(saved) });
   await expect(axisName).toHaveValue('行秋试配');
   const recovered = async () => {
-    const text = await page.evaluate(() => localStorage.getItem('leyline-axis-recovery-0.5.0'));
+    const text = await page.evaluate(async () => {
+      // @ts-expect-error Vite browser source URL.
+      const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+      useAxisWorkspaceStore().runAutosave();
+      return localStorage.getItem('leyline-axis-recovery-0.5.0');
+    });
     return text ? (await readDocument<{ project: Project }>(page, 'axis-recovery', text)).project : undefined;
   };
   const before = await readDocument<Project>(page, 'axis', saved);

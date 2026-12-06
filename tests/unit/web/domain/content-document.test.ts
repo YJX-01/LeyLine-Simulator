@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import type { Build } from '@leyline/schema';
 import { packDocument, unpackDocument } from '../../../../src/web/src/domain/shared/content-document';
+import { createAccount, parseAccount } from '../../../../src/web/src/domain/account/account';
+import { collectCalculationRoots } from '@leyline/engine';
+import { linkCharacterFile } from '@leyline/game-data/character-file';
 import { createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator/damage-calculator';
 import { defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
@@ -87,5 +90,43 @@ describe('content-hash deduplication and integrity in packDocument/unpackDocumen
     const weaponKey = Object.keys(badWeapon.content.weapons)[0];
     (badWeapon.content.weapons[weaponKey] as { name: string }).name = 'tampered';
     expect(() => unpackDocument('damage-calculator', badWeapon)).toThrow('装备内容与文件引用不一致');
+  });
+
+  it('keeps parsed accounts isolated from input/other accounts and rejects duplicate authored ownership in library overlay', async () => {
+    const build = await sampleBuild();
+    const rawAccount = createAccount('隔离测试号');
+    rawAccount.characters.push({
+      id: 'char-1',
+      name: '奥黛特',
+      attack: 0,
+      weapon: 'summitshaper',
+      equipment: {},
+      build,
+    });
+    const packed = packDocument('account', rawAccount);
+    const unpackedA = unpackDocument('account', packed);
+    const accountA = parseAccount(unpackedA);
+    const accountB = parseAccount(unpackDocument('account', packed));
+
+    // Mutating mutable account/character/build fields must not bleed into original input or another parsed account
+    accountA.name = '已改名';
+    accountA.characters[0].name = '新名字';
+    accountA.characters[0].build!.level = 80;
+    accountA.characters[0].build!.talents.skill = 8;
+
+    expect(rawAccount.name).toBe('隔离测试号');
+    expect(accountB.name).toBe('隔离测试号');
+    expect(accountB.characters[0].name).toBe('奥黛特');
+    expect(accountB.characters[0].build!.level).toBe(90);
+    expect(accountB.characters[0].build!.talents.skill).toBe(10);
+    // Linked definitions are frozen so shared cached definitions cannot be mutated in place
+    expect(Object.isFrozen(accountA.characters[0].build!.character)).toBe(true);
+
+    // Duplicate authored ownership against common library must still throw through linkCharacterFile overlay
+    const common = (await import('../../../../src/game-data/data/calculation/common.json')).default;
+    const duplicateMeta = structuredClone(build.character.metadata);
+    const existingFormula = duplicateMeta.formulas![0];
+    duplicateMeta.formulas = [...duplicateMeta.formulas!, { id: common.formulas[0].identity.id, template: existingFormula.template }];
+    expect(() => linkCharacterFile(duplicateMeta, DATA_VERSION, collectCalculationRoots)).toThrow('Duplicate authored formulas ownership');
   });
 });

@@ -2,10 +2,14 @@ import { hitInvocations } from '@leyline/schema/hit-bindings';
 import { APP_VERSION } from '@leyline/schema/version';
 import { calculationClosureRequestSchema, calculationJsonPointer, definitionKey, inspectCalculationStructure, partyInfusionElements, structuredCharacterDefinitionSchema,
   type CalculationBinding, type CalculationBundle, type CalculationDiagnostic, type DefinitionRef } from '@leyline/schema';
-import { compileCalculation, compiledData, type CompiledCalculation } from '../core/compile';
+import { compileCalculation, compileCalculationOverlay, compiledData, type CompiledCalculation } from '../core/compile';
 import { compileStructuredCharacter } from './character';
 
 export type CalculationClosureResult = { ok: true; bundle: CalculationBundle; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
+
+function isCalculationOverlay(value: unknown): value is { kind: 'calculation-library-overlay'; base: unknown; delta: unknown } {
+  return Boolean(value && typeof value === 'object' && (value as { kind?: unknown }).kind === 'calculation-library-overlay');
+}
 
 /** Iterative exact-reference collection; supplied registry only, with no filesystem or network resolver. */
 export function collectCalculationRoots(library: unknown, input: unknown): CalculationClosureResult {
@@ -15,7 +19,9 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
   if (!request.success) return { ok: false, diagnostics: request.error.issues.map(issue => ({ code: 'invalid-range', severity: 'error', jsonPointer: calculationJsonPointer(issue.path), message: issue.message, affectedOutputIds: [] })) };
   let data = compiledData(library as CompiledCalculation);
   if (!data) {
-    const compiled = compileCalculation(library);
+    const compiled = isCalculationOverlay(library)
+      ? compileCalculationOverlay(library.base, library.delta)
+      : compileCalculation(library);
     if (!compiled.ok) return compiled;
     data = compiledData(compiled.program)!;
   }
@@ -60,9 +66,14 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
     }
   }
   if (diagnostics.length) return { ok: false, diagnostics };
-  const selectedFormulas = [...data.formulas.entries()].filter(([key]) => selected.has(key)).map(([, formula]) => formula);
+  const selectedFormulas = [];
+  for (const [key, formula] of data.formulas.entries()) if (selected.has(key)) selectedFormulas.push(formula);
   const formulas = selectedFormulas.map(formula => formula.configuration);
-  const filter = <T>(map: ReadonlyMap<string, T>): T[] => [...map.entries()].filter(([key]) => selected.has(key)).map(([, definition]) => definition);
+  const filter = <T>(map: ReadonlyMap<string, T>): T[] => {
+    const out: T[] = [];
+    for (const [key, definition] of map.entries()) if (selected.has(key)) out.push(definition);
+    return out;
+  };
   const attributes = filter(data.attributes), effects = filter(data.effects), aggregates = filter(data.aggregates), features = new Set(['fixed-templates-v1']);
   if (selectedFormulas.some(formula => formula.definition.nodes.some(node => node.op === 'call'))) features.add('formula-call-v1');
   if (selectedFormulas.some(formula => formula.definition.nodes.some(node => node.op === 'lookup'))) features.add('table-lookup-v1');

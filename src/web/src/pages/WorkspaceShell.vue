@@ -49,12 +49,11 @@ const axisEditorStore = shallowRef<ReturnType<typeof useAxisEditorStore>>();
 interface AxisHelpers {
   defaultEnemy: typeof import('../domain/workbench/axis-input')['defaultEnemy'];
   setDamageSelected: typeof import('../domain/workbench/axis-input')['setDamageSelected'];
-  cloneTimelineSelection: typeof import('../domain/workbench/timeline-nle')['cloneTimelineSelection'];
-  deleteTimelineRecords: typeof import('../domain/workbench/timeline-nle')['deleteTimelineRecords'];
-  isEditableLayer: typeof import('../domain/workbench/timeline-nle')['isEditableLayer'];
-  moveTimelineRecord: typeof import('../domain/workbench/timeline-nle')['moveTimelineRecord'];
-  recordLayerOf: typeof import('../domain/workbench/timeline-nle')['recordLayerOf'];
-  shiftSelectionRecords: typeof import('../domain/workbench/timeline-nle')['shiftSelectionRecords'];
+  runBatchCloneSelection: typeof import('../domain/workbench/timeline-nle')['runBatchCloneSelection'];
+  runBatchDeleteSelection: typeof import('../domain/workbench/timeline-nle')['runBatchDeleteSelection'];
+  runBatchShiftSelection: typeof import('../domain/workbench/timeline-nle')['runBatchShiftSelection'];
+  runDeleteRecord: typeof import('../domain/workbench/timeline-nle')['runDeleteRecord'];
+  runMoveRecord: typeof import('../domain/workbench/timeline-nle')['runMoveRecord'];
   getDamagePresentation: typeof import('../domain/workbench/workbench-display')['getDamagePresentation'];
 }
 const axisHelpers = shallowRef<AxisHelpers>();
@@ -148,12 +147,11 @@ watch(page, async () => {
     axisHelpers.value = {
       defaultEnemy: axisInput.defaultEnemy,
       setDamageSelected: axisInput.setDamageSelected,
-      cloneTimelineSelection: timelineNle.cloneTimelineSelection,
-      deleteTimelineRecords: timelineNle.deleteTimelineRecords,
-      isEditableLayer: timelineNle.isEditableLayer,
-      moveTimelineRecord: timelineNle.moveTimelineRecord,
-      recordLayerOf: timelineNle.recordLayerOf,
-      shiftSelectionRecords: timelineNle.shiftSelectionRecords,
+      runBatchCloneSelection: timelineNle.runBatchCloneSelection,
+      runBatchDeleteSelection: timelineNle.runBatchDeleteSelection,
+      runBatchShiftSelection: timelineNle.runBatchShiftSelection,
+      runDeleteRecord: timelineNle.runDeleteRecord,
+      runMoveRecord: timelineNle.runMoveRecord,
       getDamagePresentation: workbenchDisplay.getDamagePresentation,
     };
     axisStore.value = useAxisWorkspaceStore(pinia);
@@ -319,78 +317,59 @@ function newAxis() {
 }
 function confirmNewAxis() {
   confirmNewAxisOpen.value = false;
-  axisStore.value!.createProject();
-  axisEditorStore.value?.resetProjectScopedState();
-}
-function isLockedAxisRecord(id: string): boolean {
-  const editor = axisEditorStore.value;
-  const helpers = axisHelpers.value;
-  if (!editor || !helpers) return false;
-  const record = project.value.timeline.find(entry => entry.id === id);
-  if (!record) return false;
-  const layer = helpers.recordLayerOf(record);
-  return helpers.isEditableLayer(layer) && editor.lockedLayers[layer];
+  const store = axisStore.value!;
+  store.createProject();
+  axisEditorStore.value?.resetProjectScopedState({ projectId: store.project.id, resetCursor: true });
 }
 function removeRecord(id: string) {
-  const editor = axisEditorStore.value;
+  const ctx = batchContext();
   const helpers = axisHelpers.value;
-  if (!helpers || isLockedAxisRecord(id)) return;
-  axisStore.value!.command(draft => {
-    helpers.deleteTimelineRecords(draft, {
-      recordIds: new Set([id]),
-    });
-  });
-  editor?.setSelection([]);
-  if (selectedId.value === id) selectedId.value = project.value.timeline[0]?.id ?? '';
+  if (!ctx || !helpers) return;
+  const outcome = helpers.runDeleteRecord(ctx, id);
+  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
 }
 function moveInspectorTime(id: string, nextMs: number) {
+  const ctx = batchContext();
   const helpers = axisHelpers.value;
-  if (!helpers || isLockedAxisRecord(id)) return;
-  axisStore.value!.command(draft => {
-    helpers.moveTimelineRecord(draft, {
-      recordId: id,
-      nextTimeMs: nextMs,
-    });
-  });
+  if (!ctx || !helpers) return;
+  const outcome = helpers.runMoveRecord(ctx, id, nextMs);
+  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
+}
+function batchContext() {
+  const store = axisStore.value;
+  const editor = axisEditorStore.value;
+  if (!store || !editor) return null;
+  return {
+    project: store.project,
+    selectedIds: editor.selectedIds,
+    fallbackSelectedId: store.selectedId,
+    lockedLayers: editor.lockedLayers,
+    customDurations: editor.customDurations,
+    command: store.command,
+    setSelection: editor.setSelection,
+    setSelectedId: (id: string) => { selectedId.value = id; },
+  };
 }
 function shiftSelectedBatch(deltaMs: number) {
-  const editor = axisEditorStore.value;
+  const ctx = batchContext();
   const helpers = axisHelpers.value;
-  if (!editor?.selectedIds.length || !helpers) return;
-  const unlockedIds = editor.selectedIds.filter(id => !isLockedAxisRecord(id));
-  if (!unlockedIds.length) return;
-  axisStore.value!.command(draft => {
-    helpers.shiftSelectionRecords(draft, new Set(unlockedIds), deltaMs);
-  });
+  if (!ctx || !helpers) return;
+  const outcome = helpers.runBatchShiftSelection(ctx, deltaMs);
+  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
 }
 function cloneSelectedBatch() {
-  const editor = axisEditorStore.value;
+  const ctx = batchContext();
   const helpers = axisHelpers.value;
-  if (!editor?.selectedIds.length || !helpers) return;
-  const unlockedIds = editor.selectedIds.filter(id => !isLockedAxisRecord(id));
-  if (!unlockedIds.length) return;
-  let cloned: string[] = [];
-  axisStore.value!.command(draft => {
-    cloned = helpers.cloneTimelineSelection(draft, new Set(unlockedIds), editor.customDurations);
-  });
-  if (cloned.length) {
-    editor.setSelection(cloned);
-    selectedId.value = cloned[0];
-  }
+  if (!ctx || !helpers) return;
+  const outcome = helpers.runBatchCloneSelection(ctx);
+  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
 }
 function deleteSelectedBatch() {
-  const editor = axisEditorStore.value;
+  const ctx = batchContext();
   const helpers = axisHelpers.value;
-  if (!editor?.selectedIds.length || !helpers) return;
-  const unlockedIds = editor.selectedIds.filter(id => !isLockedAxisRecord(id));
-  if (!unlockedIds.length) return;
-  axisStore.value!.command(draft => {
-    helpers.deleteTimelineRecords(draft, {
-      recordIds: new Set(unlockedIds),
-    });
-  });
-  editor.setSelection([]);
-  selectedId.value = project.value.timeline[0]?.id ?? '';
+  if (!ctx || !helpers) return;
+  const outcome = helpers.runBatchDeleteSelection(ctx);
+  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
 }
 function setBatchTarget(checked: boolean) {
   const editor = axisEditorStore.value;
@@ -538,6 +517,7 @@ async function importFile(event: Event) {
             </span>
             <span v-if="axisStore.runState === '计算中'" class="library-page-status" role="status">计算中…</span>
             <span v-else-if="axisStore.runState === '已取消'" class="library-page-status" role="status">已取消</span>
+            <span v-else-if="axisEditorStore?.statusHint" class="library-page-status" role="status" aria-live="polite">{{ axisEditorStore.statusHint }}</span>
             <div class="library-page-actions">
               <button class="ui-action soft" data-size="md" data-accent="hydro" title="从队伍库载入整支队伍" @click="openTeamPicker">
                 从队伍载入

@@ -18,19 +18,19 @@ import {
 import { setCombatStateInterval } from '../domain/workbench/combat-state';
 import {
   addQuickAction,
-  inferOnFieldActorAt,
+  createOnFieldResolver,
   type QuickActionKind,
 } from '../domain/workbench/timeline-actions';
 import {
-  cloneTimelineSelection,
   copyTimelineRecords,
   createProjectFromTeam,
-  deleteTimelineRecords,
   isEditableLayer,
-  moveTimelineRecord,
   pasteTimelineRecords,
   recordLayerOf,
-  shiftSelectionRecords,
+  runBatchCloneSelection,
+  runBatchDeleteSelection,
+  runBatchShiftSelection,
+  runMoveRecord,
   sortTimelineRecords,
   type EditableLayerId,
   type TimelineLayerId,
@@ -69,7 +69,10 @@ const canvasRef = ref<InstanceType<typeof TimelineCanvas>>();
 const selectedSkillId = ref('');
 const hitIndex = ref(0);
 const error = ref('');
-const statusHint = ref('');
+const statusHint = computed({
+  get: () => editor.statusHint,
+  set: (value: string) => { editor.statusHint = value; },
+});
 const playing = ref(false);
 let frame = 0;
 
@@ -95,9 +98,8 @@ const damageChoicesBundle = computed(() => buildTimelineDamageChoices(axis.proje
 const buffChoicesBundle = computed(() => buildTimelineBuffChoices(axis.project, axis.actorId));
 const currentEnemy = computed<Enemy>(() => axis.project.enemy ?? defaultEnemy(100));
 
-watch(() => axis.project.id, () => {
-  editor.resetProjectScopedState();
-  editor.setCursor(0);
+watch(() => axis.project.id, id => {
+  editor.syncProject(id, { resetCursor: true });
 });
 
 watch(() => axis.selectedId, id => {
@@ -110,11 +112,13 @@ watch(() => axis.selectedId, id => {
   }
 }, { immediate: true });
 
+const onFieldResolver = computed(() => createOnFieldResolver(axis.project));
+
 const projection = computed(() =>
-  projectTimelineView(axis.project, axis.result, editor.cursorMs, editor.customDurations),
+  projectTimelineView(axis.project, axis.result, editor.customDurations, onFieldResolver.value),
 );
 
-const onFieldActorId = computed(() => inferOnFieldActorAt(axis.project, editor.cursorMs));
+const onFieldActorId = computed(() => onFieldResolver.value.resolveAt(editor.cursorMs).actorId);
 
 function pause() {
   playing.value = false;
@@ -375,34 +379,33 @@ function isRecordLocked(record: typeof axis.project.timeline[number]): boolean {
 }
 
 function handleMoveRecord(id: string, nextMs: number) {
-  const target = axis.project.timeline.find(entry => entry.id === id);
-  if (!target || isRecordLocked(target)) {
-    statusHint.value = '所选记录所在图层已锁定';
-    return;
-  }
-  axis.command(draft => {
-    moveTimelineRecord(draft, {
-      recordId: id,
-      nextTimeMs: nextMs,
-    });
-  });
+  const outcome = runMoveRecord(batchContext(), id, nextMs);
+  if (outcome.message) statusHint.value = outcome.message;
+}
+
+function batchContext() {
+  return {
+    project: axis.project,
+    selectedIds: editor.selectedIds,
+    fallbackSelectedId: axis.selectedId,
+    lockedLayers: editor.lockedLayers,
+    customDurations: editor.customDurations,
+    command: axis.command,
+    setSelection: editor.setSelection,
+    setSelectedId: (id: string) => { axis.selectedId = id; },
+  };
 }
 
 function handleShiftSelection(deltaMs: number) {
-  const unlockedIds = editor.selectedIds.filter(id => {
-    const rec = axis.project.timeline.find(entry => entry.id === id);
-    return rec && !isRecordLocked(rec);
-  });
-  if (!unlockedIds.length) {
-    statusHint.value = '所选记录所在图层已锁定';
-    return;
-  }
-  axis.command(draft => {
-    shiftSelectionRecords(draft, new Set(unlockedIds), deltaMs);
-  });
+  const outcome = runBatchShiftSelection(batchContext(), deltaMs);
+  if (outcome.message) statusHint.value = outcome.message;
 }
 
 function handleResizeInterval(intervalId: string, edge: 'start' | 'end', nextMs: number) {
+  if (editor.lockedLayers.state) {
+    statusHint.value = '已取消操作：状态层已锁定';
+    return;
+  }
   const existing = axis.project.combatStates?.find(item => item.id === intervalId);
   if (!existing) return;
   const startMs = edge === 'start' ? Math.min(nextMs, existing.endMs - 1) : existing.startMs;
@@ -417,26 +420,21 @@ function handleResizeInterval(intervalId: string, edge: 'start' | 'end', nextMs:
   }
 }
 
-function deleteActiveSelection() {
+function deleteActiveSelection(): boolean {
+  const outcome = runBatchDeleteSelection(batchContext());
+  if (outcome.message) statusHint.value = outcome.message;
+  return outcome.status === 'applied';
+}
+
+function cutActiveSelection(): boolean {
   const activeIds = editor.selectedIds.length
     ? editor.selectedIds
     : axis.selectedId ? [axis.selectedId] : [];
-  if (!activeIds.length) return;
-  const unlocked = activeIds.filter(id => {
-    const rec = axis.project.timeline.find(item => item.id === id);
-    return rec && !isRecordLocked(rec);
-  });
-  if (!unlocked.length) {
-    statusHint.value = '所选记录所在图层已锁定';
-    return;
-  }
-  axis.command(draft => {
-    deleteTimelineRecords(draft, {
-      recordIds: new Set(unlocked),
-    });
-  });
-  editor.setSelection([]);
-  axis.selectedId = axis.project.timeline[0]?.id ?? '';
+  const copied = copyTimelineRecords(axis.project, new Set(activeIds));
+  if (!copied) return false;
+  if (!deleteActiveSelection()) return false;
+  editor.clipboard = copied;
+  return true;
 }
 
 function copyActiveSelection(): boolean {
@@ -473,27 +471,9 @@ function pasteClipboard(targetMs = editor.cursorMs) {
 }
 
 function cloneActiveSelection() {
-  const activeIds = editor.selectedIds.length
-    ? editor.selectedIds
-    : axis.selectedId ? [axis.selectedId] : [];
-  const unlockedIds = activeIds.filter(id => {
-    const rec = axis.project.timeline.find(item => item.id === id);
-    return rec && !isRecordLocked(rec);
-  });
-  if (!unlockedIds.length) {
-    if (activeIds.length) statusHint.value = '所选记录所在图层已锁定';
-    return;
-  }
-  let cloned: string[] = [];
   try {
-    axis.command(draft => {
-      cloned = cloneTimelineSelection(draft, new Set(unlockedIds), editor.customDurations);
-    });
-    if (cloned.length) {
-      editor.setSelection(cloned);
-      axis.selectedId = cloned[0];
-      statusHint.value = `已克隆 ${cloned.length} 条记录`;
-    }
+    const outcome = runBatchCloneSelection(batchContext());
+    if (outcome.message) statusHint.value = outcome.message;
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '克隆失败。';
   }
@@ -608,9 +588,9 @@ function fitScale() {
 }
 
 function loadSavedTeam(team: SavedTeam) {
-  axis.replaceProject(createProjectFromTeam(team.name, team.project));
-  editor.resetProjectScopedState();
-  editor.linkedTeamId = team.id;
+  const next = createProjectFromTeam(team.name, team.project);
+  axis.replaceProject(next);
+  editor.resetProjectScopedState({ projectId: next.id, linkedTeamId: team.id, resetCursor: true });
   statusHint.value = `已载入队伍「${team.name}」`;
 }
 
@@ -625,7 +605,7 @@ function handleKeydown(event: KeyboardEvent) {
     if (lower === 'z' && !event.shiftKey) { axis.undo(); event.preventDefault(); return; }
     if (lower === 'y' || (lower === 'z' && event.shiftKey)) { axis.redo(); event.preventDefault(); return; }
     if (lower === 'c') { if (copyActiveSelection()) event.preventDefault(); return; }
-    if (lower === 'x') { if (copyActiveSelection()) { deleteActiveSelection(); event.preventDefault(); } return; }
+    if (lower === 'x') { if (cutActiveSelection()) event.preventDefault(); return; }
     if (lower === 'v') { if (editor.clipboard) { pasteClipboard(); event.preventDefault(); } return; }
     if (lower === 'd') { cloneActiveSelection(); event.preventDefault(); return; }
     return;
@@ -790,7 +770,6 @@ onBeforeUnmount(() => {
     />
 
     <p v-if="error" class="desk-alert" role="alert">{{ error }}</p>
-    <p class="sr-only" role="status" aria-live="polite">{{ statusHint }}</p>
 
     <TimelineCanvas
       v-if="axis.project.candidate.actors.length"

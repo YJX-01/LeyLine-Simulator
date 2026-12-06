@@ -89,7 +89,10 @@ export function matchingTeamConfiguration(snapshot: Build | undefined, configura
   return { accountId, characterId: match.character.id, presetId: match.presetId } satisfies TeamConfigurationRef;
 }
 
-export async function prepareTeamMember(project: Project, account: LocalAccount, characterId: string, source = account) {
+export type TeamConflictScope = Project | readonly Project['candidate']['actors'][number][];
+
+export async function prepareTeamMember(target: TeamConflictScope, account: LocalAccount, characterId: string, source = account) {
+  const existingActors: readonly Project['candidate']['actors'][number][] = 'candidate' in target ? target.candidate.actors : target;
   if (source.id !== account.id) throw new Error('请选择当前账号的角色配置。');
   const character = source.characters.find(entry => entry.id === characterId);
   const build = character?.build;
@@ -97,8 +100,8 @@ export async function prepareTeamMember(project: Project, account: LocalAccount,
   if (source === account && character.showcase && !Object.values(character.equipment).length && character.showcase.build.artifacts.length) {
     throw new Error('此角色只有展柜配装。请先在角色库匹配本地圣遗物。');
   }
-  if (project.candidate.actors.length >= teamSize) throw new Error('队伍已有四位角色，请先移除需要替换的队员。');
-  if (project.candidate.actors.some(actor => actor.build?.character.id === build.character.id)) {
+  if (existingActors.length >= teamSize) throw new Error('队伍已有四位角色，请先移除需要替换的队员。');
+  if (existingActors.some(actor => actor.build?.character.id === build.character.id)) {
     throw new Error('队伍已经有这位角色。');
   }
   const artifacts = Object.entries(character.equipment).map(([slot, itemId]) => {
@@ -108,7 +111,7 @@ export async function prepareTeamMember(project: Project, account: LocalAccount,
     const current = account.artifacts.find(entry => entry.id === itemId);
     const owned = item.inventoryId !== null && !!current?.real && current.inventoryId !== null
       && !current.mona?.setIdentityPending && artifactValueSignature(current) === artifactValueSignature(item);
-    if (owned && project.candidate.actors.some(actor => actor.build?.artifacts.some(piece => piece.inventory?.itemId === item.id && piece.inventory.accountId === account.id))) {
+    if (owned && existingActors.some(actor => actor.build?.artifacts.some(piece => piece.inventory?.itemId === item.id && piece.inventory.accountId === account.id))) {
       throw new Error('队伍已占用这件实物，请先调整试配装备。');
     }
     return calculationArtifact(item.real, owned ? account.id : undefined);

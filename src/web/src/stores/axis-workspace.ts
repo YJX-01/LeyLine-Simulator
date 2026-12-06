@@ -14,6 +14,7 @@ import { useLibraryPreferencesStore } from './library-preferences';
 
 const maxProjectBytes = 8 * 1024 * 1024;
 const recoveryKey = storageKeyFor('axis-recovery');
+const recoveryWriteError = '本地恢复副本写入失败，请保存项目文件以保留修改。';
 
 export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const project = ref(createEmptyProject());
@@ -40,6 +41,8 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   let suppressHistory = false;
   let session = 0;
   let revision = 0;
+  let editVersion = 0;
+  let persistedVersion = 0;
   let taskId = 0;
   let worker: Worker | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -104,7 +107,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     runState.value = '已取消';
   }
 
-  function persistRecovery(): boolean {
+  function writeRecovery(markAutosaved: boolean): boolean {
     // Invalid editor drafts stay in memory; never overwrite the last recoverable input.
     const parsed = projectSchema.safeParse(project.value);
     if (!parsed.success) return false;
@@ -114,19 +117,23 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       if (new TextEncoder().encode(content).byteLength > maxProjectBytes) return false;
       localStorage.setItem(recoveryKey, content);
       recoveryAvailable.value = true;
+      persistedVersion = editVersion;
+      if (error.value === recoveryWriteError) error.value = '';
+      if (markAutosaved) {
+        const sig = fileSignature(parsed.data);
+        if (savedSnapshot.value !== sig) {
+          autosavedSnapshot.value = sig;
+          lastAutosaveAt.value = Date.now();
+        }
+      }
       return true;
-    } catch { error.value = '本地恢复副本写入失败，请保存项目文件以保留修改。'; return false; }
+    } catch { error.value = recoveryWriteError; return false; }
   }
 
   function runAutosave(): boolean {
-    const parsed = projectSchema.safeParse(project.value);
-    if (!parsed.success) return false;
-    const sig = fileSignature(parsed.data);
-    if (savedSnapshot.value === sig || autosavedSnapshot.value === sig) return false;
-    if (!persistRecovery()) return false;
-    autosavedSnapshot.value = sig;
-    lastAutosaveAt.value = Date.now();
-    return true;
+    if (!preferences.axisAutosave.enabled) return false;
+    if (editVersion === persistedVersion) return false;
+    return writeRecovery(true);
   }
 
   function restartAutosaveTimer() {
@@ -152,11 +159,11 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       history.value.push(observed);
       if (history.value.length > 100) history.value.shift();
       future.value = [];
+      editVersion++;
     }
     observed = next;
     revision++;
     run();
-    if (!suppressHistory && preferences.axisAutosave.enabled) persistRecovery();
   }, { flush: 'sync' });
   run();
   watch(() => [preferences.axisAutosave.enabled, preferences.axisAutosave.intervalSeconds] as const, restartAutosaveTimer, { immediate: true });
@@ -174,7 +181,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       history.value.push(before);
       if (history.value.length > 100) history.value.shift();
       future.value = [];
-      if (preferences.axisAutosave.enabled) persistRecovery();
+      editVersion++;
     }
   }
 
@@ -185,7 +192,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     suppressHistory = true;
     try { project.value = JSON.parse(previous); } finally { suppressHistory = false; }
     repairSelection();
-    if (preferences.axisAutosave.enabled) persistRecovery();
+    editVersion++;
     notice.value = '已撤销上一步编辑。';
   }
 
@@ -196,7 +203,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     suppressHistory = true;
     try { project.value = JSON.parse(next); } finally { suppressHistory = false; }
     repairSelection();
-    if (preferences.axisAutosave.enabled) persistRecovery();
+    editVersion++;
     notice.value = '已重做编辑。';
   }
 
@@ -242,6 +249,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     savedSnapshot.value = fileSignature(next);
     autosavedSnapshot.value = null;
     lastAutosaveAt.value = null;
+    persistedVersion = editVersion;
     error.value = '';
   }
 
@@ -268,7 +276,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     installProject(next);
     savedSnapshot.value = null;
     notice.value = '已新建空轴，尚未保存。请先从账号选择队伍，再记录动作与伤害。';
-    if (!preserveRecovery) persistRecovery();
+    if (!preserveRecovery) writeRecovery(false);
   }
 
   async function saveProject(): Promise<boolean> {
@@ -303,7 +311,8 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
         savedSnapshot.value = snapshot;
         autosavedSnapshot.value = null;
         lastAutosaveAt.value = null;
-        if (preferences.axisAutosave.enabled) persistRecovery();
+        if (preferences.axisAutosave.enabled) writeRecovery(false);
+        else if (fileSignature(project.value) === snapshot) persistedVersion = editVersion;
       }
       return true;
     } catch (cause) {

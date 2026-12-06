@@ -147,10 +147,12 @@ async function selectMember(characterId: string, presetId = '', sourceAtSelectio
       emit('inspect', characterId, presetId);
       return;
     }
-    const project = projectWithoutSlot(current, selection.index);
-    const member = await prepareTeamMember(project, account, characterId, source);
+    const excludedActorId = current.roster[selection.index]?.actorId;
+    const otherActors = current.project.candidate.actors.filter(actor => actor.id !== excludedActorId);
+    const member = await prepareTeamMember(otherActors, account, characterId, source);
     if (picker.value !== selection || pickerRef.value?.currentSource() !== sourceAtSelection) return;
     if (accounts.account !== account || draft.value !== current || (preset && !loadouts.loadouts.includes(preset))) throw new Error('资料已变化，请重新选择队员。');
+    const project = projectWithoutSlot(current, selection.index);
     const actorId = addActorFromBuild(project, member.build, member.name);
     const roster = [...current.roster];
     roster[selection.index] = { actorId, configuration: { accountId: account.id, characterId, presetId } };
