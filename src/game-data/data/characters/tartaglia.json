@@ -1630,7 +1630,7 @@
       "tartaglia.normal.param7": {
         "code": "z1",
         "alias": "弓箭未满蓄力",
-        "note": "远程弓箭状态下未聚满水流的半蓄力瞄准射击造成的物理伤害"
+        "note": "远程弓箭状态下未聚满水流的半蓄力瞄准射击，造成<b>物理伤害</b>"
       },
       "tartaglia.normal.param8": {
         "code": "z2",

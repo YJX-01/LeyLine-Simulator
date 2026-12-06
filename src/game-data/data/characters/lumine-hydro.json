@@ -1575,12 +1575,12 @@
       "lumine-hydro.normal.param6": {
         "code": "z1",
         "alias": "常规重击一段",
-        "note": "常规重击的第一段物理伤害"
+        "note": "常规重击第一段<b>物理伤害</b>"
       },
       "lumine-hydro.normal.param7": {
         "code": "z2",
         "alias": "常规重击二段",
-        "note": "常规重击的第二段物理伤害"
+        "note": "常规重击第二段<b>物理伤害</b>"
       },
       "lumine-hydro.normal.deluge-1": {
         "code": "z3",

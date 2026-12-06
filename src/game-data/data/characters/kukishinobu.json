@@ -1072,8 +1072,8 @@
     },
     "buffs": {
       "kukishinobu.breaking-free": {
-        "alias": "半血+15%治疗",
-        "note": "突破1使久岐忍当前生命值不高于<b>50%</b>时，自身治疗加成提升<b>15%</b>"
+        "alias": "半血治疗加成",
+        "note": "久岐忍当前生命值不高于<b>50%</b>时，自身治疗加成提升<b>15%</b>"
       },
       "kukishinobu.heart-repose-damage": {
         "alias": "精通转草轮基础伤害",

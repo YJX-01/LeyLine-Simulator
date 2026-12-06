@@ -1046,11 +1046,11 @@
       },
       "ororon.normal.param4": {
         "alias": "点按射击",
-        "note": "未蓄满的瞄准射击造成物伤"
+        "note": "未蓄满的瞄准射击造成<b>物伤</b>"
       },
       "ororon.normal.param5": {
         "alias": "满蓄力射击",
-        "note": "满蓄力瞄准射击造成雷伤"
+        "note": "满蓄力瞄准射击造成<b>雷伤</b>"
       }
     },
     "buffs": {

@@ -1183,7 +1183,7 @@
       "ganyu.normal.param7": {
         "code": "z1",
         "alias": "无蓄力瞄准",
-        "note": "未蓄力的快速瞄准射击，造成物理重击伤害"
+        "note": "未蓄力的快速瞄准射击，造成<b>物理</b>重击伤害"
       },
       "ganyu.normal.param8": {
         "code": "z2",

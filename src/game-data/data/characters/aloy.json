@@ -1423,7 +1423,7 @@
       "aloy.normal.param6": {
         "code": "z1",
         "alias": "瞄准射击",
-        "note": "未蓄满寒气的瞄准射击，造成物理重击伤害"
+        "note": "未蓄满寒气的瞄准射击，造成<b>物理</b>重击伤害"
       },
       "aloy.normal.param7": {
         "code": "z2",

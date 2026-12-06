@@ -2005,22 +2005,22 @@
       "xilonen.normal.param1": {
         "code": "a1",
         "alias": "常态一段",
-        "note": "非夜魂状态下的普通攻击第1段物理伤害"
+        "note": "非夜魂状态下的普通攻击第1段<b>物理伤害</b>"
       },
       "xilonen.normal.param2": {
         "code": "a2-1",
         "alias": "常态二段1",
-        "note": "非夜魂状态下的普通攻击第2段第1击物理伤害"
+        "note": "非夜魂状态下的普通攻击第2段第1击<b>物理伤害</b>"
       },
       "xilonen.normal.param3": {
         "code": "a2-2",
         "alias": "常态二段2",
-        "note": "非夜魂状态下的普通攻击第2段第2击物理伤害"
+        "note": "非夜魂状态下的普通攻击第2段第2击<b>物理伤害</b>"
       },
       "xilonen.normal.param4": {
         "code": "a3",
         "alias": "常态三段",
-        "note": "非夜魂状态下的普通攻击第3段物理伤害"
+        "note": "非夜魂状态下的普通攻击第3段<b>物理伤害</b>"
       },
       "xilonen.skill.param1": {
         "code": "e1",

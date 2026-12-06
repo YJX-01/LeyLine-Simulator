@@ -1076,12 +1076,12 @@
         "note": "结束霰步时的寒冰命中敌人，获得<b>18%冰伤</b>持续<b>10秒</b>，并恢复<b>10点体力</b>"
       },
       "kamisatoayaka.c2.smaller-frostflake-cut-factor": {
-        "alias": "二命小风切割20%倍率",
-        "note": "<b>二命</b>，小型霜见雪关扉的切割段按主风切割伤害的<b>20%</b>倍率进行结算"
+        "alias": "二命小风切割倍率",
+        "note": "<b>二命</b>，小型霜见雪关扉的切割段按主风切割伤害的<b>20%</b>倍率结算"
       },
       "kamisatoayaka.c2.smaller-frostflake-bloom-factor": {
-        "alias": "二命小风绽放20%倍率",
-        "note": "<b>二命</b>，小型霜见雪关扉的绽放段按主风绽放伤害的<b>20%</b>倍率进行结算"
+        "alias": "二命小风绽放倍率",
+        "note": "<b>二命</b>，小型霜见雪关扉的绽放段按主风绽放伤害的<b>20%</b>倍率结算"
       },
       "kamisatoayaka.c4.frostflake-defence": {
         "alias": "四命Q减防",

@@ -1518,7 +1518,7 @@
       },
       "dehya.a1.redmane-blood-mitigation": {
         "alias": "赤鬃之血承伤减免",
-        "note": "突破天赋「不吝佑助」，收回领域或重开领域后<b>6</b>秒内，迪希雅承担赤鬃之血伤害时受到的伤害降低<b>60%</b>"
+        "note": "收回或重开领域后的<b>6秒</b>内，迪希雅承担<b>赤鬃之血</b>伤害时所受伤害降低<b>60%</b>"
       },
       "dehya.a1.golden-forged-poise": {
         "alias": "领域霸体",

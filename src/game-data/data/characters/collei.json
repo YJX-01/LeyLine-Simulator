@@ -922,7 +922,7 @@
       "collei.normal.param5": {
         "code": "z1",
         "alias": "未蓄力瞄准",
-        "note": "弓箭未聚满草元素的快速瞄准射击造成的物理伤害"
+        "note": "未聚满草元素的快速瞄准射击，造成<b>物理伤害</b>"
       },
       "collei.normal.param6": {
         "code": "z2",

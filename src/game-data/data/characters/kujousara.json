@@ -1103,7 +1103,7 @@
       },
       "kujousara.a1.crowfeather-aim": {
         "alias": "乌羽护持快蓄",
-        "note": "突破1使「乌羽护持」状态下的瞄准射击所需蓄力时间减少<b>60%</b>，持续<b>18秒</b>"
+        "note": "处于<b>乌羽护持</b>状态时，瞄准射击所需蓄力时间减少<b>60%</b>，持续<b>18秒</b>"
       },
       "kujousara.directEnergy.p1": {
         "alias": "突破4全队回能",

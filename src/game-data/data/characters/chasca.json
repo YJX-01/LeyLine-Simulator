@@ -1520,12 +1520,12 @@
       "chasca.normal.param8": {
         "code": "x2",
         "alias": "低空坠地",
-        "note": "低空下落攻击的落地范围伤害"
+        "note": "低空下落攻击落地造成的范围<b>物理伤害</b>"
       },
       "chasca.normal.param9": {
         "code": "x3",
         "alias": "高空坠地",
-        "note": "高空下落攻击的落地范围伤害"
+        "note": "高空下落攻击落地造成的范围<b>物理伤害</b>"
       }
     },
     "buffs": {

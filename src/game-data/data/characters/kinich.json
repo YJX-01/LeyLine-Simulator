@@ -1414,15 +1414,15 @@
       },
       "kinich.normal.param6": {
         "alias": "下坠期间",
-        "note": "下落攻击途中命中"
+        "note": "下落攻击途中命中造成的<b>物理伤害</b>"
       },
       "kinich.normal.param7": {
         "alias": "低空坠地",
-        "note": "低空下落攻击的落地范围伤害"
+        "note": "低空下落攻击落地造成的范围<b>物理伤害</b>"
       },
       "kinich.normal.param8": {
         "alias": "高空坠地",
-        "note": "高空下落攻击的落地范围伤害"
+        "note": "高空下落攻击落地造成的范围<b>物理伤害</b>"
       },
       "kinich.normal.param9": {
         "alias": "摆荡空中A",

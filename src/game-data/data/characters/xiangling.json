@@ -1035,7 +1035,7 @@
     "buffs": {
       "xiangling.guoba-flame-reach": {
         "alias": "锅巴喷火射程提升",
-        "note": "突破天赋「交叉火力」，锅巴的喷火距离提高<b>20%</b>"
+        "note": "<b>锅巴</b>的喷火距离提高<b>20%</b>"
       },
       "xiangling.a1.chili-attack": {
         "alias": "拾取辣椒加攻",

@@ -2005,17 +2005,17 @@
       "mavuika.normal.param7": {
         "code": "x空",
         "alias": "徒步下坠",
-        "note": "徒步下落攻击途中命中"
+        "note": "徒步下落攻击途中命中造成的<b>物理伤害</b>"
       },
       "mavuika.normal.param8": {
         "code": "x低",
         "alias": "徒步低空坠地",
-        "note": "徒步低空下落攻击的落地伤害"
+        "note": "徒步低空下落攻击落地造成的<b>物理伤害</b>"
       },
       "mavuika.normal.param9": {
         "code": "x高",
         "alias": "徒步高空坠地",
-        "note": "徒步高空下落攻击的落地伤害"
+        "note": "徒步高空下落攻击落地造成的<b>物理伤害</b>"
       },
       "mavuika.skill.param1": {
         "code": "e起",

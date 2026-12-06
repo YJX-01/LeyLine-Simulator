@@ -1736,12 +1736,12 @@
         "scope": "exploration"
       },
       "kaedeharakazuha.c1.chihayaburu-cooldown": {
-        "alias": "一命战技冷却-10%",
-        "note": "<b>一命</b>，元素战技「千早振」冷却时间减少<b>10%</b>"
+        "alias": "一命战技减冷却",
+        "note": "<b>一命</b>，<b>元素战技</b>冷却时间减少<b>10%</b>"
       },
       "kaedeharakazuha.skillReset": {
         "alias": "一命大招重置战技",
-        "note": "<b>一命</b>，施放元素爆发「万叶之一刀」时，立刻重置「千早振」的冷却时间"
+        "note": "<b>一命</b>，施放<b>元素爆发</b>时立刻重置<b>战技</b>冷却时间"
       },
       "kaedeharakazuha.c2.autumn-em": {
         "alias": "二命领域加精通",
