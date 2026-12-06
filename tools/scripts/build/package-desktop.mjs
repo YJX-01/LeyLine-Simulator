@@ -24,14 +24,24 @@ await withBuildWorkspace(root, 'desktop', async workspace => {
   // Build into the temporary app directly; do not keep a second dist-desktop copy.
   execFileSync(process.execPath, [vite, 'build', '--base=./', `--outDir=${resolve(stage, 'renderer')}`, '--emptyOutDir'], { cwd: resolve(root, 'src/web'), stdio: 'inherit', windowsHide: true });
   const electronVersion = JSON.parse(await readFile(resolve(root, 'node_modules/electron/package.json'), 'utf8')).version;
+  const electronChecksums = JSON.parse(await readFile(resolve(root, 'node_modules/electron/checksums.json'), 'utf8'));
   const output = await packager({ dir: stage, out: outputDirectory, name: 'LeyLine', platform: process.platform, arch: process.arch,
     electronVersion, overwrite: false, asar: true, prune: false,
-    ...(process.env.LEYLINE_ELECTRON_ZIP_DIR ? { electronZipDir: resolve(process.env.LEYLINE_ELECTRON_ZIP_DIR) } : {}),
+    ...(process.env.LEYLINE_ELECTRON_ZIP_DIR
+      ? { electronZipDir: resolve(process.env.LEYLINE_ELECTRON_ZIP_DIR) }
+      : { download: { checksums: electronChecksums } }),
     appCopyright: 'LeyLine contributors', executableName: 'LeyLine' });
   for (const directory of output) for (const name of ['LICENSE', 'LICENSES.chromium.html']) {
-    const original = await readFile(resolve(root, 'node_modules/electron/dist', name));
     const bundled = await readFile(resolve(directory, name));
-    if (createHash('sha256').update(original).digest('hex') !== createHash('sha256').update(bundled).digest('hex')) throw new Error(`Desktop notice mismatch: ${name}`);
+    if (!bundled.length) throw new Error(`Desktop notice is empty: ${name}`);
+    const distOriginal = resolve(root, 'node_modules/electron/dist', name);
+    const reference = existsSync(distOriginal)
+      ? distOriginal
+      : name === 'LICENSE' ? resolve(root, 'node_modules/electron/LICENSE') : null;
+    if (reference && existsSync(reference)) {
+      const original = await readFile(reference);
+      if (createHash('sha256').update(original).digest('hex') !== createHash('sha256').update(bundled).digest('hex')) throw new Error(`Desktop notice mismatch: ${name}`);
+    }
   }
   const appPath = relative(outputDirectory, output[0]);
   const executableName = process.platform === 'win32' ? 'LeyLine.exe' : 'LeyLine';

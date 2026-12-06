@@ -32,10 +32,11 @@ test('timeline saves a pending hit and evaluates its selected character damage',
   await page.getByLabel('导入轴项目文件').setInputFiles({ name: 'showcase-calculation.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(material.document)) });
   const editor = page.getByRole('region', { name: '剪辑式时间轴编辑' });
   const inspector = page.getByRole('complementary', { name: '所选记录详情' });
-  await editor.getByRole('button', { name: '伤害层', exact: true }).click();
-  await editor.getByRole('button', { name: material.burst, exact: true }).click();
-  await editor.getByLabel('标注技能段数').selectOption(material.hitIndex);
-  await editor.getByRole('button', { name: '在光标处记录伤害点' }).click();
+  await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('damage');
+  await editor.getByRole('button', { name: '更多伤害', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: '选择伤害', exact: true });
+  await picker.getByRole('button', { name: '下落攻击', exact: true }).click();
+  await picker.locator('[data-hit-id="varesa.burst.param5"]').first().click();
   await inspector.getByLabel('所选真实命中暴击').selectOption('critical');
   await inspector.getByLabel('所选真实命中反应').selectOption('none');
   // Explicit scenario facts, not observations inferred from the showcase: no song or set window.
@@ -56,9 +57,10 @@ test('timeline saves a pending hit and evaluates its selected character damage',
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project);
   expect(saved.timeline).toHaveLength(1);
   expect(saved.timeline[0].damage).toMatchObject({ hit: { hitId: 'varesa.burst.param5' }, crit: 'critical', reaction: 'none' });
-  await editor.getByText('战斗事件记录', { exact: true }).click();
-  await editor.getByLabel('记录类型').selectOption('shieldCreated');
-  await editor.getByRole('button', { name: '在光标处记录', exact: true }).click();
+  await inspector.getByRole('button', { name: '补充观测', exact: true }).click();
+  const obsDialog = page.getByRole('dialog', { name: '补充观测与高级条件', exact: true });
+  await obsDialog.getByLabel('记录类型').selectOption('shieldCreated');
+  await obsDialog.getByRole('button', { name: '在光标处记录', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
     const project: Project = JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project;
     return project.timeline.some(row => row.kind === 'state-change' && row.facts?.shieldCreated?.value?.value === true);
@@ -279,30 +281,35 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   // A format derivative. Added UI records are test edits, not an observed gameplay sequence.
   await page.getByTestId('workspace-nav-timeline').click();
   await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({ name: 'recorded-showcase-format.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
-  await page.locator('.skill-palette').getByRole('button').filter({ hasText: '古华剑·画雨笼山' }).click();
-  await page.getByRole('button', { name: '在光标处记录动作', exact: true }).click();
+  await page.locator('.skill-palette').getByRole('button').filter({ hasText: /^战技/ }).click();
   await expect(page.locator('.desk-record')).toHaveCount(1);
   await expect(page.locator('.desk-record.damage')).toHaveCount(0);
-  await page.getByRole('button', { name: '伤害层', exact: true }).click();
-  await page.getByLabel('标注技能段数', { exact: true }).selectOption('1');
+  await page.getByLabel('当前快捷输入模式', { exact: true }).selectOption('damage');
+  await page.getByRole('button', { name: '时间刻度与帧率设置', exact: true }).click();
+  await page.getByRole('button', { name: '毫秒', exact: true }).click();
+  await page.getByRole('button', { name: '时间刻度与帧率设置', exact: true }).click();
   const time = page.getByLabel('标注光标时间', { exact: true });
   await time.clear();
   await time.pressSequentially('1234');
   await time.press('Tab');
   await expect(time).toHaveValue('1234');
-  await page.getByRole('button', { name: '在光标处记录伤害点', exact: true }).click();
+  await page.getByRole('button', { name: '更多伤害', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: '选择伤害', exact: true });
+  await picker.getByRole('button', { name: '元素战技', exact: true }).click();
+  await picker.locator('[data-hit-id="xingqiu.skill.param2"]').first().click();
   await expect(page.locator('.desk-record')).toHaveCount(2);
   await expect(page.locator('.desk-record.damage')).toHaveCount(1);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project);
   expect(saved.timeline[0]).toMatchObject({ kind: 'action', skillId: 'xingqiu.skill' });
   expect(saved.timeline[1]).toMatchObject({ kind: 'damage', timeMs: 1234, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param2' }, crit: null, reaction: null } });
   // The new ordinary-attack binding is another explicit format edit, never an inferred combat sequence.
-  await page.locator('.skill-palette').getByRole('button').filter({ hasText: '古华剑法' }).click();
-  await page.getByLabel('标注技能段数', { exact: true }).selectOption('2');
   await time.clear();
   await time.pressSequentially('1235');
   await time.press('Tab');
-  await page.getByRole('button', { name: '在光标处记录伤害点', exact: true }).click();
+  await page.getByRole('button', { name: '更多伤害', exact: true }).click();
+  const picker2 = page.getByRole('dialog', { name: '选择伤害', exact: true });
+  await picker2.getByRole('button', { name: '普通攻击', exact: true }).click();
+  await picker2.locator('[data-hit-id="xingqiu.normal.param3"]').first().click();
   await expect(page.locator('.desk-record')).toHaveCount(3);
   await expect(page.locator('.desk-record.damage')).toHaveCount(2);
   const withNormal = await page.evaluate(() => JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project);

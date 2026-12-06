@@ -1,20 +1,44 @@
 <script setup lang="ts">
-import type { EvaluationResult, Project } from '@leyline/schema';
+import { computed, ref } from 'vue';
+import { findBuildHit, putHitFact, subjectFacts, type EvaluationResult, type Project } from '@leyline/schema';
+import { ordinaryReactions } from '@leyline/schema/hit-bindings';
+import { reactionNames } from '../domain/calculator/factors';
 import type { getDamagePresentation } from '../domain/workbench/workbench-display';
+import { estimateActionTiming } from '../domain/workbench/timeline-actions';
+import { recordLayerOf, stripSeparatorDot } from '../domain/workbench/timeline-nle';
 import { actorLabel, definitionLabel, effectLabel, recordLabel } from '../domain/shared/workbench-labels';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   project: Project;
+  result?: EvaluationResult;
   selected?: Project['timeline'][number];
+  selectedIds?: readonly string[];
   selectedResult?: EvaluationResult['points'][number];
   presentation: ReturnType<typeof getDamagePresentation>;
   selectedTarget: boolean;
-}>();
+  dock?: 'bottom' | 'right';
+  collapsed?: boolean;
+}>(), {
+  dock: 'bottom',
+  collapsed: false,
+});
 
 const emit = defineEmits<{
+  'toggle-collapse': [];
   'toggle-target': [checked: boolean];
+  'move-time': [id: string, timeMs: number];
   remove: [id: string];
+  'batch-shift': [deltaMs: number];
+  'batch-clone': [];
+  'batch-delete': [];
+  'batch-target': [checked: boolean];
+  'open-observations': [];
+  'open-target': [];
+  'jump-record': [id: string];
+  'update-source': [id: string, sourceId: string];
 }>();
+
+const shiftStepMs = ref(100);
 
 const realPartsLabels: Record<string, string> = {
   attack: '攻击力',
@@ -25,13 +49,101 @@ const realPartsLabels: Record<string, string> = {
   resistance: '抗性乘区',
 };
 
+const multiSelection = computed(() => {
+  const ids = new Set(props.selectedIds ?? []);
+  if (ids.size <= 1) return null;
+  const rows = props.project.timeline.filter(entry => ids.has(entry.id));
+  if (rows.length <= 1) return null;
+  const minMs = Math.min(...rows.map(entry => entry.timeMs));
+  const maxMs = Math.max(...rows.map(entry => entry.timeMs));
+  const damageCount = rows.filter(entry => entry.kind === 'damage').length;
+  return { count: rows.length, minMs, maxMs, damageCount };
+});
+
+const axisOverview = computed(() => {
+  const actionCount = props.project.timeline.filter(entry => recordLayerOf(entry) === 'action').length;
+  const damageCount = props.project.timeline.filter(entry => entry.kind === 'damage').length;
+  let spanMs = 0;
+  for (const record of props.project.timeline) {
+    const timing = recordLayerOf(record) === 'action' ? estimateActionTiming(props.project, record).windupMs : 0;
+    spanMs = Math.max(spanMs, record.timeMs + timing);
+  }
+  for (const interval of props.project.combatStates ?? []) {
+    spanMs = Math.max(spanMs, interval.endMs);
+  }
+  const totalDamage = props.result?.totalValue ?? null;
+  const effectiveDamage = totalDamage ?? props.result?.knownSubtotal ?? null;
+  const dps = effectiveDamage !== null && spanMs > 0 ? Math.round(effectiveDamage / (spanMs / 1000)) : null;
+  const warnings = (props.result?.combatChanges ?? [])
+    .filter(change => change.status === 'excluded' && (change.kind === 'burst-energy' || change.kind === 'burst-cooldown' || change.kind === 'skill-charge'))
+    .map(change => ({
+      id: change.source,
+      timeMs: change.timeMs,
+      actor: actorLabel(props.project, change.actor),
+      label: change.kind === 'burst-energy' ? '能量不足' : '冷却中',
+    }));
+  return { actionCount, damageCount, spanMs, totalDamage, dps, warnings };
+});
+
+const selectedTypeLabel = computed(() => {
+  if (!props.selected) return '';
+  const layer = recordLayerOf(props.selected);
+  return { action: '动作', damage: '伤害点', buffs: '增益', energy: '充能', state: '状态' }[layer];
+});
+
+const selectedHitMeta = computed(() => {
+  const record = props.selected;
+  if (!record?.damage) return null;
+  const actor = props.project.candidate.actors.find(entry => entry.id === record.actor);
+  const build = actor?.build;
+  const rule = findBuildHit(build, record.damage.hit)?.hit.confirmedProc;
+  const facts = subjectFacts(record.damage.facts, { kind: 'event' });
+  const flag = rule && facts?.[rule.confirmedFact]?.value;
+  const contacts = facts?.targetsHit?.value;
+  const sources = rule
+    ? props.project.timeline.filter(source => {
+        if (source.actor !== record.actor || source.damage?.hit.definition.group !== 'characters') return false;
+        if (source.timeMs > record.timeMs || (source.timeMs === record.timeMs && source.order >= record.order)) return false;
+        const category = findBuildHit(build, source.damage.hit)?.hit.category;
+        return Boolean(category && rule.sourceCategories.includes(category));
+      })
+    : [];
+  const reactions = ordinaryReactions(build?.character.identity.element ?? actor?.element);
+  return {
+    rule,
+    sources,
+    reactions,
+    confirmation: flag?.kind === 'boolean' ? String(flag.value) : '',
+    contacts: contacts?.kind === 'quantity' ? contacts.value : '',
+  };
+});
+
+const reactionValue = computed({
+  get: () => {
+    const reaction = props.selected?.damage?.reaction;
+    if (reaction === null || reaction === undefined) return '';
+    if (reaction === 'none') return 'none';
+    return reaction.type;
+  },
+  set: (value: string) => {
+    if (!props.selected?.damage) return;
+    if (value === '') props.selected.damage.reaction = null;
+    else if (value === 'none') props.selected.damage.reaction = 'none';
+    else props.selected.damage.reaction = { type: value as 'vaporize' | 'melt' | 'aggravate' | 'spread', trigger: 'record-owner' };
+  },
+});
+
 const formatNumber = (value: number | null | undefined) =>
   value === null || value === undefined || !Number.isFinite(value)
     ? '待确认'
     : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });
 
 const formatDamageNumber = (value: number | null | undefined, subtotal?: number) =>
-  value == null && subtotal !== undefined ? '已知小计 ' + formatNumber(subtotal) : formatNumber(value);
+  value == null && subtotal !== undefined ? `已知小计 ${formatNumber(subtotal)}` : formatNumber(value);
+
+function cleanText(value: string): string {
+  return stripSeparatorDot(value);
+}
 
 function parseInputNumber(event: Event) {
   const value = (event.target as HTMLInputElement).value;
@@ -39,376 +151,577 @@ function parseInputNumber(event: Event) {
 }
 
 function updateTime(event: Event) {
-  if (props.selected) props.selected.timeMs = parseInputNumber(event);
+  const val = parseInputNumber(event);
+  if (!props.selected || !Number.isFinite(val)) return;
+  emit('move-time', props.selected.id, Math.max(0, Math.min(3600000, Math.round(val))));
 }
 
 function updateOrder(event: Event) {
-  if (props.selected) props.selected.order = parseInputNumber(event);
+  const val = parseInputNumber(event);
+  if (!props.selected || !Number.isInteger(val) || val < 0) return;
+  props.selected.order = val;
 }
 
 function updateTarget(event: Event) {
   if (props.selected?.kind === 'damage') emit('toggle-target', (event.target as HTMLInputElement).checked);
 }
+
+function handleContactsChange(event: Event) {
+  if (!props.selected) return;
+  const value = (event.target as HTMLInputElement).value;
+  const count = Number(value);
+  if (value && (!Number.isInteger(count) || count < 0 || count > 1000)) return;
+  if (props.selected.damage) {
+    putHitFact(
+      props.selected.damage.facts ??= [],
+      { kind: 'event' },
+      'targetsHit',
+      value === '' ? null : { kind: 'quantity', unit: 'count', value: count },
+    );
+  }
+}
+
+function handleProcChange(event: Event) {
+  const rule = selectedHitMeta.value?.rule;
+  if (!props.selected?.damage || !rule) return;
+  const value = (event.target as HTMLSelectElement).value;
+  putHitFact(
+    props.selected.damage.facts ??= [],
+    { kind: 'event' },
+    rule.confirmedFact,
+    value === '' ? null : { kind: 'boolean', value: value === 'true' },
+  );
+}
 </script>
 
 <template>
-  <aside class="record-inspector library-section" aria-label="所选记录详情">
-    <template v-if="selected">
-      <div class="inspector-title">
-        <span class="section-eyebrow">记录详情</span>
-        <span class="subtle-tag">{{ selected.kind === 'damage' ? '伤害点' : '动作' }}</span>
-      </div>
-      <h2>{{ recordLabel(project, selected.id) }}</h2>
-      <p class="monospace muted">{{ definitionLabel(project, selected.definition) }}</p>
-      <div v-if="selected.kind === 'damage'" class="inspector-damage">
-        {{ formatDamageNumber(selectedResult?.value) }}<small>计算伤害</small>
-      </div>
-      <div class="inspector-fields">
-        <label>
-          命中时间（毫秒）
-          <input aria-label="命中时间（毫秒）" type="number" min="0" step="1" :value="selected.timeMs" @input="updateTime">
-        </label>
-        <label>
-          同刻顺序
-          <input type="number" min="0" step="1" :value="selected.order" @input="updateOrder">
-        </label>
-        <label>
-          归属角色
-          <select v-model="selected.actor" aria-label="归属角色">
-            <option v-for="owner in project.candidate.actors" :key="owner.id" :value="owner.id">
-              {{ actorLabel(project, owner.id) }}
-            </option>
-          </select>
-        </label>
-        <label v-if="!selected.damage">
-          记录定义
-          <select v-model="selected.definition" aria-label="记录定义">
-            <option
-              v-for="definition in project.definitions.filter(d => selected?.kind === 'action' || d.damage)"
-              :key="definition.id"
-              :value="definition.id"
-            >
-              {{ definitionLabel(project, definition.id) }}
-            </option>
-          </select>
-        </label>
-        <label v-if="selected.kind === 'damage'" class="checkbox-line">
-          <input aria-label="计入当前目标" type="checkbox" :checked="selectedTarget" @change="updateTarget">计入当前目标
-        </label>
-      </div>
-
-      <div v-if="selected.kind === 'damage' && !selected.damage && !selected.reactionEvent" class="inspector-section">
-        <h3>基础计算关系</h3>
-        <div class="formula-box">
-          <span>{{ presentation.definitionLabel }} / {{ presentation.rootLabel }}</span>
-          <strong>{{ presentation.expression }}</strong>
-        </div>
-        <p class="muted">实际结果同时读取当前候选条件与区间效果，不推断暴击或反应。</p>
-      </div>
-
-      <div v-if="selected.damage" class="inspector-section">
-        <h3>命中条件</h3>
-        <label>
-          暴击口径
-          <select v-model="selected.damage.crit" aria-label="所选真实命中暴击">
-            <option :value="null">待确认</option>
-            <option value="noncritical">明确不暴击</option>
-            <option value="critical">明确暴击</option>
-            <option value="expected">静态暴击期望</option>
-          </select>
-        </label>
-        <label>
-          反应
-          <select v-model="selected.damage.reaction" aria-label="所选真实命中反应">
-            <option :value="null">待确认</option>
-            <option value="none">明确无反应</option>
-          </select>
-        </label>
-      </div>
-
-      <div v-if="selectedResult?.real" class="inspector-section">
-        <h3>{{ selected.reactionEvent ? '反应贡献' : '真实伤害乘区' }}</h3>
-        <template v-if="selected.reactionEvent">
-          <p v-for="contributor in selected.reactionEvent.contributors" :key="contributor.actorId">
-            {{ actorLabel(project, contributor.actorId) }}
-          </p>
-        </template>
-        <div v-else v-for="(value, key) in selectedResult.real.parts" :key="key" class="field-line">
-          <span>{{ realPartsLabels[key] }}</span>
-          <strong>{{ formatNumber(value) }}</strong>
-        </div>
-        <p v-for="message in selectedResult.real.diagnostics" :key="message" class="muted">{{ message }}</p>
-      </div>
-
-      <div class="inspector-section">
-        <h3>候选效果与来源</h3>
-        <div
-          v-for="source in selectedResult?.formula.effects"
-          :key="`${source.definition}/${source.effect}/${source.action}`"
-          class="source-pill"
+  <aside
+    class="record-inspector library-section"
+    :class="[`dock-${dock}`, { collapsed: dock === 'bottom' && collapsed }]"
+    aria-label="所选记录详情"
+  >
+    <!-- Header Bar (Shared between bottom dock & right sidebar) -->
+    <div class="inspector-head">
+      <div class="head-lead">
+        <button
+          v-if="dock === 'bottom'"
+          type="button"
+          class="ui-action soft head-ic"
+          data-size="sm"
+          :aria-expanded="!collapsed"
+          :aria-label="collapsed ? '展开详情面板' : '收起详情面板'"
+          :title="collapsed ? '展开详情面板' : '收起详情面板以最大化画布'"
+          @click="emit('toggle-collapse')"
         >
-          <strong>{{ definitionLabel(project, source.definition) }} / {{ effectLabel(project, source.definition, source.effect) }}</strong>
-        </div>
-        <p v-if="!selectedResult?.formula.effects.length" class="muted">此记录没有读取候选区间效果。</p>
-        <details>
-          <summary>技术详情：查看节点来源</summary>
-          <code v-for="source in selectedResult?.sources" :key="source.path" class="source-path">{{ source.path }}</code>
-        </details>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path :d="collapsed ? 'm9 6 6 6-6 6' : 'm6 9 6 6 6-6'" />
+          </svg>
+        </button>
+
+        <template v-if="multiSelection">
+          <span class="subtle-tag">已选 {{ multiSelection.count }} 项</span>
+          <strong class="head-title">{{ (multiSelection.minMs / 1000).toFixed(2) }}s 至 {{ (multiSelection.maxMs / 1000).toFixed(2) }}s</strong>
+        </template>
+        <template v-else-if="selected">
+          <span class="subtle-tag">{{ selectedTypeLabel }}</span>
+          <strong class="head-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
+          <span v-if="dock === 'bottom' && collapsed && selected.kind === 'damage'" class="head-dmg-inline">
+            {{ formatDamageNumber(selectedResult?.value) }}
+          </span>
+        </template>
+        <template v-else>
+          <span class="subtle-tag overview">轴概览</span>
+          <strong class="head-title">{{ axisOverview.actionCount }} 动作 / {{ axisOverview.damageCount }} 伤害</strong>
+        </template>
       </div>
 
-      <button class="ui-action soft" data-accent="pyro" @click="emit('remove', selected.id)">删除所选记录</button>
-    </template>
-    <p v-else class="muted">选择一条记录查看明细。</p>
+      <div class="head-actions">
+        <button
+          v-if="selected && !multiSelection"
+          type="button"
+          class="ui-action soft head-ic"
+          data-size="md"
+          data-accent="pyro"
+          aria-label="删除所选记录"
+          title="删除所选记录 (Delete)"
+          @click="emit('remove', selected.id)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+        </button>
+        <button
+          type="button"
+          class="ui-action soft"
+          data-size="md"
+          data-accent="hydro"
+          title="录入战斗事件、角色附着、技能治疗、场景效果与状态区间"
+          @click="emit('open-observations')"
+        >补充观测</button>
+      </div>
+    </div>
+
+    <!-- Body (hidden when bottom dock collapsed) -->
+    <div v-if="!(dock === 'bottom' && collapsed)" class="inspector-body">
+      <!-- Multi-selection Batch Panel -->
+      <template v-if="multiSelection">
+        <div class="dock-grid">
+          <div class="dock-col">
+            <label>
+              平移步长（毫秒）
+              <input v-model.number="shiftStepMs" class="compact-input" type="number" step="10">
+            </label>
+            <div class="two-col">
+              <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="emit('batch-shift', -Math.abs(shiftStepMs || 100))">提前</button>
+              <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="emit('batch-shift', Math.abs(shiftStepMs || 100))">延后</button>
+            </div>
+          </div>
+          <div class="dock-col">
+            <div v-if="multiSelection.damageCount > 0" class="two-col">
+              <button type="button" class="ui-action soft" data-size="md" @click="emit('batch-target', true)">计入目标</button>
+              <button type="button" class="ui-action soft" data-size="md" @click="emit('batch-target', false)">移出目标</button>
+            </div>
+            <div class="two-col">
+              <button type="button" class="ui-action soft" data-size="md" @click="emit('batch-clone')">克隆选区</button>
+              <button type="button" class="ui-action soft" data-size="md" data-accent="pyro" @click="emit('batch-delete')">删除选区</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Single-selection Inspector -->
+      <template v-else-if="selected">
+        <div class="dock-grid">
+          <!-- Column 1: Damage Hero + Active Buffs -->
+          <div class="dock-col">
+            <div v-if="selected.kind === 'damage'" class="inspector-damage">
+              <span>计算伤害</span>
+              <strong>{{ formatDamageNumber(selectedResult?.value) }}</strong>
+            </div>
+            <p v-else class="muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
+
+            <div class="buff-block">
+              <span class="block-label">生效增益</span>
+              <div v-if="selectedResult?.formula.effects.length" class="source-list">
+                <span
+                  v-for="source in selectedResult.formula.effects"
+                  :key="`${source.definition}/${source.effect}/${source.action}`"
+                  class="source-pill"
+                >
+                  {{ cleanText(definitionLabel(project, source.definition)) }} / {{ effectLabel(project, source.definition, source.effect) }}
+                </span>
+              </div>
+              <span v-else class="muted">无区间增益</span>
+            </div>
+
+            <details v-if="selectedResult?.sources?.length" class="node-details">
+              <summary>节点来源</summary>
+              <code v-for="source in selectedResult.sources" :key="source.path" class="source-path">{{ source.path }}</code>
+            </details>
+          </div>
+
+          <!-- Column 2: Compact 2-col Fields -->
+          <div class="dock-col">
+            <div class="two-col">
+              <label>
+                命中时间（毫秒）
+                <input class="compact-input" aria-label="命中时间（毫秒）" type="number" min="0" max="3600000" step="1" :value="selected.timeMs" @change="updateTime">
+              </label>
+              <label>
+                同刻顺序
+                <input class="compact-input" type="number" min="0" step="1" :value="selected.order" @input="updateOrder">
+              </label>
+            </div>
+
+            <div class="two-col">
+              <label>
+                归属角色
+                <select v-model="selected.actor" class="compact-select" aria-label="归属角色">
+                  <option v-for="owner in project.candidate.actors" :key="owner.id" :value="owner.id">
+                    {{ actorLabel(project, owner.id) }}
+                  </option>
+                </select>
+              </label>
+              <label v-if="!selected.damage">
+                记录定义
+                <select v-model="selected.definition" class="compact-select" aria-label="记录定义">
+                  <option
+                    v-for="definition in project.definitions.filter(d => selected?.kind === 'action' || d.damage)"
+                    :key="definition.id"
+                    :value="definition.id"
+                  >
+                    {{ cleanText(definitionLabel(project, definition.id)) }}
+                  </option>
+                </select>
+              </label>
+              <label v-else>
+                命中敌人数
+                <input class="compact-input" type="number" min="0" max="1000" placeholder="未记录" :value="selectedHitMeta?.contacts" @change="handleContactsChange">
+              </label>
+            </div>
+
+            <div v-if="selected.damage" class="two-col">
+              <label>
+                暴击口径
+                <select v-model="selected.damage.crit" class="compact-select" aria-label="所选真实命中暴击">
+                  <option :value="null">待确认</option>
+                  <option value="noncritical">明确不暴击</option>
+                  <option value="critical">明确暴击</option>
+                  <option value="expected">静态暴击期望</option>
+                </select>
+              </label>
+              <label>
+                反应
+                <select v-model="reactionValue" class="compact-select" aria-label="所选真实命中反应">
+                  <option value="">待确认</option>
+                  <option value="none">明确无反应</option>
+                  <option v-for="reaction in selectedHitMeta?.reactions ?? []" :key="reaction" :value="reaction">
+                    {{ reactionNames[reaction] }}
+                  </option>
+                </select>
+              </label>
+            </div>
+
+            <div v-if="selectedHitMeta?.rule" class="two-col">
+              <label>
+                触发来源
+                <select
+                  class="compact-select"
+                  :value="selected.sourceEventIds?.length === 1 ? selected.sourceEventIds[0] : ''"
+                  @change="emit('update-source', selected.id, ($event.target as HTMLSelectElement).value)"
+                >
+                  <option value="">未指定</option>
+                  <option v-for="entry in selectedHitMeta.sources" :key="entry.id" :value="entry.id">
+                    {{ (entry.timeMs / 1000).toFixed(2) }}s {{ cleanText(recordLabel(project, entry.id)) }}
+                  </option>
+                </select>
+              </label>
+              <label>
+                触发结果
+                <select class="compact-select" :value="selectedHitMeta.confirmation" @change="handleProcChange">
+                  <option value="">未确认</option>
+                  <option value="true">已触发</option>
+                  <option value="false">未触发</option>
+                </select>
+              </label>
+            </div>
+
+            <label v-if="selected.kind === 'damage'" class="checkbox-line">
+              <input aria-label="计入当前目标" type="checkbox" :checked="selectedTarget" @change="updateTarget">计入当前目标
+            </label>
+          </div>
+
+          <!-- Column 3: Multiplier Breakdown / Formula -->
+          <div v-if="selectedResult?.real || (selected.kind === 'damage' && !selected.damage && !selected.reactionEvent)" class="dock-col">
+            <template v-if="selectedResult?.real">
+              <span class="block-label">{{ selected.reactionEvent ? '反应贡献' : '真实伤害乘区' }}</span>
+              <template v-if="selected.reactionEvent">
+                <p v-for="contributor in selected.reactionEvent.contributors" :key="contributor.actorId">
+                  {{ actorLabel(project, contributor.actorId) }}
+                </p>
+              </template>
+              <div v-else class="parts-grid">
+                <div v-for="(value, key) in selectedResult.real.parts" :key="key" class="field-line">
+                  <span>{{ realPartsLabels[key] }}</span>
+                  <strong>{{ formatNumber(value) }}</strong>
+                </div>
+              </div>
+              <p v-for="message in selectedResult.real.diagnostics" :key="message" class="muted">{{ message }}</p>
+            </template>
+            <div v-else class="formula-box">
+              <span>{{ cleanText(presentation.definitionLabel) }} / {{ presentation.rootLabel }}</span>
+              <strong>{{ presentation.expression }}</strong>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Unselected Axis Overview -->
+      <template v-else>
+        <div class="dock-grid">
+          <div class="dock-col">
+            <div class="parts-grid">
+              <div class="field-line"><span>总伤</span><strong data-testid="workspace-total">{{ formatDamageNumber(axisOverview.totalDamage) }}</strong></div>
+              <div class="field-line"><span>DPS</span><strong>{{ formatDamageNumber(axisOverview.dps) }}</strong></div>
+              <div class="field-line"><span>轴长</span><strong>{{ (axisOverview.spanMs / 1000).toFixed(2) }}s</strong></div>
+              <div class="field-line"><span>目标等级</span><strong>Lv.{{ project.enemy?.level ?? 100 }}</strong></div>
+            </div>
+            <button type="button" class="ui-action soft" data-size="md" @click="emit('open-target')">调整目标抗性与等级</button>
+          </div>
+          <div class="dock-col">
+            <span class="block-label">可执行性告警</span>
+            <div v-if="axisOverview.warnings.length" class="warn-list">
+              <button
+                v-for="(warn, idx) in axisOverview.warnings"
+                :key="`${warn.id}-${idx}`"
+                type="button"
+                class="warn-jump"
+                @click="emit('jump-record', warn.id)"
+              >
+                <span>{{ (warn.timeMs / 1000).toFixed(2) }}s {{ warn.actor }}</span>
+                <span>{{ warn.label }} ↗</span>
+              </button>
+            </div>
+            <span v-else class="muted">当前无能量或冷却告警</span>
+          </div>
+        </div>
+      </template>
+    </div>
   </aside>
 </template>
 
 <style scoped>
-.record-inspector {
+.record-inspector,
+.record-inspector * {
+  box-sizing: border-box;
+}
+
+.record-inspector.library-section {
+  padding: 10px 14px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--font-timeline-compact);
+}
+
+.record-inspector :deep(.ui-action) {
+  font-size: var(--font-timeline-compact);
+  line-height: 1;
+}
+
+.record-inspector.dock-right {
   align-self: start;
   position: sticky;
-  top: 16px;
-  padding: 22px !important;
+  top: 12px;
 }
 
-.inspector-title {
+.record-inspector.library-section.dock-bottom.collapsed {
+  padding: 6px 12px;
+  gap: 0;
+}
+
+.inspector-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 21px;
+  gap: 8px;
 }
 
-.inspector-title .section-eyebrow {
+.head-lead,
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.head-title {
   font-size: var(--font-body);
-  letter-spacing: 1.1px;
-  font-weight: 600;
-  color: var(--neutral-muted);
+  overflow-wrap: anywhere;
+}
+
+.head-dmg-inline {
+  color: var(--element-anemo-deep);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.record-inspector .head-ic {
+  width: var(--control-height-md);
+  padding: 0;
+}
+
+.record-inspector .head-ic[data-size='sm'] {
+  width: var(--control-height-sm);
 }
 
 .subtle-tag {
-  color: var(--neutral-muted);
-  background: var(--element-pyro-light);
-  border: 1px solid var(--neutral-line);
-  border-radius: 4px;
-  padding: 5px 7px;
-  font-size: var(--font-body);
-  display: inline-block;
+  color: var(--element-hydro-deep);
+  background: var(--element-hydro-light);
+  border: 1px solid var(--element-hydro-primary);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.record-inspector h2 {
-  font-size: 17px;
-  margin-bottom: 7px;
+.subtle-tag.overview {
+  color: var(--element-anemo-deep);
+  background: var(--element-anemo-light);
+  border-color: var(--element-anemo-primary);
 }
 
-.record-inspector > .monospace {
-  font-size: var(--font-body);
+.inspector-body {
+  border-top: 1px solid var(--neutral-line);
+  padding-top: 10px;
 }
 
-.muted {
-  color: var(--neutral-muted);
-  font-size: var(--font-body);
-  line-height: 1.85;
+.dock-grid {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dock-bottom .dock-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: start;
+}
+
+.dock-right .dock-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dock-col {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  align-content: start;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.record-inspector label {
+  font-size: var(--font-timeline-compact);
+  gap: 4px;
+}
+
+.record-inspector input.compact-input,
+.record-inspector select.compact-select {
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
+  font-size: var(--font-timeline-compact);
+  padding: 0 8px;
 }
 
 .inspector-damage {
-  font-size: 33px;
-  letter-spacing: -1px;
-  font-weight: 600;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--control-radius);
+  background: var(--element-anemo-light);
+  border: 1px solid var(--element-anemo-primary);
   color: var(--element-anemo-deep);
-  margin: 27px 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.inspector-damage small {
-  display: block;
-  font-weight: 400;
-  font-size: var(--font-body);
+.inspector-damage strong {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.block-label {
   color: var(--neutral-muted);
-  letter-spacing: 0;
-  margin-top: 8px;
+  font-weight: 700;
 }
 
-.inspector-fields {
-  border-top: 1px solid var(--neutral-line);
-  padding-top: 18px;
-}
-
-.inspector-fields label {
-  color: var(--neutral-muted);
-  font-size: var(--font-body);
-}
-
-.inspector-fields input[type='number'] {
-  color: var(--element-anemo-deep);
-  background: var(--neutral-canvas);
-  font-size: var(--font-body);
+.parts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
 }
 
 .field-line {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
-  margin: 17px 0;
-  font-size: var(--font-body);
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .field-line > span {
   color: var(--neutral-muted);
 }
 
-.field-line strong,
-.field-line code {
-  color: var(--neutral-muted);
-  font-size: var(--font-body);
-  font-weight: 400;
+.field-line strong {
+  color: var(--ink);
+  font-weight: 700;
 }
 
-.inspector-fields .checkbox-line {
+.checkbox-line {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-top: 4px;
-  font-size: var(--font-body);
+  color: var(--ink);
 }
 
-.checkbox-line input {
-  width: 13px;
-  height: 13px;
-  accent-color: var(--element-dendro-primary);
-  padding: 0;
-}
-
-.inspector-section {
-  border-top: 1px solid var(--neutral-line);
-  margin-top: 22px;
-  padding-top: 20px;
-}
-
-.inspector-section h3 {
-  font-size: var(--font-body);
-  color: var(--neutral-muted);
-  margin-bottom: 13px;
-}
-
-.inspector-section h3 > span {
-  color: var(--element-dendro-deep);
-  font-size: var(--font-body);
-  margin-left: 7px;
-}
-
-.formula-box {
-  padding: 13px 12px;
-  border-radius: 5px;
-  background: var(--element-dendro-light);
-  border: 1px solid var(--neutral-line);
+.buff-block {
   display: grid;
-  gap: 10px;
-  color: var(--neutral-muted);
+  gap: 5px;
 }
 
-.formula-box > span {
-  font-size: var(--font-body);
-}
-
-.formula-box > strong {
-  font-family: var(--font-ui);
-  font-size: var(--font-body);
-  font-weight: 500;
-  color: var(--element-cryo-deep);
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-.inspector-section > .muted {
-  margin-top: 10px;
-  font-size: var(--font-body);
+.source-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .source-pill {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 12px 10px;
+  padding: 3px 8px;
   background: var(--element-geo-light);
-  border: 1px solid var(--neutral-line);
+  border: 1px solid var(--element-geo-primary);
   border-radius: 5px;
-}
-
-.source-pill strong {
-  font-size: var(--font-body);
   color: var(--element-geo-deep);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.record-inspector details {
-  margin-top: 17px;
+.formula-box {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--element-dendro-light);
+  border: 1px solid var(--neutral-line);
+  display: grid;
+  gap: 4px;
 }
 
-.record-inspector summary {
+.formula-box > strong {
+  color: var(--element-cryo-deep);
+  overflow-wrap: anywhere;
+}
+
+.warn-list {
+  display: grid;
+  gap: 6px;
+}
+
+.warn-jump {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
+  padding: 0 10px;
+  border: 1px solid var(--element-pyro-primary);
+  border-radius: var(--control-radius);
+  background: var(--element-pyro-light);
+  color: var(--element-pyro-deep);
+  font-weight: 700;
+}
+
+.node-details {
   color: var(--neutral-muted);
-  font-size: var(--font-body);
-  cursor: pointer;
 }
 
 .source-path {
   display: block;
-  font-size: var(--font-body);
-  line-height: 1.8;
-  color: var(--neutral-muted);
-  margin-top: 7px;
+  margin-top: 4px;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 1020px) {
-  .record-inspector {
-    position: static;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 25px;
-  }
-
-  .record-inspector > .inspector-title {
-    grid-column: 1 / -1;
-    margin-bottom: 17px;
-  }
-
-  .record-inspector > h2,
-  .record-inspector > .monospace {
-    grid-column: 1;
-  }
-
-  .record-inspector > .inspector-damage {
-    grid-column: 1;
-    margin: 20px 0;
-  }
-
-  .record-inspector > .inspector-fields {
-    grid-column: 2;
-    grid-row: 2 / 5;
-    padding-top: 0;
-    border: 0;
-  }
-
-  .record-inspector > .inspector-section {
-    grid-column: auto;
-    margin-top: 13px;
-  }
+.muted {
+  color: var(--neutral-muted);
+  line-height: 1.5;
 }
 
-@media (max-width: 700px) {
-  .record-inspector {
-    position: static;
-    display: block;
-  }
-
-  .record-inspector > .inspector-fields {
-    padding-top: 18px;
-    border-top: 1px solid var(--neutral-line);
-  }
-
-  .record-inspector > .inspector-section {
-    margin-top: 22px;
-  }
+.def-name {
+  overflow-wrap: anywhere;
 }
 </style>

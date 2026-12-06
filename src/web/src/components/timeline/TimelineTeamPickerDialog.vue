@@ -1,0 +1,64 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import type { SavedTeam } from '../../stores/saved-teams';
+import TeamLibrary from '../../pages/TeamLibrary.vue';
+import WorkbenchDialog from '../WorkbenchDialog.vue';
+import ConfirmationDialog from '../ConfirmationDialog.vue';
+
+const props = defineProps<{
+  hasExistingTimeline: boolean;
+}>();
+
+const emit = defineEmits<{
+  close: [];
+  load: [team: SavedTeam];
+  'navigate-team': [];
+}>();
+
+const pendingTeam = ref<SavedTeam>();
+
+function handleSelect(team: SavedTeam) {
+  if (props.hasExistingTimeline) {
+    pendingTeam.value = team;
+  } else {
+    emit('load', team);
+    emit('close');
+  }
+}
+
+function confirmLoad() {
+  if (!pendingTeam.value) return;
+  emit('load', pendingTeam.value);
+  pendingTeam.value = undefined;
+  emit('close');
+}
+</script>
+
+<template>
+  <WorkbenchDialog title="从队伍载入" @close="emit('close')">
+    <TeamLibrary pick @select="handleSelect" />
+    <template #footer>
+      <div class="picker-footer">
+        <button type="button" class="ui-action soft" data-size="md" @click="emit('close'); emit('navigate-team')">前往队伍编辑</button>
+      </div>
+    </template>
+  </WorkbenchDialog>
+  <ConfirmationDialog
+    v-if="pendingTeam"
+    title="替换当前时间轴队伍"
+    :danger="false"
+    confirm-label="载入并新建独立轴"
+    @cancel="pendingTeam = undefined"
+    @confirm="confirmLoad"
+  >
+    <p>载入「{{ pendingTeam.name }}」将以该队伍创建新的独立轴，当前未保存的记录将被替换。</p>
+  </ConfirmationDialog>
+</template>
+
+<style scoped>
+.picker-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+</style>

@@ -10,6 +10,7 @@ import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/workbench/axis-task';
 import { fileSignature } from '../domain/shared/file-signature';
+import { useLibraryPreferencesStore } from './library-preferences';
 
 const maxProjectBytes = 8 * 1024 * 1024;
 const recoveryKey = storageKeyFor('axis-recovery');
@@ -17,6 +18,9 @@ const recoveryKey = storageKeyFor('axis-recovery');
 export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const project = ref(createEmptyProject());
   const savedSnapshot = ref<string | null>(null);
+  const autosavedSnapshot = ref<string | null>(null);
+  const lastAutosaveAt = ref<number | null>(null);
+  const preferences = useLibraryPreferencesStore();
   const actorId = ref(project.value.candidate.actors[0]?.id ?? '');
   const selectedId = ref(project.value.timeline.find(record => record.kind === 'damage')?.id ?? '');
   const notice = ref('当前为空轴，请先准备队伍并记录动作。');
@@ -39,6 +43,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   let taskId = 0;
   let worker: Worker | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let autosaveTimer: ReturnType<typeof setInterval> | undefined;
   let currentRequest: AxisRequest | undefined;
   try { recoveryAvailable.value = typeof localStorage !== 'undefined' && localStorage.getItem(recoveryKey) !== null; } catch { /* Storage may be disabled. File saving remains available. */ }
 
@@ -99,17 +104,41 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     runState.value = '已取消';
   }
 
-  function persistRecovery() {
+  function persistRecovery(): boolean {
     // Invalid editor drafts stay in memory; never overwrite the last recoverable input.
     const parsed = projectSchema.safeParse(project.value);
-    if (!parsed.success) return;
+    if (!parsed.success) return false;
     try {
-      if (typeof localStorage === 'undefined') return;
+      if (typeof localStorage === 'undefined') return false;
       const content = JSON.stringify(packDocument('axis-recovery', { project: parsed.data, savedProject: savedSnapshot.value ? JSON.parse(savedSnapshot.value) : null }));
-      if (new TextEncoder().encode(content).byteLength > maxProjectBytes) return;
+      if (new TextEncoder().encode(content).byteLength > maxProjectBytes) return false;
       localStorage.setItem(recoveryKey, content);
       recoveryAvailable.value = true;
-    } catch { error.value = '本地恢复副本写入失败，请保存项目文件以保留修改。'; }
+      return true;
+    } catch { error.value = '本地恢复副本写入失败，请保存项目文件以保留修改。'; return false; }
+  }
+
+  function runAutosave(): boolean {
+    const parsed = projectSchema.safeParse(project.value);
+    if (!parsed.success) return false;
+    const sig = fileSignature(parsed.data);
+    if (savedSnapshot.value === sig || autosavedSnapshot.value === sig) return false;
+    if (!persistRecovery()) return false;
+    autosavedSnapshot.value = sig;
+    lastAutosaveAt.value = Date.now();
+    return true;
+  }
+
+  function restartAutosaveTimer() {
+    if (autosaveTimer !== undefined) {
+      clearInterval(autosaveTimer);
+      autosaveTimer = undefined;
+    }
+    const { enabled, intervalSeconds } = preferences.axisAutosave;
+    if (!enabled || intervalSeconds < 5) return;
+    autosaveTimer = setInterval(() => {
+      runAutosave();
+    }, intervalSeconds * 1000);
   }
 
   function repairSelection() {
@@ -127,10 +156,14 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     observed = next;
     revision++;
     run();
-    if (!suppressHistory) persistRecovery();
+    if (!suppressHistory && preferences.axisAutosave.enabled) persistRecovery();
   }, { flush: 'sync' });
   run();
-  onScopeDispose(terminateWorker);
+  watch(() => [preferences.axisAutosave.enabled, preferences.axisAutosave.intervalSeconds] as const, restartAutosaveTimer, { immediate: true });
+  onScopeDispose(() => {
+    terminateWorker();
+    if (autosaveTimer !== undefined) clearInterval(autosaveTimer);
+  });
 
   /** Groups a multi-field edit into a single reversible command. */
   function command(edit: (draft: Project) => void) {
@@ -141,7 +174,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       history.value.push(before);
       if (history.value.length > 100) history.value.shift();
       future.value = [];
-      persistRecovery();
+      if (preferences.axisAutosave.enabled) persistRecovery();
     }
   }
 
@@ -152,7 +185,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     suppressHistory = true;
     try { project.value = JSON.parse(previous); } finally { suppressHistory = false; }
     repairSelection();
-    persistRecovery();
+    if (preferences.axisAutosave.enabled) persistRecovery();
     notice.value = '已撤销上一步编辑。';
   }
 
@@ -163,7 +196,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     suppressHistory = true;
     try { project.value = JSON.parse(next); } finally { suppressHistory = false; }
     repairSelection();
-    persistRecovery();
+    if (preferences.axisAutosave.enabled) persistRecovery();
     notice.value = '已重做编辑。';
   }
 
@@ -187,6 +220,12 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     }
   }
   const dirty = computed(() => savedSnapshot.value === null || fileSignature(project.value) !== savedSnapshot.value);
+  const saveState = computed<'saved' | 'autosaved' | 'dirty'>(() => {
+    const sig = fileSignature(project.value);
+    if (savedSnapshot.value !== null && sig === savedSnapshot.value) return 'saved';
+    if (autosavedSnapshot.value !== null && sig === autosavedSnapshot.value) return 'autosaved';
+    return 'dirty';
+  });
   const actor = computed(() => project.value.candidate.actors.find(entry => entry.id === actorId.value));
 
   function installProject(next: Project) {
@@ -201,6 +240,8 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     if (!next.candidate.actors.some(entry => entry.id === actorId.value)) actorId.value = next.candidate.actors[0]?.id ?? '';
     if (!next.timeline.some(record => record.id === selectedId.value)) selectedId.value = next.timeline.find(record => record.kind === 'damage')?.id ?? next.timeline[0]?.id ?? '';
     savedSnapshot.value = fileSignature(next);
+    autosavedSnapshot.value = null;
+    lastAutosaveAt.value = null;
     error.value = '';
   }
 
@@ -260,7 +301,9 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       // Inputs may change while the native dialog is open. Only the written snapshot is saved.
       if (savingSession === session) {
         savedSnapshot.value = snapshot;
-        persistRecovery();
+        autosavedSnapshot.value = null;
+        lastAutosaveAt.value = null;
+        if (preferences.axisAutosave.enabled) persistRecovery();
       }
       return true;
     } catch (cause) {
@@ -307,7 +350,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     }
   }
 
-  return { project, result, dirty, actorId, actor, selectedId, notice, error, unreadDocument, busy,
+  return { project, result, dirty, saveState, lastAutosaveAt, runAutosave, actorId, actor, selectedId, notice, error, unreadDocument, busy,
     replaceProject, importContent, createProject, saveProject, openNativeProject, inputFile,
     undo, redo, canUndo, canRedo, recover, recoveryAvailable, cancelRun, runState, run, command };
 });

@@ -1,0 +1,282 @@
+import { expect, test } from '@playwright/test';
+import type { Build, Project } from '@leyline/schema';
+import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
+
+test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer lock, clone, drawer, and narrow viewport', async ({ page }) => {
+  test.setTimeout(90000);
+  const kaeyaBuild: Build = {
+    ...await catalogSnapshotFields('kaeya', 'favoniussword'),
+    sets: [], artifacts: [], level: 90, ascension: 6, constellation: 0,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    weaponLevel: 90, weaponAscension: 6, refinement: 1,
+  };
+  const jeanBuild: Build = {
+    ...await catalogSnapshotFields('jean', 'favoniussword'),
+    sets: [], artifacts: [], level: 90, ascension: 6, constellation: 0,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    weaponLevel: 90, weaponAscension: 6, refinement: 1,
+  };
+
+  await page.goto('/');
+  const doc = await page.evaluate(async ({ kaeyaBuild, jeanBuild }) => {
+    // @ts-expect-error Vite browser source URL.
+    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    const project: Project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    addActorFromBuild(project, kaeyaBuild, '凯亚');
+    addActorFromBuild(project, jeanBuild, '琴');
+    return packDocument('axis', project);
+  }, { kaeyaBuild, jeanBuild });
+
+  await page.getByTestId('workspace-nav-timeline').click();
+  await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({
+    name: 'p1-nle-test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
+
+  const timeline = page.getByRole('region', { name: '时间轴', exact: true });
+  const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
+  const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
+  await expect(editor).toBeVisible();
+  await expect(editor.locator('fieldset')).toHaveCount(0);
+
+  // Row 1 checks: 新建轴 outside, no 伤害构成, 更多 ContextMenu contains 打开本地轴文件
+  await expect(timeline.getByRole('button', { name: '新建轴', exact: true })).toBeVisible();
+  await expect(timeline.getByRole('button', { name: '伤害构成', exact: true })).toHaveCount(0);
+  await timeline.getByRole('button', { name: '更多', exact: true }).click();
+  const moreMenu = page.getByRole('menu', { name: '更多轴项目操作', exact: true });
+  await expect(moreMenu.getByRole('menuitem', { name: '打开本地轴文件', exact: true })).toBeVisible();
+  await expect(moreMenu.getByRole('menuitem', { name: '调整当前队伍', exact: true })).toBeVisible();
+  await moreMenu.getByRole('menuitem', { name: '调整当前队伍', exact: true }).click();
+  const teamDialog = page.getByRole('dialog', { name: '调整当前队伍', exact: true });
+  await expect(teamDialog).toBeVisible();
+  await expect(teamDialog.getByRole('button', { name: '保存到本地', exact: true })).toBeVisible();
+  await expect(teamDialog.getByRole('button', { name: '另存到本地', exact: true })).toBeVisible();
+  await expect(teamDialog.getByRole('button', { name: '还原', exact: true })).toBeDisabled();
+  await expect(teamDialog.getByRole('button', { name: '暂存', exact: true })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(teamDialog).toHaveCount(0);
+
+  // Default layer filter: ONLY action (F1) & damage (F2) enabled; others off
+  await expect(editor.getByRole('button', { name: '动作层', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.getByRole('button', { name: '伤害层', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.getByRole('button', { name: '增益层', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await expect(editor.getByRole('button', { name: '怪物层', exact: true })).toHaveAttribute('aria-pressed', 'false');
+
+  // Keyboard flow: E (Kaeya skill), A (A1), 2 (smart switch to Jean) + E (auto switch + Jean skill), C (explicit switch)
+  await editor.locator('.canvas-scroll').click();
+  await page.keyboard.press('e');
+  await page.keyboard.press('a');
+  await page.keyboard.press('2');
+  await page.keyboard.press('e');
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(4);
+
+  // Tab preserves keyboard navigation and does not insert a switch record; C inserts explicit switch
+  await page.keyboard.press('Tab');
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(4);
+  await editor.locator('.canvas-scroll').focus();
+  await page.keyboard.press('c');
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(5);
+  await page.keyboard.press('Delete');
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(4);
+
+  // Verify per-element color variables resolve properly on child tracks (Kaeya=cryo, Jean=anemo)
+  const cryoColor = await editor.locator('.desk-record.clip-action[data-element="cryo"]').first().evaluate(el => getComputedStyle(el).getPropertyValue('--el-primary').trim());
+  const anemoColor = await editor.locator('.desk-record.clip-action[data-element="anemo"]').first().evaluate(el => getComputedStyle(el).getPropertyValue('--el-primary').trim());
+  expect(cryoColor.toLowerCase()).toBe('#73adbc');
+  expect(anemoColor.toLowerCase()).toBe('#4ca98b');
+
+  // Quick damage shortcut (5 & 6 at same timestamp) renders textless dots stacked onto non-overlapping rows with aligned lane/head heights
+  await page.keyboard.press('5');
+  await page.keyboard.press('6');
+  const dmgDots = editor.locator('.desk-record.clip-damage-dot');
+  await expect(dmgDots).toHaveCount(2);
+  await expect(dmgDots.first().locator('.dmg-diamond')).toBeVisible();
+  await expect(dmgDots.first().locator('.dmg-label')).toHaveCount(0);
+  const box0 = await dmgDots.nth(0).boundingBox();
+  const box1 = await dmgDots.nth(1).boundingBox();
+  expect(box0).not.toBeNull();
+  expect(box1).not.toBeNull();
+  expect(box1!.y).toBeGreaterThanOrEqual(box0!.y + box0!.height - 1);
+  const dmgHeadBox = await editor.locator('.head-damage').nth(1).boundingBox();
+  const dmgLaneBox = await editor.locator('.lane-damage').nth(1).boundingBox();
+  expect(Math.abs(dmgHeadBox!.height - dmgLaneBox!.height)).toBeLessThanOrEqual(1);
+  await expect(editor.locator('.desk-status')).toHaveCount(0);
+
+  // Cycle Row 3 input mode dropdown with Backquote (`) and record a real buff
+  const modeSelect = editor.getByLabel('当前快捷输入模式', { exact: true });
+  await expect(modeSelect).toHaveValue('action');
+  await page.keyboard.press('Backquote');
+  await expect(modeSelect).toHaveValue('damage');
+  await page.keyboard.press('Backquote');
+  await expect(modeSelect).toHaveValue('buffs');
+  await editor.getByRole('button', { name: '更多增益', exact: true }).click();
+  const buffDialog = page.getByRole('dialog', { name: '选择增益（在播放头记录触发）', exact: true });
+  await expect(buffDialog).toBeVisible();
+  const firstBuffCard = buffDialog.locator('.buff-card').first();
+  if (await firstBuffCard.count()) {
+    await expect(firstBuffCard).not.toContainText('builtin');
+    await firstBuffCard.click();
+    await expect(editor.locator('.buff-bar').first()).toBeVisible();
+  } else {
+    await page.keyboard.press('Escape');
+  }
+  await page.keyboard.press('Backquote');
+  await expect(modeSelect).toHaveValue('action');
+
+  // Verify playhead cap and full-height global playhead needle are pixel-aligned (<= 1px delta)
+  const capBox = await editor.locator('.playhead-cap').boundingBox();
+  const needleBox = await editor.locator('.global-playhead').boundingBox();
+  expect(capBox).not.toBeNull();
+  expect(needleBox).not.toBeNull();
+  expect(Math.abs((capBox!.x + capBox!.width / 2) - (needleBox!.x + needleBox!.width / 2))).toBeLessThanOrEqual(1.5);
+
+  // Verify no bottom TimelineStatusBar exists
+  await expect(editor.locator('.timeline-statusbar')).toHaveCount(0);
+
+  // Toggle Monster State layer (F6) and open monster resistance settings
+  await page.keyboard.press('F6');
+  await expect(editor.getByRole('button', { name: '怪物层', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await editor.getByRole('button', { name: '调整怪物抗性', exact: true }).click();
+  const monsterDialog = page.getByRole('dialog', { name: '怪物状态与元素抗性', exact: true });
+  await expect(monsterDialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(monsterDialog).toHaveCount(0);
+  await page.keyboard.press('F6');
+  await expect(editor.getByRole('button', { name: '怪物层', exact: true })).toHaveAttribute('aria-pressed', 'false');
+
+  // Verify unit-aware timecode input & custom FPS (1..1000)
+  const cursorInput = editor.getByLabel('标注光标时间', { exact: true });
+  await cursorInput.fill('1.50');
+  await cursorInput.press('Enter');
+  const timecodeBtn = editor.getByRole('button', { name: '时间刻度与帧率设置', exact: true });
+  await timecodeBtn.click();
+  const fpsInput = editor.getByLabel('自定义帧率', { exact: true });
+  await fpsInput.fill('144');
+  await fpsInput.press('Tab');
+  await expect(fpsInput).toHaveValue('144');
+  await editor.getByRole('button', { name: '帧', exact: true }).click();
+  await expect(editor.getByRole('button', { name: '帧', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(cursorInput).toHaveValue('216');
+  await expect(timecodeBtn).toContainText('144帧');
+  await editor.getByRole('button', { name: '毫秒', exact: true }).click();
+  await expect(cursorInput).toHaveValue('1500');
+  await editor.getByRole('button', { name: '秒', exact: true }).click();
+  await expect(cursorInput).toHaveValue('1.50');
+  await timecodeBtn.click();
+
+  // Timecode popover closes cleanly on Escape
+  await timecodeBtn.click();
+  await expect(editor.getByRole('region', { name: '时间刻度与帧率', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(editor.getByRole('region', { name: '时间刻度与帧率', exact: true })).toHaveCount(0);
+
+  // Horizontal mode docks inspector at bottom and supports collapsing/expanding
+  await expect(inspector).toHaveClass(/dock-bottom/);
+  await inspector.getByRole('button', { name: '收起详情面板', exact: true }).click();
+  await expect(inspector).toHaveClass(/collapsed/);
+  await inspector.getByRole('button', { name: '展开详情面板', exact: true }).click();
+  await expect(inspector).not.toHaveClass(/collapsed/);
+
+  // Buffs layer was turned ON during Backquote cycle; switch to Vertical Waterfall mode via ChoiceGroup
+  await editor.locator('.canvas-scroll').focus();
+  await expect(editor.getByRole('button', { name: '增益层', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await editor.getByRole('button', { name: '竖排', exact: true }).click();
+  await expect(inspector).toHaveClass(/dock-right/);
+  await expect(editor.getByLabel('辅助图层细子列')).toHaveCount(2);
+  // Vertical mode also renders Monster bar when F6 is toggled
+  await page.keyboard.press('F6');
+  await expect(editor.locator('.v-monster-bar')).toBeVisible();
+  await page.keyboard.press('F6');
+  await editor.getByRole('button', { name: '横排', exact: true }).click();
+  await expect(inspector).toHaveClass(/dock-bottom/);
+  await expect(editor.getByLabel('辅助图层细子列')).toHaveCount(0);
+  await page.keyboard.press('F3');
+
+  // Layer lock blocks action insertion and deletion until unlocked
+  const lockActionBtn = editor.getByRole('button', { name: '锁定动作层', exact: true }).first();
+  await lockActionBtn.click();
+  await editor.locator('.canvas-scroll').focus();
+  await page.keyboard.press('e');
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(4);
+  await editor.getByRole('button', { name: '解锁动作层', exact: true }).first().click();
+
+  // Right-click ContextMenu on the last clip (clone at open tail) and on an empty lane & ruler
+  const clips = editor.locator('.desk-record.clip-action');
+  await clips.last().click();
+  await clips.last().click({ button: 'right' });
+  const clipMenu = page.getByRole('menu', { name: '记录快捷操作', exact: true });
+  await expect(clipMenu).toBeVisible();
+  await clipMenu.getByRole('menuitem', { name: '紧接末尾克隆', exact: true }).click();
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(5);
+
+  await editor.locator('.h-lane').first().click({ button: 'right', position: { x: 260, y: 18 } });
+  const laneMenu = page.getByRole('menu', { name: '轨道快捷操作', exact: true });
+  await expect(laneMenu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(laneMenu).toHaveCount(0);
+
+  await editor.locator('.h-ruler-scale').click({ button: 'right', position: { x: 160, y: 16 } });
+  const rulerMenu = page.getByRole('menu', { name: '时间标尺操作', exact: true });
+  await expect(rulerMenu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(rulerMenu).toHaveCount(0);
+
+  // Multi-select + clone (Ctrl+D)
+  await clips.first().click();
+  await clips.nth(1).click({ modifiers: ['Control'] });
+  await expect(inspector).toContainText('已选 2 项');
+  await page.keyboard.press('Control+d');
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(7);
+
+  // Open consolidated observation drawer from inspector and record shieldCreated
+  await inspector.getByRole('button', { name: '补充观测', exact: true }).click();
+  const obsDialog = page.getByRole('dialog', { name: '补充观测与高级条件', exact: true });
+  await expect(obsDialog).toBeVisible();
+  await obsDialog.getByLabel('记录类型', { exact: true }).selectOption('shieldCreated');
+  await obsDialog.getByRole('button', { name: '在光标处记录', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(obsDialog).toHaveCount(0);
+
+  // Open shortcuts cheatsheet (?) and close with Escape
+  await editor.getByRole('button', { name: '快捷键速查', exact: true }).click();
+  const shortcutsDialog = page.getByRole('dialog', { name: '快捷键速查', exact: true });
+  await expect(shortcutsDialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(shortcutsDialog).toHaveCount(0);
+
+  // Verify 390x844 zero horizontal overflow & readable text (12px compact timeline / 14px elsewhere) & valid control heights
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  const tooSmall = await page.locator('.workspace-design').evaluate(root => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const failures: string[] = [];
+    let text: Node | null;
+    while ((text = walker.nextNode())) {
+      const parent = text.parentElement;
+      if (!parent || !text.textContent?.trim() || parent.closest('[data-ui-badge],script,style,option')) continue;
+      const style = getComputedStyle(parent);
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const box = range.getBoundingClientRect();
+      const minFont = parent.closest('[data-compact-surface="timeline"]') ? 12 : 14;
+      if (box.width && box.height && style.visibility === 'visible' && parseFloat(style.fontSize) < minFont) {
+        failures.push(`${text.textContent.trim().slice(0, 30)}: ${style.fontSize}`);
+      }
+    }
+    return failures;
+  });
+  expect(tooSmall).toEqual([]);
+  const wrongSizes = await page.locator('.ui-action,.ui-muted-button,.ui-close,.disclosure-arrow,.choice-group.joined').evaluateAll(nodes =>
+    nodes.filter(node => {
+      const bounds = node.getBoundingClientRect();
+      return bounds.width && bounds.height && ![24, 32, 40].some(height => Math.abs(bounds.height - height) < 0.5);
+    }).map(node => `${node.textContent?.trim().slice(0, 20)}: ${node.getBoundingClientRect().height}`),
+  );
+  expect(wrongSizes).toEqual([]);
+});

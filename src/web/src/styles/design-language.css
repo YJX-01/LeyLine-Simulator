@@ -3,6 +3,7 @@
   --surface:var(--neutral-surface); --surface-raised:var(--neutral-raised); --surface-subtle:var(--neutral-canvas);
   --action:var(--element-anemo-deep); --focus:var(--element-hydro-deep);
   --font-body:14px; --font-control:16px; --font-dialog:20px; --font-title:24px;
+  --font-timeline-compact:12px;
   --font-badge:12px; --font-badge-mini:10px;
   --dialog-width-confirm:420px; --dialog-width-filter:560px; --dialog-width-content:920px; --dialog-width-editor:1000px;
   --control-height-lg:40px; --control-height-md:32px; --control-height-sm:24px;
@@ -13,6 +14,14 @@
 .ui-control { box-sizing:border-box; height:var(--control-height); min-height:var(--control-height); border:1px solid var(--line); border-radius:var(--control-radius); background:var(--surface-raised); color:var(--ink); font-size:var(--control-font-size); font-weight:var(--control-font-weight); }
 .workspace-design .ui-control input,.workspace-design .ui-control button,.workspace-design select.ui-control { font-weight:var(--control-font-weight); }
 .workspace-design { --ink:var(--neutral-ink); --text:var(--neutral-ink); --muted:var(--neutral-muted); --line:var(--neutral-line); --surface:var(--neutral-surface); --green:var(--element-anemo-deep); --fantasy-gold:var(--element-geo-primary); }
+[data-element='anemo'] { --el-primary:var(--element-anemo-primary); --el-light:var(--element-anemo-light); --el-deep:var(--element-anemo-deep); }
+[data-element='geo'] { --el-primary:var(--element-geo-primary); --el-light:var(--element-geo-light); --el-deep:var(--element-geo-deep); }
+[data-element='electro'] { --el-primary:var(--element-electro-primary); --el-light:var(--element-electro-light); --el-deep:var(--element-electro-deep); }
+[data-element='dendro'] { --el-primary:var(--element-dendro-primary); --el-light:var(--element-dendro-light); --el-deep:var(--element-dendro-deep); }
+[data-element='hydro'] { --el-primary:var(--element-hydro-primary); --el-light:var(--element-hydro-light); --el-deep:var(--element-hydro-deep); }
+[data-element='pyro'] { --el-primary:var(--element-pyro-primary); --el-light:var(--element-pyro-light); --el-deep:var(--element-pyro-deep); }
+[data-element='cryo'] { --el-primary:var(--element-cryo-primary); --el-light:var(--element-cryo-light); --el-deep:var(--element-cryo-deep); }
+[data-element='physical'] { --el-primary:var(--neutral-muted); --el-light:var(--neutral-canvas); --el-deep:var(--neutral-ink); }
 /* Shared controls inherit the reviewed character/artifact editor language. */
 .workspace-design { font-size:var(--font-body); }
 .workspace-design h1,.workspace-design h2,.workspace-design h3,.workspace-design p { margin:0; }

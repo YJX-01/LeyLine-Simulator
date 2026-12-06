@@ -36,7 +36,13 @@ import {
   missingCalculatorPresets,
   selectionFacts,
 } from '../domain/calculator/conditions';
-import { calculatorSnapshotDraft, characterCalculationSignature, readCalculatorSource, reconcileCalculatorHitState } from '../domain/calculator/damage-calculator';
+import {
+  calculatorSnapshotDraft,
+  characterCalculationSignature,
+  readCalculatorSource,
+  reconcileCalculatorHitState,
+  resolveSnapshotDraftBuild as resolveDetachedSnapshotBuild,
+} from '../domain/calculator/damage-calculator';
 import { emptyDamageRequest, prepareCalculatorDocument } from '../domain/calculator/document';
 import { calculatorBuffReadouts } from '../domain/calculator/factors';
 import { calculatorHitChoices, type CalculatorHitChoice } from '../domain/calculator/hits';
@@ -737,17 +743,8 @@ async function useSavedConfiguration(characterId: string, presetId: string) {
 }
 
 async function resolveSnapshotDraftBuild(draft: LocalAccount, snapshot: LocalAccount, characterId: string, owner: LocalAccount) {
-  const { character: resolved } = await readCalculatorSource(draft, characterId, 'local');
+  const build = await resolveDetachedSnapshotBuild(draft, snapshot, characterId, owner);
   if (owner !== account.account) throw new Error('编辑对象已变化，未保存。');
-  const build = resolved.build!;
-  const before = snapshot.characters.find(entry => entry.id === characterId);
-  build.artifacts = build.artifacts.map(piece => {
-    const previous = before?.build?.artifacts.find(artifact => artifact.slot === piece.slot);
-    const initialItem = snapshot.artifacts.find(item => item.id === before?.equipment[piece.slot]);
-    const currentItem = owner.artifacts.find(item => item.id === piece.id);
-    if (piece.id === initialItem?.id && previous && fileSignature(initialItem.real) === fileSignature(physicalArtifact(piece))) return previous;
-    return fileSignature(currentItem?.real) === fileSignature(physicalArtifact(piece)) ? piece : { ...piece, inventory: null };
-  });
   return build;
 }
 

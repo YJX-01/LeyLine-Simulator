@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, ref, shallowRef, toRaw } from 'vue';
+import { computed, nextTick, ref, shallowRef, toRaw } from 'vue';
 import type { Project } from '@leyline/schema';
-import SlotPlaceholder from '../components/SlotPlaceholder.vue';
-import LibraryNavIcon from '../components/LibraryNavIcon.vue';
 import CharacterConfigurationCard from '../components/CharacterConfigurationCard.vue';
-import ChoiceGroup from '../components/ChoiceGroup.vue';
 import ConfirmationDialog from '../components/ConfirmationDialog.vue';
 import ContextMenu from '../components/ContextMenu.vue';
 import EditorActions from '../components/EditorActions.vue';
 import EditorNameField from '../components/EditorNameField.vue';
 import FavoriteControl from '../components/FavoriteControl.vue';
+import TeamMemberPicker, { type TeamMemberSource } from '../components/TeamMemberPicker.vue';
+import TeamMemberSlots from '../components/TeamMemberSlots.vue';
 import UnsavedChangesDialog from '../components/UnsavedChangesDialog.vue';
 import WorkbenchDialog from '../components/WorkbenchDialog.vue';
 import { useUnsavedChanges } from '../composables/use-unsaved-changes';
@@ -25,16 +24,12 @@ import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../stores/saved-teams';
 
-const CharacterCatalogBrowser = defineAsyncComponent(() => import('../components/CharacterCatalogBrowser.vue'));
-const ManualCharacterImport = defineAsyncComponent(() => import('./ManualCharacterImport.vue'));
-const CharacterConfigurationList = defineAsyncComponent(() => import('./CharacterConfigurationList.vue'));
 const props = defineProps<{ team?: SavedTeam }>();
 const emit = defineEmits<{ close: []; deleted: []; inspect: [characterId: string, presetId: string] }>();
 const original = shallowRef(props.team);
 const accounts = useAccountStore();
 const loadouts = useCharacterLoadoutsStore();
 const saved = useSavedTeamsStore();
-const emptyBasis = buildRollBasis();
 
 interface TeamDraft { project: Project; roster: (TeamSlot | null)[] }
 function teamDraft(team?: SavedTeam): TeamDraft {
@@ -63,7 +58,7 @@ const slots = computed(() => {
     const favorite = configuration?.accountId === accounts.account.id
       ? loadouts.favoriteLevel(configuration.accountId, configuration.characterId, configuration.presetId) : undefined;
     const label = build && equipmentConfigurationLabel(items, stats, build.sets, basis, build.weapon?.name ?? '未配武器', effectiveTotal(items, stats, basis) ?? 0);
-    return { member, name, configuration, entries, basis, stats, label, favorite };
+    return { member, build, name, configuration, entries, basis, stats, label, favorite };
   });
 });
 type OccupiedSlot = NonNullable<typeof slots.value[number]>;
@@ -78,11 +73,8 @@ const { discardOpen, requestLeave, cancelDiscard, discardChanges, saveAndLeave }
 defineExpose({ requestLeave });
 
 const form = ref<HTMLFormElement>();
-type MemberSource = 'local' | 'catalog';
+const pickerRef = ref<InstanceType<typeof TeamMemberPicker>>();
 const picker = shallowRef<{ index: number; characterId?: string }>();
-const memberSource = ref<MemberSource>();
-const catalogCharacter = shallowRef<{ id: string; name: string }>();
-const sourceChoices = [{ value: 'local', label: '本地' }, { value: 'catalog', label: '全部角色' }];
 const adding = ref(false);
 const pickError = ref('');
 const error = ref('');
@@ -90,6 +82,12 @@ const deleting = ref(false);
 const menu = ref<{ index: number; x: number; y: number }>();
 const inspecting = shallowRef<OccupiedSlot>();
 const pickedSlot = computed(() => picker.value && slots.value[picker.value.index]);
+const otherOccupiedCharacterIds = computed(() => {
+  const index = picker.value?.index;
+  return slots.value.flatMap((slot, slotIndex) =>
+    slotIndex !== index && slot?.member.build?.character.id ? [slot.member.build.character.id] : [],
+  );
+});
 
 function matchingCharacterId(slot: OccupiedSlot) {
   const account = accounts.account;
@@ -102,42 +100,14 @@ function matchingCharacterId(slot: OccupiedSlot) {
     return candidate?.id === character.id && candidate.namespace === character.namespace;
   })?.character.id;
 }
-function openMemberBrowser() {
-  const account = accounts.account;
-  const local = account.characters.some(hasLocalConfiguration) || loadouts.loadouts.some(entry => entry.accountId === account.id);
-  pickError.value = '';
-  memberSource.value = local ? 'local' : 'catalog';
-}
 function openPicker(index: number) {
   const slot = slots.value[index];
   pickError.value = '';
   picker.value = { index, characterId: slot && matchingCharacterId(slot) };
-  if (!slot) openMemberBrowser();
-}
-function changeSource(source: unknown) {
-  if (!picker.value || (source !== 'local' && source !== 'catalog')) return;
-  pickError.value = '';
-  memberSource.value = source;
-}
-function configureCharacter(entry: { id: string; name: string }) {
-  const selection = picker.value;
-  if (!selection) return;
-  if (slots.value.some((slot, index) => index !== selection.index && slot?.member.build?.character.id === entry.id)) {
-    pickError.value = '队伍已经有这位角色。';
-    return;
-  }
-  pickError.value = '';
-  catalogCharacter.value = entry;
 }
 function closePicker() {
-  catalogCharacter.value = undefined;
-  memberSource.value = undefined;
-  picker.value = undefined;
-}
-function closeMemberBrowser() {
-  memberSource.value = undefined;
   pickError.value = '';
-  if (!pickedSlot.value) closePicker();
+  picker.value = undefined;
 }
 function focusSlot(index: number) {
   void nextTick(() => requestAnimationFrame(() => {
@@ -161,9 +131,8 @@ function projectWithoutSlot(current: TeamDraft, index: number) {
   }
   return project;
 }
-async function selectMember(characterId: string, presetId = '') {
+async function selectMember(characterId: string, presetId = '', sourceAtSelection?: TeamMemberSource) {
   const selection = picker.value;
-  const sourceAtSelection = memberSource.value;
   if (!selection || adding.value) return;
   const current = draft.value;
   const account = accounts.account;
@@ -180,7 +149,7 @@ async function selectMember(characterId: string, presetId = '') {
     }
     const project = projectWithoutSlot(current, selection.index);
     const member = await prepareTeamMember(project, account, characterId, source);
-    if (picker.value !== selection || memberSource.value !== sourceAtSelection) return;
+    if (picker.value !== selection || pickerRef.value?.currentSource() !== sourceAtSelection) return;
     if (accounts.account !== account || draft.value !== current || (preset && !loadouts.loadouts.includes(preset))) throw new Error('资料已变化，请重新选择队员。');
     const actorId = addActorFromBuild(project, member.build, member.name);
     const roster = [...current.roster];
@@ -191,7 +160,7 @@ async function selectMember(characterId: string, presetId = '') {
     closePicker();
     focusSlot(selection.index);
   } catch (cause) {
-    if (picker.value === selection && memberSource.value === sourceAtSelection) pickError.value = cause instanceof Error ? localDataErrorLabel(cause.message) : '队员未能添加，请重试。';
+    if (picker.value === selection && pickerRef.value?.currentSource() === sourceAtSelection) pickError.value = cause instanceof Error ? localDataErrorLabel(cause.message) : '队员未能添加，请重试。';
   } finally {
     adding.value = false;
   }
@@ -294,45 +263,28 @@ function removeTeam() {
       <EditorNameField v-model="name" label="队伍名称" placeholder="输入队伍名称" :max-length="teamNameLimit" required
         :automatic="customName === undefined" :can-generate="!!members.length" @generate="customName = undefined" />
       <p v-if="error" role="alert">{{ error }}</p>
-      <ol class="team-slots" aria-label="队员槽" role="list">
-        <li v-for="(slot, index) in slots" :key="index" :data-slot="index + 1" class="team-slot">
-          <CharacterConfigurationCard v-if="slot" class="team-configuration equipment-slot-card" data-density="compact" compact truncate-name :character-name="slot.name"
-            :configuration-name="slot.label" :favorite="slot.favorite" :build="slot.member.build" :entries="slot.entries" :basis="slot.basis" :effective-stats="slot.stats"
-            :open-label="`查看${slot.name}的配置详情`" :replace-label="`选择${slot.name}的角色配置`"
-            @open="inspectSlot(index)" @replace="openPicker(index)" @contextmenu="openMenu($event, index)" @open-keydown="menuKey($event, index)" />
-          <button v-else type="button" class="team-add-slot equipment-slot-card" data-density="compact" data-empty="true" data-card-action="select" @click="openPicker(index)">
-            <SlotPlaceholder :label="'选择队员' + (index + 1)"><LibraryNavIcon kind="person" /></SlotPlaceholder>
-          </button>
-        </li>
-        <!-- One noninteractive card sizes all rows, even when the team is empty. -->
-        <li class="team-slot-size" aria-hidden="true" inert>
-          <CharacterConfigurationCard class="team-configuration equipment-slot-card" data-density="compact"
-            compact truncate-name character-name="角色" :entries="[]" :basis="emptyBasis" />
-        </li>
-      </ol>
+      <TeamMemberSlots
+        :slots="slots"
+        @open="inspectSlot"
+        @replace="openPicker"
+        @add="openPicker"
+        @contextmenu="openMenu"
+        @open-keydown="menuKey"
+      />
     </form>
 
-    <WorkbenchDialog v-if="picker && pickedSlot" class="team-configuration-picker" title="选择角色配置" center-title @close="closePicker">
-      <template #header-leading>
-        <button type="button" class="ui-action soft member-switch" data-size="md" data-accent="hydro" @click="openMemberBrowser">切换其他角色</button>
-        <button type="button" class="ui-action soft" data-size="md" data-accent="pyro" @click="clearSlot(picker.index)">移除队员</button>
-      </template>
-      <p v-if="pickError && !memberSource" class="team-pick-error" role="alert">{{ pickError }}</p>
-      <CharacterConfigurationList v-if="picker.characterId" :character-id="picker.characterId" selectable selection-only @select="selectMember" />
-      <p v-else>当前账号没有{{ pickedSlot.name }}的配置。</p>
-    </WorkbenchDialog>
-    <WorkbenchDialog v-if="picker && memberSource" title="选择队员" center-title @close="closeMemberBrowser">
-      <template #header-leading>
-        <ChoiceGroup joined small tone="hydro" label="角色资料来源" :model-value="memberSource" :options="sourceChoices" @update:model-value="changeSource" />
-      </template>
-      <p v-if="pickError" class="team-pick-error" role="alert">{{ pickError }}</p>
-      <KeepAlive>
-        <CharacterCatalogBrowser v-if="memberSource === 'catalog'" @select="configureCharacter" />
-        <CharacterConfigurationList v-else selectable selection-only @select="selectMember" />
-      </KeepAlive>
-      <ManualCharacterImport v-if="catalogCharacter" :initial-character="catalogCharacter" select-on-save
-        @saved="selectMember" @close="catalogCharacter=undefined" />
-    </WorkbenchDialog>
+    <TeamMemberPicker
+      v-if="picker"
+      ref="pickerRef"
+      :occupied-name="pickedSlot?.name"
+      :character-id="picker.characterId"
+      :occupied-character-ids="otherOccupiedCharacterIds"
+      :error="pickError"
+      @select="selectMember"
+      @remove="clearSlot(picker.index)"
+      @close="closePicker"
+      @clear-error="pickError = ''"
+    />
     <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" label="队员操作"
       :options="[{ id: 'details', label: '查看详情' }, { id: 'replace', label: '替换' }]" @close="menu = undefined" @select="menuAction" />
     <WorkbenchDialog v-if="inspecting" :title="`${inspecting.name}的配装快照`" editor center-title @close="inspecting = undefined">
@@ -349,32 +301,8 @@ function removeTeam() {
 
 <style scoped>
 .team-form { display:grid; gap:16px; min-width:0; }
-.team-slots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr; gap:8px; margin:0; padding:0; list-style:none; }
-.team-slot { display:grid; min-width:0; min-height:0; contain:size; }
-.team-slot[data-slot="1"], .team-slot-size { grid-area:1 / 1; }
-.team-slot-size { min-width:0; visibility:hidden; pointer-events:none; }
-.team-configuration { align-content:start; }
-.team-configuration :deep(.configuration-top) { min-height:var(--control-height-md); }
-.team-configuration :deep(.configuration-title > span:first-child) { overflow:hidden; text-overflow:ellipsis; flex-shrink:0; max-width:100%; }
-.team-configuration :deep(.configuration-name) { max-width:none; }
-.team-slot .team-add-slot[data-empty] { min-height:0; }
-.team-add-slot .library-nav-icon { width:40px; height:40px; }
-.team-pick-error { padding-bottom:8px; }
 @media(max-width:850px) {
   .team-editor > :deep(header) { grid-template-columns:72px minmax(0,1fr) 72px; }
   .team-editor > :deep(header .dialog-trailing) { display:flex; }
-  .team-configuration-picker > :deep(header) {
-    grid-template-columns:minmax(max-content,1fr) minmax(0,max-content) minmax(var(--control-height-md),1fr);
-  }
-  .team-configuration-picker > :deep(header .dialog-leading) { grid-column:1; grid-row:1; flex-wrap:nowrap; }
-}
-@media(max-width:480px) {
-  .team-configuration-picker { width:calc(100vw - 16px); max-width:calc(100vw - 16px); }
-  .team-configuration-picker > :deep(header) { grid-template-columns:max-content minmax(0,1fr) var(--control-height-md); padding:8px; gap:4px; }
-  .team-configuration-picker > :deep(header .dialog-leading) { gap:4px; }
-  .team-configuration-picker > :deep(header .dialog-leading button) { padding-inline:5px; }
-}
-@media(max-width:520px) {
-  .team-slots { grid-template-columns:minmax(0,1fr); }
 }
 </style>

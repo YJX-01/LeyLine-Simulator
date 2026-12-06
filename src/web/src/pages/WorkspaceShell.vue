@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, type Component } from 'vue';
 import { getActivePinia } from 'pinia';
-import { elements } from '@leyline/schema';
-import AxisAnalysisView from '../components/AxisAnalysisView.vue';
-import AxisRecordInspector from '../components/AxisRecordInspector.vue';
-import ChoiceGroup from '../components/ChoiceGroup.vue';
+import AxisAutosaveSettings from '../components/AxisAutosaveSettings.vue';
+import ConfirmationDialog from '../components/ConfirmationDialog.vue';
+import ContextMenu from '../components/ContextMenu.vue';
 import LibraryCornerOrnaments from '../components/LibraryCornerOrnaments.vue';
 import LibraryNavIcon from '../components/LibraryNavIcon.vue';
 import LibraryPageSettings from '../components/LibraryPageSettings.vue';
 import WorkbenchDialog from '../components/WorkbenchDialog.vue';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
 import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
-import { defaultEnemy, removeTimelineRecord, setDamageSelected } from '../domain/workbench/axis-input';
 import { downloadJsonText } from '../domain/shared/download';
-import { getDamagePresentation } from '../domain/workbench/workbench-display';
-import { diagnosticLabel, errorLabel, realElementLabel, recordLabel } from '../domain/shared/workbench-labels';
+import { diagnosticLabel, errorLabel } from '../domain/shared/workbench-labels';
+import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
+import { useLibraryPreferencesStore } from '../stores/library-preferences';
+
+const AxisRecordInspector = defineAsyncComponent(() => import('../components/AxisRecordInspector.vue'));
 
 const ThirdPartyCredits = defineAsyncComponent(() => import('./ThirdPartyCredits.vue'));
 const ThemePalette = defineAsyncComponent(() => import('./ThemePalette.vue'));
@@ -34,6 +35,7 @@ const creditsOpen = ref(false);
 function focusMainContent() { document.getElementById('workspace-main')?.focus(); }
 
 const teamWorkspace = ref<{ requestLeave: (action: () => void) => void }>();
+const candidateTeamDialog = ref<{ requestLeave: (action: () => void) => void }>();
 const accountLibrary = ref<{ requestLeave: (action: () => void) => void }>();
 const configurationEditor = ref<{ requestLeave: (action: () => void) => void }>();
 const accountConfigurations = ref<{ requestLeave: (action: () => void) => void }>();
@@ -41,14 +43,28 @@ const activeConfiguration = ref<{ characterId: string; presetId: string }>();
 const calculator = ref<{ requestLeave: (action: () => void) => void }>();
 
 const pinia = getActivePinia()!;
+const preferences = useLibraryPreferencesStore();
 const axisStore = shallowRef<ReturnType<typeof useAxisWorkspaceStore>>();
+const axisEditorStore = shallowRef<ReturnType<typeof useAxisEditorStore>>();
+interface AxisHelpers {
+  defaultEnemy: typeof import('../domain/workbench/axis-input')['defaultEnemy'];
+  setDamageSelected: typeof import('../domain/workbench/axis-input')['setDamageSelected'];
+  cloneTimelineSelection: typeof import('../domain/workbench/timeline-nle')['cloneTimelineSelection'];
+  deleteTimelineRecords: typeof import('../domain/workbench/timeline-nle')['deleteTimelineRecords'];
+  isEditableLayer: typeof import('../domain/workbench/timeline-nle')['isEditableLayer'];
+  moveTimelineRecord: typeof import('../domain/workbench/timeline-nle')['moveTimelineRecord'];
+  recordLayerOf: typeof import('../domain/workbench/timeline-nle')['recordLayerOf'];
+  shiftSelectionRecords: typeof import('../domain/workbench/timeline-nle')['shiftSelectionRecords'];
+  getDamagePresentation: typeof import('../domain/workbench/workbench-display')['getDamagePresentation'];
+}
+const axisHelpers = shallowRef<AxisHelpers>();
 const axisLoadError = ref('');
 // These computed fields are consumed inside the loaded axis view.
 const project = computed(() => axisStore.value!.project);
 const result = computed(() => axisStore.value!.result);
 const selectedId = computed({ get: () => axisStore.value!.selectedId, set: id => { axisStore.value!.selectedId = id; } });
 
-type Page = 'characters' | 'artifacts' | 'loadouts' | 'combinations' | 'team' | 'team-library' | 'timeline' | 'analysis' | 'account' | 'settings' | 'calculator';
+type Page = 'characters' | 'artifacts' | 'loadouts' | 'combinations' | 'team' | 'timeline' | 'analysis' | 'account' | 'settings' | 'calculator';
 const page = ref<Page>(window.location.hash === '#axis' ? 'timeline' : 'characters');
 const { layers: referenceLayers, follow, back: closeReference, clear: clearReferences } = useArtifactReferenceNavigation();
 const ReferenceDetail = shallowRef<Component>();
@@ -59,7 +75,7 @@ const visiblePage = computed<Page>(() => {
   const kind = layer.target.kind;
   return kind === 'combination' ? 'combinations' : kind === 'configuration' ? 'loadouts' : 'characters';
 });
-const navPage = computed(() => visiblePage.value === 'team-library' ? 'team' : visiblePage.value);
+const navPage = computed(() => visiblePage.value);
 
 const collapsed = ref(false);
 const mobileOpen = ref(false);
@@ -97,12 +113,24 @@ function toggleNavigation() {
   if (mobileOpen.value) nextTick(() => sidebar.value?.querySelector<HTMLButtonElement>('[aria-current="page"], .nav-group button')?.focus());
 }
 
-const targetOpen = ref(false);
-function openTarget() { if (!project.value.enemy) axisStore.value!.command(draft => { draft.enemy = defaultEnemy(); }); targetOpen.value = true; }
+const rawProjectOpen = ref(false);
+const candidateTeamOpen = ref(false);
+const confirmNewAxisOpen = ref(false);
+const axisMoreMenu = ref<{ x: number; y: number } | null>(null);
+function openTarget() {
+  if (!project.value.enemy && axisHelpers.value) {
+    const enemy = axisHelpers.value.defaultEnemy();
+    axisStore.value!.command(draft => { draft.enemy = enemy; });
+  }
+  if (axisEditorStore.value) {
+    axisEditorStore.value.setLayerVisible('monster', true);
+    axisEditorStore.value.setFocusLayer('monster');
+    axisEditorStore.value.monsterEditorOpen = true;
+  }
+}
 const fileInput = ref<HTMLInputElement>();
-const timelineView = ref<'editor' | 'summary'>('editor');
 const isAxisPage = computed(() => page.value === 'timeline');
-const needsAxis = computed(() => isAxisPage.value || page.value === 'team');
+const needsAxis = computed(() => isAxisPage.value);
 watch(page, current => {
   if (needsAxis.value || current === 'calculator' || current === 'analysis') window.scrollTo(0, 0);
 }, { flush: 'post' });
@@ -110,13 +138,32 @@ watch(page, async () => {
   if (!needsAxis.value || axisStore.value) return;
   try {
     axisLoadError.value = '';
-    axisStore.value = (await import('../stores/axis-workspace')).useAxisWorkspaceStore(pinia);
+    const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, axisInput, timelineNle, workbenchDisplay] = await Promise.all([
+      import('../stores/axis-workspace'),
+      import('../stores/axis-editor'),
+      import('../domain/workbench/axis-input'),
+      import('../domain/workbench/timeline-nle'),
+      import('../domain/workbench/workbench-display'),
+    ]);
+    axisHelpers.value = {
+      defaultEnemy: axisInput.defaultEnemy,
+      setDamageSelected: axisInput.setDamageSelected,
+      cloneTimelineSelection: timelineNle.cloneTimelineSelection,
+      deleteTimelineRecords: timelineNle.deleteTimelineRecords,
+      isEditableLayer: timelineNle.isEditableLayer,
+      moveTimelineRecord: timelineNle.moveTimelineRecord,
+      recordLayerOf: timelineNle.recordLayerOf,
+      shiftSelectionRecords: timelineNle.shiftSelectionRecords,
+      getDamagePresentation: workbenchDisplay.getDamagePresentation,
+    };
+    axisStore.value = useAxisWorkspaceStore(pinia);
+    axisEditorStore.value = useAxisEditorStore(pinia);
   } catch { axisLoadError.value = '轴项目未能加载，请重新打开该页面。'; }
 }, { immediate: true });
 
 const activeDomain = computed(() => ['timeline', 'analysis', 'calculator'].includes(visiblePage.value) ? 'project' : visiblePage.value === 'settings' ? 'settings' : 'account');
 const titles: Record<Page, string> = {
-  characters: '角色', loadouts: '角色配置', artifacts: '圣遗物', combinations: '圣遗物组合', team: '队伍', 'team-library': '队伍',
+  characters: '角色', loadouts: '角色配置', artifacts: '圣遗物', combinations: '圣遗物组合', team: '队伍',
   calculator: '伤害计算', analysis: '伤害分析', timeline: '时间轴', account: '账号', settings: '设置',
 };
 const groups: { title: string; domain: string; items: { id: Page; icon: string }[] }[] = [
@@ -136,23 +183,80 @@ const icons: Record<string, string> = {
   collapse: 'm14 6-6 6 6 6',
 };
 
-const sortedRecords = computed(() => [...project.value.timeline].sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id)));
-const damageRecords = computed(() => sortedRecords.value.filter(r => r.kind === 'damage'));
-const actions = computed(() => sortedRecords.value.filter(r => r.kind === 'action' || r.kind === 'state-change'));
-const recordTimes = computed(() => new Map(project.value.timeline.map(record => [record.id, record.timeMs])));
 const axisName = computed({
   get: () => project.value.name ?? '',
   set: (name: string) => { project.value.name = name.trim() ? name : undefined; },
 });
-const axisMenu = ref<HTMLDetailsElement>();
 const selected = computed(() => project.value.timeline.find(r => r.id === selectedId.value));
 const selectedResult = computed(() => result.value.points.find(p => p.id === selectedId.value));
-const presentation = computed(() => getDamagePresentation(project.value, selectedId.value));
+const presentation = computed(() => axisHelpers.value?.getDamagePresentation(project.value, selectedId.value));
 const selectedTarget = computed(() => !project.value.objective.damageIds || project.value.objective.damageIds.includes(selectedId.value));
-const formatNumber = (value: number | null | undefined) => value === null || value === undefined || !Number.isFinite(value)
-  ? '待确认'
-  : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });
-const damageNumber = (value: number | null | undefined, subtotal?: number) => value == null && subtotal !== undefined ? '已知小计 ' + formatNumber(subtotal) : formatNumber(value);
+
+const saveBadgeText = computed(() => {
+  const store = axisStore.value;
+  if (!store) return '';
+  if (store.saveState === 'saved') return '已保存';
+  if (store.saveState === 'autosaved' && store.lastAutosaveAt) {
+    const timeText = new Date(store.lastAutosaveAt).toLocaleTimeString('zh-CN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    return `自动保存 ${timeText}`;
+  }
+  return '未保存';
+});
+
+const saveBadgeTooltip = computed(() => {
+  const store = axisStore.value;
+  const { enabled, intervalSeconds } = preferences.axisAutosave;
+  const mins = Math.max(1, Math.round(intervalSeconds / 60));
+  const policy = enabled
+    ? `每 ${mins} 分钟自动保存至本地缓存，可在「设置」调整间隔`
+    : '自动保存已关闭，可在「设置」重新开启';
+  if (!store || store.saveState === 'saved') return `项目文件已保存\n${policy}`;
+  if (store.saveState === 'autosaved') return `最新更改已自动保存至本地缓存\n点击「保存轴」可导出或更新本地文件\n${policy}`;
+  return `有未保存的更改\n${policy}`;
+});
+
+const axisMoreOptions = computed(() => {
+  const store = axisStore.value;
+  if (!store) return [];
+  const items: { id: string; label: string; disabled?: boolean }[] = [];
+  if (narrow.value) {
+    items.push(
+      { id: 'undo', label: '撤销', disabled: !store.canUndo },
+      { id: 'redo', label: '重做', disabled: !store.canRedo },
+    );
+  }
+  items.push(
+    { id: 'open-local', label: '打开本地轴文件', disabled: store.busy },
+    { id: 'edit-team', label: '调整当前队伍' },
+    { id: 'recompute', label: '重新计算' },
+    { id: 'recover', label: '恢复上次编辑', disabled: !store.recoveryAvailable },
+    { id: 'raw-json', label: '项目原始数据' },
+  );
+  return items;
+});
+
+function openAxisMoreMenu(event: MouseEvent) {
+  const button = event.currentTarget as HTMLElement;
+  const rect = button.getBoundingClientRect();
+  axisMoreMenu.value = { x: Math.max(8, rect.right - 180), y: rect.bottom + 6 };
+}
+
+function handleAxisMoreSelect(actionId: string) {
+  axisMoreMenu.value = null;
+  const store = axisStore.value;
+  if (!store) return;
+  if (actionId === 'undo') store.undo();
+  else if (actionId === 'redo') store.redo();
+  else if (actionId === 'open-local') void openProject();
+  else if (actionId === 'edit-team') candidateTeamOpen.value = true;
+  else if (actionId === 'recompute') store.run();
+  else if (actionId === 'recover') store.recover();
+  else if (actionId === 'raw-json') rawProjectOpen.value = true;
+}
 
 async function openReference(target: ArtifactReferenceTarget, keepPage = false) {
   const source = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).at(-1);
@@ -177,13 +281,14 @@ function navigate(target: Page, after?: () => void) {
     referenceRequest++;
     clearReferences();
     creditsOpen.value = false;
+    candidateTeamOpen.value = false;
     activeConfiguration.value = undefined;
-    if (target === 'timeline') timelineView.value = 'editor';
     page.value = target;
     mobileOpen.value = false;
     if (after) void nextTick(after);
   };
-  if (configurationEditor.value && target !== page.value) configurationEditor.value.requestLeave(apply);
+  if (candidateTeamDialog.value) candidateTeamDialog.value.requestLeave(apply);
+  else if (configurationEditor.value && target !== page.value) configurationEditor.value.requestLeave(apply);
   else if (accountLibrary.value && target !== page.value) accountLibrary.value.requestLeave(apply);
   else if (accountConfigurations.value) accountConfigurations.value.requestLeave(apply);
   else if (teamWorkspace.value && target !== page.value) teamWorkspace.value.requestLeave(apply);
@@ -194,31 +299,128 @@ function editAccountConfiguration(characterId: string, presetId: string) { activ
 function focusClickedControl(event: MouseEvent) {
   (event.target as Element).closest<HTMLButtonElement>('button')?.focus({ preventScroll: true });
 }
-function openPoint(id: string) {
-  selectedId.value = id;
-  timelineView.value = 'editor';
-  if (page.value !== 'timeline') navigate('timeline');
-}
 function toggleDamageSelection(id: string, checked: boolean) {
-  axisStore.value!.command(draft => setDamageSelected(draft, id, checked));
+  const helpers = axisHelpers.value;
+  if (!helpers) return;
+  axisStore.value!.command(draft => helpers.setDamageSelected(draft, id, checked));
 }
 function toggleSelectedTarget(checked: boolean) {
   if (selected.value?.kind === 'damage') toggleDamageSelection(selectedId.value, checked);
 }
-function closeAxisMenu() {
-  if (!axisMenu.value?.open) return;
-  axisMenu.value.open = false;
-  axisMenu.value.querySelector('summary')?.focus({ preventScroll: true });
-}
 function newAxis() {
-  closeAxisMenu();
-  timelineView.value = 'editor';
+  axisMoreMenu.value = null;
+  const store = axisStore.value;
+  if (!store) return;
+  if (store.dirty && (project.value.timeline.length > 0 || project.value.candidate.actors.length > 0)) {
+    confirmNewAxisOpen.value = true;
+    return;
+  }
+  confirmNewAxis();
+}
+function confirmNewAxis() {
+  confirmNewAxisOpen.value = false;
   axisStore.value!.createProject();
-  navigate('team');
+  axisEditorStore.value?.resetProjectScopedState();
+}
+function isLockedAxisRecord(id: string): boolean {
+  const editor = axisEditorStore.value;
+  const helpers = axisHelpers.value;
+  if (!editor || !helpers) return false;
+  const record = project.value.timeline.find(entry => entry.id === id);
+  if (!record) return false;
+  const layer = helpers.recordLayerOf(record);
+  return helpers.isEditableLayer(layer) && editor.lockedLayers[layer];
 }
 function removeRecord(id: string) {
-  axisStore.value!.command(draft => removeTimelineRecord(draft, id));
+  const editor = axisEditorStore.value;
+  const helpers = axisHelpers.value;
+  if (!helpers || isLockedAxisRecord(id)) return;
+  axisStore.value!.command(draft => {
+    helpers.deleteTimelineRecords(draft, {
+      recordIds: new Set([id]),
+    });
+  });
+  editor?.setSelection([]);
   if (selectedId.value === id) selectedId.value = project.value.timeline[0]?.id ?? '';
+}
+function moveInspectorTime(id: string, nextMs: number) {
+  const helpers = axisHelpers.value;
+  if (!helpers || isLockedAxisRecord(id)) return;
+  axisStore.value!.command(draft => {
+    helpers.moveTimelineRecord(draft, {
+      recordId: id,
+      nextTimeMs: nextMs,
+    });
+  });
+}
+function shiftSelectedBatch(deltaMs: number) {
+  const editor = axisEditorStore.value;
+  const helpers = axisHelpers.value;
+  if (!editor?.selectedIds.length || !helpers) return;
+  const unlockedIds = editor.selectedIds.filter(id => !isLockedAxisRecord(id));
+  if (!unlockedIds.length) return;
+  axisStore.value!.command(draft => {
+    helpers.shiftSelectionRecords(draft, new Set(unlockedIds), deltaMs);
+  });
+}
+function cloneSelectedBatch() {
+  const editor = axisEditorStore.value;
+  const helpers = axisHelpers.value;
+  if (!editor?.selectedIds.length || !helpers) return;
+  const unlockedIds = editor.selectedIds.filter(id => !isLockedAxisRecord(id));
+  if (!unlockedIds.length) return;
+  let cloned: string[] = [];
+  axisStore.value!.command(draft => {
+    cloned = helpers.cloneTimelineSelection(draft, new Set(unlockedIds), editor.customDurations);
+  });
+  if (cloned.length) {
+    editor.setSelection(cloned);
+    selectedId.value = cloned[0];
+  }
+}
+function deleteSelectedBatch() {
+  const editor = axisEditorStore.value;
+  const helpers = axisHelpers.value;
+  if (!editor?.selectedIds.length || !helpers) return;
+  const unlockedIds = editor.selectedIds.filter(id => !isLockedAxisRecord(id));
+  if (!unlockedIds.length) return;
+  axisStore.value!.command(draft => {
+    helpers.deleteTimelineRecords(draft, {
+      recordIds: new Set(unlockedIds),
+    });
+  });
+  editor.setSelection([]);
+  selectedId.value = project.value.timeline[0]?.id ?? '';
+}
+function setBatchTarget(checked: boolean) {
+  const editor = axisEditorStore.value;
+  const helpers = axisHelpers.value;
+  if (!editor?.selectedIds.length || !helpers) return;
+  axisStore.value!.command(draft => {
+    for (const id of editor.selectedIds) {
+      if (draft.timeline.find(entry => entry.id === id)?.kind === 'damage') helpers.setDamageSelected(draft, id, checked);
+    }
+  });
+}
+function updateRecordSource(id: string, sourceId: string) {
+  axisStore.value!.command(draft => {
+    const record = draft.timeline.find(item => item.id === id);
+    if (record) record.sourceEventIds = sourceId ? [sourceId] : [];
+  });
+}
+function openTeamPicker() {
+  if (axisEditorStore.value) axisEditorStore.value.teamPickerOpen = true;
+}
+function jumpToRecord(id: string) {
+  const target = project.value.timeline.find(entry => entry.id === id);
+  if (!target) return;
+  selectedId.value = target.id;
+  axisStore.value!.actorId = target.actor;
+  axisEditorStore.value?.setSelection([target.id]);
+  axisEditorStore.value?.setCursor(target.timeMs);
+}
+function openObservationsDrawer() {
+  axisEditorStore.value?.openObservations('combat');
 }
 async function openProject() { if (!await axisStore.value!.openNativeProject()) fileInput.value?.click(); }
 async function importFile(event: Event) {
@@ -251,7 +453,7 @@ async function importFile(event: Event) {
             :aria-label="`导航 ${titles[item.id]}`"
             :data-testid="`workspace-nav-${item.id}`"
             :title="titles[item.id]"
-            @click="navigate(item.id === 'team' ? 'team-library' : item.id)"
+            @click="navigate(item.id)"
           >
             <LibraryNavIcon v-if="group.domain === 'account'" :kind="item.icon" />
             <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path :d="icons[item.icon]" /></svg>
@@ -312,12 +514,11 @@ async function importFile(event: Event) {
         <DamageAnalysis v-if="page === 'analysis'" @navigate-calculator="navigate('calculator')" />
       </KeepAlive>
       <template v-if="page !== 'calculator' && page !== 'analysis' && (axisStore || !needsAxis)">
-        <TeamLibrary v-if="page === 'team-library'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
-        <TeamWorkspace v-else-if="page === 'team'" ref="teamWorkspace" @timeline="navigate('timeline')" @account="navigate('characters')" />
+        <TeamLibrary v-if="page === 'team'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
 
-        <section v-else-if="axisStore && isAxisPage" :key="page" class="panel library-page axis-page" :aria-label="titles[page]">
+        <section v-else-if="axisStore && isAxisPage" :key="page" class="panel library-page axis-page" data-compact-surface="timeline" :aria-label="titles[page]">
           <LibraryCornerOrnaments />
-          <header class="library-page-toolbar">
+          <header class="library-page-toolbar axis-unified-bar">
             <input
               v-model="axisName"
               class="axis-name-input"
@@ -327,40 +528,53 @@ async function importFile(event: Event) {
               maxlength="160"
               placeholder="未命名轴项目"
             >
-            <span class="library-page-status">{{ axisStore.dirty ? '未保存' : '已保存' }}</span>
+            <span
+              class="axis-save-badge"
+              :class="axisStore.saveState"
+              :title="saveBadgeTooltip"
+            >
+              <i aria-hidden="true"></i>
+              <span>{{ saveBadgeText }}</span>
+            </span>
             <span v-if="axisStore.runState === '计算中'" class="library-page-status" role="status">计算中…</span>
-            <span v-else-if="axisStore.runState === '已取消'" class="library-page-status" role="status">计算已取消</span>
+            <span v-else-if="axisStore.runState === '已取消'" class="library-page-status" role="status">已取消</span>
             <div class="library-page-actions">
-              <button v-if="!narrow" class="ui-action soft" :disabled="!axisStore.canUndo" @click="axisStore.undo()">撤销</button>
-              <button v-if="!narrow" class="ui-action soft" :disabled="!axisStore.canRedo" @click="axisStore.redo()">重做</button>
-              <button v-if="axisStore.runState === '计算中'" class="ui-action soft" @click="axisStore.cancelRun()">取消计算</button>
-              <button class="ui-action soft" :disabled="axisStore.busy" @click="openProject">打开轴</button>
-              <button class="ui-action" :disabled="axisStore.busy" @click="axisStore.saveProject()">保存轴</button>
-              <details ref="axisMenu" class="axis-menu" @keydown.esc.stop="closeAxisMenu">
-                <summary>更多</summary>
-                <div class="axis-menu-actions">
-                  <template v-if="narrow">
-                    <button class="ui-action soft" data-size="md" :disabled="!axisStore.canUndo" @click="closeAxisMenu(); axisStore.undo()">撤销</button>
-                    <button class="ui-action soft" data-size="md" :disabled="!axisStore.canRedo" @click="closeAxisMenu(); axisStore.redo()">重做</button>
-                  </template>
-                  <button class="ui-action soft" data-size="md" :disabled="axisStore.busy" @click="newAxis">新建空轴</button>
-                  <button class="ui-action soft" data-size="md" @click="closeAxisMenu(); axisStore.run()">重新计算</button>
-                  <button class="ui-action soft" data-size="md" :disabled="!axisStore.recoveryAvailable" @click="closeAxisMenu(); axisStore.recover()">恢复上次编辑</button>
-                </div>
-              </details>
+              <button class="ui-action soft" data-size="md" data-accent="hydro" title="从队伍库载入整支队伍" @click="openTeamPicker">
+                从队伍载入
+              </button>
+              <button class="ui-action soft" data-size="md" title="创建新的空白时间轴项目" :disabled="axisStore.busy" @click="newAxis">
+                新建轴
+              </button>
+              <button v-if="!narrow" class="ui-action soft axis-icon-btn" data-size="md" aria-label="撤销" title="撤销 (Ctrl+Z)" :disabled="!axisStore.canUndo" @click="axisStore.undo()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 1 1 0 12h-3" /></svg>
+              </button>
+              <button v-if="!narrow" class="ui-action soft axis-icon-btn" data-size="md" aria-label="重做" title="重做 (Ctrl+Y)" :disabled="!axisStore.canRedo" @click="axisStore.redo()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a6 6 0 1 0 0 12h3" /></svg>
+              </button>
+              <button v-if="axisStore.runState === '计算中'" class="ui-action soft" data-size="md" @click="axisStore.cancelRun()">取消计算</button>
+              <button class="ui-action" data-size="md" title="保存当前轴项目到本地文件" :disabled="axisStore.busy" @click="axisStore.saveProject()">保存轴</button>
+              <button
+                type="button"
+                class="ui-action soft"
+                data-size="md"
+                aria-haspopup="menu"
+                :aria-expanded="Boolean(axisMoreMenu)"
+                title="更多轴项目操作（打开本地文件、重新计算、恢复与原始数据）"
+                @click="openAxisMoreMenu"
+              >
+                更多
+              </button>
             </div>
           </header>
-          <div class="timeline-view-bar">
-            <ChoiceGroup
-              joined
-              small
-              label="时间轴视图"
-              tone="hydro"
-              :model-value="timelineView"
-              :options="[{ value: 'editor', label: '轴编辑' }, { value: 'summary', label: '伤害构成' }]"
-              @update:model-value="timelineView = $event as 'editor' | 'summary'"
-            />
-          </div>
+          <ContextMenu
+            v-if="axisMoreMenu"
+            :x="axisMoreMenu.x"
+            :y="axisMoreMenu.y"
+            label="更多轴项目操作"
+            :options="axisMoreOptions"
+            @close="axisMoreMenu = null"
+            @select="handleAxisMoreSelect"
+          />
           <input ref="fileInput" type="file" accept=".json,application/json" aria-label="导入轴项目文件" hidden @change="importFile">
           <div v-if="axisStore.error" role="alert" class="shell-error">
             {{ errorLabel(axisStore.error) }}
@@ -372,74 +586,59 @@ async function importFile(event: Event) {
             </details>
           </div>
 
-          <div v-if="timelineView === 'editor'" class="axis-timeline">
-            <section class="timeline-main library-section" aria-label="时间轴记录">
-              <div class="library-page-toolbar axis-tools">
-                <span class="library-page-status">{{ damageRecords.length }} 个伤害点 / {{ actions.length }} 个动作</span>
-                <div class="library-page-actions">
-                  <button v-if="!project.candidate.actors.length" class="ui-action soft" data-size="md" @click="navigate('team')">前往队伍</button>
-                  <button class="ui-action soft" data-size="md" @click="openTarget">目标条件</button>
-                </div>
-              </div>
-              <WorkbenchDialog v-if="targetOpen && project.enemy" title="目标与计算条件" @close="targetOpen = false">
-                <p>以下是手动输入条件，默认值不是游戏观测。请按实际目标核对等级、抗性与减防。</p>
-                <div class="candidate-form">
-                  <label>目标等级<input v-model.number="project.enemy.level" aria-label="目标等级" type="number" min="1" max="200"></label>
-                  <label>减防比例<input v-model.number="project.enemy.defenseReduction" aria-label="减防比例" type="number" min="0" max="1" step="0.01"></label>
-                  <label>无视防御比例<input v-model.number="project.enemy.defenseIgnore" aria-label="无视防御比例" type="number" min="0" max="1" step="0.01"></label>
-                  <label v-for="element in elements" :key="element">
-                    {{ realElementLabel(element) }}抗性
-                    <input v-model.number="project.enemy.resistances[element]" :aria-label="`${realElementLabel(element)}抗性`" type="number" step="0.01">
-                  </label>
-                </div>
-                <p>比例 0.1 表示 10%。每个伤害点的暴击和反应在右侧检查面板确认。</p>
-              </WorkbenchDialog>
-              <TimelineEditor />
+          <WorkbenchDialog v-if="rawProjectOpen" title="项目原始数据" @close="rawProjectOpen = false">
+            <pre class="axis-raw-json">{{ JSON.stringify(project, null, 2) }}</pre>
+          </WorkbenchDialog>
 
-              <div class="axis-summary">
-                <dl class="axis-totals">
-                  <div><dt>全轴总伤害</dt><dd data-testid="workspace-total">{{ damageNumber(result.totalValue, result.knownSubtotal) }}</dd></div>
-                  <div><dt>所选目标伤害</dt><dd>{{ damageNumber(result.objectiveValue, result.objectiveKnownSubtotal) }}</dd></div>
-                </dl>
-                <button class="ui-action soft" data-size="md" @click="timelineView = 'summary'">查看伤害构成</button>
-              </div>
-              <details v-if="sortedRecords.length" class="shell-record-list">
-                <summary>记录列表（{{ sortedRecords.length }}）</summary>
-                <div v-for="record in sortedRecords" :key="record.id" class="shell-record-row">
-                  <button class="ui-action soft" data-size="md" @click="selectedId = record.id">
-                    <span>{{ recordLabel(project, record.id) }} / {{ record.kind === 'damage' ? '伤害' : '动作' }} / {{ record.timeMs }} 毫秒</span>
-                  </button>
-                  <button
-                    class="ui-action soft"
-                    data-accent="pyro"
-                    data-size="md"
-                    :aria-label="`删除记录 ${recordLabel(project, record.id)}`"
-                    @click="removeRecord(record.id)"
-                  >移除</button>
-                </div>
-              </details>
+          <ConfirmationDialog
+            v-if="confirmNewAxisOpen"
+            title="新建空白时间轴"
+            confirm-label="丢弃并新建"
+            @cancel="confirmNewAxisOpen = false"
+            @confirm="confirmNewAxis"
+          >
+            <p>当前时间轴包含未保存的改动，新建空白轴将清空当前未保存内容。</p>
+          </ConfirmationDialog>
+
+          <TeamWorkspace
+            v-if="candidateTeamOpen"
+            ref="candidateTeamDialog"
+            @close="candidateTeamOpen = false"
+            @team-library="candidateTeamOpen = false; navigate('team')"
+          />
+
+          <div
+            class="axis-timeline"
+            :class="axisEditorStore?.orientation === 'vertical' ? 'orient-vertical' : 'orient-horizontal'"
+          >
+            <section class="timeline-main library-section" aria-label="时间轴记录">
+              <TimelineEditor @navigate-team="navigate('team')" />
             </section>
             <AxisRecordInspector
+              v-if="presentation"
               :project="project"
+              :result="result"
               :selected="selected"
+              :selected-ids="axisEditorStore?.selectedIds"
               :selected-result="selectedResult"
               :presentation="presentation"
               :selected-target="selectedTarget"
+              :dock="axisEditorStore?.orientation === 'vertical' ? 'right' : 'bottom'"
+              :collapsed="axisEditorStore?.orientation !== 'vertical' && Boolean(axisEditorStore?.dockCollapsed)"
+              @toggle-collapse="axisEditorStore?.toggleDockCollapsed()"
               @toggle-target="toggleSelectedTarget"
+              @move-time="moveInspectorTime"
               @remove="removeRecord"
+              @batch-shift="shiftSelectedBatch"
+              @batch-clone="cloneSelectedBatch"
+              @batch-delete="deleteSelectedBatch"
+              @batch-target="setBatchTarget"
+              @open-observations="openObservationsDrawer"
+              @open-target="openTarget"
+              @jump-record="jumpToRecord"
+              @update-source="updateRecordSource"
             />
           </div>
-
-          <AxisAnalysisView
-            v-else
-            :project="project"
-            :result="result"
-            :record-times="recordTimes"
-            @navigate-team="navigate('team')"
-            @navigate-timeline="timelineView = 'editor'"
-            @open-point="openPoint"
-            @toggle-damage="toggleDamageSelection"
-          />
 
           <section v-if="result.diagnostics.length" class="library-section shell-diagnostics">
             <h2>条件与诊断</h2>
@@ -450,10 +649,6 @@ async function importFile(event: Event) {
               </li>
             </ul>
           </section>
-          <details class="axis-technical">
-            <summary>项目原始数据</summary>
-            <pre>{{ JSON.stringify(project, null, 2) }}</pre>
-          </details>
         </section>
 
         <AccountConfigurations
@@ -472,6 +667,7 @@ async function importFile(event: Event) {
         <AccountSettings v-else-if="page === 'account'" @navigate="navigate" />
         <section v-else class="panel settings-page">
           <LibraryPageSettings />
+          <AxisAutosaveSettings />
           <details class="theme-settings">
             <summary>界面配色 · 七元素三阶</summary>
             <ThemePalette />
@@ -614,7 +810,10 @@ async function importFile(event: Event) {
 
 .timeline-view-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .timeline-view-bar :deep(.choice-group) {

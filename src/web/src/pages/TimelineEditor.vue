@@ -1,426 +1,940 @@
 <script setup lang="ts">
-import BattleSceneSettings from '../components/BattleSceneSettings.vue';
-import AuraObservationForm from '../components/AuraObservationForm.vue';
-import TalentHealingForm from '../components/TalentHealingForm.vue';
-import ReactionRecordForm from '../components/ReactionRecordForm.vue';
-import GameIcon from '../components/GameIcon.vue';
-import ChoiceGroup from '../components/ChoiceGroup.vue';
-import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { calculationEffectInstanceId } from '@leyline/engine';
+import type { Enemy } from '@leyline/schema';
+import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
+import { defaultTransformativeElement } from '../domain/calculator/presentation';
+import type { CalculatorHitChoice } from '../domain/calculator/hits';
+import { defaultEnemy, setDamageSelected } from '../domain/workbench/axis-input';
+import {
+  addConfirmedBuff,
+  addFieldChange,
+  addParticlePickup,
+  addSelectedHit,
+  addSingleContributorReaction,
+  singleContributorLunarElements,
+  type SingleContributorReaction,
+} from '../domain/workbench/real-project';
+import { setCombatStateInterval } from '../domain/workbench/combat-state';
+import {
+  addQuickAction,
+  inferOnFieldActorAt,
+  type QuickActionKind,
+} from '../domain/workbench/timeline-actions';
+import {
+  cloneTimelineSelection,
+  copyTimelineRecords,
+  createProjectFromTeam,
+  deleteTimelineRecords,
+  isEditableLayer,
+  moveTimelineRecord,
+  pasteTimelineRecords,
+  recordLayerOf,
+  shiftSelectionRecords,
+  sortTimelineRecords,
+  type EditableLayerId,
+  type TimelineLayerId,
+} from '../domain/workbench/timeline-nle';
+import {
+  buildTimelineBuffChoices,
+  buildTimelineDamageChoices,
+  QUICK_SLOT_KEYS,
+  type TimelineQuickBuffOption,
+  type TimelineQuickDamageOption,
+} from '../domain/workbench/timeline-quick-options';
+import { projectTimelineView } from '../domain/workbench/timeline-projection';
+import { clampScale, stepMsForNavigation } from '../domain/workbench/timeline-scale';
+import { useAxisEditorStore } from '../stores/axis-editor';
 import { useAxisWorkspaceStore } from '../stores/axis-workspace';
-import { buffEventSelectors, combatObservationUnits, equipmentHits, findBuildHit, subjectFacts, putHitFact, transformativeElements, transformativeFamilies, type TransformativeFamily, type HitRef, type HitFacts } from '@leyline/schema';
-import { getReactionCalculationBundle } from '@leyline/game-data';
-import { grantedDamageChanges } from '@leyline/engine';
-import { ordinaryReactions } from '@leyline/schema/hit-bindings';
-import { reactionNames } from '../domain/calculator/factors';
-import { addAuraObservation, addFieldChange, addCombatObservation, addParticlePickup, addReactionObservation, addSelectedHit, addSkillAction, addSkillHit, addTalentHeal, addTransformativeReaction } from '../domain/workbench/real-project';
-import { recordLabel, realElementLabel, damageFamilyLabel } from '../domain/shared/workbench-labels';
-import type { CombatObservation, Project } from '@leyline/schema';
-type TimelineRecord = Project['timeline'][number];
+import type { SavedTeam } from '../stores/saved-teams';
+import CalculatorDamagePicker from '../components/CalculatorDamagePicker.vue';
+import CalculatorEnemySettings from '../components/CalculatorEnemySettings.vue';
+import ContextMenu from '../components/ContextMenu.vue';
+import WorkbenchDialog from '../components/WorkbenchDialog.vue';
+import TimelineBuffPickerDialog from '../components/timeline/TimelineBuffPickerDialog.vue';
+import TimelineCanvas from '../components/timeline/TimelineCanvas.vue';
+import TimelineObservationDrawer from '../components/timeline/TimelineObservationDrawer.vue';
+import TimelineQuickBar from '../components/timeline/TimelineQuickBar.vue';
+import TimelineShortcutsDialog from '../components/timeline/TimelineShortcutsDialog.vue';
+import TimelineTeamPickerDialog from '../components/timeline/TimelineTeamPickerDialog.vue';
+
+const emit = defineEmits<{
+  'navigate-team': [];
+}>();
+
 const axis = useAxisWorkspaceStore();
-const cursor = ref(0);
-const scale = ref(60);
-const layer = ref<'action' | 'damage'>('action');
-const skillId = ref('');
+const editor = useAxisEditorStore();
+const canvasRef = ref<InstanceType<typeof TimelineCanvas>>();
+
+const selectedSkillId = ref('');
 const hitIndex = ref(0);
 const error = ref('');
+const statusHint = ref('');
 const playing = ref(false);
 let frame = 0;
-function pause() { playing.value = false; cancelAnimationFrame(frame); }
-function toggleClock() {
-  if (playing.value) { pause(); return; }
-  const origin = performance.now(), start = Number(cursor.value);
-  if (!Number.isFinite(start) || start < 0 || start >= 3600000) { error.value = '请先设置合法的标注光标时间。'; return; }
+
+interface ActiveContextMenu {
+  x: number;
+  y: number;
+  label: string;
+  options: { id: string; label: string; danger?: boolean; disabled?: boolean; accent?: 'anemo' }[];
+  onSelect: (actionId: string) => void;
+}
+const contextMenu = ref<ActiveContextMenu | null>(null);
+
+const skills = computed(() => axis.actor?.build?.character.talents ?? []);
+
+watch(skills, list => {
+  if (!list.some(item => item.id === selectedSkillId.value)) {
+    selectedSkillId.value = list[0]?.id ?? '';
+    hitIndex.value = 0;
+  }
+}, { immediate: true });
+
+const damageChoicesBundle = computed(() => buildTimelineDamageChoices(axis.project, axis.actorId));
+const buffChoicesBundle = computed(() => buildTimelineBuffChoices(axis.project, axis.actorId));
+const currentEnemy = computed<Enemy>(() => axis.project.enemy ?? defaultEnemy(100));
+
+watch(() => axis.project.id, () => {
+  editor.resetProjectScopedState();
+  editor.setCursor(0);
+});
+
+watch(() => axis.selectedId, id => {
+  if (!id) {
+    if (editor.selectedIds.length <= 1) editor.setSelection([]);
+    return;
+  }
+  if (!editor.selectedIds.includes(id)) {
+    editor.setSelection([id]);
+  }
+}, { immediate: true });
+
+const projection = computed(() =>
+  projectTimelineView(axis.project, axis.result, editor.cursorMs, editor.customDurations),
+);
+
+const onFieldActorId = computed(() => inferOnFieldActorAt(axis.project, editor.cursorMs));
+
+function pause() {
+  playing.value = false;
+  cancelAnimationFrame(frame);
+}
+
+function togglePlay() {
+  if (playing.value) {
+    pause();
+    return;
+  }
+  const origin = performance.now();
+  const start = editor.cursorMs;
   playing.value = true;
   const tick = () => {
-    cursor.value = Math.min(3600000, Math.round(start + performance.now() - origin));
-    if (cursor.value >= 3600000) { pause(); return; }
+    editor.setCursor(start + performance.now() - origin);
+    if (editor.cursorMs >= 3600000) {
+      pause();
+      return;
+    }
     frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);
 }
-const skills = computed(() => axis.actor?.build?.character.talents ?? []);
-const skill = computed(() => skills.value.find(item => item.id === skillId.value) ?? skills.value[0]);
-const hit = computed(() => skill.value?.hits[hitIndex.value]);
-const summonTalent = computed(() => skills.value.find(t => t.summon && (t.id === skill.value?.id || t.summon.release.skill === skill.value?.id)));
-const priorSummons = computed(() => axis.project.timeline.filter(record => record.actor === axis.actorId && record.kind === 'action'
-  && record.skillId === summonTalent.value?.id && record.summon && record.timeMs <= cursor.value));
-const nearby = ref<string[]>([]), replace = ref(''), targetInRange = ref(true);
-const summonCrit = ref<'noncritical' | 'critical' | 'expected'>('noncritical');
-const summonReaction = ref<'none' | 'aggravate'>('none');
-const coordinatedParty = computed(() => axis.project.candidate.actors.some(actor =>
-  actor.build?.character.talents.some(talent => talent.hits.some(item => item.coordinated))));
-const coordinatedSource = computed(() => layer.value === 'action' ? skill.value?.hits.some(item => item.coordinated?.window)
-  : coordinatedParty.value && hit.value && !hit.value.coordinated);
-const coordinatedCrit = ref<'inherit' | 'unknown' | 'noncritical' | 'critical' | 'expected'>('inherit');
-const coordinatedReaction = ref<'unknown' | keyof typeof reactionNames>('unknown');
-const projectionReactions = computed(() => layer.value === 'damage' ? ordinaryReactions(axis.actor?.build?.character.identity.element) : []);
-watch([() => axis.actorId, layer, skillId], () => { coordinatedCrit.value = 'inherit'; coordinatedReaction.value = 'unknown'; }, { flush: 'sync' });
-watch([() => axis.actorId, skillId], () => { nearby.value = []; replace.value = ''; });
-const equipment = computed(() => axis.actor?.build ? equipmentHits(axis.actor.build) : []);
-const selectedHitRecord = computed(() => {
-  const record = axis.project.timeline.find(item => item.id === axis.selectedId);
-  if (!record?.damage) return;
-  const build = axis.project.candidate.actors.find(actor => actor.id === record.actor)?.build;
-  const rule = findBuildHit(build, record.damage.hit)?.hit.confirmedProc;
-  const facts = subjectFacts(record.damage.facts, { kind: 'event' });
-  const flag = rule && facts?.[rule.confirmedFact]?.value;
-  const contacts = facts?.targetsHit?.value;
-  const sources = rule ? axis.project.timeline.filter(source => {
-    if (source.actor !== record.actor || source.damage?.hit.definition.group !== 'characters') return false;
-    if (source.timeMs > record.timeMs || source.timeMs === record.timeMs && source.order >= record.order) return false;
-    const category = findBuildHit(build, source.damage.hit)?.hit.category;
-    return !!category && rule.sourceCategories.includes(category);
-  }) : [];
-  return { record, rule, sources, confirmation: flag?.kind === 'boolean' ? String(flag.value) : '',
-    contacts: contacts?.kind === 'quantity' ? contacts.value : '' };
-});
-function changeSource(id: string, value: string) {
-  axis.command(project => {
-    const record = project.timeline.find(item => item.id === id);
-    if (record) record.sourceEventIds = value ? [value] : [];
-  });
+
+function selectActorSmart(actorId: string) {
+  axis.actorId = actorId;
+  editor.comboStep = 1;
+  editor.pendingSmartSwitch = Boolean(onFieldActorId.value && onFieldActorId.value !== actorId);
+  statusHint.value = editor.pendingSmartSwitch ? '已切换目标队员，按下技能键时将自动衔接切人' : '';
 }
-function changeContacts(value: string) {
-  const selected = selectedHitRecord.value;
-  const count = Number(value);
-  if (!selected || value && (!Number.isInteger(count) || count < 0 || count > 1000)) return;
-  axis.command(project => {
-    const damage = project.timeline.find(record => record.id === selected.record.id)?.damage;
-    if (damage) putHitFact(damage.facts ??= [], { kind: 'event' }, 'targetsHit', value === '' ? null : { kind: 'quantity', unit: 'count', value: count });
-  });
+
+function handleQuickAction(kind: QuickActionKind, atMs = editor.cursorMs, actorOverride?: string) {
+  if (editor.lockedLayers.action) {
+    statusHint.value = '动作层已锁定，解锁后再编辑';
+    return;
+  }
+  const actorId = actorOverride ?? axis.actor?.id;
+  if (!actorId) {
+    error.value = '请先准备队伍并选择队员。';
+    return;
+  }
+  try {
+    let createdId = '';
+    let nextCursor = atMs;
+    let nextCombo = editor.comboStep;
+    let notice = '';
+    axis.command(draft => {
+      const res = addQuickAction(draft, {
+        actorId,
+        kind,
+        timeMs: atMs,
+        comboStep: editor.comboStep,
+        smartSwitch: actorOverride ? false : editor.pendingSmartSwitch,
+      });
+      createdId = res.recordId;
+      nextCursor = res.nextCursorMs;
+      nextCombo = res.nextComboStep;
+      notice = res.notice ?? '';
+    });
+    axis.selectedId = createdId;
+    const createdRecord = axis.project.timeline.find(entry => entry.id === createdId);
+    if (createdRecord?.skillId) {
+      selectedSkillId.value = createdRecord.skillId;
+      hitIndex.value = 0;
+    }
+    editor.setSelection([createdId]);
+    editor.setCursor(nextCursor);
+    editor.comboStep = nextCombo;
+    editor.pendingSmartSwitch = false;
+    statusHint.value = notice;
+    error.value = '';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '动作记录无效。';
+  }
 }
-function changeProcConfirmation(value: string) {
-  const selected = selectedHitRecord.value;
-  const rule = selected?.rule;
-  if (!selected || !rule) return;
-  axis.command(project => {
-    const damage = project.timeline.find(item => item.id === selected.record.id)?.damage;
-    if (damage) putHitFact(damage.facts ??= [], { kind: 'event' }, rule.confirmedFact,
-      value === '' ? null : { kind: 'boolean', value: value === 'true' });
-  });
+
+function handleRecordDamageChoice(choice: CalculatorHitChoice, atMs = editor.cursorMs) {
+  if (editor.lockedLayers.damage) {
+    statusHint.value = '伤害层已锁定，解锁后再编辑';
+    return;
+  }
+  const owner = axis.actor;
+  if (!owner) {
+    error.value = '请先选择队员。';
+    return;
+  }
+  try {
+    let id = '';
+    axis.command(draft => {
+      id = addSelectedHit(draft, owner.id, choice.ref, Math.round(atMs));
+    });
+    axis.selectedId = id;
+    editor.setSelection([id]);
+    editor.damagePickerOpen = false;
+    statusHint.value = `已记录伤害：${choice.alias || choice.name}`;
+    error.value = '';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '伤害记录无效。';
+  }
 }
-const reactionFamily = ref<TransformativeFamily>('swirl'), reactionElement = ref<typeof transformativeElements.swirl[number]>('pyro');
-watch(reactionFamily, family => { reactionElement.value = transformativeElements[family][0]; });
-async function addReaction() {
-  const owner = axis.actor?.id, at = Math.round(cursor.value), family = reactionFamily.value, element = reactionElement.value, projectId = axis.project.id;
-  if (!owner) return;
+
+async function handleRecordStandaloneReaction(family: SingleContributorReaction) {
+  if (editor.lockedLayers.damage) {
+    statusHint.value = '伤害层已锁定，解锁后再编辑';
+    return;
+  }
+  const owner = axis.actor;
+  if (!owner?.build) {
+    error.value = '请先选择队员。';
+    return;
+  }
+  const projectId = axis.project.id;
+  const ownerId = owner.id;
+  const atMs = Math.round(editor.cursorMs);
   try {
     const rules = axis.project.reactionRules ?? await getReactionCalculationBundle();
     if (axis.project.id !== projectId) return;
-    axis.command(draft => { axis.selectedId = addTransformativeReaction(draft,owner,family,element,at,rules); });
+    const element = family === 'lunar-charged' || family === 'lunar-crystallize'
+      ? singleContributorLunarElements[family]
+      : family === 'stellar-swirl'
+        ? 'pyro'
+        : defaultTransformativeElement(axis.project.candidate.actors, family);
+    const coefficient = family === 'stellar-swirl' ? stellarSwirlCoefficients.initialAnemo : undefined;
+    let id = '';
+    axis.command(draft => {
+      id = addSingleContributorReaction(draft, ownerId, family, element, atMs, rules, undefined, coefficient);
+    });
+    axis.selectedId = id;
+    editor.setSelection([id]);
+    editor.damagePickerOpen = false;
     error.value = '';
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : '无法记录反应伤害。'; }
-}
-const damageChanges = computed(() => axis.actor?.build ? grantedDamageChanges(axis.actor.build) : []);
-const hasDefeatTrigger = computed(() => axis.actor?.build?.weapon?.metadata.buffs?.some(b => typeof b.trigger === 'object' && 'selector' in b.trigger
-  && buffEventSelectors(b.trigger.selector).some(branch => branch.observation?.key === 'enemyDefeated')));
-const hitTargets = ref<number | ''>(''), criticalTargets = ref<number | ''>(''), triggerRoll = ref<number | ''>('');
-function setSeed(event: Event) {
-  const raw = (event.target as HTMLInputElement).value;
-  if (raw && (!Number.isInteger(Number(raw)) || Number(raw) < 0 || Number(raw) > 4294967295)) {
-    error.value = '随机种子须为 0 到 4294967295 的整数。'; return;
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '无法记录独立反应伤害。';
   }
-  axis.command(draft => { if (raw) draft.seed = Number(raw); else delete draft.seed; });
 }
-const defeated = ref(''), remainingCooldown = ref<number | ''>('');
-watch([() => axis.actorId, skillId], () => { hitTargets.value = ''; criticalTargets.value = ''; triggerRoll.value = ''; defeated.value = ''; remainingCooldown.value = ''; });
-const observationLabels: Record<CombatObservation,string> = {hpRatioChange:'生命变化（%）',damageTaken:'实际受到的伤害',healingDone:'治疗量（含溢出）',healingReceived:'受到治疗量（含溢出）',bondOfLifeChange:'生命之契变化量',nightsoulChange:'夜魂值变化量',nightsoulBurst:'触发夜魂迸发',shieldCreated:'创造护盾'};
-const healthField = ref<CombatObservation>('hpRatioChange'), healthValue = ref<number | string>('');
-const booleanObservation = computed(() => combatObservationUnits[healthField.value] === 'boolean');
-const energyReading=ref<number|''>(''), exitCrit=ref<NonNullable<Project['timeline'][number]['fieldSwitch']>['crit']>(null);
-function recordField(enter:boolean) {
-  const id=axis.actor?.id;
-  if (!id) return;
-  try { axis.command(draft=>{axis.selectedId=addFieldChange(draft,id,Math.round(cursor.value),{
-    ...(enter ? {mode:{crit:exitCrit.value,reaction:exitCrit.value===null?null:'none'}} : {}), ...(energyReading.value===''?{}:{energy:energyReading.value}) });}); error.value=''; }
-  catch(cause){error.value=cause instanceof Error?cause.message:'状态记录无效。';}
-}
-function recordHealth() {
-  const actor = axis.actor;
-  if (!actor || !booleanObservation.value && (healthValue.value === '' || !Number.isFinite(Number(healthValue.value)))) { error.value = '请填写所选事件的变化量。'; return; }
-  const value = booleanObservation.value ? true : Number(healthValue.value) / (healthField.value === 'hpRatioChange' ? 100 : 1);
+
+function handleRecordBuffChoice(option: TimelineQuickBuffOption) {
   try {
-    axis.command(project => { axis.selectedId = addCombatObservation(project, actor.id, Math.round(cursor.value), healthField.value, value); });
+    let id = '';
+    const atMs = Math.round(editor.cursorMs);
+    axis.command(draft => {
+      id = addConfirmedBuff(draft, option.actorId, option.ref, atMs);
+      if (option.explicit) {
+        const instanceId = calculationEffectInstanceId(option.actorId, option.effectIdentity, id);
+        const endMs = option.durationMs ? atMs + option.durationMs : 3600000;
+        for (const rec of draft.timeline) {
+          if (rec.damage && rec.timeMs >= atMs && rec.timeMs <= endMs) {
+            const existing = rec.damage.effectApplications ?? [];
+            rec.damage.effectApplications = [
+              ...existing.filter(entry => entry.instanceId !== instanceId),
+              { instanceId, active: true },
+            ];
+          }
+        }
+      }
+    });
+    editor.setLayerVisible('buffs', true);
+    axis.selectedId = id;
+    editor.setSelection([id]);
+    editor.buffPickerOpen = false;
     error.value = '';
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : '无法记录生命变化。'; }
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '无法记录增益触发。';
+  }
 }
-function addEquipmentHit(ref: HitRef) {
+
+function handleUpdateEnemy(nextEnemy: Enemy) {
+  axis.command(draft => {
+    draft.enemy = nextEnemy;
+  });
+}
+
+function openMonsterEditor() {
+  if (!axis.project.enemy) {
+    axis.command(draft => { draft.enemy = defaultEnemy(100); });
+  }
+  editor.setLayerVisible('monster', true);
+  editor.setFocusLayer('monster');
+  editor.monsterEditorOpen = true;
+}
+
+function handleParticlePickup(source: string, effect?: string) {
+  if (editor.lockedLayers.energy) {
+    statusHint.value = '充能层已锁定，解锁后再编辑';
+    return;
+  }
   const owner = axis.actor;
   if (!owner) return;
-  try { axis.command(project => { axis.selectedId = addSelectedHit(project, owner.id, ref, Math.round(cursor.value)); }); error.value = ''; }
-  catch (cause) { error.value = cause instanceof Error ? cause.message : '无法添加装备伤害。'; }
+  try {
+    let id = '';
+    axis.command(draft => {
+      id = addParticlePickup(draft, owner.id, source, editor.cursorMs, effect);
+    });
+    axis.selectedId = id;
+    editor.setSelection([id]);
+    error.value = '';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '无法记录微粒拾取。';
+  }
 }
-const duration = computed(() => Math.min(3600000, Math.max(15000, cursor.value + 3000, ...axis.project.timeline.map(record => record.timeMs + 3000))));
-const width = computed(() => Math.max(600, duration.value / 1000 * scale.value));
-const records = (actor: string, kind: string) => axis.project.timeline.filter(record => record.actor === actor
-  && (kind === 'damage' ? record.kind === 'damage' : record.kind === 'action' || record.kind === 'state-change'));
-function add(kind = layer.value, selectedSkill = skill.value) {
+
+function handleEnergyReading(energy: number) {
+  if (editor.lockedLayers.energy) {
+    statusHint.value = '充能层已锁定，解锁后再编辑';
+    return;
+  }
   const owner = axis.actor;
-  if (!owner || !selectedSkill) { error.value = '请先准备队伍并选择技能。'; return; }
-  const time = Math.round(cursor.value);
-  if (!Number.isInteger(time) || time < 0 || time > 3600000) { error.value = '记录时间必须在 0 到 3600000 毫秒之间。'; return; }
-  if (kind === 'damage' && !selectedSkill.hits[hitIndex.value]) { error.value = '请选择此技能已绑定的命中。'; return; }
-  let id = '';
-  try { axis.command(draft => {
-    if (kind === 'damage') {
-      const facts: HitFacts = [];
-      if (damageChanges.value.length) {
-        for (const [key, input] of [['targetsDamaged',hitTargets],['criticalTargets',criticalTargets],['triggerRoll',triggerRoll]] as const) {
-          if (input.value !== '') putHitFact(facts,{kind:'event'},key,{ kind:'quantity', unit: key === 'triggerRoll' ? 'scalar' : 'count', value: input.value });
-        }
-        if (remainingCooldown.value !== '') putHitFact(facts,{kind:'actor',id:owner.id},'skillCooldownRemaining',{kind:'quantity',unit:'milliseconds',value:remainingCooldown.value});
-      }
-      if (hasDefeatTrigger.value && defeated.value) putHitFact(facts,{kind:'event'},'enemyDefeated',{kind:'boolean',value:defeated.value === 'true'});
-      id = addSkillHit(draft, owner.id, selectedSkill.id, hitIndex.value, time, { crit: null, reaction: null, ...(facts.length ? { facts } : {}) });
-    } else {
-      const rule = skills.value.find(t => t.summon && (t.id === selectedSkill.id || t.summon.release.skill === selectedSkill.id));
-      const summon: TimelineRecord['summon'] = rule ? { nearby: nearby.value.filter(id => priorSummons.value.some(record => record.id === id)),
-        ...(rule.id === selectedSkill.id && replace.value ? { replace: replace.value } : {}),
-        targetInRange: targetInRange.value, crit: summonCrit.value, reaction: summonReaction.value === 'none' ? 'none' : { type: summonReaction.value, trigger: 'record-owner' } } : undefined;
-      id = addSkillAction(draft, owner.id, selectedSkill.id, time, summon);
+  if (!owner) return;
+  try {
+    let id = '';
+    axis.command(draft => {
+      id = addFieldChange(draft, owner.id, editor.cursorMs, { energy });
+    });
+    axis.selectedId = id;
+    editor.setSelection([id]);
+    error.value = '';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '无法记录能量读数。';
+  }
+}
+
+function handleSelectRecord(id: string, actorId: string, additive: boolean, range: boolean) {
+  axis.actorId = actorId;
+  if (range && axis.selectedId) {
+    const sorted = sortTimelineRecords(axis.project.timeline);
+    const startIdx = sorted.findIndex(item => item.id === axis.selectedId);
+    const endIdx = sorted.findIndex(item => item.id === id);
+    if (startIdx >= 0 && endIdx >= 0) {
+      const [lo, hi] = startIdx <= endIdx ? [startIdx, endIdx] : [endIdx, startIdx];
+      editor.setSelection(sorted.slice(lo, hi + 1).map(item => item.id));
+      axis.selectedId = id;
+      return;
     }
-    if (coordinatedSource.value && coordinatedCrit.value !== 'inherit') {
-      const reaction = coordinatedReaction.value;
-      draft.timeline.find(entry => entry.id === id)!.coordinatedMode = { crit: coordinatedCrit.value === 'unknown' ? null : coordinatedCrit.value,
-        reaction: reaction === 'unknown' ? null : reaction === 'none' ? 'none' : { type: reaction, trigger: 'record-owner' } };
+  }
+  if (additive) {
+    editor.toggleSelection(id);
+    axis.selectedId = id;
+  } else {
+    editor.setSelection([id]);
+    axis.selectedId = id;
+  }
+}
+
+function handleSelectMany(ids: string[]) {
+  editor.setSelection(ids);
+  if (ids.length) axis.selectedId = ids[0];
+}
+
+function handleClearSelection() {
+  editor.setSelection([]);
+  axis.selectedId = '';
+}
+
+function isRecordLocked(record: typeof axis.project.timeline[number]): boolean {
+  const layer = recordLayerOf(record);
+  return isEditableLayer(layer) && editor.lockedLayers[layer];
+}
+
+function handleMoveRecord(id: string, nextMs: number) {
+  const target = axis.project.timeline.find(entry => entry.id === id);
+  if (!target || isRecordLocked(target)) {
+    statusHint.value = '所选记录所在图层已锁定';
+    return;
+  }
+  axis.command(draft => {
+    moveTimelineRecord(draft, {
+      recordId: id,
+      nextTimeMs: nextMs,
+    });
+  });
+}
+
+function handleShiftSelection(deltaMs: number) {
+  const unlockedIds = editor.selectedIds.filter(id => {
+    const rec = axis.project.timeline.find(entry => entry.id === id);
+    return rec && !isRecordLocked(rec);
+  });
+  if (!unlockedIds.length) {
+    statusHint.value = '所选记录所在图层已锁定';
+    return;
+  }
+  axis.command(draft => {
+    shiftSelectionRecords(draft, new Set(unlockedIds), deltaMs);
+  });
+}
+
+function handleResizeInterval(intervalId: string, edge: 'start' | 'end', nextMs: number) {
+  const existing = axis.project.combatStates?.find(item => item.id === intervalId);
+  if (!existing) return;
+  const startMs = edge === 'start' ? Math.min(nextMs, existing.endMs - 1) : existing.startMs;
+  const endMs = edge === 'end' ? Math.max(nextMs, existing.startMs + 1) : existing.endMs;
+  try {
+    axis.command(draft => {
+      setCombatStateInterval(draft, { ...existing, startMs, endMs });
+    });
+    error.value = '';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '状态区间调整失败。';
+  }
+}
+
+function deleteActiveSelection() {
+  const activeIds = editor.selectedIds.length
+    ? editor.selectedIds
+    : axis.selectedId ? [axis.selectedId] : [];
+  if (!activeIds.length) return;
+  const unlocked = activeIds.filter(id => {
+    const rec = axis.project.timeline.find(item => item.id === id);
+    return rec && !isRecordLocked(rec);
+  });
+  if (!unlocked.length) {
+    statusHint.value = '所选记录所在图层已锁定';
+    return;
+  }
+  axis.command(draft => {
+    deleteTimelineRecords(draft, {
+      recordIds: new Set(unlocked),
+    });
+  });
+  editor.setSelection([]);
+  axis.selectedId = axis.project.timeline[0]?.id ?? '';
+}
+
+function copyActiveSelection(): boolean {
+  const activeIds = editor.selectedIds.length
+    ? editor.selectedIds
+    : axis.selectedId ? [axis.selectedId] : [];
+  const copied = copyTimelineRecords(axis.project, new Set(activeIds));
+  if (!copied) return false;
+  editor.clipboard = copied;
+  statusHint.value = `已复制 ${copied.records.length} 条记录`;
+  return true;
+}
+
+function pasteClipboard(targetMs = editor.cursorMs) {
+  if (!editor.clipboard) return;
+  const unlockedRecords = editor.clipboard.records.filter(rec => !isRecordLocked(rec));
+  if (!unlockedRecords.length) {
+    statusHint.value = '目标图层已锁定，解锁后再粘贴';
+    return;
+  }
+  let pasted: string[] = [];
+  try {
+    axis.command(draft => {
+      pasted = pasteTimelineRecords(draft, { originMs: editor.clipboard!.originMs, records: unlockedRecords }, targetMs);
+    });
+    if (pasted.length) {
+      editor.setSelection(pasted);
+      axis.selectedId = pasted[0];
+      statusHint.value = `已粘贴 ${pasted.length} 条记录`;
     }
-  }); } catch (cause) { error.value = cause instanceof Error ? cause.message : '命中记录无效。'; return; }
-  axis.selectedId = id;
-  error.value = '';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '粘贴失败。';
+  }
 }
-function seek(event: MouseEvent) {
-  pause();
-  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  cursor.value = Math.min(3600000, Math.max(0, Math.round((event.clientX - bounds.left) / scale.value * 1000)));
+
+function cloneActiveSelection() {
+  const activeIds = editor.selectedIds.length
+    ? editor.selectedIds
+    : axis.selectedId ? [axis.selectedId] : [];
+  const unlockedIds = activeIds.filter(id => {
+    const rec = axis.project.timeline.find(item => item.id === id);
+    return rec && !isRecordLocked(rec);
+  });
+  if (!unlockedIds.length) {
+    if (activeIds.length) statusHint.value = '所选记录所在图层已锁定';
+    return;
+  }
+  let cloned: string[] = [];
+  try {
+    axis.command(draft => {
+      cloned = cloneTimelineSelection(draft, new Set(unlockedIds), editor.customDurations);
+    });
+    if (cloned.length) {
+      editor.setSelection(cloned);
+      axis.selectedId = cloned[0];
+      statusHint.value = `已克隆 ${cloned.length} 条记录`;
+    }
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '克隆失败。';
+  }
 }
-function drag(event: PointerEvent, record: TimelineRecord) {
-  if (event.button !== 0) return;
-  pause();
-  event.stopPropagation();
-  axis.selectedId = record.id;
-  axis.actorId = record.actor;
-  const target = event.currentTarget as HTMLElement;
-  const project = axis.project;
-  const start = event.clientX, time = record.timeMs;
-  target.setPointerCapture(event.pointerId);
-  let next = time;
-  const move = (event: PointerEvent) => {
-    const raw = time + (event.clientX - start) / scale.value * 1000;
-    next = Math.min(3600000, Math.max(0, Math.round(raw / (event.altKey ? 1 : 10)) * (event.altKey ? 1 : 10)));
-    target.style.left = `${next / 1000 * scale.value}px`;
+
+// Right-Click Context Menus (Reusing shared ContextMenu.vue)
+function openRecordContextMenu(event: MouseEvent, id: string) {
+  const rec = axis.project.timeline.find(entry => entry.id === id);
+  if (!rec) return;
+  if (!editor.selectedIds.includes(id)) {
+    editor.setSelection([id]);
+    axis.selectedId = id;
+    axis.actorId = rec.actor;
+  }
+  const locked = isRecordLocked(rec);
+  const inObjective = !axis.project.objective.damageIds || axis.project.objective.damageIds.includes(id);
+  const options: ActiveContextMenu['options'] = [
+    { id: 'copy', label: '复制' },
+    { id: 'clone', label: '紧接末尾克隆', accent: 'anemo', disabled: locked },
+    { id: 'align', label: '对齐至播放头', disabled: locked },
+  ];
+  if (rec.damage) {
+    options.push(
+      { id: 'crit-expected', label: '暴击：静态期望' },
+      { id: 'crit-critical', label: '暴击：明确暴击' },
+      { id: 'toggle-target', label: inObjective ? '移出目标伤害' : '计入目标伤害' },
+    );
+  }
+  options.push({ id: 'delete', label: '删除', danger: true, disabled: locked });
+  contextMenu.value = {
+    x: event.clientX,
+    y: event.clientY,
+    label: '记录快捷操作',
+    options,
+    onSelect: actionId => {
+      if (actionId === 'copy') copyActiveSelection();
+      else if (actionId === 'clone') cloneActiveSelection();
+      else if (actionId === 'align') handleMoveRecord(id, editor.cursorMs);
+      else if (actionId === 'crit-expected') axis.command(draft => { const item = draft.timeline.find(r => r.id === id); if (item?.damage) item.damage.crit = 'expected'; });
+      else if (actionId === 'crit-critical') axis.command(draft => { const item = draft.timeline.find(r => r.id === id); if (item?.damage) item.damage.crit = 'critical'; });
+      else if (actionId === 'toggle-target') axis.command(draft => setDamageSelected(draft, id, !inObjective));
+      else if (actionId === 'delete') deleteActiveSelection();
+    },
   };
-  const end = () => {
-    target.removeEventListener('pointermove', move);
-    target.removeEventListener('pointerup', end);
-    target.removeEventListener('pointercancel', cancel);
-    if (axis.project === project && next !== time) axis.command(draft => { const item = draft.timeline.find(item => item.id === record.id); if (item) item.timeMs = next; });
+}
+
+function openLaneContextMenu(event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number) {
+  const editableLayer: EditableLayerId | null = layer === 'buffs' || layer === 'auras' || layer === 'monster' ? null : layer;
+  const locked = editableLayer ? editor.lockedLayers[editableLayer] : false;
+  const options: ActiveContextMenu['options'] = [
+    { id: 'seek', label: '定位播放头至此' },
+    { id: 'add-skill', label: '在此插入战技 E', accent: 'anemo', disabled: !actorId },
+    { id: 'add-burst', label: '在此插入爆发 Q', accent: 'anemo', disabled: !actorId },
+    { id: 'add-normal', label: '在此插入普攻 A', disabled: !actorId },
+    { id: 'add-swap', label: '在此插入切人', disabled: !actorId },
+    { id: 'paste', label: '在此粘贴', disabled: !editor.clipboard },
+    { id: 'marker', label: '在此添加时间标记' },
+  ];
+  if (editableLayer) {
+    options.push({ id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' });
+  }
+  contextMenu.value = {
+    x: event.clientX,
+    y: event.clientY,
+    label: '轨道快捷操作',
+    options,
+    onSelect: actionId => {
+      if (actionId === 'seek') { pause(); editor.setCursor(timeMs); }
+      else if (actionId === 'add-skill') handleQuickAction('skill', timeMs, actorId);
+      else if (actionId === 'add-burst') handleQuickAction('burst', timeMs, actorId);
+      else if (actionId === 'add-normal') handleQuickAction('normal', timeMs, actorId);
+      else if (actionId === 'add-swap') handleQuickAction('switch', timeMs, actorId);
+      else if (actionId === 'paste') pasteClipboard(timeMs);
+      else if (actionId === 'marker') { editor.setCursor(timeMs); editor.addOrJumpMarker(); }
+      else if (actionId === 'lock' && editableLayer) editor.toggleLayerLock(editableLayer);
+    },
   };
-  const cancel = () => { next = time; target.style.left = `${time / 1000 * scale.value}px`; end(); };
-  target.addEventListener('pointermove', move);
-  target.addEventListener('pointerup', end, { once: true });
-  target.addEventListener('pointercancel', cancel, { once: true });
 }
-function key(event: KeyboardEvent) {
-  const target = event.target as HTMLElement;
-  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || target.closest('input, textarea, select, [contenteditable], dialog')) return;
-  if ((event.key === 'Enter' || event.code === 'Space') && target.closest('button, a, summary')) return;
-  if (event.code === 'Space') { toggleClock(); event.preventDefault(); return; }
-  const index = Number(event.key) - 1;
-  if (/^[1-4]$/.test(event.key)) { const actor = axis.project.candidate.actors[index]; if (actor) axis.actorId = actor.id; event.preventDefault(); return; }
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { pause(); cursor.value = Math.max(0, Math.min(3600000, cursor.value + (event.key === 'ArrowLeft' ? -1 : 1) * (event.shiftKey ? 1000 : 10))); event.preventDefault(); return; }
-  const category = event.key.toLowerCase() === 'e' ? 'skill' : event.key.toLowerCase() === 'q' ? 'burst' : undefined;
-  if (category) { const selected = skills.value.find(skill => skill.category === category); if (selected) { skillId.value = selected.id; hitIndex.value = 0; add(layer.value, selected); } event.preventDefault(); }
-  if (event.key === 'Enter') { add(); event.preventDefault(); }
+
+function openRulerContextMenu(event: MouseEvent, timeMs: number) {
+  contextMenu.value = {
+    x: event.clientX,
+    y: event.clientY,
+    label: '时间标尺操作',
+    options: [
+      { id: 'marker', label: '在此添加时间标记', accent: 'anemo' },
+      { id: 'unit-s', label: '标尺口径：秒' },
+      { id: 'unit-ms', label: '标尺口径：毫秒' },
+      { id: 'unit-frame', label: '标尺口径：帧' },
+      { id: 'fit', label: '适配全轴宽度' },
+    ],
+    onSelect: actionId => {
+      if (actionId === 'marker') { editor.setCursor(timeMs); editor.addOrJumpMarker(); }
+      else if (actionId === 'unit-s') editor.setTimeUnit('s');
+      else if (actionId === 'unit-ms') editor.setTimeUnit('ms');
+      else if (actionId === 'unit-frame') editor.setTimeUnit('frame');
+      else if (actionId === 'fit') fitScale();
+    },
+  };
 }
-onMounted(() => window.addEventListener('keydown', key));
-onBeforeUnmount(() => { pause(); window.removeEventListener('keydown', key); });
+
+function handleContextMenuSelect(actionId: string) {
+  const active = contextMenu.value;
+  contextMenu.value = null;
+  active?.onSelect(actionId);
+}
+
+function fitScale() {
+  if (canvasRef.value) {
+    editor.setScale(canvasRef.value.computeFitScale());
+  }
+}
+
+function loadSavedTeam(team: SavedTeam) {
+  axis.replaceProject(createProjectFromTeam(team.name, team.project));
+  editor.resetProjectScopedState();
+  editor.linkedTeamId = team.id;
+  statusHint.value = `已载入队伍「${team.name}」`;
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  const target = event.target as HTMLElement | null;
+  if (target?.closest('input, textarea, select, [contenteditable], dialog, [role="menu"]')) return;
+
+  const ctrl = event.ctrlKey || event.metaKey;
+  const lower = event.key.toLowerCase();
+
+  if (ctrl && !event.altKey) {
+    if (lower === 'z' && !event.shiftKey) { axis.undo(); event.preventDefault(); return; }
+    if (lower === 'y' || (lower === 'z' && event.shiftKey)) { axis.redo(); event.preventDefault(); return; }
+    if (lower === 'c') { if (copyActiveSelection()) event.preventDefault(); return; }
+    if (lower === 'x') { if (copyActiveSelection()) { deleteActiveSelection(); event.preventDefault(); } return; }
+    if (lower === 'v') { if (editor.clipboard) { pasteClipboard(); event.preventDefault(); } return; }
+    if (lower === 'd') { cloneActiveSelection(); event.preventDefault(); return; }
+    return;
+  }
+
+  if (event.repeat || event.altKey) return;
+  if ((event.key === 'Enter' || event.code === 'Space') && target?.closest('button, a, summary, [role="button"]')) return;
+
+  if (event.key === '?' || (event.shiftKey && event.key === '/')) {
+    editor.shortcutsOpen = !editor.shortcutsOpen;
+    event.preventDefault();
+    return;
+  }
+  if (event.key === 'Escape') {
+    contextMenu.value = null;
+    handleClearSelection();
+    statusHint.value = '';
+    return;
+  }
+  if (event.code === 'Space') {
+    togglePlay();
+    event.preventDefault();
+    return;
+  }
+
+  const isBackward = event.key === 'ArrowLeft' || (editor.orientation === 'vertical' && event.key === 'ArrowUp');
+  const isForward = event.key === 'ArrowRight' || (editor.orientation === 'vertical' && event.key === 'ArrowDown');
+  if (isBackward || isForward) {
+    pause();
+    const step = stepMsForNavigation(editor.timeUnit, editor.fps, event.shiftKey);
+    editor.setCursor(editor.cursorMs + (isBackward ? -step : step));
+    event.preventDefault();
+    return;
+  }
+  if (event.key === 'Home') { pause(); editor.setCursor(0); event.preventDefault(); return; }
+  if (event.key === 'End') { pause(); editor.setCursor(projection.value.activeSpanMs); event.preventDefault(); return; }
+  if (event.key === '+' || event.key === '=') { editor.setScale(clampScale(editor.scale * 1.15)); event.preventDefault(); return; }
+  if (event.key === '-' || event.key === '_') { editor.setScale(clampScale(editor.scale * 0.87)); event.preventDefault(); return; }
+
+  // Cycle Row 3 input mode dropdown with Backquote (`)
+  if (event.code === 'Backquote' && !event.shiftKey) {
+    const cycle: ('action' | 'damage' | 'buffs')[] = ['action', 'damage', 'buffs'];
+    const idx = cycle.indexOf(editor.focusLayer as 'action' | 'damage' | 'buffs');
+    editor.setFocusLayer(cycle[(idx + 1) % cycle.length]);
+    event.preventDefault();
+    return;
+  }
+
+  // Layer Filter Toggle shortcuts (F1 ~ F7)
+  const fnLayerMap: Record<string, TimelineLayerId> = {
+    F1: 'action',
+    F2: 'damage',
+    F3: 'buffs',
+    F4: 'energy',
+    F5: 'auras',
+    F6: 'monster',
+    F7: 'state',
+  };
+  if (Object.hasOwn(fnLayerMap, event.key)) {
+    editor.toggleLayerChip(fnLayerMap[event.key]);
+    event.preventDefault();
+    return;
+  }
+
+  // Squad switch (1 ~ 4)
+  if (/^[1-4]$/.test(event.key)) {
+    const actor = axis.project.candidate.actors[Number(event.key) - 1];
+    if (actor) selectActorSmart(actor.id);
+    event.preventDefault();
+    return;
+  }
+
+  // Quick Damage / Quick Buff slots (5 ~ 9, 0)
+  const slotIndex = QUICK_SLOT_KEYS.indexOf(event.key as (typeof QUICK_SLOT_KEYS)[number]);
+  if (slotIndex >= 0 && axis.project.candidate.actors.length) {
+    if (editor.focusLayer === 'buffs') {
+      const option = buffChoicesBundle.value.quick[slotIndex];
+      if (option) handleRecordBuffChoice(option);
+      event.preventDefault();
+      return;
+    }
+    if (editor.focusLayer === 'damage' || (editor.focusLayer === 'action' && editor.visibleLayers.damage)) {
+      const option = damageChoicesBundle.value.quick[slotIndex];
+      if (option) handleRecordDamageChoice(option.choice);
+      event.preventDefault();
+      return;
+    }
+  }
+
+  if (event.key === 'Delete' || event.key === 'Backspace') {
+    deleteActiveSelection();
+    event.preventDefault();
+    return;
+  }
+
+  if (editor.focusLayer === 'action') {
+    if (lower === 'a') { handleQuickAction('normal'); event.preventDefault(); return; }
+    if (lower === 'z') { handleQuickAction('charged'); event.preventDefault(); return; }
+    if (lower === 'e') { handleQuickAction(event.shiftKey ? 'special-skill' : 'skill'); event.preventDefault(); return; }
+    if (lower === 'q') { handleQuickAction(event.shiftKey ? 'special-burst' : 'burst'); event.preventDefault(); return; }
+    if (lower === 'c' && !event.shiftKey) { handleQuickAction('switch'); event.preventDefault(); return; }
+    if (lower === 'd') { handleQuickAction('dash'); event.preventDefault(); return; }
+    if (lower === 'j') { handleQuickAction('jump'); event.preventDefault(); return; }
+    if (lower === 'p') { handleQuickAction('plunge'); event.preventDefault(); return; }
+    if (event.key === 'Enter') { handleQuickAction('skill'); event.preventDefault(); return; }
+  } else if (editor.focusLayer === 'damage' && event.key === 'Enter') {
+    const first = damageChoicesBundle.value.quick[0];
+    if (first) handleRecordDamageChoice(first.choice);
+    event.preventDefault();
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', handleKeydown));
+onBeforeUnmount(() => {
+  pause();
+  window.removeEventListener('keydown', handleKeydown);
+});
 </script>
+
 <template>
   <section class="editing-desk" aria-label="剪辑式时间轴编辑">
-    <div v-if="axis.project.candidate.actors.length" class="desk-roster" role="group" aria-label="时间轴队员">
-      <button v-for="(actor, index) in axis.project.candidate.actors" :key="actor.id"
-        class="desk-option" data-card-action="select" :aria-pressed="axis.actorId === actor.id" @click="axis.actorId = actor.id">
-        <GameIcon kind="characters" :id="actor.build?.character.id" :name="actor.name" :constellation="actor.build?.constellation"
-          :level="actor.build?.level" :size="28" />
-        <span><kbd>{{ index + 1 }}</kbd> {{ actor.name ?? actor.build?.character.identity.name }}</span>
-      </button>
-    </div>
-    <div class="edit-tools">
-      <div class="library-page-actions">
-        <ChoiceGroup :model-value="layer" :options="[{ value: 'action', label: '动作层' }, { value: 'damage', label: '伤害层' }]"
-          label="标注图层" joined @update:model-value="layer = $event === 'damage' ? 'damage' : 'action'" />
-        <button class="ui-action soft" :aria-pressed="playing" @click="toggleClock">{{ playing ? '暂停标注时钟' : '播放标注时钟' }}</button>
-      </div>
-      <label class="desk-time">光标时间（毫秒）
-        <input v-model.number="cursor" aria-label="标注光标时间" type="number" min="0" max="3600000" step="10" @focus="pause">
-      </label>
-      <label class="desk-zoom">缩放
-        <input v-model.number="scale" aria-label="时间轴缩放" type="range" min="15" max="180">
-      </label>
-    </div>
-    <div v-if="skills.length" class="skill-palette">
-      <button v-for="item in skills" :key="item.id" class="desk-option" data-card-action="select" :aria-pressed="skill?.id === item.id"
-        @click="skillId = item.id; hitIndex = 0">
-        <span>{{ item.name }}</span>
-        <small v-if="!item.hits.length">仅可记动作</small>
-      </button>
-      <label v-if="layer === 'damage' && skill">命中段数
-        <select v-model.number="hitIndex" aria-label="标注技能段数">
-          <option v-for="(_, index) in skill.hits" :key="index" :value="index">第 {{ index + 1 }} 段</option>
-        </select>
-      </label>
+    <TimelineQuickBar
+      :project="axis.project"
+      :actor-id="axis.actorId"
+      :on-field-actor-id="onFieldActorId"
+      :focus-layer="editor.focusLayer"
+      :visible-layers="editor.visibleLayers"
+      :snap-enabled="editor.snapEnabled"
+      :orientation="editor.orientation"
+      :time-unit="editor.timeUnit"
+      :fps="editor.fps"
+      :cursor-ms="editor.cursorMs"
+      :scale="editor.scale"
+      :playing="playing"
+      :combo-step="editor.comboStep"
+      :quick-damages="damageChoicesBundle.quick"
+      :quick-buffs="buffChoicesBundle.quick"
+      :changes="axis.result.combatChanges"
+      @select-actor="selectActorSmart"
+      @quick-action="handleQuickAction"
+      @record-damage-choice="handleRecordDamageChoice($event.choice)"
+      @open-damage-picker="editor.damagePickerOpen = true"
+      @record-buff-choice="handleRecordBuffChoice"
+      @open-buff-picker="editor.buffPickerOpen = true"
+      @open-monster-editor="openMonsterEditor"
+      @record-particle-pickup="handleParticlePickup"
+      @record-energy="handleEnergyReading"
+      @open-observation="editor.openObservations($event)"
+      @toggle-layer="editor.toggleLayerChip($event)"
+      @focus-layer="editor.setFocusLayer($event)"
+      @toggle-snap="editor.setSnapEnabled(!editor.snapEnabled)"
+      @update-orientation="editor.setOrientation($event)"
+      @update-time-unit="editor.setTimeUnit($event)"
+      @update-fps="editor.setFps($event)"
+      @update-cursor="pause(); editor.setCursor($event)"
+      @update-scale="editor.setScale($event)"
+      @fit-scale="fitScale"
+      @open-shortcuts="editor.shortcutsOpen = true"
+      @toggle-play="togglePlay"
+      @add-marker="editor.addOrJumpMarker()"
+      @open-team-picker="editor.teamPickerOpen = true"
+    />
 
-      <button class="ui-action" :disabled="!skill" @click="add()">在光标处记录{{ layer === 'action' ? '动作' : '伤害点' }}</button>
-    </div>
-    <div v-if="layer === 'damage' && equipment.length" class="skill-palette">
-      <button v-for="entry in equipment" :key="JSON.stringify(entry.ref)" class="desk-option" @click="addEquipmentHit(entry.ref)">{{ entry.entity.name }} · {{ entry.hit.name }}</button>
-    </div>
-    <details v-if="layer === 'damage' && axis.actor?.build"><summary>独立反应伤害</summary><div class="skill-palette">
-      <label>剧变反应<select v-model="reactionFamily"><option v-for="key in transformativeFamilies" :key="key" :value="key">{{ damageFamilyLabel(key) }}</option></select></label>
-      <label v-if="transformativeElements[reactionFamily].length > 1">反应伤害元素<select v-model="reactionElement"><option v-for="e in transformativeElements[reactionFamily]" :key="e" :value="e">{{ realElementLabel(e) }}</option></select></label>
-      <button class="ui-action" type="button" @click="addReaction">记录一次反应伤害</button>
-    </div></details>
-    <fieldset v-if="layer === 'action' && summonTalent" class="skill-palette"><legend>召唤物与目标</legend>
-      <label><input v-model="targetInRange" type="checkbox">目标在作用范围内</label>
-      <label v-for="source in priorSummons" :key="source.id"><input v-model="nearby" type="checkbox" :value="source.id">{{ source.timeMs }} ms 创建的召唤物在附近</label>
-      <label v-if="skill?.id === summonTalent.id && priorSummons.length">过近时替换<select v-model="replace"><option value="">无</option>
-        <option v-for="source in priorSummons" :key="source.id" :value="source.id">{{ source.timeMs }} ms</option></select></label>
-      <label>召唤伤害暴击<select v-model="summonCrit"><option value="noncritical">不暴击</option><option value="critical">暴击</option><option value="expected">期望</option></select></label>
-      <label>召唤伤害反应<select v-model="summonReaction"><option value="none">无反应</option><option value="aggravate">超激化</option></select></label>
-    </fieldset>
-    <fieldset v-if="coordinatedSource" class="skill-palette"><legend>协同攻击</legend>
-      <label>协同伤害暴击<select v-model="coordinatedCrit"><option value="inherit">继承施放设置</option><option value="unknown">待确认</option><option value="noncritical">不暴击</option><option value="critical">暴击</option><option value="expected">期望</option></select></label>
-      <label v-if="coordinatedCrit !== 'inherit'">协同伤害反应<select v-model="coordinatedReaction"><option value="unknown">待确认</option><option value="none">无反应</option>
-        <option v-for="reaction in projectionReactions" :key="reaction" :value="reaction">{{ reactionNames[reaction] }}</option></select></label>
-    </fieldset>
-    <fieldset v-if="layer === 'damage' && (damageChanges.length || hasDefeatTrigger)" class="skill-palette"><legend>命中与装备触发</legend>
-      <template v-if="damageChanges.length">
-        <label>实际受到伤害的目标数<input v-model.number="hitTargets" type="number" min="0" max="1000" placeholder="待确认"></label>
-        <label v-if="damageChanges.some(c => c.rule.critical)">其中受到暴击的目标数<input v-model.number="criticalTargets" type="number" min="0" max="1000" placeholder="待确认"></label>
-        <label>触发抽样值<input v-model.number="triggerRoll" type="number" min="0" max="0.999999999" step="any" placeholder="使用项目种子"></label>
-        <label>项目随机种子<input type="number" min="0" max="4294967295" step="1" :value="axis.project.seed" placeholder="待确认" @change="setSeed"></label>
-        <label v-if="damageChanges.some(c => c.rule.change.kind === 'reset-skill')">当前战技剩余冷却（毫秒）<input v-model.number="remainingCooldown" type="number" min="0" placeholder="继承记录"></label>
-      </template>
-      <label v-if="hasDefeatTrigger">本击击败目标<select v-model="defeated"><option value="">未记录</option><option value="true">是</option><option value="false">否</option></select></label>
-    </fieldset>
-    <div v-if="layer === 'damage' && selectedHitRecord" class="skill-palette">
-      <label v-if="selectedHitRecord.rule">{{ selectedHitRecord.record.damage?.hit.definition.group === 'characters' ? '所选角色伤害的触发来源' : '所选装备伤害的触发来源' }}
-        <select class="ui-control" :value="selectedHitRecord.record.sourceEventIds?.length === 1 ? selectedHitRecord.record.sourceEventIds[0] : ''" @change="changeSource(selectedHitRecord.record.id, ($event.target as HTMLSelectElement).value)">
-          <option value="">未指定</option><option v-for="entry in selectedHitRecord.sources" :key="entry.id" :value="entry.id">{{ (entry.timeMs / 1000).toFixed(2) }} 秒 {{ recordLabel(axis.project, entry.id) }}</option>
-        </select>
-      </label>
-      <label>所选命中的敌人数
-        <input type="number" min="0" max="1000" placeholder="未记录" :value="selectedHitRecord.contacts" @change="changeContacts(($event.target as HTMLInputElement).value)">
-      </label>
-      <label v-if="selectedHitRecord.rule">本次触发结果<select class="ui-control" :value="selectedHitRecord.confirmation" @change="changeProcConfirmation(($event.target as HTMLSelectElement).value)">
-        <option value="">未确认</option><option value="true">已触发</option><option value="false">未触发</option>
-      </select></label>
-    </div>
-    <ReactionRecordForm v-if="axis.actor?.build" :project="axis.project" :actor="axis.actor.id" :time-ms="Math.round(cursor)" :changes="axis.result.combatChanges"
-      @reaction="(actor,reaction,element)=>axis.command(draft=>{axis.selectedId=addReactionObservation(draft,actor,Math.round(cursor),reaction,element);})"
-      @pickup="(actor,source,effect)=>axis.command(draft=>{axis.selectedId=addParticlePickup(draft,actor,source,Math.round(cursor),effect);})" />
-    <details v-if="axis.actor?.build"><summary>战斗事件记录</summary>
-      <div class="skill-palette"><label>记录类型<select v-model="healthField"><option v-for="(name,id) in observationLabels" :key="id" :value="id">{{ name }}</option></select></label>
-        <label v-if="!booleanObservation">{{ observationLabels[healthField] }}<input v-model="healthValue" type="number" step="any"></label>
-        <button class="ui-action" @click="recordHealth">在光标处记录</button></div>
-    </details>
-    <details v-if="axis.actor?.build && layer === 'action'"><summary>换人与能量</summary><div class="skill-palette">
-      <label>当前队员元素能量<input type="number" min="0" step="any" v-model.number="energyReading" placeholder="待确认"></label>
-      <button type="button" class="ui-action" :disabled="energyReading === ''" @click="recordField(false)">记录能量</button>
-      <label>离场追击口径<select v-model="exitCrit"><option :value="null">待确认</option><option value="noncritical">非暴击、无反应</option><option value="critical">暴击、无反应</option><option value="expected">暴击期望、无反应</option></select></label>
-      <button type="button" class="ui-action" @click="recordField(true)">切换至当前队员</button>
-    </div></details>
-    <TalentHealingForm :members="axis.project.candidate.actors" @apply="(actor,recipient,heal,facts)=>axis.command(draft=>{axis.selectedId=addTalentHeal(draft,actor,recipient,heal,Math.round(cursor),facts);})" />
-    <AuraObservationForm v-if="axis.actor?.build" :members="axis.project.candidate.actors.filter(a=>a.build)" :actor="axis.actor.id"
-      @apply="(id,aura)=>axis.command(draft=>{axis.selectedId=addAuraObservation(draft,id,Math.round(cursor),aura);})" />
-    <BattleSceneSettings v-if="axis.actor?.build" :selections="axis.project.sceneEffects" @change="entries => axis.command(draft => { draft.sceneEffects = entries; })" />
-    <p v-if="error" role="alert">{{ error }}</p>
-    <div class="desk-scroll" role="region" aria-label="时间轴轨道" tabindex="0">
-      <div class="desk-tracks" :style="{ width: `${width + 120}px`, '--second-width': `${scale}px` }">
-        <div class="desk-ruler">
-          <span>角色 / 图层</span>
-          <div :style="{ width: `${width}px` }" @click="seek">
-            <i v-for="tick in Math.ceil(duration / 1000) + 1" :key="tick" :style="{ left: `${(tick - 1) * scale}px` }">{{ tick - 1 }}s</i>
-            <b class="playhead" :style="{ left: `${cursor / 1000 * scale}px` }"></b>
-          </div>
-        </div>
-        <template v-for="actor in axis.project.candidate.actors" :key="actor.id">
-          <div v-for="kind in ['action', 'damage']" :key="kind" class="desk-row" :class="{ dim: layer !== kind }">
-            <div class="desk-label">
-              <GameIcon kind="characters" :id="actor.build?.character.id" :name="actor.name" :constellation="actor.build?.constellation"
-                :level="actor.build?.level" :size="28" />
-              {{ actor.name ?? '角色' }}
-              <small>{{ kind === 'action' ? '动作' : '伤害' }}</small>
-            </div>
-            <div class="desk-lane" @click="seek">
-              <span class="cursor-line" :style="{ left: `${cursor / 1000 * scale}px` }"></span>
-              <button v-for="record in records(actor.id, kind)" :key="record.id" class="desk-record" data-card-action="detail"
-                :class="{ selected: axis.selectedId === record.id, damage: kind === 'damage' }"
-                :style="{ left: `${record.timeMs / 1000 * scale}px` }"
-                :aria-label="`选择${kind === 'action' ? '动作' : '伤害点'} ${recordLabel(axis.project, record.id)}`" :data-record-id="record.id"
-                @click.stop="axis.selectedId = record.id; axis.actorId = record.actor" @pointerdown="drag($event, record)">
-                {{ recordLabel(axis.project, record.id) }}<small>{{ record.timeMs }} ms</small>
-              </button>
-            </div>
-          </div>
-        </template>
+    <p v-if="error" class="desk-alert" role="alert">{{ error }}</p>
+    <p class="sr-only" role="status" aria-live="polite">{{ statusHint }}</p>
+
+    <TimelineCanvas
+      v-if="axis.project.candidate.actors.length"
+      ref="canvasRef"
+      :project="axis.project"
+      :projection="projection"
+      :orientation="editor.orientation"
+      :dock-collapsed="editor.dockCollapsed"
+      :focus-layer="editor.focusLayer"
+      :visible-layers="editor.visibleLayers"
+      :locked-layers="editor.lockedLayers"
+      :collapsed-actors="editor.collapsedActors"
+      :selected-ids="editor.selectedIds"
+      :markers="editor.markers"
+      :cursor-ms="editor.cursorMs"
+      :scale="editor.scale"
+      :time-unit="editor.timeUnit"
+      :fps="editor.fps"
+      :snap-enabled="editor.snapEnabled"
+      @seek="pause(); editor.setCursor($event)"
+      @select-record="handleSelectRecord"
+      @select-many="handleSelectMany"
+      @clear-selection="handleClearSelection"
+      @move-record="handleMoveRecord"
+      @shift-selection="handleShiftSelection"
+      @resize-interval="handleResizeInterval"
+      @toggle-collapse="editor.toggleActorCollapse($event)"
+      @toggle-lock="editor.toggleLayerLock($event)"
+      @focus-layer="editor.setFocusLayer($event)"
+      @open-monster-editor="openMonsterEditor"
+      @zoom-scale="editor.setScale($event)"
+      @context-record="openRecordContextMenu"
+      @context-lane="openLaneContextMenu"
+      @context-ruler="openRulerContextMenu"
+    />
+    <div v-else class="empty-team-stage">
+      <p>载入一支队伍后即可开始多轨排轴</p>
+      <div class="empty-team-actions">
+        <button type="button" class="ui-action" data-accent="hydro" @click="editor.teamPickerOpen = true">从队伍载入</button>
+        <button type="button" class="ui-action soft" @click="emit('navigate-team')">前往队伍</button>
       </div>
     </div>
-    <p v-if="!axis.project.timeline.length" class="empty-axis">还没有轴记录</p>
-    <details class="timeline-shortcuts">
-      <summary>快捷键与时间规则</summary>
-      <p>空格播放或暂停，1–4 选择队员，E 选战技，Q 选爆发，Enter 记录所选技能。←/→ 移动 10 毫秒，按住 Shift 时移动 1 秒。</p>
-      <p>拖动记录默认吸附至 10 毫秒，按住 Alt 时精确到 1 毫秒。时间采用整数毫秒，区间左闭右开。</p>
-    </details>
+
+    <CalculatorDamagePicker
+      v-if="editor.damagePickerOpen"
+      :choices="damageChoicesBundle.all"
+      :group-settings="axis.actor?.build?.character.metadata.calculator?.groups"
+      :reaction-rules="axis.project.reactionRules"
+      @select="handleRecordDamageChoice($event)"
+      @reaction="handleRecordStandaloneReaction($event)"
+      @close="editor.damagePickerOpen = false"
+    />
+
+    <TimelineBuffPickerDialog
+      v-if="editor.buffPickerOpen"
+      :choices="buffChoicesBundle.all"
+      :active-actor-id="axis.actorId"
+      @select="handleRecordBuffChoice"
+      @close="editor.buffPickerOpen = false"
+    />
+
+    <WorkbenchDialog
+      v-if="editor.monsterEditorOpen"
+      title="怪物状态与元素抗性"
+      @close="editor.monsterEditorOpen = false"
+    >
+      <CalculatorEnemySettings
+        :enemy="currentEnemy"
+        @change="handleUpdateEnemy"
+      />
+    </WorkbenchDialog>
+
+    <ContextMenu
+      v-if="contextMenu"
+      :x="contextMenu.x"
+      :y="contextMenu.y"
+      :label="contextMenu.label"
+      :options="contextMenu.options"
+      @select="handleContextMenuSelect"
+      @close="contextMenu = null"
+    />
+
+    <TimelineObservationDrawer
+      v-if="editor.observationDrawerOpen"
+      :tab="editor.observationTab"
+      :cursor-ms="editor.cursorMs"
+      :selected-skill-id="selectedSkillId"
+      :hit-index="hitIndex"
+      @update:tab="editor.observationTab = $event"
+      @close="editor.observationDrawerOpen = false"
+    />
+
+    <TimelineTeamPickerDialog
+      v-if="editor.teamPickerOpen"
+      :has-existing-timeline="axis.project.timeline.length > 0 || axis.project.candidate.actors.length > 0"
+      @load="loadSavedTeam"
+      @navigate-team="emit('navigate-team')"
+      @close="editor.teamPickerOpen = false"
+    />
+
+    <TimelineShortcutsDialog
+      v-if="editor.shortcutsOpen"
+      @close="editor.shortcutsOpen = false"
+    />
   </section>
 </template>
 
 <style scoped>
-section.editing-desk { display:grid; gap:12px; padding:12px 16px; }
-.desk-roster,.edit-tools,.skill-palette { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; }
-.desk-roster { padding-bottom:12px; border-bottom:1px solid var(--line); }
-.edit-tools,.skill-palette { align-items:end; }
-.edit-tools > .library-page-actions { margin-inline-end:auto; }
-.desk-time { width:136px; }
-.desk-zoom { width:116px; }
-.desk-zoom > input[type=range] { padding:0; border:0; background:transparent; accent-color:var(--element-anemo-deep); }
-.desk-option {
-  display:flex; align-items:center; gap:8px; max-width:100%; min-height:var(--control-height-lg);
-  padding:4px 8px; overflow-wrap:anywhere; text-align:left;
+.editing-desk {
+  display: grid;
+  min-width: 0;
 }
-.desk-option[aria-pressed=true] { background:var(--element-hydro-light); color:var(--element-hydro-deep); font-weight:700; }
-.skill-palette .desk-option { display:grid; gap:0; }
-.skill-palette small,.desk-option kbd { color:var(--muted); }
-.desk-scroll { overflow:auto; max-height:480px; border:1px solid var(--line); border-radius:var(--control-radius); }
-.desk-scroll:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
-.desk-tracks { min-width:100%; font-variant-numeric:tabular-nums; }
-.desk-ruler,.desk-row { display:flex; }
-.desk-ruler { position:sticky; top:0; background:var(--surface-subtle); height:var(--control-height-lg); z-index:3; }
-.desk-ruler > span,.desk-label {
-  width:120px; flex-shrink:0; padding:8px; position:sticky; left:0; z-index:2;
-  border-right:1px solid var(--line); background:var(--surface); overflow-wrap:anywhere;
+
+.desk-alert {
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--element-pyro-light);
+  color: var(--element-pyro-deep);
 }
-.desk-ruler > span { font-weight:700; }
-.desk-ruler > div { position:relative; cursor:crosshair; }
-.desk-ruler i { position:absolute; top:8px; color:var(--muted); font-style:normal; }
-.desk-lane {
-  position:relative; flex:1; height:72px; cursor:crosshair; border-top:1px solid var(--line);
-  background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--second-width)),var(--surface-raised);
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.desk-label small { display:block; margin-top:6px; color:var(--muted); }
-.desk-label > .game-icon { float:left; margin-right:6px; }
-.desk-record {
-  position:absolute; top:12px; min-width:92px; max-width:150px; padding:4px 8px; color:var(--ink);
-  background:var(--surface);
-  text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; touch-action:none; cursor:grab;
+
+.empty-team-stage {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  color: var(--muted);
+  text-align: center;
 }
-.desk-record.damage { color:var(--element-anemo-deep); background:var(--element-anemo-light); border-inline-color:var(--element-anemo-primary); border-bottom-color:var(--element-anemo-primary); }
-.desk-record.selected { border-color:var(--element-hydro-deep); box-shadow:inset 0 0 0 1px var(--element-hydro-deep); z-index:1; }
-.desk-record small { display:block; }
-.playhead,.cursor-line { position:absolute; top:0; bottom:0; border-left:1px solid var(--element-pyro-deep); pointer-events:none; }
-.dim .desk-lane { background-color:var(--surface-subtle); }
-.empty-axis,.timeline-shortcuts { color:var(--muted); }
-.empty-axis { text-align:center; }
-.timeline-shortcuts summary { width:fit-content; line-height:var(--control-height-md); }
-.timeline-shortcuts p + p { margin-top:4px; }
+
+.empty-team-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
 </style>

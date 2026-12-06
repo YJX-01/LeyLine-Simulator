@@ -17,7 +17,7 @@ import { getDesktopBridge } from '../platform/desktop';
 import { useAccountStore } from '../stores/account';
 import { useAccountVaultStore } from '../stores/account-vault';
 
-type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team-library';
+type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team';
 
 const EnkaImport = defineAsyncComponent(() => import('./EnkaImport.vue'));
 const MonaImport = defineAsyncComponent(() => import('./MonaImport.vue'));
@@ -139,7 +139,7 @@ const assetTiles = computed<{ id: LibraryTarget; label: string; count: number; d
   { id: 'loadouts', label: '角色配置', count: summary.value.configurations },
   { id: 'artifacts', label: '圣遗物', count: summary.value.artifacts },
   { id: 'combinations', label: '圣遗物组合', count: summary.value.combinations },
-  { id: 'team-library', label: '队伍', count: summary.value.teams },
+  { id: 'team', label: '队伍', count: summary.value.teams },
 ]);
 
 function formatTimestamp(iso?: string): string {

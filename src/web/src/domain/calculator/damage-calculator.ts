@@ -104,6 +104,26 @@ export function relinkSnapshotInventory(
   draft.artifacts = draft.artifacts.filter(candidate => !removedIds.has(candidate.id) || stillReferenced.has(candidate.id));
 }
 
+/** Resolve a detached character draft into a standalone Build, keeping local inventory links only when unchanged. */
+export async function resolveSnapshotDraftBuild(
+  draft: LocalAccount,
+  snapshot: LocalAccount,
+  characterId: string,
+  owner: LocalAccount,
+): Promise<Build> {
+  const { character: resolved } = await readCalculatorSource(draft, characterId, 'local');
+  const build = resolved.build!;
+  const before = snapshot.characters.find(entry => entry.id === characterId);
+  build.artifacts = build.artifacts.map(piece => {
+    const previous = before?.build?.artifacts.find(artifact => artifact.slot === piece.slot);
+    const initialItem = snapshot.artifacts.find(item => item.id === before?.equipment[piece.slot]);
+    const currentItem = owner.artifacts.find(item => item.id === piece.id);
+    if (piece.id === initialItem?.id && previous && fileSignature(initialItem.real) === fileSignature(physicalArtifact(piece))) return previous;
+    return fileSignature(currentItem?.real) === fileSignature(physicalArtifact(piece)) ? piece : { ...piece, inventory: null };
+  });
+  return build;
+}
+
 /** Hash only fields that affect calculation or factor splitting; ignore display/intro prose. */
 export function characterCalculationSignature(character: CharacterDefinition): string {
   const { bundle, ...calculationRest } = character.calculation;
