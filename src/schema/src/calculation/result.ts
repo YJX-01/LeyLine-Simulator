@@ -44,7 +44,7 @@ export interface AggregateEvaluation {
 }
 
 export interface CalculationFeasibility {
-  category: 'inventory-allocation';
+  category: 'inventory-allocation' | 'resource-cooldown' | 'resource-energy';
   status: 'pass' | 'conflict' | 'unknown';
   actorIds: string[];
   itemRefs: { accountId: string; itemId: string; actorIds: string[] }[];

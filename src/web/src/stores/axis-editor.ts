@@ -92,6 +92,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const damagePickerOpen = ref(false);
   const buffPickerOpen = ref(false);
   const monsterEditorOpen = ref(false);
+  const timingDialogOpen = ref(false);
   const dockCollapsed = ref(false);
 
   function savePrefs() {
@@ -249,6 +250,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     damagePickerOpen,
     buffPickerOpen,
     monsterEditorOpen,
+    timingDialogOpen,
     dockCollapsed,
     setCursor,
     setFps,

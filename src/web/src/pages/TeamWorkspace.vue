@@ -21,7 +21,8 @@ import {
   resolveSnapshotDraftBuild,
 } from '../domain/calculator/damage-calculator';
 import { localDataErrorLabel } from '../domain/shared/workbench-labels';
-import { addActorFromBuild } from '../domain/workbench/real-project';
+import { addActorFromBuild, commitTeamDraftActors } from '../domain/workbench/real-project';
+import { hydrateProjectActionStates } from '../domain/workbench/action-states-hydration';
 import { removeProjectActor } from '../domain/workbench/workbench-project';
 import { useUnsavedChanges } from '../composables/use-unsaved-changes';
 import { useAccountStore } from '../stores/account';
@@ -270,6 +271,12 @@ async function applyMemberSnapshotDraft(nextDraft: LocalAccount, _stats: readonl
     throw new Error('编辑对象已变化，未保存。');
   }
   updateSlotBuild(session.index, build, build.character.identity.name);
+  const draftAtHydrate = draft.value;
+  const updatedActorId = draftAtHydrate.roster[session.index]?.actorId;
+  if (updatedActorId) {
+    await hydrateProjectActionStates(draftAtHydrate.project, new Set([updatedActorId]));
+    if (draft.value !== draftAtHydrate) return;
+  }
   memberEditor.value = undefined;
 }
 
@@ -285,6 +292,11 @@ async function handleMemberSavedLocal(characterId: string, presetId: string) {
     const { character: resolved } = await readCalculatorSource(source, characterId, 'local');
     if (draft.value !== draftAtStart || !resolved.build) return;
     updateSlotBuild(slotIndex, resolved.build, resolved.build.character.identity.name, link);
+    const updatedActorId = draft.value.roster[slotIndex]?.actorId;
+    if (updatedActorId) {
+      await hydrateProjectActionStates(draftAtStart.project, new Set([updatedActorId]));
+      if (draft.value !== draftAtStart) return;
+    }
   } catch (cause) {
     error.value = cause instanceof Error ? localDataErrorLabel(cause.message) : '角色配装同步失败。';
   }
@@ -390,6 +402,12 @@ async function selectMember(characterId: string, presetId = '', sourceAtSelectio
       characterId,
       presetId,
     });
+    const draftAtPlace = draft.value;
+    const placedActorId = draftAtPlace.roster[selection.index]?.actorId;
+    if (placedActorId) {
+      await hydrateProjectActionStates(draftAtPlace.project, new Set([placedActorId]));
+      if (draft.value !== draftAtPlace) return;
+    }
     closePicker();
     focusSlot(selection.index);
   } catch (cause) {
@@ -401,10 +419,16 @@ async function selectMember(characterId: string, presetId = '', sourceAtSelectio
   }
 }
 
-function selectDetachedMember(build: Build, memberName: string) {
+async function selectDetachedMember(build: Build, memberName: string) {
   const selection = picker.value;
   if (!selection) return;
+  const draftAtPlace = draft.value;
   applySelectedBuildToSlot(selection.index, build, memberName);
+  const placedActorId = draftAtPlace.roster[selection.index]?.actorId;
+  if (placedActorId) {
+    await hydrateProjectActionStates(draftAtPlace.project, new Set([placedActorId]));
+    if (draft.value !== draftAtPlace) return;
+  }
   closePicker();
   focusSlot(selection.index);
 }
@@ -431,28 +455,10 @@ function commitDraftToAxis() {
     const actor = desired.project.candidate.actors.find(entry => entry.id === slot.actorId);
     return actor ? [actor] : [];
   });
-  const desiredIds = new Set(desiredActors.map(actor => actor.id));
+  const desiredActionStates = new Map((desired.project.actionStates ?? []).map(state => [state.actorId, state]));
 
   axis.command(target => {
-    for (const existing of [...target.candidate.actors]) {
-      if (!desiredIds.has(existing.id)) {
-        removeProjectActor(target, existing.id);
-      }
-    }
-    const orderedIds: string[] = [];
-    for (const actor of desiredActors) {
-      const existing = target.candidate.actors.find(entry => entry.id === actor.id);
-      if (existing) {
-        existing.name = actor.name;
-        existing.build = actor.build ? JSON.parse(JSON.stringify(actor.build)) : undefined;
-        orderedIds.push(existing.id);
-      } else if (actor.build) {
-        const addedId = addActorFromBuild(target, JSON.parse(JSON.stringify(actor.build)), actor.name);
-        orderedIds.push(addedId);
-      }
-    }
-    const byId = new Map(target.candidate.actors.map(actor => [actor.id, actor]));
-    target.candidate.actors = orderedIds.flatMap(id => (byId.has(id) ? [byId.get(id)!] : []));
+    commitTeamDraftActors(target, desiredActors, desiredActionStates);
   });
 
   if (!axis.project.candidate.actors.some(actor => actor.id === axis.actorId)) {

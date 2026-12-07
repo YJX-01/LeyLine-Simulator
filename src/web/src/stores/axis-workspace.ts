@@ -3,7 +3,7 @@ import { DocumentReadError, packDocument, readWorkbenchDocument } from '../domai
 import { formatJson } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef, watch, onScopeDispose } from 'vue';
-import { evaluateTimeline } from '@leyline/engine';
+import { evaluateTimeline, expandTimelineActions } from '@leyline/engine';
 import { projectSchema, type Project } from '@leyline/schema';
 import { validateProject, createEmptyProject, importProject } from '../domain/workbench/workbench-project';
 import { downloadJson } from '../domain/shared/download';
@@ -235,7 +235,10 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   });
   const actor = computed(() => project.value.candidate.actors.find(entry => entry.id === actorId.value));
 
-  function installProject(next: Project) {
+  function installProject(input: Project) {
+    const next = input.timing?.autoExpand
+      ? projectSchema.parse(expandTimelineActions(input, { settleResources: false }).project)
+      : input;
     unreadDocument.value = '';
     session++;
     suppressHistory = true;
@@ -273,6 +276,12 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
 
   function createProject(id: string = crypto.randomUUID(), preserveRecovery = false): void {
     const next = createEmptyProject(id);
+    if (preferences.hasSavedTimelineTiming) {
+      next.timing = {
+        ...preferences.timelineTiming,
+        delaysMs: { ...preferences.timelineTiming.delaysMs },
+      };
+    }
     installProject(next);
     savedSnapshot.value = null;
     notice.value = '已新建空轴，尚未保存。请先从账号选择队伍，再记录动作与伤害。';

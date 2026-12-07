@@ -15,12 +15,18 @@ import { combatStateIntervalSchema, validateCombatStates } from './combat-state'
 import { calculationBundleSchema } from '../calculation/bundle';
 import { calculationFactSchema } from '../calculation/binding';
 import { stateMachineRequestSchema } from '../calculation/state-machine';
-import { characterActionsDefinitionSchema } from '../content/actions';
+import { actionKindSchema, characterActionsDefinitionSchema } from '../content/actions';
 import { definitionKey, definitionRefSchema, valueMatchesType } from '../calculation/values';
 import { auraObservationSchema, confirmedBuffSchema, validateCombatObservations } from '../calculation/event';
 import { projectReactionSchema } from './reaction-event';
+import {
+  derivedFromSchema,
+  derivedSourceKey,
+  projectTimingSchema,
+  recordProvenanceSchema,
+  timingSourceSchema,
+} from './timing';
 const preservedTimelineShape = {
-  actionVariant: idSchema.optional(),
   confirmedCastConditions: z.array(idSchema).min(1).max(16).refine(keys => new Set(keys).size === keys.length, '同次施放条件不得重复。').optional(),
   reactionActorFacts: z.record(idSchema, calculationFactSchema).optional(),
   crystalPickup: z.enum(['pyro','hydro','electro','cryo']).optional(),
@@ -47,11 +53,17 @@ const projectFields = z.object({
   actionStates: z.array(stateMachineRequestSchema.pick({ startMs: true, initial: true }).extend({
     actorId: idSchema, actions: characterActionsDefinitionSchema,
   })).max(100).optional(),
+  timing: projectTimingSchema.optional(),
+  suppressedDerivedSlots: z.array(derivedFromSchema).max(10000).optional(),
   enemy: enemySchema.optional(),
   timeline: z.array(z.object({
     ...preservedTimelineShape,
     id: idSchema, timeMs: millisecondsSchema, order: z.number().int().nonnegative(), actor: idSchema,
     kind: z.enum(['action', 'damage', 'capture', 'state-change']), definition: idSchema, skillId: idSchema.optional(), damage: damageRequestSchema.optional(),
+    actionVariant: idSchema.optional(), actionKind: actionKindSchema.optional(),
+    durationOverrideMs: millisecondsSchema.optional(), timingSource: timingSourceSchema.optional(),
+    provenance: recordProvenanceSchema.optional(), derivedFrom: derivedFromSchema.optional(),
+    timeOverrideMs: millisecondsSchema.optional(),
     reactionEvent: projectReactionSchema.optional(), sceneHit: sceneHitRequestSchema.optional(), actionId: idSchema.optional(), captureFacts: hitFactsSchema.optional(),
     coordinatedMode: z.object({ crit: damageRequestSchema.shape.crit, reaction: damageRequestSchema.shape.reaction }).strict().optional(),
     particleSource: idSchema.optional(),
@@ -80,6 +92,18 @@ export const projectSchema = projectFields.superRefine((project, context) => {
   const teamFacts = project.candidate.actors.flatMap(actor => actor.build
     ? [actor.build.character, actor.build.weapon, ...actor.build.sets].flatMap(entity => entity ? [entity.metadata.facts] : []) : []);
   const captureRecords = new Map(project.timeline.map(record => [record.id, record]));
+  const seenSuppressedKeys = new Set<string>();
+  for (const [index, slot] of (project.suppressedDerivedSlots ?? []).entries()) {
+    if (!captureRecords.has(slot.actionRecordId)) {
+      context.addIssue({ code: 'custom', path: ['suppressedDerivedSlots', index, 'actionRecordId'], message: '已删除派生槽位引用的源动作不存在。' });
+    }
+    const key = derivedSourceKey(slot);
+    if (seenSuppressedKeys.has(key)) {
+      context.addIssue({ code: 'custom', path: ['suppressedDerivedSlots', index], message: '已删除派生槽位重复。' });
+    }
+    seenSuppressedKeys.add(key);
+  }
+  const seenDerivedKeys = new Set<string>();
   const actionStates = new Map((project.actionStates ?? []).map(state => [state.actorId, state]));
   if (actionStates.size !== (project.actionStates?.length ?? 0)) context.addIssue({ code: 'custom', path: ['actionStates'], message: '同一队员只能配置一个动作状态。' });
   for (const [index, state] of (project.actionStates ?? []).entries()) {
@@ -174,9 +198,27 @@ export const projectSchema = projectFields.superRefine((project, context) => {
       || record.coordinatedMode || record.facts || record.sourceEventIds?.length || !captureActors.has(record.actor))) {
       context.addIssue({ code: 'custom', path: ['timeline', index, 'sceneHit'], message: '场景冲击须使用独立伤害记录及自身条件。' });
     }
+    if (record.derivedFrom) {
+      const parentId = record.derivedFrom.actionRecordId;
+      if (parentId === record.id || !captureRecords.has(parentId)) {
+        context.addIssue({ code: 'custom', path: ['timeline', index, 'derivedFrom', 'actionRecordId'], message: '派生来源须引用当前项目中已存在的动作记录。' });
+      }
+      const key = derivedSourceKey(record.derivedFrom);
+      if (seenDerivedKeys.has(key)) {
+        context.addIssue({ code: 'custom', path: ['timeline', index, 'derivedFrom'], message: '同一动作来源槽位不能重复派生多条记录。' });
+      }
+      seenDerivedKeys.add(key);
+    }
     if (record.actionId !== undefined) {
       const action = actionStates.get(record.actor)?.actions.actions.find(action => action.id === record.actionId);
-      const matchesHit = record.damage && action?.hits.some(hit => hit.hitId === record.damage!.hit.hitId);
+      const matchesHit = record.damage && (
+        action?.hits.some(hit => hit.hitId === record.damage!.hit.hitId)
+        || Object.values(action?.variants ?? {}).some(variant =>
+          variant.hits?.some(hit => hit.hitId === record.damage!.hit.hitId)
+          || variant.summonCadence?.hitId === record.damage!.hit.hitId,
+        )
+        || action?.summonCadence?.hitId === record.damage!.hit.hitId
+      );
       if (!action || !(record.kind === 'damage' ? matchesHit : record.kind !== 'capture' && (record.skillId ?? null) === action.skillId)) {
         context.addIssue({ code: 'custom', path: ['timeline', index, 'actionId'], message: '动作必须引用该队员定义的技能、命中或独立事件。' });
       }

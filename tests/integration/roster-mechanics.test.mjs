@@ -320,7 +320,8 @@ test('Xiao, Kaveh, Yanfei and Kokomi use the correct base, element, recipient an
     addSkillAction(p,owner,id+'.burst',1);
     hits(1,true); hits(duration,true); hits(duration+1,false);
     const failed=addSkillAction(p,owner,id+'.burst',30000);
-    hits(30000,false);
+    // Non-blocking resource warning: cast window still activates and computes damage normally.
+    hits(30000,true);
     addFieldChange(p,owner,40000,{mode,energy});
     addSkillAction(p,owner,id+'.burst',40000);
     hits(40001,true);
@@ -333,6 +334,8 @@ test('Xiao, Kaveh, Yanfei and Kokomi use the correct base, element, recipient an
     }
     const result=engine.evaluateTimeline(p);
     assert.equal(result.combatChanges.find(row=>row.source===failed)?.status,'excluded');
+    assert.equal(result.combatChanges.find(row=>row.source===failed)?.feasibilityWarning,'energy');
+    assert.ok(result.feasibility.some(row=>row.category==='resource-energy' && row.status==='conflict'));
     for(const [rid,expected] of checks)near(result.points.find(point=>point.id===rid)?.value,expected);
   }
 });
@@ -850,24 +853,45 @@ test('Nicole shares four projections per cast across dealers, separates C1, and 
   trigger(first,'kaeya',6002); trigger(second,'lisa',9002);
   const fifth = trigger(second,'lisa',12002); trigger(first,'kaeya',20000);
   const manual = addSkillHit(project, owner, 'nicole.burst', 1, 2, mode);
-  addSkillAction(project,owner,'nicole.burst',21000);
+  const burstTalent = n.character.talents.find(talent => talent.id === 'nicole.burst');
+  const projectionHit = burstTalent.hits.find(hit => hit.id === 'nicole.burst.projection');
+  const projectionCooldownMs = projectionHit.coordinated.cooldownMs;
+  const projectionMeta = n.character.metadata.talents
+    .find(talent => talent.id === 'nicole.burst')
+    .hits.find(hit => hit.id === 'nicole.burst.projection');
+  const projectionMultiplier = burstTalent.parameters
+    .find(param => param.id === projectionMeta.base[0].parameter)
+    .values[n.talents.burst - 1];
+  const lowEnergyCast = addSkillAction(project,owner,'nicole.burst',21000);
   trigger(first,'kaeya',21001);
   addFieldChange(project,owner,21999,{energy:60});
   const again = addSkillAction(project, owner, 'nicole.burst', 22000);
-  trigger(first,'kaeya',22001); trigger(second,'lisa',42000);
+  // Inside `again` window, but still within the catalog's 3000ms projection cooldown after 21001 -> must NOT trigger.
+  trigger(first,'kaeya',22001);
+  // First valid trigger once the catalog projection cooldown has elapsed after 21001.
+  const nextValidTriggerMs = 21001 + projectionCooldownMs;
+  trigger(second,'lisa',nextValidTriggerMs);
+  trigger(second,'lisa',42000);
   const saved = JSON.stringify(packDocument('axis', project));
   const result = engine.evaluateTimeline(importProject(saved));
   const projected = result.plan.timeline.filter(entry => entry.damage?.hit.hitId === 'nicole.burst.projection');
-  assert.deepEqual(projected.map(r => r.timeMs), [2,3002,6002,9002,22001]);
+  // Non-blocking: low-energy burst at 21000 warns energy yet opens the window (21001);
+  // 22001 respects the catalog's 3000ms coordinated interval; 21001 + cooldownMs triggers cleanly under `again`.
+  assert.equal(result.combatChanges.find(row => row.source === lowEnergyCast)?.feasibilityWarning, 'energy');
+  const expectedTimes = [2, 2 + projectionCooldownMs, 2 + projectionCooldownMs * 2, 2 + projectionCooldownMs * 3, 21001, nextValidTriggerMs];
+  assert.deepEqual(projected.map(r => r.timeMs), expectedTimes);
+  assert.ok(!projected.some(r => r.timeMs === 22001));
   assert.equal(projected[0].id, manual);
   assert.deepEqual(projected[0].sourceEventIds, [cast, source]);
-  assert.ok(projected[4].sourceEventIds.includes(again));
+  assert.ok(projected[4].sourceEventIds.includes(lowEnergyCast));
+  assert.ok(projected[5].sourceEventIds.includes(again));
   assert.deepEqual(result.plan.timeline.filter(entry => entry.damage?.hit.hitId === 'nicole.c1.unity').map(r => r.timeMs), [2,6002,12002,20000,42000]);
+  const expectedDealers = [first, second, first, second, first, second];
   for (const [i, entry] of projected.entries()) {
     const point = result.points.find(point => point.id === entry.id);
-    const dealer = i === 1 || i === 3 ? second : first, b = dealer === second ? lisa : kaeya;
+    const dealer = expectedDealers[i], b = dealer === second ? lisa : kaeya;
     assert.equal(point.real.structured.outputs[0].actorId, dealer);
-    near(point.value, (b.character.attributes.base.attack + b.weapon.baseAttack) * 1.8 * .5 * .9);
+    near(point.value, (b.character.attributes.base.attack + b.weapon.baseAttack) * projectionMultiplier * .5 * .9);
   }
   assert.equal(JSON.stringify(packDocument('axis',project)), saved);
   const amended = importProject(saved);

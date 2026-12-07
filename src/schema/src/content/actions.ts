@@ -1,8 +1,154 @@
 import { APP_VERSION } from '../version.mjs';
 import { z } from 'zod';
-import { idSchema, millisecondsSchema } from '../common/values';
+import { finiteSchema, idSchema, millisecondsSchema } from '../common/values';
 import { calculationBundleSchema } from '../calculation/bundle';
 import { definitionRefSchema } from '../calculation/values';
+import { elements } from './stats';
+
+export const actionKinds = ['normal', 'charged', 'plunge', 'skill', 'burst', 'dash', 'jump', 'walk', 'swap', 'aim', 'other'] as const;
+export const actionKindSchema = z.enum(actionKinds);
+export type ActionKind = z.infer<typeof actionKindSchema>;
+
+export const cancelActionKinds = ['normal', 'charged', 'plunge', 'skill', 'burst', 'dash', 'jump', 'walk', 'swap', 'aim'] as const;
+export const cancelActionKindSchema = z.enum(cancelActionKinds);
+export type CancelActionKind = z.infer<typeof cancelActionKindSchema>;
+
+const frameCountSchema = z.number().int().nonnegative().max(3600000);
+
+export const hitlagDeclarationSchema = z.object({
+  haltFrames: frameCountSchema.nullable(),
+  factor: finiteSchema.min(0).max(1).nullable(),
+  canBeDefenseHalted: z.boolean().nullable(),
+  deployable: z.boolean().optional(),
+}).strict();
+export type HitlagDeclaration = z.infer<typeof hitlagDeclarationSchema>;
+
+export const actionCancelMatrixSchema = z.object({
+  normal: frameCountSchema.nullable().optional(),
+  charged: frameCountSchema.nullable().optional(),
+  plunge: frameCountSchema.nullable().optional(),
+  skill: frameCountSchema.nullable().optional(),
+  burst: frameCountSchema.nullable().optional(),
+  dash: frameCountSchema.nullable().optional(),
+  jump: frameCountSchema.nullable().optional(),
+  walk: frameCountSchema.nullable().optional(),
+  swap: frameCountSchema.nullable().optional(),
+  aim: frameCountSchema.nullable().optional(),
+}).strict();
+export type ActionCancelMatrix = z.infer<typeof actionCancelMatrixSchema>;
+
+/** Frame timing matrix; unmeasured values must be explicit null and never 0. */
+export const actionFramesSchema = z.object({
+  fps: z.number().int().min(1).max(1000).optional(),
+  anim: frameCountSchema.nullable(),
+  hit: frameCountSchema.nullable().optional(),
+  lands: z.array(frameCountSchema.nullable()).max(1000).optional(),
+  cancels: actionCancelMatrixSchema.optional(),
+  hitlag: hitlagDeclarationSchema.nullable().optional(),
+}).strict();
+export type ActionFrames = z.infer<typeof actionFramesSchema>;
+
+export const actionBehaviorSchema = z.object({
+  cooldownStartOffsetMs: millisecondsSchema.nullable().optional(),
+  energyDrainOffsetMs: millisecondsSchema.nullable().optional(),
+  attackSpeedAffected: z.boolean().nullable().optional(),
+  cancelableState: z.boolean().nullable().optional(),
+  stanceExtensionMs: millisecondsSchema.nullable().optional(),
+}).strict();
+export type ActionBehavior = z.infer<typeof actionBehaviorSchema>;
+
+export const actionParticleDeclarationSchema = z.object({
+  element: z.enum([...elements, 'clear']),
+  countMin: finiteSchema.nonnegative().max(100).nullable(),
+  countMax: finiteSchema.nonnegative().max(100).nullable(),
+  spawnOffsetMs: millisecondsSchema.nullable(),
+  travelMs: millisecondsSchema.nullable(),
+  sourceKind: z.enum(['cast', 'hit', 'tick', 'reaction', 'passive']),
+  probability: finiteSchema.min(0).max(1).nullable().optional(),
+}).strict();
+export type ActionParticleDeclaration = z.infer<typeof actionParticleDeclarationSchema>;
+
+export const actionApplicationDeclarationSchema = z.object({
+  offsetMs: millisecondsSchema.nullable(),
+  element: z.enum(elements),
+  units: finiteSchema.nonnegative().max(10).nullable(),
+  icdGroup: idSchema.nullable(),
+  icdTag: idSchema.nullable(),
+  noICD: z.boolean().optional(),
+}).strict();
+export type ActionApplicationDeclaration = z.infer<typeof actionApplicationDeclarationSchema>;
+
+export const actionSummonCadenceSchema = z.object({
+  id: idSchema,
+  spawnOffsetMs: millisecondsSchema.nullable(),
+  firstTickOffsetMs: millisecondsSchema.nullable(),
+  intervalMs: millisecondsSchema.nullable().optional(),
+  intervalsMs: z.array(millisecondsSchema.nullable()).min(1).max(1000).optional(),
+  durationMs: millisecondsSchema.nullable(),
+  tickCap: z.number().int().positive().max(1000).nullable().optional(),
+  capacity: z.number().int().positive().max(20).nullable().optional(),
+  hitId: idSchema.nullable().optional(),
+  replayPolicy: z.enum(['replace', 'extend', 'evict-oldest', 'coexist']),
+  deployable: z.boolean().optional(),
+}).strict();
+export type ActionSummonCadence = z.infer<typeof actionSummonCadenceSchema>;
+
+export const actionHitSchema = z.object({
+  hitId: idSchema,
+  offsetsMs: z.array(millisecondsSchema.nullable()).min(1).max(1000),
+  hitlag: hitlagDeclarationSchema.nullable().optional(),
+}).strict();
+export type ActionHitDeclaration = z.infer<typeof actionHitSchema>;
+
+export const actionVariantOverrideSchema = z.object({
+  durationMs: millisecondsSchema.nullable().optional(),
+  cancelAfterMs: millisecondsSchema.nullable().optional(),
+  frames: actionFramesSchema.optional(),
+  behavior: actionBehaviorSchema.optional(),
+  hits: z.array(actionHitSchema).max(1000).optional(),
+  particles: z.array(actionParticleDeclarationSchema).max(100).optional(),
+  applications: z.array(actionApplicationDeclarationSchema).max(200).optional(),
+  summonCadence: actionSummonCadenceSchema.nullable().optional(),
+}).strict();
+export type ActionVariantOverride = z.infer<typeof actionVariantOverrideSchema>;
+
+function validateActionTimingBlock(
+  block: {
+    durationMs?: number | null;
+    cancelAfterMs?: number | null;
+    frames?: ActionFrames;
+    hits?: ActionHitDeclaration[];
+    particles?: ActionParticleDeclaration[];
+  },
+  basePath: (string | number)[],
+  validation: z.RefinementCtx,
+): void {
+  if (block.durationMs !== null && block.durationMs !== undefined && block.cancelAfterMs !== null && block.cancelAfterMs !== undefined && block.cancelAfterMs > block.durationMs) {
+    validation.addIssue({ code: 'custom', path: [...basePath, 'cancelAfterMs'], message: '取消时点超出动作持续。' });
+  }
+  if (block.frames?.anim !== null && block.frames?.anim !== undefined && block.frames.cancels) {
+    for (const [cancelKey, cancelFrame] of Object.entries(block.frames.cancels)) {
+      if (typeof cancelFrame === 'number' && cancelFrame > block.frames.anim) {
+        validation.addIssue({ code: 'custom', path: [...basePath, 'frames', 'cancels', cancelKey], message: '取消帧超出动作动画总帧数。' });
+      }
+    }
+  }
+  if (block.hits) {
+    if (new Set(block.hits.map(hit => hit.hitId)).size !== block.hits.length) {
+      validation.addIssue({ code: 'custom', path: [...basePath, 'hits'], message: '动作命中身份重复。' });
+    }
+    for (const [hitIndex, hit] of block.hits.entries()) {
+      if (block.durationMs !== null && block.durationMs !== undefined && hit.offsetsMs.some(offset => offset !== null && offset > block.durationMs!)) {
+        validation.addIssue({ code: 'custom', path: [...basePath, 'hits', hitIndex], message: '命中偏移超出动作持续。' });
+      }
+    }
+  }
+  for (const [particleIndex, particle] of (block.particles ?? []).entries()) {
+    if (particle.countMin !== null && particle.countMax !== null && particle.countMax < particle.countMin) {
+      validation.addIssue({ code: 'custom', path: [...basePath, 'particles', particleIndex, 'countMax'], message: '产球最大数量不得小于最小数量。' });
+    }
+  }
+}
 
 /** Optional companion to one character definition. Unknown timing is never zero delay. */
 export const characterActionsDefinitionSchema = z.object({
@@ -10,10 +156,17 @@ export const characterActionsDefinitionSchema = z.object({
   sources: z.array(idSchema).min(1).max(1000),
   actions: z.array(z.object({
     id: idSchema, skillId: idSchema.nullable(),
+    kind: actionKindSchema.optional(),
+    variant: idSchema.optional(),
     activation: z.object({ ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional() }).strict(),
     durationMs: millisecondsSchema.nullable(), cancelAfterMs: millisecondsSchema.nullable(),
-    hits: z.array(z.object({ hitId: idSchema,
-      offsetsMs: z.array(millisecondsSchema.nullable()).min(1).max(1000) }).strict()).max(1000),
+    frames: actionFramesSchema.optional(),
+    behavior: actionBehaviorSchema.optional(),
+    hits: z.array(actionHitSchema).max(1000),
+    particles: z.array(actionParticleDeclarationSchema).max(100).optional(),
+    applications: z.array(actionApplicationDeclarationSchema).max(200).optional(),
+    summonCadence: actionSummonCadenceSchema.nullable().optional(),
+    variants: z.record(idSchema, actionVariantOverrideSchema).optional(),
     sources: z.array(idSchema).min(1).max(1000),
   }).strict()).min(1).max(1000),
   calculation: z.object({ bundle: calculationBundleSchema, stateMachine: definitionRefSchema }).strict(),
@@ -22,10 +175,9 @@ export const characterActionsDefinitionSchema = z.object({
   if (new Set(definition.actions.map(action => action.id)).size !== definition.actions.length) validation.addIssue({ code: 'custom', path: ['actions'], message: '动作身份重复。' });
   if (new Set(definition.gaps.map(gap => gap.id)).size !== definition.gaps.length) validation.addIssue({ code: 'custom', path: ['gaps'], message: '动作缺口身份重复。' });
   for (const [index, action] of definition.actions.entries()) {
-    if (action.durationMs !== null && action.cancelAfterMs !== null && action.cancelAfterMs > action.durationMs) validation.addIssue({ code: 'custom', path: ['actions', index, 'cancelAfterMs'], message: '取消时点超出动作持续。' });
-    if (new Set(action.hits.map(hit => hit.hitId)).size !== action.hits.length) validation.addIssue({ code: 'custom', path: ['actions', index, 'hits'], message: '动作命中身份重复。' });
-    for (const [hitIndex, hit] of action.hits.entries()) {
-      if (action.durationMs !== null && hit.offsetsMs.some(offset => offset !== null && offset > action.durationMs!)) validation.addIssue({ code: 'custom', path: ['actions', index, 'hits', hitIndex], message: '命中偏移超出动作持续。' });
+    validateActionTimingBlock(action, ['actions', index], validation);
+    for (const [variantKey, variant] of Object.entries(action.variants ?? {})) {
+      validateActionTimingBlock(variant, ['actions', index, 'variants', variantKey], validation);
     }
   }
 });

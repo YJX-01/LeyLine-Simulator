@@ -2,6 +2,8 @@ import type { Project, Diagnostic } from '../project/project';
 import type { QuantityUnit } from '../common/values';
 import type { DamageResult } from './damage-result';
 import type { CombatStateField } from '../project/combat-state';
+import type { ActionKind } from '../content/actions';
+import type { TimingMode, TimingSource } from '../project/timing';
 type Definition = Project['definitions'][number];
 export interface EffectInstance {
   id: string; owner: string; slot: string; definition: string; version: string; effect: string;
@@ -50,6 +52,53 @@ export interface EvaluationResult {
   feasibility?: import('../calculation/result').CalculationFeasibility[];
   actionStateRuns?: { actorId: string; status: import('../calculation/result').FormulaEvaluation['execution'];
     diagnostics: import('../calculation/diagnostic').CalculationDiagnostic[]; requiredInputs: import('../calculation/result').RequiredInput[] }[];
+  schedule?: TimelineScheduleReport;
+}
+
+export interface ScheduledActionSummary {
+  actionRecordId: string;
+  actorId: string;
+  kind: ActionKind;
+  variant?: string;
+  startMs: number;
+  endMs: number;
+  cancelReadyMs: number;
+  windupMs: number;
+  hitlagMs: number;
+  attackSpeed: number;
+  timingSource: TimingSource;
+  warnings: { kind: 'cooldown' | 'energy'; message: string; remainingMs?: number; currentEnergy?: number; requiredEnergy?: number }[];
+}
+
+export interface TimelineTimingGap {
+  actorId: string;
+  actionRecordId: string;
+  skillId?: string;
+  actionId?: string;
+  kind: ActionKind;
+  area?: 'timing' | 'hit-selection' | 'hitlag' | 'resource' | 'particle' | 'summon' | 'application';
+  reason: string;
+}
+
+export interface ScheduledParticleEvent {
+  actionRecordId: string;
+  actorId: string;
+  element: import('../content/stats').Element | 'clear';
+  countMin: number;
+  countMax: number;
+  expectedCount: number;
+  spawnMs: number;
+  arriveMs: number;
+  sourceKind: 'cast' | 'hit' | 'tick' | 'reaction' | 'passive';
+}
+
+export interface TimelineScheduleReport {
+  mode: TimingMode;
+  actions: ScheduledActionSummary[];
+  gaps: TimelineTimingGap[];
+  particles: ScheduledParticleEvent[];
+  derivedRecordIds: string[];
+  latecomers: number;
 }
 
 export interface CombatChange {
@@ -58,6 +107,7 @@ export interface CombatChange {
   particleElement?: import('../content/stats').Element;
   durationMs?: number;
   status: 'applied' | 'excluded' | 'unknown'; probability?: number; nextTriggerMs?: number; missing?: string[];
+  feasibilityWarning?: 'cooldown' | 'energy';
   particles?: number; energyGain?: number; energyAfter?: number; cooldownAfterMs?: number; recipient?: string; chargesAfter?:number; ticks?:number;
 }
 

@@ -2,6 +2,7 @@ import { APP_VERSION } from '@leyline/schema/version';
 import { readWorkbenchDocument } from '../shared/content-document';
 import { projectSchema, type Project } from '@leyline/schema';
 import { evaluateTimeline } from '@leyline/engine';
+import { collectCascadeDeletedRecordIds, stripDeletedRecordReferences } from './axis-input';
 
 export function createEmptyProject(id:string=crypto.randomUUID()):Project {
   return projectSchema.parse({schemaVersion: APP_VERSION, rulesVersion:'timeline-v1',id,revision:'1',definitions:[],candidate:{id:`${id}-candidate`,actors:[]},conditions:{},timeline:[],objective:{}});
@@ -24,9 +25,20 @@ export function validateProject(input: unknown): Project {
 export { removeTimelineRecord, setDamageSelected } from './axis-input';
 
 export function removeProjectActor(project: Project, id: string): void {
-  const removed = new Set(project.timeline.filter(record => record.actor === id || record.talentHeal?.recipientId === id
-    || record.reactionEvent?.contributors.some(contributor => contributor.actorId === id)).map(record => record.id));
-  for (const entry of project.timeline) if (entry.particleSource && removed.has(entry.particleSource)) removed.add(entry.id);
+  const seedIds = project.timeline
+    .filter(record =>
+      record.actor === id
+      || record.talentHeal?.recipientId === id
+      || record.reactionEvent?.contributors.some(contributor => contributor.actorId === id),
+    )
+    .map(record => record.id);
+  const removed = collectCascadeDeletedRecordIds(project.timeline, seedIds);
+
+  if (project.suppressedDerivedSlots?.length) {
+    const kept = project.suppressedDerivedSlots.filter(slot => !removed.has(slot.actionRecordId));
+    if (kept.length) project.suppressedDerivedSlots = kept;
+    else delete project.suppressedDerivedSlots;
+  }
   project.timeline = project.timeline.filter(record => !removed.has(record.id));
   project.candidate.actors = project.candidate.actors.filter(actor => actor.id !== id);
   if (project.combatStates) project.combatStates = project.combatStates.filter(interval => interval.actor !== id);
@@ -35,13 +47,15 @@ export function removeProjectActor(project: Project, id: string): void {
     if (record.reactionEvent?.triggerActorId === id) record.reactionEvent.triggerActorId = null;
     if (record.damage?.facts) record.damage.facts = record.damage.facts.filter(row => row.subject.kind !== 'actor' || row.subject.id !== id);
     if (record.talentHeal?.facts) record.talentHeal.facts = record.talentHeal.facts.filter(row => row.subject.kind !== 'actor' || row.subject.id !== id);
-    if (record.sourceEventIds) record.sourceEventIds = record.sourceEventIds.filter(source => !removed.has(source));
+    if (record.captureFacts) record.captureFacts = record.captureFacts.filter(row => row.subject.kind !== 'actor' || row.subject.id !== id);
   }
+  stripDeletedRecordReferences(project.timeline, removed, { pruneEmptySources: true });
   if (project.objective.damageIds) project.objective.damageIds = project.objective.damageIds.filter(record => !removed.has(record));
 }
 
 export function nextRecordId(project: Project): string {
-  let index = project.timeline.length + 1;
-  while (project.timeline.some(record => record.id === `record-${index}`)) index++;
+  const used = new Set<string>(project.timeline.map(record => record.id));
+  let index = used.size + 1;
+  while (used.has(`record-${index}`)) index++;
   return `record-${index}`;
 }

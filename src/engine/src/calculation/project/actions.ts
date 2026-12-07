@@ -48,6 +48,20 @@ export function compileCharacterActions(input: unknown, characterInput: unknown,
       const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === reference.hitId));
       if (!exists) report('stale-reference', `/actions/${index}/hits/${hitIndex}`, '动作引用的命中已失效。');
     }
+    if (action.summonCadence?.hitId) {
+      const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === action.summonCadence!.hitId));
+      if (!exists) report('stale-reference', `/actions/${index}/summonCadence/hitId`, '动作召唤节拍引用的命中已失效。');
+    }
+    for (const [variantKey, variant] of Object.entries(action.variants ?? {})) {
+      for (const [hitIndex, reference] of (variant.hits ?? []).entries()) {
+        const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === reference.hitId));
+        if (!exists) report('stale-reference', `/actions/${index}/variants/${variantKey}/hits/${hitIndex}`, '动作变体引用的命中已失效。');
+      }
+      if (variant.summonCadence?.hitId) {
+        const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === variant.summonCadence!.hitId));
+        if (!exists) report('stale-reference', `/actions/${index}/variants/${variantKey}/summonCadence/hitId`, '动作变体召唤节拍引用的命中已失效。');
+      }
+    }
   }
   if (machine) for (const selector of [...machine.requirements.map(rule => rule.selector), ...machine.transitions.map(rule => rule.selector)]) {
     if (selector.actionIds?.some(id => !actions.actions.some(action => action.id === id))) report('stale-reference', '/calculation/stateMachine', '状态规则引用了未声明的动作。');

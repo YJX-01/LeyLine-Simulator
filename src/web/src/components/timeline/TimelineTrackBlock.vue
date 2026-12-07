@@ -41,7 +41,7 @@ const emit = defineEmits<{
     class="desk-record clip-action"
     :data-record-id="id"
     :data-element="element"
-    :class="{ selected, alert: hasWarning, locked }"
+    :class="{ selected, alert: hasWarning, locked, estimated }"
     :style="{ left: `${posPx}px` }"
     :aria-label="accessibleLabel"
     :title="tooltip"
@@ -63,6 +63,7 @@ const emit = defineEmits<{
       <template v-else>
         <span class="clip-title">{{ label }}</span>
         <CornerBadge v-if="variantBadge" small>{{ variantBadge }}</CornerBadge>
+        <CornerBadge v-if="estimated" small transparent>估</CornerBadge>
       </template>
     </span>
     <span
@@ -209,7 +210,7 @@ const emit = defineEmits<{
     class="desk-record v-clip"
     :data-record-id="id"
     :data-element="element"
-    :class="{ selected, alert: hasWarning, locked, hero, slim: (spanPx ?? windupPx ?? 24) < 24 }"
+    :class="{ selected, alert: hasWarning, locked, estimated, hero, slim: (spanPx ?? windupPx ?? 24) < 24 }"
     :style="{ top: `${posPx}px`, height: `${Math.max(16, (spanPx ?? windupPx ?? 24) - 2)}px` }"
     :aria-label="accessibleLabel"
     :title="tooltip"
@@ -337,6 +338,11 @@ const emit = defineEmits<{
   border-color: var(--element-pyro-deep);
   background: var(--element-pyro-light);
   color: var(--element-pyro-deep);
+}
+
+.clip-action.estimated .clip-windup {
+  border-style: dashed;
+  border-left-style: solid;
 }
 
 .clip-active {
@@ -631,6 +637,11 @@ const emit = defineEmits<{
   border-color: var(--element-pyro-deep);
   background: var(--element-pyro-light);
   color: var(--element-pyro-deep);
+}
+
+.v-clip.estimated {
+  border-style: dashed;
+  border-left-style: solid;
 }
 
 .v-clip-active {

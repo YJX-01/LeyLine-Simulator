@@ -1,4 +1,5 @@
 import { storageKeyFor } from '@leyline/schema/version';
+import { DEFAULT_PROJECT_TIMING, projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
 
@@ -63,16 +64,58 @@ function readAxisAutosave(): AxisAutosaveSettings {
   return settings;
 }
 
+function cloneDefaultTiming(): ProjectTimingSettings {
+  return {
+    ...DEFAULT_PROJECT_TIMING,
+    delaysMs: { ...DEFAULT_PROJECT_TIMING.delaysMs },
+  };
+}
+
+function readTimelineTiming(): { settings: ProjectTimingSettings; hasSaved: boolean } {
+  try {
+    const raw = localStorage.getItem(storageKeyFor('timeline-timing'));
+    if (!raw) return { settings: cloneDefaultTiming(), hasSaved: false };
+    const parsed = projectTimingSchema.safeParse(JSON.parse(raw));
+    if (parsed.success) return { settings: parsed.data, hasSaved: true };
+  } catch {
+    // Unavailable or invalid local timing preferences fall back to defaults.
+  }
+  return { settings: cloneDefaultTiming(), hasSaved: false };
+}
+
 export const useLibraryPreferencesStore = defineStore('library-preferences', () => {
   const rows = ref<LibraryPageRows>(readRows());
   const axisAutosave = ref<AxisAutosaveSettings>(readAxisAutosave());
+  const initialTiming = readTimelineTiming();
+  const timelineTiming = ref<ProjectTimingSettings>(initialTiming.settings);
+  const hasSavedTimelineTiming = ref<boolean>(initialTiming.hasSaved);
   watch(rows, value => {
     try { localStorage.setItem(storageKeyFor('library-page-rows'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
   }, { deep: true, flush: 'sync' });
   watch(axisAutosave, value => {
     try { localStorage.setItem(storageKeyFor('axis-autosave'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
   }, { deep: true, flush: 'sync' });
+  function setTimelineTiming(next: ProjectTimingSettings) {
+    const parsed = projectTimingSchema.parse(next);
+    timelineTiming.value = { ...parsed, delaysMs: { ...parsed.delaysMs } };
+    hasSavedTimelineTiming.value = true;
+    try { localStorage.setItem(storageKeyFor('timeline-timing'), JSON.stringify(timelineTiming.value)); } catch { /* Keep the in-memory preference. */ }
+  }
+  function resetTimelineTiming() {
+    timelineTiming.value = cloneDefaultTiming();
+    hasSavedTimelineTiming.value = false;
+    try { localStorage.removeItem(storageKeyFor('timeline-timing')); } catch { /* Ignore storage errors. */ }
+  }
   function resetRows() { rows.value = { ...libraryPageRowDefaults }; }
   function resetAxisAutosave() { axisAutosave.value = { ...axisAutosaveDefaults }; }
-  return { rows, resetRows, axisAutosave, resetAxisAutosave };
+  return {
+    rows,
+    resetRows,
+    axisAutosave,
+    resetAxisAutosave,
+    timelineTiming,
+    hasSavedTimelineTiming,
+    setTimelineTiming,
+    resetTimelineTiming,
+  };
 });

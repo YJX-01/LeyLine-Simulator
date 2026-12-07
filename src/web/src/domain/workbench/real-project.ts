@@ -2,7 +2,7 @@ import { combatObservationUnits, findBuildHit, type CombatObservation, type Calc
 import { characterHitRef } from '@leyline/schema';
 import { buildSchema, projectSchema, type Build, type DamageRequest, type Project } from '@leyline/schema';
 import { evaluateTimeline } from '@leyline/engine';
-import { nextRecordId } from './workbench-project';
+import { nextRecordId, removeProjectActor } from './workbench-project';
 export { defaultEnemy } from './axis-input';
 
 export function addActorFromBuild(project: Project, input: Build, name?: string): string {
@@ -18,6 +18,66 @@ export function addActorFromBuild(project: Project, input: Build, name?: string)
   );
   project.candidate.actors.push({ id, name: name || build.character.identity.name, character: `${id}-character`, weapon: `${id}-weapon`, element: build.character.identity.element, inputs: {}, build });
   return id;
+}
+
+/**
+ * Reconciles a team editor draft roster into an active axis project:
+ * removes dropped/replaced actors (including their timeline records and derived hits),
+ * updates surviving actors in place, syncs actionStates, and preserves slot order.
+ */
+export function commitTeamDraftActors(
+  target: Project,
+  desiredActors: readonly Project['candidate']['actors'][number][],
+  desiredActionStates?: ReadonlyMap<string, NonNullable<Project['actionStates']>[number]>,
+): string[] {
+  const desiredIds = new Set(desiredActors.map(actor => actor.id));
+  for (const existing of [...target.candidate.actors]) {
+    if (!desiredIds.has(existing.id)) {
+      removeProjectActor(target, existing.id);
+    }
+  }
+  const stateMatchesActor = (
+    state: NonNullable<Project['actionStates']>[number] | undefined,
+    build: Build | undefined,
+  ): boolean => Boolean(
+    state
+    && build
+    && state.actions.character.namespace === build.character.namespace
+    && state.actions.character.id === build.character.id,
+  );
+  const orderedIds: string[] = [];
+  for (const actor of desiredActors) {
+    const existing = target.candidate.actors.find(entry => entry.id === actor.id);
+    if (existing) {
+      existing.name = actor.name;
+      existing.build = actor.build ? JSON.parse(JSON.stringify(actor.build)) : undefined;
+      orderedIds.push(existing.id);
+      const currentState = target.actionStates?.find(entry => entry.actorId === existing.id);
+      const desiredState = desiredActionStates?.get(actor.id);
+      if (!stateMatchesActor(currentState, existing.build)) {
+        const remaining = (target.actionStates ?? []).filter(entry => entry.actorId !== existing.id);
+        if (stateMatchesActor(desiredState, existing.build)) {
+          const clonedState = JSON.parse(JSON.stringify(desiredState)) as NonNullable<Project['actionStates']>[number];
+          clonedState.actorId = existing.id;
+          target.actionStates = [...remaining, clonedState];
+        } else if (target.actionStates) {
+          target.actionStates = remaining;
+        }
+      }
+    } else if (actor.build) {
+      const addedId = addActorFromBuild(target, JSON.parse(JSON.stringify(actor.build)), actor.name);
+      orderedIds.push(addedId);
+      const state = desiredActionStates?.get(actor.id);
+      if (stateMatchesActor(state, actor.build)) {
+        const clonedState = JSON.parse(JSON.stringify(state)) as NonNullable<Project['actionStates']>[number];
+        clonedState.actorId = addedId;
+        target.actionStates = [...(target.actionStates ?? []).filter(entry => entry.actorId !== addedId), clonedState];
+      }
+    }
+  }
+  const byId = new Map(target.candidate.actors.map(actor => [actor.id, actor]));
+  target.candidate.actors = orderedIds.flatMap(id => (byId.has(id) ? [byId.get(id)!] : []));
+  return orderedIds;
 }
 
 export function addCombatObservation(project: Project, actorId: string, timeMs: number, field: CombatObservation, reading: number | boolean) {

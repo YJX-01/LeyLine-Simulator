@@ -11,6 +11,10 @@ type FollowUp = { owner:string; hit:string; source:string; remaining:number; unc
 const flag = (value:boolean | null):CalculationFact => ({value:value === null ? null : {kind:'boolean',value},provenance:'derived',sourceRefs:[]});
 const count = (value:number | null):CalculationFact => ({value:value === null ? null : {kind:'quantity',unit:'count',value},provenance:'derived',sourceRefs:[]});
 
+export function rejectedCastIds(events: readonly CalculationEvent[]): Set<string> {
+  return new Set(events.filter(event => event.kind === 'action' && event.occurred === false).map(event => event.id));
+}
+
 /** Casts and explicit field transitions are the clock for temporary transformations and zones. */
 export function castWindowStates(world: World, rejected:ReadonlySet<string>=new Set()) {
   const frames = new Map<string,Frames>(), contacts = new Map<string,{key:string;ready:boolean|null}>();

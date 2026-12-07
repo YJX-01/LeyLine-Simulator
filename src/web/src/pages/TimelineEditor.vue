@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { calculationEffectInstanceId } from '@leyline/engine';
-import type { Enemy } from '@leyline/schema';
+import { DEFAULT_PROJECT_TIMING, type Enemy, type ProjectTimingSettings } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import { defaultTransformativeElement } from '../domain/calculator/presentation';
 import type { CalculatorHitChoice } from '../domain/calculator/hits';
@@ -22,15 +22,19 @@ import {
   type QuickActionKind,
 } from '../domain/workbench/timeline-actions';
 import {
+  applyExpandedTimeline,
   copyTimelineRecords,
-  createProjectFromTeam,
+  expandProjectActions,
   isEditableLayer,
   pasteTimelineRecords,
+  planExpandProjectActions,
+  prepareProjectFromTeam,
   recordLayerOf,
   runBatchCloneSelection,
   runBatchDeleteSelection,
   runBatchShiftSelection,
   runMoveRecord,
+  shouldAutoExpandProject,
   sortTimelineRecords,
   type EditableLayerId,
   type TimelineLayerId,
@@ -46,6 +50,7 @@ import { projectTimelineView } from '../domain/workbench/timeline-projection';
 import { clampScale, stepMsForNavigation } from '../domain/workbench/timeline-scale';
 import { useAxisEditorStore } from '../stores/axis-editor';
 import { useAxisWorkspaceStore } from '../stores/axis-workspace';
+import { useLibraryPreferencesStore } from '../stores/library-preferences';
 import type { SavedTeam } from '../stores/saved-teams';
 import CalculatorDamagePicker from '../components/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../components/CalculatorEnemySettings.vue';
@@ -57,6 +62,7 @@ import TimelineObservationDrawer from '../components/timeline/TimelineObservatio
 import TimelineQuickBar from '../components/timeline/TimelineQuickBar.vue';
 import TimelineShortcutsDialog from '../components/timeline/TimelineShortcutsDialog.vue';
 import TimelineTeamPickerDialog from '../components/timeline/TimelineTeamPickerDialog.vue';
+import TimelineTimingDialog from '../components/timeline/TimelineTimingDialog.vue';
 
 const emit = defineEmits<{
   'navigate-team': [];
@@ -64,7 +70,15 @@ const emit = defineEmits<{
 
 const axis = useAxisWorkspaceStore();
 const editor = useAxisEditorStore();
+const preferences = useLibraryPreferencesStore();
 const canvasRef = ref<InstanceType<typeof TimelineCanvas>>();
+
+const effectiveProjectTiming = computed<ProjectTimingSettings>(() =>
+  axis.project.timing ?? preferences.timelineTiming ?? {
+    ...DEFAULT_PROJECT_TIMING,
+    delaysMs: { ...DEFAULT_PROJECT_TIMING.delaysMs },
+  },
+);
 
 const selectedSkillId = ref('');
 const hitIndex = ref(0);
@@ -173,11 +187,18 @@ function handleQuickAction(kind: QuickActionKind, atMs = editor.cursorMs, actorO
         timeMs: atMs,
         comboStep: editor.comboStep,
         smartSwitch: actorOverride ? false : editor.pendingSmartSwitch,
+        timing: effectiveProjectTiming.value,
+        explicitAnchor: Boolean(actorOverride),
       });
       createdId = res.recordId;
       nextCursor = res.nextCursorMs;
       nextCombo = res.nextComboStep;
       notice = res.notice ?? '';
+      if (shouldAutoExpandProject(draft, effectiveProjectTiming.value)) {
+        expandProjectActions(draft, {
+          timing: effectiveProjectTiming.value,
+        });
+      }
     });
     axis.selectedId = createdId;
     const createdRecord = axis.project.timeline.find(entry => entry.id === createdId);
@@ -427,13 +448,10 @@ function deleteActiveSelection(): boolean {
 }
 
 function cutActiveSelection(): boolean {
-  const activeIds = editor.selectedIds.length
-    ? editor.selectedIds
-    : axis.selectedId ? [axis.selectedId] : [];
-  const copied = copyTimelineRecords(axis.project, new Set(activeIds));
-  if (!copied) return false;
-  if (!deleteActiveSelection()) return false;
-  editor.clipboard = copied;
+  const outcome = runBatchDeleteSelection(batchContext(), 'cut');
+  if (outcome.message) statusHint.value = outcome.message;
+  if (!outcome.clipboard) return false;
+  editor.clipboard = outcome.clipboard;
   return true;
 }
 
@@ -449,8 +467,9 @@ function copyActiveSelection(): boolean {
 }
 
 function pasteClipboard(targetMs = editor.cursorMs) {
-  if (!editor.clipboard) return;
-  const unlockedRecords = editor.clipboard.records.filter(rec => !isRecordLocked(rec));
+  const clipboard = editor.clipboard;
+  if (!clipboard) return;
+  const unlockedRecords = clipboard.records.filter(rec => !isRecordLocked(rec));
   if (!unlockedRecords.length) {
     statusHint.value = '目标图层已锁定，解锁后再粘贴';
     return;
@@ -458,7 +477,12 @@ function pasteClipboard(targetMs = editor.cursorMs) {
   let pasted: string[] = [];
   try {
     axis.command(draft => {
-      pasted = pasteTimelineRecords(draft, { originMs: editor.clipboard!.originMs, records: unlockedRecords }, targetMs);
+      pasted = pasteTimelineRecords(draft, { ...clipboard, records: unlockedRecords }, targetMs);
+      if (shouldAutoExpandProject(draft, effectiveProjectTiming.value)) {
+        expandProjectActions(draft, {
+          timing: effectiveProjectTiming.value,
+        });
+      }
     });
     if (pasted.length) {
       editor.setSelection(pasted);
@@ -587,8 +611,62 @@ function fitScale() {
   }
 }
 
-function loadSavedTeam(team: SavedTeam) {
-  const next = createProjectFromTeam(team.name, team.project);
+function handleExpandActions() {
+  try {
+    const { project: expanded, schedule } = planExpandProjectActions(axis.project, {
+      timing: effectiveProjectTiming.value,
+    });
+    axis.command(draft => applyExpandedTimeline(draft, expanded));
+    const hitCount = schedule.derivedRecordIds.length;
+    const hitGaps = schedule.gaps.filter(gap => gap.area === 'hit-selection');
+    if (hitGaps.length > 0) {
+      statusHint.value = `已展开 ${hitCount} 条派生命中；${hitGaps[0].reason}`;
+    } else if (schedule.gaps.length > 0) {
+      statusHint.value = `已展开 ${hitCount} 条派生命中（含 ${schedule.gaps.length} 处参考估算或待测项）`;
+    } else {
+      statusHint.value = `已展开 ${hitCount} 条派生命中`;
+    }
+    error.value = '';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '动作展开失败。';
+  }
+}
+
+function handleSaveProjectTiming(next: ProjectTimingSettings) {
+  try {
+    const nextTiming: ProjectTimingSettings = { ...next, delaysMs: { ...next.delaysMs } };
+    if (shouldAutoExpandProject(axis.project, nextTiming)) {
+      const { project: expanded } = planExpandProjectActions(axis.project, {
+        timing: nextTiming,
+      });
+      axis.command(draft => {
+        draft.timing = nextTiming;
+        applyExpandedTimeline(draft, expanded);
+      });
+    } else {
+      axis.command(draft => {
+        draft.timing = nextTiming;
+      });
+    }
+    statusHint.value = `已保存当前轴节奏设置（${next.mode === 'optimal' ? '理论帧' : '实战节奏'}）`;
+    error.value = '';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '保存节奏设置失败。';
+  }
+}
+
+function handleSaveDefaultTiming(next: ProjectTimingSettings) {
+  preferences.setTimelineTiming(next);
+  statusHint.value = '已更新本地默认延迟模板，新建轴将自动带入';
+}
+
+function handleResetDefaultTiming() {
+  preferences.resetTimelineTiming();
+  statusHint.value = '已恢复本地默认延迟模板';
+}
+
+async function loadSavedTeam(team: SavedTeam) {
+  const next = await prepareProjectFromTeam(team.name, team.project, preferences.timelineTiming);
   axis.replaceProject(next);
   editor.resetProjectScopedState({ projectId: next.id, linkedTeamId: team.id, resetCursor: true });
   statusHint.value = `已载入队伍「${team.name}」`;
@@ -744,8 +822,11 @@ onBeforeUnmount(() => {
       :quick-damages="damageChoicesBundle.quick"
       :quick-buffs="buffChoicesBundle.quick"
       :changes="axis.result.combatChanges"
+      :timing-mode="effectiveProjectTiming.mode"
       @select-actor="selectActorSmart"
       @quick-action="handleQuickAction"
+      @expand-actions="handleExpandActions"
+      @open-timing="editor.timingDialogOpen = true"
       @record-damage-choice="handleRecordDamageChoice($event.choice)"
       @open-damage-picker="editor.damagePickerOpen = true"
       @record-buff-choice="handleRecordBuffChoice"
@@ -873,6 +954,17 @@ onBeforeUnmount(() => {
     <TimelineShortcutsDialog
       v-if="editor.shortcutsOpen"
       @close="editor.shortcutsOpen = false"
+    />
+
+    <TimelineTimingDialog
+      v-if="editor.timingDialogOpen"
+      :project-timing="effectiveProjectTiming"
+      :local-default-timing="preferences.timelineTiming"
+      :has-project-timing="Boolean(axis.project.timing)"
+      @save-project="handleSaveProjectTiming"
+      @save-default="handleSaveDefaultTiming"
+      @reset-default="handleResetDefaultTiming"
+      @close="editor.timingDialogOpen = false"
     />
   </section>
 </template>

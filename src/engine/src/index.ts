@@ -1,5 +1,48 @@
-export { evaluateTimeline } from './timeline';
+export { evaluateTimeline, type EvaluateTimelineOptions } from './timeline';
 export { createCombatStateReader } from './timeline/combat-state';
+export {
+  inferActionKind,
+  mergeActionVariantSpec,
+  resolveActionParticleDeclaration,
+  resolveCharacterActionDef,
+  resolveRecordedAction,
+} from './calculation/project/action-resolution';
+export type {
+  ActionDefQuery,
+  ActionDefResolution,
+  CharacterActionEntry,
+  MergedActionSpec,
+  ResolvedActionParticle,
+  UnmetActionActivation,
+} from './calculation/project/action-resolution';
+export {
+  GENERIC_REFERENCE_TIMING_TABLE,
+  GENERIC_UTILITY_TIMING_MS,
+  framesToMs,
+  normalizeWeaponTimingCategory,
+  resolveActionTiming,
+  resolveGenericActionTiming,
+} from './timeline/generic-timing';
+export type {
+  GenericTimingEntry,
+  ResolvedActionTiming,
+  ResolvedGenericTiming,
+  WeaponGenericTimingProfile,
+  WeaponTimingCategory,
+} from './timeline/generic-timing';
+export { ClockBand, createJumpingClock } from './timeline/jumping-clock';
+export type { ClockTask, JumpingClock } from './timeline/jumping-clock';
+export { resolveFallbackHits } from './timeline/fallback-hits';
+export type { FallbackHitResolution } from './timeline/fallback-hits';
+export {
+  TIMELINE_MAX_MS,
+  computeTransitionDelayMs,
+  expandTimelineActions,
+} from './timeline/scheduler';
+export type {
+  ExpandTimelineOptions,
+  ExpandTimelineResult,
+} from './timeline/scheduler';
 export { compileCalculation, calculationBudgets } from './calculation/core/compile';
 export type { CompileResult, CompiledCalculation } from './calculation/core/compile';
 export { evaluateFormula } from './calculation/core/interpret';

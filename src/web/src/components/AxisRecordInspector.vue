@@ -27,6 +27,8 @@ const emit = defineEmits<{
   'toggle-collapse': [];
   'toggle-target': [checked: boolean];
   'move-time': [id: string, timeMs: number];
+  'update-duration-override': [id: string, durationMs: number | undefined];
+  'reset-time-override': [id: string];
   remove: [id: string];
   'batch-shift': [deltaMs: number];
   'batch-clone': [];
@@ -160,6 +162,28 @@ function updateOrder(event: Event) {
   const val = parseInputNumber(event);
   if (!props.selected || !Number.isInteger(val) || val < 0) return;
   props.selected.order = val;
+}
+
+const selectedActionTiming = computed(() => {
+  if (!props.selected || recordLayerOf(props.selected) !== 'action') return null;
+  return estimateActionTiming(props.project, props.selected);
+});
+
+function updateDurationOverride(event: Event) {
+  if (!props.selected) return;
+  const raw = (event.target as HTMLInputElement).value.trim();
+  if (!raw) {
+    emit('update-duration-override', props.selected.id, undefined);
+    return;
+  }
+  const val = Number(raw);
+  if (!Number.isFinite(val) || val < 0) return;
+  emit('update-duration-override', props.selected.id, Math.min(3600000, Math.round(val)));
+}
+
+function resetDerivedTimeOverride() {
+  if (!props.selected) return;
+  emit('reset-time-override', props.selected.id);
 }
 
 function updateTarget(event: Event) {
@@ -329,6 +353,35 @@ function handleProcChange(event: Event) {
                 同刻顺序
                 <input class="compact-input" type="number" min="0" step="1" :value="selected.order" @input="updateOrder">
               </label>
+            </div>
+
+            <div v-if="selectedActionTiming" class="two-col">
+              <label>
+                前摇覆写（ms，{{ selectedActionTiming.timingSource === 'measured' ? '实测帧' : selectedActionTiming.timingSource === 'override' ? '已覆写' : '参考估算' }}）
+                <input
+                  class="compact-input"
+                  type="number"
+                  min="0"
+                  max="3600000"
+                  step="1"
+                  :placeholder="String(selectedActionTiming.windupMs)"
+                  :value="selected.durationOverrideMs ?? ''"
+                  @change="updateDurationOverride"
+                >
+              </label>
+            </div>
+
+            <div v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined" class="two-col">
+              <span class="muted">已手动覆写时刻（{{ selected.timeOverrideMs }}ms）</span>
+              <button
+                type="button"
+                class="ui-action soft"
+                data-size="sm"
+                data-accent="hydro"
+                @click="resetDerivedTimeOverride"
+              >
+                恢复自动时刻
+              </button>
             </div>
 
             <div class="two-col">

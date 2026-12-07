@@ -11,10 +11,11 @@ import { compiledData } from '../core/compile';
 import { applyEquipmentStacks, buffEndMs, collectEffectInstances } from '../runtime/effects';
 import { damageBreakdown, lastTrace } from '../runtime/damage-view';
 import { compileCharacterActions } from './actions';
+import { resolveRecordedAction, type CharacterActionEntry } from './action-resolution';
 import { evaluateStateMachine } from './state-machine';
 import { reactionOccurrence } from './project-reaction';
 import { evaluateSceneHit } from './project-scene-hit';
-import { castWindowStates } from './cast-windows';
+import { castWindowStates, rejectedCastIds } from './cast-windows';
 import { resolveCombatHitElement } from '../runtime/party-infusion';
 
 type RecordEntry = Project['timeline'][number];
@@ -31,7 +32,7 @@ const conditionsFacts = (conditions: CombatConditions = {}): Record<string, Calc
   .filter(([, value]) => value !== undefined).map(([key, value]) => [key, fact(value === null ? null : typeof value === 'boolean' ? { kind: 'boolean', value } : quantity('scalar', value!))]));
 const issue = (code: CalculationIssue['code'], message: string): CalculationIssue => ({ code, message });
 
-export function projectCalculationEvent(record: RecordEntry, build?: Build): CalculationEvent {
+export function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: readonly CharacterActionEntry[]): CalculationEvent {
   // Keep a frame for the query while excluding the independent scene hit from character triggers.
   if (record.sceneHit) return { id: record.id, kind: 'hit', actorId: null, targetIds: [], occurred: false,
     timeMs: record.timeMs, order: record.order, sourceEventIds: [], facts: {} };
@@ -45,6 +46,7 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build): Cal
   const reaction = record.damage?.reaction;
   const sourceEventIds = [...new Set([...(record.sourceEventIds ?? []), ...(captureId && captureId !== record.id ? [captureId] : [])])];
   return { id: record.id, kind: record.reactionEvent || record.observedReaction ? 'reaction' : record.kind === 'damage' ? 'hit' : record.kind,
+    ...(resolveRecordedAction(record, build, actions).locked ? { occurred: false } : {}),
     actorId: record.reactionEvent ? record.reactionEvent.triggerActorId ?? null : record.actor, targetIds: record.kind === 'damage' || record.observedReaction ? ['target'] : [],
     timeMs: record.timeMs, order: record.order, actionId: record.actionId, confirmedBuff: record.confirmedBuff, skillId, hitId, category: selected?.hit.category ?? talent?.category,
     ...(scoped?.length ? { subjectFacts: scoped } : {}), applications: record.damage?.effectApplications ?? record.reactionEvent?.effectApplications,
@@ -72,7 +74,8 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
       ordinaryDamageReduction: fact(quantity('scalar', 0)), ...Object.fromEntries(elements.map(element => ['resistance.' + element, fact(enemy ? quantity('scalar', enemy.resistances[element]) : null)])) }, facts: {} }],
     team: { inputs: {}, facts: {}, actorFacts: {} }, sources: [],
     factIntervals: (world.combatStates ?? []).map(interval => ({ id: interval.id, subject: { kind: 'actor', id: interval.actor }, startMs: interval.startMs, endMs: interval.endMs, facts: conditionsFacts(interval.values) })),
-    events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor))),
+    events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor),
+      record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined)),
   };
   try {
     const context = createStructuredCombatContext(prepared.team, setup);
@@ -101,8 +104,8 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
   }
 }
 
-export function applyCastWindows(world:World,context:CombatContext,rejected?:ReadonlySet<string>) {
-  const windows=castWindowStates(world,rejected);
+export function applyCastWindows(world:World,context:CombatContext) {
+  const windows=castWindowStates(world,rejectedCastIds(context.events));
   for(const event of context.events) {
     const states=windows.frames.get(event.id);
     if(states) {

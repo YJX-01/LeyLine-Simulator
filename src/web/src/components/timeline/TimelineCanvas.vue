@@ -132,10 +132,15 @@ function formatShortDamage(value: number | null): string {
 }
 
 function actionTooltip(actorName: string, clip: ProjectedActionClip): string {
+  const sourceLabel = clip.timingSource === 'measured'
+    ? '实测帧'
+    : clip.timingSource === 'override'
+      ? '手动时长'
+      : '参考估算时长';
   const lines = [
     `${actorName} ${clip.label}${clip.variantBadge ? ` ${clip.variantBadge}` : ''}`,
     formatHoverTime(clip.timeMs, props.fps),
-    `前摇 ${clip.windupMs}ms${clip.activeMs ? ` 持续 ${(clip.activeMs / 1000).toFixed(1)}s` : ''}${clip.cooldownMs ? ` 冷却 ${(clip.cooldownMs / 1000).toFixed(1)}s` : ''}`,
+    `前摇 ${clip.windupMs}ms（${sourceLabel}）${clip.activeMs ? ` 持续 ${(clip.activeMs / 1000).toFixed(1)}s` : ''}${clip.cooldownMs ? ` 冷却 ${(clip.cooldownMs / 1000).toFixed(1)}s` : ''}`,
   ];
   if (clip.warningText) lines.push(`告警 ${clip.warningText}`);
   lines.push('拖拽移动 (Alt 精确 1ms) 右键菜单');
@@ -148,6 +153,9 @@ function damageTooltip(actorName: string, clip: ProjectedDamageClip): string {
     formatHoverTime(clip.timeMs, props.fps),
     clip.value === null ? '伤害 待确认' : `伤害 ${clip.value.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`,
   ];
+  if (clip.isDerived) {
+    lines.push(clip.hasTimeOverride ? '自动展开 已手动覆写时刻' : clip.timingSource === 'estimated' ? '自动展开 参考估算时刻' : '自动展开');
+  }
   lines.push('拖拽移动 (Alt 精确 1ms) 右键菜单');
   return lines.join('\n');
 }
@@ -979,6 +987,7 @@ function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<strin
                     :active-px="clip.activeMs > 0 ? spanPx(clip.activeMs) : 0"
                     :cooldown-px="clip.cooldownMs > clip.activeMs ? spanPx(clip.cooldownMs - clip.activeMs) : 0"
                     :selected="selectedSet.has(clip.id)"
+                    :estimated="clip.estimated"
                     :has-warning="clip.hasWarning"
                     :tooltip="actionTooltip(actor.name ?? actor.build?.character.identity.name ?? '角色', clip)"
                     :locked="lockedLayers.action"

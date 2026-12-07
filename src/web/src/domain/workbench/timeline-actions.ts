@@ -1,9 +1,15 @@
+import { computeTransitionDelayMs, inferActionKind, resolveActionTiming, resolveCharacterActionDef } from '@leyline/engine';
 import {
   createFieldPresenceReader,
   createTalentRankReader,
+  DEFAULT_PROJECT_TIMING,
   projectSchema,
   talentParameterAt,
+  type ActionKind,
+  type CancelActionKind,
   type Project,
+  type ProjectTimingSettings,
+  type TimingSource,
 } from '@leyline/schema';
 import { addFieldChange, addSkillAction } from './real-project';
 import { clampTimeMs } from './timeline-scale';
@@ -25,10 +31,13 @@ export type QuickActionKind =
   | 'switch';
 
 export interface ActionTimingEstimate {
+  kind: ActionKind;
   windupMs: number;
   activeMs: number;
   cooldownMs: number;
   estimated: boolean;
+  timingSource: TimingSource;
+  gapReason?: string;
 }
 
 export interface QuickActionResult {
@@ -39,22 +48,6 @@ export interface QuickActionResult {
   label: string;
   notice?: string;
 }
-
-const weaponNormalWindupMs: Record<string, number> = {
-  sword: 380,
-  claymore: 580,
-  polearm: 350,
-  bow: 360,
-  catalyst: 420,
-};
-
-const weaponChargedWindupMs: Record<string, number> = {
-  sword: 650,
-  claymore: 850,
-  polearm: 680,
-  bow: 1150,
-  catalyst: 780,
-};
 
 export function countNormalComboSteps(actor: Project['candidate']['actors'][number] | undefined): number {
   const normal = actor?.build?.character.talents.find(talent => talent.category === 'normal');
@@ -154,19 +147,26 @@ export function estimateActionTiming(
   project: Project,
   record: Project['timeline'][number],
   customDurations?: Readonly<Record<string, number>>,
+  nextKind?: CancelActionKind,
 ): ActionTimingEstimate {
-  const override = customDurations?.[record.id];
+  const override = record.durationOverrideMs ?? customDurations?.[record.id];
   if (record.fieldSwitch) {
-    return { windupMs: override ?? DEFAULT_SWAP_INTERVAL_MS, activeMs: 0, cooldownMs: 0, estimated: false };
+    const swapMs = project.timing?.mode === 'optimal'
+      ? 0
+      : (project.timing?.delaysMs.swap ?? DEFAULT_SWAP_INTERVAL_MS);
+    return {
+      kind: 'swap',
+      windupMs: override ?? Math.max(0, swapMs),
+      activeMs: 0,
+      cooldownMs: 0,
+      estimated: false,
+      timingSource: override !== undefined ? 'override' : 'measured',
+    };
   }
-
-  const variant = record.actionVariant;
-  if (variant === 'dash') return { windupMs: override ?? 320, activeMs: 0, cooldownMs: 0, estimated: true };
-  if (variant === 'jump') return { windupMs: override ?? 380, activeMs: 0, cooldownMs: 0, estimated: true };
 
   const actor = project.candidate.actors.find(entry => entry.id === record.actor);
   const build = actor?.build;
-  const weaponType = build?.character.identity.weaponType ?? 'sword';
+  const weaponType = build?.character.identity.weaponType;
   const talent = build?.character.talents.find(entry => entry.id === record.skillId);
 
   let activeMs = 0;
@@ -182,26 +182,46 @@ export function estimateActionTiming(
   }
 
   const actionState = project.actionStates?.find(state => state.actorId === record.actor);
-  const matchedAction = record.actionId
-    ? actionState?.actions.actions.find(item => item.id === record.actionId)
-    : undefined;
-  const measuredWindup = matchedAction?.cancelAfterMs ?? matchedAction?.durationMs ?? null;
-  const hasMeasuredFrame = typeof measuredWindup === 'number' && measuredWindup > 0;
+  const preliminaryKind = inferActionKind({
+    actionKind: record.actionKind,
+    actionVariant: record.actionVariant,
+    talentCategory: talent?.category,
+  });
+  const actionResolution = resolveCharacterActionDef(actionState?.actions.actions, {
+    actionId: record.actionId,
+    skillId: record.skillId,
+    kind: preliminaryKind,
+    variant: record.actionVariant,
+    ascension: build?.ascension,
+    constellation: build?.constellation,
+  });
+  const matchedAction = actionResolution.action;
+  const effectiveVariant = actionResolution.variantKey ?? record.actionVariant;
 
-  let defaultWindup = 500;
-  if (variant === 'charged') defaultWindup = weaponChargedWindupMs[weaponType] ?? 700;
-  else if (variant === 'plunge') defaultWindup = 760;
-  else if (/^[an]\d+$/i.test(variant ?? '') || talent?.category === 'normal') defaultWindup = weaponNormalWindupMs[weaponType] ?? 400;
-  else if (variant === 'hold' || variant === 'special-skill') defaultWindup = 950;
-  else if (variant === 'special-burst') defaultWindup = 1200;
-  else if (talent?.category === 'skill' || variant === 'tap') defaultWindup = 600;
-  else if (talent?.category === 'burst' || variant === 'burst') defaultWindup = 1500;
+  const kind = inferActionKind({
+    actionKind: record.actionKind,
+    actionVariant: effectiveVariant,
+    talentCategory: talent?.category,
+    actionDefKind: matchedAction?.kind,
+  });
+
+  const resolved = resolveActionTiming({
+    weaponType,
+    kind,
+    variant: effectiveVariant,
+    nextKind,
+    actionDef: matchedAction,
+    durationOverrideMs: override,
+  });
 
   return {
-    windupMs: override ?? (hasMeasuredFrame ? measuredWindup : defaultWindup),
+    kind,
+    windupMs: resolved.cancelMs,
     activeMs,
     cooldownMs,
-    estimated: !hasMeasuredFrame && override === undefined,
+    estimated: resolved.timingSource === 'estimated',
+    timingSource: resolved.timingSource,
+    gapReason: resolved.gapReason,
   };
 }
 
@@ -267,20 +287,79 @@ export interface AddQuickActionParams {
   comboStep: number;
   smartSwitch?: boolean;
   swapIntervalMs?: number;
+  timing?: ProjectTimingSettings;
+  /** True when user explicitly clicked/placed at a chosen timestamp rather than continuing from cursor. */
+  explicitAnchor?: boolean;
+}
+
+function quickActionToActionKind(kind: QuickActionKind): ActionKind {
+  if (kind === 'switch') return 'swap';
+  if (kind === 'skill-hold' || kind === 'special-skill') return 'skill';
+  if (kind === 'special-burst') return 'burst';
+  return kind;
+}
+
+function findPrecedingActionAtCursor(
+  project: Project,
+  cursorMs: number,
+  nextKind: ActionKind,
+): { prev: Project['timeline'][number]; prevKind: ActionKind; cancelReadyMs: number } | undefined {
+  const actions = project.timeline
+    .filter(record => (record.kind === 'action' || Boolean(record.fieldSwitch)) && record.provenance !== 'derived')
+    .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
+  if (!actions.length) return undefined;
+
+  const nextCancelKind: CancelActionKind | undefined = nextKind === 'other' ? undefined : nextKind;
+  for (let i = actions.length - 1; i >= 0; i--) {
+    const candidate = actions[i];
+    if (candidate.timeMs > cursorMs) continue;
+    const defaultEst = estimateActionTiming(project, candidate);
+    const defaultReadyMs = clampTimeMs(candidate.timeMs + defaultEst.windupMs);
+    if (Math.abs(defaultReadyMs - cursorMs) > 1) continue;
+
+    const cancelEst = nextCancelKind
+      ? estimateActionTiming(project, candidate, undefined, nextCancelKind)
+      : defaultEst;
+    return {
+      prev: candidate,
+      prevKind: cancelEst.kind,
+      cancelReadyMs: clampTimeMs(candidate.timeMs + cancelEst.windupMs),
+    };
+  }
+  return undefined;
 }
 
 export function addQuickAction(project: Project, params: AddQuickActionParams): QuickActionResult {
   const actor = project.candidate.actors.find(entry => entry.id === params.actorId);
   if (!actor) throw new Error('请先准备队伍并选择队员。');
   const safeTime = clampTimeMs(params.timeMs);
-  const swapInterval = Math.max(0, Math.round(params.swapIntervalMs ?? DEFAULT_SWAP_INTERVAL_MS));
+  const effectiveTiming: ProjectTimingSettings = params.timing ?? project.timing ?? {
+    ...DEFAULT_PROJECT_TIMING,
+    delaysMs: { ...DEFAULT_PROJECT_TIMING.delaysMs },
+  };
+  const projectSwapDelay = effectiveTiming.mode === 'optimal'
+    ? 0
+    : effectiveTiming.delaysMs.swap;
+  const swapInterval = Math.max(0, Math.round(params.swapIntervalMs ?? projectSwapDelay));
+
+  const incomingKind = quickActionToActionKind(params.kind);
+  const needsOnField = ['normal', 'charged', 'plunge', 'skill', 'skill-hold', 'special-skill', 'burst', 'special-burst'].includes(params.kind);
+  const currentOnField = params.smartSwitch && needsOnField ? inferOnFieldActorAt(project, safeTime) : undefined;
+  const willSmartSwitch = Boolean(params.smartSwitch && needsOnField && currentOnField && currentOnField !== actor.id);
+
+  const preceding = params.explicitAnchor
+    ? undefined
+    : findPrecedingActionAtCursor(project, safeTime, willSmartSwitch ? 'swap' : incomingKind);
 
   if (params.kind === 'switch') {
-    const switchId = addFieldChange(project, actor.id, safeTime, { mode: { crit: null, reaction: null } });
+    const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
+    const switchId = addFieldChange(project, actor.id, switchTimeMs, { mode: { crit: null, reaction: null } });
+    const switchRec = project.timeline.find(entry => entry.id === switchId)!;
+    switchRec.actionKind = 'swap';
     return {
       recordId: switchId,
       switchRecordId: switchId,
-      nextCursorMs: clampTimeMs(safeTime + swapInterval),
+      nextCursorMs: clampTimeMs(switchTimeMs + swapInterval),
       nextComboStep: 1,
       label: '切换上场',
     };
@@ -288,18 +367,28 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
 
   let switchRecordId: string | undefined;
   let actionTimeMs = safeTime;
-  const needsOnField = ['normal', 'charged', 'plunge', 'skill', 'skill-hold', 'special-skill', 'burst', 'special-burst'].includes(params.kind);
-  if (params.smartSwitch && needsOnField) {
-    const currentOnField = inferOnFieldActorAt(project, safeTime);
-    if (currentOnField && currentOnField !== actor.id) {
-      switchRecordId = addFieldChange(project, actor.id, safeTime, { mode: { crit: null, reaction: null } });
-      actionTimeMs = clampTimeMs(safeTime + swapInterval);
-    }
+
+  if (willSmartSwitch) {
+    const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
+    switchRecordId = addFieldChange(project, actor.id, switchTimeMs, { mode: { crit: null, reaction: null } });
+    const switchRec = project.timeline.find(entry => entry.id === switchRecordId)!;
+    switchRec.actionKind = 'swap';
+    actionTimeMs = clampTimeMs(switchTimeMs + swapInterval);
+  } else if (preceding) {
+    const transitionDelayMs = computeTransitionDelayMs({
+      timing: effectiveTiming,
+      prevActorId: preceding.prev.actor,
+      prevKind: preceding.prevKind,
+      nextActorId: actor.id,
+      nextKind: incomingKind,
+    });
+    actionTimeMs = clampTimeMs(preceding.cancelReadyMs + transitionDelayMs);
   }
 
   if (params.kind === 'dash' || params.kind === 'jump') {
     const recordId = addUtilityAction(project, actor.id, params.kind, actionTimeMs);
     const created = project.timeline.find(item => item.id === recordId)!;
+    created.actionKind = params.kind;
     const timing = estimateActionTiming(project, created);
     return {
       recordId,
@@ -322,26 +411,50 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
 
   const recordId = addSkillAction(project, actor.id, talent.id, actionTimeMs);
   const created = project.timeline.find(item => item.id === recordId)!;
+  created.actionKind = incomingKind;
+
   const maxSteps = countNormalComboSteps(actor);
   let nextComboStep = 1;
   let notice: string | undefined;
+  let requestedVariant: string | undefined;
 
   if (params.kind === 'normal') {
     const step = Math.max(1, Math.min(maxSteps, Math.round(params.comboStep) || 1));
-    created.actionVariant = `a${step}`;
+    requestedVariant = `a${step}`;
     nextComboStep = step >= maxSteps ? 1 : step + 1;
   } else if (params.kind === 'charged') {
-    created.actionVariant = 'charged';
+    requestedVariant = 'charged';
   } else if (params.kind === 'plunge') {
-    created.actionVariant = 'plunge';
+    requestedVariant = 'plunge';
   } else if (params.kind === 'skill') {
-    created.actionVariant = 'tap';
-  } else if (params.kind === 'skill-hold' || params.kind === 'special-skill') {
-    created.actionVariant = 'special-skill';
+    requestedVariant = 'tap';
+  } else if (params.kind === 'skill-hold') {
+    requestedVariant = 'hold';
+  } else if (params.kind === 'special-skill') {
+    requestedVariant = 'special-skill';
   } else if (params.kind === 'burst') {
-    created.actionVariant = 'burst';
+    requestedVariant = 'burst';
   } else if (params.kind === 'special-burst') {
-    created.actionVariant = 'special-burst';
+    requestedVariant = 'special-burst';
+  }
+
+  const actionState = project.actionStates?.find(state => state.actorId === actor.id);
+  const actionResolution = resolveCharacterActionDef(actionState?.actions.actions, {
+    skillId: talent.id,
+    kind: incomingKind,
+    variant: requestedVariant,
+    ascension: actor.build?.ascension,
+    constellation: actor.build?.constellation,
+  });
+
+  if (actionResolution.action) {
+    created.actionId = actionResolution.action.id;
+    created.actionVariant = actionResolution.variantKey ?? actionResolution.action.variant ?? requestedVariant;
+  } else {
+    created.actionVariant = requestedVariant;
+    if ((actionResolution.locked || actionResolution.ambiguous) && actionResolution.gapReason) {
+      notice = actionResolution.gapReason;
+    }
   }
 
   const timing = estimateActionTiming(project, created);

@@ -34,11 +34,14 @@ const props = defineProps<{
   quickDamages: readonly TimelineQuickDamageOption[];
   quickBuffs: readonly TimelineQuickBuffOption[];
   changes?: CombatChange[];
+  timingMode?: 'optimal' | 'practical';
 }>();
 
 const emit = defineEmits<{
   'select-actor': [actorId: string];
   'quick-action': [kind: QuickActionKind];
+  'expand-actions': [];
+  'open-timing': [];
   'record-damage-choice': [option: TimelineQuickDamageOption];
   'open-damage-picker': [];
   'record-buff-choice': [option: TimelineQuickBuffOption];
@@ -497,6 +500,26 @@ onBeforeUnmount(() => {
               <span class="sr-only">{{ item.sr }}</span>
               <span>{{ item.short }}</span>
               <CornerBadge v-if="item.key" small transparent>{{ item.key }}</CornerBadge>
+            </button>
+            <span class="deck-sep" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="ui-action soft"
+              data-size="md"
+              data-accent="anemo"
+              title="按动作帧表与参考时长展开派生命中点（默认期望暴击，保留已有人工覆写）"
+              @click="emit('expand-actions')"
+            >
+              展开动作
+            </button>
+            <button
+              type="button"
+              class="act-secondary"
+              :title="`配置理论帧 / 实战节奏与切人/动作延迟（当前：${timingMode === 'optimal' ? '理论帧' : '实战节奏'}）`"
+              @click="emit('open-timing')"
+            >
+              <span>节奏</span>
+              <CornerBadge small transparent>{{ timingMode === 'optimal' ? '理论' : '实战' }}</CornerBadge>
             </button>
           </template>
           <span v-else class="strip-hint">载入队伍后即可快捷录入动作</span>

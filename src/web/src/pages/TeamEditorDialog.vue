@@ -17,6 +17,7 @@ import { effectiveTotal } from '../domain/account/artifact-combinations';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../domain/account/character-loadout-name';
 import { buildRollBasis } from '../domain/account/effective-roll-basis';
 import { addActorFromBuild } from '../domain/workbench/real-project';
+import { hydrateProjectActionStates } from '../domain/workbench/action-states-hydration';
 import { matchingTeamConfiguration, prepareTeamMember, teamArtifactEntries, teamMemberName, teamSize, type TeamSlot } from '../domain/account/team-members';
 import { createEmptyProject, removeProjectActor } from '../domain/workbench/workbench-project';
 import { localDataErrorLabel } from '../domain/shared/workbench-labels';
@@ -154,6 +155,9 @@ async function selectMember(characterId: string, presetId = '', sourceAtSelectio
     if (accounts.account !== account || draft.value !== current || (preset && !loadouts.loadouts.includes(preset))) throw new Error('资料已变化，请重新选择队员。');
     const project = projectWithoutSlot(current, selection.index);
     const actorId = addActorFromBuild(project, member.build, member.name);
+    await hydrateProjectActionStates(project, new Set([actorId]));
+    if (picker.value !== selection || pickerRef.value?.currentSource() !== sourceAtSelection) return;
+    if (accounts.account !== account || draft.value !== current || (preset && !loadouts.loadouts.includes(preset))) throw new Error('资料已变化，请重新选择队员。');
     const roster = [...current.roster];
     roster[selection.index] = { actorId, configuration: { accountId: account.id, characterId, presetId } };
     const actors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));

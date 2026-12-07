@@ -54,6 +54,8 @@ interface AxisHelpers {
   runBatchShiftSelection: typeof import('../domain/workbench/timeline-nle')['runBatchShiftSelection'];
   runDeleteRecord: typeof import('../domain/workbench/timeline-nle')['runDeleteRecord'];
   runMoveRecord: typeof import('../domain/workbench/timeline-nle')['runMoveRecord'];
+  resetDerivedTimeOverride: typeof import('../domain/workbench/timeline-nle')['resetDerivedTimeOverride'];
+  updateActionDurationOverride: typeof import('../domain/workbench/timeline-nle')['updateActionDurationOverride'];
   getDamagePresentation: typeof import('../domain/workbench/workbench-display')['getDamagePresentation'];
 }
 const axisHelpers = shallowRef<AxisHelpers>();
@@ -152,6 +154,8 @@ watch(page, async () => {
       runBatchShiftSelection: timelineNle.runBatchShiftSelection,
       runDeleteRecord: timelineNle.runDeleteRecord,
       runMoveRecord: timelineNle.runMoveRecord,
+      resetDerivedTimeOverride: timelineNle.resetDerivedTimeOverride,
+      updateActionDurationOverride: timelineNle.updateActionDurationOverride,
       getDamagePresentation: workbenchDisplay.getDamagePresentation,
     };
     axisStore.value = useAxisWorkspaceStore(pinia);
@@ -334,6 +338,32 @@ function moveInspectorTime(id: string, nextMs: number) {
   if (!ctx || !helpers) return;
   const outcome = helpers.runMoveRecord(ctx, id, nextMs);
   if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
+}
+function updateInspectorDurationOverride(id: string, durationMs: number | undefined) {
+  const store = axisStore.value;
+  const editor = axisEditorStore.value;
+  const helpers = axisHelpers.value;
+  if (!store || !helpers) return;
+  if (editor?.lockedLayers.action) {
+    editor.statusHint = '动作层已锁定，解锁后再编辑';
+    return;
+  }
+  store.command(draft => {
+    helpers.updateActionDurationOverride(draft, id, durationMs);
+  });
+}
+function resetInspectorTimeOverride(id: string) {
+  const store = axisStore.value;
+  const editor = axisEditorStore.value;
+  const helpers = axisHelpers.value;
+  if (!store || !helpers) return;
+  if (editor?.lockedLayers.damage) {
+    editor.statusHint = '伤害层已锁定，解锁后再编辑';
+    return;
+  }
+  store.command(draft => {
+    helpers.resetDerivedTimeOverride(draft, id);
+  });
 }
 function batchContext() {
   const store = axisStore.value;
@@ -608,6 +638,8 @@ async function importFile(event: Event) {
               @toggle-collapse="axisEditorStore?.toggleDockCollapsed()"
               @toggle-target="toggleSelectedTarget"
               @move-time="moveInspectorTime"
+              @update-duration-override="updateInspectorDurationOverride"
+              @reset-time-override="resetInspectorTimeOverride"
               @remove="removeRecord"
               @batch-shift="shiftSelectedBatch"
               @batch-clone="cloneSelectedBatch"

@@ -37,6 +37,7 @@ export * from './project/combat-state';
 export * from './project/enemy';
 export * from './project/expressions';
 export * from './project/scenes';
+export * from './project/timing';
 export * from './project/project';
 export * from './exchange/definition-library';
 export * from './exchange/json';
