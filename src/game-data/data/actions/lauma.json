@@ -1,0 +1,423 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "lauma.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "lauma"
+  },
+  "sources": [
+    "lauma.actions.talents",
+    "lauma.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "lauma.normal.1",
+      "skillId": "lauma.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 483,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "hit": 14,
+        "cancels": {
+          "normal": 29,
+          "charged": 17,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "walk": 26,
+          "swap": 14
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lauma.normal.param1",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ],
+      "sources": [
+        "lauma.actions.talents",
+        "lauma.actions.frames"
+      ]
+    },
+    {
+      "id": "lauma.normal.2",
+      "skillId": "lauma.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 550,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 11,
+        "cancels": {
+          "normal": 33,
+          "charged": 19,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "walk": 28,
+          "swap": 11
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lauma.normal.param2",
+          "offsetsMs": [
+            183
+          ]
+        }
+      ],
+      "sources": [
+        "lauma.actions.talents",
+        "lauma.actions.frames"
+      ]
+    },
+    {
+      "id": "lauma.normal.3",
+      "skillId": "lauma.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 633,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 16,
+        "cancels": {
+          "normal": 38,
+          "charged": 33,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "walk": 38,
+          "swap": 16
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lauma.normal.param3",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "sources": [
+        "lauma.actions.talents",
+        "lauma.actions.frames"
+      ]
+    },
+    {
+      "id": "lauma.charged",
+      "skillId": "lauma.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1217,
+      "cancelAfterMs": 1117,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 73,
+        "cancels": {
+          "normal": 67,
+          "skill": 67,
+          "burst": 67,
+          "dash": 67,
+          "jump": 67,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lauma.normal.param9",
+          "offsetsMs": [
+            1217
+          ]
+        }
+      ],
+      "sources": [
+        "lauma.actions.talents",
+        "lauma.actions.frames"
+      ]
+    },
+    {
+      "id": "lauma.skill",
+      "skillId": "lauma.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 700,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 16,
+        "cancels": {
+          "normal": 38,
+          "charged": 38,
+          "burst": 38,
+          "dash": 37,
+          "jump": 38,
+          "walk": 38,
+          "swap": 36
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 217,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lauma.skill.param1",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 1,
+          "countMax": 2,
+          "spawnOffsetMs": 1033,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.7
+            },
+            {
+              "count": 2,
+              "probability": 0.3
+            }
+          ],
+          "icdMs": 3300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "lauma.frostgrove-sanctuary",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 1033,
+        "intervalMs": 1950,
+        "durationMs": 15000,
+        "tickCap": 8,
+        "hitId": "lauma.skill.param4",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "lauma.actions.talents",
+        "lauma.actions.frames"
+      ]
+    },
+    {
+      "id": "lauma.skill.hold",
+      "skillId": "lauma.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "activation": {},
+      "durationMs": 1067,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "lands": [
+          45,
+          45
+        ],
+        "cancels": {
+          "normal": 57,
+          "charged": 57,
+          "burst": 58,
+          "jump": 57,
+          "swap": 56
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 217,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lauma.skill.param2",
+          "offsetsMs": [
+            750
+          ]
+        },
+        {
+          "hitId": "lauma.skill.param3",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 1,
+          "countMax": 2,
+          "spawnOffsetMs": 1033,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.7
+            },
+            {
+              "count": 2,
+              "probability": 0.3
+            }
+          ],
+          "icdMs": 3300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "lauma.frostgrove-sanctuary",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 1033,
+        "intervalMs": 1950,
+        "durationMs": 15000,
+        "tickCap": 8,
+        "hitId": "lauma.skill.param4",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "lauma.actions.talents",
+        "lauma.actions.frames"
+      ]
+    },
+    {
+      "id": "lauma.burst",
+      "skillId": "lauma.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 1917,
+      "cancelAfterMs": 1817,
+      "frames": {
+        "fps": 60,
+        "anim": 115,
+        "cancels": {
+          "normal": 111,
+          "charged": 110,
+          "skill": 110,
+          "dash": 111,
+          "walk": 111,
+          "swap": 109
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 133,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "sources": [
+        "lauma.actions.talents",
+        "lauma.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "lauma.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "lauma.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "lauma.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "lauma.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "lauma.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "lauma.actions.state"
+    }
+  },
+  "gaps": []
+}

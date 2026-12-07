@@ -1,0 +1,330 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "nicole.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "nicole"
+  },
+  "sources": [
+    "nicole.actions.talents",
+    "nicole.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "nicole.normal.1",
+      "skillId": "nicole.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 433,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 10,
+        "cancels": {
+          "normal": 18,
+          "charged": 19,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "walk": 26,
+          "swap": 10
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nicole.normal.param1",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ],
+      "sources": [
+        "nicole.actions.talents",
+        "nicole.actions.frames"
+      ]
+    },
+    {
+      "id": "nicole.normal.2",
+      "skillId": "nicole.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 567,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 8,
+        "cancels": {
+          "normal": 22,
+          "charged": 17,
+          "skill": 8,
+          "burst": 8,
+          "dash": 8,
+          "jump": 8,
+          "walk": 34,
+          "swap": 8
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nicole.normal.param2",
+          "offsetsMs": [
+            133
+          ]
+        }
+      ],
+      "sources": [
+        "nicole.actions.talents",
+        "nicole.actions.frames"
+      ]
+    },
+    {
+      "id": "nicole.normal.3",
+      "skillId": "nicole.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1117,
+      "cancelAfterMs": 867,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 38,
+        "cancels": {
+          "normal": 52,
+          "charged": 52,
+          "skill": 38,
+          "burst": 38,
+          "dash": 38,
+          "jump": 38,
+          "walk": 67,
+          "swap": 38
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nicole.normal.param3",
+          "offsetsMs": [
+            633
+          ]
+        }
+      ],
+      "sources": [
+        "nicole.actions.talents",
+        "nicole.actions.frames"
+      ]
+    },
+    {
+      "id": "nicole.charged",
+      "skillId": "nicole.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1617,
+      "cancelAfterMs": 1100,
+      "frames": {
+        "fps": 60,
+        "anim": 97,
+        "hit": 66,
+        "cancels": {
+          "skill": 66,
+          "burst": 66,
+          "dash": 66,
+          "jump": 66,
+          "swap": 66
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nicole.normal.param4",
+          "offsetsMs": [
+            1100
+          ]
+        }
+      ],
+      "sources": [
+        "nicole.actions.talents",
+        "nicole.actions.frames"
+      ]
+    },
+    {
+      "id": "nicole.skill",
+      "skillId": "nicole.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 700,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 9,
+        "cancels": {
+          "normal": 40,
+          "charged": 40,
+          "skill": 33,
+          "burst": 32,
+          "dash": 34,
+          "jump": 32,
+          "swap": 31
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nicole.skill.param1",
+          "offsetsMs": [
+            150
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 150,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 150,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "nicole.actions.talents",
+        "nicole.actions.frames"
+      ]
+    },
+    {
+      "id": "nicole.burst",
+      "skillId": "nicole.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2133,
+      "cancelAfterMs": 1883,
+      "frames": {
+        "fps": 60,
+        "anim": 128,
+        "hit": 108,
+        "cancels": {
+          "normal": 117,
+          "charged": 120,
+          "skill": 116,
+          "dash": 118,
+          "jump": 117,
+          "swap": 113
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 200,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nicole.burst.param1",
+          "offsetsMs": [
+            1800
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1800,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "nicole.actions.talents",
+        "nicole.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "nicole.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "nicole.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "nicole.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "nicole.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "nicole.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "nicole.actions.state"
+    }
+  },
+  "gaps": []
+}

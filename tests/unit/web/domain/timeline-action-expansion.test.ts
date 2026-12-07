@@ -3,7 +3,7 @@ import { evaluateTimeline } from '@leyline/engine';
 import { DEFAULT_PRACTICAL_DELAYS_MS, DEFAULT_PROJECT_TIMING, OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
 import { setDamageSelected } from '../../../../src/web/src/domain/workbench/axis-input';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
-import { addActorFromBuild, addSkillAction, addSkillHit, commitTeamDraftActors, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, addParticlePickup, addSkillAction, addSkillHit, commitTeamDraftActors, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { addQuickAction } from '../../../../src/web/src/domain/workbench/timeline-actions';
 import {
   copyTimelineRecords,
@@ -12,7 +12,11 @@ import {
   pasteTimelineRecords,
   resetDerivedTimeOverride,
   runBatchDeleteSelection,
+  runExpandProjectActions,
   runMoveRecord,
+  runPasteClipboard,
+  runQuickAddAction,
+  runUpdateProjectTiming,
   shiftSelectionRecords,
   updateActionDurationOverride,
 } from '../../../../src/web/src/domain/workbench/timeline-nle';
@@ -183,4 +187,153 @@ describe('Timeline workbench action expansion & free-anchor editing', () => {
     expect(project.actionStates?.some(s => s.actorId === vid)).toBe(false);
     expect(projectSchema.safeParse(project).success).toBe(true);
   });
+
+  it('blocks destructive re-expansion conflicts before mutation, preserves stable references, and supports save/reopen & undo', async () => {
+    const furina = await loadTestBuild('furina', 'splendoroftranquilwaters');
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    project.timing = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
+    const fid = addActorFromBuild(project, furina, '芙宁娜');
+    await hydrateProjectActionStates(project);
+
+    const history: string[] = [];
+    const runCommand = (edit: (draft: typeof project) => void) => {
+      history.push(JSON.stringify(project));
+      edit(project);
+    };
+    const unlocked = { action: false, damage: false, energy: false, state: false };
+
+    // 1. Cast Furina E at 0ms and expand
+    const e1Res = runQuickAddAction(
+      { project, lockedLayers: unlocked, timing: project.timing, command: runCommand },
+      { actorId: fid, kind: 'skill', timeMs: 0, comboStep: 1, timing: project.timing, explicitAnchor: true },
+    );
+    expect(e1Res.status).toBe('applied');
+    const summonHits = project.timeline
+      .filter(r => r.provenance === 'derived' && r.derivedFrom?.slotKey.startsWith('summon:'))
+      .sort((a, b) => a.timeMs - b.timeMs);
+    expect(summonHits.length).toBeGreaterThan(2);
+
+    const lastSummonHit = summonHits[summonHits.length - 1];
+    const pickupId = addParticlePickup(project, fid, lastSummonHit.id, lastSummonHit.timeMs + 500);
+    expect(projectSchema.safeParse(project).success).toBe(true);
+
+    // 2. Inserting 2nd E at 2000ms would replace 1st summon and orphan the manual pickup -> must report conflict BEFORE mutation
+    const beforeConflictJson = JSON.stringify(project);
+    const conflictRes = runQuickAddAction(
+      { project, lockedLayers: unlocked, timing: project.timing, command: runCommand },
+      { actorId: fid, kind: 'skill', timeMs: 2000, comboStep: 1, timing: project.timing, explicitAnchor: true },
+    );
+    expect(conflictRes.status).toBe('conflict');
+    expect(conflictRes.conflicts?.length).toBe(1);
+    expect(conflictRes.conflicts![0].recordId).toBe(pickupId);
+    expect(conflictRes.conflicts![0].fields).toEqual(expect.arrayContaining(['particleSource', 'sourceEventIds']));
+    expect(conflictRes.conflicts![0].referencedIds).toContain(lastSummonHit.id);
+    // Original project was NOT mutated; manual pickup was NOT dropped or reassigned
+    expect(JSON.stringify(project)).toBe(beforeConflictJson);
+    const preservedPickup = project.timeline.find(r => r.id === pickupId)!;
+    expect(preservedPickup.particleSource).toBe(lastSummonHit.id);
+    expect(projectSchema.safeParse(JSON.parse(JSON.stringify(project))).success).toBe(true);
+
+    // 3. Move manual pickup to an early summon hit that survives 2nd E at 2000ms, plus override its time
+    const earlyHit = summonHits.find(h => h.timeMs < 1900)!;
+    expect(earlyHit).toBeDefined();
+    moveTimelineRecord(project, { recordId: earlyHit.id, nextTimeMs: earlyHit.timeMs + 50 });
+    const overriddenEarlyTime = project.timeline.find(r => r.id === earlyHit.id)!.timeMs;
+    expect(project.timeline.find(r => r.id === earlyHit.id)!.timeOverrideMs).toBe(overriddenEarlyTime);
+    const pickupRec = project.timeline.find(r => r.id === pickupId)!;
+    pickupRec.particleSource = earlyHit.id;
+    pickupRec.sourceEventIds = [earlyHit.id];
+    pickupRec.timeMs = overriddenEarlyTime + 300;
+    expect(projectSchema.safeParse(project).success).toBe(true);
+
+    const beforeSecondEJson = JSON.stringify(project);
+    const okRes = runQuickAddAction(
+      { project, lockedLayers: unlocked, timing: project.timing, command: runCommand },
+      { actorId: fid, kind: 'skill', timeMs: 2000, comboStep: 1, timing: project.timing, explicitAnchor: true },
+    );
+    expect(okRes.status).toBe('applied');
+    // Surviving hit kept its exact ID, absolute timeMs, and manual timeOverrideMs
+    const survivedEarly = project.timeline.find(r => r.id === earlyHit.id)!;
+    expect(survivedEarly.timeMs).toBe(overriddenEarlyTime);
+    expect(survivedEarly.timeOverrideMs).toBe(overriddenEarlyTime);
+    expect(project.timeline.find(r => r.id === pickupId)!.particleSource).toBe(earlyHit.id);
+
+    // Save/reopen round-trip passes schema and re-expansion cleanly
+    const reopened = projectSchema.parse(JSON.parse(JSON.stringify(project)));
+    const reexpand = expandProjectActions(reopened);
+    expect(reexpand.conflicts).toEqual([]);
+    expect(projectSchema.safeParse(reopened).success).toBe(true);
+
+    // Undo restores exact pre-2nd-E state
+    const undoState = projectSchema.parse(JSON.parse(history.pop()!));
+    expect(undoState).toEqual(projectSchema.parse(JSON.parse(beforeSecondEJson)));
+  }, 15000);
+
+  it('blocks quick-add, paste, manual expand, and timing updates with zero partial writes when damage layer is locked', async () => {
+    const kaeya = await loadTestBuild('kaeya', 'favoniussword');
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    project.timing = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: false };
+    const kid = addActorFromBuild(project, kaeya, '凯亚');
+    const e1 = addSkillAction(project, kid, 'kaeya.skill', 0);
+
+    const damageLocked = { action: false, damage: true, energy: false, state: false };
+    let commandCalls = 0;
+    const ctx = {
+      project,
+      lockedLayers: damageLocked,
+      timing: project.timing,
+      command: (edit: (draft: typeof project) => void) => {
+        commandCalls++;
+        edit(project);
+      },
+      setSelection: () => {},
+      setSelectedId: () => {},
+    };
+
+    // 1. Manual expand blocked (would add derived damage hit)
+    const beforeExpand = JSON.stringify(project);
+    const expRes = runExpandProjectActions(ctx);
+    expect(expRes.status).toBe('locked');
+    expect(expRes.blockedLayers).toContain('damage');
+    expect(commandCalls).toBe(0);
+    expect(JSON.stringify(project)).toBe(beforeExpand);
+
+    // 2. Timing update enabling autoExpand blocked with zero partial writes (project.timing stays false)
+    const timingRes = runUpdateProjectTiming(ctx, { ...project.timing, autoExpand: true });
+    expect(timingRes.status).toBe('locked');
+    expect(timingRes.blockedLayers).toContain('damage');
+    expect(commandCalls).toBe(0);
+    expect(project.timing.autoExpand).toBe(false);
+    expect(JSON.stringify(project)).toBe(beforeExpand);
+
+    // Unlock briefly to turn on autoExpand and expand once, then lock damage again
+    expandProjectActions(project, { timing: { ...project.timing, autoExpand: true } });
+    project.timing.autoExpand = true;
+    ctx.timing = project.timing;
+
+    // 3. Quick-add action blocked when autoExpand would add derived damage hit
+    const beforeQuickAdd = JSON.stringify(project);
+    const qaRes = runQuickAddAction(ctx, {
+      actorId: kid,
+      kind: 'skill',
+      timeMs: 3000,
+      comboStep: 1,
+      timing: project.timing,
+      explicitAnchor: true,
+    });
+    expect(qaRes.status).toBe('locked');
+    expect(qaRes.blockedLayers).toContain('damage');
+    expect(commandCalls).toBe(0);
+    expect(JSON.stringify(project)).toBe(beforeQuickAdd);
+
+    // 4. Paste action blocked when autoExpand would add derived damage hit
+    const clip = copyTimelineRecords(project, new Set([e1]))!;
+    const pasteRes = runPasteClipboard(ctx, clip, 4000);
+    expect(pasteRes.status).toBe('locked');
+    expect(pasteRes.blockedLayers).toContain('damage');
+    expect(commandCalls).toBe(0);
+    expect(JSON.stringify(project)).toBe(beforeQuickAdd);
+  }, 15000);
 });

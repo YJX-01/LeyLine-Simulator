@@ -219,12 +219,26 @@ export function resolveActionTiming(params: {
       ? spec.durationMs
       : null;
 
-  const cancelFrame = params.nextKind ? spec.frames?.cancels?.[params.nextKind] : undefined;
-  const measuredCancelMs = typeof cancelFrame === 'number'
-    ? framesToMs(cancelFrame, fps)
-    : typeof spec.cancelAfterMs === 'number'
-      ? spec.cancelAfterMs
-      : measuredAnimMs;
+  const cancels = spec.frames?.cancels;
+  const hasCancelMatrix = Boolean(cancels && Object.keys(cancels).length > 0);
+  const hasExplicitCancelKey = Boolean(params.nextKind && cancels && Object.prototype.hasOwnProperty.call(cancels, params.nextKind));
+  const cancelFrame = params.nextKind ? cancels?.[params.nextKind] : undefined;
+
+  let measuredCancelMs: number | null;
+  if (typeof cancelFrame === 'number') {
+    measuredCancelMs = framesToMs(cancelFrame, fps);
+  } else if (hasExplicitCancelKey && cancelFrame === null) {
+    // Explicit null means unmeasured (never treat as 0 frames); fall back to measured anim if available, else generic.
+    measuredCancelMs = measuredAnimMs;
+  } else if (params.nextKind && hasCancelMatrix) {
+    // Action defines frames.cancels but omits nextKind: must complete full animation instead of falling back to cancelAfterMs.
+    measuredCancelMs = measuredAnimMs;
+  } else if (typeof spec.cancelAfterMs === 'number') {
+    // Legacy files without frames.cancels, or default display windup when nextKind is omitted.
+    measuredCancelMs = spec.cancelAfterMs;
+  } else {
+    measuredCancelMs = measuredAnimMs;
+  }
 
   if (measuredCancelMs !== null || measuredAnimMs !== null) {
     const durationMs = measuredAnimMs ?? measuredCancelMs!;

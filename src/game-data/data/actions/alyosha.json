@@ -1,0 +1,471 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "alyosha.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "alyosha"
+  },
+  "sources": [
+    "alyosha.actions.talents",
+    "alyosha.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "alyosha.normal.1",
+      "skillId": "alyosha.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 567,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 13,
+        "cancels": {
+          "normal": 18,
+          "charged": 24,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 34,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alyosha.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "alyosha.actions.talents",
+        "alyosha.actions.frames"
+      ]
+    },
+    {
+      "id": "alyosha.normal.2",
+      "skillId": "alyosha.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 633,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 14,
+        "cancels": {
+          "normal": 23,
+          "charged": 26,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "walk": 38,
+          "swap": 14
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alyosha.normal.param2",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "alyosha.actions.talents",
+        "alyosha.actions.frames"
+      ]
+    },
+    {
+      "id": "alyosha.normal.3",
+      "skillId": "alyosha.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1083,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 32,
+        "lands": [
+          17,
+          32
+        ],
+        "cancels": {
+          "normal": 53,
+          "charged": 54,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "walk": 65,
+          "swap": 32
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alyosha.normal.param3",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "alyosha.normal.param4",
+          "offsetsMs": [
+            533
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "alyosha.actions.talents",
+        "alyosha.actions.frames"
+      ]
+    },
+    {
+      "id": "alyosha.normal.4",
+      "skillId": "alyosha.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 1033,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 17,
+        "cancels": {
+          "normal": 56,
+          "charged": 62,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "walk": 62,
+          "swap": 17
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alyosha.normal.param5",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "alyosha.actions.talents",
+        "alyosha.actions.frames"
+      ]
+    },
+    {
+      "id": "alyosha.charged",
+      "skillId": "alyosha.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1050,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 24,
+        "cancels": {
+          "skill": 62,
+          "burst": 62,
+          "dash": 24,
+          "jump": 24,
+          "swap": 61
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alyosha.normal.param6",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "alyosha.actions.talents",
+        "alyosha.actions.frames"
+      ]
+    },
+    {
+      "id": "alyosha.skill",
+      "skillId": "alyosha.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 517,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 18,
+        "cancels": {
+          "normal": 30,
+          "burst": 30,
+          "dash": 30,
+          "walk": 30,
+          "swap": 29
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 267,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "alyosha.skill.param1",
+          "offsetsMs": [
+            300
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 300,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 300,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "alyosha.actions.talents",
+        "alyosha.actions.frames"
+      ]
+    },
+    {
+      "id": "alyosha.skill.hold",
+      "skillId": "alyosha.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "activation": {},
+      "durationMs": 2367,
+      "cancelAfterMs": 2283,
+      "frames": {
+        "fps": 60,
+        "anim": 142,
+        "hit": 113,
+        "cancels": {
+          "normal": 138,
+          "burst": 138,
+          "dash": 138,
+          "jump": 138,
+          "swap": 137
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1850,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "alyosha.skill.param2",
+          "offsetsMs": [
+            1883
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 1883,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1883,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "alyosha.actions.talents",
+        "alyosha.actions.frames"
+      ]
+    },
+    {
+      "id": "alyosha.burst",
+      "skillId": "alyosha.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 917,
+      "cancelAfterMs": 867,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "cancels": {
+          "normal": 54,
+          "skill": 53,
+          "walk": 54,
+          "swap": 52
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "energyDrainOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "alyosha.fulgurite-hunting-field",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 1317,
+        "intervalMs": 1967,
+        "durationMs": 14000,
+        "hitId": "alyosha.burst.param1",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "alyosha.actions.talents",
+        "alyosha.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "alyosha.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "alyosha.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "alyosha.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "alyosha.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "alyosha.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "alyosha.actions.state"
+    }
+  },
+  "gaps": []
+}

@@ -8,6 +8,7 @@ import {
   type ActionDelayKey,
   type ActionDelaysMs,
   type ActionKind,
+  type ActionParticleDeclaration,
   type ActionSummonCadence,
   type CancelActionKind,
   type DerivedRecordSource,
@@ -16,12 +17,16 @@ import {
   type ProjectTimingSettings,
   type ScheduledActionSummary,
   type ScheduledParticleEvent,
+  type TimelineConflictField,
+  type TimelineExpansionConflict,
   type TimelineScheduleReport,
   type TimelineTimingGap,
   type TimingSource,
 } from '@leyline/schema';
 import { compiledData } from '../calculation/core/compile';
 import { evaluateCombatBindings } from '../calculation/runtime/context';
+import { buffTriggerMatches } from '../calculation/runtime/effects';
+import { resolveHitlagExtension } from '../calculation/project/hitlag';
 import { applyCastWindows, prepareProjectRuntime, projectCalculationEvent } from '../calculation/project/project';
 import { buildActionWarningsFromCombatChanges, resolveCombatChanges } from '../calculation/project/combat-changes';
 import {
@@ -32,7 +37,7 @@ import {
   type ActionDefResolution,
 } from '../calculation/project/action-resolution';
 import { framesToMs, resolveActionTiming } from './generic-timing';
-import { reconcileManualHitsForAction, type ScheduledHitSlotDescriptor } from './hit-reconciliation';
+import { createManualHitIndex, reconcileManualHitsForAction, type ScheduledHitSlotDescriptor } from './hit-reconciliation';
 import { ClockBand, createJumpingClock } from './jumping-clock';
 import { resolveFallbackHits } from './fallback-hits';
 
@@ -142,6 +147,8 @@ export interface ExpandTimelineOptions {
    * evaluateTimeline passes false and projects warnings from evaluateDependencyGraph's authoritative pass.
    */
   settleResources?: boolean;
+  /** Optional per-action next-cancel-kind override (used by sequential quick-input to query exact scheduler timing). */
+  nextKindOverrides?: ReadonlyMap<string, CancelActionKind>;
 }
 
 export interface ExpandTimelineResult {
@@ -162,119 +169,277 @@ interface ActionWorkItem {
   resolution: ActionDefResolution;
 }
 
-function createAttackSpeedReader(project: Project): (
-  actorId: string,
-  timeMs: number,
-  kind: ActionKind | undefined,
-  liveRecords: readonly TimelineRecord[],
-) => number {
+const SPEED_ATTR_IDS = new Set(['attribute.normalAttackSpeed', 'attribute.chargedAttackSpeed']);
+
+function hasPotentialAttackSpeedModifier(project: Project): boolean {
+  for (const actor of project.candidate.actors) {
+    if (actor.inputs?.normalAttackSpeed?.value || actor.inputs?.chargedAttackSpeed?.value) return true;
+    const build = actor.build;
+    if (!build) continue;
+    const entities = [build.character, build.weapon, ...build.sets];
+    for (const entity of entities) {
+      if (!entity) continue;
+      for (const effect of entity.calculation.bundle.effects) {
+        if (effect.target.kind === 'attribute' && SPEED_ATTR_IDS.has(effect.target.attribute.id)) {
+          return true;
+        }
+      }
+    }
+  }
+  for (const scene of project.sceneEffects ?? []) {
+    for (const buff of scene.definition.buffs) {
+      for (const modifier of buff.modifiers) {
+        if (SPEED_ATTR_IDS.has(modifier.target)) {
+          return true;
+        }
+      }
+    }
+  }
+  for (const state of project.actionStates ?? []) {
+    for (const effect of state.actions.calculation.bundle.effects) {
+      if (effect.target.kind === 'attribute' && SPEED_ATTR_IDS.has(effect.target.attribute.id)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function collectRelevantSpeedEffectKeys(data: NonNullable<ReturnType<typeof compiledData>>): Set<string> {
+  const relevantAttrs = new Set<string>([
+    definitionKey({ namespace: 'builtin', id: 'attribute.normalAttackSpeed' }),
+    definitionKey({ namespace: 'builtin', id: 'attribute.chargedAttackSpeed' }),
+  ]);
+  const relevantEffects = new Set<string>();
+  const scanBinding = (binding: import('@leyline/schema').CalculationBinding | undefined): boolean => {
+    if (!binding) return false;
+    let added = false;
+    if (binding.kind === 'attribute') {
+      const attrKey = definitionKey(binding.key);
+      if (!relevantAttrs.has(attrKey)) {
+        relevantAttrs.add(attrKey);
+        added = true;
+      }
+    } else if (binding.kind === 'formula') {
+      for (const child of Object.values(binding.inputs)) {
+        if (scanBinding(child)) added = true;
+      }
+    }
+    return added;
+  };
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const [effectKey, effect] of data.effects.entries()) {
+      if (relevantEffects.has(effectKey)) continue;
+      if (effect.target.kind === 'attribute' && relevantAttrs.has(definitionKey(effect.target.attribute))) {
+        relevantEffects.add(effectKey);
+        grew = true;
+        scanBinding(effect.value);
+        scanBinding(effect.predicate);
+      }
+    }
+  }
+  return relevantEffects;
+}
+
+interface AttackSpeedReader {
+  active: boolean;
+  read: (
+    actorId: string,
+    timeMs: number,
+    kind: ActionKind | undefined,
+    liveRecords: readonly TimelineRecord[],
+  ) => number;
+}
+
+function createAttackSpeedReader(project: Project): AttackSpeedReader {
+  if (!hasPotentialAttackSpeedModifier(project)) {
+    return { active: false, read: () => 1 };
+  }
   const prepared = project.candidate.actors.some(actor => actor.build)
     ? prepareProjectRuntime(project)
     : undefined;
-  if (!prepared?.ok) return () => 1;
+  if (!prepared?.ok) return { active: false, read: () => 1 };
   const { runtime } = prepared;
   const data = compiledData(runtime.team.program);
-  if (!data) return () => 1;
+  if (!data) return { active: false, read: () => 1 };
 
   const hasNormal = data.attributes.has(definitionKey({ namespace: 'builtin', id: 'attribute.normalAttackSpeed' }));
   const hasCharged = data.attributes.has(definitionKey({ namespace: 'builtin', id: 'attribute.chargedAttackSpeed' }));
-  if (!hasNormal && !hasCharged) return () => 1;
+  if (!hasNormal && !hasCharged) return { active: false, read: () => 1 };
 
+  const relevantEffectKeys = collectRelevantSpeedEffectKeys(data);
+  const prunedActors = runtime.context.actors.map(actor => ({
+    ...actor,
+    effects: actor.effects.filter(ref => relevantEffectKeys.has(definitionKey(ref))),
+  }));
+  const keptEffectPairs: { ownerId: string; definition: import('@leyline/schema').EffectDefinition }[] = [];
+  const chargeCategories = new Set<string>();
+  for (const actor of prunedActors) {
+    for (const ref of actor.effects) {
+      const def = data.effects.get(definitionKey(ref));
+      if (!def) continue;
+      keptEffectPairs.push({ ownerId: actor.id, definition: def });
+      if (def.charges) {
+        for (const cat of def.charges.categories) chargeCategories.add(cat);
+      }
+    }
+  }
   const hasCastWindows = project.candidate.actors.some(actor =>
     actor.build?.character.talents.some(talent => Boolean(talent.castWindow)),
   );
+  const actorsById = new Map(project.candidate.actors.map(entry => [entry.id, entry]));
+  const hitFrameCache = new Map<string, {
+    skillId: string;
+    hitId: string;
+    element: import('@leyline/schema').Element;
+    category: 'normal' | 'charged';
+    family: string;
+    origin: 'talent';
+    reactionId: null;
+  }>();
+  for (const actor of project.candidate.actors) {
+    const normalTalent = actor.build?.character.talents.find(t => t.category === 'normal');
+    for (const kind of ['normal', 'charged'] as const) {
+      hitFrameCache.set(`${actor.id}:${kind}`, {
+        skillId: normalTalent?.id ?? `${actor.id}.normal`,
+        hitId: normalTalent?.hits.find(h => (h.category ?? normalTalent.category) === kind)?.id ?? `${actor.id}.${kind}`,
+        element: actor.build?.character.identity.element ?? actor.element ?? 'physical',
+        category: kind,
+        family: 'ordinary',
+        origin: 'talent',
+        reactionId: null,
+      });
+    }
+  }
+  const projectedEventCache = new WeakMap<TimelineRecord, import('@leyline/schema').CalculationEvent>();
+  const eventRelevantCache = new WeakMap<TimelineRecord, boolean>();
+  const projectCached = (record: TimelineRecord) => {
+    let cached = projectedEventCache.get(record);
+    if (!cached) {
+      cached = projectCalculationEvent(record, runtime.builds.get(record.actor));
+      projectedEventCache.set(record, cached);
+    }
+    return cached;
+  };
+  const isSpeedRelevantRecord = (record: TimelineRecord, event: import('@leyline/schema').CalculationEvent): boolean => {
+    const cached = eventRelevantCache.get(record);
+    if (cached !== undefined) return cached;
+    let relevant = false;
+    if (hasCastWindows && (record.fieldSwitch || record.kind === 'action')) {
+      relevant = true;
+    } else if (record.confirmedBuff || record.aura || (event.subjectFacts && event.subjectFacts.length > 0)) {
+      relevant = true;
+    } else if (Object.keys(event.facts).length > 0) {
+      relevant = true;
+    } else if (event.kind === 'hit' && event.category && chargeCategories.has(event.category)) {
+      relevant = true;
+    } else {
+      for (let i = 0; i < keptEffectPairs.length; i++) {
+        const pair = keptEffectPairs[i];
+        if (buffTriggerMatches(pair.definition, event, pair.ownerId, 'target') !== false) {
+          relevant = true;
+          break;
+        }
+      }
+    }
+    eventRelevantCache.set(record, relevant);
+    return relevant;
+  };
+
   const probeId = '__scheduler_attack_speed_probe__';
 
-  return (actorId, timeMs, kind, liveRecords) => {
-    const attrId = kind === 'charged'
-      ? (hasCharged ? 'attribute.chargedAttackSpeed' : undefined)
-      : kind === 'normal'
-        ? (hasNormal ? 'attribute.normalAttackSpeed' : undefined)
-        : undefined;
-    if (!attrId) return 1;
-
-    const probeOrder = liveRecords.reduce((max, rec) => (rec.timeMs === timeMs ? Math.max(max, rec.order) : max), -1) + 1;
-    const liveEvents = liveRecords.map(record => projectCalculationEvent(record, runtime.builds.get(record.actor)));
-    liveEvents.push({
-      id: probeId,
-      kind: 'state-change',
-      actorId,
-      targetIds: [],
-      timeMs,
-      order: probeOrder,
-      sourceEventIds: [],
-      facts: {},
-    });
-    const queryContext = { ...runtime.context, events: liveEvents };
-    if (hasCastWindows) {
-      const actorDef = project.candidate.actors.find(a => a.id === actorId)?.character ?? `${actorId}-character`;
-      applyCastWindows(
-        {
-          ...project,
-          timeline: [...liveRecords, { id: probeId, actor: actorId, kind: 'state-change', definition: actorDef, timeMs, order: probeOrder }],
-        },
-        queryContext,
-      );
-    }
-
-    const actor = project.candidate.actors.find(entry => entry.id === actorId);
-    const normalTalent = actor?.build?.character.talents.find(t => t.category === 'normal');
-    const hitFrame = kind === 'normal' || kind === 'charged'
-      ? {
-          skillId: normalTalent?.id ?? `${actorId}.normal`,
-          hitId: normalTalent?.hits.find(h => (h.category ?? normalTalent.category) === kind)?.id ?? `${actorId}.${kind}`,
-          element: actor?.build?.character.identity.element ?? actor?.element ?? 'physical',
-          category: kind,
-          family: 'ordinary',
-          origin: 'talent' as const,
-          reactionId: null,
-        }
-      : null;
-    const read = evaluateCombatBindings(
-      runtime.team.program,
-      queryContext,
-      {
-        speed: {
-          kind: 'attribute',
-          actor: { role: 'owner' },
-          key: { namespace: 'builtin', id: attrId },
-          at: { kind: 'current', phase: 'same' },
-        },
-      },
-      {
-        eventId: probeId,
-        ownerId: actorId,
-        recipientId: actorId,
-        contributorId: null,
-        targetId: 'target',
-        phase: 'before',
-        sourceEventId: null,
-        facts: {},
-        actorFacts: {},
-        applications: [],
-        captures: {},
-        factOverrides: [],
-        hit: hitFrame,
-      },
-    );
-    const out = read.outputs.speed;
-    const bonus = out?.state === 'known' && out.value.kind === 'quantity' && Number.isFinite(out.value.value)
-      ? out.value.value
-      : 0;
-    return clampAttackSpeed(1 + bonus);
-  };
-}
-
-function resolveHitlagExtension(
-  hitlag: HitlagDeclaration | null | undefined,
-  fps: number,
-): { ms: number; unmeasured: boolean } {
-  if (!hitlag) return { ms: 0, unmeasured: false };
-  if (hitlag.haltFrames === null || hitlag.factor === null) return { ms: 0, unmeasured: true };
-  if (hitlag.haltFrames <= 0 || hitlag.factor >= 1) return { ms: 0, unmeasured: false };
   return {
-    ms: Math.max(0, Math.round(hitlag.haltFrames * (1 - hitlag.factor) * 1000 / Math.max(1, fps))),
-    unmeasured: false,
+    active: true,
+    read: (actorId, timeMs, kind, liveRecords) => {
+      const attrId = kind === 'charged'
+        ? (hasCharged ? 'attribute.chargedAttackSpeed' : undefined)
+        : kind === 'normal'
+          ? (hasNormal ? 'attribute.normalAttackSpeed' : undefined)
+          : undefined;
+      if (!attrId) return 1;
+
+      let maxSameMsOrder = -1;
+      const keptRecords: TimelineRecord[] = [];
+      const keptIds = new Set<string>();
+      for (let i = 0; i < liveRecords.length; i++) {
+        const rec = liveRecords[i];
+        if (rec.timeMs === timeMs && rec.order > maxSameMsOrder) maxSameMsOrder = rec.order;
+        const ev = projectCached(rec);
+        if (isSpeedRelevantRecord(rec, ev)) {
+          keptRecords.push(rec);
+          keptIds.add(rec.id);
+        }
+      }
+      const liveEvents: import('@leyline/schema').CalculationEvent[] = [];
+      for (let i = 0; i < keptRecords.length; i++) {
+        const ev = projectCached(keptRecords[i]);
+        if (ev.sourceEventIds.length && ev.sourceEventIds.some(id => !keptIds.has(id))) {
+          liveEvents.push({ ...ev, sourceEventIds: ev.sourceEventIds.filter(id => keptIds.has(id)) });
+        } else {
+          liveEvents.push(ev);
+        }
+      }
+      const probeOrder = maxSameMsOrder + 1;
+      liveEvents.push({
+        id: probeId,
+        kind: 'state-change',
+        actorId,
+        targetIds: [],
+        timeMs,
+        order: probeOrder,
+        sourceEventIds: [],
+        facts: {},
+      });
+      const queryContext = { ...runtime.context, actors: prunedActors, events: liveEvents };
+      if (hasCastWindows) {
+        const actorDef = actorsById.get(actorId)?.character ?? `${actorId}-character`;
+        applyCastWindows(
+          {
+            ...project,
+            timeline: [...keptRecords, { id: probeId, actor: actorId, kind: 'state-change', definition: actorDef, timeMs, order: probeOrder }],
+          },
+          queryContext,
+        );
+      }
+
+      const hitFrame = kind === 'normal' || kind === 'charged'
+        ? (hitFrameCache.get(`${actorId}:${kind}`) ?? null)
+        : null;
+      const read = evaluateCombatBindings(
+        runtime.team.program,
+        queryContext,
+        {
+          speed: {
+            kind: 'attribute',
+            actor: { role: 'owner' },
+            key: { namespace: 'builtin', id: attrId },
+            at: { kind: 'current', phase: 'same' },
+          },
+        },
+        {
+          eventId: probeId,
+          ownerId: actorId,
+          recipientId: actorId,
+          contributorId: null,
+          targetId: 'target',
+          phase: 'before',
+          sourceEventId: null,
+          facts: {},
+          actorFacts: {},
+          applications: [],
+          captures: {},
+          factOverrides: [],
+          hit: hitFrame,
+        },
+      );
+      const out = read.outputs.speed;
+      const bonus = out?.state === 'known' && out.value.kind === 'quantity' && Number.isFinite(out.value.value)
+        ? out.value.value
+        : 0;
+      return clampAttackSpeed(1 + bonus);
+    },
   };
 }
 
@@ -434,11 +599,12 @@ function normalizeSameMillisecondOrder(
       continue;
     }
 
-    // Separate non-action observations (15) < prior/external LAND (20) < ACT & same-ms zero-offset derived hits (30).
+    // Separate non-action observations (15) < prior/external LAND & derived particles (20) < ACT & same-ms zero-offset derived hits (30).
     const bandOf = (rec: TimelineRecord): number => {
       if (rec.kind === 'damage') {
         return rec.derivedFrom && bucketIds.has(rec.derivedFrom.actionRecordId) ? 30 : 20;
       }
+      if (rec.derivedParticle) return 20;
       if (rec.kind === 'action' || rec.fieldSwitch) return 30;
       return 15;
     };
@@ -467,6 +633,12 @@ function normalizeSameMillisecondOrder(
         if (rec.particleSource && bucketIds.has(rec.particleSource)) deps.push(rec.particleSource);
         if (rec.damage?.capture?.recordId && bucketIds.has(rec.damage.capture.recordId)) deps.push(rec.damage.capture.recordId);
         if (rec.derivedFrom && bucketIds.has(rec.derivedFrom.actionRecordId)) deps.push(rec.derivedFrom.actionRecordId);
+        if (rec.summon) {
+          for (const nearbyId of rec.summon.nearby) {
+            if (bucketIds.has(nearbyId)) deps.push(nearbyId);
+          }
+          if (rec.summon.replace && bucketIds.has(rec.summon.replace)) deps.push(rec.summon.replace);
+        }
         let maxDepIdx = -1;
         for (const depId of deps) {
           const idx = pos.get(depId);
@@ -490,6 +662,100 @@ function normalizeSameMillisecondOrder(
   return result;
 }
 
+function isStrictlyBefore(source: TimelineRecord, dependent: TimelineRecord): boolean {
+  return source.timeMs < dependent.timeMs || (source.timeMs === dependent.timeMs && source.order < dependent.order);
+}
+
+/**
+ * Inspect surviving records after re-expansion for dangling or out-of-order references
+ * (e.g. a manual particle pickup whose referenced derived summon hit was replaced).
+ */
+function detectTimelineReferenceConflicts(timeline: readonly TimelineRecord[]): TimelineExpansionConflict[] {
+  const byId = new Map<string, TimelineRecord>();
+  for (const record of timeline) byId.set(record.id, record);
+
+  const conflicts: TimelineExpansionConflict[] = [];
+
+  for (const record of timeline) {
+    const missingFields = new Set<TimelineConflictField>();
+    const missingRefs = new Set<string>();
+    const orderFields = new Set<TimelineConflictField>();
+    const orderRefs = new Set<string>();
+
+    const checkRef = (field: TimelineConflictField, refId: string, requireBefore: boolean) => {
+      const target = byId.get(refId);
+      if (!target || target.id === record.id) {
+        missingFields.add(field);
+        missingRefs.add(refId);
+        return;
+      }
+      if (requireBefore && !isStrictlyBefore(target, record)) {
+        orderFields.add(field);
+        orderRefs.add(refId);
+      }
+    };
+
+    if (record.particleSource) {
+      checkRef('particleSource', record.particleSource, true);
+    }
+    if (record.sourceEventIds) {
+      for (const refId of record.sourceEventIds) {
+        checkRef('sourceEventIds', refId, false);
+      }
+    }
+    if (record.damage?.capture?.recordId) {
+      checkRef('damage.capture.recordId', record.damage.capture.recordId, true);
+    }
+    if (record.summon) {
+      for (const refId of record.summon.nearby) {
+        checkRef('summon.nearby', refId, true);
+      }
+      if (record.summon.replace) {
+        checkRef('summon.replace', record.summon.replace, true);
+      }
+    }
+    if (record.derivedFrom) {
+      checkRef('derivedFrom.actionRecordId', record.derivedFrom.actionRecordId, false);
+    }
+
+    if (missingRefs.size > 0) {
+      const fields = [...missingFields];
+      const referencedIds = [...missingRefs];
+      conflicts.push({
+        kind: 'missing-reference',
+        recordId: record.id,
+        actorId: record.actor,
+        timeMs: record.timeMs,
+        fields,
+        referencedIds,
+        message: `记录 ${record.id}（${record.timeMs} ms）的 ${fields.join(' / ')} 引用了已消失的派生记录 ${referencedIds.join('、')}，无法无损保留`,
+      });
+    }
+    if (orderRefs.size > 0) {
+      const fields = [...orderFields];
+      const referencedIds = [...orderRefs];
+      conflicts.push({
+        kind: 'reference-order',
+        recordId: record.id,
+        actorId: record.actor,
+        timeMs: record.timeMs,
+        fields,
+        referencedIds,
+        message: `记录 ${record.id}（${record.timeMs} ms）的 ${fields.join(' / ')} 早于其引用来源 ${referencedIds.join('、')}，请先调整时刻后再重展开`,
+      });
+    }
+  }
+
+  return conflicts;
+}
+
+interface ResolvedTickParticle {
+  declIndex: number;
+  decl: ActionParticleDeclaration;
+  resolved: Extract<ReturnType<typeof resolveActionParticleDeclaration>, { ok: true }>;
+  icdKey: string;
+}
+
 interface ActiveSummonInstance {
   summonKey: string;
   token: number;
@@ -508,6 +774,7 @@ interface ActiveSummonInstance {
   nextTickMs: number | null;
   tickScheduled: boolean;
   reportedUnknownInterval: boolean;
+  tickParticles: ResolvedTickParticle[];
 }
 
 interface PreparedSummon {
@@ -553,7 +820,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
 
   const clock = createJumpingClock(0);
   const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
-  const runtimeReadAttackSpeed = createAttackSpeedReader(project);
+  const speedReader = options.readAttackSpeed ? undefined : createAttackSpeedReader(project);
   const suppressedDerivedKeys = new Set((project.suppressedDerivedSlots ?? []).map(derivedSourceKey));
 
   const existingDerivedByKey = new Map<string, TimelineRecord>();
@@ -574,8 +841,16 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
     ...items.map(item => item.id),
     ...manualRecords.filter(record => record.kind === 'action').map(record => record.id),
   ]);
+  const manualHitIndex = createManualHitIndex(manualRecords, knownActionIds);
+  const nonActionManualSorted = manualRecords
+    .filter(record => record.kind !== 'action' && !record.fieldSwitch)
+    .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
+  let nonActionCursor = 0;
+  const activeNonActionManual: TimelineRecord[] = [];
+  const executedActionRecords: TimelineRecord[] = [];
 
   const activeSummons = new Map<string, ActiveSummonInstance[]>();
+  const particleIcdReady = new Map<string, number>();
   let summonTokenSeq = 0;
 
   const usedIds = new Set<string>([
@@ -602,7 +877,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
   let clockOrderSeq = 0;
   let derivedOrderCounter = Math.max(0, ...manualRecords.map(r => r.order)) + 1;
 
-  const definitions = project.definitions;
+  const definitions = [...project.definitions];
 
   const resolveExistingForSlot = (actionRecordId: string, slotKey: string, ordinal: number): TimelineRecord | undefined => {
     const key = derivedSourceKey({ actionRecordId, slotKey, ordinal });
@@ -743,6 +1018,99 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
     derivedRecords.push(record);
   };
 
+  const scheduleDerivedParticle = (params: {
+    actionRecordId: string;
+    actorId: string;
+    slotKey: string;
+    ordinal: number;
+    spawnMs: number;
+    nominalArriveMs: number;
+    decl: ActionParticleDeclaration;
+    resolved: Extract<ReturnType<typeof resolveActionParticleDeclaration>, { ok: true }>;
+    effect: string;
+  }) => {
+    if (params.resolved.expectedCount <= 0) return;
+    const derivedFrom: DerivedRecordSource = {
+      actionRecordId: params.actionRecordId,
+      slotKey: params.slotKey,
+      ordinal: params.ordinal,
+    };
+    if (suppressedDerivedKeys.has(derivedSourceKey(derivedFrom))) return;
+
+    const previous = resolveExistingForSlot(params.actionRecordId, params.slotKey, params.ordinal);
+    const nominalMs = clampMs(params.nominalArriveMs);
+    const finalArriveMs = resolveDerivedFinalTimeMs(params.actionRecordId, params.slotKey, params.ordinal, nominalMs);
+    const scheduleAtMs = finalArriveMs >= clock.now ? finalArriveMs : clock.now;
+
+    const particleEvent: ScheduledParticleEvent = {
+      actionRecordId: params.actionRecordId,
+      actorId: params.actorId,
+      element: params.decl.element,
+      countMin: params.resolved.countMin,
+      countMax: params.resolved.countMax,
+      expectedCount: params.resolved.expectedCount,
+      spawnMs: clampMs(params.spawnMs),
+      arriveMs: finalArriveMs,
+      sourceKind: params.decl.sourceKind,
+    };
+
+    clock.schedule(scheduleAtMs, ClockBand.LAND, () => {
+      particles.push(particleEvent);
+      if (!materializeHits) return;
+
+      const actor = actorsById.get(params.actorId);
+      const id = previous?.id ?? allocateDerivedId(params.actionRecordId);
+      usedIds.add(id);
+      const clockSeq = ++clockOrderSeq;
+      clockOrderById.set(id, clockSeq);
+      clockExecutedTimeById.set(id, clampMs(scheduleAtMs));
+
+      const defId = previous?.definition
+        ?? actor?.character
+        ?? definitions[0]?.id
+        ?? boundedDefinitionId(`${params.actorId}-character`);
+      const mergedSources = new Set<string>(previous?.sourceEventIds ?? []);
+      if (manualById.has(params.actionRecordId)) {
+        mergedSources.add(params.actionRecordId);
+      }
+
+      const timeOverrideMs = previous?.timeOverrideMs !== undefined
+        ? clampMs(previous.timeOverrideMs)
+        : undefined;
+
+      const record: TimelineRecord = {
+        ...(previous ? clonePlain(previous) : {}),
+        id,
+        actor: params.actorId,
+        kind: 'state-change',
+        definition: defId,
+        timeMs: finalArriveMs,
+        order: previous?.order ?? derivedOrderCounter++,
+        provenance: 'derived',
+        derivedFrom,
+        timingSource: 'measured',
+        derivedParticle: {
+          element: params.decl.element,
+          countMin: params.resolved.countMin,
+          countMax: params.resolved.countMax,
+          expectedCount: params.resolved.expectedCount,
+          spawnMs: clampMs(params.spawnMs),
+          sourceKind: params.decl.sourceKind,
+          effect: params.effect,
+        },
+        ...(mergedSources.size ? { sourceEventIds: [...mergedSources] } : {}),
+      };
+      delete record.particleSource;
+      delete record.particleEffect;
+      if (timeOverrideMs !== undefined) {
+        record.timeOverrideMs = timeOverrideMs;
+      } else {
+        delete record.timeOverrideMs;
+      }
+      derivedRecords.push(record);
+    });
+  };
+
   const scheduleSummonExpire = (inst: ActiveSummonInstance, atMs: number) => {
     clock.schedule(atMs, ClockBand.EXPIRE, () => {
       const list = activeSummons.get(inst.summonKey);
@@ -768,8 +1136,13 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       if (!stillAlive || inst.tickIndex >= inst.cap) return;
 
       const currentOrdinal = inst.tickIndex++;
+      const summonSlotKey = `summon:${inst.cadenceId}`;
+      const tickSuppressed = suppressedDerivedKeys.has(derivedSourceKey({
+        actionRecordId: inst.actionRecordId,
+        slotKey: summonSlotKey,
+        ordinal: currentOrdinal,
+      }));
       if (inst.hitId) {
-        const summonSlotKey = `summon:${inst.cadenceId}`;
         const resolvedTickTimeMs = resolveDerivedFinalTimeMs(inst.actionRecordId, summonSlotKey, currentOrdinal, tickTimeMs);
         const scheduleTickAtMs = resolvedTickTimeMs >= clock.now ? resolvedTickTimeMs : tickTimeMs;
         clock.schedule(scheduleTickAtMs, ClockBand.LAND, () => {
@@ -786,6 +1159,28 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
             clockSeq: ++clockOrderSeq,
           });
         });
+      }
+
+      if (!tickSuppressed && inst.tickParticles.length > 0) {
+        for (const tp of inst.tickParticles) {
+          const icdMs = tp.decl.icdMs;
+          if (typeof icdMs === 'number' && icdMs > 0) {
+            const readyAt = particleIcdReady.get(tp.icdKey) ?? -Infinity;
+            if (tickTimeMs < readyAt) continue;
+            particleIcdReady.set(tp.icdKey, tickTimeMs + icdMs);
+          }
+          scheduleDerivedParticle({
+            actionRecordId: inst.actionRecordId,
+            actorId: inst.actorId,
+            slotKey: `particle:tick:${inst.cadenceId}:${tp.declIndex}`,
+            ordinal: currentOrdinal,
+            spawnMs: tickTimeMs,
+            nominalArriveMs: clampMs(tickTimeMs + tp.resolved.travelMs),
+            decl: tp.decl,
+            resolved: tp.resolved,
+            effect: `${inst.actionId ?? inst.skillId ?? inst.actionRecordId}:particle:${tp.declIndex}`,
+          });
+        }
       }
 
       const step = stepSummonInterval({
@@ -817,11 +1212,18 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
   };
 
   const buildLiveRecordsAt = (upToMs: number, currentItemId: string): TimelineRecord[] => {
+    while (nonActionCursor < nonActionManualSorted.length && nonActionManualSorted[nonActionCursor].timeMs <= upToMs) {
+      activeNonActionManual.push(nonActionManualSorted[nonActionCursor++]);
+    }
     const live: TimelineRecord[] = [];
-    for (const record of manualRecords) {
+    for (let i = 0; i < executedActionRecords.length; i++) {
+      const record = executedActionRecords[i];
+      if (record.id === currentItemId || lockedActions.has(record.id)) continue;
+      live.push(record);
+    }
+    for (let i = 0; i < activeNonActionManual.length; i++) {
+      const record = activeNonActionManual[i];
       if (materializedManualIds.has(record.id) || record.id === currentItemId) continue;
-      if ((record.kind === 'action' || record.fieldSwitch) && (!clockOrderById.has(record.id) || lockedActions.has(record.id))) continue;
-      if (record.timeMs > upToMs) continue;
       if (
         record.timeMs === upToMs
         && record.kind === 'damage'
@@ -831,7 +1233,8 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       }
       live.push(record);
     }
-    for (const record of derivedRecords) {
+    for (let i = 0; i < derivedRecords.length; i++) {
+      const record = derivedRecords[i];
       if (record.timeMs <= upToMs && !lockedActions.has(record.id)) {
         live.push(record);
       }
@@ -846,6 +1249,8 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
     clock.schedule(startMs, ClockBand.ACT, () => {
       clockOrderById.set(item.id, ++clockOrderSeq);
       clockExecutedTimeById.set(item.id, startMs);
+      const executedRecord = manualById.get(item.id);
+      if (executedRecord) executedActionRecords.push(executedRecord);
 
       const actor = actorsById.get(item.actor);
       const build = actor?.build;
@@ -857,9 +1262,10 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       const spec = mergeActionVariantSpec(actionDef, resolvedVariant);
 
       const nextItem = items[index + 1];
-      const nextCancelKind = nextItem
-        ? (nextItem.actor !== item.actor ? 'swap' : toCancelKind(nextItem.kind))
-        : undefined;
+      const nextCancelKind = options.nextKindOverrides?.get(item.id)
+        ?? (nextItem
+          ? (nextItem.actor !== item.actor ? 'swap' : toCancelKind(nextItem.kind))
+          : undefined);
 
       const resolved = item.kind === 'swap' && item.durationOverrideMs === undefined
         ? {
@@ -886,7 +1292,9 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
         ? clampAttackSpeed(
             options.readAttackSpeed
               ? options.readAttackSpeed(item.actor, startMs, item.kind)
-              : runtimeReadAttackSpeed(item.actor, startMs, item.kind, buildLiveRecordsAt(startMs, item.id)),
+              : speedReader?.active
+                ? speedReader.read(item.actor, startMs, item.kind, buildLiveRecordsAt(startMs, item.id))
+                : 1,
           )
         : 1;
 
@@ -1068,10 +1476,9 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       }
       const totalHitlagMs = cumulativeCharHitlagMs + pendingSameOffsetLagMs;
 
-      // Prepare summon cadence upfront so summon slots join manual-hit reconciliation.
-      const cadence = spec.summonCadence;
-      let preparedSummon: PreparedSummon | undefined;
-      if (cadence) {
+      // Prepare all summon cadences upfront so summon slots join manual-hit reconciliation.
+      const preparedSummons: PreparedSummon[] = [];
+      for (const cadence of spec.summonCadences) {
         const missingFields: string[] = [];
         if (cadence.spawnOffsetMs === null) missingFields.push('spawnOffsetMs');
         if (cadence.firstTickOffsetMs === null) missingFields.push('firstTickOffsetMs');
@@ -1099,7 +1506,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
           const strictlySingleTick = nominal.ticks.length === 1 && (
             cap === 1 || (cadence.replayPolicy !== 'extend' && !nominal.stoppedAtUnknownInterval)
           );
-          preparedSummon = {
+          preparedSummons.push({
             cadence,
             summonKey: `${item.actor}:${cadence.id}`,
             spawnMs,
@@ -1110,7 +1517,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
             fixedInterval,
             nominalTicks: nominal.ticks,
             strictlySingleTick,
-          };
+          });
         }
       }
 
@@ -1123,18 +1530,20 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
           hitId: slot.hitId,
           baseTimeMs: slot.landTimeMs,
         }));
-        if (preparedSummon?.cadence.hitId && preparedSummon.nominalTicks.length > 0) {
-          const summonSlotKey = `summon:${preparedSummon.cadence.id}`;
-          for (const tick of preparedSummon.nominalTicks) {
-            slotDescriptors.push({
-              actionRecordId: item.id,
-              actorId: item.actor,
-              slotKey: summonSlotKey,
-              ordinal: tick.ordinal,
-              hitId: preparedSummon.cadence.hitId,
-              baseTimeMs: tick.timeMs,
-              allowLooseMatch: preparedSummon.strictlySingleTick,
-            });
+        for (const preparedSummon of preparedSummons) {
+          if (preparedSummon.cadence.hitId && preparedSummon.nominalTicks.length > 0) {
+            const summonSlotKey = `summon:${preparedSummon.cadence.id}`;
+            for (const tick of preparedSummon.nominalTicks) {
+              slotDescriptors.push({
+                actionRecordId: item.id,
+                actorId: item.actor,
+                slotKey: summonSlotKey,
+                ordinal: tick.ordinal,
+                hitId: preparedSummon.cadence.hitId,
+                baseTimeMs: tick.timeMs,
+                allowLooseMatch: preparedSummon.strictlySingleTick,
+              });
+            }
           }
         }
         const matchedManual = reconcileManualHitsForAction({
@@ -1143,6 +1552,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
           build,
           slots: slotDescriptors,
           manualRecords,
+          manualHitIndex,
           existingDerivedByKey,
           adoptedManualIds,
           knownActionIds,
@@ -1169,7 +1579,8 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
         }
       }
 
-      for (const particle of spec.particles) {
+      const tickParticlesForAction: ResolvedTickParticle[] = [];
+      spec.particles.forEach((particle, declIndex) => {
         const resolvedParticle = resolveActionParticleDeclaration(particle);
         if (!resolvedParticle.ok) {
           gaps.push({
@@ -1181,25 +1592,53 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
             area: 'particle',
             reason: resolvedParticle.reason,
           });
-          continue;
+          return;
+        }
+        if (particle.sourceKind === 'tick') {
+          if (preparedSummons.length === 0) {
+            gaps.push({
+              actorId: item.actor,
+              actionRecordId: item.id,
+              skillId: item.skillId,
+              actionId: item.actionId,
+              kind: item.kind,
+              area: 'particle',
+              reason: `产球声明（${particle.element}，sourceKind=tick）未找到可绑定的召唤物节拍`,
+            });
+            return;
+          }
+          tickParticlesForAction.push({
+            declIndex,
+            decl: particle,
+            resolved: resolvedParticle,
+            icdKey: `${item.actor}:${item.skillId ?? item.actionId ?? 'skill'}:tick:${declIndex}`,
+          });
+          return;
         }
         const spawnMs = clampMs(startMs + resolvedParticle.spawnOffsetMs);
-        const arriveMs = clampMs(spawnMs + resolvedParticle.travelMs);
-        const particleEvent: ScheduledParticleEvent = {
-          actionRecordId: item.id,
-          actorId: item.actor,
-          element: particle.element,
-          countMin: resolvedParticle.countMin,
-          countMax: resolvedParticle.countMax,
-          expectedCount: resolvedParticle.expectedCount,
-          spawnMs,
-          arriveMs,
-          sourceKind: particle.sourceKind,
+        const nominalArriveMs = clampMs(spawnMs + resolvedParticle.travelMs);
+        const icdKey = `${item.actor}:${item.skillId ?? item.actionId ?? 'skill'}:direct:${declIndex}`;
+        const triggerSpawn = () => {
+          if (typeof particle.icdMs === 'number' && particle.icdMs > 0) {
+            const readyAt = particleIcdReady.get(icdKey) ?? -Infinity;
+            if (spawnMs < readyAt) return;
+            particleIcdReady.set(icdKey, spawnMs + particle.icdMs);
+          }
+          scheduleDerivedParticle({
+            actionRecordId: item.id,
+            actorId: item.actor,
+            slotKey: `particle:${declIndex}`,
+            ordinal: 0,
+            spawnMs,
+            nominalArriveMs,
+            decl: particle,
+            resolved: resolvedParticle,
+            effect: `${item.actionId ?? item.skillId ?? item.id}:particle:${declIndex}`,
+          });
         };
-        clock.schedule(arriveMs, ClockBand.LAND, () => {
-          particles.push(particleEvent);
-        });
-      }
+        if (spawnMs <= clock.now) triggerSpawn();
+        else clock.schedule(spawnMs, ClockBand.TICK, triggerSpawn);
+      });
 
       if (spec.applications.length > 0) {
         const hasNullApp = spec.applications.some(app => app.offsetMs === null || app.units === null);
@@ -1216,8 +1655,11 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
         });
       }
 
-      if (preparedSummon) {
+      for (const preparedSummon of preparedSummons) {
         const { cadence: summonCadence, summonKey, spawnMs, endMs, firstTickMs, cap, rawIntervals, fixedInterval } = preparedSummon;
+        const matchedTickParticles = tickParticlesForAction.filter(tp =>
+          !tp.decl.summonId || tp.decl.summonId === summonCadence.id,
+        );
         const token = ++summonTokenSeq;
         const runSpawn = () => {
           const alive = (activeSummons.get(summonKey) ?? []).filter(inst => inst.endMs > spawnMs);
@@ -1253,6 +1695,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
                     allowLooseMatch: false,
                   })),
                   manualRecords,
+                  manualHitIndex,
                   existingDerivedByKey,
                   adoptedManualIds,
                   knownActionIds,
@@ -1286,6 +1729,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
             nextTickMs: firstTickMs,
             tickScheduled: false,
             reportedUnknownInterval: false,
+            tickParticles: matchedTickParticles,
           };
 
           if (summonCadence.replayPolicy === 'replace') {
@@ -1347,6 +1791,22 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
     clockExecutedTimeById,
   );
 
+  const conflicts = detectTimelineReferenceConflicts(combinedTimeline);
+  if (conflicts.length > 0) {
+    return {
+      project,
+      schedule: {
+        mode: effectiveTiming.mode,
+        actions: summaries,
+        gaps,
+        particles,
+        derivedRecordIds: [],
+        latecomers: clock.latecomers,
+        conflicts,
+      },
+    };
+  }
+
   const survivingIds = new Set(combinedTimeline.map(r => r.id));
   const objective = project.objective.damageIds
     ? { damageIds: project.objective.damageIds.filter(id => survivingIds.has(id)) }
@@ -1383,6 +1843,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       particles,
       derivedRecordIds: derivedRecords.filter(r => r.kind === 'damage').map(r => r.id),
       latecomers: clock.latecomers,
+      conflicts: [],
     },
   };
 }

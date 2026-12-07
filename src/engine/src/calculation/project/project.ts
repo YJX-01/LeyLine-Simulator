@@ -16,10 +16,11 @@ import { evaluateStateMachine } from './state-machine';
 import { reactionOccurrence } from './project-reaction';
 import { evaluateSceneHit } from './project-scene-hit';
 import { castWindowStates, rejectedCastIds } from './cast-windows';
+import { collectActorHitlagExtensions } from './hitlag';
 import { resolveCombatHitElement } from '../runtime/party-infusion';
 
 type RecordEntry = Project['timeline'][number];
-type World = Pick<Project, 'candidate' | 'timeline' | 'combatStates' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
+type World = Pick<Project, 'candidate' | 'timeline' | 'combatStates' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
 export interface ProjectRuntime { team: PreparedStructuredTeam; context: CombatContext; setup: StructuredCombatSetup; builds: Map<string, Build>; projectApplications: Set<string>; feasibility: CalculationFeasibility[];
   sceneEffects: Project['sceneEffects'];
   followUps: ReturnType<typeof castWindowStates>['followUps'] }
@@ -79,6 +80,8 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
   };
   try {
     const context = createStructuredCombatContext(prepared.team, setup);
+    const hitlagExtensions = collectActorHitlagExtensions(world, rejectedCastIds(context.events));
+    if (hitlagExtensions.length) context.hitlagExtensions = hitlagExtensions;
     const followUps=applyCastWindows(world,context);
     for (const actor of context.actors) if (builds.has(actor.id)) actor.inputs.defenseIgnore = fact(quantity('scalar', enemy?.defenseIgnore ?? 0));
     for (const [index, record] of world.timeline.entries()) {
@@ -105,7 +108,7 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
 }
 
 export function applyCastWindows(world:World,context:CombatContext) {
-  const windows=castWindowStates(world,rejectedCastIds(context.events));
+  const windows=castWindowStates(world,rejectedCastIds(context.events),context.hitlagExtensions);
   for(const event of context.events) {
     const states=windows.frames.get(event.id);
     if(states) {
@@ -420,7 +423,7 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
     if (previous) { previous.modifiers!.push(modifier); continue; }
     views.set(instance.id, { id: instance.id, owner: instance.owner.id, slot: 'content', definition: instance.definition.identity.id,
     version: runtime.builds.get(instance.owner.id)?.dataVersion ?? APP_VERSION, effect: instance.definition.identity.id, action: instance.source?.id ?? null, startMs: instance.source?.timeMs ?? 0,
-      endMs: Math.min(instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until), instance.replacedBy?.timeMs ?? Infinity),
+      endMs: Math.min(instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until, instance.owner.id, runtime.context.hitlagExtensions), instance.replacedBy?.timeMs ?? Infinity),
       ...(instance.possibleEndMs === undefined ? {} : { possibleEndMs: instance.possibleEndMs }),
     recipient: instance.definition.recipient.role === 'team' ? 'team' : instance.owner.id, attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],
     disabled: runtime.context.effectRevisions?.some(revision => revision.instanceId === instance.id && revision.disabled) ?? false,

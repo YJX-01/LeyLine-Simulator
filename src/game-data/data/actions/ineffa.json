@@ -1,0 +1,454 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "ineffa.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "ineffa"
+  },
+  "sources": [
+    "ineffa.actions.talents",
+    "ineffa.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "ineffa.normal.1",
+      "skillId": "ineffa.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 583,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 9,
+        "cancels": {
+          "normal": 12,
+          "charged": 27,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "walk": 35,
+          "swap": 9
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.normal.param1",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "ineffa.actions.talents",
+        "ineffa.actions.frames"
+      ]
+    },
+    {
+      "id": "ineffa.normal.2",
+      "skillId": "ineffa.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 767,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 17,
+        "cancels": {
+          "normal": 19,
+          "charged": 39,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "walk": 46,
+          "swap": 17
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.normal.param2",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "ineffa.actions.talents",
+        "ineffa.actions.frames"
+      ]
+    },
+    {
+      "id": "ineffa.normal.3",
+      "skillId": "ineffa.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 800,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 21,
+        "lands": [
+          10,
+          21
+        ],
+        "cancels": {
+          "normal": 33,
+          "charged": 39,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "walk": 48,
+          "swap": 21
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.normal.param3",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "ineffa.normal.param4",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "ineffa.actions.talents",
+        "ineffa.actions.frames"
+      ]
+    },
+    {
+      "id": "ineffa.normal.4",
+      "skillId": "ineffa.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 917,
+      "cancelAfterMs": 867,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 27,
+        "cancels": {
+          "normal": 52,
+          "charged": 55,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "walk": 55,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.normal.param5",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "ineffa.actions.talents",
+        "ineffa.actions.frames"
+      ]
+    },
+    {
+      "id": "ineffa.charged",
+      "skillId": "ineffa.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1000,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 23,
+        "cancels": {
+          "normal": 45,
+          "skill": 45,
+          "burst": 45,
+          "dash": 23,
+          "jump": 23,
+          "swap": 43
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.normal.param6",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "ineffa.actions.talents",
+        "ineffa.actions.frames"
+      ]
+    },
+    {
+      "id": "ineffa.skill",
+      "skillId": "ineffa.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 533,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 26,
+        "cancels": {
+          "swap": 31
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.skill.param1",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 1833,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.66,
+          "icdMs": 300,
+          "summonId": "ineffa.birgitta"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ineffa.birgitta",
+        "spawnOffsetMs": 1133,
+        "firstTickOffsetMs": 700,
+        "intervalMs": 1983,
+        "durationMs": 20000,
+        "hitId": "ineffa.skill.param4",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "ineffa.actions.talents",
+        "ineffa.actions.frames"
+      ]
+    },
+    {
+      "id": "ineffa.burst",
+      "skillId": "ineffa.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2117,
+      "cancelAfterMs": 2100,
+      "frames": {
+        "fps": 60,
+        "anim": 127,
+        "hit": 111,
+        "cancels": {
+          "dash": 105,
+          "jump": 106,
+          "swap": 126
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.burst.param1",
+          "offsetsMs": [
+            1850
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1850,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ineffa.birgitta",
+        "spawnOffsetMs": 1850,
+        "firstTickOffsetMs": 700,
+        "intervalMs": 1983,
+        "durationMs": 20000,
+        "hitId": "ineffa.skill.param4",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "ineffa.actions.talents",
+        "ineffa.actions.frames"
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 2550,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.66,
+          "icdMs": 300,
+          "summonId": "ineffa.birgitta"
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "ineffa.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "ineffa.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "ineffa.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "ineffa.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "ineffa.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "ineffa.actions.state"
+    }
+  },
+  "gaps": []
+}

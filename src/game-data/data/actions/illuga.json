@@ -1,0 +1,502 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "illuga.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "illuga"
+  },
+  "sources": [
+    "illuga.actions.talents",
+    "illuga.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "illuga.normal.1",
+      "skillId": "illuga.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 500,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 13,
+        "cancels": {
+          "normal": 14,
+          "charged": 21,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 30,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "illuga.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "illuga.actions.talents",
+        "illuga.actions.frames"
+      ]
+    },
+    {
+      "id": "illuga.normal.2",
+      "skillId": "illuga.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 550,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 16,
+        "cancels": {
+          "normal": 21,
+          "charged": 21,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "walk": 33,
+          "swap": 16
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "illuga.normal.param2",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "illuga.actions.talents",
+        "illuga.actions.frames"
+      ]
+    },
+    {
+      "id": "illuga.normal.3",
+      "skillId": "illuga.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 950,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 32,
+        "lands": [
+          20,
+          32
+        ],
+        "cancels": {
+          "normal": 45,
+          "charged": 52,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "walk": 57,
+          "swap": 32
+        }
+      },
+      "hits": [
+        {
+          "hitId": "illuga.normal.param3",
+          "offsetsMs": [
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "illuga.normal.param4",
+          "offsetsMs": [
+            533
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "illuga.actions.talents",
+        "illuga.actions.frames"
+      ]
+    },
+    {
+      "id": "illuga.normal.4",
+      "skillId": "illuga.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 1333,
+      "cancelAfterMs": 1100,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 43,
+        "cancels": {
+          "normal": 66,
+          "charged": 80,
+          "skill": 43,
+          "burst": 43,
+          "dash": 43,
+          "jump": 43,
+          "walk": 80,
+          "swap": 43
+        },
+        "hitlag": {
+          "haltFrames": 5,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "illuga.normal.param5",
+          "offsetsMs": [
+            717
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "illuga.actions.talents",
+        "illuga.actions.frames"
+      ]
+    },
+    {
+      "id": "illuga.charged",
+      "skillId": "illuga.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1100,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 23,
+        "cancels": {
+          "normal": 63,
+          "skill": 64,
+          "burst": 64,
+          "dash": 23,
+          "jump": 23,
+          "swap": 61
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "illuga.normal.param6",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "illuga.actions.talents",
+        "illuga.actions.frames"
+      ]
+    },
+    {
+      "id": "illuga.skill",
+      "skillId": "illuga.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 783,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 27,
+        "cancels": {
+          "normal": 38,
+          "burst": 38,
+          "dash": 37,
+          "jump": 39,
+          "swap": 36
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 400,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "illuga.skill.param1",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 4,
+          "countMax": 5,
+          "spawnOffsetMs": 450,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "distribution": [
+            {
+              "count": 4,
+              "probability": 0.5
+            },
+            {
+              "count": 5,
+              "probability": 0.5
+            }
+          ],
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "illuga.actions.talents",
+        "illuga.actions.frames"
+      ]
+    },
+    {
+      "id": "illuga.skill.hold",
+      "skillId": "illuga.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "activation": {},
+      "durationMs": 967,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 36,
+        "cancels": {
+          "normal": 50,
+          "burst": 50,
+          "dash": 50,
+          "jump": 49,
+          "swap": 49
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 550,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "illuga.skill.param3",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 4,
+          "countMax": 5,
+          "spawnOffsetMs": 600,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "distribution": [
+            {
+              "count": 4,
+              "probability": 0.5
+            },
+            {
+              "count": 5,
+              "probability": 0.5
+            }
+          ],
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 600,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "illuga.actions.talents",
+        "illuga.actions.frames"
+      ]
+    },
+    {
+      "id": "illuga.burst",
+      "skillId": "illuga.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 1083,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 48,
+        "cancels": {
+          "dash": 64,
+          "jump": 64,
+          "walk": 64,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "illuga.burst.param1",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 800,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "illuga.actions.talents",
+        "illuga.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "illuga.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "illuga.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "illuga.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "illuga.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "illuga.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "illuga.actions.state"
+    }
+  },
+  "gaps": []
+}

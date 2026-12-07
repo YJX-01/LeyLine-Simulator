@@ -58,6 +58,8 @@ export interface ProjectedEnergyItem {
   sourceId?: string;
   sourceTimeMs?: number;
   element?: Element;
+  isDerived?: boolean;
+  hasTimeOverride?: boolean;
   order: number;
 }
 
@@ -492,15 +494,25 @@ export function projectTimelineView(
         order: record.order,
       });
     } else if (layer === 'energy') {
-      const source = record.particleSource ? recordsById.get(record.particleSource) : undefined;
+      const source = record.particleSource
+        ? recordsById.get(record.particleSource)
+        : record.derivedFrom
+          ? recordsById.get(record.derivedFrom.actionRecordId)
+          : undefined;
+      const derivedParticle = record.derivedParticle;
+      const derivedLabel = derivedParticle
+        ? `${derivedParticle.element === 'clear' ? '无属性' : realElementLabel(derivedParticle.element)}微粒 ×${Number(derivedParticle.expectedCount.toFixed(2))}`
+        : undefined;
       lane.energyItems.push({
         id: record.id,
         actorId: record.actor,
-        label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
+        label: derivedLabel ?? stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
         timeMs: record.timeMs,
-        sourceId: record.particleSource,
-        sourceTimeMs: source?.timeMs,
-        element: lane.element,
+        sourceId: record.particleSource ?? record.derivedFrom?.actionRecordId,
+        sourceTimeMs: derivedParticle?.spawnMs ?? source?.timeMs,
+        element: derivedParticle && derivedParticle.element !== 'clear' ? derivedParticle.element : lane.element,
+        isDerived: record.provenance === 'derived',
+        hasTimeOverride: record.timeOverrideMs !== undefined,
         order: record.order,
       });
     } else if (layer === 'buffs') {

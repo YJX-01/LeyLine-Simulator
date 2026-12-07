@@ -1,7 +1,7 @@
 import { findCharacterHit, findBuildHit, hitEventFactIssues } from '../content/hit-ref';
 import { APP_VERSION } from '../version.mjs';
 import { z } from 'zod';
-import { idSchema,millisecondsSchema,quantitySchema } from '../common/values';
+import { finiteSchema, idSchema, millisecondsSchema, quantitySchema } from '../common/values';
 import { buildSchema } from '../account/build';
 import { sceneHitRequestSchema, sceneSelectionsSchema } from './scenes';
 import { damageRequestSchema } from './damage';
@@ -68,6 +68,15 @@ const projectFields = z.object({
     coordinatedMode: z.object({ crit: damageRequestSchema.shape.crit, reaction: damageRequestSchema.shape.reaction }).strict().optional(),
     particleSource: idSchema.optional(),
     particleEffect: idSchema.optional(),
+    derivedParticle: z.object({
+      element: z.enum([...elements, 'clear']),
+      countMin: finiteSchema.nonnegative().max(100),
+      countMax: finiteSchema.nonnegative().max(100),
+      expectedCount: finiteSchema.nonnegative().max(100),
+      spawnMs: millisecondsSchema,
+      sourceKind: z.enum(['cast', 'hit', 'tick', 'reaction', 'passive']),
+      effect: idSchema.optional(),
+    }).strict().optional(),
     observedReaction: z.enum(['quicken','freeze','crystallize','lunar-bloom','stellar-conduct']).optional(),
     crystalElement: z.enum(['pyro','hydro','electro','cryo']).optional(),
     confirmedBuff: confirmedBuffSchema.optional(),
@@ -176,6 +185,21 @@ export const projectSchema = projectFields.superRefine((project, context) => {
         context.addIssue({ code: 'custom', path: ['timeline', index, 'particleSource'], message: '拾取微粒须引用此前的产球命中。' });
       }
     }
+    if (record.derivedParticle) {
+      if (
+        record.kind !== 'state-change'
+        || record.provenance !== 'derived'
+        || !record.derivedFrom
+        || record.particleSource
+        || record.confirmedBuff
+        || record.aura
+        || record.fieldSwitch
+        || record.observedReaction
+        || record.derivedParticle.countMax < record.derivedParticle.countMin
+      ) {
+        context.addIssue({ code: 'custom', path: ['timeline', index, 'derivedParticle'], message: '派生微粒拾取须为带有稳定派生来源的独立状态事件。' });
+      }
+    }
     if (record.summon) {
       const talents = captureActors.get(record.actor)?.build?.character.talents ?? [];
       const talent = talents.find(t => t.summon && (t.id === record.skillId || t.summon.release.skill === record.skillId));
@@ -215,9 +239,11 @@ export const projectSchema = projectFields.superRefine((project, context) => {
         action?.hits.some(hit => hit.hitId === record.damage!.hit.hitId)
         || Object.values(action?.variants ?? {}).some(variant =>
           variant.hits?.some(hit => hit.hitId === record.damage!.hit.hitId)
-          || variant.summonCadence?.hitId === record.damage!.hit.hitId,
+          || variant.summonCadence?.hitId === record.damage!.hit.hitId
+          || variant.summonCadences?.some(cadence => cadence.hitId === record.damage!.hit.hitId),
         )
         || action?.summonCadence?.hitId === record.damage!.hit.hitId
+        || action?.summonCadences?.some(cadence => cadence.hitId === record.damage!.hit.hitId)
       );
       if (!action || !(record.kind === 'damage' ? matchesHit : record.kind !== 'capture' && (record.skillId ?? null) === action.skillId)) {
         context.addIssue({ code: 'custom', path: ['timeline', index, 'actionId'], message: '动作必须引用该队员定义的技能、命中或独立事件。' });

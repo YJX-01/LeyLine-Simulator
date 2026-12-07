@@ -17,24 +17,22 @@ import {
 } from '../domain/workbench/real-project';
 import { setCombatStateInterval } from '../domain/workbench/combat-state';
 import {
-  addQuickAction,
   createOnFieldResolver,
   type QuickActionKind,
 } from '../domain/workbench/timeline-actions';
 import {
-  applyExpandedTimeline,
   copyTimelineRecords,
-  expandProjectActions,
   isEditableLayer,
-  pasteTimelineRecords,
-  planExpandProjectActions,
   prepareProjectFromTeam,
   recordLayerOf,
   runBatchCloneSelection,
   runBatchDeleteSelection,
   runBatchShiftSelection,
+  runExpandProjectActions,
   runMoveRecord,
-  shouldAutoExpandProject,
+  runPasteClipboard,
+  runQuickAddAction,
+  runUpdateProjectTiming,
   sortTimelineRecords,
   type EditableLayerId,
   type TimelineLayerId,
@@ -176,30 +174,25 @@ function handleQuickAction(kind: QuickActionKind, atMs = editor.cursorMs, actorO
     return;
   }
   try {
-    let createdId = '';
-    let nextCursor = atMs;
-    let nextCombo = editor.comboStep;
-    let notice = '';
-    axis.command(draft => {
-      const res = addQuickAction(draft, {
-        actorId,
-        kind,
-        timeMs: atMs,
-        comboStep: editor.comboStep,
-        smartSwitch: actorOverride ? false : editor.pendingSmartSwitch,
-        timing: effectiveProjectTiming.value,
-        explicitAnchor: Boolean(actorOverride),
-      });
-      createdId = res.recordId;
-      nextCursor = res.nextCursorMs;
-      nextCombo = res.nextComboStep;
-      notice = res.notice ?? '';
-      if (shouldAutoExpandProject(draft, effectiveProjectTiming.value)) {
-        expandProjectActions(draft, {
-          timing: effectiveProjectTiming.value,
-        });
-      }
+    const outcome = runQuickAddAction(batchContext(), {
+      actorId,
+      kind,
+      timeMs: atMs,
+      comboStep: editor.comboStep,
+      smartSwitch: actorOverride ? false : editor.pendingSmartSwitch,
+      timing: effectiveProjectTiming.value,
+      explicitAnchor: Boolean(actorOverride),
     });
+    if (outcome.status === 'conflict') {
+      error.value = outcome.message;
+      statusHint.value = outcome.message;
+      return;
+    }
+    if (outcome.status !== 'applied' || !outcome.result) {
+      if (outcome.message) statusHint.value = outcome.message;
+      return;
+    }
+    const { recordId: createdId, nextCursorMs: nextCursor, nextComboStep: nextCombo, notice = '' } = outcome.result;
     axis.selectedId = createdId;
     const createdRecord = axis.project.timeline.find(entry => entry.id === createdId);
     if (createdRecord?.skillId) {
@@ -401,6 +394,8 @@ function isRecordLocked(record: typeof axis.project.timeline[number]): boolean {
 
 function handleMoveRecord(id: string, nextMs: number) {
   const outcome = runMoveRecord(batchContext(), id, nextMs);
+  if (outcome.status === 'conflict') error.value = outcome.message;
+  else if (outcome.status === 'applied') error.value = '';
   if (outcome.message) statusHint.value = outcome.message;
 }
 
@@ -411,6 +406,7 @@ function batchContext() {
     fallbackSelectedId: axis.selectedId,
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
+    timing: effectiveProjectTiming.value,
     command: axis.command,
     setSelection: editor.setSelection,
     setSelectedId: (id: string) => { axis.selectedId = id; },
@@ -419,6 +415,8 @@ function batchContext() {
 
 function handleShiftSelection(deltaMs: number) {
   const outcome = runBatchShiftSelection(batchContext(), deltaMs);
+  if (outcome.status === 'conflict') error.value = outcome.message;
+  else if (outcome.status === 'applied') error.value = '';
   if (outcome.message) statusHint.value = outcome.message;
 }
 
@@ -443,12 +441,16 @@ function handleResizeInterval(intervalId: string, edge: 'start' | 'end', nextMs:
 
 function deleteActiveSelection(): boolean {
   const outcome = runBatchDeleteSelection(batchContext());
+  if (outcome.status === 'conflict') error.value = outcome.message;
+  else if (outcome.status === 'applied') error.value = '';
   if (outcome.message) statusHint.value = outcome.message;
   return outcome.status === 'applied';
 }
 
 function cutActiveSelection(): boolean {
   const outcome = runBatchDeleteSelection(batchContext(), 'cut');
+  if (outcome.status === 'conflict') error.value = outcome.message;
+  else if (outcome.status === 'applied') error.value = '';
   if (outcome.message) statusHint.value = outcome.message;
   if (!outcome.clipboard) return false;
   editor.clipboard = outcome.clipboard;
@@ -469,26 +471,15 @@ function copyActiveSelection(): boolean {
 function pasteClipboard(targetMs = editor.cursorMs) {
   const clipboard = editor.clipboard;
   if (!clipboard) return;
-  const unlockedRecords = clipboard.records.filter(rec => !isRecordLocked(rec));
-  if (!unlockedRecords.length) {
-    statusHint.value = '目标图层已锁定，解锁后再粘贴';
-    return;
-  }
-  let pasted: string[] = [];
   try {
-    axis.command(draft => {
-      pasted = pasteTimelineRecords(draft, { ...clipboard, records: unlockedRecords }, targetMs);
-      if (shouldAutoExpandProject(draft, effectiveProjectTiming.value)) {
-        expandProjectActions(draft, {
-          timing: effectiveProjectTiming.value,
-        });
-      }
-    });
-    if (pasted.length) {
-      editor.setSelection(pasted);
-      axis.selectedId = pasted[0];
-      statusHint.value = `已粘贴 ${pasted.length} 条记录`;
+    const outcome = runPasteClipboard(batchContext(), clipboard, targetMs);
+    if (outcome.status === 'conflict') {
+      error.value = outcome.message;
+      statusHint.value = outcome.message;
+      return;
     }
+    if (outcome.message) statusHint.value = outcome.message;
+    if (outcome.status === 'applied') error.value = '';
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '粘贴失败。';
   }
@@ -497,6 +488,8 @@ function pasteClipboard(targetMs = editor.cursorMs) {
 function cloneActiveSelection() {
   try {
     const outcome = runBatchCloneSelection(batchContext());
+    if (outcome.status === 'conflict') error.value = outcome.message;
+    else if (outcome.status === 'applied') error.value = '';
     if (outcome.message) statusHint.value = outcome.message;
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '克隆失败。';
@@ -613,20 +606,16 @@ function fitScale() {
 
 function handleExpandActions() {
   try {
-    const { project: expanded, schedule } = planExpandProjectActions(axis.project, {
+    const outcome = runExpandProjectActions(batchContext(), {
       timing: effectiveProjectTiming.value,
     });
-    axis.command(draft => applyExpandedTimeline(draft, expanded));
-    const hitCount = schedule.derivedRecordIds.length;
-    const hitGaps = schedule.gaps.filter(gap => gap.area === 'hit-selection');
-    if (hitGaps.length > 0) {
-      statusHint.value = `已展开 ${hitCount} 条派生命中；${hitGaps[0].reason}`;
-    } else if (schedule.gaps.length > 0) {
-      statusHint.value = `已展开 ${hitCount} 条派生命中（含 ${schedule.gaps.length} 处参考估算或待测项）`;
-    } else {
-      statusHint.value = `已展开 ${hitCount} 条派生命中`;
+    if (outcome.status === 'conflict') {
+      error.value = outcome.message;
+      statusHint.value = outcome.message;
+      return;
     }
-    error.value = '';
+    if (outcome.message) statusHint.value = outcome.message;
+    if (outcome.status === 'applied') error.value = '';
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '动作展开失败。';
   }
@@ -634,22 +623,14 @@ function handleExpandActions() {
 
 function handleSaveProjectTiming(next: ProjectTimingSettings) {
   try {
-    const nextTiming: ProjectTimingSettings = { ...next, delaysMs: { ...next.delaysMs } };
-    if (shouldAutoExpandProject(axis.project, nextTiming)) {
-      const { project: expanded } = planExpandProjectActions(axis.project, {
-        timing: nextTiming,
-      });
-      axis.command(draft => {
-        draft.timing = nextTiming;
-        applyExpandedTimeline(draft, expanded);
-      });
-    } else {
-      axis.command(draft => {
-        draft.timing = nextTiming;
-      });
+    const outcome = runUpdateProjectTiming(batchContext(), next);
+    if (outcome.status === 'conflict') {
+      error.value = outcome.message;
+      statusHint.value = outcome.message;
+      return;
     }
-    statusHint.value = `已保存当前轴节奏设置（${next.mode === 'optimal' ? '理论帧' : '实战节奏'}）`;
-    error.value = '';
+    if (outcome.message) statusHint.value = outcome.message;
+    if (outcome.status === 'applied') error.value = '';
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '保存节奏设置失败。';
   }

@@ -1,0 +1,451 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "escoffier.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "escoffier"
+  },
+  "sources": [
+    "escoffier.actions.talents",
+    "escoffier.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "escoffier.normal.1",
+      "skillId": "escoffier.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 367,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 7,
+        "cancels": {
+          "normal": 17,
+          "charged": 20,
+          "skill": 7,
+          "burst": 7,
+          "dash": 7,
+          "jump": 7,
+          "walk": 22,
+          "swap": 7
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.normal.param1",
+          "offsetsMs": [
+            117
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "escoffier.actions.talents",
+        "escoffier.actions.frames"
+      ]
+    },
+    {
+      "id": "escoffier.normal.2",
+      "skillId": "escoffier.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 500,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 16,
+        "cancels": {
+          "normal": 29,
+          "charged": 21,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "walk": 30,
+          "swap": 16
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.normal.param2",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "escoffier.actions.talents",
+        "escoffier.actions.frames"
+      ]
+    },
+    {
+      "id": "escoffier.normal.3",
+      "skillId": "escoffier.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1033,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 40,
+        "lands": [
+          27,
+          40
+        ],
+        "cancels": {
+          "normal": 62,
+          "charged": 62,
+          "skill": 40,
+          "burst": 40,
+          "dash": 40,
+          "jump": 40,
+          "walk": 61,
+          "swap": 40
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.normal.param3",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "escoffier.normal.param4",
+          "offsetsMs": [
+            667
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "escoffier.actions.talents",
+        "escoffier.actions.frames"
+      ]
+    },
+    {
+      "id": "escoffier.charged",
+      "skillId": "escoffier.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1083,
+      "cancelAfterMs": 867,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 20,
+        "cancels": {
+          "normal": 53,
+          "skill": 52,
+          "burst": 52,
+          "dash": 20,
+          "jump": 20,
+          "swap": 52
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.normal.param5",
+          "offsetsMs": [
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "escoffier.actions.talents",
+        "escoffier.actions.frames"
+      ]
+    },
+    {
+      "id": "escoffier.plunge",
+      "skillId": "escoffier.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "activation": {},
+      "durationMs": 1283,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 43,
+        "cancels": {
+          "normal": 60,
+          "skill": 61,
+          "burst": 60,
+          "jump": 76,
+          "walk": 76,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.normal.param9",
+          "offsetsMs": [
+            717
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1267,
+          "cancelAfterMs": 1017,
+          "frames": {
+            "fps": 60,
+            "anim": 76,
+            "hit": 41,
+            "cancels": {
+              "normal": 59,
+              "skill": 58,
+              "burst": 58,
+              "dash": 75,
+              "walk": 74,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "escoffier.normal.param8",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ]
+        }
+      },
+      "sources": [
+        "escoffier.actions.talents",
+        "escoffier.actions.frames"
+      ]
+    },
+    {
+      "id": "escoffier.skill",
+      "skillId": "escoffier.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 583,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 23,
+        "cancels": {
+          "normal": 32,
+          "burst": 32,
+          "walk": 32,
+          "swap": 31
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 367,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.skill.param1",
+          "offsetsMs": [
+            383
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 383,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "escoffier.cooking-mek",
+        "spawnOffsetMs": 383,
+        "firstTickOffsetMs": 2083,
+        "intervalMs": 975,
+        "durationMs": 21600,
+        "tickCap": 21,
+        "hitId": "escoffier.skill.param2",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "escoffier.actions.talents",
+        "escoffier.actions.frames"
+      ]
+    },
+    {
+      "id": "escoffier.burst",
+      "skillId": "escoffier.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 1833,
+      "cancelAfterMs": 1800,
+      "frames": {
+        "fps": 60,
+        "anim": 110,
+        "hit": 92,
+        "cancels": {
+          "skill": 109,
+          "swap": 108
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 83,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.burst.param1",
+          "offsetsMs": [
+            1533
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1533,
+          "element": "cryo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "escoffier.actions.talents",
+        "escoffier.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "escoffier.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "escoffier.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "escoffier.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "escoffier.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "escoffier.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "escoffier.actions.state"
+    }
+  },
+  "gaps": []
+}

@@ -1,0 +1,259 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "mitya.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "mitya"
+  },
+  "sources": [
+    "mitya.actions.talents"
+  ],
+  "actions": [
+    {
+      "id": "mitya.normal.1",
+      "skillId": "mitya.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "mitya.normal.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "mitya.actions.talents"
+      ]
+    },
+    {
+      "id": "mitya.normal.2",
+      "skillId": "mitya.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "mitya.normal.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "mitya.actions.talents"
+      ]
+    },
+    {
+      "id": "mitya.normal.3",
+      "skillId": "mitya.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "mitya.normal.param3",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "mitya.actions.talents"
+      ]
+    },
+    {
+      "id": "mitya.charged",
+      "skillId": "mitya.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "mitya.normal.param4",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "mitya.actions.talents"
+      ]
+    },
+    {
+      "id": "mitya.skill",
+      "skillId": "mitya.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mitya.skill.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": null,
+          "countMax": null,
+          "spawnOffsetMs": null,
+          "travelMs": null,
+          "sourceKind": "hit"
+        }
+      ],
+      "summonCadence": {
+        "id": "mitya.detection-core",
+        "spawnOffsetMs": null,
+        "firstTickOffsetMs": null,
+        "intervalMs": null,
+        "durationMs": 25000,
+        "hitId": "mitya.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "mitya.actions.talents"
+      ]
+    },
+    {
+      "id": "mitya.skill.hold",
+      "skillId": "mitya.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mitya.skill.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": null,
+          "countMax": null,
+          "spawnOffsetMs": null,
+          "travelMs": null,
+          "sourceKind": "hit"
+        }
+      ],
+      "sources": [
+        "mitya.actions.talents"
+      ]
+    },
+    {
+      "id": "mitya.burst",
+      "skillId": "mitya.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "energyDrainOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mitya.burst.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "mitya.actions.talents"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "mitya.actions.talents",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "mitya.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "mitya.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "mitya.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "mitya.actions.state"
+    }
+  },
+  "gaps": []
+}

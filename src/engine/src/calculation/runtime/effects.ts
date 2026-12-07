@@ -135,13 +135,17 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
     if (definition.stacking.refreshUnverified || definition.stacking.refreshAll) sources.sort((a,b) => comparePosition(a.source, b.source) || a.source.id.localeCompare(b.source.id));
     for (const match of sources) {
       const instance: EffectInstance = {id: calculationEffectInstanceId(owner.id,definition.buff ?? reference,match.source.id),owner,definition,...match};
+      const baseEnd = buffEndMs(definition, instance.source, match.until, owner.id, context.hitlagExtensions);
+      if (context.hitlagExtensions?.length && definition.lifetime.kind === 'interval' && definition.recipient.role === 'owner') {
+        instance.certainEndMs = baseEnd;
+      }
       if (definition.stacking.refreshUnverified || definition.stacking.refreshAll) {
-        const end = buffEndMs(definition, instance.source, match.until);
-        previous = previous.filter(p => (p.possibleEndMs ?? buffEndMs(definition,p.source,p.until)) > match.source.timeMs);
+        const end = baseEnd;
+        previous = previous.filter(p => (p.possibleEndMs ?? p.certainEndMs ?? buffEndMs(definition,p.source,p.until,p.owner.id,context.hitlagExtensions)) > match.source.timeMs);
         if (!match.source.confirmedBuff) for (const prior of previous) {
           if (!visit()) return result;
           const latest = Math.min(end, prior.until ?? Infinity);
-          const certainEnd = prior.certainEndMs ?? buffEndMs(definition,prior.source,prior.until);
+          const certainEnd = prior.certainEndMs ?? buffEndMs(definition,prior.source,prior.until,prior.owner.id,context.hitlagExtensions);
           const strictlyLater = prior.source!.timeMs < match.source.timeMs || prior.source!.order < match.source.order;
           const knownRefresh = definition.stacking.refreshAll && match.triggerKnown && prior.triggerKnown
             && strictlyLater && match.source.timeMs < certainEnd;
@@ -175,9 +179,24 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
   }
   return result;
 }
-export function buffEndMs(definition: EffectDefinition, source: CalculationEvent | null, until = Infinity): number {
+export function buffEndMs(
+  definition: EffectDefinition,
+  source: CalculationEvent | null,
+  until = Infinity,
+  ownerId?: string,
+  hitlagExtensions?: CombatContext['hitlagExtensions'],
+): number {
   if (!source || definition.lifetime.kind !== 'interval') return 3600001;
-  return Math.min(until,source.timeMs + Math.min(definition.lifetime.durationMs, source.confirmedBuff?.remainingMs ?? Infinity));
+  let end = Math.min(until, source.timeMs + Math.min(definition.lifetime.durationMs, source.confirmedBuff?.remainingMs ?? Infinity));
+  if (ownerId && hitlagExtensions?.length && definition.recipient.role === 'owner') {
+    for (const ext of hitlagExtensions) {
+      if (ext.actorId !== ownerId) continue;
+      if (ext.atMs < source.timeMs) continue;
+      if (ext.atMs >= end) break;
+      end = Math.min(until, end + ext.extensionMs);
+    }
+  }
+  return end;
 }
 
 export function stackExpiryUncertain(instance: EffectInstance, timeMs: number): boolean {

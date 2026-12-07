@@ -1,0 +1,549 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "nefer.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "nefer"
+  },
+  "sources": [
+    "nefer.actions.talents",
+    "nefer.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "nefer.normal.1",
+      "skillId": "nefer.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 667,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 40,
+        "hit": 10,
+        "cancels": {
+          "normal": 15,
+          "charged": 40,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "walk": 33,
+          "swap": 10
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nefer.normal.param1",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "nefer.actions.talents",
+        "nefer.actions.frames"
+      ]
+    },
+    {
+      "id": "nefer.normal.2",
+      "skillId": "nefer.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 633,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 8,
+        "cancels": {
+          "normal": 20,
+          "charged": 38,
+          "skill": 8,
+          "burst": 8,
+          "dash": 8,
+          "jump": 8,
+          "walk": 34,
+          "swap": 8
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nefer.normal.param2",
+          "offsetsMs": [
+            133
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "nefer.actions.talents",
+        "nefer.actions.frames"
+      ]
+    },
+    {
+      "id": "nefer.normal.3",
+      "skillId": "nefer.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1033,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 26,
+        "lands": [
+          10,
+          26
+        ],
+        "cancels": {
+          "normal": 49,
+          "charged": 62,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "walk": 50,
+          "swap": 26
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nefer.normal.param3",
+          "offsetsMs": [
+            167,
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "nefer.actions.talents",
+        "nefer.actions.frames"
+      ]
+    },
+    {
+      "id": "nefer.normal.4",
+      "skillId": "nefer.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 1050,
+      "cancelAfterMs": 850,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 22,
+        "cancels": {
+          "normal": 51,
+          "charged": 63,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
+          "walk": 63,
+          "swap": 22
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nefer.normal.param4",
+          "offsetsMs": [
+            367
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "nefer.actions.talents",
+        "nefer.actions.frames"
+      ]
+    },
+    {
+      "id": "nefer.charged",
+      "skillId": "nefer.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1200,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 24,
+        "cancels": {
+          "normal": 29,
+          "skill": 48,
+          "burst": 48,
+          "dash": 48,
+          "jump": 48,
+          "walk": 71,
+          "swap": 28
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nefer.normal.param5",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "phantasm": {
+          "durationMs": 1750,
+          "cancelAfterMs": 167,
+          "frames": {
+            "fps": 60,
+            "anim": 105,
+            "lands": [
+              10,
+              29,
+              37,
+              61,
+              61
+            ],
+            "cancels": {
+              "normal": 69,
+              "charged": 65,
+              "skill": 10,
+              "burst": 10,
+              "dash": 10,
+              "jump": 10,
+              "swap": 10
+            }
+          },
+          "hits": [
+            {
+              "hitId": "nefer.skill.param5",
+              "offsetsMs": [
+                167
+              ],
+              "hitlag": {
+                "haltFrames": 4,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "nefer.skill.phantasm-shadow-1",
+              "offsetsMs": [
+                483
+              ]
+            },
+            {
+              "hitId": "nefer.skill.phantasm-shadow-2",
+              "offsetsMs": [
+                617
+              ]
+            },
+            {
+              "hitId": "nefer.skill.param7",
+              "offsetsMs": [
+                1017
+              ],
+              "hitlag": {
+                "haltFrames": 5,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "nefer.skill.phantasm-shadow-3",
+              "offsetsMs": [
+                1017
+              ],
+              "hitlag": {
+                "haltFrames": 5,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 167,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 1017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      },
+      "sources": [
+        "nefer.actions.talents",
+        "nefer.actions.frames"
+      ]
+    },
+    {
+      "id": "nefer.skill",
+      "skillId": "nefer.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 867,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "hit": 24,
+        "cancels": {
+          "normal": 26,
+          "charged": 29,
+          "burst": 38,
+          "dash": 38,
+          "jump": 38,
+          "walk": 34,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 367,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nefer.skill.param1",
+          "offsetsMs": [
+            400
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 2,
+          "countMax": 3,
+          "spawnOffsetMs": 400,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.34
+            },
+            {
+              "count": 3,
+              "probability": 0.66
+            }
+          ],
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "sources": [
+        "nefer.actions.talents",
+        "nefer.actions.frames"
+      ]
+    },
+    {
+      "id": "nefer.burst",
+      "skillId": "nefer.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2417,
+      "cancelAfterMs": 1967,
+      "frames": {
+        "fps": 60,
+        "anim": 131,
+        "lands": [
+          101,
+          145
+        ],
+        "cancels": {
+          "normal": 119,
+          "skill": 119,
+          "dash": 120,
+          "jump": 120,
+          "walk": 119,
+          "swap": 118
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nefer.burst.param1",
+          "offsetsMs": [
+            1683
+          ]
+        },
+        {
+          "hitId": "nefer.burst.param3",
+          "offsetsMs": [
+            2417
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1683,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2417,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "sources": [
+        "nefer.actions.talents",
+        "nefer.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "nefer.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "nefer.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "nefer.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "nefer.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "nefer.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "nefer.actions.state"
+    }
+  },
+  "gaps": []
+}

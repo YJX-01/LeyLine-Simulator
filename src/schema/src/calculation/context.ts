@@ -43,6 +43,11 @@ export const combatContextSchema = z.object({
   stateFrames: z.array(calculationFactFrameSchema).max(20000).optional(),
   effectRevisions: z.array(z.object({ instanceId: z.string().min(1).max(2000), disabled: z.boolean(), value: calculationValueSchema.optional() }).strict()).max(10000)
     .refine(revisions => new Set(revisions.map(revision => revision.instanceId)).size === revisions.length, '效果修订身份重复。').optional(),
+  hitlagExtensions: z.array(z.object({
+    actorId: idSchema,
+    atMs: millisecondsSchema,
+    extensionMs: z.number().int().positive().max(60000),
+  }).strict()).max(20000).optional(),
 }).strict().superRefine((context, validation) => {
   const actorIds = new Set(context.actors.map(actor => actor.id)), targetIds = new Set(context.targets.map(target => target.id)), eventIds = new Set(context.events.map(event => event.id));
   for (const [key, size] of [['actors', actorIds.size], ['targets', targetIds.size], ['events', eventIds.size]] as const) {

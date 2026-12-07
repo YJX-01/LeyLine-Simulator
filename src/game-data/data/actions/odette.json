@@ -1,0 +1,611 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "odette.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "odette"
+  },
+  "sources": [
+    "odette.actions.talents",
+    "odette.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "odette.normal.1",
+      "skillId": "odette.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 417,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 9,
+        "cancels": {
+          "normal": 17,
+          "charged": 25,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "walk": 19,
+          "swap": 9
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "odette.normal.param1",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "odette.actions.talents",
+        "odette.actions.frames"
+      ]
+    },
+    {
+      "id": "odette.normal.2",
+      "skillId": "odette.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 383,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 9,
+        "cancels": {
+          "normal": 19,
+          "charged": 21,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "walk": 23,
+          "swap": 9
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "odette.normal.param2",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "odette.actions.talents",
+        "odette.actions.frames"
+      ]
+    },
+    {
+      "id": "odette.normal.3",
+      "skillId": "odette.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1150,
+      "cancelAfterMs": 900,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 31,
+        "lands": [
+          16,
+          31
+        ],
+        "cancels": {
+          "normal": 54,
+          "charged": 69,
+          "skill": 31,
+          "burst": 31,
+          "dash": 31,
+          "jump": 31,
+          "walk": 63,
+          "swap": 31
+        }
+      },
+      "hits": [
+        {
+          "hitId": "odette.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "odette.normal.param4",
+          "offsetsMs": [
+            517
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "odette.actions.talents",
+        "odette.actions.frames"
+      ]
+    },
+    {
+      "id": "odette.normal.4",
+      "skillId": "odette.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 1417,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 15,
+        "cancels": {
+          "normal": 53,
+          "charged": 73,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "walk": 85,
+          "swap": 15
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "odette.normal.param5",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "odette.actions.talents",
+        "odette.actions.frames"
+      ]
+    },
+    {
+      "id": "odette.normal.5",
+      "skillId": "odette.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "activation": {},
+      "durationMs": 1167,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 15,
+        "cancels": {
+          "normal": 62,
+          "charged": 70,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "walk": 70,
+          "swap": 15
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "odette.normal.param6",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "odette.actions.talents",
+        "odette.actions.frames"
+      ]
+    },
+    {
+      "id": "odette.charged",
+      "skillId": "odette.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1383,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 83,
+        "hit": 30,
+        "cancels": {
+          "normal": 83,
+          "skill": 57,
+          "burst": 58,
+          "dash": 30,
+          "jump": 30,
+          "walk": 82,
+          "swap": 30
+        }
+      },
+      "hits": [
+        {
+          "hitId": "odette.normal.param7",
+          "offsetsMs": [
+            500
+          ]
+        }
+      ],
+      "sources": [
+        "odette.actions.talents",
+        "odette.actions.frames"
+      ]
+    },
+    {
+      "id": "odette.skill",
+      "skillId": "odette.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 700,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 23,
+        "cancels": {
+          "normal": 41,
+          "skill": 41,
+          "burst": 41,
+          "dash": 40,
+          "walk": 41,
+          "swap": 40
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 233,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "odette.skill.param1",
+          "offsetsMs": [
+            383
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 383,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "odette.solo-dance-double",
+        "spawnOffsetMs": 383,
+        "firstTickOffsetMs": 2233,
+        "intervalsMs": [
+          1817,
+          2083
+        ],
+        "durationMs": 20000,
+        "hitId": "odette.skill.param5",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "odette.actions.talents",
+        "odette.actions.frames"
+      ]
+    },
+    {
+      "id": "odette.skill.special",
+      "skillId": "odette.skill",
+      "kind": "skill",
+      "variant": "special-skill",
+      "activation": {},
+      "durationMs": 1267,
+      "cancelAfterMs": 1233,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "lands": [
+          11,
+          20,
+          28,
+          62
+        ],
+        "cancels": {
+          "normal": 75,
+          "burst": 76,
+          "dash": 74,
+          "jump": 75,
+          "walk": 75,
+          "swap": 74
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "odette.skill.param2",
+          "offsetsMs": [
+            183,
+            333,
+            467
+          ]
+        },
+        {
+          "hitId": "odette.skill.param3",
+          "offsetsMs": [
+            1033
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 183,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 183,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "odette-coda",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 333,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "odette-coda",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 467,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "odette-coda",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "sources": [
+        "odette.actions.talents",
+        "odette.actions.frames"
+      ]
+    },
+    {
+      "id": "odette.burst",
+      "skillId": "odette.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2400,
+      "cancelAfterMs": 1767,
+      "frames": {
+        "fps": 60,
+        "anim": 126,
+        "lands": [
+          112,
+          128,
+          140,
+          144
+        ],
+        "cancels": {
+          "normal": 108,
+          "skill": 107,
+          "dash": 108,
+          "jump": 109,
+          "swap": 106
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "odette.burst.param1",
+          "offsetsMs": [
+            1867,
+            2133,
+            2333
+          ]
+        },
+        {
+          "hitId": "odette.burst.param2",
+          "offsetsMs": [
+            2400
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1867,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2133,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2333,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2400,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "odette.solo-dance-double",
+        "spawnOffsetMs": 17,
+        "firstTickOffsetMs": 4200,
+        "intervalsMs": [
+          1817,
+          2083
+        ],
+        "durationMs": 20000,
+        "hitId": "odette.skill.param5",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "odette.actions.talents",
+        "odette.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "odette.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "odette.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "odette.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "odette.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "odette.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "odette.actions.state"
+    }
+  },
+  "gaps": []
+}

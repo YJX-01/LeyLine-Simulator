@@ -1,0 +1,225 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "valeriy.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "valeriy"
+  },
+  "sources": [
+    "valeriy.actions.talents"
+  ],
+  "actions": [
+    {
+      "id": "valeriy.normal.1",
+      "skillId": "valeriy.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "valeriy.normal.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "valeriy.actions.talents"
+      ]
+    },
+    {
+      "id": "valeriy.normal.2",
+      "skillId": "valeriy.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "valeriy.normal.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "valeriy.actions.talents"
+      ]
+    },
+    {
+      "id": "valeriy.normal.3",
+      "skillId": "valeriy.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "valeriy.normal.param3",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "valeriy.actions.talents"
+      ]
+    },
+    {
+      "id": "valeriy.charged",
+      "skillId": "valeriy.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "valeriy.normal.param4",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "valeriy.actions.talents"
+      ]
+    },
+    {
+      "id": "valeriy.skill",
+      "skillId": "valeriy.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "valeriy.skill.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": null,
+          "countMax": null,
+          "spawnOffsetMs": null,
+          "travelMs": null,
+          "sourceKind": "hit"
+        }
+      ],
+      "sources": [
+        "valeriy.actions.talents"
+      ]
+    },
+    {
+      "id": "valeriy.burst",
+      "skillId": "valeriy.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "energyDrainOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "valeriy.burst.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "summonCadence": {
+        "id": "valeriy.thunderburst-shells",
+        "spawnOffsetMs": null,
+        "firstTickOffsetMs": null,
+        "intervalMs": null,
+        "durationMs": 12000,
+        "hitId": "valeriy.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "valeriy.actions.talents"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "valeriy.actions.talents",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "valeriy.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "valeriy.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "valeriy.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "valeriy.actions.state"
+    }
+  },
+  "gaps": []
+}

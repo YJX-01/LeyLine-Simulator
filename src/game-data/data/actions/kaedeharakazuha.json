@@ -1,0 +1,640 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "kaedeharakazuha.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "kaedeharakazuha"
+  },
+  "sources": [
+    "kaedeharakazuha.actions.talents",
+    "kaedeharakazuha.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "kaedeharakazuha.normal.1",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 350,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "hit": 13,
+        "cancels": {
+          "normal": 21,
+          "charged": 21,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 21,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.normal.2",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 333,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "hit": 11,
+        "cancels": {
+          "normal": 20,
+          "charged": 20,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "walk": 20,
+          "swap": 11
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param2",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.normal.3",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 550,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 25,
+        "lands": [
+          16,
+          25
+        ],
+        "cancels": {
+          "normal": 33,
+          "charged": 31,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "walk": 33,
+          "swap": 25
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "kaedeharakazuha.normal.param4",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.normal.4",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 633,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 15,
+        "cancels": {
+          "normal": 38,
+          "charged": 35,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "walk": 38,
+          "swap": 15
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param5",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.normal.5",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "activation": {},
+      "durationMs": 1200,
+      "cancelAfterMs": 1200,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 27,
+        "lands": [
+          15,
+          19,
+          27
+        ],
+        "cancels": {
+          "normal": 72,
+          "charged": 72,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "walk": 72,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.05,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param6",
+          "offsetsMs": [
+            250,
+            317,
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.charged",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 917,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "lands": [
+          20,
+          20
+        ],
+        "cancels": {
+          "skill": 30,
+          "burst": 30,
+          "dash": 20,
+          "jump": 20,
+          "swap": 28
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param7",
+          "offsetsMs": [
+            333
+          ]
+        },
+        {
+          "hitId": "kaedeharakazuha.normal.param8",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.plunge",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "activation": {},
+      "durationMs": 1217,
+      "cancelAfterMs": 917,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 47,
+        "cancels": {
+          "normal": 54,
+          "skill": 53,
+          "burst": 53,
+          "dash": 47,
+          "jump": 69,
+          "swap": 55
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param12",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1217,
+          "cancelAfterMs": 883,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 46,
+            "cancels": {
+              "normal": 52,
+              "skill": 52,
+              "burst": 51,
+              "dash": 46,
+              "jump": 69,
+              "swap": 53
+            }
+          },
+          "hits": [
+            {
+              "hitId": "kaedeharakazuha.normal.param11",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "midare-high": {
+          "durationMs": 1217,
+          "cancelAfterMs": 917,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 47,
+            "cancels": {
+              "normal": 54,
+              "skill": 53,
+              "burst": 53,
+              "dash": 47,
+              "jump": 69,
+              "swap": 55
+            }
+          },
+          "hits": [
+            {
+              "hitId": "kaedeharakazuha.normal.midare-high",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 783,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      },
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.skill",
+      "skillId": "kaedeharakazuha.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 1283,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 10,
+        "cancels": {
+          "plunge": 24
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 133,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.skill.param1",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 167,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.skill.hold",
+      "skillId": "kaedeharakazuha.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "activation": {},
+      "durationMs": 2917,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 175,
+        "hit": 33,
+        "cancels": {
+          "plunge": 58
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.skill.param3",
+          "offsetsMs": [
+            550
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 550,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 550,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.burst",
+      "skillId": "kaedeharakazuha.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 1550,
+      "cancelAfterMs": 1500,
+      "frames": {
+        "fps": 60,
+        "anim": 93,
+        "hit": 82,
+        "cancels": {
+          "normal": 92,
+          "skill": 92,
+          "dash": 92,
+          "swap": 90
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.05,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.burst.param1",
+          "offsetsMs": [
+            1367
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1367,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "kaedeharakazuha.autumn-whirlwind",
+        "spawnOffsetMs": 1367,
+        "firstTickOffsetMs": 967,
+        "intervalMs": 1950,
+        "durationMs": 8780,
+        "tickCap": 5,
+        "hitId": "kaedeharakazuha.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "kaedeharakazuha.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "kaedeharakazuha.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "kaedeharakazuha.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "kaedeharakazuha.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "kaedeharakazuha.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "kaedeharakazuha.actions.state"
+    }
+  },
+  "gaps": []
+}

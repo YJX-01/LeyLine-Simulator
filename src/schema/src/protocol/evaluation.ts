@@ -92,6 +92,24 @@ export interface ScheduledParticleEvent {
   sourceKind: 'cast' | 'hit' | 'tick' | 'reaction' | 'passive';
 }
 
+export type TimelineConflictField =
+  | 'particleSource'
+  | 'sourceEventIds'
+  | 'damage.capture.recordId'
+  | 'summon.nearby'
+  | 'summon.replace'
+  | 'derivedFrom.actionRecordId';
+
+export interface TimelineExpansionConflict {
+  kind: 'missing-reference' | 'reference-order';
+  recordId: string;
+  actorId: string;
+  timeMs: number;
+  fields: TimelineConflictField[];
+  referencedIds: string[];
+  message: string;
+}
+
 export interface TimelineScheduleReport {
   mode: TimingMode;
   actions: ScheduledActionSummary[];
@@ -99,6 +117,7 @@ export interface TimelineScheduleReport {
   particles: ScheduledParticleEvent[];
   derivedRecordIds: string[];
   latecomers: number;
+  conflicts: TimelineExpansionConflict[];
 }
 
 export interface CombatChange {

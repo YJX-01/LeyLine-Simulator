@@ -1,0 +1,543 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "flins.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "flins"
+  },
+  "sources": [
+    "flins.actions.talents",
+    "flins.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "flins.normal.1",
+      "skillId": "flins.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 517,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 11,
+        "cancels": {
+          "normal": 14,
+          "charged": 25,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "walk": 31,
+          "swap": 11
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "flins.normal.param1",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    },
+    {
+      "id": "flins.normal.2",
+      "skillId": "flins.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 517,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 11,
+        "cancels": {
+          "normal": 16,
+          "charged": 27,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "walk": 31,
+          "swap": 11
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "flins.normal.param2",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    },
+    {
+      "id": "flins.normal.3",
+      "skillId": "flins.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 750,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 16,
+        "cancels": {
+          "normal": 23,
+          "charged": 25,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "walk": 45,
+          "swap": 16
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "flins.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    },
+    {
+      "id": "flins.normal.4",
+      "skillId": "flins.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 1117,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 29,
+        "lands": [
+          20,
+          29
+        ],
+        "cancels": {
+          "normal": 40,
+          "charged": 67,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "walk": 67,
+          "swap": 29
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "flins.normal.param4",
+          "offsetsMs": [
+            333,
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    },
+    {
+      "id": "flins.normal.5",
+      "skillId": "flins.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "activation": {},
+      "durationMs": 1133,
+      "cancelAfterMs": 1133,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 29,
+        "cancels": {
+          "normal": 68,
+          "charged": 68,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "walk": 58,
+          "swap": 29
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "flins.normal.param5",
+          "offsetsMs": [
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    },
+    {
+      "id": "flins.charged",
+      "skillId": "flins.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1000,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 28,
+        "cancels": {
+          "skill": 28,
+          "burst": 28,
+          "dash": 28,
+          "jump": 28,
+          "walk": 52,
+          "swap": 43
+        }
+      },
+      "hits": [
+        {
+          "hitId": "flins.normal.param6",
+          "offsetsMs": [
+            467
+          ]
+        }
+      ],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    },
+    {
+      "id": "flins.skill",
+      "skillId": "flins.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 733,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "cancels": {
+          "normal": 19,
+          "skill": 22,
+          "burst": 19,
+          "dash": 17,
+          "jump": 18,
+          "swap": 17
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 317,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    },
+    {
+      "id": "flins.skill.special",
+      "skillId": "flins.skill",
+      "kind": "skill",
+      "variant": "special-skill",
+      "activation": {},
+      "durationMs": 700,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 23,
+        "cancels": {
+          "normal": 28,
+          "burst": 28,
+          "dash": 26,
+          "jump": 26,
+          "walk": 32
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "flins.skill.param7",
+          "offsetsMs": [
+            383
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 383,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    },
+    {
+      "id": "flins.burst",
+      "skillId": "flins.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2733,
+      "cancelAfterMs": 1517,
+      "frames": {
+        "fps": 60,
+        "anim": 130,
+        "lands": [
+          93,
+          110,
+          119,
+          164
+        ],
+        "cancels": {
+          "normal": 102,
+          "skill": 103,
+          "dash": 103,
+          "jump": 103,
+          "walk": 130,
+          "swap": 91
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "flins.burst.param1",
+          "offsetsMs": [
+            1550
+          ]
+        },
+        {
+          "hitId": "flins.burst.param2",
+          "offsetsMs": [
+            1833,
+            1983
+          ]
+        },
+        {
+          "hitId": "flins.burst.param3",
+          "offsetsMs": [
+            2733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1550,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    },
+    {
+      "id": "flins.burst.special",
+      "skillId": "flins.burst",
+      "kind": "burst",
+      "variant": "special-burst",
+      "activation": {},
+      "durationMs": 1350,
+      "cancelAfterMs": 1350,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 44,
+        "cancels": {
+          "normal": 53,
+          "skill": 53,
+          "dash": 51,
+          "jump": 50,
+          "walk": 58,
+          "swap": 81
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 50,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "flins.burst.symphony",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "sources": [
+        "flins.actions.talents",
+        "flins.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "flins.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "flins.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "flins.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "flins.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "flins.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "flins.actions.state"
+    }
+  },
+  "gaps": []
+}

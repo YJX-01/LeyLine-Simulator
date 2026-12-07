@@ -1,0 +1,381 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "aino.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "aino"
+  },
+  "sources": [
+    "aino.actions.talents",
+    "aino.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "aino.normal.1",
+      "skillId": "aino.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 800,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 23,
+        "cancels": {
+          "normal": 32,
+          "charged": 48,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "walk": 48,
+          "swap": 23
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "aino.normal.param1",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "aino.actions.talents",
+        "aino.actions.frames"
+      ]
+    },
+    {
+      "id": "aino.normal.2",
+      "skillId": "aino.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 1250,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 20,
+        "cancels": {
+          "normal": 43,
+          "charged": 75,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "walk": 75,
+          "swap": 20
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "aino.normal.param2",
+          "offsetsMs": [
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "aino.actions.talents",
+        "aino.actions.frames"
+      ]
+    },
+    {
+      "id": "aino.normal.3",
+      "skillId": "aino.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1550,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 93,
+        "hit": 43,
+        "lands": [
+          35,
+          43
+        ],
+        "cancels": {
+          "normal": 62,
+          "charged": 93,
+          "skill": 43,
+          "burst": 43,
+          "dash": 43,
+          "jump": 43,
+          "walk": 93,
+          "swap": 43
+        },
+        "hitlag": {
+          "haltFrames": 5,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "aino.normal.param3",
+          "offsetsMs": [
+            583,
+            717
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "aino.actions.talents",
+        "aino.actions.frames"
+      ]
+    },
+    {
+      "id": "aino.charged",
+      "skillId": "aino.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "aino.normal.param4",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "aino.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "aino.actions.talents"
+      ]
+    },
+    {
+      "id": "aino.skill",
+      "skillId": "aino.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 867,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "lands": [
+          15,
+          33
+        ],
+        "cancels": {
+          "normal": 50,
+          "burst": 50,
+          "dash": 39,
+          "jump": 38,
+          "walk": 50,
+          "swap": 49
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 217,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aino.skill.param1",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "aino.skill.param2",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 250,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 250,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 550,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "aino.actions.talents",
+        "aino.actions.frames"
+      ]
+    },
+    {
+      "id": "aino.burst",
+      "skillId": "aino.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 1000,
+      "cancelAfterMs": 900,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "cancels": {
+          "normal": 55,
+          "charged": 55,
+          "skill": 55,
+          "dash": 56,
+          "jump": 56,
+          "swap": 54
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 83,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "aino.cool-your-jets-ducky",
+        "spawnOffsetMs": 2050,
+        "firstTickOffsetMs": 167,
+        "intervalMs": 1500,
+        "durationMs": 14000,
+        "hitId": "aino.burst.param1",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "aino.actions.talents",
+        "aino.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "aino.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "aino.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "aino.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "aino.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "aino.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "aino.actions.state"
+    }
+  },
+  "gaps": []
+}

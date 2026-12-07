@@ -312,6 +312,18 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       statContext: runtime.context,
     });
   }
+  const actionsWithDerivedParticles = new Set<string>();
+  const actionsWithSuppressedParticles = new Set<string>();
+  for (const record of timeline) {
+    if (record.derivedParticle && record.derivedFrom) {
+      actionsWithDerivedParticles.add(record.derivedFrom.actionRecordId);
+    }
+  }
+  for (const slot of project.suppressedDerivedSlots ?? []) {
+    if (slot.slotKey.startsWith('particle:')) {
+      actionsWithSuppressedParticles.add(slot.actionRecordId);
+    }
+  }
   for (const entry of timeline) {
     flushPendingResources(entry.timeMs);
     if ((entry.kind === 'action' && !rejected.has(entry.id)) || entry.fieldSwitch) {
@@ -346,6 +358,22 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
         ...(durationMs===undefined?{status:'unknown',missing:[key]}:{status:'applied',durationMs})});
     }
     if (entry.particleSource) pickup(entry, entry.particleSource);
+    if (entry.derivedParticle) {
+      const onFieldActorId = project.candidate.actors.find(member => presenceReader(member.id, entry.timeMs, entry.order)?.value === true)?.id
+        ?? lastActiveActorId;
+      creditParticleEnergy({
+        source: entry.id,
+        actor: entry.actor,
+        effect: entry.derivedParticle.effect ?? entry.id,
+        timeMs: entry.timeMs,
+        particles: entry.derivedParticle.expectedCount,
+        element: entry.derivedParticle.element,
+        onFieldActorId,
+        statEventId: entry.id,
+        statContext: runtime.context,
+        includeParticleCount: true,
+      });
+    }
     const build = runtime.builds.get(entry.actor);
     if (build && entry.kind === 'action' && !rejected.has(entry.id)) {
       const talent = build.character.talents.find(t => t.id === entry.skillId);
@@ -355,8 +383,10 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       const behavior = spec?.behavior;
       const cooldownStartOffsetMs = typeof behavior?.cooldownStartOffsetMs === 'number' ? behavior.cooldownStartOffsetMs : 0;
       const energyDrainOffsetMs = typeof behavior?.energyDrainOffsetMs === 'number' ? behavior.energyDrainOffsetMs : 0;
-      if (spec?.particles.length) {
+      if (spec?.particles.length && !actionsWithDerivedParticles.has(entry.id) && !actionsWithSuppressedParticles.has(entry.id)) {
         spec.particles.forEach((particle, idx) => {
+          // Tick particles are bound to actual summon ticks when actions are expanded; never fire once blindly here.
+          if (particle.sourceKind === 'tick') return;
           const resolvedParticle = resolveActionParticleDeclaration(particle);
           if (!resolvedParticle.ok || resolvedParticle.expectedCount <= 0) {
             return;

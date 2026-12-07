@@ -24,6 +24,7 @@ export interface MergedActionSpec {
   particles: ActionParticleDeclaration[];
   applications: ActionApplicationDeclaration[];
   summonCadence: ActionSummonCadence | null;
+  summonCadences: ActionSummonCadence[];
 }
 
 export interface ActionDefQuery {
@@ -109,7 +110,7 @@ function resolveVariantKeyOnAction(action: CharacterActionEntry, variant?: strin
 
 export function mergeActionVariantSpec(action: CharacterActionEntry | undefined, variant?: string): MergedActionSpec {
   if (!action) {
-    return { durationMs: null, cancelAfterMs: null, hits: [], particles: [], applications: [], summonCadence: null };
+    return { durationMs: null, cancelAfterMs: null, hits: [], particles: [], applications: [], summonCadence: null, summonCadences: [] };
   }
   const effectiveVariantKey = resolveVariantKeyOnAction(action, variant);
   const override: ActionVariantOverride | undefined = effectiveVariantKey ? action.variants?.[effectiveVariantKey] : undefined;
@@ -125,6 +126,14 @@ export function mergeActionVariantSpec(action: CharacterActionEntry | undefined,
   const behavior: ActionBehavior | undefined = override?.behavior
     ? { ...action.behavior, ...override.behavior }
     : action.behavior;
+  const baseCadences: ActionSummonCadence[] = action.summonCadences !== undefined
+    ? [...action.summonCadences]
+    : (action.summonCadence ? [action.summonCadence] : []);
+  const summonCadences: ActionSummonCadence[] = override?.summonCadences !== undefined
+    ? [...override.summonCadences]
+    : override?.summonCadence !== undefined
+      ? (override.summonCadence ? [override.summonCadence] : [])
+      : baseCadences;
   return {
     action,
     durationMs: override?.durationMs !== undefined ? override.durationMs : action.durationMs,
@@ -134,7 +143,8 @@ export function mergeActionVariantSpec(action: CharacterActionEntry | undefined,
     hits: override?.hits ?? action.hits,
     particles: override?.particles ?? action.particles ?? [],
     applications: override?.applications ?? action.applications ?? [],
-    summonCadence: override?.summonCadence !== undefined ? override.summonCadence : (action.summonCadence ?? null),
+    summonCadence: summonCadences[0] ?? null,
+    summonCadences,
   };
 }
 
@@ -398,8 +408,9 @@ export function resolveRecordedAction(
  */
 export function resolveActionParticleDeclaration(particle: ActionParticleDeclaration): ResolvedActionParticle {
   const missing: string[] = [];
-  if (particle.countMin === null || particle.countMax === null) missing.push('数量');
-  if (particle.spawnOffsetMs === null || particle.travelMs === null) missing.push('生成或飞行时长');
+  const hasDistribution = Boolean(particle.distribution?.length);
+  if (!hasDistribution && (particle.countMin === null || particle.countMax === null)) missing.push('数量');
+  if ((particle.sourceKind !== 'tick' && particle.spawnOffsetMs === null) || particle.travelMs === null) missing.push('生成或飞行时长');
   if (particle.probability === null) missing.push('产球概率');
   if (missing.length > 0) {
     return {
@@ -409,13 +420,28 @@ export function resolveActionParticleDeclaration(particle: ActionParticleDeclara
     };
   }
   const probability = particle.probability ?? 1;
-  const expectedCount = ((particle.countMin! + particle.countMax!) / 2) * probability;
+  let countMin: number;
+  let countMax: number;
+  let expectedCount: number;
+  if (hasDistribution) {
+    const entries = particle.distribution!;
+    const distMin = Math.min(...entries.map(entry => entry.count));
+    const distMax = Math.max(...entries.map(entry => entry.count));
+    countMin = particle.countMin ?? distMin;
+    countMax = particle.countMax ?? distMax;
+    const weighted = entries.reduce((sum, entry) => sum + entry.count * entry.probability, 0);
+    expectedCount = weighted * probability;
+  } else {
+    countMin = particle.countMin!;
+    countMax = particle.countMax!;
+    expectedCount = ((countMin + countMax) / 2) * probability;
+  }
   return {
     ok: true,
-    countMin: particle.countMin!,
-    countMax: particle.countMax!,
+    countMin,
+    countMax,
     expectedCount,
-    spawnOffsetMs: particle.spawnOffsetMs!,
+    spawnOffsetMs: particle.spawnOffsetMs ?? 0,
     travelMs: particle.travelMs!,
     probability,
   };

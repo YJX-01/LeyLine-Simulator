@@ -236,9 +236,16 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const actor = computed(() => project.value.candidate.actors.find(entry => entry.id === actorId.value));
 
   function installProject(input: Project) {
-    const next = input.timing?.autoExpand
-      ? projectSchema.parse(expandTimelineActions(input, { settleResources: false }).project)
-      : input;
+    let next = input;
+    let expandConflictNotice = '';
+    if (input.timing?.autoExpand) {
+      const expanded = expandTimelineActions(input, { settleResources: false });
+      if (expanded.schedule.conflicts.length > 0) {
+        expandConflictNotice = `已保留原记录：自动重展开存在引用冲突（${expanded.schedule.conflicts[0].message}）。`;
+      } else {
+        next = projectSchema.parse(expanded.project);
+      }
+    }
     unreadDocument.value = '';
     session++;
     suppressHistory = true;
@@ -253,7 +260,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     autosavedSnapshot.value = null;
     lastAutosaveAt.value = null;
     persistedVersion = editVersion;
-    error.value = '';
+    error.value = expandConflictNotice;
   }
 
   function replaceProject(input: unknown): void {

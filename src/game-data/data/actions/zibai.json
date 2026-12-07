@@ -1,0 +1,478 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "zibai.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "zibai"
+  },
+  "sources": [
+    "zibai.actions.talents",
+    "zibai.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "zibai.normal.1",
+      "skillId": "zibai.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 667,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 40,
+        "hit": 11,
+        "cancels": {
+          "normal": 18,
+          "charged": 21,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "walk": 40,
+          "swap": 11
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zibai.normal.param1",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "zibai.actions.talents",
+        "zibai.actions.frames"
+      ]
+    },
+    {
+      "id": "zibai.normal.2",
+      "skillId": "zibai.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 600,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 12,
+        "cancels": {
+          "normal": 18,
+          "charged": 36,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "walk": 29,
+          "swap": 12
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zibai.normal.param2",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "zibai.actions.talents",
+        "zibai.actions.frames"
+      ]
+    },
+    {
+      "id": "zibai.normal.3",
+      "skillId": "zibai.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 750,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 27,
+        "lands": [
+          17,
+          27
+        ],
+        "cancels": {
+          "normal": 40,
+          "charged": 45,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "walk": 40,
+          "swap": 27
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zibai.normal.param3",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "zibai.normal.param4",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "zibai.actions.talents",
+        "zibai.actions.frames"
+      ]
+    },
+    {
+      "id": "zibai.normal.4",
+      "skillId": "zibai.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 1117,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 27,
+        "cancels": {
+          "normal": 57,
+          "charged": 67,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "walk": 67,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zibai.normal.param5",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "zibai.actions.talents",
+        "zibai.actions.frames"
+      ]
+    },
+    {
+      "id": "zibai.charged",
+      "skillId": "zibai.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1200,
+      "cancelAfterMs": 1150,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "lands": [
+          32,
+          32
+        ],
+        "cancels": {
+          "skill": 70,
+          "burst": 70,
+          "dash": 32,
+          "jump": 32,
+          "swap": 69
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zibai.normal.param6",
+          "offsetsMs": [
+            533
+          ]
+        },
+        {
+          "hitId": "zibai.normal.param7",
+          "offsetsMs": [
+            533
+          ]
+        }
+      ],
+      "sources": [
+        "zibai.actions.talents",
+        "zibai.actions.frames"
+      ]
+    },
+    {
+      "id": "zibai.skill",
+      "skillId": "zibai.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 867,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "cancels": {
+          "normal": 28,
+          "skill": 28,
+          "burst": 29,
+          "dash": 27,
+          "jump": 27,
+          "walk": 41
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 300,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "sources": [
+        "zibai.actions.talents",
+        "zibai.actions.frames"
+      ]
+    },
+    {
+      "id": "zibai.skill.special",
+      "skillId": "zibai.skill",
+      "kind": "skill",
+      "variant": "special-skill",
+      "activation": {},
+      "durationMs": 1017,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 61,
+        "lands": [
+          30,
+          34
+        ],
+        "cancels": {
+          "normal": 45,
+          "skill": 54,
+          "burst": 45,
+          "dash": 42,
+          "jump": 43,
+          "walk": 47
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "zibai.skill.param1",
+          "offsetsMs": [
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "zibai.skill.param2",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 500,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.67,
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 500,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "zibai.actions.talents",
+        "zibai.actions.frames"
+      ]
+    },
+    {
+      "id": "zibai.burst",
+      "skillId": "zibai.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 1717,
+      "cancelAfterMs": 1600,
+      "frames": {
+        "fps": 60,
+        "anim": 103,
+        "lands": [
+          95,
+          95
+        ],
+        "cancels": {
+          "normal": 97,
+          "skill": 98,
+          "dash": 98,
+          "jump": 99,
+          "swap": 96
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "zibai.burst.param1",
+          "offsetsMs": [
+            1583
+          ]
+        },
+        {
+          "hitId": "zibai.burst.param2",
+          "offsetsMs": [
+            1583
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1583,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "zibai.actions.talents",
+        "zibai.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "zibai.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "zibai.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "zibai.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "zibai.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "zibai.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "zibai.actions.state"
+    }
+  },
+  "gaps": []
+}

@@ -1,0 +1,377 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "vodyanitsa.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "vodyanitsa"
+  },
+  "sources": [
+    "vodyanitsa.actions.talents",
+    "vodyanitsa.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "vodyanitsa.normal.1",
+      "skillId": "vodyanitsa.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 433,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 13,
+        "cancels": {
+          "normal": 20,
+          "charged": 26,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 24,
+          "swap": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "vodyanitsa.normal.param1",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ],
+      "sources": [
+        "vodyanitsa.actions.talents",
+        "vodyanitsa.actions.frames"
+      ]
+    },
+    {
+      "id": "vodyanitsa.normal.2",
+      "skillId": "vodyanitsa.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 567,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 13,
+        "cancels": {
+          "normal": 30,
+          "charged": 28,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 34,
+          "swap": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "vodyanitsa.normal.param2",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ],
+      "sources": [
+        "vodyanitsa.actions.talents",
+        "vodyanitsa.actions.frames"
+      ]
+    },
+    {
+      "id": "vodyanitsa.normal.3",
+      "skillId": "vodyanitsa.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 800,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 23,
+        "cancels": {
+          "normal": 37,
+          "charged": 36,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "walk": 48,
+          "swap": 23
+        }
+      },
+      "hits": [
+        {
+          "hitId": "vodyanitsa.normal.param3",
+          "offsetsMs": [
+            383
+          ]
+        }
+      ],
+      "sources": [
+        "vodyanitsa.actions.talents",
+        "vodyanitsa.actions.frames"
+      ]
+    },
+    {
+      "id": "vodyanitsa.normal.4",
+      "skillId": "vodyanitsa.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 1750,
+      "cancelAfterMs": 1117,
+      "frames": {
+        "fps": 60,
+        "anim": 105,
+        "hit": 34,
+        "cancels": {
+          "normal": 67,
+          "charged": 105,
+          "skill": 34,
+          "burst": 34,
+          "dash": 34,
+          "jump": 34,
+          "walk": 99,
+          "swap": 34
+        }
+      },
+      "hits": [
+        {
+          "hitId": "vodyanitsa.normal.param4",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "sources": [
+        "vodyanitsa.actions.talents",
+        "vodyanitsa.actions.frames"
+      ]
+    },
+    {
+      "id": "vodyanitsa.charged",
+      "skillId": "vodyanitsa.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1250,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 52,
+        "cancels": {
+          "charged": 61,
+          "skill": 56,
+          "burst": 54,
+          "dash": 52,
+          "jump": 52,
+          "walk": 68,
+          "swap": 60
+        }
+      },
+      "hits": [
+        {
+          "hitId": "vodyanitsa.normal.param5",
+          "offsetsMs": [
+            867
+          ]
+        }
+      ],
+      "sources": [
+        "vodyanitsa.actions.talents",
+        "vodyanitsa.actions.frames"
+      ]
+    },
+    {
+      "id": "vodyanitsa.skill",
+      "skillId": "vodyanitsa.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 983,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 34,
+        "cancels": {
+          "normal": 57,
+          "charged": 57,
+          "skill": 58,
+          "burst": 58,
+          "dash": 57,
+          "walk": 57,
+          "swap": 57
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "vodyanitsa.skill.param1",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 567,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "summonCadence": {
+        "id": "vodyanitsa.horn-of-springs-call",
+        "spawnOffsetMs": 567,
+        "firstTickOffsetMs": 3167,
+        "intervalMs": 2933,
+        "durationMs": 17367,
+        "hitId": "vodyanitsa.skill.param4",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "vodyanitsa.actions.talents",
+        "vodyanitsa.actions.frames"
+      ]
+    },
+    {
+      "id": "vodyanitsa.burst",
+      "skillId": "vodyanitsa.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 1700,
+      "cancelAfterMs": 1650,
+      "frames": {
+        "fps": 60,
+        "anim": 102,
+        "hit": 95,
+        "cancels": {
+          "normal": 101,
+          "charged": 99,
+          "dash": 101,
+          "jump": 101,
+          "walk": 100,
+          "swap": 99
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 133,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "vodyanitsa.burst.param1",
+          "offsetsMs": [
+            1583
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1583,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "vodyanitsa.actions.talents",
+        "vodyanitsa.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "vodyanitsa.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "vodyanitsa.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "vodyanitsa.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "vodyanitsa.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "vodyanitsa.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "vodyanitsa.actions.state"
+    }
+  },
+  "gaps": []
+}

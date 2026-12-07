@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "architecture:check": "node tools/scripts/checks/check-architecture.mjs",
     "data:build": "node tools/scripts/assets/build.mjs",
-    "data:check": "node tools/scripts/checks/check-content-sources.mjs && node tools/scripts/assets/build.mjs --check && node tools/scripts/data/audit-calculation-coverage.mjs --check",
+    "data:check": "node tools/scripts/checks/check-content-sources.mjs && node tools/scripts/assets/build.mjs --check && node tools/scripts/data/audit-character-actions.mjs --check && node tools/scripts/data/audit-calculation-coverage.mjs --check",
+    "actions:audit": "node tools/scripts/data/audit-character-actions.mjs --check --verbose",
     "account:benchmark": "node tools/scripts/data/generate-benchmark-account.mjs",
     "build:check": "node tools/scripts/checks/check-build.mjs"
   },

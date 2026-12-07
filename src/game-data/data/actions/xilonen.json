@@ -1,0 +1,494 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "xilonen.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "xilonen"
+  },
+  "sources": [
+    "xilonen.actions.talents",
+    "xilonen.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "xilonen.normal.1",
+      "skillId": "xilonen.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 567,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 18,
+        "cancels": {
+          "normal": 20,
+          "charged": 26,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "walk": 34,
+          "swap": 18
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xilonen.normal.param1",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    },
+    {
+      "id": "xilonen.normal.2",
+      "skillId": "xilonen.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 950,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 32,
+        "lands": [
+          16,
+          32
+        ],
+        "cancels": {
+          "normal": 46,
+          "charged": 39,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "walk": 57,
+          "swap": 32
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xilonen.normal.param2",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "xilonen.normal.param3",
+          "offsetsMs": [
+            533
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    },
+    {
+      "id": "xilonen.normal.3",
+      "skillId": "xilonen.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1167,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 22,
+        "cancels": {
+          "normal": 57,
+          "charged": 70,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
+          "walk": 70,
+          "swap": 22
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xilonen.normal.param4",
+          "offsetsMs": [
+            367
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    },
+    {
+      "id": "xilonen.charged",
+      "skillId": "xilonen.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 700,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 23,
+        "cancels": {
+          "burst": 40,
+          "dash": 23,
+          "jump": 23,
+          "swap": 27
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xilonen.normal.param5",
+          "offsetsMs": [
+            383
+          ]
+        }
+      ],
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    },
+    {
+      "id": "xilonen.plunge",
+      "skillId": "xilonen.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "activation": {},
+      "durationMs": 1250,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 50,
+        "cancels": {
+          "normal": 62,
+          "skill": 60,
+          "burst": 61,
+          "dash": 50,
+          "jump": 74,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xilonen.normal.param9",
+          "offsetsMs": [
+            833
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1250,
+          "cancelAfterMs": 1000,
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 47,
+            "cancels": {
+              "normal": 59,
+              "skill": 59,
+              "burst": 58,
+              "dash": 47,
+              "walk": 74,
+              "swap": 60
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xilonen.normal.param8",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        }
+      },
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    },
+    {
+      "id": "xilonen.skill",
+      "skillId": "xilonen.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 333,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "hit": 6,
+        "cancels": {
+          "normal": 19,
+          "dash": 15,
+          "jump": 15,
+          "swap": 19
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xilonen.skill.param1",
+          "offsetsMs": [
+            100
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 100,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 100,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    },
+    {
+      "id": "xilonen.burst",
+      "skillId": "xilonen.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 1683,
+      "cancelAfterMs": 1533,
+      "frames": {
+        "fps": 60,
+        "anim": 101,
+        "hit": 96,
+        "cancels": {
+          "normal": 95,
+          "skill": 93,
+          "dash": 95,
+          "jump": 94,
+          "swap": 92
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 267,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xilonen.burst.param1",
+          "offsetsMs": [
+            1600
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1600,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "geo-beats": {
+          "durationMs": 2733,
+          "cancelAfterMs": 1533,
+          "frames": {
+            "fps": 60,
+            "anim": 101,
+            "lands": [
+              96,
+              128,
+              164
+            ],
+            "cancels": {
+              "normal": 95,
+              "skill": 93,
+              "dash": 95,
+              "jump": 94,
+              "swap": 92
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xilonen.burst.param1",
+              "offsetsMs": [
+                1600
+              ]
+            },
+            {
+              "hitId": "xilonen.burst.param5",
+              "offsetsMs": [
+                2133,
+                2733
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1600,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 2133,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 2733,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      },
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "xilonen.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "xilonen.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "xilonen.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "xilonen.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "xilonen.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "xilonen.actions.state"
+    }
+  },
+  "gaps": []
+}

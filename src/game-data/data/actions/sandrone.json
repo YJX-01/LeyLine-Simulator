@@ -1,0 +1,421 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "sandrone.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "sandrone"
+  },
+  "sources": [
+    "sandrone.actions.talents",
+    "sandrone.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "sandrone.normal.1",
+      "skillId": "sandrone.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 883,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 24,
+        "cancels": {
+          "normal": 30,
+          "charged": 53,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "walk": 38,
+          "swap": 24
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sandrone.normal.param1",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "sandrone.actions.talents",
+        "sandrone.actions.frames"
+      ]
+    },
+    {
+      "id": "sandrone.normal.2",
+      "skillId": "sandrone.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 767,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 25,
+        "cancels": {
+          "normal": 31,
+          "charged": 46,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "walk": 46,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sandrone.normal.param2",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "sandrone.actions.talents",
+        "sandrone.actions.frames"
+      ]
+    },
+    {
+      "id": "sandrone.normal.3",
+      "skillId": "sandrone.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1450,
+      "cancelAfterMs": 1150,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 49,
+        "cancels": {
+          "normal": 69,
+          "charged": 87,
+          "skill": 49,
+          "burst": 49,
+          "dash": 49,
+          "jump": 49,
+          "walk": 79,
+          "swap": 49
+        },
+        "hitlag": {
+          "haltFrames": 7,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sandrone.normal.param3",
+          "offsetsMs": [
+            817
+          ],
+          "hitlag": {
+            "haltFrames": 7,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "sandrone.actions.talents",
+        "sandrone.actions.frames"
+      ]
+    },
+    {
+      "id": "sandrone.charged",
+      "skillId": "sandrone.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1067,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 18,
+        "cancels": {
+          "normal": 46,
+          "charged": 64,
+          "skill": 44,
+          "burst": 44,
+          "dash": 44,
+          "jump": 44,
+          "walk": 60,
+          "swap": 45
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sandrone.normal.param4",
+          "offsetsMs": [
+            300
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 300,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "sources": [
+        "sandrone.actions.talents",
+        "sandrone.actions.frames"
+      ]
+    },
+    {
+      "id": "sandrone.skill",
+      "skillId": "sandrone.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 767,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "lands": [
+          34,
+          34
+        ],
+        "cancels": {
+          "normal": 10,
+          "burst": 6,
+          "dash": 26,
+          "swap": 27
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "sandrone.skill.param1",
+          "offsetsMs": [
+            567
+          ]
+        },
+        {
+          "hitId": "sandrone.skill.second",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 567,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 567,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "sandrone.actions.talents",
+        "sandrone.actions.frames"
+      ]
+    },
+    {
+      "id": "sandrone.burst",
+      "skillId": "sandrone.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2950,
+      "cancelAfterMs": 1700,
+      "frames": {
+        "fps": 60,
+        "anim": 128,
+        "lands": [
+          123,
+          135,
+          147,
+          177
+        ],
+        "cancels": {
+          "normal": 101,
+          "skill": 100,
+          "dash": 103,
+          "jump": 103,
+          "walk": 105,
+          "swap": 102
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "sandrone.burst.param1",
+          "offsetsMs": [
+            2050,
+            2250,
+            2450
+          ]
+        },
+        {
+          "hitId": "sandrone.burst.param2",
+          "offsetsMs": [
+            2950
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 2050,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2250,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2450,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2950,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "sandrone.actions.talents",
+        "sandrone.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "sandrone.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "sandrone.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "sandrone.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "sandrone.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "sandrone.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "sandrone.actions.state"
+    }
+  },
+  "gaps": []
+}

@@ -52,6 +52,12 @@ export function compileCharacterActions(input: unknown, characterInput: unknown,
       const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === action.summonCadence!.hitId));
       if (!exists) report('stale-reference', `/actions/${index}/summonCadence/hitId`, '动作召唤节拍引用的命中已失效。');
     }
+    for (const [cadenceIndex, cadence] of (action.summonCadences ?? []).entries()) {
+      if (cadence.hitId) {
+        const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === cadence.hitId));
+        if (!exists) report('stale-reference', `/actions/${index}/summonCadences/${cadenceIndex}/hitId`, '动作召唤节拍引用的命中已失效。');
+      }
+    }
     for (const [variantKey, variant] of Object.entries(action.variants ?? {})) {
       for (const [hitIndex, reference] of (variant.hits ?? []).entries()) {
         const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === reference.hitId));
@@ -60,6 +66,12 @@ export function compileCharacterActions(input: unknown, characterInput: unknown,
       if (variant.summonCadence?.hitId) {
         const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === variant.summonCadence!.hitId));
         if (!exists) report('stale-reference', `/actions/${index}/variants/${variantKey}/summonCadence/hitId`, '动作变体召唤节拍引用的命中已失效。');
+      }
+      for (const [cadenceIndex, cadence] of (variant.summonCadences ?? []).entries()) {
+        if (cadence.hitId) {
+          const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === cadence.hitId));
+          if (!exists) report('stale-reference', `/actions/${index}/variants/${variantKey}/summonCadences/${cadenceIndex}/hitId`, '动作变体召唤节拍引用的命中已失效。');
+        }
       }
     }
   }

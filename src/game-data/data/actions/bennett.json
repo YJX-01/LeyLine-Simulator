@@ -1,0 +1,802 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "bennett.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "bennett"
+  },
+  "sources": [
+    "bennett.actions.talents",
+    "bennett.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "bennett.normal.1",
+      "skillId": "bennett.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 550,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 13,
+        "cancels": {
+          "normal": 20,
+          "charged": 33,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 33,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "bennett.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    },
+    {
+      "id": "bennett.normal.2",
+      "skillId": "bennett.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 450,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 9,
+        "cancels": {
+          "normal": 17,
+          "charged": 27,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "walk": 27,
+          "swap": 9
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "bennett.normal.param2",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    },
+    {
+      "id": "bennett.normal.3",
+      "skillId": "bennett.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 767,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 13,
+        "cancels": {
+          "normal": 37,
+          "charged": 46,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 46,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "bennett.normal.param3",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    },
+    {
+      "id": "bennett.normal.4",
+      "skillId": "bennett.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 800,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 25,
+        "cancels": {
+          "normal": 44,
+          "charged": 48,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "walk": 48,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 5,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "bennett.normal.param4",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    },
+    {
+      "id": "bennett.normal.5",
+      "skillId": "bennett.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "activation": {},
+      "durationMs": 1000,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 24,
+        "cancels": {
+          "normal": 60,
+          "charged": 60,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "walk": 60,
+          "swap": 24
+        },
+        "hitlag": {
+          "haltFrames": 7,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "bennett.normal.param5",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 7,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    },
+    {
+      "id": "bennett.charged",
+      "skillId": "bennett.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 917,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "lands": [
+          10,
+          21
+        ],
+        "cancels": {
+          "skill": 41,
+          "burst": 41,
+          "dash": 21,
+          "jump": 21,
+          "swap": 44
+        }
+      },
+      "hits": [
+        {
+          "hitId": "bennett.normal.param6",
+          "offsetsMs": [
+            167
+          ]
+        },
+        {
+          "hitId": "bennett.normal.param7",
+          "offsetsMs": [
+            350
+          ]
+        }
+      ],
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    },
+    {
+      "id": "bennett.plunge",
+      "skillId": "bennett.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "activation": {},
+      "durationMs": 1133,
+      "cancelAfterMs": 900,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 38,
+        "cancels": {
+          "normal": 47,
+          "skill": 46,
+          "burst": 47,
+          "dash": 38,
+          "walk": 67,
+          "swap": 54
+        }
+      },
+      "hits": [
+        {
+          "hitId": "bennett.normal.param11",
+          "offsetsMs": [
+            633
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1117,
+          "cancelAfterMs": 883,
+          "frames": {
+            "fps": 60,
+            "anim": 67,
+            "hit": 36,
+            "cancels": {
+              "normal": 45,
+              "skill": 46,
+              "burst": 46,
+              "dash": 36,
+              "walk": 66,
+              "swap": 53
+            }
+          },
+          "hits": [
+            {
+              "hitId": "bennett.normal.param10",
+              "offsetsMs": [
+                600
+              ]
+            }
+          ]
+        }
+      },
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    },
+    {
+      "id": "bennett.skill",
+      "skillId": "bennett.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 700,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 16,
+        "cancels": {
+          "dash": 22,
+          "jump": 23,
+          "swap": 41
+        },
+        "hitlag": {
+          "haltFrames": 5,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 233,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "bennett.skill.param1",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 2,
+          "countMax": 3,
+          "spawnOffsetMs": 267,
+          "travelMs": 1333,
+          "sourceKind": "hit",
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.75
+            },
+            {
+              "count": 3,
+              "probability": 0.25
+            }
+          ],
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "hold-1": {
+          "durationMs": 1633,
+          "cancelAfterMs": 1600,
+          "frames": {
+            "fps": 60,
+            "anim": 98,
+            "lands": [
+              45,
+              57
+            ],
+            "cancels": {
+              "burst": 97,
+              "dash": 65,
+              "jump": 66,
+              "swap": 96
+            },
+            "hitlag": {
+              "haltFrames": 5,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 717,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "bennett.skill.param2",
+              "offsetsMs": [
+                750
+              ],
+              "hitlag": {
+                "haltFrames": 5,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "bennett.skill.param3",
+              "offsetsMs": [
+                950
+              ],
+              "hitlag": {
+                "haltFrames": 5,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "pyro",
+              "countMin": 3,
+              "countMax": 3,
+              "spawnOffsetMs": 750,
+              "travelMs": 1333,
+              "sourceKind": "hit",
+              "icdMs": 1500
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 750,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 950,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "hold-2": {
+          "durationMs": 5717,
+          "cancelAfterMs": 5617,
+          "frames": {
+            "fps": 60,
+            "anim": 343,
+            "lands": [
+              112,
+              121,
+              166
+            ],
+            "cancels": {
+              "skill": 339,
+              "burst": 339,
+              "dash": 231,
+              "jump": 340,
+              "swap": 337
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 1833,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "bennett.skill.param4",
+              "offsetsMs": [
+                1867
+              ],
+              "hitlag": {
+                "haltFrames": 5,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "bennett.skill.param5",
+              "offsetsMs": [
+                2017
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "bennett.skill.param6",
+              "offsetsMs": [
+                2767
+              ],
+              "hitlag": {
+                "haltFrames": 7,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "pyro",
+              "countMin": 3,
+              "countMax": 3,
+              "spawnOffsetMs": 1867,
+              "travelMs": 1333,
+              "sourceKind": "hit",
+              "icdMs": 1500
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1867,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 2017,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 2767,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      },
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    },
+    {
+      "id": "bennett.skill.hold",
+      "skillId": "bennett.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "activation": {},
+      "durationMs": 1633,
+      "cancelAfterMs": 1600,
+      "frames": {
+        "fps": 60,
+        "anim": 98,
+        "lands": [
+          45,
+          57
+        ],
+        "cancels": {
+          "burst": 97,
+          "dash": 65,
+          "jump": 66,
+          "swap": 96
+        },
+        "hitlag": {
+          "haltFrames": 5,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 717,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "bennett.skill.param2",
+          "offsetsMs": [
+            750
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "bennett.skill.param3",
+          "offsetsMs": [
+            950
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 750,
+          "travelMs": 1333,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 950,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    },
+    {
+      "id": "bennett.burst",
+      "skillId": "bennett.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 883,
+      "cancelAfterMs": 850,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 37,
+        "cancels": {
+          "dash": 49,
+          "jump": 50,
+          "swap": 51
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 567,
+        "energyDrainOffsetMs": 600,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "bennett.burst.param1",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "bennett.actions.talents",
+        "bennett.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "bennett.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "bennett.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "bennett.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "bennett.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "bennett.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "bennett.actions.state"
+    }
+  },
+  "gaps": []
+}

@@ -1,0 +1,656 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "durin.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "durin"
+  },
+  "sources": [
+    "durin.actions.talents",
+    "durin.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "durin.normal.1",
+      "skillId": "durin.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 483,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "hit": 11,
+        "cancels": {
+          "normal": 19,
+          "charged": 21,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "walk": 29,
+          "swap": 11
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "durin.normal.param1",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    },
+    {
+      "id": "durin.normal.2",
+      "skillId": "durin.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 500,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 9,
+        "cancels": {
+          "normal": 14,
+          "charged": 21,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "walk": 30,
+          "swap": 9
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "durin.normal.param2",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    },
+    {
+      "id": "durin.normal.3",
+      "skillId": "durin.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 917,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 37,
+        "lands": [
+          14,
+          37
+        ],
+        "cancels": {
+          "normal": 48,
+          "charged": 43,
+          "skill": 37,
+          "burst": 37,
+          "dash": 37,
+          "jump": 37,
+          "walk": 55,
+          "swap": 37
+        }
+      },
+      "hits": [
+        {
+          "hitId": "durin.normal.param3",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "durin.normal.param4",
+          "offsetsMs": [
+            617
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    },
+    {
+      "id": "durin.normal.4",
+      "skillId": "durin.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 1100,
+      "cancelAfterMs": 1100,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 38,
+        "cancels": {
+          "normal": 66,
+          "charged": 66,
+          "skill": 38,
+          "burst": 38,
+          "dash": 38,
+          "jump": 38,
+          "walk": 65,
+          "swap": 38
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "durin.normal.param5",
+          "offsetsMs": [
+            633
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    },
+    {
+      "id": "durin.charged",
+      "skillId": "durin.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 967,
+      "cancelAfterMs": 850,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 17,
+        "cancels": {
+          "normal": 53,
+          "skill": 52,
+          "burst": 52,
+          "dash": 17,
+          "jump": 17,
+          "swap": 51
+        }
+      },
+      "hits": [
+        {
+          "hitId": "durin.normal.param6",
+          "offsetsMs": [
+            283
+          ]
+        }
+      ],
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    },
+    {
+      "id": "durin.skill",
+      "skillId": "durin.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 817,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "cancels": {
+          "normal": 16,
+          "skill": 15,
+          "burst": 4,
+          "dash": 14,
+          "jump": 14,
+          "swap": 13
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    },
+    {
+      "id": "durin.skill.special",
+      "skillId": "durin.skill",
+      "kind": "skill",
+      "variant": "special-skill",
+      "activation": {},
+      "durationMs": 1383,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 83,
+        "hit": 35,
+        "cancels": {
+          "normal": 62,
+          "skill": 53,
+          "burst": 50,
+          "dash": 46,
+          "jump": 47,
+          "swap": 48
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "durin.skill.param1",
+          "offsetsMs": [
+            583
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 583,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 583,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    },
+    {
+      "id": "durin.skill.dark",
+      "skillId": "durin.skill",
+      "kind": "skill",
+      "variant": "dark",
+      "activation": {},
+      "durationMs": 1117,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "lands": [
+          32,
+          37,
+          42
+        ],
+        "cancels": {
+          "normal": 64,
+          "skill": 48,
+          "burst": 45,
+          "dash": 42,
+          "jump": 41,
+          "swap": 43
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "durin.skill.param2",
+          "offsetsMs": [
+            533
+          ]
+        },
+        {
+          "hitId": "durin.skill.param3",
+          "offsetsMs": [
+            617
+          ]
+        },
+        {
+          "hitId": "durin.skill.param4",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 533,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    },
+    {
+      "id": "durin.burst",
+      "skillId": "durin.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2567,
+      "cancelAfterMs": 1700,
+      "frames": {
+        "fps": 60,
+        "anim": 104,
+        "lands": [
+          97,
+          121,
+          154
+        ],
+        "cancels": {
+          "normal": 103,
+          "skill": 103,
+          "dash": 102,
+          "walk": 102,
+          "swap": 102
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 167,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "durin.burst.param1",
+          "offsetsMs": [
+            1617
+          ]
+        },
+        {
+          "hitId": "durin.burst.param2",
+          "offsetsMs": [
+            2017
+          ]
+        },
+        {
+          "hitId": "durin.burst.param3",
+          "offsetsMs": [
+            2567
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1617,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2017,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2567,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "durin.dragon-of-white-flame",
+        "spawnOffsetMs": 1617,
+        "firstTickOffsetMs": 983,
+        "intervalsMs": [
+          967,
+          983,
+          983,
+          983,
+          983
+        ],
+        "durationMs": 20000,
+        "hitId": "durin.burst.param7",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    },
+    {
+      "id": "durin.burst.special",
+      "skillId": "durin.burst",
+      "kind": "burst",
+      "variant": "special-burst",
+      "activation": {},
+      "durationMs": 2567,
+      "cancelAfterMs": 1700,
+      "frames": {
+        "fps": 60,
+        "anim": 104,
+        "lands": [
+          97,
+          121,
+          154
+        ],
+        "cancels": {
+          "normal": 103,
+          "skill": 103,
+          "dash": 102,
+          "walk": 102,
+          "swap": 102
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 167,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "durin.burst.param4",
+          "offsetsMs": [
+            1617
+          ]
+        },
+        {
+          "hitId": "durin.burst.param5",
+          "offsetsMs": [
+            2017
+          ]
+        },
+        {
+          "hitId": "durin.burst.param6",
+          "offsetsMs": [
+            2567
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1617,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2017,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2567,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "durin.dragon-of-dark-decay",
+        "spawnOffsetMs": 1617,
+        "firstTickOffsetMs": 1467,
+        "intervalsMs": [
+          1217,
+          1233,
+          1233,
+          1217,
+          1233
+        ],
+        "durationMs": 20000,
+        "hitId": "durin.burst.param8",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "durin.actions.talents",
+        "durin.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "durin.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "durin.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "durin.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "durin.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "durin.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "durin.actions.state"
+    }
+  },
+  "gaps": []
+}

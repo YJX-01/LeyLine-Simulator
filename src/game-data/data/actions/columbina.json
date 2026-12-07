@@ -1,0 +1,396 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "columbina.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "columbina"
+  },
+  "sources": [
+    "columbina.actions.talents",
+    "columbina.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "columbina.normal.1",
+      "skillId": "columbina.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 600,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 23,
+        "cancels": {
+          "normal": 24,
+          "charged": 24,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "walk": 36,
+          "swap": 23
+        }
+      },
+      "hits": [
+        {
+          "hitId": "columbina.normal.param1",
+          "offsetsMs": [
+            383
+          ]
+        }
+      ],
+      "sources": [
+        "columbina.actions.talents",
+        "columbina.actions.frames"
+      ]
+    },
+    {
+      "id": "columbina.normal.2",
+      "skillId": "columbina.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 617,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 20,
+        "cancels": {
+          "normal": 20,
+          "charged": 33,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "walk": 37,
+          "swap": 20
+        }
+      },
+      "hits": [
+        {
+          "hitId": "columbina.normal.param2",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ],
+      "sources": [
+        "columbina.actions.talents",
+        "columbina.actions.frames"
+      ]
+    },
+    {
+      "id": "columbina.normal.3",
+      "skillId": "columbina.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1267,
+      "cancelAfterMs": 1233,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 41,
+        "cancels": {
+          "normal": 74,
+          "charged": 71,
+          "skill": 41,
+          "burst": 41,
+          "dash": 41,
+          "jump": 41,
+          "walk": 76,
+          "swap": 41
+        }
+      },
+      "hits": [
+        {
+          "hitId": "columbina.normal.param3",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "sources": [
+        "columbina.actions.talents",
+        "columbina.actions.frames"
+      ]
+    },
+    {
+      "id": "columbina.charged",
+      "skillId": "columbina.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1683,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 101,
+        "hit": 57,
+        "cancels": {
+          "normal": 94,
+          "skill": 57,
+          "burst": 57,
+          "dash": 57,
+          "jump": 57,
+          "walk": 99,
+          "swap": 57
+        }
+      },
+      "hits": [
+        {
+          "hitId": "columbina.normal.param4",
+          "offsetsMs": [
+            950
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 950,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "moondew-cleanse": {
+          "durationMs": 2067,
+          "cancelAfterMs": 717,
+          "frames": {
+            "fps": 60,
+            "anim": 124,
+            "lands": [
+              50,
+              58,
+              80
+            ],
+            "cancels": {
+              "normal": 82,
+              "charged": 80,
+              "skill": 43,
+              "burst": 43,
+              "dash": 43,
+              "jump": 43,
+              "swap": 43
+            }
+          },
+          "hits": [
+            {
+              "hitId": "columbina.normal.param6",
+              "offsetsMs": [
+                833,
+                967,
+                1333
+              ]
+            }
+          ],
+          "applications": []
+        }
+      },
+      "sources": [
+        "columbina.actions.talents",
+        "columbina.actions.frames"
+      ]
+    },
+    {
+      "id": "columbina.skill",
+      "skillId": "columbina.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 683,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 41,
+        "hit": 21,
+        "cancels": {
+          "charged": 40,
+          "skill": 28,
+          "burst": 28,
+          "dash": 27,
+          "jump": 32,
+          "swap": 26
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 333,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "columbina.skill.param1",
+          "offsetsMs": [
+            350
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 2,
+          "spawnOffsetMs": 2300,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.67
+            },
+            {
+              "count": 2,
+              "probability": 0.33
+            }
+          ],
+          "icdMs": 3000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 350,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "columbina.gravity-ripple",
+        "spawnOffsetMs": 350,
+        "firstTickOffsetMs": 1950,
+        "intervalMs": 1950,
+        "durationMs": 25000,
+        "hitId": "columbina.skill.param2",
+        "replayPolicy": "extend",
+        "deployable": true
+      },
+      "sources": [
+        "columbina.actions.talents",
+        "columbina.actions.frames"
+      ]
+    },
+    {
+      "id": "columbina.burst",
+      "skillId": "columbina.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2183,
+      "cancelAfterMs": 2033,
+      "frames": {
+        "fps": 60,
+        "anim": 131,
+        "hit": 110,
+        "cancels": {
+          "charged": 130,
+          "skill": 122,
+          "dash": 122,
+          "jump": 124,
+          "swap": 122
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "columbina.burst.param1",
+          "offsetsMs": [
+            1833
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1833,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "columbina.actions.talents",
+        "columbina.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "columbina.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "columbina.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "columbina.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "columbina.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "columbina.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "columbina.actions.state"
+    }
+  },
+  "gaps": []
+}

@@ -1,8 +1,9 @@
 import { authoredHitEntries } from '@leyline/schema/hit-bindings';
 import { characterHitRef, createFieldPresenceReader, createTalentRankReader, hitBelongsToCharacter, putHitFact, subjectFacts, talentInputMaximum, type CalculationEvent, type CalculationFact, type Project } from '@leyline/schema';
+import { collectActorHitlagExtensions, type ActorHitlagExtension } from './hitlag';
 
 type Entry = Project['timeline'][number];
-type World = Pick<Project,'timeline'|'candidate'|'combatStates'>;
+type World = Pick<Project,'timeline'|'candidate'|'combatStates'|'actionStates'|'timing'>;
 type Build = NonNullable<Project['candidate']['actors'][number]['build']>;
 type Talent = Build['character']['talents'][number];
 type Rule = NonNullable<Talent['castWindow']>;
@@ -16,7 +17,7 @@ export function rejectedCastIds(events: readonly CalculationEvent[]): Set<string
 }
 
 /** Casts and explicit field transitions are the clock for temporary transformations and zones. */
-export function castWindowStates(world: World, rejected:ReadonlySet<string>=new Set()) {
+export function castWindowStates(world: World, rejected:ReadonlySet<string>=new Set(), precomputedHitlag?: readonly ActorHitlagExtension[]) {
   const frames = new Map<string,Frames>(), contacts = new Map<string,{key:string;ready:boolean|null}>();
   const followUps = new Map<string,FollowUp>();
   const exits: { owner:string; build:Build; hit:string; ready:string; certain:boolean; cast:Entry; time:number; source?:Entry; interval?:string }[] = [];
@@ -39,8 +40,18 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
   const presence = createFieldPresenceReader(world);
   const bounds = (world.combatStates ?? []).filter(s => s.values.onField !== undefined || s.values.hpRatio === 0)
     .flatMap(s => [{time:s.startMs, s, start:true}, {time:s.endMs, s, start:false}]).sort((a,b)=>a.time-b.time);
+  const hitlagEvents = precomputedHitlag ?? collectActorHitlagExtensions(world, rejected);
   const ordered = [...world.timeline].sort((a,b)=>a.timeMs-b.timeMs || a.order-b.order || a.id.localeCompare(b.id));
-  let bound = 0;
+  let bound = 0, hitlagIdx = 0;
+  function applyHitlag(ext: ActorHitlagExtension) {
+    for (const w of windows) {
+      // Personal stances (non-deployable castWindows without ground-zone contact) extend with owner's melee hitlag.
+      if (w.owner !== ext.actorId || w.rule.contact || !w.cast) continue;
+      if (ext.atMs < w.cast.timeMs || ext.atMs >= w.end) continue;
+      w.end += ext.extensionMs;
+      if (ext.atMs < w.certainEnd) w.certainEnd += ext.extensionMs;
+    }
+  }
   function leave(owner:string,time:number,source?:Entry,interval?:string) {
     for (const w of windows) if (w.owner === owner && w.rule.cancelOnLeave && w.end > time && w.cast) {
       const exit = w.rule.exit;
@@ -75,7 +86,14 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
     }
   }
   for (const entry of ordered) {
-    while (bound < bounds.length && bounds[bound].time <= entry.timeMs) applyBound(bounds[bound++]);
+    while (bound < bounds.length || hitlagIdx < hitlagEvents.length) {
+      const nextBound = bound < bounds.length ? bounds[bound].time : Infinity;
+      const nextLag = hitlagIdx < hitlagEvents.length ? hitlagEvents[hitlagIdx].atMs : Infinity;
+      if (nextBound > entry.timeMs && nextLag >= entry.timeMs) break;
+      if (nextLag <= nextBound && nextLag < entry.timeMs) applyHitlag(hitlagEvents[hitlagIdx++]);
+      else if (nextBound <= entry.timeMs) applyBound(bounds[bound++]);
+      else break;
+    }
     for (const w of windows) if (w.rule.cancelOnDefeat) {
       const hp = subjectFacts(entry.damage?.facts,{kind:'actor',id:w.owner})?.hpRatio ?? (entry.actor === w.owner ? entry.facts?.hpRatio : undefined);
       if (hp?.value?.value === 0) w.end = Math.min(w.end,entry.timeMs);
@@ -134,8 +152,12 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
     }
     save(entry,state.after,true);
     frames.set(entry.id,state);
+    while (hitlagIdx < hitlagEvents.length && hitlagEvents[hitlagIdx].atMs <= entry.timeMs) {
+      applyHitlag(hitlagEvents[hitlagIdx++]);
+    }
   }
   while (bound < bounds.length) applyBound(bounds[bound++]);
+  while (hitlagIdx < hitlagEvents.length) applyHitlag(hitlagEvents[hitlagIdx++]);
   return {frames,contacts,exits,followUps};
 }
 

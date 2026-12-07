@@ -1,0 +1,451 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "prune.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "prune"
+  },
+  "sources": [
+    "prune.actions.talents",
+    "prune.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "prune.normal.1",
+      "skillId": "prune.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 783,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 19,
+        "cancels": {
+          "normal": 23,
+          "charged": 47,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "walk": 43,
+          "swap": 19
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "prune.normal.param1",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "prune.actions.talents",
+        "prune.actions.frames"
+      ]
+    },
+    {
+      "id": "prune.normal.2",
+      "skillId": "prune.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 900,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 24,
+        "cancels": {
+          "normal": 49,
+          "charged": 50,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "walk": 54,
+          "swap": 24
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "prune.normal.param2",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "prune.actions.talents",
+        "prune.actions.frames"
+      ]
+    },
+    {
+      "id": "prune.normal.3",
+      "skillId": "prune.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 1400,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 84,
+        "hit": 42,
+        "cancels": {
+          "normal": 63,
+          "charged": 84,
+          "skill": 42,
+          "burst": 42,
+          "dash": 42,
+          "jump": 42,
+          "walk": 84,
+          "swap": 42
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "prune.normal.param3",
+          "offsetsMs": [
+            700
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "prune.actions.talents",
+        "prune.actions.frames"
+      ]
+    },
+    {
+      "id": "prune.charged",
+      "skillId": "prune.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1933,
+      "cancelAfterMs": 1583,
+      "frames": {
+        "fps": 60,
+        "anim": 116,
+        "hit": 46,
+        "cancels": {
+          "normal": 96,
+          "charged": 97,
+          "skill": 97,
+          "burst": 97,
+          "dash": 46,
+          "jump": 46,
+          "swap": 95
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "prune.normal.param4",
+          "offsetsMs": [
+            767
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "prune.actions.talents",
+        "prune.actions.frames"
+      ]
+    },
+    {
+      "id": "prune.skill",
+      "skillId": "prune.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 983,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 26,
+        "cancels": {
+          "normal": 56,
+          "skill": 28,
+          "burst": 28,
+          "dash": 28,
+          "jump": 29,
+          "walk": 44,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.05,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 417,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "prune.skill.param1",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.05,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 433,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "prune.actions.talents",
+        "prune.actions.frames"
+      ]
+    },
+    {
+      "id": "prune.skill.special",
+      "skillId": "prune.skill",
+      "kind": "skill",
+      "variant": "special-skill",
+      "activation": {},
+      "durationMs": 1367,
+      "cancelAfterMs": 1083,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 30,
+        "cancels": {
+          "normal": 65,
+          "charged": 76,
+          "skill": 69,
+          "burst": 67,
+          "dash": 67,
+          "jump": 66,
+          "swap": 65
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "prune.skill.param2",
+          "offsetsMs": [
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 500,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "prune.actions.talents",
+        "prune.actions.frames"
+      ]
+    },
+    {
+      "id": "prune.burst",
+      "skillId": "prune.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 1367,
+      "cancelAfterMs": 1183,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 34,
+        "cancels": {
+          "normal": 73,
+          "skill": 72,
+          "dash": 74,
+          "jump": 73,
+          "walk": 73,
+          "swap": 71
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 300,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "prune.burst.param1",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "prune.witchlure-bell",
+        "spawnOffsetMs": 950,
+        "firstTickOffsetMs": 1333,
+        "intervalMs": 1950,
+        "durationMs": 12000,
+        "hitId": "prune.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "prune.actions.talents",
+        "prune.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "prune.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "prune.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "prune.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "prune.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "prune.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "prune.actions.state"
+    }
+  },
+  "gaps": []
+}

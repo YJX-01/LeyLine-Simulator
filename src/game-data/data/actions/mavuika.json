@@ -1,0 +1,555 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "mavuika.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "mavuika"
+  },
+  "sources": [
+    "mavuika.actions.talents",
+    "mavuika.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "mavuika.normal.1",
+      "skillId": "mavuika.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 667,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 40,
+        "hit": 21,
+        "cancels": {
+          "normal": 31,
+          "charged": 31,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "walk": 40,
+          "swap": 21
+        },
+        "hitlag": {
+          "haltFrames": 5,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.normal.param1",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.normal.2",
+      "skillId": "mavuika.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 833,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 50,
+        "hit": 26,
+        "lands": [
+          14,
+          26
+        ],
+        "cancels": {
+          "normal": 42,
+          "charged": 42,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "walk": 50,
+          "swap": 26
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.normal.param2",
+          "offsetsMs": [
+            233,
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.normal.3",
+      "skillId": "mavuika.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 983,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 39,
+        "lands": [
+          28,
+          33,
+          39
+        ],
+        "cancels": {
+          "normal": 46,
+          "charged": 47,
+          "skill": 39,
+          "burst": 39,
+          "dash": 39,
+          "jump": 39,
+          "walk": 59,
+          "swap": 39
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.normal.param3",
+          "offsetsMs": [
+            467,
+            550,
+            650
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.normal.4",
+      "skillId": "mavuika.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 1017,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 61,
+        "hit": 30,
+        "cancels": {
+          "normal": 60,
+          "charged": 61,
+          "skill": 30,
+          "burst": 30,
+          "dash": 30,
+          "jump": 30,
+          "walk": 61,
+          "swap": 30
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.normal.param4",
+          "offsetsMs": [
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.charged",
+      "skillId": "mavuika.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 1650,
+      "cancelAfterMs": 1317,
+      "frames": {
+        "fps": 60,
+        "anim": 99,
+        "hit": 79,
+        "cancels": {
+          "normal": 98,
+          "charged": 98,
+          "skill": 98,
+          "dash": 79,
+          "jump": 79,
+          "walk": 98
+        },
+        "hitlag": {
+          "haltFrames": 9,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.normal.param5",
+          "offsetsMs": [
+            1317
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.plunge",
+      "skillId": "mavuika.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "activation": {},
+      "durationMs": 1383,
+      "cancelAfterMs": 1083,
+      "frames": {
+        "fps": 60,
+        "anim": 83,
+        "hit": 41,
+        "cancels": {
+          "normal": 54,
+          "charged": 55,
+          "skill": 40,
+          "burst": 53,
+          "dash": 41,
+          "walk": 82,
+          "swap": 65
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1333,
+          "cancelAfterMs": 1033,
+          "frames": {
+            "fps": 60,
+            "anim": 80,
+            "hit": 37,
+            "cancels": {
+              "normal": 51,
+              "charged": 52,
+              "skill": 37,
+              "burst": 51,
+              "dash": 37,
+              "walk": 79,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "mavuika.normal.param8",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ]
+        }
+      },
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.skill",
+      "skillId": "mavuika.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 467,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 16,
+        "cancels": {
+          "normal": 18,
+          "charged": 19,
+          "skill": 19,
+          "burst": 18,
+          "swap": 24
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 300,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param1",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 267,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "mavuika.rings-of-searing-radiance",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 2000,
+        "intervalMs": 2000,
+        "durationMs": 12400,
+        "hitId": "mavuika.skill.param2",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.skill.hold",
+      "skillId": "mavuika.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "activation": {},
+      "durationMs": 717,
+      "cancelAfterMs": 567,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 16,
+        "cancels": {
+          "dash": 42,
+          "jump": 42,
+          "swap": 34
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 300,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param1",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 267,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.burst",
+      "skillId": "mavuika.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2350,
+      "cancelAfterMs": 1933,
+      "frames": {
+        "fps": 60,
+        "anim": 141,
+        "hit": 106,
+        "cancels": {
+          "normal": 116,
+          "charged": 116,
+          "skill": 116,
+          "dash": 116,
+          "jump": 116,
+          "swap": 116
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.burst.param1",
+          "offsetsMs": [
+            1767
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1767,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "mavuika.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "mavuika.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "mavuika.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "mavuika.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "mavuika.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "mavuika.actions.state"
+    }
+  },
+  "gaps": []
+}

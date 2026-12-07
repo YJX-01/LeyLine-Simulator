@@ -1,0 +1,555 @@
+{
+  "schemaVersion": "0.5.0",
+  "kind": "character-actions",
+  "identity": {
+    "namespace": "builtin",
+    "id": "skirk.actions"
+  },
+  "character": {
+    "namespace": "builtin",
+    "id": "skirk"
+  },
+  "sources": [
+    "skirk.actions.talents",
+    "skirk.actions.frames"
+  ],
+  "actions": [
+    {
+      "id": "skirk.normal.1",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "activation": {},
+      "durationMs": 450,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 13,
+        "cancels": {
+          "normal": 19,
+          "charged": 20,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 27,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.normal.2",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "activation": {},
+      "durationMs": 417,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 7,
+        "cancels": {
+          "normal": 18,
+          "charged": 21,
+          "skill": 7,
+          "burst": 7,
+          "dash": 7,
+          "jump": 7,
+          "walk": 25,
+          "swap": 7
+        },
+        "hitlag": {
+          "haltFrames": 2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.normal.param2",
+          "offsetsMs": [
+            117
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.normal.3",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "activation": {},
+      "durationMs": 717,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 20,
+        "lands": [
+          6,
+          20
+        ],
+        "cancels": {
+          "normal": 37,
+          "charged": 30,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "walk": 43,
+          "swap": 20
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.normal.param3",
+          "offsetsMs": [
+            100
+          ],
+          "hitlag": {
+            "haltFrames": 2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "skirk.normal.param4",
+          "offsetsMs": [
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.normal.4",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "activation": {},
+      "durationMs": 383,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 11,
+        "cancels": {
+          "normal": 19,
+          "charged": 20,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "walk": 23,
+          "swap": 11
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.normal.param5",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.normal.5",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "activation": {},
+      "durationMs": 1200,
+      "cancelAfterMs": 1117,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 35,
+        "cancels": {
+          "normal": 67,
+          "charged": 48,
+          "skill": 35,
+          "burst": 35,
+          "dash": 35,
+          "jump": 35,
+          "walk": 72,
+          "swap": 35
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.normal.param6",
+          "offsetsMs": [
+            583
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.charged",
+      "skillId": "skirk.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "activation": {},
+      "durationMs": 883,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "lands": [
+          27,
+          34
+        ],
+        "cancels": {
+          "normal": 43,
+          "charged": 43,
+          "skill": 43,
+          "burst": 43,
+          "dash": 27,
+          "jump": 28,
+          "swap": 42
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.normal.param7",
+          "offsetsMs": [
+            450,
+            567
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.skill",
+      "skillId": "skirk.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "activation": {},
+      "durationMs": 717,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "cancels": {
+          "normal": 21,
+          "charged": 21,
+          "burst": 31,
+          "dash": 29,
+          "jump": 30,
+          "swap": 29
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 717,
+          "travelMs": 1667,
+          "sourceKind": "passive"
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.skill.hold",
+      "skillId": "skirk.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "activation": {},
+      "durationMs": 300,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 18,
+        "cancels": {
+          "swap": 15
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.burst",
+      "skillId": "skirk.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "activation": {},
+      "durationMs": 2633,
+      "cancelAfterMs": 1683,
+      "frames": {
+        "fps": 60,
+        "anim": 151,
+        "lands": [
+          109,
+          111,
+          114,
+          125,
+          135,
+          158
+        ],
+        "cancels": {
+          "normal": 100,
+          "charged": 102,
+          "skill": 102,
+          "dash": 102,
+          "jump": 102,
+          "swap": 101
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "skirk.burst.param1",
+          "offsetsMs": [
+            1817,
+            1850,
+            1900,
+            2083,
+            2250
+          ]
+        },
+        {
+          "hitId": "skirk.burst.param2",
+          "offsetsMs": [
+            2633
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1817,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1850,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1900,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2083,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2250,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2633,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.burst.special",
+      "skillId": "skirk.burst",
+      "kind": "burst",
+      "variant": "special-burst",
+      "activation": {},
+      "durationMs": 683,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 41,
+        "cancels": {
+          "normal": 39,
+          "charged": 39,
+          "dash": 40,
+          "jump": 40,
+          "swap": 39
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "schemaVersion": "0.5.0",
+      "runtimeVersion": "0.5.0",
+      "requiredFeatures": [
+        "event-state-v1"
+      ],
+      "sources": [
+        {
+          "id": "skirk.actions.talents",
+          "kind": "definition"
+        },
+        {
+          "id": "skirk.actions.frames",
+          "kind": "definition"
+        }
+      ],
+      "tables": [],
+      "formulas": [],
+      "attributes": [],
+      "effects": [],
+      "aggregates": [],
+      "stateMachines": [
+        {
+          "identity": {
+            "namespace": "builtin",
+            "id": "skirk.actions.state"
+          },
+          "template": {
+            "id": "event-state",
+            "revision": "1"
+          },
+          "sources": [
+            "skirk.actions.talents"
+          ],
+          "states": [
+            {
+              "key": "skirk.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": []
+            }
+          ],
+          "requirements": [],
+          "transitions": []
+        }
+      ],
+      "damageFamilies": []
+    },
+    "stateMachine": {
+      "namespace": "builtin",
+      "id": "skirk.actions.state"
+    }
+  },
+  "gaps": []
+}

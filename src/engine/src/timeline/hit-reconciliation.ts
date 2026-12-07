@@ -51,12 +51,58 @@ export function isManualHitReferencingAction(
  *      matches a slot's exact `baseTimeMs` (and no other slot/candidate shares that timestamp).
  * - Multi-hit casts are never mis-merged into one hit.
  */
+export type ManualHitIndex = Map<string, Map<string, Map<string, TimelineRecord[]>>>;
+
+/**
+ * Pre-index manual damage records by `(owningActionRecordId -> actorId -> hitId)` once per expansion
+ * so per-action reconciliation runs in O(slots) instead of scanning all manual records on every action.
+ */
+export function createManualHitIndex(
+  manualRecords: readonly TimelineRecord[],
+  knownActionIds?: ReadonlySet<string>,
+): ManualHitIndex {
+  const index: ManualHitIndex = new Map();
+  for (const record of manualRecords) {
+    if (record.kind !== 'damage' || !record.damage) continue;
+    if (record.provenance === 'derived' || record.derivedFrom) continue;
+    if (record.reactionEvent || record.sceneHit) continue;
+    const explicitActionSources = knownActionIds
+      ? (record.sourceEventIds ?? []).filter(id => knownActionIds.has(id))
+      : (record.sourceEventIds ?? []);
+    const owners = explicitActionSources.length > 0
+      ? explicitActionSources
+      : (record.damage.capture?.recordId ? [record.damage.capture.recordId] : []);
+    if (!owners.length) continue;
+    const hitId = record.damage.hit.hitId;
+    for (const ownerId of owners) {
+      let byActor = index.get(ownerId);
+      if (!byActor) {
+        byActor = new Map();
+        index.set(ownerId, byActor);
+      }
+      let byHit = byActor.get(record.actor);
+      if (!byHit) {
+        byHit = new Map();
+        byActor.set(record.actor, byHit);
+      }
+      let list = byHit.get(hitId);
+      if (!list) {
+        list = [];
+        byHit.set(hitId, list);
+      }
+      list.push(record);
+    }
+  }
+  return index;
+}
+
 export function reconcileManualHitsForAction(params: {
   actionRecordId: string;
   actorId: string;
   build?: Build;
   slots: readonly ScheduledHitSlotDescriptor[];
   manualRecords: readonly TimelineRecord[];
+  manualHitIndex?: ManualHitIndex;
   existingDerivedByKey: ReadonlyMap<string, TimelineRecord>;
   adoptedManualIds: Set<string>;
   knownActionIds?: ReadonlySet<string>;
@@ -69,6 +115,7 @@ export function reconcileManualHitsForAction(params: {
     build,
     slots,
     manualRecords,
+    manualHitIndex,
     existingDerivedByKey,
     adoptedManualIds,
     knownActionIds,
@@ -98,16 +145,33 @@ export function reconcileManualHitsForAction(params: {
 
   // Collect unclaimed manual damage records explicitly referencing this action cast
   const candidatesByHitId = new Map<string, TimelineRecord[]>();
-  for (const record of manualRecords) {
-    if (adoptedManualIds.has(record.id)) continue;
-    if (record.actor !== actorId) continue;
-    if (!isManualHitReferencingAction(record, actionRecordId, knownActionIds)) continue;
-    const hit = record.damage!.hit;
-    if (!slotsByHitId.has(hit.hitId)) continue;
-    if (build && !hitBelongsToCharacter(hit, build.character)) continue;
-    const list = candidatesByHitId.get(hit.hitId) ?? [];
-    list.push(record);
-    candidatesByHitId.set(hit.hitId, list);
+  if (manualHitIndex) {
+    const byHit = manualHitIndex.get(actionRecordId)?.get(actorId);
+    if (byHit) {
+      for (const hitId of slotsByHitId.keys()) {
+        const indexed = byHit.get(hitId);
+        if (!indexed?.length) continue;
+        const filtered: TimelineRecord[] = [];
+        for (const record of indexed) {
+          if (adoptedManualIds.has(record.id)) continue;
+          if (build && !hitBelongsToCharacter(record.damage!.hit, build.character)) continue;
+          filtered.push(record);
+        }
+        if (filtered.length) candidatesByHitId.set(hitId, filtered);
+      }
+    }
+  } else {
+    for (const record of manualRecords) {
+      if (adoptedManualIds.has(record.id)) continue;
+      if (record.actor !== actorId) continue;
+      if (!isManualHitReferencingAction(record, actionRecordId, knownActionIds)) continue;
+      const hit = record.damage!.hit;
+      if (!slotsByHitId.has(hit.hitId)) continue;
+      if (build && !hitBelongsToCharacter(hit, build.character)) continue;
+      const list = candidatesByHitId.get(hit.hitId) ?? [];
+      list.push(record);
+      candidatesByHitId.set(hit.hitId, list);
+    }
   }
 
   for (const [hitId, hitSlots] of slotsByHitId.entries()) {
@@ -134,13 +198,24 @@ export function reconcileManualHitsForAction(params: {
       continue;
     }
 
-    // Multiple slots or multiple candidates: only match unique exact-timestamp pairs
+    // Multiple slots or multiple candidates: bucket by exact timestamp in O(S + C)
+    const slotCountByTime = new Map<number, number>();
     for (const slot of hitSlots) {
-      const sameTimeSlots = hitSlots.filter(s => s.baseTimeMs === slot.baseTimeMs);
-      if (sameTimeSlots.length !== 1) continue;
-      const sameTimeCandidates = candidates.filter(c => !adoptedManualIds.has(c.id) && c.timeMs === slot.baseTimeMs);
-      if (sameTimeCandidates.length !== 1) continue;
+      slotCountByTime.set(slot.baseTimeMs, (slotCountByTime.get(slot.baseTimeMs) ?? 0) + 1);
+    }
+    const candidatesByTime = new Map<number, TimelineRecord[]>();
+    for (const candidate of candidates) {
+      if (adoptedManualIds.has(candidate.id)) continue;
+      const bucket = candidatesByTime.get(candidate.timeMs) ?? [];
+      bucket.push(candidate);
+      candidatesByTime.set(candidate.timeMs, bucket);
+    }
+    for (const slot of hitSlots) {
+      if (slotCountByTime.get(slot.baseTimeMs) !== 1) continue;
+      const sameTimeCandidates = candidatesByTime.get(slot.baseTimeMs);
+      if (!sameTimeCandidates || sameTimeCandidates.length !== 1) continue;
       const candidate = sameTimeCandidates[0];
+      if (adoptedManualIds.has(candidate.id)) continue;
       const key = derivedSourceKey({
         actionRecordId: slot.actionRecordId,
         slotKey: slot.slotKey,

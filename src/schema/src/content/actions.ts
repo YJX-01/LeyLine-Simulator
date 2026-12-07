@@ -57,14 +57,23 @@ export const actionBehaviorSchema = z.object({
 }).strict();
 export type ActionBehavior = z.infer<typeof actionBehaviorSchema>;
 
+export const actionParticleDistributionEntrySchema = z.object({
+  count: finiteSchema.nonnegative().max(100),
+  probability: finiteSchema.min(0).max(1),
+}).strict();
+export type ActionParticleDistributionEntry = z.infer<typeof actionParticleDistributionEntrySchema>;
+
 export const actionParticleDeclarationSchema = z.object({
   element: z.enum([...elements, 'clear']),
   countMin: finiteSchema.nonnegative().max(100).nullable(),
   countMax: finiteSchema.nonnegative().max(100).nullable(),
+  distribution: z.array(actionParticleDistributionEntrySchema).min(1).max(32).optional(),
   spawnOffsetMs: millisecondsSchema.nullable(),
   travelMs: millisecondsSchema.nullable(),
   sourceKind: z.enum(['cast', 'hit', 'tick', 'reaction', 'passive']),
   probability: finiteSchema.min(0).max(1).nullable().optional(),
+  icdMs: millisecondsSchema.nullable().optional(),
+  summonId: idSchema.optional(),
 }).strict();
 export type ActionParticleDeclaration = z.infer<typeof actionParticleDeclarationSchema>;
 
@@ -109,6 +118,7 @@ export const actionVariantOverrideSchema = z.object({
   particles: z.array(actionParticleDeclarationSchema).max(100).optional(),
   applications: z.array(actionApplicationDeclarationSchema).max(200).optional(),
   summonCadence: actionSummonCadenceSchema.nullable().optional(),
+  summonCadences: z.array(actionSummonCadenceSchema).max(20).optional(),
 }).strict();
 export type ActionVariantOverride = z.infer<typeof actionVariantOverrideSchema>;
 
@@ -119,6 +129,7 @@ function validateActionTimingBlock(
     frames?: ActionFrames;
     hits?: ActionHitDeclaration[];
     particles?: ActionParticleDeclaration[];
+    summonCadences?: ActionSummonCadence[];
   },
   basePath: (string | number)[],
   validation: z.RefinementCtx,
@@ -147,6 +158,15 @@ function validateActionTimingBlock(
     if (particle.countMin !== null && particle.countMax !== null && particle.countMax < particle.countMin) {
       validation.addIssue({ code: 'custom', path: [...basePath, 'particles', particleIndex, 'countMax'], message: '产球最大数量不得小于最小数量。' });
     }
+    if (particle.distribution?.length) {
+      const probSum = particle.distribution.reduce((sum, entry) => sum + entry.probability, 0);
+      if (probSum <= 0 || probSum > 1 + 1e-6) {
+        validation.addIssue({ code: 'custom', path: [...basePath, 'particles', particleIndex, 'distribution'], message: '产球概率分布之和须位于 (0, 1] 区间。' });
+      }
+    }
+  }
+  if (block.summonCadences && new Set(block.summonCadences.map(c => c.id)).size !== block.summonCadences.length) {
+    validation.addIssue({ code: 'custom', path: [...basePath, 'summonCadences'], message: '召唤物节拍身份重复。' });
   }
 }
 
@@ -166,6 +186,7 @@ export const characterActionsDefinitionSchema = z.object({
     particles: z.array(actionParticleDeclarationSchema).max(100).optional(),
     applications: z.array(actionApplicationDeclarationSchema).max(200).optional(),
     summonCadence: actionSummonCadenceSchema.nullable().optional(),
+    summonCadences: z.array(actionSummonCadenceSchema).max(20).optional(),
     variants: z.record(idSchema, actionVariantOverrideSchema).optional(),
     sources: z.array(idSchema).min(1).max(1000),
   }).strict()).min(1).max(1000),
