@@ -16,6 +16,7 @@ import { evaluateStateMachine } from './state-machine';
 import { reactionOccurrence } from './project-reaction';
 import { evaluateSceneHit } from './project-scene-hit';
 import { castWindowStates, rejectedCastIds } from './cast-windows';
+import { attackSpeedFrame, hasPotentialAttackSpeedModifier, readAttackSpeedMultiplier } from './attack-speed';
 import { collectActorHitlagExtensions } from './hitlag';
 import { resolveCombatHitElement } from '../runtime/party-infusion';
 
@@ -47,7 +48,9 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
   const reaction = record.damage?.reaction;
   const sourceEventIds = [...new Set([...(record.sourceEventIds ?? []), ...(captureId && captureId !== record.id ? [captureId] : [])])];
   return { id: record.id, kind: record.reactionEvent || record.observedReaction ? 'reaction' : record.kind === 'damage' ? 'hit' : record.kind,
-    ...(resolveRecordedAction(record, build, actions).locked ? { occurred: false } : {}),
+    ...(resolveRecordedAction(record, build, actions).locked ? { occurred: false }
+      : record.kind === 'action' && talent?.category === 'skill' && record.facts?.skillCooldownRemaining?.value === null
+        ? { occurred: null } : {}),
     actorId: record.reactionEvent ? record.reactionEvent.triggerActorId ?? null : record.actor, targetIds: record.kind === 'damage' || record.observedReaction ? ['target'] : [],
     timeMs: record.timeMs, order: record.order, actionId: record.actionId, confirmedBuff: record.confirmedBuff, skillId, hitId, category: selected?.hit.category ?? talent?.category,
     ...(scoped?.length ? { subjectFacts: scoped } : {}), applications: record.damage?.effectApplications ?? record.reactionEvent?.effectApplications,
@@ -80,7 +83,13 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
   };
   try {
     const context = createStructuredCombatContext(prepared.team, setup);
-    const hitlagExtensions = collectActorHitlagExtensions(world, rejectedCastIds(context.events));
+    const checkSpeed = world.timing?.enableHitlag && hasPotentialAttackSpeedModifier(world);
+    const hitlagExtensions = collectActorHitlagExtensions(world, rejectedCastIds(context.events), !checkSpeed ? undefined : (record, kind) => {
+      if (kind !== 'normal' && kind !== 'charged') return 1;
+      const actor = world.candidate.actors.find(member => member.id === record.actor);
+      return readAttackSpeedMultiplier(prepared.team.program, context, record.actor, record.id,
+        kind === 'normal' ? 'attribute.normalAttackSpeed' : 'attribute.chargedAttackSpeed', attackSpeedFrame(actor, kind));
+    });
     if (hitlagExtensions.length) context.hitlagExtensions = hitlagExtensions;
     const followUps=applyCastWindows(world,context);
     for (const actor of context.actors) if (builds.has(actor.id)) actor.inputs.defenseIgnore = fact(quantity('scalar', enemy?.defenseIgnore ?? 0));

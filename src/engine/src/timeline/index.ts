@@ -22,6 +22,21 @@ export function evaluateTimeline(input: unknown, options: EvaluateTimelineOption
     // Warnings are projected from evaluateDependencyGraph's authoritative combatChanges pass below.
     settleResources: false,
   });
+  if (expanded.schedule.conflicts.length) {
+    return {
+      status: 'invalid',
+      plan: null,
+      points: [],
+      objectiveValue: null,
+      totalValue: null,
+      schedule: expanded.schedule,
+      diagnostics: expanded.schedule.conflicts.map(conflict => ({
+        code: conflict.kind === 'missing-reference' ? 'missing-reference' : 'invalid-input',
+        path: `timeline.${conflict.recordId}`,
+        message: conflict.message,
+      })),
+    };
+  }
   const evaluated = evaluateDependencyGraph(expanded.project);
   const warningsByAction = buildActionWarningsFromCombatChanges(evaluated.plan ?? expanded.project, evaluated.combatChanges);
   const schedule = {

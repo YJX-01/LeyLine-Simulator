@@ -402,6 +402,18 @@ export function resolveRecordedAction(
   });
 }
 
+export function particleCooldownKey(actorId: string, skillId: string | undefined, source: 'direct' | 'tick', index: number): string {
+  return JSON.stringify([actorId, skillId, source, index]);
+}
+
+export function takeParticleTrigger(ready: Map<string, number>, key: string, spawnMs: number, icdMs?: number | null): boolean {
+  if (icdMs === null) return false;
+  if (icdMs === undefined || icdMs === 0) return true;
+  if (spawnMs < (ready.get(key) ?? 0)) return false;
+  ready.set(key, spawnMs + icdMs);
+  return true;
+}
+
 /**
  * Resolve an action particle declaration while distinguishing omitted `probability` (default 1.0)
  * from explicit `probability: null` (unmeasured -> emits a gap and never credits energy).
@@ -412,6 +424,7 @@ export function resolveActionParticleDeclaration(particle: ActionParticleDeclara
   if (!hasDistribution && (particle.countMin === null || particle.countMax === null)) missing.push('数量');
   if ((particle.sourceKind !== 'tick' && particle.spawnOffsetMs === null) || particle.travelMs === null) missing.push('生成或飞行时长');
   if (particle.probability === null) missing.push('产球概率');
+  if (particle.icdMs === null) missing.push('产球内置冷却');
   if (missing.length > 0) {
     return {
       ok: false,

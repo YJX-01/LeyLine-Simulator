@@ -1,5 +1,5 @@
 import { passiveEnergyClock } from './passive-energy';
-import { createFieldPresenceReader, createTalentRankReader, definitionKey, findBuildHit, subjectFacts, talentParameterAt, type CalculationBinding, type CalculationEvent, type CalculationFact, type CombatChange, type CombatContext, type CombatFrame, type Element, type Project, type ScheduledActionSummary } from '@leyline/schema';
+import { createFieldPresenceReader, derivedSourceKey, createTalentRankReader, definitionKey, findBuildHit, subjectFacts, talentParameterAt, type CalculationBinding, type CalculationEvent, type CalculationFact, type CombatChange, type CombatContext, type CombatFrame, type Element, type Project, type ScheduledActionSummary } from '@leyline/schema';
 import { actorIsOnField, grantedSceneEffects } from '../build/build-context';
 import { evaluateCombatBindings } from '../runtime/context';
 import { grantedBuildEffects, grantedDamageChanges, grantedPeriodicEnergy, grantedResonances } from '../runtime/grants';
@@ -7,7 +7,7 @@ import { evaluateProjectStates, prepareProjectRuntime, updateHitOccurrences, typ
 import { castWindowStates, rejectedCastIds, scheduleCastExits } from './cast-windows';
 import { compiledData } from '../core/compile';
 import { calculationEffectInstanceId, collectEffectInstances, type EffectInstance } from '../runtime/effects';
-import { mergeActionVariantSpec, resolveActionParticleDeclaration, resolveRecordedAction } from './action-resolution';
+import { mergeActionVariantSpec, particleCooldownKey, resolveActionParticleDeclaration, resolveRecordedAction, takeParticleTrigger } from './action-resolution';
 
 export type ActionWarningMap = Map<string, ScheduledActionSummary['warnings']>;
 
@@ -82,6 +82,8 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
   }
   const pendingDrains: PendingBurstDrain[] = [];
   const pendingParticles: PendingActionParticle[] = [];
+  const pendingSpawns: { spawnMs: number; spawn: () => void }[] = [];
+  const particleReady = new Map<string, number>();
   function snapshotResourceStates(timeMs: number): Record<string, Record<string, CalculationFact>> {
     const snapshot: Record<string, Record<string, CalculationFact>> = {};
     for (const id of new Set([...energy.keys(), ...queues.keys(), ...auraEnds.keys()])) {
@@ -111,7 +113,7 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
         order: 0,
       };
       const shiftedTimeline = timeline.map(entry => (entry.timeMs === arriveMs ? { ...entry, order: entry.order + 1 } : entry));
-      const castFrames = castWindowStates({ ...project, timeline: [...shiftedTimeline, probeRecord] }, rejected).frames.get(probeId);
+      const castFrames = castWindowStates({ ...project, timeline: [...shiftedTimeline, probeRecord] }, rejected, runtime.context.hitlagExtensions).frames.get(probeId);
       if (castFrames) {
         for (const phase of ['before', 'after'] as const) {
           for (const [actorId, facts] of Object.entries(castFrames[phase])) {
@@ -153,10 +155,11 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
     timeMs: number;
     particles: number;
     element: Element | 'clear';
-    onFieldActorId: string | undefined;
+    presence: (actorId: string) => boolean | null;
     statEventId: string;
     statContext: CombatContext;
     includeParticleCount?: boolean;
+    castId?: string;
   }) {
     const teamSize = project.candidate.actors.length;
     for (const member of project.candidate.actors) {
@@ -171,15 +174,17 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
         ...(params.includeParticleCount ? { particles: params.particles } : {}),
         ...(params.element !== 'clear' ? { particleElement: params.element } : {}),
       };
+      const onField = params.presence(member.id);
+      const sourceUnknown = params.castId !== undefined && events.get(params.castId)?.occurred === null;
       const ordinaryRecharge = member.build && stat(member.id, params.statEventId, 'energyRecharge', params.statContext);
       const particleBonus = hasParticleBonus ? stat(member.id, params.statEventId, 'particleEnergyRecharge', params.statContext) : 0;
-      if (ordinaryRecharge === undefined || particleBonus === undefined || teamSize > 4) {
+      if (ordinaryRecharge === undefined || particleBonus === undefined || teamSize > 4 || onField === null || sourceUnknown) {
         change.status = 'unknown';
-        change.missing = [teamSize > 4 ? 'partySize' : 'energyRecharge'];
+        change.missing = [sourceUnknown ? 'skillCooldownRemaining' : onField === null ? 'onField' : teamSize > 4 ? 'partySize' : 'energyRecharge'];
         energy.set(member.id, undefined);
       } else {
         const recharge = ordinaryRecharge + particleBonus;
-        const share = member.id === params.onFieldActorId ? 1 : (10 - teamSize) / 10;
+        const share = onField ? 1 : (10 - teamSize) / 10;
         const perParticle = params.element === 'clear'
           ? 2
           : member.build?.character.identity.element === params.element
@@ -196,23 +201,27 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       results.push(change);
     }
   }
+  function pickupPresence(actorId: string, timeMs: number, order: number) {
+    const reading = presenceReader(actorId, timeMs, order);
+    return reading?.source === 'interval' ? reading.value : actorId === lastActiveActorId;
+  }
   function creditScheduledParticle(particle: PendingActionParticle, sourceOrder?: number) {
     // In-flight particles arrive in the LAND band before same-ms ACT/fieldSwitch events (order = -1);
     // immediate particles produced & arriving during the current cast observe earlier same-ms switches.
     const presenceOrder = sourceOrder ?? -1;
-    const onFieldActorId = project.candidate.actors.find(member => presenceReader(member.id, particle.arriveMs, presenceOrder)?.value === true)?.id
-      ?? lastActiveActorId;
+
     const statAnchor = sourceOrder !== undefined
       ? { context: runtime.context, eventId: particle.sourceEventId }
       : buildInFlightStatContext(particle.arriveMs);
     creditParticleEnergy({
       source: particle.sourceEventId,
+      castId: particle.sourceEventId,
       actor: particle.actorId,
       effect: particle.effect,
       timeMs: particle.arriveMs,
       particles: particle.expectedCount,
       element: particle.element,
-      onFieldActorId,
+      presence: actor => pickupPresence(actor, particle.arriveMs, presenceOrder),
       statEventId: statAnchor.eventId,
       statContext: statAnchor.context,
       includeParticleCount: true,
@@ -241,6 +250,7 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
     }
   }
   function flushPendingResources(upToMs: number) {
+    pendingSpawns.sort((a, b) => a.spawnMs - b.spawnMs);
     pendingParticles.sort((a, b) => a.arriveMs - b.arriveMs);
     pendingDrains.sort((a, b) => a.drainAtMs - b.drainAtMs);
     for (;;) {
@@ -248,6 +258,13 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       const nextDrain = pendingDrains[0];
       const particleTime = nextParticle && nextParticle.arriveMs <= upToMs ? nextParticle.arriveMs : Infinity;
       const drainTime = nextDrain && nextDrain.drainAtMs <= upToMs ? nextDrain.drainAtMs : Infinity;
+      const nextSpawn = pendingSpawns[0];
+      if (nextSpawn && nextSpawn.spawnMs <= Math.min(particleTime, drainTime, upToMs)) {
+        pendingSpawns.shift();
+        nextSpawn.spawn();
+        pendingParticles.sort((a, b) => a.arriveMs - b.arriveMs);
+        continue;
+      }
       if (!Number.isFinite(particleTime) && !Number.isFinite(drainTime)) break;
       // Same-ms ordering: particle LAND arrives before burst drain ACT (matches jumping clock).
       if (particleTime <= drainTime) {
@@ -307,26 +324,18 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       timeMs: entry.timeMs,
       particles: drop.particles!,
       element: drop.particleElement ?? 'clear',
-      onFieldActorId: entry.actor,
+      presence: actor => actor === entry.actor,
       statEventId: entry.id,
       statContext: runtime.context,
     });
   }
-  const actionsWithDerivedParticles = new Set<string>();
-  const actionsWithSuppressedParticles = new Set<string>();
+  const handledSlots = new Set(project.suppressedDerivedSlots?.map(derivedSourceKey));
   for (const record of timeline) {
-    if (record.derivedParticle && record.derivedFrom) {
-      actionsWithDerivedParticles.add(record.derivedFrom.actionRecordId);
-    }
-  }
-  for (const slot of project.suppressedDerivedSlots ?? []) {
-    if (slot.slotKey.startsWith('particle:')) {
-      actionsWithSuppressedParticles.add(slot.actionRecordId);
-    }
+    if (record.derivedParticle && record.derivedFrom) handledSlots.add(derivedSourceKey(record.derivedFrom));
   }
   for (const entry of timeline) {
     flushPendingResources(entry.timeMs);
-    if ((entry.kind === 'action' && !rejected.has(entry.id)) || entry.fieldSwitch) {
+    if ((entry.kind === 'action' && !rejected.has(entry.id) && events.get(entry.id)?.occurred !== null) || entry.fieldSwitch) {
       lastActiveActorId = entry.actor;
     }
     const event = events.get(entry.id)!;
@@ -359,16 +368,15 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
     }
     if (entry.particleSource) pickup(entry, entry.particleSource);
     if (entry.derivedParticle) {
-      const onFieldActorId = project.candidate.actors.find(member => presenceReader(member.id, entry.timeMs, entry.order)?.value === true)?.id
-        ?? lastActiveActorId;
       creditParticleEnergy({
         source: entry.id,
         actor: entry.actor,
+        castId: entry.derivedFrom?.actionRecordId,
         effect: entry.derivedParticle.effect ?? entry.id,
         timeMs: entry.timeMs,
         particles: entry.derivedParticle.expectedCount,
         element: entry.derivedParticle.element,
-        onFieldActorId,
+        presence: actor => pickupPresence(actor, entry.timeMs, entry.order),
         statEventId: entry.id,
         statContext: runtime.context,
         includeParticleCount: true,
@@ -383,7 +391,7 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       const behavior = spec?.behavior;
       const cooldownStartOffsetMs = typeof behavior?.cooldownStartOffsetMs === 'number' ? behavior.cooldownStartOffsetMs : 0;
       const energyDrainOffsetMs = typeof behavior?.energyDrainOffsetMs === 'number' ? behavior.energyDrainOffsetMs : 0;
-      if (spec?.particles.length && !actionsWithDerivedParticles.has(entry.id) && !actionsWithSuppressedParticles.has(entry.id)) {
+      if (spec?.particles.length) {
         spec.particles.forEach((particle, idx) => {
           // Tick particles are bound to actual summon ticks when actions are expanded; never fire once blindly here.
           if (particle.sourceKind === 'tick') return;
@@ -391,20 +399,23 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
           if (!resolvedParticle.ok || resolvedParticle.expectedCount <= 0) {
             return;
           }
-          const arriveMs = Math.max(0, Math.min(3600000, Math.round(entry.timeMs + resolvedParticle.spawnOffsetMs + resolvedParticle.travelMs)));
+          const spawnMs = Math.min(3600000, entry.timeMs + resolvedParticle.spawnOffsetMs);
+          const arriveMs = Math.min(3600000, spawnMs + resolvedParticle.travelMs);
+          const slotKey = `particle:${idx}`;
           const pending: PendingActionParticle = {
-            arriveMs,
-            sourceEventId: entry.id,
-            actorId: entry.actor,
-            effect: `${entry.actionId ?? entry.skillId ?? entry.definition}:particle:${idx}`,
-            element: particle.element,
-            expectedCount: resolvedParticle.expectedCount,
+            arriveMs, sourceEventId: entry.id, actorId: entry.actor,
+            effect: `${entry.actionId ?? resolution.action?.id ?? entry.skillId ?? entry.id}:${slotKey}`,
+            element: particle.element, expectedCount: resolvedParticle.expectedCount,
           };
-          if (arriveMs <= entry.timeMs) {
-            creditScheduledParticle(pending, entry.order);
-          } else {
-            pendingParticles.push(pending);
-          }
+          const spawn = () => {
+            const key = particleCooldownKey(entry.actor, entry.skillId ?? resolution.action?.skillId ?? entry.actionId ?? resolution.action?.id, 'direct', idx);
+            if (!takeParticleTrigger(particleReady, key, spawnMs, particle.icdMs)) return;
+            if (handledSlots.has(derivedSourceKey({ actionRecordId: entry.id, slotKey, ordinal: 0 }))) return;
+            if (arriveMs === entry.timeMs) creditScheduledParticle(pending, entry.order);
+            else pendingParticles.push(pending);
+          };
+          if (spawnMs === entry.timeMs) spawn();
+          else pendingSpawns.push({ spawnMs, spawn });
         });
       }
       if (talent?.category === 'skill') {
@@ -415,10 +426,8 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
         const adjustment = seconds === undefined ? undefined : saved ?? skillReduction(entry.actor, entry.id);
         const duration = entry.facts?.skillCooldownMs ? number(entry.facts.skillCooldownMs)
           : seconds !== undefined && adjustment !== undefined ? Math.round(1000 * seconds * (1 - adjustment)) : undefined;
-        if (entry.facts?.skillCooldownRemaining?.value === null) {
-          events.get(entry.id)!.occurred = null;
+        if (event.occurred === null) {
           results.push({ actor:entry.actor, source:entry.id, effect:talent.id, timeMs:entry.timeMs, kind:'skill-charge', status:'unknown', missing:['skillCooldownRemaining'] });
-          updateHitOccurrences(runtime, project.timeline);
         } else if (queue.length >= maxCharges) {
           // Non-blocking: report cooldown warning without suppressing skill cast or derived damage.
           const remainingMs = Math.max(0, queue[0] - entry.timeMs);
@@ -446,11 +455,11 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
           cooldownWarnings.push({ actorId: entry.actor, eventId: entry.id, message: `${talent.name} 处于冷却中（剩余 ${remainingMs}ms），伤害照常计算。` });
         }
         // Non-blocking: update burst cooldown and energy tracking without calling reject(entry).
-        if (cooldown !== undefined) {
+        if (!onCooldown && cooldown !== undefined) {
           const reduction = stat(entry.actor,entry.id,'skillCooldownReduction');
           if (reduction !== undefined) {
             const nextReady = entry.timeMs + cooldownStartOffsetMs + Math.round(1000*cooldown*(1-reduction));
-            burstReady.set(entry.actor, onCooldown ? Math.max(next, nextReady) : nextReady);
+            burstReady.set(entry.actor, nextReady);
           }
         }
         const burstDrain: PendingBurstDrain = {
@@ -624,7 +633,7 @@ export function expandCastExits(project:Project) {
   const prepared=prepareProjectRuntime(project);
   if(!prepared.ok) return project;
   resolveCombatChanges(project,prepared.runtime);
-  return scheduleCastExits(project,rejectedCastIds(prepared.runtime.context.events));
+  return scheduleCastExits(project,rejectedCastIds(prepared.runtime.context.events), prepared.runtime.context.hitlagExtensions);
 }
 
 export function projectBuffContext(project: Project, includeInstances = false) {

@@ -12,7 +12,6 @@ import {
   type ActionSummonCadence,
   type CancelActionKind,
   type DerivedRecordSource,
-  type HitlagDeclaration,
   type Project,
   type ProjectTimingSettings,
   type ScheduledActionSummary,
@@ -24,19 +23,21 @@ import {
   type TimingSource,
 } from '@leyline/schema';
 import { compiledData } from '../calculation/core/compile';
-import { evaluateCombatBindings } from '../calculation/runtime/context';
 import { buffTriggerMatches } from '../calculation/runtime/effects';
-import { resolveHitlagExtension } from '../calculation/project/hitlag';
+import { declaredHitTimings, timeDirectHits, type DirectHitTiming } from './direct-hit-timing';
+import { attackSpeedFrame, readAttackSpeedMultiplier, clampAttackSpeed, hasPotentialAttackSpeedModifier } from '../calculation/project/attack-speed';
 import { applyCastWindows, prepareProjectRuntime, projectCalculationEvent } from '../calculation/project/project';
 import { buildActionWarningsFromCombatChanges, resolveCombatChanges } from '../calculation/project/combat-changes';
 import {
+  takeParticleTrigger,
+  particleCooldownKey,
   inferActionKind,
   mergeActionVariantSpec,
   resolveActionParticleDeclaration,
   resolveCharacterActionDef,
   type ActionDefResolution,
 } from '../calculation/project/action-resolution';
-import { framesToMs, resolveActionTiming } from './generic-timing';
+import { resolveActionTiming } from './generic-timing';
 import { createManualHitIndex, reconcileManualHitsForAction, type ScheduledHitSlotDescriptor } from './hit-reconciliation';
 import { ClockBand, createJumpingClock } from './jumping-clock';
 import { resolveFallbackHits } from './fallback-hits';
@@ -80,11 +81,6 @@ function clonePlain<T>(value: T): T {
 function clampMs(ms: number): number {
   if (!Number.isFinite(ms)) return 0;
   return Math.max(0, Math.min(TIMELINE_MAX_MS, Math.round(ms)));
-}
-
-function clampAttackSpeed(speed: number | undefined): number {
-  if (speed === undefined || !Number.isFinite(speed) || speed <= 0) return 1;
-  return Math.max(0.5, Math.min(1.6, speed));
 }
 
 function delayKeyForAction(kind: ActionKind): ActionDelayKey | null {
@@ -167,42 +163,6 @@ interface ActionWorkItem {
   order: number;
   durationOverrideMs?: number;
   resolution: ActionDefResolution;
-}
-
-const SPEED_ATTR_IDS = new Set(['attribute.normalAttackSpeed', 'attribute.chargedAttackSpeed']);
-
-function hasPotentialAttackSpeedModifier(project: Project): boolean {
-  for (const actor of project.candidate.actors) {
-    if (actor.inputs?.normalAttackSpeed?.value || actor.inputs?.chargedAttackSpeed?.value) return true;
-    const build = actor.build;
-    if (!build) continue;
-    const entities = [build.character, build.weapon, ...build.sets];
-    for (const entity of entities) {
-      if (!entity) continue;
-      for (const effect of entity.calculation.bundle.effects) {
-        if (effect.target.kind === 'attribute' && SPEED_ATTR_IDS.has(effect.target.attribute.id)) {
-          return true;
-        }
-      }
-    }
-  }
-  for (const scene of project.sceneEffects ?? []) {
-    for (const buff of scene.definition.buffs) {
-      for (const modifier of buff.modifiers) {
-        if (SPEED_ATTR_IDS.has(modifier.target)) {
-          return true;
-        }
-      }
-    }
-  }
-  for (const state of project.actionStates ?? []) {
-    for (const effect of state.actions.calculation.bundle.effects) {
-      if (effect.target.kind === 'attribute' && SPEED_ATTR_IDS.has(effect.target.attribute.id)) {
-        return true;
-      }
-    }
-  }
-  return false;
 }
 
 function collectRelevantSpeedEffectKeys(data: NonNullable<ReturnType<typeof compiledData>>): Set<string> {
@@ -290,29 +250,6 @@ function createAttackSpeedReader(project: Project): AttackSpeedReader {
     actor.build?.character.talents.some(talent => Boolean(talent.castWindow)),
   );
   const actorsById = new Map(project.candidate.actors.map(entry => [entry.id, entry]));
-  const hitFrameCache = new Map<string, {
-    skillId: string;
-    hitId: string;
-    element: import('@leyline/schema').Element;
-    category: 'normal' | 'charged';
-    family: string;
-    origin: 'talent';
-    reactionId: null;
-  }>();
-  for (const actor of project.candidate.actors) {
-    const normalTalent = actor.build?.character.talents.find(t => t.category === 'normal');
-    for (const kind of ['normal', 'charged'] as const) {
-      hitFrameCache.set(`${actor.id}:${kind}`, {
-        skillId: normalTalent?.id ?? `${actor.id}.normal`,
-        hitId: normalTalent?.hits.find(h => (h.category ?? normalTalent.category) === kind)?.id ?? `${actor.id}.${kind}`,
-        element: actor.build?.character.identity.element ?? actor.element ?? 'physical',
-        category: kind,
-        family: 'ordinary',
-        origin: 'talent',
-        reactionId: null,
-      });
-    }
-  }
   const projectedEventCache = new WeakMap<TimelineRecord, import('@leyline/schema').CalculationEvent>();
   const eventRelevantCache = new WeakMap<TimelineRecord, boolean>();
   const projectCached = (record: TimelineRecord) => {
@@ -404,41 +341,8 @@ function createAttackSpeedReader(project: Project): AttackSpeedReader {
         );
       }
 
-      const hitFrame = kind === 'normal' || kind === 'charged'
-        ? (hitFrameCache.get(`${actorId}:${kind}`) ?? null)
-        : null;
-      const read = evaluateCombatBindings(
-        runtime.team.program,
-        queryContext,
-        {
-          speed: {
-            kind: 'attribute',
-            actor: { role: 'owner' },
-            key: { namespace: 'builtin', id: attrId },
-            at: { kind: 'current', phase: 'same' },
-          },
-        },
-        {
-          eventId: probeId,
-          ownerId: actorId,
-          recipientId: actorId,
-          contributorId: null,
-          targetId: 'target',
-          phase: 'before',
-          sourceEventId: null,
-          facts: {},
-          actorFacts: {},
-          applications: [],
-          captures: {},
-          factOverrides: [],
-          hit: hitFrame,
-        },
-      );
-      const out = read.outputs.speed;
-      const bonus = out?.state === 'known' && out.value.kind === 'quantity' && Number.isFinite(out.value.value)
-        ? out.value.value
-        : 0;
-      return clampAttackSpeed(1 + bonus);
+      return readAttackSpeedMultiplier(runtime.team.program, queryContext, actorId, probeId, attrId,
+        attackSpeedFrame(actorsById.get(actorId), kind));
     },
   };
 }
@@ -593,11 +497,8 @@ function normalizeSameMillisecondOrder(
     }
 
     const bucketIds = new Set(bucket.map(r => r.id));
-    if (!bucket.some(r => clockOrderById.has(r.id))) {
-      bucket.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
-      result.push(...bucket);
-      continue;
-    }
+    const actionIds = new Set(bucket.filter(r => r.kind === 'action').map(r => r.id));
+    const hasClockOrder = bucket.some(record => clockOrderById.has(record.id));
 
     // Separate non-action observations (15) < prior/external LAND & derived particles (20) < ACT & same-ms zero-offset derived hits (30).
     const bandOf = (rec: TimelineRecord): number => {
@@ -618,45 +519,55 @@ function normalizeSameMillisecondOrder(
     };
 
     const ordered = [...bucket].sort((a, b) => {
+      if (!hasClockOrder) return a.order - b.order || a.id.localeCompare(b.id);
       const ra = sortRank(a);
       const rb = sortRank(b);
       return (ra[0] - rb[0]) || (ra[1] - rb[1]) || (ra[2] - rb[2]) || (ra[3] - rb[3]) || a.id.localeCompare(b.id);
     });
 
-    // Enforce hard same-ms causal dependencies (capture, particleSource, same-ms derivedFrom).
-    for (let pass = 0; pass < ordered.length; pass++) {
-      let swapped = false;
-      const pos = new Map(ordered.map((r, i) => [r.id, i]));
-      for (let i = 0; i < ordered.length; i++) {
-        const rec = ordered[i];
-        const deps: string[] = [];
-        if (rec.particleSource && bucketIds.has(rec.particleSource)) deps.push(rec.particleSource);
-        if (rec.damage?.capture?.recordId && bucketIds.has(rec.damage.capture.recordId)) deps.push(rec.damage.capture.recordId);
-        if (rec.derivedFrom && bucketIds.has(rec.derivedFrom.actionRecordId)) deps.push(rec.derivedFrom.actionRecordId);
-        if (rec.summon) {
-          for (const nearbyId of rec.summon.nearby) {
-            if (bucketIds.has(nearbyId)) deps.push(nearbyId);
-          }
-          if (rec.summon.replace && bucketIds.has(rec.summon.replace)) deps.push(rec.summon.replace);
-        }
-        let maxDepIdx = -1;
-        for (const depId of deps) {
-          const idx = pos.get(depId);
-          if (idx !== undefined && idx > maxDepIdx) maxDepIdx = idx;
-        }
-        if (maxDepIdx > i) {
-          ordered.splice(i, 1);
-          ordered.splice(maxDepIdx, 0, rec);
-          swapped = true;
-          break;
-        }
+    // Kahn's algorithm. The smallest original rank wins whenever several records are ready.
+    const rank = new Map(ordered.map((record, index) => [record.id, index]));
+    const children = ordered.map(() => [] as number[]);
+    const indegree = ordered.map((record, index) => {
+      const dependencies = new Set([
+        record.derivedFrom?.actionRecordId, record.damage?.capture?.recordId, record.particleSource,
+        ...(record.summon?.nearby ?? []), record.summon?.replace,
+        ...(record.sourceEventIds ?? []).filter(id => actionIds.has(id)),
+      ]);
+      let count = 0;
+      for (const id of dependencies) {
+        if (!id) continue;
+        const parent = rank.get(id);
+        if (parent === undefined) continue;
+        children[parent].push(index);
+        count++;
       }
-      if (!swapped) break;
+      return count;
+    });
+    if (!hasClockOrder && indegree.every(count => count === 0)) {
+      result.push(...ordered);
+      continue;
     }
 
-    for (let i = 0; i < ordered.length; i++) {
-      result.push({ ...ordered[i], order: i });
+    const ready = ordered.map((_, i) => i).filter(i => indegree[i] === 0).reverse();
+    const sorted: TimelineRecord[] = [];
+    while (ready.length) {
+      const index = ready.pop()!;
+      sorted.push(ordered[index]);
+      for (const child of children[index]) {
+        if (--indegree[child] !== 0) continue;
+        let left = 0, right = ready.length;
+        while (left < right) {
+          const mid = (left + right) >>> 1;
+          if (ready[mid] > child) left = mid + 1;
+          else right = mid;
+        }
+        ready.splice(left, 0, child);
+      }
     }
+    // Retain blocked records so reference diagnostics can identify the cyclic edges.
+    for (const [i, record] of ordered.entries()) if (indegree[i] > 0) sorted.push(record);
+    for (const [order, record] of sorted.entries()) result.push({ ...record, order });
   }
 
   return result;
@@ -700,7 +611,8 @@ function detectTimelineReferenceConflicts(timeline: readonly TimelineRecord[]): 
     }
     if (record.sourceEventIds) {
       for (const refId of record.sourceEventIds) {
-        checkRef('sourceEventIds', refId, false);
+        const source = byId.get(refId);
+        checkRef('sourceEventIds', refId, source?.kind === 'action' && source.timeMs === record.timeMs);
       }
     }
     if (record.damage?.capture?.recordId) {
@@ -715,7 +627,8 @@ function detectTimelineReferenceConflicts(timeline: readonly TimelineRecord[]): 
       }
     }
     if (record.derivedFrom) {
-      checkRef('derivedFrom.actionRecordId', record.derivedFrom.actionRecordId, false);
+      const parent = record.derivedFrom.actionRecordId;
+      checkRef('derivedFrom.actionRecordId', parent, byId.get(parent)?.timeMs === record.timeMs);
     }
 
     if (missingRefs.size > 0) {
@@ -1163,12 +1076,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
 
       if (!tickSuppressed && inst.tickParticles.length > 0) {
         for (const tp of inst.tickParticles) {
-          const icdMs = tp.decl.icdMs;
-          if (typeof icdMs === 'number' && icdMs > 0) {
-            const readyAt = particleIcdReady.get(tp.icdKey) ?? -Infinity;
-            if (tickTimeMs < readyAt) continue;
-            particleIcdReady.set(tp.icdKey, tickTimeMs + icdMs);
-          }
+          if (!takeParticleTrigger(particleIcdReady, tp.icdKey, tickTimeMs, tp.decl.icdMs)) continue;
           scheduleDerivedParticle({
             actionRecordId: inst.actionRecordId,
             actorId: inst.actorId,
@@ -1342,16 +1250,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       actionTimingSources.set(item.id, resolved.timingSource);
 
       // Compute direct hit offsets and progressive per-hit character hitlag extensions
-      let reportedHitlagGap = false;
-      const scheduledHitEntries: {
-        hitId: string;
-        offsetMs: number;
-        timingSource: TimingSource;
-        hitlag: HitlagDeclaration | null;
-        ordinal: number;
-        useActionId: boolean;
-        declIndex: number;
-      }[] = [];
+      const scheduledHitEntries: DirectHitTiming[] = [];
 
       if (actionResolution.locked || actionResolution.ambiguous) {
         gaps.push({
@@ -1364,45 +1263,12 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
           reason: actionResolution.gapReason ?? '动作含义存在歧义，已保留动作供手动指定',
         });
       } else if (actionDef) {
-        const frameLands = spec.frames?.lands;
-        let landCursor = 0;
-        for (const hitDecl of spec.hits) {
-          for (let ordinal = 0; ordinal < hitDecl.offsetsMs.length; ordinal++) {
-            const rawOffsetMs = hitDecl.offsetsMs[ordinal];
-            const landFrame = frameLands?.[landCursor] ?? (landCursor === 0 ? spec.frames?.hit : undefined);
-            landCursor++;
-            let offsetMs: number;
-            let hitTimingSource: TimingSource;
-            if (typeof rawOffsetMs === 'number') {
-              offsetMs = Math.max(0, Math.round(rawOffsetMs / attackSpeed));
-              hitTimingSource = 'measured';
-            } else if (typeof landFrame === 'number') {
-              offsetMs = Math.max(0, Math.round(framesToMs(landFrame, resolved.fps) / attackSpeed));
-              hitTimingSource = 'measured';
-            } else {
-              const fallbackBase = resolved.genericHitOffsetMs ?? Math.round(baseDurationMs / 2);
-              offsetMs = Math.max(0, Math.round((fallbackBase + ordinal * 120) / attackSpeed));
-              hitTimingSource = 'estimated';
-              if (resolved.timingSource !== 'estimated') {
-                gaps.push({
-                  actorId: item.actor,
-                  actionRecordId: item.id,
-                  skillId: item.skillId,
-                  actionId: item.actionId,
-                  kind: item.kind,
-                  area: 'timing',
-                  reason: `命中 ${hitDecl.hitId} 缺少实测命中偏移，已按通用参考时长估算`,
-                });
-              }
-            }
-            scheduledHitEntries.push({
-              hitId: hitDecl.hitId,
-              offsetMs,
-              timingSource: hitTimingSource,
-              hitlag: hitDecl.hitlag ?? resolved.hitlag,
-              ordinal,
-              useActionId: Boolean(item.actionId),
-              declIndex: scheduledHitEntries.length,
+        for (const entry of declaredHitTimings(spec, resolved, attackSpeed, baseDurationMs)) {
+          scheduledHitEntries.push(entry);
+          if (entry.timingSource === 'estimated' && resolved.timingSource !== 'estimated') {
+            gaps.push({
+              actorId: item.actor, actionRecordId: item.id, skillId: item.skillId, actionId: item.actionId,
+              kind: item.kind, area: 'timing', reason: `命中 ${entry.hitId} 缺少实测命中偏移，已按通用参考时长估算`,
             });
           }
         }
@@ -1427,54 +1293,17 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
             timingSource: 'estimated',
             hitlag: resolved.hitlag,
             ordinal: 0,
-            useActionId: false,
-            declIndex: scheduledHitEntries.length,
           });
         }
       }
 
-      scheduledHitEntries.sort((a, b) => a.offsetMs - b.offsetMs || a.declIndex - b.declIndex);
-
-      let cumulativeCharHitlagMs = 0;
-      let pendingSameOffsetLagMs = 0;
-      let cancelHitlagMs = 0;
-      let lastCharOffsetMs = -1;
-      const computedHitSlots: (typeof scheduledHitEntries[number] & { landTimeMs: number; slotKey: string })[] = [];
-
-      for (const hitEntry of scheduledHitEntries) {
-        const isDeployableHit = Boolean(hitEntry.hitlag?.deployable);
-        let landTimeMs: number;
-        if (isDeployableHit) {
-          landTimeMs = clampMs(startMs + hitEntry.offsetMs);
-        } else {
-          if (lastCharOffsetMs !== -1 && hitEntry.offsetMs > lastCharOffsetMs) {
-            cumulativeCharHitlagMs += pendingSameOffsetLagMs;
-            pendingSameOffsetLagMs = 0;
-          }
-          lastCharOffsetMs = hitEntry.offsetMs;
-          landTimeMs = clampMs(startMs + hitEntry.offsetMs + cumulativeCharHitlagMs);
-          if (effectiveTiming.enableHitlag) {
-            const lag = resolveHitlagExtension(hitEntry.hitlag, resolved.fps);
-            if (lag.unmeasured && !reportedHitlagGap) {
-              reportedHitlagGap = true;
-              gaps.push({
-                actorId: item.actor,
-                actionRecordId: item.id,
-                skillId: item.skillId,
-                actionId: item.actionId,
-                kind: item.kind,
-                area: 'hitlag',
-                reason: '卡肉帧数或衰减系数未测定（null），未应用卡肉延展',
-              });
-            } else if (lag.ms > 0) {
-              pendingSameOffsetLagMs += lag.ms;
-              if (hitEntry.offsetMs <= baseCancelMs) cancelHitlagMs += lag.ms;
-            }
-          }
-        }
-        computedHitSlots.push({ ...hitEntry, landTimeMs, slotKey: `hit:${hitEntry.hitId}` });
-      }
-      const totalHitlagMs = cumulativeCharHitlagMs + pendingSameOffsetLagMs;
+      const { slots: computedHitSlots, totalHitlagMs, cancelHitlagMs, unmeasured } = timeDirectHits(
+        scheduledHitEntries, startMs, resolved.fps, Boolean(effectiveTiming.enableHitlag), baseCancelMs,
+      );
+      if (unmeasured) gaps.push({
+        actorId: item.actor, actionRecordId: item.id, skillId: item.skillId, actionId: item.actionId,
+        kind: item.kind, area: 'hitlag', reason: '卡肉条件、帧数或衰减系数未测定（null），未应用卡肉延展',
+      });
 
       // Prepare all summon cadences upfront so summon slots join manual-hit reconciliation.
       const preparedSummons: PreparedSummon[] = [];
@@ -1572,7 +1401,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
               scheduledAtMs: scheduleAtMs,
               hitId: hitEntry.hitId,
               timingSource: hitEntry.timingSource,
-              actionId: hitEntry.useActionId ? item.actionId : undefined,
+              actionId: actionDef ? item.actionId : undefined,
               clockSeq: ++clockOrderSeq,
             });
           });
@@ -1611,19 +1440,15 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
             declIndex,
             decl: particle,
             resolved: resolvedParticle,
-            icdKey: `${item.actor}:${item.skillId ?? item.actionId ?? 'skill'}:tick:${declIndex}`,
+            icdKey: particleCooldownKey(item.actor, item.skillId ?? item.actionId, 'tick', declIndex),
           });
           return;
         }
         const spawnMs = clampMs(startMs + resolvedParticle.spawnOffsetMs);
         const nominalArriveMs = clampMs(spawnMs + resolvedParticle.travelMs);
-        const icdKey = `${item.actor}:${item.skillId ?? item.actionId ?? 'skill'}:direct:${declIndex}`;
+        const icdKey = particleCooldownKey(item.actor, item.skillId ?? item.actionId, 'direct', declIndex);
         const triggerSpawn = () => {
-          if (typeof particle.icdMs === 'number' && particle.icdMs > 0) {
-            const readyAt = particleIcdReady.get(icdKey) ?? -Infinity;
-            if (spawnMs < readyAt) return;
-            particleIcdReady.set(icdKey, spawnMs + particle.icdMs);
-          }
+          if (!takeParticleTrigger(particleIcdReady, icdKey, spawnMs, particle.icdMs)) return;
           scheduleDerivedParticle({
             actionRecordId: item.id,
             actorId: item.actor,

@@ -105,7 +105,9 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
     }
     for (const w of windows) if (entry.actor === w.owner) {
       if (entry.kind === 'action' && entry.skillId === w.talent.id && !rejected.has(entry.id)) {
-        w.cast=entry; w.end=entry.timeMs+w.duration; w.certainEnd=entry.timeMs+w.certainDuration; w.nextContact=entry.timeMs; w.claim=undefined;
+        const uncertainCast = w.talent.category === 'skill' && entry.facts?.skillCooldownRemaining?.value === null;
+        w.certainEnd = uncertainCast ? Math.min(w.certainEnd, w.end) : entry.timeMs + w.certainDuration;
+        w.cast=entry; w.end=entry.timeMs+w.duration; w.nextContact=entry.timeMs; w.claim=undefined;
         w.counter=w.rule.hitCounter && w.build.ascension>=w.rule.hitCounter.ascension.rank?w.rule.hitCounter.ascension.initial:0;
         w.nextGain=entry.timeMs;
       }
@@ -161,9 +163,9 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
   return {frames,contacts,exits,followUps};
 }
 
-export function scheduleCastExits(project:Project,rejected?:ReadonlySet<string>):Project {
+export function scheduleCastExits(project:Project,rejected?:ReadonlySet<string>, hitlag?: readonly ActorHitlagExtension[]):Project {
   if (!project.candidate.actors.some(m => m.build?.character.talents.some(t => t.castWindow?.exit))) return project;
-  const {exits}=castWindowStates(project,rejected);
+  const {exits}=castWindowStates(project,rejected,hitlag);
   if (!exits.length) return project;
   const records=[...project.timeline], claimed=new Set<string>(), ids=new Set(records.map(r=>r.id));
   for (const exit of exits) {
