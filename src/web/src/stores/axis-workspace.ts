@@ -10,6 +10,8 @@ import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/workbench/axis-task';
 import { fileSignature } from '../domain/shared/file-signature';
+import { assertTimelineLayersUnlocked, formatExpansionConflictMessage } from '../domain/workbench/timeline-nle';
+import { useAxisEditorStore } from './axis-editor';
 import { useLibraryPreferencesStore } from './library-preferences';
 
 const maxProjectBytes = 8 * 1024 * 1024;
@@ -17,11 +19,12 @@ const recoveryKey = storageKeyFor('axis-recovery');
 const recoveryWriteError = '本地恢复副本写入失败，请保存项目文件以保留修改。';
 
 export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
-  const project = ref(createEmptyProject());
+  const preferences = useLibraryPreferencesStore();
+  const editor = useAxisEditorStore();
+  const project = ref(createEmptyProject(undefined, preferences.timelineTiming));
   const savedSnapshot = ref<string | null>(null);
   const autosavedSnapshot = ref<string | null>(null);
   const lastAutosaveAt = ref<number | null>(null);
-  const preferences = useLibraryPreferencesStore();
   const actorId = ref(project.value.candidate.actors[0]?.id ?? '');
   const selectedId = ref(project.value.timeline.find(record => record.kind === 'damage')?.id ?? '');
   const notice = ref('当前为空轴，请先准备队伍并记录动作。');
@@ -38,6 +41,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const canUndo = computed(() => history.value.length > 0);
   const canRedo = computed(() => future.value.length > 0);
   let observed = JSON.stringify(project.value);
+  let lastCommandError = '';
   let suppressHistory = false;
   let session = 0;
   let revision = 0;
@@ -172,16 +176,32 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     if (autosaveTimer !== undefined) clearInterval(autosaveTimer);
   });
 
-  /** Groups a multi-field edit into a single reversible command. */
-  function command(edit: (draft: Project) => void) {
-    const before = JSON.stringify(project.value);
-    suppressHistory = true;
-    try { edit(project.value); } finally { suppressHistory = false; }
-    if (before !== observed) {
-      history.value.push(before);
-      if (history.value.length > 100) history.value.shift();
-      future.value = [];
-      editVersion++;
+  /** Publish only the validated final snapshot, giving history and the Worker one revision per edit. */
+  function command(edit: (draft: Project) => void, options?: { alreadyExpanded: boolean }) {
+    const before = observed;
+    const draft: Project = JSON.parse(before);
+    const previousSelection = selectedId.value;
+    try {
+      edit(draft);
+      if (JSON.stringify(draft) === before) return;
+      assertTimelineLayersUnlocked(project.value, draft, editor.lockedLayers, options?.alreadyExpanded ? 'expanded' : 'edit');
+      let next = draft;
+      if (draft.timing?.autoExpand && !options?.alreadyExpanded) {
+        const expanded = expandTimelineActions(draft, { cloneInput: false, settleResources: false });
+        if (expanded.schedule.conflicts.length) throw new Error(formatExpansionConflictMessage(expanded.schedule.conflicts));
+        next = expanded.project;
+        assertTimelineLayersUnlocked(project.value, next, editor.lockedLayers, 'expanded');
+      }
+      const parsed = projectSchema.safeParse(next);
+      if (!parsed.success) throw new Error(parsed.error.issues[0].message);
+      project.value = parsed.data;
+      if (error.value === lastCommandError) error.value = '';
+      lastCommandError = '';
+    } catch (cause) {
+      selectedId.value = previousSelection;
+      lastCommandError = cause instanceof Error ? cause.message : '记录修改失败。';
+      error.value = lastCommandError;
+      throw cause;
     }
   }
 
@@ -282,13 +302,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   }
 
   function createProject(id: string = crypto.randomUUID(), preserveRecovery = false): void {
-    const next = createEmptyProject(id);
-    if (preferences.hasSavedTimelineTiming) {
-      next.timing = {
-        ...preferences.timelineTiming,
-        delaysMs: { ...preferences.timelineTiming.delaysMs },
-      };
-    }
+    const next = createEmptyProject(id, preferences.timelineTiming);
     installProject(next);
     savedSnapshot.value = null;
     notice.value = '已新建空轴，尚未保存。请先从账号选择队伍，再记录动作与伤害。';

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { calculationEffectInstanceId } from '@leyline/engine';
-import { DEFAULT_PROJECT_TIMING, type Enemy, type ProjectTimingSettings } from '@leyline/schema';
+import { DEFAULT_PROJECT_TIMING, type Enemy, type Project, type ProjectTimingSettings } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import { defaultTransformativeElement } from '../domain/calculator/presentation';
 import type { CalculatorHitChoice } from '../domain/calculator/hits';
-import { defaultEnemy, setDamageSelected } from '../domain/workbench/axis-input';
+import { editTimelineRecord, type TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
+import { defaultEnemy } from '../domain/workbench/axis-input';
 import {
   addConfirmedBuff,
   addFieldChange,
@@ -72,10 +73,7 @@ const preferences = useLibraryPreferencesStore();
 const canvasRef = ref<InstanceType<typeof TimelineCanvas>>();
 
 const effectiveProjectTiming = computed<ProjectTimingSettings>(() =>
-  axis.project.timing ?? preferences.timelineTiming ?? {
-    ...DEFAULT_PROJECT_TIMING,
-    delaysMs: { ...DEFAULT_PROJECT_TIMING.delaysMs },
-  },
+  axis.project.timing ?? DEFAULT_PROJECT_TIMING,
 );
 
 const selectedSkillId = ref('');
@@ -108,7 +106,7 @@ watch(skills, list => {
 
 const damageChoicesBundle = computed(() => buildTimelineDamageChoices(axis.project, axis.actorId));
 const buffChoicesBundle = computed(() => buildTimelineBuffChoices(axis.project, axis.actorId));
-const currentEnemy = computed<Enemy>(() => axis.project.enemy ?? defaultEnemy(100));
+
 
 watch(() => axis.project.id, id => {
   editor.syncProject(id, { resetCursor: true });
@@ -307,9 +305,6 @@ function handleUpdateEnemy(nextEnemy: Enemy) {
 }
 
 function openMonsterEditor() {
-  if (!axis.project.enemy) {
-    axis.command(draft => { draft.enemy = defaultEnemy(100); });
-  }
   editor.setLayerVisible('monster', true);
   editor.setFocusLayer('monster');
   editor.monsterEditorOpen = true;
@@ -406,8 +401,8 @@ function batchContext() {
     fallbackSelectedId: axis.selectedId,
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
-    timing: effectiveProjectTiming.value,
-    command: axis.command,
+    timing: axis.project.timing,
+    command: (edit: (draft: Project) => void) => axis.command(edit, { alreadyExpanded: true }),
     setSelection: editor.setSelection,
     setSelectedId: (id: string) => { axis.selectedId = id; },
   };
@@ -506,6 +501,17 @@ function openRecordContextMenu(event: MouseEvent, id: string) {
     axis.actorId = rec.actor;
   }
   const locked = isRecordLocked(rec);
+  function editDamage(edit: TimelineRecordEdit) {
+    if (editor.lockedLayers.damage) {
+      statusHint.value = '伤害层已锁定，解锁后再编辑';
+      return;
+    }
+    try {
+      axis.command(draft => editTimelineRecord(draft, id, edit));
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '伤害记录修改失败。';
+    }
+  }
   const inObjective = !axis.project.objective.damageIds || axis.project.objective.damageIds.includes(id);
   const options: ActiveContextMenu['options'] = [
     { id: 'copy', label: '复制' },
@@ -514,9 +520,9 @@ function openRecordContextMenu(event: MouseEvent, id: string) {
   ];
   if (rec.damage) {
     options.push(
-      { id: 'crit-expected', label: '暴击：静态期望' },
-      { id: 'crit-critical', label: '暴击：明确暴击' },
-      { id: 'toggle-target', label: inObjective ? '移出目标伤害' : '计入目标伤害' },
+      { id: 'crit-expected', label: '暴击：静态期望', disabled: locked },
+      { id: 'crit-critical', label: '暴击：明确暴击', disabled: locked },
+      { id: 'toggle-target', label: inObjective ? '移出目标伤害' : '计入目标伤害', disabled: locked },
     );
   }
   options.push({ id: 'delete', label: '删除', danger: true, disabled: locked });
@@ -529,9 +535,9 @@ function openRecordContextMenu(event: MouseEvent, id: string) {
       if (actionId === 'copy') copyActiveSelection();
       else if (actionId === 'clone') cloneActiveSelection();
       else if (actionId === 'align') handleMoveRecord(id, editor.cursorMs);
-      else if (actionId === 'crit-expected') axis.command(draft => { const item = draft.timeline.find(r => r.id === id); if (item?.damage) item.damage.crit = 'expected'; });
-      else if (actionId === 'crit-critical') axis.command(draft => { const item = draft.timeline.find(r => r.id === id); if (item?.damage) item.damage.crit = 'critical'; });
-      else if (actionId === 'toggle-target') axis.command(draft => setDamageSelected(draft, id, !inObjective));
+      else if (actionId === 'crit-expected') editDamage({ field: 'crit', value: 'expected' });
+      else if (actionId === 'crit-critical') editDamage({ field: 'crit', value: 'critical' });
+      else if (actionId === 'toggle-target') editDamage({ field: 'target', value: !inObjective });
       else if (actionId === 'delete') deleteActiveSelection();
     },
   };
@@ -899,9 +905,12 @@ onBeforeUnmount(() => {
       @close="editor.monsterEditorOpen = false"
     >
       <CalculatorEnemySettings
-        :enemy="currentEnemy"
+        v-if="axis.project.enemy"
+        :enemy="axis.project.enemy"
         @change="handleUpdateEnemy"
       />
+      <button v-if="axis.project.enemy" type="button" class="ui-action soft" data-size="md" @click="axis.command(draft => { delete draft.enemy; })">清空目标配置</button>
+      <button v-else type="button" class="ui-action" data-size="md" @click="handleUpdateEnemy(defaultEnemy(100))">使用默认目标（Lv.100）</button>
     </WorkbenchDialog>
 
     <ContextMenu

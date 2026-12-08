@@ -6,6 +6,7 @@ import { getArtifactSet, getCharacter, getWeapon } from '@leyline/game-data';
 import { damageCalculatorSchema, projectSchema, type AccountCharacter, type LocalAccount, type AxisRequest, type Build, type CharacterDefinition, type DamageCalculatorDocument, type DamageRequest, type Enemy, type Project, type SceneHitRequest } from '@leyline/schema';
 import { loadAccountGameData } from '../account/account-presentation';
 import { addActorFromBuild } from '../workbench/real-project';
+import { withoutAutoExpand } from '../workbench/project-timing';
 import { createEmptyProject, nextRecordId } from '../workbench/workbench-project';
 import { accountSlotLabels, cloneAccount, type AccountArtifact, type AccountSlot } from '../account/account';
 import { calculationArtifact, physicalArtifact, resolveBuildEquipment } from '../account/build-snapshot';
@@ -251,8 +252,8 @@ export function calculatorRequest(input: DamageCalculatorDocument, taskId: numbe
 
 /** The Worker prepares and validates the team when evaluating. File imports are checked before installation. */
 export function calculatorWorkerRequest(document: DamageCalculatorDocument, taskId: number): AxisRequest {
-  if (!document.baseline) return { taskId, session: 1, revision: taskId, project: document.project };
-  const baseline = document.baseline;
+  if (!document.baseline) return { taskId, session: 1, revision: taskId, project: withoutAutoExpand(document.project) };
+  const baseline = withoutAutoExpand(document.baseline);
   for (const key of ['timeline', 'conditions', 'enemy', 'combatStates', 'sceneEffects', 'reactionRules', 'actionStates', 'objective', 'effectRevisions', 'definitions'] as const) {
     if (JSON.stringify(baseline[key]) !== JSON.stringify(document.project[key])) throw new Error('同轴比较须保留基准的记录、条件与定义，请先结束对照。');
   }
@@ -276,7 +277,7 @@ export function parseDamageCalculator(content: string): DamageCalculatorDocument
 }
 
 export function copyProjectForCalculator(input: Project): DamageCalculatorDocument {
-  const project = projectSchema.parse(input);
+  const project = projectSchema.parse(withoutAutoExpand(input));
   const record = project.timeline.find(record => record.kind === 'damage' && (record.damage || record.reactionEvent || record.sceneHit));
   const actorId = record?.actor ?? project.candidate.actors.find(actor => actor.build)?.id;
   if (!actorId) throw new Error('当前轴没有完整配装，请先准备队伍。');

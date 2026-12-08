@@ -142,11 +142,11 @@ const cursorInputTitle = computed(() => {
 
 const monsterSummary = computed(() => {
   const enemy = props.project.enemy;
-  if (!enemy) return { level: 100, defRed: 0, defIgn: 0, notable: [] as string[] };
+  if (!enemy) return null;
   const pct = (v: number) => `${Number((v * 100).toPrecision(10))}%`;
   const notable = elements
-    .filter(el => Math.abs((enemy.resistances[el] ?? 0.1) - 0.1) > 1e-6)
-    .map(el => `${realElementLabel(el)} ${pct(enemy.resistances[el] ?? 0.1)}`);
+    .filter(el => Math.abs(enemy.resistances[el] - 0.1) > 1e-6)
+    .map(el => `${realElementLabel(el)} ${pct(enemy.resistances[el])}`);
   return {
     level: enemy.level,
     defRed: Number((enemy.defenseReduction * 100).toPrecision(10)),
@@ -589,11 +589,14 @@ onBeforeUnmount(() => {
 
         <!-- Monster State Layer -->
         <template v-else-if="focusLayer === 'monster'">
-          <span class="monster-chip">Lv.{{ monsterSummary.level }}</span>
-          <span class="monster-chip">减防 {{ monsterSummary.defRed }}%</span>
-          <span class="monster-chip">无视 {{ monsterSummary.defIgn }}%</span>
-          <span v-for="text in monsterSummary.notable.slice(0, 4)" :key="text" class="monster-chip res">{{ text }}</span>
-          <span v-if="!monsterSummary.notable.length" class="strip-hint">全元素基础抗性 10%</span>
+          <template v-if="monsterSummary">
+            <span class="monster-chip">Lv.{{ monsterSummary.level }}</span>
+            <span class="monster-chip">减防 {{ monsterSummary.defRed }}%</span>
+            <span class="monster-chip">无视 {{ monsterSummary.defIgn }}%</span>
+            <span v-for="text in monsterSummary.notable.slice(0, 4)" :key="text" class="monster-chip res">{{ text }}</span>
+            <span v-if="!monsterSummary.notable.length" class="strip-hint">全元素基础抗性 10%</span>
+          </template>
+          <span v-else class="strip-hint">目标未设置</span>
           <button
             type="button"
             class="ui-action"

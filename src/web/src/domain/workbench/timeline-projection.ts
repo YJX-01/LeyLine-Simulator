@@ -326,34 +326,7 @@ export function projectTimelineView(
   customDurations?: Readonly<Record<string, number>>,
   cachedOnFieldResolver?: OnFieldResolver,
 ): TimelineProjection {
-  // When autoExpand evaluated derived hits in result.plan,
-  // reconcile same-ID records and append unmaterialized derived records so the canvas matches
-  // evaluated points 1:1.
-  const planById = result.schedule && result.plan?.timeline
-    ? new Map(result.plan.timeline.map(record => [record.id, record]))
-    : null;
-  const projectIds = new Set(project.timeline.map(record => record.id));
-  const reconciledTimeline = planById
-    ? project.timeline.flatMap(record => {
-        const planned = planById.get(record.id);
-        if (!planned) {
-          // Drop stale derived records no longer present in the evaluated plan while preserving independent manual records.
-          if (record.provenance === 'derived' || Boolean(record.derivedFrom)) return [];
-          return [record];
-        }
-        return [{
-          ...record,
-          timeMs: planned.timeMs,
-          order: planned.order,
-          ...(planned.timingSource ? { timingSource: planned.timingSource } : {}),
-        }];
-      })
-    : project.timeline;
-  const extraDerived = (result.plan?.timeline ?? []).filter(record =>
-    !projectIds.has(record.id) && (record.provenance === 'derived' || Boolean(record.derivedFrom)),
-  );
-  const effectiveTimeline = extraDerived.length ? [...reconciledTimeline, ...extraDerived] : reconciledTimeline;
-  const sorted = sortTimelineRecords(effectiveTimeline);
+  const sorted = sortTimelineRecords(project.timeline);
   const pointsById = new Map(result.points.map(point => [point.id, point]));
   const scheduledActionsById = new Map((result.schedule?.actions ?? []).map(item => [item.actionRecordId, item]));
   const changesBySource = new Map<string, CombatChange[]>();
@@ -385,7 +358,7 @@ export function projectTimelineView(
   const byActor = new Map<string, ActorTimelineProjection>();
   const actionEdges = new Set<number>();
   const auraItems: ProjectedAuraItem[] = [];
-  const onFieldResolver = cachedOnFieldResolver ?? createOnFieldResolver({ ...project, timeline: effectiveTimeline });
+  const onFieldResolver = cachedOnFieldResolver ?? createOnFieldResolver(project);
   const allOnField = buildOnFieldSpans(onFieldResolver, durationMs);
   let warningCount = 0;
 
@@ -417,7 +390,7 @@ export function projectTimelineView(
   const recordsById = new Map(sorted.map(record => [record.id, record]));
   const kindIndexById = new Map<string, number>();
   const kindCounts = new Map<string, number>();
-  for (const entry of effectiveTimeline) {
+  for (const entry of project.timeline) {
     const idx = kindCounts.get(entry.kind) ?? 0;
     kindIndexById.set(entry.id, idx);
     kindCounts.set(entry.kind, idx + 1);
@@ -466,7 +439,7 @@ export function projectTimelineView(
       const point = pointsById.get(record.id);
       const value = point?.value ?? null;
       const share = maxDamage > 0 && value !== null ? Math.max(0.15, Math.min(1, value / maxDamage)) : 0.35;
-      const objectiveDamageIds = result.plan?.objective.damageIds ?? project.objective.damageIds;
+      const objectiveDamageIds = project.objective.damageIds;
       const selectedInObjective = !objectiveDamageIds || objectiveDamageIds.includes(record.id);
       const actor = actorsById.get(record.actor);
       const selectedHit = record.damage ? findBuildHit(actor?.build, record.damage.hit) : undefined;

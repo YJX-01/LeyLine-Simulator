@@ -1,11 +1,16 @@
 import { APP_VERSION } from '@leyline/schema/version';
 import { readWorkbenchDocument } from '../shared/content-document';
-import { projectSchema, type Project } from '@leyline/schema';
+import { DEFAULT_PROJECT_TIMING, projectSchema, type ProjectTimingSettings, type Project } from '@leyline/schema';
 import { evaluateTimeline } from '@leyline/engine';
-import { collectCascadeDeletedRecordIds, stripDeletedRecordReferences } from './axis-input';
+import { collectCascadeDeletedRecordIds, defaultEnemy, stripDeletedRecordReferences } from './axis-input';
 
-export function createEmptyProject(id:string=crypto.randomUUID()):Project {
-  return projectSchema.parse({schemaVersion: APP_VERSION, rulesVersion:'timeline-v1',id,revision:'1',definitions:[],candidate:{id:`${id}-candidate`,actors:[]},conditions:{},timeline:[],objective:{}});
+export function createEmptyProject(id: string = crypto.randomUUID(), timing: ProjectTimingSettings = DEFAULT_PROJECT_TIMING): Project {
+  return projectSchema.parse({
+    schemaVersion: APP_VERSION, rulesVersion: 'timeline-v1', id, revision: '1',
+    enemy: defaultEnemy(100), timing: { ...timing, autoExpand: timing.autoExpand ?? false },
+    definitions: [], candidate: { id: `${id}-candidate`, actors: [] },
+    conditions: {}, timeline: [], objective: {},
+  });
 }
 
 export function importProject(content: string): Project {

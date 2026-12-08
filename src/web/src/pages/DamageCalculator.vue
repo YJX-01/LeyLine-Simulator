@@ -578,6 +578,7 @@ function chooseTeam(team?: SavedTeam) {
     clearCalculation();
     if (!team) return;
     const project = projectSchema.parse(toRaw(team.project));
+    if (project.timing) project.timing.autoExpand = false;
     const member = project.candidate.actors.find(entry => entry.build && entry.build.character.id === role);
     const identity = { id: team.id, name: team.name };
     if (member) {

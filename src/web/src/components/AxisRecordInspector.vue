@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { findBuildHit, putHitFact, subjectFacts, type EvaluationResult, type Project } from '@leyline/schema';
+import { findBuildHit, subjectFacts, type EvaluationResult, type Project } from '@leyline/schema';
 import { ordinaryReactions } from '@leyline/schema/hit-bindings';
+import { editableRecordDefinitions, type TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
 import { reactionNames } from '../domain/calculator/factors';
 import type { getDamagePresentation } from '../domain/workbench/workbench-display';
 import { estimateActionTiming } from '../domain/workbench/timeline-actions';
@@ -16,6 +17,7 @@ const props = withDefaults(defineProps<{
   selectedResult?: EvaluationResult['points'][number];
   presentation: ReturnType<typeof getDamagePresentation>;
   selectedTarget: boolean;
+  locked?: boolean;
   dock?: 'bottom' | 'right';
   collapsed?: boolean;
 }>(), {
@@ -25,10 +27,8 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'toggle-collapse': [];
-  'toggle-target': [checked: boolean];
+  edit: [id: string, edit: TimelineRecordEdit];
   'move-time': [id: string, timeMs: number];
-  'update-duration-override': [id: string, durationMs: number | undefined];
-  'reset-time-override': [id: string];
   remove: [id: string];
   'batch-shift': [deltaMs: number];
   'batch-clone': [];
@@ -37,7 +37,6 @@ const emit = defineEmits<{
   'open-observations': [];
   'open-target': [];
   'jump-record': [id: string];
-  'update-source': [id: string, sourceId: string];
 }>();
 
 const shiftStepMs = ref(100);
@@ -62,12 +61,17 @@ const multiSelection = computed(() => {
   return { count: rows.length, minMs, maxMs, damageCount };
 });
 
+const scheduledActions = computed(() => new Map(props.result?.schedule?.actions.map(action => [action.actionRecordId, action])));
+function actionTiming(record: Project['timeline'][number]) {
+  return scheduledActions.value.get(record.id) ?? estimateActionTiming(props.project, record);
+}
+
 const axisOverview = computed(() => {
   const actionCount = props.project.timeline.filter(entry => recordLayerOf(entry) === 'action').length;
   const damageCount = props.project.timeline.filter(entry => entry.kind === 'damage').length;
   let spanMs = 0;
   for (const record of props.project.timeline) {
-    const timing = recordLayerOf(record) === 'action' ? estimateActionTiming(props.project, record).windupMs : 0;
+    const timing = recordLayerOf(record) === 'action' ? actionTiming(record).windupMs : 0;
     spanMs = Math.max(spanMs, record.timeMs + timing);
   }
   for (const interval of props.project.combatStates ?? []) {
@@ -120,20 +124,26 @@ const selectedHitMeta = computed(() => {
   };
 });
 
-const reactionValue = computed({
-  get: () => {
-    const reaction = props.selected?.damage?.reaction;
-    if (reaction === null || reaction === undefined) return '';
-    if (reaction === 'none') return 'none';
-    return reaction.type;
-  },
-  set: (value: string) => {
-    if (!props.selected?.damage) return;
-    if (value === '') props.selected.damage.reaction = null;
-    else if (value === 'none') props.selected.damage.reaction = 'none';
-    else props.selected.damage.reaction = { type: value as 'vaporize' | 'melt' | 'aggravate' | 'spread', trigger: 'record-owner' };
-  },
+const definitions = computed(() => props.selected ? editableRecordDefinitions(props.project, props.selected) : []);
+const reactionValue = computed(() => {
+  const reaction = props.selected?.damage?.reaction;
+  return typeof reaction === 'object' ? reaction?.type ?? '' : reaction ?? '';
 });
+
+function submit(edit: TimelineRecordEdit) {
+  if (props.selected && !props.locked) emit('edit', props.selected.id, edit);
+}
+
+function changeReaction(event: Event) {
+  const value = (event.target as HTMLSelectElement).value;
+  const type = selectedHitMeta.value?.reactions.find(reaction => reaction === value);
+  submit({ field: 'reaction', value: type ? { type, trigger: 'record-owner' } : value === 'none' ? 'none' : null });
+}
+
+function changeCrit(event: Event) {
+  const value = (event.target as HTMLSelectElement).value;
+  submit({ field: 'crit', value: value === 'critical' || value === 'noncritical' || value === 'expected' ? value : null });
+}
 
 const formatNumber = (value: number | null | undefined) =>
   value === null || value === undefined || !Number.isFinite(value)
@@ -161,33 +171,28 @@ function updateTime(event: Event) {
 function updateOrder(event: Event) {
   const val = parseInputNumber(event);
   if (!props.selected || !Number.isInteger(val) || val < 0) return;
-  props.selected.order = val;
+  submit({ field: 'order', value: val });
 }
 
 const selectedActionTiming = computed(() => {
   if (!props.selected || recordLayerOf(props.selected) !== 'action') return null;
-  return estimateActionTiming(props.project, props.selected);
+  return actionTiming(props.selected);
 });
 
 function updateDurationOverride(event: Event) {
   if (!props.selected) return;
   const raw = (event.target as HTMLInputElement).value.trim();
   if (!raw) {
-    emit('update-duration-override', props.selected.id, undefined);
+    submit({ field: 'durationOverrideMs', value: undefined });
     return;
   }
   const val = Number(raw);
   if (!Number.isFinite(val) || val < 0) return;
-  emit('update-duration-override', props.selected.id, Math.min(3600000, Math.round(val)));
-}
-
-function resetDerivedTimeOverride() {
-  if (!props.selected) return;
-  emit('reset-time-override', props.selected.id);
+  submit({ field: 'durationOverrideMs', value: Math.min(3600000, Math.round(val)) });
 }
 
 function updateTarget(event: Event) {
-  if (props.selected?.kind === 'damage') emit('toggle-target', (event.target as HTMLInputElement).checked);
+  if (props.selected?.kind === 'damage') submit({ field: 'target', value: (event.target as HTMLInputElement).checked });
 }
 
 function handleContactsChange(event: Event) {
@@ -195,26 +200,12 @@ function handleContactsChange(event: Event) {
   const value = (event.target as HTMLInputElement).value;
   const count = Number(value);
   if (value && (!Number.isInteger(count) || count < 0 || count > 1000)) return;
-  if (props.selected.damage) {
-    putHitFact(
-      props.selected.damage.facts ??= [],
-      { kind: 'event' },
-      'targetsHit',
-      value === '' ? null : { kind: 'quantity', unit: 'count', value: count },
-    );
-  }
+  submit({ field: 'targetsHit', value: value === '' ? null : count });
 }
 
 function handleProcChange(event: Event) {
-  const rule = selectedHitMeta.value?.rule;
-  if (!props.selected?.damage || !rule) return;
   const value = (event.target as HTMLSelectElement).value;
-  putHitFact(
-    props.selected.damage.facts ??= [],
-    { kind: 'event' },
-    rule.confirmedFact,
-    value === '' ? null : { kind: 'boolean', value: value === 'true' },
-  );
+  submit({ field: 'confirmedProc', value: value === '' ? null : value === 'true' });
 }
 </script>
 
@@ -266,6 +257,7 @@ function handleProcChange(event: Event) {
           class="ui-action soft head-ic"
           data-size="md"
           data-accent="pyro"
+          :disabled="locked"
           aria-label="删除所选记录"
           title="删除所选记录 (Delete)"
           @click="emit('remove', selected.id)"
@@ -343,7 +335,7 @@ function handleProcChange(event: Event) {
           </div>
 
           <!-- Column 2: Compact 2-col Fields -->
-          <div class="dock-col">
+          <fieldset class="dock-col edit-fields" :disabled="locked">
             <div class="two-col">
               <label>
                 命中时间（毫秒）
@@ -351,7 +343,7 @@ function handleProcChange(event: Event) {
               </label>
               <label>
                 同刻顺序
-                <input class="compact-input" type="number" min="0" step="1" :value="selected.order" @input="updateOrder">
+                <input class="compact-input" type="number" min="0" step="1" :value="selected.order" @change="updateOrder">
               </label>
             </div>
 
@@ -378,7 +370,7 @@ function handleProcChange(event: Event) {
                 class="ui-action soft"
                 data-size="sm"
                 data-accent="hydro"
-                @click="resetDerivedTimeOverride"
+                @click="submit({ field: 'resetTimeOverride' })"
               >
                 恢复自动时刻
               </button>
@@ -387,17 +379,13 @@ function handleProcChange(event: Event) {
             <div class="two-col">
               <label>
                 归属角色
-                <select v-model="selected.actor" class="compact-select" aria-label="归属角色">
-                  <option v-for="owner in project.candidate.actors" :key="owner.id" :value="owner.id">
-                    {{ actorLabel(project, owner.id) }}
-                  </option>
-                </select>
+                <input class="compact-input" aria-label="归属角色" readonly :value="actorLabel(project, selected.actor)">
               </label>
-              <label v-if="!selected.damage">
+              <label v-if="definitions.length">
                 记录定义
-                <select v-model="selected.definition" class="compact-select" aria-label="记录定义">
+                <select :value="selected.definition" @change="submit({ field: 'definition', value: ($event.target as HTMLSelectElement).value })" class="compact-select" aria-label="记录定义">
                   <option
-                    v-for="definition in project.definitions.filter(d => selected?.kind === 'action' || d.damage)"
+                    v-for="definition in definitions"
                     :key="definition.id"
                     :value="definition.id"
                   >
@@ -405,7 +393,7 @@ function handleProcChange(event: Event) {
                   </option>
                 </select>
               </label>
-              <label v-else>
+              <label v-if="selected.damage">
                 命中敌人数
                 <input class="compact-input" type="number" min="0" max="1000" placeholder="未记录" :value="selectedHitMeta?.contacts" @change="handleContactsChange">
               </label>
@@ -414,8 +402,8 @@ function handleProcChange(event: Event) {
             <div v-if="selected.damage" class="two-col">
               <label>
                 暴击口径
-                <select v-model="selected.damage.crit" class="compact-select" aria-label="所选真实命中暴击">
-                  <option :value="null">待确认</option>
+                <select :value="selected.damage.crit ?? ''" @change="changeCrit" class="compact-select" aria-label="所选真实命中暴击">
+                  <option value="">待确认</option>
                   <option value="noncritical">明确不暴击</option>
                   <option value="critical">明确暴击</option>
                   <option value="expected">静态暴击期望</option>
@@ -423,7 +411,7 @@ function handleProcChange(event: Event) {
               </label>
               <label>
                 反应
-                <select v-model="reactionValue" class="compact-select" aria-label="所选真实命中反应">
+                <select :value="reactionValue" @change="changeReaction" class="compact-select" aria-label="所选真实命中反应">
                   <option value="">待确认</option>
                   <option value="none">明确无反应</option>
                   <option v-for="reaction in selectedHitMeta?.reactions ?? []" :key="reaction" :value="reaction">
@@ -439,7 +427,7 @@ function handleProcChange(event: Event) {
                 <select
                   class="compact-select"
                   :value="selected.sourceEventIds?.length === 1 ? selected.sourceEventIds[0] : ''"
-                  @change="emit('update-source', selected.id, ($event.target as HTMLSelectElement).value)"
+                  @change="submit({ field: 'source', value: ($event.target as HTMLSelectElement).value })"
                 >
                   <option value="">未指定</option>
                   <option v-for="entry in selectedHitMeta.sources" :key="entry.id" :value="entry.id">
@@ -460,7 +448,7 @@ function handleProcChange(event: Event) {
             <label v-if="selected.kind === 'damage'" class="checkbox-line">
               <input aria-label="计入当前目标" type="checkbox" :checked="selectedTarget" @change="updateTarget">计入当前目标
             </label>
-          </div>
+          </fieldset>
 
           <!-- Column 3: Multiplier Breakdown / Formula -->
           <div v-if="selectedResult?.real || (selected.kind === 'damage' && !selected.damage && !selected.reactionEvent)" class="dock-col">
@@ -495,7 +483,7 @@ function handleProcChange(event: Event) {
               <div class="field-line"><span>总伤</span><strong data-testid="workspace-total">{{ formatDamageNumber(axisOverview.totalDamage) }}</strong></div>
               <div class="field-line"><span>DPS</span><strong>{{ formatDamageNumber(axisOverview.dps) }}</strong></div>
               <div class="field-line"><span>轴长</span><strong>{{ (axisOverview.spanMs / 1000).toFixed(2) }}s</strong></div>
-              <div class="field-line"><span>目标等级</span><strong>Lv.{{ project.enemy?.level ?? 100 }}</strong></div>
+              <div class="field-line"><span>目标等级</span><strong>{{ project.enemy ? `Lv.${project.enemy.level}` : '未设置' }}</strong></div>
             </div>
             <button type="button" class="ui-action soft" data-size="md" @click="emit('open-target')">调整目标抗性与等级</button>
           </div>
@@ -629,6 +617,12 @@ function handleProcChange(event: Event) {
   gap: 8px;
   min-width: 0;
   align-content: start;
+}
+
+.edit-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
 }
 
 .two-col {

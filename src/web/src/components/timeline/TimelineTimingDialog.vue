@@ -144,7 +144,7 @@ function handleSaveDefault() {
       </div>
 
       <div class="timing-foot">
-        <span class="foot-note">{{ hasProjectTiming ? '当前轴已保存独立延迟配置' : '当前轴使用本地默认模板' }}</span>
+        <span class="foot-note">{{ hasProjectTiming ? '当前轴已保存独立延迟配置' : '当前轴使用兼容节奏设置' }}</span>
         <div class="foot-actions">
           <button type="button" class="ui-action soft" data-size="md" @click="emit('reset-default')">重置本地默认</button>
           <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="handleSaveDefault">设为本地默认并应用</button>

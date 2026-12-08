@@ -161,7 +161,17 @@ it.skipIf(!existsSync(officialShowcase))('selecting the recorded Bennett Nobless
   putHitFact(damage.facts!, { kind: 'actor', id: source }, 'freedomsworn.rebelSong', { kind: 'boolean', value: false });
   const set = initial.find(option => option.ownerId === source && option.effect.id === 'noblesseoblige.burst-team-attack.team-attack')!;
   expect(set.checked).toBe(false);
+  // A project brought in from the timeline can explicitly request expansion.
+  expect(project.timing?.autoExpand).toBe(false);
+  project.timing!.autoExpand = true;
   const active = applyCalculatorBuffs(project,damage,initial,new Map([[set.id,true]]),1000,hitId);
+  expect(active.project.timing?.autoExpand).toBe(false);
+  expect(applyCalculatorBuffs(project, damage, initial, new Map(), 1000, hitId).project.timing?.autoExpand).toBe(false);
+  expect(prepareCalculatorEvaluationProject(project, recipient, hitId).timing?.autoExpand).toBe(false);
+  const document: DamageCalculatorDocument = { schemaVersion: project.schemaVersion, kind: 'damage-calculator', project, actorId: recipient, recordId: hitId };
+  expect(calculatorWorkerRequest(document, 1).project.timing?.autoExpand).toBe(false);
+  expect(calculatorWorkerRequest({ ...document, baseline: project }, 2).project.timing?.autoExpand).toBe(false);
+  expect(project.timing?.autoExpand).toBe(true);
   expect(project.timeline).toHaveLength(1);
   const action = active.project.timeline.find(record => record.kind === 'action')!;
   expect(action).toMatchObject({actor:source, timeMs:1000, skillId:'bennett.burst'});

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { evaluateTimeline } from '@leyline/engine';
-import type { Project } from '@leyline/schema';
+import { DEFAULT_PROJECT_TIMING, type Project } from '@leyline/schema';
 import { recordedProject } from '../../../helpers/recorded-project';
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
@@ -289,7 +289,7 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     const saved = JSON.stringify(adapters.download.mock.calls[0][0]);
     store.replaceProject(snapshot());
     store.importContent(saved);
-    expect(store.project).toEqual(createEmptyProject('empty-axis'));
+    expect(store.project).toEqual(createEmptyProject('empty-axis', { ...DEFAULT_PROJECT_TIMING, autoExpand: true }));
     expect(store.dirty).toBe(false);
   });
 
@@ -311,8 +311,12 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     vi.useFakeTimers();
     vi.stubGlobal('Worker', TestWorker);
     const store = workspace();
+    const timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal' as const, enableHitlag: true, autoExpand: false };
+    store.command(draft => { draft.timing = timing; });
     vi.runOnlyPendingTimers();
     const first = TestWorker.instances.at(-1)!;
+    expect(first.request.project.timing).toEqual(timing);
+    expect(first.request.project.enemy).toEqual(store.project.enemy);
     store.project.revision = '2';
     expect(first.terminated).toBe(true);
     first.reply();

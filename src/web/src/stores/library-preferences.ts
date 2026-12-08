@@ -1,5 +1,6 @@
 import { storageKeyFor } from '@leyline/schema/version';
-import { DEFAULT_PROJECT_TIMING, projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
+import { newAxisTiming } from '../domain/workbench/project-timing';
+import { projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
 
@@ -64,23 +65,16 @@ function readAxisAutosave(): AxisAutosaveSettings {
   return settings;
 }
 
-function cloneDefaultTiming(): ProjectTimingSettings {
-  return {
-    ...DEFAULT_PROJECT_TIMING,
-    delaysMs: { ...DEFAULT_PROJECT_TIMING.delaysMs },
-  };
-}
-
 function readTimelineTiming(): { settings: ProjectTimingSettings; hasSaved: boolean } {
   try {
     const raw = localStorage.getItem(storageKeyFor('timeline-timing'));
-    if (!raw) return { settings: cloneDefaultTiming(), hasSaved: false };
+    if (!raw) return { settings: newAxisTiming(), hasSaved: false };
     const parsed = projectTimingSchema.safeParse(JSON.parse(raw));
-    if (parsed.success) return { settings: parsed.data, hasSaved: true };
+    if (parsed.success) return { settings: newAxisTiming(parsed.data), hasSaved: true };
   } catch {
     // Unavailable or invalid local timing preferences fall back to defaults.
   }
-  return { settings: cloneDefaultTiming(), hasSaved: false };
+  return { settings: newAxisTiming(), hasSaved: false };
 }
 
 export const useLibraryPreferencesStore = defineStore('library-preferences', () => {
@@ -97,12 +91,12 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
   }, { deep: true, flush: 'sync' });
   function setTimelineTiming(next: ProjectTimingSettings) {
     const parsed = projectTimingSchema.parse(next);
-    timelineTiming.value = { ...parsed, delaysMs: { ...parsed.delaysMs } };
+    timelineTiming.value = newAxisTiming(parsed);
     hasSavedTimelineTiming.value = true;
     try { localStorage.setItem(storageKeyFor('timeline-timing'), JSON.stringify(timelineTiming.value)); } catch { /* Keep the in-memory preference. */ }
   }
   function resetTimelineTiming() {
-    timelineTiming.value = cloneDefaultTiming();
+    timelineTiming.value = newAxisTiming();
     hasSavedTimelineTiming.value = false;
     try { localStorage.removeItem(storageKeyFor('timeline-timing')); } catch { /* Ignore storage errors. */ }
   }

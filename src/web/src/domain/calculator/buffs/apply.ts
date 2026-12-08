@@ -1,3 +1,4 @@
+import { withoutAutoExpand } from '../../workbench/project-timing';
 import {
   buildRecipientIdentity,
   calculationEffectInstanceId,
@@ -91,8 +92,9 @@ export function applyCalculatorBuffs(
   recordId?: string,
   durations: ReadonlyMap<string, readonly number[]> = new Map(),
 ) {
-  if (!changes.size) return { project: input, applications: damage.effectApplications };
-  const project = projectSchema.parse(input);
+  const singleHitProject = withoutAutoExpand(input);
+  if (!changes.size) return { project: singleHitProject, applications: damage.effectApplications };
+  const project = projectSchema.parse(singleHitProject);
   let applications = [...damage.effectApplications ?? []];
   const addedActions = new Map<string, string>();
   function beforeHit(source: string) {

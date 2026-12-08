@@ -1,6 +1,7 @@
 import { findBuildHit, putHitFact, subjectFacts, type DamageRequest, type Project } from '@leyline/schema';
 import { absorbedElements } from '@leyline/schema/hit-bindings';
 import { projectBuffContext } from '@leyline/engine';
+import { withoutAutoExpand } from '../workbench/project-timing';
 import { addAttributeCapture, addSkillAction } from '../workbench/real-project';
 import {
   applyCalculatorBuffs,
@@ -108,7 +109,7 @@ function presetActorDefaults(damage: DamageRequest, targetActorId: string, inter
 }
 
 function reconcileState(inputProject: Project, actorId: string, inputDamage: DamageRequest, timeMs = 0, recordId?: string) {
-  let project: Project = JSON.parse(JSON.stringify(inputProject));
+  let project: Project = JSON.parse(JSON.stringify(withoutAutoExpand(inputProject)));
   const damage: DamageRequest = JSON.parse(JSON.stringify(inputDamage));
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   const build = actor?.build;
@@ -271,7 +272,7 @@ export function reconcileCalculatorHitState(inputProject: Project, actorId: stri
 
 /** Build a self-consistent cloned project ready for direct engine or Worker evaluation of one record. */
 export function prepareCalculatorEvaluationProject(inputProject: Project, actorId: string, recordId: string): Project {
-  let project: Project = JSON.parse(JSON.stringify(inputProject));
+  let project: Project = JSON.parse(JSON.stringify(withoutAutoExpand(inputProject)));
   const record = project.timeline.find(entry => entry.id === recordId);
   if (!record?.damage?.hit.hitId) {
     if (project.effectRevisions?.length) {

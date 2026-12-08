@@ -23,6 +23,7 @@ import { createEmptyProject, removeProjectActor } from '../domain/workbench/work
 import { localDataErrorLabel } from '../domain/shared/workbench-labels';
 import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
+import { useLibraryPreferencesStore } from '../stores/library-preferences';
 import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../stores/saved-teams';
 
 const props = defineProps<{ team?: SavedTeam }>();
@@ -30,11 +31,12 @@ const emit = defineEmits<{ close: []; deleted: []; inspect: [characterId: string
 const original = shallowRef(props.team);
 const accounts = useAccountStore();
 const loadouts = useCharacterLoadoutsStore();
+const preferences = useLibraryPreferencesStore();
 const saved = useSavedTeamsStore();
 
 interface TeamDraft { project: Project; roster: (TeamSlot | null)[] }
 function teamDraft(team?: SavedTeam): TeamDraft {
-  const project = team ? toRaw(team.project) : createEmptyProject();
+  const project = team ? toRaw(team.project) : createEmptyProject(undefined, preferences.timelineTiming);
   const actors = project.candidate.actors;
   const roster = team?.slots ? toRaw(team.slots) : Array.from({ length: Math.max(teamSize, actors.length) }, (_, index) =>
     actors[index] ? { actorId: actors[index].id } : null);

@@ -12,6 +12,9 @@ import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../
 import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
 import { downloadJsonText } from '../domain/shared/download';
 import { diagnosticLabel, errorLabel } from '../domain/shared/workbench-labels';
+import type { Project } from '@leyline/schema';
+import type { TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
+import type { TimelineBatchContext } from '../domain/workbench/timeline-nle';
 import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
 import { useLibraryPreferencesStore } from '../stores/library-preferences';
@@ -47,15 +50,13 @@ const preferences = useLibraryPreferencesStore();
 const axisStore = shallowRef<ReturnType<typeof useAxisWorkspaceStore>>();
 const axisEditorStore = shallowRef<ReturnType<typeof useAxisEditorStore>>();
 interface AxisHelpers {
-  defaultEnemy: typeof import('../domain/workbench/axis-input')['defaultEnemy'];
-  setDamageSelected: typeof import('../domain/workbench/axis-input')['setDamageSelected'];
+  editTimelineRecord: typeof import('../domain/workbench/timeline-record-edit')['editTimelineRecord'];
+  isRecordOnLockedLayer: typeof import('../domain/workbench/timeline-nle')['isRecordOnLockedLayer'];
   runBatchCloneSelection: typeof import('../domain/workbench/timeline-nle')['runBatchCloneSelection'];
   runBatchDeleteSelection: typeof import('../domain/workbench/timeline-nle')['runBatchDeleteSelection'];
   runBatchShiftSelection: typeof import('../domain/workbench/timeline-nle')['runBatchShiftSelection'];
   runDeleteRecord: typeof import('../domain/workbench/timeline-nle')['runDeleteRecord'];
   runMoveRecord: typeof import('../domain/workbench/timeline-nle')['runMoveRecord'];
-  resetDerivedTimeOverride: typeof import('../domain/workbench/timeline-nle')['resetDerivedTimeOverride'];
-  updateActionDurationOverride: typeof import('../domain/workbench/timeline-nle')['updateActionDurationOverride'];
   getDamagePresentation: typeof import('../domain/workbench/workbench-display')['getDamagePresentation'];
 }
 const axisHelpers = shallowRef<AxisHelpers>();
@@ -119,10 +120,6 @@ const candidateTeamOpen = ref(false);
 const confirmNewAxisOpen = ref(false);
 const axisMoreMenu = ref<{ x: number; y: number } | null>(null);
 function openTarget() {
-  if (!project.value.enemy && axisHelpers.value) {
-    const enemy = axisHelpers.value.defaultEnemy();
-    axisStore.value!.command(draft => { draft.enemy = enemy; });
-  }
   if (axisEditorStore.value) {
     axisEditorStore.value.setLayerVisible('monster', true);
     axisEditorStore.value.setFocusLayer('monster');
@@ -139,23 +136,21 @@ watch(page, async () => {
   if (!needsAxis.value || axisStore.value) return;
   try {
     axisLoadError.value = '';
-    const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, axisInput, timelineNle, workbenchDisplay] = await Promise.all([
+    const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, recordEdit, timelineNle, workbenchDisplay] = await Promise.all([
       import('../stores/axis-workspace'),
       import('../stores/axis-editor'),
-      import('../domain/workbench/axis-input'),
+      import('../domain/workbench/timeline-record-edit'),
       import('../domain/workbench/timeline-nle'),
       import('../domain/workbench/workbench-display'),
     ]);
     axisHelpers.value = {
-      defaultEnemy: axisInput.defaultEnemy,
-      setDamageSelected: axisInput.setDamageSelected,
+      editTimelineRecord: recordEdit.editTimelineRecord,
+      isRecordOnLockedLayer: timelineNle.isRecordOnLockedLayer,
       runBatchCloneSelection: timelineNle.runBatchCloneSelection,
       runBatchDeleteSelection: timelineNle.runBatchDeleteSelection,
       runBatchShiftSelection: timelineNle.runBatchShiftSelection,
       runDeleteRecord: timelineNle.runDeleteRecord,
       runMoveRecord: timelineNle.runMoveRecord,
-      resetDerivedTimeOverride: timelineNle.resetDerivedTimeOverride,
-      updateActionDurationOverride: timelineNle.updateActionDurationOverride,
       getDamagePresentation: workbenchDisplay.getDamagePresentation,
     };
     axisStore.value = useAxisWorkspaceStore(pinia);
@@ -301,14 +296,28 @@ function editAccountConfiguration(characterId: string, presetId: string) { activ
 function focusClickedControl(event: MouseEvent) {
   (event.target as Element).closest<HTMLButtonElement>('button')?.focus({ preventScroll: true });
 }
-function toggleDamageSelection(id: string, checked: boolean) {
+const inspectorRevision = ref(0);
+const selectedLocked = computed(() => Boolean(selected.value && axisEditorStore.value
+  && axisHelpers.value?.isRecordOnLockedLayer(selected.value, axisEditorStore.value.lockedLayers)));
+
+function editInspectorRecords(ids: readonly string[], edit: TimelineRecordEdit) {
+  const store = axisStore.value;
   const helpers = axisHelpers.value;
-  if (!helpers) return;
-  axisStore.value!.command(draft => helpers.setDamageSelected(draft, id, checked));
+  if (!store || !helpers) return;
+  try {
+    store.command(draft => {
+      for (const id of ids) helpers.editTimelineRecord(draft, id, edit);
+    });
+  } catch (cause) {
+    showInspectorError(cause);
+  }
 }
-function toggleSelectedTarget(checked: boolean) {
-  if (selected.value?.kind === 'damage') toggleDamageSelection(selectedId.value, checked);
+
+function showInspectorError(cause: unknown) {
+  if (axisStore.value) axisStore.value.error = cause instanceof Error ? cause.message : '记录修改失败。';
+  inspectorRevision.value++;
 }
+
 function newAxis() {
   axisMoreMenu.value = null;
   const store = axisStore.value;
@@ -325,45 +334,17 @@ function confirmNewAxis() {
   store.createProject();
   axisEditorStore.value?.resetProjectScopedState({ projectId: store.project.id, resetCursor: true });
 }
-function removeRecord(id: string) {
+function runInspectorBatch(run: (ctx: TimelineBatchContext, helpers: AxisHelpers) => { status: string; message: string }) {
   const ctx = batchContext();
-  const helpers = axisHelpers.value;
-  if (!ctx || !helpers) return;
-  const outcome = helpers.runDeleteRecord(ctx, id);
-  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
-}
-function moveInspectorTime(id: string, nextMs: number) {
-  const ctx = batchContext();
-  const helpers = axisHelpers.value;
-  if (!ctx || !helpers) return;
-  const outcome = helpers.runMoveRecord(ctx, id, nextMs);
-  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
-}
-function updateInspectorDurationOverride(id: string, durationMs: number | undefined) {
-  const store = axisStore.value;
-  const editor = axisEditorStore.value;
-  const helpers = axisHelpers.value;
-  if (!store || !helpers) return;
-  if (editor?.lockedLayers.action) {
-    editor.statusHint = '动作层已锁定，解锁后再编辑';
-    return;
+  if (!ctx || !axisHelpers.value || !axisEditorStore.value) return;
+  try {
+    const outcome = run(ctx, axisHelpers.value);
+    if (outcome.message) axisEditorStore.value.statusHint = outcome.message;
+    if (outcome.status === 'conflict') showInspectorError(new Error(outcome.message));
+    if (outcome.status === 'locked') inspectorRevision.value++;
+  } catch (cause) {
+    showInspectorError(cause);
   }
-  store.command(draft => {
-    helpers.updateActionDurationOverride(draft, id, durationMs);
-  });
-}
-function resetInspectorTimeOverride(id: string) {
-  const store = axisStore.value;
-  const editor = axisEditorStore.value;
-  const helpers = axisHelpers.value;
-  if (!store || !helpers) return;
-  if (editor?.lockedLayers.damage) {
-    editor.statusHint = '伤害层已锁定，解锁后再编辑';
-    return;
-  }
-  store.command(draft => {
-    helpers.resetDerivedTimeOverride(draft, id);
-  });
 }
 function batchContext() {
   const store = axisStore.value;
@@ -375,47 +356,11 @@ function batchContext() {
     fallbackSelectedId: store.selectedId,
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
-    command: store.command,
+    timing: store.project.timing,
+    command: (edit: (draft: Project) => void) => store.command(edit, { alreadyExpanded: true }),
     setSelection: editor.setSelection,
     setSelectedId: (id: string) => { selectedId.value = id; },
   };
-}
-function shiftSelectedBatch(deltaMs: number) {
-  const ctx = batchContext();
-  const helpers = axisHelpers.value;
-  if (!ctx || !helpers) return;
-  const outcome = helpers.runBatchShiftSelection(ctx, deltaMs);
-  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
-}
-function cloneSelectedBatch() {
-  const ctx = batchContext();
-  const helpers = axisHelpers.value;
-  if (!ctx || !helpers) return;
-  const outcome = helpers.runBatchCloneSelection(ctx);
-  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
-}
-function deleteSelectedBatch() {
-  const ctx = batchContext();
-  const helpers = axisHelpers.value;
-  if (!ctx || !helpers) return;
-  const outcome = helpers.runBatchDeleteSelection(ctx);
-  if (outcome.message && axisEditorStore.value) axisEditorStore.value.statusHint = outcome.message;
-}
-function setBatchTarget(checked: boolean) {
-  const editor = axisEditorStore.value;
-  const helpers = axisHelpers.value;
-  if (!editor?.selectedIds.length || !helpers) return;
-  axisStore.value!.command(draft => {
-    for (const id of editor.selectedIds) {
-      if (draft.timeline.find(entry => entry.id === id)?.kind === 'damage') helpers.setDamageSelected(draft, id, checked);
-    }
-  });
-}
-function updateRecordSource(id: string, sourceId: string) {
-  axisStore.value!.command(draft => {
-    const record = draft.timeline.find(item => item.id === id);
-    if (record) record.sourceEventIds = sourceId ? [sourceId] : [];
-  });
 }
 function openTeamPicker() {
   if (axisEditorStore.value) axisEditorStore.value.teamPickerOpen = true;
@@ -626,6 +571,8 @@ async function importFile(event: Event) {
             </section>
             <AxisRecordInspector
               v-if="presentation"
+              :key="inspectorRevision"
+              :locked="selectedLocked"
               :project="project"
               :result="result"
               :selected="selected"
@@ -636,19 +583,16 @@ async function importFile(event: Event) {
               :dock="axisEditorStore?.orientation === 'vertical' ? 'right' : 'bottom'"
               :collapsed="axisEditorStore?.orientation !== 'vertical' && Boolean(axisEditorStore?.dockCollapsed)"
               @toggle-collapse="axisEditorStore?.toggleDockCollapsed()"
-              @toggle-target="toggleSelectedTarget"
-              @move-time="moveInspectorTime"
-              @update-duration-override="updateInspectorDurationOverride"
-              @reset-time-override="resetInspectorTimeOverride"
-              @remove="removeRecord"
-              @batch-shift="shiftSelectedBatch"
-              @batch-clone="cloneSelectedBatch"
-              @batch-delete="deleteSelectedBatch"
-              @batch-target="setBatchTarget"
+              @edit="(id, edit) => editInspectorRecords([id], edit)"
+              @move-time="(id, ms) => runInspectorBatch((ctx, h) => h.runMoveRecord(ctx, id, ms))"
+              @remove="id => runInspectorBatch((ctx, h) => h.runDeleteRecord(ctx, id))"
+              @batch-shift="ms => runInspectorBatch((ctx, h) => h.runBatchShiftSelection(ctx, ms))"
+              @batch-clone="runInspectorBatch((ctx, h) => h.runBatchCloneSelection(ctx))"
+              @batch-delete="runInspectorBatch((ctx, h) => h.runBatchDeleteSelection(ctx))"
+              @batch-target="checked => editInspectorRecords(axisEditorStore?.selectedIds ?? [], { field: 'target', value: checked })"
               @open-observations="openObservationsDrawer"
               @open-target="openTarget"
               @jump-record="jumpToRecord"
-              @update-source="updateRecordSource"
             />
           </div>
 
