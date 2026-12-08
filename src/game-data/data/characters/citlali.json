@@ -373,6 +373,14 @@
       "category": "skill",
       "element": "cryo",
       "cooldownParameter": "param8",
+      "castWindow": {
+        "fact": "citlali.itzpapaPresent",
+        "durationParameter": "param4",
+        "cancelOnLeave": false
+      },
+      "observations": {
+        "onCast": "shieldCreated"
+      },
       "details": [
         {
           "label": "黑曜星魔伤害",
@@ -881,7 +889,8 @@
             "phase": "after"
           },
           "condition": {
-            "fact": "citlali.itzpapaPresent"
+            "fact": "citlali.itzpapaPresent",
+            "at": "source-event"
           },
           "modifiers": [
             {

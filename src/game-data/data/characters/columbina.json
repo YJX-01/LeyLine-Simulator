@@ -823,6 +823,11 @@
         "parameter": "param5"
       },
       "cooldownParameter": "param4",
+      "castWindow": {
+        "fact": "columbina.moonDomain",
+        "durationParameter": "param3",
+        "cancelOnLeave": false
+      },
       "details": [
         {
           "label": "技能伤害",
@@ -1706,6 +1711,64 @@
               "target": "attribute.critDamage",
               "value": 0.8
             }
+          ]
+        }
+      ]
+    }
+  ],
+  "followupRules": [
+    {
+      "id": "gravity",
+      "kind": "reaction-charge",
+      "sourceSkill": "columbina.skill",
+      "castAvailabilityFact": "skillCooldownRemaining",
+      "contactFact": "targetsHit",
+      "startDelayMs": 350,
+      "durationMs": 25000,
+      "activityMs": 2000,
+      "tickMs": 50,
+      "gain": 0.5,
+      "gainOverride": {
+        "constellation": 2,
+        "gain": 0.67
+      },
+      "threshold": 60,
+      "releaseOnCast": {
+        "constellation": 1,
+        "cooldownMs": 15000
+      },
+      "releaseFact": "gravityInterference",
+      "fps": 60,
+      "channels": [
+        {
+          "family": "lunar-charged",
+          "teamElement": "electro",
+          "hit": "columbina.skill.param3",
+          "readyFact": "columbina.lunar-chargedInterference",
+          "impactFrames": [
+            43
+          ]
+        },
+        {
+          "family": "lunar-bloom",
+          "teamElement": "dendro",
+          "hit": "columbina.skill.param4",
+          "readyFact": "columbina.lunar-bloomInterference",
+          "impactFrames": [
+            71,
+            76,
+            82,
+            91,
+            102
+          ]
+        },
+        {
+          "family": "lunar-crystallize",
+          "teamElement": "geo",
+          "hit": "columbina.skill.param5",
+          "readyFact": "columbina.lunar-crystallizeInterference",
+          "impactFrames": [
+            43
           ]
         }
       ]

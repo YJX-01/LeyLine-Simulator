@@ -247,6 +247,27 @@
       }
     }
   ],
+  "sharedEventStacks": [
+    {
+      "countFact": "splendoroftranquilwaters.teammateHpLayers",
+      "initialStacks": 0,
+      "initialCooldownMs": 0,
+      "selector": {
+        "kinds": [
+          "state-change"
+        ],
+        "actor": "other-party-member",
+        "target": "any",
+        "observation": {
+          "key": "hpRatioChange",
+          "test": "change"
+        }
+      },
+      "durationMs": 6000,
+      "cooldownMs": 200,
+      "maxStacks": 2
+    }
+  ],
   "buffs": [
     {
       "id": "splendoroftranquilwaters.owner-hp-change",
@@ -276,7 +297,8 @@
         "phase": "after"
       },
       "stacking": {
-        "maxStacks": 3
+        "maxStacks": 3,
+        "refreshAll": true
       },
       "modifiers": [
         {

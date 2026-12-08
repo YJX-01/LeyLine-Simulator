@@ -30,7 +30,16 @@ export const talentFieldsSchema = z.object({ id: idSchema, name: idSchema, descr
   energyCapacity: z.union([z.literal(0), z.object({ parameter: idSchema }).strict()]).optional(),
   cooldownParameter: idSchema.optional(),
   skillCharges: z.number().int().min(1).max(10).optional(),
+  observations: z.object({
+    onCast: z.enum(['shieldCreated', 'nightsoulBurst']).optional(),
+    partyHpCost: z.object({
+      parametersByHit: z.record(idSchema, idSchema).refine(map => Object.keys(map).length > 0),
+      aboveRatio: finiteSchema.min(0).max(1), countFact: idSchema,
+    }).strict().optional(),
+  }).strict().refine(rule => rule.onCast || rule.partyHpCost).optional(),
   castWindow: z.object({ fact:idSchema, durationParameter:idSchema, cancelOnLeave:z.boolean(), cancelOnDefeat:z.literal(true).optional(), exit:z.object({hit:idSchema,ready:idSchema}).strict().optional(),
+    areaFact: idSchema.optional(), extendWithHitlag: z.boolean().optional(),
+    partyInfusion: z.object({ element: z.enum(partyInfusionElements), minConstellation: z.number().int().min(0).max(6) }).strict().optional(),
     followUp:z.object({triggers:z.array(idSchema).min(1).max(30),hit:idSchema,ready:idSchema,recordedHits:z.number().int().min(1).max(30)}).strict().optional(),
     hitCounter:z.object({input:idSchema,hits:z.array(idSchema).min(1),intervalMs:z.number().int().nonnegative(),ascension:z.object({rank:z.number().int().min(1).max(6),initial:z.number().int().nonnegative(),fillHit:idSchema}).strict()}).strict().optional(),
     contact:z.object({hit:idSchema,ready:idSchema,intervalMs:z.number().int().positive()}).strict().optional() }).strict().optional(),

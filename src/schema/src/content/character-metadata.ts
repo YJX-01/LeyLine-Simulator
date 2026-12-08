@@ -1,3 +1,5 @@
+import { followupRulesSchema, validateFollowupRules } from './followup-rules';
+import { stanceRulesSchema, validateStanceBindings } from './stance-rules';
 import { commonCombatFacts, combatFactDeclaration } from '../calculation/buffs.mjs';
 import { APP_VERSION } from '../version.mjs';
 import { z } from 'zod';
@@ -67,6 +69,7 @@ export function validateMetadataFields(value:unknown, validation:z.RefinementCtx
 export const characterMetadataSchema = characterFieldsSchema.pick({ kind: true, id: true, identity: true, attributes: true, derivedFrom: true }).extend({
   schemaVersion: z.literal(APP_VERSION), namespace: definitionRefSchema.shape.namespace,
   calculator: characterCalculatorDisplaySchema.optional(),
+  stanceRules: stanceRulesSchema.optional(), followupRules: followupRulesSchema.optional(),
   progression: z.object({ curveIds: z.object({ hp: idSchema, attack: idSchema, defense: idSchema }).strict(), promotion: characterFieldsSchema.shape.progression.shape.promotion }).strict(),
   talents: z.array(talentFieldsSchema.extend({ hits: z.array(hit).max(1000), buffs })).max(30),
   passives: z.array(passiveSchema.extend({ buffs, hits: grantedHits })).max(30),
@@ -77,6 +80,7 @@ export const characterMetadataSchema = characterFieldsSchema.pick({ kind: true, 
   formulas: z.array(z.object({ id: idSchema, template: formulaDefinitionSchema.shape.template }).strict()).optional(), buffs,
 }).strict().superRefine((character, validation) => {
   validateMetadataFields(character,validation);
+  validateFollowupRules(character, validation);
   validateCalculatorDisplay(character.calculator, [character, ...character.talents, ...character.passives, ...character.constellations], validation);
   const unique = (ids: string[], field: string) => {
     if (new Set(ids).size !== ids.length) validation.addIssue({ code: 'custom', path: [field], message: '身份重复。' });
@@ -88,6 +92,15 @@ export const characterMetadataSchema = characterFieldsSchema.pick({ kind: true, 
       if (new Set(entries.map(entry => entry.id)).size !== entries.length) validation.addIssue({code:'custom',path:['talents',index,field],message:'同一天赋内的标识须唯一。'});
     }
     if (talent.noIndependentDamage && talent.hits.length) validation.addIssue({code:'custom',path:['talents',index,'hits'],message:'已声明无独立伤害的技能不能同时登记伤害命中。'});
+    const cost = talent.observations?.partyHpCost;
+    if (cost) {
+      const count = character.facts?.[cost.countFact];
+      if (count?.scope !== 'query' || count.type.kind !== 'quantity' || count.type.unit !== 'count'
+        || Object.entries(cost.parametersByHit).some(([id, key]) => !talent.hits.some(hit => hit.id === id)
+          || !talent.parameters.some(p => p.id === key && p.unit === 'ratio' && p.values.every(v => v > 0 && v <= 1)))) {
+        validation.addIssue({code:'custom',path:['talents',index,'observations'],message:'全队生命消耗须引用本天赋的命中、比例参数和事件人数事实。'});
+      }
+    }
   }
   for (const [index, talent] of character.talents.entries()) if (talent.cooldownParameter) {
     const parameter = talent.parameters.find(p => p.id === talent.cooldownParameter);
@@ -108,6 +121,10 @@ export const characterMetadataSchema = characterFieldsSchema.pick({ kind: true, 
     const rule=talent.castWindow, duration=talent.parameters.find(p=>p.id===rule.durationParameter);
     const hits=[...talent.hits,...[...character.passives,...character.constellations].flatMap(p=>p.hits??[]).filter(h=>h.skill===talent.id)];
     const field=character.facts?.[rule.fact];
+    const area = rule.areaFact && character.facts?.[rule.areaFact];
+    if (rule.areaFact && (!area || area.scope !== 'recipient' || area.type.kind !== 'boolean') || rule.partyInfusion && !area) {
+      validation.addIssue({code:'custom',path:['talents',i,'castWindow','areaFact'],message:'领域须引用受益者的布尔事实，领域附魔须声明有效范围。'});
+    }
     const counter=rule.hitCounter, input=counter && talent.inputs?.find(i=>i.id===counter.input);
     const follow=rule.followUp;
     if (follow && (character.facts?.[follow.ready]?.scope!=='query' || character.facts[follow.ready].type.kind!=='boolean'
@@ -146,6 +163,7 @@ export const characterMetadataSchema = characterFieldsSchema.pick({ kind: true, 
     }
   }
   const allHits = [...character.talents.flatMap(talent => talent.hits), ...granted];
+  if (character.stanceRules) validateStanceBindings(character.stanceRules, character.talents, allHits, key => combatFactDeclaration(character.facts, key), validation);
   unique(allHits.map(hit => hit.id), 'hits');
   for (const hit of granted) if (!character.talents.some(t => t.id === hit.skill)) {
     validation.addIssue({ code: 'custom', path: ['hits', hit.id, 'skill'], message: '命中须关联同一角色的技能。' });

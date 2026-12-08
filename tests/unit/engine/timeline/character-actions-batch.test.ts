@@ -10,7 +10,7 @@ import {
   type CharacterActionsDefinition,
   type Project,
 } from '@leyline/schema';
-import { addTestAction, addTestActor, createTestProject, loadTestBuild } from '../../../helpers/timeline-action-fixture';
+import { addTestAction, addTestActor, createTestProject, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
 
 const WEAPON_BY_TYPE: Record<string, string> = {
   WEAPON_SWORD_ONE_HAND: 'favoniussword',
@@ -73,6 +73,41 @@ const STRUCTURAL_ERROR_CODES = new Set([
 ]);
 
 describe('P2-B character-actions batch compilation & latest-team timeline regressions', () => {
+  it('restarts custom summon clocks from a renamed mode and interleaves their declared slot ordinals', async () => {
+    const project = createTestProject();
+    const build = await loadTestBuild('furina');
+    const source = (await getCharacterActions(build.character))!;
+    const identity = { id: 'clock-test', namespace: 'custom:clock' };
+    build.character = { ...build.character, ...identity, origin: 'custom', metadata: { ...build.character.metadata, ...identity } };
+
+    const cast = structuredClone(source.actions.find(action => action.id === 'furina.skill')!);
+    cast.id = 'place-clock';
+    cast.sources = ['test.source'];
+    cast.summonModeVariant = { mode: 'dormant', variant: 'silent' };
+    cast.variants = { silent: cast.variants!.pneuma };
+    cast.summonCadences = cast.summonCadences!.slice(0, 2).map((cadence, index) => ({
+      ...cadence, id: 'clock-' + index, firstTickOffsetMs: 100 + 200 * index,
+      intervalMs: 400, durationMs: 8000, suspendInMode: 'dormant',
+      sharedSlot: { key: 'pendulum', stride: 2, offset: index },
+    }));
+    const toggle = structuredClone(source.actions.find(action => action.id === 'furina.charged')!);
+    toggle.id = 'wake-clock';
+    toggle.sources = ['test.source'];
+    toggle.behavior = { ...toggle.behavior, toggleSummonModeAfterLastHit: { mode: 'dormant', delayMs: 123 } };
+    const actions = makeCustomActionsDef(build, [cast, toggle]);
+    expect(compileCharacterActions(actions, build.character).diagnostics).toEqual([]);
+    const actorId = addTestActor(project, build, 'owner');
+    attachActionState(project, actorId, actions);
+    const castId = addTestAction(project, actorId, cast.skillId!, 0, { actionId: cast.id, actionVariant: 'silent' });
+    expect(expandTimelineActions(project).project.timeline.filter(row => row.damage || row.derivedParticle)).toHaveLength(0);
+    const toggleId = addTestAction(project, actorId, toggle.skillId!, 1000, { actionId: toggle.id, actionKind: 'charged' });
+    const timeline = expandTimelineActions(project).project.timeline;
+    const impact = timeline.find(row => row.derivedFrom?.actionRecordId === toggleId && row.damage)!;
+    const ticks = timeline.filter(row => row.derivedFrom?.actionRecordId === castId && row.damage).sort((a, b) => a.timeMs - b.timeMs);
+    expect(ticks.slice(0, 4).map(row => [row.timeMs - impact.timeMs, row.derivedFrom!.slotKey, row.derivedFrom!.ordinal]))
+      .toEqual([[223, 'summon:pendulum', 0], [423, 'summon:pendulum', 1], [623, 'summon:pendulum', 2], [823, 'summon:pendulum', 3]]);
+  });
+
   it('compiles all 30 Tier 1–3 official character-actions definitions cleanly against canonical characters', async () => {
     for (const id of ALL_BATCH_IDS) {
       const character = await getCharacter(id);
@@ -145,6 +180,9 @@ describe('P2-B character-actions batch compilation & latest-team timeline regres
     expect(alSummonTicks.length).toBeGreaterThanOrEqual(6);
     const odSummonTicks = expanded.project.timeline.filter(r => r.derivedFrom?.actionRecordId === odQ && r.derivedFrom.slotKey === 'summon:odette.solo-dance-double');
     expect(odSummonTicks.length).toBeGreaterThanOrEqual(8);
+    for (const tick of odSummonTicks) {
+      expect(tick.damage?.hit.hitId).toBe(tick.derivedFrom!.ordinal % 2 ? 'odette.skill.param8' : 'odette.skill.param5');
+    }
 
     // Particles emitted by Odette (5 cryo), Alyosha (5 electro), Nicole (5 pyro), Varka (6 anemo)
     const particleByAction = new Map(expanded.schedule.particles.map(p => [p.actionRecordId, p]));

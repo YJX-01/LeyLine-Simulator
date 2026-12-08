@@ -379,10 +379,224 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "columbina.moonDomain",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
+            },
+            {
+              "key": "columbina.gravityRipple",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            },
+            {
+              "key": "columbina.moonTemptation",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "stacked",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 3,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "columbina.light",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-moonDomain",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "columbina.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "columbina.moonDomain",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-gravityRipple",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "columbina.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "columbina.gravityRipple",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gravity-passive",
+              "selector": {
+                "kinds": [
+                  "state-change"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "observation": {
+                  "key": "gravityInterference",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "columbina.moonTemptation",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gravity-light",
+              "selector": {
+                "kinds": [
+                  "state-change"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "observation": {
+                  "key": "gravityInterference",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "columbina.light",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

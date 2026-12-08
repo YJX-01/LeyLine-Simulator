@@ -1830,6 +1830,198 @@
       ]
     }
   ],
+  "stanceRules": {
+    "pools": {
+      "points": {
+        "capacity": 90
+      },
+      "samples": {
+        "capacity": 1
+      },
+      "gainCooldown": {
+        "capacity": 1
+      }
+    },
+    "clocks": {
+      "skateDrain": {
+        "whileActive": "points",
+        "intervalMs": 100,
+        "steps": [
+          {
+            "updates": [
+              {
+                "op": "spend",
+                "pool": "points",
+                "amount": {
+                  "base": 0.5,
+                  "constellation": 1,
+                  "upgraded": 0.35
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "selector": {
+          "kinds": [
+            "action",
+            "hit",
+            "reaction",
+            "state-change",
+            "capture"
+          ],
+          "actor": "any",
+          "target": "any"
+        },
+        "when": {
+          "offField": true,
+          "active": [
+            "points"
+          ]
+        },
+        "updates": [
+          {
+            "op": "clear",
+            "pool": "points"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "xilonen.skill"
+          ]
+        },
+        "updates": [
+          {
+            "op": "set",
+            "pool": "points",
+            "amount": 45,
+            "durationMs": {
+              "base": 9000,
+              "constellation": 1,
+              "upgraded": 13050
+            }
+          },
+          {
+            "op": "startClock",
+            "clock": "skateDrain"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "categories": [
+            "normal",
+            "plunge"
+          ]
+        },
+        "landed": true,
+        "when": {
+          "ascension": 1,
+          "otherElements": {
+            "elements": [
+              "pyro",
+              "hydro",
+              "electro",
+              "cryo"
+            ],
+            "count": 2
+          },
+          "active": [
+            "points"
+          ],
+          "inactive": [
+            "gainCooldown"
+          ]
+        },
+        "updates": [
+          {
+            "op": "gain",
+            "pool": "points",
+            "amount": 35
+          },
+          {
+            "op": "set",
+            "pool": "gainCooldown",
+            "amount": 1,
+            "durationMs": 100
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "categories": [
+            "normal",
+            "plunge"
+          ]
+        },
+        "landed": true,
+        "when": {
+          "full": "points"
+        },
+        "updates": [
+          {
+            "op": "clear",
+            "pool": "points"
+          },
+          {
+            "op": "set",
+            "pool": "samples",
+            "amount": 1,
+            "durationMs": 15000
+          },
+          {
+            "op": "observe",
+            "fact": "samplesActivated"
+          }
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "fact": "nightsoul",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "points"
+      },
+      {
+        "fact": "xilonen.nightsoul",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "points"
+      },
+      {
+        "fact": "xilonen.sourceSamplesActive",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "samples"
+      },
+      {
+        "fact": "xilonen.targetInSamplerRange",
+        "scope": "standard-target",
+        "type": "boolean"
+      }
+    ]
+  },
   "facts": {
     "xilonen.nightsoul": {
       "scope": "owner",

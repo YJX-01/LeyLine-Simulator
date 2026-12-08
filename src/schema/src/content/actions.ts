@@ -54,6 +54,8 @@ export const actionBehaviorSchema = z.object({
   attackSpeedAffected: z.boolean().nullable().optional(),
   cancelableState: z.boolean().nullable().optional(),
   stanceExtensionMs: millisecondsSchema.nullable().optional(),
+  summonSpawnOffsetMs: millisecondsSchema.optional(),
+  toggleSummonModeAfterLastHit: z.object({ mode: idSchema, delayMs: millisecondsSchema }).strict().optional(),
 }).strict();
 export type ActionBehavior = z.infer<typeof actionBehaviorSchema>;
 
@@ -99,7 +101,18 @@ export const actionSummonCadenceSchema = z.object({
   hitId: idSchema.nullable().optional(),
   replayPolicy: z.enum(['replace', 'extend', 'evict-oldest', 'coexist']),
   deployable: z.boolean().optional(),
-}).strict();
+  suspendInMode: idSchema.optional(),
+  sharedSlot: z.object({
+    key: idSchema,
+    stride: z.number().int().positive().max(10000),
+    offset: z.number().int().nonnegative().max(10000),
+  }).strict().optional(),
+}).strict().superRefine((cadence, validation) => {
+  const slot = cadence.sharedSlot;
+  if (slot && (slot.offset >= slot.stride || ((cadence.tickCap ?? 1000) - 1) * slot.stride + slot.offset > 10000)) {
+    validation.addIssue({ code: 'custom', path: ['sharedSlot'], message: '共享槽位的偏移须小于步长，且末次序号须在时间轴范围内。' });
+  }
+});
 export type ActionSummonCadence = z.infer<typeof actionSummonCadenceSchema>;
 
 export const actionHitSchema = z.object({
@@ -168,6 +181,17 @@ function validateActionTimingBlock(
   if (block.summonCadences && new Set(block.summonCadences.map(c => c.id)).size !== block.summonCadences.length) {
     validation.addIssue({ code: 'custom', path: [...basePath, 'summonCadences'], message: '召唤物节拍身份重复。' });
   }
+  const groups = new Map<string, { stride: number; offsets: Set<number> }>();
+  for (const [index, cadence] of (block.summonCadences ?? []).entries()) {
+    if (!cadence.hitId) continue;
+    const { key, stride, offset } = cadence.sharedSlot ?? { key: cadence.id, stride: 1, offset: 0 };
+    const group = groups.get(key) ?? { stride, offsets: new Set<number>() };
+    if (group.stride !== stride || group.offsets.has(offset)) {
+      validation.addIssue({ code: 'custom', path: [...basePath, 'summonCadences', index], message: '同一命中槽位须使用相同的步长和不同的偏移。' });
+    }
+    group.offsets.add(offset);
+    groups.set(key, group);
+  }
 }
 
 /** Optional companion to one character definition. Unknown timing is never zero delay. */
@@ -178,6 +202,7 @@ export const characterActionsDefinitionSchema = z.object({
     id: idSchema, skillId: idSchema.nullable(),
     kind: actionKindSchema.optional(),
     variant: idSchema.optional(),
+    summonModeVariant: z.object({ mode: idSchema, variant: idSchema }).strict().optional(),
     activation: z.object({ ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional() }).strict(),
     durationMs: millisecondsSchema.nullable(), cancelAfterMs: millisecondsSchema.nullable(),
     frames: actionFramesSchema.optional(),
@@ -196,6 +221,9 @@ export const characterActionsDefinitionSchema = z.object({
   if (new Set(definition.actions.map(action => action.id)).size !== definition.actions.length) validation.addIssue({ code: 'custom', path: ['actions'], message: '动作身份重复。' });
   if (new Set(definition.gaps.map(gap => gap.id)).size !== definition.gaps.length) validation.addIssue({ code: 'custom', path: ['gaps'], message: '动作缺口身份重复。' });
   for (const [index, action] of definition.actions.entries()) {
+    if (action.summonModeVariant && !Object.hasOwn(action.variants ?? {}, action.summonModeVariant.variant)) {
+      validation.addIssue({ code: 'custom', path: ['actions', index, 'summonModeVariant', 'variant'], message: '召唤形态引用的动作变体不存在。' });
+    }
     validateActionTimingBlock(action, ['actions', index], validation);
     for (const [variantKey, variant] of Object.entries(action.variants ?? {})) {
       validateActionTimingBlock(variant, ['actions', index, 'variants', variantKey], validation);

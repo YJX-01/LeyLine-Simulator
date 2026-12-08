@@ -45,13 +45,13 @@ export const calculationEventSelectorSchema = z.object({
   kinds: z.array(z.enum(['action', 'hit', 'reaction', 'capture', 'state-change'])).min(1).max(5),
   zeroDamage: z.literal('unknown').optional(),
   actionIds: z.array(idSchema).min(1).max(1000).optional(),
-  actor: z.enum(['owner', 'any']), target: z.enum(['query', 'any', 'enemy']),
+  actor: z.enum(['owner', 'other-party-member', 'any']), target: z.enum(['query', 'any', 'enemy']),
   skillIds: z.array(idSchema).min(1).max(1000).optional(), hitIds: z.array(idSchema).min(1).max(1000).optional(),
   categories: z.array(attackTypeSchema).min(1).max(attackTypeSchema.options.length).optional(),
   allowZeroDamage: z.literal(true).optional(),
   reactionIds: z.array(idSchema).min(1).max(1000).optional(),
   reactionElements: z.record(idSchema,z.array(z.enum(elements)).min(1).max(elements.length)).optional(),
-  observation: z.object({ key: idSchema, test: z.enum(['true', 'increase', 'decrease', 'change']) }).strict().optional(),
+  observation: z.object({ key: idSchema, test: z.enum(['true', 'increase', 'decrease', 'change']), source: z.literal('owner-before').optional() }).strict().optional(),
 }).strict().refine(selector => !selector.zeroDamage || !selector.allowZeroDamage && selector.target !== 'any' && selector.kinds.includes('hit'), '零伤害未知须单独用于对敌命中。');
 export type CalculationEvent = z.infer<typeof calculationEventSchema>;
 export type CalculationEventSelector = z.infer<typeof calculationEventSelectorSchema>;

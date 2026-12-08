@@ -487,6 +487,253 @@
         "skirk.actions.talents",
         "skirk.actions.frames"
       ]
+    },
+    {
+      "id": "skirk.sevenfold.n1",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "sevenfold-n1",
+      "activation": {},
+      "durationMs": 500,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "cancels": {
+          "normal": 12,
+          "charged": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.skill.param1",
+          "offsetsMs": [
+            200
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.sevenfold.n2",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "sevenfold-n2",
+      "activation": {},
+      "durationMs": 717,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "cancels": {
+          "normal": 21,
+          "charged": 12
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.skill.param2",
+          "offsetsMs": [
+            183
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.sevenfold.n3",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "sevenfold-n3",
+      "activation": {},
+      "durationMs": 700,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "cancels": {
+          "normal": 31,
+          "charged": 34
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.skill.param3",
+          "offsetsMs": [
+            183
+          ]
+        },
+        {
+          "hitId": "skirk.skill.param4",
+          "offsetsMs": [
+            383
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.sevenfold.n4",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "sevenfold-n4",
+      "activation": {},
+      "durationMs": 1000,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "cancels": {
+          "normal": 33,
+          "charged": 40
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.skill.param5",
+          "offsetsMs": [
+            183
+          ]
+        },
+        {
+          "hitId": "skirk.skill.param6",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.sevenfold.n5",
+      "skillId": "skirk.normal",
+      "kind": "normal",
+      "variant": "sevenfold-n5",
+      "activation": {},
+      "durationMs": 1200,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "cancels": {
+          "normal": 51,
+          "charged": 42
+        }
+      },
+      "hits": [
+        {
+          "hitId": "skirk.skill.param7",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.sevenfold.charged",
+      "skillId": "skirk.normal",
+      "kind": "charged",
+      "variant": "sevenfold-charged",
+      "activation": {},
+      "durationMs": 900,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 54
+      },
+      "hits": [
+        {
+          "hitId": "skirk.skill.param8",
+          "offsetsMs": [
+            467,
+            617,
+            767
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.sevenfold.collision",
+      "skillId": "skirk.normal",
+      "kind": "plunge",
+      "variant": "sevenfold-collision",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "skirk.skill.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.sevenfold.low",
+      "skillId": "skirk.normal",
+      "kind": "plunge",
+      "variant": "sevenfold-low",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "skirk.skill.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
+    },
+    {
+      "id": "skirk.sevenfold.high",
+      "skillId": "skirk.normal",
+      "kind": "plunge",
+      "variant": "sevenfold-high",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "skirk.skill.param12",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "skirk.actions.talents",
+        "skirk.actions.frames"
+      ]
     }
   ],
   "calculation": {
@@ -538,10 +785,116 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "skirk.c2Withering",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12500
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-c2Withering",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "skirk.burst.special"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "skirk.c2Withering",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-c2",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "skirk.c2Withering",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "depleted-c2",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "hit",
+                  "state-change",
+                  "capture",
+                  "reaction"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "skirk.guileDepleted",
+                  "test": "true",
+                  "source": "owner-before"
+                }
+              },
+              "phase": "before",
+              "priority": 3,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "skirk.c2Withering",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

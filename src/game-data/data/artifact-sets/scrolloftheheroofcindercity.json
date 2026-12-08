@@ -121,6 +121,12 @@
         "kind": "boolean"
       },
       "label": "本次队伍中附近角色已触发夜魂迸发"
+    },
+    "nightsoul": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      }
     }
   },
   "effects": [
@@ -151,9 +157,6 @@
         {
           "id": "scrolloftheheroofcindercity.base-anemo",
           "recipient": "team",
-          "condition": {
-            "fact": "scrolloftheheroofcindercity.anemoReactionWindow"
-          },
           "stacking": {
             "scope": "team",
             "policy": "max",
@@ -164,13 +167,34 @@
               "target": "attribute.anemoBonus",
               "value": 0.12
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.anemoReactionWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "swirl",
+                "stellar-swirl"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 15000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.nightsoul-anemo",
           "recipient": "team",
           "condition": {
-            "fact": "scrolloftheheroofcindercity.anemoNightsoulWindow"
+            "fact": "nightsoul",
+            "at": "source-event"
           },
           "stacking": {
             "scope": "team",
@@ -182,14 +206,31 @@
               "target": "attribute.anemoBonus",
               "value": 0.28
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.anemoNightsoulWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "swirl",
+                "stellar-swirl"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.base-geo",
           "recipient": "team",
-          "condition": {
-            "fact": "scrolloftheheroofcindercity.geoReactionWindow"
-          },
           "stacking": {
             "scope": "team",
             "policy": "max",
@@ -200,13 +241,34 @@
               "target": "attribute.geoBonus",
               "value": 0.12
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.geoReactionWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "crystallize",
+                "lunar-crystallize"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 15000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.nightsoul-geo",
           "recipient": "team",
           "condition": {
-            "fact": "scrolloftheheroofcindercity.geoNightsoulWindow"
+            "fact": "nightsoul",
+            "at": "source-event"
           },
           "stacking": {
             "scope": "team",
@@ -218,14 +280,31 @@
               "target": "attribute.geoBonus",
               "value": 0.28
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.geoNightsoulWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "crystallize",
+                "lunar-crystallize"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.base-electro",
           "recipient": "team",
-          "condition": {
-            "fact": "scrolloftheheroofcindercity.electroReactionWindow"
-          },
           "stacking": {
             "scope": "team",
             "policy": "max",
@@ -236,13 +315,48 @@
               "target": "attribute.electroBonus",
               "value": 0.12
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.electroReactionWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "electro-charged",
+                "overloaded",
+                "superconduct",
+                "quicken",
+                "aggravate",
+                "hyperbloom",
+                "lunar-charged",
+                "stellar-conduct"
+              ],
+              "reactionElements": {
+                "swirl": [
+                  "electro"
+                ],
+                "crystallize": [
+                  "electro"
+                ]
+              }
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 15000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.nightsoul-electro",
           "recipient": "team",
           "condition": {
-            "fact": "scrolloftheheroofcindercity.electroNightsoulWindow"
+            "fact": "nightsoul",
+            "at": "source-event"
           },
           "stacking": {
             "scope": "team",
@@ -254,14 +368,45 @@
               "target": "attribute.electroBonus",
               "value": 0.28
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.electroNightsoulWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "electro-charged",
+                "overloaded",
+                "superconduct",
+                "quicken",
+                "aggravate",
+                "hyperbloom",
+                "lunar-charged",
+                "stellar-conduct"
+              ],
+              "reactionElements": {
+                "swirl": [
+                  "electro"
+                ],
+                "crystallize": [
+                  "electro"
+                ]
+              }
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.base-hydro",
           "recipient": "team",
-          "condition": {
-            "fact": "scrolloftheheroofcindercity.hydroReactionWindow"
-          },
           "stacking": {
             "scope": "team",
             "policy": "max",
@@ -272,13 +417,47 @@
               "target": "attribute.hydroBonus",
               "value": 0.12
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.hydroReactionWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "vaporize",
+                "freeze",
+                "electro-charged",
+                "bloom",
+                "lunar-bloom",
+                "lunar-charged",
+                "lunar-crystallize"
+              ],
+              "reactionElements": {
+                "swirl": [
+                  "hydro"
+                ],
+                "crystallize": [
+                  "hydro"
+                ]
+              }
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 15000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.nightsoul-hydro",
           "recipient": "team",
           "condition": {
-            "fact": "scrolloftheheroofcindercity.hydroNightsoulWindow"
+            "fact": "nightsoul",
+            "at": "source-event"
           },
           "stacking": {
             "scope": "team",
@@ -290,14 +469,44 @@
               "target": "attribute.hydroBonus",
               "value": 0.28
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.hydroNightsoulWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "vaporize",
+                "freeze",
+                "electro-charged",
+                "bloom",
+                "lunar-bloom",
+                "lunar-charged",
+                "lunar-crystallize"
+              ],
+              "reactionElements": {
+                "swirl": [
+                  "hydro"
+                ],
+                "crystallize": [
+                  "hydro"
+                ]
+              }
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.base-pyro",
           "recipient": "team",
-          "condition": {
-            "fact": "scrolloftheheroofcindercity.pyroReactionWindow"
-          },
           "stacking": {
             "scope": "team",
             "policy": "max",
@@ -308,13 +517,45 @@
               "target": "attribute.pyroBonus",
               "value": 0.12
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.pyroReactionWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "vaporize",
+                "melt",
+                "burning",
+                "overloaded",
+                "burgeon"
+              ],
+              "reactionElements": {
+                "swirl": [
+                  "pyro"
+                ],
+                "crystallize": [
+                  "pyro"
+                ]
+              }
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 15000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.nightsoul-pyro",
           "recipient": "team",
           "condition": {
-            "fact": "scrolloftheheroofcindercity.pyroNightsoulWindow"
+            "fact": "nightsoul",
+            "at": "source-event"
           },
           "stacking": {
             "scope": "team",
@@ -326,14 +567,42 @@
               "target": "attribute.pyroBonus",
               "value": 0.28
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.pyroNightsoulWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "vaporize",
+                "melt",
+                "burning",
+                "overloaded",
+                "burgeon"
+              ],
+              "reactionElements": {
+                "swirl": [
+                  "pyro"
+                ],
+                "crystallize": [
+                  "pyro"
+                ]
+              }
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.base-cryo",
           "recipient": "team",
-          "condition": {
-            "fact": "scrolloftheheroofcindercity.cryoReactionWindow"
-          },
           "stacking": {
             "scope": "team",
             "policy": "max",
@@ -344,13 +613,45 @@
               "target": "attribute.cryoBonus",
               "value": 0.12
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.cryoReactionWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "melt",
+                "freeze",
+                "superconduct",
+                "stellar-conduct",
+                "stellar-swirl"
+              ],
+              "reactionElements": {
+                "swirl": [
+                  "cryo"
+                ],
+                "crystallize": [
+                  "cryo"
+                ]
+              }
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 15000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.nightsoul-cryo",
           "recipient": "team",
           "condition": {
-            "fact": "scrolloftheheroofcindercity.cryoNightsoulWindow"
+            "fact": "nightsoul",
+            "at": "source-event"
           },
           "stacking": {
             "scope": "team",
@@ -362,14 +663,42 @@
               "target": "attribute.cryoBonus",
               "value": 0.28
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.cryoNightsoulWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "melt",
+                "freeze",
+                "superconduct",
+                "stellar-conduct",
+                "stellar-swirl"
+              ],
+              "reactionElements": {
+                "swirl": [
+                  "cryo"
+                ],
+                "crystallize": [
+                  "cryo"
+                ]
+              }
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.base-dendro",
           "recipient": "team",
-          "condition": {
-            "fact": "scrolloftheheroofcindercity.dendroReactionWindow"
-          },
           "stacking": {
             "scope": "team",
             "policy": "max",
@@ -380,13 +709,39 @@
               "target": "attribute.dendroBonus",
               "value": 0.12
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.dendroReactionWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "quicken",
+                "spread",
+                "burning",
+                "bloom",
+                "lunar-bloom",
+                "hyperbloom",
+                "burgeon"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 15000,
+            "phase": "after"
+          }
         },
         {
           "id": "scrolloftheheroofcindercity.nightsoul-dendro",
           "recipient": "team",
           "condition": {
-            "fact": "scrolloftheheroofcindercity.dendroNightsoulWindow"
+            "fact": "nightsoul",
+            "at": "source-event"
           },
           "stacking": {
             "scope": "team",
@@ -398,7 +753,32 @@
               "target": "attribute.dendroBonus",
               "value": 0.28
             }
-          ]
+          ],
+          "windowFact": "scrolloftheheroofcindercity.dendroNightsoulWindow",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "reaction"
+              ],
+              "actor": "owner",
+              "target": "enemy",
+              "reactionIds": [
+                "quicken",
+                "spread",
+                "burning",
+                "bloom",
+                "lunar-bloom",
+                "hyperbloom",
+                "burgeon"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          }
         }
       ]
     }

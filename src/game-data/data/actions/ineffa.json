@@ -437,10 +437,62 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "ineffa.carrierCompositeWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "create-barrier",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ineffa.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "ineffa.carrierCompositeWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

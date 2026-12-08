@@ -726,6 +726,13 @@
         "parameter": "param6"
       },
       "cooldownParameter": "param5",
+      "castWindow": {
+        "fact": "kaedeharakazuha.autumnWhirlwind",
+        "durationParameter": "param4",
+        "cancelOnLeave": false,
+        "areaFact": "kaedeharakazuha.autumnWhirlwindArea",
+        "extendWithHitlag": false
+      },
       "details": [
         {
           "label": "斩击伤害",

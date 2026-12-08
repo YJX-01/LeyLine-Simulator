@@ -392,6 +392,47 @@
               "noICD": true
             }
           ]
+        },
+        "midare-high-absorbed": {
+          "durationMs": 1217,
+          "cancelAfterMs": 917,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 47,
+            "cancels": {
+              "normal": 54,
+              "skill": 53,
+              "burst": 53,
+              "dash": 47,
+              "jump": 69,
+              "swap": 55
+            }
+          },
+          "hits": [
+            {
+              "hitId": "kaedeharakazuha.normal.midare-high",
+              "offsetsMs": [
+                783
+              ]
+            },
+            {
+              "hitId": "kaedeharakazuha.a0.absorbed-plunge",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 783,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
         }
       },
       "sources": [
@@ -571,6 +612,76 @@
       "sources": [
         "kaedeharakazuha.actions.talents",
         "kaedeharakazuha.actions.frames"
+      ],
+      "variants": {
+        "absorbed": {
+          "summonCadences": [
+            {
+              "id": "kaedeharakazuha.absorbed-whirlwind",
+              "spawnOffsetMs": 1367,
+              "firstTickOffsetMs": 967,
+              "intervalMs": 1950,
+              "durationMs": 8780,
+              "tickCap": 5,
+              "hitId": "kaedeharakazuha.burst.param3",
+              "replayPolicy": "replace",
+              "deployable": true
+            },
+            {
+              "id": "kaedeharakazuha.autumn-whirlwind",
+              "spawnOffsetMs": 1367,
+              "firstTickOffsetMs": 967,
+              "intervalMs": 1950,
+              "durationMs": 8780,
+              "tickCap": 5,
+              "hitId": "kaedeharakazuha.burst.param2",
+              "replayPolicy": "replace",
+              "deployable": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kaedeharakazuha.midare-low",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "plunge",
+      "variant": "midare-low",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.midare-low",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
+      ]
+    },
+    {
+      "id": "kaedeharakazuha.midare-collision",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "plunge",
+      "variant": "midare-collision",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.midare-collision",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "kaedeharakazuha.actions.talents",
+        "kaedeharakazuha.actions.frames"
       ]
     }
   ],
@@ -623,10 +734,62 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "kaedeharakazuha.autumnWhirlwind",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-autumnWhirlwind",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kaedeharakazuha.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "kaedeharakazuha.autumnWhirlwind",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

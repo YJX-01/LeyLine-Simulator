@@ -4,7 +4,7 @@ import { subjectFacts, boundFormulaSchema, calculationBindingSchema, calculation
   type CalculationReadTime, type CombatContext, type CombatFrame, type DefinitionRef, type EffectDefinition, type EvaluatedValue, type FormulaEvaluation, type Value, type ValueType } from '@leyline/schema';
 import { compiledData, type CompiledCalculation, type CompiledData, type CompiledFormula } from '../core/compile';
 import { validateBinding, validateBoundFormula } from '../core/binding-validation';
-import { collectEffectInstances, effectRecipientMatches, eventOrder, hasRecipientCharges, teamHealthCounter, hitMatches, instanceActive, stackExpiryUncertain, type EffectInstance } from './effects';
+import { collectEffectInstances, effectRecipientMatches, eventOrder, hasRecipientCharges, teamHealthCounter, hitMatches, instanceActive, isFieldHandoff, stackExpiryUncertain, type EffectInstance } from './effects';
 import { interpretFormula, type FormulaEvaluationOptions } from '../core/interpret';
 import { CalculationSession, type TraceOrigin } from '../core/session';
 import { factsHaveSources, validateContextDefinitions } from './context-validation';
@@ -491,7 +491,10 @@ class BoundEvaluator {
       const recipientActor = recipient.role === 'fact-actor' ? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input) : undefined;
       const recipientMatches = effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, this.actors.get(frame.recipientId)?.identity, recipientActor);
       const hit = hitMatches(effect.appliesTo, frame.hit);
-      const observed = effect.windowFact && this.scopedFact({ kind: 'actor', id: instance.owner.id }, effect.windowFact, frame);
+      const handoff = isFieldHandoff(effect);
+      if (handoff && instance.source && !instance.source.confirmedBuff && instance.source.actorId !== frame.recipientId) continue;
+      const window = effect.windowFact && this.scopedFact({ kind: 'actor', id: handoff ? frame.recipientId : instance.owner.id }, effect.windowFact, frame);
+      const observed = window && window.provenance !== 'preset' ? window : undefined;
       if (effect.windowFact && (instance.source ? observed !== undefined : !observed)) continue;
       const uncertainExpiry = stackExpiryUncertain(instance, event.timeMs);
       const application = hasApps ? frame.applications.find(candidate => candidate.instanceId === instance.id) : undefined;
@@ -511,9 +514,11 @@ class BoundEvaluator {
       const effectFrame: ReadFrame = { ...frame, optionalActivation: optionalActivation ? 'predicate' : undefined, ownerId: instance.owner.id, sourceEventId: instance.source?.id ?? null, instance,
         actorFacts: hasOwnKeys(instance.owner.actorFacts) ? { ...frame.actorFacts, ...instance.owner.actorFacts } : frame.actorFacts };
       const effectOrigin = fastEffectOrigin(effect);
-      const confirmedSource = instance.source?.confirmedBuff && effect.predicate?.kind === 'fact'
+      const confirmedSource = (instance.source?.confirmedBuff || observed && !instance.source) && effect.predicate?.kind === 'fact'
         && effect.predicate.at === 'source-event' && effect.predicate.type.kind === 'boolean';
-      const predicate = effect.predicate && !confirmedSource ? this.binding(effect.predicate, effectFrame, effectOrigin, depth + 1) : undefined;
+      const switchedRecipient = handoff && instance.source && !instance.source.confirmedBuff;
+      const predicate = effect.predicate && !confirmedSource && !switchedRecipient
+        ? this.binding(effect.predicate, effectFrame, effectOrigin, depth + 1) : undefined;
       if (predicate?.state === 'known' && predicate.value.kind === 'boolean' && !predicate.value.value) continue;
       let value: EvaluatedValue;
       if (predicate && predicate.state !== 'known') value = predicate;

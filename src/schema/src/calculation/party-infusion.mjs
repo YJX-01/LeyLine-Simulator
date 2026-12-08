@@ -19,6 +19,12 @@ export function partyInfusionOptions(hit, weaponType, builds, infused) {
       ...character.metadata.constellations.flatMap(entry => entry.partyInfusion && entry.rank <= constellation
         ? [{ element: entry.partyInfusion, name: entry.rank + '命' }] : []),
     ];
+    for (const talent of character.metadata.talents) {
+      const area = talent.castWindow?.partyInfusion;
+      if (area && constellation >= area.minConstellation && !grants.some(grant => grant.element === area.element)) {
+        grants.push({ element: area.element, name: talent.name });
+      }
+    }
     for (const { element, name } of grants) {
       const source = character.identity.name + ' · ' + name;
       const sources = options.get(element) ?? [];

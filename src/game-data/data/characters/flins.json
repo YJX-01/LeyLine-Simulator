@@ -708,6 +708,9 @@
               "stat": "attack",
               "parameter": "param1"
             }
+          ],
+          "when": [
+            "flins.manifestFlame"
           ]
         },
         {
@@ -719,6 +722,9 @@
               "stat": "attack",
               "parameter": "param2"
             }
+          ],
+          "when": [
+            "flins.manifestFlame"
           ]
         },
         {
@@ -730,6 +736,9 @@
               "stat": "attack",
               "parameter": "param3"
             }
+          ],
+          "when": [
+            "flins.manifestFlame"
           ]
         },
         {
@@ -744,6 +753,9 @@
               "stat": "attack",
               "parameter": "param4"
             }
+          ],
+          "when": [
+            "flins.manifestFlame"
           ]
         },
         {
@@ -755,6 +767,9 @@
               "stat": "attack",
               "parameter": "param5"
             }
+          ],
+          "when": [
+            "flins.manifestFlame"
           ]
         },
         {
@@ -766,6 +781,9 @@
               "stat": "attack",
               "parameter": "param6"
             }
+          ],
+          "when": [
+            "flins.manifestFlame"
           ]
         },
         {
@@ -1484,6 +1502,13 @@
         "kind": "boolean"
       },
       "label": "本次处于幽焰显迹模式并施放北国枪阵"
+    },
+    "flins.manifestFlame": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "幽焰显迹持续中"
     }
   },
   "formulas": [

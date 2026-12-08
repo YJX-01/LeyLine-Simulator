@@ -48,7 +48,7 @@ it('keeps a legacy canvas opening local and rejects a hit that contradicts a rec
   expect(projectSchema.safeParse(project).success).toBe(true);
 });
 
-it('evaluates an axis without action definitions alongside Bennett and Furina with optional buffs inactive', async () => {
+it('evaluates an axis without action definitions with Bennett’s cast field and Furina at zero Fanfare', async () => {
   const project = createTestProject();
   const [dealer, bennett, furina] = await Promise.all([
     loadTestBuild('keqing'), loadTestBuild('bennett'), loadTestBuild('furina'),
@@ -68,10 +68,11 @@ it('evaluates an axis without action definitions alongside Bennett and Furina wi
     combatBaseline: { ...DEFAULT_COMBAT_BASELINE, mode: strict ? 'strict' : 'standard' },
   }).points.find(point => point.id === hit.id)!;
   const normal = point(false), replay = point(true);
-  expect(normal.value).toBeCloseTo(312.92380826, 6);
-  expect(normal.real?.parts.attack).toBeCloseTo(777.2539655, 6);
+  const bennettBaseAttack = 16.0272 * 8.349 + 57.34638 + 454.3631525;
+  expect(normal.value).toBeCloseTo(312.92380826 * normal.real!.parts.attack! / 777.2539655, 6);
+  expect(normal.real?.parts.attack).toBeCloseTo(777.2539655 + 0.952 * bennettBaseAttack, 5);
   expect(normal.real?.structured?.requiredInputs).toEqual([]);
-  expect(normal.real?.structured?.trace.some(node => node.nodeId === 'bennett.inField' && node.provenance === 'preset')).toBe(true);
+  expect(normal.real?.structured?.trace.some(node => node.nodeId === 'bennett.inField' && node.provenance === 'derived')).toBe(true);
   expect(replay.value).toBeNull();
   expect(replay.real?.structured?.requiredInputs.length).toBeGreaterThan(0);
   putHitFact(hit.damage!.facts ??= [], { kind: 'actor', id: 'dealer' }, 'bennett.inField', null);

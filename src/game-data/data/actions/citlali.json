@@ -340,10 +340,62 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "citlali.itzpapaPresent",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-itzpapaPresent",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "citlali.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "citlali.itzpapaPresent",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

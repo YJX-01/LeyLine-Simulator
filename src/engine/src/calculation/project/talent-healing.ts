@@ -1,5 +1,5 @@
 import { definitionKey, healingGrant, subjectFacts, talentParameterAt, type CalculationFact, type CombatChange, type Project } from '@leyline/schema';
-import { expression } from '@leyline/schema/buffs';
+import { characterExpression } from '@leyline/schema/buffs';
 import { actorIsOnField } from '../build/build-context';
 import { evaluateCombatBindings } from '../runtime/context';
 import { projectCombatEvents } from './combat-changes';
@@ -38,11 +38,11 @@ function healingAt(runtime: ProjectRuntime, record: Entry, healing: Heal): Pick<
   const multiplierGrant = typeof heal.multiplier === 'object' && healingGrant(build, heal.multiplier.origin).unlocked ? heal.multiplier : undefined;
   const multiplierMissing: string[] = [];
   if (heal.condition !== undefined || heal.basisFactor !== undefined || heal.basisAmount !== undefined || multiplierGrant) {
-    const facts = build.character.metadata.facts;
-    const bindings = { ...(heal.condition !== undefined && { applies: expression(heal.condition, facts) }),
-      ...(heal.basisFactor !== undefined && { factor: expression(heal.basisFactor, facts) }),
-      ...(heal.basisAmount !== undefined && { amount: expression(heal.basisAmount, facts) }),
-      ...(multiplierGrant && { increased: expression(multiplierGrant.condition, facts) }) };
+    const metadata = build.character.metadata;
+    const bindings = { ...(heal.condition !== undefined && { applies: characterExpression(heal.condition, metadata) }),
+      ...(heal.basisFactor !== undefined && { factor: characterExpression(heal.basisFactor, metadata) }),
+      ...(heal.basisAmount !== undefined && { amount: characterExpression(heal.basisAmount, metadata) }),
+      ...(multiplierGrant && { increased: characterExpression(multiplierGrant.condition, metadata) }) };
     const reading = evaluateCombatBindings(runtime.team.program, runtime.context, bindings, {
       ownerId: record.actor, recipientId: recipient, contributorId: null, targetId: 'target', eventId: record.id, phase: 'before',
       sourceEventId: record.sourceEventIds?.[0] ?? null, facts: subjectFacts(healing.facts, { kind: 'event' }) ?? {},

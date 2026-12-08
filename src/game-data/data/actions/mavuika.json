@@ -487,6 +487,243 @@
         "mavuika.actions.talents",
         "mavuika.actions.frames"
       ]
+    },
+    {
+      "id": "mavuika.flamestrider.n1",
+      "skillId": "mavuika.normal",
+      "kind": "normal",
+      "variant": "flamestrider-n1",
+      "activation": {},
+      "durationMs": 650,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "cancels": {
+          "normal": 23,
+          "charged": 33
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param4",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.flamestrider.n2",
+      "skillId": "mavuika.normal",
+      "kind": "normal",
+      "variant": "flamestrider-n2",
+      "activation": {},
+      "durationMs": 767,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "cancels": {
+          "normal": 32,
+          "charged": 35
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param5",
+          "offsetsMs": [
+            400
+          ]
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.flamestrider.n3",
+      "skillId": "mavuika.normal",
+      "kind": "normal",
+      "variant": "flamestrider-n3",
+      "activation": {},
+      "durationMs": 833,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 50,
+        "cancels": {
+          "normal": 35,
+          "charged": 40
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param6",
+          "offsetsMs": [
+            517
+          ]
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.flamestrider.n4",
+      "skillId": "mavuika.normal",
+      "kind": "normal",
+      "variant": "flamestrider-n4",
+      "activation": {},
+      "durationMs": 733,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "cancels": {
+          "normal": 27,
+          "charged": 29
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param7",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.flamestrider.n5",
+      "skillId": "mavuika.normal",
+      "kind": "normal",
+      "variant": "flamestrider-n5",
+      "activation": {},
+      "durationMs": 1167,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "cancels": {
+          "normal": 68,
+          "charged": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param8",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.flamestrider.dash",
+      "skillId": "mavuika.normal",
+      "kind": "dash",
+      "variant": "flamestrider-dash",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.flamestrider.spin",
+      "skillId": "mavuika.normal",
+      "kind": "charged",
+      "variant": "flamestrider-spin",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param10",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.flamestrider.finish",
+      "skillId": "mavuika.normal",
+      "kind": "charged",
+      "variant": "flamestrider-finish",
+      "activation": {},
+      "durationMs": 1233,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 74
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param11",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
+    },
+    {
+      "id": "mavuika.flamestrider.plunge",
+      "skillId": "mavuika.normal",
+      "kind": "plunge",
+      "variant": "flamestrider-plunge",
+      "activation": {},
+      "durationMs": 1333,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 80
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.skill.param12",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "sources": [
+        "mavuika.actions.talents",
+        "mavuika.actions.frames"
+      ]
     }
   ],
   "calculation": {
@@ -538,10 +775,86 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "mavuika.ancientName",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 7000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-ancientName",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "mavuika.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "mavuika.ancientName",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-furnace",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "mavuika.ancientName",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

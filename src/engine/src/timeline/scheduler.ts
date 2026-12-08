@@ -431,6 +431,11 @@ function stepSummonInterval(params: {
   return nextTickMs > currentTickMs ? { kind: 'next', nextTickMs } : { kind: 'stop' };
 }
 
+function summonHitSlot(cadence: ActionSummonCadence, ordinal: number) {
+  const shared = cadence.sharedSlot;
+  return { slotKey: 'summon:' + (shared?.key ?? cadence.id), ordinal: shared ? ordinal * shared.stride + shared.offset : ordinal };
+}
+
 function computeNominalSummonTickTimes(params: {
   cadenceId: string;
   firstTickMs: number;
@@ -673,14 +678,14 @@ interface ActiveSummonInstance {
   skillId?: string;
   kind: ActionKind;
   endMs: number;
-  cadenceId: string;
-  hitId?: string;
+  cadence: ActionSummonCadence;
   actionId?: string;
   cap: number;
   tickIndex: number;
   rawIntervals?: readonly (number | null)[];
   fixedInterval?: number | null;
   nextTickMs: number | null;
+  restartDelayMs: number;
   tickScheduled: boolean;
   reportedUnknownInterval: boolean;
   tickParticles: ResolvedTickParticle[];
@@ -759,6 +764,8 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
   const executedActionRecords: TimelineRecord[] = [];
 
   const activeSummons = new Map<string, ActiveSummonInstance[]>();
+  const activeSummonModes = new Set<string>();
+  const modeKey = (actorId: string, mode: string) => JSON.stringify([actorId, mode]);
   const particleIcdReady = new Map<string, number>();
   let summonTokenSeq = 0;
 
@@ -1064,26 +1071,28 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       const list = activeSummons.get(inst.summonKey) ?? [];
       const stillAlive = list.some(entry => entry.token === inst.token && tickTimeMs < entry.endMs);
       if (!stillAlive || inst.tickIndex >= inst.cap) return;
+      if (inst.cadence.suspendInMode && activeSummonModes.has(modeKey(inst.actorId, inst.cadence.suspendInMode))) {
+        inst.nextTickMs = null;
+        return;
+      }
 
       const currentOrdinal = inst.tickIndex++;
-      const summonSlotKey = `summon:${inst.cadenceId}`;
+      const slot = summonHitSlot(inst.cadence, currentOrdinal);
       const tickSuppressed = suppressedDerivedKeys.has(derivedSourceKey({
         actionRecordId: inst.actionRecordId,
-        slotKey: summonSlotKey,
-        ordinal: currentOrdinal,
+        ...slot,
       }));
-      if (inst.hitId) {
-        const resolvedTickTimeMs = resolveDerivedFinalTimeMs(inst.actionRecordId, summonSlotKey, currentOrdinal, tickTimeMs);
+      if (inst.cadence.hitId) {
+        const resolvedTickTimeMs = resolveDerivedFinalTimeMs(inst.actionRecordId, slot.slotKey, slot.ordinal, tickTimeMs);
         const scheduleTickAtMs = resolvedTickTimeMs >= clock.now ? resolvedTickTimeMs : tickTimeMs;
         clock.schedule(scheduleTickAtMs, ClockBand.LAND, () => {
           materializeDerivedHit({
             actionRecordId: inst.actionRecordId,
             actorId: inst.actorId,
-            slotKey: summonSlotKey,
-            ordinal: currentOrdinal,
+            ...slot,
             nominalTimeMs: tickTimeMs,
             scheduledAtMs: scheduleTickAtMs,
-            hitId: inst.hitId!,
+            hitId: inst.cadence.hitId!,
             timingSource: 'measured',
             actionId: inst.actionId,
             clockSeq: ++clockOrderSeq,
@@ -1097,7 +1106,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
           scheduleDerivedParticle({
             actionRecordId: inst.actionRecordId,
             actorId: inst.actorId,
-            slotKey: `particle:tick:${inst.cadenceId}:${tp.declIndex}`,
+            slotKey: `particle:tick:${inst.cadence.id}:${tp.declIndex}`,
             ordinal: currentOrdinal,
             spawnMs: tickTimeMs,
             nominalArriveMs: clampMs(tickTimeMs + tp.resolved.travelMs),
@@ -1109,7 +1118,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       }
 
       const step = stepSummonInterval({
-        cadenceId: inst.cadenceId,
+        cadenceId: inst.cadence.id,
         currentTickMs: tickTimeMs,
         nextOrdinal: inst.tickIndex,
         cap: inst.cap,
@@ -1183,7 +1192,13 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       const actionResolution = item.resolution;
       if (actionResolution.locked) lockedActions.add(item.id);
       const actionDef = actionResolution.action;
-      const resolvedVariant = actionResolution.variantKey ?? item.variant;
+      let resolvedVariant = actionResolution.variantKey ?? item.variant;
+      const modeVariant = actionDef?.summonModeVariant;
+      if (modeVariant && !actionResolution.locked) {
+        const key = modeKey(item.actor, modeVariant.mode);
+        if (resolvedVariant === modeVariant.variant) activeSummonModes.add(key);
+        if (activeSummonModes.has(key)) resolvedVariant = modeVariant.variant;
+      }
       const spec = mergeActionVariantSpec(actionDef, resolvedVariant);
 
       const nextItem = items[index + 1];
@@ -1317,6 +1332,24 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       const { slots: computedHitSlots, totalHitlagMs, cancelHitlagMs, unmeasured } = timeDirectHits(
         scheduledHitEntries, startMs, resolved.fps, Boolean(effectiveTiming.enableHitlag), baseCancelMs,
       );
+      const toggle = spec.behavior?.toggleSummonModeAfterLastHit;
+      if (toggle && computedHitSlots.length && !actionResolution.locked) {
+        const impact = computedHitSlots[computedHitSlots.length - 1];
+        const at = resolveDerivedFinalTimeMs(item.id, impact.slotKey, impact.ordinal, impact.landTimeMs);
+        clock.schedule(clampMs(at + toggle.delayMs), ClockBand.ACT, () => {
+          const mode = modeKey(item.actor, toggle.mode);
+          if (!activeSummonModes.delete(mode)) { activeSummonModes.add(mode); return; }
+          for (const [key, instances] of activeSummons) {
+            activeSummons.set(key, instances.map(inst => {
+              if (inst.actorId !== item.actor || inst.cadence.suspendInMode !== toggle.mode || inst.endMs <= clock.now) return inst;
+              const resumed = { ...inst, token: ++summonTokenSeq };
+              scheduleSummonExpire(resumed, resumed.endMs);
+              scheduleNextSummonTick(resumed, clock.now + resumed.restartDelayMs);
+              return resumed;
+            }));
+          }
+        });
+      }
       if (unmeasured) gaps.push({
         actorId: item.actor, actionRecordId: item.id, skillId: item.skillId, actionId: item.actionId,
         kind: item.kind, area: 'hitlag', reason: '卡肉条件、帧数或衰减系数未测定（null），未应用卡肉延展',
@@ -1326,7 +1359,8 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
       const preparedSummons: PreparedSummon[] = [];
       for (const cadence of spec.summonCadences) {
         const missingFields: string[] = [];
-        if (cadence.spawnOffsetMs === null) missingFields.push('spawnOffsetMs');
+        const spawnOffsetMs = spec.behavior?.summonSpawnOffsetMs ?? cadence.spawnOffsetMs;
+        if (spawnOffsetMs === null) missingFields.push('spawnOffsetMs');
         if (cadence.firstTickOffsetMs === null) missingFields.push('firstTickOffsetMs');
         if (cadence.durationMs === null) missingFields.push('durationMs');
         if (missingFields.length > 0) {
@@ -1342,7 +1376,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
         } else {
           const rawIntervals = cadence.intervalsMs?.length ? cadence.intervalsMs : undefined;
           const fixedInterval = cadence.intervalMs;
-          const spawnMs = clampMs(startMs + cadence.spawnOffsetMs!);
+          const spawnMs = clampMs(startMs + spawnOffsetMs!);
           const endMs = clampMs(spawnMs + cadence.durationMs!);
           const firstTickMs = clampMs(spawnMs + cadence.firstTickOffsetMs!);
           const cap = cadence.tickCap ?? 1000;
@@ -1378,13 +1412,11 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
         }));
         for (const preparedSummon of preparedSummons) {
           if (preparedSummon.cadence.hitId && preparedSummon.nominalTicks.length > 0) {
-            const summonSlotKey = `summon:${preparedSummon.cadence.id}`;
             for (const tick of preparedSummon.nominalTicks) {
               slotDescriptors.push({
                 actionRecordId: item.id,
                 actorId: item.actor,
-                slotKey: summonSlotKey,
-                ordinal: tick.ordinal,
+                ...summonHitSlot(preparedSummon.cadence, tick.ordinal),
                 hitId: preparedSummon.cadence.hitId,
                 baseTimeMs: tick.timeMs,
                 allowLooseMatch: preparedSummon.strictlySingleTick,
@@ -1511,9 +1543,9 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
             target.endMs = nextEndMs;
             activeSummons.set(summonKey, alive);
             scheduleSummonExpire(target, nextEndMs);
-            if (materializeHits && target.hitId && target.nextTickMs !== null && target.nextTickMs < nextEndMs && target.tickIndex < target.cap) {
+            if (materializeHits && target.cadence.hitId && target.nextTickMs !== null && target.nextTickMs < nextEndMs && target.tickIndex < target.cap) {
               const extTicks = computeNominalSummonTickTimes({
-                cadenceId: target.cadenceId,
+                cadenceId: target.cadence.id,
                 firstTickMs: target.nextTickMs,
                 endMs: nextEndMs,
                 cap: target.cap,
@@ -1522,7 +1554,6 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
                 startOrdinal: target.tickIndex,
               }).ticks;
               if (extTicks.length > 0) {
-                const extSlotKey = `summon:${target.cadenceId}`;
                 const extMatched = reconcileManualHitsForAction({
                   actionRecordId: target.actionRecordId,
                   actorId: target.actorId,
@@ -1530,9 +1561,8 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
                   slots: extTicks.map(tick => ({
                     actionRecordId: target.actionRecordId,
                     actorId: target.actorId,
-                    slotKey: extSlotKey,
-                    ordinal: tick.ordinal,
-                    hitId: target.hitId!,
+                    ...summonHitSlot(target.cadence, tick.ordinal),
+                    hitId: target.cadence.hitId!,
                     baseTimeMs: tick.timeMs,
                     allowLooseMatch: false,
                   })),
@@ -1561,14 +1591,14 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
             skillId: item.skillId,
             kind: item.kind,
             endMs,
-            cadenceId: summonCadence.id,
-            hitId: summonCadence.hitId ?? undefined,
+            cadence: summonCadence,
             actionId: item.actionId,
             cap,
             tickIndex: 0,
             rawIntervals,
             fixedInterval,
             nextTickMs: firstTickMs,
+            restartDelayMs: firstTickMs - spawnMs,
             tickScheduled: false,
             reportedUnknownInterval: false,
             tickParticles: matchedTickParticles,

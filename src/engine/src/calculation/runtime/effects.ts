@@ -17,7 +17,7 @@ export function eventMatches(selector: CalculationEventSelector, event: Calculat
   if (event.occurred === false || !selector.kinds.includes(event.kind) && !(event.kind === 'hit' && event.reactionId && selector.kinds.includes('reaction'))) return false;
   const checks: (boolean | null)[] = [];
   if (event.occurred === null) checks.push(null);
-  if (selector.actor === 'owner') checks.push(event.actorId === null ? null : event.actorId === ownerId);
+  if (selector.actor !== 'any') checks.push(event.actorId === null ? null : (event.actorId === ownerId) === (selector.actor === 'owner'));
   if (selector.target === 'enemy') checks.push(event.targetIds === null ? null : event.targetIds.length > 0);
   const contact = event.facts.targetsHit;
   if (event.kind === 'hit' && selector.target !== 'any' && contact?.value?.kind === 'quantity' && contact.value.value === 0) checks.push(false);
@@ -40,11 +40,26 @@ export function eventMatches(selector: CalculationEventSelector, event: Calculat
   }
   if (selector.actionIds) checks.push(event.actionId === undefined ? null : selector.actionIds.includes(event.actionId));
   if (selector.observation) {
-    const { key, test } = selector.observation, fact = event.facts[key], value = fact?.value;
-    checks.push(!fact ? false : !value ? null : test === 'true' ? value.kind === 'boolean' && value.value
-      : value.kind === 'quantity' && (test === 'increase' ? value.value > 0 : test === 'decrease' ? value.value < 0 : value.value !== 0));
+    const { key, test } = selector.observation;
+    if (key === 'leftField') {
+      checks.push(event.derivedStates?.before[ownerId]?.onField?.value?.value === true
+        && event.derivedStates?.after[ownerId]?.onField?.value?.value === false);
+    } else if (key === 'handoffFromOwner') {
+      if (event.facts.enteredField?.value?.value !== true || event.actorId === ownerId) return false;
+      const previous = event.derivedStates?.before[ownerId]?.onField?.value;
+      checks.push(previous?.kind === 'boolean' ? previous.value : null);
+    } else {
+      const fact = event.facts[key] ?? (selector.observation.source === 'owner-before' ? event.derivedStates?.before[ownerId]?.[key] : undefined);
+      const value = fact?.value;
+      checks.push(!fact ? false : !value ? null : test === 'true' ? value.kind === 'boolean' && value.value
+        : value.kind === 'quantity' && (test === 'increase' ? value.value > 0 : test === 'decrease' ? value.value < 0 : value.value !== 0));
+    }
   }
   return checks.includes(false) ? false : checks.includes(null) ? null : true;
+}
+export function isFieldHandoff(effect: EffectDefinition): boolean {
+  return effect.trigger.kind === 'event' && !Array.isArray(effect.trigger.selector)
+    && effect.trigger.selector.observation?.key === 'handoffFromOwner';
 }
 export function hitMatches(selector: CalculationHitSelector, hit: CombatFrame['hit']): boolean | null {
   if (!Object.keys(selector).length) return true;
@@ -352,7 +367,7 @@ export function applyEquipmentStacks(timeline: Project['timeline'], context: Com
   const sources = new Map<string, string>();
   const index = { groups, events, sources };
   applyCategoryStacks(context, holders, index);
-  applySharedEventStacks(context, holders, index);
+  applySharedEventStacks(context, holders, events, sources);
   const existing = new Set(context.sources.map(source => source.id));
   for (const [id, reference] of sources) if (!existing.has(id)) context.sources.push({ id, kind: 'recording', reference });
 }
@@ -432,12 +447,13 @@ function applyCategoryStacks(context: CombatContext, builds: [string, Build][], 
   }
 }
 
-function applySharedEventStacks(context: CombatContext, builds: [string, Build][], {groups, events, sources}: StackTimeline): void {
+function applySharedEventStacks(context: CombatContext, builds: [string, Build][], events: Map<string, CalculationEvent>, sources: Map<string, string>): void {
+  const groups = groupTimelineRecords(context.events);
   const readSource = sourceOwnerFactReader(context);
   for (const [owner, build] of builds) for (const rule of build.weapon?.metadata.sharedEventStacks ?? []) {
     let lower = 0, upper = rule.initialStacks ?? rule.maxStacks, certainUntil = 0, possibleUntil = rule.durationMs;
     let certainEnds: number[] = [];
-    let ready = 0, possibleReady = rule.cooldownMs, refs: string[] = [];
+    let ready = 0, possibleReady = rule.initialCooldownMs ?? rule.cooldownMs, refs: string[] = [];
     const actor = context.actors.find(item => item.id === owner);
     const marker = 'shared-event-stack-' + owner + '-' + rule.countFact + '-';
     if (rule.fullTriggerFact) for (const event of context.events) {

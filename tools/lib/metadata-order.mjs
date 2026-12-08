@@ -12,12 +12,12 @@ function orderKeys(object, keys) {
 
 const characterRootKeys = [
   'schemaVersion', 'kind', 'namespace', 'id', 'derivedFrom', 'identity', 'attributes', 'progression',
-  'talents', 'passives', 'constellations', 'curves', 'facts', 'formulas', 'buffs', 'calculator',
+  'talents', 'passives', 'constellations', 'stanceRules', 'followupRules', 'curves', 'facts', 'formulas', 'buffs', 'calculator',
 ];
 const identityKeys = ['name', 'title', 'description', 'element', 'weaponType', 'rarity', 'gameId', 'region', 'hexerei', 'notes'];
 const talentKeys = [
   'id', 'name', 'description', 'flavorText', 'category', 'element', 'energyCapacity', 'cooldownParameter',
-  'skillCharges', 'castWindow', 'summon', 'noIndependentDamage', 'partyInfusion', 'details', 'parameters',
+  'skillCharges', 'castWindow', 'observations', 'summon', 'noIndependentDamage', 'partyInfusion', 'details', 'parameters',
   'inputs', 'hits', 'heals', 'buffs',
 ];
 const hitKeys = [
@@ -35,7 +35,7 @@ const weaponRootKeys = [
 ];
 const setRootKeys = [
   'schemaVersion', 'kind', 'namespace', 'id', 'name', 'rarity', 'rarities', 'slots',
-  'facts', 'formulas', 'categoryStacks', 'effects', 'calculator',
+  'facts', 'formulas', 'backstageGrace', 'categoryStacks', 'effects', 'calculator',
 ];
 const setEffectKeys = ['pieces', 'hits', 'buffs'];
 const equipmentCalculatorKeys = ['hits', 'buffs'];

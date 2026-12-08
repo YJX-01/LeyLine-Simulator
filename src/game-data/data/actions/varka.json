@@ -58,7 +58,24 @@
       "sources": [
         "varka.actions.talents",
         "varka.actions.frames"
-      ]
+      ],
+      "variants": {
+        "sturm-a1": {
+          "hits": [
+            {
+              "hitId": "varka.skill.param3",
+              "offsetsMs": [
+                400
+              ],
+              "hitlag": {
+                "haltFrames": 2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "varka.normal.2",
@@ -114,7 +131,35 @@
       "sources": [
         "varka.actions.talents",
         "varka.actions.frames"
-      ]
+      ],
+      "variants": {
+        "sturm-a2": {
+          "hits": [
+            {
+              "hitId": "varka.skill.param5",
+              "offsetsMs": [
+                300
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "varka.skill.param4",
+              "offsetsMs": [
+                467
+              ],
+              "hitlag": {
+                "haltFrames": 4,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "varka.normal.3",
@@ -170,7 +215,35 @@
       "sources": [
         "varka.actions.talents",
         "varka.actions.frames"
-      ]
+      ],
+      "variants": {
+        "sturm-a3": {
+          "hits": [
+            {
+              "hitId": "varka.skill.param7",
+              "offsetsMs": [
+                450
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "varka.skill.param6",
+              "offsetsMs": [
+                717
+              ],
+              "hitlag": {
+                "haltFrames": 4,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "varka.normal.4",
@@ -226,7 +299,35 @@
       "sources": [
         "varka.actions.talents",
         "varka.actions.frames"
-      ]
+      ],
+      "variants": {
+        "sturm-a4": {
+          "hits": [
+            {
+              "hitId": "varka.skill.param8",
+              "offsetsMs": [
+                317
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "varka.skill.param9",
+              "offsetsMs": [
+                400
+              ],
+              "hitlag": {
+                "haltFrames": 5,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "varka.normal.5",
@@ -282,7 +383,35 @@
       "sources": [
         "varka.actions.talents",
         "varka.actions.frames"
-      ]
+      ],
+      "variants": {
+        "sturm-a5": {
+          "hits": [
+            {
+              "hitId": "varka.skill.param10",
+              "offsetsMs": [
+                733
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "varka.skill.param11",
+              "offsetsMs": [
+                750
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "varka.charged",
@@ -336,7 +465,35 @@
       "sources": [
         "varka.actions.talents",
         "varka.actions.frames"
-      ]
+      ],
+      "variants": {
+        "sturm-charged": {
+          "hits": [
+            {
+              "hitId": "varka.skill.param12",
+              "offsetsMs": [
+                683
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "varka.skill.param13",
+              "offsetsMs": [
+                683
+              ],
+              "hitlag": {
+                "haltFrames": 5,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "varka.skill",
@@ -598,10 +755,86 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "varka.stance",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-stance",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "varka.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "varka.stance",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-stance",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "varka.stance",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

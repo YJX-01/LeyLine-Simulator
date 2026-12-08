@@ -2118,6 +2118,530 @@
       ]
     }
   ],
+  "stanceRules": {
+    "pools": {
+      "guile": {
+        "capacity": 100
+      },
+      "stance": {
+        "capacity": 1,
+        "clearOnExpiry": [
+          "guile"
+        ]
+      },
+      "riftCooldown": {
+        "capacity": 1
+      },
+      "rifts": {
+        "capacity": 3,
+        "layerDurationMs": 17567
+      },
+      "spent": {
+        "capacity": 100
+      },
+      "absorbed": {
+        "capacity": 3
+      },
+      "withering": {
+        "capacity": 10
+      },
+      "normalCooldown": {
+        "capacity": 1
+      },
+      "c2Withering": {
+        "capacity": 1
+      }
+    },
+    "clocks": {
+      "drain": {
+        "whileActive": "stance",
+        "intervalMs": 200,
+        "steps": [
+          {
+            "updates": [
+              {
+                "op": "spend",
+                "pool": "guile",
+                "amount": 1.4
+              }
+            ]
+          },
+          {
+            "when": {
+              "inactive": [
+                "guile"
+              ]
+            },
+            "updates": [
+              {
+                "op": "clear",
+                "pool": "stance"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "selector": {
+          "kinds": [
+            "action",
+            "hit",
+            "reaction",
+            "state-change",
+            "capture"
+          ],
+          "actor": "any",
+          "target": "any"
+        },
+        "when": {
+          "active": [
+            "stance"
+          ],
+          "offField": true
+        },
+        "updates": [
+          {
+            "op": "clear",
+            "pool": "guile"
+          },
+          {
+            "op": "clear",
+            "pool": "stance"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "reaction"
+          ],
+          "actor": "any",
+          "target": "enemy",
+          "reactionIds": [
+            "freeze",
+            "superconduct",
+            "stellar-conduct",
+            "stellar-swirl"
+          ],
+          "reactionElements": {
+            "crystallize": [
+              "cryo"
+            ],
+            "swirl": [
+              "cryo"
+            ]
+          }
+        },
+        "when": {
+          "ascension": 1,
+          "inactive": [
+            "riftCooldown"
+          ]
+        },
+        "updates": [
+          {
+            "op": "layer",
+            "pool": "rifts"
+          },
+          {
+            "op": "set",
+            "pool": "riftCooldown",
+            "amount": 1,
+            "durationMs": 2500
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "skirk.skill"
+          ]
+        },
+        "updates": [
+          {
+            "op": "gain",
+            "pool": "guile",
+            "amount": {
+              "base": 45,
+              "constellation": 2,
+              "upgraded": 55
+            }
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "skirk.skill"
+          ]
+        },
+        "form": {
+          "actions": [
+            "skirk.skill.hold"
+          ],
+          "variants": [
+            "hold"
+          ],
+          "exclude": true
+        },
+        "updates": [
+          {
+            "op": "set",
+            "pool": "stance",
+            "amount": 1,
+            "durationMs": 12500
+          },
+          {
+            "op": "startClock",
+            "clock": "drain"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "skirk.skill"
+          ]
+        },
+        "form": {
+          "actions": [
+            "skirk.skill.hold"
+          ],
+          "variants": [
+            "hold"
+          ]
+        },
+        "updates": [
+          {
+            "op": "gain",
+            "pool": "guile",
+            "amount": {
+              "pool": "rifts",
+              "factor": 8
+            }
+          },
+          {
+            "op": "delayClock",
+            "clock": "drain",
+            "amount": {
+              "pool": "rifts",
+              "factor": 300
+            }
+          },
+          {
+            "op": "clear",
+            "pool": "rifts"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "hitIds": [
+            "skirk.skill.param8"
+          ]
+        },
+        "landed": true,
+        "when": {
+          "active": [
+            "stance"
+          ]
+        },
+        "updates": [
+          {
+            "op": "gain",
+            "pool": "guile",
+            "amount": {
+              "pool": "rifts",
+              "factor": 8
+            }
+          },
+          {
+            "op": "delayClock",
+            "clock": "drain",
+            "amount": {
+              "pool": "rifts",
+              "factor": 300
+            }
+          },
+          {
+            "op": "clear",
+            "pool": "rifts"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "skirk.burst"
+          ]
+        },
+        "form": {
+          "actions": [
+            "skirk.burst.special"
+          ],
+          "variants": [
+            "special-burst"
+          ]
+        },
+        "updates": [
+          {
+            "op": "set",
+            "pool": "absorbed",
+            "amount": {
+              "pool": "rifts"
+            }
+          },
+          {
+            "op": "set",
+            "pool": "withering",
+            "amount": 10,
+            "durationMs": 12500
+          },
+          {
+            "op": "gain",
+            "pool": "guile",
+            "amount": {
+              "pool": "rifts",
+              "factor": 8
+            }
+          },
+          {
+            "op": "delayClock",
+            "clock": "drain",
+            "amount": {
+              "pool": "rifts",
+              "factor": 300
+            }
+          },
+          {
+            "op": "clear",
+            "pool": "rifts"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "skirk.burst"
+          ]
+        },
+        "form": {
+          "actions": [
+            "skirk.burst.special"
+          ],
+          "variants": [
+            "special-burst"
+          ]
+        },
+        "when": {
+          "constellation": 2
+        },
+        "updates": [
+          {
+            "op": "set",
+            "pool": "c2Withering",
+            "amount": 1,
+            "durationMs": 12500
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "skirk.burst"
+          ]
+        },
+        "form": {
+          "actions": [
+            "skirk.burst.special"
+          ],
+          "variants": [
+            "special-burst"
+          ],
+          "exclude": true
+        },
+        "updates": [
+          {
+            "op": "set",
+            "pool": "spent",
+            "amount": {
+              "pool": "guile"
+            }
+          },
+          {
+            "op": "clear",
+            "pool": "guile"
+          },
+          {
+            "op": "clear",
+            "pool": "stance"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "categories": [
+            "normal"
+          ]
+        },
+        "landed": true,
+        "when": {
+          "active": [
+            "stance",
+            "withering"
+          ],
+          "inactive": [
+            "normalCooldown"
+          ]
+        },
+        "updates": [
+          {
+            "op": "spend",
+            "pool": "withering",
+            "amount": 1
+          },
+          {
+            "op": "set",
+            "pool": "normalCooldown",
+            "amount": 1,
+            "durationMs": 100
+          }
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "fact": "skirk.guileDepleted",
+        "scope": "owner",
+        "type": "boolean",
+        "onElapsedDepletion": "stance"
+      },
+      {
+        "fact": "skirk.sevenfold",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "stance"
+      },
+      {
+        "fact": "skirk.withering",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "withering",
+        "when": {
+          "active": [
+            "stance"
+          ],
+          "inactive": [
+            "normalCooldown"
+          ]
+        }
+      },
+      {
+        "fact": "skirk.c2Withering",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "c2Withering",
+        "when": {
+          "active": [
+            "stance"
+          ]
+        }
+      },
+      {
+        "fact": "skirk.guile",
+        "scope": "owner",
+        "type": "scalar",
+        "pool": "guile"
+      },
+      {
+        "fact": "skirk.voidRifts",
+        "scope": "owner",
+        "type": "count",
+        "pool": "rifts"
+      },
+      {
+        "fact": "skirk.serpentGuile",
+        "scope": "event",
+        "type": "scalar",
+        "pool": "spent",
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "skirk.burst"
+          ]
+        },
+        "when": {
+          "minimum": {
+            "pool": "spent",
+            "value": 50
+          }
+        },
+        "omitInactive": true
+      },
+      {
+        "fact": "skirk.consumedRifts",
+        "scope": "event",
+        "type": "count",
+        "pool": "absorbed",
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "skirk.skill"
+          ]
+        }
+      }
+    ]
+  },
   "facts": {
     "skirk.sevenfold": {
       "scope": "owner",

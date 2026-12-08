@@ -21,7 +21,7 @@ const fields = {
 
 };
 export const weaponMetadataSchema = weaponFieldsSchema.extend({
-  sharedEventStacks: z.array(z.object({ countFact: idSchema, fullFact: idSchema.optional(), initialStacks: z.literal(0).optional(), selector: calculationEventSelectorSchema,
+  sharedEventStacks: z.array(z.object({ countFact: idSchema, fullFact: idSchema.optional(), initialStacks: z.literal(0).optional(), initialCooldownMs: z.literal(0).optional(), selector: calculationEventSelectorSchema,
     sourceOwnerFact: idSchema.optional(), durationMs: z.number().int().positive().max(3600000), cooldownMs: z.number().int().nonnegative().max(3600000),
     maxStacks: z.number().int().min(1).max(10), refresh: z.literal('unverified').optional(), fullTriggerFact: idSchema.optional() }).strict()).max(10).optional(),
   ...fields, kind: z.literal('weapon-definition'), hits }).strict()
@@ -29,7 +29,7 @@ export const weaponMetadataSchema = weaponFieldsSchema.extend({
     for (const [index, rule] of (weapon.sharedEventStacks ?? []).entries()) {
       const count = weapon.facts?.[rule.countFact], full = rule.fullFact ? weapon.facts?.[rule.fullFact] : undefined;
       if (count?.scope !== 'owner' || count.type.kind !== 'quantity' || count.type.unit !== 'count'
-        || rule.fullFact && (full?.scope !== 'owner' || full.type.kind !== 'boolean') || rule.selector.actor !== 'owner') {
+        || rule.fullFact && (full?.scope !== 'owner' || full.type.kind !== 'boolean') || rule.selector.actor === 'any') {
         ctx.addIssue({ code: 'custom', path: ['sharedEventStacks', index], message: '共刷新叠层须引用持有者计数和满层布尔事实。' });
       }
     }
@@ -55,8 +55,15 @@ export const weaponMetadataSchema = weaponFieldsSchema.extend({
     }
   });
 export const artifactSetMetadataSchema = artifactSetFieldsSchema.extend({ ...fields, kind: z.literal('artifact-set-definition'),
+  backstageGrace: z.object({ fact: idSchema, pieces: z.number().int().min(1).max(5), durationMs: z.number().int().nonnegative().max(3600000) }).strict().optional(),
   rarity: z.number().int().min(1).max(5), effects: z.array(z.object({ pieces: z.number().int().min(1).max(5), buffs: buffsSchema, hits }).strict()).max(5),
 }).strict().superRefine(validateMetadataFields).superRefine((set, ctx) => {
+  if (set.backstageGrace) {
+    const { pieces, fact } = set.backstageGrace;
+    if (!set.effects.some(e => e.pieces === pieces) || set.facts?.[fact]?.scope !== 'owner' || set.facts[fact].type.kind !== 'boolean') {
+      ctx.addIssue({ code: 'custom', path: ['backstageGrace'], message: '后台宽限须引用已声明的套装件数和持有者布尔事实。' });
+    }
+  }
   for (const [index, rule] of (set.categoryStacks ?? []).entries()) {
     const fact = set.facts?.[rule.fact];
     if (!rule.pieces || !set.effects.some(effect => effect.pieces === rule.pieces) || fact?.scope !== 'owner' || fact.type.kind !== 'quantity' || fact.type.unit !== 'count'

@@ -58,7 +58,30 @@
       "sources": [
         "furina.actions.talents",
         "furina.actions.frames"
-      ]
+      ],
+      "variants": {
+        "arkhe-a1": {
+          "hits": [
+            {
+              "hitId": "furina.normal.param1",
+              "offsetsMs": [
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 1,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "furina.normal.arkhe",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "furina.normal.2",
@@ -104,7 +127,30 @@
       "sources": [
         "furina.actions.talents",
         "furina.actions.frames"
-      ]
+      ],
+      "variants": {
+        "arkhe-a2": {
+          "hits": [
+            {
+              "hitId": "furina.normal.param2",
+              "offsetsMs": [
+                200
+              ],
+              "hitlag": {
+                "haltFrames": 1,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "furina.normal.arkhe",
+              "offsetsMs": [
+                700
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "furina.normal.3",
@@ -150,7 +196,30 @@
       "sources": [
         "furina.actions.talents",
         "furina.actions.frames"
-      ]
+      ],
+      "variants": {
+        "arkhe-a3": {
+          "hits": [
+            {
+              "hitId": "furina.normal.param3",
+              "offsetsMs": [
+                350
+              ],
+              "hitlag": {
+                "haltFrames": 1,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "furina.normal.arkhe",
+              "offsetsMs": [
+                850
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "furina.normal.4",
@@ -196,7 +265,30 @@
       "sources": [
         "furina.actions.talents",
         "furina.actions.frames"
-      ]
+      ],
+      "variants": {
+        "arkhe-a4": {
+          "hits": [
+            {
+              "hitId": "furina.normal.param4",
+              "offsetsMs": [
+                450
+              ],
+              "hitlag": {
+                "haltFrames": 1,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "furina.normal.arkhe",
+              "offsetsMs": [
+                950
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "furina.charged",
@@ -240,7 +332,13 @@
       "sources": [
         "furina.actions.talents",
         "furina.actions.frames"
-      ]
+      ],
+      "behavior": {
+        "toggleSummonModeAfterLastHit": {
+          "mode": "pneuma",
+          "delayMs": 17
+        }
+      }
     },
     {
       "id": "furina.plunge",
@@ -377,12 +475,11 @@
           },
           "behavior": {
             "cooldownStartOffsetMs": 167,
-            "attackSpeedAffected": false
+            "attackSpeedAffected": false,
+            "summonSpawnOffsetMs": 167
           },
           "hits": [],
-          "particles": [],
-          "applications": [],
-          "summonCadences": []
+          "applications": []
         }
       },
       "sources": [
@@ -398,7 +495,8 @@
           "durationMs": 28933,
           "hitId": "furina.skill.param4",
           "replayPolicy": "replace",
-          "deployable": true
+          "deployable": true,
+          "suspendInMode": "pneuma"
         },
         {
           "id": "furina.salon-usher",
@@ -408,7 +506,8 @@
           "durationMs": 28933,
           "hitId": "furina.skill.param3",
           "replayPolicy": "replace",
-          "deployable": true
+          "deployable": true,
+          "suspendInMode": "pneuma"
         },
         {
           "id": "furina.salon-crabaletta",
@@ -418,9 +517,14 @@
           "durationMs": 28933,
           "hitId": "furina.skill.param5",
           "replayPolicy": "replace",
-          "deployable": true
+          "deployable": true,
+          "suspendInMode": "pneuma"
         }
-      ]
+      ],
+      "summonModeVariant": {
+        "mode": "pneuma",
+        "variant": "pneuma"
+      }
     },
     {
       "id": "furina.burst",
@@ -464,6 +568,333 @@
           "icdGroup": null,
           "icdTag": null,
           "noICD": true
+        }
+      ],
+      "sources": [
+        "furina.actions.talents",
+        "furina.actions.frames"
+      ]
+    },
+    {
+      "id": "furina.normal.1.center",
+      "skillId": "furina.normal",
+      "kind": "normal",
+      "variant": "center-a1",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 567,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 15,
+        "cancels": {
+          "normal": 31,
+          "charged": 34,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "walk": 34,
+          "swap": 15
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "furina.normal.c6-param1",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "furina.actions.talents",
+        "furina.actions.frames"
+      ]
+    },
+    {
+      "id": "furina.normal.2.center",
+      "skillId": "furina.normal",
+      "kind": "normal",
+      "variant": "center-a2",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 467,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 12,
+        "cancels": {
+          "normal": 23,
+          "charged": 28,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "walk": 28,
+          "swap": 12
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "furina.normal.c6-param2",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "furina.actions.talents",
+        "furina.actions.frames"
+      ]
+    },
+    {
+      "id": "furina.normal.3.center",
+      "skillId": "furina.normal",
+      "kind": "normal",
+      "variant": "center-a3",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 800,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 21,
+        "cancels": {
+          "normal": 36,
+          "charged": 45,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "walk": 48,
+          "swap": 21
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "furina.normal.c6-param3",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "furina.actions.talents",
+        "furina.actions.frames"
+      ]
+    },
+    {
+      "id": "furina.normal.4.center",
+      "skillId": "furina.normal",
+      "kind": "normal",
+      "variant": "center-a4",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 967,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 27,
+        "cancels": {
+          "normal": 53,
+          "charged": 58,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "walk": 58,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "furina.normal.c6-param4",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "furina.actions.talents",
+        "furina.actions.frames"
+      ]
+    },
+    {
+      "id": "furina.charged.center",
+      "skillId": "furina.normal",
+      "kind": "charged",
+      "variant": "center-charged",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 4217,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 253,
+        "hit": 33,
+        "cancels": {
+          "normal": 37,
+          "skill": 47,
+          "burst": 33,
+          "dash": 33,
+          "jump": 33,
+          "swap": 33
+        },
+        "hitlag": {
+          "haltFrames": 1,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "furina.normal.c6-param5",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 1,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "sources": [
+        "furina.actions.talents",
+        "furina.actions.frames"
+      ],
+      "behavior": {
+        "toggleSummonModeAfterLastHit": {
+          "mode": "pneuma",
+          "delayMs": 17
+        }
+      }
+    },
+    {
+      "id": "furina.plunge.center",
+      "skillId": "furina.normal",
+      "kind": "plunge",
+      "variant": "center-plunge",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1267,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 47,
+        "cancels": {
+          "normal": 59,
+          "charged": 55,
+          "skill": 59,
+          "burst": 59,
+          "dash": 47,
+          "walk": 74,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "furina.normal.c6-param9",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "sources": [
+        "furina.actions.talents",
+        "furina.actions.frames"
+      ]
+    },
+    {
+      "id": "furina.center-collision",
+      "skillId": "furina.normal",
+      "kind": "plunge",
+      "variant": "center-collision",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "furina.normal.c6-param7",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "furina.actions.talents",
+        "furina.actions.frames"
+      ]
+    },
+    {
+      "id": "furina.center-low",
+      "skillId": "furina.normal",
+      "kind": "plunge",
+      "variant": "center-low",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "furina.normal.c6-param8",
+          "offsetsMs": [
+            null
+          ]
         }
       ],
       "sources": [
@@ -521,10 +952,62 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "furina.universalRevelry",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 18000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-universalRevelry",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "furina.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "furina.universalRevelry",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

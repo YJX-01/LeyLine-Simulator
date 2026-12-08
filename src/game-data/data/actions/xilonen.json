@@ -426,6 +426,90 @@
         "xilonen.actions.talents",
         "xilonen.actions.frames"
       ]
+    },
+    {
+      "id": "xilonen.roller.n1",
+      "skillId": "xilonen.normal",
+      "kind": "normal",
+      "variant": "roller-n1",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "xilonen.normal.roller10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    },
+    {
+      "id": "xilonen.roller.n2",
+      "skillId": "xilonen.normal",
+      "kind": "normal",
+      "variant": "roller-n2",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "xilonen.normal.roller11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    },
+    {
+      "id": "xilonen.roller.n3",
+      "skillId": "xilonen.normal",
+      "kind": "normal",
+      "variant": "roller-n3",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "xilonen.normal.roller12",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
+    },
+    {
+      "id": "xilonen.roller.n4",
+      "skillId": "xilonen.normal",
+      "kind": "normal",
+      "variant": "roller-n4",
+      "activation": {},
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "xilonen.normal.roller13",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "xilonen.actions.talents",
+        "xilonen.actions.frames"
+      ]
     }
   ],
   "calculation": {
@@ -477,10 +561,63 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "xilonen.sourceSamplesActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "activate-samples",
+              "selector": {
+                "kinds": [
+                  "hit"
+                ],
+                "actor": "owner",
+                "target": "enemy",
+                "observation": {
+                  "key": "samplesActivated",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "xilonen.sourceSamplesActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

@@ -1,5 +1,6 @@
 import { characterHitRef, createTalentRankReader, definitionKey, talentParameterAt, type Diagnostic, type Project } from '@leyline/schema';
 import { projectCombatEvents } from './combat-changes';
+import { resolveFollowupHits } from './followup-hits';
 
 type Entry = Project['timeline'][number];
 type Placement = { cast: Entry; start: number; end: number; nearby: Set<string> };
@@ -8,6 +9,7 @@ type Scheduled = { time: number; order: number; run: () => void };
 /** Resolve independent creation clocks and explicit spatial relationships for a single target. */
 export function resolveSummons(project: Project): { project: Project; diagnostics: Diagnostic[] } {
   const diagnostics: Diagnostic[] = [];
+  project = resolveFollowupHits(project, diagnostics);
   const timeline = [...project.timeline];
   const reserved = new Set(timeline.map(record => record.id)), consumed = new Set<string>();
   let sequence = 0, remaining = 10000;

@@ -46,11 +46,17 @@ export function conditionFactInputs(condition, facts) {
   }
   return Object.values(condition.inputs ?? {}).flatMap(input => conditionFactInputs(input, facts));
 }
-export function expression(value, facts) {
+/** Compile a raw character expression using the same local formula ownership as its bundle. */
+export function characterExpression(value, metadata) {
+  const formulaRef = id => metadata.formulas?.some(formula => formula.id === id)
+    ? { namespace: metadata.namespace, id } : ref(id);
+  return expression(value, metadata.facts, formulaRef);
+}
+export function expression(value, facts, formulaRef = ref) {
   if (value?.refinement) return { kind: 'refinement-parameter', values: value.refinement, type: { kind: 'quantity', unit: value.unit } };
   if (value?.amount !== undefined) return { kind: 'constant', value: { kind: 'quantity', unit: value.unit, value: value.amount } };
   if (typeof value === 'number') return { kind: 'constant', value: { kind: 'quantity', unit: 'scalar', value } };
-  if (value.call) return { kind: 'formula', formula: ref(value.call), inputs: mapValues(value.inputs, input => expression(input, facts)), output: value.output ?? 'value' };
+  if (value.call) return { kind: 'formula', formula: formulaRef(value.call), inputs: mapValues(value.inputs, input => expression(input, facts, formulaRef)), output: value.output ?? 'value' };
   if (value.teamStat) return { kind: 'team-attribute', key: ref('attribute.' + value.teamStat), aggregate: value.aggregate, ...(value.at && { at: value.at }), ...(value.excludeNonConvertible && { excludeNonConvertible: true }) };
   if (value.fact) {
     const field = combatFactDeclaration(facts, value.fact);

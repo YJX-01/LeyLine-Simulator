@@ -8,7 +8,7 @@ import { APP_VERSION, DEFAULT_COMBAT_BASELINE, subjectFacts, findBuildHit, build
 import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility, type PreparedStructuredTeam } from '../build/build-context';
 import { evaluateCombatBindings, type BoundAttributeReader } from '../runtime/context';
 import { compiledData } from '../core/compile';
-import { applyEquipmentStacks, buffEndMs, collectEffectInstances } from '../runtime/effects';
+import { applyEquipmentStacks, buffEndMs, collectEffectInstances, isFieldHandoff } from '../runtime/effects';
 import { damageBreakdown, lastTrace } from '../runtime/damage-view';
 import { compileCharacterActions } from './actions';
 import { resolveRecordedAction, type CharacterActionEntry } from './action-resolution';
@@ -19,6 +19,8 @@ import { castWindowStates, rejectedCastIds } from './cast-windows';
 import { attackSpeedFrame, hasPotentialAttackSpeedModifier, readAttackSpeedMultiplier } from './attack-speed';
 import { collectActorHitlagExtensions } from './hitlag';
 import { resolveCombatHitElement } from '../runtime/party-infusion';
+import { withTalentObservations } from './talent-observations';
+import { applyStanceResources } from './stance-resources';
 
 type RecordEntry = Project['timeline'][number];
 type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
@@ -47,12 +49,13 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
   const scoped = facts?.filter(row => row.subject.kind !== 'event');
   const reaction = record.damage?.reaction;
   const sourceEventIds = [...new Set([...(record.sourceEventIds ?? []), ...(captureId && captureId !== record.id ? [captureId] : [])])];
+  const action = resolveRecordedAction(record, build, actions);
   return { id: record.id, kind: record.reactionEvent || record.observedReaction ? 'reaction' : record.kind === 'damage' ? 'hit' : record.kind,
-    ...(resolveRecordedAction(record, build, actions).locked ? { occurred: false }
+    ...(action.locked ? { occurred: false }
       : record.kind === 'action' && talent?.category === 'skill' && record.facts?.skillCooldownRemaining?.value === null
         ? { occurred: null } : {}),
-    actorId: record.reactionEvent ? record.reactionEvent.triggerActorId ?? null : record.actor, targetIds: record.kind === 'damage' || record.observedReaction ? ['target'] : [],
-    timeMs: record.timeMs, order: record.order, actionId: record.actionId, confirmedBuff: record.confirmedBuff, skillId, hitId, category: selected?.hit.category ?? talent?.category,
+    actorId: record.reactionEvent ? record.reactionEvent.triggerActorId ?? null : record.actor, targetIds: record.kind === 'damage' || record.observedReaction || record.reactionEvent ? ['target'] : [],
+    timeMs: record.timeMs, order: record.order, actionId: record.actionId ?? action.action?.id, confirmedBuff: record.confirmedBuff, skillId, hitId, category: selected?.hit.category ?? talent?.category,
     ...(scoped?.length ? { subjectFacts: scoped } : {}), applications: record.damage?.effectApplications ?? record.reactionEvent?.effectApplications,
     reactionId: record.reactionEvent?.family ?? record.observedReaction ?? (reaction && reaction !== 'none' && reaction.trigger === 'record-owner' ? reaction.type : undefined),
     reactionElement: record.reactionEvent?.element ?? record.crystalElement,
@@ -66,6 +69,7 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
 
 /** Current project records are explicit query anchors; this function never schedules extra actions or hits. */
 export function prepareProjectRuntime(world: World): PreparedRuntime {
+  world = withTalentObservations(world);
   const actors = world.candidate.actors.map(({ id, build, element }) => ({ id, build, element }));
   const builds = new Map(actors.flatMap(actor => actor.build ? [[actor.id, actor.build] as const] : []));
   const dependencies: CalculationBundle[] = world.reactionRules ? [world.reactionRules] : [];
@@ -91,6 +95,7 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
     if (world.combatBaseline?.mode === 'standard') {
       const { hpRatio, shielded } = world.combatBaseline;
       for (const actor of context.actors) {
+        actor.facts.nightsoul ??= { value: { kind: 'boolean', value: false }, provenance: 'preset', sourceRefs: [] };
         for (const [key, value] of Object.entries(conditionsFacts({ hpRatio, shielded }))) {
           actor.facts[key] ??= { ...value, provenance: 'preset' };
         }
@@ -105,6 +110,7 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
     });
     if (hitlagExtensions.length) context.hitlagExtensions = hitlagExtensions;
     const followUps=applyCastWindows(world,context);
+    applyStanceResources(world, context);
     for (const actor of context.actors) if (builds.has(actor.id)) actor.inputs.defenseIgnore = fact(quantity('scalar', enemy?.defenseIgnore ?? 0));
     for (const [index, record] of world.timeline.entries()) {
       if (record.damage && findBuildHit(builds.get(record.actor), record.damage.hit)?.hit.coordinated) {
@@ -131,12 +137,24 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
 
 export function applyCastWindows(world:World,context:CombatContext) {
   const windows=castWindowStates(world,rejectedCastIds(context.events),context.hitlagExtensions);
+  const infusions = world.candidate.actors.flatMap(({ build }) => build?.character.talents.flatMap(({ castWindow }) =>
+    castWindow?.areaFact && castWindow.partyInfusion && build.constellation >= castWindow.partyInfusion.minConstellation
+      ? [{ area: castWindow.areaFact, element: castWindow.partyInfusion.element }] : []) ?? []);
   for(const event of context.events) {
     const states=windows.frames.get(event.id);
     if(states) {
       const prior=event.derivedStates;
       if(prior) for(const phase of ['before','after'] as const) for(const [actor,facts] of Object.entries(prior[phase])) states[phase][actor]={...facts,...states[phase][actor]};
       event.derivedStates=states;
+      if (infusions.length && event.kind === 'hit' && event.actorId && states.before[event.actorId]?.onField?.value?.value === true
+        && (!event.facts.partyInfusion || event.facts.partyInfusion.provenance === 'preset')) {
+        const facts = subjectFacts(event.subjectFacts, {kind:'actor', id:event.actorId});
+        const active = new Set(infusions.filter(({area}) => {
+          const marked = facts?.[area];
+          return (marked && marked.provenance !== 'preset' ? marked : states.before[event.actorId!]?.[area])?.value?.value === true;
+        }).map(rule => rule.element));
+        if (active.size) event.facts.partyInfusion = { value: active.size === 1 ? {kind:'enum', value:[...active][0]} : null, provenance:'derived', sourceRefs:[] };
+      }
     }
     const contact=windows.contacts.get(event.id);
     if(contact && (contact.ready!==true || !event.facts[contact.key] || event.facts[contact.key].provenance==='derived')) event.facts[contact.key]={value:contact.ready===null ? null : {kind:'boolean',value:contact.ready},provenance:'derived',sourceRefs:[]};
@@ -172,6 +190,19 @@ function frameFor(runtime: Runtime, actorId: string, record: RecordEntry, condit
   const captures = Object.fromEntries((hit?.base.captures ?? []).flatMap(slot => record.damage?.capture?.recordId && record.damage.capture.phase
     ? [[slot.id, { eventId: record.damage.capture.recordId, phase: record.damage.capture.phase }]] : []));
   const facts = { ...subjectFacts(rows, { kind: 'event' }) };
+  const event = runtime.context.events.find(e => e.id === record.id);
+  if (hit?.elementBy && (!facts[hit.elementBy] || facts[hit.elementBy].provenance === 'preset')) {
+    const parent = record.derivedFrom?.actionRecordId ?? record.damage?.capture?.recordId;
+    const absorbed = parent && runtime.context.events.find(e => e.id === parent)?.facts[hit.elementBy];
+    if (absorbed) facts[hit.elementBy] = absorbed;
+  }
+  if (event?.facts.partyInfusion?.provenance === 'derived' && (!facts.partyInfusion || facts.partyInfusion.provenance === 'preset')) {
+    facts.partyInfusion = event.facts.partyInfusion;
+  }
+  for (const input of skill?.inputs ?? []) {
+    const value = event?.facts[input.id];
+    if (value?.provenance === 'derived' && (!facts[input.id] || facts[input.id].provenance === 'preset')) facts[input.id] = value;
+  }
   const counter=skill?.castWindow?.hitCounter;
   if (counter && hit && counter.hits.includes(hit.id) && !facts[counter.input]) {
     const state=runtime.context.events.find(e=>e.id===record.id)?.derivedStates?.before[actorId];
@@ -447,7 +478,8 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
     version: runtime.builds.get(instance.owner.id)?.dataVersion ?? APP_VERSION, effect: instance.definition.identity.id, action: instance.source?.id ?? null, startMs: instance.source?.timeMs ?? 0,
       endMs: Math.min(instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until, instance.owner.id, runtime.context.hitlagExtensions), instance.replacedBy?.timeMs ?? Infinity),
       ...(instance.possibleEndMs === undefined ? {} : { possibleEndMs: instance.possibleEndMs }),
-    recipient: instance.definition.recipient.role === 'team' ? 'team' : instance.owner.id, attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],
+    recipient: isFieldHandoff(instance.definition) && instance.source?.actorId && !instance.source.confirmedBuff ? instance.source.actorId
+      : instance.definition.recipient.role === 'team' ? 'team' : instance.owner.id, attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],
     disabled: runtime.context.effectRevisions?.some(revision => revision.instanceId === instance.id && revision.disabled) ?? false,
     ...(!instance.triggerKnown ? { unconfirmed: true as const } : {}),
     content: { entity: entity(instance.owner.id, instance.definition.identity), rule: instance.definition.identity.id }, ...(instance.definition.lifetime.kind === 'permanent' ? { permanent: true as const } : {}),

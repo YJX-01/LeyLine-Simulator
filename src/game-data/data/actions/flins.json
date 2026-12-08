@@ -58,7 +58,24 @@
       "sources": [
         "flins.actions.talents",
         "flins.actions.frames"
-      ]
+      ],
+      "variants": {
+        "manifest-a1": {
+          "hits": [
+            {
+              "hitId": "flins.skill.param1",
+              "offsetsMs": [
+                183
+              ],
+              "hitlag": {
+                "haltFrames": 1,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "flins.normal.2",
@@ -104,7 +121,24 @@
       "sources": [
         "flins.actions.talents",
         "flins.actions.frames"
-      ]
+      ],
+      "variants": {
+        "manifest-a2": {
+          "hits": [
+            {
+              "hitId": "flins.skill.param2",
+              "offsetsMs": [
+                183
+              ],
+              "hitlag": {
+                "haltFrames": 1,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "flins.normal.3",
@@ -150,7 +184,24 @@
       "sources": [
         "flins.actions.talents",
         "flins.actions.frames"
-      ]
+      ],
+      "variants": {
+        "manifest-a3": {
+          "hits": [
+            {
+              "hitId": "flins.skill.param3",
+              "offsetsMs": [
+                267
+              ],
+              "hitlag": {
+                "haltFrames": 2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "flins.normal.4",
@@ -201,7 +252,25 @@
       "sources": [
         "flins.actions.talents",
         "flins.actions.frames"
-      ]
+      ],
+      "variants": {
+        "manifest-a4": {
+          "hits": [
+            {
+              "hitId": "flins.skill.param4",
+              "offsetsMs": [
+                333,
+                483
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "flins.normal.5",
@@ -247,7 +316,24 @@
       "sources": [
         "flins.actions.talents",
         "flins.actions.frames"
-      ]
+      ],
+      "variants": {
+        "manifest-a5": {
+          "hits": [
+            {
+              "hitId": "flins.skill.param5",
+              "offsetsMs": [
+                483
+              ],
+              "hitlag": {
+                "haltFrames": 4,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "flins.charged",
@@ -281,7 +367,19 @@
       "sources": [
         "flins.actions.talents",
         "flins.actions.frames"
-      ]
+      ],
+      "variants": {
+        "manifest-charged": {
+          "hits": [
+            {
+              "hitId": "flins.skill.param6",
+              "offsetsMs": [
+                467
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "flins.skill",
@@ -526,10 +624,137 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "flins.symphonyWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            },
+            {
+              "key": "flins.manifestFlame",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-symphonyWindow",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "flins.skill.special"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "flins.symphonyWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-manifest-flame",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "flins.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "flins.manifestFlame",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-manifest-flame",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "flins.manifestFlame",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

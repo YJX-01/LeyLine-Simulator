@@ -256,13 +256,40 @@
             "unit": "scalar"
           }
         }
-      ]
+      ],
+      "stacking": {
+        "scope": "recipient",
+        "group": "thrillingtalesofdragonslayers.handoff-attack",
+        "policy": "max"
+      },
+      "trigger": {
+        "kind": "event",
+        "selector": {
+          "kinds": [
+            "state-change",
+            "action"
+          ],
+          "actor": "any",
+          "target": "any",
+          "observation": {
+            "key": "handoffFromOwner",
+            "test": "true"
+          }
+        },
+        "cooldownMs": 20000
+      },
+      "lifetime": {
+        "kind": "interval",
+        "durationMs": 10000,
+        "phase": "after"
+      },
+      "windowFact": "thrillingtalesofdragonslayers.switchRecipient"
     }
   ],
   "calculator": {
     "buffs": {
       "thrillingtalesofdragonslayers.handoff-attack": {
-        "alias": "切人接力加攻",
+        "alias": "讨龙切人接力加攻",
         "note": "主动切换角色时，使<b>新登场角色</b>攻击力提升，持续<b>10秒</b>，每20秒至多触发一次"
       }
     }

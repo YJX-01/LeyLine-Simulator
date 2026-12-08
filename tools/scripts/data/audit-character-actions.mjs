@@ -530,12 +530,22 @@ export async function auditCharacterActions() {
       stats.gapAreas[gap.area] = (stats.gapAreas[gap.area] ?? 0) + 1;
     }
 
+    const machine = raw.calculation?.bundle?.stateMachines?.find(entry =>
+      entry.identity.id === raw.calculation.stateMachine.id && entry.identity.namespace === raw.calculation.stateMachine.namespace);
+    stats.transitionCount = machine?.transitions.length ?? 0;
+    const catalogHits = new Set(characterEntity?.talents.flatMap(talent => talent.hits.map(hit => hit.id)) ?? []);
+    const mappedHits = new Set();
+    function inspectMapping(spec) {
+      for (const hit of spec.hits) mappedHits.add(hit.hitId);
+      for (const summon of spec.summonCadences) if (summon.hitId) mappedHits.add(summon.hitId);
+    }
     const combatBlocks = [];
     for (const action of raw.actions ?? []) {
       if (action.skillId === null) continue;
       combatBlocks.push(action.id);
       // Use runtime mergeActionVariantSpec so inheritance matches engine execution identically.
       const baseSpec = actionResolution.mergeActionVariantSpec(action);
+      inspectMapping(baseSpec);
       inspectTimingBlock(baseSpec, action.id, stats);
       if (refMap && action.kind) {
         const baseVariant = action.variant ?? (action.kind === 'skill' ? 'tap' : action.kind);
@@ -550,6 +560,7 @@ export async function auditCharacterActions() {
       for (const variantKey of Object.keys(action.variants ?? {})) {
         stats.variantCount++;
         const merged = actionResolution.mergeActionVariantSpec(action, variantKey);
+        inspectMapping(merged);
         inspectTimingBlock(merged, `${action.id}[${variantKey}]`, stats);
         if (refMap && action.kind) {
           const cmp = compareSpecAgainstReference(id, action.id, action.kind, variantKey, merged, refMap);
@@ -587,6 +598,9 @@ export async function auditCharacterActions() {
       for (const msg of charErrors) errors.push(`${id}: ${msg}`);
     }
 
+    stats.unmappedHits = [...catalogHits].filter(hit => !mappedHits.has(hit));
+    stats.catalogHits = catalogHits.size;
+    stats.mappedHits = catalogHits.size - stats.unmappedHits.length;
     stats.totalTimedBlocks = totalTimedBlocks;
     characters.push(stats);
   }
@@ -606,6 +620,9 @@ export async function auditCharacterActions() {
   const summary = {
     totalCatalogCharacters: allCharacterIds.length,
     coveredCharacters: actionIds.length,
+    activeStateMachines: characters.filter(c => c.transitionCount > 0).length,
+    catalogHits: characters.reduce((sum, c) => sum + c.catalogHits, 0),
+    mappedHits: characters.reduce((sum, c) => sum + c.mappedHits, 0),
     coveragePercent: Number(((actionIds.length / Math.max(1, allCharacterIds.length)) * 100).toFixed(2)),
     measuredCharacters: characters.filter(c => c.status === 'measured').length,
     partialCharacters: characters.filter(c => c.status === 'partial').length,
@@ -645,6 +662,11 @@ if (isCli) {
   } else {
     const s = result.summary;
     const r = result.referenceDiff;
+    const coverage = (part, total) => total ? (100 * part / total).toFixed(2) + '%' : 'n/a';
+    console.log(
+      `State machines with transitions: ${s.activeStateMachines}/${s.coveredCharacters} (${coverage(s.activeStateMachines, s.coveredCharacters)}); `
+      + `unique character hits mapped: ${s.mappedHits}/${s.catalogHits} (${coverage(s.mappedHits, s.catalogHits)})`,
+    );
     console.log(
       `Character actions audit: ${s.coveredCharacters}/${s.totalCatalogCharacters} (${s.coveragePercent}%) `
       + `[measured=${s.measuredCharacters}, partial=${s.partialCharacters}, frameless=${s.framelessCharacters}]`,
@@ -667,6 +689,7 @@ if (isCli) {
         console.log(
           `  ${c.id.padEnd(18)} ${c.status.padEnd(9)} ref=${c.verification.status.padEnd(10)} `
           + `act=${String(c.actionCount).padStart(2)} time=${c.measuredTiming}/${c.totalTimedBlocks} `
+          + `transitions=${c.transitionCount} mapped=${c.mappedHits}/${c.catalogHits} `
           + `hits=${c.measuredHitInstances}/${c.totalHitInstances} part=${c.measuredParticles}/${c.totalParticles} `
           + `sum=${c.measuredSummons}/${c.totalSummons} diff=${c.verification.mismatchedFields}/${c.verification.checkedFields}`,
         );

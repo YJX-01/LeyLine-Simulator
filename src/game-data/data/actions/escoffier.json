@@ -337,7 +337,25 @@
       "sources": [
         "escoffier.actions.talents",
         "escoffier.actions.frames"
-      ]
+      ],
+      "variants": {
+        "arkhe": {
+          "hits": [
+            {
+              "hitId": "escoffier.skill.param1",
+              "offsetsMs": [
+                383
+              ]
+            },
+            {
+              "hitId": "escoffier.skill.param4",
+              "offsetsMs": [
+                1383
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "escoffier.burst",
@@ -434,10 +452,62 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "escoffier.coldStorage",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-coldStorage",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "escoffier.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "escoffier.coldStorage",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

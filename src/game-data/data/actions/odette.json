@@ -342,22 +342,41 @@
           "noICD": true
         }
       ],
-      "summonCadence": {
-        "id": "odette.solo-dance-double",
-        "spawnOffsetMs": 383,
-        "firstTickOffsetMs": 2233,
-        "intervalsMs": [
-          1817,
-          2083
-        ],
-        "durationMs": 20000,
-        "hitId": "odette.skill.param5",
-        "replayPolicy": "replace",
-        "deployable": true
-      },
       "sources": [
         "odette.actions.talents",
         "odette.actions.frames"
+      ],
+      "summonCadences": [
+        {
+          "id": "odette.solo-dance-double-plume",
+          "spawnOffsetMs": 383,
+          "firstTickOffsetMs": 2233,
+          "durationMs": 20000,
+          "hitId": "odette.skill.param5",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "intervalMs": 3900,
+          "sharedSlot": {
+            "key": "odette.solo-dance-double",
+            "stride": 2,
+            "offset": 0
+          }
+        },
+        {
+          "id": "odette.solo-dance-double-wing",
+          "spawnOffsetMs": 383,
+          "firstTickOffsetMs": 4050,
+          "durationMs": 20000,
+          "hitId": "odette.skill.param8",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "intervalMs": 3900,
+          "sharedSlot": {
+            "key": "odette.solo-dance-double",
+            "stride": 2,
+            "offset": 1
+          }
+        }
       ]
     },
     {
@@ -447,7 +466,32 @@
       "sources": [
         "odette.actions.talents",
         "odette.actions.frames"
-      ]
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "odette.skill.param2",
+              "offsetsMs": [
+                183,
+                333,
+                467
+              ]
+            },
+            {
+              "hitId": "odette.skill.param4",
+              "offsetsMs": [
+                1033
+              ],
+              "hitlag": {
+                "haltFrames": 2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "odette.burst",
@@ -526,22 +570,41 @@
           "noICD": true
         }
       ],
-      "summonCadence": {
-        "id": "odette.solo-dance-double",
-        "spawnOffsetMs": 17,
-        "firstTickOffsetMs": 4200,
-        "intervalsMs": [
-          1817,
-          2083
-        ],
-        "durationMs": 20000,
-        "hitId": "odette.skill.param5",
-        "replayPolicy": "replace",
-        "deployable": true
-      },
       "sources": [
         "odette.actions.talents",
         "odette.actions.frames"
+      ],
+      "summonCadences": [
+        {
+          "id": "odette.solo-dance-double-plume",
+          "spawnOffsetMs": 17,
+          "firstTickOffsetMs": 4200,
+          "durationMs": 20000,
+          "hitId": "odette.skill.param5",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "intervalMs": 3900,
+          "sharedSlot": {
+            "key": "odette.solo-dance-double",
+            "stride": 2,
+            "offset": 0
+          }
+        },
+        {
+          "id": "odette.solo-dance-double-wing",
+          "spawnOffsetMs": 17,
+          "firstTickOffsetMs": 6017,
+          "durationMs": 20000,
+          "hitId": "odette.skill.param8",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "intervalMs": 3900,
+          "sharedSlot": {
+            "key": "odette.solo-dance-double",
+            "stride": 2,
+            "offset": 1
+          }
+        }
       ]
     }
   ],
@@ -594,10 +657,136 @@
               "capacity": null,
               "overflow": "retain-latest",
               "expireUpdates": []
+            },
+            {
+              "key": "odette.swanDream",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
+            },
+            {
+              "key": "odette.codaAvailable",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "expireUpdates": [],
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
             }
           ],
           "requirements": [],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-swanDream",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "odette.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "odette.swanDream",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-codaAvailable",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "odette.skill",
+                  "odette.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {},
+              "updates": [
+                {
+                  "state": "odette.codaAvailable",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "finish-coda",
+              "phase": "after",
+              "priority": 3,
+              "activation": {},
+              "selector": {
+                "actor": "owner",
+                "target": "any",
+                "kinds": [
+                  "action"
+                ],
+                "actionIds": [
+                  "odette.skill.special"
+                ]
+              },
+              "updates": [
+                {
+                  "state": "odette.codaAvailable",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
         }
       ],
       "damageFamilies": []

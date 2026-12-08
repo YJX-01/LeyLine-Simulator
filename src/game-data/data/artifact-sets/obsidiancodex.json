@@ -64,14 +64,35 @@
         {
           "id": "obsidiancodex.nightsoul-consumed",
           "condition": {
-            "fact": "obsidiancodex.nightsoul-consumedActive"
+            "fact": "onField",
+            "at": "source-event"
           },
           "modifiers": [
             {
               "target": "attribute.critRate",
               "value": 0.4
             }
-          ]
+          ],
+          "windowFact": "obsidiancodex.nightsoul-consumedActive",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "state-change"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "observation": {
+                "key": "nightsoulChange",
+                "test": "decrease"
+              }
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 6000,
+            "phase": "after"
+          }
         }
       ]
     }

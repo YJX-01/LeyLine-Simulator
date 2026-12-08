@@ -1,0 +1,220 @@
+import {
+  createFieldPresenceReader, putHitFact, subjectFacts,
+  type Build, type CalculationEvent, type CalculationEventSelector, type CalculationFact, type CombatContext, type Project,
+} from '@leyline/schema';
+import { eventMatches } from '../runtime/effects';
+import { calculationBudgets } from '../core/compile';
+
+type World = Pick<Project, 'candidate' | 'timeline' | 'combatBaseline' | 'combatStates'>;
+type Rules = NonNullable<Build['character']['metadata']['stanceRules']>;
+type Transition = Rules['transitions'][number];
+type Guard = NonNullable<Transition['when']>;
+type Update = Transition['updates'][number];
+type Amount = Extract<Update, { op: 'set' }>['amount'];
+type Ranked = Rules['pools'][string]['capacity'];
+type Pool = { value: number; end: number; expiries: number[] };
+type Phase = 'before' | 'after';
+
+function matches(selector: CalculationEventSelector | CalculationEventSelector[], event: CalculationEvent, owner: string) {
+  const branches = Array.isArray(selector) ? selector : [selector];
+  return branches.some(branch => eventMatches(branch, event, owner, 'target') === true);
+}
+
+/** Each equipped build owns its pools and clocks. Internal ticks do not add synthetic project records. */
+function replay(world: World, owner: string, build: Build, rules: Rules, events: CalculationEvent[],
+  records: Map<string, Project['timeline'][number]>, presence: ReturnType<typeof createFieldPresenceReader>) {
+  const rank = (n: Ranked) => typeof n === 'number' ? n : build.constellation >= n.constellation ? n.upgraded : n.base;
+  const pools = new Map<string, Pool>(Object.keys(rules.pools).map(key => [key, { value: 0, end: Infinity, expiries: [] }]));
+  const pool = (id: string) => pools.get(id)!;
+  const capacity = (id: string) => rank(rules.pools[id].capacity);
+  const clocks = Object.entries(rules.clocks ?? {}).map(([id, spec]) => ({ id, spec, origin: Infinity, ordinal: 1 }));
+  const clockById = new Map(clocks.map(c => [c.id, c]));
+  const delayed: { time: number; transition: Transition; event: CalculationEvent }[] = [];
+  const others = world.candidate.actors.filter(m => m.id !== owner);
+  let clockWork = 0;
+  function clockVisit(count: number) {
+    clockWork += count;
+    if (clockWork > calculationBudgets.visits) throw new RangeError('姿态资源节拍超出计算预算。');
+  }
+
+  function allows(guard: Guard | undefined, offField: boolean) {
+    if (!guard) return true;
+    if (build.ascension < (guard.ascension ?? 0) || build.constellation < (guard.constellation ?? 0)
+      || build.constellation > (guard.maxConstellation ?? Infinity) || guard.offField && !offField) return false;
+    if (guard.active?.some(key => pool(key).value <= 0) || guard.inactive?.some(key => pool(key).value > 0)) return false;
+    if (guard.full && pool(guard.full).value < capacity(guard.full)) return false;
+    if (guard.minimum && pool(guard.minimum.pool).value < guard.minimum.value) return false;
+    const team = guard.otherElements;
+    return !team || others.filter(m => {
+      const element = m.build?.character.identity.element ?? m.element;
+      return element && team.elements.includes(element);
+    }).length >= team.count;
+  }
+  function resolve(value: Amount, event?: CalculationEvent): number {
+    if (typeof value === 'number' || 'base' in value) return rank(value);
+    if ('pool' in value) return pool(value.pool).value * (value.factor ?? 1);
+    if ('actionDuration' in value) return event ? records.get(event.id)?.durationOverrideMs ?? 0 : 0;
+    const fact = event?.facts[value.observation]?.value;
+    if (fact?.kind !== 'quantity') return value.fallbackPool ? pool(value.fallbackPool).value : 0;
+    return value.magnitude ? Math.abs(fact.value) : fact.value;
+  }
+  function reset(key: string) {
+    const current = pool(key);
+    current.value = 0; current.end = Infinity; current.expiries = [];
+  }
+  function gain(key: string, n: number, time: number) {
+    if (n <= 0) return;
+    const rule = rules.pools[key], current = pool(key);
+    current.value = Math.min(capacity(key), current.value + n * rank(rule.gainFactor ?? 1));
+    if (rule.onGainWindow) {
+      const target = pool(rule.onGainWindow.pool);
+      target.value = 1; target.end = time + rank(rule.onGainWindow.durationMs);
+    }
+  }
+  function apply(updates: Update[], time: number, event?: CalculationEvent) {
+    for (const u of updates) {
+      switch (u.op) {
+        case 'set': {
+          const current = pool(u.pool);
+          current.value = Math.max(0, Math.min(capacity(u.pool), resolve(u.amount, event)));
+          current.end = u.durationMs !== undefined ? time + resolve(u.durationMs, event) : Infinity;
+          break;
+        }
+        case 'gain': gain(u.pool, resolve(u.amount, event), time); break;
+        case 'spend': {
+          const current = pool(u.pool), cost = Math.min(current.value, Math.max(0, resolve(u.amount, event)));
+          current.value -= cost;
+          if (u.convertTo) gain(u.convertTo, cost, time);
+          break;
+        }
+        case 'clear': reset(u.pool); break;
+        case 'toggle': pool(u.pool).value = Number(!pool(u.pool).value); break;
+        case 'layer': {
+          const current = pool(u.pool);
+          current.expiries.push(time + rules.pools[u.pool].layerDurationMs!);
+          if (current.expiries.length > capacity(u.pool)) current.expiries.shift();
+          current.value = current.expiries.length;
+          break;
+        }
+        case 'refresh': pool(u.pool).end = time + rank(u.durationMs); break;
+        case 'startClock': {
+          const clock = clockById.get(u.clock)!;
+          clock.origin = time; clock.ordinal = 1;
+          break;
+        }
+        case 'delayClock': clockById.get(u.clock)!.origin += resolve(u.amount, event); break;
+        case 'observe':
+          if (event && (!event.facts[u.fact] || event.facts[u.fact].provenance === 'preset')) {
+            event.facts[u.fact] = { value: { kind: 'boolean', value: true }, provenance: 'derived', sourceRefs: [] };
+          }
+          break;
+      }
+    }
+  }
+  function expire(time: number) {
+    for (const [key, current] of pools) {
+      if (time >= current.end) {
+        reset(key);
+        for (const other of rules.pools[key].clearOnExpiry ?? []) reset(other);
+      } else if (current.expiries.length && current.expiries[0] <= time) {
+        current.expiries = current.expiries.filter(end => time < end);
+        current.value = current.expiries.length;
+      }
+    }
+  }
+  function advance(until: number) {
+    for (;;) {
+      let time = delayed[0]?.time ?? Infinity;
+      for (const c of clocks) {
+        if (pool(c.spec.whileActive).value <= 0) c.origin = Infinity;
+        time = Math.min(time, c.origin + Math.round(c.ordinal * c.spec.intervalMs));
+      }
+      if (time > until) break;
+      // User-authored short clocks may span a long gap between two records. Bound internal
+      // replay with the same visit budget as the calculation and state-machine evaluators.
+      clockVisit(clocks.length + 1);
+      expire(time);
+      const offField = presence(owner, time, -Infinity)?.value === false;
+      for (const c of clocks) {
+        if (c.origin + Math.round(c.ordinal * c.spec.intervalMs) !== time) continue;
+        c.ordinal++;
+        if (pool(c.spec.whileActive).value <= 0) continue;
+        clockVisit(c.spec.steps.length);
+        for (const step of c.spec.steps) if (allows(step.when, offField)) {
+          clockVisit(step.updates.length);
+          apply(step.updates, time);
+        }
+      }
+      while (delayed[0]?.time === time) {
+        const pending = delayed.shift()!;
+        if (allows(pending.transition.when, offField)) {
+          clockVisit(pending.transition.updates.length);
+          apply(pending.transition.updates, time, pending.event);
+        }
+      }
+    }
+    expire(until);
+  }
+  function publish(event: CalculationEvent, phase: Phase, elapsed: Set<string>, offField: boolean) {
+    const frames = event.derivedStates ??= { before: {}, after: {} };
+    for (const out of rules.outputs) {
+      if (out.onElapsedDepletion && (phase !== 'before' || !elapsed.has(out.onElapsedDepletion))) continue;
+      if (out.selector && !matches(out.selector, event, owner)) continue;
+      const active = allows(out.when, offField);
+      if (!active && out.omitInactive) continue;
+      let n = active ? out.pool ? pool(out.pool).value : 1 : 0;
+      if (active && out.remainingSteps) {
+        const window = pool(out.remainingSteps.window);
+        const steps = Math.ceil((window.end - event.timeMs) / out.remainingSteps.stepMs);
+        n *= Math.min(1, Math.max(0, steps / out.remainingSteps.steps));
+      }
+      const fact: CalculationFact = { value: out.type === 'boolean' ? { kind: 'boolean', value: n > 0 }
+        : { kind: 'quantity', unit: out.type, value: n }, provenance: 'derived', sourceRefs: [] };
+      if (out.scope === 'owner') (frames[phase][owner] ??= {})[out.fact] = fact;
+      else if (out.scope === 'other-members') for (const member of others) (frames[phase][member.id] ??= {})[out.fact] = fact;
+      else if (phase === 'before' && out.scope === 'event') {
+        if (!event.facts[out.fact] || event.facts[out.fact].provenance === 'preset') event.facts[out.fact] = fact;
+      } else if (phase === 'before' && out.scope === 'standard-target' && world.combatBaseline?.mode === 'standard' && event.targetIds?.includes('target')) {
+        const target = { kind: 'target' as const, id: 'target' };
+        const observed = subjectFacts(event.subjectFacts, target)?.[out.fact];
+        if (!observed || observed.provenance === 'preset') {
+          event.subjectFacts = structuredClone(event.subjectFacts ?? []);
+          putHitFact(event.subjectFacts, target, out.fact, fact.value, 'derived');
+        }
+      }
+    }
+  }
+  for (const event of events) {
+    const elapsed = new Set([...pools].filter(([, p]) => p.value > 0).map(([key]) => key));
+    advance(event.timeMs);
+    for (const key of elapsed) if (pool(key).value > 0) elapsed.delete(key);
+    publish(event, 'before', elapsed, event.derivedStates?.before[owner]?.onField?.value?.value === false);
+    const offField = event.derivedStates?.after[owner]?.onField?.value?.value === false;
+    for (const transition of rules.transitions) {
+      if (!matches(transition.selector, event, owner)) continue;
+      if (transition.landed && (event.kind !== 'hit' || !event.targetIds?.length
+        || event.facts.targetsHit && !(Number(event.facts.targetsHit.value?.value) > 0))) continue;
+      if (transition.form) {
+        const variant = records.get(event.id)?.actionVariant;
+        const selected = Boolean(event.actionId && transition.form.actions?.includes(event.actionId)
+          || variant && transition.form.variants?.includes(variant));
+        if (selected === Boolean(transition.form.exclude)) continue;
+      }
+      if (transition.delayMs) {
+        delayed.push({ time: event.timeMs + transition.delayMs, transition, event });
+        delayed.sort((a, b) => a.time - b.time);
+      } else if (allows(transition.when, offField)) apply(transition.updates, event.timeMs, event);
+    }
+    publish(event, 'after', elapsed, offField);
+  }
+}
+
+export function applyStanceResources(world: World, context: CombatContext) {
+  const active = new Set(world.timeline.filter(e => e.kind === 'action').map(e => e.actor));
+  const owners = world.candidate.actors.filter(m => active.has(m.id) && m.build?.character.metadata.stanceRules);
+  if (!owners.length) return;
+  const events = [...context.events].sort((a, b) => a.timeMs - b.timeMs || a.order - b.order);
+  const records = new Map(world.timeline.map(record => [record.id, record]));
+  const presence = createFieldPresenceReader(world);
+  for (const owner of owners) replay(world, owner.id, owner.build!, owner.build!.character.metadata.stanceRules!, events, records, presence);
+}

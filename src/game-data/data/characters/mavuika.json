@@ -1803,6 +1803,535 @@
       ]
     }
   ],
+  "stanceRules": {
+    "pools": {
+      "points": {
+        "capacity": {
+          "base": 80,
+          "constellation": 1,
+          "upgraded": 120
+        }
+      },
+      "spirit": {
+        "capacity": 200,
+        "gainFactor": {
+          "base": 1,
+          "constellation": 1,
+          "upgraded": 1.25
+        },
+        "onGainWindow": {
+          "pool": "fuel",
+          "durationMs": 8000
+        }
+      },
+      "fuel": {
+        "capacity": 1
+      },
+      "bike": {
+        "capacity": 1
+      },
+      "charge": {
+        "capacity": 1
+      },
+      "free": {
+        "capacity": 1
+      },
+      "bonus": {
+        "capacity": 1
+      },
+      "spent": {
+        "capacity": 200
+      },
+      "normalCooldown": {
+        "capacity": 1
+      }
+    },
+    "clocks": {
+      "drain": {
+        "whileActive": "points",
+        "intervalMs": 100,
+        "steps": [
+          {
+            "when": {
+              "inactive": [
+                "bike",
+                "free"
+              ]
+            },
+            "updates": [
+              {
+                "op": "spend",
+                "pool": "points",
+                "amount": 0.5,
+                "convertTo": "spirit"
+              }
+            ]
+          },
+          {
+            "when": {
+              "active": [
+                "bike"
+              ],
+              "inactive": [
+                "free",
+                "charge"
+              ]
+            },
+            "updates": [
+              {
+                "op": "spend",
+                "pool": "points",
+                "amount": 0.9,
+                "convertTo": "spirit"
+              }
+            ]
+          },
+          {
+            "when": {
+              "active": [
+                "bike",
+                "charge"
+              ],
+              "inactive": [
+                "free"
+              ]
+            },
+            "updates": [
+              {
+                "op": "spend",
+                "pool": "points",
+                "amount": 1.1,
+                "convertTo": "spirit"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "selector": {
+          "kinds": [
+            "action",
+            "hit",
+            "reaction",
+            "state-change",
+            "capture"
+          ],
+          "actor": "any",
+          "target": "any"
+        },
+        "when": {
+          "offField": true,
+          "active": [
+            "bike"
+          ]
+        },
+        "updates": [
+          {
+            "op": "clear",
+            "pool": "bike"
+          },
+          {
+            "op": "clear",
+            "pool": "free"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "mavuika.skill"
+          ]
+        },
+        "updates": [
+          {
+            "op": "set",
+            "pool": "points",
+            "amount": {
+              "base": 80,
+              "constellation": 1,
+              "upgraded": 120
+            }
+          },
+          {
+            "op": "startClock",
+            "clock": "drain"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "mavuika.skill"
+          ]
+        },
+        "form": {
+          "actions": [
+            "mavuika.skill.hold"
+          ],
+          "variants": [
+            "hold"
+          ]
+        },
+        "updates": [
+          {
+            "op": "set",
+            "pool": "bike",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "mavuika.skill"
+          ]
+        },
+        "form": {
+          "actions": [
+            "mavuika.skill.hold"
+          ],
+          "variants": [
+            "hold"
+          ],
+          "exclude": true
+        },
+        "updates": [
+          {
+            "op": "clear",
+            "pool": "bike"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "mavuika.burst"
+          ]
+        },
+        "updates": [
+          {
+            "op": "set",
+            "pool": "spent",
+            "amount": {
+              "observation": "mavuika.fightingSpirit",
+              "fallbackPool": "spirit"
+            }
+          },
+          {
+            "op": "clear",
+            "pool": "spirit"
+          },
+          {
+            "op": "set",
+            "pool": "bike",
+            "amount": 1
+          },
+          {
+            "op": "gain",
+            "pool": "points",
+            "amount": 10
+          },
+          {
+            "op": "set",
+            "pool": "free",
+            "amount": 1,
+            "durationMs": 7000
+          },
+          {
+            "op": "set",
+            "pool": "bonus",
+            "amount": 1,
+            "durationMs": 20000
+          },
+          {
+            "op": "startClock",
+            "clock": "drain"
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "action"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "actionIds": [
+            "mavuika.flamestrider.spin"
+          ]
+        },
+        "updates": [
+          {
+            "op": "set",
+            "pool": "charge",
+            "amount": 1,
+            "durationMs": {
+              "actionDuration": true
+            }
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "state-change"
+          ],
+          "actor": "any",
+          "target": "any",
+          "observation": {
+            "key": "nightsoulChange",
+            "test": "decrease"
+          }
+        },
+        "updates": [
+          {
+            "op": "gain",
+            "pool": "spirit",
+            "amount": {
+              "observation": "nightsoulChange",
+              "magnitude": true
+            }
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "any",
+          "target": "any",
+          "categories": [
+            "normal"
+          ]
+        },
+        "landed": true,
+        "when": {
+          "inactive": [
+            "normalCooldown"
+          ]
+        },
+        "updates": [
+          {
+            "op": "gain",
+            "pool": "spirit",
+            "amount": 1.5
+          },
+          {
+            "op": "set",
+            "pool": "normalCooldown",
+            "amount": 1,
+            "durationMs": 100
+          }
+        ]
+      },
+      {
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "hitIds": [
+            "mavuika.skill.param2"
+          ]
+        },
+        "landed": true,
+        "when": {
+          "inactive": [
+            "free"
+          ]
+        },
+        "updates": [
+          {
+            "op": "spend",
+            "pool": "points",
+            "amount": 3,
+            "convertTo": "spirit"
+          }
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "fact": "nightsoul",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "points"
+      },
+      {
+        "fact": "mavuika.nightsoulActive",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "points"
+      },
+      {
+        "fact": "mavuika.flamestrider",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "bike",
+        "when": {
+          "active": [
+            "points"
+          ]
+        }
+      },
+      {
+        "fact": "mavuika.ancientName",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "free"
+      },
+      {
+        "fact": "mavuika.c1Fuel",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "fuel"
+      },
+      {
+        "fact": "mavuika.spirit",
+        "scope": "owner",
+        "type": "scalar",
+        "pool": "spirit"
+      },
+      {
+        "fact": "mavuika.kiongozi",
+        "scope": "owner",
+        "type": "boolean",
+        "pool": "bonus",
+        "when": {
+          "minimum": {
+            "pool": "spent",
+            "value": 100
+          }
+        },
+        "omitInactive": true
+      },
+      {
+        "fact": "mavuika.initialKiongoziSpirit",
+        "scope": "owner",
+        "type": "scalar",
+        "pool": "spent",
+        "when": {
+          "minimum": {
+            "pool": "spent",
+            "value": 100
+          },
+          "active": [
+            "bonus"
+          ]
+        },
+        "omitInactive": true
+      },
+      {
+        "fact": "mavuika.remainingSpiritBonus",
+        "scope": "owner",
+        "type": "scalar",
+        "pool": "spent",
+        "when": {
+          "minimum": {
+            "pool": "spent",
+            "value": 100
+          },
+          "active": [
+            "bonus"
+          ],
+          "maxConstellation": 3
+        },
+        "omitInactive": true,
+        "remainingSteps": {
+          "window": "bonus",
+          "stepMs": 1000,
+          "steps": 20
+        }
+      },
+      {
+        "fact": "mavuika.remainingSpiritBonus",
+        "scope": "owner",
+        "type": "scalar",
+        "pool": "spent",
+        "when": {
+          "minimum": {
+            "pool": "spent",
+            "value": 100
+          },
+          "active": [
+            "bonus"
+          ],
+          "constellation": 4
+        },
+        "omitInactive": true
+      },
+      {
+        "fact": "mavuika.fightingSpirit",
+        "scope": "event",
+        "type": "scalar",
+        "pool": "spent",
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any",
+          "skillIds": [
+            "mavuika.burst"
+          ]
+        },
+        "when": {
+          "minimum": {
+            "pool": "spent",
+            "value": 100
+          }
+        },
+        "omitInactive": true
+      },
+      {
+        "fact": "mavuika.fightingSpirit",
+        "scope": "event",
+        "type": "scalar",
+        "pool": "spent",
+        "selector": {
+          "kinds": [
+            "hit"
+          ],
+          "actor": "owner",
+          "target": "any"
+        },
+        "when": {
+          "minimum": {
+            "pool": "spent",
+            "value": 100
+          },
+          "active": [
+            "free"
+          ]
+        },
+        "omitInactive": true
+      }
+    ]
+  },
   "facts": {
     "mavuika.flamestrider": {
       "scope": "owner",

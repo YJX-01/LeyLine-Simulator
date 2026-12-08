@@ -7,5 +7,6 @@ type FactDeclaration = Omit<Extract<import('./binding').CalculationBinding, { ki
 export const commonCombatFacts: Readonly<Record<string, FactDeclaration>>;
 export function combatFactDeclaration(facts: Record<string, FactDeclaration> | undefined, key: string): FactDeclaration | undefined;
 export function expression(value: import('../content/combat-expression').CombatExpression, facts?: Record<string, FactDeclaration>): import('./binding').CalculationBinding;
+export function characterExpression(value: import('../content/combat-expression').CombatExpression, metadata: import('../content/character-metadata').CharacterMetadata): import('./binding').CalculationBinding;
 export function conditionFactInputs(value: import('../content/combat-expression').CombatExpression | undefined, facts?: Record<string, FactDeclaration>):
   { key: string; scope: FactDeclaration['scope']; type: FactDeclaration['type'] }[];

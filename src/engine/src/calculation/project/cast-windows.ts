@@ -1,5 +1,5 @@
 import { authoredHitEntries } from '@leyline/schema/hit-bindings';
-import { characterHitRef, createFieldPresenceReader, createTalentRankReader, hitBelongsToCharacter, putHitFact, subjectFacts, talentInputMaximum, type CalculationEvent, type CalculationFact, type Project } from '@leyline/schema';
+import { buildSetCounts, characterHitRef, createFieldPresenceReader, createTalentRankReader, hitBelongsToCharacter, putHitFact, subjectFacts, talentInputMaximum, type CalculationEvent, type CalculationFact, type Project } from '@leyline/schema';
 import { collectActorHitlagExtensions, type ActorHitlagExtension } from './hitlag';
 
 type Entry = Project['timeline'][number];
@@ -35,7 +35,24 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
       follow:(!unlock || build[unlock.state]>=unlock.rank) ? follow : undefined, claim:undefined as FollowUp|undefined,
       counter:0 as number|null,max:input?talentInputMaximum(input,build.constellation):0,nextGain:0 }];
   }));
-  const presence = createFieldPresenceReader({ ...world, timeline: world.timeline.filter(entry => !rejected.has(entry.id)) });
+  const fieldEvents = world.timeline.filter(entry => !rejected.has(entry.id)).map(entry =>
+    !entry.fieldSwitch && entry.facts?.enteredField?.value?.value === true ? { ...entry, fieldSwitch: {} } : entry);
+  const presence = createFieldPresenceReader({ ...world, timeline: fieldEvents });
+  const backstage = members.flatMap(({ id, build }) => {
+    if (!build) return [];
+    const counts = buildSetCounts(build);
+    return build.sets.flatMap(set => {
+      const rule = set.metadata.backstageGrace;
+      return rule && (counts[set.id] ?? 0) >= rule.pieces ? [{ id, rule, last: presence(id, 0, -Infinity)?.value, graceEnd: 0 }] : [];
+    });
+  });
+  function updateBackstage(time: number, order: number, after: boolean) {
+    for (const holder of backstage) {
+      const current = presence(holder.id, time, order, after)?.value;
+      if (holder.last === false && current === true) holder.graceEnd = time + holder.rule.durationMs;
+      holder.last = current;
+    }
+  }
   const bounds = (world.combatStates ?? []).filter(s => s.values.onField !== undefined || s.values.hpRatio === 0)
     .flatMap(s => [{time:s.startMs, s, start:true}, {time:s.endMs, s, start:false}]).sort((a,b)=>a.time-b.time);
   const hitlagEvents = precomputedHitlag ?? collectActorHitlagExtensions(world, rejected);
@@ -44,7 +61,7 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
   function applyHitlag(ext: ActorHitlagExtension) {
     for (const w of windows) {
       // Personal stances (non-deployable castWindows without ground-zone contact) extend with owner's melee hitlag.
-      if (w.owner !== ext.actorId || w.rule.contact || !w.cast) continue;
+      if (w.owner !== ext.actorId || !(w.rule.extendWithHitlag ?? !w.rule.contact) || !w.cast) continue;
       if (ext.atMs < w.cast.timeMs || ext.atMs >= w.end) continue;
       w.end += ext.extensionMs;
       if (ext.atMs < w.certainEnd) w.certainEnd += ext.extensionMs;
@@ -61,13 +78,20 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
     }
   }
   function applyBound({time,s,start}:typeof bounds[number]) {
+    updateBackstage(time, -Infinity, false);
     if (start && s.values.hpRatio === 0) for (const w of windows) if (w.owner === s.actor && w.rule.cancelOnDefeat) w.end = Math.min(w.end,time);
     if (s.values.onField !== undefined) for (const w of windows) if (presence(w.owner,time,-Infinity)?.value === false) leave(w.owner,time,undefined,s.id);
   }
   function save(entry:Entry,states:Frames['before'],after:boolean) {
+    updateBackstage(entry.timeMs, entry.order, after);
+    const observations = (entry.damage?.facts ?? entry.reactionEvent?.facts)?.filter(row => row.values.onField?.provenance !== 'preset');
     for (const m of members) {
-      const reading = presence(m.id,entry.timeMs,entry.order,after,entry.damage?.facts ?? entry.reactionEvent?.facts);
+      const reading = presence(m.id,entry.timeMs,entry.order,after,observations);
       if (reading) states[m.id] = { onField:{ ...flag(reading.value), provenance: reading.source === 'default' ? 'preset' : 'derived' } };
+    }
+    for (const holder of backstage) {
+      const field = states[holder.id]?.onField?.value;
+      if (field?.kind === 'boolean') states[holder.id][holder.rule.fact] = flag(!field.value || entry.timeMs < holder.graceEnd);
     }
     for (const w of windows) {
       const state=states[w.owner] ??= {}, active=!!w.cast && entry.timeMs < w.end;
@@ -75,6 +99,12 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
         && w.rule.hitCounter.hits.includes(entry.damage.hit.hitId);
       const uncertain = active && entry.timeMs >= w.certainEnd;
       state[w.rule.fact]=flag(uncertain ? null : active || !!standalone);
+      const area = w.rule.areaFact;
+      if (area && w.cast) for (const member of members) {
+        const recipient = states[member.id] ??= {};
+        const onField = recipient.onField?.value?.value;
+        recipient[area] = flag(!active || onField === false ? false : uncertain || onField !== true ? null : true);
+      }
       const counter=w.rule.hitCounter;
       if (counter) {
         const observed=entry.actor===w.owner && entry.damage && hitBelongsToCharacter(entry.damage.hit,w.build.character)
@@ -98,7 +128,7 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
     }
     const state:Frames = {before:{},after:{}};
     save(entry,state.before,false);
-    if (entry.fieldSwitch || entry.kind === 'action' && !rejected.has(entry.id)) {
+    if (entry.fieldSwitch || entry.facts?.enteredField?.value?.value === true || entry.kind === 'action' && !rejected.has(entry.id)) {
       for (const w of windows) if (presence(w.owner, entry.timeMs, entry.order, true)?.value === false) leave(w.owner,entry.timeMs,entry);
     }
     for (const w of windows) if (entry.actor === w.owner) {

@@ -1,5 +1,5 @@
 import { hitInvocations } from '@leyline/schema/hit-bindings';
-import { expression } from '@leyline/schema/buffs';
+import { characterExpression } from '@leyline/schema/buffs';
 /** Link current authored content against an explicitly supplied library. */
 export function createContentLinker({ schemas, collectCalculationRoots, library }) {
   const referenceKey = reference => schemas.definitionKey(reference);
@@ -43,7 +43,7 @@ export function createContentLinker({ schemas, collectCalculationRoots, library 
         roots.push(...talent.ruleIds);
         for (const heal of talent.heals ?? []) for (const term of [heal.condition, heal.basisFactor, heal.basisAmount,
           typeof heal.multiplier === 'object' ? heal.multiplier.condition : undefined]) {
-          if (term !== undefined) bindingRoots(expression(term, entity.metadata.facts), roots);
+          if (term !== undefined) bindingRoots(characterExpression(term, entity.metadata), roots);
         }
         talent.sources.forEach(source => sourceIds.add(source));
         for (const hit of talent.hits) {

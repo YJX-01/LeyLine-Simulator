@@ -761,6 +761,17 @@
         "parameter": "param7"
       },
       "cooldownParameter": "param6",
+      "castWindow": {
+        "fact": "bennett.inspirationField",
+        "durationParameter": "param5",
+        "cancelOnLeave": false,
+        "areaFact": "bennett.inField",
+        "extendWithHitlag": false,
+        "partyInfusion": {
+          "element": "pyro",
+          "minConstellation": 6
+        }
+      },
       "details": [
         {
           "label": "技能伤害",
@@ -1343,6 +1354,12 @@
         "kind": "boolean"
       },
       "label": "本次施放热情过载时位于美妙旅程领域内"
+    },
+    "bennett.inspirationField": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      }
     }
   },
   "calculator": {
