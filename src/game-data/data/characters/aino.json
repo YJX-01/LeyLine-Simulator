@@ -796,9 +796,6 @@
               "stat": "elementalMastery",
               "ratio": 1
             }
-          ],
-          "when": [
-            "aino.coolingFieldAllyHit"
           ]
         }
       ]
@@ -947,13 +944,6 @@
     }
   ],
   "facts": {
-    "aino.coolingFieldAllyHit": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "水冷域持续、爱诺在后台，场上队友攻击命中附近敌人且已满足5秒间隔"
-    },
     "aino.directEnergy.c4": {
       "scope": "owner",
       "type": {

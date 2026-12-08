@@ -225,15 +225,6 @@
     97.3,
     116.7
   ],
-  "facts": {
-    "filletblade.gashTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "命中后已通过概率判定，且本次额外伤害命中单个目标"
-    }
-  },
   "hits": [
     {
       "id": "filletblade.gash",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "filletblade.gashTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

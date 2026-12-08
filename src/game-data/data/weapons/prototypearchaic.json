@@ -225,15 +225,6 @@
     129.7,
     155.6
   ],
-  "facts": {
-    "prototypearchaic.triggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "普攻或重击已通过50%触发判定，且本次粉碎命中（15秒间隔）"
-    }
-  },
   "hits": [
     {
       "id": "prototypearchaic.crush",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "prototypearchaic.triggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

@@ -225,15 +225,6 @@
     129.7,
     155.6
   ],
-  "facts": {
-    "prizedisshinblade-01.curseTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "普攻、重击或下落触发祟灵并命中（8秒间隔）"
-    }
-  },
   "hits": [
     {
       "id": "prizedisshinblade-01.curse",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "prizedisshinblade-01.curseTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

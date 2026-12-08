@@ -225,15 +225,6 @@
     129.7,
     155.6
   ],
-  "facts": {
-    "luxurioussealord.tunaTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "装备者在场时爆发命中触发大鲔冲击，且本次命中目标"
-    }
-  },
   "hits": [
     {
       "id": "luxurioussealord.tuna",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "luxurioussealord.tunaTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

@@ -548,9 +548,6 @@
               "stat": "defense",
               "parameter": "param2"
             }
-          ],
-          "when": [
-            "linnea.nearMoondrift"
           ]
         },
         {
@@ -562,9 +559,6 @@
               "stat": "defense",
               "parameter": "param3"
             }
-          ],
-          "when": [
-            "linnea.ultimateForm"
           ]
         }
       ]
@@ -1348,20 +1342,6 @@
     }
   ],
   "facts": {
-    "linnea.nearMoondrift": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "超厉害形态的露米附近有月笼"
-    },
-    "linnea.ultimateForm": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "露米已进入究极厉害形态"
-    },
     "linnea.lumiNearTarget": {
       "scope": "target",
       "type": {

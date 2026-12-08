@@ -232,13 +232,6 @@
         "kind": "boolean"
       },
       "label": "破空之势已生效（施放爆发后的12秒内）"
-    },
-    "skywardblade.piercing-strikeTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "破空之势期间普攻或重击触发追加伤害并命中"
     }
   },
   "hits": [
@@ -249,7 +242,6 @@
       "category": null,
       "family": "ordinary",
       "when": [
-        "skywardblade.piercing-strikeTriggered",
         "skywardblade.piercingMight"
       ],
       "base": {

@@ -1881,7 +1881,6 @@
             }
           ],
           "when": [
-            "skirk.c1Rift",
             {
               "call": "rank.at-least-1",
               "inputs": {
@@ -2082,8 +2081,7 @@
               },
               "output": "active"
             },
-            "skirk.sevenfold",
-            "skirk.c6NormalSlash"
+            "skirk.sevenfold"
           ]
         },
         {
@@ -2111,8 +2109,7 @@
               },
               "output": "active"
             },
-            "skirk.sevenfold",
-            "skirk.c6Retaliation"
+            "skirk.sevenfold"
           ]
         }
       ]
@@ -2664,13 +2661,6 @@
       },
       "label": "施放极恶技·尽后十二点五秒内"
     },
-    "skirk.c1Rift": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "汲取虚境裂隙触发晶刃"
-    },
     "skirk.deathCrossingStacks": {
       "scope": "owner",
       "type": {
@@ -2702,20 +2692,6 @@
         "unit": "count"
       },
       "label": "本次极恶技·灭消耗的极恶技·斩层数"
-    },
-    "skirk.c6NormalSlash": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "七相一闪第三或第五段普攻触发极恶技·斩"
-    },
-    "skirk.c6Retaliation": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "七相一闪受伤触发极恶技·斩"
     }
   },
   "formulas": [

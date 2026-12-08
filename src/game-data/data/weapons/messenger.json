@@ -225,15 +225,6 @@
     97.3,
     116.7
   ],
-  "facts": {
-    "messenger.arrowTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "重击命中要害，且距离上次信使额外伤害至少10秒"
-    }
-  },
   "hits": [
     {
       "id": "messenger.archers-message",
@@ -241,11 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        {
-          "fact": "messenger.arrowTriggered"
-        }
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

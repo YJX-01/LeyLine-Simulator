@@ -892,9 +892,6 @@
               "stat": "defense",
               "parameter": "param1"
             }
-          ],
-          "when": [
-            "zibai.spiritsteedStride"
           ]
         },
         {
@@ -906,9 +903,6 @@
               "stat": "defense",
               "parameter": "param2"
             }
-          ],
-          "when": [
-            "zibai.spiritsteedStride"
           ]
         }
       ]
@@ -1472,13 +1466,6 @@
     }
   ],
   "facts": {
-    "zibai.spiritsteedStride": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本击为强化战技灵驹飞踏"
-    },
     "zibai.taiyinDescent": {
       "scope": "query",
       "type": {

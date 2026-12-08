@@ -1019,9 +1019,6 @@
               "stat": "attack",
               "parameter": "param4"
             }
-          ],
-          "when": [
-            "beidou.instantCounter"
           ]
         }
       ]
@@ -1270,9 +1267,6 @@
               "stat": "attack",
               "ratio": 0.2
             }
-          ],
-          "when": [
-            "beidou.c4RetaliationWindow"
           ]
         }
       ]
@@ -1394,20 +1388,6 @@
         "kind": "boolean"
       },
       "label": "打出满层弹反后的10秒内"
-    },
-    "beidou.instantCounter": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "受击瞬间触发完美弹反"
-    },
-    "beidou.c4RetaliationWindow": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "四命北斗受击后的10秒内"
     },
     "beidou.stormbreaker": {
       "scope": "owner",

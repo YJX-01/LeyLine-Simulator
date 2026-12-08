@@ -225,15 +225,6 @@
     97.3,
     116.7
   ],
-  "facts": {
-    "debateclub.blunt-conclusionTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "战技后15秒内的普攻/重击触发并命中（3秒间隔）"
-    }
-  },
   "hits": [
     {
       "id": "debateclub.blunt-conclusion",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "debateclub.blunt-conclusionTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

@@ -864,9 +864,6 @@
               "stat": "defense",
               "parameter": "param6"
             }
-          ],
-          "when": [
-            "chiori.tapestryHit"
           ]
         }
       ]
@@ -993,9 +990,6 @@
               "stat": "defense",
               "parameter": "param2"
             }
-          ],
-          "when": [
-            "chiori.kinuAttack"
           ]
         }
       ],
@@ -1097,20 +1091,6 @@
     }
   ],
   "facts": {
-    "chiori.tapestryHit": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "织锦切人后，场上角色的普攻、重击或下落命中触发协同"
-    },
-    "chiori.kinuAttack": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次为二命爆发或四命织锦、裁锦召出的绢斩切"
-    },
     "chiori.geoConstructMade": {
       "scope": "owner",
       "type": {

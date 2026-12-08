@@ -1237,7 +1237,6 @@
             }
           ],
           "when": [
-            "jahoda.c1MeowballBounceReady",
             "fullMoonsign"
           ]
         }
@@ -1362,13 +1361,6 @@
         "kind": "boolean"
       },
       "label": "该队伍成员在雅珂达附近"
-    },
-    "jahoda.c1MeowballBounceReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次猫猫球命中后成功触发弹跳"
     },
     "jahoda.coordinatorHydroBoost": {
       "scope": "query",

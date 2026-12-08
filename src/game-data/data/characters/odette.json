@@ -1586,7 +1586,6 @@
             }
           ],
           "when": [
-            "odette.coordinatedReady",
             {
               "call": "condition.not",
               "inputs": {
@@ -1618,7 +1617,6 @@
             }
           ],
           "when": [
-            "odette.coordinatedReady",
             {
               "call": "odette.swirl-radiance",
               "inputs": {
@@ -2052,13 +2050,6 @@
         "kind": "boolean"
       },
       "label": "施放柔板·破晓终奏后共舞结束"
-    },
-    "odette.coordinatedReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍造成星烁反应伤害且奥黛塔协同可触发"
     },
     "odette.mirrorNearTarget": {
       "scope": "target",

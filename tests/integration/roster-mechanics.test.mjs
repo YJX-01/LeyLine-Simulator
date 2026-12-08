@@ -129,20 +129,19 @@ function panel(team, b, name, key, actorFacts = {}, ownerFacts = {}, time = 1, c
   if (allowUnknown && result.outputs.value.state === 'unknown') return null;
   assert.equal(result.outputs.value.state, 'known', JSON.stringify(result.diagnostics)); return result.outputs.value.value.value;
 }
-test('Flins checks both direct lunar bases, the event and team gates', async () => {
+test('Flins checks both direct lunar bases and the window/team gates', async () => {
   const b = await build('flins', 'beginnersprotector'), t = b.character.talents.find(t => t.category === 'burst'), team = prepare([{ id: 'actor', build: b }]);
   const attack = b.character.attributes.base.attack * b.character.progression.curves.attack[90] + b.character.progression.promotion[6].attack + b.weapon.baseAttack * b.weapon.attackCurve[1];
   const blessing = Math.min(.14, attack * .00007);
   const mastery = Math.min(160, attack * .08);
   for (const [hit, expected] of [['symphony', 1301.720302], ['symphony-extra', 1893.411349]]) {
     const h = t.hits.find(h => h.id === 'flins.burst.' + hit);
-    for (const [window, moon, cloud] of [[true, true, true], [false, true, true], [true, false, true], [true, true, false]]) {
+    for (const [window, moon] of [[true, true], [false, true], [true, false]]) {
       const { setup, request } = auditHit(b.character, t, h, 90);
       request.frame.factOverrides[0].facts['flins.symphonyWindow'] = yes(window);
       request.frame.factOverrides.push({ subject: { kind: 'team' }, facts: { fullMoonsign: yes(moon) } });
-      request.frame.facts.nearThundercloud = yes(cloud);
       const result = engine.evaluateStructuredHit(team, setup, request);
-      const enabled = window && (hit === 'symphony' || moon && cloud);
+      const enabled = window && (hit === 'symphony' || moon);
       const reactionBonus = 1 + 6 * mastery / (2000 + mastery) + (moon ? .2 : 0);
       assert.equal(result.outputs.length, 1);
       near(result.totals.all.value.value, enabled ? expected * reactionBonus * (1 + blessing) : 0);
@@ -1292,27 +1291,27 @@ test('Rosaria ice lance uses the burst cast snapshot and standalone preview supp
   assert.equal(read(0, true).capture, undefined);
 });
 
-test('Skirk C6 follow-ups expose three equal single hits and require their own trigger', async () => {
+test('Skirk C6 follow-ups expose three equal single hits and require Sevenfold Flash', async () => {
   const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
   const { addActorFromBuild, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
   const { prepareCalculatorEvaluationProject } = await loadFixtureModule('/src/web/src/domain/calculator/evaluation-project.ts');
   const skirk = { ...await build('skirk', 'dullblade'), constellation: 6 };
   const skill = skirk.character.talents.find(talent => talent.id === 'skirk.skill');
-  for (const [suffix, category, trigger] of [
-    ['c6-slash', 'normal', 'skirk.c6NormalSlash'],
-    ['c6-retaliation', 'charged', 'skirk.c6Retaliation'],
+  for (const [suffix, category] of [
+    ['c6-slash', 'normal'],
+    ['c6-retaliation', 'charged'],
   ]) {
     const index = skill.hits.findIndex(hit => hit.id === 'skirk.skill.' + suffix);
     const hit = skill.hits[index];
     assert.equal(hit.category, category);
     assert.equal(hit.selection.repetitions, 3);
-    const read = (ordinal, active) => {
+    const read = (ordinal, sevenfold) => {
       const project = createEmptyProject();
       project.enemy = defaultEnemy();
       const actor = addActorFromBuild(project, skirk);
       const record = addSkillHit(project, actor, skill.id, index, 0, {
         crit: 'noncritical', reaction: 'none', hitOrdinal: ordinal,
-        facts: [{ subject: { kind: 'event' }, values: { [trigger]: yes(active) } }],
+        facts: [{ subject: { kind: 'actor', id: actor }, values: { 'skirk.sevenfold': yes(sevenfold) } }],
       });
       const prepared = prepareCalculatorEvaluationProject(project, actor, record);
       assert.equal(prepared.timeline.find(entry => entry.id === record).damage.hitOrdinal, ordinal);

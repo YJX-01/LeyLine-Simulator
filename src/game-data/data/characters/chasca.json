@@ -1012,7 +1012,6 @@
             }
           ],
           "when": [
-            "chasca.nightsoulBurst",
             {
               "call": "condition.not",
               "inputs": {
@@ -1053,7 +1052,6 @@
             }
           ],
           "when": [
-            "chasca.nightsoulBurst",
             {
               "call": "chasca.convertible-party",
               "inputs": {
@@ -1152,7 +1150,6 @@
             }
           ],
           "when": [
-            "chasca.radiantRoundHit",
             {
               "call": "chasca.convertible-party",
               "inputs": {
@@ -1206,7 +1203,6 @@
             }
           ],
           "when": [
-            "chasca.soulseekerHit",
             {
               "call": "chasca.convertible-party",
               "inputs": {
@@ -1299,27 +1295,6 @@
     }
   ],
   "facts": {
-    "chasca.nightsoulBurst": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍中附近的角色已触发夜魂迸发"
-    },
-    "chasca.radiantRoundHit": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "焕光追影弹命中且本次多重瞄准尚未触发追加伤害"
-    },
-    "chasca.soulseekerHit": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "溢光索魂弹命中且本次索魂命袭尚未触发追加伤害"
-    },
     "chasca.shiningSpiritStacks": {
       "scope": "query",
       "type": {

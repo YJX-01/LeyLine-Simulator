@@ -989,8 +989,7 @@
             }
           ],
           "when": [
-            "albedo.hexereiAwakened",
-            "albedo.offFieldBlossom"
+            "albedo.hexereiAwakened"
           ]
         }
       ],
@@ -1377,13 +1376,6 @@
         "kind": "boolean"
       },
       "label": "在瑰银附近跳跃摧毁瑰银后的3秒内且为下落攻击坠地冲击"
-    },
-    "albedo.offFieldBlossom": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "阿贝多在后台积满4层生灭计数"
     },
     "albedo.masteryWindow": {
       "scope": "owner",

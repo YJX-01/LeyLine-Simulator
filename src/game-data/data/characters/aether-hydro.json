@@ -481,7 +481,6 @@
             }
           ],
           "when": [
-            "aether-hydro.delugeCharged",
             {
               "call": "hp.below50",
               "inputs": {
@@ -509,7 +508,6 @@
             }
           ],
           "when": [
-            "aether-hydro.delugeCharged",
             {
               "call": "hp.at-least50",
               "inputs": {
@@ -537,7 +535,6 @@
             }
           ],
           "when": [
-            "aether-hydro.delugeCharged",
             {
               "call": "hp.below50",
               "inputs": {
@@ -565,7 +562,6 @@
             }
           ],
           "when": [
-            "aether-hydro.delugeCharged",
             {
               "call": "hp.at-least50",
               "inputs": {
@@ -1353,13 +1349,6 @@
         "kind": "boolean"
       },
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
-    },
-    "aether-hydro.delugeCharged": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次重击消耗众水之刃触发重击·水狱"
     }
   },
   "formulas": [

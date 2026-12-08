@@ -1368,10 +1368,7 @@
               }
             },
             "output": "base"
-          },
-          "when": [
-            "venti.c1SplitArrowHit"
-          ]
+          }
         },
         {
           "id": "venti.c1.split-arrow-fully-charged",
@@ -1397,10 +1394,7 @@
               }
             },
             "output": "base"
-          },
-          "when": [
-            "venti.c1SplitArrowHit"
-          ]
+          }
         },
         {
           "id": "venti.c1.windsunder-followup-1",
@@ -1438,8 +1432,7 @@
           },
           "when": [
             "venti.stormeye",
-            "hexereiSecretRite",
-            "venti.c1SplitArrowHit"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -1478,8 +1471,7 @@
           },
           "when": [
             "venti.stormeye",
-            "hexereiSecretRite",
-            "venti.c1SplitArrowHit"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -1518,8 +1510,7 @@
           },
           "when": [
             "venti.stormeye",
-            "hexereiSecretRite",
-            "venti.c1SplitArrowHit"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -1558,8 +1549,7 @@
           },
           "when": [
             "venti.stormeye",
-            "hexereiSecretRite",
-            "venti.c1SplitArrowHit"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -1598,8 +1588,7 @@
           },
           "when": [
             "venti.stormeye",
-            "hexereiSecretRite",
-            "venti.c1SplitArrowHit"
+            "hexereiSecretRite"
           ]
         },
         {
@@ -1638,8 +1627,7 @@
           },
           "when": [
             "venti.stormeye",
-            "hexereiSecretRite",
-            "venti.c1SplitArrowHit"
+            "hexereiSecretRite"
           ]
         }
       ]
@@ -2097,13 +2085,6 @@
         ]
       },
       "label": "造成该目标减抗的风神之诗转化元素"
-    },
-    "venti.c1SplitArrowHit": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次分裂箭或追踪箭命中"
     },
     "venti.songOfTimeWindow": {
       "scope": "recipient",

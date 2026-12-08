@@ -917,10 +917,7 @@
               }
             },
             "output": "base"
-          },
-          "when": [
-            "kujousara.c2WeakerCrowfeatherHit"
-          ]
+          }
         }
       ]
     },
@@ -989,13 +986,6 @@
         "kind": "boolean"
       },
       "label": "天狗咒雷攻击加成"
-    },
-    "kujousara.c2WeakerCrowfeatherHit": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "施放战技留下的较弱乌羽已命中"
     },
     "kujousara.directEnergy.p1": {
       "scope": "owner",

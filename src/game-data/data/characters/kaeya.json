@@ -942,9 +942,6 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "when": [
-            "kaeya.fourthIcicleContact"
           ]
         }
       ],
@@ -969,13 +966,6 @@
     }
   ],
   "facts": {
-    "kaeya.fourthIcicleContact": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "凛冽轮舞中轮旋冰凌的额外冰棱接触目标"
-    },
     "kaeya.directEnergy.c6": {
       "scope": "owner",
       "type": {

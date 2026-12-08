@@ -1284,9 +1284,6 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "when": [
-            "diona.treasuredConcoctionPaw"
           ]
         }
       ]
@@ -1597,13 +1594,6 @@
         "kind": "boolean"
       },
       "label": "处于E护盾保护下"
-    },
-    "diona.treasuredConcoctionPaw": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发珍选秘藏协同猫爪"
     }
   },
   "formulas": [

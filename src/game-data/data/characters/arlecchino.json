@@ -1288,7 +1288,6 @@
             }
           ],
           "when": [
-            "arlecchino.c2BloodfireReady",
             {
               "call": "rank.at-least-1",
               "inputs": {
@@ -1547,13 +1546,6 @@
         "kind": "boolean"
       },
       "label": "当前生命之契至少达到生命值上限的百分之三十"
-    },
-    "arlecchino.c2BloodfireReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次回收血偿勒令·结触发厄月血火"
     },
     "arlecchino.consumedBondRatio": {
       "scope": "query",

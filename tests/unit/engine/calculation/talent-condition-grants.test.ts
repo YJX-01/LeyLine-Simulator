@@ -209,18 +209,14 @@ describe('source-defined hit conditions and grants', () => {
   });
 
   it('gates Beidou instant counter by A1 and grants both Tidecaller stacks', () => {
-    const timing = { 'beidou.instantCounter': true };
-    expect(known(probe('beidou', 'skill.perfect-counter', { changes: timing }))).toBe(0);
-    const hit = probe('beidou', 'skill.perfect-counter', { ascension: 1, changes: timing });
+    expect(known(probe('beidou', 'skill.perfect-counter'))).toBe(0);
+    const hit = probe('beidou', 'skill.perfect-counter', { ascension: 1 });
     expect(known(hit)).toBeCloseTo(hit.attack * (multipliers.beidou.combat2.param3[0] + 2 * multipliers.beidou.combat2.param4[0]) * 0.45, 8);
-    expect(known(probe('beidou', 'skill.perfect-counter', { ascension: 1 }))).toBe(0);
   });
 
-  it('allows Candace C6 wave at rank six and only for the explicit qualifying attack', () => {
-    const changes = { 'candace.c6Wave': true };
-    expect(known(probe('candace', 'burst.c6-wave', { rank: 5, changes }))).toBe(0);
-    expect(known(probe('candace', 'burst.c6-wave', { rank: 6 }))).toBe(0);
-    const hit = probe('candace', 'burst.c6-wave', { rank: 6, changes });
+  it('allows Candace C6 wave at rank six', () => {
+    expect(known(probe('candace', 'burst.c6-wave', { rank: 5 }))).toBe(0);
+    const hit = probe('candace', 'burst.c6-wave', { rank: 6 });
     expect(known(hit)).toBeCloseTo(hit.hp * 0.15 * 0.45, 8);
   });
 
@@ -259,7 +255,7 @@ describe('source-defined hit conditions and grants', () => {
   });
 
   it('gates the Illuga C2 burst proc and resolves both scaling attributes', () => {
-    const changes = { 'illuga.nightingaleSong': true, 'illuga.adongs': true };
+    const changes = { 'illuga.nightingaleSong': true };
     expect(known(probe('illuga', 'burst.c2-adong', { rank: 1, changes }))).toBe(0);
     const hit = probe('illuga', 'burst.c2-adong', { rank: 2, changes, weaponId: 'kitaincrossspear' });
     expect(hit.em).toBeGreaterThan(0);
@@ -267,9 +263,8 @@ describe('source-defined hit conditions and grants', () => {
   });
 
   it('gates the Shinobu C4 skill hit', () => {
-    const changes = { 'kukishinobu.c4GrassMark': true };
-    expect(known(probe('kukishinobu', 'skill.c4-mark', { rank: 3, changes }))).toBe(0);
-    const hit = probe('kukishinobu', 'skill.c4-mark', { rank: 4, changes });
+    expect(known(probe('kukishinobu', 'skill.c4-mark', { rank: 3 }))).toBe(0);
+    const hit = probe('kukishinobu', 'skill.c4-mark', { rank: 4 });
     expect(known(hit)).toBeCloseTo(hit.hp * 0.097 * 0.45, 8);
   });
 
@@ -385,23 +380,17 @@ describe('source-defined hit conditions and grants', () => {
     expect(known(at(6, true))).toBeCloseTo(base / 1.025 * 1.18, 8);
   });
 
-  it('requires a qualifying Wreath Arrow hit for Tighnari C6 extra charged damage', () => {
-    const at = (rank: number, ready: boolean) => probe('tighnari', 'c6.clusterbloom-arrow', {
-      rank, changes: { 'tighnari.c6ClusterbloomReady': ready },
-    });
-    const active = at(6, true);
-    expect(known(at(5, true))).toBe(0);
-    expect(known(at(6, false))).toBe(0);
+  it('gates Tighnari C6 extra charged damage by constellation rank', () => {
+    const at = (rank: number) => probe('tighnari', 'c6.clusterbloom-arrow', { rank });
+    const active = at(6);
+    expect(known(at(5))).toBe(0);
     expect(known(active)).toBeCloseTo(active.attack * 1.5 * 0.45, 8);
   });
 
-  it('requires a qualifying Floral Ring hit for Collei C6 separate damage', () => {
-    const at = (rank: number, ready: boolean) => probe('collei', 'c6.mini-cuilein-anbar', {
-      rank, changes: { 'collei.miniCuileinAnbarReady': ready },
-    });
-    const active = at(6, true);
-    expect(known(at(5, true))).toBe(0);
-    expect(known(at(6, false))).toBe(0);
+  it('gates Collei C6 separate damage by constellation rank', () => {
+    const at = (rank: number) => probe('collei', 'c6.mini-cuilein-anbar', { rank });
+    const active = at(6);
+    expect(known(at(5))).toBe(0);
     expect(known(active)).toBeCloseTo(active.attack * 2 * 0.45, 8);
   });
 

@@ -938,9 +938,6 @@
               "stat": "attack",
               "ratio": 0.5
             }
-          ],
-          "when": [
-            "keqing.stilettoRecast"
           ]
         },
         {
@@ -954,9 +951,6 @@
               "stat": "attack",
               "ratio": 0.5
             }
-          ],
-          "when": [
-            "keqing.stilettoRecast"
           ]
         }
       ]
@@ -1094,13 +1088,6 @@
         "kind": "boolean"
       },
       "label": "抵天雷罚雷元素附魔持续中"
-    },
-    "keqing.stilettoRecast": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "雷楔存在期间再次施放星斗归位"
     },
     "keqing.tenacious-normal": {
       "scope": "owner",

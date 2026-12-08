@@ -479,9 +479,6 @@
               "stat": "attack",
               "ratio": 1
             }
-          ],
-          "when": [
-            "aether-electro.detonationCharged"
           ]
         },
         {
@@ -498,9 +495,6 @@
               "stat": "attack",
               "ratio": 1
             }
-          ],
-          "when": [
-            "aether-electro.detonationCharged"
           ]
         },
         {
@@ -513,9 +507,6 @@
               "stat": "attack",
               "ratio": 2
             }
-          ],
-          "when": [
-            "aether-electro.detonationCharged"
           ]
         }
       ]
@@ -1296,13 +1287,6 @@
         "kind": "boolean"
       },
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
-    },
-    "aether-electro.detonationCharged": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次重击消耗轰雷之刃触发重击·起爆"
     }
   },
   "buffs": [

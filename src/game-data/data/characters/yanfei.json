@@ -1131,9 +1131,6 @@
               "stat": "attack",
               "ratio": 0.8
             }
-          ],
-          "when": [
-            "yanfei.chargedCritical"
           ]
         }
       ]
@@ -1400,13 +1397,6 @@
       "type": {
         "kind": "boolean"
       }
-    },
-    "yanfei.chargedCritical": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "主动重击命中并造成暴击"
     },
     "yanfei.consumedSealStacks": {
       "scope": "owner",

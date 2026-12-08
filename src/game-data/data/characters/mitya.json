@@ -1129,9 +1129,6 @@
               "stat": "elementalMastery",
               "ratio": 3
             }
-          ],
-          "when": [
-            "mitya.fiveBeaconsConsumed"
           ]
         }
       ]
@@ -1224,13 +1221,6 @@
         "unit": "count"
       },
       "label": "引爆时持有的信标数量"
-    },
-    "mitya.fiveBeaconsConsumed": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "炉心在场期间已消耗5枚信标"
     },
     "mitya.heldBeacons": {
       "scope": "owner",

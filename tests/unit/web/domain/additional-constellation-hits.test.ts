@@ -8,11 +8,11 @@ import { calculatorWorkerRequest, createDamageCalculation, parseDamageCalculator
 import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 it.each([
-  ['aether-geo', 'aether-geo.c2.rockcore-meltdown', 'aether-geo.rockcoreDestroyed', 'geo'],
-  ['lumine-geo', 'lumine-geo.c2.rockcore-meltdown', 'lumine-geo.rockcoreDestroyed', 'geo'],
-  ['lynette', 'lynette.c2.second-vivid-shot', 'lynette.vividShotFired', 'pyro'],
-  ['collei', 'collei.a0.sprout', 'collei.sproutWindow', 'dendro'],
-] as const)('keeps the selected %s strike and its damage query after reopening', async (id, hitId, trigger, element) => {
+  ['aether-geo', 'aether-geo.c2.rockcore-meltdown', 'geo'],
+  ['lumine-geo', 'lumine-geo.c2.rockcore-meltdown', 'geo'],
+  ['lynette', 'lynette.c2.second-vivid-shot', 'pyro'],
+  ['collei', 'collei.a0.sprout', 'dendro'],
+] as const)('keeps the selected %s strike and its damage query after reopening', async (id, hitId, element) => {
   const sprout = id === 'collei';
   const [character, weapon, artifactMain, sources] = await Promise.all([
     getCharacter(id), getWeapon(sprout ? 'huntersbow' : 'dullblade'), getArtifactMain(), getBuildSources(),
@@ -33,7 +33,6 @@ it.each([
   const record = selected.project.timeline.find(record => record.id === selected.recordId)!;
   const damage = record.damage!;
   record.timeMs = 1000;
-  putHitFact(damage.facts!, { kind: 'event' }, trigger, { kind: 'boolean', value: true });
   if (id.startsWith('aether-') || id.startsWith('lumine-')) {
     const captureRecord = selected.project.timeline.find(entry => entry.kind === 'capture');
     if (captureRecord) captureRecord.captureFacts = [];

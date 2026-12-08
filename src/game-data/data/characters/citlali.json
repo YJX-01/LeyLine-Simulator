@@ -1146,9 +1146,6 @@
               "stat": "elementalMastery",
               "ratio": 18
             }
-          ],
-          "when": [
-            "citlali.c4SkullReady"
           ]
         }
       ],
@@ -1264,13 +1261,6 @@
         "unit": "count"
       },
       "label": "当前秘律点数（0至40，召唤物退场或重放战技时归零）"
-    },
-    "citlali.c4SkullReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次霜陨风暴命中触发额外黑曜灵骷爆炸"
     },
     "citlali.opalShieldActive": {
       "scope": "owner",

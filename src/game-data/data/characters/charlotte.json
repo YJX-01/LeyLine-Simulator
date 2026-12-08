@@ -425,9 +425,6 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "when": [
-            "charlotte.spiritbreathReady"
           ]
         }
       ]
@@ -1301,13 +1298,6 @@
         "kind": "boolean"
       },
       "label": "场上角色普攻或重击命中聚焦印象目标"
-    },
-    "charlotte.spiritbreathReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次重击触发灵息之刺"
     },
     "charlotte.directEnergy.c4": {
       "scope": "owner",

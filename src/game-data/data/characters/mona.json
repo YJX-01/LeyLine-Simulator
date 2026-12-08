@@ -770,9 +770,6 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "when": [
-            "mona.illusoryTorrent"
           ]
         }
       ],
@@ -1008,9 +1005,6 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "when": [
-            "mona.c2Charged"
           ]
         }
       ],
@@ -1184,26 +1178,12 @@
       },
       "label": "目标处于星异状态"
     },
-    "mona.illusoryTorrent": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "虚实流动生成的虚影破裂"
-    },
     "mona.c1Prophecy": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
       "label": "命中星异目标后触发沉没的预言"
-    },
-    "mona.c2Charged": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "普通攻击命中触发星月的连珠"
     },
     "mona.c6SlideSeconds": {
       "scope": "query",

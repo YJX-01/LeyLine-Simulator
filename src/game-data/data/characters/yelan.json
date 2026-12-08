@@ -963,9 +963,6 @@
               "stat": "hp",
               "ratio": 0.14
             }
-          ],
-          "when": [
-            "yelan.exquisiteArrowReady"
           ]
         }
       ]
@@ -1037,9 +1034,6 @@
               "stat": "hp",
               "parameter": "param7"
             }
-          ],
-          "when": [
-            "yelan.mastermind"
           ]
         }
       ],
@@ -1065,20 +1059,6 @@
     }
   ],
   "facts": {
-    "yelan.exquisiteArrowReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "玄掷玲珑协同攻击时额外水箭可触发"
-    },
-    "yelan.mastermind": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "运筹帷幄可用"
-    },
     "yelan.exquisiteSeconds": {
       "scope": "owner",
       "type": {

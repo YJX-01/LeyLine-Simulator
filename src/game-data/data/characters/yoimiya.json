@@ -1154,8 +1154,7 @@
             }
           ],
           "when": [
-            "yoimiya.niwabi",
-            "yoimiya.extraKindlingArrow"
+            "yoimiya.niwabi"
           ]
         },
         {
@@ -1171,8 +1170,7 @@
             }
           ],
           "when": [
-            "yoimiya.niwabi",
-            "yoimiya.extraKindlingArrow"
+            "yoimiya.niwabi"
           ]
         },
         {
@@ -1188,8 +1186,7 @@
             }
           ],
           "when": [
-            "yoimiya.niwabi",
-            "yoimiya.extraKindlingArrow"
+            "yoimiya.niwabi"
           ]
         },
         {
@@ -1205,8 +1202,7 @@
             }
           ],
           "when": [
-            "yoimiya.niwabi",
-            "yoimiya.extraKindlingArrow"
+            "yoimiya.niwabi"
           ]
         },
         {
@@ -1222,8 +1218,7 @@
             }
           ],
           "when": [
-            "yoimiya.niwabi",
-            "yoimiya.extraKindlingArrow"
+            "yoimiya.niwabi"
           ]
         }
       ],
@@ -1345,13 +1340,6 @@
         "kind": "boolean"
       },
       "label": "火元素伤害造成暴击后六秒内"
-    },
-    "yoimiya.extraKindlingArrow": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "焰硝庭火舞期间主动普通攻击触发额外炽焰箭"
     },
     "yoimiya.tricksAtHit": {
       "scope": "owner",

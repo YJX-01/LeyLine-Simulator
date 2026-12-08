@@ -568,9 +568,6 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "when": [
-            "varesa.fieryPassion"
           ]
         },
         {
@@ -582,9 +579,6 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "when": [
-            "varesa.fieryPassion"
           ]
         },
         {
@@ -596,9 +590,6 @@
               "stat": "attack",
               "parameter": "param11"
             }
-          ],
-          "when": [
-            "varesa.fieryPassion"
           ]
         },
         {
@@ -610,9 +601,6 @@
               "stat": "attack",
               "parameter": "param12"
             }
-          ],
-          "when": [
-            "varesa.fieryPassion"
           ]
         },
         {
@@ -624,9 +612,6 @@
               "stat": "attack",
               "parameter": "param14"
             }
-          ],
-          "when": [
-            "varesa.fieryPassion"
           ]
         },
         {
@@ -638,9 +623,6 @@
               "stat": "attack",
               "parameter": "param15"
             }
-          ],
-          "when": [
-            "varesa.fieryPassion"
           ]
         },
         {
@@ -652,9 +634,6 @@
               "stat": "attack",
               "parameter": "param16"
             }
-          ],
-          "when": [
-            "varesa.fieryPassion"
           ]
         }
       ]
@@ -1555,13 +1534,6 @@
     }
   ],
   "facts": {
-    "varesa.fieryPassion": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "瓦雷莎处于炽热激情状态"
-    },
     "varesa.rainbowCrashReady": {
       "scope": "query",
       "type": {

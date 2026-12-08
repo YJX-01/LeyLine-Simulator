@@ -1122,22 +1122,12 @@
               "stat": "attack",
               "ratio": 5
             }
-          ],
-          "when": [
-            "escoffier.parfaitReady"
           ]
         }
       ]
     }
   ],
   "facts": {
-    "escoffier.parfaitReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "低温冷藏模式中场上角色的攻击触发特级冻霜芭菲"
-    },
     "escoffier.coldDishStacksRemaining": {
       "scope": "query",
       "type": {

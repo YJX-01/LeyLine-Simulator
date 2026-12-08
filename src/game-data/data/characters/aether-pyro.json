@@ -519,9 +519,6 @@
               "stat": "attack",
               "ratio": 2
             }
-          ],
-          "when": [
-            "aether-pyro.pyrophageCharged"
           ]
         },
         {
@@ -538,9 +535,6 @@
               "stat": "attack",
               "ratio": 2
             }
-          ],
-          "when": [
-            "aether-pyro.pyrophageCharged"
           ]
         }
       ]
@@ -1105,13 +1099,6 @@
         "kind": "boolean"
       },
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
-    },
-    "aether-pyro.pyrophageCharged": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次重击消耗2层圣火之刃且火噬15秒限次已就绪"
     }
   },
   "buffs": [

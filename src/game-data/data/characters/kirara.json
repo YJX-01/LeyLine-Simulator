@@ -1308,9 +1308,6 @@
               "stat": "attack",
               "ratio": 2
             }
-          ],
-          "when": [
-            "kirara.cardamomReady"
           ]
         }
       ]
@@ -1413,13 +1410,6 @@
     }
   ],
   "facts": {
-    "kirara.cardamomReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "场上受护盾保护的角色命中且小豆蔻可触发"
-    },
     "kirara.safeTransportShieldActive": {
       "scope": "owner",
       "type": {

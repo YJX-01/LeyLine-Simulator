@@ -904,9 +904,6 @@
               "stat": "defense",
               "ratio": 2
             }
-          ],
-          "when": [
-            "kachina.c6ShieldShockwaveReady"
           ]
         }
       ]
@@ -927,13 +924,6 @@
         "unit": "count"
       },
       "label": "超级钻钻领域中的敌人数量"
-    },
-    "kachina.c6ShieldShockwaveReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次场上角色护盾被替换或摧毁并触发冲击波"
     },
     "kachina.directEnergy.c1": {
       "scope": "owner",

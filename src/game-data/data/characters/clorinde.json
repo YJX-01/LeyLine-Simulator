@@ -1379,9 +1379,6 @@
               "stat": "attack",
               "ratio": 0.3
             }
-          ],
-          "when": [
-            "clorinde.nightwatchShadow"
           ]
         },
         {
@@ -1395,9 +1392,6 @@
               "stat": "attack",
               "ratio": 0.3
             }
-          ],
-          "when": [
-            "clorinde.nightwatchShadow"
           ]
         }
       ]
@@ -1573,9 +1567,6 @@
               "stat": "attack",
               "ratio": 2
             }
-          ],
-          "when": [
-            "clorinde.candleShadow"
           ]
         }
       ],
@@ -1646,20 +1637,6 @@
     }
   ],
   "facts": {
-    "clorinde.nightwatchShadow": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "夜巡状态中雷元素普攻命中且夜巡之影可触发"
-    },
-    "clorinde.candleShadow": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "夜巡状态中受攻击或贯夜·契令触发明烛之影"
-    },
     "clorinde.nightVigil": {
       "scope": "owner",
       "type": {

@@ -1052,8 +1052,7 @@
           "when": [
             {
               "fact": "sangonomiyakokomi.garment"
-            },
-            "sangonomiyakokomi.c1FinalAttack"
+            }
           ]
         }
       ]
@@ -1171,13 +1170,6 @@
         "kind": "boolean"
       },
       "label": "仪来羽衣的普攻或重击为生命值不低于80%的角色治疗后的四秒"
-    },
-    "sangonomiyakokomi.c1FinalAttack": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "仪来羽衣下普通攻击最后一击"
     },
     "sangonomiyakokomi.directEnergy.c4": {
       "scope": "owner",

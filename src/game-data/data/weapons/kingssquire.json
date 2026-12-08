@@ -232,13 +232,6 @@
         "kind": "boolean"
       },
       "label": "森林教诲已生效（战技或爆发后12秒内，切换清除）"
-    },
-    "kingssquire.teachingsExpired": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次森林教诲结束或被切换移除并命中"
     }
   },
   "hits": [
@@ -248,9 +241,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "kingssquire.teachingsExpired"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

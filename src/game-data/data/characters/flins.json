@@ -1071,8 +1071,7 @@
           ],
           "when": [
             "flins.symphonyWindow",
-            "fullMoonsign",
-            "nearThundercloud"
+            "fullMoonsign"
           ]
         },
         {
@@ -1089,8 +1088,7 @@
             }
           ],
           "when": [
-            "fullMoonsign",
-            "nearThundercloud"
+            "fullMoonsign"
           ]
         }
       ]
@@ -1272,9 +1270,6 @@
               "stat": "attack",
               "ratio": 0.5
             }
-          ],
-          "when": [
-            "flins.c2Followup"
           ]
         }
       ],
@@ -1474,20 +1469,6 @@
         "kind": "boolean"
       },
       "label": "施放强化战技后的6秒内"
-    },
-    "nearThundercloud": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "附近存在月感电产生的雷暴云"
-    },
-    "flins.c2Followup": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "北国枪阵后六秒内首次普攻命中"
     },
     "flins.directEnergy.c1": {
       "scope": "owner",

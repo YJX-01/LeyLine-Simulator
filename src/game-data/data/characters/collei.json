@@ -695,7 +695,6 @@
             }
           ],
           "when": [
-            "collei.sproutWindow",
             {
               "call": "condition.any",
               "inputs": {
@@ -861,35 +860,18 @@
               "stat": "attack",
               "ratio": 2
             }
-          ],
-          "when": [
-            "collei.miniCuileinAnbarReady"
           ]
         }
       ]
     }
   ],
   "facts": {
-    "collei.sproutWindow": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "飞叶轮已返回且新叶状态持续中"
-    },
     "collei.reactionBeforeRingReturn": {
       "scope": "query",
       "type": {
         "kind": "boolean"
       },
       "label": "飞叶轮返回前队伍触发了指定草元素反应"
-    },
-    "collei.miniCuileinAnbarReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "飞叶轮命中且本次施放尚未产生迷你柯里安巴"
     }
   },
   "calculator": {

@@ -226,13 +226,6 @@
     155.6
   ],
   "facts": {
-    "scionoftheblazingsun.sunfire-arrowTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "重击已触发阳炎矢且本次命中目标（10秒间隔）"
-    },
     "scionoftheblazingsun.heartseared": {
       "scope": "target",
       "type": {
@@ -248,9 +241,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "scionoftheblazingsun.sunfire-arrowTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

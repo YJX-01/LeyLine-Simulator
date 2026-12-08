@@ -582,7 +582,6 @@
             }
           ],
           "when": [
-            "mualani.sharkMissileTriggered",
             {
               "call": "mualani.missile-targets-valid",
               "inputs": {
@@ -1015,13 +1014,6 @@
         "unit": "count"
       },
       "label": "本次撕咬与飞弹合计目标数（3表示3名及以上）"
-    },
-    "mualani.sharkMissileTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "撕咬命中后，本枚飞弹已锁定其他有猎物标记的目标"
     }
   },
   "formulas": [

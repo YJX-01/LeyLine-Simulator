@@ -1777,7 +1777,6 @@
             }
           ],
           "when": [
-            "mavuika.c6CrashReady",
             "mavuika.ringActive"
           ]
         },
@@ -1796,7 +1795,6 @@
             }
           ],
           "when": [
-            "mavuika.c6RidingRingReady",
             "mavuika.flamestrider"
           ]
         }
@@ -2404,20 +2402,6 @@
         "kind": "boolean"
       },
       "label": "队伍触发夜魂迸发后的十秒"
-    },
-    "mavuika.c6CrashReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次焚曜之环命中触发驰轮车撞击"
-    },
-    "mavuika.c6RidingRingReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次骑乘期间灼象命中"
     },
     "mavuika.utility.nightsoulTransmissionTriggered": {
       "scope": "query",

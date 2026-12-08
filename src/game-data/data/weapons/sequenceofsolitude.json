@@ -225,15 +225,6 @@
     129.7,
     155.6
   ],
-  "facts": {
-    "sequenceofsolitude.impactTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "攻击命中触发该武器范围伤害，且本次命中目标（15秒触发间隔）"
-    }
-  },
   "hits": [
     {
       "id": "sequenceofsolitude.impact",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "sequenceofsolitude.impactTriggered"
-      ],
       "base": {
         "template": "hp-damage-base",
         "inputs": {

@@ -1446,8 +1446,7 @@
             }
           ],
           "when": [
-            "illuga.nightingaleSong",
-            "illuga.adongs"
+            "illuga.nightingaleSong"
           ]
         }
       ]
@@ -1621,13 +1620,6 @@
         "kind": "boolean"
       },
       "label": "处于执灯之誓"
-    },
-    "illuga.adongs": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次累计消耗七层夜莺之歌召唤阿咚"
     },
     "illuga.directEnergy.c1": {
       "scope": "owner",

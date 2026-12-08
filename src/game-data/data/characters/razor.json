@@ -1483,9 +1483,6 @@
               "stat": "attack",
               "ratio": 1
             }
-          ],
-          "when": [
-            "razor.lupusFulgurReady"
           ]
         }
       ],
@@ -1539,13 +1536,6 @@
         "kind": "boolean"
       },
       "label": "取得元素晶球或微粒后八秒内"
-    },
-    "razor.lupusFulgurReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "大剑充能完成后首次普攻触发落雷"
     },
     "razor.electroSigils": {
       "scope": "owner",

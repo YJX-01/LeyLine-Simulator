@@ -399,9 +399,6 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "when": [
-            "kinich.airborneAttack"
           ]
         }
       ]
@@ -1148,21 +1145,12 @@
               "stat": "attack",
               "ratio": 7
             }
-          ],
-          "when": [
-            "kinich.c6CannonBounceReady"
           ]
         }
       ]
     }
   ],
   "facts": {
-    "kinich.airborneAttack": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      }
-    },
     "kinich.hunterExperienceSpent": {
       "scope": "query",
       "type": {
@@ -1184,13 +1172,6 @@
         "kind": "boolean"
       },
       "label": "夜魂加持下进行环绕射击或施放迴猎贯鳞炮，本次可回复能量（间隔至少2.8秒）"
-    },
-    "kinich.c6CannonBounceReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次迴猎贯鳞炮命中后，弹跳已命中当前目标"
     },
     "kinich.gatherInNatlanPhlogistonArea": {
       "scope": "team",

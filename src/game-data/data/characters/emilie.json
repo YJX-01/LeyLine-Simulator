@@ -910,9 +910,6 @@
               "stat": "attack",
               "ratio": 6
             }
-          ],
-          "when": [
-            "emilie.twoScentsRefined"
           ]
         }
       ]
@@ -1213,13 +1210,6 @@
     }
   ],
   "facts": {
-    "emilie.twoScentsRefined": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "二阶柔灯之匣已萃集两枚香韵"
-    },
     "emilie.targetBurning": {
       "scope": "target",
       "type": {

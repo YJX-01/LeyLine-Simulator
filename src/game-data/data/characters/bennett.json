@@ -1258,10 +1258,7 @@
               }
             },
             "output": "base"
-          },
-          "when": [
-            "bennett.c4FollowupReady"
-          ]
+          }
         }
       ]
     },
@@ -1340,13 +1337,6 @@
       "type": {
         "kind": "boolean"
       }
-    },
-    "bennett.c4FollowupReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "已在一段蓄力的第二击中接续普攻"
     },
     "bennett.a4.castInInspirationField": {
       "scope": "query",

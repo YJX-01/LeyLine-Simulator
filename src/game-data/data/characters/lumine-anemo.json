@@ -479,9 +479,6 @@
               "stat": "attack",
               "ratio": 0.6
             }
-          ],
-          "when": [
-            "lumine-anemo.whirlwindCharged"
           ]
         },
         {
@@ -498,9 +495,6 @@
               "stat": "attack",
               "ratio": 0.6
             }
-          ],
-          "when": [
-            "lumine-anemo.whirlwindCharged"
           ]
         },
         {
@@ -513,9 +507,6 @@
               "stat": "attack",
               "ratio": 0.5
             }
-          ],
-          "when": [
-            "lumine-anemo.whirlwindCharged"
           ]
         }
       ]
@@ -1043,9 +1034,6 @@
               "stat": "attack",
               "ratio": 0.6
             }
-          ],
-          "when": [
-            "lumine-anemo.lastNormalSlash"
           ]
         }
       ]
@@ -1273,13 +1261,6 @@
     }
   ],
   "facts": {
-    "lumine-anemo.lastNormalSlash": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "普通攻击已打出末段风刃"
-    },
     "lumine-anemo.palmVortexActive": {
       "scope": "owner",
       "type": {
@@ -1377,13 +1358,6 @@
         "kind": "boolean"
       },
       "label": "旅行者强化属性·二阶（基础攻击力+7、基础生命值+50、元素精通+15）"
-    },
-    "lumine-anemo.whirlwindCharged": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次重击消耗晨风之刃触发重击·旋风"
     }
   },
   "formulas": [

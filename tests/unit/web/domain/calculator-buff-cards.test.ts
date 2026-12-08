@@ -191,7 +191,6 @@ describe('calculator buff cards & normalization', () => {
     project.enemy = defaultEnemy();
     const actor = { kind: 'actor', id: ownerId } as const;
     setCalculatorFact(damage, { key: 'wanderer.windfavored', subject: actor, value: { kind: 'boolean', value: true } }, ownerId);
-    setCalculatorFact(damage, { key: 'wanderer.descentDash', subject: { kind: 'event' }, value: { kind: 'boolean', value: true } }, ownerId);
     const buffs = calculatorBuffChoices(project, ownerId, damage, 0, recordId);
     const windCrit = buffs.find(item => item.effect.id === 'faruzan.c6-wind-crit')!;
     expect(windCrit.relevant).toBe(true);

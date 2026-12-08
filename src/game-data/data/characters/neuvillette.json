@@ -1039,9 +1039,6 @@
               "stat": "hp",
               "ratio": 0.1
             }
-          ],
-          "when": [
-            "neuvillette.extraCurrents"
           ]
         },
         {
@@ -1055,22 +1052,12 @@
               "stat": "hp",
               "ratio": 0.1
             }
-          ],
-          "when": [
-            "neuvillette.extraCurrents"
           ]
         }
       ]
     }
   ],
   "facts": {
-    "neuvillette.extraCurrents": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "衡平推裁已命中且额外洪流可触发"
-    },
     "neuvillette.dragonGloryStacks": {
       "scope": "owner",
       "type": {

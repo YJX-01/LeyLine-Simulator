@@ -954,8 +954,7 @@
             }
           ],
           "when": [
-            "kaveh.paintedDome",
-            "kaveh.c6PairidaezasLightReady"
+            "kaveh.paintedDome"
           ]
         }
       ]
@@ -997,13 +996,6 @@
         "kind": "boolean"
       },
       "label": "本次营造者的担当可触发，距上次至少0.5秒"
-    },
-    "kaveh.c6PairidaezasLightReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次普攻、重击或下落攻击命中并触发天园之光，距此前触发至少3秒"
     }
   },
   "formulas": [

@@ -758,7 +758,6 @@
             }
           ],
           "when": [
-            "yaemiko.a1ExtraStrikeReady",
             {
               "call": "condition.not",
               "inputs": {
@@ -790,7 +789,6 @@
             }
           ],
           "when": [
-            "yaemiko.a1ExtraStrikeReady",
             {
               "call": "yaemiko.radiance-stellar-conduct",
               "inputs": {
@@ -894,7 +892,6 @@
             }
           ],
           "when": [
-            "yaemiko.a4EnhancedBoltReady",
             {
               "call": "yaemiko.radiance-stellar-conduct",
               "inputs": {
@@ -1368,20 +1365,6 @@
         "unit": "count"
       },
       "label": "在场杀生樱最高位阶（1至4阶）"
-    },
-    "yaemiko.a1ExtraStrikeReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "场上已有至少3株杀生樱时放E"
-    },
-    "yaemiko.a4EnhancedBoltReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "落雷受超导或星超导强化后命中敌人"
     }
   },
   "formulas": [

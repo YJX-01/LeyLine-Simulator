@@ -1599,9 +1599,6 @@
               "stat": "elementalMastery",
               "ratio": 1.85
             }
-          ],
-          "when": [
-            "lauma.frostgrove"
           ]
         }
       ],
@@ -1649,13 +1646,6 @@
         "kind": "boolean"
       },
       "label": "施放战技后的二十秒月兆增益"
-    },
-    "lauma.frostgrove": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "霜林圣域存续中"
     },
     "lauma.c6PaleHymn": {
       "scope": "query",

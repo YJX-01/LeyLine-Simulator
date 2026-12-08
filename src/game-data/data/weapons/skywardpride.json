@@ -225,15 +225,6 @@
     155.6,
     186.7
   ],
-  "facts": {
-    "skywardpride.vacuum-bladeTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "爆发后20秒及8次次数内，普攻或重击触发真空刃命中"
-    }
-  },
   "hits": [
     {
       "id": "skywardpride.vacuum-blade",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "skywardpride.vacuum-bladeTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

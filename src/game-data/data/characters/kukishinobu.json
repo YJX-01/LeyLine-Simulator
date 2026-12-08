@@ -973,9 +973,6 @@
               "stat": "hp",
               "ratio": 0.097
             }
-          ],
-          "when": [
-            "kukishinobu.c4GrassMark"
           ]
         }
       ]
@@ -1016,13 +1013,6 @@
     }
   ],
   "facts": {
-    "kukishinobu.c4GrassMark": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "越祓草轮携带者命中触发雷草标"
-    },
     "kukishinobu.c6Resolve": {
       "scope": "owner",
       "type": {

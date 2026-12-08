@@ -1193,9 +1193,6 @@
               "stat": "attack",
               "ratio": 4
             }
-          ],
-          "when": [
-            "noelle.breastplateEnded"
           ]
         }
       ]
@@ -1246,13 +1243,6 @@
         "kind": "boolean"
       },
       "label": "大扫除的武器岩元素转化持续中"
-    },
-    "noelle.breastplateEnded": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "护心铠到期或受伤破碎"
     },
     "noelle.defenseAtSweeping": {
       "scope": "owner",

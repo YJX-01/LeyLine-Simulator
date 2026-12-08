@@ -638,9 +638,6 @@
               "stat": "attack",
               "parameter": "param15"
             }
-          ],
-          "when": [
-            "lyney.pyrotechnicStrike"
           ]
         },
         {
@@ -654,9 +651,6 @@
               "stat": "attack",
               "parameter": "param16"
             }
-          ],
-          "when": [
-            "lyney.spiritbreath"
           ]
         }
       ],
@@ -1273,9 +1267,6 @@
               "stat": "attack",
               "parameter": "param15"
             }
-          ],
-          "when": [
-            "lyney.propArrowFired"
           ]
         }
       ],
@@ -1301,31 +1292,12 @@
     }
   ],
   "facts": {
-    "lyney.pyrotechnicStrike": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      }
-    },
-    "lyney.spiritbreath": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      }
-    },
     "lyney.propSurplus": {
       "scope": "query",
       "type": {
         "kind": "quantity",
         "unit": "count"
       }
-    },
-    "lyney.propArrowFired": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "已发射隐具魔术箭"
     },
     "lyney.propArrowHpConsumed": {
       "scope": "query",

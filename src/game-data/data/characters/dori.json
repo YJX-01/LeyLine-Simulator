@@ -961,9 +961,6 @@
               "stat": "attack",
               "ratio": 0.5
             }
-          ],
-          "when": [
-            "dori.c2JinniToopReady"
           ]
         }
       ]
@@ -1065,13 +1062,6 @@
         "kind": "boolean"
       },
       "label": "与灯中幽精相连"
-    },
-    "dori.c2JinniToopReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "战斗中本次灯中幽精治疗连接角色并发射镇灵炮"
     },
     "dori.directEnergy.t2": {
       "scope": "recipient",

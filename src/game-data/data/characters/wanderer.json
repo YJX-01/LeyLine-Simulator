@@ -879,8 +879,7 @@
             }
           ],
           "when": [
-            "wanderer.windfavored",
-            "wanderer.descentDash"
+            "wanderer.windfavored"
           ]
         }
       ]
@@ -1036,8 +1035,7 @@
             }
           ],
           "when": [
-            "wanderer.windfavored",
-            "wanderer.extraKuugo"
+            "wanderer.windfavored"
           ]
         },
         {
@@ -1053,8 +1051,7 @@
             }
           ],
           "when": [
-            "wanderer.windfavored",
-            "wanderer.extraKuugo"
+            "wanderer.windfavored"
           ]
         },
         {
@@ -1070,8 +1067,7 @@
             }
           ],
           "when": [
-            "wanderer.windfavored",
-            "wanderer.extraKuugo"
+            "wanderer.windfavored"
           ]
         },
         {
@@ -1087,8 +1083,7 @@
             }
           ],
           "when": [
-            "wanderer.windfavored",
-            "wanderer.extraKuugo"
+            "wanderer.windfavored"
           ]
         }
       ],
@@ -1172,13 +1167,6 @@
       },
       "label": "本次命中处于优风倾姿"
     },
-    "wanderer.descentDash": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "在优风倾姿中消耗倾落进行空中加速"
-    },
     "wanderer.kugoryokuDepletion": {
       "scope": "query",
       "type": {
@@ -1200,13 +1188,6 @@
         "kind": "boolean"
       },
       "label": "冰元素触发拾玉得花"
-    },
-    "wanderer.extraKuugo": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "优风倾姿期间主动施放空居·不生断并命中"
     },
     "wanderer.directEnergy.p0": {
       "scope": "owner",

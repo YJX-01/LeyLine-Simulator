@@ -1360,9 +1360,6 @@
               "stat": "hp",
               "ratio": 0.15
             }
-          ],
-          "when": [
-            "candace.c6Wave"
           ]
         }
       ]
@@ -1382,13 +1379,6 @@
         "kind": "boolean"
       },
       "label": "苍鹭庇卫命中后的十五秒"
-    },
-    "candace.c6Wave": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "符合条件的在场其他角色触发衍潮冲击"
     },
     "candace.sacredRiteGuard": {
       "scope": "owner",

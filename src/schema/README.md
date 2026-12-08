@@ -34,6 +34,8 @@ kind=capture的独立记录关联同队员技能与合法时间，其定义无�
 
 combatStates 保存按队员和时间段设置的生命比例、站场和护盾状态。damage.facts 按队员、目标、队伍或事件保存带类型的覆盖值，显式 null 表示未知，省略时继承。stateReads 记录实际取值和区间。
 
+createFieldPresenceReader 按显式覆写、状态区间、换人记录、他人站场覆写和动作事件的顺序解析站场；无冲突时单点手动非后台伤害默认归属角色站场，否则回退首位队员。
+
 多人反应记录使用 reactionEvent，包含伤害族、元素、贡献者和暴击口径。联合概率表可显式指定各状态的暴击结果。reactionRules 保存采用的公式闭包。actionStates 保存当前角色的动作定义、状态起点和初始值，timeline 的 actionId 及 facts 明确执行事件。
 
 damage.reaction 为 none、null 或严格的 type/trigger 对象。反应规则表使用当前 schemaVersion，algorithmRevision=1 选择引擎固定算法。damage.capture 关联 recordId 与 phase，damage.facts 按主体提供技能计数与战斗条件，damage.effectApplications 关联 instanceId 与 active。
@@ -52,11 +54,11 @@ calculation/json.ts 在8 MiB及深度预算内先检查重复对象成员，再�
 
 calculation/bundle.ts 要求 schemaVersion 与 runtimeVersion 都等于软件版本，要求fixed-templates-v1；接受模板配置、精确定义表、聚合、属性、效果和来源数据闭包，旧运算图库版本拒绝；aggregate.ts 声明逐人公式、排序依据、权重及独立/联合概率输入。binding.ts 明确施加者、受益者、贡献者、参数、事实及属性读取时间。current.phase=same沿用调用阶段；before/after为明确阶段，capture必须关联声明的捕获槽。
 
-effect.ts 定义解锁、接收者、动作/命中筛选、伤害族、时效、适用事实、优先级及叠加规则。context.ts 保存有类型的角色/目标输入、来源事实、有效天赋等级、明确事件、状态区间和单次覆盖。生命比例范围、站场/护盾布尔类型、区间重叠及重复覆盖分别校验。缺失与显式null均不能自动成为false或0。
+effect.ts 定义解锁、接收者、动作/命中筛选、伤害族、时效、适用事实、优先级及叠加规则。context.ts 保存有类型的角色/目标输入、来源事实、有效天赋等级、明确事件、状态区间和单次覆盖，校验范围、重叠与多人站场冲突，并支持 `defaultResolution` 默认解析开关与捕获槽 `virtual` 虚拟即时捕获标记；契约校验本身不改写缺失或显式 null。
 
 计算包承载来源、公式、表、属性、效果、状态机与聚合定义（不再附带手工 `coverage` / `support` 声明证书），完整性由编译校验、结构绑定、求值验证与外部生命周期缺口共同决定。动作状态见[动作与事件状态契约](#动作与事件状态契约)。
 
-query.ts 区分技能命中与事件输出请求。独立反应描述允许空技能/命中/攻击类别，多人聚合无需伪造施放者；输出用eventId+outputId定位。CalculationSelection明确选择单个输出或事件合计，缺失/失效选择拒绝。装备占用按明确账号与库存物品身份检查，返回独立feasibility；缺账号及脱离库存的快照保持unknown。StructuredDamageEvaluation保留逐输出、事件合计、追踪、所需事实与聚合状态，数学execution和库存冲突分开。
+query.ts 区分技能命中与事件输出请求。独立反应描述允许空技能/命中/攻击类别，多人聚合无需伪造施放者；输出用eventId+outputId定位。CalculationSelection明确选择单个输出或事件合计，缺失/失效选择拒绝。装备占用按明确账号与库存物品身份检查，返回独立feasibility；缺账号及脱离库存的快照保持unknown。StructuredDamageEvaluation保留逐输出、事件合计、追踪、所需事实、推定来源（`CalculationAssumption`）与聚合状态，数学execution和库存冲突分开。
 
 bound-aggregate.ts约束逐贡献者公式、读取帧、资格及概率事实绑定，要求各自读取自己的配装并共享事件、目标和阶段。概率值由受限Binding读取；crit-rate与普通probability明确区分，独立和联合模型保持显式。事件的bound-aggregate分支要求bound-aggregate-v1，不接受手工贡献值替代已声明绑定。
 

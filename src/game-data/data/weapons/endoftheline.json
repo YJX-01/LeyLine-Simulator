@@ -225,15 +225,6 @@
     129.7,
     155.6
   ],
-  "facts": {
-    "endoftheline.net-snapTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "战技后的沿洄已触发本次伤害（15秒内、最多3次且间隔至少2秒）"
-    }
-  },
   "hits": [
     {
       "id": "endoftheline.net-snap",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "endoftheline.net-snapTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

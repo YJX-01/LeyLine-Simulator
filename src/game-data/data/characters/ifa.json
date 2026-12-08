@@ -1145,22 +1145,12 @@
               "stat": "attack",
               "ratio": 1.2
             }
-          ],
-          "when": [
-            "ifa.extraTonicshot"
           ]
         }
       ]
     }
   ],
   "facts": {
-    "ifa.extraTonicshot": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "长按援护射击已触发额外秘药弹"
-    },
     "ifa.directEnergy.c1": {
       "scope": "owner",
       "type": {

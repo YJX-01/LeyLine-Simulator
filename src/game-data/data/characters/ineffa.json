@@ -802,9 +802,6 @@
               "stat": "attack",
               "ratio": 0.65
             }
-          ],
-          "when": [
-            "ineffa.birgittaNearThundercloud"
           ]
         }
       ]
@@ -959,9 +956,6 @@
               "stat": "attack",
               "ratio": 3
             }
-          ],
-          "when": [
-            "ineffa.edictBurstReady"
           ]
         }
       ]
@@ -1040,9 +1034,6 @@
               "stat": "attack",
               "ratio": 1.35
             }
-          ],
-          "when": [
-            "ineffa.thundercloudFollowup"
           ]
         }
       ]
@@ -1062,27 +1053,6 @@
         "kind": "boolean"
       },
       "label": "伊涅芙四命本次满足队伍共享的四秒回能限制"
-    },
-    "ineffa.birgittaNearThundercloud": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "薇尔琪塔放电时附近存在月感电雷暴云"
-    },
-    "ineffa.edictBurstReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "惩戒敕谕已到期或被标记敌人被击败"
-    },
-    "ineffa.thundercloudFollowup": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "载流复合期间雷暴云雷击已触发追加伤害"
     },
     "ineffa.carrierCompositeWindow": {
       "scope": "owner",

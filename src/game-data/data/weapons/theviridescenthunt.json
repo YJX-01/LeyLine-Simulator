@@ -225,15 +225,6 @@
     129.7,
     155.6
   ],
-  "facts": {
-    "theviridescenthunt.cycloneTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "已触发风之眼且本次0.5秒伤害命中（持续4秒）"
-    }
-  },
   "hits": [
     {
       "id": "theviridescenthunt.cyclone",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "theviridescenthunt.cycloneTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

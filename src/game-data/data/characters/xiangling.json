@@ -883,9 +883,6 @@
               "stat": "attack",
               "ratio": 0.75
             }
-          ],
-          "when": [
-            "xiangling.implosionExpired"
           ]
         }
       ]
@@ -968,13 +965,6 @@
         "kind": "boolean"
       },
       "label": "旋火轮持续中"
-    },
-    "xiangling.implosionExpired": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "末段普通攻击留下的内爆标记已满两秒"
     }
   },
   "calculator": {

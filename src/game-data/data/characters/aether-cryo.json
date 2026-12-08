@@ -522,7 +522,6 @@
             }
           ],
           "when": [
-            "aether-cryo.iceCondensationCharged",
             {
               "call": "aether-cryo.radiance-none",
               "inputs": {
@@ -551,7 +550,6 @@
             }
           ],
           "when": [
-            "aether-cryo.iceCondensationCharged",
             {
               "call": "aether-cryo.radiance-stellar-conduct",
               "inputs": {
@@ -580,7 +578,6 @@
             }
           ],
           "when": [
-            "aether-cryo.iceCondensationCharged",
             {
               "call": "aether-cryo.radiance-stellar-swirl",
               "inputs": {
@@ -609,7 +606,6 @@
             }
           ],
           "when": [
-            "aether-cryo.iceCondensationCharged",
             {
               "call": "aether-cryo.radiance-none",
               "inputs": {
@@ -638,7 +634,6 @@
             }
           ],
           "when": [
-            "aether-cryo.iceCondensationCharged",
             {
               "call": "aether-cryo.radiance-stellar-conduct",
               "inputs": {
@@ -667,7 +662,6 @@
             }
           ],
           "when": [
-            "aether-cryo.iceCondensationCharged",
             {
               "call": "aether-cryo.radiance-stellar-swirl",
               "inputs": {
@@ -1526,13 +1520,6 @@
         "kind": "boolean"
       },
       "label": "造成星烁反应伤害时回复5点能量"
-    },
-    "aether-cryo.iceCondensationCharged": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "消耗凝冰之刃触发强化重击"
     },
     "traveler.enhancedResonance.anemo": {
       "scope": "owner",

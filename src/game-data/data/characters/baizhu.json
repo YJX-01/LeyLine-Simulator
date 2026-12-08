@@ -1031,9 +1031,6 @@
               "stat": "attack",
               "ratio": 2.5
             }
-          ],
-          "when": [
-            "baizhu.gossamerSpriteReady"
           ]
         }
       ]
@@ -1130,13 +1127,6 @@
     }
   ],
   "facts": {
-    "baizhu.gossamerSpriteReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "场上角色命中后游丝徵灵·切可触发"
-    },
     "baizhu.gossamerShieldTreated": {
       "scope": "recipient",
       "type": {

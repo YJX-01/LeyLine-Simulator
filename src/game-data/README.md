@@ -2,7 +2,7 @@
 
 `data` 下的角色、武器、圣遗物套装和可选动作各有目录，文件名即实体 ID。列表先按文件名排列基础实体，再按游戏发布顺序追加旅行者形态。公共表在 `data/tables`，目录版本取软件版本。
 
-角色维护与交换共用[角色元数据契约](../schema/README.md#结构化内容与配装契约)。天赋 `parameters` 保存各级数值，`hits.scaling` 绑定属性、倍率及可选计数，`outputs` 指定伤害族和条件。`progression.curveIds` 引用共同成长曲线，`support` 描述已采用的计算范围。`src/character-metadata.mjs` 和 `src/character-hits.mjs` 负责装配。
+角色维护与交换共用[角色元数据契约](../schema/README.md#结构化内容与配装契约)与[最小事实声明](../../docs/content.md#最小事实声明)。天赋 `parameters` 保存各级数值，`hits.scaling` 绑定属性、倍率及可选计数，`outputs` 指定伤害族和条件。`progression.curveIds` 引用共同成长曲线，`support` 描述已采用的计算范围。`src/character-metadata.mjs` 和 `src/character-hits.mjs` 负责装配。
 
 Vite 的 `catalog-plugin.mjs` 向列表提供索引字段，按需加载所选实体。`src/link-content.mjs` 以完整身份解析依赖，离线工具使用同一加载路径。`pnpm data:check` 编译正式目录并直接核对来源数值。`node tools/scripts/data/audit-calculation-coverage.mjs --json` 输出逐条覆盖范围、来源、缺口、命中绑定和效果。支持输出需有已采用的证书及可达依赖。`--require-complete` 用于检查正式目录是否全部闭合。
 

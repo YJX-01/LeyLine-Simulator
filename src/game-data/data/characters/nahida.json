@@ -1398,9 +1398,6 @@
               "stat": "elementalMastery",
               "ratio": 4
             }
-          ],
-          "when": [
-            "nahida.c6Remedy"
           ]
         }
       ]
@@ -1435,13 +1432,6 @@
         "unit": "count"
       },
       "label": "附近带蕴种印的敌人数（4名起满加成）"
-    },
-    "nahida.c6Remedy": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "爆发后10秒内，普攻或重击命中印记并触发业障除（仍有次数且冷却结束）"
     }
   },
   "formulas": [

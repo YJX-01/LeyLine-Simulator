@@ -736,9 +736,6 @@
               "stat": "attack",
               "parameter": "param7"
             }
-          ],
-          "when": [
-            "fischl.chargedArrowStruckOz"
           ]
         }
       ],
@@ -791,7 +788,6 @@
             }
           ],
           "when": [
-            "fischl.ozNearbyElectroReaction",
             {
               "call": "fischl.oz-source-skill",
               "inputs": {
@@ -826,7 +822,6 @@
             }
           ],
           "when": [
-            "fischl.ozNearbyElectroReaction",
             {
               "call": "fischl.oz-source-burst",
               "inputs": {
@@ -1015,9 +1010,6 @@
               "stat": "attack",
               "ratio": 0.22
             }
-          ],
-          "when": [
-            "fischl.ravenEyeJointAttack"
           ]
         }
       ]
@@ -1132,7 +1124,6 @@
             }
           ],
           "when": [
-            "fischl.ozJointAttack",
             {
               "call": "fischl.oz-source-skill",
               "inputs": {
@@ -1167,7 +1158,6 @@
             }
           ],
           "when": [
-            "fischl.ozJointAttack",
             {
               "call": "fischl.oz-source-burst",
               "inputs": {
@@ -1183,13 +1173,6 @@
     }
   ],
   "facts": {
-    "fischl.chargedArrowStruckOz": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "满蓄力瞄准射击已经命中奥兹"
-    },
     "fischl.ozSource": {
       "scope": "query",
       "type": {
@@ -1200,27 +1183,6 @@
         ]
       },
       "label": "本次奥兹召唤或重新安排的来源"
-    },
-    "fischl.ozNearbyElectroReaction": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "奥兹在场时，附近场上角色触发符合条件的雷元素反应"
-    },
-    "fischl.ozJointAttack": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "奥兹在场时，当前场上角色已触发永夜之禽协同攻击"
-    },
-    "fischl.ravenEyeJointAttack": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "奥兹不在场且菲谢尔普通攻击触发鸦眼协同"
     },
     "fischl.hexereiOverloadActive": {
       "scope": "owner",

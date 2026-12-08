@@ -1153,9 +1153,6 @@
               "skill": "eula.burst",
               "parameter": "param2"
             }
-          ],
-          "when": [
-            "eula.spentTwoGrimheart"
           ]
         }
       ],
@@ -1359,13 +1356,6 @@
         "kind": "boolean"
       },
       "label": "冷酷之心消耗后的物伤窗口仍有效（1层12秒，2层18秒）"
-    },
-    "eula.spentTwoGrimheart": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "长按冰潮的涡旋时一次性消耗两层冷酷之心"
     },
     "eula.grimheartShredApplied": {
       "scope": "target",

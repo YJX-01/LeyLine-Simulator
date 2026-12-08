@@ -1118,9 +1118,6 @@
               "stat": "attack",
               "parameter": "param3"
             }
-          ],
-          "when": [
-            "lynette.vividShotFired"
           ]
         }
       ]
@@ -1179,13 +1176,6 @@
     }
   ],
   "facts": {
-    "lynette.vividShotFired": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "惊奇猫猫盒本次发射彩练术弹"
-    },
     "lynette.bogglecatAbsorbed": {
       "scope": "owner",
       "type": {

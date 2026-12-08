@@ -225,15 +225,6 @@
     129.7,
     155.6
   ],
-  "facts": {
-    "crescentpike.infusion-needleTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "获取元素微粒或晶球后5秒内，目标已被普攻或重击触发的注能之针命中"
-    }
-  },
   "hits": [
     {
       "id": "crescentpike.infusion-needle",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "crescentpike.infusion-needleTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

@@ -754,9 +754,6 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "when": [
-            "chongyun.frostFieldEnded"
           ]
         }
       ],
@@ -819,9 +816,6 @@
               "stat": "attack",
               "ratio": 0.5
             }
-          ],
-          "when": [
-            "chongyun.c1IceBladeReady"
           ]
         }
       ]
@@ -973,20 +967,6 @@
         "kind": "boolean"
       },
       "label": "敌人当前生命值百分比低于重云"
-    },
-    "chongyun.frostFieldEnded": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "灵刃·重华叠霜领域消失触发灵刃"
-    },
-    "chongyun.c1IceBladeReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "已打出四段普通攻击末击"
     },
     "chongyun.directEnergy.c4": {
       "scope": "owner",

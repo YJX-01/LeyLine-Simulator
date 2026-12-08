@@ -30,14 +30,12 @@ test('Mualani bite applies target decay after base additions at C0 and C1', asyn
       const result = engine.evaluateStructuredHit(prepared.team, setup, request);
       assert.equal(result.totals.all.state, 'known', JSON.stringify(result));
       values.push(result.totals.all.value.value);
-      for (const triggered of [false, true]) {
-        const other = auditHit(character, talent, missile, 90);
-        setGateFacts(character, other.request.frame, { 'mualani.waveMomentum': 3, 'mualani.biteTargets': targets,
-          'mualani.firstSurgingBite': true, 'mualani.sharkMissileTriggered': triggered });
-        const missileResult = engine.evaluateStructuredHit(prepared.team, other.setup, other.request);
-        assert.equal(missileResult.totals.all.state, 'known', JSON.stringify(missileResult));
-        assert.ok(Math.abs(missileResult.totals.all.value.value - (triggered && targets >= 2 ? values.at(-1) : 0)) < 1e-8);
-      }
+      const other = auditHit(character, talent, missile, 90);
+      setGateFacts(character, other.request.frame, { 'mualani.waveMomentum': 3, 'mualani.biteTargets': targets,
+        'mualani.firstSurgingBite': true });
+      const missileResult = engine.evaluateStructuredHit(prepared.team, other.setup, other.request);
+      assert.equal(missileResult.totals.all.state, 'known', JSON.stringify(missileResult));
+      assert.ok(Math.abs(missileResult.totals.all.value.value - (targets >= 2 ? values.at(-1) : 0)) < 1e-8);
     }
     assert.ok(values[0] > 0);
     firstHits.push(values[0]);

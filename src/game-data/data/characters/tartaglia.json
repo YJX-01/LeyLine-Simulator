@@ -567,9 +567,6 @@
               "stat": "attack",
               "parameter": "param9"
             }
-          ],
-          "when": [
-            "tartaglia.riptideFlash"
           ]
         },
         {
@@ -581,9 +578,6 @@
               "stat": "attack",
               "parameter": "param10"
             }
-          ],
-          "when": [
-            "tartaglia.riptideBurst"
           ]
         }
       ]
@@ -1432,7 +1426,6 @@
             }
           ],
           "when": [
-            "tartaglia.c4RiptideTick",
             {
               "call": "condition.not",
               "inputs": {
@@ -1457,7 +1450,6 @@
             }
           ],
           "when": [
-            "tartaglia.c4RiptideTick",
             "tartaglia.ragingTideMelee"
           ]
         }
@@ -1519,25 +1511,6 @@
     }
   ],
   "facts": {
-    "tartaglia.riptideFlash": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      }
-    },
-    "tartaglia.riptideBurst": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      }
-    },
-    "tartaglia.c4RiptideTick": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "目标有达达利亚施加的断流，且本次为四命的四秒触发"
-    },
     "tartaglia.ragingTideMelee": {
       "scope": "owner",
       "type": {

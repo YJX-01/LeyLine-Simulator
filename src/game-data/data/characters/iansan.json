@@ -398,9 +398,6 @@
               "stat": "attack",
               "parameter": "param5"
             }
-          ],
-          "when": [
-            "iansan.nightsoul"
           ]
         }
       ]
@@ -1144,13 +1141,6 @@
     }
   ],
   "facts": {
-    "iansan.nightsoul": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "伊安珊处于夜魂加持状态"
-    },
     "iansan.standardMovement": {
       "scope": "owner",
       "type": {

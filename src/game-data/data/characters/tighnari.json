@@ -1020,9 +1020,6 @@
               "stat": "attack",
               "ratio": 1.5
             }
-          ],
-          "when": [
-            "tighnari.c6ClusterbloomReady"
           ]
         }
       ],
@@ -1068,13 +1065,6 @@
         "kind": "boolean"
       },
       "label": "造生缠藤箭触发指定草元素反应后的八秒刷新窗口"
-    },
-    "tighnari.c6ClusterbloomReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "花筥箭命中并产生额外藏蕴花矢"
     },
     "tighnari.vijnanaSuffusionShot": {
       "scope": "query",

@@ -1065,9 +1065,6 @@
               "stat": "attack",
               "parameter": "param2"
             }
-          ],
-          "when": [
-            "navia.barrageReady"
           ]
         }
       ],
@@ -1200,13 +1197,6 @@
     }
   ],
   "facts": {
-    "navia.barrageReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "典仪式晶火射击命中且支援炮击可触发"
-    },
     "navia.crystallineInfusion": {
       "scope": "owner",
       "type": {

@@ -842,9 +842,6 @@
               "stat": "attack",
               "parameter": "param1"
             }
-          ],
-          "when": [
-            "klee.chainedSpark"
           ]
         }
       ],
@@ -1185,13 +1182,6 @@
         "kind": "boolean"
       },
       "label": "本次触发爆裂火花强化重击（含六命保留火花）"
-    },
-    "klee.chainedSpark": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "攻击或施放技能已触发连环轰隆火花"
     },
     "klee.sparksDeparture": {
       "scope": "query",

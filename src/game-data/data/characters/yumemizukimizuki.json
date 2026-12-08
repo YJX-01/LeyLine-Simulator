@@ -1128,9 +1128,6 @@
               "stat": "elementalMastery",
               "ratio": 10
             }
-          ],
-          "when": [
-            "yumemizukimizuki.enhancedContinuous"
           ]
         },
         {
@@ -1147,7 +1144,6 @@
             }
           ],
           "when": [
-            "yumemizukimizuki.enhancedContinuous",
             {
               "call": "yumemizukimizuki.radiance-stellar-swirl",
               "inputs": {
@@ -1698,13 +1694,6 @@
         "kind": "boolean"
       },
       "label": "拾取Q点心回能（单次Q限4次）"
-    },
-    "yumemizukimizuki.enhancedContinuous": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "触发E强化持续风伤（+1000%精通）"
     },
     "yumemizukimizuki.enhancedMasteryActive": {
       "scope": "owner",

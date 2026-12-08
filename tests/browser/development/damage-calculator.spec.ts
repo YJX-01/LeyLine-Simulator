@@ -455,10 +455,6 @@ test('Messenger’s weak-point hit uses its guaranteed crit in the expectation b
     weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 }, artifacts: [], sets: [] };
   const { calc } = await openSingleBuild(page, build);
   await selectHit(calc, 'messenger');
-  await calc.getByRole('button', { name: '选择增益', exact: true }).click();
-  const picker = page.getByRole('dialog', { name: '选择增益' });
-  await picker.getByRole('combobox', { name: /重击命中要害/ }).selectOption('true');
-  await picker.getByRole('button', { name: '应用增益' }).click();
   const cascade = calc.locator('.formula-cascade');
   const card = cascade.locator('[data-depth="0"] .formula-card', { hasText: '暴击区' });
   const cd = .5 + build.weapon!.baseStat * build.weapon!.statCurve[1];

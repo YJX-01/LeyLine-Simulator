@@ -225,15 +225,6 @@
     155.6,
     186.7
   ],
-  "facts": {
-    "skywardatlas.cloudTriggered": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "高天流云在15秒内完成本次攻击并命中"
-    }
-  },
   "hits": [
     {
       "id": "skywardatlas.cloud",
@@ -241,9 +232,6 @@
       "element": "physical",
       "category": null,
       "family": "ordinary",
-      "when": [
-        "skywardatlas.cloudTriggered"
-      ],
       "base": {
         "template": "attack-damage-base",
         "inputs": {

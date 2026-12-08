@@ -1722,7 +1722,6 @@
             }
           ],
           "when": [
-            "lohen.c2EvilsbaneBladeReady",
             "lohen.masterstroke"
           ]
         }
@@ -1902,13 +1901,6 @@
         "kind": "boolean"
       },
       "label": "此角色在洛恩奇谋期间触发冰相关反应后八秒内"
-    },
-    "lohen.c2EvilsbaneBladeReady": {
-      "scope": "query",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "本次普通攻击或重击命中并触发破邪之刃"
     },
     "lohen.directEnergy.c4": {
       "scope": "owner",
