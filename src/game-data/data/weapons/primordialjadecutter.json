@@ -293,8 +293,8 @@
         "note": "基于装备者<b>生命值上限</b>按比例直接提升自身<b>攻击力</b>"
       },
       "primordialjadecutter.static-hpPercent": {
-        "alias": "常驻生命上限",
-        "note": "装备此武器常驻提升自身<b>生命值上限</b>"
+        "alias": "生命上限",
+        "note": "生命值上限提高<b>20(精1)~40(精5)%</b>。"
       }
     }
   }

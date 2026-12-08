@@ -306,15 +306,15 @@
     "buffs": {
       "prospectorsshovel.electro-charged": {
         "alias": "感电反应增伤",
-        "note": "常驻提升装备者触发的<b>感电</b>反应伤害"
+        "note": "提升装备者触发的<b>感电</b>反应伤害。伤害提高<b>48(精1)~96(精5)%</b>。"
       },
       "prospectorsshovel.lunar-charged": {
         "alias": "月感电增伤",
-        "note": "常驻提升装备者造成的<b>月感电</b>反应伤害"
+        "note": "造成的<b>月感电</b>反应伤害提高<b>12(精1)~24(精5)%</b>。"
       },
       "prospectorsshovel.lunar-charged-full": {
         "alias": "满辉月感电增伤",
-        "note": "队伍处于<b>月兆·满辉</b>状态时，<b>月感电</b>反应伤害额外提升"
+        "note": "队伍处于<b>月兆·满辉</b>状态时，<b>月感电</b>反应伤害额外提高<b>12(精1)~24(精5)%</b>。"
       }
     }
   }

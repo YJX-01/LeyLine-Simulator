@@ -87,11 +87,11 @@
   "calculator": {
     "buffs": {
       "adaycarvedfromrisingwinds.static-attackPercent": {
-        "alias": "2件风起加攻",
-        "note": "常驻提供<b>18%</b>攻击力加成"
+        "alias": "2风起加攻",
+        "note": "攻击力加成提高<b>18%</b>。"
       },
       "adaycarvedfromrisingwinds.pastoral-favor": {
-        "alias": "4件风起眷怜决意",
+        "alias": "4风起眷怜决意",
         "note": "普攻/重击/战技/爆发命中后持续<b>6秒</b>（后台可触发）：攻击力提高<b>25%</b>，完成<b>魔女课业</b>额外提高<b>20%</b>暴击率"
       }
     }

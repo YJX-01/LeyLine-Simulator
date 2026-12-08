@@ -52,7 +52,7 @@
   "calculator": {
     "buffs": {
       "thundersoother.4": {
-        "alias": "4件平雷雷附着增伤",
+        "alias": "4平雷雷附着增伤",
         "note": "攻击处于<b>雷元素影响</b>下的敌人时，造成的伤害提升<b>35%</b>"
       }
     }

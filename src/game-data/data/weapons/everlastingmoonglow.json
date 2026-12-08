@@ -319,8 +319,8 @@
   "calculator": {
     "buffs": {
       "everlastingmoonglow.healing": {
-        "alias": "常驻治疗加成",
-        "note": "装备武器常驻提升<b>治疗加成</b>"
+        "alias": "治疗加成",
+        "note": "治疗加成提高<b>10(精1)~20(精5)%</b>。"
       },
       "everlastingmoonglow.normal-hp": {
         "alias": "生命值转普攻附伤",

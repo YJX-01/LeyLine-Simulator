@@ -98,11 +98,11 @@
   "calculator": {
     "buffs": {
       "vermillionhereafter.static-attackPercent": {
-        "alias": "2件辰砂加攻",
-        "note": "常驻提供<b>18%</b>攻击力加成"
+        "alias": "2辰砂加攻",
+        "note": "攻击力加成提高<b>18%</b>。"
       },
       "vermillionhereafter.nascent-light": {
-        "alias": "4件辰砂潜光加攻",
+        "alias": "4辰砂潜光加攻",
         "note": "施放<b>元素爆发</b>后16秒（退场清除）基础加攻<b>8%</b>；生命值降低时每次额外加攻<b>10%</b>（0.8秒CD），上限<b>4层</b>（总计<b>48%</b>）"
       }
     }

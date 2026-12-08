@@ -323,8 +323,8 @@
   "calculator": {
     "buffs": {
       "harangeppakufutsu.elemental": {
-        "alias": "常驻全元素增伤",
-        "note": "常驻获得全<b>元素伤害加成</b>"
+        "alias": "全元素增伤",
+        "note": "获得全<b>元素伤害加成</b>。伤害提高<b>12(精1)~24(精5)%</b>。"
       },
       "harangeppakufutsu.waves": {
         "alias": "波乱普攻增伤",

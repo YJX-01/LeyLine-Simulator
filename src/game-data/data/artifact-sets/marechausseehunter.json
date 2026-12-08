@@ -82,11 +82,11 @@
   "calculator": {
     "buffs": {
       "marechausseehunter.damageBonus": {
-        "alias": "2件猎人普攻重击",
-        "note": "常驻提供<b>15%</b>普通攻击与重击伤害加成"
+        "alias": "2猎人普攻重击",
+        "note": "普通攻击与重击伤害加成提高<b>15%</b>。"
       },
       "marechausseehunter.hp-change": {
-        "alias": "4件猎人血变暴击",
+        "alias": "4猎人血变暴击",
         "note": "在场时<b>生命值变动</b>触发，暴击率提高<b>12%</b>，持续<b>5秒</b>，至多叠加<b>3层</b>（<b>36%</b>）"
       }
     }

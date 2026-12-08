@@ -335,20 +335,20 @@
   "calculator": {
     "buffs": {
       "symphonistofscents.attackPercent": {
-        "alias": "常驻加攻",
-        "note": "装备武器常驻提升<b>攻击力</b>"
+        "alias": "加攻",
+        "note": "攻击力提高<b>12(精1)~24(精5)%</b>。"
       },
       "symphonistofscents.off-field-attack": {
         "alias": "后台额外加攻",
-        "note": "装备者处于<b>队伍后台</b>时，额外提升<b>攻击力</b>"
+        "note": "处于<b>队伍后台</b>时，额外攻击力提高<b>12(精1)~24(精5)%</b>。"
       },
       "symphonistofscents.recital-owner": {
         "alias": "甘美回奏自身",
-        "note": "进行<b>治疗</b>后装备者获得<b>甘美回奏</b>提升攻击力，持续<b>3秒</b>，后台可触发"
+        "note": "进行<b>治疗</b>后装备者获得<b>甘美回奏</b>提升攻击力，持续<b>3秒</b>，后台可触发。攻击力提高<b>32(精1)~64(精5)%</b>。"
       },
       "symphonistofscents.recital-others": {
         "alias": "甘美回奏队友",
-        "note": "进行<b>治疗</b>后<b>受到治疗的队友</b>获得<b>甘美回奏</b>提升攻击力，持续<b>3秒</b>"
+        "note": "进行<b>治疗</b>后<b>受到治疗的队友</b>获得<b>甘美回奏</b>提升攻击力，持续<b>3秒</b>。攻击力提高<b>32(精1)~64(精5)%</b>。"
       }
     }
   }

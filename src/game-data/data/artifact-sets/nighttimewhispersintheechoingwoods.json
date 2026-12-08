@@ -89,15 +89,15 @@
   "calculator": {
     "buffs": {
       "nighttimewhispersintheechoingwoods.static-attackPercent": {
-        "alias": "2件回声加攻",
-        "note": "常驻提供<b>18%</b>攻击力加成"
+        "alias": "2回声加攻",
+        "note": "攻击力加成提高<b>18%</b>。"
       },
       "nighttimewhispersintheechoingwoods.skill-geo": {
-        "alias": "4件回声战技岩伤",
+        "alias": "4回声战技岩伤",
         "note": "施放<b>元素战技</b>后<b>10秒</b>内，岩元素伤害加成提升<b>20%</b>"
       },
       "nighttimewhispersintheechoingwoods.crystallize-geo": {
-        "alias": "4件回声护盾强化",
+        "alias": "4回声护盾强化",
         "note": "战技窗口内处于<b>结晶护盾</b>庇护或附近存在<b>月笼</b>时，上述岩伤再提高<b>150%</b>（额外<b>+30%</b>，共<b>50%</b>）"
       }
     }

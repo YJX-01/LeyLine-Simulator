@@ -304,8 +304,8 @@
     },
     "buffs": {
       "skywardharp.critDamage": {
-        "alias": "常驻暴伤加成",
-        "note": "装备武器常驻提升<b>暴击伤害</b>"
+        "alias": "暴伤加成",
+        "note": "暴击伤害提高<b>20(精1)~40(精5)%</b>。"
       }
     }
   }

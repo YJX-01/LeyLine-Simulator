@@ -314,8 +314,8 @@
   "calculator": {
     "buffs": {
       "starcallerswatch.mastery": {
-        "alias": "常驻精通",
-        "note": "装备武器常驻提升<b>元素精通</b>"
+        "alias": "精通",
+        "note": "元素精通提高<b>100(精1)~200(精5)点</b>。"
       },
       "starcallerswatch.night-mirror": {
         "alias": "照夜之镜",

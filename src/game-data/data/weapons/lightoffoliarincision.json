@@ -307,8 +307,8 @@
   "calculator": {
     "buffs": {
       "lightoffoliarincision.critRate": {
-        "alias": "常驻暴击率",
-        "note": "装备此武器常驻提升自身<b>暴击率</b>"
+        "alias": "暴击率",
+        "note": "暴击率提高<b>4(精1)~8(精5)%</b>。"
       },
       "lightoffoliarincision.foliar-incision": {
         "alias": "裁叶精通转基础伤",

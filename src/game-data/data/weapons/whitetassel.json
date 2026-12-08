@@ -254,7 +254,7 @@
     "buffs": {
       "whitetassel.normal.damageBonus": {
         "alias": "普攻伤害加成",
-        "note": "常驻提升<b>普通攻击</b>造成的伤害"
+        "note": "<b>普通攻击</b>造成的伤害提高<b>24(精1)~48(精5)%</b>。"
       }
     }
   }

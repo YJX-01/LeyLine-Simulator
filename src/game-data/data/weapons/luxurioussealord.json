@@ -289,7 +289,7 @@
     "buffs": {
       "luxurioussealord.burst.damageBonus": {
         "alias": "爆发增伤",
-        "note": "常驻提升装备者<b>元素爆发</b>造成的伤害"
+        "note": "<b>元素爆发</b>造成的伤害提高<b>12(精1)~24(精5)%</b>。"
       }
     }
   }

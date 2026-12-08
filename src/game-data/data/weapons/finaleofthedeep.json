@@ -327,7 +327,7 @@
     "buffs": {
       "finaleofthedeep.skill-attack": {
         "alias": "战技后加攻",
-        "note": "施放<b>元素战技</b>后提升<b>攻击力</b>持续<b>15秒</b>，并赋予生命值上限25%的生命之契（每10秒至多1次）"
+        "note": "施放<b>元素战技</b>后提升<b>攻击力</b>持续<b>15秒</b>，并赋予生命值上限25%的生命之契（每10秒至多1次）。攻击力提高<b>12(精1)~24(精5)%</b>。"
       },
       "finaleofthedeep.cleared-bond-attack": {
         "alias": "清契后固定加攻",

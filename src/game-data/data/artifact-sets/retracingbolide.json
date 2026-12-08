@@ -58,7 +58,7 @@
   "calculator": {
     "buffs": {
       "retracingbolide.damageBonus": {
-        "alias": "4件逆飞持盾普重",
+        "alias": "4逆飞持盾普重",
         "note": "处于<b>护盾庇护</b>下时，额外获得<b>40%</b>普通攻击与重击伤害加成"
       }
     }

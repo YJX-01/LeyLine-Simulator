@@ -75,11 +75,11 @@
   "calculator": {
     "buffs": {
       "echoesofanoffering.static-attackPercent": {
-        "alias": "2件余响加攻",
-        "note": "常驻提供<b>18%</b>攻击力加成"
+        "alias": "2余响加攻",
+        "note": "攻击力加成提高<b>18%</b>。"
       },
       "echoesofanoffering.valley-rite": {
-        "alias": "4件余响幽谷祝祀",
+        "alias": "4余响幽谷祝祀",
         "note": "普攻命中概率触发（初始36%，未触发+20%，0.2秒CD），使该次<b>普攻</b>附加攻击力<b>70%</b>基础伤害"
       }
     }

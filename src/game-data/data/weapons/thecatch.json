@@ -277,11 +277,11 @@
     "buffs": {
       "thecatch.burst.damageBonus": {
         "alias": "爆发伤害加成",
-        "note": "常驻提升<b>元素爆发</b>造成的伤害"
+        "note": "<b>元素爆发</b>造成的伤害提高<b>16(精1)~32(精5)%</b>。"
       },
       "thecatch.burst.critRate": {
         "alias": "爆发暴击提升",
-        "note": "常驻提升<b>元素爆发</b>的暴击率"
+        "note": "提升<b>元素爆发</b>的暴击率。暴击率提高<b>6(精1)~12(精5)%</b>。"
       }
     }
   }

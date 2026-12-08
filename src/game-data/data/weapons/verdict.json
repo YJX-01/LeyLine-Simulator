@@ -312,8 +312,8 @@
   "calculator": {
     "buffs": {
       "verdict.attackPercent": {
-        "alias": "常驻攻击力",
-        "note": "装备此武器常驻提升自身<b>攻击力</b>"
+        "alias": "攻击力",
+        "note": "攻击力提高<b>20(精1)~40(精5)%</b>。"
       },
       "verdict.seals": {
         "alias": "约印战技增伤",

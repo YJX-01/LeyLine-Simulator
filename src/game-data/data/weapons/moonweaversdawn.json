@@ -383,8 +383,8 @@
   "calculator": {
     "buffs": {
       "moonweaversdawn.burst.damageBonus": {
-        "alias": "常驻爆发增伤",
-        "note": "常驻提升装备者<b>元素爆发</b>造成的伤害"
+        "alias": "爆发增伤",
+        "note": "<b>元素爆发</b>造成的伤害提高<b>20(精1)~40(精5)%</b>。"
       },
       "moonweaversdawn.capacity": {
         "alias": "低能量上限额外爆发伤",

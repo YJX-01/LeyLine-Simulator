@@ -305,7 +305,7 @@
     "buffs": {
       "prizedisshinblade-02.damage-penalty": {
         "alias": "诅咒降伤减益",
-        "note": "装备该武器时，装备者造成的伤害降低<b>50%</b>"
+        "note": "造成的伤害降低<b>50%</b>"
       }
     }
   }

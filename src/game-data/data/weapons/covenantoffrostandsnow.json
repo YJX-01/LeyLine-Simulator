@@ -270,7 +270,7 @@
     "buffs": {
       "covenantoffrostandsnow.skill-mastery": {
         "alias": "战技加精通",
-        "note": "施放<b>元素战技</b>后的<b>12秒</b>内提升<b>元素精通</b>"
+        "note": "施放<b>元素战技</b>后的<b>12秒</b>内元素精通提高<b>120(精1)~240(精5)点</b>。"
       }
     }
   }

@@ -393,12 +393,12 @@
   "calculator": {
     "buffs": {
       "ultimateoverlordsmegamagicsword.attackPercent": {
-        "alias": "常驻攻击力",
-        "note": "装备此武器常驻提升自身<b>攻击力</b>"
+        "alias": "攻击力",
+        "note": "攻击力提高<b>12(精1)~24(精5)%</b>。"
       },
       "ultimateoverlordsmegamagicsword.melusine-support": {
         "alias": "满额声援加攻",
-        "note": "已获得海沫村<b>美露莘满额声援</b>时，常驻额外提升装备者<b>攻击力</b>"
+        "note": "已获得海沫村<b>美露莘满额声援</b>时，攻击力额外提高<b>12(精1)~24(精5)%</b>。"
       },
       "ultimateoverlordsmegamagicsword.melusine-task-support": {
         "alias": "按任务进度声援加攻",

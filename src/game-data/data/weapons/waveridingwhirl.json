@@ -354,7 +354,7 @@
     "buffs": {
       "waveridingwhirl.whirl-hp": {
         "alias": "战技加生命",
-        "note": "施放<b>元素战技</b>后<b>10秒</b>内提升生命值上限，冷却<b>15秒</b>"
+        "note": "施放<b>元素战技</b>后<b>10秒</b>内提升生命值上限，冷却<b>15秒</b>。生命值上限提高<b>20(精1)~40(精5)%</b>。"
       },
       "waveridingwhirl.hydro-hp": {
         "alias": "水元素角色额外生命",

@@ -255,7 +255,7 @@
     "buffs": {
       "thestringless.skill-burst.damageBonus": {
         "alias": "战技爆发增伤",
-        "note": "常驻提升<b>元素战技</b>与<b>元素爆发</b>造成的伤害"
+        "note": "<b>元素战技</b>与<b>元素爆发</b>造成的伤害提高<b>24(精1)~48(精5)%</b>。"
       }
     }
   }

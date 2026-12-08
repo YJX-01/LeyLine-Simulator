@@ -432,8 +432,8 @@
   "calculator": {
     "buffs": {
       "angelosheptades.attackPercent": {
-        "alias": "常驻加攻",
-        "note": "装备武器常驻提升<b>攻击力</b>"
+        "alias": "加攻",
+        "note": "攻击力提高<b>12(精1)~24(精5)%</b>。"
       },
       "angelosheptades.leading-light": {
         "alias": "先导之光",

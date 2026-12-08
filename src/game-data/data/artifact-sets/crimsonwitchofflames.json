@@ -108,19 +108,19 @@
   "calculator": {
     "buffs": {
       "crimsonwitchofflames.static-pyroBonus": {
-        "alias": "2件魔女火伤",
-        "note": "常驻提供<b>15%</b>火元素伤害加成"
+        "alias": "2魔女火伤",
+        "note": "火元素伤害加成提高<b>15%</b>。"
       },
       "crimsonwitchofflames.transformative": {
-        "alias": "4件魔女剧变增伤",
+        "alias": "4魔女剧变增伤",
         "note": "<b>超载、燃烧、烈绽放</b>反应造成的伤害提升<b>40%</b>"
       },
       "crimsonwitchofflames.amplifying": {
-        "alias": "4件魔女增幅系数",
+        "alias": "4魔女增幅系数",
         "note": "<b>蒸发、融化</b>反应的加成系数提高<b>15%</b>"
       },
       "crimsonwitchofflames.skill-pyro": {
-        "alias": "4件魔女战技叠层",
+        "alias": "4魔女战技叠层",
         "note": "施放<b>元素战技</b>后<b>10秒</b>内火伤额外提高<b>7.5%</b>，至多叠加<b>3层</b>（<b>22.5%</b>）"
       }
     }

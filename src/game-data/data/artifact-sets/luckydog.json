@@ -69,8 +69,8 @@
   "calculator": {
     "buffs": {
       "luckydog.defense": {
-        "alias": "2件幸运儿防御",
-        "note": "常驻提高<b>100</b>点防御力"
+        "alias": "2幸运儿防御",
+        "note": "提高<b>100</b>点防御力"
       }
     }
   }

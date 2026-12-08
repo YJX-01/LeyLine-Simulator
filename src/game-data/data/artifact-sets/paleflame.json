@@ -114,15 +114,15 @@
   "calculator": {
     "buffs": {
       "paleflame.static-physicalBonus": {
-        "alias": "2件苍白物伤",
-        "note": "常驻提供<b>25%</b>物理伤害加成"
+        "alias": "2苍白物伤",
+        "note": "物理伤害加成提高<b>25%</b>。"
       },
       "paleflame.skill-atk": {
-        "alias": "4件苍白战技加攻",
+        "alias": "4苍白战技加攻",
         "note": "<b>元素战技</b>命中敌人后攻击力提高<b>9%</b>（每0.3秒至多1次），持续<b>7秒</b>，上限<b>2层</b>（<b>18%</b>）"
       },
       "paleflame.full-physical": {
-        "alias": "4件苍白满层物伤",
+        "alias": "4苍白满层物伤",
         "note": "「苍白之火」叠满<b>2层</b>时，2件套物理伤害加成提升<b>100%</b>（额外<b>+25%</b>）"
       }
     }

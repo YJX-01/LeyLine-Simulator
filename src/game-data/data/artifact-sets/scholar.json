@@ -70,8 +70,8 @@
   "calculator": {
     "buffs": {
       "scholar.static-energyRecharge": {
-        "alias": "2件学士充能",
-        "note": "常驻提供<b>20%</b>元素充能效率"
+        "alias": "2学士充能",
+        "note": "元素充能效率提高<b>20%</b>。"
       }
     }
   }

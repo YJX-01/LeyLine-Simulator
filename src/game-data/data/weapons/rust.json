@@ -277,7 +277,7 @@
     "buffs": {
       "rust.normal.damageBonus": {
         "alias": "普攻大幅增伤",
-        "note": "常驻大幅提升<b>普通攻击</b>造成的伤害"
+        "note": "<b>普通攻击</b>造成的伤害提高<b>40(精1)~80(精5)%</b>。"
       },
       "rust.charged.damageBonus": {
         "alias": "重击伤害降低",

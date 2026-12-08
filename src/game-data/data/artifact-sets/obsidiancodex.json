@@ -100,11 +100,11 @@
   "calculator": {
     "buffs": {
       "obsidiancodex.damageBonus": {
-        "alias": "2件黑曜夜魂增伤",
-        "note": "装备者处于<b>夜魂加持</b>且<b>在场</b>时，造成的伤害提高<b>15%</b>"
+        "alias": "2黑曜夜魂增伤",
+        "note": "处于<b>夜魂加持</b>且<b>在场</b>时，造成的伤害提高<b>15%</b>"
       },
       "obsidiancodex.nightsoul-consumed": {
-        "alias": "4件黑曜消耗暴击",
+        "alias": "4黑曜消耗暴击",
         "note": "在场消耗<b>1点夜魂值</b>后（1秒CD），暴击率提高<b>40%</b>，持续<b>6秒</b>"
       }
     }

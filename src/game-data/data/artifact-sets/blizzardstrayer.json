@@ -73,16 +73,16 @@
   "calculator": {
     "buffs": {
       "blizzardstrayer.static-cryoBonus": {
-        "alias": "2件冰套冰伤",
-        "note": "常驻提供<b>15%</b>冰元素伤害加成"
+        "alias": "2冰套冰伤",
+        "note": "冰元素伤害加成提高<b>15%</b>。"
       },
       "blizzardstrayer.cryo": {
-        "alias": "4件冰套暴击",
-        "note": "攻击<b>冰附着</b>敌人暴击率提高<b>20%</b>，<b>冻结</b>状态额外提高<b>20%</b>（共<b>40%</b>）"
+        "alias": "4冰套暴击",
+        "note": "攻击<b>冰附着</b>敌人暴击率提高<b>20%</b>"
       },
       "blizzardstrayer.frozen": {
-        "alias": "4件冰套冻结暴击",
-        "note": "攻击处于<b>冻结</b>状态下的敌人时，暴击率额外提高<b>20%</b>"
+        "alias": "4冰套冻结暴击",
+        "note": "攻击处于<b>冻结</b>状态下的敌人时，暴击率额外提高<b>20%</b>（共<b>40%</b>）"
       }
     }
   }

@@ -295,8 +295,8 @@
   "calculator": {
     "buffs": {
       "redhornstonethresher.defensePercent": {
-        "alias": "常驻防御力",
-        "note": "装备此武器常驻提升自身<b>防御力</b>"
+        "alias": "防御力",
+        "note": "防御力提高<b>28(精1)~56(精5)%</b>。"
       },
       "redhornstonethresher.normal-charged-base": {
         "alias": "防御转普攻重击基础伤",

@@ -581,12 +581,12 @@
   "calculator": {
     "buffs": {
       "hymnofthemaelstrom.healing": {
-        "alias": "常驻治疗加成",
-        "note": "装备武器常驻提升<b>治疗加成</b>"
+        "alias": "治疗加成",
+        "note": "治疗加成提高<b>4(精1)~8(精5)%</b>。"
       },
       "hymnofthemaelstrom.mead-hp": {
         "alias": "蜜酿加生命",
-        "note": "进行治疗时获得<b>告真的蜜酿</b>提升生命值上限，持续<b>10秒</b>，至多<b>3层</b>，后台亦可触发"
+        "note": "进行治疗时获得<b>告真的蜜酿</b>提升生命值上限，持续<b>10秒</b>，至多<b>3层</b>，后台亦可触发。每层加成<b>4(精1)~8(精5)%</b>，上限<b>12(精1)~24(精5)%</b>。"
       },
       "hymnofthemaelstrom.mead-hp-reaction": {
         "alias": "蜜酿冻结/星扩散生命",
