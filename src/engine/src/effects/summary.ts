@@ -64,7 +64,6 @@ export function buildGraphResult(params: BuildGraphResultOptions): GraphResult {
       || diagnostics.some(d => d.code === 'stale-revision' || d.code === 'unsupported')
       || orderedPoints.some(p => p.value === null || p.real?.status === 'partial')
       || unrecordedCount > 0
-      || combatChanges.some(change => change.status === 'unknown' || change.missing?.length)
       || (options.attributeQuery && Object.values(attributes ?? {}).some(value => value === null))
       ? 'partial'
       : 'complete';

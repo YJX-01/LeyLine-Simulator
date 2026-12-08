@@ -1,0 +1,448 @@
+import { describe, expect, it } from 'vitest';
+import { calculationEffectInstanceId, evaluateTimeline } from '@leyline/engine';
+import { prepareProjectRuntime, runtimeEffectViews } from '../../../../src/engine/src/calculation/project/project';
+import {
+  projectSchema,
+  putHitFact,
+  type EffectDefinition,
+  type Project,
+} from '@leyline/schema';
+import { getArtifactSet } from '@leyline/game-data';
+import { addTestActor, addTestFieldSwitch, addTestHit, createTestProject, loadTestBuild } from '../../../helpers/timeline-action-fixture';
+
+function hitValue(project: Project, hitId: string): number {
+  const result = evaluateTimeline(project);
+  expect(result.status).toBe('complete');
+  const point = result.points.find(entry => entry.id === hitId);
+  expect(point?.value).toBeTypeOf('number');
+  return point!.value!;
+}
+
+function assertCleanDamageRecords(project: Project): void {
+  for (const record of project.timeline) {
+    if (!record.damage) continue;
+    expect(record.damage.facts).toBeUndefined();
+    expect(record.damage.effectApplications).toBeUndefined();
+  }
+}
+
+describe('Engine direct consumption of confirmedBuffs intervals', () => {
+  it('evaluates timed event buff intervals (Bennett Q) strictly within [startMs, endMs) with zero residue on move/shorten/disable/delete and supports effectRevisions', async () => {
+    const [kaeya, bennett] = await Promise.all([
+      loadTestBuild('kaeya', 'favoniussword'),
+      loadTestBuild('bennett', 'favoniussword', { constellation: 1 }),
+    ]);
+    const project = createTestProject('cb-bennett');
+    addTestActor(project, kaeya, 'kaeya');
+    addTestActor(project, bennett, 'bennett');
+
+    const hBefore = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 999);
+    const hStart = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 1000);
+    const hMid = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 3000);
+    const hEnd = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 5000);
+    assertCleanDamageRecords(project);
+
+    const baseVal = hitValue(project, hStart);
+    expect(hitValue(project, hBefore)).toBeCloseTo(baseVal, 6);
+    expect(hitValue(project, hMid)).toBeCloseTo(baseVal, 6);
+    expect(hitValue(project, hEnd)).toBeCloseTo(baseVal, 6);
+
+    const buffRef = { namespace: 'builtin' as const, id: 'bennett.inspiration' };
+    project.confirmedBuffs = [{
+      id: 'cb-bennett-q',
+      actorId: 'bennett',
+      buff: buffRef,
+      startMs: 1000,
+      endMs: 5000,
+    }];
+    expect(projectSchema.safeParse(project).success).toBe(true);
+    assertCleanDamageRecords(project);
+
+    const activeEval = evaluateTimeline(project);
+    expect(activeEval.status).toBe('complete');
+    const boostedStart = activeEval.points.find(p => p.id === hStart)!.value!;
+    const boostedMid = activeEval.points.find(p => p.id === hMid)!.value!;
+    expect(activeEval.points.find(p => p.id === hBefore)!.value!).toBeCloseTo(baseVal, 6);
+    expect(boostedStart).toBeGreaterThan(baseVal);
+    expect(boostedMid).toBeCloseTo(boostedStart, 6);
+    expect(activeEval.points.find(p => p.id === hEnd)!.value!).toBeCloseTo(baseVal, 6);
+
+    // EffectInstance view projection matches confirmedBuffs interval id & bounds.
+    const expectedInstanceId = calculationEffectInstanceId('bennett', buffRef, 'cb-bennett-q');
+    const view = activeEval.effectInstances?.find(entry => entry.id === expectedInstanceId);
+    expect(view).toBeDefined();
+    expect(view!.action).toBe('cb-bennett-q');
+    expect(view!.startMs).toBe(1000);
+    expect(view!.endMs).toBe(5000);
+    expect(view!.disabled).toBe(false);
+
+    // Move interval to [2000, 4000): hStart loses buff, hMid keeps buff.
+    project.confirmedBuffs[0].startMs = 2000;
+    project.confirmedBuffs[0].endMs = 4000;
+    expect(hitValue(project, hStart)).toBeCloseTo(baseVal, 6);
+    expect(hitValue(project, hMid)).toBeCloseTo(boostedStart, 6);
+
+    // Shorten interval to [2000, 3000): hMid (at endMs) loses buff (half-open [startMs, endMs)).
+    project.confirmedBuffs[0].endMs = 3000;
+    expect(hitValue(project, hMid)).toBeCloseTo(baseVal, 6);
+
+    // Restore to [1000, 5000) and verify effectRevisions (fixed value override & disabled).
+    project.confirmedBuffs[0].startMs = 1000;
+    project.confirmedBuffs[0].endMs = 5000;
+    project.effectRevisions = [{
+      instanceId: expectedInstanceId,
+      disabled: false,
+      value: { value: 1500, unit: 'attack' },
+    }];
+    const revisedVal = hitValue(project, hMid);
+    expect(revisedVal).toBeGreaterThan(boostedMid);
+
+    project.effectRevisions = [{ instanceId: expectedInstanceId, disabled: true }];
+    const revDisabledEval = evaluateTimeline(project);
+    expect(revDisabledEval.points.find(p => p.id === hMid)!.value!).toBeCloseTo(baseVal, 6);
+    expect(revDisabledEval.effectInstances?.find(entry => entry.id === expectedInstanceId)?.disabled).toBe(true);
+    project.effectRevisions = [];
+
+    // Disable interval directly -> damage reverts and runtimeEffectViews reports disabled=true.
+    project.confirmedBuffs[0].disabled = true;
+    const disabledEval = evaluateTimeline(project);
+    expect(disabledEval.points.find(p => p.id === hStart)!.value!).toBeCloseTo(baseVal, 6);
+    expect(disabledEval.points.find(p => p.id === hMid)!.value!).toBeCloseTo(baseVal, 6);
+    const preparedDisabled = prepareProjectRuntime(project);
+    expect(preparedDisabled.ok).toBe(true);
+    if (preparedDisabled.ok) {
+      expect(runtimeEffectViews(preparedDisabled.runtime, () => true).find(entry => entry.id === expectedInstanceId)?.disabled).toBe(true);
+    }
+
+    // Delete interval -> zero residue.
+    project.confirmedBuffs = [];
+    expect(hitValue(project, hStart)).toBeCloseTo(baseVal, 6);
+    expect(hitValue(project, hMid)).toBeCloseTo(baseVal, 6);
+    assertCleanDamageRecords(project);
+  }, 20000);
+
+  it('evaluates source-event attribute & source-event predicate intervals (Kazuha A1 & Viridescent 4pc) without recorded trigger events', async () => {
+    const [diluc, kazuha, vv] = await Promise.all([
+      loadTestBuild('diluc', 'favoniusgreatsword'),
+      loadTestBuild('kaedeharakazuha', 'ironsting'),
+      getArtifactSet('viridescentvenerer'),
+    ]);
+    kazuha.sets = [vv];
+    kazuha.theoreticalSetSlots = [
+      { slot: 'flower', setId: vv.id },
+      { slot: 'plume', setId: vv.id },
+      { slot: 'sands', setId: vv.id },
+      { slot: 'goblet', setId: vv.id },
+    ];
+    const project = createTestProject('cb-kazuha-vv');
+    addTestActor(project, diluc, 'diluc');
+    addTestActor(project, kazuha, 'kazuha');
+    const hIn = addTestHit(project, 'diluc', 'diluc.skill.param1', 1500);
+    const hOut = addTestHit(project, 'diluc', 'diluc.skill.param1', 10000);
+    assertCleanDamageRecords(project);
+
+    const baseVal = hitValue(project, hIn);
+
+    // Kazuha A1 Pyro DMG Bonus reads Kazuha's EM at source-event (before).
+    project.confirmedBuffs = [{
+      id: 'cb-kazuha-pyro',
+      actorId: 'kazuha',
+      buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+      startMs: 1000,
+      endMs: 9000,
+    }];
+    const withA1 = hitValue(project, hIn);
+    expect(withA1).toBeGreaterThan(baseVal);
+    expect(hitValue(project, hOut)).toBeCloseTo(baseVal, 6);
+
+    // Add Viridescent 4pc Pyro Shred (predicate: onField at source-event) while Diluc is on-field.
+    project.confirmedBuffs.push({
+      id: 'cb-vv-pyro',
+      actorId: 'kazuha',
+      buff: { namespace: 'builtin', id: 'viridescentvenerer.shred-pyro' },
+      startMs: 1000,
+      endMs: 9000,
+    });
+    const withA1AndVV = hitValue(project, hIn);
+    // Enemy Pyro RES goes from 0.1 (mult 0.9) to -0.3 (mult 1.15).
+    expect(withA1AndVV).toBeCloseTo(withA1 * (1.15 / 0.9), 5);
+    expect(hitValue(project, hOut)).toBeCloseTo(baseVal, 6);
+    assertCleanDamageRecords(project);
+  });
+
+  it('applies field-handoff buff intervals (TTDS) exclusively to recipientId inside [startMs, endMs) without writing windowFact', async () => {
+    const [kaeya, xiangling, barbara] = await Promise.all([
+      loadTestBuild('kaeya', 'favoniussword'),
+      loadTestBuild('xiangling', 'favoniuslance'),
+      loadTestBuild('barbara', 'thrillingtalesofdragonslayers', { refinement: 5 }),
+    ]);
+    const project = createTestProject('cb-ttds');
+    addTestActor(project, kaeya, 'kaeya');
+    addTestActor(project, xiangling, 'xiangling');
+    addTestActor(project, barbara, 'barbara');
+
+    const kaeyaIn = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 2000);
+    const kaeyaOut = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 12000);
+    const xlIn = addTestHit(project, 'xiangling', 'xiangling.skill.param1', 2000);
+    const barbIn = addTestHit(project, 'barbara', 'barbara.normal.param1', 2000);
+    assertCleanDamageRecords(project);
+
+    const baseKaeya = hitValue(project, kaeyaIn);
+    const baseXl = hitValue(project, xlIn);
+    const baseBarb = hitValue(project, barbIn);
+
+    const ttdsRef = { namespace: 'builtin' as const, id: 'thrillingtalesofdragonslayers.handoff-attack' };
+    project.confirmedBuffs = [{
+      id: 'cb-ttds-1',
+      actorId: 'barbara',
+      buff: ttdsRef,
+      startMs: 1000,
+      endMs: 11000,
+      recipientId: 'kaeya',
+    }];
+    expect(projectSchema.safeParse(project).success).toBe(true);
+
+    const evaluated = evaluateTimeline(project);
+    expect(evaluated.status).toBe('complete');
+    expect(evaluated.points.find(p => p.id === kaeyaIn)!.value!).toBeGreaterThan(baseKaeya);
+    expect(evaluated.points.find(p => p.id === kaeyaOut)!.value!).toBeCloseTo(baseKaeya, 6);
+    expect(evaluated.points.find(p => p.id === xlIn)!.value!).toBeCloseTo(baseXl, 6);
+    expect(evaluated.points.find(p => p.id === barbIn)!.value!).toBeCloseTo(baseBarb, 6);
+
+    const view = evaluated.effectInstances?.find(entry => entry.action === 'cb-ttds-1');
+    expect(view).toBeDefined();
+    expect(view!.recipient).toBe('kaeya');
+    expect(view!.startMs).toBe(1000);
+    expect(view!.endMs).toBe(11000);
+    assertCleanDamageRecords(project);
+  });
+
+  it('reads counter and stack facts directly from interval.facts (Furina fanfare & PJWS stacks) without double stacking', async () => {
+    const [furina, xiao] = await Promise.all([
+      loadTestBuild('furina', 'favoniussword', { constellation: 0, talents: { normal: 9, skill: 9, burst: 10 } }),
+      loadTestBuild('xiao', 'primordialjadewingedspear', { refinement: 1 }),
+    ]);
+    const project = createTestProject('cb-counter-stacks');
+    addTestActor(project, xiao, 'xiao');
+    addTestActor(project, furina, 'furina');
+
+    const hIn = addTestHit(project, 'xiao', 'xiao.skill.param1', 2000);
+    const hOut = addTestHit(project, 'xiao', 'xiao.skill.param1', 20000);
+    assertCleanDamageRecords(project);
+
+    const baseVal = hitValue(project, hIn);
+
+    // Furina Q fanfare via interval.facts.
+    project.confirmedBuffs = [{
+      id: 'cb-furina-q',
+      actorId: 'furina',
+      buff: { namespace: 'builtin', id: 'furina.fanfare' },
+      startMs: 0,
+      endMs: 18000,
+      facts: {
+        'furina.fanfarePoints': { kind: 'quantity', unit: 'scalar', value: 100 },
+      },
+    }];
+    const fanfare100 = hitValue(project, hIn);
+    expect(fanfare100).toBeGreaterThan(baseVal);
+    expect(hitValue(project, hOut)).toBeCloseTo(baseVal, 6);
+
+    // Updating interval.facts immediately increases Furina's damage bonus.
+    project.confirmedBuffs[0].facts = {
+      'furina.fanfarePoints': { kind: 'quantity', unit: 'scalar', value: 300 },
+    };
+    const fanfare300 = hitValue(project, hIn);
+    expect(fanfare300).toBeGreaterThan(fanfare100);
+
+    // PJWS stack interval: verify exact single-application ATK scaling at 2 and 7 stacks.
+    project.confirmedBuffs = [{
+      id: 'cb-pjws-atk',
+      actorId: 'xiao',
+      buff: { namespace: 'builtin', id: 'primordialjadewingedspear.eagle-attack' },
+      startMs: 1000,
+      endMs: 7000,
+      facts: {
+        'primordialjadewingedspear.eagleLayers': { kind: 'quantity', unit: 'count', value: 2 },
+      },
+    }];
+    const eval2 = evaluateTimeline(project);
+    const atkBase = evaluateTimeline({ ...project, confirmedBuffs: [] }).points.find(p => p.id === hIn)!.real!.panel.stats.attack!;
+    const whiteAtk = eval2.points.find(p => p.id === hIn)!.real!.panel.baseStats!.attack;
+    const atk2 = eval2.points.find(p => p.id === hIn)!.real!.panel.stats.attack!;
+    // R1 PJWS: 3.2% ATK per stack -> 2 stacks = +6.4% white ATK (no double stacking).
+    expect(atk2 - atkBase).toBeCloseTo(whiteAtk * 0.032 * 2, 4);
+
+    project.confirmedBuffs[0].facts = {
+      'primordialjadewingedspear.eagleLayers': { kind: 'quantity', unit: 'count', value: 7 },
+    };
+    const atk7 = evaluateTimeline(project).points.find(p => p.id === hIn)!.real!.panel.stats.attack!;
+    expect(atk7 - atkBase).toBeCloseTo(whiteAtk * 0.032 * 7, 4);
+    expect(hitValue(project, hOut)).toBeCloseTo(baseVal, 6);
+
+    // Single-hit explicit override still takes precedence over interval.facts.
+    const hitRecord = project.timeline.find(entry => entry.id === hIn)!;
+    putHitFact(hitRecord.damage!.facts ??= [], { kind: 'actor', id: 'xiao' }, 'primordialjadewingedspear.eagleLayers', { kind: 'quantity', unit: 'count', value: 4 });
+    const atkOverride4 = evaluateTimeline(project).points.find(p => p.id === hIn)!.real!.panel.stats.attack!;
+    expect(atkOverride4 - atkBase).toBeCloseTo(whiteAtk * 0.032 * 4, 4);
+  });
+
+  it('activates permanent conditional buffs (Xilonen RES shred) and explicit-application buffs inside interval while respecting objective conditions', async () => {
+    const [kaeya, bennett, xilonen] = await Promise.all([
+      loadTestBuild('kaeya', 'favoniussword'),
+      loadTestBuild('bennett', 'favoniussword'),
+      loadTestBuild('xilonen', 'favoniussword', { talents: { normal: 9, skill: 10, burst: 9 } }),
+    ]);
+
+    // Attach a custom permanent explicit-application buff (+20% DMG bonus) on Kaeya to test explicit application intervals.
+    const sourceId = kaeya.character.calculation.bundle.sources[0].id;
+    const explicitEffect: EffectDefinition = {
+      identity: { namespace: 'custom:test', id: 'kaeya.explicit-bonus' },
+      sources: [sourceId],
+      activation: {},
+      recipient: { role: 'owner' },
+      trigger: { kind: 'permanent' },
+      lifetime: { kind: 'permanent' },
+      target: { kind: 'attribute', attribute: { namespace: 'builtin', id: 'attribute.damageBonus' } },
+      appliesTo: {},
+      application: 'explicit',
+      priority: 0,
+      stacking: { group: 'kaeya.explicit-bonus', scope: 'owner', policy: 'add', maxStacks: 1, retain: 'latest' },
+      value: { kind: 'constant', value: { kind: 'quantity', unit: 'scalar', value: 0.2 } },
+    };
+    kaeya.character.calculation.bundle.effects.push(explicitEffect);
+    kaeya.character.calculation.ruleIds.push(explicitEffect.identity);
+
+    // Team with 2 PECH allies (Kaeya Cryo + Bennett Pyro) + Xilonen Geo -> converted samples eligible.
+    const project = createTestProject('cb-xilonen-explicit');
+    addTestActor(project, kaeya, 'kaeya');
+    addTestActor(project, bennett, 'bennett');
+    addTestActor(project, xilonen, 'xilonen');
+
+    const hIn = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 2000);
+    const hOut = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 18000);
+    assertCleanDamageRecords(project);
+
+    const baseVal = hitValue(project, hIn);
+
+    // Xilonen converted sample RES shred (Lv10 E = -36% RES -> 10% to -26%, mult 0.9 to 1.13).
+    project.confirmedBuffs = [{
+      id: 'cb-xilonen-shred',
+      actorId: 'xilonen',
+      buff: { namespace: 'builtin', id: 'xilonen.t1.converted-samples-resistance' },
+      startMs: 1000,
+      endMs: 16000,
+    }];
+    const withXilonen = hitValue(project, hIn);
+    expect(withXilonen).toBeCloseTo(baseVal * (1.13 / 0.9), 5);
+    expect(hitValue(project, hOut)).toBeCloseTo(baseVal, 6);
+
+    // Disabling Xilonen interval reverts RES shred.
+    project.confirmedBuffs[0].disabled = true;
+    expect(hitValue(project, hIn)).toBeCloseTo(baseVal, 6);
+
+    // Explicit-application permanent buff activates inside interval even when effectApplications is empty.
+    project.confirmedBuffs = [{
+      id: 'cb-explicit-1',
+      actorId: 'kaeya',
+      buff: explicitEffect.identity,
+      startMs: 1000,
+      endMs: 6000,
+    }];
+    const withExplicit = hitValue(project, hIn);
+    expect(withExplicit).toBeGreaterThan(baseVal);
+    expect(hitValue(project, hOut)).toBeCloseTo(baseVal, 6);
+
+    // Per-hit explicit application active=false excludes only that hit.
+    const explicitInstanceId = calculationEffectInstanceId('kaeya', explicitEffect.identity, 'cb-explicit-1');
+    project.timeline.find(entry => entry.id === hIn)!.damage!.effectApplications = [{
+      instanceId: explicitInstanceId,
+      active: false,
+    }];
+    expect(hitValue(project, hIn)).toBeCloseTo(baseVal, 6);
+
+    // Objective team composition check still holds: Xilonen + only 1 PECH ally cannot activate converted-samples-resistance.
+    const monoProject = createTestProject('cb-xilonen-objective-team');
+    addTestActor(monoProject, kaeya, 'kaeya');
+    addTestActor(monoProject, xilonen, 'xilonen');
+    const monoHit = addTestHit(monoProject, 'kaeya', 'kaeya.skill.param1', 2000);
+    const monoBase = hitValue(monoProject, monoHit);
+    monoProject.confirmedBuffs = [{
+      id: 'cb-xilonen-ineligible',
+      actorId: 'xilonen',
+      buff: { namespace: 'builtin', id: 'xilonen.t1.converted-samples-resistance' },
+      startMs: 0,
+      endMs: 15000,
+    }];
+    expect(hitValue(monoProject, monoHit)).toBeCloseTo(monoBase, 6);
+  });
+
+  it('preserves full backward compatibility with single-point record.confirmedBuff used by the standalone calculator', async () => {
+    const [kaeya, bennett, furina] = await Promise.all([
+      loadTestBuild('kaeya', 'favoniussword'),
+      loadTestBuild('bennett', 'favoniussword', { constellation: 1 }),
+      loadTestBuild('furina', 'favoniussword', { constellation: 0, talents: { normal: 9, skill: 9, burst: 10 } }),
+    ]);
+    const project = createTestProject('compat-record-confirmed-buff');
+    addTestActor(project, kaeya, 'kaeya');
+    addTestActor(project, bennett, 'bennett');
+    addTestActor(project, furina, 'furina');
+
+    const hitId = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 500, { order: 5 });
+    const baseVal = hitValue(project, hitId);
+
+    // Legacy single-point record.confirmedBuff entries (as used by standalone DamageCalculator).
+    addTestFieldSwitch(project, 'kaeya', 0, { id: 'sw-kaeya', order: 0 });
+    project.timeline.push(
+      {
+        id: 'legacy-bennett',
+        actor: 'bennett',
+        kind: 'state-change',
+        definition: 'bennett-character',
+        timeMs: 0,
+        order: 1,
+        confirmedBuff: { namespace: 'builtin', id: 'bennett.inspiration' },
+      },
+      {
+        id: 'legacy-furina',
+        actor: 'furina',
+        kind: 'state-change',
+        definition: 'furina-character',
+        timeMs: 0,
+        order: 2,
+        confirmedBuff: { namespace: 'builtin', id: 'furina.fanfare' },
+        facts: {
+          'furina.fanfarePoints': {
+            value: { kind: 'quantity', unit: 'scalar', value: 200 },
+            provenance: 'explicit',
+            sourceRefs: [],
+          },
+        },
+      },
+    );
+    const hitRecord = project.timeline.find(entry => entry.id === hitId)!;
+    putHitFact(hitRecord.damage!.facts ??= [], { kind: 'actor', id: 'kaeya' }, 'bennett.inField', { kind: 'boolean', value: true });
+
+    expect(projectSchema.safeParse(project).success).toBe(true);
+    const legacyVal = hitValue(project, hitId);
+    expect(legacyVal).toBeGreaterThan(baseVal);
+
+    // Compare against the exact same buffs expressed via new confirmedBuffs intervals (with empty damage.facts).
+    const intervalProject = createTestProject('compat-vs-intervals');
+    addTestActor(intervalProject, kaeya, 'kaeya');
+    addTestActor(intervalProject, bennett, 'bennett');
+    addTestActor(intervalProject, furina, 'furina');
+    const intervalHitId = addTestHit(intervalProject, 'kaeya', 'kaeya.skill.param1', 500);
+    intervalProject.confirmedBuffs = [
+      { id: 'cb-b', actorId: 'bennett', buff: { namespace: 'builtin', id: 'bennett.inspiration' }, startMs: 0, endMs: 12000 },
+      {
+        id: 'cb-f',
+        actorId: 'furina',
+        buff: { namespace: 'builtin', id: 'furina.fanfare' },
+        startMs: 0,
+        endMs: 18000,
+        facts: { 'furina.fanfarePoints': { kind: 'quantity', unit: 'scalar', value: 200 } },
+      },
+    ];
+    expect(hitValue(intervalProject, intervalHitId)).toBeCloseTo(legacyVal, 6);
+  });
+});

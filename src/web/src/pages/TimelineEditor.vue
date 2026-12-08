@@ -4,7 +4,12 @@ import { DEFAULT_PROJECT_TIMING, type Enemy, type Project, type ProjectTimingSet
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import { defaultTransformativeElement } from '../domain/calculator/presentation';
 import type { CalculatorHitChoice } from '../domain/calculator/hits';
-import { editProjectBuff, editTimelineRecord, type TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
+import {
+  addConfirmedBuffInterval,
+  editProjectBuff,
+  editTimelineRecord,
+  type TimelineRecordEdit,
+} from '../domain/workbench/timeline-record-edit';
 import { defaultEnemy } from '../domain/workbench/axis-input';
 import {
   addFieldChange,
@@ -14,7 +19,6 @@ import {
   singleContributorLunarElements,
   type SingleContributorReaction,
 } from '../domain/workbench/real-project';
-import { addTimelineBuffRecord, syncTimelineBuffEffects } from '../domain/workbench/timeline-buff-sync';
 import { setCombatStateInterval } from '../domain/workbench/combat-state';
 import {
   createOnFieldResolver,
@@ -116,8 +120,8 @@ watch(() => axis.selectedId, id => {
     if (editor.selectedIds.length <= 1 && !editor.selectedBuffBarId) editor.setSelection([]);
     return;
   }
-  const rec = axis.project.timeline.find(entry => entry.id === id);
-  const preserveBuffBar = Boolean(rec?.confirmedBuff && editor.selectedBuffBarId);
+  const isConfirmedBuff = Boolean(axis.project.confirmedBuffs?.some(entry => entry.id === id));
+  const preserveBuffBar = Boolean(isConfirmedBuff && editor.selectedBuffBarId);
   if (!editor.selectedIds.includes(id)) {
     editor.setSelection([id], { preserveBuffBar });
   } else if (!preserveBuffBar && editor.selectedBuffBarId) {
@@ -225,7 +229,6 @@ function handleRecordDamageChoice(choice: CalculatorHitChoice, atMs = editor.cur
     let id = '';
     axis.command(draft => {
       id = addSelectedHit(draft, owner.id, choice.ref, Math.round(atMs));
-      syncTimelineBuffEffects(draft);
     });
     editor.setSelection([id]);
     axis.selectedId = id;
@@ -262,7 +265,6 @@ async function handleRecordStandaloneReaction(family: SingleContributorReaction)
     let id = '';
     axis.command(draft => {
       id = addSingleContributorReaction(draft, ownerId, family, element, atMs, rules, undefined, coefficient);
-      syncTimelineBuffEffects(draft);
     });
     editor.setSelection([id]);
     axis.selectedId = id;
@@ -278,14 +280,13 @@ function handleRecordBuffChoice(option: TimelineQuickBuffOption, insertOptions?:
     let id = '';
     const atMs = Math.round(insertOptions?.startMs ?? editor.cursorMs);
     axis.command(draft => {
-      id = addTimelineBuffRecord(draft, {
+      id = addConfirmedBuffInterval(draft, {
         actorId: option.actorId,
         ref: option.ref,
         startMs: atMs,
         durationMs: insertOptions?.durationMs,
       });
     });
-    editor.setLayerVisible('buffs', true);
     editor.setLayerVisible('buffs', true);
     const createdBar = projection.value.byActor.get(axis.actorId)?.buffs.find(bar => bar.recordId === id)
       ?? [...projection.value.byActor.values()].flatMap(lane => lane.buffs).find(bar => bar.recordId === id);
@@ -467,7 +468,10 @@ function handleResizeInterval(intervalId: string, edge: 'start' | 'end', nextMs:
 function deleteActiveSelection(): boolean {
   const outcome = runBatchDeleteSelection(batchContext());
   if (outcome.status === 'conflict') error.value = outcome.message;
-  else if (outcome.status === 'applied') error.value = '';
+  else if (outcome.status === 'applied') {
+    editor.clearBuffBarSelection();
+    error.value = '';
+  }
   if (outcome.message) statusHint.value = outcome.message;
   return outcome.status === 'applied';
 }
@@ -475,7 +479,10 @@ function deleteActiveSelection(): boolean {
 function cutActiveSelection(): boolean {
   const outcome = runBatchDeleteSelection(batchContext(), 'cut');
   if (outcome.status === 'conflict') error.value = outcome.message;
-  else if (outcome.status === 'applied') error.value = '';
+  else if (outcome.status === 'applied') {
+    editor.clearBuffBarSelection();
+    error.value = '';
+  }
   if (outcome.message) statusHint.value = outcome.message;
   if (!outcome.clipboard) return false;
   editor.clipboard = outcome.clipboard;
@@ -489,7 +496,8 @@ function copyActiveSelection(): boolean {
   const copied = copyTimelineRecords(axis.project, new Set(activeIds));
   if (!copied) return false;
   editor.clipboard = copied;
-  statusHint.value = `已复制 ${copied.records.length} 条记录`;
+  const totalCount = copied.records.length + (copied.confirmedBuffs?.length ?? 0);
+  statusHint.value = `已复制 ${totalCount} 条记录`;
   return true;
 }
 
@@ -1017,7 +1025,7 @@ onBeforeUnmount(() => {
 
     <TimelineTeamPickerDialog
       v-if="editor.teamPickerOpen"
-      :has-existing-timeline="axis.project.timeline.length > 0 || axis.project.candidate.actors.length > 0"
+      :has-existing-timeline="axis.project.timeline.length > 0 || (axis.project.confirmedBuffs?.length ?? 0) > 0 || axis.project.candidate.actors.length > 0"
       @load="loadSavedTeam"
       @navigate-team="emit('navigate-team')"
       @close="editor.teamPickerOpen = false"

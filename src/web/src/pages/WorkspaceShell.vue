@@ -199,19 +199,19 @@ const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
   const helpers = axisHelpers.value;
   if (!editor || !helpers) return undefined;
   const current = selected.value;
-  // When an ordinary (non-confirmedBuff) record is active, always inspect that record instead of a stale Buff bar.
-  if (current && !current.confirmedBuff) return undefined;
+  // When an ordinary timeline record is active, always inspect that record instead of a stale Buff bar.
+  if (current) return undefined;
   const barId = editor.selectedBuffBarId;
-  const confirmedRec = current?.confirmedBuff ? current : undefined;
-  if (!barId && !confirmedRec) return undefined;
+  const confirmedInterval = project.value.confirmedBuffs?.find(entry => entry.id === selectedId.value);
+  if (!barId && !confirmedInterval) return undefined;
   const view = helpers.projectTimelineView(project.value, result.value, editor.customDurations);
   const allBars = [...view.byActor.values()].flatMap(lane => lane.buffs);
   if (barId) {
     const exact = allBars.find(bar => bar.id === barId);
     if (exact) return exact;
   }
-  if (confirmedRec) {
-    return allBars.find(bar => bar.isConfirmedRecord && bar.recordId === confirmedRec.id);
+  if (confirmedInterval) {
+    return allBars.find(bar => bar.isConfirmedRecord && bar.recordId === confirmedInterval.id);
   }
   return undefined;
 });
@@ -362,7 +362,7 @@ function newAxis() {
   axisMoreMenu.value = null;
   const store = axisStore.value;
   if (!store) return;
-  if (store.dirty && (project.value.timeline.length > 0 || project.value.candidate.actors.length > 0)) {
+  if (store.dirty && (project.value.timeline.length > 0 || (project.value.confirmedBuffs?.length ?? 0) > 0 || project.value.candidate.actors.length > 0)) {
     confirmNewAxisOpen.value = true;
     return;
   }

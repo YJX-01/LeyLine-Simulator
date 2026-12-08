@@ -1,4 +1,4 @@
-import { bindingFactFields, inactiveBuffControl, selectionFacts, stackChoice } from '../project/condition-presets';
+import { bindingFactFields, derivedTeamFactKeys, inactiveBuffControl, selectionFacts, stackChoice } from '../project/condition-presets';
 import { subjectFacts, boundFormulaSchema, calculationBindingSchema, calculationJsonPointer, combatContextSchema, combatFrameSchema, definitionKey, inspectCalculationStructure, talentCurveValue, valueMatchesType, valueTypeAssignable,
   type AttributeDefinition, type BoundFormula, type CalculationActorSelector, type CalculationBinding, type CalculationDiagnostic, type CalculationFact,
   type CalculationReadTime, type CombatContext, type CombatFrame, type DefinitionRef, type EffectDefinition, type EvaluatedValue, type FormulaEvaluation, type Value, type ValueType } from '@leyline/schema';
@@ -9,7 +9,7 @@ import { interpretFormula, type FormulaEvaluationOptions } from '../core/interpr
 import { CalculationSession, type TraceOrigin } from '../core/session';
 import { factsHaveSources, validateContextDefinitions } from './context-validation';
 
-interface ReadFrame extends CombatFrame { optionalActivation?: 'predicate' | 'permanent'; evaluatingStage?: 'predicate' | 'value'; ignorePresets?: boolean; excluded: ReadonlySet<string>; instance: EffectInstance | null }
+interface ReadFrame extends CombatFrame { optionalActivation?: 'predicate' | 'permanent'; evaluatingStage?: 'predicate' | 'value'; ignorePresets?: boolean; excluded: ReadonlySet<string>; instance: EffectInstance | null; confirmedPredicateDefaults?: ReadonlyMap<string, Value> }
 export type BoundAttributeReader = (actorId: string, key: DefinitionRef, eventId: string, phase: CombatFrame['phase']) => Value | null | undefined;
 interface Contribution { instance: EffectInstance; value: EvaluatedValue }
 const boolean: ValueType = { kind: 'boolean' };
@@ -32,9 +32,65 @@ const compareContribution = (a: Contribution, b: Contribution): number => {
   const priority = b.instance.definition.priority - a.instance.definition.priority;
   if (priority) return priority;
   const sa = a.instance.source, sb = b.instance.source;
-  if (sa && sb) return sb.timeMs - sa.timeMs || sb.order - sa.order || compareString(sb.id, sa.id) || compareString(a.instance.id, b.instance.id);
-  return sa ? -1 : sb ? 1 : compareString(a.instance.id, b.instance.id);
+  const ta = sa?.timeMs ?? a.instance.confirmedInterval?.startMs;
+  const tb = sb?.timeMs ?? b.instance.confirmedInterval?.startMs;
+  if (ta !== undefined && tb !== undefined) {
+    return tb - ta || (sb?.order ?? 0) - (sa?.order ?? 0)
+      || compareString(sb?.id ?? b.instance.confirmedInterval!.id, sa?.id ?? a.instance.confirmedInterval!.id)
+      || compareString(a.instance.id, b.instance.id);
+  }
+  return ta !== undefined ? -1 : tb !== undefined ? 1 : compareString(a.instance.id, b.instance.id);
 };
+function collectConfirmedPredicateDefaults(
+  binding: CalculationBinding | undefined,
+  lookup: (ref: DefinitionRef) => CompiledFormula['configuration']['template'] | undefined,
+  active: boolean,
+  target: Map<string, Value>,
+  conflicts: Set<string>,
+): void {
+  if (!binding) return;
+  const record = (key: string, value: Value) => {
+    const existing = target.get(key);
+    if (!existing) target.set(key, value);
+    else if (existing.kind !== value.kind || existing.value !== value.value) conflicts.add(key);
+  };
+  if (binding.kind === 'fact') {
+    if (binding.type.kind !== 'boolean') return;
+    if (binding.scope === 'team' && derivedTeamFactKeys.has(binding.key)) return;
+    const isSourceFact = binding.at === 'source-event' || binding.scope === 'source-event';
+    if (!isSourceFact && binding.key === 'onField') return;
+    record(isSourceFact ? 'source:' + binding.key : binding.key, { kind: 'boolean', value: active });
+    return;
+  }
+  if (binding.kind !== 'formula') return;
+  const template = lookup(binding.formula);
+  if (!template) return;
+  if (template.id === 'condition-group') {
+    const required = active !== template.negate;
+    for (const term of Object.values(binding.inputs)) {
+      collectConfirmedPredicateDefaults(term, lookup, required, target, conflicts);
+    }
+    return;
+  }
+  if (template.id === 'enum-condition') {
+    const input = binding.inputs[template.input];
+    if (input?.kind !== 'fact' || input.type.kind !== 'enum') return;
+    if (input.scope === 'team' && derivedTeamFactKeys.has(input.key)) return;
+    const candidates = input.type.values.filter(value => (value === template.equals) === active);
+    if (candidates.length === 1) {
+      const isSourceFact = input.at === 'source-event' || input.scope === 'source-event';
+      record(isSourceFact ? 'source:' + input.key : input.key, { kind: 'enum', value: candidates[0] });
+    }
+    return;
+  }
+  if (template.id === 'quantity-condition' && template.threshold !== undefined && template.relation === 'eq' && active) {
+    const input = binding.inputs[template.input];
+    if (input?.kind !== 'fact' || input.type.kind !== 'quantity') return;
+    if (input.scope === 'team' && derivedTeamFactKeys.has(input.key)) return;
+    const isSourceFact = input.at === 'source-event' || input.scope === 'source-event';
+    record(isSourceFact ? 'source:' + input.key : input.key, { kind: 'quantity', unit: input.type.unit, value: template.threshold });
+  }
+}
 const quantityValue = (value: EvaluatedValue) => ((value as Extract<EvaluatedValue, { state: 'known' }>).value as Extract<Value, { kind: 'quantity' }>).value;
 const emptyDeps: string[] = [];
 const emptyReasons: string[] = [];
@@ -134,6 +190,7 @@ class BoundEvaluator {
   readonly stateFrames = new Map<string, CalculationFact>();
   readonly memo = new Map<string, EvaluatedValue>();
   readonly active = new Set<string>();
+  readonly confirmedPredicateCache = new Map<string, ReadonlyMap<string, Value>>();
   constructor(readonly program: CompiledCalculation, readonly data: CompiledData, readonly context: CombatContext,
     readonly invocation: BoundFormula, readonly session: CalculationSession, readonly initialFrame: CombatFrame, readonly attributeReader?: BoundAttributeReader) {
     this.actors = new Map(context.actors.map(actor => [actor.id, actor]));
@@ -194,6 +251,44 @@ class BoundEvaluator {
     }
     return result;
   }
+  explicitFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: ReadFrame): CalculationFact | undefined {
+    const identity = subjectKey(subject, key);
+    const override = frame.eventId === this.initialFrame.eventId ? this.overrides.get(identity) : undefined;
+    if (override && override.provenance !== 'preset') return override;
+    const recordFact = subjectFacts(this.events.get(frame.eventId)?.subjectFacts, subject)?.[key];
+    if (recordFact && recordFact.provenance !== 'preset') return recordFact;
+    return undefined;
+  }
+  intervalStateFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: ReadFrame): CalculationFact | undefined {
+    const identity = subjectKey(subject, key);
+    const timeMs = this.events.get(frame.eventId)!.timeMs;
+    const entries = this.intervals.get(identity) ?? [];
+    let left = 0, right = entries.length;
+    while (left < right) { const middle = (left + right) >>> 1; if (entries[middle].startMs <= timeMs) left = middle + 1; else right = middle; }
+    const interval = entries[left - 1];
+    const intervalFact = interval && timeMs < interval.endMs ? interval.facts[key] : undefined;
+    return intervalFact && intervalFact.provenance !== 'preset' && intervalFact.provenance !== 'derived' ? intervalFact : undefined;
+  }
+  confirmedPredicateDefaults(instance: EffectInstance): ReadonlyMap<string, Value> {
+    const buffKey = fastDefinitionKey(instance.definition.buff ?? instance.definition.identity);
+    const cacheKey = `${part(instance.owner.id)}|${part(buffKey)}`;
+    const cached = this.confirmedPredicateCache.get(cacheKey);
+    if (cached) return cached;
+    const lookup = (ref: DefinitionRef) => this.data.formulas.get(fastDefinitionKey(ref))?.configuration.template;
+    const merged = new Map<string, Value>();
+    const conflicts = new Set<string>();
+    const seenDefs = new Set<EffectDefinition>();
+    for (const candidate of this.instances) {
+      if (candidate.owner.id !== instance.owner.id) continue;
+      if (fastDefinitionKey(candidate.definition.buff ?? candidate.definition.identity) !== buffKey) continue;
+      if (seenDefs.has(candidate.definition)) continue;
+      seenDefs.add(candidate.definition);
+      collectConfirmedPredicateDefaults(candidate.definition.predicate, lookup, true, merged, conflicts);
+    }
+    for (const key of conflicts) merged.delete(key);
+    this.confirmedPredicateCache.set(cacheKey, merged);
+    return merged;
+  }
   scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: ReadFrame): CalculationFact | undefined {
     const identity = subjectKey(subject, key);
     const override = frame.eventId === this.initialFrame.eventId ? this.overrides.get(identity) : undefined;
@@ -218,7 +313,12 @@ class BoundEvaluator {
   }
   sourceTime(frame: ReadFrame, origin: TraceOrigin, phase: ReadFrame['phase']): ReadFrame | EvaluatedValue {
     const useDefaults = Boolean(this.context.defaultResolution);
-    if (!frame.sourceEventId) return this.missing(origin, 'sourceEventId', { kind: 'enum', values: [...this.events.keys()] }, 'source-event', this.silent(frame));
+    if (!frame.sourceEventId) {
+      if (frame.instance?.confirmedInterval) {
+        return { ...frame, phase: phase === 'after' && frame.phase === 'before' ? 'before' : phase };
+      }
+      return this.missing(origin, 'sourceEventId', { kind: 'enum', values: [...this.events.keys()] }, 'source-event', this.silent(frame));
+    }
     const source = this.events.get(frame.sourceEventId), current = this.events.get(frame.eventId);
     if (!source || !current) return this.session.invalid(origin, 'source-event', '/frame/sourceEventId', '来源事件引用已失效。', 'stale-reference');
     const order = eventOrder(source, current, useDefaults);
@@ -236,6 +336,9 @@ class BoundEvaluator {
     if (at.kind === 'source-event-or-manual') {
       if (frame.sourceEventId) return this.sourceTime(frame, origin, at.phase);
       const instance = frame.instance;
+      if (instance?.confirmedInterval) {
+        return { ...frame, phase: at.phase === 'after' && frame.phase === 'before' ? 'before' : at.phase };
+      }
       if (instance && !instance.source && instance.definition.windowFact) {
         const manual = this.scopedFact({ kind: 'actor', id: instance.owner.id }, instance.definition.windowFact, frame);
         if (manual && manual.provenance !== 'preset' && manual.provenance !== 'derived'
@@ -369,6 +472,11 @@ class BoundEvaluator {
       return this.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent.sourceRefs }, silentMissing);
     }
     if (binding.kind === 'fact') {
+      const interval = frame.instance?.confirmedInterval;
+      const intervalValue = interval?.facts ? own(interval.facts, binding.key) : undefined;
+      const intervalFact: CalculationFact | undefined = intervalValue !== undefined
+        ? { value: intervalValue, provenance: 'explicit', sourceRefs: [] }
+        : undefined;
       const allowBuffFallback = useDefaults && !frame.ignorePresets && frame.instance !== null && frame.evaluatingStage === 'value';
       const allowHitFallback = useDefaults && !frame.ignorePresets && frame.instance === null && binding.key !== 'critMode' && binding.key !== 'reactionMode';
       const nonPreset = (f: CalculationFact | undefined) => frame.ignorePresets && f?.provenance === 'preset' ? undefined : f;
@@ -380,6 +488,15 @@ class BoundEvaluator {
         });
         return { value, provenance: 'preset', sourceRefs: [] };
       };
+      if (interval && (binding.at === 'source-event' || binding.scope === 'source-event')) {
+        if (intervalFact) return this.readFact(origin, binding.key, binding.type, 'source-event', intervalFact, silentMissing);
+        if (frame.evaluatingStage === 'predicate') {
+          const sourceDefault = frame.confirmedPredicateDefaults?.get('source:' + binding.key);
+          if (sourceDefault) {
+            return this.readFact(origin, binding.key, binding.type, 'source-event', { value: sourceDefault, provenance: 'preset', sourceRefs: [] }, silentMissing);
+          }
+        }
+      }
       if (binding.at === 'hit') {
         const { eventId, phase, facts, actorFacts } = this.initialFrame;
         frame = { ...frame, eventId, phase, facts, actorFacts };
@@ -402,17 +519,38 @@ class BoundEvaluator {
       const event = this.events.get(frame.eventId)!;
       const scope = binding.scope === 'owner' ? frame.ownerId : binding.scope === 'recipient' ? frame.recipientId
         : binding.scope === 'contributor' ? frame.contributorId : binding.scope === 'event-actor' ? event.actorId : binding.scope;
-      let fact = binding.scope === 'query' ? nonPreset(own(frame.facts, binding.key)) ?? nonPreset(own(event.facts, binding.key))
-        : binding.scope === 'target' ? this.scopedFact({ kind: 'target', id: frame.targetId }, binding.key, frame)
-          : binding.scope === 'team' ? this.scopedFact({ kind: 'team' }, binding.key, frame) : scope ? this.scopedFact({ kind: 'actor', id: scope }, binding.key, frame) : undefined;
+      const subject: CombatContext['factIntervals'][number]['subject'] | undefined = binding.scope === 'query'
+        ? undefined
+        : binding.scope === 'target' ? { kind: 'target', id: frame.targetId }
+          : binding.scope === 'team' ? { kind: 'team' }
+            : scope ? { kind: 'actor', id: scope } : undefined;
+      const explicitOverride = binding.scope === 'query'
+        ? (() => {
+          const hitFact = own(frame.facts, binding.key) ?? own(event.facts, binding.key);
+          return hitFact && hitFact.provenance !== 'preset' && hitFact.provenance !== 'derived' ? hitFact : undefined;
+        })()
+        : subject ? this.explicitFact(subject, binding.key, frame) : undefined;
+      let fact: CalculationFact | undefined;
+      if (interval && (explicitOverride || intervalFact)) {
+        fact = explicitOverride ?? intervalFact;
+      } else if (interval && frame.instance && binding.key === frame.instance.definition.windowFact && binding.type.kind === 'boolean') {
+        fact = (subject ? this.intervalStateFact(subject, binding.key, frame) : undefined)
+          ?? { value: { kind: 'boolean', value: true }, provenance: 'preset', sourceRefs: [] };
+      } else if (interval && frame.evaluatingStage === 'predicate' && frame.confirmedPredicateDefaults?.has(binding.key)) {
+        fact = (subject ? this.intervalStateFact(subject, binding.key, frame) : undefined)
+          ?? { value: frame.confirmedPredicateDefaults.get(binding.key)!, provenance: 'preset', sourceRefs: [] };
+      } else {
+        fact = binding.scope === 'query' ? nonPreset(own(frame.facts, binding.key)) ?? nonPreset(own(event.facts, binding.key))
+          : subject ? this.scopedFact(subject, binding.key, frame) : undefined;
+      }
       if (binding.at === 'last-observation' && scope && scope !== 'query' && scope !== 'target' && scope !== 'team') {
-        const subject = { kind: 'actor', id: scope } as const;
-        const current = nonPreset(frame.eventId === this.initialFrame.eventId ? this.overrides.get(subjectKey(subject, binding.key)) : undefined);
+        const actorSubject = { kind: 'actor', id: scope } as const;
+        const current = nonPreset(frame.eventId === this.initialFrame.eventId ? this.overrides.get(subjectKey(actorSubject, binding.key)) : undefined);
         let latest: typeof event | undefined;
         let last: CalculationFact | undefined;
         for (const recorded of this.events.values()) {
           if (useDefaults ? (eventOrder(recorded, event, true) ?? 0) > 0 : recorded.timeMs > event.timeMs || recorded.timeMs === event.timeMs && recorded.order > event.order) continue;
-          const observed = nonPreset(subjectFacts(recorded.subjectFacts, subject)?.[binding.key]);
+          const observed = nonPreset(subjectFacts(recorded.subjectFacts, actorSubject)?.[binding.key]);
           if (observed && (!latest || (eventOrder(latest, recorded, useDefaults) ?? 0) < 0)) { latest = recorded; last = observed; }
         }
         fact = current ?? last ?? fact;
@@ -420,7 +558,12 @@ class BoundEvaluator {
       const counter = frame.instance?.definition.counter;
       let counterMissing = false;
       if (binding.scope === 'owner' && frame.instance && counter && (counter.fact === binding.key || counter.overflowFact === binding.key)) {
-        const points = this.scopedFact({ kind: 'actor', id: frame.ownerId }, counter.fact, frame);
+        const ownerSubject = { kind: 'actor', id: frame.ownerId } as const;
+        const intervalPoints = interval?.facts && Object.hasOwn(interval.facts, counter.fact)
+          ? { value: interval.facts[counter.fact], provenance: 'explicit' as const, sourceRefs: [] }
+          : undefined;
+        const points = (interval ? (this.explicitFact(ownerSubject, counter.fact, frame) ?? intervalPoints) : undefined)
+          ?? this.scopedFact(ownerSubject, counter.fact, frame);
         const computed = teamHealthCounter(frame.instance, this.events.values(), event, frame.phase, binding.key, points, fact, useDefaults);
         fact = computed ?? undefined;
         if (computed === null) counterMissing = true;
@@ -561,40 +704,73 @@ class BoundEvaluator {
     const useDefaults = Boolean(this.context.defaultResolution);
     const event = this.events.get(frame.eventId)!;
     const hasApps = frame.applications.length > 0;
+    let overriddenPermanent: Map<string, Set<EffectDefinition>> | undefined;
+    for (let i = 0; i < candidates.length; i++) {
+      const candidate = candidates[i];
+      const ci = candidate.confirmedInterval;
+      if (!ci || ci.disabled) continue;
+      if (frame.excluded.has(candidate.id) || event.timeMs < ci.startMs || event.timeMs >= ci.endMs) continue;
+      if (ci.recipientId && frame.recipientId !== ci.recipientId) continue;
+      if (this.effectRevisions.get(candidate.id)?.disabled) continue;
+      if (hasApps && frame.applications.find(app => app.instanceId === candidate.id)?.active === false) continue;
+      let defs = overriddenPermanent?.get(candidate.owner.id);
+      if (!defs) {
+        defs = new Set();
+        (overriddenPermanent ??= new Map()).set(candidate.owner.id, defs);
+      }
+      defs.add(candidate.definition);
+    }
     for (let i = 0; i < candidates.length; i++) {
       const instance = candidates[i];
       const exhausted = this.session.enter(origin, 'effect-selection', depth);
       if (exhausted) return [{ instance, value: exhausted }];
       if (frame.excluded.has(instance.id) || (excludeNonConvertible && instance.definition.nonConvertible)) continue;
+      const interval = instance.confirmedInterval;
+      if (interval?.disabled) continue;
+      if (!instance.source && !interval && overriddenPermanent?.get(instance.owner.id)?.has(instance.definition)) continue;
       const revision = this.effectRevisions.get(instance.id);
       if (revision?.disabled) continue;
       const effect = instance.definition, recipient = effect.recipient;
-      const recipientActor = recipient.role === 'fact-actor' ? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input) : undefined;
+      if (interval?.recipientId && frame.recipientId !== interval.recipientId) continue;
+      const recipientActor = recipient.role === 'fact-actor'
+        ? (interval?.recipientId ?? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input))
+        : undefined;
       const recipientMatches = effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, this.actors.get(frame.recipientId)?.identity, recipientActor);
       const hit = hitMatches(effect.appliesTo, frame.hit);
       const handoff = isFieldHandoff(effect);
       if (handoff && instance.source && !instance.source.confirmedBuff && instance.source.actorId !== frame.recipientId) continue;
-      const window = effect.windowFact && this.scopedFact({ kind: 'actor', id: handoff ? frame.recipientId : instance.owner.id }, effect.windowFact, frame);
+      const window = !interval && effect.windowFact ? this.scopedFact({ kind: 'actor', id: handoff ? frame.recipientId : instance.owner.id }, effect.windowFact, frame) : undefined;
       const observed = window && window.provenance !== 'preset' ? window : undefined;
-      if (effect.windowFact && (instance.source ? observed !== undefined : !observed)) continue;
+      if (!interval && effect.windowFact && (instance.source ? observed !== undefined : !observed)) continue;
       const uncertainExpiry = stackExpiryUncertain(instance, event.timeMs);
       const application = hasApps ? frame.applications.find(candidate => candidate.instanceId === instance.id) : undefined;
-      if (useDefaults && effect.application === 'explicit' && !application) {
+      if (useDefaults && effect.application === 'explicit' && !application && !interval) {
         if (!fast && hit !== false && recipientMatches !== false) this.readFact(fastEffectOrigin(effect), instance.id, boolean,
           'effect-applicability', { value: { kind: 'boolean', value: false }, provenance: 'preset', sourceRefs: [] });
         continue;
       }
-      const active = observed ? observed.value?.kind === 'boolean' ? observed.value.value : null
+      const active = interval ? instanceActive(instance, event, frame.phase, useDefaults)
+        : observed ? observed.value?.kind === 'boolean' ? observed.value.value : null
         : uncertainExpiry && typeof application?.active === 'boolean' ? application.active : instanceActive(instance, event, frame.phase, useDefaults);
       if (recipientMatches === false || hit === false || active === false || application?.active === false) continue;
       const charges = effect.charges ? hasRecipientCharges(instance, this.events.values(), event, frame.recipientId, useDefaults) : true;
       if (charges === false) continue;
-      const optionalActivation = Boolean(useDefaults && !application && !instance.source?.confirmedBuff && !revision && !observed
+      const optionalActivation = Boolean(useDefaults && !application && !instance.source?.confirmedBuff && !interval && !revision && !observed
         && !this.hasRecordedActivation(effect, instance.owner.id, frame));
-      const effectFrame: ReadFrame = { ...frame, optionalActivation: optionalActivation ? 'predicate' : undefined, evaluatingStage: 'predicate', ownerId: instance.owner.id, sourceEventId: instance.source?.id ?? null, instance,
-        actorFacts: hasOwnKeys(instance.owner.actorFacts) ? { ...frame.actorFacts, ...instance.owner.actorFacts } : frame.actorFacts };
+      const effectFrame: ReadFrame = {
+        ...frame,
+        optionalActivation: optionalActivation ? 'predicate' : undefined,
+        evaluatingStage: 'predicate',
+        ownerId: instance.owner.id,
+        sourceEventId: instance.source?.id ?? null,
+        instance,
+        confirmedPredicateDefaults: interval && effect.predicate ? this.confirmedPredicateDefaults(instance) : undefined,
+        actorFacts: hasOwnKeys(instance.owner.actorFacts) ? { ...frame.actorFacts, ...instance.owner.actorFacts } : frame.actorFacts,
+      };
       const effectOrigin = fastEffectOrigin(effect);
-      const confirmedSource = (instance.source?.confirmedBuff || observed && !instance.source) && effect.predicate?.kind === 'fact'
+      const confirmedSource = (instance.source?.confirmedBuff
+        || (interval && !(interval.facts && effect.predicate?.kind === 'fact' && Object.hasOwn(interval.facts, effect.predicate.key)))
+        || observed && !instance.source) && effect.predicate?.kind === 'fact'
         && effect.predicate.at === 'source-event' && effect.predicate.type.kind === 'boolean';
       const switchedRecipient = handoff && instance.source && !instance.source.confirmedBuff;
       const predicate = effect.predicate && !confirmedSource && !switchedRecipient
@@ -606,7 +782,7 @@ class BoundEvaluator {
       }
       let value: EvaluatedValue;
       if (predicate && predicate.state !== 'known') value = predicate;
-      else if (charges === null || recipientMatches === null || hit === null || active === null || application?.active === null || effect.application === 'explicit' && application?.active !== true) {
+      else if (charges === null || recipientMatches === null || hit === null || active === null || application?.active === null || effect.application === 'explicit' && !interval && application?.active !== true) {
         const key = uncertainExpiry ? (effect.buff ?? effect.identity).id + '.stackRefresh' : effect.identity.id;
         if (useDefaults) {
           this.session.assume({ category: 'buff-fallback', subject: 'effect:' + instance.id, key, value: { kind: 'boolean', value: false }, label: '增益适用条件未明确，默认未激活' });
@@ -620,6 +796,7 @@ class BoundEvaluator {
       } else value = this.binding(effect.value, { ...effectFrame,
         optionalActivation: optionalActivation && effect.trigger.kind === 'permanent' ? 'permanent' : undefined,
         evaluatingStage: 'value',
+        confirmedPredicateDefaults: undefined,
       }, effectOrigin, depth + 1);
       if (useDefaults && value.state === 'unknown') {
         this.session.assume({ category: 'buff-fallback', subject: 'effect:' + instance.id, key: effect.identity.id, value: null, label: '辅助增益条件未知，已按中性值跳过' });
@@ -660,9 +837,16 @@ class BoundEvaluator {
     } else if (group.length > stacking.maxStacks) {
       const compare = (a: Contribution, b: Contribution): number | null => {
         if (stacking.retain === 'highest-priority') return a.instance.definition.priority === b.instance.definition.priority ? null : b.instance.definition.priority - a.instance.definition.priority;
-        if (!a.instance.source || !b.instance.source) return a.instance.source ? 1 : b.instance.source ? -1 : null;
-        const order = eventOrder(a.instance.source, b.instance.source);
-        return order === null ? null : stacking.retain === 'earliest' ? order : -order;
+        const ta = a.instance.source?.timeMs ?? a.instance.confirmedInterval?.startMs;
+        const tb = b.instance.source?.timeMs ?? b.instance.confirmedInterval?.startMs;
+        if (ta === undefined || tb === undefined) return ta !== undefined ? 1 : tb !== undefined ? -1 : null;
+        if (a.instance.source && b.instance.source) {
+          const order = eventOrder(a.instance.source, b.instance.source);
+          return order === null ? null : stacking.retain === 'earliest' ? order : -order;
+        }
+        const diff = ta - tb;
+        if (diff === 0) return null;
+        return stacking.retain === 'earliest' ? Math.sign(diff) : -Math.sign(diff);
       };
       const hasTie = group.some((a, i) => group.slice(i + 1).some(b => compare(a, b) === null));
       if (hasTie && !useDefaults) return [{ instance: group[0].instance, value: this.missing(origin, stacking.group, boolean, 'stacking-order') }];
@@ -774,10 +958,13 @@ function validateRuntimeFrame(evaluator: BoundEvaluator, frame: CombatFrame): st
     const event = evaluator.events.get(frame.eventId)!;
     const applicable = modifiers.some(instance => {
       const { definition: effect, source } = instance, { recipient } = effect;
+      const recipientActor = recipient.role === 'fact-actor'
+        ? (instance.confirmedInterval?.recipientId ?? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input))
+        : undefined;
       return (effect.application !== 'always' || stackExpiryUncertain(instance, event.timeMs))
         && hitMatches(effect.appliesTo, frame.hit) !== false
-        && effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, evaluator.actors.get(frame.recipientId)?.identity,
-          recipient.role === 'fact-actor' ? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input) : undefined) !== false
+        && (!instance.confirmedInterval?.recipientId || frame.recipientId === instance.confirmedInterval.recipientId)
+        && effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, evaluator.actors.get(frame.recipientId)?.identity, recipientActor) !== false
         && (!source || eventOrder(source, event, Boolean(evaluator.context.defaultResolution)) !== null) && instanceActive(instance, event, frame.phase, Boolean(evaluator.context.defaultResolution)) !== false;
     });
     if (!applicable) return '效果适用事实的对象、命中类型、顺序或时效不符合声明。';

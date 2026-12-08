@@ -1,8 +1,8 @@
-import { buildSetCounts, type Build, type Project, subjectFacts, definitionKey, type CalculationEvent, type CalculationFact, type CalculationEventSelector, type CalculationHitSelector,
+import { buildSetCounts, type Build, type ConfirmedBuffInterval, type Project, subjectFacts, definitionKey, type CalculationEvent, type CalculationFact, type CalculationEventSelector, type CalculationHitSelector,
   type CombatActor, type CombatContext, type CombatFrame, type DefinitionRef, type EffectDefinition } from '@leyline/schema';
 import type { CompiledData } from '../core/compile';
 
-export interface EffectInstance { id: string; owner: CombatActor; definition: EffectDefinition; source: CalculationEvent | null; triggerKnown: boolean; until?: number; replacedBy?: CalculationEvent; possibleEndMs?: number; certainEndMs?: number }
+export interface EffectInstance { id: string; owner: CombatActor; definition: EffectDefinition; source: CalculationEvent | null; confirmedInterval?: ConfirmedBuffInterval; triggerKnown: boolean; until?: number; replacedBy?: CalculationEvent; possibleEndMs?: number; certainEndMs?: number }
 export function calculationEffectInstanceId(ownerId: string, definition: DefinitionRef, sourceEventId: string | null): string {
   return JSON.stringify([ownerId, definition.namespace, definition.id, sourceEventId]);
 }
@@ -148,11 +148,36 @@ export function buffSources(definition: EffectDefinition, context: Pick<CombatCo
 export function collectEffectInstances(data: CompiledData, context: CombatContext, targetId: string, visit: () => boolean): EffectInstance[] {
   const result: EffectInstance[] = [];
   const replacements = new Map<string, EffectInstance[]>();
+  let confirmedByOwnerBuff: Map<string, ConfirmedBuffInterval[]> | undefined;
+  if (context.confirmedBuffs?.length) {
+    confirmedByOwnerBuff = new Map();
+    for (const interval of context.confirmedBuffs) {
+      const key = pairKey(interval.actorId, definitionKey(interval.buff));
+      const list = confirmedByOwnerBuff.get(key);
+      if (list) list.push(interval);
+      else confirmedByOwnerBuff.set(key, [interval]);
+    }
+  }
   for (const owner of context.actors) for (const reference of owner.effects) {
     if (!visit()) return result;
     const definition = data.effects.get(definitionKey(reference))!;
     if (!effectUnlocked(definition.activation, owner)) continue;
-    if (definition.trigger.kind === 'permanent' || definition.windowFact) result.push({ id: calculationEffectInstanceId(owner.id, definition.buff ?? reference, null), owner, definition, source: null, triggerKnown: true });
+    const buffRef = definition.buff ?? reference;
+    if (definition.trigger.kind === 'permanent' || definition.windowFact) result.push({ id: calculationEffectInstanceId(owner.id, buffRef, null), owner, definition, source: null, triggerKnown: true });
+    const confirmedIntervals = confirmedByOwnerBuff?.get(pairKey(owner.id, definitionKey(buffRef)));
+    if (confirmedIntervals) {
+      for (const interval of confirmedIntervals) {
+        if (!visit()) return result;
+        result.push({
+          id: calculationEffectInstanceId(owner.id, buffRef, interval.id),
+          owner,
+          definition,
+          source: null,
+          confirmedInterval: interval,
+          triggerKnown: true,
+        });
+      }
+    }
     const sources = buffSources(definition,context,owner.id,targetId,visit);
     let previous: EffectInstance[] = [];
     if (definition.stacking.refreshUnverified || definition.stacking.refreshAll) sources.sort((a, b) => comparePosition(a.source, b.source) || compareString(a.source.id, b.source.id));
@@ -230,6 +255,9 @@ export function stackExpiryUncertain(instance: EffectInstance, timeMs: number): 
 }
 
 export function instanceActive(instance: EffectInstance, event: EventPosition, phase: CombatFrame['phase'], deterministic = false): boolean | null {
+  if (instance.confirmedInterval) {
+    return event.timeMs >= instance.confirmedInterval.startMs && event.timeMs < instance.confirmedInterval.endMs;
+  }
   const lifetime = instance.definition.lifetime;
   if (lifetime.kind === 'permanent' || !instance.source) return instance.triggerKnown ? true : null;
   const end = instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until);
@@ -266,7 +294,7 @@ export function hasRecipientCharges(instance: EffectInstance, events: Iterable<C
 export function teamHealthCounter(instance: EffectInstance, events: Iterable<CalculationEvent>, current: CalculationEvent,
   phase: CombatFrame['phase'], key: string, currentPoints?: CalculationFact, override?: CalculationFact, deterministic = false) {
   const rule = instance.definition.counter;
-  if (!rule || !instance.source || instance.owner.constellation === null) return null;
+  if (!rule || (!instance.source && !instance.confirmedInterval) || instance.owner.constellation === null) return null;
   let initial = 0, cap = rule.cap, factor = rule.perRatio;
   for (const adjustment of rule.bonuses) if (instance.owner.constellation >= adjustment.constellation) {
     initial += adjustment.initial ?? 0; cap += adjustment.extraCap ?? 0; factor *= adjustment.gainFactor ?? 1;
@@ -287,7 +315,7 @@ export function teamHealthCounter(instance: EffectInstance, events: Iterable<Cal
     return points !== null && points < cap ? result(0) : null;
   }
   let total = initial;
-  if (instance.source.confirmedBuff) {
+  if (instance.source?.confirmedBuff) {
     const snapshot = instance.source.facts[rule.fact], points = pointsOf(snapshot);
     if (points === null || points > cap) return null;
     snapshot.sourceRefs.forEach(source => sources.add(source));
@@ -302,7 +330,10 @@ export function teamHealthCounter(instance: EffectInstance, events: Iterable<Cal
   for (const event of events) {
     const change = event.kind === 'state-change' && event.facts[rule.change];
     if (!change) continue;
-    const start = eventOrder(event, instance.source, deterministic), end = eventOrder(event, current, deterministic);
+    const start = instance.source
+      ? eventOrder(event, instance.source, deterministic)
+      : event.timeMs < instance.confirmedInterval!.startMs ? -1 : 1;
+    const end = eventOrder(event, current, deterministic);
     if (start !== null && start <= 0 || end !== null && (end > 0 || end === 0 && phase === 'before')) continue;
     if (start === null || end === null || !event.actorId || change.value?.kind !== 'quantity' || change.value.unit !== 'scalar' || Math.abs(change.value.value) > 1) return null;
     total += Math.abs(change.value.value) * factor;

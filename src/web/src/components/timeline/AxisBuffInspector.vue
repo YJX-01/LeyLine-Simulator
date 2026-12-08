@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Value } from '@leyline/schema';
-import { BUFF_RECIPIENT_FACT_KEY } from '../../domain/workbench/timeline-buff-sync';
 import type { TimelineBuffInspection } from '../../domain/workbench/timeline-inspector';
 import type { TimelineProjectBuffEdit, TimelineRecordEdit } from '../../domain/workbench/timeline-record-edit';
 
@@ -20,10 +19,6 @@ function parseInputNumber(event: Event) {
   return value.trim() ? Number(value) : NaN;
 }
 
-function submitForRecord(recordId: string, edit: TimelineRecordEdit) {
-  emit('edit', recordId, edit);
-}
-
 function toggleRevision(instanceIds: readonly string[], disabled: boolean, recordId?: string) {
   emit('buff-edit', { kind: 'toggle-revision', instanceIds, disabled, recordId });
 }
@@ -39,8 +34,7 @@ function updateBuffEndMs(event: Event) {
   const info = props.inspection;
   const val = parseInputNumber(event);
   if (!info.isConfirmedRecord || !info.bar.recordId || !Number.isFinite(val)) return;
-  const nextDur = Math.max(100, Math.round(val) - info.startMs);
-  submitForRecord(info.bar.recordId, { field: 'buffDuration', durationMs: nextDur });
+  emit('buff-edit', { kind: 'set-range', id: info.bar.recordId, endMs: Math.round(val) });
 }
 
 function updateBuffDurationMs(event: Event) {
@@ -48,12 +42,12 @@ function updateBuffDurationMs(event: Event) {
   if (!info.isConfirmedRecord || !info.bar.recordId) return;
   const raw = (event.target as HTMLInputElement).value.trim();
   if (!raw) {
-    submitForRecord(info.bar.recordId, { field: 'buffDuration', durationMs: undefined });
+    emit('buff-edit', { kind: 'set-range', id: info.bar.recordId, durationMs: undefined });
     return;
   }
   const val = Number(raw);
   if (!Number.isFinite(val) || val <= 0) return;
-  submitForRecord(info.bar.recordId, { field: 'buffDuration', durationMs: Math.round(val) });
+  emit('buff-edit', { kind: 'set-range', id: info.bar.recordId, durationMs: Math.round(val) });
 }
 
 function updateBuffStack(key: string, max: number, event: Event) {
@@ -61,7 +55,12 @@ function updateBuffStack(key: string, max: number, event: Event) {
   const val = parseInputNumber(event);
   if (!info.isConfirmedRecord || !info.bar.recordId || !Number.isFinite(val)) return;
   const clamped = Math.max(0, Math.min(max, Math.round(val)));
-  submitForRecord(info.bar.recordId, { field: 'buffFact', key, value: { kind: 'quantity', unit: 'count', value: clamped } });
+  emit('buff-edit', {
+    kind: 'set-fact',
+    id: info.bar.recordId,
+    key,
+    value: { kind: 'quantity', unit: 'count', value: clamped },
+  });
 }
 
 function updateBuffCounter(key: string, cap: number, event: Event) {
@@ -69,13 +68,14 @@ function updateBuffCounter(key: string, cap: number, event: Event) {
   if (!info.isConfirmedRecord || !info.bar.recordId) return;
   const raw = (event.target as HTMLInputElement).value.trim();
   if (!raw) {
-    submitForRecord(info.bar.recordId, { field: 'buffFact', key, value: undefined });
+    emit('buff-edit', { kind: 'set-fact', id: info.bar.recordId, key, value: undefined });
     return;
   }
   const val = Number(raw);
   if (!Number.isFinite(val)) return;
-  submitForRecord(info.bar.recordId, {
-    field: 'buffFact',
+  emit('buff-edit', {
+    kind: 'set-fact',
+    id: info.bar.recordId,
     key,
     value: { kind: 'quantity', unit: 'scalar', value: Math.max(0, Math.min(cap, val)) },
   });
@@ -86,11 +86,7 @@ function updateBuffRecipient(event: Event) {
   if (!info.isConfirmedRecord || !info.bar.recordId) return;
   const val = (event.target as HTMLSelectElement).value;
   if (!val) return;
-  submitForRecord(info.bar.recordId, {
-    field: 'buffFact',
-    key: BUFF_RECIPIENT_FACT_KEY,
-    value: { kind: 'enum', value: val },
-  });
+  emit('buff-edit', { kind: 'set-recipient', id: info.bar.recordId, recipientId: val });
 }
 
 function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'quantity' }>['unit'], event: Event) {

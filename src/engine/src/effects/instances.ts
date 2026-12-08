@@ -188,7 +188,7 @@ export function reconcileRevisionsAndApplications(
   const instanceIds = new Set([...instances.map(i => i.view.id), ...contentIds]);
   for (const view of contentViews) {
     const revision = revisions.get(view.id);
-    view.disabled = revision?.disabled ?? false;
+    view.disabled = Boolean(view.disabled || revision?.disabled);
     if (revision?.value && view.modifiers?.some(modifier => modifier.unit !== revision.value!.unit)) {
       report('unit', `effectRevisions.${view.id}`, '效果修订单位与原效果不匹配。');
     }

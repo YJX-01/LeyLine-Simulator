@@ -5,14 +5,17 @@ import {
   calculatorPersonalInfusion,
   effectRecipientMatches,
   grantedBuildEffects,
+  hitMatches,
 } from '@leyline/engine';
 import {
   createTalentRankReader,
   definitionKey,
   findBuildHit,
+  isTransformative,
   partyInfusionFact,
   subjectFacts,
   talentInputMaximum,
+  type CombatFrame,
   type DamagePoint,
   type DamageRequest,
   type EffectInstance,
@@ -25,6 +28,7 @@ import {
   type Value,
   type ValueType,
 } from '@leyline/schema';
+import { authoredHit } from '@leyline/schema/hit-bindings';
 import { calculatorBuffChoices } from '../calculator/buffs/choices';
 import { nullSourceInstanceId } from '../calculator/buffs/controls';
 import { describeBuffEffectPart, formatMergedEffectParts } from '../calculator/buffs/describe';
@@ -44,18 +48,86 @@ import {
 } from '../calculator/presentation';
 import { damageNumber, formatPercent, type FormulaNode } from '../shared/formula-tree';
 import { actorLabel, definitionLabel, effectLabel, formatRecordLabel } from '../shared/workbench-labels';
-import {
-  BUFF_RECIPIENT_FACT_KEY,
-  getHitRecipientActorIds,
-  getSyncableHitTarget,
-  isRecordEligibleForBuffGrant,
-  resolveConfirmedBuffGrants,
-} from './timeline-buff-sync';
 import { stripSeparatorDot } from './timeline-nle';
 import type { ProjectedBuffBar } from './timeline-projection';
 import { resolveBuildBuffDisplayName } from './timeline-quick-options';
+import { resolveConfirmedBuffInterval } from './timeline-record-edit';
 
 type TimelineRecord = Project['timeline'][number];
+type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
+
+function getHitTarget(record: TimelineRecord) {
+  if (record.kind !== 'damage') return undefined;
+  return record.damage ?? record.reactionEvent;
+}
+
+function getHitRecipientActorIds(record: TimelineRecord): string[] {
+  if (record.damage) return [record.actor];
+  if (record.reactionEvent) {
+    if (record.reactionEvent.triggerActorId) return [record.reactionEvent.triggerActorId];
+    const contributors = record.reactionEvent.contributors.map(entry => entry.actorId);
+    return contributors.length ? contributors : [record.actor];
+  }
+  return [record.actor];
+}
+
+function buildHitFrameForRecord(project: Project, record: TimelineRecord): CombatFrame['hit'] {
+  if (record.damage) {
+    const actor = project.candidate.actors.find(entry => entry.id === record.actor);
+    const build = actor?.build;
+    const selected = findBuildHit(build, record.damage.hit);
+    if (!selected) return null;
+    const { talent, hit } = selected;
+    const owner = build?.character;
+    const selector = authoredHit(owner?.metadata, talent?.id, hit.id)?.family;
+    const family = typeof selector === 'string' ? selector : Object.keys(hit.damage)[0] ?? 'ordinary';
+    const reaction = record.damage.reaction;
+    return {
+      skillId: talent?.id ?? null,
+      hitId: hit.id,
+      category: hit.category,
+      element: hit.element,
+      family,
+      origin: hit.origin,
+      reactionId: reaction && reaction !== 'none' && reaction.trigger ? reaction.type : null,
+    };
+  }
+  if (record.reactionEvent) {
+    const family = record.reactionEvent.family;
+    return {
+      skillId: null,
+      hitId: null,
+      category: null,
+      element: record.reactionEvent.element,
+      family: isTransformative(family) ? 'transformative' : family,
+      origin: 'reaction',
+      reactionId: family,
+    };
+  }
+  return null;
+}
+
+function isRecordEligibleForBuffGrant(
+  project: Project,
+  ownerId: string,
+  grant: BuildGrant,
+  hitRecord: TimelineRecord,
+): boolean {
+  if (!getHitTarget(hitRecord)) return false;
+  const recipientIds = getHitRecipientActorIds(hitRecord);
+  const recipientOk = recipientIds.some(actorId => {
+    const recipientActor = project.candidate.actors.find(actor => actor.id === actorId);
+    return effectRecipientMatches(
+      grant.effect.recipient,
+      ownerId,
+      actorId,
+      buildRecipientIdentity(recipientActor?.build),
+    ) !== false;
+  });
+  if (!recipientOk) return false;
+  const frame = buildHitFrameForRecord(project, hitRecord);
+  return hitMatches(grant.effect.appliesTo, frame) !== false;
+}
 
 export interface InspectorActiveBuffEntry {
   id: string;
@@ -274,7 +346,7 @@ export function buildTimelineDamageDiagnosis(
   record: TimelineRecord,
   point: DamagePoint | undefined,
 ): TimelineDamageDiagnosis {
-  const hitTarget = getSyncableHitTarget(record);
+  const hitTarget = getHitTarget(record);
   const primaryActorId = getHitRecipientActorIds(record)[0] ?? record.actor;
   const actor = project.candidate.actors.find(entry => entry.id === primaryActorId);
   const build = actor?.build;
@@ -738,8 +810,13 @@ export function buildTimelineBuffInspection(
 ): TimelineBuffInspection {
   const owner = project.candidate.actors.find(actor => actor.id === bar.ownerId);
   const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? bar.ownerName;
-  const sourceRecord = bar.recordId ? project.timeline.find(entry => entry.id === bar.recordId) : undefined;
-  const confirmed = sourceRecord?.confirmedBuff ? resolveConfirmedBuffGrants(project, sourceRecord) : null;
+  const confirmedInterval = bar.recordId
+    ? project.confirmedBuffs?.find(entry => entry.id === bar.recordId)
+    : undefined;
+  const sourceRecord = !confirmedInterval && bar.recordId
+    ? project.timeline.find(entry => entry.id === bar.recordId)
+    : undefined;
+  const confirmed = confirmedInterval ? resolveConfirmedBuffInterval(project, confirmedInterval) : null;
   const rank = createTalentRankReader(project.candidate.actors);
 
   let originTag = bar.category === 'weapon'
@@ -775,8 +852,8 @@ export function buildTimelineBuffInspection(
 
   // Recipient summary
   let recipientSummary = actorLabel(project, bar.recipientId);
-  if (confirmed?.manualRecipientId) {
-    recipientSummary = actorLabel(project, confirmed.manualRecipientId);
+  if (confirmed?.recipientId) {
+    recipientSummary = actorLabel(project, confirmed.recipientId);
   } else if (bar.scope === 'target') {
     recipientSummary = '目标（减益）';
   } else if (bar.scope === 'team') {
@@ -819,10 +896,10 @@ export function buildTimelineBuffInspection(
     }
   }
 
-  // Stack / counter / handoff controls for confirmedBuff records
+  // Stack / counter / handoff controls for confirmedBuffs intervals
   let stackSpec: TimelineBuffInspection['stackSpec'];
-  if (confirmed?.stackControl && sourceRecord) {
-    const raw = sourceRecord.facts?.[confirmed.stackControl.key]?.value;
+  if (confirmed?.stackControl && confirmedInterval) {
+    const raw = confirmedInterval.facts?.[confirmed.stackControl.key];
     const val = raw?.kind === 'quantity' ? raw.value : confirmed.stackControl.max;
     stackSpec = {
       key: confirmed.stackControl.key,
@@ -833,8 +910,8 @@ export function buildTimelineBuffInspection(
   }
 
   let counterSpec: TimelineBuffInspection['counterSpec'];
-  if (confirmed?.counterSpec && sourceRecord) {
-    const raw = sourceRecord.facts?.[confirmed.counterSpec.fact]?.value;
+  if (confirmed?.counterSpec && confirmedInterval) {
+    const raw = confirmedInterval.facts?.[confirmed.counterSpec.fact];
     counterSpec = {
       key: confirmed.counterSpec.fact,
       label: stripSeparatorDot(entityFactLabel(project.candidate.actors, confirmed.counterSpec.fact, owner) ?? buffFactNames[confirmed.counterSpec.fact] ?? '计数'),
@@ -844,12 +921,11 @@ export function buildTimelineBuffInspection(
   }
 
   let handoffSpec: TimelineBuffInspection['handoffSpec'];
-  if (confirmed?.isHandoff && sourceRecord) {
+  if (confirmed?.isHandoff && confirmedInterval) {
     const candidates = project.candidate.actors
       .filter(actor => actor.id !== bar.ownerId)
       .map(actor => ({ id: actor.id, name: actorLabel(project, actor.id) }));
-    const rawRecip = sourceRecord.facts?.[BUFF_RECIPIENT_FACT_KEY]?.value;
-    const recipientId = rawRecip?.kind === 'enum' ? rawRecip.value : (candidates[0]?.id ?? '');
+    const recipientId = confirmedInterval.recipientId ?? candidates[0]?.id ?? '';
     if (candidates.length) {
       handoffSpec = { recipientId, candidates };
     }
@@ -867,7 +943,7 @@ export function buildTimelineBuffInspection(
     };
   }
 
-  const triggerRecord = sourceRecord && !sourceRecord.confirmedBuff ? sourceRecord : undefined;
+  const triggerRecord = sourceRecord;
   const canToggleDisable = Boolean(confirmed || bar.instanceIds.some(id => effectInstancesById.has(id)));
 
   return {

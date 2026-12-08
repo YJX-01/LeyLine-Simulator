@@ -1,9 +1,10 @@
-import { grantedBuildEffects } from '@leyline/engine';
+import { derivedTeamFactKeys, grantedBuildEffects } from '@leyline/engine';
 import {
   createTalentRankReader,
   definitionKey,
   isCalculatorDamageModifier,
   type DefinitionRef,
+  type EffectDefinition,
   type Element,
   type Project,
 } from '@leyline/schema';
@@ -11,11 +12,27 @@ import { describeBuffEffectPart, formatMergedEffectParts } from '../calculator/b
 import { calculatorEffectControls, resolveBuffRecipientScope } from '../calculator/buffs/controls';
 import type { BuffEffectPart, BuffRecipientScope } from '../calculator/buffs/types';
 import { calculatorHitChoices, type CalculatorHitChoice } from '../calculator/hits';
-import {
-  DEFAULT_CONDITIONAL_BUFF_DURATION_MS,
-  isFieldHandoffEffect,
-  isPermanentConditionalGrant,
-} from './timeline-buff-sync';
+
+export const DEFAULT_CONDITIONAL_BUFF_DURATION_MS = 10000;
+
+export function isFieldHandoffEffect(effect: EffectDefinition): boolean {
+  return effect.trigger.kind === 'event'
+    && !Array.isArray(effect.trigger.selector)
+    && effect.trigger.selector.observation?.key === 'handoffFromOwner';
+}
+
+export function isPermanentConditionalGrant(
+  grant: ReturnType<typeof grantedBuildEffects>[number],
+  ownerId: string,
+): boolean {
+  if (grant.effect.trigger.kind !== 'permanent') return false;
+  if (grant.effect.application === 'explicit') return true;
+  const controls = calculatorEffectControls(grant.effect, grant.entity.calculation.bundle, ownerId, ownerId, ownerId);
+  const nonDerivedFields = controls.fields.filter(field =>
+    !field.fromTrigger && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)),
+  );
+  return nonDerivedFields.length > 0 || Boolean(controls.stacks) || Boolean(controls.hp) || Boolean(controls.toggleFact);
+}
 
 export const QUICK_SLOT_KEYS = ['5', '6', '7', '8', '9', '0'] as const;
 

@@ -11,7 +11,7 @@ import { getDesktopBridge } from '../platform/desktop';
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/workbench/axis-task';
 import { fileSignature } from '../domain/shared/file-signature';
 import { assertTimelineLayersUnlocked, formatExpansionConflictMessage } from '../domain/workbench/timeline-nle';
-import { syncTimelineBuffEffects } from '../domain/workbench/timeline-buff-sync';
+import { removeConfirmedBuffsForActor } from '../domain/workbench/timeline-record-edit';
 import { useAxisEditorStore } from './axis-editor';
 import { useLibraryPreferencesStore } from './library-preferences';
 
@@ -153,9 +153,14 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     }, intervalSeconds * 1000);
   }
 
+  function hasSelectionTarget(target: Project, id: string): boolean {
+    return target.timeline.some(record => record.id === id)
+      || Boolean(target.confirmedBuffs?.some(interval => interval.id === id));
+  }
+
   function repairSelection() {
     if (!project.value.candidate.actors.some(entry => entry.id === actorId.value)) actorId.value = project.value.candidate.actors[0]?.id ?? '';
-    if (!project.value.timeline.some(record => record.id === selectedId.value)) {
+    if (!hasSelectionTarget(project.value, selectedId.value)) {
       selectedId.value = project.value.timeline.find(record => record.kind === 'damage')?.id ?? project.value.timeline[0]?.id ?? '';
       editor.clearBuffBarSelection();
     }
@@ -187,6 +192,12 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     const previousSelection = selectedId.value;
     try {
       edit(draft);
+      if (draft.confirmedBuffs?.length) {
+        const nextActorIds = new Set(draft.candidate.actors.map(entry => entry.id));
+        for (const prevActor of project.value.candidate.actors) {
+          if (!nextActorIds.has(prevActor.id)) removeConfirmedBuffsForActor(draft, prevActor.id);
+        }
+      }
       if (JSON.stringify(draft) === before) return;
       assertTimelineLayersUnlocked(project.value, draft, editor.lockedLayers, options?.alreadyExpanded ? 'expanded' : 'edit');
       let next = draft;
@@ -194,7 +205,6 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
         const expanded = expandTimelineActions(draft, { cloneInput: false, settleResources: false });
         if (expanded.schedule.conflicts.length) throw new Error(formatExpansionConflictMessage(expanded.schedule.conflicts));
         next = expanded.project;
-        syncTimelineBuffEffects(next, { skipLockedDamage: editor.lockedLayers.damage });
         assertTimelineLayersUnlocked(project.value, next, editor.lockedLayers, 'expanded');
       }
       const parsed = projectSchema.safeParse(next);
@@ -268,7 +278,6 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       if (expanded.schedule.conflicts.length > 0) {
         expandConflictNotice = `已保留原记录：自动重展开存在引用冲突（${expanded.schedule.conflicts[0].message}）。`;
       } else {
-        syncTimelineBuffEffects(expanded.project);
         next = projectSchema.parse(expanded.project);
       }
     }
@@ -281,7 +290,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     // Equal-content project installs still invalidate any preceding task.
     run();
     if (!next.candidate.actors.some(entry => entry.id === actorId.value)) actorId.value = next.candidate.actors[0]?.id ?? '';
-    if (!next.timeline.some(record => record.id === selectedId.value)) selectedId.value = next.timeline.find(record => record.kind === 'damage')?.id ?? next.timeline[0]?.id ?? '';
+    if (!hasSelectionTarget(next, selectedId.value)) selectedId.value = next.timeline.find(record => record.kind === 'damage')?.id ?? next.timeline[0]?.id ?? '';
     savedSnapshot.value = fileSignature(next);
     autosavedSnapshot.value = null;
     lastAutosaveAt.value = null;

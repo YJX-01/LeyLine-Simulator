@@ -18,7 +18,7 @@ import {
 } from '@leyline/schema';
 import { damageFamilyLabel, formatRecordLabel, realElementLabel } from '../shared/workbench-labels';
 import { createOnFieldResolver, estimateActionTiming, formatActionVariantBadge, type OnFieldResolver } from './timeline-actions';
-import { resolveConfirmedBuffGrants } from './timeline-buff-sync';
+import { resolveConfirmedBuffInterval } from './timeline-record-edit';
 import { recordLayerOf, sortTimelineRecords, stripSeparatorDot } from './timeline-nle';
 import { resolveBuildBuffDisplayName } from './timeline-quick-options';
 import { clampTimeMs } from './timeline-scale';
@@ -369,15 +369,27 @@ function mergeBuffInstances(
 ): { bars: ProjectedBuffBar[]; rowCount: number } {
   const recipientActor = project.candidate.actors.find(actor => actor.id === recipientId);
   const timelineById = new Map(project.timeline.map(entry => [entry.id, entry]));
+  const confirmedById = new Map((project.confirmedBuffs ?? []).map(entry => [entry.id, entry]));
 
-  const relevant: { instance: EffectInstance; scope: ProjectedBuffScope; matched?: ReturnType<typeof grantedBuildEffects>[number] }[] = [];
+  const relevant: {
+    instance: EffectInstance;
+    scope: ProjectedBuffScope;
+    matched?: ReturnType<typeof grantedBuildEffects>[number];
+    confirmedInterval?: NonNullable<Project['confirmedBuffs']>[number];
+  }[] = [];
   for (const instance of instances) {
     if (instance.permanent) continue;
     if (instance.endMs <= instance.startMs) continue;
+    const confirmedInterval = instance.action ? confirmedById.get(instance.action) : undefined;
+    if (confirmedInterval?.recipientId && recipientId !== confirmedInterval.recipientId && recipientId !== confirmedInterval.actorId) {
+      continue;
+    }
     const matched = findMatchedGrant(project, instance);
-    const scope = instanceScopeForActor(project, instance, recipientActor, matched);
+    const scope = confirmedInterval?.recipientId
+      ? 'team'
+      : instanceScopeForActor(project, instance, recipientActor, matched);
     if (!scope) continue;
-    relevant.push({ instance, scope, matched });
+    relevant.push({ instance, scope, matched, confirmedInterval });
   }
   relevant.sort((a, b) =>
     a.instance.startMs - b.instance.startMs
@@ -387,17 +399,19 @@ function mergeBuffInstances(
 
   const representedSources = new Set<string>();
   const grouped = new Map<string, ProjectedBuffBar[]>();
-  for (const { instance, scope, matched } of relevant) {
+  for (const { instance, scope, matched, confirmedInterval } of relevant) {
     if (instance.action) representedSources.add(instance.action);
     const buffId = matched?.effect.buff?.id ?? instance.content?.rule ?? instance.effect;
-    const key = [instance.owner, instance.slot, instance.content?.entity ?? instance.definition, buffId, scope, instance.disabled ? 'off' : 'on'].join('|');
+    const key = confirmedInterval
+      ? `confirmed|${confirmedInterval.id}`
+      : [instance.owner, instance.slot, instance.content?.entity ?? instance.definition, buffId, scope, instance.disabled ? 'off' : 'on'].join('|');
     const info = resolveEffectCategory(project, instance, matched);
     const startMs = clampTimeMs(instance.startMs);
     const endMs = clampTimeMs(instance.endMs);
-    const sourceRecord = instance.action ? timelineById.get(instance.action) : undefined;
-    const sourceRecordId = sourceRecord?.id;
-    const isConfirmedRecord = Boolean(sourceRecord?.confirmedBuff);
-    const confirmedMeta = isConfirmedRecord && sourceRecord ? resolveConfirmedBuffGrants(project, sourceRecord) : null;
+    const sourceRecord = !confirmedInterval && instance.action ? timelineById.get(instance.action) : undefined;
+    const sourceRecordId = confirmedInterval?.id ?? sourceRecord?.id;
+    const isConfirmedRecord = Boolean(confirmedInterval);
+    const confirmedMeta = confirmedInterval ? resolveConfirmedBuffInterval(project, confirmedInterval) : null;
     const hasSnapshot = capturedInstances.has(instance.id);
     const disabled = Boolean(instance.disabled || confirmedMeta?.disabled);
     const unconfirmed = Boolean(instance.unconfirmed);
@@ -407,7 +421,7 @@ function mergeBuffInstances(
     let maxStacks: number | undefined;
     if (confirmedMeta?.stackControl) {
       maxStacks = confirmedMeta.stackControl.max;
-      const stored = sourceRecord?.facts?.[confirmedMeta.stackControl.key]?.value;
+      const stored = confirmedInterval?.facts?.[confirmedMeta.stackControl.key];
       stacks = stored?.kind === 'quantity' ? stored.value : maxStacks;
     }
 
@@ -424,7 +438,7 @@ function mergeBuffInstances(
       last.remainingMs = last.endMs - last.startMs;
     } else {
       list.push({
-        id: `${recipientId}::${instance.id}`,
+        id: confirmedInterval ? `${recipientId}::confirmed-${confirmedInterval.id}` : `${recipientId}::${instance.id}`,
         instanceId: instance.id,
         instanceIds: [instance.id],
         recordId: sourceRecordId,
@@ -443,50 +457,51 @@ function mergeBuffInstances(
         unconfirmed,
         requiresApplication,
         snapshot: hasSnapshot,
+        ...(confirmedMeta?.isPermanent ? { permanent: true } : {}),
         ...(stacks !== undefined ? { stacks } : {}),
         ...(maxStacks !== undefined ? { maxStacks } : {}),
         remainingMs: endMs - startMs,
-        effectRef: info.effectRef,
+        effectRef: info.effectRef ?? confirmedInterval?.buff,
       });
     }
     grouped.set(key, list);
   }
 
-  // Project explicit confirmedBuff records (both timed event buffs before evaluation and permanent conditional intervals)
+  // Project manual confirmedBuffs intervals (including before evaluation finishes or for owner lanes)
   // onto every eligible recipient actor's Buff track.
-  for (const record of project.timeline) {
-    if (!record.confirmedBuff || representedSources.has(record.id)) continue;
-    const resolved = resolveConfirmedBuffGrants(project, record);
+  for (const interval of project.confirmedBuffs ?? []) {
+    if (representedSources.has(interval.id)) continue;
+    const resolved = resolveConfirmedBuffInterval(project, interval);
     if (!resolved) {
       // Fallback for unresolvable confirmedBuff on owner track.
-      if (record.actor !== recipientId) continue;
-      const owner = project.candidate.actors.find(actor => actor.id === record.actor);
-      const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? record.actor;
-      const dur = record.confirmedBuff.remainingMs ?? record.durationOverrideMs ?? 6000;
-      const startMs = clampTimeMs(record.timeMs);
-      const endMs = clampTimeMs(startMs + Math.max(400, dur));
-      grouped.set(`confirmed|${record.id}`, [{
-        id: `${recipientId}::confirmed-${record.id}`,
-        instanceId: `confirmed-${record.id}`,
+      if (interval.actorId !== recipientId) continue;
+      const owner = project.candidate.actors.find(actor => actor.id === interval.actorId);
+      const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? interval.actorId;
+      const startMs = clampTimeMs(interval.startMs);
+      const endMs = clampTimeMs(Math.max(startMs + 1, interval.endMs));
+      const disabled = Boolean(interval.disabled);
+      grouped.set(`confirmed|${interval.id}`, [{
+        id: `${recipientId}::confirmed-${interval.id}`,
+        instanceId: `confirmed-${interval.id}`,
         instanceIds: [],
-        recordId: record.id,
+        recordId: interval.id,
         isConfirmedRecord: true,
-        ownerId: record.actor,
+        ownerId: interval.actorId,
         ownerName,
         recipientId,
         scope: 'self',
-        label: stripSeparatorDot(record.confirmedBuff.id),
+        label: stripSeparatorDot(interval.buff.id),
         category: 'character',
         startMs,
         endMs,
         row: 0,
-        active: true,
-        disabled: false,
+        active: !disabled,
+        disabled,
         unconfirmed: false,
         requiresApplication: false,
         snapshot: false,
         remainingMs: endMs - startMs,
-        effectRef: record.confirmedBuff,
+        effectRef: interval.buff,
       }]);
       continue;
     }
@@ -500,9 +515,9 @@ function mergeBuffInstances(
     const isTarget = resolved.grants.some(grant => grant.effect.recipient.role === 'target');
     const isTeam = resolved.grants.some(grant => grant.effect.recipient.role === 'team');
 
-    if (resolved.manualRecipientId) {
-      if (recipientId === resolved.manualRecipientId || recipientId === resolved.ownerId) {
-        scope = recipientId === resolved.ownerId && resolved.manualRecipientId !== resolved.ownerId ? 'team' : 'team';
+    if (resolved.recipientId) {
+      if (recipientId === resolved.recipientId || recipientId === resolved.ownerId) {
+        scope = 'team';
       }
     } else if (isTarget) {
       if (recipientId === resolved.ownerId) {
@@ -538,19 +553,19 @@ function mergeBuffInstances(
     if (!scope) continue;
 
     const storedStack = resolved.stackControl
-      ? record.facts?.[resolved.stackControl.key]?.value
+      ? interval.facts?.[resolved.stackControl.key]
       : undefined;
     const stacks = resolved.stackControl
       ? (storedStack?.kind === 'quantity' ? storedStack.value : resolved.stackControl.max)
       : undefined;
     const hasSnapshot = resolved.instanceIds.some(id => capturedInstances.has(id));
-    const primaryInstanceId = resolved.instanceIds[0] ?? `confirmed-${record.id}`;
+    const primaryInstanceId = resolved.instanceIds[0] ?? `confirmed-${interval.id}`;
 
-    grouped.set(`confirmed|${record.id}`, [{
-      id: `${recipientId}::confirmed-${record.id}`,
+    grouped.set(`confirmed|${interval.id}`, [{
+      id: `${recipientId}::confirmed-${interval.id}`,
       instanceId: primaryInstanceId,
       instanceIds: resolved.instanceIds,
-      recordId: record.id,
+      recordId: interval.id,
       isConfirmedRecord: true,
       ownerId: resolved.ownerId,
       ownerName,
@@ -642,10 +657,9 @@ export function projectTimelineView(
       ? (scheduledActionsById.get(record.id)?.windupMs ?? estimateActionTiming(project, record, customDurations).windupMs)
       : 0;
     maxEventMs = Math.max(maxEventMs, record.timeMs + timing);
-    if (record.confirmedBuff) {
-      const resolved = resolveConfirmedBuffGrants(project, record);
-      if (resolved) maxEventMs = Math.max(maxEventMs, resolved.endMs);
-    }
+  }
+  for (const interval of project.confirmedBuffs ?? []) {
+    maxEventMs = Math.max(maxEventMs, interval.endMs);
   }
   for (const interval of project.combatStates ?? []) {
     maxEventMs = Math.max(maxEventMs, interval.endMs);

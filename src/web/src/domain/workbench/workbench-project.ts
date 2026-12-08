@@ -49,6 +49,17 @@ export function removeProjectActor(project: Project, id: string): void {
   project.timeline = project.timeline.filter(record => !removed.has(record.id));
   project.candidate.actors = project.candidate.actors.filter(actor => actor.id !== id);
   if (project.combatStates) project.combatStates = project.combatStates.filter(interval => interval.actor !== id);
+  if (project.confirmedBuffs?.length) {
+    const kept = project.confirmedBuffs
+      .filter(interval => interval.actorId !== id)
+      .map(interval => {
+        if (interval.recipientId !== id) return interval;
+        const { recipientId: _removed, ...rest } = interval;
+        return rest;
+      });
+    if (kept.length) project.confirmedBuffs = kept;
+    else delete project.confirmedBuffs;
+  }
   if (project.actionStates) project.actionStates = project.actionStates.filter(state => state.actorId !== id);
   for (const record of project.timeline) {
     if (record.reactionEvent?.triggerActorId === id) record.reactionEvent.triggerActorId = null;

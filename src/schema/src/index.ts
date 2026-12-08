@@ -34,6 +34,7 @@ export * from './project/damage';
 export * from './project/reaction-event';
 export * from './project/combat-conditions';
 export * from './project/combat-state';
+export * from './project/confirmed-buff';
 export * from './project/enemy';
 export * from './project/expressions';
 export * from './project/scenes';

@@ -23,7 +23,7 @@ import { applyStanceResources } from './stance-resources';
 import { hitBaseRequiredCountFacts } from './condition-presets';
 
 type RecordEntry = Project['timeline'][number];
-type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
+type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'confirmedBuffs' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
 export interface ProjectRuntime { team: PreparedStructuredTeam; context: CombatContext; setup: StructuredCombatSetup; builds: Map<string, Build>; projectApplications: Set<string>; feasibility: CalculationFeasibility[];
   sceneEffects: Project['sceneEffects'];
   followUps: ReturnType<typeof castWindowStates>['followUps'] }
@@ -202,6 +202,7 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
     } : {} }],
     team: { inputs: {}, facts: {}, actorFacts: {} }, sources: [],
     factIntervals: (world.combatStates ?? []).map(interval => ({ id: interval.id, subject: { kind: 'actor', id: interval.actor }, startMs: interval.startMs, endMs: interval.endMs, facts: conditionsFacts(interval.values) })),
+    ...(world.confirmedBuffs?.length ? { confirmedBuffs: world.confirmedBuffs } : {}),
     events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor),
       record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline, defaultResolution)),
   };
@@ -625,8 +626,9 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
   };
   const views = new Map<string, EffectInstance>();
   for (const instance of collectEffectInstances(data, runtime.context, 'target', visit)) {
+    const interval = instance.confirmedInterval;
     const window = instance.definition.windowFact;
-    if (!instance.source && window) {
+    if (!instance.source && !interval && window) {
       const subject = {kind: 'actor' as const, id: instance.owner.id};
       const observed = instance.owner.facts[window] || runtime.context.events.some(event =>
         subjectFacts(event.subjectFacts, subject)?.[window] || event.derivedStates?.before[subject.id]?.[window] || event.derivedStates?.after[subject.id]?.[window])
@@ -638,16 +640,20 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
       ? instance.definition.target.attribute.id.replace(/^attribute\./, '') : instance.definition.target.port, unit: unit(instance.definition.target) };
     const previous = views.get(instance.id);
     if (previous) { previous.modifiers!.push(modifier); continue; }
+    const revision = runtime.context.effectRevisions?.find(entry => entry.instanceId === instance.id);
     views.set(instance.id, { id: instance.id, owner: instance.owner.id, slot: 'content', definition: instance.definition.identity.id,
-    version: runtime.builds.get(instance.owner.id)?.dataVersion ?? APP_VERSION, effect: instance.definition.identity.id, action: instance.source?.id ?? null, startMs: instance.source?.timeMs ?? 0,
-      endMs: Math.min(instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until, instance.owner.id, runtime.context.hitlagExtensions), instance.replacedBy?.timeMs ?? Infinity),
+    version: runtime.builds.get(instance.owner.id)?.dataVersion ?? APP_VERSION, effect: instance.definition.identity.id, action: interval?.id ?? instance.source?.id ?? null, startMs: interval?.startMs ?? instance.source?.timeMs ?? 0,
+      endMs: interval
+        ? interval.endMs
+        : Math.min(instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until, instance.owner.id, runtime.context.hitlagExtensions), instance.replacedBy?.timeMs ?? Infinity),
       ...(instance.possibleEndMs === undefined ? {} : { possibleEndMs: instance.possibleEndMs }),
-    recipient: isFieldHandoff(instance.definition) && instance.source?.actorId && !instance.source.confirmedBuff ? instance.source.actorId
-      : instance.definition.recipient.role === 'team' ? 'team' : instance.owner.id, attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],
-    disabled: runtime.context.effectRevisions?.some(revision => revision.instanceId === instance.id && revision.disabled) ?? false,
+    recipient: interval?.recipientId
+      ?? (isFieldHandoff(instance.definition) && instance.source?.actorId && !instance.source.confirmedBuff ? instance.source.actorId
+        : instance.definition.recipient.role === 'team' ? 'team' : instance.owner.id), attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],
+    disabled: Boolean(interval?.disabled || revision?.disabled),
     ...(!instance.triggerKnown ? { unconfirmed: true as const } : {}),
-    content: { entity: entity(instance.owner.id, instance.definition.identity), rule: instance.definition.identity.id }, ...(instance.definition.lifetime.kind === 'permanent' ? { permanent: true as const } : {}),
-    ...(instance.definition.application === 'explicit' ? { requiresApplication: true as const } : {}) });
+    content: { entity: entity(instance.owner.id, instance.definition.identity), rule: instance.definition.identity.id }, ...(!interval && instance.definition.lifetime.kind === 'permanent' ? { permanent: true as const } : {}),
+    ...(!interval && instance.definition.application === 'explicit' ? { requiresApplication: true as const } : {}) });
   }
   return [...views.values()];
 }

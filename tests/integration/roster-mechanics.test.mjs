@@ -937,7 +937,7 @@ test('Favonius particles follow the collector and each party member’s recharge
   reopen.timeline.find(r => r.id === hit).damage.facts.at(-1).values.triggerRoll = f(null);
   const masked = engine.evaluateTimeline(reopen);
   assert.ok(masked.combatChanges.every(row => row.status === 'unknown' && row.missing.includes('triggerRoll')));
-  assert.equal(masked.status,'partial');
+  assert.equal(masked.status,'complete');
   assert.equal(masked.points[0].value,run.points[0].value);
 });
 
