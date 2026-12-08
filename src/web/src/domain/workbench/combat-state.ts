@@ -26,3 +26,8 @@ export function setDamageStateOverride(project: Project, recordId: string, actor
   const parsed = projectSchema.parse({ ...project, timeline: project.timeline.map(entry => entry.id === recordId ? { ...entry, damage } : entry) });
   record.damage = parsed.timeline.find(entry => entry.id === recordId)!.damage;
 }
+
+/** Validate the editable axis defaults together with the current project, before committing the edit. */
+export function setCombatBaseline(project: Project, baseline: NonNullable<Project['combatBaseline']>): void {
+  project.combatBaseline = projectSchema.parse({ ...project, combatBaseline: baseline }).combatBaseline;
+}

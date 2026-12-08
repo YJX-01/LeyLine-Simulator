@@ -67,7 +67,7 @@ export function createGraphEvaluator(state: GraphState, context: GraphEvaluatorC
     let panel = panels.get(key);
     if (!panel) {
       panel = runtime
-        ? readRuntimePanel(runtime, actorId, ctx.record, conditions, query, ctx.phase)
+        ? readRuntimePanel(runtime, actorId, ctx.record, {}, query, ctx.phase)
         : resolveStaticBuild(actors.get(actorId)?.build, conditions, query);
       panels.set(key, panel);
     }
@@ -217,6 +217,7 @@ export function createGraphEvaluator(state: GraphState, context: GraphEvaluatorC
         for (const instance of selected) {
           if (instance.effect.requiresApplication) {
             const enabled = applications.get((ctx.hitRecord ?? ctx.record).id)?.get(instance.view.id);
+            if (enabled === undefined && project.combatBaseline?.mode === 'standard') continue;
             if (enabled === null || enabled === undefined) {
               report('unknown', path, '命中所需的效果实例适用事实尚未确认，不能默认剩余次数或冷却条件满足。');
               valid = false;
@@ -312,11 +313,12 @@ export function createGraphEvaluator(state: GraphState, context: GraphEvaluatorC
       if (!read) return null;
       return { value: read.value + (key === 'damageBonus' ? options.extraBonus ?? 0 : 0), unit, kind: 'quantity' };
     };
+    combatConditions(ctx.actor, ctx.record);
     const real = evaluateRuntimeHit(
       runtime,
       ctx.actor,
       ctx.record,
-      combatConditions(ctx.actor, ctx.record),
+      {},
       instances.length || options.extraBonus ? readProjectAttribute : undefined,
     );
     ctx.point.real = real;

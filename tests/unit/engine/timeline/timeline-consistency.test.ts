@@ -156,6 +156,22 @@ describe('timeline scheduling and settlement consistency', () => {
     expect(changes.map(c => c.effect).sort()).toEqual(['test.e:particle:1', 'test.e:particle:2']);
   });
 
+  it('credits an immediate particle after its cast and an in-flight particle before a same-ms switch', async () => {
+    const p = scenario([{ ...skill, particles: [{ ...particle, travelMs: 0 }, particle] }]);
+    addTestActor(p, await loadTestBuild('lisa', 'magicguide'), 'l');
+    p.candidate.actors.reverse();
+    addTestAction(p, 'k', skill.skillId, 100);
+    addTestFieldSwitch(p, 'l', 100);
+    addTestFieldSwitch(p, 'k', 120);
+    const pickups = resolveCombatChanges(p, runtime(p)).filter(change => change.kind === 'particle-energy');
+    const gain = (actor: string, at: number) => pickups.find(c => c.recipient === actor && c.timeMs === at)?.energyGain;
+    // Lisa has 100% recharge. One cryo particle gives her 0.8 off field, or 1 on field.
+    expect(gain('l', 100)).toBeCloseTo(0.8);
+    expect(gain('l', 120)).toBeCloseTo(1);
+    expect(gain('k', 100)).toBeGreaterThan(0);
+    expect(gain('k', 120)).toBeCloseTo(gain('k', 100)! * 0.8);
+  });
+
   it('credits the later acting teammate after an early field switch, before a same-ms switch', async () => {
     const p = scenario([{ ...skill, particles: [particle] }]);
     addTestActor(p, await loadTestBuild('lisa', 'favoniuscodex'), 'l');

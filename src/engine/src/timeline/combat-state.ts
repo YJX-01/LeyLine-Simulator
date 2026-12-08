@@ -18,12 +18,12 @@ export function createCombatStateReader(project: Project) {
   for (const entries of fields.values()) entries.sort((a, b) => a.startMs - b.startMs);
   const cache = new Map<string, { conditions: CombatConditions; reads: CombatStateRead[] }>();
   return (actor: string, record: RecordEntry) => {
-    const key = JSON.stringify([actor, record.id]);
+    const key = JSON.stringify([actor, record.id, record.timeMs, record.order]);
     const cached = cache.get(key);
     if (cached) return cached;
     const conditions: CombatConditions = {};
     const reads: CombatStateRead[] = [];
-    function readField<F extends CombatStateField>(field: F) {
+    function readField(field: CombatStateField) {
       const entries = fields.get(JSON.stringify([actor, field])) ?? [];
       let left = 0;
       let right = entries.length;
@@ -36,17 +36,21 @@ export function createCombatStateReader(project: Project) {
       const interval = candidate && record.timeMs < candidate.endMs ? candidate : undefined;
       const override = record.kind === 'damage' ? actorConditions(record.damage?.facts, actor)[field] : undefined;
       if (field === 'onField') {
-        const state = presence(actor,record.timeMs,record.order);
-        const value = override !== undefined ? override as boolean | null : state?.value;
-        if (value !== undefined) conditions.onField = value;
-        reads.push({actor,field,timeMs:record.timeMs,recordId:record.id,value:value ?? null,source:override!==undefined?'override':state?.source ?? 'unknown',
-          intervalId:state?.source==='interval'?state.id:null,...state?.source==='switch'?{sourceEventId:state.id}:{}});
+        const state = presence(actor,record.timeMs,record.order,false,record.damage?.facts);
+        if (state) conditions.onField = state.value;
+        reads.push({ actor, field, timeMs: record.timeMs, recordId: record.id, value: state?.value ?? null,
+          source: state?.source === 'default' ? 'preset' : state?.source ?? 'unknown',
+          intervalId: state?.source === 'interval' ? state.id : interval?.id ?? null,
+          ...(state?.source === 'default' ? { provenance: 'preset' as const } : {}),
+          ...(state?.source === 'switch' || state?.source === 'action' ? { sourceEventId: state.id } : {}) });
         return;
       }
-      const value = override !== undefined ? override : interval?.values[field];
-      if (value !== undefined) conditions[field] = value;
+      const baseline = project.combatBaseline?.mode === 'standard' ? project.combatBaseline[field] : undefined;
+      const value = override !== undefined ? override : interval ? interval.values[field] : baseline;
+      if (value !== undefined) Object.assign(conditions, { [field]: value });
       reads.push({ actor, field, timeMs: record.timeMs, recordId: record.id, value: value ?? null,
-        source: override !== undefined ? 'override' : interval ? 'interval' : 'unknown', intervalId: interval?.id ?? null });
+        source: override !== undefined ? 'override' : interval ? 'interval' : baseline !== undefined ? 'preset' : 'unknown', intervalId: interval?.id ?? null,
+        ...(override === undefined && !interval && baseline !== undefined ? { provenance: 'preset' as const } : {}) });
     }
     for (const field of combatStateFields) readField(field);
     const result = { conditions, reads };

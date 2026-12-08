@@ -1,7 +1,7 @@
 import { authoredHit } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
 import { isTransformative } from '@leyline/schema';
-import { APP_VERSION, subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentInputIssues, talentParameterAt,
+import { APP_VERSION, DEFAULT_COMBAT_BASELINE, subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentInputIssues, talentParameterAt,
   type AttributePanel, type Build, type CalculationBinding, type CalculationFact, type CalculationIssue, type CombatConditions,
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
@@ -21,7 +21,7 @@ import { collectActorHitlagExtensions } from './hitlag';
 import { resolveCombatHitElement } from '../runtime/party-infusion';
 
 type RecordEntry = Project['timeline'][number];
-type World = Pick<Project, 'candidate' | 'timeline' | 'combatStates' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
+type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
 export interface ProjectRuntime { team: PreparedStructuredTeam; context: CombatContext; setup: StructuredCombatSetup; builds: Map<string, Build>; projectApplications: Set<string>; feasibility: CalculationFeasibility[];
   sceneEffects: Project['sceneEffects'];
   followUps: ReturnType<typeof castWindowStates>['followUps'] }
@@ -34,7 +34,7 @@ const conditionsFacts = (conditions: CombatConditions = {}): Record<string, Calc
   .filter(([, value]) => value !== undefined).map(([key, value]) => [key, fact(value === null ? null : typeof value === 'boolean' ? { kind: 'boolean', value } : quantity('scalar', value!))]));
 const issue = (code: CalculationIssue['code'], message: string): CalculationIssue => ({ code, message });
 
-export function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: readonly CharacterActionEntry[]): CalculationEvent {
+export function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: readonly CharacterActionEntry[], baseline?: Project['combatBaseline']): CalculationEvent {
   // Keep a frame for the query while excluding the independent scene hit from character triggers.
   if (record.sceneHit) return { id: record.id, kind: 'hit', actorId: null, targetIds: [], occurred: false,
     timeMs: record.timeMs, order: record.order, sourceEventIds: [], facts: {} };
@@ -56,7 +56,11 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
     ...(scoped?.length ? { subjectFacts: scoped } : {}), applications: record.damage?.effectApplications ?? record.reactionEvent?.effectApplications,
     reactionId: record.reactionEvent?.family ?? record.observedReaction ?? (reaction && reaction !== 'none' && reaction.trigger === 'record-owner' ? reaction.type : undefined),
     reactionElement: record.reactionEvent?.element ?? record.crystalElement,
-    sourceEventIds, facts: { ...record.facts, ...subjectFacts(facts, { kind: 'event' }),
+    sourceEventIds, facts: {
+      ...(baseline?.mode === 'standard' && record.damage ? {
+        targetsHit: { provenance: 'preset', sourceRefs: [], value: baseline.targetsHit === null ? null : quantity('count', baseline.targetsHit) },
+      } : {}),
+      ...record.facts, ...subjectFacts(facts, { kind: 'event' }),
       ...(record.fieldSwitch && { enteredField: { value: { kind: 'boolean', value: true }, provenance: 'derived', sourceRefs: [] } }) } };
 }
 
@@ -74,15 +78,24 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
   if (!prepared.ok) return { ok: false, issues: prepared.diagnostics.map(diagnostic => issue('invalid-input', diagnostic.message)) };
   const enemy = world.enemy;
   const setup: StructuredCombatSetup = {
+    ...(world.combatBaseline?.mode === 'standard' ? { optionalBuffPresets: true } : {}),
     targets: [{ id: 'target', inputs: { level: fact(enemy ? quantity('count', enemy.level) : null), defenseReduction: fact(enemy ? quantity('scalar', enemy.defenseReduction) : null),
       ordinaryDamageReduction: fact(quantity('scalar', 0)), ...Object.fromEntries(elements.map(element => ['resistance.' + element, fact(enemy ? quantity('scalar', enemy.resistances[element]) : null)])) }, facts: {} }],
     team: { inputs: {}, facts: {}, actorFacts: {} }, sources: [],
     factIntervals: (world.combatStates ?? []).map(interval => ({ id: interval.id, subject: { kind: 'actor', id: interval.actor }, startMs: interval.startMs, endMs: interval.endMs, facts: conditionsFacts(interval.values) })),
     events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor),
-      record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined)),
+      record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline)),
   };
   try {
     const context = createStructuredCombatContext(prepared.team, setup);
+    if (world.combatBaseline?.mode === 'standard') {
+      const { hpRatio, shielded } = world.combatBaseline;
+      for (const actor of context.actors) {
+        for (const [key, value] of Object.entries(conditionsFacts({ hpRatio, shielded }))) {
+          actor.facts[key] ??= { ...value, provenance: 'preset' };
+        }
+      }
+    }
     const checkSpeed = world.timing?.enableHitlag && hasPotentialAttackSpeedModifier(world);
     const hitlagExtensions = collectActorHitlagExtensions(world, rejectedCastIds(context.events), !checkSpeed ? undefined : (record, kind) => {
       if (kind !== 'normal' && kind !== 'charged') return 1;
@@ -288,7 +301,7 @@ export function readRuntimePanel(runtime: Runtime, actorId: string, record: Reco
 
 function directWorld(build: Build, damage?: DamageRequest, enemy?: Enemy): { world: World; record: RecordEntry } {
   const record: RecordEntry = { id: 'query', actor: 'owner', kind: damage ? 'damage' : 'capture', definition: 'query', timeMs: 0, order: 0, ...damage ? { damage } : {} };
-  return { world: { candidate: { id: 'query', actors: [{ id: 'owner', character: 'character', weapon: 'weapon', inputs: {}, build }] }, timeline: [record], enemy }, record };
+  return { world: { combatBaseline: { ...DEFAULT_COMBAT_BASELINE, mode: 'strict' }, candidate: { id: 'query', actors: [{ id: 'owner', character: 'character', weapon: 'weapon', inputs: {}, build }] }, timeline: [record], enemy }, record };
 }
 export function readBuildPanel(input: unknown, conditions: CombatConditions = {}, query?: DamageRequest): AttributePanel {
   const build = buildSchema.safeParse(input);

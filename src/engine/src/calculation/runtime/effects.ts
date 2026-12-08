@@ -368,7 +368,7 @@ function applyCategoryStacks(context: CombatContext, builds: [string, Build][], 
     const rules: CategoryStackRule[] = [...build.weapon?.metadata.categoryStacks ?? [], ...build.sets.flatMap(set =>
       (set.metadata.categoryStacks ?? []).filter(rule => rule.pieces !== undefined && (buildSetCounts(build)[set.id] ?? 0) >= rule.pieces))];
     for (const rule of rules) {
-      const windows = new Map(rule.categories.map(category => [category, { certainUntil: 0, possibleUntil: rule.durationMs } as CategoryStackWindow]));
+      const windows = new Map(rule.categories.map(category => [category, { certainUntil: 0, possibleUntil: context.optionalBuffPresets ? 0 : rule.durationMs } as CategoryStackWindow]));
       const marker = 'category-stack-' + owner + '-' + rule.fact + '-';
       let anchorSources: string[] = [];
       for (const event of context.events) for (const phase of ['before', 'after'] as const) {
@@ -411,8 +411,10 @@ function applyCategoryStacks(context: CombatContext, builds: [string, Build][], 
           const window = category && category !== 'other' ? windows.get(category) : undefined;
           if (!event || !window || event.occurred === false || event.actorId !== owner && event.actorId !== null) continue;
           const hit = event.facts.targetsHit, damage = event.facts.targetsDamaged;
-          const observed = (value: typeof hit) => value && ['explicit', 'recorded'].includes(value.provenance) && value.value?.kind === 'quantity' ? value.value.value : undefined;
-          const hits = observed(hit), damaged = observed(damage);
+          const observed = (value: CalculationFact | undefined, allowPreset = false) =>
+            value?.value?.kind === 'quantity' && (value.provenance === 'explicit' || value.provenance === 'recorded'
+              || allowPreset && value.provenance === 'preset') ? value.value.value : undefined;
+          const hits = observed(hit, context.optionalBuffPresets), damaged = observed(damage);
           const contact = hits !== undefined ? hits > 0 : damaged !== undefined && damaged > 0 ? true : null;
           if (contact === false) continue;
           const end = record.timeMs + rule.durationMs;

@@ -35,6 +35,7 @@ export const combatActorSchema = z.object({
 }).strict().refine(actor => !actor.effects.length || actor.ascension !== null && actor.constellation !== null && actor.refinement !== null,
   '启用配装效果需要对应的突破、命座和精炼。');
 export const combatContextSchema = z.object({
+  optionalBuffPresets: z.literal(true).optional(),
   actors: z.array(combatActorSchema).max(1000),
   targets: z.array(z.object({ id: idSchema, inputs: facts, facts: stateFacts }).strict()).max(10000),
   team: z.object({ inputs: facts, facts: stateFacts, actorFacts }).strict(),

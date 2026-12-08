@@ -1,7 +1,15 @@
-import { actorConditions, type HitFacts } from './hit-facts';
+import { subjectFacts, type HitFacts } from './hit-facts';
 import { z } from 'zod';
 import { idSchema, millisecondsSchema } from '../common/values';
-import { combatConditionsSchema, type CombatConditions } from './combat-conditions';
+import { combatConditionsSchema } from './combat-conditions';
+
+export const combatBaselineSchema = z.object({
+  mode: z.enum(['standard', 'strict']),
+  hpRatio: z.number().min(0).max(1).nullable(),
+  shielded: z.boolean().nullable(),
+  targetsHit: z.number().int().nonnegative().nullable(),
+}).strict();
+export const DEFAULT_COMBAT_BASELINE = { mode: 'standard', hpRatio: 1, shielded: false, targetsHit: 1 } as const;
 
 export const combatStateFields = ['hpRatio', 'onField', 'shielded'] as const;
 export type CombatStateField = typeof combatStateFields[number];
@@ -28,6 +36,7 @@ export type CombatStateOverride = z.infer<typeof combatStateOverrideSchema>;
 
 interface StateProject {
   candidate: { actors: { id: string }[] };
+  combatBaseline?: z.infer<typeof combatBaselineSchema>;
   combatStates?: CombatStateInterval[];
   timeline: { actor: string; timeMs: number; kind: string; order?: number; id?: string; fieldSwitch?: object; damage?: {
     facts?: HitFacts;
@@ -35,7 +44,7 @@ interface StateProject {
 }
 
 /** Read switches in event order and bounded observations on their half-open intervals. */
-export function createFieldPresenceReader(project: Pick<StateProject,'combatStates'|'timeline'>) {
+export function createFieldPresenceReader(project: StateProject, options: { legacyCanvasOpening?: boolean } = {}) {
   const marked = (project.combatStates ?? []).filter(s => s.values.onField !== undefined).sort((a,b) => a.startMs-b.startMs);
   const on = marked.filter(s => s.values.onField === true);
   const byActor = new Map<string, CombatStateInterval[]>();
@@ -44,7 +53,8 @@ export function createFieldPresenceReader(project: Pick<StateProject,'combatStat
     list.push(s);
     byActor.set(s.actor,list);
   }
-  const switches = project.timeline.filter(r => r.fieldSwitch).sort((a,b) => a.timeMs-b.timeMs || (a.order ?? 0)-(b.order ?? 0));
+  const infer = project.combatBaseline?.mode === 'standard' || (!project.combatBaseline && options.legacyCanvasOpening);
+  const transitions = project.timeline.filter(r => r.fieldSwitch || r.kind === 'action').sort((a,b) => a.timeMs-b.timeMs || (a.order ?? 0)-(b.order ?? 0));
   function last<T>(values: readonly T[], eligible: (value: T) => boolean) {
     let left=0, right=values.length;
     while (left<right) { const mid=(left+right)>>>1; if (eligible(values[mid])) left=mid+1; else right=mid; }
@@ -54,11 +64,22 @@ export function createFieldPresenceReader(project: Pick<StateProject,'combatStat
     const current = last(list,s => s.startMs<=time);
     return current && time<current.endMs ? current : undefined;
   }
-  return (actor: string, time: number, order = Infinity, after = false) => {
-    const marked = bound(byActor.get(actor) ?? [],time) ?? bound(on,time);
-    const swap = last(switches,r => r.timeMs < time || r.timeMs === time && ((r.order ?? 0) < order || after && r.order === order));
-    if (swap && (!marked || swap.timeMs >= marked.startMs)) return { value: swap.actor===actor, source:'switch' as const, id:swap.id! };
-    if (marked) return { value: marked.actor===actor ? marked.values.onField ?? null : false, source:'interval' as const, id:marked.id };
+  return (actor: string, time: number, order = Infinity, after = false, overrides?: HitFacts) => {
+    const fact = overrides && subjectFacts(overrides, { kind: 'actor', id: actor })?.onField;
+    const value = fact?.value?.kind === 'boolean' ? fact.value.value : null;
+    if (fact && fact.provenance !== 'preset') return { value, source: 'override' as const };
+    const marked = bound(byActor.get(actor) ?? [], time) ?? bound(on, time);
+    if (marked) return { value: marked.actor === actor ? marked.values.onField ?? null : false, source: 'interval' as const, id: marked.id };
+    if (fact) return { value, source: 'override' as const };
+    const transition = last(transitions, r => r.timeMs < time || r.timeMs === time
+      && ((r.order ?? 0) < order || after && r.order === order));
+    if (transition?.fieldSwitch) return { value: transition.actor === actor, source: 'switch' as const, id: transition.id };
+    // Another actor's hit override can displace an inference, but cannot erase a recorded interval or switch.
+    if (overrides?.some(row => row.subject.kind === 'actor' && row.values.onField?.value?.value === true)) {
+      return { value: false, source: 'override' as const };
+    }
+    if (transition) return { value: transition.actor === actor, source: 'action' as const, id: transition.id };
+    if (infer && project.candidate.actors.length) return { value: project.candidate.actors[0].id === actor, source: 'default' as const, id: undefined };
   };
 }
 
@@ -104,19 +125,14 @@ export function validateCombatStates(project: StateProject, context: z.Refinemen
   }
   const presence = createFieldPresenceReader(project);
   project.timeline.forEach((record, index) => {
-    const values = new Map<string, CombatConditions>();
     for (const [rowIndex, row] of (record.damage?.facts ?? []).entries()) {
       if (row.subject.kind === 'actor') {
         if (!actors.has(row.subject.id)) issue(['timeline', index, 'damage', 'facts', rowIndex], '命中覆盖引用的队员不存在。');
-        values.set(row.subject.id, actorConditions(record.damage?.facts, row.subject.id));
       }
       if (row.subject.kind === 'target' && row.subject.id !== 'target') issue(['timeline', index, 'damage', 'facts', rowIndex], '命中目标不存在。');
     }
     if (invalid || record.kind !== 'damage') return;
-    const active = [...actors].filter(actor => {
-      const override = values.get(actor)?.onField;
-      return (override !== undefined ? override : presence(actor, record.timeMs, record.order)?.value) === true;
-    });
+    const active = [...actors].filter(actor => presence(actor, record.timeMs, record.order, false, record.damage?.facts)?.value === true);
     if (active.length > 1) issue(['timeline', index, 'damage'], '命中覆盖与区间合并后不能有多位队员站场。');
   });
 }

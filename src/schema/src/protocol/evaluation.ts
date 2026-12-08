@@ -29,10 +29,11 @@ export interface DamagePoint {
 export interface CombatStateRead {
   actor: string;
   field: CombatStateField;
+  provenance?: import('../calculation/binding').CalculationFact['provenance'];
   timeMs: number;
   recordId: string;
   value: number | boolean | null;
-  source: 'interval' | 'override' | 'switch' | 'unknown';
+  source: 'interval' | 'override' | 'switch' | 'action' | 'preset' | 'unknown';
   intervalId: string | null;
   sourceEventId?: string;
 }

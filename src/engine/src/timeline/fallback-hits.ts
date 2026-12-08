@@ -35,8 +35,19 @@ export function resolveFallbackHits(
     );
   if (!talent || talent.noIndependentDamage || !talent.hits.length) return { hitIds: [] };
 
-  const directHits = talent.hits.filter(hit => !hit.coordinated);
-  if (!directHits.length) return { hitIds: [] };
+  const independent = talent.hits.filter(hit => !hit.coordinated && hit.origin !== 'triggered');
+  // A sole skill hit can deal another damage category (Gaming's plunge, Ifa's normal attack).
+  const directHits = independent.length > 1 && (kind === 'skill' || kind === 'burst')
+    ? independent.filter(hit => (hit.category ?? talent.category) === kind) : independent;
+  const pinned = character.metadata.calculator?.pinnedHits ?? [];
+  function mainHit(hits: typeof directHits, opening: RegExp) {
+    if (hits.length === 1) return hits[0];
+    const named = hits.filter(hit => opening.test(hit.name));
+    if (named.length === 1) return named[0];
+    const common = hits.filter(hit => pinned.includes(hit.id));
+    return common.length === 1 ? common[0] : undefined;
+  }
+  if (!directHits.length) return { hitIds: [], gapReason: `${charName} 缺少该动作的独立主命中，保留动作供手动补录` };
 
   if (kind === 'normal') {
     const normalHits = directHits.filter(hit => (hit.category ?? talent.category) === 'normal');
@@ -77,6 +88,10 @@ export function resolveFallbackHits(
     if (chargedHits.every(hit => SEQUENTIAL_SUBHIT_PATTERN.test(hit.name) && !hit.name.includes('瞄准') && !hit.name.includes('蓄力'))) {
       return { hitIds: chargedHits.map(hit => hit.id) };
     }
+    if (kind === 'charged') {
+      const primary = mainHit(chargedHits, /^(重击伤害|满蓄力瞄准射击)$/);
+      if (primary) return { hitIds: [primary.id] };
+    }
     return {
       hitIds: [],
       gapReason: `${charName} 重击/瞄准存在多种蓄力或形态命中且缺少动作定义，无法自动确定命中倍率，保留动作供手动补录`,
@@ -94,6 +109,10 @@ export function resolveFallbackHits(
     if (variant === 'low-plunge') {
       const low = plungeHits.filter(hit => hit.name.includes('低空'));
       if (low.length === 1) return { hitIds: [low[0].id] };
+    }
+    if (!variant || variant === 'plunge') {
+      const common = plungeHits.filter(hit => pinned.includes(hit.id) && /低空|高空/.test(hit.name));
+      if (common.length === 1) return { hitIds: [common[0].id] };
     }
     return {
       hitIds: [],
@@ -133,6 +152,10 @@ export function resolveFallbackHits(
     if (tapHits.length > 1 && tapHits.every(hit => SEQUENTIAL_SUBHIT_PATTERN.test(hit.name))) {
       return { hitIds: tapHits.map(hit => hit.id) };
     }
+    const tap = directHits.filter(hit => !HOLD_NAME_PATTERN.test(hit.name));
+    if (tap.length && tap.every(hit => SEQUENTIAL_SUBHIT_PATTERN.test(hit.name))) return { hitIds: tap.map(hit => hit.id) };
+    const primary = mainHit(tap, /^(?:技能伤害|一段伤害|状态激发伤害|召唤伤害|雷楔伤害|突刺伤害)$/);
+    if (primary) return { hitIds: [primary.id] };
     return {
       hitIds: [],
       gapReason: `${charName} 战技包含多个候选命中且缺少动作定义，无法自动确定点按命中段，已保留动作供手动补录`,
@@ -148,6 +171,11 @@ export function resolveFallbackHits(
   if (directHits.length === 1) return { hitIds: [directHits[0].id] };
   const primaryBurst = directHits.filter(hit => hit.name === '技能伤害' || hit.name === '爆发伤害');
   if (primaryBurst.length === 1) return { hitIds: [primaryBurst[0].id] };
+  const openingHits = directHits.filter(hit => /^技能伤害.*第\s*\d+\s*击/.test(hit.name));
+  if (openingHits.length) return { hitIds: openingHits.map(hit => hit.id) };
+  const primary = mainHit(directHits.filter(hit => !/附加元素伤害|次级/.test(hit.name)),
+    /(?:初始伤害|施放伤害|技能发动伤害|区域生成伤害|梦想一刀基础伤害|^斩击伤害|^一段挥舞伤害)$/);
+  if (primary) return { hitIds: [primary.id] };
   return {
     hitIds: [],
     gapReason: `${charName} 元素爆发包含多段候选命中且缺少动作定义，无法自动确定具体命中段，已保留动作供手动补录`,

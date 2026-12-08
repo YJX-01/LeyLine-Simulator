@@ -11,7 +11,7 @@ import { combatFactDeclaration } from '../calculation/buffs.mjs';
 import { talentInputIssues } from '../content/talent';
 import { elements } from '../content/stats';
 import { ruleDefinitionSchema } from './expressions';
-import { combatStateIntervalSchema, validateCombatStates } from './combat-state';
+import { combatBaselineSchema, combatStateIntervalSchema, validateCombatStates } from './combat-state';
 import { calculationBundleSchema } from '../calculation/bundle';
 import { calculationFactSchema } from '../calculation/binding';
 import { stateMachineRequestSchema } from '../calculation/state-machine';
@@ -48,6 +48,7 @@ const projectFields = z.object({
   effectRevisions: z.array(z.object({ instanceId: z.string().min(1).max(2000), disabled: z.boolean(), value: quantitySchema.optional() }).strict()).max(10000).optional(),
   conditions: z.record(idSchema, z.boolean().nullable()),
   sceneEffects: sceneSelectionsSchema.optional(),
+  combatBaseline: combatBaselineSchema.optional(),
   combatStates: z.array(combatStateIntervalSchema).max(10000).optional(),
   reactionRules: calculationBundleSchema.optional(),
   actionStates: z.array(stateMachineRequestSchema.pick({ startMs: true, initial: true }).extend({

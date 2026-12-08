@@ -11,7 +11,7 @@ export function passiveEnergyClock(project:Project, timeline:Entry[], grants:Rec
   const clocks = grants.map(({actor,id,rule}) => {
     type Range = { start:number; end:number; next:number; source:string; missing:boolean };
     const intervals = (project.combatStates ?? []).filter(entry => entry.values.onField !== undefined && (entry.actor === actor || entry.values.onField === true));
-    const switches = timeline.filter(entry => entry.fieldSwitch);
+    const switches = timeline.filter(entry => entry.fieldSwitch || entry.kind === 'action');
     const times = [...new Set([0,horizon,...intervals.flatMap(s => [s.startMs,s.endMs]),...switches.map(entry => entry.timeMs)])].sort((a,b) => a-b);
     const ranges: Range[] = [];
     for (let i=0; i<times.length-1 && times[i]<horizon; i++) {
@@ -20,7 +20,7 @@ export function passiveEnergyClock(project:Project, timeline:Entry[], grants:Rec
       if (state?.value !== false) continue;
       const last=ranges.at(-1);
       if (last?.end===time) last.end=end;
-      else ranges.push({start:time,end,next:time+rule.intervalMs,source:state.id,missing:false});
+      else ranges.push({start:time,end,next:time+rule.intervalMs,source:state.id ?? actor,missing:false});
     }
     return {actor,id,rule,ranges,index:0};
   });

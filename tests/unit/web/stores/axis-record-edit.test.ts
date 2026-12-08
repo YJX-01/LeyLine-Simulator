@@ -75,9 +75,11 @@ it('publishes inspector facts, source, order and objective through reversible, v
   const change = (edit: TimelineRecordEdit) => axis.command(draft => editTimelineRecord(draft, id, edit));
   const before = selected();
   change({ field: 'crit', value: 'critical' });
-  expect(before.damage?.crit).toBeNull();
+  expect(before.damage).toMatchObject({ crit: 'expected', reaction: 'none' });
   expect(selected().damage?.crit).toBe('critical');
   axis.undo();
+  expect(selected().damage?.crit).toBe('expected');
+  change({ field: 'crit', value: null });
   expect(selected().damage?.crit).toBeNull();
   change({ field: 'order', value: 8 });
   change({ field: 'source', value: source });

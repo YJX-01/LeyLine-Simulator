@@ -3,7 +3,7 @@ import { characterHitRef, createFieldPresenceReader, createTalentRankReader, hit
 import { collectActorHitlagExtensions, type ActorHitlagExtension } from './hitlag';
 
 type Entry = Project['timeline'][number];
-type World = Pick<Project,'timeline'|'candidate'|'combatStates'|'actionStates'|'timing'>;
+type World = Pick<Project,'combatBaseline'|'timeline'|'candidate'|'combatStates'|'actionStates'|'timing'>;
 type Build = NonNullable<Project['candidate']['actors'][number]['build']>;
 type Talent = Build['character']['talents'][number];
 type Rule = NonNullable<Talent['castWindow']>;
@@ -35,9 +35,7 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
       follow:(!unlock || build[unlock.state]>=unlock.rank) ? follow : undefined, claim:undefined as FollowUp|undefined,
       counter:0 as number|null,max:input?talentInputMaximum(input,build.constellation):0,nextGain:0 }];
   }));
-  const switches = world.timeline.filter(event => event.fieldSwitch);
-  if (!windows.length && !switches.length && !world.combatStates?.some(s=>s.values.onField !== undefined)) return {frames,contacts,exits,followUps};
-  const presence = createFieldPresenceReader(world);
+  const presence = createFieldPresenceReader({ ...world, timeline: world.timeline.filter(entry => !rejected.has(entry.id)) });
   const bounds = (world.combatStates ?? []).filter(s => s.values.onField !== undefined || s.values.hpRatio === 0)
     .flatMap(s => [{time:s.startMs, s, start:true}, {time:s.endMs, s, start:false}]).sort((a,b)=>a.time-b.time);
   const hitlagEvents = precomputedHitlag ?? collectActorHitlagExtensions(world, rejected);
@@ -68,8 +66,8 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
   }
   function save(entry:Entry,states:Frames['before'],after:boolean) {
     for (const m of members) {
-      const reading = presence(m.id,entry.timeMs,entry.order,after);
-      if (reading) states[m.id] = { onField:flag(reading.value) };
+      const reading = presence(m.id,entry.timeMs,entry.order,after,entry.damage?.facts ?? entry.reactionEvent?.facts);
+      if (reading) states[m.id] = { onField:{ ...flag(reading.value), provenance: reading.source === 'default' ? 'preset' : 'derived' } };
     }
     for (const w of windows) {
       const state=states[w.owner] ??= {}, active=!!w.cast && entry.timeMs < w.end;
@@ -100,8 +98,8 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
     }
     const state:Frames = {before:{},after:{}};
     save(entry,state.before,false);
-    if (entry.fieldSwitch) {
-      for (const w of windows) if (w.owner !== entry.actor) leave(w.owner,entry.timeMs,entry);
+    if (entry.fieldSwitch || entry.kind === 'action' && !rejected.has(entry.id)) {
+      for (const w of windows) if (presence(w.owner, entry.timeMs, entry.order, true)?.value === false) leave(w.owner,entry.timeMs,entry);
     }
     for (const w of windows) if (entry.actor === w.owner) {
       if (entry.kind === 'action' && entry.skillId === w.talent.id && !rejected.has(entry.id)) {

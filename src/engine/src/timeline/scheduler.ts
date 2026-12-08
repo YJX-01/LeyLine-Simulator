@@ -1,3 +1,4 @@
+import { presetDerivedHit } from '../calculation/project/condition-presets';
 import {
   characterHitRef,
   DEFAULT_PROJECT_TIMING,
@@ -246,16 +247,13 @@ function createAttackSpeedReader(project: Project): AttackSpeedReader {
       }
     }
   }
-  const hasCastWindows = project.candidate.actors.some(actor =>
-    actor.build?.character.talents.some(talent => Boolean(talent.castWindow)),
-  );
   const actorsById = new Map(project.candidate.actors.map(entry => [entry.id, entry]));
   const projectedEventCache = new WeakMap<TimelineRecord, import('@leyline/schema').CalculationEvent>();
   const eventRelevantCache = new WeakMap<TimelineRecord, boolean>();
   const projectCached = (record: TimelineRecord) => {
     let cached = projectedEventCache.get(record);
     if (!cached) {
-      cached = projectCalculationEvent(record, runtime.builds.get(record.actor));
+      cached = projectCalculationEvent(record, runtime.builds.get(record.actor), undefined, project.combatBaseline);
       projectedEventCache.set(record, cached);
     }
     return cached;
@@ -264,7 +262,7 @@ function createAttackSpeedReader(project: Project): AttackSpeedReader {
     const cached = eventRelevantCache.get(record);
     if (cached !== undefined) return cached;
     let relevant = false;
-    if (hasCastWindows && (record.fieldSwitch || record.kind === 'action')) {
+    if (record.fieldSwitch || record.kind === 'action') {
       relevant = true;
     } else if (record.confirmedBuff || record.aura || (event.subjectFacts && event.subjectFacts.length > 0)) {
       relevant = true;
@@ -330,16 +328,14 @@ function createAttackSpeedReader(project: Project): AttackSpeedReader {
         facts: {},
       });
       const queryContext = { ...runtime.context, actors: prunedActors, events: liveEvents };
-      if (hasCastWindows) {
-        const actorDef = actorsById.get(actorId)?.character ?? `${actorId}-character`;
-        applyCastWindows(
-          {
-            ...project,
-            timeline: [...keptRecords, { id: probeId, actor: actorId, kind: 'state-change', definition: actorDef, timeMs, order: probeOrder }],
-          },
-          queryContext,
-        );
-      }
+      const actorDef = actorsById.get(actorId)?.character ?? `${actorId}-character`;
+      applyCastWindows(
+        {
+          ...project,
+          timeline: [...keptRecords, { id: probeId, actor: actorId, kind: 'state-change', definition: actorDef, timeMs, order: probeOrder }],
+        },
+        queryContext,
+      );
 
       return readAttackSpeedMultiplier(runtime.team.program, queryContext, actorId, probeId, attrId,
         attackSpeedFrame(actorsById.get(actorId), kind));
@@ -866,14 +862,34 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
     const parentAction = manualById.get(params.actionRecordId);
     const parentTimeMs = parentAction?.timeMs;
     const parentPrecedesHit = parentTimeMs !== undefined && finalTimeMs >= parentTimeMs;
-    const autoCapture = !previous?.damage?.capture
-      && foundHit.hit.snapshot
-      && foundHit.hit.snapshot.sourceKind !== 'capture-only'
-      && parentAction?.kind === 'action'
-      && parentAction.skillId === foundHit.hit.snapshot.sourceSkillId
-      && parentPrecedesHit
-      ? { recordId: params.actionRecordId, phase: 'after' as const }
-      : undefined;
+    const snapshot = foundHit.hit.snapshot;
+    let autoCapture: NonNullable<NonNullable<TimelineRecord['damage']>['capture']> | undefined;
+    if (snapshot && parentAction?.kind === 'action' && parentAction.skillId === snapshot.sourceSkillId && parentPrecedesHit) {
+      if (snapshot.sourceKind === 'capture-only') {
+        // All ticks from one cast share the same independently editable snapshot anchor.
+        const slot = { actionRecordId: parentAction.id, slotKey: 'snapshot-capture', ordinal: 0 };
+        const key = derivedSourceKey(slot);
+        const old = existingDerivedByKey.get(key);
+        const prior = previous?.damage?.capture;
+        if ((!prior || old && prior.recordId === old.id) && !suppressedDerivedKeys.has(key)) {
+          let anchor = derivedRecords.find(record => record.derivedFrom && derivedSourceKey(record.derivedFrom) === key);
+          if (!anchor) {
+            const definition = boundedDefinitionId(params.actorId + '-attribute-capture');
+            if (!definitions.some(entry => entry.id === definition)) definitions.push({
+              id: definition, name: '属性捕获', version: build.dataVersion,
+              source: { kind: 'preset', reference: snapshot.sourceSkillId, verified: false }, nodes: [], effects: [],
+            });
+            anchor = { ...old, id: old?.id ?? allocateDerivedId(parentAction.id), actor: params.actorId, skillId: snapshot.sourceSkillId,
+              definition, kind: 'capture', provenance: 'derived', derivedFrom: slot, timingSource: 'estimated',
+              timeMs: old?.timeOverrideMs ?? parentAction.timeMs, order: old?.order ?? derivedOrderCounter++ };
+            derivedRecords.push(anchor);
+          }
+          if (anchor.timeMs <= finalTimeMs) autoCapture = { recordId: anchor.id, phase: prior ? prior.phase : 'after' };
+        }
+      } else if (!previous?.damage?.capture) {
+        autoCapture = { recordId: parentAction.id, phase: 'after' };
+      }
+    }
 
     const preservedDamage = previous?.damage
       ? {
@@ -888,6 +904,7 @@ export function expandTimelineActions(inputProject: Project, options: ExpandTime
           ...(autoCapture ? { capture: autoCapture } : {}),
         };
 
+    if (project.combatBaseline?.mode !== 'strict') presetDerivedHit(preservedDamage, build, params.actorId, foundHit, previous?.facts, project.candidate.actors);
     if (preservedDamage.capture && preservedDamage.capture.recordId !== null) {
       const target = manualById.get(preservedDamage.capture.recordId)
         ?? derivedRecords.find(r => r.id === preservedDamage.capture!.recordId);

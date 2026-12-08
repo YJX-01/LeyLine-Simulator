@@ -1,13 +1,15 @@
 import { APP_VERSION } from '@leyline/schema/version';
 import { readWorkbenchDocument } from '../shared/content-document';
-import { DEFAULT_PROJECT_TIMING, projectSchema, type ProjectTimingSettings, type Project } from '@leyline/schema';
+import { DEFAULT_COMBAT_BASELINE, DEFAULT_PROJECT_TIMING, projectSchema, type ProjectTimingSettings, type Project } from '@leyline/schema';
 import { evaluateTimeline } from '@leyline/engine';
 import { collectCascadeDeletedRecordIds, defaultEnemy, stripDeletedRecordReferences } from './axis-input';
 
-export function createEmptyProject(id: string = crypto.randomUUID(), timing: ProjectTimingSettings = DEFAULT_PROJECT_TIMING): Project {
+/** New axes supply a timing template. Generic calculation documents keep unrecorded combat facts open. */
+export function createEmptyProject(id: string = crypto.randomUUID(), timing?: ProjectTimingSettings): Project {
   return projectSchema.parse({
     schemaVersion: APP_VERSION, rulesVersion: 'timeline-v1', id, revision: '1',
-    enemy: defaultEnemy(100), timing: { ...timing, autoExpand: timing.autoExpand ?? false },
+    ...(timing ? { combatBaseline: { ...DEFAULT_COMBAT_BASELINE } } : {}),
+    enemy: defaultEnemy(100), timing: { ...(timing ?? DEFAULT_PROJECT_TIMING), autoExpand: timing?.autoExpand ?? false },
     definitions: [], candidate: { id: `${id}-candidate`, actors: [] },
     conditions: {}, timeline: [], objective: {},
   });

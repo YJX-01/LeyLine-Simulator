@@ -12,6 +12,7 @@ export interface CalculationTraceNode {
   value: Value | null;
   state: EvaluatedValue['state'];
   sourceRefs: string[];
+  provenance?: import('./binding').CalculationFact['provenance'];
   context?: { eventId: string; phase: 'before' | 'after'; actorId?: string; recipientId?: string; effectInstanceId?: string; captureSlot?: string };
 }
 export interface RequiredInput {

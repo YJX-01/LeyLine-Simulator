@@ -1,3 +1,4 @@
+import { DEFAULT_COMBAT_BASELINE } from '@leyline/schema';
 import { expandTimelineActions, type ExpandTimelineOptions } from '@leyline/engine';
 import {
   canonicalJson,
@@ -74,6 +75,7 @@ export function createProjectFromTeam(
   next.name = `${teamName} 新轴`;
   next.candidate.id = `${next.id}-candidate`;
   next.enemy ??= defaultEnemy(100);
+  next.combatBaseline ??= { ...DEFAULT_COMBAT_BASELINE };
   next.timing = newAxisTiming(defaultTiming ?? next.timing);
   if (!defaultTiming) next.timing.autoExpand = true;
   return next;

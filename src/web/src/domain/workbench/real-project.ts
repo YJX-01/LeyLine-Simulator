@@ -220,7 +220,7 @@ export function addAttributeCapture(project: Project, actorId: string, skillId: 
 }
 
 export function addSkillHit(project: Project, actorId: string, skillId: string, hitIndex: number, timeMs: number,
-  choices: Omit<DamageRequest, 'hit'> = { crit: null, reaction: null }): string {
+  choices: Omit<DamageRequest, 'hit'> = { crit: 'expected', reaction: 'none' }): string {
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   const skill = actor?.build?.character.talents.find(entry => entry.id === skillId);
   if (!actor || !skill || !Number.isInteger(timeMs) || timeMs < 0 || timeMs > 3600000) throw new Error('请选择队员、技能和合法的整数毫秒时间。');
@@ -230,7 +230,7 @@ export function addSkillHit(project: Project, actorId: string, skillId: string, 
 }
 
 export function addSelectedHit(project: Project, actorId: string, hit: HitRef, timeMs: number,
-  choices: Omit<DamageRequest, 'hit'> = { crit: null, reaction: null }): string {
+  choices: Omit<DamageRequest, 'hit'> = { crit: 'expected', reaction: 'none' }): string {
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   if (!actor || !findBuildHit(actor.build, hit)) throw new Error('此配装未授予所选命中。');
   const id = nextRecordId(project);

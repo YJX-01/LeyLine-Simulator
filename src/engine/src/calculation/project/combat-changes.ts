@@ -57,8 +57,8 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
   };
   const timeline = [...project.timeline].sort((a,b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
   const restoreUntil = passiveEnergyClock(project, timeline, recovery);
-  const presenceReader = createFieldPresenceReader(project);
-  let lastActiveActorId: string | undefined = project.candidate.actors[0]?.id;
+  const presenceReader = createFieldPresenceReader({ ...project, timeline: timeline.filter(record =>
+    record.fieldSwitch || !rejected.has(record.id) && events.get(record.id)?.occurred !== null) });
   const capacities = new Map(runtime.context.actors.map(actor => [actor.id, number(actor.inputs.energyCapacity)]));
   const cooldownWarnings: { actorId: string; eventId: string; message: string }[] = [];
   const energyWarnings: { actorId: string; eventId: string; message: string }[] = [];
@@ -201,13 +201,13 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       results.push(change);
     }
   }
-  function pickupPresence(actorId: string, timeMs: number, order: number) {
-    const reading = presenceReader(actorId, timeMs, order);
-    return reading?.source === 'interval' ? reading.value : actorId === lastActiveActorId;
+  function pickupPresence(actorId: string, timeMs: number, order: number, after = false) {
+    const reading = presenceReader(actorId, timeMs, order, after);
+    return reading?.value ?? null;
   }
   function creditScheduledParticle(particle: PendingActionParticle, sourceOrder?: number) {
     // In-flight particles arrive in the LAND band before same-ms ACT/fieldSwitch events (order = -1);
-    // immediate particles produced & arriving during the current cast observe earlier same-ms switches.
+    // Immediate pickups include their producing cast, up to its own order in this millisecond.
     const presenceOrder = sourceOrder ?? -1;
 
     const statAnchor = sourceOrder !== undefined
@@ -221,7 +221,7 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       timeMs: particle.arriveMs,
       particles: particle.expectedCount,
       element: particle.element,
-      presence: actor => pickupPresence(actor, particle.arriveMs, presenceOrder),
+      presence: actor => pickupPresence(actor, particle.arriveMs, presenceOrder, sourceOrder !== undefined),
       statEventId: statAnchor.eventId,
       statContext: statAnchor.context,
       includeParticleCount: true,
@@ -335,9 +335,6 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
   }
   for (const entry of timeline) {
     flushPendingResources(entry.timeMs);
-    if ((entry.kind === 'action' && !rejected.has(entry.id) && events.get(entry.id)?.occurred !== null) || entry.fieldSwitch) {
-      lastActiveActorId = entry.actor;
-    }
     const event = events.get(entry.id)!;
     for (const [actor, queue] of queues) queues.set(actor, queue.filter(end => end > entry.timeMs));
     for (const actor of project.candidate.actors) {

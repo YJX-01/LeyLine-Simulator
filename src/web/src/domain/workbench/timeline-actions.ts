@@ -60,23 +60,12 @@ export type FieldPresenceReader = ReturnType<typeof createFieldPresenceReader>;
 
 export interface OnFieldResolution {
   actorId: string | undefined;
-  source: 'switch' | 'interval' | 'action' | 'default' | 'none';
+  source: 'switch' | 'interval' | 'action' | 'default' | 'override' | 'none';
 }
 
 export interface OnFieldResolver {
   readonly boundaryTimesMs: readonly number[];
-  resolveAt(timeMs: number): OnFieldResolution;
-}
-
-function lastRecordAtOrBefore<T extends { timeMs: number }>(records: readonly T[], timeMs: number): T | undefined {
-  let left = 0;
-  let right = records.length;
-  while (left < right) {
-    const mid = (left + right) >>> 1;
-    if (records[mid].timeMs <= timeMs) left = mid + 1;
-    else right = mid;
-  }
-  return records[left - 1];
+  resolveAt(timeMs: number, record?: Project['timeline'][number]): OnFieldResolution;
 }
 
 /**
@@ -85,9 +74,7 @@ function lastRecordAtOrBefore<T extends { timeMs: number }>(records: readonly T[
  */
 export function createOnFieldResolver(project: Project): OnFieldResolver {
   const actors = project.candidate.actors;
-  const actorIds = new Set(actors.map(actor => actor.id));
-  const firstActorId = actors[0]?.id;
-  const reader = createFieldPresenceReader(project);
+  const reader = createFieldPresenceReader(project, { legacyCanvasOpening: true });
 
   const actions = project.timeline
     .filter(record => record.kind === 'action' || Boolean(record.fieldSwitch))
@@ -104,29 +91,10 @@ export function createOnFieldResolver(project: Project): OnFieldResolver {
   }
   const boundaryTimesMs = [...boundarySet].sort((a, b) => a - b);
 
-  function resolveAt(timeMs: number): OnFieldResolution {
-    if (!actors.length) return { actorId: undefined, source: 'none' };
-
-    const readings = new Map<string, ReturnType<FieldPresenceReader>>();
+  function resolveAt(timeMs: number, record?: Project['timeline'][number]): OnFieldResolution {
     for (const actor of actors) {
-      const reading = reader(actor.id, timeMs, Infinity, true);
-      if (reading?.value === true) {
-        return { actorId: actor.id, source: reading.source };
-      }
-      readings.set(actor.id, reading);
-    }
-
-    const latestAction = lastRecordAtOrBefore(actions, timeMs);
-    if (latestAction) {
-      // Only infer from an ordinary action when that actor has no explicit false/null presence record.
-      if (actorIds.has(latestAction.actor) && readings.get(latestAction.actor) === undefined) {
-        return { actorId: latestAction.actor, source: 'action' };
-      }
-      return { actorId: undefined, source: 'none' };
-    }
-
-    if (firstActorId && readings.get(firstActorId) === undefined) {
-      return { actorId: firstActorId, source: 'default' };
+      const reading = reader(actor.id, timeMs, record?.order, false, record?.damage?.facts ?? record?.reactionEvent?.facts);
+      if (reading?.value === true) return { actorId: actor.id, source: reading.source };
     }
     return { actorId: undefined, source: 'none' };
   }

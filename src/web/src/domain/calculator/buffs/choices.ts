@@ -76,7 +76,7 @@ function collectHitFactValues(
   const premise = branchPredicate ? hitPremiseFacts(branchPredicate, selected.entity.calculation.bundle, {
     constellation: ownerBuild?.constellation ?? 0,
     ascension: ownerBuild?.ascension ?? 6,
-    hitInputs: skill?.inputs,
+    hitInputs: skill?.inputs, recipient: sourceId,
   }) : [];
   for (const setting of premise) {
     if (radiance && setting.key === 'radiance') continue;

@@ -1,6 +1,5 @@
 import { findBuildHit, putHitFact, subjectFacts, type DamageRequest, type Project } from '@leyline/schema';
-import { absorbedElements } from '@leyline/schema/hit-bindings';
-import { projectBuffContext } from '@leyline/engine';
+import { eligibleAbsorbedElements, projectBuffContext } from '@leyline/engine';
 import { withoutAutoExpand } from '../workbench/project-timing';
 import { addAttributeCapture, addSkillAction } from '../workbench/real-project';
 import {
@@ -141,7 +140,7 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
   for (const setting of hitPremiseFacts(branchPredicate, selected.entity.calculation.bundle, {
     constellation: build?.constellation ?? 0,
     ascension: build?.ascension ?? 6,
-    hitInputs: selected.talent?.inputs,
+    hitInputs: selected.talent?.inputs, recipient: actorId,
   })) {
     if (radiance && setting.key === 'radiance') continue;
     const subject = setting.subject ?? { kind: 'actor' as const, id: actorId };
@@ -214,9 +213,7 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
   if (selected.entity.id === 'chasca' && selected.hit.elementBy === 'absorbedElement') {
     const subject = { kind: 'event' } as const;
     const prior = subjectFacts(inputDamage.facts, subject)?.absorbedElement ?? existingRecord?.facts?.absorbedElement;
-    const elements = project.candidate.actors.filter(member => member.id !== actorId)
-      .map(member => member.build?.character.identity.element ?? member.element);
-    const eligible = absorbedElements.filter(element => elements.includes(element));
+    const eligible = eligibleAbsorbedElements(project.candidate.actors, actorId);
     const chosen = prior?.value?.kind === 'enum' ? prior.value.value : undefined;
     const provenance = prior?.value?.kind === 'enum' ? prior.provenance : 'preset';
     const value = eligible.find(element => element === chosen) ?? (provenance === 'preset' ? eligible[0] ?? 'none' : 'none');

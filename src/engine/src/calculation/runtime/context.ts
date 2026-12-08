@@ -1,3 +1,4 @@
+import { bindingFactFields, inactiveBuffControl, selectionFacts, stackChoice } from '../project/condition-presets';
 import { subjectFacts, boundFormulaSchema, calculationBindingSchema, calculationJsonPointer, combatContextSchema, combatFrameSchema, definitionKey, inspectCalculationStructure, talentCurveValue, valueMatchesType, valueTypeAssignable,
   type AttributeDefinition, type BoundFormula, type CalculationActorSelector, type CalculationBinding, type CalculationDiagnostic, type CalculationFact,
   type CalculationReadTime, type CombatContext, type CombatFrame, type DefinitionRef, type EffectDefinition, type EvaluatedValue, type FormulaEvaluation, type Value, type ValueType } from '@leyline/schema';
@@ -8,7 +9,7 @@ import { interpretFormula, type FormulaEvaluationOptions } from '../core/interpr
 import { CalculationSession, type TraceOrigin } from '../core/session';
 import { factsHaveSources, validateContextDefinitions } from './context-validation';
 
-interface ReadFrame extends CombatFrame { excluded: ReadonlySet<string>; instance: EffectInstance | null }
+interface ReadFrame extends CombatFrame { optionalActivation?: 'predicate' | 'permanent'; excluded: ReadonlySet<string>; instance: EffectInstance | null }
 export type BoundAttributeReader = (actorId: string, key: DefinitionRef, eventId: string, phase: CombatFrame['phase']) => Value | null | undefined;
 interface Contribution { instance: EffectInstance; value: EvaluatedValue }
 const boolean: ValueType = { kind: 'boolean' };
@@ -159,7 +160,10 @@ class BoundEvaluator {
       : this.session.invalid(origin, key, '/context' + calculationJsonPointer([scope, key]), '事实类型或单位不匹配。', 'unit-mismatch');
     if (!this.session.fast) {
       const trace = this.session.trace.at(-1);
-      if (trace?.id === result.traceId) trace.sourceRefs = [...new Set([...trace.sourceRefs, ...fact.sourceRefs])];
+      if (trace?.id === result.traceId) {
+        trace.provenance = fact.provenance;
+        trace.sourceRefs = [...new Set([...trace.sourceRefs, ...fact.sourceRefs])];
+      }
     }
     return result;
   }
@@ -172,7 +176,7 @@ class BoundEvaluator {
     const eventFrame = this.stateFrames.get(stateFrameKey(subject, key, frame.eventId, frame.phase));
     if (eventFrame) return eventFrame;
     const resource = subject.kind === 'actor' ? this.events.get(frame.eventId)?.derivedStates?.[frame.phase][subject.id]?.[key] : undefined;
-    if (resource) return resource;
+    if (resource && resource.provenance !== 'preset') return resource;
     const timeMs = this.events.get(frame.eventId)!.timeMs;
     const entries = this.intervals.get(identity) ?? [];
     let left = 0, right = entries.length;
@@ -180,7 +184,7 @@ class BoundEvaluator {
     const interval = entries[left - 1];
     if (interval && timeMs < interval.endMs) return interval.facts[key];
     const base = subject.kind === 'team' ? own(this.context.team.facts, key) : subject.kind === 'actor' ? own(this.actors.get(subject.id)!.facts, key) : own(this.targets.get(subject.id)!.facts, key);
-    return base ?? override ?? recordFact;
+    return base?.provenance !== 'preset' && base ? base : override ?? recordFact ?? resource ?? base;
   }
   sourceTime(frame: ReadFrame, origin: TraceOrigin, phase: ReadFrame['phase']): ReadFrame | EvaluatedValue {
     if (!frame.sourceEventId) return this.missing(origin, 'sourceEventId', { kind: 'enum', values: [...this.events.keys()] }, 'source-event');
@@ -353,6 +357,22 @@ class BoundEvaluator {
         const points = this.scopedFact({ kind: 'actor', id: frame.ownerId }, counter.fact, frame);
         fact = teamHealthCounter(frame.instance, this.events.values(), event, frame.phase, binding.key, points, fact) ?? undefined;
       }
+      if (!fact && frame.optionalActivation && frame.instance && scope && !counter && binding.at !== 'source-event') {
+        const effect = frame.instance.definition;
+        const stack = frame.optionalActivation === 'permanent' && binding.type.kind === 'quantity'
+          ? stackChoice(effect.value, ref => this.data.formulas.get(fastDefinitionKey(ref))?.configuration.template, frame.recipientId)
+          : undefined;
+        if (frame.optionalActivation === 'predicate' || binding.type.kind === 'boolean' || stack?.key === binding.key) {
+          let value = inactiveBuffControl(binding.key, binding.type);
+          if (!value && binding.type.kind === 'enum' && frame.optionalActivation === 'predicate') {
+            const lookup = (ref: DefinitionRef) => this.data.formulas.get(fastDefinitionKey(ref))?.configuration.template;
+            const required = selectionFacts(effect.predicate, lookup, true, frame.recipientId).find(setting => setting.key === binding.key);
+            const off = required && binding.type.values.find(option => option !== required.value.value);
+            if (off !== undefined) value = { kind: 'enum', value: off };
+          }
+          if (value) fact = { value, provenance: 'preset', sourceRefs: [] };
+        }
+      }
       return this.readFact(origin, binding.key, binding.type, scope ?? 'contributor', fact);
     }
     const actorId = binding.kind === 'enemy' ? frame.targetId : this.actor(binding.actor, frame, origin);
@@ -444,6 +464,16 @@ class BoundEvaluator {
     this.active.delete(key); this.memo.set(key, result);
     return result;
   }
+  hasRecordedActivation(effect: EffectDefinition, ownerId: string, frame: ReadFrame): boolean {
+    const fields = bindingFactFields(effect.predicate, ownerId, frame.recipientId, frame.contributorId ?? undefined);
+    return fields.some(({ key, type, subject }) => {
+      if (!subject || type.kind !== 'enum' && !inactiveBuffControl(key, type)) return false;
+      const fact = subject.kind === 'event' ? own(frame.facts, key) ?? own(this.events.get(frame.eventId)!.facts, key)
+        : this.scopedFact(subject, key, frame);
+      return fact !== undefined && fact.provenance !== 'preset' && fact.value?.value !== false
+        && fact.value?.value !== 0 && fact.value?.value !== 'none';
+    });
+  }
   contributions(frame: ReadFrame, origin: TraceOrigin, depth: number, candidates: readonly EffectInstance[], excludeNonConvertible = false): Contribution[] {
     if (!candidates.length) return emptyContributions;
     let groups: Map<string, Contribution[]> | undefined;
@@ -465,12 +495,20 @@ class BoundEvaluator {
       if (effect.windowFact && (instance.source ? observed !== undefined : !observed)) continue;
       const uncertainExpiry = stackExpiryUncertain(instance, event.timeMs);
       const application = hasApps ? frame.applications.find(candidate => candidate.instanceId === instance.id) : undefined;
+      if (this.context.optionalBuffPresets && effect.application === 'explicit' && !application) {
+        // An absent confirmation is an inactive preset only in the standard project context.
+        if (!fast && hit !== false && recipientMatches !== false) this.readFact(fastEffectOrigin(effect), instance.id, boolean,
+          'effect-applicability', { value: { kind: 'boolean', value: false }, provenance: 'preset', sourceRefs: [] });
+        continue;
+      }
       const active = observed ? observed.value?.kind === 'boolean' ? observed.value.value : null
         : uncertainExpiry && typeof application?.active === 'boolean' ? application.active : instanceActive(instance, event, frame.phase);
       if (recipientMatches === false || hit === false || active === false || application?.active === false) continue;
       const charges = effect.charges ? hasRecipientCharges(instance, this.events.values(), event, frame.recipientId) : true;
       if (charges === false) continue;
-      const effectFrame: ReadFrame = { ...frame, ownerId: instance.owner.id, sourceEventId: instance.source?.id ?? null, instance,
+      const optionalActivation = Boolean(this.context.optionalBuffPresets && !application && !instance.source?.confirmedBuff && !revision && !observed
+        && !this.hasRecordedActivation(effect, instance.owner.id, frame));
+      const effectFrame: ReadFrame = { ...frame, optionalActivation: optionalActivation ? 'predicate' : undefined, ownerId: instance.owner.id, sourceEventId: instance.source?.id ?? null, instance,
         actorFacts: hasOwnKeys(instance.owner.actorFacts) ? { ...frame.actorFacts, ...instance.owner.actorFacts } : frame.actorFacts };
       const effectOrigin = fastEffectOrigin(effect);
       const confirmedSource = instance.source?.confirmedBuff && effect.predicate?.kind === 'fact'
@@ -485,7 +523,9 @@ class BoundEvaluator {
         const type = effect.target.kind === 'attribute' ? this.data.attributes.get(fastDefinitionKey(effect.target.attribute))!.type
           : this.data.formulas.get(fastDefinitionKey(effect.target.formula))!.definition.modifierPorts![effect.target.port].type;
         value = this.session.known(effectOrigin, 'revision', revision.value, emptyDeps, type);
-      } else value = this.binding(effect.value, effectFrame, effectOrigin, depth + 1);
+      } else value = this.binding(effect.value, { ...effectFrame,
+        optionalActivation: optionalActivation && effect.trigger.kind === 'permanent' ? 'permanent' : undefined,
+      }, effectOrigin, depth + 1);
       if (!(fast && value.state === 'known' && !this.session.budgetValue)) {
         value = this.session.emit(effectOrigin, effect.identity.id, fast ? emptyDeps : [value.traceId, ...predicate ? [predicate.traceId] : []],
           value.state === 'known' ? value.value : null, value.state, value.state === 'known' ? emptyReasons : value.reasons, 'effect',

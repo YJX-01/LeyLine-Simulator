@@ -7,6 +7,7 @@ import {
   grantedGleamEffects,
   grantedResonances,
   instanceActive,
+  inactiveBuffControl,
   projectBuffContext,
   stackExpiryUncertain,
 } from '@leyline/engine';
@@ -67,7 +68,7 @@ export function resolveBuffSelection(
         if (field.fromTrigger || field.inherited || field.key === 'hpRatio' || field.subject?.kind === 'event') continue;
         if (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)) continue;
         if (!absent(field.key, field.subject)) continue;
-        setCalculatorFact(damage, { key: field.key, subject: field.subject, value: calculatorFactPreset(field, actorId) }, item.ownerId, provenance);
+        setCalculatorFact(damage, { key: field.key, subject: field.subject, value: inactiveBuffControl(field.key, field.type) ?? calculatorFactPreset(field, actorId) }, item.ownerId, provenance);
       }
       const latest = withCurrentConditions(damage, intervals, actorId);
       const toggleHandlesDisable = Boolean(item.toggleFact && buffFactValue(item, latest, item.toggleFact, item.toggleSubject) === false);
