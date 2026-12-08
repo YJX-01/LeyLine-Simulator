@@ -8,12 +8,15 @@ export function calculationEffectInstanceId(ownerId: string, definition: Definit
 }
 const pairKey = (a: string, b: string) => `${a.length}:${a}|${b}`;
 const tripleKey = (a: string, b: string, c: string) => `${a.length}:${a}|${b.length}:${b}|${c}`;
+const compareString = (a: string, b: string) => a.localeCompare(b) || (a < b ? -1 : a > b ? 1 : 0);
 type EventPosition = Pick<CalculationEvent, 'id' | 'order' | 'timeMs'>;
-export function eventOrder(a: EventPosition, b: EventPosition): number | null {
+export function eventOrder(a: EventPosition, b: EventPosition, deterministic = false): number | null {
   if (a.id === b.id) return 0;
-  return Math.sign(comparePosition(a, b)) || null;
+  const diff = comparePosition(a, b);
+  if (diff !== 0) return Math.sign(diff);
+  return deterministic ? Math.sign(compareString(a.id, b.id)) : null;
 }
-export function eventMatches(selector: CalculationEventSelector, event: CalculationEvent, ownerId: string, targetId: string): boolean | null {
+export function eventMatches(selector: CalculationEventSelector, event: CalculationEvent, ownerId: string, targetId: string, deterministic = false): boolean | null {
   if (event.occurred === false || !selector.kinds.includes(event.kind) && !(event.kind === 'hit' && event.reactionId && selector.kinds.includes('reaction'))) return false;
   const checks: (boolean | null)[] = [];
   if (event.occurred === null) checks.push(null);
@@ -23,10 +26,14 @@ export function eventMatches(selector: CalculationEventSelector, event: Calculat
   if (event.kind === 'hit' && selector.target !== 'any' && contact?.value?.kind === 'quantity' && contact.value.value === 0) checks.push(false);
   if (event.kind === 'hit' && selector.zeroDamage === 'unknown') {
     const damaged = event.facts.targetsDamaged;
-    checks.push(damaged?.provenance !== 'preset' && damaged?.value?.kind === 'quantity' && damaged.value.value > 0 ? true : null);
+    if (deterministic) {
+      checks.push(damaged?.value?.kind === 'quantity' ? damaged.value.value > 0 : true);
+    } else {
+      checks.push(damaged?.provenance !== 'preset' && damaged?.value?.kind === 'quantity' && damaged.value.value > 0 ? true : null);
+    }
   } else if (event.kind === 'hit' && selector.target !== 'any' && !selector.allowZeroDamage && event.facts.targetsDamaged) {
     const count = event.facts.targetsDamaged.value;
-    checks.push(count?.kind === 'quantity' ? count.value > 0 : null);
+    checks.push(count?.kind === 'quantity' ? count.value > 0 : deterministic ? true : null);
   }
   if (selector.target === 'query') checks.push(event.targetIds === null ? null : event.targetIds.includes(targetId));
   if (selector.skillIds) checks.push(event.skillId === undefined ? null : selector.skillIds.includes(event.skillId));
@@ -85,7 +92,7 @@ export function effectRecipientMatches(recipient: EffectDefinition['recipient'],
     || recipient.elements && !identity || recipient.weaponTypes && !identity?.weaponType ? null : true;
 }
 
-export function buffTriggerMatches(definition: EffectDefinition, event: CalculationEvent, ownerId: string, targetId: string): boolean | null {
+export function buffTriggerMatches(definition: EffectDefinition, event: CalculationEvent, ownerId: string, targetId: string, deterministic = false): boolean | null {
   if (definition.trigger.kind !== 'event') return false;
   if (event.confirmedBuff) {
     if (event.confirmedBuff.recipientId) return false;
@@ -93,10 +100,10 @@ export function buffTriggerMatches(definition: EffectDefinition, event: Calculat
     return event.occurred === null ? null : true;
   }
   const { selector } = definition.trigger;
-  if (!Array.isArray(selector)) return eventMatches(selector, event, ownerId, targetId);
+  if (!Array.isArray(selector)) return eventMatches(selector, event, ownerId, targetId, deterministic);
   let unknown = false;
   for (const branch of selector) {
-    const match = eventMatches(branch, event, ownerId, targetId);
+    const match = eventMatches(branch, event, ownerId, targetId, deterministic);
     if (match === true) return true;
     if (match === null) unknown = true;
   }
@@ -111,19 +118,20 @@ export function effectUnlocked(activation: EffectDefinition['activation'], owner
     && (!activation.elements || !!owner.identity && activation.elements.includes(owner.identity.element))
     && (!activation.set || (owner.setCounts[activation.set.id] ?? 0) >= activation.set.pieces);
 }
-export function buffSources(definition: EffectDefinition, context: Pick<CombatContext,'events'|'factIntervals'>, owner: string, target: string, visit?: () => boolean) {
+export function buffSources(definition: EffectDefinition, context: Pick<CombatContext,'events'|'factIntervals'|'defaultResolution'>, owner: string, target: string, visit?: () => boolean) {
   const sources: { source: CalculationEvent; triggerKnown: boolean; until?: number }[] = [];
   const trigger = definition.trigger;
   if (trigger.kind !== 'event') return sources;
+  const deterministic = Boolean(context.defaultResolution);
   const key = trigger.duringTeamInterval;
   const windows = key && context.factIntervals.filter(row => row.subject.kind === 'team' && row.facts[key]?.value?.value === true);
   const cooldown = trigger.cooldownMs ?? 0;
-  const events = cooldown ? [...context.events].sort((a,b) => comparePosition(a, b) || a.id.localeCompare(b.id)) : context.events;
+  const events = cooldown ? [...context.events].sort((a,b) => comparePosition(a, b) || compareString(a.id, b.id)) : context.events;
   let ready = 0, possible = 0, lastWindow: string | undefined;
   for (const source of events) {
     if (visit && !visit()) break;
-    const matches = buffTriggerMatches(definition,source,owner,target);
-    if (matches === false) continue;
+    const matches = buffTriggerMatches(definition, source, owner, target, deterministic);
+    if (matches === false || deterministic && matches !== true) continue;
     const window = windows ? windows.find(w => w.startMs <= source.timeMs && source.timeMs < w.endMs) : undefined;
     if (key && !window) continue;
     if (window?.id !== lastWindow) { ready = 0; possible = 0; lastWindow = window?.id; }
@@ -147,7 +155,7 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
     if (definition.trigger.kind === 'permanent' || definition.windowFact) result.push({ id: calculationEffectInstanceId(owner.id, definition.buff ?? reference, null), owner, definition, source: null, triggerKnown: true });
     const sources = buffSources(definition,context,owner.id,targetId,visit);
     let previous: EffectInstance[] = [];
-    if (definition.stacking.refreshUnverified || definition.stacking.refreshAll) sources.sort((a,b) => comparePosition(a.source, b.source) || a.source.id.localeCompare(b.source.id));
+    if (definition.stacking.refreshUnverified || definition.stacking.refreshAll) sources.sort((a, b) => comparePosition(a.source, b.source) || compareString(a.source.id, b.source.id));
     for (const match of sources) {
       const instance: EffectInstance = {id: calculationEffectInstanceId(owner.id,definition.buff ?? reference,match.source.id),owner,definition,...match};
       const baseEnd = buffEndMs(definition, instance.source, match.until, owner.id, context.hitlagExtensions);
@@ -161,7 +169,9 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
           if (!visit()) return result;
           const latest = Math.min(end, prior.until ?? Infinity);
           const certainEnd = prior.certainEndMs ?? buffEndMs(definition,prior.source,prior.until,prior.owner.id,context.hitlagExtensions);
-          const strictlyLater = prior.source!.timeMs < match.source.timeMs || prior.source!.order < match.source.order;
+          const strictlyLater = context.defaultResolution
+            ? (eventOrder(prior.source!, match.source, true) ?? 0) < 0
+            : prior.source!.timeMs < match.source.timeMs || prior.source!.order < match.source.order;
           const knownRefresh = definition.stacking.refreshAll && match.triggerKnown && prior.triggerKnown
             && strictlyLater && match.source.timeMs < certainEnd;
           if (knownRefresh) prior.certainEndMs = Math.max(certainEnd,latest);
@@ -169,6 +179,7 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
         }
         previous.push(instance);
         if (previous.length > definition.stacking.maxStacks && (definition.stacking.refreshUnverified
+          || Boolean(context.defaultResolution)
           || previous.every(item => item.triggerKnown) && previous.every((item, index) => index === 0
             || item.source!.timeMs !== previous[index - 1].source!.timeMs || item.source!.order !== previous[index - 1].source!.order))) previous.shift();
       }
@@ -182,12 +193,12 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
     }
   }
   for (const group of replacements.values()) {
-    group.sort((a,b) => b.source!.timeMs-a.source!.timeMs || b.source!.order-a.source!.order);
+    group.sort((a, b) => comparePosition(b.source!, a.source!) || (context.defaultResolution ? compareString(b.source!.id, a.source!.id) : 0));
     let next: CalculationEvent | undefined;
     for (let i=0; i<group.length;) {
       const start = i, at = group[i].source!;
       do { group[i++].replacedBy = next; }
-      while (i < group.length && group[i].source!.timeMs === at.timeMs && group[i].source!.order === at.order);
+      while (i < group.length && !context.defaultResolution && group[i].source!.timeMs === at.timeMs && group[i].source!.order === at.order);
       const confirmed = group.slice(start,i).find(instance => instance.triggerKnown);
       if (confirmed) next = confirmed.source!;
     }
@@ -218,42 +229,42 @@ export function stackExpiryUncertain(instance: EffectInstance, timeMs: number): 
   return instance.possibleEndMs !== undefined && timeMs >= (instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until)) && timeMs < instance.possibleEndMs;
 }
 
-export function instanceActive(instance: EffectInstance, event: EventPosition, phase: CombatFrame['phase']): boolean | null {
+export function instanceActive(instance: EffectInstance, event: EventPosition, phase: CombatFrame['phase'], deterministic = false): boolean | null {
   const lifetime = instance.definition.lifetime;
   if (lifetime.kind === 'permanent' || !instance.source) return instance.triggerKnown ? true : null;
   const end = instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until);
   if (event.timeMs >= (instance.possibleEndMs ?? end) || event.timeMs < instance.source.timeMs) return false;
-  const order = eventOrder(instance.source, event);
+  const order = eventOrder(instance.source, event, deterministic);
   if (order === null) return null;
   if (order > 0 || order === 0 && lifetime.phase === 'after' && phase === 'before') return false;
   if (instance.replacedBy) {
-    const replacement = eventOrder(instance.replacedBy, event);
+    const replacement = eventOrder(instance.replacedBy, event, deterministic);
     if (replacement === null) return null;
     if (replacement < 0 || replacement === 0 && (lifetime.phase === 'before' || phase === 'after')) return false;
   }
   return event.timeMs < end && instance.triggerKnown ? true : null;
 }
 
-export function hasRecipientCharges(instance: EffectInstance, events: Iterable<CalculationEvent>, current: CalculationEvent, recipient: string): boolean | null {
+export function hasRecipientCharges(instance: EffectInstance, events: Iterable<CalculationEvent>, current: CalculationEvent, recipient: string, deterministic = false): boolean | null {
   const limit = instance.definition.charges;
   if (!limit) return true;
   let used = 0, possible = 0;
   for (const event of events) {
     if (event.kind !== 'hit' || event.occurred === false || event.actorId !== recipient || !event.category || !limit.categories.includes(event.category)) continue;
-    const order = eventOrder(event, current);
-    if (order !== null && order >= 0 || instanceActive(instance, event, 'before') === false) continue;
+    const order = eventOrder(event, current, deterministic);
+    if (order !== null && order >= 0 || instanceActive(instance, event, 'before', deterministic) === false) continue;
     const application = event.applications?.find(entry => entry.instanceId === instance.id);
     if (application?.active === false) continue;
     const targets = event.facts.targetsDamaged;
     const cost = targets?.value?.kind === 'quantity' ? targets.value.value : targets ? limit.perRecipient : event.targetIds?.length ?? limit.perRecipient;
     possible += cost;
-    if (order !== null && event.occurred !== null && (targets ? targets.value !== null : event.targetIds) && instanceActive(instance, event, 'before') && (application ? application.active : instance.definition.application !== 'explicit')) used += cost;
+    if (order !== null && event.occurred !== null && (targets ? targets.value !== null : event.targetIds) && instanceActive(instance, event, 'before', deterministic) && (application ? application.active : instance.definition.application !== 'explicit')) used += cost;
   }
   return used >= limit.perRecipient ? false : possible >= limit.perRecipient ? null : true;
 }
 
 export function teamHealthCounter(instance: EffectInstance, events: Iterable<CalculationEvent>, current: CalculationEvent,
-  phase: CombatFrame['phase'], key: string, currentPoints?: CalculationFact, override?: CalculationFact) {
+  phase: CombatFrame['phase'], key: string, currentPoints?: CalculationFact, override?: CalculationFact, deterministic = false) {
   const rule = instance.definition.counter;
   if (!rule || !instance.source || instance.owner.constellation === null) return null;
   let initial = 0, cap = rule.cap, factor = rule.perRatio;
@@ -291,7 +302,7 @@ export function teamHealthCounter(instance: EffectInstance, events: Iterable<Cal
   for (const event of events) {
     const change = event.kind === 'state-change' && event.facts[rule.change];
     if (!change) continue;
-    const start = eventOrder(event, instance.source), end = eventOrder(event, current);
+    const start = eventOrder(event, instance.source, deterministic), end = eventOrder(event, current, deterministic);
     if (start !== null && start <= 0 || end !== null && (end > 0 || end === 0 && phase === 'before')) continue;
     if (start === null || end === null || !event.actorId || change.value?.kind !== 'quantity' || change.value.unit !== 'scalar' || Math.abs(change.value.value) > 1) return null;
     total += Math.abs(change.value.value) * factor;
@@ -303,6 +314,7 @@ export function teamHealthCounter(instance: EffectInstance, events: Iterable<Cal
 type SourceOwnerFactReader = (owner: string, source: CalculationEvent, key: string) => boolean | null;
 /** Index source-time facts once for event projections that do not have query overrides. */
 export function sourceOwnerFactReader(context: CombatContext): SourceOwnerFactReader {
+  const allowPreset = Boolean(context.defaultResolution);
   const frames = new Map<string, CalculationFact>();
   for (const entry of context.stateFrames ?? []) if (entry.subject.kind === 'actor' && entry.phase === 'before') {
     for (const [key, fact] of Object.entries(entry.facts)) frames.set(tripleKey(entry.subject.id, entry.eventId, key), fact);
@@ -322,8 +334,10 @@ export function sourceOwnerFactReader(context: CombatContext): SourceOwnerFactRe
       const list = intervals.get(pairKey(owner, key)) ?? [];
       fact = intervalFactAt(list, source.timeMs, key);
     }
-    fact ??= actors.get(owner)?.facts[key];
-    return fact?.provenance === 'preset' || fact?.value?.kind !== 'boolean' ? null : fact.value.value;
+    const base = actors.get(owner)?.facts[key];
+    fact ??= base?.provenance !== 'preset' ? base : undefined;
+    if (!fact && allowPreset) fact = observed ?? base;
+    return (!allowPreset && fact?.provenance === 'preset') || fact?.value?.kind !== 'boolean' ? null : fact.value.value;
   };
 }
 
@@ -353,6 +367,9 @@ function groupTimelineRecords<T extends { timeMs: number; order: number }>(recor
   return groups;
 }
 
+const orderedSteps = <T extends EventPosition>(groups: T[][], deterministic: boolean): T[][] =>
+  deterministic ? groups.flatMap(g => (g.length > 1 ? [...g].sort((a, b) => compareString(a.id, b.id)) : g).map(item => [item])) : groups;
+
 type CategoryStackRule = NonNullable<Build['weapon']>['metadata']['categoryStacks'] extends (infer T)[] | undefined ? T : never;
 type CategoryStackWindow = { certainUntil: number; possibleUntil: number; certainSource?: string; possibleSource?: string };
 
@@ -365,8 +382,7 @@ export function applyEquipmentStacks(timeline: Project['timeline'], context: Com
   if (!holders.length) return;
   const groups = groupTimelineRecords(timeline);
   const sources = new Map<string, string>();
-  const index = { groups, events, sources };
-  applyCategoryStacks(context, holders, index);
+  applyCategoryStacks(context, holders, { groups, events, sources });
   applySharedEventStacks(context, holders, events, sources);
   const existing = new Set(context.sources.map(source => source.id));
   for (const [id, reference] of sources) if (!existing.has(id)) context.sources.push({ id, kind: 'recording', reference });
@@ -378,12 +394,16 @@ interface StackTimeline {
   sources: Map<string, string>;
 }
 
-function applyCategoryStacks(context: CombatContext, builds: [string, Build][], {groups, events, sources}: StackTimeline): void {
+function applyCategoryStacks(context: CombatContext, builds: [string, Build][], { groups, events, sources }: StackTimeline): void {
+  const useDefaults = Boolean(context.defaultResolution);
+  const steps = orderedSteps(groups, useDefaults);
+  const observed = (value: CalculationFact | undefined) =>
+    value?.value?.kind === 'quantity' && (recorded(value) || useDefaults && value.provenance === 'preset') ? value.value.value : undefined;
   for (const [owner, build] of builds) {
     const rules: CategoryStackRule[] = [...build.weapon?.metadata.categoryStacks ?? [], ...build.sets.flatMap(set =>
       (set.metadata.categoryStacks ?? []).filter(rule => rule.pieces !== undefined && (buildSetCounts(build)[set.id] ?? 0) >= rule.pieces))];
     for (const rule of rules) {
-      const windows = new Map(rule.categories.map(category => [category, { certainUntil: 0, possibleUntil: context.optionalBuffPresets ? 0 : rule.durationMs } as CategoryStackWindow]));
+      const windows = new Map(rule.categories.map(category => [category, { certainUntil: 0, possibleUntil: useDefaults ? 0 : rule.durationMs } as CategoryStackWindow]));
       const marker = 'category-stack-' + owner + '-' + rule.fact + '-';
       let anchorSources: string[] = [];
       for (const event of context.events) for (const phase of ['before', 'after'] as const) {
@@ -399,61 +419,57 @@ function applyCategoryStacks(context: CombatContext, builds: [string, Build][], 
         const refs = [...new Set([...anchorSources, ...current.flatMap(window => [window.certainSource, window.possibleSource].filter((value): value is string => !!value))])].map(source => marker + source);
         event.derivedStates ??= { before: {}, after: {} };
         (event.derivedStates[phase][owner] ??= {})[rule.fact] = {
-          value: lower === upper ? { kind: 'quantity', unit: 'count', value: lower } : null,
+          value: lower === upper || useDefaults ? { kind: 'quantity', unit: 'count', value: lower } : null,
           provenance: 'derived', sourceRefs: refs,
         };
       }
-      for (const group of groups) {
-        const manual = group.flatMap(record => {
+      for (const step of steps) {
+        const manual = step.flatMap(record => {
           const fact = record.damage && subjectFacts(record.damage.facts, { kind: 'actor', id: owner })?.[rule.fact];
-          return fact && ['explicit', 'recorded'].includes(fact.provenance) ? [{ fact, id: record.id }] : [];
+          return recorded(fact) ? [{ fact: fact!, id: record.id }] : [];
         });
         if (manual.length) {
           const clear = manual.every(({ fact }) => fact.value?.kind === 'quantity' && fact.value.unit === 'count' && fact.value.value === 0);
           anchorSources = manual.map(item => item.id);
           for (const item of manual) sources.set(marker + item.id, item.id);
           for (const window of windows.values()) {
-            window.certainUntil = 0;
-            window.possibleUntil = clear ? 0 : group[0].timeMs + rule.durationMs;
-            window.certainSource = undefined;
-            window.possibleSource = undefined;
+            window.certainUntil = 0; window.possibleUntil = clear ? 0 : step[0].timeMs + rule.durationMs;
+            window.certainSource = undefined; window.possibleSource = undefined;
           }
         }
-        for (const record of group) write(record.id, 'before', record.timeMs);
-        for (const record of group) {
+        for (const record of step) write(record.id, 'before', record.timeMs);
+        for (const record of step) {
           if (record.damage?.hit.definition.group !== 'characters') continue;
           const event = events.get(record.id), category = event?.category;
           const window = category && category !== 'other' ? windows.get(category) : undefined;
           if (!event || !window || event.occurred === false || event.actorId !== owner && event.actorId !== null) continue;
-          const hit = event.facts.targetsHit, damage = event.facts.targetsDamaged;
-          const observed = (value: CalculationFact | undefined, allowPreset = false) =>
-            value?.value?.kind === 'quantity' && (value.provenance === 'explicit' || value.provenance === 'recorded'
-              || allowPreset && value.provenance === 'preset') ? value.value.value : undefined;
-          const hits = observed(hit, context.optionalBuffPresets), damaged = observed(damage);
-          const contact = hits !== undefined ? hits > 0 : damaged !== undefined && damaged > 0 ? true : null;
+          const hits = observed(event.facts.targetsHit), damaged = observed(event.facts.targetsDamaged);
+          const contact = hits !== undefined ? hits > 0 : damaged !== undefined && damaged > 0 ? true : useDefaults ? true : null;
           if (contact === false) continue;
           const end = record.timeMs + rule.durationMs;
-          if (contact === true && event.actorId === owner && event.occurred !== null) {
-            window.certainUntil = end;
-            window.certainSource = record.id;
+          if (contact === true && event.actorId === owner && (event.occurred !== null || useDefaults)) {
+            window.certainUntil = end; window.certainSource = record.id;
           }
-          window.possibleUntil = end;
-          window.possibleSource = record.id;
-          sources.set(marker + record.id, record.id);
+          if (!useDefaults || contact === true && event.actorId === owner) {
+            window.possibleUntil = end; window.possibleSource = record.id;
+            sources.set(marker + record.id, record.id);
+          }
         }
-        for (const record of group) write(record.id, 'after', record.timeMs);
+        for (const record of step) write(record.id, 'after', record.timeMs);
       }
     }
   }
 }
 
 function applySharedEventStacks(context: CombatContext, builds: [string, Build][], events: Map<string, CalculationEvent>, sources: Map<string, string>): void {
-  const groups = groupTimelineRecords(context.events);
+  const useDefaults = Boolean(context.defaultResolution);
+  const steps = orderedSteps(groupTimelineRecords(context.events), useDefaults);
   const readSource = sourceOwnerFactReader(context);
   for (const [owner, build] of builds) for (const rule of build.weapon?.metadata.sharedEventStacks ?? []) {
-    let lower = 0, upper = rule.initialStacks ?? rule.maxStacks, certainUntil = 0, possibleUntil = rule.durationMs;
+    let lower = 0, upper = useDefaults ? 0 : rule.initialStacks ?? rule.maxStacks;
+    let certainUntil = 0, possibleUntil = useDefaults ? 0 : rule.durationMs;
     let certainEnds: number[] = [];
-    let ready = 0, possibleReady = rule.initialCooldownMs ?? rule.cooldownMs, refs: string[] = [];
+    let ready = 0, possibleReady = useDefaults ? 0 : rule.initialCooldownMs ?? rule.cooldownMs, refs: string[] = [];
     const actor = context.actors.find(item => item.id === owner);
     const marker = 'shared-event-stack-' + owner + '-' + rule.countFact + '-';
     if (rule.fullTriggerFact) for (const event of context.events) {
@@ -462,13 +478,9 @@ function applySharedEventStacks(context: CombatContext, builds: [string, Build][
     const manualIntervals = new Map([rule.countFact, ...(rule.fullFact ? [rule.fullFact] : [])].map(key => [key, context.factIntervals
       .filter(row => row.subject.kind === 'actor' && row.subject.id === owner && recorded(row.facts[key]))
       .sort((a, b) => a.startMs - b.startMs)]));
-    const manual = (eventId: string, time: number, key: string) => {
-      const direct = subjectFacts(events.get(eventId)?.subjectFacts, { kind: 'actor', id: owner })?.[key];
-      if (recorded(direct)) return true;
-      const intervals = manualIntervals.get(key) ?? [];
-      if (intervalFactAt(intervals, time, key)) return true;
-      return !!recorded(actor?.facts[key]);
-    };
+    const manual = (eventId: string, time: number, key: string) =>
+      !!(recorded(subjectFacts(events.get(eventId)?.subjectFacts, { kind: 'actor', id: owner })?.[key])
+        || intervalFactAt(manualIntervals.get(key) ?? [], time, key) || recorded(actor?.facts[key]));
     function write(eventId: string, phase: 'before' | 'after', time: number) {
       const event = events.get(eventId); if (!event) return;
       const count = lower === upper ? lower : null;
@@ -481,20 +493,21 @@ function applySharedEventStacks(context: CombatContext, builds: [string, Build][
       if (rule.fullFact && !fullManual && !countManual) facts[rule.fullFact] = { value: full === null ? null : { kind: 'boolean', value: full }, provenance: 'derived', sourceRefs: refs };
       else if (rule.fullFact && facts[rule.fullFact]?.provenance === 'derived') delete facts[rule.fullFact];
     }
-    for (const group of groups) {
-      const time = group[0].timeMs;
+    for (const step of steps) {
+      const time = step[0].timeMs;
       if (rule.refresh === 'unverified') { certainEnds = certainEnds.filter(end => time < end); lower = certainEnds.length; }
       else if (time >= certainUntil) lower = 0;
-      if (time >= possibleUntil) upper = 0;
+      if (useDefaults) upper = lower;
+      else if (time >= possibleUntil) upper = 0;
       const beforeLower = lower, beforeUpper = upper, beforeRefs = refs;
-      for (const record of group) write(record.id, 'before', time);
-      for (const record of group) {
-        const event = events.get(record.id); if (!event) continue;
-        const matches = eventMatches(rule.selector, event, owner, 'target');
-        if (matches === false || time < ready) continue;
+      for (const record of step) write(record.id, 'before', time);
+      for (const record of step) {
+        const event = events.get(record.id); if (!event || time < ready) continue;
+        const matches = eventMatches(rule.selector, event, owner, 'target', useDefaults);
+        if (matches === false || useDefaults && matches !== true) continue;
         const field = rule.sourceOwnerFact ? readSource(owner, event, rule.sourceOwnerFact) : true;
-        if (field === false) continue;
-        const certain = matches === true && field === true && time >= possibleReady && group.length === 1;
+        if (field === false || useDefaults && field !== true) continue;
+        const certain = matches === true && field === true && time >= possibleReady && step.length === 1;
         if (certain) {
           if (rule.refresh === 'unverified') {
             certainEnds.sort((a, b) => a - b);
@@ -503,7 +516,8 @@ function applySharedEventStacks(context: CombatContext, builds: [string, Build][
           } else { lower = Math.min(rule.maxStacks, lower + 1); certainUntil = time + rule.durationMs; }
           ready = time + rule.cooldownMs;
         }
-        upper = Math.min(rule.maxStacks, upper + 1); possibleUntil = time + rule.durationMs;
+        upper = useDefaults ? lower : Math.min(rule.maxStacks, upper + 1);
+        possibleUntil = useDefaults ? certainUntil : time + rule.durationMs;
         possibleReady = time + rule.cooldownMs;
         const source = marker + event.id; refs = [...refs, source].slice(-rule.maxStacks); sources.set(source, event.id);
         if (rule.fullTriggerFact) {
@@ -511,14 +525,14 @@ function applySharedEventStacks(context: CombatContext, builds: [string, Build][
           event.facts[rule.fullTriggerFact] = { value: full === null ? null : { kind: 'boolean', value: full }, provenance: 'derived', sourceRefs: refs };
         }
       }
-      if (group.length > 1 && (lower !== beforeLower || upper !== beforeUpper)) {
+      if (step.length > 1 && (lower !== beforeLower || upper !== beforeUpper)) {
         const afterLower = lower, afterUpper = upper, afterRefs = refs;
         lower = Math.min(beforeLower, afterLower); upper = Math.max(beforeUpper, afterUpper);
         refs = [...new Set([...beforeRefs, ...afterRefs])].slice(-rule.maxStacks);
-        for (const record of group) write(record.id, 'before', time);
+        for (const record of step) write(record.id, 'before', time);
         lower = afterLower; upper = afterUpper; refs = afterRefs;
       }
-      for (const record of group) write(record.id, 'after', time);
+      for (const record of step) write(record.id, 'after', time);
     }
   }
 }

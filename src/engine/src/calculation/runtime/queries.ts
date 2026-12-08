@@ -15,6 +15,9 @@ function absorb(session: CalculationSession, result: FormulaEvaluation | Aggrega
     '/outputs' + calculationJsonPointer([scope]) + diagnostic.jsonPointer, diagnostic.message, diagnostic.nodeId, eventId)]));
   const traceIds = new Map(result.trace.map((node, index) => [node.id, `trace-${session.trace.length + index + 1}`]));
   session.trace.push(...result.trace.map(node => ({ ...node, id: traceIds.get(node.id)!, dependencies: node.dependencies.map(id => traceIds.get(id)!) })));
+  if ('assumptions' in result && result.assumptions?.length) {
+    for (const assumption of result.assumptions) session.assume(assumption);
+  }
   session.visits += result.work.visits;
   return value => value.state === 'known' ? { ...value, traceId: traceIds.get(value.traceId)! }
     : { ...value, traceId: traceIds.get(value.traceId)!, reasons: value.reasons.map(reason => reasons.get(reason)!) };
@@ -34,6 +37,7 @@ export function evaluateDamageQuery(program: CompiledCalculation, contextInput: 
     for (const output of outputs) output.diagnosticIds = diagnostics.flatMap((diagnostic, index) => diagnostic.affectedOutputIds.includes(output.id) ? [`diagnostic-${index + 1}`] : []);
     return { execution: result.execution, outputs, events: eventId === null ? [] : [{ eventId, outputIds: outputs.map(output => output.outputId), total }],
       totals: { all: total, objective: total }, feasibility, trace: result.trace, diagnostics, requiredInputs,
+      ...(result.assumptions?.length ? { assumptions: result.assumptions } : {}),
       work: result.work };
   };
   const invalid = (code: CalculationDiagnostic['code'], pointer: string, message: string) => finish(session.invalid(undefined, 'query', pointer, message, code));

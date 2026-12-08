@@ -5,7 +5,7 @@ import { evaluateCombatBindings } from '../runtime/context';
 import { grantedBuildEffects, grantedGleamEffects, grantedResonances, isHexerei, suppliesMoonsign, type Grant } from '../runtime/grants';
 import { APP_VERSION } from '@leyline/schema/version';
 import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
-  talentInputIssues, createTalentRankReader, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
+  talentInputIssues, createTalentRankReader, type CalculationAssumption, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
   type DamageOccurrence, type DefinitionRef, type InventoryAllocation, type PanelStaticBreakdown, type StructuredBuild, type StructuredDamageEvaluation, type Value, type ValueType } from '@leyline/schema';
 import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation } from '../core/compile';
 import { validateCharacterBindings } from './character';
@@ -292,9 +292,9 @@ export function createStructuredCombatContext(team: PreparedStructuredTeam, setu
   if (issues.length) throw new Error(issues[0].message);
   const world = structuredCombatSetupSchema.parse(setup);
   const bearers = [...data.builds.values()].filter(suppliesMoonsign);
-  const unknown = data.actors.length - data.builds.size;
+  const unknown = world.defaultResolution ? 0 : data.actors.length - data.builds.size;
   const elements = new Set(data.actors.flatMap(actor => actor.identity?.element && actor.identity.element !== 'physical' ? [actor.identity.element] : []));
-  const unknownElements = data.actors.filter(actor => !actor.identity?.element).length;
+  const unknownElements = world.defaultResolution ? 0 : data.actors.filter(actor => !actor.identity?.element).length;
   if (!world.team.facts.threeTeamElements && (elements.size >= 3 || elements.size + unknownElements < 3)) {
     world.team.facts.threeTeamElements = derived({kind:'boolean',value:elements.size >= 3},[]);
   }
@@ -357,10 +357,25 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
   let selectedFamily = typeof family === 'string' ? family : hit && !talent ? Object.keys(hit.damage)[0] : 'ordinary';
   let missingBranch: string | undefined;
   const observedFrame = { ...query.frame, ownerId: query.actorId, recipientId: query.actorId, contributorId: null, hit: null };
-  const dealer = hit?.coordinated ? onFieldActor(team, context, query.frame) : undefined;
+  const hitAssumptions: CalculationAssumption[] = [];
+  let dealer = hit?.coordinated ? onFieldActor(team, context, query.frame) : undefined;
   if (hit?.coordinated && !dealer?.identity) {
-    const ready = (query.frame.facts[hit.coordinated.readyFact] ?? context.events.find(event => event.id === query.frame.eventId)?.facts[hit.coordinated.readyFact])?.value;
-    if (!(ready?.kind === 'boolean' && !ready.value)) missingBranch = 'onField';
+    if (context.defaultResolution) {
+      dealer = context.actors.find(actor => actor.id === query.actorId && actor.identity)
+        ?? context.actors.find(actor => actor.identity);
+      if (dealer) {
+        hitAssumptions.push({
+          category: 'actor-state',
+          subject: `actor:${dealer.id}`,
+          key: 'onField',
+          value: { kind: 'boolean', value: true },
+          label: '协同攻击默认归属当前队员',
+        });
+      }
+    } else {
+      const ready = (query.frame.facts[hit.coordinated.readyFact] ?? context.events.find(event => event.id === query.frame.eventId)?.facts[hit.coordinated.readyFact])?.value;
+      if (!(ready?.kind === 'boolean' && !ready.value)) missingBranch = 'onField';
+    }
   }
   const selection = hit && resolveCombatHitElement(team.program, context, observedFrame, hit, selectedFamily, talent?.category === 'normal', build, data.builds.values());
   missingBranch ??= selection?.missingInfusion;
@@ -389,16 +404,32 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
   const element = dealer?.identity?.element ?? selection!.element;
   const invocation = selectedFamily === 'ordinary' && element !== hit.element ? ordinaryHitInvocation({ ...hit, element }, output.predicate) : output;
   const dealingActor = dealer?.id ?? query.actorId;
-  if (hit.coordinated && dealer && dealer.id !== query.actorId) {
-    context = { ...context, events: context.events.map(event => event.id === query.frame.eventId && event.actorId === query.actorId
-      ? { ...event, actorId: dealer.id } : event) };
+  if (hit.coordinated && dealer) {
+    const currentEvent = context.events.find(event => event.id === query.frame.eventId);
+    if (currentEvent && currentEvent.actorId !== dealer.id && (currentEvent.actorId === query.actorId || currentEvent.actorId === null)) {
+      context = { ...context, events: context.events.map(event => event.id === query.frame.eventId ? { ...event, actorId: dealer.id } : event) };
+    }
   }
+  const defaultCrit = context.defaultResolution && hit.critical !== 'always' && query.critMode === null;
+  const critFact: CalculationFact = hit.critical === 'always'
+    ? derived({ kind: 'enum', value: 'critical' }, hit.sources)
+    : defaultCrit
+      ? { value: { kind: 'enum', value: 'expected' }, provenance: 'preset', sourceRefs: [] }
+      : { value: query.critMode === null ? null : { kind: 'enum', value: query.critMode }, provenance: 'explicit', sourceRefs: [] };
+  if (defaultCrit) hitAssumptions.push({ category: 'hit-setup', subject: 'event', key: 'critMode', value: { kind: 'enum', value: 'expected' }, label: '暴击口径按期望计算' });
+  const defaultReaction = context.defaultResolution && query.reactionMode === null;
+  const reactionFact: CalculationFact = defaultReaction
+    ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
+    : { value: query.reactionMode === null ? null : { kind: 'enum', value: query.reactionMode }, provenance: 'explicit', sourceRefs: [] };
+  if (defaultReaction && hit.reactions !== false) hitAssumptions.push({ category: 'hit-setup', subject: 'event', key: 'reactionMode', value: { kind: 'enum', value: 'none' }, label: '元素反应按无反应计算' });
   const frame = { ...query.frame, ownerId: dealingActor, recipientId: dealingActor, contributorId: hit.coordinated ? query.actorId : null,
-    facts: { ...query.frame.facts, critMode: hit.critical === 'always' ? derived({kind:'enum', value:'critical'},hit.sources)
-      : { value: query.critMode === null ? null : { kind: 'enum' as const, value: query.critMode }, provenance: 'explicit' as const, sourceRefs: [] },
-      reactionMode: { value: query.reactionMode === null ? null : { kind: 'enum' as const, value: query.reactionMode }, provenance: 'explicit' as const, sourceRefs: [] } },
+    facts: { ...query.frame.facts, critMode: critFact, reactionMode: reactionFact },
     hit: { skillId: talent?.id ?? null, hitId: hit.id, element, category: hit.category, family: selectedFamily, origin: hit.origin,
       reactionId: query.reactionMode && query.reactionMode !== 'none' ? query.reactionMode : null } };
-  return evaluateDamageQuery(team.program, context, { kind: 'hit', output: { eventId: frame.eventId, outputId: hit.id, actorId: dealingActor, contributorIds: hit.coordinated ? [query.actorId] : [], family: selectedFamily,
+  const evaluated = evaluateDamageQuery(team.program, context, { kind: 'hit', output: { eventId: frame.eventId, outputId: hit.id, actorId: dealingActor, contributorIds: hit.coordinated ? [query.actorId] : [], family: selectedFamily,
     computation: { kind: 'formula', invocation, frame } }, inventoryAllocations: data.inventory }, { limits: { trace: calculationBudgets.trace - 2 }, attributeReader: options.attributeReader });
+  if (hitAssumptions.length) {
+    return { ...evaluated, assumptions: [...hitAssumptions, ...(evaluated.assumptions ?? [])] };
+  }
+  return evaluated;
 }

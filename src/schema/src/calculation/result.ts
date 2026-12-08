@@ -24,6 +24,14 @@ export interface RequiredInput {
   max?: number;
   sourceRefs: string[];
 }
+export type CalculationAssumptionCategory = 'hit-setup' | 'actor-state' | 'hit-premise' | 'buff-fallback';
+export interface CalculationAssumption {
+  category: CalculationAssumptionCategory;
+  subject: string;
+  key: string;
+  value: Value | null;
+  label?: string;
+}
 export interface FormulaEvaluation {
   execution: 'complete' | 'partial' | 'invalid';
   outputs: Record<string, EvaluatedValue>;
@@ -31,6 +39,7 @@ export interface FormulaEvaluation {
   trace: CalculationTraceNode[];
   diagnostics: CalculationDiagnostic[];
   requiredInputs: RequiredInput[];
+  assumptions?: CalculationAssumption[];
   work: { visits: number; traceNodes: number };
 }
 
@@ -74,5 +83,6 @@ export interface StructuredDamageEvaluation {
   trace: CalculationTraceNode[];
   diagnostics: CalculationDiagnostic[];
   requiredInputs: RequiredInput[];
+  assumptions?: CalculationAssumption[];
   work: FormulaEvaluation['work'];
 }

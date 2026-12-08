@@ -1,4 +1,4 @@
-import { actorConditions, combatStateFields, createFieldPresenceReader, type CombatConditions, type CombatStateField, type CombatStateInterval, type CombatStateRead, type Project } from '@leyline/schema';
+import { actorConditions, combatStateFields, createFieldPresenceReader, DEFAULT_COMBAT_BASELINE, type CombatConditions, type CombatStateField, type CombatStateInterval, type CombatStateRead, type Project } from '@leyline/schema';
 
 type RecordEntry = Pick<Project['timeline'][number], 'actor' | 'id' | 'timeMs' | 'kind' | 'damage'> & { order?: number };
 
@@ -45,12 +45,12 @@ export function createCombatStateReader(project: Project) {
           ...(state?.source === 'switch' || state?.source === 'action' ? { sourceEventId: state.id } : {}) });
         return;
       }
-      const baseline = project.combatBaseline?.mode === 'standard' ? project.combatBaseline[field] : undefined;
+      const baseline = project.combatBaseline?.[field] ?? DEFAULT_COMBAT_BASELINE[field];
       const value = override !== undefined ? override : interval ? interval.values[field] : baseline;
       if (value !== undefined) Object.assign(conditions, { [field]: value });
       reads.push({ actor, field, timeMs: record.timeMs, recordId: record.id, value: value ?? null,
-        source: override !== undefined ? 'override' : interval ? 'interval' : baseline !== undefined ? 'preset' : 'unknown', intervalId: interval?.id ?? null,
-        ...(override === undefined && !interval && baseline !== undefined ? { provenance: 'preset' as const } : {}) });
+        source: override !== undefined ? 'override' : interval ? 'interval' : 'preset', intervalId: interval?.id ?? null,
+        ...(override === undefined && !interval ? { provenance: 'preset' as const } : {}) });
     }
     for (const field of combatStateFields) readField(field);
     const result = { conditions, reads };

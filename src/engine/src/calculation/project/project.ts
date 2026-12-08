@@ -1,14 +1,13 @@
 import { authoredHit } from '@leyline/schema/hit-bindings';
-import { combatFactDeclaration } from '@leyline/schema/buffs';
 import { isTransformative } from '@leyline/schema';
-import { APP_VERSION, DEFAULT_COMBAT_BASELINE, subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentInputIssues, talentParameterAt,
-  type AttributePanel, type Build, type CalculationBinding, type CalculationFact, type CalculationIssue, type CombatConditions,
+import { APP_VERSION, DEFAULT_COMBAT_BASELINE, subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentParameterAt,
+  type AttributePanel, type Build, type CalculationAssumption, type CalculationBinding, type CalculationFact, type CalculationIssue, type CalculationTraceNode, type CombatConditions,
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
 import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility, type PreparedStructuredTeam } from '../build/build-context';
 import { evaluateCombatBindings, type BoundAttributeReader } from '../runtime/context';
 import { compiledData } from '../core/compile';
-import { applyEquipmentStacks, buffEndMs, collectEffectInstances, isFieldHandoff } from '../runtime/effects';
+import { applyEquipmentStacks, buffEndMs, collectEffectInstances, eventOrder, isFieldHandoff } from '../runtime/effects';
 import { damageBreakdown, lastTrace } from '../runtime/damage-view';
 import { compileCharacterActions } from './actions';
 import { resolveRecordedAction, type CharacterActionEntry } from './action-resolution';
@@ -21,6 +20,7 @@ import { collectActorHitlagExtensions } from './hitlag';
 import { resolveCombatHitElement } from '../runtime/party-infusion';
 import { withTalentObservations } from './talent-observations';
 import { applyStanceResources } from './stance-resources';
+import { hitBaseRequiredCountFacts } from './condition-presets';
 
 type RecordEntry = Project['timeline'][number];
 type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
@@ -31,12 +31,116 @@ type Runtime = ProjectRuntime;
 type PreparedRuntime = { ok: true; runtime: Runtime } | { ok: false; issues: CalculationIssue[] };
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
 const fact = (value: Value | null): CalculationFact => ({ value, provenance: 'explicit', sourceRefs: [] });
+const preset = (value: Value | null): CalculationFact => ({ value, provenance: 'preset', sourceRefs: [] });
 const ref = (id: string) => ({ namespace: 'builtin' as const, id });
 const conditionsFacts = (conditions: CombatConditions = {}): Record<string, CalculationFact> => Object.fromEntries(Object.entries(conditions)
   .filter(([, value]) => value !== undefined).map(([key, value]) => [key, fact(value === null ? null : typeof value === 'boolean' ? { kind: 'boolean', value } : quantity('scalar', value!))]));
 const issue = (code: CalculationIssue['code'], message: string): CalculationIssue => ({ code, message });
 
-export function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: readonly CharacterActionEntry[], baseline?: Project['combatBaseline']): CalculationEvent {
+function mergeAssumptions(...lists: (readonly CalculationAssumption[] | undefined)[]): CalculationAssumption[] {
+  const merged: CalculationAssumption[] = [];
+  const seen = new Set<string>();
+  for (const list of lists) {
+    if (!list) continue;
+    for (const entry of list) {
+      const key = JSON.stringify([entry.category, entry.subject, entry.key]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(entry);
+    }
+  }
+  return merged;
+}
+
+const PRESET_ASSUMPTION_META: Record<string, { category: CalculationAssumption['category']; subject: 'actor' | 'target' | 'event'; label: string | ((value: Value | null) => string) }> = {
+  onField: { category: 'actor-state', subject: 'actor', label: value => value?.kind === 'boolean' && value.value ? '默认站场' : '默认后台' },
+  hpRatio: { category: 'actor-state', subject: 'actor', label: '默认生命比例' },
+  shielded: { category: 'actor-state', subject: 'actor', label: '默认护盾状态' },
+  nightsoul: { category: 'actor-state', subject: 'actor', label: '默认非夜魂加持状态' },
+  nearbyEnemies: { category: 'hit-setup', subject: 'target', label: '默认周边目标数' },
+  targetHpRatio: { category: 'hit-setup', subject: 'target', label: '默认目标生命比例' },
+  targetsHit: { category: 'hit-setup', subject: 'event', label: '默认命中目标数' },
+  targetsDamaged: { category: 'hit-setup', subject: 'event', label: '默认受伤害目标数' },
+};
+
+function collectTraceAssumptions(actorId: string, trace: readonly CalculationTraceNode[]): CalculationAssumption[] {
+  return trace.flatMap(node => {
+    const meta = node.provenance === 'preset' ? PRESET_ASSUMPTION_META[node.nodeId] : undefined;
+    if (!meta) return [];
+    const subject = meta.subject === 'actor' ? `actor:${actorId}` : meta.subject;
+    const label = typeof meta.label === 'function' ? meta.label(node.value) : meta.label;
+    return [{ category: meta.category, subject, key: node.nodeId, value: node.value, label }];
+  });
+}
+
+function resolveSnapshotCaptures(
+  hit: NonNullable<ReturnType<typeof findBuildHit>>['hit'],
+  actorId: string,
+  context: CombatContext,
+  record: RecordEntry,
+  captures: CombatFrame['captures'],
+): { sourceEventId: string | null; assumptions: CalculationAssumption[] } {
+  const slots = new Map<string, (typeof hit.base.captures)[number]>();
+  for (const slot of [...hit.base.captures, ...Object.values(hit.damage).flatMap(branch => branch.captures)]) {
+    if (!slots.has(slot.id)) slots.set(slot.id, slot);
+  }
+  const current = context.events.find(event => event.id === record.id);
+  const assumptions: CalculationAssumption[] = [];
+  let sourceEventId: string | null = record.damage?.capture?.recordId ?? null;
+  const pickLatest = (slot: (typeof hit.base.captures)[number], kinds: readonly CalculationEvent['kind'][]) => {
+    if (!current) return undefined;
+    let best: CalculationEvent | undefined;
+    for (const candidate of context.events) {
+      if (!kinds.includes(candidate.kind) || candidate.actorId !== actorId || candidate.skillId !== slot.sourceSkillId
+        || candidate.occurred === false || candidate.occurred === null || (eventOrder(candidate, current, true) ?? 1) >= 0) continue;
+      if (!best || (eventOrder(best, candidate, true) ?? 0) < 0) best = candidate;
+    }
+    return best;
+  };
+  for (const slot of slots.values()) {
+    if (Object.hasOwn(captures, slot.id)) continue;
+    const matched = hit.snapshot?.sourceKind === 'capture-only'
+      ? pickLatest(slot, ['capture']) ?? pickLatest(slot, ['action'])
+      : pickLatest(slot, ['capture', 'action']);
+    if (matched) {
+      captures[slot.id] = { eventId: matched.id, phase: slot.allowedPhases.includes('after') ? 'after' : slot.allowedPhases[0] ?? 'before' };
+      sourceEventId ??= matched.id;
+    } else {
+      captures[slot.id] = { eventId: record.id, phase: 'before', virtual: true };
+      assumptions.push({ category: 'hit-premise', subject: `capture:${slot.id}`, key: slot.id, value: { kind: 'enum', value: record.id }, label: '按本击时刻面板即时锁面板' });
+    }
+  }
+  return { sourceEventId, assumptions };
+}
+
+function applyHitInputDefaults(
+  selected: NonNullable<ReturnType<typeof findBuildHit>>,
+  actorId: string,
+  constellation: number,
+  event: CalculationEvent | undefined,
+  facts: Record<string, CalculationFact>,
+  factOverrides: CombatFrame['factOverrides'],
+): void {
+  const needsCount = (existing: CalculationFact | undefined) =>
+    !existing || (existing.provenance === 'preset' && existing.value?.kind === 'quantity' && existing.value.value < 1);
+  for (const setting of hitBaseRequiredCountFacts(selected, actorId, constellation)) {
+    if (setting.subject?.kind === 'event') {
+      if (needsCount(facts[setting.key] ?? event?.facts[setting.key])) facts[setting.key] = preset(setting.value);
+    } else {
+      const targetId = setting.subject?.kind === 'actor' ? setting.subject.id : actorId;
+      let entry = factOverrides.find(row => row.subject.kind === 'actor' && row.subject.id === targetId);
+      if (!entry) { entry = { subject: { kind: 'actor', id: targetId }, facts: {} }; factOverrides.push(entry); }
+      if (needsCount(entry.facts[setting.key])) entry.facts[setting.key] = preset(setting.value);
+    }
+  }
+  for (const input of selected.talent?.inputs ?? []) {
+    if (input.usage !== 'healing' && !(facts[input.id] ?? event?.facts[input.id])) facts[input.id] = preset(quantity(input.type.unit, input.min));
+  }
+  const readyFact = selected.hit.coordinated?.readyFact;
+  if (readyFact && !(facts[readyFact] ?? event?.facts[readyFact])) facts[readyFact] = preset({ kind: 'boolean', value: true });
+}
+
+export function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: readonly CharacterActionEntry[], baseline?: Project['combatBaseline'], defaultResolution = true): CalculationEvent {
   // Keep a frame for the query while excluding the independent scene hit from character triggers.
   if (record.sceneHit) return { id: record.id, kind: 'hit', actorId: null, targetIds: [], occurred: false,
     timeMs: record.timeMs, order: record.order, sourceEventIds: [], facts: {} };
@@ -60,15 +164,19 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
     reactionId: record.reactionEvent?.family ?? record.observedReaction ?? (reaction && reaction !== 'none' && reaction.trigger === 'record-owner' ? reaction.type : undefined),
     reactionElement: record.reactionEvent?.element ?? record.crystalElement,
     sourceEventIds, facts: {
-      ...(baseline?.mode === 'standard' && record.damage ? {
-        targetsHit: { provenance: 'preset', sourceRefs: [], value: baseline.targetsHit === null ? null : quantity('count', baseline.targetsHit) },
+      ...(defaultResolution && record.damage ? {
+        targetsHit: preset(quantity('count', baseline?.targetsHit ?? DEFAULT_COMBAT_BASELINE.targetsHit)),
+        targetsDamaged: preset(quantity('count', 1)),
+        nearbyEnemies: preset(quantity('count', 1)),
+        targetHpRatio: preset(quantity('scalar', 1)),
       } : {}),
       ...record.facts, ...subjectFacts(facts, { kind: 'event' }),
       ...(record.fieldSwitch && { enteredField: { value: { kind: 'boolean', value: true }, provenance: 'derived', sourceRefs: [] } }) } };
 }
 
 /** Current project records are explicit query anchors; this function never schedules extra actions or hits. */
-export function prepareProjectRuntime(world: World): PreparedRuntime {
+export function prepareProjectRuntime(world: World, options: { defaultResolution?: boolean } = {}): PreparedRuntime {
+  const defaultResolution = options.defaultResolution ?? true;
   world = withTalentObservations(world);
   const actors = world.candidate.actors.map(({ id, build, element }) => ({ id, build, element }));
   const builds = new Map(actors.flatMap(actor => actor.build ? [[actor.id, actor.build] as const] : []));
@@ -82,23 +190,31 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
   if (!prepared.ok) return { ok: false, issues: prepared.diagnostics.map(diagnostic => issue('invalid-input', diagnostic.message)) };
   const enemy = world.enemy;
   const setup: StructuredCombatSetup = {
-    ...(world.combatBaseline?.mode === 'standard' ? { optionalBuffPresets: true } : {}),
-    targets: [{ id: 'target', inputs: { level: fact(enemy ? quantity('count', enemy.level) : null), defenseReduction: fact(enemy ? quantity('scalar', enemy.defenseReduction) : null),
-      ordinaryDamageReduction: fact(quantity('scalar', 0)), ...Object.fromEntries(elements.map(element => ['resistance.' + element, fact(enemy ? quantity('scalar', enemy.resistances[element]) : null)])) }, facts: {} }],
+    ...(defaultResolution ? { defaultResolution: true as const } : {}),
+    targets: [{ id: 'target', inputs: {
+      level: enemy ? fact(quantity('count', enemy.level)) : defaultResolution ? preset(quantity('count', 100)) : fact(null),
+      defenseReduction: enemy ? fact(quantity('scalar', enemy.defenseReduction)) : defaultResolution ? preset(quantity('scalar', 0)) : fact(null),
+      ordinaryDamageReduction: fact(quantity('scalar', 0)),
+      ...Object.fromEntries(elements.map(element => ['resistance.' + element, enemy ? fact(quantity('scalar', enemy.resistances[element])) : defaultResolution ? preset(quantity('scalar', 0.1)) : fact(null)])),
+    }, facts: defaultResolution ? {
+      targetHpRatio: preset(quantity('scalar', 1)),
+      nearbyEnemies: preset(quantity('count', 1)),
+    } : {} }],
     team: { inputs: {}, facts: {}, actorFacts: {} }, sources: [],
     factIntervals: (world.combatStates ?? []).map(interval => ({ id: interval.id, subject: { kind: 'actor', id: interval.actor }, startMs: interval.startMs, endMs: interval.endMs, facts: conditionsFacts(interval.values) })),
     events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor),
-      record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline)),
+      record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline, defaultResolution)),
   };
   try {
     const context = createStructuredCombatContext(prepared.team, setup);
-    if (world.combatBaseline?.mode === 'standard') {
-      const { hpRatio, shielded } = world.combatBaseline;
+    if (defaultResolution) {
+      const hpRatio = world.combatBaseline?.hpRatio ?? DEFAULT_COMBAT_BASELINE.hpRatio;
+      const shielded = world.combatBaseline?.shielded ?? DEFAULT_COMBAT_BASELINE.shielded;
       for (const actor of context.actors) {
-        actor.facts.nightsoul ??= { value: { kind: 'boolean', value: false }, provenance: 'preset', sourceRefs: [] };
-        for (const [key, value] of Object.entries(conditionsFacts({ hpRatio, shielded }))) {
-          actor.facts[key] ??= { ...value, provenance: 'preset' };
-        }
+        actor.facts.hpRatio ??= preset(quantity('scalar', hpRatio));
+        actor.facts.shielded ??= preset({ kind: 'boolean', value: shielded });
+        actor.facts.nightsoul ??= preset({ kind: 'boolean', value: false });
+        actor.facts.nearbyEnemies ??= preset(quantity('count', 1));
       }
     }
     const checkSpeed = world.timing?.enableHitlag && hasPotentialAttackSpeedModifier(world);
@@ -110,8 +226,24 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
     });
     if (hitlagExtensions.length) context.hitlagExtensions = hitlagExtensions;
     const followUps=applyCastWindows(world,context);
+    if (!defaultResolution) {
+      for (const event of context.events) {
+        if (!event.derivedStates) continue;
+        for (const phase of ['before', 'after'] as const) {
+          for (const [actorId, actorState] of Object.entries(event.derivedStates[phase])) {
+            if (actorState.onField?.provenance !== 'preset') continue;
+            delete actorState.onField;
+            for (const set of builds.get(actorId)?.sets ?? []) {
+              if (set.metadata.backstageGrace) delete actorState[set.metadata.backstageGrace.fact];
+            }
+          }
+        }
+      }
+    }
     applyStanceResources(world, context);
-    for (const actor of context.actors) if (builds.has(actor.id)) actor.inputs.defenseIgnore = fact(quantity('scalar', enemy?.defenseIgnore ?? 0));
+    for (const actor of context.actors) if (builds.has(actor.id)) {
+      actor.inputs.defenseIgnore = enemy ? fact(quantity('scalar', enemy.defenseIgnore)) : defaultResolution ? preset(quantity('scalar', 0)) : fact(quantity('scalar', 0));
+    }
     for (const [index, record] of world.timeline.entries()) {
       if (record.damage && findBuildHit(builds.get(record.actor), record.damage.hit)?.hit.coordinated) {
         const dealer = onFieldActor(prepared.team, context, { eventId: record.id, targetId: 'target', phase: 'before' });
@@ -175,19 +307,20 @@ export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullabl
   return runs;
 }
 
-function frameFor(runtime: Runtime, actorId: string, record: RecordEntry, conditions: CombatConditions = {}, query = record.damage, phase: CombatFrame['phase'] = 'before'): CombatFrame {
+function frameFor(runtime: Runtime, actorId: string, record: RecordEntry, conditions: CombatConditions = {}, query = record.damage, phase: CombatFrame['phase'] = 'before'): { frame: CombatFrame; assumptions: CalculationAssumption[] } {
   const build = runtime.builds.get(actorId), source = record.actor === actorId ? undefined : findBuildHit(runtime.builds.get(record.actor), query?.hit);
   const selected = findBuildHit(build, query?.hit) ?? (source?.hit.coordinated ? source : undefined);
   const skill = selected?.talent, hit = selected?.hit;
   const dealer = hit?.coordinated ? runtime.context.events.find(event => event.id === record.id)?.actorId : undefined;
   const dealerElement = dealer ? runtime.builds.get(dealer)?.character.identity.element : undefined;
   const rows = query?.facts ?? record.reactionEvent?.facts ?? [];
-  const factOverrides: CombatFrame['factOverrides'] = rows.flatMap(row => row.subject.kind === 'event' ? [] : [{ subject: row.subject, facts: row.values }]);
+  const factOverrides: CombatFrame['factOverrides'] = rows.flatMap(row => row.subject.kind === 'event' ? [] : [{ subject: row.subject, facts: { ...row.values } }]);
   const current = factOverrides.find(entry => entry.subject.kind === 'actor' && entry.subject.id === actorId);
   const inherited = conditionsFacts(conditions);
   if (current) current.facts = { ...inherited, ...current.facts };
   else factOverrides.push({ subject: { kind: 'actor', id: actorId }, facts: inherited });
-  const captures = Object.fromEntries((hit?.base.captures ?? []).flatMap(slot => record.damage?.capture?.recordId && record.damage.capture.phase
+  const captureSlots = hit ? [...hit.base.captures, ...Object.values(hit.damage).flatMap(branch => branch.captures)] : [];
+  const captures: CombatFrame['captures'] = Object.fromEntries(captureSlots.flatMap(slot => record.damage?.capture?.recordId && record.damage.capture.phase
     ? [[slot.id, { eventId: record.damage.capture.recordId, phase: record.damage.capture.phase }]] : []));
   const facts = { ...subjectFacts(rows, { kind: 'event' }) };
   const event = runtime.context.events.find(e => e.id === record.id);
@@ -206,14 +339,26 @@ function frameFor(runtime: Runtime, actorId: string, record: RecordEntry, condit
   const counter=skill?.castWindow?.hitCounter;
   if (counter && hit && counter.hits.includes(hit.id) && !facts[counter.input]) {
     const state=runtime.context.events.find(e=>e.id===record.id)?.derivedStates?.before[actorId];
-    if (state?.[skill!.castWindow!.fact]?.value?.value===true && state[counter.input]) facts[counter.input]=state[counter.input];
+    const counterFact = state?.[counter.input];
+    if (state?.[skill!.castWindow!.fact]?.value?.value===true && counterFact && (!runtime.context.defaultResolution || counterFact.value !== null)) {
+      facts[counter.input]=counterFact;
+    }
   }
   const contact=[skill?.castWindow?.contact,skill?.castWindow?.followUp].find(rule=>rule && rule.hit===hit?.id);
   if (contact) {
     const ready = runtime.context.events.find(e => e.id === record.id)?.facts[contact.ready];
     if (ready?.provenance === 'derived' && (!facts[contact.ready] || ready.value?.value !== true)) facts[contact.ready]=ready;
   }
-  const frame: CombatFrame = { ownerId: actorId, recipientId: actorId, contributorId: null, targetId: 'target', eventId: record.id, sourceEventId: record.damage?.capture?.recordId ?? null, phase,
+  let sourceEventId: string | null = record.damage?.capture?.recordId ?? null;
+  const assumptions: CalculationAssumption[] = [];
+  const ownerBuild = runtime.builds.get(record.actor) ?? build;
+  if (runtime.context.defaultResolution && selected && ownerBuild) {
+    const resolved = resolveSnapshotCaptures(selected.hit, actorId, runtime.context, record, captures);
+    sourceEventId = resolved.sourceEventId;
+    assumptions.push(...resolved.assumptions);
+    applyHitInputDefaults(selected, actorId, ownerBuild.constellation, event, facts, factOverrides);
+  }
+  const frame: CombatFrame = { ownerId: actorId, recipientId: actorId, contributorId: null, targetId: 'target', eventId: record.id, sourceEventId, phase,
     facts, actorFacts: {}, captures, applications: (record.damage?.effectApplications ?? record.reactionEvent?.effectApplications ?? []).filter(application => !runtime.projectApplications.has(application.instanceId)),
     factOverrides, hit: null };
   if (hit) {
@@ -227,7 +372,7 @@ function frameFor(runtime: Runtime, actorId: string, record: RecordEntry, condit
     frame.hit = { skillId: null, hitId: null, category: null, element: record.reactionEvent.element, origin: 'reaction',
       family: isTransformative(record.reactionEvent.family) ? 'transformative' : record.reactionEvent.family, reactionId: record.reactionEvent.family };
   }
-  return frame;
+  return { frame, assumptions };
 }
 
 function emptyPanel(issues: CalculationIssue[]): AttributePanel {
@@ -251,18 +396,18 @@ export function updateHitOccurrences(runtime: Runtime, timeline: RecordEntry[]) 
     if (!outputs.length || outputs.some(output => !output.predicate)) continue;
     const event = events.get(record.id)!;
     const dealer = found.hit.coordinated ? event.actorId : record.actor;
-    const frame = frameFor(runtime, dealer ?? record.actor, record);
+    const { frame } = frameFor(runtime, dealer ?? record.actor, record);
     if (found.hit.coordinated) frame.contributorId = record.actor;
     const states = outputs.map(output => evaluateCombatBindings(runtime.team.program, runtime.context, { active: output.predicate! }, frame).outputs.active);
     event.occurred = states.some(state => state.state === 'known' && state.value.kind === 'boolean' && state.value.value)
-      ? true : states.every(state => state.state === 'known') ? false : null;
+      ? true : states.every(state => state.state === 'known') ? false : runtime.context.defaultResolution ? true : null;
   }
   applyEquipmentStacks(timeline, runtime.context, runtime.builds, events);
 }
 export function readRuntimePanel(runtime: Runtime, actorId: string, record: RecordEntry, conditions: CombatConditions = {}, query = record.damage, phase: CombatFrame['phase'] = 'before'): AttributePanel {
   const build = runtime.builds.get(actorId);
   if (!build) return emptyPanel([issue('unknown', '角色配装尚未明确。')]);
-  const frame = frameFor(runtime, actorId, record, conditions, query, phase);
+  const { frame, assumptions: frameAssumptions } = frameFor(runtime, actorId, record, conditions, query, phase);
   const data = compiledData(runtime.team.program)!;
   const keys = [...new Set([...statKeys, ...[...data.attributes.values()].filter(attribute => (attribute.scope === 'actor' || frame.hit && attribute.scope === 'hit')
     && attribute.identity.namespace === 'builtin' && attribute.identity.id.startsWith('attribute.')).map(attribute => attribute.identity.id.slice('attribute.'.length))])];
@@ -327,6 +472,8 @@ export function readRuntimePanel(runtime: Runtime, actorId: string, record: Reco
     })),
     trace: read.trace.filter(node => panelVisited.has(node.id)),
   };
+  const panelAssumptions = mergeAssumptions(frameAssumptions, read.assumptions);
+  if (panelAssumptions.length) panel.assumptions = panelAssumptions;
   return panel;
 }
 
@@ -337,7 +484,7 @@ function directWorld(build: Build, damage?: DamageRequest, enemy?: Enemy): { wor
 export function readBuildPanel(input: unknown, conditions: CombatConditions = {}, query?: DamageRequest): AttributePanel {
   const build = buildSchema.safeParse(input);
   if (!build.success || !combatConditionsSchema.safeParse(conditions).success) return emptyPanel([issue('invalid-input', '配装或战斗条件格式无效。')]);
-  const { world, record } = directWorld(build.data, query), prepared = prepareProjectRuntime(world);
+  const { world, record } = directWorld(build.data, query), prepared = prepareProjectRuntime(world, { defaultResolution: false });
   return prepared.ok ? readRuntimePanel(prepared.runtime, 'owner', record, conditions, query) : emptyPanel(prepared.issues);
 }
 
@@ -364,7 +511,7 @@ export function resolveEquipmentPanel(input: unknown): AttributePanel {
   const parsed = buildSchema.safeParse(input);
   if (!parsed.success) return emptyPanel([issue('invalid-input', '配装格式无效。')]);
   const { world, record } = directWorld(parsed.data);
-  const prepared = prepareProjectRuntime(world);
+  const prepared = prepareProjectRuntime(world, { defaultResolution: false });
   if (!prepared.ok) return emptyPanel(prepared.issues);
   const { runtime } = prepared;
   const data = compiledData(runtime.team.program)!;
@@ -384,17 +531,26 @@ export function evaluateRuntimeHit(runtime: Runtime, actorId: string, record: Re
   const damage = record.damage, build = runtime.builds.get(actorId), panel = readRuntimePanel(runtime, actorId, record, conditions);
   const empty = (issues: CalculationIssue[]): DamageResult => ({ status: issues.some(issue => issue.code === 'invalid-input') ? 'invalid' : 'partial', value: null, panel,
     parts: { attack: panel.stats.attack, multiplier: null, bonus: null, crit: null, defense: null, resistance: null }, baseDamage: null, scaling: [], diagnostics: issues.map(issue => issue.message), issues });
+  const useDefault = !!runtime.context.defaultResolution;
   if (record.reactionEvent) {
     const program = compiledData(runtime.team.program)!, family = record.reactionEvent.family;
     if (isTransformative(family) ? !program.attributes.has(definitionKey(ref('attribute.reaction.' + family + '.coefficient')))
       : !program.aggregates.has(definitionKey(ref(family)))) return empty([issue('unknown', '尚未提供此反应的求值规则。')]);
-    const output = reactionOccurrence(record.id, record.reactionEvent, id => frameFor(runtime, id, record, id === actorId ? conditions : {}),
+    const output = reactionOccurrence(record.id, record.reactionEvent, id => frameFor(runtime, id, record, id === actorId ? conditions : {}).frame,
       id => program.attributes.has(definitionKey(ref('attribute.' + id))));
     const result = evaluateStructuredReaction(runtime.team, runtime.context, output, attributeReader);
-    return { ...empty(resultIssues(result)), status: result.execution, ...resultValues(result), structured: result };
+    const target = runtime.context.targets.find(entry => entry.id === 'target');
+    const reactionAssumptions = mergeAssumptions(
+      useDefault && target?.inputs.level?.provenance === 'preset' ? [{ category: 'hit-setup', subject: 'target', key: 'enemy', value: quantity('count', 100), label: '默认敌人（100级、全抗性10%）' }] : undefined,
+      useDefault ? collectTraceAssumptions(actorId, result.trace) : undefined,
+      result.assumptions,
+    );
+    return { ...empty(resultIssues(result)), status: result.execution, ...resultValues(result), structured: result,
+      ...(reactionAssumptions.length ? { assumptions: reactionAssumptions } : {}) };
   }
   if (!damage || !build) return empty([issue('unknown', '尚未选择角色和明确输出。')]);
-  const frame = frameFor(runtime, actorId, record, conditions), { ownerId, recipientId, contributorId, hit: metadata, ...requestFrame } = frame;
+  const { frame, assumptions: frameAssumptions } = frameFor(runtime, actorId, record, conditions);
+  const { ownerId, recipientId, contributorId, hit: metadata, ...requestFrame } = frame;
   const selected = findBuildHit(build, damage.hit), skill = selected?.talent, hit = selected?.hit;
   if (hit?.snapshot?.sourceKind && damage.capture?.recordId) {
     const source = runtime.context.events.find(event => event.id === damage.capture!.recordId);
@@ -408,9 +564,15 @@ export function evaluateRuntimeHit(runtime: Runtime, actorId: string, record: Re
     return empty([issue('invalid-input', '命中序号须在所选单击的重复次数内。')]);
   }
   if (skill?.noIndependentDamage && hit?.origin !== 'triggered') return empty([issue('invalid-input', '该技能没有独立伤害。')]);
+  const assumptions: CalculationAssumption[] = [...frameAssumptions];
+  const target = runtime.context.targets.find(entry => entry.id === frame.targetId);
+  if (useDefault && target?.inputs.level?.provenance === 'preset') {
+    assumptions.push({ category: 'hit-setup', subject: 'target', key: 'enemy', value: quantity('count', 100), label: '默认敌人（100级、全抗性10%）' });
+  }
   const triggerPending = damage.reaction !== null && damage.reaction !== 'none' && damage.reaction.trigger === null;
+  const reactionMode = damage.reaction === null || triggerPending ? null : damage.reaction === 'none' ? 'none' : damage.reaction.type;
   const result = evaluateStructuredHit(runtime.team, runtime.setup, { actorId, hit: damage.hit, frame: requestFrame,
-    critMode: damage.crit, reactionMode: damage.reaction === null || triggerPending ? null : damage.reaction === 'none' ? 'none' : damage.reaction.type }, { context: runtime.context, attributeReader });
+    critMode: damage.crit, reactionMode }, { context: runtime.context, attributeReader });
   const issues = resultIssues(result);
   if (triggerPending) issues.push(issue('unknown', '反应触发归属尚未确认。'));
   const base = authoredHit(build.character.metadata, skill?.id, hit?.id)?.base;
@@ -424,9 +586,11 @@ export function evaluateRuntimeHit(runtime: Runtime, actorId: string, record: Re
   const breakdown = damageBreakdown(compiledData(runtime.team.program)!, damage, resolvedHit, result);
   const multiplier = selectedMultiplier ?? breakdown.scaling[0]?.multiplier ?? null;
   const attackRead = lastTrace(result.trace, node => node.kind === 'attribute' && node.nodeId === 'attribute.attack' && node.context?.actorId === dealer);
+  const mergedAssumptions = mergeAssumptions(assumptions, useDefault ? collectTraceAssumptions(dealer ?? actorId, result.trace) : undefined, result.assumptions);
   return { status: result.execution, ...resultValues(result, triggerPending), panel: dealtPanel,
     ...breakdown, parts: { attack: attackRead?.value?.kind === 'quantity' ? attackRead.value.value : dealtPanel.stats.attack, multiplier, ...breakdown.parts },
     diagnostics: issues.map(issue => issue.message), issues,
+    ...(mergedAssumptions.length ? { assumptions: mergedAssumptions } : {}),
     structured: result };
 }
 
@@ -443,7 +607,7 @@ function resultValues(result: StructuredDamageEvaluation, pending = false): Pick
 export function evaluateBuildHit(input: unknown, damageInput: unknown, enemy?: Enemy): DamageResult {
   const build = buildSchema.safeParse(input), damage = damageRequestSchema.safeParse(damageInput);
   if (!build.success || !damage.success) return { status: 'invalid', value: null, panel: readBuildPanel(input), parts: { attack: null, multiplier: null, bonus: null, crit: null, defense: null, resistance: null }, baseDamage: null, scaling: [], diagnostics: ['当前配装或稳定输出选择无效。'], issues: [issue('invalid-input', '当前配装或稳定输出选择无效。')] };
-  const { world, record } = directWorld(build.data, damage.data, enemy), prepared = prepareProjectRuntime(world);
+  const { world, record } = directWorld(build.data, damage.data, enemy), prepared = prepareProjectRuntime(world, { defaultResolution: false });
   if (!prepared.ok) return { status: 'invalid', value: null, panel: emptyPanel(prepared.issues), parts: { attack: null, multiplier: null, bonus: null, crit: null, defense: null, resistance: null }, baseDamage: null, scaling: [], diagnostics: prepared.issues.map(issue => issue.message), issues: prepared.issues };
   return evaluateRuntimeHit(prepared.runtime, 'owner', record);
 }

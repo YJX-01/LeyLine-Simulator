@@ -1,4 +1,4 @@
-import { calculationUnitSchema, calculationValueSchema, valueMatchesType, type CalculationDiagnostic, type CalculationDiagnosticCode,
+import { calculationUnitSchema, calculationValueSchema, valueMatchesType, type CalculationAssumption, type CalculationDiagnostic, type CalculationDiagnosticCode,
   type CalculationTraceNode, type DefinitionRef, type EvaluatedValue, type FormulaEvaluation, type RequiredInput, type Value, type ValueType } from '@leyline/schema';
 import { calculationBudgets } from './compile';
 
@@ -28,6 +28,8 @@ export class CalculationSession {
   readonly trace: CalculationTraceNode[] = [];
   readonly required = new Map<string, RequiredInput>();
   readonly requiredReasons = new Map<string, string>();
+  readonly assumptions: CalculationAssumption[] = [];
+  private readonly assumptionIndex = new Set<string>();
   private readonly diagnosticIndex = new Map<string, number>();
   readonly limits = { visits: calculationBudgets.visits as number, depth: calculationBudgets.depth as number, trace: calculationBudgets.trace as number };
   visits = 0;
@@ -39,6 +41,14 @@ export class CalculationSession {
     if (this.diagnostics.length) { this.diagnostics.length = 0; this.diagnosticIndex.clear(); }
     if (this.trace.length) this.trace.length = 0;
     if (this.required.size) { this.required.clear(); this.requiredReasons.clear(); }
+    if (this.assumptions.length) { this.assumptions.length = 0; this.assumptionIndex.clear(); }
+  }
+  assume(assumption: CalculationAssumption): void {
+    if (this.fast) return;
+    const key = JSON.stringify([assumption.category, assumption.subject, assumption.key, assumption.value]);
+    if (this.assumptionIndex.has(key)) return;
+    this.assumptionIndex.add(key);
+    this.assumptions.push(assumption);
   }
   report(code: CalculationDiagnosticCode, pointer: string, message: string, nodeId?: string, eventId?: string): string {
     const key = JSON.stringify([code, pointer, message, nodeId, eventId]);
@@ -135,6 +145,7 @@ export class CalculationSession {
       : Object.values(outputs).some(value => value.state === 'unknown') ? 'partial' : 'complete', outputs, stages, trace: this.trace,
       diagnostics: this.diagnostics.map((diagnostic, index) => ({ ...diagnostic, affectedOutputIds: diagnostic.code === 'trace-truncated' ? budgetAffected : affected(`diagnostic-${index + 1}`) })),
       requiredInputs: [...this.required.entries()].map(([key, input]) => ({ ...input, requiredBy: affected(this.requiredReasons.get(key)!) })),
+      ...(this.assumptions.length ? { assumptions: [...this.assumptions] } : {}),
       work: { visits: this.visits, traceNodes: this.trace.length } };
   }
 }

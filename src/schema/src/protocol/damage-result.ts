@@ -37,6 +37,7 @@ export interface AttributePanel {
   baseStats?: { hp: number; attack: number; defense: number };
   diagnostics: string[];
   issues: CalculationIssue[];
+  assumptions?: import('../calculation/result').CalculationAssumption[];
 }
 export interface DamageResult {
   structured?: import('../calculation/result').StructuredDamageEvaluation;
@@ -56,4 +57,5 @@ export interface DamageResult {
   };
   diagnostics: string[];
   issues: CalculationIssue[];
+  assumptions?: import('../calculation/result').CalculationAssumption[];
 }

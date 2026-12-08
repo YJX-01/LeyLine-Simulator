@@ -98,7 +98,9 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
       const standalone=!!w.rule.hitCounter && !w.cast && entry.actor===w.owner && entry.damage && hitBelongsToCharacter(entry.damage.hit,w.build.character)
         && w.rule.hitCounter.hits.includes(entry.damage.hit.hitId);
       const uncertain = active && entry.timeMs >= w.certainEnd;
-      state[w.rule.fact]=flag(uncertain ? null : active || !!standalone);
+      state[w.rule.fact] = w.cast
+        ? flag(uncertain ? null : active)
+        : { ...flag(Boolean(standalone)), provenance: 'preset' };
       const area = w.rule.areaFact;
       if (area && w.cast) for (const member of members) {
         const recipient = states[member.id] ??= {};
@@ -176,7 +178,7 @@ export function castWindowStates(world: World, rejected:ReadonlySet<string>=new 
         const zone=subjectFacts(entry.damage.facts,{kind:'actor',id:w.owner})?.[w.rule.fact];
         const inZone=zone ? zone.value?.value === true : !!w.cast && entry.timeMs<w.end;
         const ready=entry.timeMs>=w.nextContact;
-        contacts.set(entry.id,{key,ready});
+        if (w.cast || zone) contacts.set(entry.id,{key,ready});
         if (inZone && ready && (!overrides?.[key] || overrides[key].value?.value===true)) w.nextContact=entry.timeMs+w.rule.contact.intervalMs;
       }
     }

@@ -1,6 +1,8 @@
 import { subjectFacts, type HitFacts } from './hit-facts';
 import { z } from 'zod';
+import type { StructuredBuild } from '../account/structured-build';
 import { idSchema, millisecondsSchema } from '../common/values';
+import { findBuildHit, type HitRef } from '../content/hit-ref';
 import { combatConditionsSchema } from './combat-conditions';
 
 export const combatBaselineSchema = z.object({
@@ -35,16 +37,29 @@ export type CombatStateInterval = z.infer<typeof combatStateIntervalSchema>;
 export type CombatStateOverride = z.infer<typeof combatStateOverrideSchema>;
 
 interface StateProject {
-  candidate: { actors: { id: string }[] };
+  candidate: { actors: { id: string; build?: StructuredBuild }[] };
   combatBaseline?: z.infer<typeof combatBaselineSchema>;
   combatStates?: CombatStateInterval[];
-  timeline: { actor: string; timeMs: number; kind: string; order?: number; id?: string; fieldSwitch?: object; damage?: {
-    facts?: HitFacts;
-  } }[];
+  timeline: {
+    actor: string;
+    timeMs: number;
+    kind: string;
+    order?: number;
+    id?: string;
+    fieldSwitch?: object;
+    derivedFrom?: object;
+    sceneHit?: object;
+    reactionEvent?: object;
+    damage?: {
+      hit?: HitRef;
+      facts?: HitFacts;
+    };
+  }[];
 }
 
 /** Read switches in event order and bounded observations on their half-open intervals. */
 export function createFieldPresenceReader(project: StateProject, options: { legacyCanvasOpening?: boolean } = {}) {
+  void options;
   const marked = (project.combatStates ?? []).filter(s => s.values.onField !== undefined).sort((a,b) => a.startMs-b.startMs);
   const on = marked.filter(s => s.values.onField === true);
   const byActor = new Map<string, CombatStateInterval[]>();
@@ -53,7 +68,18 @@ export function createFieldPresenceReader(project: StateProject, options: { lega
     list.push(s);
     byActor.set(s.actor,list);
   }
-  const infer = project.combatBaseline?.mode === 'standard' || (!project.combatBaseline && options.legacyCanvasOpening);
+  const actorIds = new Set(project.candidate.actors.map(actor => actor.id));
+  const builds = new Map(project.candidate.actors.flatMap(actor => actor.build ? [[actor.id, actor.build] as const] : []));
+  const manualDamageOwners = new Map<string, string | null>();
+  for (const record of project.timeline) {
+    if (record.kind !== 'damage' || record.derivedFrom || record.sceneHit || record.reactionEvent || !actorIds.has(record.actor)) continue;
+    const hit = record.damage?.hit ? findBuildHit(builds.get(record.actor), record.damage.hit)?.hit : undefined;
+    if (hit?.coordinated) continue;
+    const key = `${record.timeMs}:${record.order ?? 0}`;
+    const existing = manualDamageOwners.get(key);
+    if (existing === undefined) manualDamageOwners.set(key, record.actor);
+    else if (existing !== record.actor) manualDamageOwners.set(key, null);
+  }
   const transitions = project.timeline.filter(r => r.fieldSwitch || r.kind === 'action').sort((a,b) => a.timeMs-b.timeMs || (a.order ?? 0)-(b.order ?? 0));
   function last<T>(values: readonly T[], eligible: (value: T) => boolean) {
     let left=0, right=values.length;
@@ -79,7 +105,11 @@ export function createFieldPresenceReader(project: StateProject, options: { lega
       return { value: false, source: 'override' as const };
     }
     if (transition) return { value: transition.actor === actor, source: 'action' as const, id: transition.id };
-    if (infer && project.candidate.actors.length) return { value: project.candidate.actors[0].id === actor, source: 'default' as const, id: undefined };
+    if (Number.isFinite(order)) {
+      const manualOwner = manualDamageOwners.get(`${time}:${order}`);
+      if (manualOwner) return { value: manualOwner === actor, source: 'default' as const, id: undefined };
+    }
+    if (project.candidate.actors.length) return { value: project.candidate.actors[0].id === actor, source: 'default' as const, id: undefined };
   };
 }
 

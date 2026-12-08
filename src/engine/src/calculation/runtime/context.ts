@@ -9,10 +9,33 @@ import { interpretFormula, type FormulaEvaluationOptions } from '../core/interpr
 import { CalculationSession, type TraceOrigin } from '../core/session';
 import { factsHaveSources, validateContextDefinitions } from './context-validation';
 
-interface ReadFrame extends CombatFrame { optionalActivation?: 'predicate' | 'permanent'; excluded: ReadonlySet<string>; instance: EffectInstance | null }
+interface ReadFrame extends CombatFrame { optionalActivation?: 'predicate' | 'permanent'; evaluatingStage?: 'predicate' | 'value'; ignorePresets?: boolean; excluded: ReadonlySet<string>; instance: EffectInstance | null }
 export type BoundAttributeReader = (actorId: string, key: DefinitionRef, eventId: string, phase: CombatFrame['phase']) => Value | null | undefined;
 interface Contribution { instance: EffectInstance; value: EvaluatedValue }
 const boolean: ValueType = { kind: 'boolean' };
+const baselineOneFacts = new Set(['hpRatio', 'targetHpRatio', 'targetsHit', 'targetsDamaged', 'nearbyEnemies']);
+const inactiveEnumLabels = new Set(['none', '无效果', '未生效', '未触发']);
+const compareString = (a: string, b: string) => a.localeCompare(b) || (a < b ? -1 : a > b ? 1 : 0);
+const safeFactFallback = (key: string, type: ValueType, bounds?: { min?: number; max?: number }): Value => {
+  if (type.kind === 'boolean') return { kind: 'boolean', value: false };
+  if (type.kind === 'enum') {
+    const inactive = type.values.find(option => inactiveEnumLabels.has(option));
+    return { kind: 'enum', value: inactive ?? type.values[0] };
+  }
+  let value = baselineOneFacts.has(key) ? 1 : 0;
+  if (bounds?.min !== undefined && value < bounds.min) value = bounds.min;
+  if (bounds?.max !== undefined && value > bounds.max) value = bounds.max;
+  if (type.unit === 'count' || type.unit === 'milliseconds') value = Math.max(0, Math.ceil(value));
+  return { kind: 'quantity', unit: type.unit, value };
+};
+const compareContribution = (a: Contribution, b: Contribution): number => {
+  const priority = b.instance.definition.priority - a.instance.definition.priority;
+  if (priority) return priority;
+  const sa = a.instance.source, sb = b.instance.source;
+  if (sa && sb) return sb.timeMs - sa.timeMs || sb.order - sa.order || compareString(sb.id, sa.id) || compareString(a.instance.id, b.instance.id);
+  return sa ? -1 : sb ? 1 : compareString(a.instance.id, b.instance.id);
+};
+const quantityValue = (value: EvaluatedValue) => ((value as Extract<EvaluatedValue, { state: 'known' }>).value as Extract<Value, { kind: 'quantity' }>).value;
 const emptyDeps: string[] = [];
 const emptyReasons: string[] = [];
 const emptyInputs: Record<string, Value | null> = Object.freeze({});
@@ -145,17 +168,21 @@ class BoundEvaluator {
       }
     }
   }
-  missing(origin: TraceOrigin, key: string, type: ValueType, scope: string): EvaluatedValue {
+  silent(frame: ReadFrame): boolean {
+    return Boolean(this.context.defaultResolution && (frame.instance !== null || frame.ignorePresets));
+  }
+  missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent = false): EvaluatedValue {
+    if (silent) return this.session.emit(origin, key, emptyDeps, null, 'unknown', emptyReasons, 'read');
     return this.session.missing(origin, key, type, scope, '/context' + calculationJsonPointer([scope, key]));
   }
   actor(selector: CalculationActorSelector, frame: ReadFrame, origin: TraceOrigin): string | EvaluatedValue {
     const id = selector.role === 'owner' ? frame.ownerId : selector.role === 'recipient' ? frame.recipientId
       : selector.role === 'contributor' ? frame.contributorId : selector.role === 'fact-actor' ? firstOwn(frame.actorFacts, this.context.team.actorFacts, selector.input) : null;
-    return id == null ? this.missing(origin, selector.role === 'fact-actor' ? selector.input : selector.role, { kind: 'enum', values: [...this.actors.keys()] }, 'actor')
+    return id == null ? this.missing(origin, selector.role === 'fact-actor' ? selector.input : selector.role, { kind: 'enum', values: [...this.actors.keys()] }, 'actor', this.silent(frame))
       : this.actors.has(id) ? id : this.session.invalid(origin, 'actor', '/frame', '队员引用已失效。', 'stale-reference');
   }
-  readFact(origin: TraceOrigin, key: string, type: ValueType, scope: string, fact: CalculationFact | undefined): EvaluatedValue {
-    if (fact?.value == null) return this.missing(origin, key, type, scope);
+  readFact(origin: TraceOrigin, key: string, type: ValueType, scope: string, fact: CalculationFact | undefined, silent = false): EvaluatedValue {
+    if (fact?.value == null) return this.missing(origin, key, type, scope, silent);
     const result = valueMatchesType(fact.value, type) ? this.session.known(origin, key, fact.value)
       : this.session.invalid(origin, key, '/context' + calculationJsonPointer([scope, key]), '事实类型或单位不匹配。', 'unit-mismatch');
     if (!this.session.fast) {
@@ -174,7 +201,7 @@ class BoundEvaluator {
     const recordFact = subjectFacts(this.events.get(frame.eventId)?.subjectFacts, subject)?.[key];
     if (recordFact && recordFact.provenance !== 'preset') return recordFact;
     const eventFrame = this.stateFrames.get(stateFrameKey(subject, key, frame.eventId, frame.phase));
-    if (eventFrame) return eventFrame;
+    if (eventFrame && (!frame.ignorePresets || eventFrame.provenance !== 'preset')) return eventFrame;
     const resource = subject.kind === 'actor' ? this.events.get(frame.eventId)?.derivedStates?.[frame.phase][subject.id]?.[key] : undefined;
     if (resource && resource.provenance !== 'preset') return resource;
     const timeMs = this.events.get(frame.eventId)!.timeMs;
@@ -182,15 +209,19 @@ class BoundEvaluator {
     let left = 0, right = entries.length;
     while (left < right) { const middle = (left + right) >>> 1; if (entries[middle].startMs <= timeMs) left = middle + 1; else right = middle; }
     const interval = entries[left - 1];
-    if (interval && timeMs < interval.endMs) return interval.facts[key];
+    const intervalFact = interval && timeMs < interval.endMs ? interval.facts[key] : undefined;
+    if (intervalFact && (!frame.ignorePresets || intervalFact.provenance !== 'preset')) return intervalFact;
     const base = subject.kind === 'team' ? own(this.context.team.facts, key) : subject.kind === 'actor' ? own(this.actors.get(subject.id)!.facts, key) : own(this.targets.get(subject.id)!.facts, key);
-    return base?.provenance !== 'preset' && base ? base : override ?? recordFact ?? resource ?? base;
+    if (base && base.provenance !== 'preset') return base;
+    if (frame.ignorePresets) return undefined;
+    return override ?? recordFact ?? resource ?? base;
   }
   sourceTime(frame: ReadFrame, origin: TraceOrigin, phase: ReadFrame['phase']): ReadFrame | EvaluatedValue {
-    if (!frame.sourceEventId) return this.missing(origin, 'sourceEventId', { kind: 'enum', values: [...this.events.keys()] }, 'source-event');
+    const useDefaults = Boolean(this.context.defaultResolution);
+    if (!frame.sourceEventId) return this.missing(origin, 'sourceEventId', { kind: 'enum', values: [...this.events.keys()] }, 'source-event', this.silent(frame));
     const source = this.events.get(frame.sourceEventId), current = this.events.get(frame.eventId);
     if (!source || !current) return this.session.invalid(origin, 'source-event', '/frame/sourceEventId', '来源事件引用已失效。', 'stale-reference');
-    const order = eventOrder(source, current);
+    const order = eventOrder(source, current, useDefaults);
     if (order === null) return this.missing(origin, 'sourceEventOrder', boolean, 'source-event');
     if (order > 0 || order === 0 && frame.phase === 'before' && phase === 'after') return this.session.invalid(origin, 'source-event', '/frame/sourceEventId', '不得读取未来来源事件。', 'invalid-range');
     return { ...frame, eventId: source.id, phase };
@@ -201,37 +232,54 @@ class BoundEvaluator {
       return { ...frame, phase: at.phase === 'same' ? frame.phase : at.phase };
     }
     if (at.kind === 'source-event') return this.sourceTime(frame, origin, at.phase);
+    const useDefaults = Boolean(this.context.defaultResolution);
     if (at.kind === 'source-event-or-manual') {
       if (frame.sourceEventId) return this.sourceTime(frame, origin, at.phase);
       const instance = frame.instance;
       if (instance && !instance.source && instance.definition.windowFact) {
-        const id = instance.owner.id;
-        const manual = this.scopedFact({kind:'actor',id}, instance.definition.windowFact, frame);
+        const manual = this.scopedFact({ kind: 'actor', id: instance.owner.id }, instance.definition.windowFact, frame);
         if (manual && manual.provenance !== 'preset' && manual.provenance !== 'derived'
           && manual.value?.kind === 'boolean' && manual.value.value) return frame;
       }
-      return this.missing(origin, 'sourceEventId', { kind: 'enum', values: [...this.events.keys()] }, 'source-event');
+      return this.missing(origin, 'sourceEventId', { kind: 'enum', values: [...this.events.keys()] }, 'source-event', this.silent(frame));
     }
     const slot = this.invocation.captures.find(candidate => candidate.id === at.slot), capture = own(frame.captures, at.slot);
     if (!slot || !slot.attributes.some(reference => definitionKey(reference) === definitionKey(attribute))) return this.session.invalid(origin, at.slot, '/invocation/captures', '属性未在捕获槽中声明。', 'missing-dependency');
-    if (!capture) return this.missing(origin, at.slot, { kind: 'enum', values: [...this.events.keys()] }, 'capture');
+    const assumeVirtualCapture = (eventId: string, phase: CombatFrame['phase']): ReadFrame => {
+      this.session.assume({ category: 'hit-premise', subject: 'capture:' + at.slot, key: at.slot, value: { kind: 'enum', value: eventId }, label: '按本击时刻面板即时锁面板' });
+      return { ...frame, eventId, phase };
+    };
+    if (!capture) {
+      if (!useDefaults) return this.missing(origin, at.slot, { kind: 'enum', values: [...this.events.keys()] }, 'capture');
+      return assumeVirtualCapture(frame.eventId, 'before');
+    }
     const event = this.events.get(capture.eventId), current = this.events.get(frame.eventId)!;
+    if (capture.virtual) {
+      if (!event) return this.session.invalid(origin, at.slot, '/frame/captures', '捕获事件引用已失效。', 'stale-reference');
+      const order = eventOrder(event, current, true);
+      if (order === null || order > 0 || order === 0 && capture.phase === 'after' && frame.phase === 'before') {
+        return this.session.invalid(origin, at.slot, '/frame/captures', '不得读取未来捕获。', 'invalid-range');
+      }
+      return assumeVirtualCapture(event.id, capture.phase);
+    }
     if (!event || event.actorId !== actorId || event.skillId !== slot.sourceSkillId || !slot.allowedPhases.includes(capture.phase)) return this.session.invalid(origin, at.slot, '/frame/captures', '捕获事件、施放者、技能或阶段不符合声明。', 'stale-reference');
-    const order = eventOrder(event, current);
+    const order = eventOrder(event, current, useDefaults);
     if (order === null) return this.missing(origin, 'captureOrder.' + at.slot, boolean, 'capture');
     if (order > 0 || order === 0 && capture.phase === 'after' && frame.phase === 'before') return this.session.invalid(origin, at.slot, '/frame/captures', '不得读取未来捕获。', 'invalid-range');
     return { ...frame, eventId: event.id, phase: capture.phase };
   }
-  binding(binding: CalculationBinding, frame: ReadFrame, origin: TraceOrigin, depth: number): EvaluatedValue {
+  binding(binding: CalculationBinding, frame: ReadFrame, origin: TraceOrigin, depth: number, bounds?: { min?: number; max?: number }): EvaluatedValue {
     const exhausted = this.session.enter(origin, binding.kind, depth);
     if (exhausted) return exhausted;
+    const useDefaults = Boolean(this.context.defaultResolution);
+    const silentMissing = this.silent(frame);
     if (binding.kind === 'constant') return this.session.known(origin, 'constant', binding.value);
     if (binding.kind === 'formula') return this.formula(binding.formula, binding.inputs, binding.output, frame, depth + 1, false).outputs[binding.output];
     if (binding.kind === 'actor-state') {
       const actorId = this.actor(binding.actor, frame, origin);
       if (typeof actorId !== 'string') return actorId;
       const value = this.actors.get(actorId)![binding.property];
-      return value === null ? this.missing(origin, binding.property, { kind: 'quantity', unit: 'count' }, 'actor-build')
+      return value === null ? this.missing(origin, binding.property, { kind: 'quantity', unit: 'count' }, 'actor-build', silentMissing)
         : this.session.known(origin, binding.property, { kind: 'quantity', unit: 'count', value });
     }
     if (binding.kind === 'team-attribute') {
@@ -262,7 +310,7 @@ class BoundEvaluator {
       for (const actor of this.context.actors) {
         if (binding.excludeOwner && actor.id === frame.ownerId) continue;
         if (binding.kind==='team-region') {
-          if (actor.identity?.region === undefined) return this.missing(origin,actor.id+'.region',{kind:'enum',values:[binding.region,'other']},'team-composition');
+          if (actor.identity?.region === undefined) return this.missing(origin,actor.id+'.region',{kind:'enum',values:[binding.region,'other']},'team-composition', silentMissing);
           if (sources) actor.identity.sourceRefs.forEach(source=>sources.add(source));
           if ((actor.identity.region === binding.region) !== (binding.match === 'exclude')) count++;
           continue;
@@ -282,7 +330,7 @@ class BoundEvaluator {
         }
         if (count === binding.cap) { unknownElement = undefined; break; }
       }
-      if (unknownElement) return this.missing(origin, unknownElement + '.element', { kind: 'enum', values: ['physical', 'anemo', 'geo', 'electro', 'hydro', 'pyro', 'cryo', 'dendro'] }, 'team-composition');
+      if (unknownElement) return this.missing(origin, unknownElement + '.element', { kind: 'enum', values: ['physical', 'anemo', 'geo', 'electro', 'hydro', 'pyro', 'cryo', 'dendro'] }, 'team-composition', silentMissing);
       const value = this.session.known(origin, 'team-count', { kind: 'quantity', unit: 'count', value: count });
       if (sources) {
         const trace = this.session.trace.at(-1);
@@ -292,14 +340,14 @@ class BoundEvaluator {
     }
     if (binding.kind === 'refinement-parameter') {
       const actor = this.actors.get(frame.ownerId)!;
-      if (actor.refinement === null) return this.missing(origin, 'refinement', binding.type, 'actor-build');
+      if (actor.refinement === null) return this.missing(origin, 'refinement', binding.type, 'actor-build', silentMissing);
       return this.session.known(origin, 'refinement', { kind: 'quantity', unit: binding.type.unit, value: binding.values[actor.refinement - 1] }, [], binding.type);
     }
     if (binding.kind === 'talent-parameter') {
       const actorId = this.actor(binding.actor, frame, origin);
       if (typeof actorId !== 'string') return actorId;
       const actor = this.actors.get(actorId)!;
-      if (actor.ascension === null && !actor.talents.length) return this.missing(origin, binding.parameterId, binding.type, 'actor-build');
+      if (actor.ascension === null && !actor.talents.length) return this.missing(origin, binding.parameterId, binding.type, 'actor-build', silentMissing);
       const talent = actor.talents.find(candidate => candidate.id === binding.skillId);
       const parameter = talent?.parameters.find(candidate => candidate.id === binding.parameterId);
       const pointer = () => '/context/actors/' + this.context.actors.findIndex(actor => actor.id === actorId) + '/talents';
@@ -316,11 +364,22 @@ class BoundEvaluator {
         if (offset) rank = { level: talent.level + offset, upperLevel: talent.upperLevel === undefined ? undefined : talent.upperLevel + offset };
       }
       const value = talentCurveValue(parameter.values, rank, (a, b) => a?.kind === b?.kind && a?.value === b?.value);
-      if (value === undefined && rank.upperLevel) return this.missing(origin, binding.skillId + '.teamTalentLevel', binding.type, actorId);
-      if (value == null || !parameter?.type) return this.missing(origin, binding.skillId + '.' + binding.parameterId, binding.type, actorId);
-      return this.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent.sourceRefs });
+      if (value === undefined && rank.upperLevel) return this.missing(origin, binding.skillId + '.teamTalentLevel', binding.type, actorId, silentMissing);
+      if (value == null || !parameter?.type) return this.missing(origin, binding.skillId + '.' + binding.parameterId, binding.type, actorId, silentMissing);
+      return this.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent.sourceRefs }, silentMissing);
     }
     if (binding.kind === 'fact') {
+      const allowBuffFallback = useDefaults && !frame.ignorePresets && frame.instance !== null && frame.evaluatingStage === 'value';
+      const allowHitFallback = useDefaults && !frame.ignorePresets && frame.instance === null && binding.key !== 'critMode' && binding.key !== 'reactionMode';
+      const nonPreset = (f: CalculationFact | undefined) => frame.ignorePresets && f?.provenance === 'preset' ? undefined : f;
+      const fallbackFact = (subject: string, isHit: boolean): CalculationFact => {
+        const value = safeFactFallback(binding.key, binding.type, bounds);
+        this.session.assume({
+          category: isHit ? 'hit-premise' : 'buff-fallback', subject, key: binding.key, value,
+          label: isHit ? '主命中缺参数按安全下限计算' : '已激活增益缺参数按安全下限计算',
+        });
+        return { value, provenance: 'preset', sourceRefs: [] };
+      };
       if (binding.at === 'hit') {
         const { eventId, phase, facts, actorFacts } = this.initialFrame;
         frame = { ...frame, eventId, phase, facts, actorFacts };
@@ -332,30 +391,39 @@ class BoundEvaluator {
       if (binding.scope === 'source-event') {
         const source = this.sourceTime(frame, origin, frame.phase);
         if ('state' in source) return source;
-        return this.readFact(origin, binding.key, binding.type, 'source-event', own(this.events.get(source.eventId)!.facts, binding.key));
+        let sourceFact = nonPreset(own(this.events.get(source.eventId)!.facts, binding.key));
+        if (allowBuffFallback && (!sourceFact || sourceFact.value === null && sourceFact.provenance !== 'explicit' && sourceFact.provenance !== 'recorded')) {
+          sourceFact = fallbackFact('event:' + source.eventId, false);
+        } else if (allowHitFallback && sourceFact === undefined) {
+          sourceFact = fallbackFact('event:' + source.eventId, true);
+        }
+        return this.readFact(origin, binding.key, binding.type, 'source-event', sourceFact, silentMissing);
       }
       const event = this.events.get(frame.eventId)!;
       const scope = binding.scope === 'owner' ? frame.ownerId : binding.scope === 'recipient' ? frame.recipientId
         : binding.scope === 'contributor' ? frame.contributorId : binding.scope === 'event-actor' ? event.actorId : binding.scope;
-      let fact = binding.scope === 'query' ? own(frame.facts, binding.key) ?? own(event.facts, binding.key)
+      let fact = binding.scope === 'query' ? nonPreset(own(frame.facts, binding.key)) ?? nonPreset(own(event.facts, binding.key))
         : binding.scope === 'target' ? this.scopedFact({ kind: 'target', id: frame.targetId }, binding.key, frame)
           : binding.scope === 'team' ? this.scopedFact({ kind: 'team' }, binding.key, frame) : scope ? this.scopedFact({ kind: 'actor', id: scope }, binding.key, frame) : undefined;
       if (binding.at === 'last-observation' && scope && scope !== 'query' && scope !== 'target' && scope !== 'team') {
-        const subject = {kind:'actor',id:scope} as const;
-        const current = frame.eventId === this.initialFrame.eventId ? this.overrides.get(subjectKey(subject, binding.key)) : undefined;
+        const subject = { kind: 'actor', id: scope } as const;
+        const current = nonPreset(frame.eventId === this.initialFrame.eventId ? this.overrides.get(subjectKey(subject, binding.key)) : undefined);
         let latest: typeof event | undefined;
         let last: CalculationFact | undefined;
         for (const recorded of this.events.values()) {
-          if (recorded.timeMs > event.timeMs || recorded.timeMs === event.timeMs && recorded.order > event.order) continue;
-          const observed = subjectFacts(recorded.subjectFacts,subject)?.[binding.key];
-          if (observed && (!latest || (eventOrder(latest,recorded) ?? 0) < 0)) { latest = recorded; last = observed; }
+          if (useDefaults ? (eventOrder(recorded, event, true) ?? 0) > 0 : recorded.timeMs > event.timeMs || recorded.timeMs === event.timeMs && recorded.order > event.order) continue;
+          const observed = nonPreset(subjectFacts(recorded.subjectFacts, subject)?.[binding.key]);
+          if (observed && (!latest || (eventOrder(latest, recorded, useDefaults) ?? 0) < 0)) { latest = recorded; last = observed; }
         }
         fact = current ?? last ?? fact;
       }
       const counter = frame.instance?.definition.counter;
+      let counterMissing = false;
       if (binding.scope === 'owner' && frame.instance && counter && (counter.fact === binding.key || counter.overflowFact === binding.key)) {
         const points = this.scopedFact({ kind: 'actor', id: frame.ownerId }, counter.fact, frame);
-        fact = teamHealthCounter(frame.instance, this.events.values(), event, frame.phase, binding.key, points, fact) ?? undefined;
+        const computed = teamHealthCounter(frame.instance, this.events.values(), event, frame.phase, binding.key, points, fact, useDefaults);
+        fact = computed ?? undefined;
+        if (computed === null) counterMissing = true;
       }
       if (!fact && frame.optionalActivation && frame.instance && scope && !counter && binding.at !== 'source-event') {
         const effect = frame.instance.definition;
@@ -373,7 +441,15 @@ class BoundEvaluator {
           if (value) fact = { value, provenance: 'preset', sourceRefs: [] };
         }
       }
-      return this.readFact(origin, binding.key, binding.type, scope ?? 'contributor', fact);
+      const assumeSubject = binding.scope === 'query' ? 'event:' + frame.eventId
+        : binding.scope === 'team' ? 'team' : binding.scope === 'target' ? 'target:' + frame.targetId
+          : scope ? 'actor:' + scope : frame.instance ? 'effect:' + frame.instance.id : 'event:' + frame.eventId;
+      if (allowBuffFallback && (fact === undefined || counterMissing || fact.value === null && fact.provenance !== 'explicit' && fact.provenance !== 'recorded')) {
+        fact = fallbackFact(assumeSubject, false);
+      } else if (allowHitFallback && fact === undefined) {
+        fact = fallbackFact(assumeSubject, true);
+      }
+      return this.readFact(origin, binding.key, binding.type, scope ?? 'contributor', fact, silentMissing);
     }
     const actorId = binding.kind === 'enemy' ? frame.targetId : this.actor(binding.actor, frame, origin);
     if (typeof actorId !== 'string') return actorId;
@@ -403,13 +479,15 @@ class BoundEvaluator {
     return interpretFormula(this.program, reference, emptyInputs, { outputs: [output] }, { session: this.session, depth, resolveInput: (key, spec, inputDepth) => {
       const portInfo = portMap?.get(key);
       if (portInfo) {
-        if (portInfo.port.scope === 'contributor' && frame.contributorId === null) return this.missing(origin, 'contributor', { kind: 'enum', values: [...this.actors.keys()] }, 'actor');
+        if (portInfo.port.scope === 'contributor' && frame.contributorId === null) {
+          return this.missing(origin, 'contributor', { kind: 'enum', values: [...this.actors.keys()] }, 'actor', this.silent(frame));
+        }
         const portFrame = portInfo.port.scope === 'contributor' ? { ...frame, recipientId: frame.contributorId! } : frame;
         const contributions = this.contributions(portFrame, origin, inputDepth + 1, this.instancesByPort.get(portInfo.portKey) ?? emptyInstances);
         return this.combine(origin, key, this.session.known(origin, portInfo.neutralId, portInfo.port.neutral), contributions, portInfo.port.combine, spec.type);
       }
       const binding = own(bindings, key);
-      return binding ? this.binding(binding, frame, origin, inputDepth + 1) : undefined;
+      return binding ? this.binding(binding, frame, origin, inputDepth + 1, spec) : undefined;
     } });
   }
   attribute(reference: DefinitionRef, actorId: string, frame: ReadFrame, depth: number, excludeNonConvertible = false): EvaluatedValue {
@@ -418,14 +496,15 @@ class BoundEvaluator {
     const excludedKey = frame.excluded.size === 0 ? ''
       : frame.excluded.size === 1 ? part(frame.excluded.values().next().value)
       : [...frame.excluded].sort().map(part).join(',');
-    const key = `${fastDefinitionPartKey(reference)}|${part(actorId)}|${part(frame.ownerId)}|${part(frame.recipientId)}|${part(frame.contributorId)}|${part(frame.targetId)}|${part(frame.eventId)}|${frame.phase}|${part(frame.sourceEventId)}|${part(frame.instance?.id)}|${excludeNonConvertible ? 1 : 0}|${excludedKey}`;
+    const key = `${fastDefinitionPartKey(reference)}|${part(actorId)}|${part(frame.ownerId)}|${part(frame.recipientId)}|${part(frame.contributorId)}|${part(frame.targetId)}|${part(frame.eventId)}|${frame.phase}|${part(frame.sourceEventId)}|${part(frame.instance?.id)}|${excludeNonConvertible ? 1 : 0}|${frame.ignorePresets ? 1 : 0}|${excludedKey}`;
     const memoized = this.memo.get(key);
     if (memoized !== undefined) return memoized;
     const exhausted = this.session.enter(origin, definition.identity.id, depth);
     if (exhausted) return exhausted;
+    const silentMissing = this.silent(frame);
     const external = frame.excluded.size || excludeNonConvertible ? undefined : this.attributeReader?.(actorId, reference, frame.eventId, frame.phase);
     if (external !== undefined) {
-      const read = external === null ? this.missing(origin, reference.id, definition.type, 'project-attribute') : this.session.known(origin, reference.id, external, emptyDeps, definition.type);
+      const read = external === null ? this.missing(origin, reference.id, definition.type, 'project-attribute', silentMissing) : this.session.known(origin, reference.id, external, emptyDeps, definition.type);
       const value = this.session.fast && read.state === 'known' && !this.session.budgetValue
         ? read
         : this.session.emit(origin, reference.id, this.session.fast ? emptyDeps : [read.traceId], read.state === 'known' ? read.value : null, read.state,
@@ -444,10 +523,11 @@ class BoundEvaluator {
       if (definition.base.kind === 'input') {
         const subject = definition.scope === 'target' ? this.targets.get(frame.targetId)! : definition.scope === 'team' ? this.context.team : this.actors.get(actorId)!;
         base = this.readFact(origin, definition.base.key, definition.type, definition.scope === 'team' ? 'team' : actorId,
-          definition.scope === 'hit' ? own(frame.facts, definition.base.key) : own(subject.inputs, definition.base.key));
+          definition.scope === 'hit' ? own(frame.facts, definition.base.key) : own(subject.inputs, definition.base.key), silentMissing);
       } else {
-        const baseFrame = definition.scope === 'target' || definition.scope === 'team' || (frame.ownerId === actorId && frame.recipientId === actorId)
-          ? frame : { ...frame, ownerId: actorId, recipientId: actorId };
+        const baseFrame: ReadFrame = definition.scope === 'target' || definition.scope === 'team' || (frame.ownerId === actorId && frame.recipientId === actorId)
+          ? frame.evaluatingStage || frame.optionalActivation ? { ...frame, evaluatingStage: undefined, optionalActivation: undefined } : frame
+          : { ...frame, ownerId: actorId, recipientId: actorId, evaluatingStage: undefined, optionalActivation: undefined };
         base = this.binding(definition.base, baseFrame, origin, depth + 1);
       }
       value = this.combine(origin, definition.identity.id, base, contributions, definition.combine, definition.type);
@@ -478,6 +558,7 @@ class BoundEvaluator {
     if (!candidates.length) return emptyContributions;
     let groups: Map<string, Contribution[]> | undefined;
     const fast = this.session.fast;
+    const useDefaults = Boolean(this.context.defaultResolution);
     const event = this.events.get(frame.eventId)!;
     const hasApps = frame.applications.length > 0;
     for (let i = 0; i < candidates.length; i++) {
@@ -498,20 +579,19 @@ class BoundEvaluator {
       if (effect.windowFact && (instance.source ? observed !== undefined : !observed)) continue;
       const uncertainExpiry = stackExpiryUncertain(instance, event.timeMs);
       const application = hasApps ? frame.applications.find(candidate => candidate.instanceId === instance.id) : undefined;
-      if (this.context.optionalBuffPresets && effect.application === 'explicit' && !application) {
-        // An absent confirmation is an inactive preset only in the standard project context.
+      if (useDefaults && effect.application === 'explicit' && !application) {
         if (!fast && hit !== false && recipientMatches !== false) this.readFact(fastEffectOrigin(effect), instance.id, boolean,
           'effect-applicability', { value: { kind: 'boolean', value: false }, provenance: 'preset', sourceRefs: [] });
         continue;
       }
       const active = observed ? observed.value?.kind === 'boolean' ? observed.value.value : null
-        : uncertainExpiry && typeof application?.active === 'boolean' ? application.active : instanceActive(instance, event, frame.phase);
+        : uncertainExpiry && typeof application?.active === 'boolean' ? application.active : instanceActive(instance, event, frame.phase, useDefaults);
       if (recipientMatches === false || hit === false || active === false || application?.active === false) continue;
-      const charges = effect.charges ? hasRecipientCharges(instance, this.events.values(), event, frame.recipientId) : true;
+      const charges = effect.charges ? hasRecipientCharges(instance, this.events.values(), event, frame.recipientId, useDefaults) : true;
       if (charges === false) continue;
-      const optionalActivation = Boolean(this.context.optionalBuffPresets && !application && !instance.source?.confirmedBuff && !revision && !observed
+      const optionalActivation = Boolean(useDefaults && !application && !instance.source?.confirmedBuff && !revision && !observed
         && !this.hasRecordedActivation(effect, instance.owner.id, frame));
-      const effectFrame: ReadFrame = { ...frame, optionalActivation: optionalActivation ? 'predicate' : undefined, ownerId: instance.owner.id, sourceEventId: instance.source?.id ?? null, instance,
+      const effectFrame: ReadFrame = { ...frame, optionalActivation: optionalActivation ? 'predicate' : undefined, evaluatingStage: 'predicate', ownerId: instance.owner.id, sourceEventId: instance.source?.id ?? null, instance,
         actorFacts: hasOwnKeys(instance.owner.actorFacts) ? { ...frame.actorFacts, ...instance.owner.actorFacts } : frame.actorFacts };
       const effectOrigin = fastEffectOrigin(effect);
       const confirmedSource = (instance.source?.confirmedBuff || observed && !instance.source) && effect.predicate?.kind === 'fact'
@@ -520,17 +600,31 @@ class BoundEvaluator {
       const predicate = effect.predicate && !confirmedSource && !switchedRecipient
         ? this.binding(effect.predicate, effectFrame, effectOrigin, depth + 1) : undefined;
       if (predicate?.state === 'known' && predicate.value.kind === 'boolean' && !predicate.value.value) continue;
+      if (useDefaults && predicate?.state === 'unknown') {
+        this.session.assume({ category: 'buff-fallback', subject: 'effect:' + instance.id, key: effect.identity.id, value: { kind: 'boolean', value: false }, label: '条件未明确，默认未激活' });
+        continue;
+      }
       let value: EvaluatedValue;
       if (predicate && predicate.state !== 'known') value = predicate;
       else if (charges === null || recipientMatches === null || hit === null || active === null || application?.active === null || effect.application === 'explicit' && application?.active !== true) {
-        value = this.missing(effectOrigin, uncertainExpiry ? (effect.buff ?? effect.identity).id + '.stackRefresh' : instance.id, boolean, 'effect-applicability');
+        const key = uncertainExpiry ? (effect.buff ?? effect.identity).id + '.stackRefresh' : effect.identity.id;
+        if (useDefaults) {
+          this.session.assume({ category: 'buff-fallback', subject: 'effect:' + instance.id, key, value: { kind: 'boolean', value: false }, label: '增益适用条件未明确，默认未激活' });
+          continue;
+        }
+        value = this.missing(effectOrigin, uncertainExpiry ? key : instance.id, boolean, 'effect-applicability');
       } else if (revision?.value) {
         const type = effect.target.kind === 'attribute' ? this.data.attributes.get(fastDefinitionKey(effect.target.attribute))!.type
           : this.data.formulas.get(fastDefinitionKey(effect.target.formula))!.definition.modifierPorts![effect.target.port].type;
         value = this.session.known(effectOrigin, 'revision', revision.value, emptyDeps, type);
       } else value = this.binding(effect.value, { ...effectFrame,
         optionalActivation: optionalActivation && effect.trigger.kind === 'permanent' ? 'permanent' : undefined,
+        evaluatingStage: 'value',
       }, effectOrigin, depth + 1);
+      if (useDefaults && value.state === 'unknown') {
+        this.session.assume({ category: 'buff-fallback', subject: 'effect:' + instance.id, key: effect.identity.id, value: null, label: '辅助增益条件未知，已按中性值跳过' });
+        continue;
+      }
       if (!(fast && value.state === 'known' && !this.session.budgetValue)) {
         value = this.session.emit(effectOrigin, effect.identity.id, fast ? emptyDeps : [value.traceId, ...predicate ? [predicate.traceId] : []],
           value.state === 'known' ? value.value : null, value.state, value.state === 'known' ? emptyReasons : value.reasons, 'effect',
@@ -554,47 +648,49 @@ class BoundEvaluator {
   }
   stack(group: Contribution[], origin: TraceOrigin): Contribution[] {
     const { stacking } = group[0].instance.definition;
+    const useDefaults = Boolean(this.context.defaultResolution);
     if (group.length > stacking.maxStacks && stacking.retain === 'unverified') {
       const [first, ...rest] = group;
       const value = first.value.state === 'known' ? first.value.value : undefined;
-      if (stacking.maxStacks === 1 && value?.kind === 'quantity' && rest.every(({value: read}) =>
+      if (stacking.maxStacks === 1 && value?.kind === 'quantity' && rest.every(({ value: read }) =>
         read.state === 'known' && read.value.kind === 'quantity' && read.value.unit === value.unit && read.value.value === value.value)) return [first];
-      return [{ instance: first.instance, value: this.missing(origin, stacking.group, boolean, 'stacking-order') }];
-    }
-    if (group.length > stacking.maxStacks) {
+      if (!useDefaults) return [{ instance: first.instance, value: this.missing(origin, stacking.group, boolean, 'stacking-order') }];
+      group = [...group].sort(compareContribution).slice(0, stacking.maxStacks);
+      this.session.assume({ category: 'buff-fallback', subject: 'stacking:' + stacking.group, key: stacking.group, value: { kind: 'enum', value: group[0].instance.id }, label: '叠层保留规则未核验，按确定顺序截取' });
+    } else if (group.length > stacking.maxStacks) {
       const compare = (a: Contribution, b: Contribution): number | null => {
         if (stacking.retain === 'highest-priority') return a.instance.definition.priority === b.instance.definition.priority ? null : b.instance.definition.priority - a.instance.definition.priority;
         if (!a.instance.source || !b.instance.source) return a.instance.source ? 1 : b.instance.source ? -1 : null;
         const order = eventOrder(a.instance.source, b.instance.source);
         return order === null ? null : stacking.retain === 'earliest' ? order : -order;
       };
-      if (group.some((a, i) => group.slice(i + 1).some(b => compare(a, b) === null))) return [{ instance: group[0].instance,
-        value: this.missing(origin, stacking.group, boolean, 'stacking-order') }];
-      group = [...group].sort((a, b) => compare(a, b)!).slice(0, stacking.maxStacks);
+      const hasTie = group.some((a, i) => group.slice(i + 1).some(b => compare(a, b) === null));
+      if (hasTie && !useDefaults) return [{ instance: group[0].instance, value: this.missing(origin, stacking.group, boolean, 'stacking-order') }];
+      group = [...group].sort((a, b) => compare(a, b) ?? compareContribution(a, b)).slice(0, stacking.maxStacks);
+      if (hasTie) this.session.assume({ category: 'buff-fallback', subject: 'stacking:' + stacking.group, key: stacking.group, value: { kind: 'enum', value: group[0].instance.id }, label: '叠层顺序并列，按确定顺序裁决' });
     }
     if (group.some(contribution => contribution.value.state !== 'known')) return group;
     if (stacking.policy === 'max') {
       const values = group.map(item => item.value).filter((value): value is Extract<EvaluatedValue, { state: 'known' }> => value.state === 'known');
       const largest = Math.max(...values.map(value => value.value.kind === 'quantity' ? value.value.value : NaN));
-      const first = group[0];
-      return [{ instance: first.instance, value: this.session.known(origin, stacking.group, { ...(values[0].value as Extract<Value, { kind: 'quantity' }>), value: largest }, this.session.fast ? emptyDeps : values.map(value => value.traceId)) }];
+      return [{ instance: group[0].instance, value: this.session.known(origin, stacking.group, { ...(values[0].value as Extract<Value, { kind: 'quantity' }>), value: largest }, this.session.fast ? emptyDeps : values.map(value => value.traceId)) }];
     }
     return group;
   }
   combineReplace(origin: TraceOrigin, id: string, contributions: Contribution[], type: ValueType): EvaluatedValue {
     let priority = -Infinity;
-    for (let i = 0; i < contributions.length; i++) {
-      const p = contributions[i].instance.definition.priority;
-      if (p > priority) priority = p;
+    const tied: Contribution[] = [];
+    for (const item of contributions) {
+      const p = item.instance.definition.priority;
+      if (p > priority) { priority = p; tied.length = 0; tied.push(item); }
+      else if (p === priority) tied.push(item);
     }
-    let chosen: Contribution | undefined;
-    for (let i = 0; i < contributions.length; i++) {
-      if (contributions[i].instance.definition.priority === priority) {
-        if (chosen) return this.missing(origin, id, type, 'replacement-priority');
-        chosen = contributions[i];
-      }
+    if (tied.length > 1) {
+      if (!this.context.defaultResolution) return this.missing(origin, id, type, 'replacement-priority');
+      tied.sort(compareContribution);
+      this.session.assume({ category: 'buff-fallback', subject: 'replacement:' + id, key: id, value: { kind: 'enum', value: tied[0].instance.id }, label: '同优先级替换冲突，按确定顺序选出唯一项' });
     }
-    return chosen!.value;
+    return tied[0].value;
   }
   combine(origin: TraceOrigin, id: string, baseInput: EvaluatedValue | (() => EvaluatedValue), contributions: Contribution[], policy: AttributeDefinition['combine'], type: ValueType): EvaluatedValue {
     if (!contributions.length) {
@@ -613,59 +709,60 @@ class BoundEvaluator {
       const stacking = c.instance.definition.stacking;
       if (stacking.crossOwnerUnverified || stacking.crossOwnerAdditiveGroup) hasCrossOwnerFlag = true;
     }
-    if (hasNonKnown) {
-      const allValues: EvaluatedValue[] = [base];
-      for (let i = 0; i < contributions.length; i++) allValues.push(contributions[i].value);
-      return this.session.inherit(origin, id, allValues)!;
-    }
+    if (hasNonKnown) return this.session.inherit(origin, id, [base, ...contributions.map(c => c.value)])!;
     if (!allKnownQuantity) return this.session.invalid(origin, id, origin.pointer, '数值合并要求数量。', 'unit-mismatch');
     const baseVal = ((base as Extract<EvaluatedValue, { state: 'known' }>).value as Extract<Value, { kind: 'quantity' }>);
     let sharedAdditiveGroup = false;
     if ((policy === 'sum' || policy === 'product') && hasCrossOwnerFlag) {
       const neutral = policy === 'sum' ? 0 : 1;
-      const active: Contribution[] = [];
-      for (let i = 0; i < contributions.length; i++) {
-        const c = contributions[i];
-        const v = ((c.value as Extract<EvaluatedValue, { state: 'known' }>).value as Extract<Value, { kind: 'quantity' }>).value;
-        if (v !== neutral) active.push(c);
-      }
+      const active = contributions.filter(c => quantityValue(c.value) !== neutral);
       const additiveGroup = active.find(({ instance }) => instance.definition.stacking.crossOwnerAdditiveGroup)?.instance.definition.stacking.crossOwnerAdditiveGroup;
       sharedAdditiveGroup = policy === 'product' && additiveGroup !== undefined
         && active.every(({ instance }) => instance.definition.stacking.crossOwnerAdditiveGroup === additiveGroup);
       const unresolved = active.some(({ instance }) => instance.definition.stacking.crossOwnerUnverified) || additiveGroup !== undefined;
       if (unresolved && !sharedAdditiveGroup && new Set(active.map(({ instance }) => instance.owner.id)).size > 1) {
-        const deps = this.session.fast ? emptyDeps : [base.traceId, ...contributions.map(c => c.value.traceId)];
-        const reason = this.session.report('unreviewed-mechanism', origin.pointer, '此项有效增益由多位队员提供，其叠加规则尚未核验。', id);
-        return this.session.emit(origin, id, deps, null, 'unknown', [reason]);
+        if (!this.context.defaultResolution) {
+          const deps = this.session.fast ? emptyDeps : [base.traceId, ...contributions.map(c => c.value.traceId)];
+          const reason = this.session.report('unreviewed-mechanism', origin.pointer, '此项有效增益由多位队员提供，其叠加规则尚未核验。', id);
+          return this.session.emit(origin, id, deps, null, 'unknown', [reason]);
+        }
+        this.session.assume({ category: 'buff-fallback', subject: 'attribute:' + id, key: id, value: null, label: '多位队员提供未核验叠加增益，已按默认策略合并' });
       }
     }
-    let value: number;
-    if (policy === 'sum') {
-      value = baseVal.value;
-      for (let i = 0; i < contributions.length; i++) {
-        value += ((contributions[i].value as Extract<EvaluatedValue, { state: 'known' }>).value as Extract<Value, { kind: 'quantity' }>).value;
-      }
-    } else if (sharedAdditiveGroup) {
-      let extra = 0;
-      for (let i = 0; i < contributions.length; i++) {
-        extra += ((contributions[i].value as Extract<EvaluatedValue, { state: 'known' }>).value as Extract<Value, { kind: 'quantity' }>).value - 1;
-      }
-      value = baseVal.value * (1 + extra);
-    } else if (policy === 'product') {
-      value = baseVal.value;
-      for (let i = 0; i < contributions.length; i++) {
-        value *= ((contributions[i].value as Extract<EvaluatedValue, { state: 'known' }>).value as Extract<Value, { kind: 'quantity' }>).value;
-      }
-    } else {
-      value = baseVal.value;
-      for (let i = 0; i < contributions.length; i++) {
-        const v = ((contributions[i].value as Extract<EvaluatedValue, { state: 'known' }>).value as Extract<Value, { kind: 'quantity' }>).value;
-        if (v > value) value = v;
-      }
-    }
+    let value = baseVal.value;
+    if (policy === 'sum') for (const c of contributions) value += quantityValue(c.value);
+    else if (sharedAdditiveGroup) { let extra = 0; for (const c of contributions) extra += quantityValue(c.value) - 1; value *= 1 + extra; }
+    else if (policy === 'product') for (const c of contributions) value *= quantityValue(c.value);
+    else for (const c of contributions) { const v = quantityValue(c.value); if (v > value) value = v; }
     const deps = this.session.fast ? emptyDeps : [base.traceId, ...contributions.map(c => c.value.traceId)];
     return this.session.known(origin, id, { kind: 'quantity', unit: baseVal.unit, value }, deps, type);
   }
+}
+
+function applyLimits(session: CalculationSession, limits?: FormulaEvaluationOptions['limits']): boolean {
+  for (const name of ['visits', 'depth', 'trace'] as const) {
+    const requested = limits?.[name];
+    if (requested !== undefined) {
+      if (!Number.isSafeInteger(requested) || requested < (name === 'trace' ? 2 : 1) || requested > session.limits[name]) return false;
+      session.limits[name] = requested;
+    }
+  }
+  return true;
+}
+
+function frameRefsValid(context: CombatContext, frame: CombatFrame): boolean {
+  const actors = new Set(context.actors.map(actor => actor.id)), events = new Set(context.events.map(event => event.id));
+  return [frame.ownerId, frame.recipientId, ...frame.contributorId ? [frame.contributorId] : []].every(id => actors.has(id))
+    && context.targets.some(target => target.id === frame.targetId) && events.has(frame.eventId)
+    && (frame.sourceEventId === null || events.has(frame.sourceEventId))
+    && Object.values(frame.actorFacts).every(id => id === null || actors.has(id));
+}
+
+function hasMultipleOnField(evaluator: BoundEvaluator, context: CombatContext, frame: ReadFrame): boolean {
+  return context.actors.filter(actor => {
+    const value = evaluator.scopedFact({ kind: 'actor', id: actor.id }, 'onField', frame)?.value;
+    return value?.kind === 'boolean' && value.value;
+  }).length > 1;
 }
 
 function validateRuntimeFrame(evaluator: BoundEvaluator, frame: CombatFrame): string | null {
@@ -681,7 +778,7 @@ function validateRuntimeFrame(evaluator: BoundEvaluator, frame: CombatFrame): st
         && hitMatches(effect.appliesTo, frame.hit) !== false
         && effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, evaluator.actors.get(frame.recipientId)?.identity,
           recipient.role === 'fact-actor' ? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input) : undefined) !== false
-        && (!source || eventOrder(source, event) !== null) && instanceActive(instance, event, frame.phase) !== false;
+        && (!source || eventOrder(source, event, Boolean(evaluator.context.defaultResolution)) !== null) && instanceActive(instance, event, frame.phase, Boolean(evaluator.context.defaultResolution)) !== false;
     });
     if (!applicable) return '效果适用事实的对象、命中类型、顺序或时效不符合声明。';
   }
@@ -703,11 +800,7 @@ export function evaluateCombatBindings(program: CompiledCalculation, contextInpu
   if (!data || !context.success || !frame.success) return fail('属性读取上下文无效。');
   const validation = validateContextDefinitions(data, context.data);
   if (validation.diagnostics.length) return fail(validation.diagnostics.map(diagnostic => diagnostic.message).join('；'));
-  for (const key of ['visits', 'depth', 'trace'] as const) if (options.limits?.[key] !== undefined) {
-    const limit = options.limits[key]!;
-    if (!Number.isSafeInteger(limit) || limit < (key === 'trace' ? 2 : 1) || limit > session.limits[key]) return fail('属性读取预算无效。');
-    session.limits[key] = limit;
-  }
+  if (!applyLimits(session, options.limits)) return fail('属性读取预算无效。');
   const bindings: Record<string, CalculationBinding> = {};
   for (const [key, input] of Object.entries(bindingsInput)) {
     const parsed = calculationBindingSchema.safeParse(input);
@@ -753,38 +846,29 @@ export function interpretBoundFormula(program: CompiledCalculation, contextInput
   const context = parsedContext.data, invocation = parsedInvocation.data, frame = parsedFrame.data;
   const contextValidation = prepared?.validation ?? validateContextDefinitions(data, context);
   if (contextValidation.diagnostics.length) return invalid('上下文依赖无效。', contextValidation.diagnostics);
-  for (const name of ['visits', 'depth', 'trace'] as const) {
-    const requested = options.limits?.[name];
-    if (requested !== undefined) {
-      if (!Number.isSafeInteger(requested) || requested < (name === 'trace' ? 2 : 1) || requested > session.limits[name]) return invalid('执行预算无效。');
-      session.limits[name] = requested;
-    }
-  }
+  if (!applyLimits(session, options.limits)) return invalid('执行预算无效。');
   validateBoundFormula(data, invocation, (code, pointer, message) => session.report(code, pointer, message));
   for (const output of options.outputs ?? []) validateBoundFormula(data, { ...invocation, output }, (code, pointer, message) => session.report(code, pointer, message));
   for (const [key, binding] of Object.entries(options.readBindings ?? {})) validateBinding(data, binding, '/bindings' + calculationJsonPointer([key]), (code, pointer, message) => session.report(code, pointer, message));
   if (!data.features.includes('combat-binding-v1')) session.report('unsupported-feature', '/requiredFeatures', '计算闭包未声明上下文绑定能力。');
   if (frame.hit && !data.damageFamilies.includes(frame.hit.family)) session.report('missing-dependency', '/frame/hit/family', '读取帧引用了未声明的伤害族。');
-  const actors = new Set(context.actors.map(actor => actor.id)), events = new Set(context.events.map(event => event.id));
-  if (![frame.ownerId, frame.recipientId, ...frame.contributorId ? [frame.contributorId] : []].every(id => actors.has(id))
-    || !context.targets.some(target => target.id === frame.targetId) || !events.has(frame.eventId) || frame.sourceEventId !== null && !events.has(frame.sourceEventId)
-    || Object.values(frame.actorFacts).some(id => id !== null && !actors.has(id))) return invalid('战斗读取帧引用已失效。');
+  if (!frameRefsValid(context, frame)) return invalid('战斗读取帧引用已失效。');
   if (!factsHaveSources([...Object.values(frame.facts), ...frame.factOverrides.flatMap(override => Object.values(override.facts))], contextValidation.sources)) return invalid('读取帧事实缺少来源记录。');
   if (session.diagnostics.length) return invalid('公式绑定无效。');
   const evaluator = new BoundEvaluator(program, data, context, invocation, session, frame, options.attributeReader);
   const frameIssue = validateRuntimeFrame(evaluator, frame);
   if (frameIssue) return invalid(frameIssue);
   const initialReadFrame: ReadFrame = { ...frame, excluded: new Set(), instance: null };
-  if (context.actors.filter(actor => {
-    const value = evaluator.scopedFact({ kind: 'actor', id: actor.id }, 'onField', initialReadFrame)?.value;
-    return value?.kind === 'boolean' && value.value;
-  }).length > 1) return invalid('状态区间与命中覆盖合并后有多位队员站场。');
+  if (hasMultipleOnField(evaluator, context, initialReadFrame)) return invalid('状态区间与命中覆盖合并后有多位队员站场。');
   if (invocation.predicate) {
     const origin = originOf(data.formulas.get(definitionKey(invocation.formula))!.definition, '/invocation/predicate');
-    const active = evaluator.binding(invocation.predicate, initialReadFrame, origin, 0);
-    if (active.state !== 'known') return session.finish({ [invocation.output]: active });
-    if (active.value.kind !== 'boolean') return invalid('输出条件必须为布尔值。');
-    if (!active.value.value) {
+    const predicateFrame = context.defaultResolution ? { ...initialReadFrame, ignorePresets: true } : initialReadFrame;
+    const active = evaluator.binding(invocation.predicate, predicateFrame, origin, 0);
+    if (active.state === 'unknown' && context.defaultResolution) {
+      session.assume({ category: 'hit-premise', subject: 'event', key: 'predicate', value: { kind: 'boolean', value: true }, label: '已选命中跳过未明前提门控' });
+    } else if (active.state !== 'known') return session.finish({ [invocation.output]: active });
+    else if (active.value.kind !== 'boolean') return invalid('输出条件必须为布尔值。');
+    else if (!active.value.value) {
       const type = data.formulas.get(definitionKey(invocation.formula))!.definition.outputs[invocation.output].type;
       const excluded = type.kind === 'quantity' && type.unit === 'damage'
         ? session.known(origin, 'predicate', { kind: 'quantity', unit: 'damage', value: 0 }, [active.traceId])
@@ -833,43 +917,28 @@ export function prepareBoundEvaluator(
   if (contextValidation.diagnostics.length) return null;
 
   const session = new CalculationSession(invocation.formula, true);
-  for (const name of ['visits', 'depth', 'trace'] as const) {
-    const requested = options.limits?.[name];
-    if (requested !== undefined) {
-      if (!Number.isSafeInteger(requested) || requested < (name === 'trace' ? 2 : 1) || requested > session.limits[name]) return null;
-      session.limits[name] = requested;
-    }
-  }
+  if (!applyLimits(session, options.limits)) return null;
   let valid = true;
   if (parsedInvocation) {
-    const reportInvalid = () => { valid = false; };
-    validateBoundFormula(data, invocation, reportInvalid);
+    validateBoundFormula(data, invocation, () => { valid = false; });
     if (!data.features.includes('combat-binding-v1')) return null;
     if (frame.hit && !data.damageFamilies.includes(frame.hit.family)) return null;
   }
   for (const attrRef of options.checkAttributes ?? []) {
     if (!data.attributes.has(fastDefinitionKey(attrRef))) return null;
   }
-  const actors = new Set(context.actors.map(actor => actor.id));
-  const events = new Set(context.events.map(event => event.id));
-  if (![frame.ownerId, frame.recipientId, ...frame.contributorId ? [frame.contributorId] : []].every(id => actors.has(id))
-    || !context.targets.some(target => target.id === frame.targetId)
-    || !events.has(frame.eventId)
-    || (frame.sourceEventId !== null && !events.has(frame.sourceEventId))
-    || Object.values(frame.actorFacts).some(id => id !== null && !actors.has(id))) return null;
+  if (!frameRefsValid(context, frame)) return null;
   if (!factsHaveSources([...Object.values(frame.facts), ...frame.factOverrides.flatMap(override => Object.values(override.facts))], contextValidation.sources)) return null;
   if (!valid || session.diagnostics.length) return null;
 
   const evaluator = new BoundEvaluator(program, data, context, invocation, session, frame, options.attributeReader);
   if (validateRuntimeFrame(evaluator, frame)) return null;
   const initialReadFrame: ReadFrame = { ...frame, excluded: emptyExcluded, instance: null };
-  if (parsedInvocation && context.actors.filter(actor => {
-    const value = evaluator.scopedFact({ kind: 'actor', id: actor.id }, 'onField', initialReadFrame)?.value;
-    return value?.kind === 'boolean' && value.value;
-  }).length > 1) return null;
+  if (parsedInvocation && hasMultipleOnField(evaluator, context, initialReadFrame)) return null;
 
   const compiledFormula = parsedInvocation ? data.formulas.get(fastDefinitionKey(invocation.formula))! : undefined;
   const predicateOrigin = compiledFormula && invocation.predicate ? originOf(compiledFormula.definition, '/invocation/predicate') : undefined;
+  const predicateFrame = context.defaultResolution ? { ...initialReadFrame, ignorePresets: true } : initialReadFrame;
   const outputType = compiledFormula?.definition.outputs[invocation.output].type;
   const excludedDamageValue: EvaluatedValue = { state: 'known', value: { kind: 'quantity', unit: 'damage', value: 0 }, traceId: '' };
 
@@ -887,12 +956,13 @@ export function prepareBoundEvaluator(
       }
       reset();
       if (invocation.predicate) {
-        const active = evaluator.binding(invocation.predicate, initialReadFrame, predicateOrigin!, 0);
-        if (active.state !== 'known') return active;
-        if (active.value.kind !== 'boolean') {
+        const active = evaluator.binding(invocation.predicate, predicateFrame, predicateOrigin!, 0);
+        if (active.state === 'unknown' && context.defaultResolution) {
+          session.assume({ category: 'hit-premise', subject: 'event', key: 'predicate', value: { kind: 'boolean', value: true }, label: '已选命中跳过未明前提门控' });
+        } else if (active.state !== 'known') return active;
+        else if (active.value.kind !== 'boolean') {
           return session.invalid(predicateOrigin, 'predicate', '/invocation/predicate', '输出条件必须为布尔值。');
-        }
-        if (!active.value.value) {
+        } else if (!active.value.value) {
           return outputType.kind === 'quantity' && outputType.unit === 'damage'
             ? excludedDamageValue
             : session.invalid(predicateOrigin, 'predicate', '/invocation/predicate', '当前条件下不能执行此输出。', 'conflicting-definition');

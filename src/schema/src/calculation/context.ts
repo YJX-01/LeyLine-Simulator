@@ -35,7 +35,7 @@ export const combatActorSchema = z.object({
 }).strict().refine(actor => !actor.effects.length || actor.ascension !== null && actor.constellation !== null && actor.refinement !== null,
   '启用配装效果需要对应的突破、命座和精炼。');
 export const combatContextSchema = z.object({
-  optionalBuffPresets: z.literal(true).optional(),
+  defaultResolution: z.literal(true).optional(),
   actors: z.array(combatActorSchema).max(1000),
   targets: z.array(z.object({ id: idSchema, inputs: facts, facts: stateFacts }).strict()).max(10000),
   team: z.object({ inputs: facts, facts: stateFacts, actorFacts }).strict(),
@@ -114,7 +114,7 @@ export const combatFrameSchema = z.object({
     if (hit.origin === 'talent' && (hit.skillId === null || hit.hitId === null || hit.category === null)) validation.addIssue({ code: 'custom', message: '技能命中必须关联技能、稳定命中身份和类别。' });
     if (hit.origin === 'reaction' && (hit.reactionId === null || hit.category !== null)) validation.addIssue({ code: 'custom', message: '独立反应须有反应身份，且不继承普通攻击类别。' });
   }).nullable(),
-  captures: z.record(idSchema, z.object({ eventId: idSchema, phase: z.enum(['before', 'after']) }).strict().nullable()),
+  captures: z.record(idSchema, z.object({ eventId: idSchema, phase: z.enum(['before', 'after']), virtual: z.literal(true).optional() }).strict().nullable()),
   applications: z.array(z.object({ instanceId: z.string().min(1).max(2000), active: z.boolean().nullable() }).strict()).max(10000),
   factOverrides: z.array(calculationFactOverrideSchema).max(10000),
 }).strict().superRefine((frame, validation) => {

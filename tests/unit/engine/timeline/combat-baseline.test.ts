@@ -28,7 +28,7 @@ it('reads the opening actor, ordered actions, intervals and explicit unknowns co
   expect(result.reads.find(read => read.field === 'onField')?.source).toBe('override');
 });
 
-it('keeps a legacy canvas opening local and rejects a hit that contradicts a recorded switch', async () => {
+it('always applies unified opening presence and rejects a hit that contradicts a recorded switch', async () => {
   const project = createTestProject();
   const build = await loadTestBuild('kaeya');
   for (const id of ['a', 'b']) addTestActor(project, build, id);
@@ -36,11 +36,8 @@ it('keeps a legacy canvas opening local and rejects a hit that contradicts a rec
   addTestHit(project, 'b', 'kaeya.skill.param1', 200);
   const hit = project.timeline[1];
   const readOpening = () => createCombatStateReader(project)('a', { ...hit, timeMs: 0 }).conditions.onField;
-  expect(readOpening()).toBeUndefined();
+  expect(readOpening()).toBe(true);
   expect(createOnFieldResolver(project).resolveAt(0).actorId).toBe('a');
-  project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE, mode: 'strict' };
-  expect(readOpening()).toBeUndefined();
-  expect(createOnFieldResolver(project).resolveAt(0).actorId).toBeUndefined();
   const facts = hit.damage!.facts ??= [];
   putHitFact(facts, { kind: 'actor', id: 'b' }, 'onField', { kind: 'boolean', value: true });
   expect(projectSchema.safeParse(project).success).toBe(false);
@@ -67,16 +64,19 @@ it('evaluates an axis without action definitions with Bennett’s cast field and
   const point = (strict: boolean) => evaluateTimeline({ ...expanded.project,
     combatBaseline: { ...DEFAULT_COMBAT_BASELINE, mode: strict ? 'strict' : 'standard' },
   }).points.find(point => point.id === hit.id)!;
-  const normal = point(false), replay = point(true);
+  const normal = point(false), unified = point(true);
   const bennettBaseAttack = 16.0272 * 8.349 + 57.34638 + 454.3631525;
   expect(normal.value).toBeCloseTo(312.92380826 * normal.real!.parts.attack! / 777.2539655, 6);
   expect(normal.real?.parts.attack).toBeCloseTo(777.2539655 + 0.952 * bennettBaseAttack, 5);
   expect(normal.real?.structured?.requiredInputs).toEqual([]);
   expect(normal.real?.structured?.trace.some(node => node.nodeId === 'bennett.inField' && node.provenance === 'derived')).toBe(true);
-  expect(replay.value).toBeNull();
-  expect(replay.real?.structured?.requiredInputs.length).toBeGreaterThan(0);
+  // Unified timeline semantics ignore legacy strict mode toggle.
+  expect(unified.value).toBeCloseTo(normal.value!, 6);
+  // Setting an auxiliary buff condition to unknown skips the buff without poisoning damage.
   putHitFact(hit.damage!.facts ??= [], { kind: 'actor', id: 'dealer' }, 'bennett.inField', null);
-  expect(point(false).value).toBeNull();
+  const skipped = point(false);
+  expect(skipped.value).toBeCloseTo(312.92380826, 6);
+  expect(skipped.real?.assumptions?.some(a => a.category === 'buff-fallback')).toBe(true);
 });
 
 it('uses a cast-linked capture-only anchor and preserves it across expansion', async () => {
@@ -130,22 +130,23 @@ it('uses one preset contact for Polar Star and preserves a recorded miss or unkn
   expect(second().value).toBe(baseline.value);
   contact(0);
   expect(baseline.parts.attack).toBeGreaterThan(second().parts.attack!);
+  // Under unified non-poisoning fallback, an unknown prior contact skips the uncertain Polar Star stack instead of poisoning damage.
   contact(null);
-  expect(second().value).toBeNull();
+  expect(second().value).toBeGreaterThan(0);
 });
 
-it('reports missing fanfare when a Furina buff is manually confirmed without its starting points', async () => {
+it('falls back to safe zero fanfare when a Furina buff is manually confirmed without its starting points', async () => {
   const project = createTestProject();
   project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
   addTestActor(project, await loadTestBuild('furina'), 'furina');
   addConfirmedBuff(project, 'furina', { namespace: 'builtin', id: 'furina.fanfare' }, 0);
   addTestHit(project, 'furina', 'furina.burst.param1', 300);
   const point = evaluateTimeline(project).points[0];
-  expect(point.value).toBeNull();
-  expect(point.real?.structured?.requiredInputs.map(input => input.key)).toContain('furina.fanfarePoints');
+  expect(point.value).toBeGreaterThan(0);
+  expect(point.real?.assumptions?.some(a => a.category === 'buff-fallback')).toBe(true);
 });
 
-it('keeps an unselected weapon mode inactive and requires distance for the selected distance mode', async () => {
+it('keeps an unselected weapon mode inactive and uses safe lower-bound distance when distance mode misses input', async () => {
   const project = createTestProject();
   project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
   addTestActor(project, await loadTestBuild('kaeya', 'hereticsmoltenblade'), 'kaeya');
@@ -154,9 +155,9 @@ it('keeps an unselected weapon mode inactive and requires distance for the selec
   expect(read().value).toBeGreaterThan(0);
   const facts = project.timeline[0].damage!.facts ??= [];
   putHitFact(facts, { kind: 'actor', id: 'kaeya' }, 'hereticsmoltenblade.firstLightState', { kind: 'enum', value: '按上一秒移动距离' });
-  const missing = read();
-  expect(missing.value).toBeNull();
-  expect(missing.real?.structured?.requiredInputs.map(input => input.key)).toContain('hereticsmoltenblade.firstLightPreviousSecondDistance');
+  const fallback = read();
+  expect(fallback.value).toBeGreaterThan(0);
+  expect(fallback.real?.assumptions?.some(a => a.category === 'buff-fallback' && a.key === 'hereticsmoltenblade.firstLightPreviousSecondDistance')).toBe(true);
   putHitFact(facts, { kind: 'actor', id: 'kaeya' }, 'hereticsmoltenblade.firstLightPreviousSecondDistance', { kind: 'quantity', unit: 'scalar', value: 0 });
-  expect(read().value).toBeGreaterThan(0);
+  expect(read().value).toBeCloseTo(fallback.value!, 6);
 });
