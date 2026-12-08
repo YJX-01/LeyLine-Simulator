@@ -76,6 +76,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const collapsedActors = ref<Record<string, boolean>>({});
 
   const selectedIds = ref<string[]>([]);
+  const selectedBuffBarId = ref('');
   const customDurations = ref<Record<string, number>>({});
   const markers = ref<TimelineMarker[]>([]);
   const clipboard = ref<TimelineClipboard | null>(null);
@@ -168,15 +169,30 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     collapsedActors.value[actorId] = !collapsedActors.value[actorId];
   }
 
-  function setSelection(ids: string[]) {
+  function setSelection(ids: string[], options?: { preserveBuffBar?: boolean }) {
     selectedIds.value = [...new Set(ids)];
+    if (!options?.preserveBuffBar) {
+      selectedBuffBarId.value = '';
+    }
   }
 
-  function toggleSelection(id: string) {
+  function selectBuffBar(barId: string, recordIds: string[] = []) {
+    selectedBuffBarId.value = barId;
+    selectedIds.value = [...new Set(recordIds)];
+  }
+
+  function clearBuffBarSelection() {
+    selectedBuffBarId.value = '';
+  }
+
+  function toggleSelection(id: string, options?: { preserveBuffBar?: boolean }) {
     const next = new Set(selectedIds.value);
     if (next.has(id) && next.size > 1) next.delete(id);
     else next.add(id);
     selectedIds.value = [...next];
+    if (!options?.preserveBuffBar) {
+      selectedBuffBarId.value = '';
+    }
   }
 
   function addOrJumpMarker() {
@@ -206,6 +222,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   function resetProjectScopedState(options?: { projectId?: string; linkedTeamId?: string; resetCursor?: boolean }) {
     if (options?.projectId !== undefined) syncedProjectId = options.projectId;
     selectedIds.value = [];
+    selectedBuffBarId.value = '';
     customDurations.value = {};
     markers.value = [];
     comboStep.value = 1;
@@ -236,6 +253,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     lockedLayers,
     collapsedActors,
     selectedIds,
+    selectedBuffBarId,
     customDurations,
     markers,
     clipboard,
@@ -265,6 +283,8 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     toggleLayerLock,
     toggleActorCollapse,
     setSelection,
+    selectBuffBar,
+    clearBuffBarSelection,
     toggleSelection,
     addOrJumpMarker,
     toggleDockCollapsed,

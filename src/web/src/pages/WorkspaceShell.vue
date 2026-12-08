@@ -13,8 +13,9 @@ import type { ArtifactReferenceTarget } from '../domain/account/artifact-referen
 import { downloadJsonText } from '../domain/shared/download';
 import { diagnosticLabel, errorLabel } from '../domain/shared/workbench-labels';
 import type { Project } from '@leyline/schema';
-import type { TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
+import type { TimelineProjectBuffEdit, TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
 import type { TimelineBatchContext } from '../domain/workbench/timeline-nle';
+import type { ProjectedBuffBar } from '../domain/workbench/timeline-projection';
 import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
 import { useLibraryPreferencesStore } from '../stores/library-preferences';
@@ -50,6 +51,7 @@ const preferences = useLibraryPreferencesStore();
 const axisStore = shallowRef<ReturnType<typeof useAxisWorkspaceStore>>();
 const axisEditorStore = shallowRef<ReturnType<typeof useAxisEditorStore>>();
 interface AxisHelpers {
+  editProjectBuff: typeof import('../domain/workbench/timeline-record-edit')['editProjectBuff'];
   editTimelineRecord: typeof import('../domain/workbench/timeline-record-edit')['editTimelineRecord'];
   isRecordOnLockedLayer: typeof import('../domain/workbench/timeline-nle')['isRecordOnLockedLayer'];
   runBatchCloneSelection: typeof import('../domain/workbench/timeline-nle')['runBatchCloneSelection'];
@@ -58,6 +60,7 @@ interface AxisHelpers {
   runDeleteRecord: typeof import('../domain/workbench/timeline-nle')['runDeleteRecord'];
   runMoveRecord: typeof import('../domain/workbench/timeline-nle')['runMoveRecord'];
   getDamagePresentation: typeof import('../domain/workbench/workbench-display')['getDamagePresentation'];
+  projectTimelineView: typeof import('../domain/workbench/timeline-projection')['projectTimelineView'];
 }
 const axisHelpers = shallowRef<AxisHelpers>();
 const axisLoadError = ref('');
@@ -136,14 +139,16 @@ watch(page, async () => {
   if (!needsAxis.value || axisStore.value) return;
   try {
     axisLoadError.value = '';
-    const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, recordEdit, timelineNle, workbenchDisplay] = await Promise.all([
+    const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, recordEdit, timelineNle, workbenchDisplay, timelineProjection] = await Promise.all([
       import('../stores/axis-workspace'),
       import('../stores/axis-editor'),
       import('../domain/workbench/timeline-record-edit'),
       import('../domain/workbench/timeline-nle'),
       import('../domain/workbench/workbench-display'),
+      import('../domain/workbench/timeline-projection'),
     ]);
     axisHelpers.value = {
+      editProjectBuff: recordEdit.editProjectBuff,
       editTimelineRecord: recordEdit.editTimelineRecord,
       isRecordOnLockedLayer: timelineNle.isRecordOnLockedLayer,
       runBatchCloneSelection: timelineNle.runBatchCloneSelection,
@@ -152,6 +157,7 @@ watch(page, async () => {
       runDeleteRecord: timelineNle.runDeleteRecord,
       runMoveRecord: timelineNle.runMoveRecord,
       getDamagePresentation: workbenchDisplay.getDamagePresentation,
+      projectTimelineView: timelineProjection.projectTimelineView,
     };
     axisStore.value = useAxisWorkspaceStore(pinia);
     axisEditorStore.value = useAxisEditorStore(pinia);
@@ -188,6 +194,27 @@ const selected = computed(() => project.value.timeline.find(r => r.id === select
 const selectedResult = computed(() => result.value.points.find(p => p.id === selectedId.value));
 const presentation = computed(() => axisHelpers.value?.getDamagePresentation(project.value, selectedId.value));
 const selectedTarget = computed(() => !project.value.objective.damageIds || project.value.objective.damageIds.includes(selectedId.value));
+const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
+  const editor = axisEditorStore.value;
+  const helpers = axisHelpers.value;
+  if (!editor || !helpers) return undefined;
+  const current = selected.value;
+  // When an ordinary (non-confirmedBuff) record is active, always inspect that record instead of a stale Buff bar.
+  if (current && !current.confirmedBuff) return undefined;
+  const barId = editor.selectedBuffBarId;
+  const confirmedRec = current?.confirmedBuff ? current : undefined;
+  if (!barId && !confirmedRec) return undefined;
+  const view = helpers.projectTimelineView(project.value, result.value, editor.customDurations);
+  const allBars = [...view.byActor.values()].flatMap(lane => lane.buffs);
+  if (barId) {
+    const exact = allBars.find(bar => bar.id === barId);
+    if (exact) return exact;
+  }
+  if (confirmedRec) {
+    return allBars.find(bar => bar.isConfirmedRecord && bar.recordId === confirmedRec.id);
+  }
+  return undefined;
+});
 
 const saveBadgeText = computed(() => {
   const store = axisStore.value;
@@ -313,6 +340,19 @@ function editInspectorRecords(ids: readonly string[], edit: TimelineRecordEdit) 
   }
 }
 
+function editInspectorBuff(edit: TimelineProjectBuffEdit) {
+  const store = axisStore.value;
+  const helpers = axisHelpers.value;
+  if (!store || !helpers) return;
+  try {
+    store.command(draft => {
+      helpers.editProjectBuff(draft, edit);
+    });
+  } catch (cause) {
+    showInspectorError(cause);
+  }
+}
+
 function showInspectorError(cause: unknown) {
   if (axisStore.value) axisStore.value.error = cause instanceof Error ? cause.message : '记录修改失败。';
   inspectorRevision.value++;
@@ -368,6 +408,7 @@ function openTeamPicker() {
 function jumpToRecord(id: string) {
   const target = project.value.timeline.find(entry => entry.id === id);
   if (!target) return;
+  axisEditorStore.value?.clearBuffBarSelection();
   selectedId.value = target.id;
   axisStore.value!.actorId = target.actor;
   axisEditorStore.value?.setSelection([target.id]);
@@ -578,14 +619,16 @@ async function importFile(event: Event) {
               :selected="selected"
               :selected-ids="axisEditorStore?.selectedIds"
               :selected-result="selectedResult"
+              :selected-buff-bar="selectedBuffBar"
               :presentation="presentation"
               :selected-target="selectedTarget"
               :dock="axisEditorStore?.orientation === 'vertical' ? 'right' : 'bottom'"
               :collapsed="axisEditorStore?.orientation !== 'vertical' && Boolean(axisEditorStore?.dockCollapsed)"
               @toggle-collapse="axisEditorStore?.toggleDockCollapsed()"
               @edit="(id, edit) => editInspectorRecords([id], edit)"
+              @buff-edit="editInspectorBuff"
               @move-time="(id, ms) => runInspectorBatch((ctx, h) => h.runMoveRecord(ctx, id, ms))"
-              @remove="id => runInspectorBatch((ctx, h) => h.runDeleteRecord(ctx, id))"
+              @remove="id => { axisEditorStore?.clearBuffBarSelection(); runInspectorBatch((ctx, h) => h.runDeleteRecord(ctx, id)); }"
               @batch-shift="ms => runInspectorBatch((ctx, h) => h.runBatchShiftSelection(ctx, ms))"
               @batch-clone="runInspectorBatch((ctx, h) => h.runBatchCloneSelection(ctx))"
               @batch-delete="runInspectorBatch((ctx, h) => h.runBatchDeleteSelection(ctx))"

@@ -1,10 +1,15 @@
-import { grantedBuildEffects } from '@leyline/engine';
+import {
+  buildRecipientIdentity,
+  effectRecipientMatches,
+  grantedBuildEffects,
+} from '@leyline/engine';
 import {
   createTalentRankReader,
   definitionKey,
   findBuildHit,
   talentParameterAt,
   type CombatChange,
+  type DefinitionRef,
   type EffectInstance,
   type Element,
   type EvaluationResult,
@@ -13,6 +18,7 @@ import {
 } from '@leyline/schema';
 import { damageFamilyLabel, formatRecordLabel, realElementLabel } from '../shared/workbench-labels';
 import { createOnFieldResolver, estimateActionTiming, formatActionVariantBadge, type OnFieldResolver } from './timeline-actions';
+import { resolveConfirmedBuffGrants } from './timeline-buff-sync';
 import { recordLayerOf, sortTimelineRecords, stripSeparatorDot } from './timeline-nle';
 import { resolveBuildBuffDisplayName } from './timeline-quick-options';
 import { clampTimeMs } from './timeline-scale';
@@ -71,19 +77,33 @@ export interface ProjectedEnergyPoint {
   warning?: string;
 }
 
+export type ProjectedBuffScope = 'self' | 'team' | 'target';
+
 export interface ProjectedBuffBar {
   id: string;
+  instanceId: string;
+  instanceIds: string[];
   recordId?: string;
+  isConfirmedRecord?: boolean;
   ownerId: string;
+  ownerName: string;
   recipientId: string;
+  scope: ProjectedBuffScope;
   label: string;
   category: 'character' | 'weapon' | 'artifact' | 'scene';
   startMs: number;
   endMs: number;
   row: number;
+  active: boolean;
+  disabled: boolean;
   unconfirmed: boolean;
   requiresApplication: boolean;
   snapshot: boolean;
+  permanent?: boolean;
+  stacks?: number;
+  maxStacks?: number;
+  remainingMs?: number;
+  effectRef?: DefinitionRef;
 }
 
 export interface ProjectedStateItem {
@@ -151,132 +171,412 @@ function actorBurstCapacity(project: Project, actor: Project['candidate']['actor
   return typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : 60;
 }
 
-function resolveEffectCategory(project: Project, instance: EffectInstance): { category: ProjectedBuffBar['category']; label: string } {
+function findMatchedGrant(project: Project, instance: EffectInstance) {
   const owner = project.candidate.actors.find(actor => actor.id === instance.owner);
+  if (!owner?.build) return undefined;
   const entityId = instance.content?.entity;
   const ruleId = instance.content?.rule ?? instance.effect;
+  const grants = grantedBuildEffects(owner.build);
+  return grants.find(grant =>
+    grant.effect.identity.id === ruleId
+    || grant.effect.buff?.id === ruleId
+    || (entityId && grant.entity.id === entityId && grant.effect.identity.id === instance.effect),
+  );
+}
+
+function resolveEffectCategory(
+  project: Project,
+  instance: EffectInstance,
+  matched?: ReturnType<typeof grantedBuildEffects>[number],
+): { category: ProjectedBuffBar['category']; label: string; ownerName: string; effectRef?: DefinitionRef } {
+  const owner = project.candidate.actors.find(actor => actor.id === instance.owner);
+  const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? instance.owner;
+  const entityId = instance.content?.entity;
   if (owner?.build) {
-    const actorName = owner.name ?? owner.build.character.identity.name;
-    const grants = grantedBuildEffects(owner.build);
-    const matched = grants.find(grant =>
-      grant.effect.identity.id === ruleId
-      || grant.effect.buff?.id === ruleId
-      || (entityId && grant.entity.id === entityId && grant.effect.identity.id === instance.effect),
-    );
     if (matched) {
-      const info = resolveBuildBuffDisplayName(matched, actorName);
+      const info = resolveBuildBuffDisplayName(matched, ownerName);
       return {
         category: info.originKind === 'set' ? 'artifact' : info.originKind,
-        label: info.label,
+        label: stripSeparatorDot(info.label),
+        ownerName,
+        effectRef: matched.effect.buff ?? matched.effect.identity,
       };
     }
     if (entityId) {
       if (owner.build.character.id === entityId) {
-        return { category: 'character', label: `${actorName} 增益` };
+        return { category: 'character', label: `${ownerName} 增益`, ownerName };
       }
       if (owner.build.weapon?.id === entityId) {
-        return { category: 'weapon', label: owner.build.weapon.name };
+        return { category: 'weapon', label: stripSeparatorDot(owner.build.weapon.name), ownerName };
       }
       const set = owner.build.sets.find(entry => entry.id === entityId);
       if (set) {
-        return { category: 'artifact', label: set.name };
+        return { category: 'artifact', label: stripSeparatorDot(set.name), ownerName };
       }
     }
   }
   const scene = project.sceneEffects?.find(entry => entry.definition.id === entityId || entry.definition.id === instance.definition);
-  if (scene) return { category: 'scene', label: scene.definition.name };
+  if (scene) return { category: 'scene', label: stripSeparatorDot(scene.definition.name), ownerName };
   const def = project.definitions.find(entry => entry.id === instance.definition);
   return {
     category: instance.slot === 'weapon' ? 'weapon' : instance.slot === 'artifact' ? 'artifact' : 'character',
     label: stripSeparatorDot(def?.name ?? instance.effect),
+    ownerName,
   };
+}
+
+function isTargetDebuffInstance(
+  instance: EffectInstance,
+  matched?: ReturnType<typeof grantedBuildEffects>[number],
+): boolean {
+  if (instance.recipient === 'target') return true;
+  if (matched?.effect.recipient.role === 'target') return true;
+  if (instance.attribute.startsWith('target.')) return true;
+  return Boolean(instance.modifiers?.some(mod => mod.attribute.startsWith('target.')));
+}
+
+function targetDebuffAppliesToActor(
+  instance: EffectInstance,
+  recipientActor: Project['candidate']['actors'][number] | undefined,
+): boolean {
+  if (!recipientActor) return false;
+  if (instance.owner === recipientActor.id) return true;
+  const attrs = instance.modifiers?.length
+    ? instance.modifiers.map(mod => mod.attribute)
+    : [instance.attribute];
+  const resistanceElements = new Set<string>();
+  let hasGeneralDebuff = false;
+  for (const attr of attrs) {
+    if (attr.startsWith('target.resistance.')) {
+      resistanceElements.add(attr.slice('target.resistance.'.length));
+    } else {
+      hasGeneralDebuff = true;
+    }
+  }
+  if (hasGeneralDebuff || resistanceElements.size === 0) return true;
+  const actorElement = recipientActor.build?.character.identity.element ?? recipientActor.element;
+  return Boolean(actorElement && resistanceElements.has(actorElement));
+}
+
+function instanceScopeForActor(
+  project: Project,
+  instance: EffectInstance,
+  recipientActor: Project['candidate']['actors'][number] | undefined,
+  matched?: ReturnType<typeof grantedBuildEffects>[number],
+): ProjectedBuffScope | null {
+  if (!recipientActor) return null;
+  const recipientId = recipientActor.id;
+
+  if (isTargetDebuffInstance(instance, matched)) {
+    return targetDebuffAppliesToActor(instance, recipientActor) ? 'target' : null;
+  }
+
+  if (instance.recipient === 'team') {
+    if (matched) {
+      const ok = effectRecipientMatches(
+        matched.effect.recipient,
+        instance.owner,
+        recipientId,
+        buildRecipientIdentity(recipientActor.build),
+      );
+      if (ok === false) return null;
+    }
+    return 'team';
+  }
+
+  if (instance.recipient === recipientId || (instance.recipient === 'self' && instance.owner === recipientId)) {
+    return instance.owner === recipientId ? 'self' : 'team';
+  }
+
+  return null;
+}
+
+/**
+ * Collects the exact set of effect instance IDs actually read by attribute captures for each actor.
+ * Only marks instances reachable from a real `capture` trace node (or a legacy non-structured read
+ * at a capture record), never by mere timestamp overlap.
+ */
+function collectCapturedEffectInstancesByActor(
+  project: Project,
+  result: EvaluationResult,
+): Map<string, Set<string>> {
+  const byActor = new Map<string, Set<string>>();
+  const add = (actorId: string, instanceId: string) => {
+    let set = byActor.get(actorId);
+    if (!set) {
+      set = new Set<string>();
+      byActor.set(actorId, set);
+    }
+    set.add(instanceId);
+  };
+
+  const recordsById = new Map(project.timeline.map(record => [record.id, record]));
+
+  for (const point of result.points) {
+    const trace = point.real?.structured?.trace;
+    if (!trace?.length) continue;
+    const nodesById = new Map(trace.map(node => [node.id, node]));
+    for (const node of trace) {
+      if (node.kind !== 'capture') continue;
+      const captureActorId = node.context?.actorId ?? recordsById.get(point.id)?.actor;
+      if (!captureActorId) continue;
+      const visited = new Set<string>();
+      const stack = [...node.dependencies];
+      while (stack.length) {
+        const depId = stack.pop()!;
+        if (visited.has(depId)) continue;
+        visited.add(depId);
+        const dep = nodesById.get(depId);
+        if (!dep) continue;
+        if (dep.kind === 'effect' && dep.context?.effectInstanceId) {
+          add(captureActorId, dep.context.effectInstanceId);
+        }
+        for (const childId of dep.dependencies) stack.push(childId);
+      }
+    }
+  }
+
+  const captureRecordsByActor = new Map<string, Set<string>>();
+  for (const record of project.timeline) {
+    const captureId = record.damage?.capture?.recordId;
+    if (!captureId) continue;
+    let set = captureRecordsByActor.get(record.actor);
+    if (!set) {
+      set = new Set<string>();
+      captureRecordsByActor.set(record.actor, set);
+    }
+    set.add(captureId);
+  }
+  if (captureRecordsByActor.size > 0) {
+    const knownInstanceIds = new Set((result.effectInstances ?? []).map(instance => instance.id));
+    for (const read of result.reads ?? []) {
+      if (read.id.startsWith('structured:')) continue;
+      if (!captureRecordsByActor.get(read.actor)?.has(read.recordId)) continue;
+      for (const dep of read.dependencies) {
+        if (knownInstanceIds.has(dep)) add(read.actor, dep);
+      }
+    }
+  }
+
+  return byActor;
 }
 
 function mergeBuffInstances(
   project: Project,
   instances: readonly EffectInstance[],
   recipientId: string,
-  snapshotReadInstances: ReadonlySet<string>,
+  capturedInstances: ReadonlySet<string>,
 ): { bars: ProjectedBuffBar[]; rowCount: number } {
-  const relevant = instances
-    .filter(instance =>
-      !instance.disabled
-      && !instance.permanent
-      && instance.endMs > instance.startMs
-      && (instance.recipient === recipientId || (instance.recipient === 'target' && instance.owner === recipientId)),
-    )
-    .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs || a.id.localeCompare(b.id));
+  const recipientActor = project.candidate.actors.find(actor => actor.id === recipientId);
+  const timelineById = new Map(project.timeline.map(entry => [entry.id, entry]));
 
-  const timelineIds = new Set(project.timeline.map(entry => entry.id));
+  const relevant: { instance: EffectInstance; scope: ProjectedBuffScope; matched?: ReturnType<typeof grantedBuildEffects>[number] }[] = [];
+  for (const instance of instances) {
+    if (instance.permanent) continue;
+    if (instance.endMs <= instance.startMs) continue;
+    const matched = findMatchedGrant(project, instance);
+    const scope = instanceScopeForActor(project, instance, recipientActor, matched);
+    if (!scope) continue;
+    relevant.push({ instance, scope, matched });
+  }
+  relevant.sort((a, b) =>
+    a.instance.startMs - b.instance.startMs
+    || a.instance.endMs - b.instance.endMs
+    || a.instance.id.localeCompare(b.instance.id),
+  );
+
   const representedSources = new Set<string>();
   const grouped = new Map<string, ProjectedBuffBar[]>();
-  for (const instance of relevant) {
+  for (const { instance, scope, matched } of relevant) {
     if (instance.action) representedSources.add(instance.action);
-    const key = [instance.owner, instance.slot, instance.definition, instance.content?.entity ?? '', instance.content?.rule ?? instance.effect].join('|');
-    const info = resolveEffectCategory(project, instance);
+    const buffId = matched?.effect.buff?.id ?? instance.content?.rule ?? instance.effect;
+    const key = [instance.owner, instance.slot, instance.content?.entity ?? instance.definition, buffId, scope, instance.disabled ? 'off' : 'on'].join('|');
+    const info = resolveEffectCategory(project, instance, matched);
     const startMs = clampTimeMs(instance.startMs);
     const endMs = clampTimeMs(instance.endMs);
-    const sourceRecordId = instance.action && timelineIds.has(instance.action) ? instance.action : undefined;
+    const sourceRecord = instance.action ? timelineById.get(instance.action) : undefined;
+    const sourceRecordId = sourceRecord?.id;
+    const isConfirmedRecord = Boolean(sourceRecord?.confirmedBuff);
+    const confirmedMeta = isConfirmedRecord && sourceRecord ? resolveConfirmedBuffGrants(project, sourceRecord) : null;
+    const hasSnapshot = capturedInstances.has(instance.id);
+    const disabled = Boolean(instance.disabled || confirmedMeta?.disabled);
+    const unconfirmed = Boolean(instance.unconfirmed);
+    const requiresApplication = Boolean(instance.requiresApplication);
+
+    let stacks: number | undefined;
+    let maxStacks: number | undefined;
+    if (confirmedMeta?.stackControl) {
+      maxStacks = confirmedMeta.stackControl.max;
+      const stored = sourceRecord?.facts?.[confirmedMeta.stackControl.key]?.value;
+      stacks = stored?.kind === 'quantity' ? stored.value : maxStacks;
+    }
+
     const list = grouped.get(key) ?? [];
     const last = list[list.length - 1];
-    if (last && startMs <= last.endMs + 20) {
+    if (last && startMs <= last.endMs + 20 && last.recordId === sourceRecordId) {
       last.endMs = Math.max(last.endMs, endMs);
-      if (sourceRecordId) last.recordId = sourceRecordId;
-      last.unconfirmed = last.unconfirmed || Boolean(instance.unconfirmed);
-      last.requiresApplication = last.requiresApplication || Boolean(instance.requiresApplication);
-      last.snapshot = last.snapshot || snapshotReadInstances.has(instance.id);
+      if (!last.instanceIds.includes(instance.id)) last.instanceIds.push(instance.id);
+      last.disabled = last.disabled && disabled;
+      last.unconfirmed = last.unconfirmed || unconfirmed;
+      last.requiresApplication = last.requiresApplication || requiresApplication;
+      last.active = !last.disabled && !last.unconfirmed;
+      last.snapshot = last.snapshot || hasSnapshot;
+      last.remainingMs = last.endMs - last.startMs;
     } else {
       list.push({
-        id: instance.id,
+        id: `${recipientId}::${instance.id}`,
+        instanceId: instance.id,
+        instanceIds: [instance.id],
         recordId: sourceRecordId,
+        isConfirmedRecord,
         ownerId: instance.owner,
+        ownerName: info.ownerName,
         recipientId,
+        scope,
         label: info.label,
         category: info.category,
         startMs,
         endMs,
         row: 0,
-        unconfirmed: Boolean(instance.unconfirmed),
-        requiresApplication: Boolean(instance.requiresApplication),
-        snapshot: snapshotReadInstances.has(instance.id),
+        active: !disabled && !unconfirmed,
+        disabled,
+        unconfirmed,
+        requiresApplication,
+        snapshot: hasSnapshot,
+        ...(stacks !== undefined ? { stacks } : {}),
+        ...(maxStacks !== undefined ? { maxStacks } : {}),
+        remainingMs: endMs - startMs,
+        effectRef: info.effectRef,
       });
     }
     grouped.set(key, list);
   }
 
-  // Also ensure explicit confirmedBuff timeline records appear immediately on the owner's Buff track.
-  const owner = project.candidate.actors.find(actor => actor.id === recipientId);
-  if (owner?.build) {
-    const actorName = owner.name ?? owner.build.character.identity.name;
-    const grants = grantedBuildEffects(owner.build);
-    for (const record of project.timeline) {
-      if (record.actor !== recipientId || !record.confirmedBuff || representedSources.has(record.id)) continue;
-      const targetKey = definitionKey(record.confirmedBuff);
-      const matched = grants.find(grant => definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey);
-      const info = matched ? resolveBuildBuffDisplayName(matched, actorName) : null;
-      const dur = record.confirmedBuff.remainingMs
-        ?? (matched?.effect.lifetime.kind === 'interval' ? matched.effect.lifetime.durationMs : 6000);
+  // Project explicit confirmedBuff records (both timed event buffs before evaluation and permanent conditional intervals)
+  // onto every eligible recipient actor's Buff track.
+  for (const record of project.timeline) {
+    if (!record.confirmedBuff || representedSources.has(record.id)) continue;
+    const resolved = resolveConfirmedBuffGrants(project, record);
+    if (!resolved) {
+      // Fallback for unresolvable confirmedBuff on owner track.
+      if (record.actor !== recipientId) continue;
+      const owner = project.candidate.actors.find(actor => actor.id === record.actor);
+      const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? record.actor;
+      const dur = record.confirmedBuff.remainingMs ?? record.durationOverrideMs ?? 6000;
       const startMs = clampTimeMs(record.timeMs);
       const endMs = clampTimeMs(startMs + Math.max(400, dur));
-      const key = `confirmed|${record.id}`;
-      grouped.set(key, [{
-        id: `confirmed-${record.id}`,
+      grouped.set(`confirmed|${record.id}`, [{
+        id: `${recipientId}::confirmed-${record.id}`,
+        instanceId: `confirmed-${record.id}`,
+        instanceIds: [],
         recordId: record.id,
-        ownerId: recipientId,
+        isConfirmedRecord: true,
+        ownerId: record.actor,
+        ownerName,
         recipientId,
-        label: info?.label ?? record.confirmedBuff.id,
-        category: info ? (info.originKind === 'set' ? 'artifact' : info.originKind) : 'character',
+        scope: 'self',
+        label: stripSeparatorDot(record.confirmedBuff.id),
+        category: 'character',
         startMs,
         endMs,
         row: 0,
+        active: true,
+        disabled: false,
         unconfirmed: false,
         requiresApplication: false,
         snapshot: false,
+        remainingMs: endMs - startMs,
+        effectRef: record.confirmedBuff,
       }]);
+      continue;
     }
+
+    const owner = project.candidate.actors.find(actor => actor.id === resolved.ownerId);
+    const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? resolved.ownerId;
+    const primaryGrant = resolved.grants[0];
+    const info = resolveBuildBuffDisplayName(primaryGrant, ownerName);
+
+    let scope: ProjectedBuffScope | null = null;
+    const isTarget = resolved.grants.some(grant => grant.effect.recipient.role === 'target');
+    const isTeam = resolved.grants.some(grant => grant.effect.recipient.role === 'team');
+
+    if (resolved.manualRecipientId) {
+      if (recipientId === resolved.manualRecipientId || recipientId === resolved.ownerId) {
+        scope = recipientId === resolved.ownerId && resolved.manualRecipientId !== resolved.ownerId ? 'team' : 'team';
+      }
+    } else if (isTarget) {
+      if (recipientId === resolved.ownerId) {
+        scope = 'target';
+      } else {
+        const resElements = new Set(resolved.grants.flatMap(g =>
+          g.effect.target.kind === 'attribute' && g.effect.target.attribute.id.startsWith('target.resistance.')
+            ? [g.effect.target.attribute.id.slice('target.resistance.'.length)]
+            : [],
+        ));
+        const hasGeneral = resolved.grants.some(g =>
+          !(g.effect.target.kind === 'attribute' && g.effect.target.attribute.id.startsWith('target.resistance.')),
+        );
+        const actorEl = recipientActor?.build?.character.identity.element ?? recipientActor?.element;
+        if (hasGeneral || resElements.size === 0 || (actorEl && resElements.has(actorEl))) {
+          scope = 'target';
+        }
+      }
+    } else if (isTeam) {
+      const ok = resolved.grants.some(grant =>
+        effectRecipientMatches(
+          grant.effect.recipient,
+          resolved.ownerId,
+          recipientId,
+          buildRecipientIdentity(recipientActor?.build),
+        ) !== false,
+      );
+      if (ok) scope = 'team';
+    } else if (recipientId === resolved.ownerId) {
+      scope = 'self';
+    }
+
+    if (!scope) continue;
+
+    const storedStack = resolved.stackControl
+      ? record.facts?.[resolved.stackControl.key]?.value
+      : undefined;
+    const stacks = resolved.stackControl
+      ? (storedStack?.kind === 'quantity' ? storedStack.value : resolved.stackControl.max)
+      : undefined;
+    const hasSnapshot = resolved.instanceIds.some(id => capturedInstances.has(id));
+    const primaryInstanceId = resolved.instanceIds[0] ?? `confirmed-${record.id}`;
+
+    grouped.set(`confirmed|${record.id}`, [{
+      id: `${recipientId}::confirmed-${record.id}`,
+      instanceId: primaryInstanceId,
+      instanceIds: resolved.instanceIds,
+      recordId: record.id,
+      isConfirmedRecord: true,
+      ownerId: resolved.ownerId,
+      ownerName,
+      recipientId,
+      scope,
+      label: stripSeparatorDot(info.label),
+      category: info.originKind === 'set' ? 'artifact' : info.originKind,
+      startMs: resolved.startMs,
+      endMs: resolved.endMs,
+      row: 0,
+      active: !resolved.disabled,
+      disabled: resolved.disabled,
+      unconfirmed: false,
+      requiresApplication: resolved.explicit,
+      snapshot: hasSnapshot,
+      permanent: resolved.isPermanent,
+      ...(stacks !== undefined ? { stacks } : {}),
+      ...(resolved.stackControl ? { maxStacks: resolved.stackControl.max } : {}),
+      remainingMs: resolved.endMs - resolved.startMs,
+      effectRef: resolved.ref,
+    }]);
   }
 
-  const allBars = [...grouped.values()].flat().sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs);
+  const allBars = [...grouped.values()]
+    .flat()
+    .sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs || a.label.localeCompare(b.label));
   const rowEnds: number[] = [];
   for (const bar of allBars) {
     let row = rowEnds.findIndex(end => end <= bar.startMs);
@@ -342,6 +642,10 @@ export function projectTimelineView(
       ? (scheduledActionsById.get(record.id)?.windupMs ?? estimateActionTiming(project, record, customDurations).windupMs)
       : 0;
     maxEventMs = Math.max(maxEventMs, record.timeMs + timing);
+    if (record.confirmedBuff) {
+      const resolved = resolveConfirmedBuffGrants(project, record);
+      if (resolved) maxEventMs = Math.max(maxEventMs, resolved.endMs);
+    }
   }
   for (const interval of project.combatStates ?? []) {
     maxEventMs = Math.max(maxEventMs, interval.endMs);
@@ -350,9 +654,8 @@ export function projectTimelineView(
   const durationMs = clampTimeMs(Math.max(15000, maxEventMs + 3000));
 
   const maxDamage = Math.max(0, ...result.points.map(point => point.value ?? 0));
-  const snapshotInstances = new Set(
-    (result.reads ?? []).filter(read => read.instanceId).map(read => read.instanceId!),
-  );
+  const capturedInstancesByActor = collectCapturedEffectInstancesByActor(project, result);
+  const emptyCapturedSet: ReadonlySet<string> = new Set<string>();
 
   const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const byActor = new Map<string, ActorTimelineProjection>();
@@ -369,7 +672,7 @@ export function projectTimelineView(
       project,
       result.effectInstances ?? [],
       actor.id,
-      snapshotInstances,
+      capturedInstancesByActor.get(actor.id) ?? emptyCapturedSet,
     );
     byActor.set(actor.id, {
       actorId: actor.id,

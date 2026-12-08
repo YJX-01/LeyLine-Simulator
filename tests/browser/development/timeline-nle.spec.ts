@@ -200,7 +200,6 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
 
   // Layer lock blocks action insertion, deletion, and cascaded particle-pickup edits until unlocked
   await editor.getByRole('button', { name: '充能层', exact: true }).click();
-  await editor.getByRole('button', { name: '锁定充能层', exact: true }).first().click();
   const cascadeSetup = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
@@ -208,7 +207,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
     const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
     const axis = useAxisWorkspaceStore();
     const ed = useAxisEditorStore();
-    const src = axis.project.timeline.find((entry: { kind: string }) => entry.kind === 'action')!;
+    const src = axis.project.timeline.find((entry: { kind: string }) => entry.kind === 'damage')!;
     const depId = 'cascade-particle-test';
     axis.command((draft: Project) => {
       draft.timeline.push({
@@ -226,6 +225,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
     axis.selectedId = src.id;
     return { srcId: src.id as string, depId };
   });
+  await editor.getByRole('button', { name: '锁定充能层', exact: true }).first().click();
   await editor.locator('.canvas-scroll').focus();
   await page.keyboard.press('Delete');
   const afterLockedDelete = await page.evaluate(async () => {
@@ -365,6 +365,172 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   expect(afterSaveTeams).toContain('风冰改名队');
 
   // Verify 390x844 zero horizontal overflow & readable text (12px compact timeline / 14px elsewhere) & valid control heights
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  const tooSmall = await page.locator('.workspace-design').evaluate(root => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const failures: string[] = [];
+    let text: Node | null;
+    while ((text = walker.nextNode())) {
+      const parent = text.parentElement;
+      if (!parent || !text.textContent?.trim() || parent.closest('[data-ui-badge],script,style,option')) continue;
+      const style = getComputedStyle(parent);
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const box = range.getBoundingClientRect();
+      const minFont = parent.closest('[data-compact-surface="timeline"]') ? 12 : 14;
+      if (box.width && box.height && style.visibility === 'visible' && parseFloat(style.fontSize) < minFont) {
+        failures.push(`${text.textContent.trim().slice(0, 30)}: ${style.fontSize}`);
+      }
+    }
+    return failures;
+  });
+  expect(tooSmall).toEqual([]);
+  const wrongSizes = await page.locator('.ui-action,.ui-muted-button,.ui-close,.disclosure-arrow,.choice-group.joined').evaluateAll(nodes =>
+    nodes.filter(node => {
+      const bounds = node.getBoundingClientRect();
+      return bounds.width && bounds.height && ![24, 32, 40].some(height => Math.abs(bounds.height - height) < 0.5);
+    }).map(node => `${node.textContent?.trim().slice(0, 20)}: ${node.getBoundingClientRect().height}`),
+  );
+  expect(wrongSizes).toEqual([]);
+});
+
+test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspector damage/buff diagnosis', async ({ page }) => {
+  test.setTimeout(90000);
+  const { createRuntimeCatalog } = await import('../../../tools/lib/runtime-catalog.mjs');
+  const runtime = await createRuntimeCatalog();
+  const noblesseSet = await runtime.get('sets', 'noblesseoblige');
+  const vvSet = await runtime.get('sets', 'viridescentvenerer');
+
+  const fourPieceArtifacts = (prefix: string, setId: string) =>
+    (['flower', 'plume', 'sands', 'goblet'] as const).map(slot => ({
+      id: `${prefix}-${setId}-${slot}`,
+      setId,
+      slot,
+      rarity: 5 as const,
+      level: 20,
+      mainStat: slot === 'flower' ? 'hp' as const : slot === 'plume' ? 'attack' as const : 'attackPercent' as const,
+      substats: [{ stat: 'critRate' as const, value: 0.066 }, { stat: 'critDamage' as const, value: 0.132 }],
+      inventory: null,
+      sourceRefs: [],
+    }));
+
+  const bennettBuild: Build = {
+    ...await catalogSnapshotFields('bennett', 'favoniussword'),
+    sets: [noblesseSet],
+    artifacts: fourPieceArtifacts('bennett', 'noblesseoblige'),
+    level: 90, ascension: 6, constellation: 0,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    weaponLevel: 90, weaponAscension: 6, refinement: 1,
+  };
+  const kaeyaBuild: Build = {
+    ...await catalogSnapshotFields('kaeya', 'favoniussword'),
+    sets: [], artifacts: [], level: 90, ascension: 6, constellation: 0,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    weaponLevel: 90, weaponAscension: 6, refinement: 1,
+  };
+  const kazuhaBuild: Build = {
+    ...await catalogSnapshotFields('kaedeharakazuha', 'favoniussword'),
+    sets: [vvSet],
+    artifacts: fourPieceArtifacts('kazuha', 'viridescentvenerer'),
+    level: 90, ascension: 6, constellation: 2,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    weaponLevel: 90, weaponAscension: 6, refinement: 1,
+  };
+
+  await page.goto('/');
+  const doc = await page.evaluate(async ({ bennettBuild, kaeyaBuild, kazuhaBuild }) => {
+    // @ts-expect-error Vite browser source URL.
+    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { newAxisTiming } = await import('/src/domain/workbench/project-timing.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { addActorFromBuild, addSkillAction, addSkillHit } = await import('/src/domain/workbench/real-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    const project: Project = createEmptyProject(undefined, newAxisTiming());
+    const bennettId = addActorFromBuild(project, bennettBuild, '班尼特');
+    const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
+    addActorFromBuild(project, kazuhaBuild, '万叶');
+    addSkillAction(project, bennettId, 'bennett.burst', 0);
+    addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 1500);
+    return packDocument('axis', project);
+  }, { bennettBuild, kaeyaBuild, kazuhaBuild });
+
+  await page.getByTestId('workspace-nav-timeline').click();
+  await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({
+    name: 'p3-b3-test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
+
+  const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
+  const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
+  await expect(editor).toBeVisible();
+
+  // Enable F3 Buffs layer and verify team buff (Noblesse 4pc) is visible on BOTH Bennett & Kaeya tracks
+  await editor.getByRole('button', { name: '增益层', exact: true }).click();
+  const teamBars = editor.locator('.buff-bar[data-buff-scope="team"]');
+  await expect(teamBars.first()).toBeVisible();
+  expect(await teamBars.count()).toBeGreaterThanOrEqual(2);
+
+  // Verify vertical mode renders buff strips too
+  await editor.getByRole('button', { name: '竖排', exact: true }).click();
+  await expect(editor.locator('.buff-strip-v[data-buff-scope="team"]').first()).toBeVisible();
+  await editor.getByRole('button', { name: '横排', exact: true }).click();
+
+  // Open Buff Picker -> filter by 常驻条件 -> verify permanent conditional buffs are listed and selectable
+  await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('buffs');
+  await editor.getByRole('button', { name: '更多增益', exact: true }).click();
+  const buffDialog = page.getByRole('dialog', { name: '选择增益（在播放头记录触发）', exact: true });
+  await expect(buffDialog).toBeVisible();
+  await buffDialog.getByRole('button', { name: '常驻条件', exact: true }).click();
+  const condCards = buffDialog.locator('.buff-card');
+  expect(await condCards.count()).toBeGreaterThan(0);
+  await expect(condCards.first()).not.toContainText('·');
+  await expect(condCards.first()).not.toContainText('builtin');
+  await condCards.first().click();
+  await expect(buffDialog).toHaveCount(0);
+
+  // Click a team buff bar -> Buff Inspector opens with source, beneficiary, interval, numeric readout & disable/enable toggle
+  await teamBars.first().click();
+  await expect(inspector).toContainText('增益信息');
+  await expect(inspector).toContainText('受益者');
+  await expect(inspector).toContainText('覆盖区间');
+  await expect(inspector.getByRole('button', { name: '禁用增益', exact: true })).toBeVisible();
+  await inspector.getByRole('button', { name: '禁用增益', exact: true }).click();
+  await expect(inspector.getByRole('button', { name: '启用增益', exact: true })).toBeVisible();
+  await expect(editor.locator('.buff-bar.disabled').first()).toBeVisible();
+  await inspector.getByRole('button', { name: '启用增益', exact: true }).click();
+  await expect(inspector.getByRole('button', { name: '禁用增益', exact: true })).toBeVisible();
+
+  // Regression: after selecting a Buff bar, switching to action mode and keyboard-entering an action ('e')
+  // MUST immediately clear Buff selection and switch Inspector to the newly created action!
+  await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('action');
+  await teamBars.first().click();
+  await expect(inspector).toContainText('增益信息');
+  const actionCountBeforeKey = await editor.locator('.desk-record.clip-action').count();
+  await editor.locator('.canvas-scroll').focus();
+  await page.keyboard.press('e');
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(actionCountBeforeKey + 1);
+  await expect(inspector).not.toContainText('增益信息');
+  await expect(inspector.locator('.inspector-head .subtle-tag').first()).toHaveText('动作');
+
+  // Click Kaeya's damage dot -> Damage Inspector shows FormulaDrilldown multiplier breakdown + active buff readouts
+  await editor.locator('.desk-record.clip-damage-dot').first().click();
+  await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
+  await expect(inspector.locator('.formula-cascade')).toBeVisible();
+  await expect(inspector).toContainText('生效增益');
+  await expect(inspector).not.toContainText('·');
+
+  // Switch crit to 待确认 -> Missing-condition quick-fix banner appears, then repair inline
+  const critSelect = inspector.getByLabel('所选真实命中暴击', { exact: true });
+  await critSelect.selectOption('');
+  await expect(inspector.getByRole('region', { name: '缺失条件快速修复', exact: true })).toBeVisible();
+  await inspector.getByLabel('修复 暴击口径', { exact: true }).selectOption('critical');
+  await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
+
+  // Verify 390x844 narrow viewport with Damage Inspector open: zero horizontal overflow, readable text, valid button heights
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   const tooSmall = await page.locator('.workspace-design').evaluate(root => {

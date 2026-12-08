@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { elements, type Project } from '@leyline/schema';
 import type { EditableLayerId, FocusLayerId, TimelineLayerId } from '../../domain/workbench/timeline-nle';
 import { selectIdsInBox, type SelectableItemBox } from '../../domain/workbench/timeline-nle';
-import type { ProjectedActionClip, ProjectedDamageClip, TimelineProjection } from '../../domain/workbench/timeline-projection';
+import type { ProjectedActionClip, ProjectedBuffBar, ProjectedDamageClip, TimelineProjection } from '../../domain/workbench/timeline-projection';
 import {
   buildRulerTicks,
   clampTimeMs,
@@ -31,6 +31,7 @@ const props = defineProps<{
   lockedLayers: Record<EditableLayerId, boolean>;
   collapsedActors: Record<string, boolean>;
   selectedIds: readonly string[];
+  selectedBuffBarId?: string;
   markers: readonly TimelineMarker[];
   cursorMs: number;
   scale: number;
@@ -42,6 +43,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   seek: [ms: number];
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
+  'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
   'select-many': [ids: string[]];
   'clear-selection': [];
   'move-record': [id: string, nextMs: number];
@@ -53,6 +55,7 @@ const emit = defineEmits<{
   'open-monster-editor': [];
   'zoom-scale': [nextScale: number];
   'context-record': [event: MouseEvent, id: string];
+  'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
   'context-lane': [event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number];
   'context-ruler': [event: MouseEvent, timeMs: number];
 }>();
@@ -790,11 +793,12 @@ function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<strin
                   :length-px="trackLengthPx"
                   :lead-px="TRACK_LEAD_PX"
                   :selected-ids="selectedIds"
+                  :selected-buff-bar-id="selectedBuffBarId"
                   :energy-curve="[]"
                   :energy-warnings="[]"
                   :buffs="projection.byActor.get(actor.id)?.buffs ?? []"
-                  @select-buff="(ev, recId, ownerId) => emit('select-record', recId, ownerId, ev.ctrlKey || ev.metaKey, ev.shiftKey)"
-                  @context-buff="(ev, recId) => emit('context-record', ev, recId)"
+                  @select-buff="(ev, bar) => emit('select-buff', bar, ev.ctrlKey || ev.metaKey, ev.shiftKey)"
+                  @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
                 />
               </template>
 
@@ -1079,13 +1083,14 @@ function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<strin
                   :length-px="trackLengthPx"
                   :lead-px="TRACK_LEAD_PX"
                   :selected-ids="selectedIds"
+                  :selected-buff-bar-id="selectedBuffBarId"
                   :energy-curve="projection.byActor.get(actor.id)?.energyCurve ?? []"
                   :energy-warnings="projection.byActor.get(actor.id)?.energyWarnings ?? []"
                   :buffs="projection.byActor.get(actor.id)?.buffs ?? []"
                   :show-energy="visibleLayers.energy"
                   :show-buffs="visibleLayers.buffs"
-                  @select-buff="(ev, recId, ownerId) => emit('select-record', recId, ownerId, ev.ctrlKey || ev.metaKey, ev.shiftKey)"
-                  @context-buff="(ev, recId) => emit('context-record', ev, recId)"
+                  @select-buff="(ev, bar) => emit('select-buff', bar, ev.ctrlKey || ev.metaKey, ev.shiftKey)"
+                  @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
                 />
                 <span class="v-playhead" :style="{ top: `${cursorPx}px` }"></span>
               </div>

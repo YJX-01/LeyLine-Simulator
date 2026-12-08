@@ -1,13 +1,39 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { findBuildHit, subjectFacts, type EvaluationResult, type Project } from '@leyline/schema';
-import { ordinaryReactions } from '@leyline/schema/hit-bindings';
-import { editableRecordDefinitions, type TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
+import {
+  findBuildHit,
+  partyInfusionFact,
+  subjectFacts,
+  type EvaluationResult,
+  type FactSubject,
+  type Project,
+  type Value,
+  type ValueType,
+} from '@leyline/schema';
+import { absorbedElements, ordinaryReactions } from '@leyline/schema/hit-bindings';
+import {
+  editableRecordDefinitions,
+  type TimelineProjectBuffEdit,
+  type TimelineRecordEdit,
+} from '../domain/workbench/timeline-record-edit';
 import { reactionNames } from '../domain/calculator/factors';
+import { radianceLabels } from '../domain/calculator/presentation';
 import type { getDamagePresentation } from '../domain/workbench/workbench-display';
 import { estimateActionTiming } from '../domain/workbench/timeline-actions';
+import {
+  buildTimelineBuffInspection,
+  buildTimelineDamageDiagnosis,
+} from '../domain/workbench/timeline-inspector';
 import { recordLayerOf, stripSeparatorDot } from '../domain/workbench/timeline-nle';
-import { actorLabel, definitionLabel, effectLabel, recordLabel } from '../domain/shared/workbench-labels';
+import type { ProjectedBuffBar } from '../domain/workbench/timeline-projection';
+import {
+  actorLabel,
+  definitionLabel,
+  realElementLabel,
+  recordLabel,
+} from '../domain/shared/workbench-labels';
+import FormulaDrilldown from './FormulaDrilldown.vue';
+import AxisBuffInspector from './timeline/AxisBuffInspector.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -15,6 +41,7 @@ const props = withDefaults(defineProps<{
   selected?: Project['timeline'][number];
   selectedIds?: readonly string[];
   selectedResult?: EvaluationResult['points'][number];
+  selectedBuffBar?: ProjectedBuffBar;
   presentation: ReturnType<typeof getDamagePresentation>;
   selectedTarget: boolean;
   locked?: boolean;
@@ -28,6 +55,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   'toggle-collapse': [];
   edit: [id: string, edit: TimelineRecordEdit];
+  'buff-edit': [edit: TimelineProjectBuffEdit];
   'move-time': [id: string, timeMs: number];
   remove: [id: string];
   'batch-shift': [deltaMs: number];
@@ -50,6 +78,16 @@ const realPartsLabels: Record<string, string> = {
   resistance: '抗性乘区',
 };
 
+const eventEnumLabels: Record<string, string> = {
+  none: '无',
+  skill: '元素战技',
+  burst: '元素爆发',
+  'stellar-conduct': '星超导',
+  'stellar-swirl': '星扩散',
+  'four-winds': '四风将起',
+  'azure-fang': '苍噬',
+};
+
 const multiSelection = computed(() => {
   const ids = new Set(props.selectedIds ?? []);
   if (ids.size <= 1) return null;
@@ -60,6 +98,29 @@ const multiSelection = computed(() => {
   const damageCount = rows.filter(entry => entry.kind === 'damage').length;
   return { count: rows.length, minMs, maxMs, damageCount };
 });
+
+const buffInspection = computed(() => {
+  if (multiSelection.value || !props.selectedBuffBar) return null;
+  return buildTimelineBuffInspection(props.project, props.result, props.selectedBuffBar);
+});
+
+const damageDiagnosis = computed(() => {
+  if (multiSelection.value || buffInspection.value) return null;
+  if (!props.selected || props.selected.kind !== 'damage') return null;
+  return buildTimelineDamageDiagnosis(props.project, props.result, props.selected, props.selectedResult);
+});
+
+const primaryFactFields = computed(() =>
+  (damageDiagnosis.value?.customFactFields ?? []).filter(field =>
+    field.isMissing || field.provenance === 'explicit' || field.provenance === 'recorded',
+  ),
+);
+
+const extraFactFields = computed(() =>
+  (damageDiagnosis.value?.customFactFields ?? []).filter(field =>
+    !field.isMissing && field.provenance !== 'explicit' && field.provenance !== 'recorded',
+  ),
+);
 
 const scheduledActions = computed(() => new Map(props.result?.schedule?.actions.map(action => [action.actionRecordId, action])));
 function actionTiming(record: Project['timeline'][number]) {
@@ -207,6 +268,92 @@ function handleProcChange(event: Event) {
   const value = (event.target as HTMLSelectElement).value;
   submit({ field: 'confirmedProc', value: value === '' ? null : value === 'true' });
 }
+
+function handleHitOrdinalChange(event: Event) {
+  const raw = (event.target as HTMLSelectElement).value;
+  submit({ field: 'hitOrdinal', value: raw ? Number(raw) : undefined });
+}
+
+function handleTalentInputChange(id: string, unit: Extract<Value, { kind: 'quantity' }>['unit'], integer: boolean, event: Event) {
+  const raw = (event.target as HTMLInputElement | HTMLSelectElement).value.trim();
+  if (!raw) {
+    submit({ field: 'hitFact', subject: { kind: 'event' }, key: id, value: undefined });
+    return;
+  }
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return;
+  const value = integer ? Math.round(num) : num;
+  submit({ field: 'hitFact', subject: { kind: 'event' }, key: id, value: { kind: 'quantity', unit, value } });
+}
+
+function handleFactChange(subject: FactSubject, key: string, type: ValueType, event: Event) {
+  const raw = (event.target as HTMLInputElement | HTMLSelectElement).value;
+  if (raw === '__unset__') {
+    submit({ field: 'hitFact', subject, key, value: undefined });
+    return;
+  }
+  if (raw === '' || raw === '__null__') {
+    submit({ field: 'hitFact', subject, key, value: null });
+    return;
+  }
+  if (type.kind === 'boolean') {
+    submit({ field: 'hitFact', subject, key, value: { kind: 'boolean', value: raw === 'true' } });
+    return;
+  }
+  if (type.kind === 'enum') {
+    submit({ field: 'hitFact', subject, key, value: { kind: 'enum', value: raw } });
+    return;
+  }
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return;
+  const isRatio = key === 'hpRatio' || key === 'targetHpRatio';
+  const scaled = isRatio ? Math.max(0, Math.min(1, num / 100)) : (type.unit === 'count' || type.integer ? Math.max(0, Math.round(num)) : num);
+  submit({ field: 'hitFact', subject, key, value: { kind: 'quantity', unit: type.unit, value: scaled } });
+}
+
+function factSelectValue(value: Value | null | undefined, type: ValueType): string {
+  if (value === undefined) return '__unset__';
+  if (value === null) return '__null__';
+  if (type.kind === 'boolean' && value.kind === 'boolean') return String(value.value);
+  if (type.kind === 'enum' && value.kind === 'enum') return value.value;
+  return '__unset__';
+}
+
+function factNumberDisplay(value: Value | null | undefined, key: string): string {
+  if (value?.kind !== 'quantity') return '';
+  if (key === 'hpRatio' || key === 'targetHpRatio') return String(Math.round(value.value * 100));
+  return String(value.value);
+}
+
+function handleEffectApplicationChange(instanceId: string, event: Event) {
+  const raw = (event.target as HTMLSelectElement).value;
+  const active = raw === 'true' ? true : raw === 'false' ? false : raw === 'null' ? null : undefined;
+  submit({ field: 'effectApplication', instanceId, active });
+}
+
+function handleCaptureRecordChange(event: Event) {
+  const raw = (event.target as HTMLSelectElement).value;
+  if (raw === '__unset__') {
+    submit({ field: 'capture', recordId: undefined, phase: null });
+    return;
+  }
+  if (raw === '__null__') {
+    submit({ field: 'capture', recordId: null, phase: null });
+    return;
+  }
+  submit({ field: 'capture', recordId: raw, phase: props.selected?.damage?.capture?.phase ?? 'after' });
+}
+
+function handleCapturePhaseChange(event: Event) {
+  const raw = (event.target as HTMLSelectElement).value;
+  const recordId = props.selected?.damage?.capture?.recordId;
+  if (!recordId) return;
+  submit({ field: 'capture', recordId, phase: raw === 'before' ? 'before' : 'after' });
+}
+
+function toggleRevision(instanceIds: readonly string[], disabled: boolean, recordId?: string) {
+  emit('buff-edit', { kind: 'toggle-revision', instanceIds, disabled, recordId });
+}
 </script>
 
 <template>
@@ -237,6 +384,13 @@ function handleProcChange(event: Event) {
           <span class="subtle-tag">已选 {{ multiSelection.count }} 项</span>
           <strong class="head-title">{{ (multiSelection.minMs / 1000).toFixed(2) }}s 至 {{ (multiSelection.maxMs / 1000).toFixed(2) }}s</strong>
         </template>
+        <template v-else-if="buffInspection">
+          <span class="subtle-tag" :class="buffInspection.disabled ? 'warn-tag' : 'overview'">增益</span>
+          <strong class="head-title">{{ buffInspection.label }}</strong>
+          <span class="subtle-tag" :class="buffInspection.disabled ? 'warn-tag' : ''">
+            {{ buffInspection.disabled ? '已禁用' : buffInspection.bar.unconfirmed ? '待确认' : '生效中' }}
+          </span>
+        </template>
         <template v-else-if="selected">
           <span class="subtle-tag">{{ selectedTypeLabel }}</span>
           <strong class="head-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
@@ -252,7 +406,29 @@ function handleProcChange(event: Event) {
 
       <div class="head-actions">
         <button
-          v-if="selected && !multiSelection"
+          v-if="buffInspection?.triggerRecordId"
+          type="button"
+          class="ui-action soft"
+          data-size="md"
+          data-accent="anemo"
+          @click="emit('jump-record', buffInspection.triggerRecordId)"
+        >
+          定位触发动作 ↗
+        </button>
+        <button
+          v-if="buffInspection?.isConfirmedRecord && buffInspection.bar.recordId"
+          type="button"
+          class="ui-action soft head-ic"
+          data-size="md"
+          data-accent="pyro"
+          aria-label="删除所选增益记录"
+          title="删除所选增益记录"
+          @click="emit('remove', buffInspection.bar.recordId)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+        </button>
+        <button
+          v-else-if="selected && !multiSelection && !buffInspection"
           type="button"
           class="ui-action soft head-ic"
           data-size="md"
@@ -303,42 +479,594 @@ function handleProcChange(event: Event) {
         </div>
       </template>
 
-      <!-- Single-selection Inspector -->
-      <template v-else-if="selected">
-        <div class="dock-grid">
-          <!-- Column 1: Damage Hero + Active Buffs -->
-          <div class="dock-col">
-            <div v-if="selected.kind === 'damage'" class="inspector-damage">
+      <!-- Selected Buff Bar Inspector -->
+      <AxisBuffInspector
+        v-else-if="buffInspection"
+        :inspection="buffInspection"
+        :dock="dock"
+        @edit="(id, edit) => emit('edit', id, edit)"
+        @buff-edit="edit => emit('buff-edit', edit)"
+        @move-time="(id, ms) => emit('move-time', id, ms)"
+      />
+
+      <!-- Single-selection Damage Inspector -->
+      <template v-else-if="selected && selected.kind === 'damage' && damageDiagnosis">
+        <div class="damage-inspector-stack">
+          <!-- Section 1: Hero + Real Multiplier Breakdown (Reusing FormulaDrilldown) -->
+          <div class="damage-hero-band">
+            <div class="inspector-damage">
               <span>计算伤害</span>
               <strong>{{ formatDamageNumber(selectedResult?.value) }}</strong>
             </div>
-            <p v-else class="muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
-
-            <div class="buff-block">
-              <span class="block-label">生效增益</span>
-              <div v-if="selectedResult?.formula.effects.length" class="source-list">
-                <span
-                  v-for="source in selectedResult.formula.effects"
-                  :key="`${source.definition}/${source.effect}/${source.action}`"
-                  class="source-pill"
-                >
-                  {{ cleanText(definitionLabel(project, source.definition)) }} / {{ effectLabel(project, source.definition, source.effect) }}
-                </span>
+            <div v-if="damageDiagnosis.formulaTree" class="inspector-formula-wrap">
+              <FormulaDrilldown :node="damageDiagnosis.formulaTree" compact />
+            </div>
+            <div v-else-if="selectedResult?.real" class="parts-grid">
+              <div v-if="selectedResult.real.baseDamage != null" class="field-line">
+                <span>技能基数</span>
+                <strong>{{ formatNumber(selectedResult.real.baseDamage) }}</strong>
               </div>
-              <span v-else class="muted">无区间增益</span>
+              <div v-if="selectedResult.real.baseDamageBonus != null && selectedResult.real.baseDamageBonus !== 0" class="field-line">
+                <span>附加基础</span>
+                <strong>{{ formatNumber(selectedResult.real.baseDamageBonus) }}</strong>
+              </div>
+              <div v-for="(value, key) in selectedResult.real.parts" :key="key" class="field-line">
+                <span>{{ realPartsLabels[key] }}</span>
+                <strong>{{ formatNumber(value) }}</strong>
+              </div>
+            </div>
+            <div v-else-if="!selected.damage && !selected.reactionEvent" class="formula-box">
+              <span>{{ cleanText(presentation.definitionLabel) }} / {{ presentation.rootLabel }}</span>
+              <strong>{{ presentation.expression }}</strong>
+            </div>
+          </div>
+
+          <!-- Section 2: Missing Required Inputs Quick-Fix Banner -->
+          <div v-if="damageDiagnosis.missingInputs.length" class="missing-panel" role="region" aria-label="缺失条件快速修复">
+            <span class="block-label missing-title">缺失条件（{{ damageDiagnosis.missingInputs.length }}）</span>
+            <fieldset class="missing-grid edit-fields" :disabled="locked">
+              <div v-for="item in damageDiagnosis.missingInputs" :key="item.id" class="missing-item">
+                <span class="missing-lbl">{{ item.label }}</span>
+                <select
+                  v-if="item.kind === 'crit'"
+                  class="compact-select"
+                  :aria-label="`修复 ${item.label}`"
+                  :value="selected.damage?.crit ?? ''"
+                  @change="changeCrit"
+                >
+                  <option value="">待确认</option>
+                  <option value="expected">静态暴击期望</option>
+                  <option value="critical">明确暴击</option>
+                  <option value="noncritical">明确不暴击</option>
+                </select>
+                <select
+                  v-else-if="item.kind === 'reaction'"
+                  class="compact-select"
+                  :aria-label="`修复 ${item.label}`"
+                  :value="reactionValue"
+                  @change="changeReaction"
+                >
+                  <option value="">待确认</option>
+                  <option value="none">明确无反应</option>
+                  <option v-for="reaction in selectedHitMeta?.reactions ?? []" :key="reaction" :value="reaction">
+                    {{ reactionNames[reaction] }}
+                  </option>
+                </select>
+                <button
+                  v-else-if="item.kind === 'enemy'"
+                  type="button"
+                  class="ui-action soft"
+                  data-size="sm"
+                  data-accent="pyro"
+                  @click="emit('open-target')"
+                >
+                  设置目标抗性
+                </button>
+                <button
+                  v-else-if="item.kind === 'capture'"
+                  type="button"
+                  class="ui-action soft"
+                  data-size="sm"
+                  data-accent="anemo"
+                  @click="submit({ field: 'createAndBindCapture' })"
+                >
+                  新建并绑定捕获点
+                </button>
+                <select
+                  v-else-if="item.kind === 'effect-application' && item.instanceId"
+                  class="compact-select"
+                  :aria-label="`修复 ${item.label}`"
+                  :value="String((selected.damage?.effectApplications ?? selected.reactionEvent?.effectApplications)?.find(a => a.instanceId === item.instanceId)?.active ?? '')"
+                  @change="handleEffectApplicationChange(item.instanceId, $event)"
+                >
+                  <option value="">待确认</option>
+                  <option value="true">适用</option>
+                  <option value="false">不适用</option>
+                </select>
+                <template v-else-if="item.kind === 'fact' && item.subject && item.valueType">
+                  <select
+                    v-if="item.valueType.kind === 'boolean'"
+                    class="compact-select"
+                    :aria-label="`修复 ${item.label}`"
+                    :value="factSelectValue(item.currentValue, item.valueType)"
+                    @change="handleFactChange(item.subject, item.key, item.valueType, $event)"
+                  >
+                    <option value="__unset__">待确认</option>
+                    <option value="true">是</option>
+                    <option value="false">否</option>
+                  </select>
+                  <select
+                    v-else-if="item.valueType.kind === 'enum'"
+                    class="compact-select"
+                    :aria-label="`修复 ${item.label}`"
+                    :value="factSelectValue(item.currentValue, item.valueType)"
+                    @change="handleFactChange(item.subject, item.key, item.valueType, $event)"
+                  >
+                    <option value="__unset__">待确认</option>
+                    <option v-for="opt in item.valueType.values" :key="opt" :value="opt">
+                      {{ eventEnumLabels[opt] ?? realElementLabel(opt) ?? opt }}
+                    </option>
+                  </select>
+                  <input
+                    v-else
+                    class="compact-input"
+                    type="number"
+                    :min="item.min ?? 0"
+                    :max="item.max"
+                    :step="item.integer ? 1 : 'any'"
+                    placeholder="填写数值"
+                    :aria-label="`修复 ${item.label}`"
+                    :value="factNumberDisplay(item.currentValue, item.key)"
+                    @change="handleFactChange(item.subject, item.key, item.valueType, $event)"
+                  >
+                </template>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Section 3: 3-Column Diagnosis & Edit Grid -->
+          <div class="dock-grid">
+            <!-- Col 1: Active Buffs (with numeric readouts) + Inactive / Missing Buffs -->
+            <div class="dock-col">
+              <div class="buff-block">
+                <span class="block-label">生效增益（{{ damageDiagnosis.activeBuffs.length }}）</span>
+                <div v-if="damageDiagnosis.activeBuffs.length" class="diag-buff-list">
+                  <div v-for="buff in damageDiagnosis.activeBuffs" :key="buff.id" class="diag-buff-row active">
+                    <div class="diag-buff-main">
+                      <strong>{{ buff.label }}</strong>
+                      <span class="diag-buff-src">{{ buff.sourceLabel }}</span>
+                      <span v-if="buff.readouts.length" class="diag-buff-val">{{ buff.readouts.join(' / ') }}</span>
+                    </div>
+                    <button
+                      v-if="buff.canDisable && buff.instanceId"
+                      type="button"
+                      class="ui-action soft"
+                      data-size="sm"
+                      data-accent="pyro"
+                      @click="toggleRevision([buff.instanceId], true)"
+                    >
+                      禁用
+                    </button>
+                  </div>
+                </div>
+                <span v-else class="muted">无生效增益</span>
+              </div>
+
+              <details v-if="damageDiagnosis.inactiveBuffs.length" class="node-details" :open="damageDiagnosis.inactiveBuffs.some(b => b.reason !== 'untriggered')">
+                <summary>未生效与缺条件增益（{{ damageDiagnosis.inactiveBuffs.length }}）</summary>
+                <div class="diag-buff-list">
+                  <div v-for="buff in damageDiagnosis.inactiveBuffs" :key="buff.id" class="diag-buff-row inactive">
+                    <div class="diag-buff-main">
+                      <strong>{{ buff.label }}</strong>
+                      <span class="diag-buff-src">{{ buff.sourceLabel }}</span>
+                      <span class="diag-buff-reason">{{ buff.reasonLabel }}</span>
+                    </div>
+                    <button
+                      v-if="buff.canEnableRevision && buff.instanceId"
+                      type="button"
+                      class="ui-action soft"
+                      data-size="sm"
+                      data-accent="anemo"
+                      @click="toggleRevision([buff.instanceId], false)"
+                    >
+                      启用
+                    </button>
+                    <button
+                      v-else-if="buff.explicit && buff.instanceId"
+                      type="button"
+                      class="ui-action soft"
+                      data-size="sm"
+                      data-accent="hydro"
+                      :disabled="locked"
+                      @click="submit({ field: 'effectApplication', instanceId: buff.instanceId, active: true })"
+                    >
+                      适用
+                    </button>
+                  </div>
+                </div>
+              </details>
             </div>
 
+            <!-- Col 2: Core Fields, Talent Inputs & Capture -->
+            <fieldset class="dock-col edit-fields" :disabled="locked">
+              <div class="two-col">
+                <label>
+                  命中时间（毫秒）
+                  <input class="compact-input" aria-label="命中时间（毫秒）" type="number" min="0" max="3600000" step="1" :value="selected.timeMs" @change="updateTime">
+                </label>
+                <label>
+                  同刻顺序
+                  <input class="compact-input" type="number" min="0" step="1" :value="selected.order" @change="updateOrder">
+                </label>
+              </div>
+
+              <div v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined" class="two-col">
+                <span class="muted">已手动覆写时刻（{{ selected.timeOverrideMs }}ms）</span>
+                <button
+                  type="button"
+                  class="ui-action soft"
+                  data-size="sm"
+                  data-accent="hydro"
+                  @click="submit({ field: 'resetTimeOverride' })"
+                >
+                  恢复自动时刻
+                </button>
+              </div>
+
+              <div class="two-col">
+                <label>
+                  归属角色
+                  <input class="compact-input" aria-label="归属角色" readonly :value="actorLabel(project, selected.actor)">
+                </label>
+                <label v-if="selected.damage">
+                  命中敌人数
+                  <input class="compact-input" type="number" min="0" max="1000" placeholder="未记录" :value="selectedHitMeta?.contacts" @change="handleContactsChange">
+                </label>
+              </div>
+
+              <div v-if="selected.damage" class="two-col">
+                <label>
+                  暴击口径
+                  <select :value="selected.damage.crit ?? ''" @change="changeCrit" class="compact-select" aria-label="所选真实命中暴击">
+                    <option value="">待确认</option>
+                    <option value="noncritical">明确不暴击</option>
+                    <option value="critical">明确暴击</option>
+                    <option value="expected">静态暴击期望</option>
+                  </select>
+                </label>
+                <label>
+                  反应
+                  <select :value="reactionValue" @change="changeReaction" class="compact-select" aria-label="所选真实命中反应">
+                    <option value="">待确认</option>
+                    <option value="none">明确无反应</option>
+                    <option v-for="reaction in selectedHitMeta?.reactions ?? []" :key="reaction" :value="reaction">
+                      {{ reactionNames[reaction] }}
+                    </option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- Talent Inputs & Hit Conditions -->
+              <div
+                v-if="damageDiagnosis.talentInputs.length || damageDiagnosis.hitOrdinalSpec || damageDiagnosis.partyInfusionSpec || damageDiagnosis.personalInfusionSpec || damageDiagnosis.absorbedElementSpec || damageDiagnosis.radianceSpec || damageDiagnosis.extraEventFields.length"
+                class="two-col"
+              >
+                <label v-if="damageDiagnosis.hitOrdinalSpec">
+                  本次命中序号
+                  <select class="compact-select" :value="damageDiagnosis.hitOrdinalSpec.value ?? ''" @change="handleHitOrdinalChange">
+                    <option value="">未指定</option>
+                    <option v-for="ord in damageDiagnosis.hitOrdinalSpec.repetitions" :key="ord" :value="ord">第{{ ord }}击</option>
+                  </select>
+                </label>
+                <label v-if="damageDiagnosis.partyInfusionSpec">
+                  队伍附魔
+                  <select
+                    class="compact-select"
+                    :value="damageDiagnosis.partyInfusionSpec.value"
+                    @change="submit({ field: 'hitFact', subject: { kind: 'event' }, key: partyInfusionFact, value: { kind: 'enum', value: ($event.target as HTMLSelectElement).value } })"
+                  >
+                    <option value="none">无</option>
+                    <option v-for="[el, sources] in damageDiagnosis.partyInfusionSpec.options" :key="el" :value="el">
+                      {{ realElementLabel(el) }}（{{ sources.join('、') }}）
+                    </option>
+                  </select>
+                </label>
+                <label v-if="damageDiagnosis.personalInfusionSpec">
+                  自身附魔
+                  <select
+                    class="compact-select"
+                    :value="String(damageDiagnosis.personalInfusionSpec.value)"
+                    @change="submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: damageDiagnosis.personalInfusionSpec.key, value: { kind: 'boolean', value: ($event.target as HTMLSelectElement).value === 'true' } })"
+                  >
+                    <option value="false">无</option>
+                    <option value="true">{{ realElementLabel(damageDiagnosis.personalInfusionSpec.element) }}</option>
+                  </select>
+                </label>
+                <label v-if="damageDiagnosis.absorbedElementSpec">
+                  转化元素
+                  <select
+                    class="compact-select"
+                    :value="damageDiagnosis.absorbedElementSpec.value"
+                    @change="submit({ field: 'hitFact', subject: { kind: 'event' }, key: 'absorbedElement', value: { kind: 'enum', value: ($event.target as HTMLSelectElement).value } })"
+                  >
+                    <option value="none">无</option>
+                    <option v-for="el in absorbedElements" :key="el" :value="el">{{ realElementLabel(el) }}</option>
+                  </select>
+                </label>
+                <label v-if="damageDiagnosis.radianceSpec">
+                  星辉状态
+                  <select
+                    class="compact-select"
+                    :value="damageDiagnosis.radianceSpec.value"
+                    @change="submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: 'radiance', value: { kind: 'enum', value: ($event.target as HTMLSelectElement).value } })"
+                  >
+                    <option v-for="mode in damageDiagnosis.radianceSpec.options" :key="mode" :value="mode">
+                      {{ radianceLabels[mode] ?? mode }}
+                    </option>
+                  </select>
+                </label>
+                <label v-for="input in damageDiagnosis.talentInputs" :key="input.id">
+                  {{ input.label }}
+                  <select
+                    v-if="input.isCounterCharge"
+                    class="compact-select"
+                    :aria-label="input.label"
+                    :value="input.value ?? ''"
+                    @change="handleTalentInputChange(input.id, input.unit, true, $event)"
+                  >
+                    <option value="">默认</option>
+                    <option value="0">0 无反击</option>
+                    <option value="1">1 一档</option>
+                    <option value="2">2 满档</option>
+                  </select>
+                  <input
+                    v-else
+                    class="compact-input"
+                    type="number"
+                    :min="input.min"
+                    :max="input.max"
+                    :step="input.integer ? 1 : 'any'"
+                    :placeholder="String(input.min)"
+                    :aria-label="input.label"
+                    :value="input.value ?? ''"
+                    @change="handleTalentInputChange(input.id, input.unit, input.integer, $event)"
+                  >
+                </label>
+                <label v-for="field in damageDiagnosis.extraEventFields" :key="field.key">
+                  {{ field.label }}
+                  <select
+                    v-if="field.type.kind === 'enum'"
+                    class="compact-select"
+                    :aria-label="field.label"
+                    :value="factSelectValue(field.value, field.type)"
+                    @change="handleFactChange({ kind: 'event' }, field.key, field.type, $event)"
+                  >
+                    <option value="__unset__">默认</option>
+                    <option v-for="val in field.type.values" :key="val" :value="val">{{ eventEnumLabels[val] ?? val }}</option>
+                  </select>
+                  <input
+                    v-else
+                    class="compact-input"
+                    type="number"
+                    :min="field.min ?? 0"
+                    :max="field.max"
+                    :step="field.integer ? 1 : 'any'"
+                    :aria-label="field.label"
+                    :value="factNumberDisplay(field.value, field.key)"
+                    @change="handleFactChange({ kind: 'event' }, field.key, field.type, $event)"
+                  >
+                </label>
+              </div>
+
+              <!-- Snapshot Capture Source Editor -->
+              <div v-if="damageDiagnosis.captureSpec" class="capture-block">
+                <div class="two-col">
+                  <label>
+                    属性捕获来源
+                    <select
+                      class="compact-select"
+                      aria-label="属性捕获来源"
+                      :value="damageDiagnosis.captureSpec.recordId === undefined ? '__unset__' : damageDiagnosis.captureSpec.recordId === null ? '__null__' : damageDiagnosis.captureSpec.recordId"
+                      @change="handleCaptureRecordChange"
+                    >
+                      <option value="__unset__">未绑定</option>
+                      <option value="__null__">待确认</option>
+                      <option v-for="cand in damageDiagnosis.captureSpec.candidates" :key="cand.id" :value="cand.id">
+                        {{ (cand.timeMs / 1000).toFixed(2) }}s {{ cand.label }}
+                      </option>
+                    </select>
+                  </label>
+                  <label v-if="damageDiagnosis.captureSpec.recordId">
+                    捕获阶段
+                    <select
+                      class="compact-select"
+                      aria-label="捕获阶段"
+                      :value="damageDiagnosis.captureSpec.phase ?? 'after'"
+                      @change="handleCapturePhaseChange"
+                    >
+                      <option value="before">事件前</option>
+                      <option value="after">事件后</option>
+                    </select>
+                  </label>
+                </div>
+                <button
+                  v-if="!damageDiagnosis.captureSpec.candidates.length || damageDiagnosis.captureSpec.sourceKind === 'capture-only'"
+                  type="button"
+                  class="ui-action soft"
+                  data-size="sm"
+                  data-accent="anemo"
+                  @click="submit({ field: 'createAndBindCapture' })"
+                >
+                  新建并绑定独立捕获点
+                </button>
+              </div>
+
+              <div v-if="selectedHitMeta?.rule" class="two-col">
+                <label>
+                  触发来源
+                  <select
+                    class="compact-select"
+                    :value="selected.sourceEventIds?.length === 1 ? selected.sourceEventIds[0] : ''"
+                    @change="submit({ field: 'source', value: ($event.target as HTMLSelectElement).value })"
+                  >
+                    <option value="">未指定</option>
+                    <option v-for="entry in selectedHitMeta.sources" :key="entry.id" :value="entry.id">
+                      {{ (entry.timeMs / 1000).toFixed(2) }}s {{ cleanText(recordLabel(project, entry.id)) }}
+                    </option>
+                  </select>
+                </label>
+                <label>
+                  触发结果
+                  <select class="compact-select" :value="selectedHitMeta.confirmation" @change="handleProcChange">
+                    <option value="">未确认</option>
+                    <option value="true">已触发</option>
+                    <option value="false">未触发</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="checkbox-line">
+                <input aria-label="计入当前目标" type="checkbox" :checked="selectedTarget" @change="updateTarget">计入当前目标
+              </label>
+            </fieldset>
+
+            <!-- Col 3: Explicit Effect Applications + Custom Facts -->
+            <fieldset class="dock-col edit-fields" :disabled="locked">
+              <div v-if="damageDiagnosis.explicitApplications.length" class="buff-block">
+                <span class="block-label">显式效果适用声明</span>
+                <div v-for="app in damageDiagnosis.explicitApplications" :key="app.instanceId" class="app-row">
+                  <span class="app-label">{{ app.sourceLabel }} {{ app.label }}</span>
+                  <select
+                    class="compact-select app-select"
+                    :aria-label="`${app.label} 适用状态`"
+                    :value="app.active === undefined ? '' : String(app.active)"
+                    @change="handleEffectApplicationChange(app.instanceId, $event)"
+                  >
+                    <option value="">默认</option>
+                    <option value="true">适用</option>
+                    <option value="false">不适用</option>
+                    <option value="null">待确认</option>
+                  </select>
+                </div>
+              </div>
+
+              <div v-if="primaryFactFields.length" class="buff-block">
+                <span class="block-label">已记录条件事实</span>
+                <div class="two-col">
+                  <label v-for="field in primaryFactFields" :key="field.id">
+                    {{ field.label }}
+                    <select
+                      v-if="field.type.kind === 'boolean'"
+                      class="compact-select"
+                      :aria-label="field.label"
+                      :value="factSelectValue(field.value, field.type)"
+                      @change="handleFactChange(field.subject, field.key, field.type, $event)"
+                    >
+                      <option value="__unset__">继承默认</option>
+                      <option value="true">是</option>
+                      <option value="false">否</option>
+                      <option value="__null__">待确认</option>
+                    </select>
+                    <select
+                      v-else-if="field.type.kind === 'enum'"
+                      class="compact-select"
+                      :aria-label="field.label"
+                      :value="factSelectValue(field.value, field.type)"
+                      @change="handleFactChange(field.subject, field.key, field.type, $event)"
+                    >
+                      <option value="__unset__">继承默认</option>
+                      <option v-for="opt in field.type.values" :key="opt" :value="opt">
+                        {{ eventEnumLabels[opt] ?? realElementLabel(opt) ?? opt }}
+                      </option>
+                      <option value="__null__">待确认</option>
+                    </select>
+                    <input
+                      v-else
+                      class="compact-input"
+                      type="number"
+                      min="0"
+                      :max="field.key === 'hpRatio' || field.key === 'targetHpRatio' ? 100 : field.max"
+                      :step="field.type.unit === 'count' || field.type.integer ? 1 : 'any'"
+                      placeholder="继承默认"
+                      :aria-label="field.label"
+                      :value="factNumberDisplay(field.value, field.key)"
+                      @change="handleFactChange(field.subject, field.key, field.type, $event)"
+                    >
+                  </label>
+                </div>
+              </div>
+
+              <details v-if="extraFactFields.length" class="node-details">
+                <summary>更多条件事实（{{ extraFactFields.length }}）</summary>
+                <div class="two-col extra-facts-grid">
+                  <label v-for="field in extraFactFields" :key="field.id">
+                    {{ field.label }}
+                    <select
+                      v-if="field.type.kind === 'boolean'"
+                      class="compact-select"
+                      :aria-label="field.label"
+                      :value="factSelectValue(field.value, field.type)"
+                      @change="handleFactChange(field.subject, field.key, field.type, $event)"
+                    >
+                      <option value="__unset__">继承默认</option>
+                      <option value="true">是</option>
+                      <option value="false">否</option>
+                      <option value="__null__">待确认</option>
+                    </select>
+                    <select
+                      v-else-if="field.type.kind === 'enum'"
+                      class="compact-select"
+                      :aria-label="field.label"
+                      :value="factSelectValue(field.value, field.type)"
+                      @change="handleFactChange(field.subject, field.key, field.type, $event)"
+                    >
+                      <option value="__unset__">继承默认</option>
+                      <option v-for="opt in field.type.values" :key="opt" :value="opt">
+                        {{ eventEnumLabels[opt] ?? realElementLabel(opt) ?? opt }}
+                      </option>
+                    </select>
+                    <input
+                      v-else
+                      class="compact-input"
+                      type="number"
+                      min="0"
+                      :max="field.key === 'hpRatio' || field.key === 'targetHpRatio' ? 100 : field.max"
+                      :step="field.type.unit === 'count' || field.type.integer ? 1 : 'any'"
+                      placeholder="继承默认"
+                      :aria-label="field.label"
+                      :value="factNumberDisplay(field.value, field.key)"
+                      @change="handleFactChange(field.subject, field.key, field.type, $event)"
+                    >
+                  </label>
+                </div>
+              </details>
+
+              <p v-for="message in selectedResult?.real?.diagnostics ?? []" :key="message" class="muted">{{ cleanText(message) }}</p>
+
+              <details v-if="selectedResult?.sources?.length" class="node-details">
+                <summary>节点来源</summary>
+                <code v-for="source in selectedResult.sources" :key="source.path" class="source-path">{{ source.path }}</code>
+              </details>
+            </fieldset>
+          </div>
+        </div>
+      </template>
+
+      <!-- Single-selection Non-Damage Inspector (Action / Energy / State) -->
+      <template v-else-if="selected">
+        <div class="dock-grid">
+          <div class="dock-col">
+            <p class="muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
             <details v-if="selectedResult?.sources?.length" class="node-details">
               <summary>节点来源</summary>
               <code v-for="source in selectedResult.sources" :key="source.path" class="source-path">{{ source.path }}</code>
             </details>
           </div>
 
-          <!-- Column 2: Compact 2-col Fields -->
           <fieldset class="dock-col edit-fields" :disabled="locked">
             <div class="two-col">
               <label>
-                命中时间（毫秒）
+                时刻（毫秒）
                 <input class="compact-input" aria-label="命中时间（毫秒）" type="number" min="0" max="3600000" step="1" :value="selected.timeMs" @change="updateTime">
               </label>
               <label>
@@ -393,85 +1121,8 @@ function handleProcChange(event: Event) {
                   </option>
                 </select>
               </label>
-              <label v-if="selected.damage">
-                命中敌人数
-                <input class="compact-input" type="number" min="0" max="1000" placeholder="未记录" :value="selectedHitMeta?.contacts" @change="handleContactsChange">
-              </label>
             </div>
-
-            <div v-if="selected.damage" class="two-col">
-              <label>
-                暴击口径
-                <select :value="selected.damage.crit ?? ''" @change="changeCrit" class="compact-select" aria-label="所选真实命中暴击">
-                  <option value="">待确认</option>
-                  <option value="noncritical">明确不暴击</option>
-                  <option value="critical">明确暴击</option>
-                  <option value="expected">静态暴击期望</option>
-                </select>
-              </label>
-              <label>
-                反应
-                <select :value="reactionValue" @change="changeReaction" class="compact-select" aria-label="所选真实命中反应">
-                  <option value="">待确认</option>
-                  <option value="none">明确无反应</option>
-                  <option v-for="reaction in selectedHitMeta?.reactions ?? []" :key="reaction" :value="reaction">
-                    {{ reactionNames[reaction] }}
-                  </option>
-                </select>
-              </label>
-            </div>
-
-            <div v-if="selectedHitMeta?.rule" class="two-col">
-              <label>
-                触发来源
-                <select
-                  class="compact-select"
-                  :value="selected.sourceEventIds?.length === 1 ? selected.sourceEventIds[0] : ''"
-                  @change="submit({ field: 'source', value: ($event.target as HTMLSelectElement).value })"
-                >
-                  <option value="">未指定</option>
-                  <option v-for="entry in selectedHitMeta.sources" :key="entry.id" :value="entry.id">
-                    {{ (entry.timeMs / 1000).toFixed(2) }}s {{ cleanText(recordLabel(project, entry.id)) }}
-                  </option>
-                </select>
-              </label>
-              <label>
-                触发结果
-                <select class="compact-select" :value="selectedHitMeta.confirmation" @change="handleProcChange">
-                  <option value="">未确认</option>
-                  <option value="true">已触发</option>
-                  <option value="false">未触发</option>
-                </select>
-              </label>
-            </div>
-
-            <label v-if="selected.kind === 'damage'" class="checkbox-line">
-              <input aria-label="计入当前目标" type="checkbox" :checked="selectedTarget" @change="updateTarget">计入当前目标
-            </label>
           </fieldset>
-
-          <!-- Column 3: Multiplier Breakdown / Formula -->
-          <div v-if="selectedResult?.real || (selected.kind === 'damage' && !selected.damage && !selected.reactionEvent)" class="dock-col">
-            <template v-if="selectedResult?.real">
-              <span class="block-label">{{ selected.reactionEvent ? '反应贡献' : '真实伤害乘区' }}</span>
-              <template v-if="selected.reactionEvent">
-                <p v-for="contributor in selected.reactionEvent.contributors" :key="contributor.actorId">
-                  {{ actorLabel(project, contributor.actorId) }}
-                </p>
-              </template>
-              <div v-else class="parts-grid">
-                <div v-for="(value, key) in selectedResult.real.parts" :key="key" class="field-line">
-                  <span>{{ realPartsLabels[key] }}</span>
-                  <strong>{{ formatNumber(value) }}</strong>
-                </div>
-              </div>
-              <p v-for="message in selectedResult.real.diagnostics" :key="message" class="muted">{{ message }}</p>
-            </template>
-            <div v-else class="formula-box">
-              <span>{{ cleanText(presentation.definitionLabel) }} / {{ presentation.rootLabel }}</span>
-              <strong>{{ presentation.expression }}</strong>
-            </div>
-          </div>
         </div>
       </template>
 
@@ -592,9 +1243,87 @@ function handleProcChange(event: Event) {
   border-color: var(--element-anemo-primary);
 }
 
+.subtle-tag.warn-tag {
+  color: var(--element-pyro-deep);
+  background: var(--element-pyro-light);
+  border-color: var(--element-pyro-primary);
+}
+
 .inspector-body {
   border-top: 1px solid var(--neutral-line);
   padding-top: 10px;
+  min-width: 0;
+}
+
+.damage-inspector-stack {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.damage-hero-band {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.inspector-formula-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.inspector-formula-wrap :deep(.formula-cascade) {
+  font-size: var(--font-timeline-compact);
+}
+
+.inspector-formula-wrap :deep(.formula-card) {
+  padding: 5px 8px;
+  font-size: var(--font-timeline-compact);
+}
+
+.inspector-formula-wrap :deep(.card-value),
+.inspector-formula-wrap :deep(.card-inline-note),
+.inspector-formula-wrap :deep(.layer-title),
+.inspector-formula-wrap :deep(.layer-value),
+.inspector-formula-wrap :deep(.layer-inline-note),
+.inspector-formula-wrap :deep(.formula-op),
+.inspector-formula-wrap :deep(.weight-tag),
+.inspector-formula-wrap :deep(.layer-collapse),
+.inspector-formula-wrap :deep(.state-pill) {
+  font-size: var(--font-timeline-compact);
+}
+
+.missing-panel {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--element-pyro-primary);
+  background: color-mix(in srgb, var(--element-pyro-light) 42%, var(--surface));
+  min-width: 0;
+}
+
+.missing-title {
+  color: var(--element-pyro-deep);
+}
+
+.missing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.missing-item {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.missing-lbl {
+  font-weight: 700;
+  color: var(--element-pyro-deep);
+  overflow-wrap: anywhere;
 }
 
 .dock-grid {
@@ -623,6 +1352,7 @@ function handleProcChange(event: Event) {
   border: 0;
   padding: 0;
   margin: 0;
+  min-width: 0;
 }
 
 .two-col {
@@ -633,12 +1363,16 @@ function handleProcChange(event: Event) {
 }
 
 .record-inspector label {
+  display: grid;
   font-size: var(--font-timeline-compact);
   gap: 4px;
+  min-width: 0;
 }
 
 .record-inspector input.compact-input,
 .record-inspector select.compact-select {
+  width: 100%;
+  min-width: 0;
   height: var(--control-height-md);
   min-height: var(--control-height-md);
   font-size: var(--font-timeline-compact);
@@ -650,7 +1384,7 @@ function handleProcChange(event: Event) {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 6px 12px;
   border-radius: var(--control-radius);
   background: var(--element-anemo-light);
   border: 1px solid var(--element-anemo-primary);
@@ -659,7 +1393,7 @@ function handleProcChange(event: Event) {
 }
 
 .inspector-damage strong {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -681,15 +1415,19 @@ function handleProcChange(event: Event) {
   align-items: center;
   padding: 2px 0;
   font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 
 .field-line > span {
   color: var(--neutral-muted);
+  flex-shrink: 0;
 }
 
 .field-line strong {
   color: var(--ink);
   font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .checkbox-line {
@@ -699,24 +1437,86 @@ function handleProcChange(event: Event) {
   color: var(--ink);
 }
 
-.buff-block {
+.buff-block,
+.capture-block {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.diag-buff-list {
   display: grid;
   gap: 5px;
+  margin-top: 4px;
 }
 
-.source-list {
+.diag-buff-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  min-width: 0;
 }
 
-.source-pill {
-  padding: 3px 8px;
-  background: var(--element-geo-light);
-  border: 1px solid var(--element-geo-primary);
-  border-radius: 5px;
-  color: var(--element-geo-deep);
-  font-weight: 600;
+.diag-buff-row.active {
+  border-color: var(--element-anemo-primary);
+  background: color-mix(in srgb, var(--element-anemo-light) 35%, var(--surface-raised));
+}
+
+.diag-buff-row.inactive {
+  border-style: dashed;
+  background: var(--surface-subtle);
+}
+
+.diag-buff-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.diag-buff-main strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.diag-buff-src,
+.diag-buff-reason {
+  color: var(--neutral-muted);
+  overflow-wrap: anywhere;
+}
+
+.diag-buff-val {
+  color: var(--element-anemo-deep);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.app-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-label {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.app-select {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.extra-facts-grid {
+  margin-top: 6px;
 }
 
 .formula-box {
@@ -755,6 +1555,12 @@ function handleProcChange(event: Event) {
 
 .node-details {
   color: var(--neutral-muted);
+  min-width: 0;
+}
+
+.node-details > summary {
+  cursor: pointer;
+  font-weight: 700;
 }
 
 .source-path {
@@ -770,5 +1576,12 @@ function handleProcChange(event: Event) {
 
 .def-name {
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .two-col,
+  .parts-grid.single-col-narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

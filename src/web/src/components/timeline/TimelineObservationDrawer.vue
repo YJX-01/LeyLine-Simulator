@@ -28,6 +28,7 @@ import {
   addTransformativeReaction,
 } from '../../domain/workbench/real-project';
 import { setCombatStateInterval } from '../../domain/workbench/combat-state';
+import { syncTimelineBuffEffects } from '../../domain/workbench/timeline-buff-sync';
 import { nextCombatStateId } from '../../domain/workbench/timeline-nle';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
 import { useAxisWorkspaceStore } from '../../stores/axis-workspace';
@@ -192,6 +193,7 @@ async function addReactionDamage() {
     if (axis.project.id !== projectId) return;
     axis.command(draft => {
       axis.selectedId = addTransformativeReaction(draft, owner, reactionFamily.value, reactionElement.value, at, rules);
+      syncTimelineBuffEffects(draft);
     });
     error.value = '';
   } catch (cause) {
@@ -260,6 +262,7 @@ function recordAdvancedAction() {
           reaction: reaction === 'unknown' ? null : reaction === 'none' ? 'none' : { type: reaction, trigger: 'record-owner' },
         };
       }
+      syncTimelineBuffEffects(draft);
       axis.selectedId = id;
     });
     error.value = '';
@@ -298,6 +301,7 @@ function recordAdvancedHit() {
           reaction: reaction === 'unknown' ? null : reaction === 'none' ? 'none' : { type: reaction, trigger: 'record-owner' },
         };
       }
+      syncTimelineBuffEffects(draft);
       axis.selectedId = id;
     });
     error.value = '';

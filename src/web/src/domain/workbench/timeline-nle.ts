@@ -13,6 +13,7 @@ import { hydrateProjectActionStates } from './action-states-hydration';
 import { addQuickAction, estimateActionTiming, type AddQuickActionParams, type QuickActionResult } from './timeline-actions';
 import { clampTimeMs, TIMELINE_MAX_MS } from './timeline-scale';
 import { editTimelineRecord, type TimelineRecordEdit } from './timeline-record-edit';
+import { syncTimelineBuffEffects } from './timeline-buff-sync';
 import { newAxisTiming } from './project-timing';
 import { nextRecordId } from './workbench-project';
 
@@ -98,7 +99,11 @@ export function planExpandProjectActions(
   return expandSnapshot(JSON.parse(JSON.stringify(project)) as Project, options);
 }
 
-function expandSnapshot(plainSnapshot: Project, options?: ExpandTimelineOptions) {
+function expandSnapshot(
+  plainSnapshot: Project,
+  options?: ExpandTimelineOptions,
+  syncOptions?: { skipLockedDamage?: boolean },
+) {
   if (options?.timing) {
     plainSnapshot.timing = { ...options.timing, delaysMs: { ...options.timing.delaysMs } };
   }
@@ -106,6 +111,7 @@ function expandSnapshot(plainSnapshot: Project, options?: ExpandTimelineOptions)
   if (expanded.schedule.conflicts.length > 0) {
     return { project: plainSnapshot, schedule: expanded.schedule };
   }
+  syncTimelineBuffEffects(expanded.project, syncOptions);
   const validated = projectSchema.parse(expanded.project);
   return { project: validated, schedule: expanded.schedule };
 }
@@ -416,6 +422,7 @@ export function moveTimelineRecord(project: Project, params: MoveRecordParams): 
     stripInvalidatedParentCaptures(project, target.id, clampedNext);
   }
   enforceDependentOrder(project);
+  syncTimelineBuffEffects(project);
   return true;
 }
 
@@ -463,6 +470,7 @@ export function shiftSelectionRecords(
   }
 
   enforceDependentOrder(project);
+  syncTimelineBuffEffects(project);
   return true;
 }
 
@@ -476,6 +484,7 @@ export function deleteTimelineRecords(project: Project, params: DeleteRecordsPar
   for (const id of params.recordIds) {
     removeTimelineRecord(project, id);
   }
+  syncTimelineBuffEffects(project);
   return before - project.timeline.length;
 }
 
@@ -606,6 +615,7 @@ export function pasteTimelineRecords(
     ...(suppressed.length ? { suppressedDerivedSlots: [...project.suppressedDerivedSlots ?? [], ...suppressed] } : {}),
   };
   enforceDependentOrder(candidate);
+  syncTimelineBuffEffects(candidate);
   const parsed = projectSchema.parse(candidate);
   project.timeline = parsed.timeline;
   project.objective = parsed.objective;
@@ -804,7 +814,11 @@ function planExpandedEdit(
   const snapshot = JSON.parse(JSON.stringify(ctx.project)) as Project;
   edit(snapshot);
   if (shouldAutoExpandProject(snapshot, ctx.timing)) {
-    const { project: expanded, schedule } = expandSnapshot(snapshot, ctx.timing ? { timing: ctx.timing } : undefined);
+    const { project: expanded, schedule } = expandSnapshot(
+      snapshot,
+      ctx.timing ? { timing: ctx.timing } : undefined,
+      { skipLockedDamage: ctx.lockedLayers.damage },
+    );
     if (schedule.conflicts.length > 0) {
       impact.conflicts = schedule.conflicts;
       return () => {};
@@ -1097,7 +1111,11 @@ export function runQuickAddAction(
   const impact = emptyImpact();
   let committed: Project;
   if (shouldAutoExpandProject(snapshot, effectiveTiming)) {
-    const { project: expanded, schedule } = expandSnapshot(snapshot, effectiveTiming ? { timing: effectiveTiming } : undefined);
+    const { project: expanded, schedule } = expandSnapshot(
+      snapshot,
+      effectiveTiming ? { timing: effectiveTiming } : undefined,
+      { skipLockedDamage: ctx.lockedLayers.damage },
+    );
     if (schedule.conflicts.length > 0) {
       return {
         status: 'conflict',
@@ -1161,7 +1179,11 @@ export function runPasteClipboard(
   const impact = emptyImpact();
   let committed: Project;
   if (shouldAutoExpandProject(snapshot, ctx.timing)) {
-    const { project: expanded, schedule } = expandSnapshot(snapshot, ctx.timing ? { timing: ctx.timing } : undefined);
+    const { project: expanded, schedule } = expandSnapshot(
+      snapshot,
+      ctx.timing ? { timing: ctx.timing } : undefined,
+      { skipLockedDamage: ctx.lockedLayers.damage },
+    );
     if (schedule.conflicts.length > 0) {
       return {
         status: 'conflict',

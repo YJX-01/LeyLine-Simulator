@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { calculationEffectInstanceId } from '@leyline/engine';
 import { DEFAULT_PROJECT_TIMING, type Enemy, type Project, type ProjectTimingSettings } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import { defaultTransformativeElement } from '../domain/calculator/presentation';
 import type { CalculatorHitChoice } from '../domain/calculator/hits';
-import { editTimelineRecord, type TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
+import { editProjectBuff, editTimelineRecord, type TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
 import { defaultEnemy } from '../domain/workbench/axis-input';
 import {
-  addConfirmedBuff,
   addFieldChange,
   addParticlePickup,
   addSelectedHit,
@@ -16,6 +14,7 @@ import {
   singleContributorLunarElements,
   type SingleContributorReaction,
 } from '../domain/workbench/real-project';
+import { addTimelineBuffRecord, syncTimelineBuffEffects } from '../domain/workbench/timeline-buff-sync';
 import { setCombatStateInterval } from '../domain/workbench/combat-state';
 import {
   createOnFieldResolver,
@@ -45,7 +44,7 @@ import {
   type TimelineQuickBuffOption,
   type TimelineQuickDamageOption,
 } from '../domain/workbench/timeline-quick-options';
-import { projectTimelineView } from '../domain/workbench/timeline-projection';
+import { projectTimelineView, type ProjectedBuffBar } from '../domain/workbench/timeline-projection';
 import { clampScale, stepMsForNavigation } from '../domain/workbench/timeline-scale';
 import { useAxisEditorStore } from '../stores/axis-editor';
 import { useAxisWorkspaceStore } from '../stores/axis-workspace';
@@ -55,7 +54,7 @@ import CalculatorDamagePicker from '../components/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../components/CalculatorEnemySettings.vue';
 import ContextMenu from '../components/ContextMenu.vue';
 import WorkbenchDialog from '../components/WorkbenchDialog.vue';
-import TimelineBuffPickerDialog from '../components/timeline/TimelineBuffPickerDialog.vue';
+import TimelineBuffPickerDialog, { type BuffPickerInsertOptions } from '../components/timeline/TimelineBuffPickerDialog.vue';
 import TimelineCanvas from '../components/timeline/TimelineCanvas.vue';
 import TimelineObservationDrawer from '../components/timeline/TimelineObservationDrawer.vue';
 import TimelineQuickBar from '../components/timeline/TimelineQuickBar.vue';
@@ -114,11 +113,15 @@ watch(() => axis.project.id, id => {
 
 watch(() => axis.selectedId, id => {
   if (!id) {
-    if (editor.selectedIds.length <= 1) editor.setSelection([]);
+    if (editor.selectedIds.length <= 1 && !editor.selectedBuffBarId) editor.setSelection([]);
     return;
   }
+  const rec = axis.project.timeline.find(entry => entry.id === id);
+  const preserveBuffBar = Boolean(rec?.confirmedBuff && editor.selectedBuffBarId);
   if (!editor.selectedIds.includes(id)) {
-    editor.setSelection([id]);
+    editor.setSelection([id], { preserveBuffBar });
+  } else if (!preserveBuffBar && editor.selectedBuffBarId) {
+    editor.clearBuffBarSelection();
   }
 }, { immediate: true });
 
@@ -191,13 +194,13 @@ function handleQuickAction(kind: QuickActionKind, atMs = editor.cursorMs, actorO
       return;
     }
     const { recordId: createdId, nextCursorMs: nextCursor, nextComboStep: nextCombo, notice = '' } = outcome.result;
+    editor.setSelection([createdId]);
     axis.selectedId = createdId;
     const createdRecord = axis.project.timeline.find(entry => entry.id === createdId);
     if (createdRecord?.skillId) {
       selectedSkillId.value = createdRecord.skillId;
       hitIndex.value = 0;
     }
-    editor.setSelection([createdId]);
     editor.setCursor(nextCursor);
     editor.comboStep = nextCombo;
     editor.pendingSmartSwitch = false;
@@ -222,9 +225,10 @@ function handleRecordDamageChoice(choice: CalculatorHitChoice, atMs = editor.cur
     let id = '';
     axis.command(draft => {
       id = addSelectedHit(draft, owner.id, choice.ref, Math.round(atMs));
+      syncTimelineBuffEffects(draft);
     });
-    axis.selectedId = id;
     editor.setSelection([id]);
+    axis.selectedId = id;
     editor.damagePickerOpen = false;
     statusHint.value = `已记录伤害：${choice.alias || choice.name}`;
     error.value = '';
@@ -258,9 +262,10 @@ async function handleRecordStandaloneReaction(family: SingleContributorReaction)
     let id = '';
     axis.command(draft => {
       id = addSingleContributorReaction(draft, ownerId, family, element, atMs, rules, undefined, coefficient);
+      syncTimelineBuffEffects(draft);
     });
-    axis.selectedId = id;
     editor.setSelection([id]);
+    axis.selectedId = id;
     editor.damagePickerOpen = false;
     error.value = '';
   } catch (cause) {
@@ -268,30 +273,27 @@ async function handleRecordStandaloneReaction(family: SingleContributorReaction)
   }
 }
 
-function handleRecordBuffChoice(option: TimelineQuickBuffOption) {
+function handleRecordBuffChoice(option: TimelineQuickBuffOption, insertOptions?: BuffPickerInsertOptions) {
   try {
     let id = '';
-    const atMs = Math.round(editor.cursorMs);
+    const atMs = Math.round(insertOptions?.startMs ?? editor.cursorMs);
     axis.command(draft => {
-      id = addConfirmedBuff(draft, option.actorId, option.ref, atMs);
-      if (option.explicit) {
-        const instanceId = calculationEffectInstanceId(option.actorId, option.effectIdentity, id);
-        const endMs = option.durationMs ? atMs + option.durationMs : 3600000;
-        for (const rec of draft.timeline) {
-          if (rec.damage && rec.timeMs >= atMs && rec.timeMs <= endMs) {
-            const existing = rec.damage.effectApplications ?? [];
-            rec.damage.effectApplications = [
-              ...existing.filter(entry => entry.instanceId !== instanceId),
-              { instanceId, active: true },
-            ];
-          }
-        }
-      }
+      id = addTimelineBuffRecord(draft, {
+        actorId: option.actorId,
+        ref: option.ref,
+        startMs: atMs,
+        durationMs: insertOptions?.durationMs,
+      });
     });
     editor.setLayerVisible('buffs', true);
+    editor.setLayerVisible('buffs', true);
+    const createdBar = projection.value.byActor.get(axis.actorId)?.buffs.find(bar => bar.recordId === id)
+      ?? [...projection.value.byActor.values()].flatMap(lane => lane.buffs).find(bar => bar.recordId === id);
+    if (createdBar) editor.selectBuffBar(createdBar.id, [id]);
+    else editor.setSelection([id]);
     axis.selectedId = id;
-    editor.setSelection([id]);
     editor.buffPickerOpen = false;
+    statusHint.value = `已添加增益：${option.label}`;
     error.value = '';
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '无法记录增益触发。';
@@ -369,6 +371,34 @@ function handleSelectRecord(id: string, actorId: string, additive: boolean, rang
   } else {
     editor.setSelection([id]);
     axis.selectedId = id;
+  }
+}
+
+function handleSelectBuffBar(bar: ProjectedBuffBar, additive: boolean, range: boolean) {
+  axis.actorId = bar.ownerId;
+  if (bar.isConfirmedRecord && bar.recordId) {
+    if (additive) {
+      editor.toggleSelection(bar.recordId);
+      axis.selectedId = bar.recordId;
+    } else if (range && axis.selectedId) {
+      const sorted = sortTimelineRecords(axis.project.timeline);
+      const startIdx = sorted.findIndex(item => item.id === axis.selectedId);
+      const endIdx = sorted.findIndex(item => item.id === bar.recordId);
+      if (startIdx >= 0 && endIdx >= 0) {
+        const [lo, hi] = startIdx <= endIdx ? [startIdx, endIdx] : [endIdx, startIdx];
+        editor.setSelection(sorted.slice(lo, hi + 1).map(item => item.id));
+        axis.selectedId = bar.recordId;
+        return;
+      }
+      editor.selectBuffBar(bar.id, [bar.recordId]);
+      axis.selectedId = bar.recordId;
+    } else {
+      editor.selectBuffBar(bar.id, [bar.recordId]);
+      axis.selectedId = bar.recordId;
+    }
+  } else {
+    editor.selectBuffBar(bar.id, []);
+    axis.selectedId = '';
   }
 }
 
@@ -539,6 +569,54 @@ function openRecordContextMenu(event: MouseEvent, id: string) {
       else if (actionId === 'crit-critical') editDamage({ field: 'crit', value: 'critical' });
       else if (actionId === 'toggle-target') editDamage({ field: 'target', value: !inObjective });
       else if (actionId === 'delete') deleteActiveSelection();
+    },
+  };
+}
+
+function openBuffContextMenu(event: MouseEvent, bar: ProjectedBuffBar) {
+  handleSelectBuffBar(bar, false, false);
+  const options: ActiveContextMenu['options'] = [
+    {
+      id: 'toggle-disable',
+      label: bar.disabled ? '启用此增益' : '禁用此增益',
+      accent: bar.disabled ? 'anemo' : undefined,
+      danger: !bar.disabled,
+    },
+  ];
+  if (bar.recordId && !bar.isConfirmedRecord) {
+    options.push({ id: 'jump-trigger', label: '定位触发动作' });
+  }
+  if (bar.isConfirmedRecord && bar.recordId) {
+    options.push(
+      { id: 'align', label: '对齐至播放头' },
+      { id: 'delete', label: '删除增益记录', danger: true },
+    );
+  }
+  contextMenu.value = {
+    x: event.clientX,
+    y: event.clientY,
+    label: '增益快捷操作',
+    options,
+    onSelect: actionId => {
+      if (actionId === 'toggle-disable') {
+        try {
+          axis.command(draft => editProjectBuff(draft, {
+            kind: 'toggle-revision',
+            instanceIds: bar.instanceIds,
+            disabled: !bar.disabled,
+            recordId: bar.isConfirmedRecord ? bar.recordId : undefined,
+          }));
+          error.value = '';
+        } catch (cause) {
+          error.value = cause instanceof Error ? cause.message : '增益状态切换失败。';
+        }
+      } else if (actionId === 'jump-trigger' && bar.recordId) {
+        handleSelectRecord(bar.recordId, bar.ownerId, false, false);
+      } else if (actionId === 'align' && bar.recordId) {
+        handleMoveRecord(bar.recordId, editor.cursorMs);
+      } else if (actionId === 'delete' && bar.recordId) {
+        deleteActiveSelection();
+      }
     },
   };
 }
@@ -851,6 +929,7 @@ onBeforeUnmount(() => {
       :locked-layers="editor.lockedLayers"
       :collapsed-actors="editor.collapsedActors"
       :selected-ids="editor.selectedIds"
+      :selected-buff-bar-id="editor.selectedBuffBarId"
       :markers="editor.markers"
       :cursor-ms="editor.cursorMs"
       :scale="editor.scale"
@@ -859,6 +938,7 @@ onBeforeUnmount(() => {
       :snap-enabled="editor.snapEnabled"
       @seek="pause(); editor.setCursor($event)"
       @select-record="handleSelectRecord"
+      @select-buff="handleSelectBuffBar"
       @select-many="handleSelectMany"
       @clear-selection="handleClearSelection"
       @move-record="handleMoveRecord"
@@ -870,6 +950,7 @@ onBeforeUnmount(() => {
       @open-monster-editor="openMonsterEditor"
       @zoom-scale="editor.setScale($event)"
       @context-record="openRecordContextMenu"
+      @context-buff="openBuffContextMenu"
       @context-lane="openLaneContextMenu"
       @context-ruler="openRulerContextMenu"
     />
@@ -895,6 +976,7 @@ onBeforeUnmount(() => {
       v-if="editor.buffPickerOpen"
       :choices="buffChoicesBundle.all"
       :active-actor-id="axis.actorId"
+      :cursor-ms="editor.cursorMs"
       @select="handleRecordBuffChoice"
       @close="editor.buffPickerOpen = false"
     />
