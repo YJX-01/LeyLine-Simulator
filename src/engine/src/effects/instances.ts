@@ -29,7 +29,7 @@ export function validateProjectStructure(state: GraphState): void {
       });
     }
     if (!actors.has(r.actor)) missing(r.actor, `timeline.${r.id}.actor`);
-    if (!definitions.has(r.definition)) missing(r.definition, `timeline.${r.id}.definition`);
+    if (r.definition !== undefined && !definitions.has(r.definition)) missing(r.definition, `timeline.${r.id}.definition`);
   }
   for (const id of project.objective.damageIds ?? []) {
     if (records.get(id)?.kind !== 'damage') missing(id, 'objective.damageIds');
@@ -69,8 +69,10 @@ export function collectEffectInstances(state: GraphState): Instance[] {
   for (const actor of actors.values()) {
     const sources = (['character', 'weapon'] as const).flatMap(slot => {
       if (slot === 'weapon' && actor.build?.weapon === null) return [];
-      const definition = definitions.get(actor[slot]);
-      if (!definition) { missing(actor[slot], `candidate.actors.${actor.id}.${slot}`); return []; }
+      const slotId = actor[slot];
+      if (slotId === undefined) return [];
+      const definition = definitions.get(slotId);
+      if (!definition) { missing(slotId, `candidate.actors.${actor.id}.${slot}`); return []; }
       return [{ slot: slot as string, definition, content: undefined as EffectInstance['content'] }];
     });
     for (const { slot, definition: d, content } of sources) {

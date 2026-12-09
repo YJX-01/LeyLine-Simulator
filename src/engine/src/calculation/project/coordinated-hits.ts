@@ -85,10 +85,6 @@ function resolveCoordinatedHits(project: Project, byActor: ActorBuilds): { proje
         break;
       }
       const definition = project.definitions.find(entry => entry.id === owner + '-real-damage') ?? project.definitions.find(entry => entry.nodes.some(node => node.op === 'game-damage'));
-      if (!match && !definition) {
-        diagnostics.push({ code: 'unknown', path: 'timeline.' + record.id, message: hit.name + '缺少伤害记录定义。' });
-        break;
-      }
       const mode = record.coordinatedMode ?? cast?.coordinatedMode;
       const damage = match?.damage ? structuredClone(match.damage) : { hit: hitRef, crit: mode ? mode.crit : 'expected' as const, reaction: mode ? mode.reaction : null, facts: [] };
       const facts = damage.facts ??= [];
@@ -102,8 +98,9 @@ function resolveCoordinatedHits(project: Project, byActor: ActorBuilds): { proje
         do { id = 'derived-coordinated-' + ++sequence; } while (reserved.has(id));
         reserved.add(id); size++;
       }
+      const defId = match?.definition ?? definition?.id;
       const projection: RecordEntry = { ...match, id, actor: owner, timeMs: record.timeMs, order: record.order, kind: 'damage',
-        definition: match?.definition ?? definition!.id, sourceEventIds: [...new Set([...sources, ...match?.sourceEventIds ?? []])], damage };
+        ...(defId !== undefined ? { definition: defId } : {}), sourceEventIds: [...new Set([...sources, ...match?.sourceEventIds ?? []])], damage };
       for (const duplicate of matches.slice(1)) { used.add(duplicate.id); duplicates.set(duplicate.id, id); }
       const following = after.get(record.id) ?? [];
       following.push(projection); after.set(record.id, following);

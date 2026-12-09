@@ -30,7 +30,7 @@
 
 轴项目和计算器用同一 HitRef 保存内容分组、命名空间、实体 ID 和命中 ID。打开文件时从内容表取回角色、装备、套装及成长曲线，按内容哈希校验一致性并按原快照求值。
 
-kind=capture的独立记录关联同队员技能与合法时间，其定义无公式和效果，记录无damage。来源与命中的先后依order明确；before/after阶段按捕获契约执行。当前命中可以明确关联自身before阶段，自身after作为来源时拒绝；同刻缺order保持待确认，ID用于稳定排序而非补足依赖事实。
+kind=capture的独立记录关联同队员技能与合法时间且无damage；原生结构化时间轴允许省略 `definitions`（默认 `[]`）、队员 `character`/`weapon` 与记录 `definition`（显式提供 `definition` 时仍校验对应定义无公式和效果）。来源与命中的先后依order明确；before/after阶段按捕获契约执行。当前命中可以明确关联自身before阶段，自身after作为来源时拒绝；同刻缺order保持待确认，ID用于稳定排序而非补足依赖事实。
 
 combatStates 保存按队员和时间段设置的生命比例、站场和护盾状态。buffs 保存按左闭右开区间 `[startMs, endMs)` 表达的统一增益对象（持有者、增益引用、可选父记录 `parentId`、可选受益队员、禁用标记与参数事实），由引擎直接读取而不回写单条伤害记录。timeline 中的派生命中与派生微粒通过 `derivedFrom` 与父动作连成组合（不再维护 `suppressedDerivedSlots` 抑制表），解组清除 `derivedFrom` 与 `provenance` 后转为独立记录（独立 `derivedParticle` 状态事件同样合法）。damage.facts 按队员、目标、队伍或事件保存带类型的覆盖值，显式 null 表示未知，省略时继承。stateReads 记录实际取值和区间。
 

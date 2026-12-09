@@ -1056,7 +1056,7 @@ function toggleRevision(instanceIds: readonly string[], disabled: boolean, recor
       <template v-else-if="selected">
         <div class="dock-grid">
           <div class="dock-col">
-            <p class="muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
+            <p v-if="selected.definition" class="muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
             <details v-if="selectedResult?.sources?.length" class="node-details">
               <summary>节点来源</summary>
               <code v-for="source in selectedResult.sources" :key="source.path" class="source-path">{{ source.path }}</code>

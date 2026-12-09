@@ -479,11 +479,11 @@ export function createGraphEvaluator(state: GraphState, context: GraphEvaluatorC
     }
     const path = `timeline.${record.id}`;
     return withCycleGuard(`damage:${record.id}`, path, () => {
-      const d = definitions.get(record.definition);
+      const d = record.definition !== undefined ? definitions.get(record.definition) : undefined;
       const point: DamagePoint = points.get(record.id) ?? {
         id: record.id,
         value: null,
-        formula: { definition: record.definition, root: d?.damage ?? null, effects: [] },
+        formula: { definition: record.definition ?? '', root: d?.damage ?? null, effects: [] },
         sources: [],
       };
       points.set(record.id, point);

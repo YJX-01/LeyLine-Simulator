@@ -12,8 +12,9 @@ type Guard = NonNullable<Transition['when']>;
 type Update = Transition['updates'][number];
 type Amount = Extract<Update, { op: 'set' }>['amount'];
 type Ranked = Rules['pools'][string]['capacity'];
-type Pool = { value: number; end: number; expiries: number[] };
+type Pool = { value: number; end: number; expiries: number[]; touched: boolean };
 type Phase = 'before' | 'after';
+type Frames = NonNullable<CalculationEvent['derivedStates']>;
 
 function matches(selector: CalculationEventSelector | CalculationEventSelector[], event: CalculationEvent, owner: string) {
   const branches = Array.isArray(selector) ? selector : [selector];
@@ -22,9 +23,10 @@ function matches(selector: CalculationEventSelector | CalculationEventSelector[]
 
 /** Each equipped build owns its pools and clocks. Internal ticks do not add synthetic project records. */
 function replay(world: World, owner: string, build: Build, rules: Rules, events: CalculationEvent[],
-  records: Map<string, Project['timeline'][number]>, presence: ReturnType<typeof createFieldPresenceReader>) {
+  records: Map<string, Project['timeline'][number]>, presence: ReturnType<typeof createFieldPresenceReader>,
+  allowPresets: boolean, stanceFrames: Map<string, Frames>) {
   const rank = (n: Ranked) => typeof n === 'number' ? n : build.constellation >= n.constellation ? n.upgraded : n.base;
-  const pools = new Map<string, Pool>(Object.keys(rules.pools).map(key => [key, { value: 0, end: Infinity, expiries: [] }]));
+  const pools = new Map<string, Pool>(Object.keys(rules.pools).map(key => [key, { value: 0, end: Infinity, expiries: [], touched: false }]));
   const pool = (id: string) => pools.get(id)!;
   const capacity = (id: string) => rank(rules.pools[id].capacity);
   const clocks = Object.entries(rules.clocks ?? {}).map(([id, spec]) => ({ id, spec, origin: Infinity, ordinal: 1 }));
@@ -65,9 +67,11 @@ function replay(world: World, owner: string, build: Build, rules: Rules, events:
   function gain(key: string, n: number, time: number) {
     if (n <= 0) return;
     const rule = rules.pools[key], current = pool(key);
+    current.touched = true;
     current.value = Math.min(capacity(key), current.value + n * rank(rule.gainFactor ?? 1));
     if (rule.onGainWindow) {
       const target = pool(rule.onGainWindow.pool);
+      target.touched = true;
       target.value = 1; target.end = time + rank(rule.onGainWindow.durationMs);
     }
   }
@@ -76,6 +80,7 @@ function replay(world: World, owner: string, build: Build, rules: Rules, events:
       switch (u.op) {
         case 'set': {
           const current = pool(u.pool);
+          current.touched = true;
           current.value = Math.max(0, Math.min(capacity(u.pool), resolve(u.amount, event)));
           current.end = u.durationMs !== undefined ? time + resolve(u.durationMs, event) : Infinity;
           break;
@@ -83,20 +88,32 @@ function replay(world: World, owner: string, build: Build, rules: Rules, events:
         case 'gain': gain(u.pool, resolve(u.amount, event), time); break;
         case 'spend': {
           const current = pool(u.pool), cost = Math.min(current.value, Math.max(0, resolve(u.amount, event)));
+          current.touched = true;
           current.value -= cost;
           if (u.convertTo) gain(u.convertTo, cost, time);
           break;
         }
-        case 'clear': reset(u.pool); break;
-        case 'toggle': pool(u.pool).value = Number(!pool(u.pool).value); break;
+        case 'clear': pool(u.pool).touched = true; reset(u.pool); break;
+        case 'toggle': {
+          const current = pool(u.pool);
+          current.touched = true;
+          current.value = Number(!current.value);
+          break;
+        }
         case 'layer': {
           const current = pool(u.pool);
+          current.touched = true;
           current.expiries.push(time + rules.pools[u.pool].layerDurationMs!);
           if (current.expiries.length > capacity(u.pool)) current.expiries.shift();
           current.value = current.expiries.length;
           break;
         }
-        case 'refresh': pool(u.pool).end = time + rank(u.durationMs); break;
+        case 'refresh': {
+          const current = pool(u.pool);
+          current.touched = true;
+          current.end = time + rank(u.durationMs);
+          break;
+        }
         case 'startClock': {
           const clock = clockById.get(u.clock)!;
           clock.origin = time; clock.ordinal = 1;
@@ -155,26 +172,54 @@ function replay(world: World, owner: string, build: Build, rules: Rules, events:
     }
     expire(until);
   }
+  function isOutputDerived(out: Rules['outputs'][number]): boolean {
+    if (out.onElapsedDepletion) return true;
+    const refs: string[] = [];
+    if (out.pool) refs.push(out.pool);
+    if (out.when?.active) refs.push(...out.when.active);
+    if (out.when?.inactive) refs.push(...out.when.inactive);
+    if (out.when?.full) refs.push(out.when.full);
+    if (out.when?.minimum) refs.push(out.when.minimum.pool);
+    if (!refs.length) return true;
+    return refs.some(key => pool(key).touched);
+  }
   function publish(event: CalculationEvent, phase: Phase, elapsed: Set<string>, offField: boolean) {
-    const frames = event.derivedStates ??= { before: {}, after: {} };
     for (const out of rules.outputs) {
       if (out.onElapsedDepletion && (phase !== 'before' || !elapsed.has(out.onElapsedDepletion))) continue;
       if (out.selector && !matches(out.selector, event, owner)) continue;
       const active = allows(out.when, offField);
       if (!active && out.omitInactive) continue;
+      const derived = isOutputDerived(out);
+      if (!derived && !allowPresets) continue;
       let n = active ? out.pool ? pool(out.pool).value : 1 : 0;
       if (active && out.remainingSteps) {
         const window = pool(out.remainingSteps.window);
         const steps = Math.ceil((window.end - event.timeMs) / out.remainingSteps.stepMs);
         n *= Math.min(1, Math.max(0, steps / out.remainingSteps.steps));
       }
-      const fact: CalculationFact = { value: out.type === 'boolean' ? { kind: 'boolean', value: n > 0 }
-        : { kind: 'quantity', unit: out.type, value: n }, provenance: 'derived', sourceRefs: [] };
-      if (out.scope === 'owner') (frames[phase][owner] ??= {})[out.fact] = fact;
-      else if (out.scope === 'other-members') for (const member of others) (frames[phase][member.id] ??= {})[out.fact] = fact;
-      else if (phase === 'before' && out.scope === 'event') {
+      const fact: CalculationFact = {
+        value: out.type === 'boolean' ? { kind: 'boolean', value: n > 0 }
+          : { kind: 'quantity', unit: out.type, value: n },
+        provenance: derived ? 'derived' : 'preset',
+        sourceRefs: [],
+      };
+      if (out.scope === 'owner') {
+        const frames = event.derivedStates ??= { before: {}, after: {} };
+        (frames[phase][owner] ??= {})[out.fact] = fact;
+        let outFrame = stanceFrames.get(event.id);
+        if (!outFrame) { outFrame = { before: {}, after: {} }; stanceFrames.set(event.id, outFrame); }
+        (outFrame[phase][owner] ??= {})[out.fact] = fact;
+      } else if (out.scope === 'other-members') {
+        const frames = event.derivedStates ??= { before: {}, after: {} };
+        let outFrame = stanceFrames.get(event.id);
+        if (!outFrame && others.length) { outFrame = { before: {}, after: {} }; stanceFrames.set(event.id, outFrame); }
+        for (const member of others) {
+          (frames[phase][member.id] ??= {})[out.fact] = fact;
+          (outFrame![phase][member.id] ??= {})[out.fact] = fact;
+        }
+      } else if (phase === 'before' && out.scope === 'event') {
         if (!event.facts[out.fact] || event.facts[out.fact].provenance === 'preset') event.facts[out.fact] = fact;
-      } else if (phase === 'before' && out.scope === 'standard-target' && world.combatBaseline?.mode === 'standard' && event.targetIds?.includes('target')) {
+      } else if (phase === 'before' && out.scope === 'standard-target' && event.targetIds?.includes('target')) {
         const target = { kind: 'target' as const, id: 'target' };
         const observed = subjectFacts(event.subjectFacts, target)?.[out.fact];
         if (!observed || observed.provenance === 'preset') {
@@ -209,12 +254,21 @@ function replay(world: World, owner: string, build: Build, rules: Rules, events:
   }
 }
 
-export function applyStanceResources(world: World, context: CombatContext) {
-  const active = new Set(world.timeline.filter(e => e.kind === 'action').map(e => e.actor));
-  const owners = world.candidate.actors.filter(m => active.has(m.id) && m.build?.character.metadata.stanceRules);
-  if (!owners.length) return;
+export function stanceResourceStates(world: World, context: CombatContext): { frames: Map<string, Frames> } {
+  const frames = new Map<string, Frames>();
+  if (!world.timeline.length || !context.events.length) return { frames };
+  const owners = world.candidate.actors.filter(m => m.build?.character.metadata.stanceRules);
+  if (!owners.length) return { frames };
   const events = [...context.events].sort((a, b) => a.timeMs - b.timeMs || a.order - b.order);
   const records = new Map(world.timeline.map(record => [record.id, record]));
   const presence = createFieldPresenceReader(world);
-  for (const owner of owners) replay(world, owner.id, owner.build!, owner.build!.character.metadata.stanceRules!, events, records, presence);
+  const allowPresets = Boolean(context.defaultResolution);
+  for (const owner of owners) {
+    replay(world, owner.id, owner.build!, owner.build!.character.metadata.stanceRules!, events, records, presence, allowPresets, frames);
+  }
+  return { frames };
+}
+
+export function applyStanceResources(world: World, context: CombatContext): void {
+  stanceResourceStates(world, context);
 }

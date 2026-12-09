@@ -1,13 +1,6 @@
-import type { HitlagDeclaration, TimingSource } from '@leyline/schema';
+import type { TimingSource } from '@leyline/schema';
 import type { MergedActionSpec } from '../calculation/project/action-resolution';
 import { framesToMs, type ResolvedActionTiming } from './generic-timing';
-
-export function resolveHitlagExtension(
-  _hitlag: HitlagDeclaration | null | undefined,
-  _fps = 60,
-): { ms: number; unmeasured: boolean } {
-  return { ms: 0, unmeasured: false };
-}
 
 export interface DirectHitTiming {
   hitId: string;

@@ -61,7 +61,7 @@ export function spawnBuffsForRecords(
 
         const rawEnd = definition.lifetime.kind === 'permanent'
           ? Math.min(TIMELINE_BUFF_MAX_MS, startMs + PERMANENT_EVENT_BUFF_DURATION_MS)
-          : buffEndMs(definition, match.source, match.until, owner.id, runtime.context.hitlagExtensions);
+          : buffEndMs(definition, match.source, match.until);
         const endMs = Math.min(TIMELINE_BUFF_MAX_MS, Math.max(startMs + 1, Math.round(rawEnd)));
         const handoffRecipient = isFieldHandoff(definition)
           && match.source.actorId !== null

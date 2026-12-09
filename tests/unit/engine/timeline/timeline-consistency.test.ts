@@ -60,7 +60,6 @@ describe('timeline scheduling and settlement consistency', () => {
     const schedule = summarizeTimelineSchedule(p);
     expect(schedule.actions[0].hitlagMs).toBe(0);
     expect(p.timeline.filter(r => r.damage).map(r => r.timeMs)).toEqual([0, 100]);
-    expect(runtime(p).context.hitlagExtensions ?? []).toEqual([]);
   });
 
   it('checks direct particle ICD at spawn, including boundary and out-of-order delayed spawns', () => {
@@ -127,24 +126,23 @@ describe('timeline scheduling and settlement consistency', () => {
     }
   });
 
-  it('reads in-flight recharge from the settled personal hitlag window', async () => {
+  it('reads in-flight recharge from the fixed cast window without hitlag extension', async () => {
     const ayato = structuredClone(await loadTestBuild('kamisatoayato'));
     attachTimedEffect(ayato, { id: 'test.stance.er', skillId: 'kamisatoayato.skill',
       attributeId: 'attribute.energyRecharge', value: 1, durationMs: 10000 });
     ayato.character.calculation.bundle.effects.at(-1)!.predicate = {
       kind: 'fact', key: 'kamisatoayato.stance', scope: 'owner', type: { kind: 'boolean' },
     };
-    const p = scenario([{ ...skill, skillId: 'kamisatoayato.skill', hits: [],
-      particles: [{ ...particle, element: 'hydro', travelMs: 6050 }] }], ayato);
-    addTestAction(p, 'k', 'kamisatoayato.skill', 0);
-    const gainAt = (extensionMs: number) => {
-      const prepared = runtime(p);
-      prepared.context.hitlagExtensions = extensionMs ? [{ actorId: 'k', atMs: 500, extensionMs }] : [];
-      return resolveCombatChanges(p, prepared).find(c => c.kind === 'particle-energy')?.energyGain;
+    const gainAtTravel = (travelMs: number) => {
+      const p = scenario([{ ...skill, skillId: 'kamisatoayato.skill', hits: [],
+        particles: [{ ...particle, element: 'hydro', travelMs }] }], ayato);
+      addTestAction(p, 'k', 'kamisatoayato.skill', 0);
+      return resolveCombatChanges(p, runtime(p)).find(c => c.kind === 'particle-energy')?.energyGain;
     };
-    const base = gainAt(0);
-    expect(base).toBeGreaterThan(0);
-    expect(gainAt(100)).toBeCloseTo(base! + 3);
+    const afterWindow = gainAtTravel(6050);
+    const insideWindow = gainAtTravel(5950);
+    expect(afterWindow).toBeGreaterThan(0);
+    expect(insideWindow).toBeCloseTo(afterWindow! + 3);
   });
 
   it('preserves an unknown skill occurrence through later window and pickup reads', async () => {

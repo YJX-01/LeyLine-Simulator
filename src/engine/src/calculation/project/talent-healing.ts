@@ -148,8 +148,9 @@ function castHeals(project: Project): Project {
         let id: string;
         do { id = 'derived-cast-heal-' + ++sequence; } while (reserved.has(id));
         reserved.add(id);
+        const actorDef = actors.get(record.actor)?.character;
         append(record.id, { id, timeMs: record.timeMs, order: record.order, kind: 'state-change', actor: record.actor,
-          definition: actors.get(record.actor)!.character, sourceEventIds: [record.id], talentHeal: {
+          ...(actorDef !== undefined ? { definition: actorDef } : {}), sourceEventIds: [record.id], talentHeal: {
             definition: { namespace: character.namespace, id: character.id }, healId: heal.id, recipientId } });
       }
     }
@@ -178,8 +179,9 @@ export function resolveTalentHealing(input: Project): { project: Project; change
     let id: string;
     do { id = 'derived-received-' + ++sequence; } while (used.has(id));
     used.add(id);
+    const recipientDef = project.candidate.actors.find(a => a.id === record.talentHeal!.recipientId)?.character;
     const counterpart: Entry = { id, timeMs: record.timeMs, order: record.order + 1, kind: 'state-change',
-      actor: record.talentHeal.recipientId, definition: project.candidate.actors.find(a => a.id === record.talentHeal!.recipientId)!.character,
+      actor: record.talentHeal.recipientId, ...(recipientDef !== undefined ? { definition: recipientDef } : {}),
       sourceEventIds: [record.id] };
     received.set(record.id, counterpart);
     return [record, counterpart];

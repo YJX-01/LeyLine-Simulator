@@ -53,11 +53,12 @@ export function formatWorkbenchExpression(project: Project, definitionId: string
 export function getDamagePresentation(project: Project, recordId: string): DamagePresentation {
   const record = project.timeline.find(entry => entry.id === recordId);
   if (!record) return { actorLabel: '未选择角色', definitionLabel: '未选择定义', rootLabel: '未指定公式', expression: '未选择记录' };
-  const definition = project.definitions.find(entry => entry.id === record.definition);
+  const defId = record.definition;
+  const definition = defId !== undefined ? project.definitions.find(entry => entry.id === defId) : undefined;
   return {
     actorLabel: actorLabel(project, record.actor),
     definitionLabel: definition ? `${definitionLabel(project, definition.id)} · 版本${definition.version}` : '缺失定义',
-    rootLabel: nodeLabel(project, record.definition, definition?.damage),
-    expression: formatWorkbenchExpression(project, record.definition),
+    rootLabel: defId !== undefined ? nodeLabel(project, defId, definition?.damage) : '未指定公式',
+    expression: defId !== undefined ? formatWorkbenchExpression(project, defId) : '未指定公式',
   };
 }

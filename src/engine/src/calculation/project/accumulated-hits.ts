@@ -48,11 +48,10 @@ export function accumulateHealingHits(project: Project): Project {
       continue;
     }
     const definition = project.definitions.find(entry => entry.id === window.owner + '-real-damage') ?? project.definitions.find(entry => entry.nodes.some(node => node.op === 'game-damage'));
-    if (!definition) continue;
     let id;
     do { id = 'derived-healing-' + ++sequence; } while (reserved.has(id));
     reserved.add(id);
-    timeline.push({ id, actor: window.owner, timeMs: window.until, order: window.start.order, kind: 'damage', definition: definition.id,
+    timeline.push({ id, actor: window.owner, timeMs: window.until, order: window.start.order, kind: 'damage', ...(definition ? { definition: definition.id } : {}),
       sourceEventIds: window.sources, damage: { hit: window.hit, crit: 'noncritical', reaction: 'none',
         facts: [{ subject: { kind: 'event' }, values: { [window.fact]: value } }] } });
   }

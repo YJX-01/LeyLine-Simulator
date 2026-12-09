@@ -38,9 +38,9 @@ export const preservedTimelineFields = Object.freeze(Object.keys(preservedTimeli
 const projectFields = z.object({
   seed: z.number().int().min(0).max(4294967295).optional(),
   schemaVersion: z.literal(APP_VERSION), rulesVersion: z.literal('timeline-v1'), calculationProfile: z.enum(['direct', 'dependency']).optional(), id: idSchema, name: idSchema.optional(), revision: idSchema,
-  definitions: z.array(ruleDefinitionSchema).max(200),
+  definitions: z.array(ruleDefinitionSchema).max(200).default([]),
   candidate: z.object({
-    id: idSchema, actors: z.array(z.object({ id: idSchema, name: idSchema.optional(), character: idSchema, weapon: idSchema, element: z.enum(elements).optional(), inputs: z.record(idSchema, quantitySchema), build: buildSchema.optional(),
+    id: idSchema, actors: z.array(z.object({ id: idSchema, name: idSchema.optional(), character: idSchema.optional(), weapon: idSchema.optional(), element: z.enum(elements).optional(), inputs: z.record(idSchema, quantitySchema), build: buildSchema.optional(),
       accountSnapshot: z.object({ accountId: idSchema, characterId: idSchema, weapon: z.string().max(160),
         artifacts: z.array(z.object({ id: idSchema, name: idSchema, slot: z.enum(['flower', 'plume', 'sands', 'goblet', 'circlet']), attack: z.number().finite().nonnegative() }).strict()).max(5),
       }).strict().optional(),
@@ -61,7 +61,7 @@ const projectFields = z.object({
   timeline: z.array(z.object({
     ...preservedTimelineShape,
     id: idSchema, timeMs: millisecondsSchema, order: z.number().int().nonnegative(), actor: idSchema,
-    kind: z.enum(['action', 'damage', 'capture', 'state-change']), definition: idSchema, skillId: idSchema.optional(), damage: damageRequestSchema.optional(),
+    kind: z.enum(['action', 'damage', 'capture', 'state-change']), definition: idSchema.optional(), skillId: idSchema.optional(), damage: damageRequestSchema.optional(),
     actionVariant: idSchema.optional(), actionKind: actionKindSchema.optional(),
     durationOverrideMs: millisecondsSchema.optional(), timingSource: timingSourceSchema.optional(),
     provenance: recordProvenanceSchema.optional(), derivedFrom: derivedFromSchema.optional(),
@@ -279,9 +279,15 @@ export const projectSchema = projectFields.superRefine((project, context) => {
       context.addIssue({ code: 'custom', message: '记录的技能引用必须属于当前队员快照。', path: ['timeline', index, 'skillId'] });
     }
     if (record.kind === 'capture') {
-      const definition = project.definitions.find(definition => definition.id === record.definition);
-      if (!record.skillId || !definition || definition.nodes.length || definition.effects.length || definition.damage !== undefined) {
-        context.addIssue({ code: 'custom', message: '独立捕获点须指定所属技能及无公式、无效果的定义；它不表示施放或伤害。', path: ['timeline', index] });
+      if (record.definition === undefined) {
+        if (!record.skillId || record.damage !== undefined) {
+          context.addIssue({ code: 'custom', message: '独立捕获点须指定所属技能且不包含伤害。', path: ['timeline', index] });
+        }
+      } else {
+        const definition = project.definitions.find(definition => definition.id === record.definition);
+        if (!record.skillId || !definition || definition.nodes.length || definition.effects.length || definition.damage !== undefined) {
+          context.addIssue({ code: 'custom', message: '独立捕获点须指定所属技能及无公式、无效果的定义；它不表示施放或伤害。', path: ['timeline', index] });
+        }
       }
     }
     const capture = record.damage?.capture;

@@ -34,12 +34,12 @@ export function buildGraphResult(params: BuildGraphResultOptions): GraphResult {
   } = params;
   const { project, options, runtime, diagnostics, definitions, timeline, exhausted, report } = state;
 
-  const orderedPoints = timeline
+  const orderedPoints: DamagePoint[] = timeline
     .filter(r => r.kind === 'damage')
     .map(record => points.get(record.id) ?? {
       id: record.id,
       value: null,
-      formula: { definition: record.definition, root: definitions.get(record.definition)?.damage ?? null, effects: [] },
+      formula: { definition: record.definition ?? '', root: (record.definition !== undefined ? definitions.get(record.definition)?.damage : undefined) ?? null, effects: [] },
       sources: [],
     });
 

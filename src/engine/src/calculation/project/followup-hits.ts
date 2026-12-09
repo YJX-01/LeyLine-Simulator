@@ -61,10 +61,10 @@ function createFollowupTimeline(project: Project, diagnostics: Diagnostic[], enq
         facts: { [rule.releaseFact]: { value: { kind: 'boolean', value: true }, provenance: 'derived', sourceRefs: [] } },
       });
     },
-    hit(rule: Rule, owner: string, timeMs: number, sourceId: string, definition: string, damage: Damage) {
+    hit(rule: Rule, owner: string, timeMs: number, sourceId: string, definition: string | undefined, damage: Damage) {
       const prior = hits.get(hitKey(owner, timeMs, damage.hit));
       if (prior?.some(row => !row.sourceEventIds?.length || row.sourceEventIds.includes(sourceId))) return;
-      append(rule, { actor: owner, kind: 'damage', timeMs, definition, sourceEventIds: [sourceId], damage },
+      append(rule, { actor: owner, kind: 'damage', timeMs, ...(definition !== undefined ? { definition } : {}), sourceEventIds: [sourceId], damage },
         rule.kind === 'hit-followup' ? sourceId : undefined);
     },
   };
@@ -87,12 +87,12 @@ function chargeHandler(rule: Extract<Rule, { kind: 'reaction-charge' }>, owner: 
     if (!cast) return;
     const channel = rule.channels[channelIndex];
     const marker = ledger.marker(rule, cast, time, contact);
-    if (!marker || !damageDefinition) return;
+    if (!marker) return;
     for (const frame of channel.impactFrames) {
       const damage: Damage = { hit: characterHitRef(build.character, channel.hit),
         crit: project.combatBaseline?.mode === 'standard' ? 'expected' : null, reaction: 'none', facts: [] };
       putHitFact(damage.facts!, { kind: 'event' }, channel.readyFact, { kind: 'boolean', value: true }, 'derived');
-      ledger.hit(rule, owner, time + Math.round(frame * 1000 / rule.fps), marker.id, damageDefinition.id, damage);
+      ledger.hit(rule, owner, time + Math.round(frame * 1000 / rule.fps), marker.id, damageDefinition?.id, damage);
     }
   }
   function tick(time: number) {

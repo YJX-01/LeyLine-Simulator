@@ -14,19 +14,16 @@ import { resolveRecordedAction, type CharacterActionEntry } from './action-resol
 import { evaluateStateMachine } from './state-machine';
 import { reactionOccurrence } from './project-reaction';
 import { evaluateSceneHit } from './project-scene-hit';
-import { castWindowStates, rejectedCastIds } from './cast-windows';
-import { attackSpeedFrame, hasPotentialAttackSpeedModifier, readAttackSpeedMultiplier } from './attack-speed';
-import { collectActorHitlagExtensions } from './hitlag';
+import { applyCastWindowStates, deriveActorDeclarativeStates } from './actor-states';
 import { resolveCombatHitElement } from '../runtime/party-infusion';
 import { withTalentObservations } from './talent-observations';
-import { applyStanceResources } from './stance-resources';
 import { hitBaseRequiredCountFacts } from './condition-presets';
 
 type RecordEntry = Project['timeline'][number];
-type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'buffs' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
+type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'buffs' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
 export interface ProjectRuntime { team: PreparedStructuredTeam; context: CombatContext; setup: StructuredCombatSetup; builds: Map<string, Build>; projectApplications: Set<string>; feasibility: CalculationFeasibility[];
   sceneEffects: Project['sceneEffects'];
-  followUps: ReturnType<typeof castWindowStates>['followUps'] }
+  followUps: ReturnType<typeof deriveActorDeclarativeStates>['followUps'] }
 type Runtime = ProjectRuntime;
 type PreparedRuntime = { ok: true; runtime: Runtime } | { ok: false; issues: CalculationIssue[] };
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
@@ -218,30 +215,7 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
         actor.facts.nearbyEnemies ??= preset(quantity('count', 1));
       }
     }
-    const checkSpeed = world.timing?.enableHitlag && hasPotentialAttackSpeedModifier(world);
-    const hitlagExtensions = collectActorHitlagExtensions(world, rejectedCastIds(context.events), !checkSpeed ? undefined : (record, kind) => {
-      if (kind !== 'normal' && kind !== 'charged') return 1;
-      const actor = world.candidate.actors.find(member => member.id === record.actor);
-      return readAttackSpeedMultiplier(prepared.team.program, context, record.actor, record.id,
-        kind === 'normal' ? 'attribute.normalAttackSpeed' : 'attribute.chargedAttackSpeed', attackSpeedFrame(actor, kind));
-    });
-    if (hitlagExtensions.length) context.hitlagExtensions = hitlagExtensions;
-    const followUps=applyCastWindows(world,context);
-    if (!defaultResolution) {
-      for (const event of context.events) {
-        if (!event.derivedStates) continue;
-        for (const phase of ['before', 'after'] as const) {
-          for (const [actorId, actorState] of Object.entries(event.derivedStates[phase])) {
-            if (actorState.onField?.provenance !== 'preset') continue;
-            delete actorState.onField;
-            for (const set of builds.get(actorId)?.sets ?? []) {
-              if (set.metadata.backstageGrace) delete actorState[set.metadata.backstageGrace.fact];
-            }
-          }
-        }
-      }
-    }
-    applyStanceResources(world, context);
+    const { followUps } = deriveActorDeclarativeStates(world, context, { defaultResolution, builds });
     for (const actor of context.actors) if (builds.has(actor.id)) {
       actor.inputs.defenseIgnore = enemy ? fact(quantity('scalar', enemy.defenseIgnore)) : defaultResolution ? preset(quantity('scalar', 0)) : fact(quantity('scalar', 0));
     }
@@ -268,31 +242,8 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
   }
 }
 
-export function applyCastWindows(world:World,context:CombatContext) {
-  const windows=castWindowStates(world,rejectedCastIds(context.events),context.hitlagExtensions);
-  const infusions = world.candidate.actors.flatMap(({ build }) => build?.character.talents.flatMap(({ castWindow }) =>
-    castWindow?.areaFact && castWindow.partyInfusion && build.constellation >= castWindow.partyInfusion.minConstellation
-      ? [{ area: castWindow.areaFact, element: castWindow.partyInfusion.element }] : []) ?? []);
-  for(const event of context.events) {
-    const states=windows.frames.get(event.id);
-    if(states) {
-      const prior=event.derivedStates;
-      if(prior) for(const phase of ['before','after'] as const) for(const [actor,facts] of Object.entries(prior[phase])) states[phase][actor]={...facts,...states[phase][actor]};
-      event.derivedStates=states;
-      if (infusions.length && event.kind === 'hit' && event.actorId && states.before[event.actorId]?.onField?.value?.value === true
-        && (!event.facts.partyInfusion || event.facts.partyInfusion.provenance === 'preset')) {
-        const facts = subjectFacts(event.subjectFacts, {kind:'actor', id:event.actorId});
-        const active = new Set(infusions.filter(({area}) => {
-          const marked = facts?.[area];
-          return (marked && marked.provenance !== 'preset' ? marked : states.before[event.actorId!]?.[area])?.value?.value === true;
-        }).map(rule => rule.element));
-        if (active.size) event.facts.partyInfusion = { value: active.size === 1 ? {kind:'enum', value:[...active][0]} : null, provenance:'derived', sourceRefs:[] };
-      }
-    }
-    const contact=windows.contacts.get(event.id);
-    if(contact && (contact.ready!==true || !event.facts[contact.key] || event.facts[contact.key].provenance==='derived')) event.facts[contact.key]={value:contact.ready===null ? null : {kind:'boolean',value:contact.ready},provenance:'derived',sourceRefs:[]};
-  }
-  return windows.followUps;
+export function applyCastWindows(world: World, context: CombatContext) {
+  return applyCastWindowStates(world, context).followUps;
 }
 
 export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullable<Project['actionStates']>): NonNullable<EvaluationResult['actionStateRuns']> {
@@ -645,7 +596,7 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
     version: runtime.builds.get(instance.owner.id)?.dataVersion ?? APP_VERSION, effect: instance.definition.identity.id, action: interval?.id ?? instance.source?.id ?? null, startMs: interval?.startMs ?? instance.source?.timeMs ?? 0,
       endMs: interval
         ? interval.endMs
-        : Math.min(instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until, instance.owner.id, runtime.context.hitlagExtensions), instance.replacedBy?.timeMs ?? Infinity),
+        : Math.min(instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until), instance.replacedBy?.timeMs ?? Infinity),
       ...(instance.possibleEndMs === undefined ? {} : { possibleEndMs: instance.possibleEndMs }),
     recipient: interval?.recipientId
       ?? (isFieldHandoff(instance.definition) && instance.source?.actorId && !instance.source.confirmedBuff ? instance.source.actorId

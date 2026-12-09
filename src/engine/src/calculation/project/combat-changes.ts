@@ -113,7 +113,7 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
         order: 0,
       };
       const shiftedTimeline = timeline.map(entry => (entry.timeMs === arriveMs ? { ...entry, order: entry.order + 1 } : entry));
-      const castFrames = castWindowStates({ ...project, timeline: [...shiftedTimeline, probeRecord] }, rejected, runtime.context.hitlagExtensions).frames.get(probeId);
+      const castFrames = castWindowStates({ ...project, timeline: [...shiftedTimeline, probeRecord] }, rejected).frames.get(probeId);
       if (castFrames) {
         for (const phase of ['before', 'after'] as const) {
           for (const [actorId, facts] of Object.entries(castFrames[phase])) {
@@ -639,7 +639,7 @@ export function expandCastExits(project:Project) {
   const prepared=prepareProjectRuntime(project);
   if(!prepared.ok) return project;
   resolveCombatChanges(project,prepared.runtime);
-  return scheduleCastExits(project,rejectedCastIds(prepared.runtime.context.events), prepared.runtime.context.hitlagExtensions);
+  return scheduleCastExits(project, rejectedCastIds(prepared.runtime.context.events));
 }
 
 export function projectBuffContext(project: Project, includeInstances = false) {

@@ -96,7 +96,7 @@ export function evaluateDependencyGraph(input: Project, options: GraphOptions = 
   const attributes: GraphResult['attributes'] = {};
   if (options.attributeQuery) {
     const { actor, record, stats } = options.attributeQuery;
-    const point: DamagePoint = { id: record.id, value: null, formula: { definition: record.definition, root: null, effects: [] }, sources: [] };
+    const point: DamagePoint = { id: record.id, value: null, formula: { definition: record.definition ?? '', root: null, effects: [] }, sources: [] };
     for (const stat of stats) {
       attributes[stat] = evaluator.evaluateAttribute(
         actor,
