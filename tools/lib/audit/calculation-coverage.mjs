@@ -1,5 +1,4 @@
-import { authoredHitEntries } from '../../../src/schema/src/calculation/hit-bindings.ts';
-import { APP_VERSION } from '../../../src/schema/src/common/version.ts';
+import { APP_VERSION, authoredHitEntries } from '../catalog/domain-modules.mjs';
 import { combatRuleAudit, damagePathAudit } from './damage-path-audit.mjs';
 import { readContentSource } from '../catalog/content-source.mjs';
 

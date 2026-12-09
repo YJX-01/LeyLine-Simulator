@@ -1,6 +1,6 @@
+import { assembleCalculationLibrary } from './domain-modules.mjs';
 import { catalogInventory, readCalculationData } from './catalog-data.mjs';
 
-import { assembleCalculationLibrary } from '../../../src/game-data/src/calculation-library.ts';
 export { assembleCalculationLibrary };
 
 /** Read the same maintained inputs for independent numeric checks, without generated snapshots. */

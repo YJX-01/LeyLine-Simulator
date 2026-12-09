@@ -8,7 +8,7 @@ if (!characterId || extra.length) {
 } else {
   const catalog = await createRuntimeCatalog();
   const character = await catalog.get('characters', characterId);
-  const { calculatorHitChoices, damageGroupNames } = await loadContentSchema('/src/web/src/domain/calculator/hits.ts');
+  const { calculatorHitChoices, damageGroupNames } = await loadContentSchema('/src/web/src/domain/calculator/hits/index.ts');
   const { calculatorDamageGroups, isCalculatorDamageModifier } = await loadContentSchema();
   const { metadata } = character, display = metadata.calculator ?? {};
   const hits = calculatorHitChoices(character);

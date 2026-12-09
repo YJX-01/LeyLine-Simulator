@@ -1,4 +1,4 @@
-import { APP_VERSION } from '../../../src/schema/src/common/version.ts';
+import { APP_VERSION } from '../catalog/domain-modules.mjs';
 import { readCalculationData } from '../catalog/catalog-data.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';

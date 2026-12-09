@@ -1,8 +1,7 @@
+import { authoredHitEntries, combatFactDeclaration } from '../catalog/domain-modules.mjs';
 import { auditBuild, auditHit, bool, elements, fact, number, subject, novice, setGateFacts, setAuditDefaults, projectQuery, projectFacts } from './roster-audit-settings.mjs';
 export { rosterEquipmentEvaluation } from './roster-equipment-evaluation.mjs';
 export { auditBuild, auditHit } from './roster-audit-settings.mjs';
-import { combatFactDeclaration } from '../../../src/schema/src/calculation/buffs.ts';
-import { authoredHitEntries } from '../../../src/schema/src/calculation/hit-bindings.ts';
 import { readContentSource } from '../catalog/content-source.mjs';
 import { auditSceneTrigger } from './scene-trigger-audit.mjs';
 import { auditCurrentScene } from './scene-current-facts-audit.mjs';

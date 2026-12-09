@@ -12,7 +12,7 @@ Keep account, timeline project, and content library data separate. Follow the [p
 
 ## Local development
 
-Use Node.js 22.12+ and pnpm 11.3.0 from the repository root. CI uses Node.js 24.
+Use Node.js 24+ and pnpm 11.3.0 from the repository root. CI uses Node.js 24.
 
 | Command | Purpose |
 | --- | --- |

@@ -1,11 +1,10 @@
-import { authoredHitEntries } from '../../../src/schema/src/calculation/hit-bindings.ts';
+import { authoredHitEntries } from '../catalog/domain-modules.mjs';
 import { auditBuild } from './roster-audit-settings.mjs';
 import { loadContentSchema } from '../catalog/load-content-schema.mjs';
 
 /** Exercise the shipped selection and condition paths against the source inventory. */
 export async function auditCalculatorEntries(entities, results) {
-  const { calculatorHitChoices } = await loadContentSchema('/src/web/src/domain/calculator/hits.ts');
-  const { calculatorHitFactFields } = await loadContentSchema('/src/web/src/domain/calculator/conditions.ts');
+  const { calculatorHitChoices, calculatorHitFactFields } = await loadContentSchema('/src/web/src/domain/calculator/hits/index.ts');
   const { calculatorBuffChoices } = await loadContentSchema('/src/web/src/domain/calculator/buffs/index.ts');
   const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench/workbench-project.ts');
   const { addActorFromBuild } = await loadContentSchema('/src/web/src/domain/workbench/real-project.ts');

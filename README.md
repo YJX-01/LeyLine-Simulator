@@ -4,7 +4,7 @@
 
 ## 开发
 
-Node.js 22.12+、pnpm 11.3.0，CI使用Node.js 24。在仓库根执行：
+Node.js 24+、pnpm 11.3.0，CI使用Node.js 24。在仓库根执行：
 
 ```sh
 pnpm install --frozen-lockfile

@@ -39,6 +39,18 @@ function checkDomainSourceExtensions(directory) {
   }
 }
 for (const directory of ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src']) checkDomainSourceExtensions(directory);
+function checkToolsLibExtensions(directory) {
+  if (!existsSync(resolve(root, directory))) return;
+  for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
+    const path = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) {
+      if (entry.name !== '__pycache__') checkToolsLibExtensions(path);
+    } else if (/\.ts$/.test(path) && !path.endsWith('.d.ts')) {
+      fail(path, 'tools/lib must stay .mjs/.py without mixed .ts files');
+    }
+  }
+}
+checkToolsLibExtensions('tools/lib');
 const allowedMixedEntries = new Set(['index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts']);
 function checkMixedDirectory(directory) {
   if (!existsSync(resolve(root, directory))) return;
@@ -46,7 +58,7 @@ function checkMixedDirectory(directory) {
   const subdirs = entries.filter(entry => entry.isDirectory() && !['node_modules', 'dist', 'data', '__pycache__'].includes(entry.name));
   if (subdirs.length > 0) {
     for (const entry of entries) {
-      if (entry.isFile() && /\.(ts|vue|mjs|cjs|js|py)$/.test(entry.name) && !entry.name.endsWith('.d.ts') && !allowedMixedEntries.has(entry.name)) {
+      if (entry.isFile() && /\.(ts|vue|mjs|cjs|js|py|json)$/.test(entry.name) && !entry.name.endsWith('.d.ts') && !allowedMixedEntries.has(entry.name)) {
         fail(`${directory}/${entry.name}`, 'do not mix flat business files with subdirectories; move into a matching subdirectory');
       }
     }

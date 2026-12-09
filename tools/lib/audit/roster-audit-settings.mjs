@@ -1,4 +1,4 @@
-import { combatFactDeclaration } from '../../../src/schema/src/calculation/buffs.ts';
+import { combatFactDeclaration } from '../catalog/domain-modules.mjs';
 import { readContentSource } from '../catalog/content-source.mjs';
 
 export const fact = value => ({ value, provenance: 'explicit', sourceRefs: [] });

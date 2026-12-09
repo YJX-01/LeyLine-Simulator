@@ -1,3 +1,4 @@
+export const ENGINE_VERSION = '0.6.0';
 export * from './calculation/project/condition-presets';
 export { evaluateTimeline, evaluateNativeTimeline, hasCustomRuleDefinitions, type EvaluateTimelineOptions } from './timeline';
 export { spawnBuffsForRecords } from './timeline/buff-spawner';

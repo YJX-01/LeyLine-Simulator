@@ -4,6 +4,9 @@
   "type": "module",
   "version": "0.5.0",
   "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "dev": "pnpm data:build && pnpm --filter @leyline/web dev",
     "build": "pnpm data:build && pnpm --filter @leyline/web build",

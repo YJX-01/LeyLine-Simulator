@@ -442,7 +442,7 @@ defineExpose({ requestLeave: leaveCalculator });
       :hit-facts="hitFacts"
       :main-page-fact-keys="mainPageFactKeys"
       :real-result="point?.real"
-      :actor-panels="actorPanels"
+      :actor-panels="picker === 'buff' && hitOwner ? actorPanels : undefined"
       :editor="sources.editor.value"
       :catalog-session="sources.catalogSession.value"
       :discard-open="persistence.discardOpen.value"

@@ -1,5 +1,4 @@
-import { commonCombatFacts } from '../../../src/schema/src/calculation/buffs.ts';
-import { contentEntryKey } from '../../../src/schema/src/common/content-hash.ts';
+import { commonCombatFacts, contentEntryKey } from './domain-modules.mjs';
 
 function stripContentRevision(node, parentKey = '') {
   if (Array.isArray(node)) return node.map(item => stripContentRevision(item, parentKey));

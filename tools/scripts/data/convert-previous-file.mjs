@@ -1,9 +1,9 @@
+import { APP_VERSION } from '../../lib/catalog/domain-modules.mjs';
 import { linkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { readContentSource } from '../../lib/catalog/content-source.mjs';
 import { convertPreviousDocument } from '../../lib/catalog/previous-content.mjs';
-import { APP_VERSION } from '../../../src/schema/src/common/version.ts';
 import { loadContentSchema } from '../../lib/catalog/load-content-schema.mjs';
 
 const [source, destination, ...rest] = process.argv.slice(2);

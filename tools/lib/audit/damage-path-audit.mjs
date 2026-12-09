@@ -1,4 +1,4 @@
-import { authoredHit } from '../../../src/schema/src/calculation/hit-bindings.ts';
+import { authoredHit } from '../catalog/domain-modules.mjs';
 /** Explicit current hit bindings and owned effects; no retired support flags. */
 export function damagePathAudit(manifest, characters) {
   const entities = characters.map(character => ({ id: character.id, name: character.identity.name,

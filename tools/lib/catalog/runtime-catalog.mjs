@@ -1,8 +1,7 @@
+import { DATA_VERSION, createContentLinker } from './domain-modules.mjs';
 import { catalogInventory, readCalculationData } from './catalog-data.mjs';
 import { readContentSource } from './content-source.mjs';
 import { readCalculationLibrary } from './calculation-library.mjs';
-import { createContentLinker } from '../../../src/game-data/src/link-content.ts';
-import { DATA_VERSION } from '../../../src/game-data/src/version.ts';
 import { loadContentSchema } from './load-content-schema.mjs';
 
 const data = new URL('../../../src/game-data/data/', import.meta.url);

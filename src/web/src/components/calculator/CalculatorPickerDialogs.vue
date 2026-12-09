@@ -65,7 +65,7 @@ defineProps<{
   hitFacts: CalculatorFactSetting[];
   mainPageFactKeys: Set<string>;
   realResult?: DamageResult;
-  actorPanels: ReadonlyMap<string, AttributePanel>;
+  actorPanels?: ReadonlyMap<string, AttributePanel>;
   editor?: CalculatorEditorSession;
   catalogSession?: CalculatorCatalogSession;
   discardOpen: boolean;

@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** Reuse the repository's existing Vite TS loader, including Node 22.12 support. */
+/** Reuse the repository's existing Vite TS loader for extensionless TS modules. */
 export async function loadContentSchema(module = '/src/schema/src/index.ts', plugins = []) {
   const require = createRequire(new URL('../../../src/web/package.json', import.meta.url));
   const { createServer } = await import(pathToFileURL(require.resolve('vite')).href);

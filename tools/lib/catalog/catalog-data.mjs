@@ -1,10 +1,8 @@
-import { assembleEquipment } from '../../../src/game-data/src/equipment-metadata.ts';
+import { DATA_VERSION, assembleCharacter, assembleEquipment } from './domain-modules.mjs';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { readContentSource } from './content-source.mjs';
-import { assembleCharacter } from '../../../src/game-data/src/character-metadata.ts';
-import { DATA_VERSION } from '../../../src/game-data/src/version.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 export function catalogInventory() {

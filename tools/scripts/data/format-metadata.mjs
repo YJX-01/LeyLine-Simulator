@@ -1,6 +1,6 @@
+import { APP_VERSION } from '../../lib/catalog/domain-modules.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { APP_VERSION } from '../../../src/schema/src/common/version.ts';
 import { formatMetadata } from '../../lib/catalog/metadata-order.mjs';
 
 const root = resolve(import.meta.dirname, '../../..');
