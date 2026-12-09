@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { resolveEquipmentPanel } from '@leyline/engine';
 import {
+  DEFAULT_COMBAT_BASELINE,
   createTalentRankReader,
   damageCalculatorSchema,
   definitionKey,
@@ -10,19 +11,16 @@ import {
   putHitFact,
   subjectFacts,
   type AttributePanel,
-  type ArtifactSetDefinition,
   type AxisResponse,
   type Build,
-  type CharacterDefinition,
   type DamageCalculatorDocument,
   type DamageRequest,
   type DamageResult,
   type Enemy,
   type StatKey,
-  type WeaponDefinition,
 } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
-import { getArtifactSet, getCharacter, getReactionCalculationBundle, getWeapon, stellarSwirlCoefficients } from '@leyline/game-data';
+import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef, toRaw, watch, watchEffect } from 'vue';
 import { cloneAccount, type AccountArtifact, type AccountCharacter, type LocalAccount } from '../domain/account/account';
 import { physicalArtifact } from '../domain/account/build-snapshot';
@@ -38,11 +36,11 @@ import {
 } from '../domain/calculator/conditions';
 import {
   calculatorSnapshotDraft,
-  characterCalculationSignature,
   readCalculatorSource,
   reconcileCalculatorHitState,
   resolveSnapshotDraftBuild as resolveDetachedSnapshotBuild,
 } from '../domain/calculator/damage-calculator';
+import { syncProjectBuiltinDefinitions } from '../domain/workbench/action-states-hydration';
 import { emptyDamageRequest, prepareCalculatorDocument } from '../domain/calculator/document';
 import { calculatorBuffReadouts } from '../domain/calculator/factors';
 import { calculatorHitChoices, type CalculatorHitChoice } from '../domain/calculator/hits';
@@ -158,65 +156,7 @@ const character = computed<AccountCharacter | undefined>(() => actor.value?.buil
 const queryCharacter = computed(() => hitOwner.value?.build?.character);
 const roleName = computed(() => queryCharacter.value?.identity.name);
 
-const latestBuiltinCharacters = shallowRef<Record<string, CharacterDefinition>>({});
-const latestBuiltinWeapons = shallowRef<Record<string, WeaponDefinition>>({});
-const latestBuiltinSets = shallowRef<Record<string, ArtifactSetDefinition>>({});
-
-function syncLatestBuiltins<T extends { id: string; namespace?: string; origin?: string }>(
-  entities: readonly (T | null | undefined)[],
-  store: { value: Record<string, T> },
-  load: (id: string) => Promise<T>,
-) {
-  for (const entity of entities) {
-    if (!entity || (entity.origin !== undefined && entity.origin !== 'builtin') || entity.namespace !== 'builtin') continue;
-    if (Object.hasOwn(store.value, entity.id)) continue;
-    const id = entity.id;
-    void load(id).then(latest => {
-      if (Object.hasOwn(store.value, id)) return;
-      store.value = { ...store.value, [id]: latest };
-    }, () => {});
-  }
-}
-
-watch(() => [
-  queryCharacter.value,
-  actor.value?.build,
-  ...(document.value?.project.candidate.actors ?? []).map(entry => entry.build),
-] as const, () => {
-  const actorBuilds = (document.value?.project.candidate.actors ?? []).flatMap(entry => (entry.build ? [entry.build] : []));
-  syncLatestBuiltins(
-    [queryCharacter.value, actor.value?.build?.character, ...actorBuilds.map(build => build.character)],
-    latestBuiltinCharacters,
-    getCharacter,
-  );
-  syncLatestBuiltins(
-    [actor.value?.build?.weapon, ...actorBuilds.map(build => build.weapon)],
-    latestBuiltinWeapons,
-    getWeapon,
-  );
-  syncLatestBuiltins(
-    [...(actor.value?.build?.sets ?? []), ...actorBuilds.flatMap(build => build.sets)],
-    latestBuiltinSets,
-    getArtifactSet,
-  );
-}, { immediate: true });
-
-const activeCalculatorDisplay = computed(() => {
-  const char = queryCharacter.value;
-  if (!char) return undefined;
-  if (char.origin === 'builtin' && char.namespace === 'builtin' && Object.hasOwn(latestBuiltinCharacters.value, char.id)) {
-    return latestBuiltinCharacters.value[char.id]?.metadata.calculator ?? char.metadata.calculator;
-  }
-  return char.metadata.calculator;
-});
-const builtinUpdateInfo = computed(() => {
-  if (document.value?.baseline) return undefined;
-  const char = actor.value?.build?.character;
-  if (!char || char.origin !== 'builtin' || char.namespace !== 'builtin') return undefined;
-  const latest = latestBuiltinCharacters.value[char.id];
-  if (!latest || characterCalculationSignature(latest) === characterCalculationSignature(char)) return undefined;
-  return { name: char.identity.name };
-});
+const activeCalculatorDisplay = computed(() => queryCharacter.value?.metadata.calculator);
 
 const skill = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit)?.talent);
 const selectedBinding = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit));
@@ -268,7 +208,7 @@ const actorNames = computed(() => {
   }
   return map;
 });
-const rawBuffs = computed(() => document.value && hitOwner.value ? calculatorBuffChoices(
+const buffs = computed<CalculatorBuff[]>(() => document.value && hitOwner.value ? calculatorBuffChoices(
   document.value.project,
   hitOwner.value.id,
   damage.value,
@@ -276,44 +216,6 @@ const rawBuffs = computed(() => document.value && hitOwner.value ? calculatorBuf
   document.value.recordId,
   intervals.value,
 ) : []);
-const buffs = computed<CalculatorBuff[]>(() => {
-  const actorBuilds = new Map<string, Build>();
-  for (const entry of document.value?.project.candidate.actors ?? []) {
-    if (entry.build) actorBuilds.set(entry.id, entry.build);
-  }
-  const chars = latestBuiltinCharacters.value;
-  const weapons = latestBuiltinWeapons.value;
-  const sets = latestBuiltinSets.value;
-  return rawBuffs.value.map(buff => {
-    const ownerBuild = actorBuilds.get(buff.ownerId);
-    if (!ownerBuild) return buff;
-    let latestCard: { alias?: string; code?: string; note?: string } | undefined;
-    if (buff.category === 'character') {
-      const char = ownerBuild.character;
-      if (char.origin === 'builtin' && char.namespace === 'builtin') {
-        latestCard = chars[char.id]?.metadata.calculator?.buffs?.[buff.effect.id];
-      }
-    } else if (buff.category === 'weapon') {
-      const weapon = ownerBuild.weapon;
-      if (weapon?.namespace === 'builtin') {
-        latestCard = weapons[weapon.id]?.metadata.calculator?.buffs?.[buff.effect.id];
-      }
-    } else if (buff.category === 'artifact') {
-      for (const set of ownerBuild.sets) {
-        if (set.namespace !== 'builtin') continue;
-        latestCard = sets[set.id]?.metadata.calculator?.buffs?.[buff.effect.id];
-        if (latestCard) break;
-      }
-    }
-    if (!latestCard) return buff;
-    return {
-      ...buff,
-      alias: latestCard.alias ?? buff.alias,
-      code: latestCard.code ?? buff.code,
-      intro: latestCard.note ?? buff.intro,
-    };
-  });
-});
 const buffIcons = computed(() => {
   const values = calculatorBuffReadouts(point.value?.real, buffs.value);
   return buffs.value.filter(buff => buff.checked).map(buff => {
@@ -438,7 +340,6 @@ watch([damage, enemy, hitTime], invalidate, { deep: true, flush: 'sync' });
 const {
   listed,
   savingDamage,
-  contentReview,
   documentSignature,
   signature,
   dirty,
@@ -454,8 +355,6 @@ const {
   clearListedIfMatch,
   exportMetadata,
   importMetadata,
-  reviewContent,
-  applyContent,
   save,
   saveDamage,
   reopenDamage,
@@ -574,18 +473,27 @@ function chooseTeam(team?: SavedTeam) {
   picker.value = undefined;
   if (team?.id === selectedTeam.value?.id) return;
   const role = queryCharacter.value?.id;
-  requestLeave(() => {
+  requestLeave(async () => {
     clearCalculation();
     if (!team) return;
-    const project = projectSchema.parse(toRaw(team.project));
-    if (project.timing) project.timing.autoExpand = false;
-    const member = project.candidate.actors.find(entry => entry.build && entry.build.character.id === role);
-    const identity = { id: team.id, name: team.name };
-    if (member) {
-      const record = project.timeline.find(entry => entry.actor === member.id && entry.damage);
-      install({ schemaVersion: APP_VERSION, kind: 'damage-calculator', team: identity, project, actorId: member.id, recordId: record?.id });
-      if (record) void calculate();
-    } else pendingTeam.value = { ...identity, project };
+    const read = bumpSourceRead();
+    try {
+      const parsed = projectSchema.parse(toRaw(team.project));
+      const { project } = await syncProjectBuiltinDefinitions(parsed);
+      if (read !== getSourceRead()) return;
+      project.combatBaseline ??= { ...DEFAULT_COMBAT_BASELINE };
+      project.buffs ??= [];
+      if (project.timing) project.timing.autoExpand = false;
+      const member = project.candidate.actors.find(entry => entry.build && entry.build.character.id === role);
+      const identity = { id: team.id, name: team.name };
+      if (member) {
+        const record = project.timeline.find(entry => entry.actor === member.id && entry.damage);
+        install({ schemaVersion: APP_VERSION, kind: 'damage-calculator', team: identity, project, actorId: member.id, recordId: record?.id });
+        if (record) void calculate();
+      } else pendingTeam.value = { ...identity, project };
+    } catch (cause) {
+      if (read === getSourceRead()) showError(cause);
+    }
   });
 }
 
@@ -791,6 +699,8 @@ async function useSavedCatalogConfiguration(characterId: string, presetId: strin
 
 function startWithBuild(build: Build) {
   const project = createEmptyProject();
+  project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
+  project.buffs = [];
   const actorId = addActorFromBuild(project, build);
   install({ schemaVersion: APP_VERSION, kind: 'damage-calculator', project, actorId });
 }
@@ -911,7 +821,6 @@ function switchActor(id: string) {
 function closeTransientDialogs() {
   picker.value = undefined;
   inspectedArtifact.value = undefined;
-  contentReview.value = undefined;
 }
 function leaveCalculator(action: () => void) {
   const proceed = () => { closeTransientDialogs(); action(); };
@@ -979,7 +888,6 @@ defineExpose({ requestLeave: leaveCalculator });
       :expected-delta="expectedDelta"
       :radiance-status="radianceStatus"
       :team-requirement="selectedChoice?.teamRequirement"
-      :builtin-update-info="builtinUpdateInfo"
       :guaranteed-crit="!standalone && selectedHit?.critical === 'always'"
       :damage="damage"
       :buffs="buffs"
@@ -990,7 +898,6 @@ defineExpose({ requestLeave: leaveCalculator });
       @pin-baseline="pinBaseline"
       @end-comparison="endComparison"
       @calculate="calculate"
-      @review-content="reviewContent"
     />
     <CalculatorHitConditions
       :visible="hasHitConditions"
@@ -1041,7 +948,6 @@ defineExpose({ requestLeave: leaveCalculator });
       @toggle-expanded="buildExpanded = !buildExpanded"
       @open-candidate="picker = 'candidate'"
       @inspect-artifact="slot => inspectedArtifact = entries.find(entry => entry.slot === slot)?.item"
-      @review-content="reviewContent"
       @export-metadata="exportMetadata"
       @import-metadata="importMetadata"
     />
@@ -1084,7 +990,6 @@ defineExpose({ requestLeave: leaveCalculator });
     <CharacterDetailDialog v-if="editor" ref="editorDialog" :character-id="editor.characterId" :preset-id="editor.presetId" :complete="editor.complete"
       :detached="editor.snapshot && { account: editor.snapshot, effectiveStats: effectiveStats(character?.name ?? ''), linked: editor.linked, apply: saveSnapshotDraft }"
       @configuration-saved="useSavedConfiguration" @close="editor = undefined" />
-    <WorkbenchDialog v-if="contentReview" title="更新计算副本内容" @close="contentReview = undefined"><p>替换当前试配队员的内容定义，保留培养与装备选择。账号和原轴保留原记录，已有条件与效果引用继续校验。</p><ul v-if="contentReview.changes.length"><li v-for="change in contentReview.changes" :key="change">{{ change }}</li></ul><p v-else>当前定义已与内置内容一致。</p><button v-if="contentReview.changes.length" class="ui-action" data-accent="hydro" @click="applyContent">采用当前内容并重算</button></WorkbenchDialog>
     <UnsavedChangesDialog v-if="discardOpen" @continue="cancelDiscard" @discard="discardChanges" @save="saveAndLeave(selectedLabel ? saveDamage : save)" />
   </section>
 </template>

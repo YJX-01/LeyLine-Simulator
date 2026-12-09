@@ -1,9 +1,8 @@
-import { computed, nextTick, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
+import { computed, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import type { AxisResponse, DamageCalculatorDocument, DamageRequest, Enemy, Project, ProjectReaction } from '@leyline/schema';
 import {
   calculatorRequest,
-  parseDamageCalculator,
-  prepareCalculatorContentUpdate,
+  openDamageCalculatorFile,
 } from '../domain/calculator/damage-calculator';
 import { applyCharacterDefinition, copyCharacterDefinition, parseCharacterDefinition } from '../domain/imports/character-definition';
 import { exportCharacterSnapshot } from '../domain/imports/structured-character-import';
@@ -66,8 +65,6 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
   const savedSignature = ref('');
   const listed = shallowRef<{ id: string; accountId: string; signature: string }>();
   const savingDamage = ref(false);
-  const contentReview = ref<Awaited<ReturnType<typeof prepareCalculatorContentUpdate>>>();
-  let reviewSignature = '';
   let sourceRead = 0;
 
   const documentSignature = computed(() => JSON.stringify(document.value ?? null));
@@ -78,7 +75,6 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
   function markReset(saved = false) {
     sourceRead++;
     listed.value = undefined;
-    contentReview.value = undefined;
     savedSignature.value = saved ? signature() : '';
   }
 
@@ -120,7 +116,7 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
       const selected = actor.value.build.character;
       const actorId = actor.value.id;
       const definition = parseCharacterDefinition(await selectedFile.text(), [selected]);
-      if (before !== signature()) throw new Error('计算副本已变化，请重新导入。');
+      if (before !== signature()) throw new Error('当前计算已变化，请重新导入。');
       const current = prepareDocument()!;
       const next = { ...current, project: applyCharacterDefinition(current.project, actorId, definition) };
       calculatorRequest(next, 0);
@@ -129,32 +125,6 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
     } catch (cause) {
       showError(cause);
     }
-  }
-
-  async function reviewContent() {
-    error.value = '';
-    try {
-      const next = prepareDocument();
-      if (!next) return;
-      reviewSignature = signature();
-      const review = await prepareCalculatorContentUpdate(next);
-      if (reviewSignature !== signature()) throw new Error('计算设定已变化，请重新检查当前内容。');
-      contentReview.value = review;
-    } catch (cause) {
-      showError(cause);
-    }
-  }
-
-  async function applyContent() {
-    if (!contentReview.value) return;
-    if (reviewSignature !== signature()) {
-      contentReview.value = undefined;
-      error.value = '计算设定已变化，请重新检查当前内容。';
-      return;
-    }
-    install(contentReview.value.document);
-    await nextTick();
-    if (document.value?.recordId) await calculate();
   }
 
   async function save() {
@@ -242,13 +212,16 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
     const selected = input.files?.[0];
     input.value = '';
     if (!selected) return;
+    const read = bumpSourceRead();
     try {
       if (selected.size > 8 * 1024 * 1024) throw new Error('计算文件超过8 MiB。');
-      install(parseDamageCalculator(await selected.text()), true);
+      const opened = await openDamageCalculatorFile(await selected.text());
+      if (read !== sourceRead) return;
+      install(opened, true);
       if (document.value?.recordId) void calculate();
       savedSignature.value = signature();
     } catch (cause) {
-      showError(cause);
+      if (read === sourceRead) showError(cause);
     }
   }
 
@@ -256,7 +229,6 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
     savedSignature,
     listed,
     savingDamage,
-    contentReview,
     documentSignature,
     signature,
     dirty,
@@ -268,8 +240,6 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
     clearListedIfMatch,
     exportMetadata,
     importMetadata,
-    reviewContent,
-    applyContent,
     save,
     saveDamage,
     reopenDamage,

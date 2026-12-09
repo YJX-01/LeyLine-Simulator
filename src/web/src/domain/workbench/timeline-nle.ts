@@ -16,7 +16,7 @@ import {
   type TimelineScheduleReport,
 } from '@leyline/schema';
 import { collectCascadeDeletedRecordIds, defaultEnemy, removeTimelineRecord } from './axis-input';
-import { hydrateProjectActionStates } from './action-states-hydration';
+import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from './action-states-hydration';
 import { addQuickAction, estimateActionTiming, type AddQuickActionParams, type QuickActionResult } from './timeline-actions';
 import { clampTimeMs, TIMELINE_MAX_MS } from './timeline-scale';
 import {
@@ -95,14 +95,15 @@ export function createProjectFromTeam(
   return next;
 }
 
-/** Creates an independent axis project from a saved team and attaches official character-actions data. */
+/** Creates an independent axis project from a saved team, aligns built-in definitions, and attaches official character-actions data. */
 export async function prepareProjectFromTeam(
   teamName: string,
   teamProject: Project,
   defaultTiming?: ProjectTimingSettings,
 ): Promise<Project> {
   const next = createProjectFromTeam(teamName, teamProject, defaultTiming);
-  return hydrateProjectActionStates(next);
+  const { project: synced } = await syncProjectBuiltinDefinitions(next);
+  return hydrateProjectActionStates(synced);
 }
 
 export interface ExpandProjectActionsOptions extends SpawnActionChildrenOptions, SummarizeScheduleOptions {}

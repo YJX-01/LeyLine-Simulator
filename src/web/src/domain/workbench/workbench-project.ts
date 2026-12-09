@@ -1,8 +1,123 @@
 import { APP_VERSION } from '@leyline/schema/version';
+import { combatFactDeclaration } from '@leyline/schema/buffs';
 import { readWorkbenchDocument } from '../shared/content-document';
-import { DEFAULT_COMBAT_BASELINE, DEFAULT_PROJECT_TIMING, projectSchema, type ProjectTimingSettings, type Project } from '@leyline/schema';
+import {
+  DEFAULT_COMBAT_BASELINE,
+  DEFAULT_PROJECT_TIMING,
+  findBuildHit,
+  projectSchema,
+  type Build,
+  type CalculationFact,
+  type HitFacts,
+  type Project,
+  type ProjectTimingSettings,
+} from '@leyline/schema';
 import { evaluateTimeline } from '@leyline/engine';
 import { collectCascadeDeletedRecordIds, defaultEnemy, stripDeletedRecordReferences } from './axis-input';
+
+export function collectBuildFactKeys(build: Build): Set<string> {
+  const keys = new Set<string>();
+  for (const source of [build.character, build.weapon, ...build.sets]) {
+    for (const key of Object.keys(source?.metadata.facts ?? {})) keys.add(key);
+  }
+  return keys;
+}
+
+function isDeclaredEventFactKey(
+  entity: NonNullable<ReturnType<typeof findBuildHit>>['entity'],
+  talent: NonNullable<ReturnType<typeof findBuildHit>>['talent'],
+  key: string,
+  partyBuilds: readonly Build[],
+): boolean {
+  if ([
+    'targetsDamaged', 'criticalTargets', 'triggerRoll', 'stellarAttachments',
+    'chrysosShieldDamage', 'recoveryOrbBaseHealing', 'recoveryOrbBaseStamina', 'frostglow',
+  ].includes(key)) {
+    return true;
+  }
+  if (talent?.inputs?.some(input => input.id === key && input.usage !== 'healing')) return true;
+  if ('talents' in entity.metadata && entity.metadata.talents.some(skill => skill.inputs?.some(candidate => candidate.id === key))) return true;
+  if (combatFactDeclaration(entity.metadata.facts, key)?.scope === 'query') return true;
+  return partyBuilds.some(build =>
+    [build.character, build.weapon, ...build.sets].some(source => source?.metadata.facts?.[key]?.scope === 'query'),
+  );
+}
+
+function pruneObsoleteFactsOnRows(
+  rows: HitFacts | undefined,
+  removedFactKeys: ReadonlySet<string>,
+  pruned: string[],
+  eventKeyDeclared?: (key: string) => boolean,
+): HitFacts | undefined {
+  if (!rows?.length) return rows;
+  const nextRows: HitFacts = [];
+  for (const row of rows) {
+    const keptValues: Record<string, CalculationFact> = {};
+    for (const [key, fact] of Object.entries(row.values)) {
+      const keep = row.subject.kind === 'event' && eventKeyDeclared
+        ? eventKeyDeclared(key)
+        : !removedFactKeys.has(key);
+      if (keep) keptValues[key] = fact;
+      else pruned.push(key);
+    }
+    if (Object.keys(keptValues).length > 0) nextRows.push({ subject: row.subject, values: keptValues });
+  }
+  return nextRows.length ? nextRows : undefined;
+}
+
+/** Remove obsolete fact keys deleted from newer built-in metadata so upgraded projects pass strict schema checks. */
+export function pruneObsoleteProjectFacts(
+  project: Project,
+  removedFactKeys: ReadonlySet<string> = new Set(),
+): string[] {
+  const pruned: string[] = [];
+  const buildsByActorId = new Map<string, Build>();
+  const partyBuilds: Build[] = [];
+  for (const actor of project.candidate.actors) {
+    if (actor.build) {
+      buildsByActorId.set(actor.id, actor.build);
+      partyBuilds.push(actor.build);
+    }
+  }
+  const activePartyFactKeys = new Set<string>();
+  for (const build of partyBuilds) for (const key of collectBuildFactKeys(build)) activePartyFactKeys.add(key);
+  const trulyRemoved = new Set([...removedFactKeys].filter(key => !activePartyFactKeys.has(key)));
+
+  for (const record of project.timeline) {
+    const build = buildsByActorId.get(record.actor);
+    if (record.damage && build) {
+      const found = findBuildHit(build, record.damage.hit);
+      if (found) {
+        const cleaned = pruneObsoleteFactsOnRows(
+          record.damage.facts, trulyRemoved, pruned,
+          key => isDeclaredEventFactKey(found.entity, found.talent, key, partyBuilds),
+        );
+        if (cleaned) record.damage.facts = cleaned;
+        else delete record.damage.facts;
+      }
+    }
+    if (record.reactionEvent?.facts && trulyRemoved.size > 0) {
+      const cleaned = pruneObsoleteFactsOnRows(record.reactionEvent.facts, trulyRemoved, pruned);
+      if (cleaned) record.reactionEvent.facts = cleaned;
+      else delete record.reactionEvent.facts;
+    }
+    if (record.talentHeal?.facts && build) {
+      const talent = build.character.talents.find(entry => entry.heals?.some(heal => heal.id === record.talentHeal?.healId));
+      const cleaned = pruneObsoleteFactsOnRows(
+        record.talentHeal.facts, trulyRemoved, pruned,
+        key => isDeclaredEventFactKey(build.character, talent, key, partyBuilds),
+      );
+      if (cleaned) record.talentHeal.facts = cleaned;
+      else delete record.talentHeal.facts;
+    }
+    if (record.captureFacts && trulyRemoved.size > 0) {
+      const cleaned = pruneObsoleteFactsOnRows(record.captureFacts, trulyRemoved, pruned);
+      if (cleaned) record.captureFacts = cleaned;
+      else delete record.captureFacts;
+    }
+  }
+  return pruned;
+}
 
 /** New axes supply a timing template. Generic calculation documents keep unrecorded combat facts open. */
 export function createEmptyProject(id: string = crypto.randomUUID(), timing?: ProjectTimingSettings): Project {
@@ -18,7 +133,15 @@ export function createEmptyProject(id: string = crypto.randomUUID(), timing?: Pr
 export function importProject(content: string): Project {
   let input: unknown;
   try { input = JSON.parse(content); } catch { throw new Error('文件不是有效的 JSON，当前项目保持不变。'); }
-  return readWorkbenchDocument('axis', input, validateProject, content);
+  return readWorkbenchDocument('axis', input, data => {
+    if (data && typeof data === 'object' && 'candidate' in data && 'timeline' in data) {
+      const candidate = data as Partial<Project>;
+      if (Array.isArray(candidate.candidate?.actors) && Array.isArray(candidate.timeline)) {
+        pruneObsoleteProjectFacts(candidate as Project);
+      }
+    }
+    return validateProject(data);
+  }, content);
 }
 
 export function validateProject(input: unknown): Project {

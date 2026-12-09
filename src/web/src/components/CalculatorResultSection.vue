@@ -27,7 +27,6 @@ defineProps<{
   expectedDelta?: number;
   radianceStatus?: string;
   teamRequirement?: string;
-  builtinUpdateInfo?: { name: string };
   guaranteedCrit: boolean;
   damage: DamageRequest;
   buffs: CalculatorBuff[];
@@ -41,7 +40,6 @@ const emit = defineEmits<{
   'pin-baseline': [];
   'end-comparison': [];
   calculate: [];
-  'review-content': [];
 }>();
 </script>
 
@@ -78,10 +76,6 @@ const emit = defineEmits<{
       配队前提未满足：{{ teamRequirement }}
     </div>
     <div id="calculator-result-details" v-show="result && expanded" class="result-details">
-      <div v-if="builtinUpdateInfo" class="content-update-notice" role="status">
-        <span>当前计算副本使用旧版角色定义（{{ builtinUpdateInfo.name }}），可能影响乘区拆分与数值。</span>
-        <button type="button" class="ui-action soft" data-accent="hydro" data-size="sm" :disabled="working" @click="emit('review-content')">更新计算副本</button>
-      </div>
       <CalculatorFactorCards :real="criticalPoint?.real" :expected="expectedPoint?.real" :guaranteed-crit="guaranteedCrit" :damage="damage" :buffs="buffs" :build="build" :actors="actors" />
       <template v-if="result">
         <table v-if="hasBaseline && (baselineCriticalResult || baselineExpectedResult)">
@@ -119,8 +113,6 @@ const emit = defineEmits<{
 .critical-total { color:var(--element-pyro-deep); }
 .expected-total { color:var(--element-anemo-deep); }
 .result-details { display:grid; gap:12px; min-width:0; }
-.content-update-notice { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; padding:10px 12px; border:1px solid color-mix(in srgb,var(--element-hydro-primary) 35%,var(--line)); border-radius:7px; background:var(--element-hydro-light); color:var(--ink); font-size:var(--font-body); }
-.content-update-notice span { min-width:0; overflow-wrap:anywhere; }
 .calculator-result table { width:100%; border-collapse:collapse; table-layout:fixed; font-variant-numeric:tabular-nums; }
 th,td { padding:8px 4px; border-bottom:1px solid var(--line); text-align:left; overflow-wrap:anywhere; font-size:var(--font-body); }
 @media (max-width:600px) {

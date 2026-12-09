@@ -9,6 +9,7 @@ import { validateProject, createEmptyProject, importProject } from '../domain/wo
 import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/workbench/axis-task';
+import { syncProjectBuiltinDefinitions } from '../domain/workbench/action-states-hydration';
 import { fileSignature } from '../domain/shared/file-signature';
 import { assertTimelineLayersUnlocked } from '../domain/workbench/timeline-nle';
 import { removeTimelineBuffsForActor } from '../domain/workbench/timeline-record-edit';
@@ -277,6 +278,13 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       }, content);
       installProject(next);savedSnapshot.value=previousSaved;
       notice.value='已恢复本地编辑副本，并重新计算；请保存项目文件。';
+      const recoveredSession = session;
+      void syncProjectBuiltinDefinitions(next).then(({ project: synced, updated }) => {
+        if (!updated || session !== recoveredSession) return;
+        suppressHistory = true;
+        try { project.value = synced; } finally { suppressHistory = false; }
+        run();
+      }, () => {});
       return true;
     } catch (cause) {
       unreadDocument.value = cause instanceof DocumentReadError ? cause.original : '';
@@ -321,13 +329,16 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     notice.value = '项目已打开，并已按保存的定义和规则版本重新计算。';
   }
 
-  function importContent(content:string):void {
-    try { installProject(importProject(content)); }
+  async function importContentSynced(content: string): Promise<void> {
+    let imported: Project;
+    try { imported = importProject(content); }
     catch (cause) {
       unreadDocument.value = cause instanceof DocumentReadError ? cause.original : '';
       throw cause;
     }
-    notice.value='项目已打开，并已按保存的定义和规则版本重新计算。';
+    const { project: synced } = await syncProjectBuiltinDefinitions(imported);
+    installProject(synced);
+    notice.value = '项目已打开，并已按当前官方内容定义重新计算。';
   }
 
   function createProject(id: string = crypto.randomUUID(), preserveRecovery = false): void {
@@ -393,7 +404,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       const content = await bridge.openProject();
       if (content !== null) {
         if (new TextEncoder().encode(content).byteLength > maxProjectBytes) throw new Error('项目超过 8 MiB，当前项目保持不变。');
-        importContent(content);
+        await importContentSynced(content);
       }
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : '打开失败，当前项目保持不变。';
@@ -410,12 +421,21 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     busy.value = true;
     try {
       if (file.size > maxProjectBytes) throw new Error('项目文件超过 8 MiB，当前项目保持不变。');
-      importContent(await file.text());
+      await importContentSynced(await file.text());
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : '文件读取失败，当前项目保持不变。';
     } finally {
       busy.value = false;
     }
+  }
+
+  function importContent(content: string): void {
+    try { installProject(importProject(content)); }
+    catch (cause) {
+      unreadDocument.value = cause instanceof DocumentReadError ? cause.original : '';
+      throw cause;
+    }
+    notice.value = '项目已打开，并已按当前官方内容定义重新计算。';
   }
 
   return { project, result, dirty, saveState, lastAutosaveAt, runAutosave, actorId, actor, selectedId, notice, error, unreadDocument, busy,

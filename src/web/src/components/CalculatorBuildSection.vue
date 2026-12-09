@@ -30,7 +30,6 @@ const emit = defineEmits<{
   'toggle-expanded': [];
   'open-candidate': [];
   'inspect-artifact': [slot: AccountSlot];
-  'review-content': [];
   'export-metadata': [];
   'import-metadata': [event: Event];
 }>();
@@ -70,7 +69,6 @@ const artifactItems = computed(() => props.entries.flatMap(entry => entry.item ?
       <details v-if="!hasBaseline" class="result-support">
         <summary>角色定义</summary>
         <div class="library-page-actions">
-          <button class="ui-action soft" data-accent="hydro" :disabled="working" @click="emit('review-content')">检查当前内容</button>
           <button class="ui-action soft" data-accent="hydro" @click="emit('export-metadata')">导出角色定义副本</button>
           <button class="ui-action soft" data-accent="hydro" @click="metadataFile?.click()">导入角色定义</button>
         </div>
