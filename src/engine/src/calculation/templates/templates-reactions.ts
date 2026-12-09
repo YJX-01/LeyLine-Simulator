@@ -95,7 +95,7 @@ export function reactionMasteryBonus(recipe: FormulaDefinition): FormulaGraph {
   return b.finish();
 }
 
-export function physicalReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
+function physicalReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input('mode', {'kind':'enum','values':['none']}, {'required':true});
   b.input('em', q('elementalMastery'), {'required':true});
@@ -112,7 +112,7 @@ export function physicalReaction(recipe: FormulaDefinition, amplifying: Definiti
   return b.finish();
 }
 
-export function anemoReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
+function anemoReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input('mode', {'kind':'enum','values':['none']}, {'required':true});
   b.input('em', q('elementalMastery'), {'required':true});
@@ -129,7 +129,7 @@ export function anemoReaction(recipe: FormulaDefinition, amplifying: DefinitionR
   return b.finish();
 }
 
-export function geoReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
+function geoReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input('mode', {'kind':'enum','values':['none']}, {'required':true});
   b.input('em', q('elementalMastery'), {'required':true});
@@ -146,7 +146,7 @@ export function geoReaction(recipe: FormulaDefinition, amplifying: DefinitionRef
   return b.finish();
 }
 
-export function hydroReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
+function hydroReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input('mode', {'kind':'enum','values':['none','vaporize']}, {'required':true});
   b.input('em', q('elementalMastery'), {'required':true});
@@ -165,7 +165,7 @@ export function hydroReaction(recipe: FormulaDefinition, amplifying: DefinitionR
   return b.finish();
 }
 
-export function cryoReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
+function cryoReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input('mode', {'kind':'enum','values':['none','melt']}, {'required':true});
   b.input('em', q('elementalMastery'), {'required':true});
@@ -184,7 +184,7 @@ export function cryoReaction(recipe: FormulaDefinition, amplifying: DefinitionRe
   return b.finish();
 }
 
-export function electroReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
+function electroReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input('mode', {'kind':'enum','values':['none','aggravate']}, {'required':true});
   b.input('em', q('elementalMastery'), {'required':true});
@@ -203,7 +203,7 @@ export function electroReaction(recipe: FormulaDefinition, amplifying: Definitio
   return b.finish();
 }
 
-export function dendroReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
+function dendroReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input('mode', {'kind':'enum','values':['none','spread']}, {'required':true});
   b.input('em', q('elementalMastery'), {'required':true});
@@ -222,7 +222,7 @@ export function dendroReaction(recipe: FormulaDefinition, amplifying: Definition
   return b.finish();
 }
 
-export function pyroReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
+function pyroReaction(recipe: FormulaDefinition, amplifying: DefinitionRef, additive: DefinitionRef): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input('mode', {'kind':'enum','values':['none','melt','vaporize']}, {'required':true});
   b.input('em', q('elementalMastery'), {'required':true});
@@ -250,7 +250,7 @@ export function ordinaryReaction(recipe: FormulaDefinition, element: Element, am
   return factories[element](recipe, amplifying!, additive!);
 }
 
-export function fixedReactionHit(recipe: FormulaDefinition, mastery: DefinitionRef, baseInput: string, coefficient: number, baseMultiplier = false): FormulaGraph {
+function fixedReactionHit(recipe: FormulaDefinition, mastery: DefinitionRef, baseInput: string, coefficient: number, baseMultiplier = false): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input(baseInput, q('damage'), {'required':true,'min':0});
   b.input('baseDamageBonus', q('damage'), { required: false, default: { kind: 'quantity', unit: 'damage', value: 0 } });
@@ -288,7 +288,7 @@ export function fixedReactionHit(recipe: FormulaDefinition, mastery: DefinitionR
   return b.finish();
 }
 
-export function coefficientReactionHit(recipe: FormulaDefinition, mastery: DefinitionRef, baseInput: string, baseMultiplier = false): FormulaGraph {
+function coefficientReactionHit(recipe: FormulaDefinition, mastery: DefinitionRef, baseInput: string, baseMultiplier = false): FormulaGraph {
   const b = new TemplateBuilder(recipe);
   b.input(baseInput, q('damage'), {'required':true,'min':0});
   b.input('reactionCoefficient', q('scalar'), {'required':true,'min':0});

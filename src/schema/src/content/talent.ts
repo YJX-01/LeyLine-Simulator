@@ -4,7 +4,6 @@ import { idSchema, finiteSchema } from '../common/values';
 import { elements } from './stats';
 import { calculationQuantityTypeSchema } from '../calculation/values';
 import type { CharacterMetadata } from './character-metadata';
-import type { StructuredBuild } from '../account/structured-build';
 import { partyInfusionElements } from '../calculation/party-infusion';
 export const damageScalingStatSchema = z.enum(['attack', 'hp', 'defense', 'elementalMastery']);
 export type DamageScalingStat = z.infer<typeof damageScalingStatSchema>;
@@ -77,7 +76,7 @@ export const constellationSchema = z.object({ rank:z.number().int().min(1).max(6
   talentBonuses:z.array(talentBonus).max(3) }).strict();
 export type Talent = CharacterMetadata['talents'][number];
 
-export function healingGrant(build: Pick<StructuredBuild, 'character' | 'ascension' | 'constellation'>, origin: NonNullable<Talent['heals']>[number]['origin']) {
+export function healingGrant(build: { character: { metadata: Pick<CharacterMetadata, 'passives' | 'constellations'> }; ascension: number; constellation: number }, origin: NonNullable<Talent['heals']>[number]['origin']) {
   if (!origin) return { unlocked: true };
   if ('passive' in origin) {
     const passive = build.character.metadata.passives[origin.passive];
@@ -107,7 +106,12 @@ export function talentLevelBonus(character: { constellations: { rank: number; ta
 }
 
 export interface TalentRank { level: number; upperLevel?: number }
-type TalentOwner = Pick<StructuredBuild, 'character' | 'ascension' | 'constellation' | 'talents'>;
+interface TalentOwner {
+  character: Pick<CharacterMetadata, 'namespace' | 'id' | 'identity' | 'passives' | 'constellations'> & { sources: readonly string[] };
+  ascension: number;
+  constellation: number;
+  talents: Record<Talent['category'], number>;
+}
 type PartyMember = { build?: TalentOwner; element?: typeof elements[number] };
 
 /** Resolve each party grant once, using only the members in this loadout. */

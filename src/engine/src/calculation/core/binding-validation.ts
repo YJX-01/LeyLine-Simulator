@@ -1,10 +1,31 @@
 import { calculationJsonPointer, calculationValueSchema, definitionKey, valueMatchesType, valueTypeAssignable,
-  type BoundFormula, type CalculationBinding, type CalculationDiagnosticCode, type DefinitionRef, type ValueType } from '@leyline/schema';
-import type { CompiledData } from './compile';
+  type AggregateDefinition, type AttributeDefinition, type BoundFormula, type CalculationBinding, type CalculationDiagnosticCode, type DefinitionRef, type EffectDefinition, type FormulaDefinition, type SourceRecord, type StateMachineDefinition, type TableDefinition, type ValueType } from '@leyline/schema';
+import type { FormulaGraph, FormulaNode } from './formula-ir';
+
+export interface CompiledFormula {
+  configuration: FormulaDefinition;
+  definition: FormulaGraph;
+  pointer: string;
+  nodes: ReadonlyMap<string, FormulaNode>;
+  types: ReadonlyMap<string, ValueType>;
+  expandedNodes: number;
+  depth: number;
+}
+export interface CompiledData {
+  formulas: ReadonlyMap<string, CompiledFormula>;
+  tables: ReadonlyMap<string, TableDefinition>;
+  aggregates: ReadonlyMap<string, AggregateDefinition>;
+  attributes: ReadonlyMap<string, AttributeDefinition>;
+  effects: ReadonlyMap<string, EffectDefinition>;
+  stateMachines: ReadonlyMap<string, StateMachineDefinition>;
+  sources: readonly SourceRecord[];
+  damageFamilies: readonly string[];
+  features: readonly string[];
+}
 
 export type BindingReporter = (code: CalculationDiagnosticCode, pointer: string, message: string) => unknown;
 
-export function validateFormulaBindings(data: CompiledData, reference: DefinitionRef, bindings: Record<string, CalculationBinding>,
+function validateFormulaBindings(data: CompiledData, reference: DefinitionRef, bindings: Record<string, CalculationBinding>,
   output: string, pointer: string, report: BindingReporter, ports = false, depth = 0): ValueType | undefined {
   const formula = data.formulas.get(definitionKey(reference));
   if (!formula) { report('missing-dependency', pointer + '/formula', '绑定缺少公式的精确版本。'); return; }

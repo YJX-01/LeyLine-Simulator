@@ -176,7 +176,7 @@ export function resolveGenericActionTiming(
   };
 }
 
-export const FALLBACK_SUBHIT_SPACING_MS = 80;
+const FALLBACK_SUBHIT_SPACING_MS = 80;
 
 /**
  * Compute a stable default hit offset (in ms) from the weapon's generic timing profile,

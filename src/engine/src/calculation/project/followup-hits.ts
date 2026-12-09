@@ -79,8 +79,6 @@ function chargeHandler(rule: Extract<Rule, { kind: 'reaction-charge' }>, owner: 
     (member.build?.character.identity.element ?? member.element) === channel.teamElement).length);
   const castChannel = counts.indexOf(Math.max(...counts));
   const gain = rule.gainOverride && build.constellation >= rule.gainOverride.constellation ? rule.gainOverride.gain : rule.gain;
-  const damageDefinition = project.definitions.find(d => d.id === owner + '-real-damage')
-    ?? project.definitions.find(d => d.nodes.some(n => n.op === 'game-damage'));
   let cast: Entry | undefined, contact: Entry | undefined, selected = 0, expires = 0, activeUntil = 0, castReady = 0;
   let nextTick: number | undefined;
   function release(time: number, channelIndex: number) {
@@ -92,7 +90,7 @@ function chargeHandler(rule: Extract<Rule, { kind: 'reaction-charge' }>, owner: 
       const damage: Damage = { hit: characterHitRef(build.character, channel.hit),
         crit: project.combatBaseline?.mode === 'standard' ? 'expected' : null, reaction: 'none', facts: [] };
       putHitFact(damage.facts!, { kind: 'event' }, channel.readyFact, { kind: 'boolean', value: true }, 'derived');
-      ledger.hit(rule, owner, time + Math.round(frame * 1000 / rule.fps), marker.id, damageDefinition?.id, damage);
+      ledger.hit(rule, owner, time + Math.round(frame * 1000 / rule.fps), marker.id, undefined, damage);
     }
   }
   function tick(time: number) {

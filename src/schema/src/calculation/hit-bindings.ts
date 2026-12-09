@@ -31,7 +31,7 @@ export function ordinaryReactions(element?: string): readonly OrdinaryReaction[]
 
 export const absorbedElements: AbsorbedElement[] = ['pyro', 'hydro', 'electro', 'cryo'];
 
-export function partyPriorityElement(elements: Iterable<string | undefined | null>): Hit['element'] | null {
+function partyPriorityElement(elements: Iterable<string | undefined | null>): Hit['element'] | null {
   const present = [...elements];
   const first = absorbedElements.find(element => present.includes(element));
   return first === 'pyro' || present.every(Boolean) ? first ?? 'anemo' : null;

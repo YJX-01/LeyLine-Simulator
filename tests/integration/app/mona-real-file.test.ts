@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { getArtifactMain, loadCatalog } from '@leyline/game-data';
 import { accountSlotLabels, cloneAccount, createAccount, parseAccount } from '../../../src/web/src/domain/account/account';
 import { confirmMonaImport, previewMonaImport, previewMonaSetRepairs } from '../../../src/web/src/domain/imports/mona-import';
-import { organizeMonaWearNotes } from '../../../src/web/src/domain/imports/mona-wear-notes';
+import { organizeMonaWearNotes } from '../../helpers/mona-wear-notes';
 
 // User-provided actual inventory, deliberately not copied into committed fixtures.
 const path = resolve('.references/artifacts_mona.json');

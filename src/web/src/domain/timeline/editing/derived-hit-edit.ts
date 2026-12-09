@@ -19,10 +19,6 @@ export function ungroupTimelineRecord(project: Project, id: string): boolean {
   return true;
 }
 
-function isNativeTimeline(project: Project): boolean {
-  return Array.isArray(project.buffs);
-}
-
 function nextDerivedHitId(project: Project, actionId: string): string {
   const used = new Set<string>([
     ...project.timeline.map(record => record.id),
@@ -76,25 +72,6 @@ function resolveAutoCaptureForDerivedHit(
     return { recordId: action.id, phase: 'after' };
   }
   return undefined;
-}
-
-function ensureLegacyRealDamageDefinition(project: Project, actor: Project['candidate']['actors'][number]): string {
-  const preferredId = `${actor.id}-real-damage`;
-  if (project.definitions.some(def => def.id === preferredId)) return preferredId;
-  const existing = project.definitions.find(def => def.nodes.some(node => node.op === 'game-damage'));
-  if (existing) return existing.id;
-  const build = actor.build!;
-  const origin = build.character.origin;
-  project.definitions.push({
-    id: preferredId,
-    name: `${actor.name ?? build.character.identity.name} 真实技能伤害`,
-    version: build.dataVersion,
-    source: { kind: origin === 'builtin' ? 'preset' : 'user', reference: build.dataVersion, verified: origin === 'builtin' },
-    nodes: [{ id: 'real-damage', op: 'game-damage' }],
-    damage: 'real-damage',
-    effects: [],
-  });
-  return preferredId;
 }
 
 /**
@@ -196,14 +173,12 @@ export function appendActionDerivedHit(
   const id = nextDerivedHitId(project, action.id);
   const autoCapture = resolveAutoCaptureForDerivedHit(project, action, hitTimeMs, order, found.hit.snapshot);
   const actionPrecedesHit = action.timeMs < hitTimeMs || (action.timeMs === hitTimeMs && action.order < order);
-  const damageDefId = isNativeTimeline(project) ? undefined : ensureLegacyRealDamageDefinition(project, actor);
   const matchingActionId = actionDefMatchesHit(project, action.actor, action.actionId, hitId) ? action.actionId : undefined;
 
   const record: TimelineRecord = {
     id,
     actor: action.actor,
     kind: 'damage',
-    ...(damageDefId !== undefined ? { definition: damageDefId } : {}),
     timeMs: hitTimeMs,
     order,
     provenance: 'derived',

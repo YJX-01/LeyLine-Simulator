@@ -114,7 +114,7 @@ export function computeConfirmedPredicateDefaults(
   return merged;
 }
 
-export function resolveOptionalActivationFallback(
+function resolveOptionalActivationFallback(
   effect: EffectDefinition,
   key: string,
   type: ValueType,
@@ -153,7 +153,7 @@ export function hasRecordedActivation(
   });
 }
 
-export function resolveFactFallbackSubject(
+function resolveFactFallbackSubject(
   bindingScope: string,
   eventId: string,
   targetId: string,
@@ -167,7 +167,7 @@ export function resolveFactFallbackSubject(
   return instanceId ? 'effect:' + instanceId : 'event:' + eventId;
 }
 
-export function applyMissingFactFallback(
+function applyMissingFactFallback(
   session: CalculationSession,
   fact: CalculationFact | undefined,
   params: {
@@ -208,7 +208,7 @@ export function assumeVirtualCapture(session: CalculationSession, slotId: string
   });
 }
 
-export function assumeSkippedPredicateGate(session: CalculationSession): void {
+function assumeSkippedPredicateGate(session: CalculationSession): void {
   session.assume({
     category: 'hit-premise',
     subject: 'event',

@@ -202,44 +202,15 @@ function addUtilityAction(
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   if (!actor) throw new Error('请选择队员。');
   const id = nextRecordId(project);
-  if (Array.isArray(project.buffs)) {
-    const record: Project['timeline'][number] = {
-      id,
-      actor: actorId,
-      kind: 'action',
-      actionVariant: kind,
-      timeMs: clampTimeMs(timeMs),
-      order: Math.max(-1, ...project.timeline.map(entry => entry.order)) + 1,
-    };
-    const parsed = projectSchema.parse({ ...project, timeline: [...project.timeline, record] });
-    project.timeline.push(parsed.timeline[parsed.timeline.length - 1]);
-    return id;
-  }
-  const labelMap = { dash: '闪避取消', jump: '跳跃取消' } as const;
-  const definitionId = `${actorId}-action-${kind}`;
-  const version = actor.build?.dataVersion ?? '1';
-  const definition = {
-    id: definitionId,
-    name: labelMap[kind],
-    version,
-    source: { kind: 'user' as const, reference: `timeline-${kind}`, verified: false },
-    nodes: [],
-    effects: [],
-  };
   const record: Project['timeline'][number] = {
     id,
     actor: actorId,
     kind: 'action',
-    definition: definitionId,
     actionVariant: kind,
     timeMs: clampTimeMs(timeMs),
     order: Math.max(-1, ...project.timeline.map(entry => entry.order)) + 1,
   };
-  const definitions = project.definitions.some(entry => entry.id === definitionId)
-    ? project.definitions
-    : [...project.definitions, definition];
-  const parsed = projectSchema.parse({ ...project, definitions, timeline: [...project.timeline, record] });
-  if (definitions !== project.definitions) project.definitions.push(parsed.definitions[parsed.definitions.length - 1]);
+  const parsed = projectSchema.parse({ ...project, timeline: [...project.timeline, record] });
   project.timeline.push(parsed.timeline[parsed.timeline.length - 1]);
   return id;
 }

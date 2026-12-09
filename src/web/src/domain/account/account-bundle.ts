@@ -31,7 +31,6 @@ export {
   formatByteSize,
   maxAccountBundleBytes,
   previewAccountBundleImport,
-  remapAccountRecordId,
   summarizeAccountRecord,
   type AccountBundlePayload,
   type AccountExtras,

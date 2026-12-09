@@ -121,18 +121,6 @@ export async function loadAllVaultRecords(accountIds: readonly string[]): Promis
   return loaded.filter((entry): entry is FullAccountRecord => entry !== undefined);
 }
 
-export async function saveVaultRecord(record: FullAccountRecord): Promise<number> {
-  const { storable, byteSize } = serializeRecord(record);
-  if (!hasIndexedDb()) {
-    memoryRecords.set(record.meta.id, storable);
-    return byteSize;
-  }
-  await withDatabase(db => writeTransaction(db, ['records'], (_meta, records) => {
-    records.put(storable, record.meta.id);
-  }));
-  return byteSize;
-}
-
 export async function saveVaultBatch(
   registry: VaultRegistry,
   upserts: readonly FullAccountRecord[],

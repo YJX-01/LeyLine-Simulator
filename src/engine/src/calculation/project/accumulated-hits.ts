@@ -47,11 +47,10 @@ export function accumulateHealingHits(project: Project): Project {
         ...damage.facts?.filter(row => row.subject.kind !== 'event') ?? [], { subject: { kind: 'event' }, values: { ...fields, [window.fact]: value } }] } };
       continue;
     }
-    const definition = project.definitions.find(entry => entry.id === window.owner + '-real-damage') ?? project.definitions.find(entry => entry.nodes.some(node => node.op === 'game-damage'));
     let id;
     do { id = 'derived-healing-' + ++sequence; } while (reserved.has(id));
     reserved.add(id);
-    timeline.push({ id, actor: window.owner, timeMs: window.until, order: window.start.order, kind: 'damage', ...(definition ? { definition: definition.id } : {}),
+    timeline.push({ id, actor: window.owner, timeMs: window.until, order: window.start.order, kind: 'damage',
       sourceEventIds: window.sources, damage: { hit: window.hit, crit: 'noncritical', reaction: 'none',
         facts: [{ subject: { kind: 'event' }, values: { [window.fact]: value } }] } });
   }

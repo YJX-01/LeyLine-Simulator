@@ -19,7 +19,6 @@ import {
   type TimelineProjectBuffEdit,
   type TimelineRecordEdit,
 } from '../../domain/timeline';
-import type { getDamagePresentation } from '../../domain/workbench/workbench-display';
 import {
   definitionLabel,
   recordLabel,
@@ -41,7 +40,6 @@ const props = withDefaults(defineProps<{
   selectedIds?: readonly string[];
   selectedResult?: EvaluationResult['points'][number];
   selectedBuffBar?: ProjectedBuffBar;
-  presentation: ReturnType<typeof getDamagePresentation>;
   selectedTarget: boolean;
   locked?: boolean;
   dock?: 'bottom' | 'right';
@@ -314,7 +312,6 @@ function cleanText(value: string): string {
           :selected="selected"
           :selected-result="selectedResult"
           :diagnosis="damageDiagnosis"
-          :presentation="presentation"
           :reactions="selectedHitMeta?.reactions ?? []"
           :reaction-value="reactionValue"
           :locked="locked"

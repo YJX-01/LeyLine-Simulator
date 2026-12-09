@@ -38,7 +38,7 @@ Browser and Worker acceptance uses built resources and the relevant Playwright `
 
 ## UI and storage
 
-Review UI changes before implementation. Keep `WorkspaceShell`, candidate editing in `TeamLoadoutEditor`, and the Project calculator’s own loadouts and baseline. For U1 reviews, use frontend-design, web-design-guidelines, and webapp-testing against the [interface standard](docs/interface.md). Preserve [effective-roll bases](src/web/README.md#平均条数与有效条数), [import and inventory semantics](src/web/README.md#外部导入协议), and existing user files and browser storage during cleanup.
+Review UI changes before implementation. Keep `WorkspaceShell`, candidate editing in `TeamWorkspace`, and the Project calculator’s own loadouts and baseline. For U1 reviews, use frontend-design, web-design-guidelines, and webapp-testing against the [interface standard](docs/interface.md). Preserve [effective-roll bases](src/web/README.md#平均条数与有效条数), [import and inventory semantics](src/web/README.md#外部导入协议), and existing user files and browser storage during cleanup.
 
 ## Commits and pull requests
 

@@ -8,7 +8,6 @@ import {
   type TimelineRecordEdit,
 } from '../../domain/timeline';
 import { reactionNames } from '../../domain/calculator';
-import type { getDamagePresentation } from '../../domain/workbench/workbench-display';
 import {
   eventEnumLabels,
   realElementLabel,
@@ -22,7 +21,6 @@ const props = defineProps<{
   selected: Project['timeline'][number];
   selectedResult?: EvaluationResult['points'][number];
   diagnosis: TimelineDamageDiagnosis;
-  presentation: ReturnType<typeof getDamagePresentation>;
   reactions: readonly OrdinaryReaction[];
   reactionValue: string;
   locked?: boolean;
@@ -139,10 +137,6 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
         <span>{{ realPartsLabels[key] }}</span>
         <strong>{{ formatNumber(value) }}</strong>
       </div>
-    </div>
-    <div v-else-if="!selected.damage && !selected.reactionEvent" class="formula-box">
-      <span>{{ cleanText(presentation.definitionLabel) }} / {{ presentation.rootLabel }}</span>
-      <strong>{{ presentation.expression }}</strong>
     </div>
   </div>
 

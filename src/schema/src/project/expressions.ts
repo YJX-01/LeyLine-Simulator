@@ -41,10 +41,3 @@ export const ruleDefinitionSchema = z.object({
 
 export type ExpressionNode = z.infer<typeof expressionNodeSchema>;
 export type RuleDefinition = z.infer<typeof ruleDefinitionSchema>;
-
-export function expressionReferences(node: ExpressionNode): string[] {
-  if ('left' in node) return [node.left, node.right];
-  if (node.op === 'select') return [node.condition, node.yes, node.no];
-  if (node.op === 'condition') return [node.yes, node.no];
-  return node.op === 'capture' ? [node.value] : [];
-}

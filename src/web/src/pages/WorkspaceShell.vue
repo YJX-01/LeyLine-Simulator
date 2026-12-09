@@ -116,11 +116,10 @@ watch(page, async () => {
   if (!needsAxis.value || axisStore.value) return;
   try {
     axisLoadError.value = '';
-    const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, timelineDomain, workbenchDisplay] = await Promise.all([
+    const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, timelineDomain] = await Promise.all([
       import('../stores/axis-workspace'),
       import('../stores/axis-editor'),
       import('../domain/timeline'),
-      import('../domain/workbench/workbench-display'),
     ]);
     axisHelpers.value = {
       editProjectBuff: timelineDomain.editProjectBuff,
@@ -131,7 +130,6 @@ watch(page, async () => {
       runBatchShiftSelection: timelineDomain.runBatchShiftSelection,
       runDeleteRecord: timelineDomain.runDeleteRecord,
       runMoveRecord: timelineDomain.runMoveRecord,
-      getDamagePresentation: workbenchDisplay.getDamagePresentation,
       projectTimelineView: timelineDomain.projectTimelineView,
     };
     axisStore.value = useAxisWorkspaceStore(pinia);

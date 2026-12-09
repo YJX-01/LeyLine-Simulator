@@ -1,6 +1,6 @@
-import { cloneAccount, parseAccount, type LocalAccount } from '../account/account';
+import { cloneAccount, parseAccount, type LocalAccount } from '../../src/web/src/domain/account/account';
 
-/** Explicitly organize actual export notes; never infer levels, weapons or talents. */
+/** Test helper: organize historical Mona wear notes without inferring cultivation or weapons. */
 export function organizeMonaWearNotes(account: LocalAccount): { added: number; conflicts: string[] } {
   const next = cloneAccount(account);
   const names = [...new Set(next.artifacts.flatMap(item => item.mona?.equippedBy ? [item.mona.equippedBy] : []))];

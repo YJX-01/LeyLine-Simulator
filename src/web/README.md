@@ -26,8 +26,6 @@ domain/imports/structured-character-import.ts 提供角色 JSON 的准备、预�
 
 applyCharacterImport 返回新的独立数组。exportCharacterSnapshot 检查可达定义，再把角色参数、专属效果和曲线引用写为两空格缩进的 JSON。计算器将导入的角色定义应用到自身项目并重新求值。
 
-domain/imports/structured-actions-import.ts提供可选动作文件的prepareActionsImport、preparedActionsSnapshot、applyActionsImport及exportActionsSnapshot。它精确关联所给角色，复用同一引擎编译与闭包；builtin外部声明只能复用已知相同内容，同一身份的定义/来源冲突拒绝。角色或当前动作变化使Prepared失效，预览和应用返回独立副本。当前入口为离线域事务。
-
 ## 地脉工作台使用说明
 
 桌面双击artifacts/desktop/Start-LeyLine.cmd；开发网页在仓库根执行pnpm dev。网页与桌面使用同一工作区。

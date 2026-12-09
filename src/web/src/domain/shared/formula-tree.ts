@@ -64,9 +64,6 @@ const tinyFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, maximumF
 export const formatPercent = (value?: number | null) =>
   value == null || !Number.isFinite(value) ? '—' : damageNumber(value * 100) + '%';
 
-export const formatMultiplier = (value?: number | null) =>
-  value == null || !Number.isFinite(value) ? '—' : damageNumber(value);
-
 /** Format a formula value at full calculation precision (up to 6 decimals), without leading operator prefixes. */
 export function formatExactValue(value: number | null | undefined, format: FormulaFormat): string {
   if (value == null || !Number.isFinite(value)) return '—';

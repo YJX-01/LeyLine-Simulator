@@ -92,7 +92,7 @@ export function effectRecipientMatches(recipient: EffectDefinition['recipient'],
     || recipient.elements && !identity || recipient.weaponTypes && !identity?.weaponType ? null : true;
 }
 
-export function buffTriggerMatches(definition: EffectDefinition, event: CalculationEvent, ownerId: string, targetId: string, deterministic = false): boolean | null {
+function buffTriggerMatches(definition: EffectDefinition, event: CalculationEvent, ownerId: string, targetId: string, deterministic = false): boolean | null {
   if (definition.trigger.kind !== 'event') return false;
   if (event.confirmedBuff) {
     if (event.confirmedBuff.recipientId) return false;
@@ -350,7 +350,7 @@ export function teamHealthCounter(instance: EffectInstance, events: Iterable<Cal
 
 type SourceOwnerFactReader = (owner: string, source: CalculationEvent, key: string) => boolean | null;
 /** Index source-time facts once for event projections that do not have query overrides. */
-export function sourceOwnerFactReader(context: CombatContext): SourceOwnerFactReader {
+function sourceOwnerFactReader(context: CombatContext): SourceOwnerFactReader {
   const allowPreset = Boolean(context.defaultResolution);
   const frames = new Map<string, CalculationFact>();
   for (const entry of context.stateFrames ?? []) if (entry.subject.kind === 'actor' && entry.phase === 'before') {

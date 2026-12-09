@@ -45,8 +45,7 @@ export function resolveSummons(project: Project): { project: Project; diagnostic
         let id: string;
         do { id = 'derived-summon-' + ++sequence; } while (reserved.has(id));
         reserved.add(id); consumed.add(id);
-        const definition = project.definitions.find(entry => entry.id === actor + '-real-damage')?.id;
-        timeline.push({ id, actor, timeMs, order: cast.order, kind: 'damage', ...(definition ? { definition } : {}), sourceEventIds: sources,
+        timeline.push({ id, actor, timeMs, order: cast.order, kind: 'damage', sourceEventIds: sources,
           damage: { hit, crit: cast.summon.crit, reaction: cast.summon.reaction } });
       }
       for (const cast of casts) {

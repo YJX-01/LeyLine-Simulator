@@ -54,7 +54,7 @@ describe.skipIf(!existsSync(monaPath))('Actual Mona inventory enhancement infere
   const jeanStats=defaultEffectiveStats('琴');
   expect(jeanStats).toEqual(['attack','attackPercent','energyRecharge']);
   const organizedAccount=createAccount();organizedAccount.artifacts=preview.additions;
-  const { organizeMonaWearNotes }=await import('../../../src/web/src/domain/imports/mona-wear-notes');
+  const { organizeMonaWearNotes }=await import('../../helpers/mona-wear-notes');
   organizeMonaWearNotes(organizedAccount);
   const jean=organizedAccount.characters.find(item=>item.name==='琴')!;
   expect(jean).toBeDefined();
@@ -89,7 +89,7 @@ describe.skipIf(!existsSync(monaPath))('Preferred configuration from actual inve
   const {preview}=await recordedMona();
   const original=createAccount();
   original.artifacts=preview.additions;
-  const {organizeMonaWearNotes}=await import('../../../src/web/src/domain/imports/mona-wear-notes');
+  const {organizeMonaWearNotes}=await import('../../helpers/mona-wear-notes');
   const {preparePreferredConfiguration}=await import('../../../src/web/src/domain/account/account-configurations');
   organizeMonaWearNotes(original);
   const before=JSON.stringify(original),jean=original.characters.find(item=>item.name==='琴')!;

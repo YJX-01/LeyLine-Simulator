@@ -20,30 +20,6 @@ export function compareTimelineLoadouts(input: Project, candidates: LoadoutCandi
       if (fields.length) builds.push({ actorId: actor.id, fields });
       actor.build = replacement.build;
       delete actor.accountSnapshot;
-      for (const slot of ['character', 'weapon'] as const) {
-        const slotId = actor[slot];
-        if (!slotId) continue;
-        const definition = next.definitions.find(definition => definition.id === slotId);
-        if (definition) {
-          const entity = replacement.build[slot];
-          definition.version = replacement.build.dataVersion;
-          definition.source = { kind: 'user', reference: entity ? `${entity.id}@${replacement.build.dataVersion}` : replacement.build.dataVersion, verified: false };
-          definition.name = `${slot === 'character' ? replacement.build.character.identity.name : replacement.build.weapon?.name ?? '未配武器'} · 候选快照`;
-        }
-      }
-      const damageDefinitions = new Set(
-        next.timeline
-          .filter(record => record.actor === actor.id && record.kind === 'damage' && record.definition !== undefined)
-          .map(record => record.definition!),
-      );
-      if (damageDefinitions.size) {
-        for (const definition of next.definitions) {
-          if (damageDefinitions.has(definition.id) && definition.nodes.some(node => node.op === 'game-damage')) {
-            definition.version = replacement.build.dataVersion;
-            definition.source = { kind: 'user', reference: `${replacement.build.character.id}@${replacement.build.dataVersion}`, verified: false };
-          }
-        }
-      }
     }
     if (next.buffs !== undefined && candidate.replacements.length) {
       const replacedActorIds = new Set(candidate.replacements.map(replacement => replacement.actorId));

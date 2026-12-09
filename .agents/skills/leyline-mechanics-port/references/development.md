@@ -6,8 +6,8 @@
 | --- | --- |
 | 共享身份、单位、文件格式、任务协议 | `src/schema` 同时维护类型与运行时校验。改契约时核对实际消费方、交换文件和已有资料。引擎与内容各自只依赖 schema，跨工作区使用公开的 `@leyline/*` 入口。 |
 | 角色、武器、圣遗物、动作和资源 | 正式输入在 `src/game-data/data`，独立证据在 `tools/data/sources`，未采用的上游材料放忽略的 `.references`。先审阅候选差异，保留身份、原始精度、单位和数组顺序。用 `tools/lib/content-source.mjs` 读写严格 JSON。图像与矢量的维护入口在 `assets`，资源生成的缓存不作为维护源。 |
-| 导入自定义角色或动作 | `src/web/src/domain/structured-character-import.ts` 和 `src/web/src/domain/structured-actions-import.ts` 分别负责准备、预览、应用与导出。核对精确身份、模板修订、参数单位和可达依赖。注册表或关联角色发生变化，旧预览须重新准备；同一身份内容冲突不能覆盖本地定义。 |
-| UI 与平台差异 | 页面壳在 `src/web/src/pages/WorkspaceShell.vue`，候选编辑保留在 `TeamLoadoutEditor.vue`。先按 `docs/interface.md` 核对现有交互，再修改受影响控件。领域操作留在 `src/web/src/domain`，持久状态由 stores 管理。桌面文件和 IPC 查 `src/web/src/platform/desktop.ts`、`src/web/desktop`；网页 Enka 同源通道查 `src/web/server/enka.mjs`。静态托管需要相应同源通道。 |
+| 导入自定义角色 | `src/web/src/domain/imports/structured-character-import.ts` 负责准备、预览、应用与导出。核对精确身份、模板修订、参数单位和可达依赖。注册表变化时旧预览须重新准备；同一身份内容冲突不能覆盖本地定义。 |
+| UI 与平台差异 | 页面壳在 `src/web/src/pages/WorkspaceShell.vue`，队伍与轴内候选编辑在 `src/web/src/pages/teams/TeamWorkspace.vue`。先按 `docs/interface.md` 核对现有交互，再修改受影响控件。领域操作留在 `src/web/src/domain`，持久状态由 stores 管理。桌面文件和 IPC 查 `src/web/src/platform/desktop.ts`、`src/web/desktop`；网页 Enka 同源通道查 `src/web/server/enka.mjs`。静态托管需要相应同源通道。 |
 | 项目文档与证据 | 产品方向、跨模块规则分别放 `docs/product-direction.md` 和相关主题文档；命令、格式和操作细节归模块 README。依据 `docs/evidence-and-validation.md` 区分公式独立推导、软件运行和游戏观测。获授权原件缺失时，说明受影响的检查。 |
 
 ## 常用命令怎么选

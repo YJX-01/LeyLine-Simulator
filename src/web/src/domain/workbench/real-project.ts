@@ -5,24 +5,10 @@ import { evaluateTimeline } from '@leyline/engine';
 import { nextRecordId, removeProjectActor } from './workbench-project';
 export { defaultEnemy } from './axis-input';
 
-const isNativeTimeline = (project: Project): boolean => Array.isArray(project.buffs) || Boolean(project.combatBaseline);
-
 export function addActorFromBuild(project: Project, input: Build, name?: string): string {
   const build = buildSchema.parse(input);
   const id = crypto.randomUUID();
-  if (isNativeTimeline(project)) {
-    project.candidate.actors.push({ id, name: name || build.character.identity.name, element: build.character.identity.element, inputs: {}, build });
-    return id;
-  }
-  const source = { kind: build.character.origin === 'builtin' ? 'preset' as const : 'user' as const, reference: build.dataVersion,
-    verified: build.character.origin === 'builtin' };
-  project.definitions.push(
-    { id: `${id}-character`, name: `${build.character.identity.name} · 角色快照`, version: build.dataVersion, source, nodes: [], effects: [] },
-    { id: `${id}-weapon`, name: build.weapon ? `${build.weapon.name} · 武器快照` : '未配武器', version: build.dataVersion, source: { kind: 'preset', reference: build.dataVersion, verified: true }, nodes: [], effects: [] },
-    { id: `${id}-real-damage`, name: `${build.character.identity.name} · 真实技能伤害`, version: build.dataVersion, source,
-      nodes: [{ id: 'real-damage', op: 'game-damage' }], damage: 'real-damage', effects: [] },
-  );
-  project.candidate.actors.push({ id, name: name || build.character.identity.name, character: `${id}-character`, weapon: `${id}-weapon`, element: build.character.identity.element, inputs: {}, build });
+  project.candidate.actors.push({ id, name: name || build.character.identity.name, element: build.character.identity.element, inputs: {}, build });
   return id;
 }
 
@@ -94,7 +80,7 @@ export function addCombatObservation(project: Project, actorId: string, timeMs: 
   if (unit === 'boolean' ? typeof reading !== 'boolean' : typeof reading !== 'number') throw new Error('记录值与战斗事件类型不符。');
   const value = unit === 'boolean' ? {kind:'boolean' as const,value:Boolean(reading)} : {kind:'quantity' as const,unit,value:Number(reading)};
   const record: Project['timeline'][number] = { id, actor: actorId, timeMs, order: Math.max(-1, ...project.timeline.map(entry => entry.order)) + 1,
-    kind: 'state-change', ...(!isNativeTimeline(project) && actor.character !== undefined ? { definition: actor.character } : {}), facts: { [field]: { value,
+    kind: 'state-change', facts: { [field]: { value,
       provenance: 'explicit', sourceRefs: [] } } };
   projectSchema.parse({ ...project, timeline: [...project.timeline, record] });
   project.timeline.push(record);
@@ -108,7 +94,6 @@ export function addTalentHeal(project: Project, actorId: string, recipientId: st
   const { namespace, id } = character;
   const record = { id: nextRecordId(project), kind: 'state-change' as const, actor: actorId, timeMs,
     order: Math.max(-1, ...project.timeline.map(row => row.order)) + 1,
-    ...(!isNativeTimeline(project) && actor.character !== undefined ? { definition: actor.character } : {}),
     talentHeal: { definition: { namespace, id }, healId, recipientId, ...(facts?.length ? { facts } : {}) } };
   project.timeline = projectSchema.parse({ ...project, timeline: [...project.timeline, record] }).timeline;
   return record.id;
@@ -119,7 +104,7 @@ export function addParticlePickup(project: Project, actorId: string, source: str
   if (!actor || project.timeline.some(r => r.particleSource === source && r.particleEffect === effect)) throw new Error('请选择队员和未拾取的微粒来源。');
   const id = nextRecordId(project);
   const record: Project['timeline'][number] = { id, actor: actorId, timeMs, order: Math.max(-1, ...project.timeline.map(e => e.order)) + 1,
-    kind: 'state-change', ...(!isNativeTimeline(project) && actor.character !== undefined ? { definition: actor.character } : {}),
+    kind: 'state-change',
     sourceEventIds: [source], particleSource: source, ...(effect ? {particleEffect:effect} : {}) };
   projectSchema.parse({ ...project, timeline: [...project.timeline, record] });
   project.timeline.push(record);
@@ -131,7 +116,6 @@ export function addReactionObservation(project: Project, actorId: string, timeMs
   if (!actor?.build) throw new Error('请选择触发反应的队员。');
   const record: Project['timeline'][number] = { id: nextRecordId(project), actor:actorId, timeMs,
     order: Math.max(-1,...project.timeline.map(r=>r.order))+1, kind:'state-change',
-    ...(!isNativeTimeline(project) && actor.character !== undefined ? { definition: actor.character } : {}),
     observedReaction:reaction, ...(crystalElement ? {crystalElement} : {}) };
   projectSchema.parse({...project,timeline:[...project.timeline,record]});
   project.timeline.push(record);
@@ -142,7 +126,6 @@ export function addAuraObservation(project:Project,actor:string,timeMs:number,au
   const member=project.candidate.actors.find(a=>a.id===actor);
   if (!member?.build) throw new Error('请选择受到元素附着的队员。');
   const record:Project['timeline'][number]={id:nextRecordId(project),actor,
-    ...(!isNativeTimeline(project) && member.character !== undefined ? { definition: member.character } : {}),
     kind:'state-change',timeMs,
     order:Math.max(-1,...project.timeline.map(r=>r.order))+1,aura};
   projectSchema.parse({...project,timeline:[...project.timeline,record]});
@@ -154,7 +137,6 @@ export function addFieldChange(project:Project,actorId:string,timeMs:number,chan
   const actor=project.candidate.actors.find(a=>a.id===actorId);
   if (!actor || !change.mode && change.energy===undefined) throw new Error('请选择队员和要记录的换人或能量。');
   const record:Project['timeline'][number]={ id:nextRecordId(project),actor:actorId,timeMs,order:Math.max(-1,...project.timeline.map(r=>r.order))+1,kind:'state-change',
-    ...(!isNativeTimeline(project) && actor.character !== undefined ? { definition: actor.character } : {}),
     ...(change.mode ? {fieldSwitch:change.mode} : {}), ...(change.energy===undefined ? {} : {facts:{currentEnergy:{value:{kind:'quantity',unit:'energy',value:change.energy},provenance:'explicit',sourceRefs:[]}}}) };
   projectSchema.parse({...project,timeline:[...project.timeline,record]});
   project.timeline.push(record);
@@ -166,7 +148,7 @@ export function addConfirmedBuff(project: Project, actorId: string, buff: Defini
   if (!actor?.build) throw new Error('请选择持有增益的队员。');
   const id = nextRecordId(project);
   const record: Project['timeline'][number] = { id, actor: actorId, timeMs, order: Math.max(-1,...project.timeline.map(entry => entry.order)) + 1,
-    kind: 'state-change', ...(!isNativeTimeline(project) && actor.character !== undefined ? { definition: actor.character } : {}),
+    kind: 'state-change',
     confirmedBuff: { ...buff, ...(remainingMs === undefined ? {} : { remainingMs }) } };
   projectSchema.parse({ ...project, timeline: [...project.timeline,record] });
   project.timeline.push(record);
@@ -187,7 +169,7 @@ export function addSingleContributorReaction(project: Project, actorId: string, 
   if (replaceId && (!previous || previous.kind !== 'damage' || previous.actor !== actorId)) throw new Error('反应引用的伤害记录已失效。');
   const id = previous?.id ?? nextRecordId(project);
   const record: Project['timeline'][number] = { id, actor: actorId, timeMs, order: previous?.order ?? Math.max(-1,...project.timeline.map(entry => entry.order)) + 1,
-    kind: 'damage', ...(!isNativeTimeline(project) ? { definition: actorId + '-real-damage' } : {}), reactionEvent: { family, element, triggerActorId: actorId, coefficient,
+    kind: 'damage', reactionEvent: { family, element, triggerActorId: actorId, coefficient,
       contributors: [{ actorId, qualified: true, crit: 'noncritical' }] } };
   const timeline = previous ? project.timeline.map(r=>r.id===id ? record : r) : [...project.timeline,record];
   const checked = projectSchema.parse({ ...project, reactionRules: rules, timeline });
@@ -203,21 +185,9 @@ export function addSkillAction(project: Project, actorId: string, skillId: strin
   const skill = build?.character.talents.find(entry => entry.id === skillId);
   if (!build || !skill || !Number.isInteger(timeMs) || timeMs < 0 || timeMs > 3600000) throw new Error('请选择队员、技能和合法的整数毫秒时间。');
   const id = nextRecordId(project);
-  if (isNativeTimeline(project)) {
-    const record: Project['timeline'][number] = { id, actor: actorId, kind: 'action', skillId, timeMs, ...(summon ? { summon } : {}),
-      order: Math.max(-1, ...project.timeline.map(entry => entry.order)) + 1 };
-    const parsed = projectSchema.parse({ ...project, timeline: [...project.timeline, record] });
-    project.timeline.push(parsed.timeline[parsed.timeline.length - 1]);
-    return id;
-  }
-  const definitionId = `${actorId}-action-${skillId}`;
-  const definition = { id: definitionId, name: skill.name, version: build.dataVersion,
-    source: { kind: build.character.origin === 'builtin' ? 'preset' as const : 'user' as const, reference: build.dataVersion, verified: false }, nodes: [], effects: [] };
-  const record: Project['timeline'][number] = { id, actor: actorId, kind: 'action', definition: definitionId, skillId, timeMs, ...(summon ? { summon } : {}),
+  const record: Project['timeline'][number] = { id, actor: actorId, kind: 'action', skillId, timeMs, ...(summon ? { summon } : {}),
     order: Math.max(-1, ...project.timeline.map(entry => entry.order)) + 1 };
-  const definitions = project.definitions.some(entry => entry.id === definitionId) ? project.definitions : [...project.definitions, definition];
-  const parsed = projectSchema.parse({ ...project, definitions, timeline: [...project.timeline, record] });
-  if (definitions !== project.definitions) project.definitions.push(parsed.definitions[parsed.definitions.length - 1]);
+  const parsed = projectSchema.parse({ ...project, timeline: [...project.timeline, record] });
   project.timeline.push(parsed.timeline[parsed.timeline.length - 1]);
   return id;
 }
@@ -228,21 +198,9 @@ export function addAttributeCapture(project: Project, actorId: string, skillId: 
   const skill = actor?.build?.character.talents.find(skill => skill.id === skillId);
   if (!actor?.build || !skill || !Number.isInteger(timeMs) || timeMs < 0 || timeMs > 3600000) throw new Error('请选择来源技能，并填写合法的捕获时刻。');
   const id = nextRecordId(project);
-  if (isNativeTimeline(project)) {
-    const next = projectSchema.parse({ ...project,
-      timeline: [...project.timeline, { id, actor: actorId, kind: 'capture', skillId, timeMs, order: Math.max(-1, ...project.timeline.map(record => record.order)) + 1 }],
-    });
-    project.timeline = next.timeline;
-    return id;
-  }
-  const definitionId = `${actorId}-attribute-capture`;
-  const definition = { id: definitionId, name: '独立属性捕获', version: actor.build.dataVersion,
-    source: { kind: 'user' as const, reference: `${actor.build.character.id}@${actor.build.dataVersion}`, verified: false }, nodes: [], effects: [] };
   const next = projectSchema.parse({ ...project,
-    definitions: project.definitions.some(entry => entry.id === definitionId) ? project.definitions : [...project.definitions, definition],
-    timeline: [...project.timeline, { id, actor: actorId, kind: 'capture', skillId, definition: definitionId, timeMs, order: Math.max(-1, ...project.timeline.map(record => record.order)) + 1 }],
+    timeline: [...project.timeline, { id, actor: actorId, kind: 'capture', skillId, timeMs, order: Math.max(-1, ...project.timeline.map(record => record.order)) + 1 }],
   });
-  project.definitions = next.definitions;
   project.timeline = next.timeline;
   return id;
 }
@@ -263,7 +221,7 @@ export function addSelectedHit(project: Project, actorId: string, hit: HitRef, t
   if (!actor || !findBuildHit(actor.build, hit)) throw new Error('此配装未授予所选命中。');
   const id = nextRecordId(project);
   const record: Project['timeline'][number] = { id, timeMs, order: Math.max(-1, ...project.timeline.map(record => record.order)) + 1,
-    actor: actor.id, kind: 'damage', ...(!isNativeTimeline(project) ? { definition: actor.id + '-real-damage' } : {}), damage: { ...choices, hit } };
+    actor: actor.id, kind: 'damage', damage: { ...choices, hit } };
   const parsed = projectSchema.parse({ ...project, timeline: [...project.timeline, record] });
   if (record.damage?.effectApplications?.length && evaluateTimeline(parsed).status === 'invalid') throw new Error('效果适用事实引用或作用范围无效，当前项目保持不变。');
   project.timeline.push(parsed.timeline[parsed.timeline.length - 1]);

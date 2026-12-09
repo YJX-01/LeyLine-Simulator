@@ -125,12 +125,7 @@ function projectWithoutSlot(current: TeamDraft, index: number) {
   const project = structuredClone(current.project);
   const slot = current.roster[index];
   if (slot) {
-    const id = slot.actorId;
-    removeProjectActor(project, id);
-    if (slot.configuration) {
-      const generated = new Set([`${id}-character`, `${id}-weapon`, `${id}-real-damage`]);
-      project.definitions = project.definitions.filter(definition => !generated.has(definition.id));
-    }
+    removeProjectActor(project, slot.actorId);
   }
   return project;
 }

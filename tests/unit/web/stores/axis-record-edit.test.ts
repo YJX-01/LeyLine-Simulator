@@ -107,11 +107,12 @@ it('rejects damage definitions on capture and state records even if the selector
   const owner = addActorFromBuild(project, kaeya);
   const capture = addAttributeCapture(project, owner, 'kaeya.skill', 0);
   const state = addFieldChange(project, owner, 100, { energy: 0 });
+  expect(project.definitions).toEqual([]);
   for (const id of [capture, state]) {
     const record = project.timeline.find(row => row.id === id)!;
+    expect(record.definition).toBeUndefined();
     const choices = editableRecordDefinitions(project, record);
-    expect(choices.some(def => def.id === record.definition)).toBe(true);
-    expect(choices.every(def => def.damage === undefined)).toBe(true);
+    expect(choices).toEqual([]);
     expect(() => editTimelineRecord(project, id, { field: 'definition', value: owner + '-real-damage' })).toThrow();
   }
 });

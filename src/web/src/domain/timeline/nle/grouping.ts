@@ -155,7 +155,7 @@ export function expandProjectActions(
   return schedule;
 }
 
-export function simulateDependentOrder(
+function simulateDependentOrder(
   timeline: readonly Project['timeline'][number][],
   positions: Map<string, { timeMs: number; order: number }>,
 ): void {

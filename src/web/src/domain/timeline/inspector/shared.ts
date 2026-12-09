@@ -156,7 +156,7 @@ export function getHitRecipientActorIds(record: TimelineRecord): string[] {
   return [record.actor];
 }
 
-export function buildHitFrameForRecord(project: Project, record: TimelineRecord): CombatFrame['hit'] {
+function buildHitFrameForRecord(project: Project, record: TimelineRecord): CombatFrame['hit'] {
   if (record.damage) {
     const actor = project.candidate.actors.find(entry => entry.id === record.actor);
     const build = actor?.build;

@@ -9,11 +9,11 @@ export const elementPalette = [
 ] as const;
 export const neutralPalette = { canvas: '#F5F7F2', surface: '#FFFEF8', raised: '#FFFFFF', ink: '#283A36', muted: '#62726C', line: '#DAE2D9' };
 const rankElements = [undefined, undefined, 'dendro', 'hydro', 'electro', 'geo', 'pyro'] as const;
-export const rankPalette = rankElements.map((element, rank) => {
+const rankPalette = rankElements.map((element, rank) => {
   const tone = elementPalette.find(item => item.id === element);
   return { rank, background: tone?.light ?? (rank === 0 ? neutralPalette.line : neutralPalette.raised), ink: tone?.deep ?? neutralPalette.ink, border: tone?.primary ?? neutralPalette.line };
 });
-export const rarityPalette = [undefined,'dendro','hydro','electro','geo'].map((element,index)=>{
+const rarityPalette = [undefined,'dendro','hydro','electro','geo'].map((element,index)=>{
   const tone=elementPalette.find(item=>item.id===element);
   return {rarity:index+1,background:tone?.light ?? neutralPalette.line,ink:tone?.deep ?? neutralPalette.muted,border:tone?.primary ?? neutralPalette.muted};
 });

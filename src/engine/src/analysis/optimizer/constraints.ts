@@ -35,10 +35,6 @@ export function countSets(pieces: readonly FastArtifactPiece[]): Record<string, 
   return counts;
 }
 
-export function makeComboKey(pieces: readonly FastArtifactPiece[]): string {
-  return `${pieces[0].id}\0${pieces[1].id}\0${pieces[2].id}\0${pieces[3].id}\0${pieces[4].id}`;
-}
-
 export function relaxConstraintsForBound(
   constraints: OptimizerStatConstraints | undefined,
 ): OptimizerStatConstraints | undefined {

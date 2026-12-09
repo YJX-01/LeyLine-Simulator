@@ -16,6 +16,6 @@
 ## 独立计算器、时间轴与 Worker
 
 - **独立计算器。** 从 `src/web/src/pages/DamageCalculator.vue` 到 `src/web/src/domain/damage-calculator.ts`。`calculator-hits.ts` 管命中选择，`calculator-buffs.ts` 管增益选项，二者同属 `src/web/src/domain`。载入账号或展柜后在计算副本上编辑。独立计算器保有自己的配装、候选和基准，重新打开已保存的设定时从输入复算。
-- **同轴换装。** 时间轴项目的候选编辑在 `src/web/src/pages/TeamLoadoutEditor.vue`。固定同一条轴，分别重算基准和候选。伤害变化、能量是否够用、攻速及持续窗口能否执行，需要各自的证据。
+- **同轴换装。** 轴内临时队伍与候选配装编辑在 `src/web/src/pages/teams/TeamWorkspace.vue` 与独立计算器内完成。固定同一条轴，分别重算基准和候选。伤害变化、能量与冷却可行性及持续窗口能否执行，需要各自的证据。
 - **事件和未知输入。** `src/web/src/pages/TimelineEditor.vue` 录入动作、命中与观察，`src/web/src/domain/real-project.ts` 构造项目记录。核对主体、时间、同刻顺序和目标；施放、命中和造盾是不同事件。锁面板还要检查捕获来源和时刻。缺参数或模板是定义错误，缺战斗事实看 `requiredInputs`，两种问题交给不同入口处理。
 - **结果过时。** 沿 `src/web/src/domain/axis-task.ts`、`src/web/src/workers/axis.worker.ts` 和 `src/web/src/stores/axis-workspace.ts` 区分发出的请求、引擎读数和页面采纳的结果。检查会话、任务和修订标识，编辑和取消后的迟到结果须丢弃。公式和支持范围以 `docs/calculation.md` 为准。

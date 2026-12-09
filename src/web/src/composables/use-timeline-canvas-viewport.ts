@@ -24,7 +24,7 @@ export interface SubTrackSpec {
   editable: boolean;
 }
 
-export const SUB_TRACK_ORDER: readonly SubTrackSpec[] = [
+const SUB_TRACK_ORDER: readonly SubTrackSpec[] = [
   { id: 'action', label: '动作', statIcon: 'attack', editable: true },
   { id: 'damage', label: '伤害', statIcon: 'critDamage', editable: true },
   { id: 'buffs', label: '增益', statIcon: 'attackPercent', editable: false },

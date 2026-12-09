@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { organizeMonaWearNotes } from '../../src/web/src/domain/imports/mona-wear-notes';
+import { organizeMonaWearNotes } from './mona-wear-notes';
 /** Historical setup from the actual Mona wear notes; never supplies cultivation or weapons. */
 export async function restoreRecordedNoteSetup(page:Page) {
   const file=await page.evaluate(()=>JSON.parse(localStorage.getItem('leyline-account-0.5.0')!));

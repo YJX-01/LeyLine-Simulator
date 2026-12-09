@@ -155,10 +155,9 @@ export function addCalculatorSceneHit(project: Project, actorId: string, scene: 
   if (replaceId && (!previous || previous.kind !== 'damage' || previous.actor !== actorId)) throw new Error('场景冲击的计算记录已失效。');
   if (!matchingSceneHits(project.sceneEffects, scene).length) throw new Error('请先选择对应难度的场景效果。');
   const id = previous?.id ?? nextRecordId(project);
-  const shellDefId = project.definitions.some(def => def.id === `${actorId}-real-damage`) ? `${actorId}-real-damage` : undefined;
   const record: Project['timeline'][number] = {
     id, actor: actorId, timeMs, order: previous?.order ?? Math.max(-1, ...project.timeline.map(entry => entry.order)) + 1,
-    kind: 'damage', ...(shellDefId ? { definition: shellDefId } : {}),
+    kind: 'damage',
     sceneHit: { scene, elementLevelCo: 1, triggered: true, targetHit: true },
   };
   project.timeline = previous ? project.timeline.map(entry => entry.id === id ? record : entry) : [...project.timeline, record];

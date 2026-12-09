@@ -42,7 +42,7 @@ const damageChange = z.object({
     z.object({ kind: z.literal('reset-skill') }).strict()]),
 }).strict();
 const energyRecovery = z.object({amount:finiteSchema.positive(),intervalMs:z.number().int().positive(),offField:z.literal(true)}).strict();
-export const periodicEnergySchema = z.union([
+const periodicEnergySchema = z.union([
   energyRecovery.extend({belowRatio:finiteSchema.positive().max(1)}),
   energyRecovery.extend({belowEnergy:finiteSchema.positive()}),
 ]);

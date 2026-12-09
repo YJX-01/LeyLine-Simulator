@@ -40,7 +40,6 @@ export * from './project/expressions';
 export * from './project/scenes';
 export * from './project/timing';
 export * from './project/project';
-export * from './exchange/definition-library';
 export * from './exchange/json';
 export * from './exchange/damage-calculator';
 export * from './protocol/damage-result';

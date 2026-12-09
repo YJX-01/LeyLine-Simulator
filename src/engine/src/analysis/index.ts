@@ -25,7 +25,7 @@ export type {
   SetComboEvaluator,
   FastEvaluatorHandle,
 } from './fast-evaluator';
-export { optimizeArtifacts, artifactComboKey } from './optimizer';
+export { optimizeArtifacts } from './optimizer';
 export type {
   OptimizerSetConstraint,
   OptimizerSearchMode,

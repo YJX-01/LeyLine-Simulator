@@ -31,7 +31,7 @@ function flattenAnyTerms(binding: CalculationBinding, bundle: CalculationBundle)
 }
 
 /** Extract OR-groups (`condition.any`) where every branch resolves cleanly to fact settings. */
-export function extractAnyBooleanBranches(
+function extractAnyBooleanBranches(
   binding: CalculationBinding | undefined,
   bundle: CalculationBundle,
   recipient?: string,

@@ -1,4 +1,3 @@
-import type { StructuredBuild } from '../account/structured-build';
 import type { StructuredCharacterDefinition } from '../content/structured-content';
 import type { Value } from './values';
 
@@ -8,7 +7,7 @@ export type PartyInfusionElement = typeof partyInfusionElements[number];
 
 type TalentHit = StructuredCharacterDefinition['talents'][number]['hits'][number];
 type Hit = Pick<TalentHit, 'element' | 'origin' | 'damage' | 'elementBy' | 'coordinated' | 'infusion'> & { category: TalentHit['category'] | null };
-type GrantingBuild = Pick<StructuredBuild, 'character' | 'constellation'>;
+type GrantingBuild = { character: StructuredCharacterDefinition; constellation: number };
 
 const meleeWeapons: readonly string[] = ['WEAPON_SWORD_ONE_HAND', 'WEAPON_CLAYMORE', 'WEAPON_POLE'];
 const weaponAttacks: readonly string[] = ['normal', 'charged', 'plunge'];

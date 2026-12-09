@@ -2,7 +2,7 @@ export function normalizeTooltipText(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
-export function isNodeVisuallyHidden(el: Element): boolean {
+function isNodeVisuallyHidden(el: Element): boolean {
   const style = getComputedStyle(el);
   if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) < 0.05) {
     return true;

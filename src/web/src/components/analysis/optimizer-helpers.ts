@@ -269,7 +269,7 @@ export function orderedPieces(pieces: readonly AccountArtifact[]): AccountArtifa
   });
 }
 
-export function pieceMainValue(
+function pieceMainValue(
   item: AccountArtifact,
   artifactMain: Build['artifactMain'] | undefined,
 ): number | undefined {

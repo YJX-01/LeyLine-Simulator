@@ -228,8 +228,6 @@ export function spawnActionChildren(
     spawnedRecords.push(record);
   };
 
-  const nativeTimeline = Array.isArray(project.buffs);
-
   const materializeHit = (
     item: ResolvedActionItem, slotKey: string, ordinal: number, timeMs: number,
     hitId: string, timingSource: TimingSource, actionId?: string,
@@ -242,23 +240,6 @@ export function spawnActionChildren(
     if (!foundHit) return;
 
     const hitTimeMs = clampMs(timeMs);
-    let damageDefId: string | undefined;
-    if (!nativeTimeline) {
-      const preferredDef = boundedId(`${item.record.actor}-real-damage`);
-      damageDefId = project.definitions.some(d => d.id === preferredDef)
-        ? preferredDef
-        : (project.definitions.find(d => d.nodes.some(n => n.op === 'game-damage'))?.id ?? preferredDef);
-      if (!project.definitions.some(d => d.id === damageDefId)) {
-        const origin = item.build.character.origin;
-        project.definitions.push({
-          id: damageDefId, name: `${item.actor?.name ?? item.build.character.identity.name} 真实技能伤害`,
-          version: item.build.dataVersion,
-          source: { kind: origin === 'builtin' ? 'preset' : 'user', reference: item.build.dataVersion, verified: origin === 'builtin' },
-          nodes: [{ id: 'real-damage', op: 'game-damage' }], damage: 'real-damage', effects: [],
-        });
-      }
-    }
-
     const parentPrecedesHit = item.startMs <= hitTimeMs;
     const snapshot = foundHit.hit.snapshot;
     let autoCapture: NonNullable<NonNullable<TimelineRecord['damage']>['capture']> | undefined;
@@ -268,19 +249,8 @@ export function spawnActionChildren(
         const capKey = derivedSourceKey(capSlot);
         let anchor = existingBySlot.get(capKey) ?? spawnedBySlot.get(capKey);
         if (!anchor) {
-          let capDefId: string | undefined;
-          if (!nativeTimeline) {
-            capDefId = boundedId(`${item.record.actor}-attribute-capture`);
-            if (!project.definitions.some(d => d.id === capDefId)) {
-              project.definitions.push({
-                id: capDefId, name: '属性捕获', version: item.build.dataVersion,
-                source: { kind: 'preset', reference: snapshot.sourceSkillId, verified: false }, nodes: [], effects: [],
-              });
-            }
-          }
           anchor = {
             id: allocateId(item.record.id), actor: item.record.actor, skillId: snapshot.sourceSkillId,
-            ...(capDefId !== undefined ? { definition: capDefId } : {}),
             kind: 'capture', provenance: 'derived', derivedFrom: capSlot,
             timingSource: 'estimated', timeMs: item.startMs, order: 0,
           };
@@ -294,7 +264,6 @@ export function spawnActionChildren(
 
     recordSpawned(key, {
       id: allocateId(item.record.id), actor: item.record.actor, kind: 'damage',
-      ...(damageDefId !== undefined ? { definition: damageDefId } : {}),
       timeMs: hitTimeMs, order: 0, provenance: 'derived', derivedFrom, timingSource,
       damage: { hit: hitRef, crit: 'expected', reaction: 'none', ...(autoCapture ? { capture: autoCapture } : {}) },
       ...(actionId ? { actionId } : {}),
@@ -310,12 +279,8 @@ export function spawnActionChildren(
     const derivedFrom: DerivedRecordSource = { actionRecordId: item.record.id, slotKey, ordinal };
     const key = derivedSourceKey(derivedFrom);
     if (existingSlotKeys.has(key)) return;
-    const defId = nativeTimeline
-      ? undefined
-      : (item.actor?.character ?? project.definitions[0]?.id ?? boundedId(`${item.record.actor}-character`));
     recordSpawned(key, {
       id: allocateId(item.record.id), actor: item.record.actor, kind: 'state-change',
-      ...(defId !== undefined ? { definition: defId } : {}),
       timeMs: clampMs(arriveMs), order: 0, provenance: 'derived', derivedFrom, timingSource: 'measured',
       derivedParticle: {
         element: decl.element, countMin: resolved.countMin, countMax: resolved.countMax,

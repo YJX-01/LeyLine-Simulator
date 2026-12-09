@@ -415,15 +415,7 @@ export function prepareExpandedHit(project: Project, recordId: string): Prepared
   const expanded = triggered.project;
 
   const record = expanded.timeline.find(entry => entry.id === recordId);
-  if (!record || record.kind !== 'damage') return null;
-
-  if (record.definition) {
-    const definition = expanded.definitions.find(entry => entry.id === record.definition);
-    if (!definition?.damage || definition.support?.supported === false) return null;
-    if (!record.sceneHit && !record.reactionEvent && !definition.nodes.some(node => node.op === 'game-damage')) return null;
-  } else if (!record.damage && !record.sceneHit && !record.reactionEvent) {
-    return null;
-  }
+  if (!record || record.kind !== 'damage' || (!record.damage && !record.sceneHit && !record.reactionEvent)) return null;
 
   const prepared = prepareProjectRuntime(expanded);
   if (!prepared.ok) return null;

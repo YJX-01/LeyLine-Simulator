@@ -10,12 +10,12 @@ export const SVG_HEIGHT = 220;
 export const PAD_LEFT = 62;
 export const PAD_RIGHT = 18;
 export const PAD_TOP = 16;
-export const PAD_BOTTOM = 30;
-export const PLOT_WIDTH = SVG_WIDTH - PAD_LEFT - PAD_RIGHT;
+const PAD_BOTTOM = 30;
+const PLOT_WIDTH = SVG_WIDTH - PAD_LEFT - PAD_RIGHT;
 export const PLOT_HEIGHT = SVG_HEIGHT - PAD_TOP - PAD_BOTTOM;
 export const PLOT_BOTTOM = PAD_TOP + PLOT_HEIGHT;
 
-export const shortStatLabels: Record<MarginalStatKey, string> = {
+const shortStatLabels: Record<MarginalStatKey, string> = {
   critRate: '暴击率',
   critDamage: '暴击伤害',
   attackPercent: '大攻击',
@@ -28,7 +28,7 @@ export const shortStatLabels: Record<MarginalStatKey, string> = {
   defense: '小防御',
 };
 
-export const paletteOrder: readonly ElementTone[] = ['pyro', 'geo', 'anemo', 'hydro', 'electro', 'dendro', 'cryo'];
+const paletteOrder: readonly ElementTone[] = ['pyro', 'geo', 'anemo', 'hydro', 'electro', 'dendro', 'cryo'];
 
 export const preferredTone: Record<MarginalStatKey, ElementTone> = {
   critRate: 'pyro',

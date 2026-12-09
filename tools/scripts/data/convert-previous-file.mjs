@@ -11,7 +11,6 @@ if (!source || !destination || rest.length || resolve(source) === resolve(destin
 const { value, warnings } = convertPreviousDocument(readContentSource(source), APP_VERSION);
 const schema = await loadContentSchema();
 if (value.kind === 'character-definition') schema.characterMetadataSchema.parse(value);
-else if (value.kind === 'definition-library') schema.definitionLibrarySchema.parse(value);
 else {
   // Version 0.1 stored standard curves by identifier. Only use its frozen common table.
   const prior = readContentSource(new URL('../../data/sources/anime-game-data/character-curves.json', import.meta.url));

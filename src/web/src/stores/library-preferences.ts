@@ -4,7 +4,7 @@ import { projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
 
-export const libraryPageRowDefaults = {
+const libraryPageRowDefaults = {
   characters: 5,
   configurationRelaxed: 5,
   configurationCompact: 5,
@@ -22,7 +22,7 @@ export interface AxisAutosaveSettings {
   intervalSeconds: number;
 }
 
-export const axisAutosaveDefaults: Readonly<AxisAutosaveSettings> = {
+const axisAutosaveDefaults: Readonly<AxisAutosaveSettings> = {
   enabled: true,
   intervalSeconds: 300,
 };

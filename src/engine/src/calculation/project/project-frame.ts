@@ -1,13 +1,25 @@
 import { authoredHit } from '@leyline/schema/hit-bindings';
 import {
   findBuildHit, isTransformative, subjectFacts,
-  type CalculationAssumption, type CalculationEvent, type CalculationFact, type CalculationTraceNode,
-  type CombatConditions, type CombatContext, type CombatFrame, type Project, type Value,
+  type Build, type CalculationAssumption, type CalculationEvent, type CalculationFact, type CalculationFeasibility, type CalculationTraceNode,
+  type CombatConditions, type CombatContext, type CombatFrame, type Project, type StructuredCombatSetup, type Value,
 } from '@leyline/schema';
+import type { PreparedStructuredTeam } from '../build/build-context';
 import { eventOrder } from '../runtime/effects';
 import { resolveCombatHitElement } from '../runtime/party-infusion';
+import type { deriveActorDeclarativeStates } from './actor-states';
 import { hitBaseRequiredCountFacts } from './condition-presets';
-import type { ProjectRuntime } from './project';
+
+export interface ProjectRuntime {
+  team: PreparedStructuredTeam;
+  context: CombatContext;
+  setup: StructuredCombatSetup;
+  builds: Map<string, Build>;
+  projectApplications: Set<string>;
+  feasibility: CalculationFeasibility[];
+  sceneEffects: Project['sceneEffects'];
+  followUps: ReturnType<typeof deriveActorDeclarativeStates>['followUps'];
+}
 
 type RecordEntry = Project['timeline'][number];
 
@@ -98,7 +110,7 @@ export function resolveSnapshotCaptures(
   return { sourceEventId, assumptions };
 }
 
-export function applyHitInputDefaults(
+function applyHitInputDefaults(
   selected: NonNullable<ReturnType<typeof findBuildHit>>,
   actorId: string,
   constellation: number,

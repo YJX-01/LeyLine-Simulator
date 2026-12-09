@@ -8,7 +8,7 @@ import { numeric, traceReader, type TraceDependencies, type TreeContext } from '
 
 export { buildReactionHitL1Factors };
 
-export function collectIndividualNodes(
+function collectIndividualNodes(
   itemRootId: string,
   traceById: ReadonlyMap<string, CalculationTraceNode>,
 ): Map<string, CalculationTraceNode> {

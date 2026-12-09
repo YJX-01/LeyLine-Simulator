@@ -13,7 +13,7 @@ type Entry = Project['timeline'][number];
 
 export const factNumber = (fact?: CalculationFact) => fact?.value?.kind === 'quantity' ? fact.value.value : undefined;
 
-export const resourceAmount = (unit: 'energy' | 'milliseconds', value: number | undefined): CalculationFact => ({
+const resourceAmount = (unit: 'energy' | 'milliseconds', value: number | undefined): CalculationFact => ({
   value: value === undefined ? null : { kind: 'quantity', unit, value },
   provenance: 'derived',
   sourceRefs: [],

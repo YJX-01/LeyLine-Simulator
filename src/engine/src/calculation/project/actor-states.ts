@@ -5,10 +5,8 @@ import {
   type CombatContext,
   type Project,
 } from '@leyline/schema';
-import { castWindowStates, rejectedCastIds, scheduleCastExits } from './cast-windows';
+import { castWindowStates, rejectedCastIds } from './cast-windows';
 import { stanceResourceStates } from './stance-resources';
-
-export { castWindowStates, rejectedCastIds, scheduleCastExits, stanceResourceStates };
 
 type DeclarativeWorld = Pick<
   Project,
@@ -30,7 +28,7 @@ export interface ActorDeclarativeStateResult {
 }
 
 /** Project cast windows, party infusions, and contact readiness onto context events. */
-export function applyCastWindowStates(world: DeclarativeWorld, context: CombatContext) {
+function applyCastWindowStates(world: DeclarativeWorld, context: CombatContext) {
   const windows = castWindowStates(world, rejectedCastIds(context.events));
   const infusions = world.candidate.actors.flatMap(({ build }) => build?.character.talents.flatMap(({ castWindow }) =>
     castWindow?.areaFact && castWindow.partyInfusion && build.constellation >= castWindow.partyInfusion.minConstellation

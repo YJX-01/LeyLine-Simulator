@@ -14,7 +14,7 @@ import { damageFamilyLabel } from '../../domain/shared/workbench-labels';
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 type DocumentActor = DamageCalculatorDocument['project']['candidate']['actors'][number];
 
-export function cloneRawDocument(doc: DamageCalculatorDocument): DamageCalculatorDocument {
+function cloneRawDocument(doc: DamageCalculatorDocument): DamageCalculatorDocument {
   return JSON.parse(JSON.stringify(toRaw(doc))) as DamageCalculatorDocument;
 }
 

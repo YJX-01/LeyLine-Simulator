@@ -80,21 +80,6 @@ export async function syncProjectBuiltinDefinitions(
     updated = true;
     actor.build = synced.build;
     for (const key of synced.removedFactKeys) removedFactKeys.add(key);
-
-    const definitionIds = new Set(
-      [actor.character, actor.weapon, ...project.timeline.filter(record => record.actor === actor.id).map(record => record.definition)]
-        .filter((id): id is string => Boolean(id)),
-    );
-    for (const definition of project.definitions) {
-      if (
-        definitionIds.has(definition.id)
-        && !definition.effects.length
-        && (!definition.nodes.length || definition.nodes.every(node => node.op === 'game-damage'))
-        && definition.version !== synced.build.dataVersion
-      ) {
-        definition.version = synced.build.dataVersion;
-      }
-    }
   }
 
   const prunedFacts = pruneObsoleteProjectFacts(project, removedFactKeys);

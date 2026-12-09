@@ -93,14 +93,7 @@ export function createFastArtifactEvaluator(options: {
 
   const baseExpanded = expandProject(baseProject);
   const baseRecord = baseExpanded.timeline.find(entry => entry.id === options.recordId);
-  if (!baseRecord || baseRecord.kind !== 'damage') return null;
-  if (baseRecord.definition) {
-    const baseDefinition = baseExpanded.definitions.find(entry => entry.id === baseRecord.definition);
-    if (!baseDefinition?.damage || baseDefinition.support?.supported === false) return null;
-    if (!baseRecord.sceneHit && !baseRecord.reactionEvent && !baseDefinition.nodes.some(node => node.op === 'game-damage')) {
-      return null;
-    }
-  } else if (!baseRecord.damage && !baseRecord.sceneHit && !baseRecord.reactionEvent) {
+  if (!baseRecord || baseRecord.kind !== 'damage' || (!baseRecord.damage && !baseRecord.sceneHit && !baseRecord.reactionEvent)) {
     return null;
   }
 
@@ -171,21 +164,7 @@ export function createFastArtifactEvaluator(options: {
 
     const expanded = expandProject(comboProject);
     const record = expanded.timeline.find(entry => entry.id === options.recordId);
-    if (!record || record.kind !== 'damage') {
-      comboCache.set(comboKey, null);
-      return null;
-    }
-    if (record.definition) {
-      const definition = expanded.definitions.find(entry => entry.id === record.definition);
-      if (!definition?.damage || definition.support?.supported === false) {
-        comboCache.set(comboKey, null);
-        return null;
-      }
-      if (!record.sceneHit && !record.reactionEvent && !definition.nodes.some(node => node.op === 'game-damage')) {
-        comboCache.set(comboKey, null);
-        return null;
-      }
-    } else if (!record.damage && !record.sceneHit && !record.reactionEvent) {
+    if (!record || record.kind !== 'damage' || (!record.damage && !record.sceneHit && !record.reactionEvent)) {
       comboCache.set(comboKey, null);
       return null;
     }

@@ -1,6 +1,6 @@
 const cache = new Map();
 const pending = new Map();
-export function validEnkaUid(uid) { return typeof uid === 'string' && /^\d{9,10}$/.test(uid); }
+function validEnkaUid(uid) { return typeof uid === 'string' && /^\d{9,10}$/.test(uid); }
 export async function lookupEnka(uid) {
   if (!validEnkaUid(uid)) throw new Error('请输入 9～10 位数字 UID。');
   const saved = cache.get(uid);

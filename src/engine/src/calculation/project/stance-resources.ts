@@ -268,7 +268,3 @@ export function stanceResourceStates(world: World, context: CombatContext): { fr
   }
   return { frames };
 }
-
-export function applyStanceResources(world: World, context: CombatContext): void {
-  stanceResourceStates(world, context);
-}

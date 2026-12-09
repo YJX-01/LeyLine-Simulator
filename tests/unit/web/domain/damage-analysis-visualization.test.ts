@@ -22,12 +22,12 @@ import {
   type StatKey,
 } from '@leyline/schema';
 import { buildRollSteps, useDamageAnalysis } from '../../../../src/web/src/composables/use-damage-analysis';
-import {
-  runVisualizationAnalysis,
-  type AnalysisWorkerRequest,
-  type AnalysisWorkerResponse,
-  type VisualizeWorkerRequest,
-} from '../../../../src/web/src/domain/analysis';
+import { runVisualizationAnalysis } from '../../../../src/web/src/domain/analysis/visualization';
+import type {
+  AnalysisWorkerRequest,
+  AnalysisWorkerResponse,
+  VisualizeWorkerRequest,
+} from '../../../../src/web/src/domain/analysis/types';
 import {
   applyCalculatorBuffs,
   calculatorBuffChoices,
@@ -37,7 +37,7 @@ import {
   prepareCalculatorEvaluationProject,
   resolveBuffSelection,
 } from '../../../../src/web/src/domain/calculator';
-import { addActorFromBuild, addSingleContributorReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench';
+import { addActorFromBuild, addSingleContributorReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;

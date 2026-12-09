@@ -1,6 +1,5 @@
 import { projectSchema, type EvaluationResult } from '@leyline/schema';
 import { buildActionWarningsFromCombatChanges } from '../calculation/project/combat-changes';
-import { evaluateDependencyGraph } from '../effects/graph';
 import { evaluateNativeTimeline, hasCustomRuleDefinitions } from './evaluate';
 import { summarizeTimelineSchedule, type SummarizeScheduleOptions } from './scheduler';
 
@@ -27,9 +26,7 @@ export function evaluateTimeline(input: unknown, options: EvaluateTimelineOption
     };
   }
   const project = parsed.data;
-  const evaluated = hasCustomRuleDefinitions(project)
-    ? evaluateDependencyGraph(project)
-    : evaluateNativeTimeline(project);
+  const evaluated = evaluateNativeTimeline(project);
   const hasTimelineSchedule = Array.isArray(project.buffs)
     || project.timeline.some(record => record.kind === 'action' || Boolean(record.fieldSwitch));
   if (!hasTimelineSchedule) {

@@ -18,11 +18,10 @@
 | --- | --- |
 | 角色定义 | kind=character-definition，文件根对象直接保存角色元数据 |
 | 账号、轴项目 | kind=account 或 axis，document 保存编辑状态，content 保存引用的定义 |
-| 定义库 | kind=definition-library，保存定义集合 |
-| 轴项目规则 | rulesVersion=timeline-v1，统一依赖求值 |
+| 轴项目规则 | rulesVersion=timeline-v1，统一原生结构化求值 |
 | 独立计算器 | kind=damage-calculator，document 内含 project、可选 baseline、actorId 和可选 recordId，最大 8 MiB |
 
-浏览器按用途分别存储账号、项目恢复、角色配置、队伍、定义库、收藏与偏好。键名由 storageKeyFor 生成，例如 `leyline-account-0.5.0`。
+浏览器按用途分别存储账号、项目恢复、角色配置、队伍、收藏与偏好。键名由 storageKeyFor 生成，例如 `leyline-account-0.5.0`。
 
 读取按当前严格schema校验，旧版本标签或退休字段返回拒绝，当前编辑保留。磁盘文件及旧存储字节由用户维护，显式替换前完成备份。角色培养中的退休hpRatio字段按严格契约拒绝，生命条件由项目上下文提供。
 

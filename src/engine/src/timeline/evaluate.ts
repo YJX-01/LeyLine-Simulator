@@ -58,6 +58,20 @@ export function hasCustomRuleDefinitions(project: Project): boolean {
  * resource changes, and explicit Buff intervals directly via ProjectRuntime.
  */
 export function evaluateNativeTimeline(input: Project): EvaluationResult {
+  if (hasCustomRuleDefinitions(input)) {
+    return {
+      status: 'partial',
+      points: [],
+      objectiveValue: null,
+      totalValue: null,
+      plan: input,
+      diagnostics: [{
+        code: 'unsupported',
+        path: 'definitions',
+        message: '旧版自定义规则节点或定义效果已退场，请改用结构化角色与增益定义。',
+      }],
+    };
+  }
   const summons = resolveSummons(expandCastExits(input));
   const healing = resolveTalentHealing(summons.project);
   const triggered = resolveTriggeredHits(accumulateHealingHits(healing.project));
@@ -73,7 +87,6 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
   const timeline = [...project.timeline].sort(
     (a, b) => a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   );
-  const definitions = new Map(project.definitions.map(def => [def.id, def]));
   const actors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const records = new Map(timeline.map(record => [record.id, record]));
   const revisions = new Map((project.effectRevisions ?? []).map(revision => [revision.instanceId, revision]));
@@ -101,20 +114,9 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
     if (new Set(ids).size !== ids.length) report('duplicate-id', path, '标识重复。');
   };
 
-  unique(project.definitions.map(def => def.id), 'definitions');
   unique(project.candidate.actors.map(actor => actor.id), 'candidate.actors');
   unique(timeline.map(record => record.id), 'timeline');
   unique((project.effectRevisions ?? []).map(revision => revision.instanceId), 'effectRevisions');
-
-  for (const actor of actors.values()) {
-    for (const slot of ['character', 'weapon'] as const) {
-      if (slot === 'weapon' && actor.build?.weapon === null) continue;
-      const slotId = actor[slot];
-      if (slotId !== undefined && !definitions.has(slotId)) {
-        missing(slotId, `candidate.actors.${actor.id}.${slot}`);
-      }
-    }
-  }
 
   for (const record of timeline) {
     const preserved: string[] = preservedTimelineFields.filter(key => Object.hasOwn(record, key));
@@ -127,9 +129,6 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
       });
     }
     if (!actors.has(record.actor)) missing(record.actor, `timeline.${record.id}.actor`);
-    if (record.definition !== undefined && !definitions.has(record.definition)) {
-      missing(record.definition, `timeline.${record.id}.definition`);
-    }
   }
   for (const id of project.objective.damageIds ?? []) {
     if (records.get(id)?.kind !== 'damage') missing(id, 'objective.damageIds');
@@ -200,7 +199,6 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
   for (const record of timeline) {
     if (record.kind !== 'damage') continue;
     const path = `timeline.${record.id}`;
-    const def = record.definition !== undefined ? definitions.get(record.definition) : undefined;
     const formulaDefinition = record.definition ?? `${record.actor}-real-damage`;
     const actor = actors.get(record.actor);
     const point: DamagePoint = {
@@ -208,21 +206,14 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
       value: null,
       formula: {
         definition: formulaDefinition,
-        root: def?.damage ?? 'real-damage',
+        root: 'real-damage',
         effects: [],
       },
       sources: [],
     };
     orderedPoints.push(point);
 
-    if (def) {
-      point.sources.push({
-        path: `timeline.${record.id}.definitions.${def.id}.nodes.${def.damage ?? 'real-damage'}`,
-        definition: def.id,
-        version: def.version,
-        source: def.source,
-      });
-    } else if (actor?.build) {
+    if (actor?.build) {
       point.sources.push({
         path: `timeline.${record.id}.native.${actor.build.character.id}`,
         definition: formulaDefinition,

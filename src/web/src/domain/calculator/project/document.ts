@@ -65,14 +65,10 @@ export function prepareCalculatorDocument(options: PrepareCalculatorDocumentOpti
       timeline[index] = { ...timeline[index], reactionEvent: undefined, sceneHit: undefined, timeMs, damage };
     } else {
       next.recordId = nextRecordId(next.project);
-      const shellDefId = next.project.definitions.some(def => def.id === `${next.actorId}-real-damage`)
-        ? `${next.actorId}-real-damage`
-        : undefined;
       timeline.push({
         id: next.recordId,
         actor: next.actorId,
         kind: 'damage',
-        ...(shellDefId ? { definition: shellDefId } : {}),
         timeMs,
         order: Math.max(-1, ...timeline.map(record => record.order)) + 1,
         damage,

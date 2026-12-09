@@ -99,7 +99,7 @@ export function getModifierPortMap(
   return map;
 }
 
-export const emptyContributions: Contribution[] = [];
+const emptyContributions: Contribution[] = [];
 
 const booleanType: ValueType = { kind: 'boolean' };
 const emptyDeps: string[] = [];
@@ -158,7 +158,7 @@ export function computeExcludedInstances(
   return selected;
 }
 
-export function collectOverriddenPermanentEffects(
+function collectOverriddenPermanentEffects(
   candidates: readonly EffectInstance[],
   eventTimeMs: number,
   frame: Pick<RuntimeReadFrame, 'excluded' | 'recipientId' | 'applications'>,
@@ -306,7 +306,7 @@ export function collectEffectContributions(
   return stacked;
 }
 
-export function stackContributions(
+function stackContributions(
   group: Contribution[],
   origin: TraceOrigin,
   host: Pick<ContributionHost, 'session' | 'context' | 'missing'>,

@@ -18,7 +18,7 @@ export function effectiveTotal(items:readonly AccountArtifact[],stats:readonly S
   const rows=effectiveRollBreakdown(items,basis).filter(row=>row.members.some(stat=>stats.includes(stat)));
   return rows.some(row=>row.value===undefined)?undefined:rows.reduce((total,row)=>total+(row.value ?? 0),0);
 }
-export const mainStatInitials:Record<StatKey,string>={hp:'生',hpPercent:'生',attack:'攻',attackPercent:'攻',defense:'防',defensePercent:'防',elementalMastery:'精',energyRecharge:'充',critRate:'暴',critDamage:'爆',healingBonus:'治',anemoBonus:'风',geoBonus:'岩',electroBonus:'雷',dendroBonus:'草',hydroBonus:'水',pyroBonus:'火',cryoBonus:'冰',physicalBonus:'物'};
+const mainStatInitials:Record<StatKey,string>={hp:'生',hpPercent:'生',attack:'攻',attackPercent:'攻',defense:'防',defensePercent:'防',elementalMastery:'精',energyRecharge:'充',critRate:'暴',critDamage:'爆',healingBonus:'治',anemoBonus:'风',geoBonus:'岩',electroBonus:'雷',dendroBonus:'草',hydroBonus:'水',pyroBonus:'火',cryoBonus:'冰',physicalBonus:'物'};
 export function defaultCombinationName(combination:Pick<ArtifactCombination,'items'|'stats'|'basis'>,sets:readonly {id:string;name:string}[]) {
   const set=artifactSetName(combination.items,sets);
   const main=(['sands','goblet','circlet'] as const).map(slot=>{const stat=combination.items.find(item=>item.slot===slot)?.real?.mainStat;return stat?mainStatInitials[stat]:'缺';}).join('');

@@ -1,31 +1,12 @@
 import { APP_VERSION } from '@leyline/schema/version';
 import { calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, calculationRuntimeFeatures, calculationTemplateIds, canonicalJson, definitionKey, inspectCalculationStructure, sameValueType, valueTypeAssignable,
   type AggregateDefinition, type AttributeDefinition, type EffectDefinition, type SourceRecord, type CalculationBundle, type CalculationDiagnostic, type CalculationDiagnosticCode, type DefinitionRef, type FormulaDefinition, type StateMachineDefinition, type StateValueSource, type TableDefinition, type ValueType } from '@leyline/schema';
-import { validateBinding, validateBoundFormula } from './binding-validation';
+import { validateBinding, validateBoundFormula, type CompiledData, type CompiledFormula } from './binding-validation';
 import { formulaNodeReferences, type FormulaGraph, type FormulaNode } from './formula-ir';
 import { instantiateCalculationTemplate } from '../templates/templates';
 
+export type { CompiledData, CompiledFormula };
 export const calculationBudgets = Object.freeze({ nodes: 20000, depth: 128, visits: 100000, trace: 100000, probabilityStates: 256 });
-export interface CompiledFormula {
-  configuration: FormulaDefinition;
-  definition: FormulaGraph;
-  pointer: string;
-  nodes: ReadonlyMap<string, FormulaNode>;
-  types: ReadonlyMap<string, ValueType>;
-  expandedNodes: number;
-  depth: number;
-}
-export interface CompiledData {
-  formulas: ReadonlyMap<string, CompiledFormula>;
-  tables: ReadonlyMap<string, TableDefinition>;
-  aggregates: ReadonlyMap<string, AggregateDefinition>;
-  attributes: ReadonlyMap<string, AttributeDefinition>;
-  effects: ReadonlyMap<string, EffectDefinition>;
-  stateMachines: ReadonlyMap<string, StateMachineDefinition>;
-  sources: readonly SourceRecord[];
-  damageFamilies: readonly string[];
-  features: readonly string[];
-}
 declare const compiledBrand: unique symbol;
 export interface CompiledCalculation { readonly [compiledBrand]: true; readonly runtimeVersion: typeof APP_VERSION; readonly formulaCount: number }
 const programs = new WeakMap<CompiledCalculation, CompiledData>();

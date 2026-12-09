@@ -4,7 +4,7 @@ import { APP_VERSION, DEFAULT_COMBAT_BASELINE, subjectFacts, findBuildHit, build
   type AttributePanel, type Build, type CalculationAssumption, type CalculationBinding, type CalculationFact, type CalculationIssue, type CombatConditions,
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
-import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility, type PreparedStructuredTeam } from '../build/build-context';
+import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility } from '../build/build-context';
 import { evaluateCombatBindings, type BoundAttributeReader } from '../runtime/context';
 import { compiledData } from '../core/compile';
 import { applyEquipmentStacks, buffEndMs, collectEffectInstances, isFieldHandoff } from '../runtime/effects';
@@ -14,17 +14,14 @@ import { resolveRecordedAction, type CharacterActionEntry } from './action-resol
 import { evaluateStateMachine } from './state-machine';
 import { reactionOccurrence } from './project-reaction';
 import { evaluateSceneHit } from './project-scene-hit';
-import { applyCastWindowStates, deriveActorDeclarativeStates } from './actor-states';
+import { deriveActorDeclarativeStates } from './actor-states';
 import { withTalentObservations } from './talent-observations';
-import { buildProjectFrame, collectTraceAssumptions, conditionsFacts, mergeAssumptions } from './project-frame';
+import { buildProjectFrame, collectTraceAssumptions, conditionsFacts, mergeAssumptions, type ProjectRuntime } from './project-frame';
 
-export { resolveSnapshotCaptures } from './project-frame';
+export { resolveSnapshotCaptures, type ProjectRuntime } from './project-frame';
 
 type RecordEntry = Project['timeline'][number];
 type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'buffs' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
-export interface ProjectRuntime { team: PreparedStructuredTeam; context: CombatContext; setup: StructuredCombatSetup; builds: Map<string, Build>; projectApplications: Set<string>; feasibility: CalculationFeasibility[];
-  sceneEffects: Project['sceneEffects'];
-  followUps: ReturnType<typeof deriveActorDeclarativeStates>['followUps'] }
 type Runtime = ProjectRuntime;
 type PreparedRuntime = { ok: true; runtime: Runtime } | { ok: false; issues: CalculationIssue[] };
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
@@ -136,10 +133,6 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
       : [error instanceof Error ? error.message : '计算上下文无效。'];
     return { ok: false, issues: [...new Set(messages)].map(message => issue('invalid-input', message)) };
   }
-}
-
-export function applyCastWindows(world: World, context: CombatContext) {
-  return applyCastWindowStates(world, context).followUps;
 }
 
 export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullable<Project['actionStates']>): NonNullable<EvaluationResult['actionStateRuns']> {

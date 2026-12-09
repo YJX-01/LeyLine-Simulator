@@ -1,12 +1,23 @@
 import { combatFactDeclaration } from '../calculation/buffs';
-import type { StructuredBuild } from '../account/structured-build';
 import { z } from 'zod';
 import type { CalculationFact } from '../calculation/binding';
 import { valueMatchesType } from '../calculation/values';
 import { talentInputIssues } from './talent';
 import { idSchema } from '../common/values';
 import { definitionKey, definitionRefSchema, type DefinitionRef } from '../calculation/values';
-import type { StructuredCharacterDefinition } from './structured-content';
+import type {
+  StructuredArtifactSetDefinition,
+  StructuredCharacterDefinition,
+  StructuredWeaponDefinition,
+} from './structured-content';
+
+interface HitBuildLike {
+  character: StructuredCharacterDefinition;
+  weapon: StructuredWeaponDefinition | null;
+  sets: readonly StructuredArtifactSetDefinition[];
+  artifacts: readonly { setId: string }[];
+  theoreticalSetSlots?: readonly { setId: string }[];
+}
 
 export const hitRefSchema = z.object({
   definition: definitionRefSchema.extend({ group: z.enum(['characters', 'weapons', 'sets']) }).strict(),
@@ -31,8 +42,8 @@ export function findCharacterHit(character?: StructuredCharacterDefinition, ref?
   }
 }
 
-export function hitEventFactIssues(entity: Pick<StructuredCharacterDefinition, 'metadata'> | NonNullable<StructuredBuild['weapon']> | StructuredBuild['sets'][number], talent: StructuredCharacterDefinition['talents'][number] | undefined,
-  facts: Record<string, CalculationFact>, constellation: number, builds: Iterable<StructuredBuild> = []): string[] {
+export function hitEventFactIssues(entity: Pick<StructuredCharacterDefinition, 'metadata'> | StructuredWeaponDefinition | StructuredArtifactSetDefinition, talent: StructuredCharacterDefinition['talents'][number] | undefined,
+  facts: Record<string, CalculationFact>, constellation: number, builds: Iterable<HitBuildLike> = []): string[] {
   const counts: Record<string, number | null> = {}, issues: string[] = [];
   const party = [...builds];
   for (const [key, fact] of Object.entries(facts)) {
@@ -59,13 +70,13 @@ export function hitEventFactIssues(entity: Pick<StructuredCharacterDefinition, '
   return [...issues, ...talentInputIssues(talent ?? {}, counts, constellation)];
 }
 
-export function buildSetCounts(build: Pick<StructuredBuild, 'artifacts' | 'theoreticalSetSlots'>): Record<string, number> {
+export function buildSetCounts(build: Pick<HitBuildLike, 'artifacts' | 'theoreticalSetSlots'>): Record<string, number> {
   const counts: Record<string, number> = Object.create(null);
   for (const item of [...build.artifacts, ...build.theoreticalSetSlots ?? []]) counts[item.setId] = (counts[item.setId] ?? 0) + 1;
   return counts;
 }
 
-export function equipmentHits(build: StructuredBuild) {
+export function equipmentHits(build: HitBuildLike) {
   const counts = buildSetCounts(build);
   return [build.weapon, ...build.sets].flatMap(entity => {
     if (!entity) return [];
@@ -75,7 +86,7 @@ export function equipmentHits(build: StructuredBuild) {
     return hits.map(hit => ({ entity, hit, ref: { definition: { group, namespace, id }, hitId: hit.id } }));
   });
 }
-export function findBuildHit(build?: StructuredBuild, ref?: HitRef) {
+export function findBuildHit(build?: HitBuildLike, ref?: HitRef) {
   if (!build || !ref) return;
   const character = findCharacterHit(build.character, ref);
   if (character) return { ...character, entity: build.character };

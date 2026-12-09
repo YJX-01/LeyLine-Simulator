@@ -30,7 +30,6 @@ export interface WorkspaceAxisHelpers {
   runBatchShiftSelection: typeof import('../../domain/timeline')['runBatchShiftSelection'];
   runDeleteRecord: typeof import('../../domain/timeline')['runDeleteRecord'];
   runMoveRecord: typeof import('../../domain/timeline')['runMoveRecord'];
-  getDamagePresentation: typeof import('../../domain/workbench/workbench-display')['getDamagePresentation'];
   projectTimelineView: typeof import('../../domain/timeline')['projectTimelineView'];
 }
 
@@ -70,7 +69,6 @@ const axisName = computed({
 
 const selected = computed(() => project.value.timeline.find(r => r.id === selectedId.value));
 const selectedResult = computed(() => result.value.points.find(p => p.id === selectedId.value));
-const presentation = computed(() => props.axisHelpers.getDamagePresentation(project.value, selectedId.value));
 const selectedTarget = computed(() => !project.value.objective.damageIds || project.value.objective.damageIds.includes(selectedId.value));
 const selectedLocked = computed(() => Boolean(
   selected.value && props.axisHelpers.isRecordOnLockedLayer(selected.value, props.axisEditorStore.lockedLayers),
@@ -404,7 +402,6 @@ defineExpose({ requestLeave, closeCandidateTeam });
         <TimelineEditor @navigate-team="emit('navigate-team')" />
       </section>
       <AxisRecordInspector
-        v-if="presentation"
         :key="inspectorRevision"
         :locked="selectedLocked"
         :project="project"
@@ -413,7 +410,6 @@ defineExpose({ requestLeave, closeCandidateTeam });
         :selected-ids="axisEditorStore.selectedIds"
         :selected-result="selectedResult"
         :selected-buff-bar="selectedBuffBar"
-        :presentation="presentation"
         :selected-target="selectedTarget"
         :dock="axisEditorStore.orientation === 'vertical' ? 'right' : 'bottom'"
         :collapsed="axisEditorStore.orientation !== 'vertical' && Boolean(axisEditorStore.dockCollapsed)"

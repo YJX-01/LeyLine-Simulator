@@ -35,7 +35,7 @@ export async function loadMonaExportData(): Promise<MonaExportData> {
   return monaExportDataPromise;
 }
 
-export async function saveJsonExportFile(
+async function saveJsonExportFile(
   value: unknown,
   filename: string,
   formattedText?: string,

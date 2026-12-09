@@ -238,7 +238,7 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     expect(e2Action?.warnings.some(w => w.kind === 'cooldown')).toBe(true);
   }, 20000);
 
-  it('automatically falls back to evaluateDependencyGraph for custom formula nodes or authored definition effects', () => {
+  it('reports unsupported diagnostic cleanly for retired custom formula nodes or authored definition effects', () => {
     const customFormulaProject = projectSchema.parse({
       schemaVersion: APP_VERSION,
       rulesVersion: 'timeline-v1',
@@ -298,10 +298,9 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
 
     expect(hasCustomRuleDefinitions(customFormulaProject)).toBe(true);
     const result = evaluateTimeline(customFormulaProject);
-    expect(result.status).toBe('complete');
-    // 1000 * 2 * (1 + 0.5) = 3000
-    expect(result.objectiveValue).toBeCloseTo(3000, 6);
-    expect(result.points[0]?.value).toBeCloseTo(3000, 6);
+    expect(result.status).toBe('partial');
+    expect(result.objectiveValue).toBeNull();
+    expect(result.diagnostics.some(d => d.code === 'unsupported' && d.path === 'definitions')).toBe(true);
   });
 
   it('compares loadouts on a shell-less (definitions: []) axis, keeping actions/times fixed and spawning newly unlocked buffs', async () => {
@@ -387,38 +386,29 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     expect(projectSchema.safeParse(nativeProject).success).toBe(true);
     expect(evaluateTimeline(nativeProject).status).toBe('complete');
 
-    // 2. Legacy / calculator compatibility mode: createEmptyProject(id) -> buffs: undefined
-    const compatProject = createEmptyProject('mode-compat');
-    expect(compatProject.buffs).toBeUndefined();
-    const compatActorId = addActorFromBuild(compatProject, kaeya, '凯亚');
-    const compatActionId = addSkillAction(compatProject, compatActorId, 'kaeya.skill', 0);
-    const compatCapId = addAttributeCapture(compatProject, compatActorId, 'kaeya.burst', 500);
-    const compatBuffId = addConfirmedBuff(compatProject, compatActorId, { namespace: 'builtin', id: 'bennett.inspiration' }, 800);
-    const compatHitId = addSkillHit(compatProject, compatActorId, 'kaeya.skill', 0, 1000);
-    const compatDash = addQuickAction(compatProject, {
-      actorId: compatActorId,
+    // 2. Standalone / calculator project (buffs: undefined) also stays completely shell-less
+    const standaloneProject = createEmptyProject('mode-standalone');
+    expect(standaloneProject.buffs).toBeUndefined();
+    const standaloneActorId = addActorFromBuild(standaloneProject, kaeya, '凯亚');
+    const standaloneActionId = addSkillAction(standaloneProject, standaloneActorId, 'kaeya.skill', 0);
+    const standaloneCapId = addAttributeCapture(standaloneProject, standaloneActorId, 'kaeya.burst', 500);
+    const standaloneBuffId = addConfirmedBuff(standaloneProject, standaloneActorId, { namespace: 'builtin', id: 'bennett.inspiration' }, 800);
+    const standaloneHitId = addSkillHit(standaloneProject, standaloneActorId, 'kaeya.skill', 0, 1000);
+    const standaloneDash = addQuickAction(standaloneProject, {
+      actorId: standaloneActorId,
       kind: 'dash',
       timeMs: 1200,
       comboStep: 1,
       explicitAnchor: true,
     });
 
-    const compatDefIds = new Set(compatProject.definitions.map(def => def.id));
-    expect(compatDefIds.has(`${compatActorId}-character`)).toBe(true);
-    expect(compatDefIds.has(`${compatActorId}-weapon`)).toBe(true);
-    expect(compatDefIds.has(`${compatActorId}-real-damage`)).toBe(true);
-    expect(compatDefIds.has(`${compatActorId}-action-kaeya.skill`)).toBe(true);
-    expect(compatDefIds.has(`${compatActorId}-attribute-capture`)).toBe(true);
-    expect(compatDefIds.has(`${compatActorId}-action-dash`)).toBe(true);
-
-    expect(compatProject.candidate.actors[0].character).toBe(`${compatActorId}-character`);
-    expect(compatProject.candidate.actors[0].weapon).toBe(`${compatActorId}-weapon`);
-    expect(compatProject.timeline.find(r => r.id === compatActionId)?.definition).toBe(`${compatActorId}-action-kaeya.skill`);
-    expect(compatProject.timeline.find(r => r.id === compatCapId)?.definition).toBe(`${compatActorId}-attribute-capture`);
-    expect(compatProject.timeline.find(r => r.id === compatBuffId)?.definition).toBe(`${compatActorId}-character`);
-    expect(compatProject.timeline.find(r => r.id === compatHitId)?.definition).toBe(`${compatActorId}-real-damage`);
-    expect(compatProject.timeline.find(r => r.id === compatDash.recordId)?.definition).toBe(`${compatActorId}-action-dash`);
-    expect(projectSchema.safeParse(compatProject).success).toBe(true);
-    expect(evaluateTimeline(compatProject).status).toBe('complete');
+    expect(standaloneProject.definitions).toEqual([]);
+    expect(standaloneProject.candidate.actors[0].character).toBeUndefined();
+    expect(standaloneProject.candidate.actors[0].weapon).toBeUndefined();
+    for (const id of [standaloneActionId, standaloneCapId, standaloneBuffId, standaloneHitId, standaloneDash.recordId]) {
+      expect(standaloneProject.timeline.find(r => r.id === id)?.definition).toBeUndefined();
+    }
+    expect(projectSchema.safeParse(standaloneProject).success).toBe(true);
+    expect(evaluateTimeline(standaloneProject).status).toBe('complete');
   });
 });

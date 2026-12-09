@@ -45,7 +45,7 @@ export function validateContextDefinitions(data: CompiledData, context: CombatCo
   }
   return { diagnostics, sources };
 }
-export function factsHaveSources(facts: readonly CalculationFact[], sources: ReadonlySet<string>): boolean {
+function factsHaveSources(facts: readonly CalculationFact[], sources: ReadonlySet<string>): boolean {
   return facts.every(fact => fact.sourceRefs.every(source => sources.has(source)));
 }
 

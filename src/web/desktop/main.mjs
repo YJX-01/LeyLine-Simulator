@@ -42,10 +42,9 @@ app.whenReady().then(() => {
     const parsed = JSON.parse(content);
     const objectName = parsed.kind === 'account' ? '账号资料'
       : parsed.kind === 'account-bundle' ? '全账号备份'
-        : parsed.kind === 'definition-library' ? '内容定义库'
-          : parsed.kind === 'character-definition' ? '角色定义'
-            : parsed.version === '1' ? '莫娜圣遗物'
-              : '轴项目';
+        : parsed.kind === 'character-definition' ? '角色定义'
+          : parsed.version === '1' ? '莫娜圣遗物'
+            : '轴项目';
     const safeName = typeof filename === 'string' && filename.trim()
       ? filename.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/^(?!.*\.json$)(.+)$/i, '$1.json')
       : `地脉-${objectName}.json`;

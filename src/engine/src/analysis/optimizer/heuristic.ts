@@ -39,7 +39,7 @@ const PROBE_STAT_DELTAS: Readonly<Record<StatKey, number>> = {
   healingBonus: 0.359,
 };
 
-export function dotProduct(vec: Float64Array, weights: Float64Array): number {
+function dotProduct(vec: Float64Array, weights: Float64Array): number {
   let sum = 0;
   for (let i = 0; i < vec.length; i++) {
     sum += vec[i] * weights[i];

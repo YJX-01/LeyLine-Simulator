@@ -135,7 +135,6 @@ export function convertPreviousDocument(input, version) {
   if (input.schemaVersion !== previous) throw new Error('只支持 0.1.0 文件。');
   const warnings = [];
   if (input.kind === 'character-definition') return { value: convertPreviousCharacter(input, version), warnings };
-  if (input.kind === 'definition-library') return { value: { ...structuredClone(input), schemaVersion: version }, warnings };
   if (!input.content || !input.document) throw new Error('旧文件缺少内容表或正文。');
   const value = structuredClone(input), table = value.content;
   table.curves ??= {};

@@ -158,8 +158,8 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     const data = new Map<string, string>();
     vi.stubGlobal('localStorage', { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => data.set(key, value) });
     const store = workspace();
-    const { name, ...other } = store.project.definitions[0];
-    store.project.definitions[0] = { name, ...other };
+    const { name, ...other } = store.project.candidate.actors[0];
+    store.project.candidate.actors[0] = { ...other, name };
     adapters.bridge = nativeBridge();
     expect(await store.saveProject()).toBe(true);
     expect(store.dirty).toBe(false);
@@ -230,7 +230,7 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     const before = JSON.stringify(store.project);
     expect(() => store.importContent('{')).toThrow('当前项目保持不变');
     const invalid = snapshot();
-    invalid.candidate.actors[0].character = 'missing';
+    invalid.timeline.push({ id: 'invalid-actor-ref', actor: 'missing', kind: 'action', timeMs: 0, order: 0 });
     expect(() => store.replaceProject(invalid)).toThrow('当前项目保持不变');
     expect(JSON.stringify(store.project)).toBe(before);
     store.project.candidate.actors[0].build!.level = Infinity;
