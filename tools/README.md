@@ -1,6 +1,6 @@
 # 工具索引
 
-`scripts/data` 负责来源采集、候选与审计，`scripts/assets` 准备资源，`scripts/checks` 校验仓库输入及构建产物。构建、交付、本地服务与许可工具分别位于 `scripts/build`、`scripts/release`、`scripts/dev` 和 `scripts/licenses`。共用实现放在 `lib`，依赖补丁放在 `patches`。具体来源和采用记录见[资料入口](data/README.md)。
+`scripts/data` 负责来源采集、候选与审计，`scripts/assets` 准备资源，`scripts/checks` 校验仓库输入及构建产物。构建、交付、本地服务与许可工具分别位于 `scripts/build`、`scripts/release`、`scripts/dev` 和 `scripts/licenses`。共用实现按职责分置于 `lib/assets`、`lib/audit`、`lib/build`、`lib/catalog` 和 `lib/python`，依赖补丁放在 `patches`。具体来源和采用记录见[资料入口](data/README.md)。
 
 
 上一版存档用 `node tools/scripts/data/convert-previous-file.mjs <旧文件.json> <新文件.json>` 离线另存。目标文件必须尚未存在。命中选择无法唯一还原时，命令会列出原记录和字段供重选。全目录数值、授予和排除的逐项验收可用 `node tools/scripts/data/audit-calculation-coverage.mjs --report <报告.json> --gaps <缺口.md>` 重跑。
@@ -26,7 +26,7 @@
 | `node tools/scripts/licenses/third-party-notices.mjs --capture` | 读取安装依赖并更新许可原件与清单，元数据核验可联网 |
 | `node tools/scripts/licenses/third-party-notices.mjs`、`node tools/scripts/licenses/third-party-notices.mjs --check` | 离线复制分发许可或只读核对 |
 
-`pnpm data:build --check` 只核对资源缓存。正式 JSON 由 Vite 读取，计算定义由 `lib/calculation-library.mjs` 装配。角色和可选动作按精确身份解析各自依赖，闭包由共同引擎编译。数值审计直接比较 TS 模板和 JSON 参数与采用来源，`numericAudit` 为异步入口。
+`pnpm data:build --check` 只核对资源缓存。正式 JSON 由 Vite 读取，计算定义由 `lib/catalog/calculation-library.mjs` 装配。角色和可选动作按精确身份解析各自依赖，闭包由共同引擎编译。数值审计直接比较 TS 模板和 JSON 参数与采用来源，`numericAudit` 为异步入口。
 
 素材采集需要 Python 和 Pillow。采集与本地缓存位置见[资源维护](../assets/README.md#生成与验证)。
 

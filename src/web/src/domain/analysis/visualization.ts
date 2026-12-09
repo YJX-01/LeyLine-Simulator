@@ -31,7 +31,7 @@ import {
   prepareCalculatorEvaluationProject,
   type CalculatorBuff,
   type CardTone,
-} from '../calculator';
+} from '../calculator/worker';
 import type { VisualizationAnalysisResult, VisualizationOptions } from './types';
 
 type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];

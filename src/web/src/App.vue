@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onBeforeUnmount, h } from 'vue';
-import CelticTooltip from './components/CelticTooltip.vue';
-import ViewLoadError from './components/ViewLoadError.vue';
+import CelticTooltip from './components/ui/CelticTooltip.vue';
+import ViewLoadError from './components/ui/ViewLoadError.vue';
 function normalizeLocation() {
   if(window.location.hash && window.location.hash!=='#axis') history.replaceState(null,'',window.location.pathname+window.location.search);
 }

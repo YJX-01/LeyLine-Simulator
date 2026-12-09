@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { SavedTeam } from '../../stores/saved-teams';
-import TeamLibrary from '../../pages/TeamLibrary.vue';
-import WorkbenchDialog from '../WorkbenchDialog.vue';
-import ConfirmationDialog from '../ConfirmationDialog.vue';
+import TeamLibrary from '../../pages/teams/TeamLibrary.vue';
+import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
+import ConfirmationDialog from '../ui/ConfirmationDialog.vue';
 
 const props = defineProps<{
   hasExistingTimeline: boolean;

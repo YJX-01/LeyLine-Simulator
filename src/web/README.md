@@ -1,6 +1,6 @@
 # web
 
-Vue页面在src/pages，共享控件在components；domain提供无响应式依赖的纯操作，stores管理持久状态与命令。platform与workers负责平台、求值边界，desktop是Electron主进程与preload，server提供共用本地Enka服务。Vite 按正式输入提供运行投影，资源真值位于根assets。
+Vue页面按业务域分置于 `src/pages/{account,analysis,artifacts,calculator,characters,imports,settings,teams,timeline}`（根入口为 `WorkspaceShell.vue`），共享控件按域分置于 `src/components/{account,analysis,calculator,library,timeline,ui}`；`domain/{account,analysis,calculator,imports,shared,timeline,workbench}` 提供无响应式依赖的纯操作，`stores` 管理持久状态与命令，`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
 
 - [地脉工作台使用说明](#地脉工作台使用说明)
 - [已确认交互契约](#已确认交互契约)
@@ -84,7 +84,7 @@ domain/imports/structured-actions-import.ts提供可选动作文件的prepareAct
 
 #### 伤害分析与圣遗物优化
 
-`DamageAnalysis.vue` 通过只读跨页桥接 `stores/calculator-session.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `axis.worker.ts` 解耦，按需懒加载 `domain/analysis/visualization.ts` 与 `domain/analysis/optimization.ts`，与计算器共用纯函数 `domain/calculator/evaluation-project.ts`）。
+`DamageAnalysis.vue` 通过只读跨页桥接 `stores/calculator-session.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `axis.worker.ts` 解耦，按需懒加载 `domain/analysis/visualization.ts` 与 `domain/analysis/optimization.ts`，与计算器共用公开出口 `domain/calculator`）。
 
 「伤害可视化」视角（`StatGainPanel`、`BuffContributionPanel`、`MultiplierDiffPanel`）使用纯 SVG/CSS 图表展示词条边际收益（平均/最高档位切换、+1～+10 曲线）、增益边际贡献、双暴配比与乘区对比/公式树。
 

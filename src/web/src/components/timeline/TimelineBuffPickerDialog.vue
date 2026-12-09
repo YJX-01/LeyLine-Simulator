@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { TimelineQuickBuffOption } from '../../domain/timeline';
-import LibraryToolbar from '../LibraryToolbar.vue';
-import WorkbenchDialog from '../WorkbenchDialog.vue';
+import LibraryToolbar from '../library/LibraryToolbar.vue';
+import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
 export interface BuffPickerInsertOptions {
   startMs?: number;

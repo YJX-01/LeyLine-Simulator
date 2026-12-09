@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Element } from '@leyline/schema';
-import CornerBadge from '../CornerBadge.vue';
+import CornerBadge from '../ui/CornerBadge.vue';
+import TimelineVerticalTrackBlock from './TimelineVerticalTrackBlock.vue';
 
 defineProps<{
   id: string;
@@ -151,89 +152,31 @@ const emit = defineEmits<{
     <span class="clip-title">{{ label }}</span>
   </button>
 
-  <button
-    v-else-if="kind === 'damage'"
-    type="button"
-    class="desk-record damage v-clip-dot"
-    :data-record-id="id"
-    :data-element="element"
-    :class="{ selected, locked, hero }"
-    :style="{ top: `${posPx}px` }"
-    :aria-label="accessibleLabel"
-    :title="tooltip"
-    @click.stop="emit('select', $event)"
-    @pointerdown="emit('dragstart', $event)"
-    @contextmenu.prevent.stop="emit('contextmenu', $event)"
-  >
-    <span class="dmg-diamond" aria-hidden="true"></span>
-    <span class="sr-only">{{ label }} {{ damageText ?? '' }}</span>
-  </button>
-
-  <button
-    v-else-if="kind === 'energy'"
-    type="button"
-    class="desk-record v-clip-energy"
-    :data-record-id="id"
-    :data-element="element"
-    :class="{ selected, locked }"
-    :style="{ top: `${posPx}px` }"
-    :aria-label="accessibleLabel"
-    :title="tooltip"
-    @click.stop="emit('select', $event)"
-    @pointerdown="emit('dragstart', $event)"
-    @contextmenu.prevent.stop="emit('contextmenu', $event)"
-  >
-    <span class="energy-dot" aria-hidden="true"></span>
-    <span class="clip-title">{{ label }}</span>
-  </button>
-
-  <div
-    v-else-if="kind === 'state-interval'"
-    class="state-interval v-state-interval"
-    :data-record-id="id"
-    :class="{ selected, locked }"
-    :style="{ top: `${posPx}px`, height: `${Math.max(24, spanPx ?? 40)}px` }"
-    :aria-label="accessibleLabel"
-    :title="tooltip"
-    role="button"
-    tabindex="0"
-    @click.stop="emit('select', $event)"
-  >
-    <span v-if="!locked" class="resize-handle top" @pointerdown.stop="emit('resizestart', $event, 'start')"></span>
-    <span class="clip-title">{{ label }}</span>
-    <span v-if="!locked" class="resize-handle bottom" @pointerdown.stop="emit('resizestart', $event, 'end')"></span>
-  </div>
-
-  <button
+  <TimelineVerticalTrackBlock
     v-else
-    type="button"
-    class="desk-record v-clip"
-    :data-record-id="id"
-    :data-element="element"
-    :class="{ selected, alert: hasWarning, locked, estimated, hero, slim: (spanPx ?? windupPx ?? 24) < 24 }"
-    :style="{ top: `${posPx}px`, height: `${Math.max(16, (spanPx ?? windupPx ?? 24) - 2)}px` }"
-    :aria-label="accessibleLabel"
-    :title="tooltip"
-    @click.stop="emit('select', $event)"
-    @pointerdown="emit('dragstart', $event)"
-    @contextmenu.prevent.stop="emit('contextmenu', $event)"
-  >
-    <span class="clip-title">{{ label }}</span>
-    <span v-if="damageText" class="dmg-short">{{ damageText }}</span>
-    <CornerBadge v-if="variantBadge" small>{{ variantBadge }}</CornerBadge>
-    <span
-      v-if="activePx && activePx > 0"
-      class="v-clip-active"
-      :style="{ top: 'calc(100% - 2px)', height: `${activePx}px` }"
-      aria-hidden="true"
-    ></span>
-    <span
-      v-if="cooldownPx && cooldownPx > 0"
-      class="v-clip-cd"
-      :style="{ top: `calc(100% + ${(activePx && activePx > 0 ? activePx : 0) - 2}px)`, height: `${cooldownPx}px` }"
-      aria-hidden="true"
-    ></span>
-  </button>
+    :id="id"
+    :kind="kind"
+    :element="element"
+    :label="label"
+    :damage-text="damageText"
+    :hero="hero"
+    :variant-badge="variantBadge"
+    :pos-px="posPx"
+    :windup-px="windupPx"
+    :active-px="activePx"
+    :cooldown-px="cooldownPx"
+    :span-px="spanPx"
+    :selected="selected"
+    :estimated="estimated"
+    :has-warning="hasWarning"
+    :tooltip="tooltip"
+    :locked="locked"
+    :accessible-label="accessibleLabel"
+    @select="emit('select', $event)"
+    @dragstart="emit('dragstart', $event)"
+    @resizestart="(ev, edge) => emit('resizestart', ev, edge)"
+    @contextmenu="emit('contextmenu', $event)"
+  />
 </template>
 
 <style scoped>
@@ -280,19 +223,14 @@ const emit = defineEmits<{
 
 .clip-action:active,
 .clip-damage-dot:active,
-.clip-energy:active,
-.v-clip-energy:active,
-.v-clip:active {
+.clip-energy:active {
   cursor: grabbing;
 }
 
 .clip-action.locked,
 .clip-damage-dot.locked,
 .clip-energy.locked,
-.v-clip-energy.locked,
-.clip-state-event.locked,
-.v-clip-dot.locked,
-.v-clip.locked {
+.clip-state-event.locked {
   cursor: default;
 }
 
@@ -414,8 +352,7 @@ const emit = defineEmits<{
   pointer-events: none;
 }
 
-.clip-damage-dot .dmg-diamond,
-.v-clip-dot .dmg-diamond {
+.clip-damage-dot .dmg-diamond {
   position: relative;
   z-index: 2;
   width: 10px;
@@ -430,57 +367,28 @@ const emit = defineEmits<{
   pointer-events: none;
 }
 
-.clip-damage-dot.hero .dmg-diamond,
-.v-clip-dot.hero .dmg-diamond {
+.clip-damage-dot.hero .dmg-diamond {
   width: 12px;
   height: 12px;
   box-shadow: 0 0 0 1.5px var(--el-deep), 0 0 7px color-mix(in srgb, var(--el-primary) 55%, transparent);
 }
 
-.clip-damage-dot:hover .dmg-diamond,
-.v-clip-dot:hover .dmg-diamond {
+.clip-damage-dot:hover .dmg-diamond {
   transform: rotate(45deg) scale(1.24);
 }
 
-.clip-damage-dot.selected,
-.v-clip-dot.selected {
+.clip-damage-dot.selected {
   z-index: 7;
 }
 
-.clip-damage-dot.selected .dmg-diamond,
-.v-clip-dot.selected .dmg-diamond {
+.clip-damage-dot.selected .dmg-diamond {
   background: var(--element-hydro-deep);
   box-shadow: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--element-hydro-primary);
 }
 
-.v-clip-dot {
+.clip-energy {
   position: absolute;
-  right: 6px;
-  width: 18px;
-  height: 18px;
-  min-height: 18px;
-  transform: translateY(-50%);
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  touch-action: none;
-  cursor: grab;
-  z-index: 6;
-}
-
-.dmg-short {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
-.clip-energy,
-.v-clip-energy {
-  position: absolute;
+  top: 6px;
   height: 24px;
   padding: 0 7px;
   border-radius: 12px;
@@ -496,18 +404,7 @@ const emit = defineEmits<{
   z-index: 5;
 }
 
-.clip-energy {
-  top: 6px;
-}
-
-.v-clip-energy {
-  left: 8px;
-  right: 8px;
-  transform: translateY(-50%);
-}
-
-.clip-energy.selected,
-.v-clip-energy.selected {
+.clip-energy.selected {
   box-shadow: 0 0 0 2px var(--element-hydro-deep);
   z-index: 6;
 }
@@ -536,13 +433,6 @@ const emit = defineEmits<{
   z-index: 4;
 }
 
-.v-state-interval {
-  left: 6px;
-  right: 6px;
-  padding: 4px 8px;
-  align-items: flex-start;
-}
-
 .state-interval.selected {
   box-shadow: 0 0 0 2px var(--element-hydro-deep);
   z-index: 5;
@@ -563,17 +453,6 @@ const emit = defineEmits<{
 
 .resize-handle.left { left: 0; }
 .resize-handle.right { right: 0; }
-
-.resize-handle.top,
-.resize-handle.bottom {
-  left: 0;
-  right: 0;
-  height: 7px;
-  cursor: ns-resize;
-}
-
-.resize-handle.top { top: 0; }
-.resize-handle.bottom { bottom: 0; }
 
 .clip-state-event {
   position: absolute;
@@ -604,68 +483,6 @@ const emit = defineEmits<{
   transform: rotate(45deg);
   background: var(--element-dendro-primary);
   flex-shrink: 0;
-}
-
-.v-clip {
-  position: absolute;
-  left: 5px;
-  right: 5px;
-  padding: 0 7px;
-  border-radius: 5px;
-  border: 1px solid var(--el-primary);
-  border-left: 4px solid var(--el-primary);
-  background: var(--el-light);
-  color: var(--el-deep);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  text-align: left;
-  overflow: visible;
-  touch-action: none;
-  cursor: grab;
-  z-index: 4;
-}
-
-.v-clip.selected {
-  box-shadow: 0 0 0 2px var(--element-hydro-deep);
-  z-index: 6;
-}
-
-.v-clip.alert {
-  border-color: var(--element-pyro-deep);
-  background: var(--element-pyro-light);
-  color: var(--element-pyro-deep);
-}
-
-.v-clip.estimated {
-  border-style: dashed;
-  border-left-style: solid;
-}
-
-.v-clip-active {
-  position: absolute;
-  left: 4px;
-  width: 10px;
-  background: color-mix(in srgb, var(--el-primary) 20%, transparent);
-  border: 1px solid color-mix(in srgb, var(--el-primary) 42%, transparent);
-  border-top: 0;
-  border-radius: 0 0 4px 4px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.v-clip-cd {
-  position: absolute;
-  left: 6px;
-  width: 6px;
-  background: repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--muted) 16%, transparent) 4px 8px);
-  border: 1px dashed color-mix(in srgb, var(--muted) 32%, transparent);
-  border-top: 0;
-  border-radius: 0 0 3px 3px;
-  pointer-events: none;
-  z-index: 0;
 }
 
 .clip-title {

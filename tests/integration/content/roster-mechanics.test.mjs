@@ -1264,7 +1264,7 @@ test('Cyno C6 Jackal bolts choose the variant by Together We Rise', async () => 
 test('Rosaria ice lance uses the burst cast snapshot and standalone preview supplies a capture', async () => {
   const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
   const { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
-  const { prepareCalculatorEvaluationProject } = await loadFixtureModule('/src/web/src/domain/calculator/evaluation-project.ts');
+  const { prepareCalculatorEvaluationProject } = await loadFixtureModule('/src/web/src/domain/calculator/index.ts');
   const rosaria = await build('rosaria', 'beginnersprotector');
   const read = (index, useAction) => {
     const project = createEmptyProject();
@@ -1294,7 +1294,7 @@ test('Rosaria ice lance uses the burst cast snapshot and standalone preview supp
 test('Skirk C6 follow-ups expose three equal single hits and require Sevenfold Flash', async () => {
   const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
   const { addActorFromBuild, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
-  const { prepareCalculatorEvaluationProject } = await loadFixtureModule('/src/web/src/domain/calculator/evaluation-project.ts');
+  const { prepareCalculatorEvaluationProject } = await loadFixtureModule('/src/web/src/domain/calculator/index.ts');
   const skirk = { ...await build('skirk', 'dullblade'), constellation: 6 };
   const skill = skirk.character.talents.find(talent => talent.id === 'skirk.skill');
   for (const [suffix, category] of [

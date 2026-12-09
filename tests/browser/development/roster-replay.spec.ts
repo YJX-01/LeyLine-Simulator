@@ -18,7 +18,7 @@ type ReopenedCase = RosterReplayQuery & { anemoResistance?: number; physicalResi
 async function compareReopenedQueries(page: Page, cases: ReopenedCase[]) {
   const results = await page.evaluate(async cases => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
+    const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy, addActorFromBuild, addAttributeCapture, addCombatObservation, addFieldChange, addReactionObservation, addSkillAction, addSkillHit, addTransformativeReaction } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -416,7 +416,7 @@ test('two Ocean-Hued Clam holders retain separate formation cooldowns after calc
   for (const entry of cases) {
     const results = await page.evaluate(async project => {
       // @ts-expect-error Vite browser source URL.
-      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
+      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
       // @ts-expect-error Vite browser source URL.
       const { packDocument } = await import('/src/domain/shared/content-document.ts');
       // @ts-expect-error Vite browser source URL.
@@ -454,7 +454,7 @@ test('talent healing reads both builds and feeds one clam bubble after calculato
   for (const entry of cases) {
     const runs = await page.evaluate(async project => {
       // @ts-expect-error Vite browser source URL.
-      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
+      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
       // @ts-expect-error Vite browser source URL.
       const { packDocument } = await import('/src/domain/shared/content-document.ts');
       // @ts-expect-error Vite browser source URL.
@@ -540,7 +540,7 @@ test('continuous scene attributes apply and expire after saving a calculator or 
   for (let offset = 0; offset < cases.length; offset += 16) {
     const result = await page.evaluate(async ({ entries, build, moon }) => {
       // @ts-expect-error Vite browser source URL.
-      const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
+      const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
       // @ts-expect-error Vite browser source URL.
       const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
       // @ts-expect-error Vite browser source URL.
@@ -639,7 +639,7 @@ test('reaction and event-driven fields replay their source and expiry in the cal
   for (let offset = 0; offset < cases.length; offset += 10) {
     const result = await page.evaluate(async ({ entries, builds, rules }) => {
       // @ts-expect-error Vite browser source URL.
-      const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/damage-calculator.ts');
+      const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
       // @ts-expect-error Vite browser source URL.
       const { defaultEnemy, addTransformativeReaction, addCombatObservation, addSkillHit, addReactionObservation } = await import('/src/domain/workbench/real-project.ts');
       // @ts-expect-error Vite browser source URL.

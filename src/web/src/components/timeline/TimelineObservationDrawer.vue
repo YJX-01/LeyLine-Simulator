@@ -31,12 +31,12 @@ import { setCombatStateInterval } from '../../domain/workbench/combat-state';
 import { nextCombatStateId } from '../../domain/timeline';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
 import { useAxisWorkspaceStore } from '../../stores/axis-workspace';
-import AuraObservationForm from '../AuraObservationForm.vue';
-import BattleSceneSettings from '../BattleSceneSettings.vue';
-import ChoiceGroup from '../ChoiceGroup.vue';
-import ReactionRecordForm from '../ReactionRecordForm.vue';
-import TalentHealingForm from '../TalentHealingForm.vue';
-import WorkbenchDialog from '../WorkbenchDialog.vue';
+import AuraObservationForm from './AuraObservationForm.vue';
+import BattleSceneSettings from './BattleSceneSettings.vue';
+import ChoiceGroup from '../ui/ChoiceGroup.vue';
+import ReactionRecordForm from './ReactionRecordForm.vue';
+import TalentHealingForm from './TalentHealingForm.vue';
+import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
 export type ObservationTab = 'combat' | 'aura' | 'heal' | 'reaction' | 'scene' | 'interval' | 'advanced';
 

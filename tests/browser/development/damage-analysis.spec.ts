@@ -139,7 +139,7 @@ test('damage analysis renders substat marginals, buff attributions, crit balance
   await page.goto('/');
   const content = await page.evaluate(async ({ candidateBuild, baselineBuild }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation } = await import('/src/domain/calculator/damage-calculator.ts');
+    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -364,7 +364,7 @@ test('artifact optimizer runs set4 and multi-pair 2+2 searches, compares multipl
 
   const calcContent = await page.evaluate(async ({ initialBuild }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation } = await import('/src/domain/calculator/damage-calculator.ts');
+    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.

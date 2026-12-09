@@ -102,8 +102,8 @@ evaluateStateMachine使用event-state-v1，算法固定在state-machine.ts。每
 
 ## 伤害分析与圣遗物优化
 
-`analysis/damage-analysis.ts` 提供独立分析纯函数：词条边际收益使用五星四档均值或最高档单步（`STANDARD_FIVE_STAR_ROLL_STEPS`）递推 +1～+10 条收益曲线与等效换算；增益归因逐项关闭当前已激活可切换效果重算边际贡献；乘区对比直接对齐两次 `FormulaEvaluation` 的 `stages` 桶；双暴配比给出同双暴总分下的参考比例。
+`analysis/damage/` 提供独立分析纯函数：词条边际收益使用五星四档均值或最高档单步（`STANDARD_FIVE_STAR_ROLL_STEPS`）递推 +1～+10 条收益曲线与等效换算；增益归因逐项关闭当前已激活可切换效果重算边际贡献；乘区对比直接对齐两次 `FormulaEvaluation` 的 `stages` 桶；双暴配比给出同双暴总分下的参考比例。
 
-`analysis/fast-evaluator.ts` 复用编译后的公式、属性图索引（`instancesByAttr` / `instancesByPort`）和 `fast` 求值模式（`session.ts` / `interpret.ts` 跳过追踪、热循环 Zod 校验与对象冻结），仅在五部位圣遗物变化时重算角色与命中期望值，并与 `evaluateTimeline` 保持数值一致。
+`analysis/fast-evaluator/` 复用编译后的公式、属性图索引（`instancesByAttr` / `instancesByPort`）和 `fast` 求值模式（`session.ts` / `interpret.ts` 跳过追踪、热循环 Zod 校验与对象冻结），仅在五部位圣遗物变化时重算角色与命中期望值，并与 `evaluateTimeline` 保持数值一致。
 
-`analysis/artifact-optimizer.ts` 仅优化期望伤害，套装约束限定为「指定 4 件（`set4`）」与「多组 2+2（`set22`）」。默认 `exact-bnb` 使用槽位 Super Artifact 上界剪枝、动态按候选数重排槽位并支持面板下限/上限约束；超大仓库可选 `heuristic-prefilter` 预筛模式。内层循环支持周期性进度回报与合作式取消（`shouldAbort`），检测到潜在非单调节点时返回告警标记。
+`analysis/optimizer/` 仅优化期望伤害，套装约束限定为「指定 4 件（`set4`）」与「多组 2+2（`set22`）」。默认 `exact-bnb` 使用槽位 Super Artifact 上界剪枝、动态按候选数重排槽位并支持面板下限/上限约束；超大仓库可选 `heuristic-prefilter` 预筛模式。内层循环支持周期性进度回报与合作式取消（`shouldAbort`），检测到潜在非单调节点时返回告警标记。

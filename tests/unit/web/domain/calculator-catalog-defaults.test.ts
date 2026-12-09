@@ -167,7 +167,7 @@ it('guards calculator copy in the page and its imported Vue components, includin
     expect(source.match(/待核实|待核验|待确认|需补充条件/), component.pathname).toBeNull();
     for (const match of source.matchAll(/from ['"](\.[^'"]+\.vue)['"]/g)) check(new URL(match[1], component));
   }
-  check(new URL('../../../../src/web/src/pages/DamageCalculator.vue', import.meta.url));
+  check(new URL('../../../../src/web/src/pages/calculator/DamageCalculator.vue', import.meta.url));
   expect([...visited].some(url => url.endsWith('/CalculatorBuffPicker.vue'))).toBe(true);
 });
 

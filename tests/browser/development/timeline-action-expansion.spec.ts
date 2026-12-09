@@ -25,7 +25,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
     // @ts-expect-error Vite browser source URL.
     const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
     // @ts-expect-error Vite browser source URL.
-    const { newAxisTiming } = await import('/src/domain/workbench/project-timing.ts');
+    const { newAxisTiming } = await import('/src/domain/timeline/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.

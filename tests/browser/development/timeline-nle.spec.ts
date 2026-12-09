@@ -443,11 +443,11 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
     // @ts-expect-error Vite browser source URL.
     const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
     // @ts-expect-error Vite browser source URL.
-    const { newAxisTiming } = await import('/src/domain/workbench/project-timing.ts');
+    const { newAxisTiming } = await import('/src/domain/timeline/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { addActorFromBuild, addSkillAction, addSkillHit } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
-    const { expandProjectActions } = await import('/src/domain/workbench/timeline-nle.ts');
+    const { expandProjectActions } = await import('/src/domain/timeline/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const project: Project = createEmptyProject(undefined, newAxisTiming());

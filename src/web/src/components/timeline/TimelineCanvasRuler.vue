@@ -1,0 +1,349 @@
+<script setup lang="ts">
+import type { RulerTick, TimelineOrientation, TimeUnit } from '../../domain/timeline';
+import type { TimelineMarker } from '../../stores/axis-editor';
+import type { RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
+
+defineProps<{
+  orientation: TimelineOrientation;
+  timeUnit: TimeUnit;
+  fps: number;
+  trackLengthPx: number;
+  cursorPx: number;
+  ticks: readonly RulerTick[];
+  markers: readonly TimelineMarker[];
+  rulerGhost: RulerGhostState | null;
+  pxAt: (ms: number) => number;
+}>();
+
+const emit = defineEmits<{
+  'ruler-pointerdown': [event: PointerEvent, target: HTMLElement];
+  'ruler-move': [event: MouseEvent, target: HTMLElement];
+  'ruler-leave': [];
+  'ruler-context': [event: MouseEvent, target: HTMLElement];
+}>();
+</script>
+
+<template>
+  <div v-if="orientation === 'horizontal'" class="h-ruler-row">
+    <div class="h-sticky-head ruler-head" title="时间标尺（拖动搓轴 / 右键菜单）">
+      <svg class="head-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+      <span class="ruler-unit-tag">{{ timeUnit === 'ms' ? 'ms' : timeUnit === 'frame' ? `${fps}f` : 's' }}</span>
+    </div>
+    <div
+      class="h-ruler-scale"
+      @pointerdown="emit('ruler-pointerdown', $event, $event.currentTarget as HTMLElement)"
+      @mousemove="emit('ruler-move', $event, $event.currentTarget as HTMLElement)"
+      @mouseleave="emit('ruler-leave')"
+      @contextmenu.prevent="emit('ruler-context', $event, $event.currentTarget as HTMLElement)"
+    >
+      <span
+        v-for="tick in ticks"
+        :key="tick.timeMs"
+        :class="tick.major ? 'h-tick-major' : 'h-tick-mid'"
+        :style="{ left: `${pxAt(tick.timeMs)}px` }"
+      >
+        <span v-if="tick.major" class="tick-lbl">{{ tick.label }}</span>
+      </span>
+      <span
+        v-for="marker in markers"
+        :key="marker.id"
+        class="marker-flag"
+        data-ui-badge="normal"
+        :style="{ left: `${pxAt(marker.timeMs)}px` }"
+      >
+        {{ marker.label }}
+      </span>
+      <span v-if="rulerGhost" class="ruler-ghost-line" :style="{ left: `${rulerGhost.posPx}px` }" aria-hidden="true"></span>
+      <span v-if="rulerGhost" class="ruler-ghost-pill" data-ui-badge="normal" :style="{ left: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
+      <span class="playhead-cap" :style="{ left: `${cursorPx}px` }" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <div v-else class="v-ruler-col">
+    <div class="v-col-head" title="时间标尺（拖动搓轴 / 右键菜单）">
+      <svg class="head-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+    </div>
+    <div
+      class="v-ruler-body"
+      :style="{ height: `${trackLengthPx}px` }"
+      @pointerdown="emit('ruler-pointerdown', $event, $event.currentTarget as HTMLElement)"
+      @mousemove="emit('ruler-move', $event, $event.currentTarget as HTMLElement)"
+      @mouseleave="emit('ruler-leave')"
+      @contextmenu.prevent="emit('ruler-context', $event, $event.currentTarget as HTMLElement)"
+    >
+      <div
+        v-for="tick in ticks"
+        :key="tick.timeMs"
+        :class="tick.major ? 'v-tick' : 'v-tick-mid'"
+        :style="{ top: `${pxAt(tick.timeMs)}px` }"
+      >
+        {{ tick.label }}
+      </div>
+      <span
+        v-for="marker in markers"
+        :key="marker.id"
+        class="v-marker-flag"
+        data-ui-badge="mini"
+        :style="{ top: `${pxAt(marker.timeMs)}px` }"
+      >
+        {{ marker.label }}
+      </span>
+      <span v-if="rulerGhost" class="v-ghost-pill" data-ui-badge="mini" :style="{ top: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
+      <span class="v-playhead" :style="{ top: `${cursorPx}px` }"></span>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.h-ruler-row {
+  display: flex;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  height: 38px;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-subtle) 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 34%, var(--line));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.h-sticky-head {
+  width: var(--head-w);
+  flex: 0 0 var(--head-w);
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-right: 1px solid color-mix(in srgb, var(--muted) 22%, var(--line));
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.ruler-head {
+  z-index: 14;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-subtle) 100%);
+  color: var(--muted);
+  justify-content: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.ruler-unit-tag {
+  font-size: var(--font-timeline-compact);
+  color: var(--element-hydro-deep);
+}
+
+.head-svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.h-ruler-scale {
+  position: relative;
+  flex: 1 0 var(--track-len);
+  min-width: var(--track-len);
+  cursor: ew-resize;
+  user-select: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--muted) 22%, transparent) 0 1px,
+    transparent 1px var(--sub-step)
+  );
+  background-size: 100% 5px;
+  background-position: var(--track-lead) bottom;
+  background-repeat: no-repeat;
+}
+
+.h-tick-major {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.h-tick-major::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 12px;
+  background: color-mix(in srgb, var(--muted) 56%, transparent);
+}
+
+.tick-lbl {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  color: var(--ink);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.h-tick-mid {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 8px;
+  background: color-mix(in srgb, var(--muted) 36%, transparent);
+  pointer-events: none;
+}
+
+.marker-flag {
+  position: absolute;
+  bottom: 2px;
+  padding: 0 5px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--element-geo-light);
+  border: 1px solid var(--element-geo-primary);
+  color: var(--element-geo-deep);
+  font-size: var(--font-badge);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.ruler-ghost-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--element-hydro-deep) 65%, transparent);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.ruler-ghost-pill {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--element-hydro-deep);
+  color: var(--surface-raised);
+  font-size: var(--font-badge);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 11;
+}
+
+.playhead-cap {
+  position: absolute;
+  top: 1px;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 15px;
+  background: linear-gradient(180deg, var(--element-pyro-primary), var(--element-pyro-deep));
+  clip-path: polygon(10% 0, 90% 0, 100% 55%, 50% 100%, 0 55%);
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--element-pyro-deep) 35%, transparent));
+  pointer-events: none;
+  z-index: 12;
+}
+
+.v-ruler-col {
+  width: 68px;
+  flex-shrink: 0;
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  background: linear-gradient(90deg, var(--surface) 0%, var(--surface-subtle) 100%);
+  border-right: 1px solid color-mix(in srgb, var(--muted) 32%, var(--line));
+  box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.v-col-head {
+  position: sticky;
+  top: 0;
+  z-index: 11;
+  height: 36px;
+  padding: 0 8px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.v-ruler-body {
+  position: relative;
+  cursor: crosshair;
+}
+
+.v-tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
+  padding: 2px 5px;
+  color: var(--ink);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.v-tick-mid {
+  position: absolute;
+  right: 0;
+  width: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--muted) 32%, transparent);
+  pointer-events: none;
+}
+
+.v-marker-flag {
+  position: absolute;
+  right: 2px;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--element-geo-light);
+  border: 1px solid var(--element-geo-primary);
+  color: var(--element-geo-deep);
+  font-size: var(--font-badge-mini);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.v-ghost-pill {
+  position: absolute;
+  right: 2px;
+  transform: translateY(-50%);
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--element-hydro-deep);
+  color: var(--surface-raised);
+  font-size: var(--font-badge-mini);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 11;
+}
+
+.v-playhead {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--element-pyro-deep);
+  pointer-events: none;
+  z-index: 7;
+}
+</style>

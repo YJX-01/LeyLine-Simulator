@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import WorkbenchDialog from '../WorkbenchDialog.vue';
+import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
 defineEmits<{ close: [] }>();
 

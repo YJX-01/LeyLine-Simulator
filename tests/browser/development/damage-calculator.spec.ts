@@ -17,7 +17,7 @@ async function openSingleBuild(page: Page, build: Build, castSkill?: string, obs
   await page.goto('/');
   const content = await page.evaluate(async ({ build, castSkill, observedRadiance }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation } = await import('/src/domain/calculator/damage-calculator.ts');
+    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy, addSkillAction } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -1060,7 +1060,7 @@ test('actual comparison Worker recomputes Kaeya C3 after current document serial
   await page.goto('/');
   const output = await page.evaluate(async build => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation, calculatorRequest, parseDamageCalculator } = await import('/src/domain/calculator/damage-calculator.ts');
+    const { createDamageCalculation, calculatorRequest, parseDamageCalculator } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
     const document = createDamageCalculation(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya' }, hitId: 'kaeya.skill.param1' }, crit: 'noncritical', reaction: 'none' }, defaultEnemy());
@@ -1196,7 +1196,7 @@ test('old saved built-in content automatically aligns to the latest official def
   await page.goto('/');
   const content = await page.evaluate(async build => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation } = await import('/src/domain/calculator/damage-calculator.ts');
+    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -1286,7 +1286,7 @@ test('Nicole’s on-field dealer determines the projection damage, reaction choi
   await page.goto('/');
   const content = await page.evaluate(async ({ nicole, kaeya }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation } = await import('/src/domain/calculator/damage-calculator.ts');
+    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -1335,7 +1335,7 @@ test('party infusion changes Kaeya’s resistance and reaction choices and survi
   await page.goto('/');
   const content = await page.evaluate(async ([kaeya, ...party]) => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation } = await import('/src/domain/calculator/damage-calculator.ts');
+    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -1384,7 +1384,7 @@ test('a standalone swirl replaces the selected hit and reopens as one Worker occ
   await page.goto('/');
   const content=await page.evaluate(async build=>{
     // @ts-expect-error Vite browser source URL.
-    const {createDamageCalculation}=await import('/src/domain/calculator/damage-calculator.ts');
+    const {createDamageCalculation}=await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const {defaultEnemy}=await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -1500,7 +1500,7 @@ test('Nahida C2 marked Bloom keeps its target condition and expected crit in a r
   await page.goto('/');
   const content = await page.evaluate(async build => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation } = await import('/src/domain/calculator/damage-calculator.ts');
+    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -1748,7 +1748,7 @@ test('Vourukasha counts damage taken separately from an HP cost and expires in t
   await page.goto('/');
   const content=await page.evaluate(async build=>{
     // @ts-expect-error Vite browser source URL.
-    const {createDamageCalculation}=await import('/src/domain/calculator/damage-calculator.ts');
+    const {createDamageCalculation}=await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const {addCombatObservation,defaultEnemy}=await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -1771,7 +1771,7 @@ test('Vourukasha counts damage taken separately from an HP cost and expires in t
   const file=info.outputPath('glow-calculation.json');await (await saving).saveAs(file);
   const result=await page.evaluate(async text=>{
     // @ts-expect-error Vite browser source URL.
-    const {parseDamageCalculator}=await import('/src/domain/calculator/damage-calculator.ts');
+    const {parseDamageCalculator}=await import('/src/domain/calculator/index.ts');
     const {project,recordId}=parseDamageCalculator(text);
     project.timeline.find((row:Project['timeline'][number])=>row.id===recordId)!.timeMs=5001;
     const worker=new Worker('/src/workers/axis.worker.ts?worker_file&type=module',{type:'module'});
@@ -1789,7 +1789,7 @@ test('Ayato C6 keeps both independently timed slashes after reopening and exclud
   await page.goto('/');
   const fileText=await page.evaluate(async build=>{
     // @ts-expect-error Vite browser source URL.
-    const {createDamageCalculation}=await import('/src/domain/calculator/damage-calculator.ts');
+    const {createDamageCalculation}=await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
     const {addSkillAction,addSkillHit,defaultEnemy}=await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -1815,7 +1815,7 @@ test('Ayato C6 keeps both independently timed slashes after reopening and exclud
   const file=info.outputPath('ayato-follow-up.json');await(await download).saveAs(file);
   const results=await page.evaluate(async text=>{
     // @ts-expect-error Vite browser source URL.
-    const {parseDamageCalculator}=await import('/src/domain/calculator/damage-calculator.ts');
+    const {parseDamageCalculator}=await import('/src/domain/calculator/index.ts');
     const doc=parseDamageCalculator(text),p:Project=doc.project;
     const saved=p.timeline.find(r=>r.id===doc.recordId)!;
     const worker=new Worker('/src/workers/axis.worker.ts?worker_file&type=module',{type:'module'});

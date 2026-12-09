@@ -39,16 +39,22 @@ function checkDomainSourceExtensions(directory) {
   }
 }
 for (const directory of ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src']) checkDomainSourceExtensions(directory);
-for (const directory of ['src/schema/src', 'src/engine/src', 'src/engine/src/analysis', 'src/web/src/domain/calculator', 'src/web/src/domain/timeline', 'src/web/src/domain/workbench', 'src/web/src/domain/account', 'src/web/src/domain/analysis', 'src/web/src/domain/shared', 'tools/lib', 'tests/unit', 'tests/unit/engine', 'tests/unit/schema', 'tests/unit/web', 'tests/integration']) {
-  if (!existsSync(resolve(root, directory))) continue;
+const allowedMixedEntries = new Set(['index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts']);
+function checkMixedDirectory(directory) {
+  if (!existsSync(resolve(root, directory))) return;
   const entries = readdirSync(resolve(root, directory), { withFileTypes: true });
-  const hasSubdir = entries.some(entry => entry.isDirectory() && entry.name !== '__pycache__');
-  if (!hasSubdir) continue;
-  for (const entry of entries) {
-    if (entry.isFile() && /\.(ts|vue|mjs|cjs|js|py)$/.test(entry.name) && !entry.name.endsWith('.d.ts') && entry.name !== 'index.ts') {
-      fail(`${directory}/${entry.name}`, 'do not mix flat business files with subdirectories; move into a matching subdirectory');
+  const subdirs = entries.filter(entry => entry.isDirectory() && !['node_modules', 'dist', 'data', '__pycache__'].includes(entry.name));
+  if (subdirs.length > 0) {
+    for (const entry of entries) {
+      if (entry.isFile() && /\.(ts|vue|mjs|cjs|js|py)$/.test(entry.name) && !entry.name.endsWith('.d.ts') && !allowedMixedEntries.has(entry.name)) {
+        fail(`${directory}/${entry.name}`, 'do not mix flat business files with subdirectories; move into a matching subdirectory');
+      }
     }
   }
+  for (const subdir of subdirs) checkMixedDirectory(`${directory}/${subdir.name}`);
+}
+for (const directory of ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src', 'tools/lib', 'tests/unit', 'tests/integration']) {
+  checkMixedDirectory(directory);
 }
 checkDocuments();
 for (const path of ['apps', 'packages', 'scripts', 'patches', 'fixtures', 'tests/fixtures', 'tools/desktop', 'src/web/public', '.patch-work', '.pnpm-store']) {
@@ -94,7 +100,7 @@ function checkImport(from, specifier, runtime) {
     if (!test && from.startsWith('src/web/src/domain/') && target.startsWith('src/web/src/') && !target.startsWith('src/web/src/domain/')) {
       fail(from, `domain modules cannot depend on UI, state, or lifecycle modules: ${specifier}`);
     }
-    if (!test && (from.startsWith('src/web/src/domain/timeline/') || from.startsWith('src/web/src/domain/analysis/')) && target.startsWith('src/web/src/domain/calculator/') && target !== 'src/web/src/domain/calculator/index.ts') {
+    if (!test && (from.startsWith('src/web/src/domain/timeline/') || from.startsWith('src/web/src/domain/analysis/')) && target.startsWith('src/web/src/domain/calculator/') && !['src/web/src/domain/calculator/index.ts', 'src/web/src/domain/calculator/worker/index.ts'].includes(target)) {
       fail(from, `cross-subdomain import must use domain/calculator barrel instead of private path: ${specifier}`);
     }
   } else {
@@ -124,6 +130,10 @@ const files = [...workspaces.flatMap(workspace => walk(`${workspace.directory}/s
 for (const path of files) graph.set(path, new Set());
 for (const path of files) {
   const content = readFileSync(resolve(root, path), 'utf8');
+  if (/^src\/(?:schema|game-data|engine|web)\/src\//.test(path) && /\.(ts|vue)$/.test(path)) {
+    const lineCount = content.split(/\r?\n/).length;
+    if (lineCount > 650) fail(path, `source file exceeds 650-line maintainability cap (${lineCount} lines)`);
+  }
   if(path.startsWith('src/') && /\.(test|spec)\./.test(path))fail(path,'all tests belong under tests/');
   if(path.startsWith('src/') && /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/.test(content))fail(path,'retired API or phase name in active source');
   const runtimeBoundary = (path.startsWith('src/') && !/\.(test|spec)\./.test(path) && path !== 'src/schema/src/content/metadata-fields.ts')

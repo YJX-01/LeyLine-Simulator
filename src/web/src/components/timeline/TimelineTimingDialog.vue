@@ -8,8 +8,8 @@ import {
   type ProjectTimingSettings,
   type TimingMode,
 } from '@leyline/schema';
-import ChoiceGroup from '../ChoiceGroup.vue';
-import WorkbenchDialog from '../WorkbenchDialog.vue';
+import ChoiceGroup from '../ui/ChoiceGroup.vue';
+import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
 const props = defineProps<{
   projectTiming: ProjectTimingSettings;
