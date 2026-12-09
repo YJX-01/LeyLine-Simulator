@@ -310,6 +310,8 @@ export function teamHealthCounter(instance: EffectInstance, events: Iterable<Cal
     return points !== null && points < cap ? result(0) : null;
   }
   let total = initial;
+  const intervalFact = instance.buffInterval?.facts?.[rule.fact];
+  const intervalOverflow = overflow ? instance.buffInterval?.facts?.[key] : undefined;
   if (instance.source?.confirmedBuff) {
     const snapshot = instance.source.facts[rule.fact], points = pointsOf(snapshot);
     if (points === null || points > cap) return null;
@@ -319,6 +321,15 @@ export function teamHealthCounter(instance: EffectInstance, events: Iterable<Cal
       const excess = instance.source.facts[key], value = pointsOf(excess);
       if (value === null) return null;
       excess.sourceRefs.forEach(source => sources.add(source));
+      total += value;
+    }
+  } else if (intervalFact !== undefined) {
+    const points = pointsOf({ value: intervalFact, provenance: 'explicit', sourceRefs: [] });
+    if (points === null || points > cap) return null;
+    total = points;
+    if (overflow && points === cap && intervalOverflow !== undefined) {
+      const value = pointsOf({ value: intervalOverflow, provenance: 'explicit', sourceRefs: [] });
+      if (value === null) return null;
       total += value;
     }
   }

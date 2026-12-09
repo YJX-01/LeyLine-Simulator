@@ -33,6 +33,7 @@ import { resolveTriggeredHits } from '../calculation/project/coordinated-hits';
 import {
   evaluateProjectStates,
   prepareProjectRuntime,
+  resolveSnapshotCaptures,
   updateHitOccurrences,
   type ProjectRuntime,
 } from '../calculation/project/project';
@@ -177,13 +178,18 @@ function buildCombatFrame(
   if (current) current.facts = { ...inherited, ...current.facts };
   else factOverrides.push({ subject: { kind: 'actor', id: actorId }, facts: inherited });
 
-  const captures = Object.fromEntries(
-    (hit?.base.captures ?? []).flatMap(slot =>
+  const captureSlots = hit ? [...hit.base.captures, ...Object.values(hit.damage).flatMap(branch => branch.captures)] : [];
+  const captures: CombatFrame['captures'] = Object.fromEntries(
+    captureSlots.flatMap(slot =>
       record.damage?.capture?.recordId && record.damage.capture.phase
         ? [[slot.id, { eventId: record.damage.capture.recordId, phase: record.damage.capture.phase }]]
         : [],
     ),
   );
+  let sourceEventId: string | null = record.damage?.capture?.recordId ?? null;
+  if (runtime.context.defaultResolution && hit) {
+    sourceEventId = resolveSnapshotCaptures(hit, actorId, runtime.context, record, captures).sourceEventId;
+  }
   const facts = { ...subjectFacts(rows, { kind: 'event' }) };
   const counter = skill?.castWindow?.hitCounter;
   if (counter && hit && counter.hits.includes(hit.id) && !facts[counter.input]) {
@@ -206,7 +212,7 @@ function buildCombatFrame(
     contributorId: null,
     targetId: 'target',
     eventId: record.id,
-    sourceEventId: record.damage?.capture?.recordId ?? null,
+    sourceEventId,
     phase,
     facts,
     actorFacts: {},
@@ -640,9 +646,13 @@ export function createFastArtifactEvaluator(options: {
   const baseExpanded = expandProject(baseProject);
   const baseRecord = baseExpanded.timeline.find(entry => entry.id === options.recordId);
   if (!baseRecord || baseRecord.kind !== 'damage') return null;
-  const baseDefinition = baseExpanded.definitions.find(entry => entry.id === baseRecord.definition);
-  if (!baseDefinition?.damage || baseDefinition.support?.supported === false) return null;
-  if (!baseRecord.sceneHit && !baseRecord.reactionEvent && !baseDefinition.nodes.some(node => node.op === 'game-damage')) {
+  if (baseRecord.definition) {
+    const baseDefinition = baseExpanded.definitions.find(entry => entry.id === baseRecord.definition);
+    if (!baseDefinition?.damage || baseDefinition.support?.supported === false) return null;
+    if (!baseRecord.sceneHit && !baseRecord.reactionEvent && !baseDefinition.nodes.some(node => node.op === 'game-damage')) {
+      return null;
+    }
+  } else if (!baseRecord.damage && !baseRecord.sceneHit && !baseRecord.reactionEvent) {
     return null;
   }
 
@@ -717,12 +727,17 @@ export function createFastArtifactEvaluator(options: {
       comboCache.set(comboKey, null);
       return null;
     }
-    const definition = expanded.definitions.find(entry => entry.id === record.definition);
-    if (!definition?.damage || definition.support?.supported === false) {
-      comboCache.set(comboKey, null);
-      return null;
-    }
-    if (!record.sceneHit && !record.reactionEvent && !definition.nodes.some(node => node.op === 'game-damage')) {
+    if (record.definition) {
+      const definition = expanded.definitions.find(entry => entry.id === record.definition);
+      if (!definition?.damage || definition.support?.supported === false) {
+        comboCache.set(comboKey, null);
+        return null;
+      }
+      if (!record.sceneHit && !record.reactionEvent && !definition.nodes.some(node => node.op === 'game-damage')) {
+        comboCache.set(comboKey, null);
+        return null;
+      }
+    } else if (!record.damage && !record.sceneHit && !record.reactionEvent) {
       comboCache.set(comboKey, null);
       return null;
     }

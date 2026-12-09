@@ -70,7 +70,7 @@ function collectTraceAssumptions(actorId: string, trace: readonly CalculationTra
   });
 }
 
-function resolveSnapshotCaptures(
+export function resolveSnapshotCaptures(
   hit: NonNullable<ReturnType<typeof findBuildHit>>['hit'],
   actorId: string,
   context: CombatContext,

@@ -27,6 +27,7 @@ import { resolveTriggeredHits } from '../calculation/project/coordinated-hits';
 import {
   evaluateProjectStates,
   prepareProjectRuntime,
+  resolveSnapshotCaptures,
   updateHitOccurrences,
   type ProjectRuntime,
 } from '../calculation/project/project';
@@ -258,13 +259,18 @@ function buildCombatFrame(
   if (current) current.facts = { ...inherited, ...current.facts };
   else factOverrides.push({ subject: { kind: 'actor', id: actorId }, facts: inherited });
 
-  const captures = Object.fromEntries(
-    (hit?.base.captures ?? []).flatMap(slot =>
+  const captureSlots = hit ? [...hit.base.captures, ...Object.values(hit.damage).flatMap(branch => branch.captures)] : [];
+  const captures: CombatFrame['captures'] = Object.fromEntries(
+    captureSlots.flatMap(slot =>
       record.damage?.capture?.recordId && record.damage.capture.phase
         ? [[slot.id, { eventId: record.damage.capture.recordId, phase: record.damage.capture.phase }]]
         : [],
     ),
   );
+  let sourceEventId: string | null = record.damage?.capture?.recordId ?? null;
+  if (runtime.context.defaultResolution && hit) {
+    sourceEventId = resolveSnapshotCaptures(hit, actorId, runtime.context, record, captures).sourceEventId;
+  }
   const facts = { ...subjectFacts(rows, { kind: 'event' }) };
   const counter = skill?.castWindow?.hitCounter;
   if (counter && hit && counter.hits.includes(hit.id) && !facts[counter.input]) {
@@ -287,7 +293,7 @@ function buildCombatFrame(
     contributorId: null,
     targetId: 'target',
     eventId: record.id,
-    sourceEventId: record.damage?.capture?.recordId ?? null,
+    sourceEventId,
     phase,
     facts,
     actorFacts: {},
@@ -577,9 +583,13 @@ function prepareExpandedHit(project: Project, recordId: string): PreparedHitCont
   const record = expanded.timeline.find(entry => entry.id === recordId);
   if (!record || record.kind !== 'damage') return null;
 
-  const definition = expanded.definitions.find(entry => entry.id === record.definition);
-  if (!definition?.damage || definition.support?.supported === false) return null;
-  if (!record.sceneHit && !record.reactionEvent && !definition.nodes.some(node => node.op === 'game-damage')) return null;
+  if (record.definition) {
+    const definition = expanded.definitions.find(entry => entry.id === record.definition);
+    if (!definition?.damage || definition.support?.supported === false) return null;
+    if (!record.sceneHit && !record.reactionEvent && !definition.nodes.some(node => node.op === 'game-damage')) return null;
+  } else if (!record.damage && !record.sceneHit && !record.reactionEvent) {
+    return null;
+  }
 
   const prepared = prepareProjectRuntime(expanded);
   if (!prepared.ok) return null;
