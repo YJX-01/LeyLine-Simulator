@@ -76,6 +76,9 @@ export function removeTimelineRecord(project: Project, id: string): void {
   }
 
   project.timeline = project.timeline.filter(record => !removed.has(record.id));
+  if (project.buffs !== undefined) {
+    project.buffs = project.buffs.filter(buff => !buff.parentId || !removed.has(buff.parentId));
+  }
   stripDeletedRecordReferences(project.timeline, removed);
   if (project.objective.damageIds) {
     project.objective.damageIds = project.objective.damageIds.filter(selected => !removed.has(selected));

@@ -23,7 +23,7 @@ import { applyStanceResources } from './stance-resources';
 import { hitBaseRequiredCountFacts } from './condition-presets';
 
 type RecordEntry = Project['timeline'][number];
-type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'confirmedBuffs' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
+type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'buffs' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions' | 'timing'>;
 export interface ProjectRuntime { team: PreparedStructuredTeam; context: CombatContext; setup: StructuredCombatSetup; builds: Map<string, Build>; projectApplications: Set<string>; feasibility: CalculationFeasibility[];
   sceneEffects: Project['sceneEffects'];
   followUps: ReturnType<typeof castWindowStates>['followUps'] }
@@ -202,7 +202,7 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
     } : {} }],
     team: { inputs: {}, facts: {}, actorFacts: {} }, sources: [],
     factIntervals: (world.combatStates ?? []).map(interval => ({ id: interval.id, subject: { kind: 'actor', id: interval.actor }, startMs: interval.startMs, endMs: interval.endMs, facts: conditionsFacts(interval.values) })),
-    ...(world.confirmedBuffs?.length ? { confirmedBuffs: world.confirmedBuffs } : {}),
+    ...(world.buffs !== undefined ? { buffs: world.buffs } : {}),
     events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor),
       record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline, defaultResolution)),
   };
@@ -626,7 +626,7 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
   };
   const views = new Map<string, EffectInstance>();
   for (const instance of collectEffectInstances(data, runtime.context, 'target', visit)) {
-    const interval = instance.confirmedInterval;
+    const interval = instance.buffInterval;
     const window = instance.definition.windowFact;
     if (!instance.source && !interval && window) {
       const subject = {kind: 'actor' as const, id: instance.owner.id};

@@ -1,5 +1,6 @@
 export * from './calculation/project/condition-presets';
 export { evaluateTimeline, type EvaluateTimelineOptions } from './timeline';
+export { spawnBuffsForRecords } from './timeline/buff-spawner';
 export { createCombatStateReader } from './timeline/combat-state';
 export {
   inferActionKind,

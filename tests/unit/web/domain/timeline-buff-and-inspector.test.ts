@@ -1,12 +1,13 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
-import { calculationEffectInstanceId, evaluateTimeline, grantedBuildEffects } from '@leyline/engine';
+import { calculationEffectInstanceId, evaluateTimeline, grantedBuildEffects, spawnBuffsForRecords } from '@leyline/engine';
 import { projectSchema, subjectFacts, type Build, type EvaluationResult, type Project } from '@leyline/schema';
 import { getArtifactSet, getReactionCalculationBundle } from '@leyline/game-data';
 import { pendingAxisResult } from '../../../../src/web/src/domain/workbench/axis-task';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import {
   addActorFromBuild,
+  addFieldChange,
   addSelectedHit,
   addSkillAction,
   addSkillHit,
@@ -17,22 +18,31 @@ import {
   buildTimelineDamageDiagnosis,
 } from '../../../../src/web/src/domain/workbench/timeline-inspector';
 import {
+  cloneTimelineSelection,
   copyTimelineRecords,
+  createProjectFromTeam,
   deleteTimelineRecords,
   expandProjectActions,
   moveTimelineRecord,
   pasteTimelineRecords,
+  planDeleteRecordsImpact,
+  planMoveOrShiftImpact,
+  runBatchCloneSelection,
+  runPasteClipboard,
+  runQuickAddAction,
+  shiftSelectionRecords,
 } from '../../../../src/web/src/domain/workbench/timeline-nle';
 import { projectTimelineView } from '../../../../src/web/src/domain/workbench/timeline-projection';
 import { buildTimelineBuffChoices } from '../../../../src/web/src/domain/workbench/timeline-quick-options';
 import {
-  addConfirmedBuffInterval,
+  addTimelineBuff,
   editProjectBuff,
   editTimelineRecord,
-  removeConfirmedBuffsForActor,
+  removeTimelineBuffsForActor,
+  ungroupTimelineBuff,
 } from '../../../../src/web/src/domain/workbench/timeline-record-edit';
 import { newAxisTiming } from '../../../../src/web/src/domain/workbench/project-timing';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
@@ -104,8 +114,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and inspector', () => {
-  it('writes manual buff CRUD strictly to project.confirmedBuffs with zero writes to damage records', () => {
+describe('Unified project.buffs CRUD, zero-write isolation, projection, and inspector', () => {
+  it('initializes buffs: [] only for axis projects and keeps buffs undefined for standalone calculator projects', () => {
+    const calculatorProject = createEmptyProject();
+    expect(calculatorProject.buffs).toBeUndefined();
+
+    const axisProject = createEmptyProject(undefined, newAxisTiming());
+    expect(axisProject.buffs).toEqual([]);
+
+    const fromTeam = createProjectFromTeam('测试队', calculatorProject, newAxisTiming());
+    expect(fromTeam.buffs).toEqual([]);
+  });
+
+  it('writes manual buff CRUD strictly to project.buffs with zero writes to damage records', () => {
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
     const barbaraId = addActorFromBuild(project, barbaraTtds, '芭芭拉');
@@ -127,27 +148,27 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(furinaChoice).toBeDefined();
     expect(xilonenChoice).toBeDefined();
 
-    // 1. Add manual buffs -> stored exclusively in project.confirmedBuffs, never in project.timeline
-    const ttdsId = addConfirmedBuffInterval(project, {
+    // 1. Add manual buffs -> stored exclusively in project.buffs, never in project.timeline
+    const ttdsId = addTimelineBuff(project, {
       actorId: barbaraId,
       ref: ttdsChoice.ref,
       startMs: 1000,
       durationMs: 5000,
     });
-    const stackId = addConfirmedBuffInterval(project, {
+    const stackId = addTimelineBuff(project, {
       actorId: xiaoId,
       ref: stackChoiceOpt.ref,
       startMs: 1000,
       durationMs: 6000,
       stacks: 2,
     });
-    const counterId = addConfirmedBuffInterval(project, {
+    const counterId = addTimelineBuff(project, {
       actorId: furinaId,
       ref: furinaChoice.ref,
       startMs: 500,
       counterValue: 250,
     });
-    const condId = addConfirmedBuffInterval(project, {
+    const condId = addTimelineBuff(project, {
       actorId: xilonenId,
       ref: xilonenChoice.ref,
       startMs: 1000,
@@ -155,20 +176,20 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     });
 
     expect(project.timeline.some(r => Boolean(r.confirmedBuff))).toBe(false);
-    expect(project.confirmedBuffs).toHaveLength(4);
+    expect(project.buffs).toHaveLength(4);
     expect(projectSchema.safeParse(project).success).toBe(true);
 
     // Default handoff recipient auto-filled to first teammate
-    const ttdsInterval = project.confirmedBuffs!.find(b => b.id === ttdsId)!;
+    const ttdsInterval = project.buffs!.find(b => b.id === ttdsId)!;
     expect(ttdsInterval.startMs).toBe(1000);
     expect(ttdsInterval.endMs).toBe(6000);
     expect(ttdsInterval.recipientId).toBe(kaeyaId);
 
     // Stacks & counter written cleanly as Value in interval.facts
-    const stackInterval = project.confirmedBuffs!.find(b => b.id === stackId)!;
+    const stackInterval = project.buffs!.find(b => b.id === stackId)!;
     expect(stackInterval.facts?.[stackChoiceOpt.stackKey!]).toEqual({ kind: 'quantity', unit: 'count', value: 2 });
 
-    const counterInterval = project.confirmedBuffs!.find(b => b.id === counterId)!;
+    const counterInterval = project.buffs!.find(b => b.id === counterId)!;
     const counterFactKey = grantedBuildEffects(furinaBuild).find(g => g.effect.counter)?.effect.counter!.fact!;
     expect(counterInterval.facts?.[counterFactKey]).toEqual({ kind: 'quantity', unit: 'scalar', value: 250 });
 
@@ -179,7 +200,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
 
     // 3. Shorten / change endMs / change duration
     editProjectBuff(project, { kind: 'set-range', id: condId, endMs: 4000 });
-    const condInterval = project.confirmedBuffs!.find(b => b.id === condId)!;
+    const condInterval = project.buffs!.find(b => b.id === condId)!;
     expect(condInterval.startMs).toBe(1000);
     expect(condInterval.endMs).toBe(4000);
 
@@ -202,30 +223,30 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     editProjectBuff(project, { kind: 'set-recipient', id: ttdsId, recipientId: xilonenId });
     expect(ttdsInterval.recipientId).toBe(xilonenId);
 
-    // 6. Toggle disabled directly on ConfirmedBuffInterval
+    // 6. Toggle disabled directly on TimelineBuff
     editProjectBuff(project, { kind: 'toggle-revision', instanceIds: [], disabled: true, recordId: condId });
     expect(condInterval.disabled).toBe(true);
     editProjectBuff(project, { kind: 'toggle-revision', instanceIds: [], disabled: false, recordId: condId });
     expect(condInterval.disabled).toBeUndefined();
 
-    // 7. Copy & paste confirmedBuffs
+    // 7. Copy & paste buffs
     const clipboard = copyTimelineRecords(project, new Set([ttdsId]));
-    expect(clipboard?.confirmedBuffs).toHaveLength(1);
+    expect(clipboard?.buffs).toHaveLength(1);
     const pastedIds = pasteTimelineRecords(project, clipboard!, 12000);
     expect(pastedIds).toHaveLength(1);
-    const pastedBuff = project.confirmedBuffs!.find(b => b.id === pastedIds[0])!;
+    const pastedBuff = project.buffs!.find(b => b.id === pastedIds[0])!;
     expect(pastedBuff.startMs).toBe(12000);
     expect(pastedBuff.endMs).toBe(17000);
     expect(pastedBuff.recipientId).toBe(xilonenId);
 
     // 8. Delete manual buff via deleteTimelineRecords
     expect(deleteTimelineRecords(project, { recordIds: new Set([pastedIds[0], stackId]) })).toBe(2);
-    expect(project.confirmedBuffs!.some(b => b.id === stackId)).toBe(false);
+    expect(project.buffs!.some(b => b.id === stackId)).toBe(false);
 
-    // 9. Remove actor cleans owned confirmedBuffs and clears matching recipientId
-    removeConfirmedBuffsForActor(project, xilonenId);
-    expect(project.confirmedBuffs!.some(b => b.actorId === xilonenId)).toBe(false);
-    expect(project.confirmedBuffs!.find(b => b.id === ttdsId)?.recipientId).toBeUndefined();
+    // 9. Remove actor cleans owned buffs and clears matching recipientId while preserving array
+    removeTimelineBuffsForActor(project, xilonenId);
+    expect(project.buffs!.some(b => b.actorId === xilonenId)).toBe(false);
+    expect(project.buffs!.find(b => b.id === ttdsId)?.recipientId).toBeUndefined();
 
     // 10. Damage record remained 100% untouched (zero facts, zero effectApplications, zero record.facts)
     const hitRec = project.timeline.find(r => r.id === kaeyaHitId)!;
@@ -236,7 +257,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(projectSchema.safeParse(project).success).toBe(true);
   });
 
-  it('projects confirmedBuffs before and after evaluation and inspects stacks, counters, handoff, and disable state', () => {
+  it('projects project.buffs before and after evaluation and inspects stacks, counters, handoff, and disable state', () => {
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     const bennettId = addActorFromBuild(project, bennettNoblesse, '班尼特');
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
@@ -245,8 +266,9 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     const furinaId = addActorFromBuild(project, furinaBuild, '芙宁娜');
     const xiaoId = addActorFromBuild(project, xiaoBuild, '魈');
 
-    // Cast Bennett Q at 0ms -> triggers Noblesse 4pc (team ATK +20% for 12s)
-    addSkillAction(project, bennettId, 'bennett.burst', 0);
+    // Cast Bennett Q at 0ms -> spawn Noblesse 4pc (team ATK +20% for 12s) into project.buffs
+    const bennettQId = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    spawnBuffsForRecords(project, [bennettQId]);
 
     // Manual VV Cryo shred, TTDS targeting Kaeya, Xiao stacks, Furina counter
     const vvCryo = grantedBuildEffects(kazuhaVv).find(g =>
@@ -254,7 +276,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
       && g.effect.target.kind === 'attribute'
       && g.effect.target.attribute.id === 'target.resistance.cryo',
     )!;
-    const vvId = addConfirmedBuffInterval(project, {
+    const vvId = addTimelineBuff(project, {
       actorId: kazuhaId,
       ref: vvCryo.effect.buff ?? vvCryo.effect.identity,
       startMs: 1000,
@@ -262,7 +284,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
 
     const choices = buildTimelineBuffChoices(project, xiaoId);
     const ttdsChoice = choices.all.find(c => c.actorId === barbaraId && c.isHandoff)!;
-    const ttdsId = addConfirmedBuffInterval(project, {
+    const ttdsId = addTimelineBuff(project, {
       actorId: barbaraId,
       ref: ttdsChoice.ref,
       startMs: 1500,
@@ -271,7 +293,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     });
 
     const stackChoiceOpt = choices.all.find(c => c.actorId === xiaoId && c.maxStacks !== undefined)!;
-    const stackId = addConfirmedBuffInterval(project, {
+    const stackId = addTimelineBuff(project, {
       actorId: xiaoId,
       ref: stackChoiceOpt.ref,
       startMs: 1000,
@@ -280,14 +302,14 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     });
 
     const furinaChoice = choices.all.find(c => c.actorId === furinaId && c.counterCap !== undefined)!;
-    const counterId = addConfirmedBuffInterval(project, {
+    const counterId = addTimelineBuff(project, {
       actorId: furinaId,
       ref: furinaChoice.ref,
       startMs: 0,
       counterValue: 180,
     });
 
-    // Project BEFORE evaluation (empty effectInstances) -> manual confirmedBuffs must still project immediately
+    // Project BEFORE evaluation (empty effectInstances) -> project.buffs must still project immediately
     const pendingResult: EvaluationResult = pendingAxisResult();
     const pendingView = projectTimelineView(project, pendingResult);
     const pendingVvOnKaeya = pendingView.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === vvId);
@@ -302,18 +324,19 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(pendingView.byActor.get(barbaraId)!.buffs.some(b => b.recordId === ttdsId)).toBe(true);
     expect(pendingView.byActor.get(kazuhaId)!.buffs.some(b => b.recordId === ttdsId)).toBe(false);
 
-    // Stack bar exposes stacks & maxStacks directly from confirmedBuffs
+    // Stack bar exposes stacks & maxStacks directly from project.buffs
     const stackBar = pendingView.byActor.get(xiaoId)!.buffs.find(b => b.recordId === stackId)!;
     expect(stackBar.stacks).toBe(2);
     expect(stackBar.maxStacks).toBe(stackChoiceOpt.maxStacks);
 
-    // Inspect each confirmedBuff directly via buildTimelineBuffInspection
+    // Inspect each buff directly via buildTimelineBuffInspection
     const ttdsBar = pendingView.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === ttdsId)!;
     const ttdsInfo = buildTimelineBuffInspection(project, pendingResult, ttdsBar);
     expect(ttdsInfo.isConfirmedRecord).toBe(true);
     expect(ttdsInfo.handoffSpec?.recipientId).toBe(kaeyaId);
     expect(ttdsInfo.recipientSummary).toBe('凯亚');
     expect(ttdsInfo.canToggleDisable).toBe(true);
+    expect(ttdsInfo.parentRecordId).toBeUndefined();
     expect(ttdsInfo.triggerRecordId).toBeUndefined();
 
     const stackInfo = buildTimelineBuffInspection(project, pendingResult, stackBar);
@@ -325,7 +348,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(counterInfo.counterSpec?.value).toBe(180);
     expect(counterInfo.counterSpec?.cap).toBeGreaterThanOrEqual(300);
 
-    // Merge with 2B-contract engine effectInstances (instance.action === interval.id) -> deduplicated & stable bar.id
+    // Merge with engine effectInstances (instance.action === buff.id) -> deduplicated & stable bar.id
     const evaluated = evaluateTimeline(project);
     const vvInstanceId = calculationEffectInstanceId(kazuhaId, vvCryo.effect.buff ?? vvCryo.effect.identity, vvId);
     const mergedResult: EvaluationResult = {
@@ -356,8 +379,10 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(mergedVvBars[0].id).toBe(pendingVvOnKaeya!.id);
     expect(mergedVvBars[0].instanceIds).toContain(vvInstanceId);
 
-    // Noblesse 4pc (action-triggered) projects onto all teammates with scope === 'team'
-    expect(mergedView.byActor.get(bennettId)!.buffs.some(b => b.category === 'artifact' && b.scope === 'team')).toBe(true);
+    // Noblesse 4pc (spawned child of Bennett Q) projects onto all teammates with scope === 'team' & parentId
+    const bennettNoblesseBar = mergedView.byActor.get(bennettId)!.buffs.find(b => b.category === 'artifact' && b.scope === 'team');
+    expect(bennettNoblesseBar).toBeDefined();
+    expect(bennettNoblesseBar!.parentId).toBe(bennettQId);
     expect(mergedView.byActor.get(kaeyaId)!.buffs.some(b => b.category === 'artifact' && b.scope === 'team')).toBe(true);
 
     // Disabling VV keeps bar visible as disabled; re-enabling restores active
@@ -386,7 +411,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     );
     expect(explicitOwnerBuff).toBeDefined();
 
-    addConfirmedBuffInterval(project, {
+    addTimelineBuff(project, {
       actorId: bennettId,
       ref: explicitOwnerBuff!.effect.buff ?? explicitOwnerBuff!.effect.identity,
       startMs: 0,
@@ -410,7 +435,8 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     const bennettId = addActorFromBuild(project, bennettNoblesse, '班尼特');
     const beidouId = addActorFromBuild(project, beidouBuild, '北斗');
 
-    addSkillAction(project, bennettId, 'bennett.burst', 0);
+    const bennettQId = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    spawnBuffsForRecords(project, [bennettQId]);
     const beidouSkill = beidouBuild.character.talents.find(t => t.category === 'skill')!;
     const hitId = addSelectedHit(
       project,
@@ -469,7 +495,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(projectSchema.safeParse(axis.project).success).toBe(true);
   });
 
-  it('preserves independent recorded observations (targetsHit = 3) across confirmedBuffs edits and autoExpand load', async () => {
+  it('preserves independent recorded observations (targetsHit = 3) across buffs edits and autoExpand load', async () => {
     const project: Project = createEmptyProject(undefined, { ...newAxisTiming(), autoExpand: true });
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
     const xilonenId = addActorFromBuild(project, xilonenScroll, '希诺宁');
@@ -496,11 +522,11 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(projectSchema.safeParse(project).success).toBe(true);
     expect(evaluateTimeline(project).status).not.toBe('invalid');
 
-    // Adding, moving, and deleting a confirmedBuff covering this hit must never alter recorded observations
+    // Adding, moving, and deleting a buff covering this hit must never alter recorded observations
     const xilonenShred = buildTimelineBuffChoices(project, kaeyaId).all.find(c =>
       c.actorId === xilonenId && c.ref.id === 'xilonen.t1.converted-samples-resistance',
     )!;
-    const shredId = addConfirmedBuffInterval(project, {
+    const shredId = addTimelineBuff(project, {
       actorId: xilonenId,
       ref: xilonenShred.ref,
       startMs: 0,
@@ -508,6 +534,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     });
     moveTimelineRecord(project, { recordId: shredId, nextTimeMs: 200 });
     deleteTimelineRecords(project, { recordIds: new Set([shredId]) });
+    expect(Array.isArray(project.buffs)).toBe(true);
 
     expect(hitRec.facts).toBeUndefined();
     expect(subjectFacts(hitRec.damage!.facts, { kind: 'event' })?.targetsHit).toEqual({
@@ -600,7 +627,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(jeanC2!.recipientScope).toBe('team');
     expect(jeanC2!.durationMs).toBe(15000);
 
-    const buffId = addConfirmedBuffInterval(project, {
+    const buffId = addTimelineBuff(project, {
       actorId: jeanId,
       ref: jeanC2!.ref,
       startMs: 1000,
@@ -619,11 +646,12 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
     const jeanId = addActorFromBuild(project, jeanC2Build, '琴');
 
-    addSkillAction(project, bennettId, 'bennett.burst', 0);
+    const bennettQId = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    spawnBuffsForRecords(project, [bennettQId]);
     const jeanC2Choice = buildTimelineBuffChoices(project, kaeyaId).all.find(c =>
       c.actorId === jeanId && c.ref.id === 'jean.c2.peoples-aegis-speed',
     )!;
-    const jeanC2Id = addConfirmedBuffInterval(project, {
+    const jeanC2Id = addTimelineBuff(project, {
       actorId: jeanId,
       ref: jeanC2Choice.ref,
       startMs: 500,
@@ -651,10 +679,10 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(bennettNoblesseBar!.snapshot).toBe(false);
   });
 
-  it('converges record and buff bar selection transitions cleanly and preserves confirmedBuff selection on undo/redo', () => {
+  it('converges record and buff bar selection transitions cleanly and preserves buff selection on undo/redo', () => {
     const editor = useAxisEditorStore();
-    editor.selectBuffBar('actor-1::confirmed-buff-1', ['buff-1']);
-    expect(editor.selectedBuffBarId).toBe('actor-1::confirmed-buff-1');
+    editor.selectBuffBar('actor-1::buff-buff-1', ['buff-1']);
+    expect(editor.selectedBuffBarId).toBe('actor-1::buff-buff-1');
     expect(editor.selectedIds).toEqual(['buff-1']);
 
     editor.setSelection(['rec-action-2']);
@@ -668,7 +696,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(editor.selectedBuffBarId).toBe('');
     expect(editor.selectedIds).toEqual(['rec-action-2']);
 
-    // Verify axis-workspace preserves confirmedBuff selectedId across undo/redo of an interval edit
+    // Verify axis-workspace preserves buff selectedId across undo/redo of an interval edit
     const axis = useAxisWorkspaceStore();
     const project = createEmptyProject(undefined, newAxisTiming());
     const jeanId = addActorFromBuild(project, jeanC2Build, '琴');
@@ -680,25 +708,25 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     )!;
     let buffId = '';
     axis.command(draft => {
-      buffId = addConfirmedBuffInterval(draft, { actorId: jeanId, ref: jeanC2.ref, startMs: 1000 });
+      buffId = addTimelineBuff(draft, { actorId: jeanId, ref: jeanC2.ref, startMs: 1000 });
     });
     axis.selectedId = buffId;
 
     axis.command(draft => {
       editProjectBuff(draft, { kind: 'set-range', id: buffId, endMs: 9000 });
     });
-    expect(axis.project.confirmedBuffs?.[0].endMs).toBe(9000);
+    expect(axis.project.buffs?.[0].endMs).toBe(9000);
 
     axis.undo();
     expect(axis.selectedId).toBe(buffId);
-    expect(axis.project.confirmedBuffs?.[0].endMs).toBe(16000);
+    expect(axis.project.buffs?.[0].endMs).toBe(16000);
 
     axis.redo();
     expect(axis.selectedId).toBe(buffId);
-    expect(axis.project.confirmedBuffs?.[0].endMs).toBe(9000);
+    expect(axis.project.buffs?.[0].endMs).toBe(9000);
   });
 
-  it('evaluates manual confirmedBuffs (VV shred, Xilonen shred, TTDS handoff) directly via engine without touching damage.facts', () => {
+  it('evaluates manual project.buffs (VV shred, Xilonen shred, TTDS handoff) directly via engine without touching damage.facts', () => {
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     const xilonenId = addActorFromBuild(project, xilonenScroll, '希诺宁');
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
@@ -717,7 +745,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     )!;
     const ttdsChoice = choices.all.find(c => c.actorId === barbaraId && c.isHandoff)!;
 
-    const shredId = addConfirmedBuffInterval(project, {
+    const shredId = addTimelineBuff(project, {
       actorId: xilonenId,
       ref: xilonenShred.ref,
       startMs: 1000,
@@ -728,7 +756,7 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
     expect(dmgAfterShred).toBeGreaterThan(dmgBefore);
     expect(afterShred.points.find(p => p.id === outsideHitId)!.value!).toBeCloseTo(dmgOutsideBefore, 4);
 
-    const ttdsId = addConfirmedBuffInterval(project, {
+    const ttdsId = addTimelineBuff(project, {
       actorId: barbaraId,
       ref: ttdsChoice.ref,
       startMs: 1000,
@@ -754,5 +782,326 @@ describe('Phase 2C confirmedBuffs CRUD, zero-write isolation, projection, and in
         expect(rec.damage?.effectApplications).toBeUndefined();
       }
     }
+  });
+});
+
+describe('NLE parent-child buff grouping lifecycle', () => {
+  it('auto-spawns grouped buffs on action creation (Bennett Q & TTDS switch) and preserves spacing when moving parent or child', async () => {
+    const project: Project = createEmptyProject(undefined, { ...newAxisTiming(), autoExpand: true });
+    const bennettId = addActorFromBuild(project, bennettNoblesse, '班尼特');
+    const barbaraId = addActorFromBuild(project, barbaraTtds, '芭芭拉');
+    const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
+    await hydrateProjectActionStates(project);
+
+    const axis = useAxisWorkspaceStore();
+    const editor = useAxisEditorStore();
+    axis.replaceProject(project);
+
+    // 1. Record Bennett Q via axis.command -> auto-spawns Noblesse 4pc linked to Bennett Q
+    let bennettQId = '';
+    axis.command(draft => {
+      bennettQId = addSkillAction(draft, bennettId, 'bennett.burst', 1000);
+    });
+    const spawnedNoblesse = axis.project.buffs!.find(b => b.parentId === bennettQId && b.actorId === bennettId);
+    expect(spawnedNoblesse).toBeDefined();
+    expect(spawnedNoblesse!.startMs).toBe(1000);
+    expect(spawnedNoblesse!.endMs).toBe(13000);
+
+    // Also verify TTDS spawns on Barbara -> Kaeya field switch via axis.command
+    let switchId = '';
+    axis.command(draft => {
+      addFieldChange(draft, barbaraId, 2000, { mode: { crit: null, reaction: null } });
+      switchId = addFieldChange(draft, kaeyaId, 2500, { mode: { crit: null, reaction: null } });
+    });
+    const spawnedTtds = axis.project.buffs!.find(b => b.actorId === barbaraId && b.parentId === switchId);
+    expect(spawnedTtds).toBeDefined();
+    expect(spawnedTtds!.recipientId).toBe(kaeyaId);
+    expect(spawnedTtds!.startMs).toBe(2500);
+
+    // 2. Adjust spacing of child buff & derived hit, then move parent Bennett Q -> both keep adjusted spacing!
+    const bennettDerivedHit = axis.project.timeline.find(r => r.derivedFrom?.actionRecordId === bennettQId && r.kind === 'damage')!;
+    expect(bennettDerivedHit).toBeDefined();
+    const origHitTime = bennettDerivedHit.timeMs;
+
+    axis.command(draft => {
+      // Shift child buff +400ms later (spacing +400ms from Q)
+      expect(moveTimelineRecord(draft, { recordId: spawnedNoblesse!.id, nextTimeMs: 1400 })).toBe(true);
+      // Shift derived hit +300ms later (sets timeOverrideMs)
+      expect(moveTimelineRecord(draft, { recordId: bennettDerivedHit.id, nextTimeMs: origHitTime + 300 })).toBe(true);
+    });
+    const shiftedNoblesse = axis.project.buffs!.find(b => b.id === spawnedNoblesse!.id)!;
+    const shiftedHit = axis.project.timeline.find(r => r.id === bennettDerivedHit.id)!;
+    expect(shiftedNoblesse.parentId).toBe(bennettQId);
+    expect(shiftedNoblesse.startMs).toBe(1400);
+    expect(shiftedNoblesse.endMs).toBe(13400);
+    expect(shiftedHit.timeOverrideMs).toBe(origHitTime + 300);
+
+    // Attach a buff to the derived hit to verify moving derived hit alone cascades its child buff
+    let hitChildBuffId = '';
+    axis.command(draft => {
+      const anyBuff = buildTimelineBuffChoices(draft, bennettId).all.find(c => c.actorId === bennettId)!;
+      hitChildBuffId = addTimelineBuff(draft, {
+        actorId: bennettId,
+        ref: anyBuff.ref,
+        startMs: shiftedHit.timeMs,
+        durationMs: 3000,
+        parentId: bennettDerivedHit.id,
+      });
+    });
+
+    // Move derived hit alone by +200ms -> its child buff moves by +200ms too
+    axis.command(draft => {
+      expect(moveTimelineRecord(draft, { recordId: bennettDerivedHit.id, nextTimeMs: origHitTime + 500 })).toBe(true);
+    });
+    expect(axis.project.buffs!.find(b => b.id === hitChildBuffId)!.startMs).toBe(origHitTime + 500);
+
+    // Move parent Bennett Q from 1000ms -> 2000ms (+1000ms)
+    // -> child buff moves 1400 -> 2400 (keeps +400ms spacing!)
+    // -> derived hit moves origHitTime+500 -> origHitTime+1500 AND updates timeOverrideMs (keeps custom spacing even across autoExpand!)
+    // -> derived hit's child buff ALSO moves by +1000ms!
+    const impact = planMoveOrShiftImpact(axis.project, new Map([[bennettQId, 2000]]), editor.lockedLayers);
+    expect(impact.movedIds.has(bennettQId)).toBe(true);
+    expect(impact.movedIds.has(spawnedNoblesse!.id)).toBe(true);
+    expect(impact.movedIds.has(bennettDerivedHit.id)).toBe(true);
+    expect(impact.movedIds.has(hitChildBuffId)).toBe(true);
+
+    axis.command(draft => {
+      expect(moveTimelineRecord(draft, { recordId: bennettQId, nextTimeMs: 2000 })).toBe(true);
+    });
+    expect(axis.project.timeline.find(r => r.id === bennettQId)!.timeMs).toBe(2000);
+    expect(axis.project.buffs!.find(b => b.id === spawnedNoblesse!.id)!.startMs).toBe(2400);
+    expect(axis.project.buffs!.find(b => b.id === spawnedNoblesse!.id)!.endMs).toBe(14400);
+    expect(axis.project.timeline.find(r => r.id === bennettDerivedHit.id)!.timeMs).toBe(origHitTime + 1500);
+    expect(axis.project.timeline.find(r => r.id === bennettDerivedHit.id)!.timeOverrideMs).toBe(origHitTime + 1500);
+    expect(axis.project.buffs!.find(b => b.id === hitChildBuffId)!.startMs).toBe(origHitTime + 1500);
+
+    // Shifting a multi-selection containing BOTH parent Q and child buff must NOT double-shift the child buff
+    axis.command(draft => {
+      expect(shiftSelectionRecords(draft, new Set([bennettQId, spawnedNoblesse!.id, bennettDerivedHit.id]), 500)).toBe(true);
+    });
+    expect(axis.project.timeline.find(r => r.id === bennettQId)!.timeMs).toBe(2500);
+    expect(axis.project.buffs!.find(b => b.id === spawnedNoblesse!.id)!.startMs).toBe(2900);
+    expect(axis.project.timeline.find(r => r.id === bennettDerivedHit.id)!.timeMs).toBe(origHitTime + 2000);
+    expect(axis.project.buffs!.find(b => b.id === hitChildBuffId)!.startMs).toBe(origHitTime + 2000);
+  });
+
+  it('supports individual child deletion without resurrection, parent cascade deletion, and ungrouping', async () => {
+    const project: Project = createEmptyProject(undefined, { ...newAxisTiming(), autoExpand: true });
+    const bennettId = addActorFromBuild(project, bennettNoblesse, '班尼特');
+    const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
+    await hydrateProjectActionStates(project);
+
+    const axis = useAxisWorkspaceStore();
+    const editor = useAxisEditorStore();
+    axis.replaceProject(project);
+
+    // Record Bennett Q (spawns Noblesse 4pc) + Kaeya E hit at 1500ms
+    let bennettQId = '';
+    let kaeyaHitId = '';
+    axis.command(draft => {
+      bennettQId = addSkillAction(draft, bennettId, 'bennett.burst', 0);
+      kaeyaHitId = addSkillHit(draft, kaeyaId, 'kaeya.skill', 0, 1500, { crit: 'expected', reaction: 'none' });
+    });
+
+    const bennettQBuffs = axis.project.buffs!.filter(b => b.parentId === bennettQId);
+    const noblesse = bennettQBuffs.find(b => b.buff.id.includes('noblesseoblige'))!;
+    expect(noblesse).toBeDefined();
+    const dmgWithNoblesse = axis.result.points.find(p => p.id === kaeyaHitId)!.value!;
+    expect(dmgWithNoblesse).toBeGreaterThan(0);
+
+    // Inspector shows parentRecordId & parentRecordLabel before ungroup
+    const viewBefore = projectTimelineView(axis.project, axis.result);
+    const barBefore = viewBefore.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === noblesse.id)!;
+    expect(barBefore.parentId).toBe(bennettQId);
+    const infoBefore = buildTimelineBuffInspection(axis.project, axis.result, barBefore);
+    expect(infoBefore.parentRecordId).toBe(bennettQId);
+    expect(infoBefore.parentRecordLabel).toBeTruthy();
+
+    // 1. Delete ONLY the Noblesse child buff -> parent Bennett Q survives, damage drops, and Noblesse never resurrects!
+    axis.command(draft => {
+      expect(deleteTimelineRecords(draft, { recordIds: new Set([noblesse.id]) })).toBe(1);
+    });
+    expect(axis.project.timeline.some(r => r.id === bennettQId)).toBe(true);
+    expect(axis.project.buffs!.some(b => b.id === noblesse.id)).toBe(false);
+    const dmgWithoutNoblesse = axis.result.points.find(p => p.id === kaeyaHitId)!.value!;
+    expect(dmgWithoutNoblesse).toBeLessThan(dmgWithNoblesse);
+
+    // Deleting all remaining child buffs keeps project.buffs as [] (never undefined)
+    const remainingIds = axis.project.buffs!.map(b => b.id);
+    if (remainingIds.length > 0) {
+      axis.command(draft => {
+        deleteTimelineRecords(draft, { recordIds: new Set(remainingIds) });
+      });
+    }
+    expect(axis.project.buffs).toEqual([]);
+    const dmgWithoutAnyBuff = axis.result.points.find(p => p.id === kaeyaHitId)!.value!;
+
+    // Subsequent edits or moving parent Q must NOT resurrect any deleted child buffs
+    axis.command(draft => {
+      moveTimelineRecord(draft, { recordId: bennettQId, nextTimeMs: 200 });
+    });
+    expect(axis.project.buffs).toEqual([]);
+    expect(axis.result.points.find(p => p.id === kaeyaHitId)!.value!).toBeCloseTo(dmgWithoutAnyBuff, 4);
+
+    // 2. Record a second Bennett Q -> test cascade delete of parent action (removes derived hits + all child buffs)
+    let bennettQ2Id = '';
+    axis.command(draft => {
+      bennettQ2Id = addSkillAction(draft, bennettId, 'bennett.burst', 5000);
+    });
+    const q2Buffs = axis.project.buffs!.filter(b => b.parentId === bennettQ2Id);
+    expect(q2Buffs.length).toBeGreaterThan(0);
+    const q2Derived = axis.project.timeline.filter(r => r.derivedFrom?.actionRecordId === bennettQ2Id);
+    expect(q2Derived.length).toBeGreaterThan(0);
+
+    const delImpact = planDeleteRecordsImpact(axis.project, new Set([bennettQ2Id]), editor.lockedLayers);
+    expect(delImpact.deletedIds.has(bennettQ2Id)).toBe(true);
+    for (const b of q2Buffs) expect(delImpact.deletedIds.has(b.id)).toBe(true);
+    for (const child of q2Derived) expect(delImpact.deletedIds.has(child.id)).toBe(true);
+
+    axis.command(draft => {
+      deleteTimelineRecords(draft, { recordIds: new Set([bennettQ2Id]) });
+    });
+    expect(axis.project.timeline.some(r => r.id === bennettQ2Id)).toBe(false);
+    expect(axis.project.timeline.some(r => r.derivedFrom?.actionRecordId === bennettQ2Id)).toBe(false);
+    expect(axis.project.buffs).toEqual([]);
+
+    // 3. Record a third Bennett Q -> ungroup its Noblesse child buff -> moving or deleting parent no longer affects it!
+    let bennettQ3Id = '';
+    axis.command(draft => {
+      bennettQ3Id = addSkillAction(draft, bennettId, 'bennett.burst', 8000);
+    });
+    const noblesse3 = axis.project.buffs!.find(b => b.parentId === bennettQ3Id && b.buff.id.includes('noblesseoblige'))!;
+    expect(noblesse3).toBeDefined();
+
+    axis.command(draft => {
+      editProjectBuff(draft, { kind: 'ungroup', id: noblesse3.id });
+    });
+    const ungrouped = axis.project.buffs!.find(b => b.id === noblesse3.id)!;
+    expect(ungrouped.parentId).toBeUndefined();
+    expect(ungroupTimelineBuff(axis.project, noblesse3.id)).toBe(false);
+
+    // Inspector no longer shows parentRecordId after ungroup
+    const viewUngrouped = projectTimelineView(axis.project, axis.result);
+    const barUngrouped = viewUngrouped.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === noblesse3.id)!;
+    expect(barUngrouped.parentId).toBeUndefined();
+    expect(buildTimelineBuffInspection(axis.project, axis.result, barUngrouped).parentRecordId).toBeUndefined();
+
+    // Moving and deleting former parent Q3 does NOT move or delete the ungrouped buff
+    axis.command(draft => {
+      moveTimelineRecord(draft, { recordId: bennettQ3Id, nextTimeMs: 9000 });
+    });
+    expect(axis.project.buffs!.find(b => b.id === noblesse3.id)!.startMs).toBe(8000);
+
+    axis.command(draft => {
+      deleteTimelineRecords(draft, { recordIds: new Set([bennettQ3Id]) });
+    });
+    expect(axis.project.buffs!.some(b => b.id === noblesse3.id)).toBe(true);
+
+    // Zero writes to damage.facts and effectApplications
+    const kaeyaRec = axis.project.timeline.find(r => r.id === kaeyaHitId)!;
+    expect(kaeyaRec.damage?.facts).toBeUndefined();
+    expect(kaeyaRec.damage?.effectApplications).toBeUndefined();
+  });
+
+  it('copies and pastes grouped buffs with remapped parentId, detaches solo-copied child buffs, and skips duplicate spawning on paste/clone', async () => {
+    const project: Project = createEmptyProject(undefined, { ...newAxisTiming(), autoExpand: true });
+    const bennettId = addActorFromBuild(project, bennettNoblesse, '班尼特');
+    const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
+    await hydrateProjectActionStates(project);
+
+    const axis = useAxisWorkspaceStore();
+    const editor = useAxisEditorStore();
+    axis.replaceProject(project);
+
+    const makeCtx = () => ({
+      project: axis.project,
+      selectedIds: editor.selectedIds,
+      fallbackSelectedId: axis.selectedId,
+      lockedLayers: editor.lockedLayers,
+      customDurations: editor.customDurations,
+      timing: axis.project.timing,
+      command: (edit: (draft: Project) => void, options?: { skipBuffSpawn?: boolean }) =>
+        axis.command(edit, { alreadyExpanded: true, ...options }),
+      setSelection: editor.setSelection,
+      setSelectedId: (id: string) => { axis.selectedId = id; },
+    });
+
+    // Quick-add Bennett Q at 1000ms -> spawns Noblesse 4pc child buff
+    const qa = runQuickAddAction(makeCtx(), {
+      actorId: bennettId,
+      kind: 'burst',
+      timeMs: 1000,
+      comboStep: 1,
+      timing: axis.project.timing,
+      explicitAnchor: true,
+    });
+    expect(qa.status).toBe('applied');
+    const q1Id = qa.result!.recordId;
+    const q1Buffs = axis.project.buffs!.filter(b => b.parentId === q1Id);
+    expect(q1Buffs.length).toBeGreaterThanOrEqual(1);
+    const buff1 = q1Buffs.find(b => b.buff.id.includes('noblesseoblige')) ?? q1Buffs[0];
+    const buff1Count = q1Buffs.length;
+
+    // Shift child buff +300ms so group has custom spacing
+    axis.command(draft => {
+      moveTimelineRecord(draft, { recordId: buff1.id, nextTimeMs: 1300 });
+    });
+
+    // 1. Copy parent Q1 -> auto-carries all its child buffs; paste at 15000ms via runPasteClipboard (skipBuffSpawn: true)
+    const groupClip = copyTimelineRecords(axis.project, new Set([q1Id]))!;
+    expect(groupClip.records).toHaveLength(1);
+    expect(groupClip.buffs).toHaveLength(buff1Count);
+    expect(groupClip.buffs!.every(b => b.parentId === q1Id)).toBe(true);
+
+    const pasteOutcome = runPasteClipboard(makeCtx(), groupClip, 15000);
+    expect(pasteOutcome.status).toBe('applied');
+
+    // Must have exactly 2 * buff1Count buffs total (NO duplicate spawn!)
+    expect(axis.project.buffs).toHaveLength(buff1Count * 2);
+    const q2Id = pasteOutcome.pastedIds.find(id => axis.project.timeline.some(r => r.id === id))!;
+    const q2Buffs = axis.project.buffs!.filter(b => b.parentId === q2Id);
+    expect(q2Buffs).toHaveLength(buff1Count);
+    const buff2 = q2Buffs.find(b => b.buff.id === buff1.buff.id)!;
+    expect(buff2.parentId).toBe(q2Id);
+    expect(buff2.startMs).toBe(15300); // preserved +300ms custom spacing!
+    expect(buff2.endMs).toBe(27300);
+
+    // Moving the pasted parent q2 moves buff2 with it!
+    axis.command(draft => {
+      moveTimelineRecord(draft, { recordId: q2Id, nextTimeMs: 16000 });
+    });
+    expect(axis.project.buffs!.find(b => b.id === buff2.id)!.startMs).toBe(16300);
+
+    // 2. Clone selection of q1 -> skipBuffSpawn prevents duplicates and links cloned buffs to cloned q3
+    editor.setSelection([q1Id]);
+    const cloneOutcome = runBatchCloneSelection(makeCtx());
+    expect(cloneOutcome.status).toBe('applied');
+    expect(axis.project.buffs).toHaveLength(buff1Count * 3);
+    const clonedBuffs = axis.project.buffs!.filter(b => b.parentId !== q1Id && b.parentId !== q2Id);
+    expect(clonedBuffs).toHaveLength(buff1Count);
+    expect(clonedBuffs.every(b => Boolean(b.parentId))).toBe(true);
+
+    // 3. Copy ONLY a child buff (without parent) -> pasted buff has parentId stripped (independent!)
+    const soloBuffClip = copyTimelineRecords(axis.project, new Set([buff1.id]))!;
+    expect(soloBuffClip.records).toHaveLength(0);
+    expect(soloBuffClip.buffs).toHaveLength(1);
+    const soloPasted = runPasteClipboard(makeCtx(), soloBuffClip, 30000);
+    expect(soloPasted.status).toBe('applied');
+    const detachedBuff = axis.project.buffs!.find(b => b.id === soloPasted.pastedIds[0])!;
+    expect(detachedBuff.parentId).toBeUndefined();
+    expect(detachedBuff.startMs).toBe(30000);
+
+    // 4. Verify cloneTimelineSelection standalone helper also preserves group without leaving dangling refs
+    const directClone = cloneTimelineSelection(axis.project, new Set([q1Id]));
+    expect(directClone.length).toBeGreaterThanOrEqual(2);
+    expect(projectSchema.safeParse(axis.project).success).toBe(true);
+
+    // 5. Removing Bennett cleans up all Bennett buffs and parent-linked buffs while keeping project.buffs as []
+    axis.command(draft => {
+      removeProjectActor(draft, bennettId);
+    });
+    expect(axis.project.buffs).toEqual([]);
+    expect(axis.project.candidate.actors.map(a => a.id)).toEqual([kaeyaId]);
+    expect(projectSchema.safeParse(axis.project).success).toBe(true);
   });
 });

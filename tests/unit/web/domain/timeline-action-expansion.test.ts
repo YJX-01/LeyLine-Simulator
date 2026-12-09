@@ -47,7 +47,7 @@ describe('Timeline workbench action expansion & free-anchor editing', () => {
     expect(times[4]).toBe(5000);
   }, 15000);
 
-  it('cascades non-overridden derived hits on parent move, keeps timeOverrideMs fixed, and resets cleanly', async () => {
+  it('cascades derived hits on parent move while preserving edited group spacing, and resets cleanly', async () => {
     const kaeya = await loadTestBuild('kaeya', 'favoniussword');
     const project = createEmptyProject();
     project.enemy = defaultEnemy();
@@ -68,11 +68,12 @@ describe('Timeline workbench action expansion & free-anchor editing', () => {
     expect(project.timeline.find(r => r.id === h1.id)!.timeMs).toBe(780);
     expect(project.timeline.find(r => r.id === e2)!.timeMs).toBe(2000);
 
-    // Manually shift h1 to 900ms -> sets timeOverrideMs=900; moving e1 again leaves h1 at 900ms
+    // Manually shift h1 to 900ms -> spacing +400ms from e1 (500ms); moving e1 to 1000ms shifts h1 together to 1400ms preserving spacing
     moveTimelineRecord(project, { recordId: h1.id, nextTimeMs: 900 });
     expect(project.timeline.find(r => r.id === h1.id)!.timeOverrideMs).toBe(900);
     moveTimelineRecord(project, { recordId: e1, nextTimeMs: 1000 });
-    expect(project.timeline.find(r => r.id === h1.id)!.timeMs).toBe(900);
+    expect(project.timeline.find(r => r.id === h1.id)!.timeMs).toBe(1400);
+    expect(project.timeline.find(r => r.id === h1.id)!.timeOverrideMs).toBe(1400);
 
     // Resetting timeOverrideMs restores automatic offset (1000 + 280 = 1280ms)
     expect(resetDerivedTimeOverride(project, h1.id)).toBe(true);

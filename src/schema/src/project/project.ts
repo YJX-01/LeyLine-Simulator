@@ -12,7 +12,7 @@ import { talentInputIssues } from '../content/talent';
 import { elements } from '../content/stats';
 import { ruleDefinitionSchema } from './expressions';
 import { combatBaselineSchema, combatStateIntervalSchema, validateCombatStates } from './combat-state';
-import { confirmedBuffIntervalSchema } from './confirmed-buff';
+import { timelineBuffSchema } from './buff';
 import { calculationBundleSchema } from '../calculation/bundle';
 import { calculationFactSchema } from '../calculation/binding';
 import { stateMachineRequestSchema } from '../calculation/state-machine';
@@ -51,7 +51,7 @@ const projectFields = z.object({
   sceneEffects: sceneSelectionsSchema.optional(),
   combatBaseline: combatBaselineSchema.optional(),
   combatStates: z.array(combatStateIntervalSchema).max(10000).optional(),
-  confirmedBuffs: z.array(confirmedBuffIntervalSchema).max(10000).optional(),
+  buffs: z.array(timelineBuffSchema).max(10000).optional(),
   reactionRules: calculationBundleSchema.optional(),
   actionStates: z.array(stateMachineRequestSchema.pick({ startMs: true, initial: true }).extend({
     actorId: idSchema, actions: characterActionsDefinitionSchema,
@@ -101,22 +101,25 @@ export const projectSchema = projectFields.superRefine((project, context) => {
     });
   });
   const captureActors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
-  const seenConfirmedBuffIds = new Set<string>();
-  for (const [index, interval] of (project.confirmedBuffs ?? []).entries()) {
-    if (seenConfirmedBuffIds.has(interval.id)) {
-      context.addIssue({ code: 'custom', path: ['confirmedBuffs', index, 'id'], message: '手动增益区间标识重复。' });
-    }
-    seenConfirmedBuffIds.add(interval.id);
-    if (!captureActors.has(interval.actorId)) {
-      context.addIssue({ code: 'custom', path: ['confirmedBuffs', index, 'actorId'], message: '手动增益区间引用的持有者队员不存在。' });
-    }
-    if (interval.recipientId !== undefined && !captureActors.has(interval.recipientId)) {
-      context.addIssue({ code: 'custom', path: ['confirmedBuffs', index, 'recipientId'], message: '手动增益区间引用的受益队员不存在。' });
-    }
-  }
   const teamFacts = project.candidate.actors.flatMap(actor => actor.build
     ? [actor.build.character, actor.build.weapon, ...actor.build.sets].flatMap(entity => entity ? [entity.metadata.facts] : []) : []);
   const captureRecords = new Map(project.timeline.map(record => [record.id, record]));
+  const seenBuffIds = new Set<string>();
+  for (const [index, interval] of (project.buffs ?? []).entries()) {
+    if (seenBuffIds.has(interval.id)) {
+      context.addIssue({ code: 'custom', path: ['buffs', index, 'id'], message: '增益区间标识重复。' });
+    }
+    seenBuffIds.add(interval.id);
+    if (!captureActors.has(interval.actorId)) {
+      context.addIssue({ code: 'custom', path: ['buffs', index, 'actorId'], message: '增益区间引用的持有者队员不存在。' });
+    }
+    if (interval.recipientId !== undefined && !captureActors.has(interval.recipientId)) {
+      context.addIssue({ code: 'custom', path: ['buffs', index, 'recipientId'], message: '增益区间引用的受益队员不存在。' });
+    }
+    if (interval.parentId !== undefined && !captureRecords.has(interval.parentId)) {
+      context.addIssue({ code: 'custom', path: ['buffs', index, 'parentId'], message: '增益区间引用的父记录不存在。' });
+    }
+  }
   const seenSuppressedKeys = new Set<string>();
   for (const [index, slot] of (project.suppressedDerivedSlots ?? []).entries()) {
     if (!captureRecords.has(slot.actionRecordId)) {

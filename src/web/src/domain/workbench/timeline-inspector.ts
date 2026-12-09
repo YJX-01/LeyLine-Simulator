@@ -51,7 +51,7 @@ import { actorLabel, definitionLabel, effectLabel, formatRecordLabel } from '../
 import { stripSeparatorDot } from './timeline-nle';
 import type { ProjectedBuffBar } from './timeline-projection';
 import { resolveBuildBuffDisplayName } from './timeline-quick-options';
-import { resolveConfirmedBuffInterval } from './timeline-record-edit';
+import { resolveTimelineBuff } from './timeline-record-edit';
 
 type TimelineRecord = Project['timeline'][number];
 type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
@@ -236,6 +236,8 @@ export interface TimelineBuffInspection {
   disabled: boolean;
   canToggleDisable: boolean;
   isConfirmedRecord: boolean;
+  parentRecordId?: string;
+  parentRecordLabel?: string;
   triggerRecordId?: string;
   triggerRecordLabel?: string;
   stackSpec?: { key: string; label: string; max: number; value: number };
@@ -810,13 +812,16 @@ export function buildTimelineBuffInspection(
 ): TimelineBuffInspection {
   const owner = project.candidate.actors.find(actor => actor.id === bar.ownerId);
   const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? bar.ownerName;
-  const confirmedInterval = bar.recordId
-    ? project.confirmedBuffs?.find(entry => entry.id === bar.recordId)
+  const buffEntry = bar.recordId
+    ? project.buffs?.find(entry => entry.id === bar.recordId)
     : undefined;
-  const sourceRecord = !confirmedInterval && bar.recordId
+  const parentRecord = buffEntry?.parentId
+    ? project.timeline.find(entry => entry.id === buffEntry.parentId)
+    : undefined;
+  const sourceRecord = !buffEntry && bar.recordId
     ? project.timeline.find(entry => entry.id === bar.recordId)
     : undefined;
-  const confirmed = confirmedInterval ? resolveConfirmedBuffInterval(project, confirmedInterval) : null;
+  const resolvedBuff = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
   const rank = createTalentRankReader(project.candidate.actors);
 
   let originTag = bar.category === 'weapon'
@@ -828,9 +833,9 @@ export function buildTimelineBuffInspection(
         : '角色';
   let sourceLabel = ownerName;
   let ruleDescription = '';
-  let maxDurationMs = confirmed?.maxDurationMs;
+  let maxDurationMs = resolvedBuff?.maxDurationMs;
 
-  const matchedGrants = confirmed?.grants ?? (owner?.build
+  const matchedGrants = resolvedBuff?.grants ?? (owner?.build
     ? grantedBuildEffects(owner.build).filter(grant => {
         const ref = grant.effect.buff ?? grant.effect.identity;
         return (bar.effectRef && definitionKey(ref) === definitionKey(bar.effectRef))
@@ -852,8 +857,8 @@ export function buildTimelineBuffInspection(
 
   // Recipient summary
   let recipientSummary = actorLabel(project, bar.recipientId);
-  if (confirmed?.recipientId) {
-    recipientSummary = actorLabel(project, confirmed.recipientId);
+  if (resolvedBuff?.recipientId) {
+    recipientSummary = actorLabel(project, resolvedBuff.recipientId);
   } else if (bar.scope === 'target') {
     recipientSummary = '目标（减益）';
   } else if (bar.scope === 'team') {
@@ -896,36 +901,36 @@ export function buildTimelineBuffInspection(
     }
   }
 
-  // Stack / counter / handoff controls for confirmedBuffs intervals
+  // Stack / counter / handoff controls for project.buffs entries
   let stackSpec: TimelineBuffInspection['stackSpec'];
-  if (confirmed?.stackControl && confirmedInterval) {
-    const raw = confirmedInterval.facts?.[confirmed.stackControl.key];
-    const val = raw?.kind === 'quantity' ? raw.value : confirmed.stackControl.max;
+  if (resolvedBuff?.stackControl && buffEntry) {
+    const raw = buffEntry.facts?.[resolvedBuff.stackControl.key];
+    const val = raw?.kind === 'quantity' ? raw.value : resolvedBuff.stackControl.max;
     stackSpec = {
-      key: confirmed.stackControl.key,
-      label: stripSeparatorDot(entityFactLabel(project.candidate.actors, confirmed.stackControl.key, owner) ?? buffFactNames[confirmed.stackControl.key] ?? '层数'),
-      max: confirmed.stackControl.max,
+      key: resolvedBuff.stackControl.key,
+      label: stripSeparatorDot(entityFactLabel(project.candidate.actors, resolvedBuff.stackControl.key, owner) ?? buffFactNames[resolvedBuff.stackControl.key] ?? '层数'),
+      max: resolvedBuff.stackControl.max,
       value: val,
     };
   }
 
   let counterSpec: TimelineBuffInspection['counterSpec'];
-  if (confirmed?.counterSpec && confirmedInterval) {
-    const raw = confirmedInterval.facts?.[confirmed.counterSpec.fact];
+  if (resolvedBuff?.counterSpec && buffEntry) {
+    const raw = buffEntry.facts?.[resolvedBuff.counterSpec.fact];
     counterSpec = {
-      key: confirmed.counterSpec.fact,
-      label: stripSeparatorDot(entityFactLabel(project.candidate.actors, confirmed.counterSpec.fact, owner) ?? buffFactNames[confirmed.counterSpec.fact] ?? '计数'),
-      cap: confirmed.counterSpec.cap,
+      key: resolvedBuff.counterSpec.fact,
+      label: stripSeparatorDot(entityFactLabel(project.candidate.actors, resolvedBuff.counterSpec.fact, owner) ?? buffFactNames[resolvedBuff.counterSpec.fact] ?? '计数'),
+      cap: resolvedBuff.counterSpec.cap,
       value: raw?.kind === 'quantity' ? raw.value : undefined,
     };
   }
 
   let handoffSpec: TimelineBuffInspection['handoffSpec'];
-  if (confirmed?.isHandoff && confirmedInterval) {
+  if (resolvedBuff?.isHandoff && buffEntry) {
     const candidates = project.candidate.actors
       .filter(actor => actor.id !== bar.ownerId)
       .map(actor => ({ id: actor.id, name: actorLabel(project, actor.id) }));
-    const recipientId = confirmedInterval.recipientId ?? candidates[0]?.id ?? '';
+    const recipientId = buffEntry.recipientId ?? candidates[0]?.id ?? '';
     if (candidates.length) {
       handoffSpec = { recipientId, candidates };
     }
@@ -943,8 +948,9 @@ export function buildTimelineBuffInspection(
     };
   }
 
-  const triggerRecord = sourceRecord;
-  const canToggleDisable = Boolean(confirmed || bar.instanceIds.some(id => effectInstancesById.has(id)));
+  const triggerRecord = parentRecord ?? sourceRecord;
+  const parentRecordLabel = parentRecord ? stripSeparatorDot(formatRecordLabel(project, parentRecord)) : undefined;
+  const canToggleDisable = Boolean(buffEntry || bar.instanceIds.some(id => effectInstancesById.has(id)));
 
   return {
     bar,
@@ -960,7 +966,9 @@ export function buildTimelineBuffInspection(
     ruleDescription,
     disabled: bar.disabled,
     canToggleDisable,
-    isConfirmedRecord: Boolean(confirmed),
+    isConfirmedRecord: Boolean(buffEntry),
+    parentRecordId: parentRecord?.id,
+    parentRecordLabel,
     triggerRecordId: triggerRecord?.id,
     triggerRecordLabel: triggerRecord ? stripSeparatorDot(formatRecordLabel(project, triggerRecord)) : undefined,
     stackSpec,

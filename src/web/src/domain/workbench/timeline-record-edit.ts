@@ -8,12 +8,12 @@ import {
   projectSchema,
   putHitFact,
   subjectFacts,
-  type ConfirmedBuffInterval,
   type DamageRequest,
   type DefinitionRef,
   type FactSubject,
   type Project,
   type QuantityUnit,
+  type TimelineBuff,
   type Value,
 } from '@leyline/schema';
 import { calculatorEffectControls } from '../calculator/buffs/controls';
@@ -52,10 +52,11 @@ export type TimelineProjectBuffEdit =
   | { kind: 'set-revision-value'; instanceId: string; value: { value: number; unit: QuantityUnit } | null }
   | { kind: 'set-range'; id: string; startMs?: number; endMs?: number; durationMs?: number }
   | { kind: 'set-fact'; id: string; key: string; value: Value | undefined }
-  | { kind: 'set-recipient'; id: string; recipientId: string | undefined };
+  | { kind: 'set-recipient'; id: string; recipientId: string | undefined }
+  | { kind: 'ungroup'; id: string };
 
-export interface ResolvedConfirmedBuff {
-  interval: ConfirmedBuffInterval;
+export interface ResolvedTimelineBuff {
+  buff: TimelineBuff;
   ownerId: string;
   ref: DefinitionRef;
   grants: BuildGrant[];
@@ -70,15 +71,17 @@ export interface ResolvedConfirmedBuff {
   instanceIds: string[];
   stackControl?: { key: string; max: number; subject?: FactSubject };
   counterSpec?: { fact: string; cap: number; overflowFact?: string };
+  parentId?: string;
   recipientId?: string;
 }
 
-export interface AddConfirmedBuffParams {
+export interface AddTimelineBuffParams {
   actorId: string;
   ref: DefinitionRef;
   startMs: number;
   endMs?: number;
   durationMs?: number;
+  parentId?: string;
   stacks?: number;
   counterValue?: number;
   recipientId?: string;
@@ -99,23 +102,23 @@ function deleteHitFact(target: EditableHitTarget, subject: FactSubject, key: str
   else delete target.facts;
 }
 
-export function nextConfirmedBuffId(project: Project): string {
+export function nextTimelineBuffId(project: Project): string {
   const used = new Set<string>([
     ...project.timeline.map(record => record.id),
-    ...(project.confirmedBuffs ?? []).map(interval => interval.id),
+    ...(project.buffs ?? []).map(buff => buff.id),
   ]);
-  let index = (project.confirmedBuffs?.length ?? 0) + 1;
+  let index = (project.buffs?.length ?? 0) + 1;
   while (used.has(`buff-${index}`)) index++;
   return `buff-${index}`;
 }
 
-export function resolveConfirmedBuffInterval(
+export function resolveTimelineBuff(
   project: Project,
-  interval: ConfirmedBuffInterval,
-): ResolvedConfirmedBuff | null {
-  const owner = project.candidate.actors.find(actor => actor.id === interval.actorId);
+  buff: TimelineBuff,
+): ResolvedTimelineBuff | null {
+  const owner = project.candidate.actors.find(actor => actor.id === buff.actorId);
   if (!owner?.build) return null;
-  const targetKey = definitionKey(interval.buff);
+  const targetKey = definitionKey(buff.buff);
   const grants = grantedBuildEffects(owner.build).filter(grant =>
     definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey,
   );
@@ -129,27 +132,27 @@ export function resolveConfirmedBuffInterval(
     grant.effect.lifetime.kind === 'interval' ? [grant.effect.lifetime.durationMs] : [],
   );
   const maxDurationMs = intervalDurations.length ? Math.max(...intervalDurations) : undefined;
-  const startMs = clampTimeMs(interval.startMs);
-  const endMs = clampTimeMs(Math.max(startMs + 1, interval.endMs));
+  const startMs = clampTimeMs(buff.startMs);
+  const endMs = clampTimeMs(Math.max(startMs + 1, buff.endMs));
 
   const instanceIds: string[] = [];
   for (const grant of grants) {
     const buffRef = grant.effect.buff ?? grant.effect.identity;
-    const id = calculationEffectInstanceId(interval.actorId, buffRef, interval.id);
+    const id = calculationEffectInstanceId(buff.actorId, buffRef, buff.id);
     if (!instanceIds.includes(id)) instanceIds.push(id);
     if (isPermanent || (isHandoff && grant.effect.windowFact)) {
-      const nullId = calculationEffectInstanceId(interval.actorId, buffRef, null);
+      const nullId = calculationEffectInstanceId(buff.actorId, buffRef, null);
       if (!instanceIds.includes(nullId)) instanceIds.push(nullId);
     }
   }
 
   const revisionsById = new Map((project.effectRevisions ?? []).map(rev => [rev.instanceId, rev]));
   const intervalInstanceIds = grants.map(grant =>
-    calculationEffectInstanceId(interval.actorId, grant.effect.buff ?? grant.effect.identity, interval.id),
+    calculationEffectInstanceId(buff.actorId, grant.effect.buff ?? grant.effect.identity, buff.id),
   );
   const revisionDisabled = intervalInstanceIds.length > 0
     && intervalInstanceIds.every(id => revisionsById.get(id)?.disabled === true);
-  const disabled = Boolean(interval.disabled || revisionDisabled);
+  const disabled = Boolean(buff.disabled || revisionDisabled);
 
   let stackControl: { key: string; max: number; subject?: FactSubject } | undefined;
   let counterSpec: { fact: string; cap: number; overflowFact?: string } | undefined;
@@ -157,9 +160,9 @@ export function resolveConfirmedBuffInterval(
     const controls = calculatorEffectControls(
       grant.effect,
       grant.entity.calculation.bundle,
-      interval.actorId,
-      interval.actorId,
-      interval.actorId,
+      buff.actorId,
+      buff.actorId,
+      buff.actorId,
     );
     if (!stackControl && controls.stacks) stackControl = controls.stacks;
     if (!counterSpec && grant.effect.counter) {
@@ -175,15 +178,15 @@ export function resolveConfirmedBuffInterval(
     }
   }
 
-  const recipientId = interval.recipientId !== undefined
-    && project.candidate.actors.some(actor => actor.id === interval.recipientId)
-    ? interval.recipientId
+  const recipientId = buff.recipientId !== undefined
+    && project.candidate.actors.some(actor => actor.id === buff.recipientId)
+    ? buff.recipientId
     : undefined;
 
   return {
-    interval,
-    ownerId: interval.actorId,
-    ref: interval.buff,
+    buff,
+    ownerId: buff.actorId,
+    ref: buff.buff,
     grants,
     isEvent,
     isPermanent,
@@ -196,15 +199,16 @@ export function resolveConfirmedBuffInterval(
     instanceIds,
     stackControl,
     counterSpec,
+    ...(buff.parentId ? { parentId: buff.parentId } : {}),
     recipientId,
   };
 }
 
 /**
- * Adds a manual buff interval directly to `project.confirmedBuffs` without touching
+ * Adds a buff object directly to `project.buffs` without touching
  * `project.timeline` or any damage record facts/applications.
  */
-export function addConfirmedBuffInterval(project: Project, params: AddConfirmedBuffParams): string {
+export function addTimelineBuff(project: Project, params: AddTimelineBuffParams): string {
   const actor = project.candidate.actors.find(entry => entry.id === params.actorId);
   if (!actor?.build) throw new Error('请选择持有增益的队员。');
 
@@ -276,61 +280,72 @@ export function addConfirmedBuffInterval(project: Project, params: AddConfirmedB
   const recipientId = candidateRecipientId && project.candidate.actors.some(member => member.id === candidateRecipientId)
     ? candidateRecipientId
     : undefined;
+  const parentId = params.parentId && project.timeline.some(record => record.id === params.parentId)
+    ? params.parentId
+    : undefined;
 
-  const id = nextConfirmedBuffId(project);
-  const interval: ConfirmedBuffInterval = {
+  const id = nextTimelineBuffId(project);
+  const entry: TimelineBuff = {
     id,
     actorId: actor.id,
     buff: { ...params.ref },
     startMs,
     endMs,
+    ...(parentId ? { parentId } : {}),
     ...(recipientId ? { recipientId } : {}),
     ...(Object.keys(facts).length ? { facts } : {}),
   };
 
-  (project.confirmedBuffs ??= []).push(interval);
+  (project.buffs ??= []).push(entry);
   projectSchema.parse(project);
   return id;
 }
 
-export function moveConfirmedBuffInterval(project: Project, id: string, nextStartMs: number): boolean {
-  const interval = project.confirmedBuffs?.find(entry => entry.id === id);
-  if (!interval) return false;
-  const durationMs = Math.max(1, interval.endMs - interval.startMs);
+export function moveTimelineBuff(project: Project, id: string, nextStartMs: number): boolean {
+  const entry = project.buffs?.find(item => item.id === id);
+  if (!entry) return false;
+  const durationMs = Math.max(1, entry.endMs - entry.startMs);
   const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
   const startMs = Math.max(0, Math.min(maxStart, Math.round(nextStartMs)));
   const endMs = clampTimeMs(Math.max(startMs + 1, startMs + durationMs));
-  if (startMs === interval.startMs && endMs === interval.endMs) return false;
-  interval.startMs = startMs;
-  interval.endMs = endMs;
+  if (startMs === entry.startMs && endMs === entry.endMs) return false;
+  entry.startMs = startMs;
+  entry.endMs = endMs;
   return true;
 }
 
-export function removeConfirmedBuffInterval(project: Project, id: string): boolean {
-  if (!project.confirmedBuffs?.length) return false;
-  const before = project.confirmedBuffs.length;
-  const remaining = project.confirmedBuffs.filter(entry => entry.id !== id);
+export function ungroupTimelineBuff(project: Project, id: string): boolean {
+  const entry = project.buffs?.find(item => item.id === id);
+  if (!entry || entry.parentId === undefined) return false;
+  delete entry.parentId;
+  return true;
+}
+
+export function removeTimelineBuff(project: Project, id: string): boolean {
+  if (!project.buffs?.length) return false;
+  const before = project.buffs.length;
+  const remaining = project.buffs.filter(entry => entry.id !== id);
   if (remaining.length === before) return false;
-  if (remaining.length) project.confirmedBuffs = remaining;
-  else delete project.confirmedBuffs;
+  project.buffs = remaining;
   return true;
 }
 
-export function removeConfirmedBuffsForActor(project: Project, actorId: string): void {
-  if (!project.confirmedBuffs?.length) return;
-  const remaining: ConfirmedBuffInterval[] = [];
-  for (const entry of project.confirmedBuffs) {
+export function removeTimelineBuffsForActor(project: Project, actorId: string): void {
+  if (project.buffs === undefined) return;
+  const validTimelineIds = new Set(project.timeline.map(record => record.id));
+  const remaining: TimelineBuff[] = [];
+  for (const entry of project.buffs) {
     if (entry.actorId === actorId) continue;
+    if (entry.parentId !== undefined && !validTimelineIds.has(entry.parentId)) continue;
     if (entry.recipientId === actorId) {
-      const next: ConfirmedBuffInterval = { ...entry };
+      const next: TimelineBuff = { ...entry };
       delete next.recipientId;
       remaining.push(next);
     } else {
       remaining.push(entry);
     }
   }
-  if (remaining.length) project.confirmedBuffs = remaining;
-  else delete project.confirmedBuffs;
+  project.buffs = remaining;
 }
 
 /**
@@ -376,15 +391,20 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
     return;
   }
 
+  if (edit.kind === 'ungroup') {
+    ungroupTimelineBuff(project, edit.id);
+    return;
+  }
+
   if (edit.kind === 'toggle-revision') {
-    const interval = edit.recordId
-      ? project.confirmedBuffs?.find(entry => entry.id === edit.recordId)
+    const buff = edit.recordId
+      ? project.buffs?.find(entry => entry.id === edit.recordId)
       : undefined;
-    if (interval) {
+    if (buff) {
       if (edit.disabled) {
-        interval.disabled = true;
+        buff.disabled = true;
       } else {
-        delete interval.disabled;
+        delete buff.disabled;
         if (edit.instanceIds.length) {
           applyEffectRevision(project, edit.instanceIds, { disabled: false });
         }
@@ -398,21 +418,21 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
   }
 
   if (edit.kind === 'set-range') {
-    const interval = project.confirmedBuffs?.find(entry => entry.id === edit.id);
-    if (!interval) return;
-    const resolved = resolveConfirmedBuffInterval(project, interval);
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff) return;
+    const resolved = resolveTimelineBuff(project, buff);
     const maxDurationMs = resolved?.isEvent ? resolved.maxDurationMs : undefined;
 
     if (edit.startMs !== undefined && edit.endMs === undefined && !('durationMs' in edit)) {
-      moveConfirmedBuffInterval(project, edit.id, edit.startMs);
+      moveTimelineBuff(project, edit.id, edit.startMs);
       return;
     }
 
     const nextStartMs = edit.startMs !== undefined
       ? Math.min(clampTimeMs(Math.round(edit.startMs)), TIMELINE_MAX_MS - 1)
-      : interval.startMs;
+      : buff.startMs;
 
-    let nextEndMs = interval.endMs;
+    let nextEndMs = buff.endMs;
     if (edit.endMs !== undefined) {
       const clampedEnd = clampTimeMs(Math.max(nextStartMs + 1, Math.round(edit.endMs)));
       nextEndMs = maxDurationMs !== undefined
@@ -427,39 +447,39 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
       nextEndMs = Math.max(nextStartMs + 1, nextEndMs);
     }
 
-    interval.startMs = nextStartMs;
-    interval.endMs = nextEndMs;
+    buff.startMs = nextStartMs;
+    buff.endMs = nextEndMs;
     return;
   }
 
   if (edit.kind === 'set-fact') {
-    const interval = project.confirmedBuffs?.find(entry => entry.id === edit.id);
-    if (!interval) return;
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff) return;
     if (edit.value === undefined) {
-      if (interval.facts) {
-        delete interval.facts[edit.key];
-        if (!Object.keys(interval.facts).length) delete interval.facts;
+      if (buff.facts) {
+        delete buff.facts[edit.key];
+        if (!Object.keys(buff.facts).length) delete buff.facts;
       }
     } else {
-      (interval.facts ??= {})[edit.key] = edit.value;
+      (buff.facts ??= {})[edit.key] = edit.value;
     }
     return;
   }
 
   if (edit.kind === 'set-recipient') {
-    const interval = project.confirmedBuffs?.find(entry => entry.id === edit.id);
-    if (!interval) return;
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff) return;
     if (!edit.recipientId) {
-      delete interval.recipientId;
+      delete buff.recipientId;
     } else if (project.candidate.actors.some(actor => actor.id === edit.recipientId)) {
-      interval.recipientId = edit.recipientId;
+      buff.recipientId = edit.recipientId;
     }
   }
 }
 
 export function editTimelineRecord(project: Project, id: string, edit: TimelineRecordEdit): void {
-  const confirmedInterval = project.confirmedBuffs?.find(entry => entry.id === id);
-  if (confirmedInterval) {
+  const buff = project.buffs?.find(entry => entry.id === id);
+  if (buff) {
     if (edit.field === 'buffDuration') {
       editProjectBuff(project, { kind: 'set-range', id, durationMs: edit.durationMs });
       return;

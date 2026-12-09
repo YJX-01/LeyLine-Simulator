@@ -1,8 +1,8 @@
-import { buildSetCounts, type Build, type ConfirmedBuffInterval, type Project, subjectFacts, definitionKey, type CalculationEvent, type CalculationFact, type CalculationEventSelector, type CalculationHitSelector,
+import { buildSetCounts, type Build, type Project, type TimelineBuff, subjectFacts, definitionKey, type CalculationEvent, type CalculationFact, type CalculationEventSelector, type CalculationHitSelector,
   type CombatActor, type CombatContext, type CombatFrame, type DefinitionRef, type EffectDefinition } from '@leyline/schema';
 import type { CompiledData } from '../core/compile';
 
-export interface EffectInstance { id: string; owner: CombatActor; definition: EffectDefinition; source: CalculationEvent | null; confirmedInterval?: ConfirmedBuffInterval; triggerKnown: boolean; until?: number; replacedBy?: CalculationEvent; possibleEndMs?: number; certainEndMs?: number }
+export interface EffectInstance { id: string; owner: CombatActor; definition: EffectDefinition; source: CalculationEvent | null; buffInterval?: TimelineBuff; triggerKnown: boolean; until?: number; replacedBy?: CalculationEvent; possibleEndMs?: number; certainEndMs?: number }
 export function calculationEffectInstanceId(ownerId: string, definition: DefinitionRef, sourceEventId: string | null): string {
   return JSON.stringify([ownerId, definition.namespace, definition.id, sourceEventId]);
 }
@@ -148,14 +148,22 @@ export function buffSources(definition: EffectDefinition, context: Pick<CombatCo
 export function collectEffectInstances(data: CompiledData, context: CombatContext, targetId: string, visit: () => boolean): EffectInstance[] {
   const result: EffectInstance[] = [];
   const replacements = new Map<string, EffectInstance[]>();
-  let confirmedByOwnerBuff: Map<string, ConfirmedBuffInterval[]> | undefined;
-  if (context.confirmedBuffs?.length) {
-    confirmedByOwnerBuff = new Map();
-    for (const interval of context.confirmedBuffs) {
+  const explicitBuffMode = context.buffs !== undefined;
+  let buffsByOwnerBuff: Map<string, TimelineBuff[]> | undefined;
+  if (context.buffs?.length) {
+    buffsByOwnerBuff = new Map();
+    for (const interval of context.buffs) {
       const key = pairKey(interval.actorId, definitionKey(interval.buff));
-      const list = confirmedByOwnerBuff.get(key);
+      const list = buffsByOwnerBuff.get(key);
       if (list) list.push(interval);
-      else confirmedByOwnerBuff.set(key, [interval]);
+      else buffsByOwnerBuff.set(key, [interval]);
+    }
+  }
+  let legacyConfirmedContext: Pick<CombatContext, 'events' | 'factIntervals' | 'defaultResolution'> | undefined;
+  if (explicitBuffMode) {
+    const confirmedEvents = context.events.filter(event => event.confirmedBuff !== undefined);
+    if (confirmedEvents.length) {
+      legacyConfirmedContext = { ...context, events: confirmedEvents };
     }
   }
   for (const owner of context.actors) for (const reference of owner.effects) {
@@ -164,21 +172,23 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
     if (!effectUnlocked(definition.activation, owner)) continue;
     const buffRef = definition.buff ?? reference;
     if (definition.trigger.kind === 'permanent' || definition.windowFact) result.push({ id: calculationEffectInstanceId(owner.id, buffRef, null), owner, definition, source: null, triggerKnown: true });
-    const confirmedIntervals = confirmedByOwnerBuff?.get(pairKey(owner.id, definitionKey(buffRef)));
-    if (confirmedIntervals) {
-      for (const interval of confirmedIntervals) {
+    const buffIntervals = buffsByOwnerBuff?.get(pairKey(owner.id, definitionKey(buffRef)));
+    if (buffIntervals) {
+      for (const interval of buffIntervals) {
         if (!visit()) return result;
         result.push({
           id: calculationEffectInstanceId(owner.id, buffRef, interval.id),
           owner,
           definition,
           source: null,
-          confirmedInterval: interval,
+          buffInterval: interval,
           triggerKnown: true,
         });
       }
     }
-    const sources = buffSources(definition,context,owner.id,targetId,visit);
+    const skipImplicitEventSources = explicitBuffMode && definition.trigger.kind === 'event' && !definition.trigger.duringTeamInterval;
+    if (skipImplicitEventSources && !legacyConfirmedContext) continue;
+    const sources = buffSources(definition, skipImplicitEventSources ? legacyConfirmedContext! : context, owner.id, targetId, visit);
     let previous: EffectInstance[] = [];
     if (definition.stacking.refreshUnverified || definition.stacking.refreshAll) sources.sort((a, b) => comparePosition(a.source, b.source) || compareString(a.source.id, b.source.id));
     for (const match of sources) {
@@ -255,8 +265,8 @@ export function stackExpiryUncertain(instance: EffectInstance, timeMs: number): 
 }
 
 export function instanceActive(instance: EffectInstance, event: EventPosition, phase: CombatFrame['phase'], deterministic = false): boolean | null {
-  if (instance.confirmedInterval) {
-    return event.timeMs >= instance.confirmedInterval.startMs && event.timeMs < instance.confirmedInterval.endMs;
+  if (instance.buffInterval) {
+    return event.timeMs >= instance.buffInterval.startMs && event.timeMs < instance.buffInterval.endMs;
   }
   const lifetime = instance.definition.lifetime;
   if (lifetime.kind === 'permanent' || !instance.source) return instance.triggerKnown ? true : null;
@@ -294,7 +304,7 @@ export function hasRecipientCharges(instance: EffectInstance, events: Iterable<C
 export function teamHealthCounter(instance: EffectInstance, events: Iterable<CalculationEvent>, current: CalculationEvent,
   phase: CombatFrame['phase'], key: string, currentPoints?: CalculationFact, override?: CalculationFact, deterministic = false) {
   const rule = instance.definition.counter;
-  if (!rule || (!instance.source && !instance.confirmedInterval) || instance.owner.constellation === null) return null;
+  if (!rule || (!instance.source && !instance.buffInterval) || instance.owner.constellation === null) return null;
   let initial = 0, cap = rule.cap, factor = rule.perRatio;
   for (const adjustment of rule.bonuses) if (instance.owner.constellation >= adjustment.constellation) {
     initial += adjustment.initial ?? 0; cap += adjustment.extraCap ?? 0; factor *= adjustment.gainFactor ?? 1;
@@ -332,7 +342,7 @@ export function teamHealthCounter(instance: EffectInstance, events: Iterable<Cal
     if (!change) continue;
     const start = instance.source
       ? eventOrder(event, instance.source, deterministic)
-      : event.timeMs < instance.confirmedInterval!.startMs ? -1 : 1;
+      : event.timeMs < instance.buffInterval!.startMs ? -1 : 1;
     const end = eventOrder(event, current, deterministic);
     if (start !== null && start <= 0 || end !== null && (end > 0 || end === 0 && phase === 'before')) continue;
     if (start === null || end === null || !event.actorId || change.value?.kind !== 'quantity' || change.value.unit !== 'scalar' || Math.abs(change.value.value) > 1) return null;

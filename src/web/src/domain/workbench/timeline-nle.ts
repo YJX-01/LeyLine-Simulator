@@ -3,9 +3,9 @@ import { expandTimelineActions, type ExpandTimelineOptions } from '@leyline/engi
 import {
   canonicalJson,
   projectSchema,
-  type ConfirmedBuffInterval,
   type Project,
   type ProjectTimingSettings,
+  type TimelineBuff,
   type TimelineExpansionConflict,
   type TimelineScheduleReport,
 } from '@leyline/schema';
@@ -15,9 +15,9 @@ import { addQuickAction, estimateActionTiming, type AddQuickActionParams, type Q
 import { clampTimeMs, TIMELINE_MAX_MS } from './timeline-scale';
 import {
   editTimelineRecord,
-  moveConfirmedBuffInterval,
-  nextConfirmedBuffId,
-  removeConfirmedBuffInterval,
+  moveTimelineBuff,
+  nextTimelineBuffId,
+  removeTimelineBuff,
   type TimelineRecordEdit,
 } from './timeline-record-edit';
 import { newAxisTiming } from './project-timing';
@@ -41,7 +41,7 @@ export type TimelineLayerId = EditableLayerId | DerivedLayerId;
 export interface TimelineClipboard {
   originMs: number;
   records: Project['timeline'][number][];
-  confirmedBuffs?: ConfirmedBuffInterval[];
+  buffs?: TimelineBuff[];
   /** Source damage IDs counted toward the objective at copy time. */
   objectiveSelectedIds?: string[];
   suppressedDerivedSlots?: Project['suppressedDerivedSlots'];
@@ -84,6 +84,7 @@ export function createProjectFromTeam(
   next.candidate.id = `${next.id}-candidate`;
   next.enemy ??= defaultEnemy(100);
   next.combatBaseline ??= { ...DEFAULT_COMBAT_BASELINE };
+  next.buffs = Array.isArray(next.buffs) ? next.buffs : [];
   next.timing = newAxisTiming(defaultTiming ?? next.timing);
   if (!defaultTiming) next.timing.autoExpand = true;
   return next;
@@ -138,8 +139,8 @@ export function applyExpandedTimeline(project: Project, validated: Project): voi
   project.definitions = validated.definitions;
   project.timeline = validated.timeline;
   project.objective = validated.objective;
-  if (validated.confirmedBuffs?.length) project.confirmedBuffs = validated.confirmedBuffs;
-  else delete project.confirmedBuffs;
+  if (validated.buffs !== undefined) project.buffs = validated.buffs;
+  else delete project.buffs;
   if (validated.suppressedDerivedSlots) project.suppressedDerivedSlots = validated.suppressedDerivedSlots;
   else delete project.suppressedDerivedSlots;
 }
@@ -282,6 +283,36 @@ export interface TimelineEditImpact {
   conflicts?: TimelineExpansionConflict[];
 }
 
+function collectDerivedDescendantRecordIds(
+  timeline: readonly Project['timeline'][number][],
+  seedIds: ReadonlySet<string>,
+): Set<string> {
+  const all = new Set<string>(seedIds);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const record of timeline) {
+      if (all.has(record.id)) continue;
+      if (record.derivedFrom && all.has(record.derivedFrom.actionRecordId)) {
+        all.add(record.id);
+        grew = true;
+      }
+    }
+  }
+  return all;
+}
+
+function shiftBuffByDelta(buff: TimelineBuff, deltaMs: number): boolean {
+  const durationMs = Math.max(1, buff.endMs - buff.startMs);
+  const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
+  const nextStart = Math.max(0, Math.min(maxStart, Math.round(buff.startMs + deltaMs)));
+  const nextEnd = clampTimeMs(Math.max(nextStart + 1, nextStart + durationMs));
+  if (nextStart === buff.startMs && nextEnd === buff.endMs) return false;
+  buff.startMs = nextStart;
+  buff.endMs = nextEnd;
+  return true;
+}
+
 export function planDeleteRecordsImpact(
   project: Project,
   initialIds: ReadonlySet<string>,
@@ -292,8 +323,10 @@ export function planDeleteRecordsImpact(
     project.timeline,
     [...initialIds].filter(id => existingIds.has(id)),
   );
-  for (const interval of project.confirmedBuffs ?? []) {
-    if (initialIds.has(interval.id)) deletedIds.add(interval.id);
+  for (const buff of project.buffs ?? []) {
+    if (initialIds.has(buff.id) || (buff.parentId !== undefined && deletedIds.has(buff.parentId))) {
+      deletedIds.add(buff.id);
+    }
   }
   const rewrittenIds = new Set<string>();
   for (const record of project.timeline) {
@@ -327,17 +360,28 @@ export function planMoveOrShiftImpact(
     record.id,
     { timeMs: directTimeById.get(record.id) ?? record.timeMs, order: record.order },
   ]));
-  // Derived children without a manual timeOverrideMs follow their moved source action.
-  for (const record of project.timeline) {
-    if (record.provenance !== 'derived' || !record.derivedFrom || record.timeOverrideMs !== undefined) continue;
-    if (directTimeById.has(record.id)) continue;
-    const parentId = record.derivedFrom.actionRecordId;
-    const parentNext = directTimeById.get(parentId);
-    const parentOrig = originalTimeById.get(parentId);
-    if (parentNext !== undefined && parentOrig !== undefined && parentNext !== parentOrig) {
-      const delta = parentNext - parentOrig;
-      const pos = positions.get(record.id)!;
-      pos.timeMs = clampTimeMs(pos.timeMs + delta);
+  const deltaByRecordId = new Map<string, number>();
+  for (const [id, nextMs] of directTimeById.entries()) {
+    const orig = originalTimeById.get(id);
+    if (orig !== undefined && nextMs !== orig) {
+      deltaByRecordId.set(id, nextMs - orig);
+    }
+  }
+  // All derived descendants (including manually spaced ones with timeOverrideMs) follow their moved parent.
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const record of project.timeline) {
+      if (directTimeById.has(record.id) || deltaByRecordId.has(record.id)) continue;
+      const parentId = record.derivedFrom?.actionRecordId;
+      if (!parentId) continue;
+      const parentDelta = deltaByRecordId.get(parentId);
+      if (parentDelta !== undefined && parentDelta !== 0) {
+        deltaByRecordId.set(record.id, parentDelta);
+        const pos = positions.get(record.id)!;
+        pos.timeMs = clampTimeMs(pos.timeMs + parentDelta);
+        grew = true;
+      }
     }
   }
   simulateDependentOrder(project.timeline, positions);
@@ -346,6 +390,19 @@ export function planMoveOrShiftImpact(
     const next = positions.get(record.id)!;
     if (next.timeMs !== record.timeMs || next.order !== record.order) {
       movedIds.add(record.id);
+    }
+  }
+  for (const buff of project.buffs ?? []) {
+    if (buff.parentId === undefined) continue;
+    const parentDelta = deltaByRecordId.get(buff.parentId);
+    if (parentDelta !== undefined && parentDelta !== 0) {
+      const durationMs = Math.max(1, buff.endMs - buff.startMs);
+      const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
+      const nextStart = Math.max(0, Math.min(maxStart, Math.round(buff.startMs + parentDelta)));
+      const nextEnd = clampTimeMs(Math.max(nextStart + 1, nextStart + durationMs));
+      if (nextStart !== buff.startMs || nextEnd !== buff.endMs) {
+        movedIds.add(buff.id);
+      }
     }
   }
   const checkIds = new Set<string>([...movedIds, ...directTimeById.keys()]);
@@ -408,8 +465,8 @@ function stripInvalidatedParentCaptures(project: Project, parentActionId: string
 }
 
 export function moveTimelineRecord(project: Project, params: MoveRecordParams): boolean {
-  if (project.confirmedBuffs?.some(entry => entry.id === params.recordId)) {
-    return moveConfirmedBuffInterval(project, params.recordId, params.nextTimeMs);
+  if (project.buffs?.some(entry => entry.id === params.recordId)) {
+    return moveTimelineBuff(project, params.recordId, params.nextTimeMs);
   }
   const target = project.timeline.find(entry => entry.id === params.recordId);
   if (!target) return false;
@@ -418,20 +475,33 @@ export function moveTimelineRecord(project: Project, params: MoveRecordParams): 
   const deltaMs = clampedNext - target.timeMs;
   target.timeMs = clampedNext;
 
+  const groupRecordIds = collectDerivedDescendantRecordIds(project.timeline, new Set([target.id]));
   const isActionLike = target.kind === 'action' || Boolean(target.fieldSwitch);
+
   if (target.provenance === 'derived' && target.derivedFrom) {
     target.timeOverrideMs = clampedNext;
+  }
+
+  for (const child of project.timeline) {
+    if (child.id === target.id || !groupRecordIds.has(child.id)) continue;
+    child.timeMs = clampTimeMs(child.timeMs + deltaMs);
+    if (child.timeOverrideMs !== undefined) {
+      child.timeOverrideMs = clampTimeMs(child.timeOverrideMs + deltaMs);
+    }
+  }
+
+  for (const buff of project.buffs ?? []) {
+    if (buff.parentId !== undefined && groupRecordIds.has(buff.parentId)) {
+      shiftBuffByDelta(buff, deltaMs);
+    }
+  }
+
+  if (target.provenance === 'derived' && target.derivedFrom) {
     const parent = project.timeline.find(entry => entry.id === target.derivedFrom!.actionRecordId);
     if (parent && clampedNext < parent.timeMs) {
       stripInvalidatedParentCaptures(project, parent.id, parent.timeMs);
     }
   } else if (isActionLike) {
-    // Cascade derived children that do not have an explicit manual timeOverrideMs.
-    for (const child of project.timeline) {
-      if (child.provenance === 'derived' && child.derivedFrom?.actionRecordId === target.id && child.timeOverrideMs === undefined) {
-        child.timeMs = clampTimeMs(child.timeMs + deltaMs);
-      }
-    }
     stripInvalidatedParentCaptures(project, target.id, clampedNext);
   }
   enforceDependentOrder(project);
@@ -445,49 +515,48 @@ export function shiftSelectionRecords(
 ): boolean {
   if (!recordIds.size || deltaMs === 0) return false;
   const targets = project.timeline.filter(entry => recordIds.has(entry.id));
-  const buffTargets = (project.confirmedBuffs ?? []).filter(entry => recordIds.has(entry.id));
-  if (!targets.length && !buffTargets.length) return false;
+  const directBuffTargets = (project.buffs ?? []).filter(entry => recordIds.has(entry.id));
+  if (!targets.length && !directBuffTargets.length) return false;
   const minTime = Math.min(
     ...targets.map(entry => entry.timeMs),
-    ...buffTargets.map(entry => entry.startMs),
+    ...directBuffTargets.map(entry => entry.startMs),
   );
   const maxTime = Math.max(
     ...targets.map(entry => entry.timeMs),
-    ...buffTargets.map(entry => entry.endMs),
+    ...directBuffTargets.map(entry => entry.endMs),
   );
   const clampedDelta = Math.max(-minTime, Math.min(TIMELINE_MAX_MS - maxTime, Math.round(deltaMs)));
   if (clampedDelta === 0) return false;
 
-  const shiftedActionIds = new Set<string>();
+  const movedRecordIds = collectDerivedDescendantRecordIds(
+    project.timeline,
+    new Set(targets.map(entry => entry.id)),
+  );
   const touchedParentIds = new Set<string>();
-  for (const entry of targets) {
+
+  for (const entry of project.timeline) {
+    if (!movedRecordIds.has(entry.id)) continue;
     entry.timeMs = clampTimeMs(entry.timeMs + clampedDelta);
     const isActionLike = entry.kind === 'action' || Boolean(entry.fieldSwitch);
-    if (entry.provenance === 'derived' && entry.derivedFrom) {
-      if (!recordIds.has(entry.derivedFrom.actionRecordId) || entry.timeOverrideMs !== undefined) {
-        entry.timeOverrideMs = entry.timeMs;
+    if (entry.derivedFrom) {
+      const parentMoved = movedRecordIds.has(entry.derivedFrom.actionRecordId);
+      if (!parentMoved) {
+        if (entry.provenance === 'derived') entry.timeOverrideMs = entry.timeMs;
+      } else if (entry.timeOverrideMs !== undefined) {
+        entry.timeOverrideMs = clampTimeMs(entry.timeOverrideMs + clampedDelta);
       }
       touchedParentIds.add(entry.derivedFrom.actionRecordId);
     } else if (isActionLike) {
-      shiftedActionIds.add(entry.id);
       touchedParentIds.add(entry.id);
     }
   }
 
-  for (const buff of buffTargets) {
-    buff.startMs = clampTimeMs(buff.startMs + clampedDelta);
-    buff.endMs = clampTimeMs(Math.max(buff.startMs + 1, buff.endMs + clampedDelta));
-  }
-
-  // Cascade unselected derived children without an explicit timeOverrideMs when their parent shifts.
-  if (shiftedActionIds.size > 0) {
-    for (const child of project.timeline) {
-      if (recordIds.has(child.id)) continue;
-      if (child.provenance === 'derived' && child.derivedFrom && shiftedActionIds.has(child.derivedFrom.actionRecordId) && child.timeOverrideMs === undefined) {
-        child.timeMs = clampTimeMs(child.timeMs + clampedDelta);
-      }
+  for (const buff of project.buffs ?? []) {
+    if (recordIds.has(buff.id) || (buff.parentId !== undefined && movedRecordIds.has(buff.parentId))) {
+      shiftBuffByDelta(buff, clampedDelta);
     }
   }
+
   for (const parentId of touchedParentIds) {
     const parent = project.timeline.find(entry => entry.id === parentId);
     if (parent) stripInvalidatedParentCaptures(project, parentId, parent.timeMs);
@@ -503,20 +572,24 @@ export interface DeleteRecordsParams {
 
 export function deleteTimelineRecords(project: Project, params: DeleteRecordsParams): number {
   const beforeTimeline = project.timeline.length;
-  const beforeBuffs = project.confirmedBuffs?.length ?? 0;
+  const beforeBuffs = project.buffs?.length ?? 0;
   if (!params.recordIds.size || (beforeTimeline === 0 && beforeBuffs === 0)) return 0;
   for (const id of params.recordIds) {
-    if (!removeConfirmedBuffInterval(project, id)) {
+    if (!removeTimelineBuff(project, id)) {
       removeTimelineRecord(project, id);
     }
   }
-  return (beforeTimeline - project.timeline.length) + (beforeBuffs - (project.confirmedBuffs?.length ?? 0));
+  return (beforeTimeline - project.timeline.length) + (beforeBuffs - (project.buffs?.length ?? 0));
 }
 
 export function copyTimelineRecords(project: Project, recordIds: ReadonlySet<string>): TimelineClipboard | null {
   const selected = sortTimelineRecords(project.timeline.filter(entry => recordIds.has(entry.id)));
-  const selectedBuffs = (project.confirmedBuffs ?? [])
-    .filter(entry => recordIds.has(entry.id))
+  const groupRecordIds = collectDerivedDescendantRecordIds(
+    project.timeline,
+    new Set(selected.map(entry => entry.id)),
+  );
+  const selectedBuffs = (project.buffs ?? [])
+    .filter(entry => recordIds.has(entry.id) || (entry.parentId !== undefined && groupRecordIds.has(entry.parentId)))
     .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs || a.id.localeCompare(b.id));
   if (!selected.length && !selectedBuffs.length) return null;
   const originMs = Math.min(
@@ -528,7 +601,7 @@ export function copyTimelineRecords(project: Project, recordIds: ReadonlySet<str
   return {
     originMs,
     records: selected.map(entry => JSON.parse(JSON.stringify(entry)) as Project['timeline'][number]),
-    ...(selectedBuffs.length ? { confirmedBuffs: selectedBuffs.map(entry => JSON.parse(JSON.stringify(entry)) as ConfirmedBuffInterval) } : {}),
+    ...(selectedBuffs.length ? { buffs: selectedBuffs.map(entry => JSON.parse(JSON.stringify(entry)) as TimelineBuff) } : {}),
     objectiveSelectedIds: selected.filter(entry => entry.kind === 'damage' && (!included || included.has(entry.id))).map(entry => entry.id),
     ...(suppressed?.length ? { suppressedDerivedSlots: suppressed.map(slot => ({ ...slot })) } : {}),
   };
@@ -540,7 +613,7 @@ export function pasteTimelineRecords(
   targetTimeMs: number,
 ): string[] {
   const hasRecords = clipboard.records.length > 0;
-  const hasBuffs = Boolean(clipboard.confirmedBuffs?.length);
+  const hasBuffs = Boolean(clipboard.buffs?.length);
   if (!hasRecords && !hasBuffs) return [];
   const safeTarget = clampTimeMs(targetTimeMs);
   const validActors = new Set(project.candidate.actors.map(actor => actor.id));
@@ -549,13 +622,13 @@ export function pasteTimelineRecords(
   const actorMatched = clipboard.records.filter(source => validActors.has(source.actor));
   const actorMatchedIds = new Set(actorMatched.map(source => source.id));
   const eligible = actorMatched.filter(source => !source.particleSource || actorMatchedIds.has(source.particleSource));
-  const eligibleBuffs = (clipboard.confirmedBuffs ?? []).filter(source => validActors.has(source.actorId));
+  const eligibleBuffs = (clipboard.buffs ?? []).filter(source => validActors.has(source.actorId));
   if (!eligible.length && !eligibleBuffs.length) return [];
 
   const idMap = new Map<string, string>();
   const existingIds = new Set<string>([
     ...project.timeline.map(entry => entry.id),
-    ...(project.confirmedBuffs ?? []).map(entry => entry.id),
+    ...(project.buffs ?? []).map(entry => entry.id),
   ]);
   const allocateId = () => {
     let candidate = nextRecordId(project);
@@ -637,14 +710,14 @@ export function pasteTimelineRecords(
     clones.push(clone);
   }
 
-  const buffClones: ConfirmedBuffInterval[] = [];
+  const buffClones: TimelineBuff[] = [];
   for (const source of eligibleBuffs) {
-    const clone = JSON.parse(JSON.stringify(source)) as ConfirmedBuffInterval;
+    const clone = JSON.parse(JSON.stringify(source)) as TimelineBuff;
     const durationMs = Math.max(1, source.endMs - source.startMs);
     const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
     const startMs = Math.max(0, Math.min(maxStart, Math.round(safeTarget + (source.startMs - clipboard.originMs))));
     const endMs = clampTimeMs(Math.max(startMs + 1, startMs + durationMs));
-    let buffId = nextConfirmedBuffId(project);
+    let buffId = nextTimelineBuffId(project);
     let idx = existingIds.size + buffClones.length + 1;
     while (existingIds.has(buffId)) {
       buffId = `buff-${idx++}`;
@@ -653,6 +726,11 @@ export function pasteTimelineRecords(
     clone.id = buffId;
     clone.startMs = startMs;
     clone.endMs = endMs;
+    if (clone.parentId !== undefined) {
+      const remappedParent = idMap.get(clone.parentId);
+      if (remappedParent) clone.parentId = remappedParent;
+      else delete clone.parentId;
+    }
     if (clone.recipientId !== undefined && !validActors.has(clone.recipientId)) {
       delete clone.recipientId;
     }
@@ -661,9 +739,9 @@ export function pasteTimelineRecords(
 
   if (!clones.length && !buffClones.length) return [];
   const nextTimeline = [...project.timeline.map(record => ({ ...record })), ...clones];
-  const nextConfirmedBuffs = buffClones.length
-    ? [...(project.confirmedBuffs ?? []), ...buffClones]
-    : project.confirmedBuffs;
+  const nextBuffs = buffClones.length
+    ? [...(project.buffs ?? []), ...buffClones]
+    : project.buffs;
   const suppressed = (clipboard.suppressedDerivedSlots ?? []).flatMap(slot => {
     const actionRecordId = idMap.get(slot.actionRecordId);
     return actionRecordId ? [{ ...slot, actionRecordId }] : [];
@@ -678,15 +756,15 @@ export function pasteTimelineRecords(
     ...project,
     objective,
     timeline: nextTimeline,
-    ...(nextConfirmedBuffs?.length ? { confirmedBuffs: nextConfirmedBuffs } : {}),
+    ...(nextBuffs !== undefined ? { buffs: nextBuffs } : {}),
     ...(suppressed.length ? { suppressedDerivedSlots: [...project.suppressedDerivedSlots ?? [], ...suppressed] } : {}),
   };
   if (clones.length) enforceDependentOrder(candidate);
   const parsed = projectSchema.parse(candidate);
   project.timeline = parsed.timeline;
   project.objective = parsed.objective;
-  if (parsed.confirmedBuffs?.length) project.confirmedBuffs = parsed.confirmedBuffs;
-  else delete project.confirmedBuffs;
+  if (parsed.buffs !== undefined) project.buffs = parsed.buffs;
+  else delete project.buffs;
   if (suppressed.length) project.suppressedDerivedSlots = parsed.suppressedDerivedSlots;
 
   return [...clones.map(entry => entry.id), ...buffClones.map(entry => entry.id)];
@@ -706,7 +784,7 @@ export function cloneTimelineSelection(
       : 100;
     maxEndMs = Math.max(maxEndMs, entry.timeMs + duration);
   }
-  for (const buff of clipboard.confirmedBuffs ?? []) {
+  for (const buff of clipboard.buffs ?? []) {
     maxEndMs = Math.max(maxEndMs, buff.endMs);
   }
   return pasteTimelineRecords(project, clipboard, maxEndMs);
@@ -741,8 +819,8 @@ export function resolveUnlockedSelectionIds(
       unlockedIds.add(record.id);
     }
   }
-  for (const interval of project.confirmedBuffs ?? []) {
-    if (activeIds.has(interval.id)) unlockedIds.add(interval.id);
+  for (const buff of project.buffs ?? []) {
+    if (activeIds.has(buff.id)) unlockedIds.add(buff.id);
   }
   return {
     activeIds,
@@ -759,7 +837,7 @@ export interface TimelineBatchContext {
   lockedLayers: Readonly<Record<EditableLayerId, boolean>>;
   customDurations?: Readonly<Record<string, number>>;
   timing?: ProjectTimingSettings;
-  command: (edit: (draft: Project) => void) => void;
+  command: (edit: (draft: Project) => void, options?: { skipBuffSpawn?: boolean }) => void;
   setSelection: (ids: string[]) => void;
   setSelectedId: (id: string) => void;
 }
@@ -908,7 +986,7 @@ export function runMoveRecord(
   recordId: string,
   nextTimeMs: number,
 ): BatchMoveOutcome {
-  const buffTarget = ctx.project.confirmedBuffs?.find(entry => entry.id === recordId);
+  const buffTarget = ctx.project.buffs?.find(entry => entry.id === recordId);
   if (buffTarget) {
     const durationMs = Math.max(1, buffTarget.endMs - buffTarget.startMs);
     const clampedStart = Math.max(0, Math.min(Math.max(0, TIMELINE_MAX_MS - durationMs), Math.round(nextTimeMs)));
@@ -916,7 +994,7 @@ export function runMoveRecord(
       return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
     }
     ctx.command(draft => {
-      moveConfirmedBuffInterval(draft, recordId, clampedStart);
+      moveTimelineBuff(draft, recordId, clampedStart);
     });
     return { status: 'applied', count: 1, cascadedCount: 0, blockedLayers: [], message: '' };
   }
@@ -989,7 +1067,7 @@ export function runBatchShiftSelection(
     };
   }
   const targets = ctx.project.timeline.filter(entry => unlockedIds.has(entry.id));
-  const buffTargets = (ctx.project.confirmedBuffs ?? []).filter(entry => unlockedIds.has(entry.id));
+  const buffTargets = (ctx.project.buffs ?? []).filter(entry => unlockedIds.has(entry.id));
   if ((!targets.length && !buffTargets.length) || deltaMs === 0) {
     return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
   }
@@ -1091,17 +1169,17 @@ export function runBatchCloneSelection(
     if (shouldAutoExpandProject(ctx.project, ctx.timing)) {
       const beforeIds = new Set([
         ...draft.timeline.map(entry => entry.id),
-        ...(draft.confirmedBuffs ?? []).map(entry => entry.id),
+        ...(draft.buffs ?? []).map(entry => entry.id),
       ]);
       edit(draft);
       clonedIds = [
         ...draft.timeline.filter(entry => !beforeIds.has(entry.id)).map(entry => entry.id),
-        ...(draft.confirmedBuffs ?? []).filter(entry => !beforeIds.has(entry.id)).map(entry => entry.id),
+        ...(draft.buffs ?? []).filter(entry => !beforeIds.has(entry.id)).map(entry => entry.id),
       ];
     } else {
       baseEdit(draft);
     }
-  });
+  }, { skipBuffSpawn: true });
   if (clonedIds.length) {
     ctx.setSelection(clonedIds);
     ctx.setSelectedId(clonedIds[0]);
@@ -1258,7 +1336,7 @@ export function runPasteClipboard(
   targetMs: number,
 ): BatchPasteOutcome {
   const unlockedRecords = clipboard.records.filter(rec => !isRecordOnLockedLayer(rec, ctx.lockedLayers));
-  const hasBuffs = Boolean(clipboard.confirmedBuffs?.length);
+  const hasBuffs = Boolean(clipboard.buffs?.length);
   if (!unlockedRecords.length && !hasBuffs) {
     const blockedLayers = editableLayerOrder.filter(layer =>
       ctx.lockedLayers[layer] && clipboard.records.some(rec => recordLayerOf(rec) === layer),
@@ -1313,8 +1391,7 @@ export function runPasteClipboard(
     }
     committed = snapshot;
   }
-  ctx.command(draft => applyExpandedTimeline(draft, committed));
-  ctx.setSelection(pastedIds);
+  ctx.command(draft => applyExpandedTimeline(draft, committed), { skipBuffSpawn: true });
   ctx.setSelectedId(pastedIds[0]);
   return {
     status: 'applied',

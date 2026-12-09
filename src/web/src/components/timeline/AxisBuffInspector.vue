@@ -23,6 +23,12 @@ function toggleRevision(instanceIds: readonly string[], disabled: boolean, recor
   emit('buff-edit', { kind: 'toggle-revision', instanceIds, disabled, recordId });
 }
 
+function ungroupBuff() {
+  const info = props.inspection;
+  if (!info.parentRecordId || !info.bar.recordId) return;
+  emit('buff-edit', { kind: 'ungroup', id: info.bar.recordId });
+}
+
 function updateBuffStartMs(event: Event) {
   const info = props.inspection;
   const val = parseInputNumber(event);
@@ -107,6 +113,10 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
       <span class="block-label">增益信息</span>
       <div class="parts-grid single-col-narrow">
         <div class="field-line"><span>来源</span><strong>{{ inspection.sourceLabel }}</strong></div>
+        <div v-if="inspection.parentRecordId && inspection.parentRecordLabel" class="field-line">
+          <span>所属组合</span>
+          <strong>{{ inspection.parentRecordLabel }}</strong>
+        </div>
         <div class="field-line"><span>受益者</span><strong>{{ inspection.recipientSummary }}</strong></div>
         <div class="field-line">
           <span>覆盖区间</span>
@@ -151,6 +161,17 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
           )"
         >
           {{ inspection.disabled ? '启用增益' : '禁用增益' }}
+        </button>
+        <button
+          v-if="inspection.parentRecordId && inspection.bar.recordId"
+          type="button"
+          class="ui-action soft"
+          data-size="md"
+          data-accent="hydro"
+          title="解除与父记录的联动，改为独立增益"
+          @click="ungroupBuff"
+        >
+          解组
         </button>
       </div>
 

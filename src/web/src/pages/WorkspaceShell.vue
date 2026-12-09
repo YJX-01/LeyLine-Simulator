@@ -202,16 +202,16 @@ const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
   // When an ordinary timeline record is active, always inspect that record instead of a stale Buff bar.
   if (current) return undefined;
   const barId = editor.selectedBuffBarId;
-  const confirmedInterval = project.value.confirmedBuffs?.find(entry => entry.id === selectedId.value);
-  if (!barId && !confirmedInterval) return undefined;
+  const buffEntry = project.value.buffs?.find(entry => entry.id === selectedId.value);
+  if (!barId && !buffEntry) return undefined;
   const view = helpers.projectTimelineView(project.value, result.value, editor.customDurations);
   const allBars = [...view.byActor.values()].flatMap(lane => lane.buffs);
   if (barId) {
     const exact = allBars.find(bar => bar.id === barId);
     if (exact) return exact;
   }
-  if (confirmedInterval) {
-    return allBars.find(bar => bar.isConfirmedRecord && bar.recordId === confirmedInterval.id);
+  if (buffEntry) {
+    return allBars.find(bar => bar.isConfirmedRecord && bar.recordId === buffEntry.id);
   }
   return undefined;
 });
@@ -362,7 +362,7 @@ function newAxis() {
   axisMoreMenu.value = null;
   const store = axisStore.value;
   if (!store) return;
-  if (store.dirty && (project.value.timeline.length > 0 || (project.value.confirmedBuffs?.length ?? 0) > 0 || project.value.candidate.actors.length > 0)) {
+  if (store.dirty && (project.value.timeline.length > 0 || (project.value.buffs?.length ?? 0) > 0 || project.value.candidate.actors.length > 0)) {
     confirmNewAxisOpen.value = true;
     return;
   }
@@ -397,7 +397,8 @@ function batchContext() {
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
     timing: store.project.timing,
-    command: (edit: (draft: Project) => void) => store.command(edit, { alreadyExpanded: true }),
+    command: (edit: (draft: Project) => void, options?: { skipBuffSpawn?: boolean }) =>
+      store.command(edit, { alreadyExpanded: true, ...options }),
     setSelection: editor.setSelection,
     setSelectedId: (id: string) => { selectedId.value = id; },
   };

@@ -1,4 +1,5 @@
 import { loadoutCandidatesSchema, projectSchema, type Build, type LoadoutCandidate, type LoadoutComparison, type Project } from '@leyline/schema';
+import { spawnBuffsForRecords } from './buff-spawner';
 import { evaluateTimeline } from './index';
 
 /** Rebuild every candidate's entire dependency graph, preserving the original records and account. */
@@ -32,6 +33,22 @@ export function compareTimelineLoadouts(input: Project, candidates: LoadoutCandi
       for (const definition of next.definitions) if (damageDefinitions.has(definition.id) && definition.nodes.some(node => node.op === 'game-damage')) {
         definition.version = replacement.build.dataVersion;
         definition.source = { kind: 'user', reference: `${replacement.build.character.id}@${replacement.build.dataVersion}`, verified: false };
+      }
+    }
+    if (next.buffs !== undefined && candidate.replacements.length) {
+      const replacedActorIds = new Set(candidate.replacements.map(replacement => replacement.actorId));
+      const recordIds = next.timeline
+        .filter(record =>
+          replacedActorIds.has(record.actor)
+          || Boolean(record.fieldSwitch)
+          || (typeof record.reactionEvent?.triggerActorId === 'string' && replacedActorIds.has(record.reactionEvent.triggerActorId)),
+        )
+        .map(record => record.id);
+      if (recordIds.length) {
+        const scratch: Project = { ...next, buffs: [...next.buffs] };
+        const spawned = spawnBuffsForRecords(scratch, recordIds)
+          .filter(interval => replacedActorIds.has(interval.actorId));
+        next.buffs.push(...spawned);
       }
     }
     // Revisions/applications keep their identities. Changed sources remain stale, never silently rebound.

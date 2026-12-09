@@ -32,7 +32,7 @@
 
 kind=capture的独立记录关联同队员技能与合法时间，其定义无公式和效果，记录无damage。来源与命中的先后依order明确；before/after阶段按捕获契约执行。当前命中可以明确关联自身before阶段，自身after作为来源时拒绝；同刻缺order保持待确认，ID用于稳定排序而非补足依赖事实。
 
-combatStates 保存按队员和时间段设置的生命比例、站场和护盾状态。confirmedBuffs 保存按左闭右开区间 `[startMs, endMs)` 设置的手动增益（持有者、增益引用、可选受益队员、禁用标记与参数事实），由引擎直接读取而不回写单条伤害记录。damage.facts 按队员、目标、队伍或事件保存带类型的覆盖值，显式 null 表示未知，省略时继承。stateReads 记录实际取值和区间。
+combatStates 保存按队员和时间段设置的生命比例、站场和护盾状态。buffs 保存按左闭右开区间 `[startMs, endMs)` 表达的统一增益对象（持有者、增益引用、可选父记录 `parentId`、可选受益队员、禁用标记与参数事实），由引擎直接读取而不回写单条伤害记录。damage.facts 按队员、目标、队伍或事件保存带类型的覆盖值，显式 null 表示未知，省略时继承。stateReads 记录实际取值和区间。
 
 createFieldPresenceReader 按显式覆写、状态区间、换人记录、他人站场覆写和动作事件的顺序解析站场；无冲突时单点手动非后台伤害默认归属角色站场，否则回退首位队员。
 
@@ -54,7 +54,7 @@ calculation/json.ts 在8 MiB及深度预算内先检查重复对象成员，再�
 
 calculation/bundle.ts 要求 schemaVersion 与 runtimeVersion 都等于软件版本，要求fixed-templates-v1；接受模板配置、精确定义表、聚合、属性、效果和来源数据闭包，旧运算图库版本拒绝；aggregate.ts 声明逐人公式、排序依据、权重及独立/联合概率输入。binding.ts 明确施加者、受益者、贡献者、参数、事实及属性读取时间。current.phase=same沿用调用阶段；before/after为明确阶段，capture必须关联声明的捕获槽。
 
-effect.ts 定义解锁、接收者、动作/命中筛选、伤害族、时效、适用事实、优先级及叠加规则。context.ts 保存有类型的角色/目标输入、来源事实、有效天赋等级、明确事件、状态区间、手动增益区间（`confirmedBuffs`）和单次覆盖，校验范围、重叠与多人站场冲突，并支持 `defaultResolution` 默认解析开关与捕获槽 `virtual` 虚拟即时捕获标记；契约校验本身不改写缺失或显式 null。
+effect.ts 定义解锁、接收者、动作/命中筛选、伤害族、时效、适用事实、优先级及叠加规则。context.ts 保存有类型的角色/目标输入、来源事实、有效天赋等级、明确事件、状态区间、统一增益区间（`buffs`）和单次覆盖，校验范围、重叠与多人站场冲突，并支持 `defaultResolution` 默认解析开关与捕获槽 `virtual` 虚拟即时捕获标记；契约校验本身不改写缺失或显式 null。
 
 计算包承载来源、公式、表、属性、效果、状态机与聚合定义（不再附带手工 `coverage` / `support` 声明证书），完整性由编译校验、结构绑定、求值验证与外部生命周期缺口共同决定。动作状态见[动作与事件状态契约](#动作与事件状态契约)。
 

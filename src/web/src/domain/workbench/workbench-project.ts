@@ -8,7 +8,7 @@ import { collectCascadeDeletedRecordIds, defaultEnemy, stripDeletedRecordReferen
 export function createEmptyProject(id: string = crypto.randomUUID(), timing?: ProjectTimingSettings): Project {
   return projectSchema.parse({
     schemaVersion: APP_VERSION, rulesVersion: 'timeline-v1', id, revision: '1',
-    ...(timing ? { combatBaseline: { ...DEFAULT_COMBAT_BASELINE } } : {}),
+    ...(timing ? { combatBaseline: { ...DEFAULT_COMBAT_BASELINE }, buffs: [] } : {}),
     enemy: defaultEnemy(100), timing: { ...(timing ?? DEFAULT_PROJECT_TIMING), autoExpand: timing?.autoExpand ?? false },
     definitions: [], candidate: { id: `${id}-candidate`, actors: [] },
     conditions: {}, timeline: [], objective: {},
@@ -49,16 +49,14 @@ export function removeProjectActor(project: Project, id: string): void {
   project.timeline = project.timeline.filter(record => !removed.has(record.id));
   project.candidate.actors = project.candidate.actors.filter(actor => actor.id !== id);
   if (project.combatStates) project.combatStates = project.combatStates.filter(interval => interval.actor !== id);
-  if (project.confirmedBuffs?.length) {
-    const kept = project.confirmedBuffs
-      .filter(interval => interval.actorId !== id)
+  if (project.buffs !== undefined) {
+    project.buffs = project.buffs
+      .filter(interval => interval.actorId !== id && (!interval.parentId || !removed.has(interval.parentId)))
       .map(interval => {
         if (interval.recipientId !== id) return interval;
         const { recipientId: _removed, ...rest } = interval;
         return rest;
       });
-    if (kept.length) project.confirmedBuffs = kept;
-    else delete project.confirmedBuffs;
   }
   if (project.actionStates) project.actionStates = project.actionStates.filter(state => state.actorId !== id);
   for (const record of project.timeline) {

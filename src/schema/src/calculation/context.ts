@@ -4,7 +4,7 @@ import { idSchema, millisecondsSchema } from '../common/values';
 import { elements } from '../content/stats';
 import { calculationFactSchema } from './binding';
 import { calculationEventSchema } from './event';
-import { confirmedBuffIntervalSchema } from '../project/confirmed-buff';
+import { timelineBuffSchema } from '../project/buff';
 import { calculationSourceSchema } from './source';
 import { calculationValueSchema, calculationValueTypeSchema, definitionRefSchema } from './values';
 
@@ -42,7 +42,7 @@ export const combatContextSchema = z.object({
   team: z.object({ inputs: facts, facts: stateFacts, actorFacts }).strict(),
   events: z.array(calculationEventSchema).max(10000), sources: z.array(calculationSourceSchema).max(20000),
   factIntervals: z.array(calculationFactIntervalSchema).max(10000),
-  confirmedBuffs: z.array(confirmedBuffIntervalSchema).max(10000).optional(),
+  buffs: z.array(timelineBuffSchema).max(10000).optional(),
   stateFrames: z.array(calculationFactFrameSchema).max(20000).optional(),
   effectRevisions: z.array(z.object({ instanceId: z.string().min(1).max(2000), disabled: z.boolean(), value: calculationValueSchema.optional() }).strict()).max(10000)
     .refine(revisions => new Set(revisions.map(revision => revision.instanceId)).size === revisions.length, '效果修订身份重复。').optional(),
@@ -106,12 +106,13 @@ export const combatContextSchema = z.object({
     if (previous && entry.start < previous.end && entry.actor !== previous.actor) validation.addIssue({ code: 'custom', path: ['factIntervals', entry.index], message: '同一时刻不得有多位队员站场。' });
     if (!previous || entry.end > previous.end) previous = entry;
   }
-  const confirmedBuffIds = new Set<string>();
-  for (const [index, interval] of (context.confirmedBuffs ?? []).entries()) {
-    if (confirmedBuffIds.has(interval.id)) validation.addIssue({ code: 'custom', path: ['confirmedBuffs', index, 'id'], message: '手动增益区间身份重复。' });
-    confirmedBuffIds.add(interval.id);
-    if (!actorIds.has(interval.actorId)) validation.addIssue({ code: 'custom', path: ['confirmedBuffs', index, 'actorId'], message: '手动增益区间引用的持有者队员不存在。' });
-    if (interval.recipientId !== undefined && !actorIds.has(interval.recipientId)) validation.addIssue({ code: 'custom', path: ['confirmedBuffs', index, 'recipientId'], message: '手动增益区间引用的受益队员不存在。' });
+  const buffIds = new Set<string>();
+  for (const [index, interval] of (context.buffs ?? []).entries()) {
+    if (buffIds.has(interval.id)) validation.addIssue({ code: 'custom', path: ['buffs', index, 'id'], message: '增益区间身份重复。' });
+    buffIds.add(interval.id);
+    if (!actorIds.has(interval.actorId)) validation.addIssue({ code: 'custom', path: ['buffs', index, 'actorId'], message: '增益区间引用的持有者队员不存在。' });
+    if (interval.recipientId !== undefined && !actorIds.has(interval.recipientId)) validation.addIssue({ code: 'custom', path: ['buffs', index, 'recipientId'], message: '增益区间引用的受益队员不存在。' });
+    if (interval.parentId !== undefined && !eventIds.has(interval.parentId)) validation.addIssue({ code: 'custom', path: ['buffs', index, 'parentId'], message: '增益区间引用的父事件不存在。' });
   }
 });
 export const combatFrameSchema = z.object({

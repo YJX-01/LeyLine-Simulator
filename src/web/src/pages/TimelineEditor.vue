@@ -5,7 +5,7 @@ import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline
 import { defaultTransformativeElement } from '../domain/calculator/presentation';
 import type { CalculatorHitChoice } from '../domain/calculator/hits';
 import {
-  addConfirmedBuffInterval,
+  addTimelineBuff,
   editProjectBuff,
   editTimelineRecord,
   type TimelineRecordEdit,
@@ -120,8 +120,8 @@ watch(() => axis.selectedId, id => {
     if (editor.selectedIds.length <= 1 && !editor.selectedBuffBarId) editor.setSelection([]);
     return;
   }
-  const isConfirmedBuff = Boolean(axis.project.confirmedBuffs?.some(entry => entry.id === id));
-  const preserveBuffBar = Boolean(isConfirmedBuff && editor.selectedBuffBarId);
+  const isTimelineBuff = Boolean(axis.project.buffs?.some(entry => entry.id === id));
+  const preserveBuffBar = Boolean(isTimelineBuff && editor.selectedBuffBarId);
   if (!editor.selectedIds.includes(id)) {
     editor.setSelection([id], { preserveBuffBar });
   } else if (!preserveBuffBar && editor.selectedBuffBarId) {
@@ -280,7 +280,7 @@ function handleRecordBuffChoice(option: TimelineQuickBuffOption, insertOptions?:
     let id = '';
     const atMs = Math.round(insertOptions?.startMs ?? editor.cursorMs);
     axis.command(draft => {
-      id = addConfirmedBuffInterval(draft, {
+      id = addTimelineBuff(draft, {
         actorId: option.actorId,
         ref: option.ref,
         startMs: atMs,
@@ -433,7 +433,8 @@ function batchContext() {
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
     timing: axis.project.timing,
-    command: (edit: (draft: Project) => void) => axis.command(edit, { alreadyExpanded: true }),
+    command: (edit: (draft: Project) => void, options?: { skipBuffSpawn?: boolean }) =>
+      axis.command(edit, { alreadyExpanded: true, ...options }),
     setSelection: editor.setSelection,
     setSelectedId: (id: string) => { axis.selectedId = id; },
   };
@@ -496,7 +497,7 @@ function copyActiveSelection(): boolean {
   const copied = copyTimelineRecords(axis.project, new Set(activeIds));
   if (!copied) return false;
   editor.clipboard = copied;
-  const totalCount = copied.records.length + (copied.confirmedBuffs?.length ?? 0);
+  const totalCount = copied.records.length + (copied.buffs?.length ?? 0);
   statusHint.value = `已复制 ${totalCount} 条记录`;
   return true;
 }
@@ -591,7 +592,12 @@ function openBuffContextMenu(event: MouseEvent, bar: ProjectedBuffBar) {
       danger: !bar.disabled,
     },
   ];
-  if (bar.recordId && !bar.isConfirmedRecord) {
+  if (bar.parentId) {
+    options.push(
+      { id: 'jump-trigger', label: '定位父记录' },
+      { id: 'ungroup', label: '解除组合' },
+    );
+  } else if (bar.recordId && !bar.isConfirmedRecord) {
     options.push({ id: 'jump-trigger', label: '定位触发动作' });
   }
   if (bar.isConfirmedRecord && bar.recordId) {
@@ -618,8 +624,18 @@ function openBuffContextMenu(event: MouseEvent, bar: ProjectedBuffBar) {
         } catch (cause) {
           error.value = cause instanceof Error ? cause.message : '增益状态切换失败。';
         }
-      } else if (actionId === 'jump-trigger' && bar.recordId) {
-        handleSelectRecord(bar.recordId, bar.ownerId, false, false);
+      } else if (actionId === 'jump-trigger' && (bar.parentId || bar.recordId)) {
+        const targetId = bar.parentId ?? bar.recordId!;
+        const targetRecord = axis.project.timeline.find(entry => entry.id === targetId);
+        handleSelectRecord(targetId, targetRecord?.actor ?? bar.ownerId, false, false);
+      } else if (actionId === 'ungroup' && bar.recordId) {
+        try {
+          axis.command(draft => editProjectBuff(draft, { kind: 'ungroup', id: bar.recordId! }));
+          statusHint.value = '已解除增益与父记录的联动';
+          error.value = '';
+        } catch (cause) {
+          error.value = cause instanceof Error ? cause.message : '解组失败。';
+        }
       } else if (actionId === 'align' && bar.recordId) {
         handleMoveRecord(bar.recordId, editor.cursorMs);
       } else if (actionId === 'delete' && bar.recordId) {
@@ -1025,7 +1041,7 @@ onBeforeUnmount(() => {
 
     <TimelineTeamPickerDialog
       v-if="editor.teamPickerOpen"
-      :has-existing-timeline="axis.project.timeline.length > 0 || (axis.project.confirmedBuffs?.length ?? 0) > 0 || axis.project.candidate.actors.length > 0"
+      :has-existing-timeline="axis.project.timeline.length > 0 || (axis.project.buffs?.length ?? 0) > 0 || axis.project.candidate.actors.length > 0"
       @load="loadSavedTeam"
       @navigate-team="emit('navigate-team')"
       @close="editor.teamPickerOpen = false"

@@ -3,7 +3,7 @@ import { DocumentReadError, packDocument, readWorkbenchDocument } from '../domai
 import { formatJson } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef, watch, onScopeDispose } from 'vue';
-import { evaluateTimeline, expandTimelineActions } from '@leyline/engine';
+import { evaluateTimeline, expandTimelineActions, spawnBuffsForRecords } from '@leyline/engine';
 import { projectSchema, type Project } from '@leyline/schema';
 import { validateProject, createEmptyProject, importProject } from '../domain/workbench/workbench-project';
 import { downloadJson } from '../domain/shared/download';
@@ -11,7 +11,7 @@ import { getDesktopBridge } from '../platform/desktop';
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/workbench/axis-task';
 import { fileSignature } from '../domain/shared/file-signature';
 import { assertTimelineLayersUnlocked, formatExpansionConflictMessage } from '../domain/workbench/timeline-nle';
-import { removeConfirmedBuffsForActor } from '../domain/workbench/timeline-record-edit';
+import { removeTimelineBuffsForActor } from '../domain/workbench/timeline-record-edit';
 import { useAxisEditorStore } from './axis-editor';
 import { useLibraryPreferencesStore } from './library-preferences';
 
@@ -155,7 +155,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
 
   function hasSelectionTarget(target: Project, id: string): boolean {
     return target.timeline.some(record => record.id === id)
-      || Boolean(target.confirmedBuffs?.some(interval => interval.id === id));
+      || Boolean(target.buffs?.some(buff => buff.id === id));
   }
 
   function repairSelection() {
@@ -186,17 +186,20 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   });
 
   /** Publish only the validated final snapshot, giving history and the Worker one revision per edit. */
-  function command(edit: (draft: Project) => void, options?: { alreadyExpanded: boolean }) {
+  function command(edit: (draft: Project) => void, options?: { alreadyExpanded?: boolean; skipBuffSpawn?: boolean }) {
     const before = observed;
+    const beforeIds = new Set(project.value.timeline.map(record => record.id));
     const draft: Project = JSON.parse(before);
     const previousSelection = selectedId.value;
     try {
       edit(draft);
-      if (draft.confirmedBuffs?.length) {
+      if (draft.buffs !== undefined) {
         const nextActorIds = new Set(draft.candidate.actors.map(entry => entry.id));
         for (const prevActor of project.value.candidate.actors) {
-          if (!nextActorIds.has(prevActor.id)) removeConfirmedBuffsForActor(draft, prevActor.id);
+          if (!nextActorIds.has(prevActor.id)) removeTimelineBuffsForActor(draft, prevActor.id);
         }
+        const nextTimelineIds = new Set(draft.timeline.map(entry => entry.id));
+        draft.buffs = draft.buffs.filter(buff => !buff.parentId || nextTimelineIds.has(buff.parentId));
       }
       if (JSON.stringify(draft) === before) return;
       assertTimelineLayersUnlocked(project.value, draft, editor.lockedLayers, options?.alreadyExpanded ? 'expanded' : 'edit');
@@ -206,6 +209,14 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
         if (expanded.schedule.conflicts.length) throw new Error(formatExpansionConflictMessage(expanded.schedule.conflicts));
         next = expanded.project;
         assertTimelineLayersUnlocked(project.value, next, editor.lockedLayers, 'expanded');
+      }
+      if (Array.isArray(next.buffs) && !options?.skipBuffSpawn) {
+        const addedIds = next.timeline
+          .filter(record => !beforeIds.has(record.id))
+          .map(record => record.id);
+        if (addedIds.length > 0) {
+          spawnBuffsForRecords(next, addedIds);
+        }
       }
       const parsed = projectSchema.safeParse(next);
       if (!parsed.success) throw new Error(parsed.error.issues[0].message);

@@ -32,11 +32,11 @@ const compareContribution = (a: Contribution, b: Contribution): number => {
   const priority = b.instance.definition.priority - a.instance.definition.priority;
   if (priority) return priority;
   const sa = a.instance.source, sb = b.instance.source;
-  const ta = sa?.timeMs ?? a.instance.confirmedInterval?.startMs;
-  const tb = sb?.timeMs ?? b.instance.confirmedInterval?.startMs;
+  const ta = sa?.timeMs ?? a.instance.buffInterval?.startMs;
+  const tb = sb?.timeMs ?? b.instance.buffInterval?.startMs;
   if (ta !== undefined && tb !== undefined) {
     return tb - ta || (sb?.order ?? 0) - (sa?.order ?? 0)
-      || compareString(sb?.id ?? b.instance.confirmedInterval!.id, sa?.id ?? a.instance.confirmedInterval!.id)
+      || compareString(sb?.id ?? b.instance.buffInterval!.id, sa?.id ?? a.instance.buffInterval!.id)
       || compareString(a.instance.id, b.instance.id);
   }
   return ta !== undefined ? -1 : tb !== undefined ? 1 : compareString(a.instance.id, b.instance.id);
@@ -314,7 +314,16 @@ class BoundEvaluator {
   sourceTime(frame: ReadFrame, origin: TraceOrigin, phase: ReadFrame['phase']): ReadFrame | EvaluatedValue {
     const useDefaults = Boolean(this.context.defaultResolution);
     if (!frame.sourceEventId) {
-      if (frame.instance?.confirmedInterval) {
+      const interval = frame.instance?.buffInterval;
+      if (interval) {
+        const current = this.events.get(frame.eventId);
+        const parent = interval.parentId ? this.events.get(interval.parentId) : undefined;
+        if (parent && current) {
+          const order = eventOrder(parent, current, useDefaults);
+          if (order !== null && (order < 0 || order === 0 && !(frame.phase === 'before' && phase === 'after'))) {
+            return { ...frame, eventId: parent.id, phase };
+          }
+        }
         return { ...frame, phase: phase === 'after' && frame.phase === 'before' ? 'before' : phase };
       }
       return this.missing(origin, 'sourceEventId', { kind: 'enum', values: [...this.events.keys()] }, 'source-event', this.silent(frame));
@@ -334,11 +343,8 @@ class BoundEvaluator {
     if (at.kind === 'source-event') return this.sourceTime(frame, origin, at.phase);
     const useDefaults = Boolean(this.context.defaultResolution);
     if (at.kind === 'source-event-or-manual') {
-      if (frame.sourceEventId) return this.sourceTime(frame, origin, at.phase);
+      if (frame.sourceEventId || frame.instance?.buffInterval) return this.sourceTime(frame, origin, at.phase);
       const instance = frame.instance;
-      if (instance?.confirmedInterval) {
-        return { ...frame, phase: at.phase === 'after' && frame.phase === 'before' ? 'before' : at.phase };
-      }
       if (instance && !instance.source && instance.definition.windowFact) {
         const manual = this.scopedFact({ kind: 'actor', id: instance.owner.id }, instance.definition.windowFact, frame);
         if (manual && manual.provenance !== 'preset' && manual.provenance !== 'derived'
@@ -472,7 +478,7 @@ class BoundEvaluator {
       return this.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent.sourceRefs }, silentMissing);
     }
     if (binding.kind === 'fact') {
-      const interval = frame.instance?.confirmedInterval;
+      const interval = frame.instance?.buffInterval;
       const intervalValue = interval?.facts ? own(interval.facts, binding.key) : undefined;
       const intervalFact: CalculationFact | undefined = intervalValue !== undefined
         ? { value: intervalValue, provenance: 'explicit', sourceRefs: [] }
@@ -707,7 +713,7 @@ class BoundEvaluator {
     let overriddenPermanent: Map<string, Set<EffectDefinition>> | undefined;
     for (let i = 0; i < candidates.length; i++) {
       const candidate = candidates[i];
-      const ci = candidate.confirmedInterval;
+      const ci = candidate.buffInterval;
       if (!ci || ci.disabled) continue;
       if (frame.excluded.has(candidate.id) || event.timeMs < ci.startMs || event.timeMs >= ci.endMs) continue;
       if (ci.recipientId && frame.recipientId !== ci.recipientId) continue;
@@ -725,7 +731,7 @@ class BoundEvaluator {
       const exhausted = this.session.enter(origin, 'effect-selection', depth);
       if (exhausted) return [{ instance, value: exhausted }];
       if (frame.excluded.has(instance.id) || (excludeNonConvertible && instance.definition.nonConvertible)) continue;
-      const interval = instance.confirmedInterval;
+      const interval = instance.buffInterval;
       if (interval?.disabled) continue;
       if (!instance.source && !interval && overriddenPermanent?.get(instance.owner.id)?.has(instance.definition)) continue;
       const revision = this.effectRevisions.get(instance.id);
@@ -837,8 +843,8 @@ class BoundEvaluator {
     } else if (group.length > stacking.maxStacks) {
       const compare = (a: Contribution, b: Contribution): number | null => {
         if (stacking.retain === 'highest-priority') return a.instance.definition.priority === b.instance.definition.priority ? null : b.instance.definition.priority - a.instance.definition.priority;
-        const ta = a.instance.source?.timeMs ?? a.instance.confirmedInterval?.startMs;
-        const tb = b.instance.source?.timeMs ?? b.instance.confirmedInterval?.startMs;
+        const ta = a.instance.source?.timeMs ?? a.instance.buffInterval?.startMs;
+        const tb = b.instance.source?.timeMs ?? b.instance.buffInterval?.startMs;
         if (ta === undefined || tb === undefined) return ta !== undefined ? 1 : tb !== undefined ? -1 : null;
         if (a.instance.source && b.instance.source) {
           const order = eventOrder(a.instance.source, b.instance.source);
@@ -959,11 +965,11 @@ function validateRuntimeFrame(evaluator: BoundEvaluator, frame: CombatFrame): st
     const applicable = modifiers.some(instance => {
       const { definition: effect, source } = instance, { recipient } = effect;
       const recipientActor = recipient.role === 'fact-actor'
-        ? (instance.confirmedInterval?.recipientId ?? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input))
+        ? (instance.buffInterval?.recipientId ?? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input))
         : undefined;
       return (effect.application !== 'always' || stackExpiryUncertain(instance, event.timeMs))
         && hitMatches(effect.appliesTo, frame.hit) !== false
-        && (!instance.confirmedInterval?.recipientId || frame.recipientId === instance.confirmedInterval.recipientId)
+        && (!instance.buffInterval?.recipientId || frame.recipientId === instance.buffInterval.recipientId)
         && effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, evaluator.actors.get(frame.recipientId)?.identity, recipientActor) !== false
         && (!source || eventOrder(source, event, Boolean(evaluator.context.defaultResolution)) !== null) && instanceActive(instance, event, frame.phase, Boolean(evaluator.context.defaultResolution)) !== false;
     });
