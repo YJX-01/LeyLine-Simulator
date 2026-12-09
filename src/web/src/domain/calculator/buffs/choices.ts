@@ -615,7 +615,7 @@ export function calculatorBuffChoices(
     const timing = effect.lifetime.kind === 'interval' ? { durationMs: effect.lifetime.durationMs, maxLayers: effect.stacking.maxStacks } : undefined;
     const position = { id: recordId ?? '', timeMs, order };
     const sources = (context.instances.get(calculationEffectInstanceId(ownerId, effect.identity, null)) ?? [])
-      .filter(instance => (trigger.kind === 'permanent' || instance.source) && (instanceActive(instance, position, 'before') === true
+      .filter(instance => (trigger.kind === 'permanent' || instance.source || instance.buffInterval) && (instanceActive(instance, position, 'before') === true
         || stackExpiryUncertain(instance, timeMs)));
     const hitSatisfied = Boolean(
       !teammate && trigger.kind === 'permanent' && nonDerivedPredicateFields.length > 0 && effect.application !== 'explicit' && !controls.hp && !controls.stacks && !hasValueFact
@@ -719,15 +719,21 @@ export function calculatorBuffChoices(
     }
     for (const instance of sources) {
       const sourceEvent = instance.source;
+      const buffInterval = instance.buffInterval;
+      const sourceKey = buffInterval?.id ?? sourceEvent?.id ?? null;
       const captured = sourceEvent?.kind === 'action' ? sourceAttributes(effect.value) : [];
-      const endMs = Math.min(buffEndMs(effect, sourceEvent, instance.until), instance.replacedBy?.timeMs ?? Infinity);
+      const endMs = buffInterval
+        ? buffInterval.endMs
+        : Math.min(buffEndMs(effect, sourceEvent, instance.until), instance.replacedBy?.timeMs ?? Infinity);
       const unknownExpiry = stackExpiryUncertain(instance, timeMs);
       const explicit = choiceCommon.explicit || unknownExpiry;
-      const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, sourceEvent?.id ?? null);
-      const checked = !disabled.has(id) && (explicit ? applications.get(id) === true : predicateFactsExplicit && valueFactsActive)
+      const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, sourceKey);
+      const isDisabled = disabled.has(id) || Boolean(buffInterval?.disabled);
+      const checked = !isDisabled && (explicit ? applications.get(id) === true : predicateFactsExplicit && valueFactsActive)
         && buffConditionsMet(choiceCommon, current);
       const inherent = Boolean(
         !sourceEvent
+        && !buffInterval
         && trigger.kind === 'permanent'
         && !explicit
         && !unknownExpiry
@@ -746,14 +752,16 @@ export function calculatorBuffChoices(
         unknownExpiry,
         guaranteedTrigger: false,
         inherent,
-        disabled: disabled.has(id),
+        disabled: isDisabled,
         checked,
-        triggerTime: sourceEvent?.timeMs,
-        ...(sourceEvent?.confirmedBuff && sourceEvent.timeMs === timeMs && timing
-          ? { timing: { ...timing, maxLayers: 1, source: sourceEvent.id, remainingMs: endMs - timeMs } }
-          : {}),
+        triggerTime: buffInterval?.startMs ?? sourceEvent?.timeMs,
+        ...(buffInterval && buffInterval.startMs === timeMs && timing
+          ? { timing: { ...timing, maxLayers: 1, source: buffInterval.id, remainingMs: Math.max(1, endMs - timeMs) } }
+          : sourceEvent?.confirmedBuff && sourceEvent.timeMs === timeMs && timing
+            ? { timing: { ...timing, maxLayers: 1, source: sourceEvent.id, remainingMs: endMs - timeMs } }
+            : {}),
         ...(sourceEvent && captured.length ? { capturedStats: { recordId: sourceEvent.id, attributes: captured } } : {}),
-        note: unknownExpiry ? '缺少本层的刷新记录' : sourceEvent && timing ? '剩余' + (endMs - timeMs) / 1000 + '秒' : undefined,
+        note: unknownExpiry ? '缺少本层的刷新记录' : (buffInterval || sourceEvent) && timing ? '剩余' + (endMs - timeMs) / 1000 + '秒' : undefined,
       });
     }
   }

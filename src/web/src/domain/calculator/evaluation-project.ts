@@ -99,12 +99,6 @@ function presetActorDefaults(damage: DamageRequest, targetActorId: string, inter
   if (intervals.onField === undefined && existing?.onField?.value == null) {
     putHitFact(damage.facts ??= [], target, 'onField', { kind: 'boolean', value: onFieldDefault }, 'preset');
   }
-  if (intervals.hpRatio === undefined && existing?.hpRatio?.value == null) {
-    putHitFact(damage.facts ??= [], target, 'hpRatio', { kind: 'quantity', unit: 'scalar', value: 1 }, 'preset');
-  }
-  if (intervals.shielded === undefined && existing?.shielded?.value == null) {
-    putHitFact(damage.facts ??= [], target, 'shielded', { kind: 'boolean', value: false }, 'preset');
-  }
 }
 
 function reconcileState(inputProject: Project, actorId: string, inputDamage: DamageRequest, timeMs = 0, recordId?: string) {
@@ -267,7 +261,14 @@ export function reconcileCalculatorHitState(inputProject: Project, actorId: stri
   return { project, damage };
 }
 
-/** Build a self-consistent cloned project ready for direct engine or Worker evaluation of one record. */
+/**
+ * Reconcile single-hit calculator built-in assumptions onto a cloned Project before invoking the shared
+ * native timeline evaluator (`evaluateNativeTimeline` + `combatBaseline` L3 default resolution):
+ * - Stance/cast-window premise for directly selected stance hits (since single-hit mode has no action track)
+ * - Default on-field actor (dealer for coordinated hits, hit owner otherwise)
+ * - Panel buff toggle switches and teammate effect defaults
+ * - Dual critical / expected headline variants (`calculatorCritProject`)
+ */
 export function prepareCalculatorEvaluationProject(inputProject: Project, actorId: string, recordId: string): Project {
   let project: Project = JSON.parse(JSON.stringify(withoutAutoExpand(inputProject)));
   const record = project.timeline.find(entry => entry.id === recordId);
@@ -353,53 +354,22 @@ export function prepareCalculatorEvaluationProject(inputProject: Project, actorI
 
   const hitRecord = project.timeline.find(entry => entry.id === record.id);
   if (hitRecord) hitRecord.damage = damage;
-  if (hitRecord && selected?.hit.snapshot) {
-    const snapshot = selected.hit.snapshot;
-    const allowedCapture = (entry: Project['timeline'][number]) => entry.actor === record.actor
-      && (snapshot.sourceKind === 'capture-only' ? entry.kind === 'capture'
-        : snapshot.sourceKind === 'action-or-capture' ? entry.kind === 'capture' || entry.kind === 'action'
+  // Clear only stale/out-of-order explicit captures; engine L3 resolves missing captures via virtual instant capture.
+  if (hitRecord && damage.capture?.recordId) {
+    const snapshot = selected?.hit.snapshot;
+    const allowedCapture = (entry: Project['timeline'][number]) => Boolean(snapshot)
+      && entry.actor === record.actor
+      && (snapshot?.sourceKind === 'capture-only' ? entry.kind === 'capture'
+        : snapshot?.sourceKind === 'action-or-capture' ? entry.kind === 'capture' || entry.kind === 'action'
         : true)
-      && (entry.kind === 'damage' ? findBuildHit(ownerBuild, entry.damage?.hit)?.talent?.id : entry.skillId) === snapshot.sourceSkillId;
-    if (damage.capture?.recordId) {
-      const current = project.timeline.find(entry => entry.id === damage.capture?.recordId);
-      const ordered = current && (current.timeMs < hitRecord.timeMs || current.timeMs === hitRecord.timeMs
-        && (current.order < hitRecord.order || current.id === hitRecord.id && (damage.capture.phase ?? 'before') === 'before'));
-      if (!current || !ordered || !allowedCapture(current)) delete damage.capture;
-    }
-    if (!damage.capture?.recordId) {
-      const source = project.timeline.filter(entry => entry.id !== hitRecord.id && allowedCapture(entry)
-        && (entry.timeMs < hitRecord.timeMs || entry.timeMs === hitRecord.timeMs && entry.order < hitRecord.order))
-        .sort((a, b) => b.timeMs - a.timeMs || b.order - a.order)[0];
-      let captureId = source?.id;
-      if (!captureId && !snapshot.sourceKind && selected.talent?.id === snapshot.sourceSkillId) captureId = hitRecord.id;
-      captureId ??= addCalculatorCapture(project, hitRecord.actor, snapshot.sourceSkillId, hitRecord.timeMs, hitRecord.id);
-      damage.capture = { recordId: captureId, phase: 'before' };
+      && (entry.kind === 'damage' ? findBuildHit(ownerBuild, entry.damage?.hit)?.talent?.id : entry.skillId) === snapshot?.sourceSkillId;
+    const current = project.timeline.find(entry => entry.id === damage.capture?.recordId);
+    const ordered = current && (current.timeMs < hitRecord.timeMs || current.timeMs === hitRecord.timeMs
+      && (current.order < hitRecord.order || current.id === hitRecord.id && (damage.capture.phase ?? 'before') === 'before'));
+    if (!current || !ordered || !allowedCapture(current)) {
+      delete damage.capture;
     } else {
       damage.capture.phase ??= 'before';
-    }
-    const targetHit = project.timeline.find(entry => entry.id === record.id);
-    if (targetHit) targetHit.damage = damage;
-    if (targetHit && damage.capture.recordId && damage.capture.recordId !== targetHit.id) {
-      const captureRecord = project.timeline.find(entry => entry.id === damage.capture!.recordId);
-      if (captureRecord) {
-        if (captureRecord.kind === 'capture' && captureRecord.timeMs === targetHit.timeMs && captureRecord.order >= targetHit.order) {
-          const insertionOrder = targetHit.order;
-          for (const entry of project.timeline) {
-            if (entry !== captureRecord && entry.timeMs === targetHit.timeMs && entry.order >= insertionOrder) entry.order++;
-          }
-          captureRecord.order = insertionOrder;
-        }
-        if (captureRecord.kind === 'capture' || (captureRecord.kind === 'action' && captureRecord.skillId)) {
-          for (const row of damage.facts ?? []) {
-            if (row.subject.kind === 'event') continue;
-            for (const [key, fact] of Object.entries(row.values)) {
-              if (row.subject.kind === 'team' && derivedTeamFactKeys.has(key)) continue;
-              if (fact.value == null || subjectFacts(captureRecord.captureFacts, row.subject)?.[key]?.value != null) continue;
-              putHitFact(captureRecord.captureFacts ??= [], row.subject, key, fact.value, 'preset');
-            }
-          }
-        }
-      }
     }
   }
 

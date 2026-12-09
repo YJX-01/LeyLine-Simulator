@@ -8,8 +8,6 @@ import {
   type ProjectReaction,
 } from '@leyline/schema';
 import { nextRecordId } from '../workbench/workbench-project';
-import { presetCalculatorHitInputs } from './conditions';
-import { addCalculatorCapture } from './damage-calculator';
 
 type BuildTalent = NonNullable<ReturnType<typeof findBuildHit>>['talent'];
 
@@ -43,9 +41,7 @@ export function prepareCalculatorDocument(options: PrepareCalculatorDocumentOpti
     enemy,
     hitTimeSec,
     hitOwner,
-    hitInputs,
     selectedHit,
-    skill,
     standalone,
     editableStandaloneCrit,
   } = options;
@@ -64,45 +60,36 @@ export function prepareCalculatorDocument(options: PrepareCalculatorDocumentOpti
   if (damage.hit.hitId) {
     damage.crit ??= 'critical';
     damage.reaction ??= 'none';
-    const existing = timeline.find(record => record.id === next.recordId);
-    presetCalculatorHitInputs(damage, hitInputs, existing?.facts);
     const index = timeline.findIndex(record => record.id === next.recordId);
     if (index >= 0) {
       timeline[index] = { ...timeline[index], reactionEvent: undefined, sceneHit: undefined, timeMs, damage };
     } else {
       next.recordId = nextRecordId(next.project);
+      const shellDefId = next.project.definitions.some(def => def.id === `${next.actorId}-real-damage`)
+        ? `${next.actorId}-real-damage`
+        : undefined;
       timeline.push({
         id: next.recordId,
         actor: next.actorId,
         kind: 'damage',
-        definition: `${next.actorId}-real-damage`,
+        ...(shellDefId ? { definition: shellDefId } : {}),
         timeMs,
         order: Math.max(-1, ...timeline.map(record => record.order)) + 1,
         damage,
       });
     }
+    // Only clear stale/incompatible explicit captures; missing captures fall back to engine L3 virtual instant capture.
     const snapshot = selectedHit?.snapshot;
-    const allowedCapture = (record: Project['timeline'][number]) => record.actor === hitOwner?.id
-      && (snapshot?.sourceKind === 'capture-only' ? record.kind === 'capture'
-        : snapshot?.sourceKind === 'action-or-capture' ? record.kind === 'capture' || record.kind === 'action'
-        : true)
-      && (record.kind === 'damage' ? findBuildHit(hitOwner?.build, record.damage?.hit)?.talent?.id : record.skillId) === snapshot?.sourceSkillId;
-
-    if (snapshot && damage.capture?.recordId) {
+    if (damage.capture?.recordId) {
+      const allowedCapture = (record: Project['timeline'][number]) => Boolean(snapshot)
+        && record.actor === hitOwner?.id
+        && (snapshot?.sourceKind === 'capture-only' ? record.kind === 'capture'
+          : snapshot?.sourceKind === 'action-or-capture' ? record.kind === 'capture' || record.kind === 'action'
+          : true)
+        && (record.kind === 'damage' ? findBuildHit(hitOwner?.build, record.damage?.hit)?.talent?.id : record.skillId) === snapshot?.sourceSkillId;
       const currentCapture = timeline.find(record => record.id === damage.capture?.recordId);
       if (!currentCapture || !allowedCapture(currentCapture)) delete damage.capture;
-    }
-    if (snapshot && !damage.capture?.recordId) {
-      const hit = timeline.find(record => record.id === next.recordId)!;
-      const source = timeline.filter(record => record.id !== hit.id && allowedCapture(record) && (record.timeMs < timeMs
-        || record.timeMs === timeMs && record.order < hit.order)).sort((a, b) => b.timeMs - a.timeMs || b.order - a.order)[0];
-      let recordId = source?.id;
-      if (!recordId && !snapshot.sourceKind && skill?.id === snapshot.sourceSkillId) recordId = hit.id;
-      recordId ??= addCalculatorCapture(next.project, hit.actor, snapshot.sourceSkillId, timeMs, hit.id);
-      damage.capture = { recordId, phase: 'before' };
-      next.project.timeline.find(record => record.id === hit.id)!.damage = damage;
-    } else if (damage.capture) {
-      damage.capture.phase ??= 'before';
+      else damage.capture.phase ??= 'before';
     }
   } else if (standalone) {
     const i = timeline.findIndex(r => r.id === next.recordId);

@@ -5,7 +5,7 @@ import { evaluateTimeline } from '@leyline/engine';
 import { nextRecordId, removeProjectActor } from './workbench-project';
 export { defaultEnemy } from './axis-input';
 
-const isNativeTimeline = (project: Project): boolean => Array.isArray(project.buffs);
+const isNativeTimeline = (project: Project): boolean => Array.isArray(project.buffs) || Boolean(project.combatBaseline);
 
 export function addActorFromBuild(project: Project, input: Build, name?: string): string {
   const build = buildSchema.parse(input);

@@ -18,6 +18,8 @@ import {
   type CombatConditions,
   type DamageRequest,
   type Project,
+  type TimelineBuff,
+  type Value,
 } from '@leyline/schema';
 import {
   bindingFactFields,
@@ -96,8 +98,57 @@ export function applyCalculatorBuffs(
   const singleHitProject = withoutAutoExpand(input);
   if (!changes.size) return { project: singleHitProject, applications: damage.effectApplications };
   const project = projectSchema.parse(singleHitProject);
+  const unifiedBuffMode = Array.isArray(project.buffs);
   let applications = [...damage.effectApplications ?? []];
   const addedActions = new Map<string, string>();
+  const allocateBuffId = (): string => {
+    const used = new Set<string>([
+      ...project.timeline.map(record => record.id),
+      ...(project.buffs ?? []).map(buff => buff.id),
+    ]);
+    let index = (project.buffs?.length ?? 0) + 1;
+    while (used.has(`buff-${index}`)) index++;
+    return `buff-${index}`;
+  };
+  const collectCounterFacts = (ownerId: string, keys: readonly string[] | undefined): Record<string, Value> | undefined => {
+    if (!keys?.length) return undefined;
+    const result: Record<string, Value> = {};
+    for (const key of keys) {
+      const counter = subjectFacts(damage.facts, { kind: 'actor', id: ownerId })?.[key];
+      if (counter?.value) result[key] = { ...counter.value };
+    }
+    return Object.keys(result).length ? result : undefined;
+  };
+  const upsertProjectBuff = (
+    ownerId: string,
+    buffRef: CalculatorBuff['effect'],
+    durationMs: number,
+    counterFacts: readonly string[] | undefined,
+    existingBuffId?: string,
+  ): string => {
+    const startMs = Math.max(0, Math.min(3599999, Math.round(time)));
+    const endMs = Math.max(startMs + 1, Math.min(3600000, startMs + Math.max(1, Math.round(durationMs))));
+    const facts = collectCounterFacts(ownerId, counterFacts);
+    if (existingBuffId) {
+      const existing = project.buffs!.find(entry => entry.id === existingBuffId);
+      if (!existing) throw new Error('已确认的增益记录已失效。');
+      existing.endMs = endMs;
+      delete existing.disabled;
+      if (facts) existing.facts = { ...(existing.facts ?? {}), ...facts };
+      return existing.id;
+    }
+    const buffId = allocateBuffId();
+    const entry: TimelineBuff = {
+      id: buffId,
+      actorId: ownerId,
+      buff: { ...buffRef },
+      startMs,
+      endMs,
+      ...(facts ? { facts } : {}),
+    };
+    project.buffs!.push(entry);
+    return buffId;
+  };
   function beforeHit(source: string) {
     const event = project.timeline.find(record => record.id === source)!;
     const hit = project.timeline.find(record => record.id === recordId);
@@ -111,7 +162,46 @@ export function applyCalculatorBuffs(
     if (enabled === undefined) continue;
     let id = option.id;
     const layers = enabled ? durations.get(id) : undefined;
-    if (layers?.length) {
+    if (unifiedBuffMode) {
+      const existingBuff = project.buffs!.find(entry =>
+        calculationEffectInstanceId(entry.actorId, entry.buff, entry.id) === option.id,
+      );
+      if (layers?.length) {
+        const timing = option.timing;
+        if (!timing || layers.length > timing.maxLayers || layers.some(ms => !Number.isSafeInteger(ms) || ms <= 0 || ms > timing.durationMs)) {
+          throw new Error('请按增益的时长和层数范围填写剩余时间。');
+        }
+        layers.forEach((ms, index) => {
+          const buffId = upsertProjectBuff(option.ownerId, option.effect, ms, option.counterFacts, index === 0 ? timing.source : undefined);
+          id = calculationEffectInstanceId(option.ownerId, option.effect, buffId);
+          if (option.explicit) applications = [...applications.filter(entry => entry.instanceId !== id), { instanceId: id, active: true }];
+        });
+      } else if ((option.triggerSkill || option.confirmTrigger) && enabled) {
+        const durationMs = option.timing?.durationMs ?? 12000;
+        const buffId = upsertProjectBuff(option.ownerId, option.effect, durationMs, option.counterFacts);
+        id = calculationEffectInstanceId(option.ownerId, option.effect, buffId);
+      } else if (option.guaranteedTrigger && !enabled && !existingBuff) {
+        const durationMs = option.timing?.durationMs ?? 12000;
+        const buffId = upsertProjectBuff(option.ownerId, option.effect, durationMs, option.counterFacts);
+        const created = project.buffs!.find(entry => entry.id === buffId);
+        if (created) created.disabled = true;
+        continue;
+      } else if (existingBuff && !enabled) {
+        if (existingBuff.parentId) {
+          existingBuff.disabled = true;
+        } else {
+          project.buffs = project.buffs!.filter(entry => entry.id !== existingBuff.id);
+          applications = applications.filter(entry => entry.instanceId !== option.id);
+          if (project.effectRevisions?.length) {
+            const kept = project.effectRevisions.filter(entry => entry.instanceId !== option.id);
+            project.effectRevisions = kept.length ? kept : undefined;
+          }
+        }
+        continue;
+      } else if (existingBuff && enabled && existingBuff.disabled) {
+        delete existingBuff.disabled;
+      }
+    } else if (layers?.length) {
       const timing = option.timing;
       if (!timing || layers.length > timing.maxLayers || layers.some(ms => !Number.isSafeInteger(ms) || ms <= 0 || ms > timing.durationMs)) {
         throw new Error('请按增益的时长和层数范围填写剩余时间。');
@@ -178,7 +268,7 @@ export function applyCalculatorBuffs(
 
 /** Determine whether a buff runtime instance is present and observable in the current context. */
 export function effectInstanceInRuntime(instance: RuntimeEffectInstance, context: RuntimeBuffContext): boolean {
-  if (instance.definition.trigger.kind !== 'permanent' && !instance.source) return false;
+  if (instance.definition.trigger.kind !== 'permanent' && !instance.source && !instance.buffInterval) return false;
   const window = instance.definition.windowFact;
   if (!instance.source && window) {
     const subject = { kind: 'actor' as const, id: instance.owner.id };
@@ -218,12 +308,6 @@ export function reconcileTeammateCalculatorEffects(
     const existing = subjectFacts(damage.facts, subject);
     if (teammateIntervals.onField === undefined && existing?.onField?.value == null) {
       putHitFact(damage.facts ??= [], subject, 'onField', { kind: 'boolean', value: false }, 'preset');
-    }
-    if (teammateIntervals.hpRatio === undefined && existing?.hpRatio?.value == null) {
-      putHitFact(damage.facts ??= [], subject, 'hpRatio', { kind: 'quantity', unit: 'scalar', value: 1 }, 'preset');
-    }
-    if (teammateIntervals.shielded === undefined && existing?.shielded?.value == null) {
-      putHitFact(damage.facts ??= [], subject, 'shielded', { kind: 'boolean', value: false }, 'preset');
     }
   }
 
