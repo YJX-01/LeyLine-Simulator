@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
 import { previewEnkaImport, confirmEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
-import { calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, characterCalculationSignature, createDamageCalculation, displaySnapshotArtifact, parseDamageCalculator, prepareCalculatorEvaluationProject, readCalculatorSource, relinkSnapshotInventory } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorCritProject, calculatorSnapshotDraft, calculatorWorkerRequest, createDamageCalculation, displaySnapshotArtifact, openDamageCalculatorFile, parseDamageCalculator, prepareCalculatorEvaluationProject, readCalculatorSource, relinkSnapshotInventory, syncCalculatorDocumentBuiltins } from '../../../../src/web/src/domain/calculator/damage-calculator';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { projectSchema, putHitFact, subjectFacts, type Build, type DamageCalculatorDocument, type Project } from '@leyline/schema';
 import { recordedVaresaPlunge, vesnaRecording } from '../../../helpers/recorded-vesna';
@@ -13,7 +13,7 @@ import { applyCalculatorBuffs, calculatorBuffChecked, calculatorBuffChoices, ena
 import { addActorFromBuild, addSingleContributorReaction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject, nextRecordId } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { evaluateTimeline } from '@leyline/engine';
-import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getReactionCalculationBundle, getWeapon, stellarSwirlCoefficients } from '@leyline/game-data';
+import { DATA_VERSION, getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getReactionCalculationBundle, getWeapon, stellarSwirlCoefficients } from '@leyline/game-data';
 import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
 import { calculatorIntervals, setCalculatorCondition } from '../../../../src/web/src/domain/calculator/conditions';
 
@@ -117,9 +117,9 @@ it.skipIf(!existsSync(vesnaRecording))('the recorded Varesa trial uses the same 
   expect(modeled?.kind === 'quantity' && modeled.value).toBeCloseTo(recordedVaresaPlunge('critical'), 5);
   expect(JSON.stringify(document)).toBe(saved);
   project.timeline[0].damage!.crit = null;
-  const unknown = evaluate();
-  expect(unknown.value).toBeNull();
-  expect(unknown.real!.structured!.outputs[0].value.state).toBe('unknown');
+  const defaulted = evaluate();
+  expect(defaulted.value).toBeCloseTo(recordedVaresaPlunge('expected'), 5);
+  expect(defaulted.real?.assumptions?.some(item => item.key === 'critMode')).toBe(true);
 }, 20000);
 
 it.skipIf(!existsSync(officialShowcase))('Harbinger trial uses the actual HP threshold, interval and hit override', async () => {
@@ -509,42 +509,61 @@ describe('multi-actor calculator evaluation and teammate conditional buffs', () 
   });
 });
 
-describe('characterCalculationSignature', () => {
-  it('ignores display/intro prose changes while detecting calculation changes', async () => {
-    const vesna = await getCharacter('vesna');
-    const baseline = characterCalculationSignature(vesna);
-
-    const displayOnly = structuredClone(vesna);
-    displayOnly.identity.description = '新版角色介绍';
-    displayOnly.talents[0].description = '新版天赋介绍';
-    displayOnly.talents[0].hits[0].name = '新版命中名称';
-    displayOnly.passives[0].description = '新版固有天赋介绍';
-    displayOnly.constellations[0].description = '新版命座介绍';
-    expect(displayOnly.id).toBe(displayOnly.id);
-    displayOnly.metadata.calculator = {
-      ...displayOnly.metadata.calculator,
-      buffs: {
-        'vesna.discipline.effect': { alias: '律令' },
-      },
+describe('built-in auto-sync and calculator/timeline alignment', () => {
+  it('uses shell-less native project with combatBaseline and prunes obsolete Sandrone facts on sync', async () => {
+    const [sandrone, weapon, artifactMain, sources] = await Promise.all([
+      getCharacter('sandrone'),
+      getWeapon('wastergreatsword'),
+      getArtifactMain(),
+      getBuildSources(),
+    ]);
+    // Simulate a pre-8574d7ea cached Sandrone snapshot that still declared and stored sandrone.clusterLaserReady.
+    const staleSandrone = structuredClone(sandrone);
+    staleSandrone.metadata.facts = {
+      ...(staleSandrone.metadata.facts ?? {}),
+      'sandrone.clusterLaserReady': { scope: 'query', type: { kind: 'boolean' }, label: '旧版孤立门锁' },
     };
-    expect(characterCalculationSignature(displayOnly)).toBe(baseline);
+    const staleBuild: Build = {
+      schemaVersion: '0.5.0',
+      kind: 'calculation-build',
+      ...sources,
+      dataVersion: DATA_VERSION,
+      character: staleSandrone,
+      weapon,
+      artifactMain,
+      level: 90,
+      ascension: 6,
+      constellation: 6,
+      talents: { normal: 9, skill: 9, burst: 9 },
+      weaponLevel: 70,
+      weaponAscension: 4,
+      refinement: 1,
+      artifacts: [],
+      sets: [],
+    };
+    const hitRef = characterHitRef(staleSandrone, staleSandrone.talents[1].hits[0].id);
+    const staleDoc = createDamageCalculation(staleBuild, {
+      hit: hitRef,
+      crit: 'critical',
+      reaction: 'none',
+      facts: [{ subject: { kind: 'event' }, values: { 'sandrone.clusterLaserReady': { value: { kind: 'boolean', value: true }, provenance: 'explicit', sourceRefs: [] } } }],
+    }, defaultEnemy());
+    expect(staleDoc.project.definitions).toEqual([]);
+    expect(staleDoc.project.combatBaseline).toBeDefined();
+    expect(staleDoc.project.timeline[0].definition).toBeUndefined();
 
-    const attackChanged = structuredClone(vesna);
-    attackChanged.attributes.base.attack += 1;
-    expect(characterCalculationSignature(attackChanged)).not.toBe(baseline);
+    const synced = await syncCalculatorDocumentBuiltins(staleDoc);
+    expect(synced.updated).toBe(true);
+    expect(synced.prunedFacts).toContain('sandrone.clusterLaserReady');
+    expect(synced.document.project.timeline[0].damage?.facts).toBeUndefined();
+    const evaluated = evaluateTimeline(prepareCalculatorEvaluationProject(synced.document.project, synced.document.actorId, synced.document.recordId!));
+    expect(evaluated.status).toBe('complete');
+    expect(evaluated.totalValue).toBeGreaterThan(0);
 
-    const paramChanged = structuredClone(vesna);
-    paramChanged.talents[0].parameters[0].values[0] += 0.1;
-    expect(characterCalculationSignature(paramChanged)).not.toBe(baseline);
-
-    const effectChanged = structuredClone(vesna);
-    const firstEffect = effectChanged.calculation.bundle.effects[0];
-    firstEffect.target = { kind: 'attribute', attribute: { namespace: 'builtin', id: 'attribute.changedTarget' } };
-    expect(characterCalculationSignature(effectChanged)).not.toBe(baseline);
-
-    const formulaChanged = structuredClone(vesna);
-    formulaChanged.calculation.bundle.formulas[0].template = { id: 'crit', revision: '1' };
-    expect(characterCalculationSignature(formulaChanged)).not.toBe(baseline);
+    // Also verify opening a packed file with the stale Sandrone snapshot auto-syncs and prunes without error.
+    const reopened = await openDamageCalculatorFile(JSON.stringify(packDocument('damage-calculator', staleDoc)));
+    expect(reopened.project.timeline[0].damage?.facts).toBeUndefined();
+    expect(evaluateTimeline(prepareCalculatorEvaluationProject(reopened.project, reopened.actorId, reopened.recordId!)).status).toBe('complete');
   });
 
   it('hides false unstored badge for matching showcase artifacts and relinks inventory on local save', async () => {
@@ -626,5 +645,107 @@ describe('characterCalculationSignature', () => {
     expect(draft.character.equipment.plume).toBe(plumeId);
     expect(draft.account.artifacts.some(a => a.id === flowerId)).toBe(false);
     expect(draft.account.artifacts.some(a => a.id === plumeId)).toBe(true);
+  });
+
+  it('aligns Damage Calculator with native Timeline: unified project.buffs[], zero synthetic cast/capture records, and clean toggle-off', async () => {
+    const [xiangling, bennett, spear, sword, noblesse, artifactMain, sources] = await Promise.all([
+      getCharacter('xiangling'),
+      getCharacter('bennett'),
+      getWeapon('beginnersprotector'),
+      getWeapon('dullblade'),
+      getArtifactSet('noblesseoblige'),
+      getArtifactMain(),
+      getBuildSources(),
+    ]);
+    const makeSimpleBuild = (character: typeof xiangling, weapon: typeof spear, sets: (typeof noblesse)[] = []): Build => ({
+      schemaVersion: character.schemaVersion,
+      kind: 'calculation-build',
+      ...sources,
+      dataVersion: character.dataVersion,
+      character,
+      weapon,
+      sets,
+      artifacts: [],
+      artifactMain,
+      level: 90,
+      ascension: 6,
+      constellation: 1,
+      weaponLevel: 70,
+      weaponAscension: 4,
+      refinement: 1,
+      talents: { normal: 6, skill: 9, burst: 9 },
+      ...(sets.length ? {
+        theoreticalSetSlots: [
+          { slot: 'flower' as const, setId: sets[0].id },
+          { slot: 'plume' as const, setId: sets[0].id },
+          { slot: 'sands' as const, setId: sets[0].id },
+          { slot: 'goblet' as const, setId: sets[0].id },
+        ],
+      } : {}),
+    });
+
+    const xlBuild = makeSimpleBuild(xiangling, spear);
+    const bennettBuild = makeSimpleBuild(bennett, sword, [noblesse]);
+    const pyronadoHit = characterHitRef(xiangling, 'xiangling.burst.param4');
+    const doc = createDamageCalculation(xlBuild, { hit: pyronadoHit, crit: 'expected', reaction: 'none' }, defaultEnemy());
+    addActorFromBuild(doc.project, bennettBuild);
+
+    expect(doc.project.definitions).toEqual([]);
+    expect(doc.project.combatBaseline).toBeDefined();
+    expect(doc.project.buffs).toEqual([]);
+
+    const basePrepared = prepareCalculatorEvaluationProject(doc.project, doc.actorId, doc.recordId!);
+    expect(basePrepared.timeline.some(entry => entry.kind === 'capture')).toBe(false);
+    expect(basePrepared.timeline.some(entry => entry.kind === 'action' || entry.confirmedBuff)).toBe(false);
+    const baseEval = evaluateTimeline(basePrepared);
+    const basePoint = baseEval.points.find(point => point.id === doc.recordId);
+    expect(basePoint?.value).toBeGreaterThan(0);
+
+    // Enable Bennett Q + 4pc Noblesse -> writes real TimelineBuff intervals into project.buffs[], zero synthetic timeline records.
+    const hitRecord = doc.project.timeline.find(entry => entry.id === doc.recordId)!;
+    const damage = hitRecord.damage!;
+    const choices = calculatorBuffChoices(doc.project, doc.actorId, damage, hitRecord.timeMs, doc.recordId);
+    const bennettQ = choices.find(choice => choice.effect.id === 'bennett.inspiration')!;
+    const noblesse4 = choices.find(choice => choice.effect.id === 'noblesseoblige.burst-team-attack.team-attack')!;
+    expect(bennettQ).toBeDefined();
+    expect(noblesse4).toBeDefined();
+    enableCalculatorBuff(bennettQ, damage, {}, doc.actorId);
+    enableCalculatorBuff(noblesse4, damage, {}, doc.actorId);
+    const enabled = applyCalculatorBuffs(
+      doc.project,
+      damage,
+      choices,
+      new Map([[bennettQ.id, true], [noblesse4.id, true]]),
+      hitRecord.timeMs,
+      doc.recordId,
+    );
+    expect(enabled.project.buffs?.length).toBe(2);
+    expect(enabled.project.timeline.length).toBe(1);
+    expect(enabled.project.timeline.some(entry => entry.kind === 'action' || entry.kind === 'capture' || entry.confirmedBuff)).toBe(false);
+
+    enabled.project.timeline[0].damage = { ...damage, effectApplications: enabled.applications };
+    const buffedPrepared = prepareCalculatorEvaluationProject(enabled.project, doc.actorId, doc.recordId!);
+    const buffedValue = evaluateTimeline(buffedPrepared).points.find(point => point.id === doc.recordId)?.value ?? 0;
+    expect(buffedValue).toBeGreaterThan(basePoint!.value! * 1.4);
+
+    // Toggle both buffs OFF -> removes TimelineBuff intervals cleanly and restores base damage.
+    const afterChoices = calculatorBuffChoices(enabled.project, doc.actorId, enabled.project.timeline[0].damage!, hitRecord.timeMs, doc.recordId);
+    const activeBennett = afterChoices.find(choice => choice.effect.id === 'bennett.inspiration' && choice.checked)!;
+    const activeNoblesse = afterChoices.find(choice => choice.effect.id === 'noblesseoblige.burst-team-attack.team-attack' && choice.checked)!;
+    expect(activeBennett).toBeDefined();
+    expect(activeNoblesse).toBeDefined();
+    const disabled = applyCalculatorBuffs(
+      enabled.project,
+      enabled.project.timeline[0].damage!,
+      afterChoices,
+      new Map([[activeBennett.id, false], [activeNoblesse.id, false]]),
+      hitRecord.timeMs,
+      doc.recordId,
+    );
+    expect(disabled.project.buffs).toEqual([]);
+    disabled.project.timeline[0].damage = { ...enabled.project.timeline[0].damage!, effectApplications: disabled.applications };
+    const restoredPrepared = prepareCalculatorEvaluationProject(disabled.project, doc.actorId, doc.recordId!);
+    const restoredValue = evaluateTimeline(restoredPrepared).points.find(point => point.id === doc.recordId)?.value ?? 0;
+    expect(restoredValue).toBeCloseTo(basePoint!.value!, 6);
   });
 });

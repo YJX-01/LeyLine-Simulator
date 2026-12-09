@@ -13,7 +13,7 @@ import { calculatorFactPreset, calculatorHitFactFields, calculatorIntervals, mis
   setCalculatorFact, type CalculatorFactField } from '../../../../src/web/src/domain/calculator/conditions';
 import { calculatorSupportText } from '../../../../src/web/src/domain/calculator/factors';
 import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
-import { calculatorCritProject, createDamageCalculation, prepareCalculatorEvaluationProject } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { addCalculatorCapture, calculatorCritProject, createDamageCalculation, prepareCalculatorEvaluationProject } from '../../../../src/web/src/domain/calculator/damage-calculator';
 import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
@@ -341,12 +341,14 @@ it('applies default-on and default-off buff policies consistently in resolveBuff
     const preparedBurst = prepareCalculatorEvaluationProject(burstDoc.project, burstDoc.actorId, burstDoc.recordId!);
     const burstChoices = calculatorBuffChoices(preparedBurst, burstDoc.actorId, preparedBurst.timeline[0].damage!, 0, burstDoc.recordId);
     expect(burstChoices.find(c => c.effect.id === 'keqing.aristocratic-dignity')?.checked).toBe(true);
-    expect(preparedBurst.timeline.some(record => record.kind === 'action' && record.skillId === 'keqing.burst')).toBe(true);
+    expect(preparedBurst.buffs?.some(buff => buff.actorId === burstDoc.actorId && buff.buff.id === 'keqing.aristocratic-dignity' && !buff.disabled)).toBe(true);
+    expect(preparedBurst.timeline.some(record => record.kind === 'action' && record.skillId === 'keqing.burst')).toBe(false);
 
     const normalDoc = createDamageCalculation(keqingBuild, { hit: characterHitRef(keqingBuild.character, 'keqing.normal.param1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
     const preparedNormal = prepareCalculatorEvaluationProject(normalDoc.project, normalDoc.actorId, normalDoc.recordId!);
     const normalChoices = calculatorBuffChoices(preparedNormal, normalDoc.actorId, preparedNormal.timeline[0].damage!, 0, normalDoc.recordId);
     expect(normalChoices.find(c => c.effect.id === 'keqing.aristocratic-dignity')?.checked).toBe(false);
+    expect(preparedNormal.buffs?.some(buff => buff.buff.id === 'keqing.aristocratic-dignity')).toBe(false);
     expect(preparedNormal.timeline.some(record => record.kind === 'action' && record.skillId === 'keqing.burst')).toBe(false);
 
     // Arlecchino C6 triggers on skill (Masque/All Is Ash), so burst & normal evaluations leave it OFF unless cast explicitly.
@@ -356,6 +358,7 @@ it('applies default-on and default-off buff policies consistently in resolveBuff
       const preparedArle = prepareCalculatorEvaluationProject(arleDoc.project, arleDoc.actorId, arleDoc.recordId!);
       const arleChoices = calculatorBuffChoices(preparedArle, arleDoc.actorId, preparedArle.timeline[0].damage!, 0, arleDoc.recordId);
       expect(arleChoices.find(c => c.effect.id === 'arlecchino.c6.burst-crit')?.checked).toBe(false);
+      expect(preparedArle.buffs?.some(buff => buff.buff.id === 'arlecchino.c6.burst-crit')).toBe(false);
       expect(preparedArle.timeline.some(record => record.kind === 'action' && record.skillId === 'arlecchino.skill')).toBe(false);
     }
   }
@@ -725,13 +728,17 @@ it('uses the lamp snapshot for both Dendro Traveler burst hits and current EM fo
     for (const suffix of ['param1', 'param2']) {
       const hit = characterHitRef(character, id + '.burst.' + suffix);
       const { prepared, recordId, outcomes } = evaluatePreparedHit(project, actor, hit);
-      const record = prepared.timeline.find(entry => entry.id === recordId)!;
-      const capture = prepared.timeline.find(entry => entry.id === record.damage!.capture?.recordId)!;
-      expect(capture).toMatchObject({ kind: 'capture', skillId: id + '.burst', actor });
+      // Single-hit mode relies on engine L3 virtual instant capture (no synthetic capture record injected).
+      expect(prepared.timeline.some(entry => entry.kind === 'capture')).toBe(false);
       expect(outcomes[0].point?.value, id + suffix).toBeGreaterThan(0);
       expect(outcomes[0].point?.real?.capture?.attributes).toEqual(expect.arrayContaining([
         'attack', 'critRate', 'critDamage', 'dendroBonus', 'damageBonus',
       ]));
+      // When an explicit earlier capture record is anchored, snapshotted stats follow capture-time while Spread EM follows hit-time.
+      const captureId = addCalculatorCapture(prepared, actor, id + '.burst', 0, recordId);
+      const record = prepared.timeline.find(entry => entry.id === recordId)!;
+      const capture = prepared.timeline.find(entry => entry.id === captureId)!;
+      record.damage!.capture = { recordId: captureId, phase: 'before' };
       record.timeMs = capture.timeMs + 1000;
       const owner = { kind: 'actor', id: actor } as const;
       const key = 'traveler.enhancedResonance.dendro';
@@ -788,10 +795,15 @@ it('anchors Collei’s burst leaps to the initial explosion while keeping the ex
   expect(cast.outcomes[0].point?.real?.capture).toBeUndefined();
   const { prepared, recordId, outcomes } = evaluatePreparedHit(project, actor, characterHitRef(character, 'collei.burst.param2'));
   expect(outcomes[0].point?.value).toBeGreaterThan(0);
-  const source = prepared.timeline.find(entry => entry.kind === 'capture' && entry.skillId === 'collei.burst')!;
-  expect(outcomes[0].point?.real?.capture).toMatchObject({ recordId: source.id });
-  prepared.timeline.find(entry => entry.id === recordId)!.timeMs = source.timeMs + 1000;
-  expect(evaluateTimeline(prepared).points.find(point => point.id === recordId)?.value).toBeCloseTo(outcomes[0].point!.value!, 8);
+  expect(prepared.timeline.some(entry => entry.kind === 'capture')).toBe(false);
+  expect(outcomes[0].point?.real?.capture?.attributes.length).toBeGreaterThan(0);
+  const captureId = addCalculatorCapture(prepared, actor, 'collei.burst', 0, recordId);
+  const record = prepared.timeline.find(entry => entry.id === recordId)!;
+  record.damage!.capture = { recordId: captureId, phase: 'before' };
+  record.timeMs = 1000;
+  const anchoredPoint = evaluateTimeline(prepared).points.find(point => point.id === recordId);
+  expect(anchoredPoint?.real?.capture).toMatchObject({ recordId: captureId });
+  expect(anchoredPoint?.value).toBeCloseTo(outcomes[0].point!.value!, 8);
 }, 15000);
 
 it('uses the cast-time attack for each Anemo, Geo and Electro Traveler burst follow-up', async () => {
@@ -804,10 +816,13 @@ it('uses the cast-time attack for each Anemo, Geo and Electro Traveler burst fol
       project.enemy = enemy;
       const actor = addActorFromBuild(project, makeBuild(character, 0));
       const hit = characterHitRef(character, id + '.burst.' + suffix);
-      const { prepared, recordId } = evaluatePreparedHit(project, actor, hit);
+      const { prepared, recordId, outcomes } = evaluatePreparedHit(project, actor, hit);
+      expect(outcomes[0].point?.value, id + suffix).toBeGreaterThan(0);
+      expect(prepared.timeline.some(entry => entry.kind === 'capture')).toBe(false);
       const record = prepared.timeline.find(entry => entry.id === recordId)!;
-      const capture = prepared.timeline.find(entry => entry.id === record.damage!.capture?.recordId)!;
-      expect(capture, id + suffix).toMatchObject({ kind: 'capture', skillId: id + '.burst', actor });
+      const captureId = addCalculatorCapture(prepared, actor, id + '.burst', 0, recordId);
+      const capture = prepared.timeline.find(entry => entry.id === captureId)!;
+      record.damage!.capture = { recordId: captureId, phase: 'before' };
       record.timeMs = capture.timeMs + 1000;
       const damageAt = (onCast: boolean, onHit: boolean) => {
         const owner = { kind: 'actor', id: actor } as const;

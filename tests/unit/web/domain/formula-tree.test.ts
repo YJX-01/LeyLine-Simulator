@@ -519,7 +519,6 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
           timeMs: 0,
           order: 0,
           kind: 'damage',
-          definition: `${multiDoc.actorId}-real-damage`,
           reactionEvent: {
             family: 'stellar-swirl',
             element: 'anemo',

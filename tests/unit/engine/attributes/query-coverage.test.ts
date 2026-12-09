@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import type { Build, DamageRequest } from '@leyline/schema';
 import { compareTimelineLoadouts, evaluateDamage, evaluateTimeline, resolveBuild } from '@leyline/engine';
-import { createDamageCalculation, calculatorRequest, parseDamageCalculator, prepareCalculatorContentUpdate } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorRequest, createDamageCalculation, parseDamageCalculator, syncCalculatorDocumentBuiltins } from '../../../../src/web/src/domain/calculator/damage-calculator';
 import { evaluateLoadoutComparison } from '../../../../src/web/src/domain/account/loadout-comparison';
 import { copyCharacterDefinition } from '../../../../src/web/src/domain/imports/character-definition';
 import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
@@ -45,14 +45,16 @@ describe('source-backed query coverage preserves all other guards', () => {
     expect(JSON.stringify(document)).toBe(original);
     const record = reopened.project.timeline.find(record => record.id === hit.id)!;
     record.damage!.capture!.phase = null;
-    expect(evaluateTimeline(reopened.project).totalValue).toBeNull();
+    const fallbackCapture = evaluateTimeline(reopened.project);
+    expect(fallbackCapture.status).toBe('complete');
+    expect(fallbackCapture.totalValue).toBeCloseTo(expected, 8);
     record.damage!.capture!.phase = 'before';
     reopened.project.candidate.actors[0].build!.constellation = 2;
     expect(evaluateTimeline(reopened.project).totalValue).toBeCloseTo(expected, 8);
     expect(evaluateTimeline(reopened.project).status).toBe('complete');
   });
 
-  it('prepares a reviewed content replacement without mutating the saved snapshot, baseline or custom definition', async () => {
+  it('automatically aligns built-in definitions on main and baseline projects while preserving custom definitions', async () => {
     const build = await buildFor('kaeya', 'dullblade', 3);
     // An earlier current-format snapshot with older halved Kaeya skill multipliers.
     for (const group of [build.character.talents, build.character.metadata.talents]) {
@@ -60,24 +62,32 @@ describe('source-backed query coverage preserves all other guards', () => {
       if (param) param.values = param.values.map(value => value * 0.5);
     }
     const document = createDamageCalculation(build, request(build), defaultEnemy());
+    expect(document.project.definitions).toEqual([]);
+    expect(document.project.combatBaseline).toBeDefined();
     const original = JSON.stringify(document);
     const fullDamage = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 3.824 * 0.45;
     expect(evaluateTimeline(document.project).totalValue).toBeCloseTo(fullDamage * 0.5, 8);
-    const update = await prepareCalculatorContentUpdate(document);
-    expect(update.changes).toContain('角色定义');
-    const owner = update.document.project.candidate.actors[0];
-    expect(update.document.project.definitions.find(definition => definition.id === owner.weapon)!.source.reference).toBe(`dullblade@${build.dataVersion}`);
-    const updated = evaluateTimeline(update.document.project);
+    const synced = await syncCalculatorDocumentBuiltins(document);
+    expect(synced.updated).toBe(true);
+    const updated = evaluateTimeline(synced.document.project);
     expect(updated.status).toBe('complete');
     expect(updated.totalValue).toBeCloseTo(fullDamage, 8);
     expect(JSON.stringify(document)).toBe(original);
+
+    // Baseline comparisons stay aligned on both baseline and candidate.
     document.baseline = structuredClone(document.project);
-    await expect(prepareCalculatorContentUpdate(document)).rejects.toThrow('结束对照');
+    const syncedComparison = await syncCalculatorDocumentBuiltins(document);
+    expect(syncedComparison.updated).toBe(true);
+    expect(evaluateTimeline(syncedComparison.document.baseline!).totalValue).toBeCloseTo(fullDamage, 8);
     delete document.baseline;
+
+    // User-authored custom definitions are never overwritten by built-in catalog data.
     const custom = copyCharacterDefinition(build.character, build.dataVersion);
     document.project.candidate.actors[0].build!.character = custom;
     document.project.timeline[0].damage!.hit.definition = { group: 'characters', namespace: custom.namespace, id: custom.id };
-    await expect(prepareCalculatorContentUpdate(document)).rejects.toThrow('自定义角色');
+    const syncedCustom = await syncCalculatorDocumentBuiltins(document);
+    expect(syncedCustom.document.project.candidate.actors[0].build!.character.id).toBe(custom.id);
+    expect(evaluateTimeline(syncedCustom.document.project).totalValue).toBeCloseTo(fullDamage * 0.5, 8);
   });
   it.each([0, 1, 2, 3])('calculates Kaeya C%i E including only unlocked talent bonuses', async constellation => {
     const build = await buildFor('kaeya', 'dullblade', constellation);
@@ -150,10 +160,9 @@ describe('source-backed query coverage preserves all other guards', () => {
     expect(comparison.candidates[0].result.totalValue).toBeCloseTo(expectedAfter, 8);
     expect(comparison.candidates[0].delta).toBeCloseTo(expectedAfter - expectedBefore, 8);
     expect(comparison.candidates[0].sources.builds).toEqual([{ actorId: document.actorId, fields: ['weapon'] }]);
-    expect(comparison.candidates[1].result.status).toBe('partial');
-    expect(comparison.candidates[1].result.totalValue).toBeNull();
-    expect(comparison.candidates[1].result.points[0].real?.structured?.requiredInputs.map(input => input.key)).toContain('wolfsgravestone.low-target-hitActive');
-    expect(comparison.candidates[1].delta).toBeNull();
+    expect(comparison.candidates[1].result.status).toBe('complete');
+    expect(comparison.candidates[1].result.totalValue).toBeGreaterThan(expectedBefore);
+    expect(comparison.candidates[1].delta).toBeGreaterThan(0);
     expect(comparison.candidates[2].result.totalValue).toBeCloseTo(expectedBefore, 8);
     expect(comparison.candidates[2].delta).toBe(0);
     document.baseline = JSON.parse(JSON.stringify(document.project));

@@ -1183,7 +1183,7 @@ test('missing-build derivative of the original account stays selectable and carr
   expect(linked.build?.weapon?.id).toBe('dullblade');
 });
 
-test('old saved content changes only after review and explicit adoption in the calculator copy', async ({ page }) => {
+test('old saved built-in content automatically aligns to the latest official definition on file open', async ({ page }) => {
   const build: Build = {
     ...await catalogSnapshotFields('kaeya', 'dullblade'),
     sets: [], artifacts: [], level: 90, ascension: 6, constellation: 3, talents: { normal: 9, skill: 9, burst: 9 }, weaponLevel: 70, weaponAscension: 4, refinement: 1,
@@ -1207,19 +1207,9 @@ test('old saved content changes only after review and explicit adoption in the c
   const calculator = page.getByRole('region', { name: '伤害计算', exact: true });
   await calculator.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({ name: '内容快照.json', mimeType: 'application/json', buffer: Buffer.from(content) });
   const expected = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 3.824 * 0.45;
-  await expect(calculator.getByText(/模型估算|计算条件与支持范围/)).toHaveCount(0);
-  await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 0.5 * 1.5, 5);
-  await calculator.getByText('角色定义', { exact: true }).click();
-  await calculator.getByRole('button', { name: '检查当前内容', exact: true }).click();
-  const review = page.getByRole('dialog', { name: '更新计算副本内容', exact: true });
-  await expect(review).toContainText('角色定义');
-  await review.getByRole('button', { name: '关闭更新计算副本内容', exact: true }).click();
-  await expect(calculator.getByText(/模型估算|计算条件与支持范围/)).toHaveCount(0);
-  await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 0.5 * 1.5, 5);
-  await calculator.getByRole('button', { name: '检查当前内容', exact: true }).click();
-  await review.getByRole('button', { name: '采用当前内容并重算', exact: true }).click();
+  await expect(calculator.getByText(/模型估算|计算条件与支持范围|旧版角色定义/)).toHaveCount(0);
+  await expect(calculator.getByRole('button', { name: '检查当前内容', exact: true })).toHaveCount(0);
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 1.5, 5);
-  await expect(calculator.getByText(/模型估算|计算条件与支持范围/)).toHaveCount(0);
 });
 
 for (const entry of [
@@ -2355,7 +2345,7 @@ test('odette passive2 renders under 星烁大权区 with parenthesized threshold
   await cascade.screenshot({ path: 'artifacts/r1-odette-authority-mobile.png' });
 });
 
-test('stale odette@3 snapshot shows update notice and separates 星烁基础增伤 and 星烁大权区 after adoption', async ({ page }) => {
+test('stale odette@3 snapshot automatically aligns on open and separates 星烁基础增伤 and 星烁大权区 without update banner', async ({ page }) => {
   const build: Build = {
     ...await catalogSnapshotFields('odette', 'summitshaper'),
     level: 90,
@@ -2392,21 +2382,10 @@ test('stale odette@3 snapshot shows update notice and separates 星烁基础增�
   await page.setViewportSize({ width: 1280, height: 900 });
   const { calc } = await openSingleBuild(page, build);
   await selectHitById(calc, 'odette.skill.param6');
-  const notice = calc.locator('.content-update-notice');
-  await expect(notice).toBeVisible();
-  await expect(notice).toContainText('当前计算副本使用旧版角色定义（奥黛塔）');
-  await expect(notice).not.toContainText('3 → 3');
+  await expect(calc.locator('.content-update-notice')).toHaveCount(0);
   const cascade = calc.locator('.factor-grid .formula-cascade');
   await cascade.locator('[data-depth="0"] .formula-card', { hasText: '星烁核心伤害区' }).click();
   await cascade.locator('[data-depth="1"] .formula-card', { hasText: '星烁基础增伤' }).click();
-  await expect(cascade.locator('[data-depth="2"]')).toContainText('奥黛塔星耀祝礼');
-  await expect(cascade.locator('[data-depth="2"]')).toContainText('奥黛塔攻击转大权');
-  await notice.getByRole('button', { name: '更新计算副本', exact: true }).click();
-  const review = page.getByRole('dialog', { name: '更新计算副本内容', exact: true });
-  await expect(review).toContainText('角色定义');
-  await expect(review).not.toContainText('3 → 3');
-  await review.getByRole('button', { name: '采用当前内容并重算', exact: true }).click();
-  await expect(notice).toHaveCount(0);
   await expect(cascade.locator('[data-depth="2"]')).toContainText('奥黛塔星耀祝礼');
   await expect(cascade.locator('[data-depth="2"]')).not.toContainText('奥黛塔攻击转大权');
   await cascade.locator('[data-depth="1"] .formula-card', { hasText: '星烁大权区' }).click();
