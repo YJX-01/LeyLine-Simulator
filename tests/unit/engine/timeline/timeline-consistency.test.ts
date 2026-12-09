@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateTimeline, expandTimelineActions } from '@leyline/engine';
+import { evaluateTimeline, spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
 import { DEFAULT_PROJECT_TIMING, projectSchema, type CharacterActionsDefinition, type Project } from '@leyline/schema';
 import { prepareProjectRuntime } from '../../../../src/engine/src/calculation/project/project';
 import { resolveCombatChanges } from '../../../../src/engine/src/calculation/project/combat-changes';
@@ -7,11 +7,8 @@ import { addTestAction, addTestActor, addTestFieldSwitch, addTestHit, attachTime
   firstHitId, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
 
 const particle = { sourceKind: 'cast' as const, element: 'cryo' as const, countMin: 1, countMax: 1, spawnOffsetMs: 0, travelMs: 20 };
-const lag = { haltFrames: 6, factor: 0, canBeDefenseHalted: true };
 const build = await loadTestBuild('kaeya');
 const skillHit = firstHitId(build, 'skill');
-const normalHit = firstHitId(build, 'normal');
-const normal2 = firstHitId(build, 'normal', 1);
 const skill = { id: 'test.e', skillId: 'kaeya.skill', kind: 'skill' as const, activation: {}, durationMs: 600,
   cancelAfterMs: 400, hits: [{ hitId: skillHit, offsetsMs: [0] }], sources: ['test.source'] };
 
@@ -32,29 +29,7 @@ function runtime(project: Project) {
 }
 
 describe('timeline scheduling and settlement consistency', () => {
-  it('orders a reversed same-ms dependency chain and retains independent tie order', () => {
-    const p = scenario([skill]);
-    const cast = addTestAction(p, 'k', skill.skillId, 0);
-    const hit = addTestHit(p, 'k', skillHit, 0, { sourceEventIds: [cast], capture: { recordId: cast, phase: 'after' } });
-    let previous = hit;
-    const chain = [cast, hit];
-    for (let i = 0; i < 8; i++) {
-      const id = 'step-' + i;
-      p.timeline.push({ id, actor: 'k', definition: 'k-character', timeMs: 0, order: 30 - i, kind: 'state-change',
-        ...(i === 0 ? { particleSource: previous } : { summon: { nearby: [previous], replace: previous, targetInRange: true, crit: null, reaction: null } }) });
-      previous = id;
-      chain.push(id);
-    }
-    for (const id of ['free-a', 'free-b']) {
-      p.timeline.push({ id, actor: 'k', definition: 'k-character', timeMs: 0, order: 40, kind: 'state-change' });
-    }
-    const out = expandTimelineActions(p, { settleResources: false });
-    expect(out.schedule.conflicts).toEqual([]);
-    expect(out.project.timeline.map(r => r.id)).toEqual(['free-a', 'free-b', ...chain]);
-    expect(out.project.timeline.find(r => r.id === hit)?.derivedFrom?.actionRecordId).toBe(cast);
-  });
-
-  it('evaluates a schema-valid summon, cast, capture, derived hit and pickup chain', async () => {
+  it('evaluates a schema-valid summon, cast, capture, hit and pickup chain without rewriting records', async () => {
     const burstHit = firstHitId(build, 'burst');
     const p = scenario([{ ...skill, id: 'test.q', kind: 'burst', skillId: 'kaeya.burst', hits: [{ hitId: burstHit, offsetsMs: [0] }] }]);
     const yae = await loadTestBuild('yaemiko', 'favoniuscodex');
@@ -72,88 +47,52 @@ describe('timeline scheduling and settlement consistency', () => {
     p.timeline.push({ id: 'pickup', actor: 'k', definition: 'k-character', kind: 'state-change', timeMs: 0, order: 5,
       particleSource: hit, sourceEventIds: [hit] });
     projectSchema.parse(p);
-    const out = evaluateTimeline(p, { expandActions: true });
+    const out = evaluateTimeline(p);
     expect(out.schedule?.conflicts).toEqual([]);
     const chain = [first, second, cast, 'capture', hit, 'pickup'];
     expect(out.plan!.timeline.filter(r => chain.includes(r.id)).map(r => r.id)).toEqual(chain);
-    expect(out.plan!.timeline.find(r => r.id === hit)?.derivedFrom?.actionRecordId).toBe(cast);
   });
 
-  it('returns an invalid result with the lost reference and no stale evaluated points', () => {
-    const p = scenario([skill]);
-    addTestAction(p, 'k', skill.skillId, 0);
-    const expanded = expandTimelineActions(p, { settleResources: false }).project;
-    const child = expanded.timeline.find(r => r.derivedFrom)!;
-    expanded.timeline.push({ id: 'pickup', actor: 'k', definition: 'k-character', kind: 'state-change', timeMs: 100, order: 0,
-      particleSource: child.id, sourceEventIds: [child.id] });
-    expanded.suppressedDerivedSlots = [child.derivedFrom!];
-    expect(projectSchema.safeParse(expanded).success).toBe(true);
-    const out = evaluateTimeline(expanded, { expandActions: true });
-    expect(out).toMatchObject({ status: 'invalid', totalValue: null, objectiveValue: null, plan: null, points: [],
-      diagnostics: [expect.objectContaining({ code: 'missing-reference' })],
-      schedule: { conflicts: [{ kind: 'missing-reference', recordId: 'pickup', referencedIds: [child.id] }] } });
-  });
-
-  it('reconciles one manual slot, scales and sorts the others, and groups simultaneous pauses', async () => {
-    const owner = structuredClone(await loadTestBuild('kaeya', 'skywardblade'));
-    const p = scenario([{ ...skill, id: 'test.n', kind: 'normal', skillId: 'kaeya.normal', hits: [
-      { hitId: normalHit, offsetsMs: [440, 220], hitlag: lag },
-      { hitId: normal2, offsetsMs: [220], hitlag: lag },
-    ] }, { ...skill, id: 'test.charged', skillId: 'kaeya.normal', kind: 'charged', hits: [] }], owner);
-    addTestAction(p, 'k', 'kaeya.burst', 0);
-    const cast = addTestAction(p, 'k', 'kaeya.normal', 1000);
-    addTestHit(p, 'k', normal2, 1200, { sourceEventIds: [cast] });
-    const rawPauses = runtime(p).context.hitlagExtensions;
-    const expanded = expandTimelineActions(p, { settleResources: false });
-    expect(expanded.schedule.actions.find(a => a.actionRecordId === cast)?.attackSpeed).toBeCloseTo(1.1);
-    for (const pauses of [rawPauses, runtime(expanded.project).context.hitlagExtensions]) {
-      expect(pauses).toEqual([
-        { actorId: 'k', atMs: 1200, extensionMs: 200 }, { actorId: 'k', atMs: 1600, extensionMs: 100 },
-      ]);
-    }
-  });
-
-  it('applies zero character pause for canBeDefenseHalted=false in both paths', () => {
-    const p = scenario([{ ...skill, hits: [{ hitId: skillHit, offsetsMs: [0, 100], hitlag: { ...lag, canBeDefenseHalted: false } }] }]);
-    addTestAction(p, 'k', skill.skillId, 0);
-    const out = expandTimelineActions(p, { settleResources: false });
-    expect(out.schedule.actions[0].hitlagMs).toBe(0);
-    expect(out.project.timeline.filter(r => r.damage).map(r => r.timeMs)).toEqual([0, 100]);
+  it('keeps static zero hitlag and static hit offsets across timeline evaluation', () => {
+    const p = scenario([{ ...skill, hits: [{ hitId: skillHit, offsetsMs: [0, 100] }] }]);
+    const cast = addTestAction(p, 'k', skill.skillId, 0);
+    spawnActionChildren(p, [cast]);
+    const schedule = summarizeTimelineSchedule(p);
+    expect(schedule.actions[0].hitlagMs).toBe(0);
+    expect(p.timeline.filter(r => r.damage).map(r => r.timeMs)).toEqual([0, 100]);
     expect(runtime(p).context.hitlagExtensions ?? []).toEqual([]);
   });
 
   it('checks direct particle ICD at spawn, including boundary and out-of-order delayed spawns', () => {
     const direct = { ...particle, icdMs: 100 };
     const p = scenario([{ ...skill, particles: [direct], variants: { hold: { particles: [{ ...direct, spawnOffsetMs: 250 }] } } }]);
-    for (const [i, t] of [0, 100, 199, 200].entries()) addTestAction(p, 'k', skill.skillId, t, { actionId: skill.id, actionVariant: i === 0 ? 'hold' : undefined });
-    for (const expanded of [false, true]) {
-      const out = evaluateTimeline(p, { expandActions: expanded });
-      expect(out.combatChanges?.filter(c => c.kind === 'particle-energy').map(c => c.timeMs)).toEqual([120, 220]);
-    }
+    const ids = [0, 100, 199, 200].map((t, i) => addTestAction(p, 'k', skill.skillId, t, { actionId: skill.id, actionVariant: i === 0 ? 'hold' : undefined }));
+    const rawOut = evaluateTimeline(p);
+    expect(rawOut.combatChanges?.filter(c => c.kind === 'particle-energy').map(c => c.timeMs)).toEqual([120, 220]);
+    spawnActionChildren(p, ids);
+    const spawnedOut = evaluateTimeline(p);
+    expect(spawnedOut.combatChanges?.filter(c => c.kind === 'particle-energy').map(c => c.timeMs)).toEqual([120, 220]);
   });
 
-  it('reports unmeasured hitlag and particle ICD without crediting a known pause or pickup', () => {
-    const p = scenario([{ ...skill, hits: [{ hitId: skillHit, offsetsMs: [0], hitlag: { ...lag, canBeDefenseHalted: null } }],
+  it('reports unmeasured particle ICD without crediting a pickup', () => {
+    const p = scenario([{ ...skill, hits: [{ hitId: skillHit, offsetsMs: [0] }],
       particles: [{ ...particle, icdMs: null }] }]);
-    addTestAction(p, 'k', skill.skillId, 0);
-    const out = expandTimelineActions(p, { settleResources: false });
-    expect(out.schedule.gaps.map(gap => gap.area)).toEqual(expect.arrayContaining(['hitlag', 'particle']));
-    expect(out.schedule.particles).toHaveLength(0);
-    for (const plan of [p, out.project]) {
-      const prepared = runtime(plan);
-      expect(prepared.context.hitlagExtensions ?? []).toEqual([]);
-      expect(resolveCombatChanges(plan, prepared).filter(c => c.kind === 'particle-energy')).toEqual([]);
-    }
+    const cast = addTestAction(p, 'k', skill.skillId, 0);
+    const spawned = spawnActionChildren(p, [cast]);
+    const schedule = summarizeTimelineSchedule(p);
+    expect(spawned.gaps.map(gap => gap.area)).toContain('particle');
+    expect(schedule.particles).toHaveLength(0);
+    const prepared = runtime(p);
+    expect(resolveCombatChanges(p, prepared).filter(c => c.kind === 'particle-energy')).toEqual([]);
   });
 
-  it('settles unaffected slots alongside a suppressed and an already materialized pickup', () => {
+  it('settles unaffected slots alongside an already materialized pickup', () => {
     const p = scenario([{ ...skill, particles: [particle, particle, particle] }]);
-    const id = addTestAction(p, 'k', skill.skillId, 0);
-    p.suppressedDerivedSlots = [{ actionRecordId: id, slotKey: 'particle:0', ordinal: 0 }];
-    const expanded = expandTimelineActions(p, { settleResources: false }).project;
-    expanded.timeline = expanded.timeline.filter(r => r.derivedFrom?.slotKey !== 'particle:2');
-    const changes = resolveCombatChanges(expanded, runtime(expanded)).filter(c => c.kind === 'particle-energy');
-    expect(changes.map(c => c.effect).sort()).toEqual(['test.e:particle:1', 'test.e:particle:2']);
+    const cast = addTestAction(p, 'k', skill.skillId, 0);
+    spawnActionChildren(p, [cast]);
+    p.timeline = p.timeline.filter(r => r.derivedFrom?.slotKey !== 'particle:2');
+    const changes = resolveCombatChanges(p, runtime(p)).filter(c => c.kind === 'particle-energy');
+    expect(changes.map(c => c.effect).sort()).toEqual(['test.e:particle:0', 'test.e:particle:1', 'test.e:particle:2']);
   });
 
   it('credits an immediate particle after its cast and an in-flight particle before a same-ms switch', async () => {
@@ -176,11 +115,14 @@ describe('timeline scheduling and settlement consistency', () => {
     const p = scenario([{ ...skill, particles: [particle] }]);
     addTestActor(p, await loadTestBuild('lisa', 'favoniuscodex'), 'l');
     addTestFieldSwitch(p, 'l', 0);
-    addTestAction(p, 'k', skill.skillId, 50);
+    const cast = addTestAction(p, 'k', skill.skillId, 50);
+    const pSpawned = JSON.parse(JSON.stringify(p)) as Project;
+    spawnActionChildren(pSpawned, [cast]);
     addTestFieldSwitch(p, 'l', 70);
+    addTestFieldSwitch(pSpawned, 'l', 70, { order: 5 });
     const gains = (plan: Project) => resolveCombatChanges(plan, runtime(plan)).filter(c => c.kind === 'particle-energy').map(c => c.energyGain);
     const control = { ...p, timeline: p.timeline.filter(r => !r.fieldSwitch) };
-    for (const plan of [p, expandTimelineActions(p, { settleResources: false }).project]) {
+    for (const plan of [p, pSpawned]) {
       expect(gains(plan)).toEqual(gains(control));
     }
   });
@@ -212,7 +154,9 @@ describe('timeline scheduling and settlement consistency', () => {
       facts: { skillCooldownRemaining: { value: null, provenance: 'explicit', sourceRefs: [] } },
     });
     const hit = addTestHit(p, 'k', firstHitId(ayato, 'normal'), 100);
-    for (const plan of [p, expandTimelineActions(p, { settleResources: false }).project]) {
+    const pSpawned = JSON.parse(JSON.stringify(p)) as Project;
+    spawnActionChildren(pSpawned, [cast]);
+    for (const plan of [p, pSpawned]) {
       const prepared = runtime(plan);
       const changes = resolveCombatChanges(plan, prepared);
       expect(prepared.context.events.find(e => e.id === cast)?.occurred).toBeNull();
@@ -228,7 +172,8 @@ describe('timeline scheduling and settlement consistency', () => {
       const ms = talent.parameters.find(param => param.id === talent.cooldownParameter)!.values[8] * 1000;
       for (const time of [0, ms - 1, ms]) addTestAction(p, 'k', talent.id, time, { id: kind + '-' + time });
     }
-    const out = evaluateTimeline(p, { expandActions: true });
+    spawnActionChildren(p, p.timeline.filter(r => r.kind === 'action').map(r => r.id));
+    const out = evaluateTimeline(p);
     expect(out.schedule?.actions.filter(a => a.warnings.some(w => w.kind === 'cooldown')).map(a => a.actionRecordId))
       .toEqual(['skill-5999', 'burst-14999']);
     expect(out.points.every(point => (point.value ?? 0) > 0)).toBe(true);

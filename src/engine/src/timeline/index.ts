@@ -1,53 +1,45 @@
 import { projectSchema, type EvaluationResult } from '@leyline/schema';
 import { buildActionWarningsFromCombatChanges } from '../calculation/project/combat-changes';
 import { evaluateDependencyGraph } from '../effects/graph';
-import { expandTimelineActions, type ExpandTimelineOptions } from './scheduler';
+import { summarizeTimelineSchedule, type SummarizeScheduleOptions } from './scheduler';
 
 export interface EvaluateTimelineOptions {
-  expandActions?: boolean;
-  scheduler?: ExpandTimelineOptions;
+  schedule?: SummarizeScheduleOptions;
 }
 
 export function evaluateTimeline(input: unknown, options: EvaluateTimelineOptions = {}): EvaluationResult {
   const parsed = projectSchema.safeParse(input);
-  if (!parsed.success) return { status:'invalid',points:[],objectiveValue:null,totalValue:null,plan:null,
-    diagnostics:parsed.error.issues.map(issue=>({code:'invalid-input',path:issue.path.join('.'),message:issue.message})) };
-  const project = parsed.data;
-  const shouldExpand = Boolean(options.expandActions || project.timing?.autoExpand);
-  if (!shouldExpand) {
-    return evaluateDependencyGraph(project);
-  }
-  const expanded = expandTimelineActions(project, {
-    ...options.scheduler,
-    // Warnings are projected from evaluateDependencyGraph's authoritative combatChanges pass below.
-    settleResources: false,
-  });
-  if (expanded.schedule.conflicts.length) {
+  if (!parsed.success) {
     return {
       status: 'invalid',
-      plan: null,
       points: [],
       objectiveValue: null,
       totalValue: null,
-      schedule: expanded.schedule,
-      diagnostics: expanded.schedule.conflicts.map(conflict => ({
-        code: conflict.kind === 'missing-reference' ? 'missing-reference' : 'invalid-input',
-        path: `timeline.${conflict.recordId}`,
-        message: conflict.message,
+      plan: null,
+      diagnostics: parsed.error.issues.map(issue => ({
+        code: 'invalid-input',
+        path: issue.path.join('.'),
+        message: issue.message,
       })),
     };
   }
-  const evaluated = evaluateDependencyGraph(expanded.project);
-  const warningsByAction = buildActionWarningsFromCombatChanges(evaluated.plan ?? expanded.project, evaluated.combatChanges);
-  const schedule = {
-    ...expanded.schedule,
-    actions: expanded.schedule.actions.map(action => ({
-      ...action,
-      warnings: warningsByAction.get(action.actionRecordId) ?? [],
-    })),
-  };
+  const project = parsed.data;
+  const evaluated = evaluateDependencyGraph(project);
+  const hasTimelineSchedule = Array.isArray(project.buffs)
+    || project.timeline.some(record => record.kind === 'action' || Boolean(record.fieldSwitch));
+  if (!hasTimelineSchedule) {
+    return evaluated;
+  }
+  const summary = summarizeTimelineSchedule(project, options.schedule);
+  const warningsByAction = buildActionWarningsFromCombatChanges(evaluated.plan ?? project, evaluated.combatChanges);
   return {
     ...evaluated,
-    schedule,
+    schedule: {
+      ...summary,
+      actions: summary.actions.map(action => ({
+        ...action,
+        warnings: warningsByAction.get(action.actionRecordId) ?? [],
+      })),
+    },
   };
 }

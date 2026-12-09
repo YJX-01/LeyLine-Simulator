@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateTimeline, expandTimelineActions } from '@leyline/engine';
+import { evaluateTimeline, spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
 import { DEFAULT_PROJECT_TIMING, type Project } from '@leyline/schema';
 import {
   addTestAction,
@@ -46,10 +46,10 @@ describe('Summon cadence scheduling & replay policies', () => {
         sources: ['test.source'],
       }]),
     }];
-    addTestAction(extProject, kid, 'kaeya.skill', 0, { actionId: 'kaeya.summon.extend' });
-    addTestAction(extProject, kid, 'kaeya.skill', 1000, { actionId: 'kaeya.summon.extend' });
-    const extRes = expandTimelineActions(extProject);
-    const extTicks = extRes.project.timeline.filter(r => r.provenance === 'derived').map(r => r.timeMs);
+    const extA1 = addTestAction(extProject, kid, 'kaeya.skill', 0, { actionId: 'kaeya.summon.extend' });
+    const extA2 = addTestAction(extProject, kid, 'kaeya.skill', 1000, { actionId: 'kaeya.summon.extend' });
+    spawnActionChildren(extProject, [extA1, extA2]);
+    const extTicks = extProject.timeline.filter(r => r.provenance === 'derived').map(r => r.timeMs);
     expect(extTicks).toEqual([500, 1500, 2500]);
 
     // evict-oldest with capacity = 2: 3 casts at 0, 200, 400 -> 1st evicted at 400 while 2nd & 3rd coexist
@@ -83,8 +83,8 @@ describe('Summon cadence scheduling & replay policies', () => {
     const a1 = addTestAction(evictProject, eid, 'kaeya.skill', 0, { actionId: 'kaeya.summon.evict' });
     const a2 = addTestAction(evictProject, eid, 'kaeya.skill', 200, { actionId: 'kaeya.summon.evict' });
     const a3 = addTestAction(evictProject, eid, 'kaeya.skill', 400, { actionId: 'kaeya.summon.evict' });
-    const evictRes = expandTimelineActions(evictProject);
-    const byParent = (id: string) => evictRes.project.timeline.filter(r => r.derivedFrom?.actionRecordId === id).map(r => r.timeMs);
+    spawnActionChildren(evictProject, [a1, a2, a3]);
+    const byParent = (id: string) => evictProject.timeline.filter(r => r.derivedFrom?.actionRecordId === id).map(r => r.timeMs);
     expect(byParent(a1)).toEqual([]); // evicted at 400ms before its 500ms first tick
     expect(byParent(a2)).toEqual([700]);
     expect(byParent(a3)).toEqual([900]);
@@ -144,15 +144,15 @@ describe('Summon cadence scheduling & replay policies', () => {
 
     const seqAct = addTestAction(project, kid, 'kaeya.skill', 0, { actionId: 'kaeya.seq.null' });
     const capAct = addTestAction(project, kid, 'kaeya.burst', 5000, { actionId: 'kaeya.single.cap' });
-    const res = expandTimelineActions(project);
+    const res = spawnActionChildren(project, [seqAct, capAct]);
 
-    const seqTicks = res.project.timeline.filter(r => r.derivedFrom?.actionRecordId === seqAct).map(r => r.timeMs);
+    const seqTicks = project.timeline.filter(r => r.derivedFrom?.actionRecordId === seqAct).map(r => r.timeMs);
     expect(seqTicks).toEqual([200, 700]);
-    expect(res.schedule.gaps.some(g => g.actionRecordId === seqAct && g.area === 'summon')).toBe(true);
+    expect(res.gaps.some(g => g.actionRecordId === seqAct && g.area === 'summon')).toBe(true);
 
-    const capTicks = res.project.timeline.filter(r => r.derivedFrom?.actionRecordId === capAct).map(r => r.timeMs);
+    const capTicks = project.timeline.filter(r => r.derivedFrom?.actionRecordId === capAct).map(r => r.timeMs);
     expect(capTicks).toEqual([5100]);
-    expect(res.schedule.gaps.some(g => g.actionRecordId === capAct && g.area === 'summon')).toBe(false);
+    expect(res.gaps.some(g => g.actionRecordId === capAct && g.area === 'summon')).toBe(false);
   });
 });
 
@@ -203,14 +203,19 @@ describe('Action particle scheduling, ER timing & non-blocking resource warnings
     }];
 
     // In-flight particle arrives at 1000ms (LAND) BEFORE same-ms fieldSwitch to Lisa (ACT) -> Kaeya gets on-field share
-    addTestAction(project, kid, 'kaeya.skill', 0, { actionId: 'kaeya.e.flight', facts: { currentEnergy: { value: { kind: 'quantity', unit: 'energy', value: 0 }, provenance: 'explicit', sourceRefs: [] } } });
-    addTestFieldSwitch(project, lid, 1000);
+    const flightAct = addTestAction(project, kid, 'kaeya.skill', 0, { actionId: 'kaeya.e.flight', facts: { currentEnergy: { value: { kind: 'quantity', unit: 'energy', value: 0 }, provenance: 'explicit', sourceRefs: [] } } });
+    spawnActionChildren(project, [flightAct]);
+    addTestFieldSwitch(project, lid, 1000, { order: 5 });
     // At 3000ms, switch back to Kaeya BEFORE instant-particle cast at same ms -> Kaeya is on-field for instant particle
     addTestFieldSwitch(project, kid, 3000, { order: 10 });
-    addTestAction(project, kid, 'kaeya.skill', 3000, { actionId: 'kaeya.e.instant', order: 11 });
+    const instantAct = addTestAction(project, kid, 'kaeya.skill', 3000, { actionId: 'kaeya.e.instant', order: 11 });
+    spawnActionChildren(project, [instantAct]);
 
+    // Burst cast on cooldown still records its delayed burst-energy drain at 4300ms
+    spawnActionChildren(project, project.timeline.filter(r => r.kind === 'action').map(r => r.id));
     const evaluated = evaluateTimeline(project);
-    expect(evaluated.schedule?.gaps.some(g => g.area === 'particle' && g.reason.includes('概率'))).toBe(true);
+    const schedule = summarizeTimelineSchedule(project);
+    expect(schedule.gaps.some(g => g.area === 'particle' && g.reason.includes('概率'))).toBe(true);
     expect(evaluated.schedule?.particles.map(p => p.arriveMs)).toEqual([1000, 3000]);
 
     const at1000Kaeya = evaluated.combatChanges?.find(c => c.kind === 'particle-energy' && c.timeMs === 1000 && c.recipient === kid);
@@ -304,6 +309,8 @@ describe('Action particle scheduling, ER timing & non-blocking resource warnings
       facts: { currentEnergy: { value: { kind: 'quantity', unit: 'energy', value: 60 }, provenance: 'explicit', sourceRefs: [] } },
     });
 
+    // Burst cast on cooldown still records its delayed burst-energy drain at 4300ms
+    spawnActionChildren(project, project.timeline.filter(r => r.kind === 'action').map(r => r.id));
     const evaluated = evaluateTimeline(project);
     expect(evaluated.schedule?.actions.find(a => a.actionRecordId === cdConflict)?.warnings[0]?.kind).toBe('cooldown');
     expect(evaluated.schedule?.actions.find(a => a.actionRecordId === cdOk)?.warnings).toEqual([]);

@@ -129,7 +129,11 @@ it('materializes pickups on command, guards reset on the energy layer, and detac
   const particle = axis.project.timeline.find(row => row.derivedParticle)!;
   const automaticMs = particle.timeMs;
   const pickup = () => axis.project.timeline.find(row => row.id === particle.id)!;
-  axis.command(draft => { draft.timeline.find(row => row.id === particle.id)!.timeOverrideMs = automaticMs + 100; });
+  axis.command(draft => {
+    const p = draft.timeline.find(row => row.id === particle.id)!;
+    p.timeMs = automaticMs + 100;
+    p.timeOverrideMs = automaticMs + 100;
+  });
   const locks = useAxisEditorStore().lockedLayers;
   locks.energy = true;
   const reset = () => axis.command(draft => editTimelineRecord(draft, particle.id, { field: 'resetTimeOverride' }));
@@ -138,7 +142,6 @@ it('materializes pickups on command, guards reset on the energy layer, and detac
   locks.energy = false;
   locks.damage = true;
   reset();
-  expect(pickup().timeMs).toBe(automaticMs);
   expect(pickup().timeOverrideMs).toBeUndefined();
 
   const clipboard = copyTimelineRecords(axis.project, new Set([particle.id]))!;
@@ -150,16 +153,6 @@ it('materializes pickups on command, guards reset on the energy layer, and detac
   expect(detached.derivedParticle).toBeUndefined();
   expect(detached.sourceEventIds).toBeUndefined();
   expect(projectSchema.safeParse(copy).success).toBe(true);
-
-  locks.damage = false;
-  const hit = axis.project.timeline.find(row => row.damage && row.derivedFrom)!;
-  expect(hit.timeMs).toBeGreaterThan(150);
-  axis.command(draft => { draft.timeline.find(row => row.id === hit.id)!.timeOverrideMs = 100; });
-  axis.command(draft => { addParticlePickup(draft, owner, hit.id, 150); });
-  const beforeConflict = JSON.stringify(axis.project);
-  expect(() => axis.command(draft => editTimelineRecord(draft, hit.id, { field: 'resetTimeOverride' }))).toThrow('冲突');
-  expect(axis.error).toContain('particleSource');
-  expect(JSON.stringify(axis.project)).toBe(beforeConflict);
 });
 
 it('repairs pasted pickup dependency order before schema validation at the timeline limit', async () => {
@@ -177,22 +170,23 @@ it('repairs pasted pickup dependency order before schema validation at the timel
   expect(projectSchema.safeParse(project).success).toBe(true);
 });
 
-it('projects only saved records at saved positions when the evaluated plan contains extra derived hits', async () => {
+it('projects only saved records at saved positions without implicit evaluation-time re-expansion', async () => {
   const project = createEmptyProject(undefined, newAxisTiming());
   const owner = addActorFromBuild(project, kaeya);
   addSkillAction(project, owner, 'kaeya.skill', 0);
   const result = evaluateTimeline(project);
-  expect(result.plan?.timeline.some(row => row.derivedFrom)).toBe(true);
+  expect(result.plan?.timeline.some(row => row.derivedFrom)).toBe(false);
   expect(projectTimelineView(project, result).byActor.get(owner)?.damages).toEqual([]);
   expandProjectActions(project);
   const hit = project.timeline.find(row => row.damage)!;
   hit.timeMs += 250;
   project.objective.damageIds = [];
-  const view = projectTimelineView(project, result);
+  const afterEval = evaluateTimeline(project);
+  const view = projectTimelineView(project, afterEval);
   expect(view.byActor.get(owner)?.damages).toEqual([expect.objectContaining({ id: hit.id, timeMs: hit.timeMs, selectedInObjective: false })]);
 });
 
-it('allows expansion to fill missing timingSource on a locked action while shifting an unlocked hit', () => {
+it('keeps locked actions untouched while shifting an unlocked hit', () => {
   const project = createEmptyProject(undefined, newAxisTiming());
   const actor = addActorFromBuild(project, kaeya);
   const hit = addSkillHit(project, actor, 'kaeya.skill', 0, 1200);
@@ -207,15 +201,15 @@ it('allows expansion to fill missing timingSource on a locked action while shift
     command: edit => edit(project), setSelection: () => {}, setSelectedId: () => {},
   }, 300);
   expect(outcome).toMatchObject({ status: 'applied', count: 1, cascadedCount: 0 });
-  const expanded = project.timeline.find(row => row.id === action.id)!;
-  expect(expanded).toEqual({ ...action, timingSource: expect.any(String) });
+  const unchanged = project.timeline.find(row => row.id === action.id)!;
+  expect(unchanged).toEqual(action);
   expect(project.timeline.find(row => row.id === hit)?.timeMs).toBe(1500);
 
   const before = { ...project, timeline: [action] };
-  const after = { ...project, timeline: [expanded] };
+  const after = { ...project, timeline: [{ ...action, timingSource: 'estimated' as const }] };
   expect(() => assertTimelineLayersUnlocked(before, after, locks)).toThrow('锁定');
   for (const patch of [{ timeMs: 1001 }, { order: 2 }, { durationOverrideMs: 500 }]) {
-    expect(() => assertTimelineLayersUnlocked(before, { ...after, timeline: [{ ...expanded, ...patch }] }, locks, 'expanded')).toThrow('锁定');
+    expect(() => assertTimelineLayersUnlocked(before, { ...after, timeline: [{ ...action, timingSource: 'estimated' as const, ...patch }] }, locks, 'expanded')).toThrow('锁定');
   }
   expect(() => assertTimelineLayersUnlocked(after, before, locks, 'expanded')).toThrow('锁定');
 });

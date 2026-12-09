@@ -159,7 +159,10 @@ export function resolveGenericActionTiming(
   } else if (kind === 'plunge') {
     entry = profile.plunge;
   } else if (kind === 'skill') {
-    entry = variant === 'hold' || variant === 'special-skill' ? profile.skillHold : profile.skill;
+    const lowerVariant = variant?.toLowerCase();
+    entry = lowerVariant === 'hold' || lowerVariant === 'hold-1' || lowerVariant === 'hold-2' || lowerVariant === 'special-skill'
+      ? profile.skillHold
+      : profile.skill;
   } else {
     entry = variant === 'special-burst' ? profile.specialBurst : profile.burst;
   }
@@ -171,6 +174,30 @@ export function resolveGenericActionTiming(
     weaponCategory,
     gapReason: `缺少实测动作帧，已按 ${weaponCategory}/${kind}${variant ? `(${variant})` : ''} 通用参考时长估算`,
   };
+}
+
+export const FALLBACK_SUBHIT_SPACING_MS = 80;
+
+/**
+ * Compute a stable default hit offset (in ms) from the weapon's generic timing profile,
+ * accounting for normal-attack combo step (1-based) and sequential sub-hit index (0-based).
+ */
+export function resolveGenericHitOffsetMs(params: {
+  weaponType?: string;
+  kind: ActionKind;
+  variant?: string;
+  stepIndex?: number;
+  subHitIndex?: number;
+}): number {
+  const effectiveVariant = params.kind === 'normal' && params.stepIndex !== undefined && params.stepIndex >= 1
+    ? `a${Math.floor(params.stepIndex)}`
+    : params.variant;
+  const timing = resolveGenericActionTiming(params.weaponType, params.kind, effectiveVariant);
+  const base = timing.hitOffsetMs ?? Math.round(timing.durationMs / 2);
+  const subOffset = params.subHitIndex && params.subHitIndex > 0
+    ? Math.floor(params.subHitIndex) * FALLBACK_SUBHIT_SPACING_MS
+    : 0;
+  return Math.max(0, base + subOffset);
 }
 
 export interface ResolvedActionTiming {

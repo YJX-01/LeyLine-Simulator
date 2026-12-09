@@ -1,4 +1,4 @@
-import { derivedSourceKey, elements, type Enemy, type Project } from '@leyline/schema';
+import { elements, type Enemy, type Project } from '@leyline/schema';
 
 type TimelineRecord = Project['timeline'][number];
 
@@ -58,22 +58,7 @@ export function stripDeletedRecordReferences(
 }
 
 export function removeTimelineRecord(project: Project, id: string): void {
-  const target = project.timeline.find(record => record.id === id);
   const removed = collectCascadeDeletedRecordIds(project.timeline, [id]);
-
-  // Deleting a single derived hit while its source action survives suppresses that slot across re-expansion.
-  if (target?.provenance === 'derived' && target.derivedFrom && !removed.has(target.derivedFrom.actionRecordId)) {
-    const existing = project.suppressedDerivedSlots ?? [];
-    const key = derivedSourceKey(target.derivedFrom);
-    if (!existing.some(slot => derivedSourceKey(slot) === key)) {
-      project.suppressedDerivedSlots = [...existing, { ...target.derivedFrom }];
-    }
-  }
-  if (project.suppressedDerivedSlots?.length) {
-    const kept = project.suppressedDerivedSlots.filter(slot => !removed.has(slot.actionRecordId));
-    if (kept.length) project.suppressedDerivedSlots = kept;
-    else delete project.suppressedDerivedSlots;
-  }
 
   project.timeline = project.timeline.filter(record => !removed.has(record.id));
   if (project.buffs !== undefined) {

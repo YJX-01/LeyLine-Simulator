@@ -1,5 +1,11 @@
 import { DEFAULT_COMBAT_BASELINE } from '@leyline/schema';
-import { expandTimelineActions, type ExpandTimelineOptions } from '@leyline/engine';
+import {
+  spawnActionChildren,
+  spawnBuffsForRecords,
+  summarizeTimelineSchedule,
+  type SpawnActionChildrenOptions,
+  type SummarizeScheduleOptions,
+} from '@leyline/engine';
 import {
   canonicalJson,
   projectSchema,
@@ -44,7 +50,6 @@ export interface TimelineClipboard {
   buffs?: TimelineBuff[];
   /** Source damage IDs counted toward the objective at copy time. */
   objectiveSelectedIds?: string[];
-  suppressedDerivedSlots?: Project['suppressedDerivedSlots'];
 }
 
 export interface BoxBounds {
@@ -100,36 +105,65 @@ export async function prepareProjectFromTeam(
   return hydrateProjectActionStates(next);
 }
 
-export function planExpandProjectActions(
-  project: Project,
-  options?: ExpandTimelineOptions,
-): { project: Project; schedule: TimelineScheduleReport } {
-  return expandSnapshot(JSON.parse(JSON.stringify(project)) as Project, options);
+export interface ExpandProjectActionsOptions extends SpawnActionChildrenOptions, SummarizeScheduleOptions {}
+
+function findUnspawnedActionIds(project: Project): string[] {
+  const spawnedParentIds = new Set<string>();
+  for (const record of project.timeline) {
+    if (record.derivedFrom?.actionRecordId) {
+      spawnedParentIds.add(record.derivedFrom.actionRecordId);
+    }
+  }
+  return project.timeline
+    .filter(record => record.kind === 'action' && record.provenance !== 'derived' && !spawnedParentIds.has(record.id))
+    .map(record => record.id);
 }
 
-function expandSnapshot(
+export function planExpandProjectActions(
+  project: Project,
+  options?: ExpandProjectActionsOptions,
+): { project: Project; schedule: TimelineScheduleReport } {
+  return spawnMissingChildrenOnSnapshot(JSON.parse(JSON.stringify(project)) as Project, options);
+}
+
+function spawnMissingChildrenOnSnapshot(
   plainSnapshot: Project,
-  options?: ExpandTimelineOptions,
-) {
+  options?: ExpandProjectActionsOptions,
+): { project: Project; schedule: TimelineScheduleReport } {
   if (options?.timing) {
     plainSnapshot.timing = { ...options.timing, delaysMs: { ...options.timing.delaysMs } };
   }
-  const expanded = expandTimelineActions(plainSnapshot, { ...options, cloneInput: false });
-  if (expanded.schedule.conflicts.length > 0) {
-    return { project: plainSnapshot, schedule: expanded.schedule };
+  const unspawnedIds = findUnspawnedActionIds(plainSnapshot);
+  let spawnGaps: TimelineScheduleReport['gaps'] = [];
+  if (unspawnedIds.length > 0) {
+    const spawned = spawnActionChildren(plainSnapshot, unspawnedIds, {
+      ...(options?.timing ? { timing: options.timing } : {}),
+      ...(options?.spawnBuffs !== undefined ? { spawnBuffs: options.spawnBuffs } : {}),
+    });
+    spawnGaps = spawned.gaps;
   }
-  const validated = projectSchema.parse(expanded.project);
-  return { project: validated, schedule: expanded.schedule };
+  const validated = projectSchema.parse(plainSnapshot);
+  const baseSchedule = summarizeTimelineSchedule(validated, {
+    ...(options?.timing ? { timing: options.timing } : {}),
+    ...(options?.nextKindOverrides ? { nextKindOverrides: options.nextKindOverrides } : {}),
+  });
+  const schedule: TimelineScheduleReport = {
+    ...baseSchedule,
+    derivedRecordIds: validated.timeline
+      .filter(record => record.kind === 'damage' && Boolean(record.derivedFrom))
+      .map(record => record.id),
+    gaps: baseSchedule.gaps.length ? baseSchedule.gaps : spawnGaps,
+    conflicts: [],
+  };
+  return { project: validated, schedule };
 }
 
 export function expandProjectActions(
   project: Project,
-  options?: ExpandTimelineOptions,
+  options?: ExpandProjectActionsOptions,
 ): TimelineScheduleReport {
   const { project: validated, schedule } = planExpandProjectActions(project, options);
-  if (schedule.conflicts.length === 0) {
-    applyExpandedTimeline(project, validated);
-  }
+  applyExpandedTimeline(project, validated);
   return schedule;
 }
 
@@ -141,8 +175,6 @@ export function applyExpandedTimeline(project: Project, validated: Project): voi
   project.objective = validated.objective;
   if (validated.buffs !== undefined) project.buffs = validated.buffs;
   else delete project.buffs;
-  if (validated.suppressedDerivedSlots) project.suppressedDerivedSlots = validated.suppressedDerivedSlots;
-  else delete project.suppressedDerivedSlots;
 }
 
 export function recordLayerOf(record: Project['timeline'][number]): RecordLayerId {
@@ -424,13 +456,7 @@ export interface MoveRecordParams {
 function applyTimingOverride(project: Project, id: string, edit: Extract<TimelineRecordEdit, { field: 'durationOverrideMs' | 'resetTimeOverride' }>) {
   const draft: Project = JSON.parse(JSON.stringify(project));
   editTimelineRecord(draft, id, edit);
-  if (shouldAutoExpandProject(draft)) {
-    const { project: expanded, schedule } = expandSnapshot(draft);
-    if (schedule.conflicts.length) throw new Error(formatExpansionConflictMessage(schedule.conflicts));
-    applyExpandedTimeline(project, expanded);
-  } else {
-    applyExpandedTimeline(project, projectSchema.parse(draft));
-  }
+  applyExpandedTimeline(project, projectSchema.parse(draft));
   return true;
 }
 
@@ -488,6 +514,12 @@ export function moveTimelineRecord(project: Project, params: MoveRecordParams): 
     if (child.timeOverrideMs !== undefined) {
       child.timeOverrideMs = clampTimeMs(child.timeOverrideMs + deltaMs);
     }
+    if (child.derivedParticle) {
+      child.derivedParticle = {
+        ...child.derivedParticle,
+        spawnMs: clampTimeMs(child.derivedParticle.spawnMs + deltaMs),
+      };
+    }
   }
 
   for (const buff of project.buffs ?? []) {
@@ -542,12 +574,28 @@ export function shiftSelectionRecords(
       const parentMoved = movedRecordIds.has(entry.derivedFrom.actionRecordId);
       if (!parentMoved) {
         if (entry.provenance === 'derived') entry.timeOverrideMs = entry.timeMs;
-      } else if (entry.timeOverrideMs !== undefined) {
-        entry.timeOverrideMs = clampTimeMs(entry.timeOverrideMs + clampedDelta);
+      } else {
+        if (entry.timeOverrideMs !== undefined) {
+          entry.timeOverrideMs = clampTimeMs(entry.timeOverrideMs + clampedDelta);
+        }
+        if (entry.derivedParticle) {
+          entry.derivedParticle = {
+            ...entry.derivedParticle,
+            spawnMs: clampTimeMs(entry.derivedParticle.spawnMs + clampedDelta),
+          };
+        }
       }
       touchedParentIds.add(entry.derivedFrom.actionRecordId);
-    } else if (isActionLike) {
-      touchedParentIds.add(entry.id);
+    } else {
+      if (entry.derivedParticle) {
+        entry.derivedParticle = {
+          ...entry.derivedParticle,
+          spawnMs: clampTimeMs(entry.derivedParticle.spawnMs + clampedDelta),
+        };
+      }
+      if (isActionLike) {
+        touchedParentIds.add(entry.id);
+      }
     }
   }
 
@@ -583,11 +631,11 @@ export function deleteTimelineRecords(project: Project, params: DeleteRecordsPar
 }
 
 export function copyTimelineRecords(project: Project, recordIds: ReadonlySet<string>): TimelineClipboard | null {
-  const selected = sortTimelineRecords(project.timeline.filter(entry => recordIds.has(entry.id)));
-  const groupRecordIds = collectDerivedDescendantRecordIds(
-    project.timeline,
-    new Set(selected.map(entry => entry.id)),
+  const directTimelineIds = new Set(
+    project.timeline.filter(entry => recordIds.has(entry.id)).map(entry => entry.id),
   );
+  const groupRecordIds = collectDerivedDescendantRecordIds(project.timeline, directTimelineIds);
+  const selected = sortTimelineRecords(project.timeline.filter(entry => groupRecordIds.has(entry.id)));
   const selectedBuffs = (project.buffs ?? [])
     .filter(entry => recordIds.has(entry.id) || (entry.parentId !== undefined && groupRecordIds.has(entry.parentId)))
     .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs || a.id.localeCompare(b.id));
@@ -597,13 +645,11 @@ export function copyTimelineRecords(project: Project, recordIds: ReadonlySet<str
     ...(selectedBuffs.length ? [selectedBuffs[0].startMs] : []),
   );
   const included = project.objective.damageIds && new Set(project.objective.damageIds);
-  const suppressed = project.suppressedDerivedSlots?.filter(slot => recordIds.has(slot.actionRecordId));
   return {
     originMs,
     records: selected.map(entry => JSON.parse(JSON.stringify(entry)) as Project['timeline'][number]),
     ...(selectedBuffs.length ? { buffs: selectedBuffs.map(entry => JSON.parse(JSON.stringify(entry)) as TimelineBuff) } : {}),
     objectiveSelectedIds: selected.filter(entry => entry.kind === 'damage' && (!included || included.has(entry.id))).map(entry => entry.id),
-    ...(suppressed?.length ? { suppressedDerivedSlots: suppressed.map(slot => ({ ...slot })) } : {}),
   };
 }
 
@@ -656,6 +702,13 @@ export function pasteTimelineRecords(
 
     if (clone.timeOverrideMs !== undefined) {
       clone.timeOverrideMs = clone.timeMs;
+    }
+
+    if (clone.derivedParticle) {
+      clone.derivedParticle = {
+        ...clone.derivedParticle,
+        spawnMs: clampTimeMs(clone.derivedParticle.spawnMs + (clone.timeMs - source.timeMs)),
+      };
     }
 
     if (clone.derivedFrom) {
@@ -742,10 +795,6 @@ export function pasteTimelineRecords(
   const nextBuffs = buffClones.length
     ? [...(project.buffs ?? []), ...buffClones]
     : project.buffs;
-  const suppressed = (clipboard.suppressedDerivedSlots ?? []).flatMap(slot => {
-    const actionRecordId = idMap.get(slot.actionRecordId);
-    return actionRecordId ? [{ ...slot, actionRecordId }] : [];
-  });
   const objective = { ...project.objective };
   if (objective.damageIds) {
     const included = clipboard.objectiveSelectedIds && new Set(clipboard.objectiveSelectedIds);
@@ -757,7 +806,6 @@ export function pasteTimelineRecords(
     objective,
     timeline: nextTimeline,
     ...(nextBuffs !== undefined ? { buffs: nextBuffs } : {}),
-    ...(suppressed.length ? { suppressedDerivedSlots: [...project.suppressedDerivedSlots ?? [], ...suppressed] } : {}),
   };
   if (clones.length) enforceDependentOrder(candidate);
   const parsed = projectSchema.parse(candidate);
@@ -765,7 +813,6 @@ export function pasteTimelineRecords(
   project.objective = parsed.objective;
   if (parsed.buffs !== undefined) project.buffs = parsed.buffs;
   else delete project.buffs;
-  if (suppressed.length) project.suppressedDerivedSlots = parsed.suppressedDerivedSlots;
 
   return [...clones.map(entry => entry.id), ...buffClones.map(entry => entry.id)];
 }
@@ -837,7 +884,7 @@ export interface TimelineBatchContext {
   lockedLayers: Readonly<Record<EditableLayerId, boolean>>;
   customDurations?: Readonly<Record<string, number>>;
   timing?: ProjectTimingSettings;
-  command: (edit: (draft: Project) => void, options?: { skipBuffSpawn?: boolean }) => void;
+  command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) => void;
   setSelection: (ids: string[]) => void;
   setSelectedId: (id: string) => void;
 }
@@ -956,31 +1003,6 @@ export function assertTimelineLayersUnlocked(
   }
 }
 
-/** Plan and commit the same expanded timeline so indirect changes also respect layer locks and reference integrity. */
-function planExpandedEdit(
-  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing'>,
-  impact: TimelineEditImpact,
-  edit: (draft: Project) => void,
-): (draft: Project) => void {
-  if (impact.blockedIds.size || !shouldAutoExpandProject(ctx.project, ctx.timing)) return edit;
-  const snapshot = JSON.parse(JSON.stringify(ctx.project)) as Project;
-  edit(snapshot);
-  if (shouldAutoExpandProject(snapshot, ctx.timing)) {
-    const { project: expanded, schedule } = expandSnapshot(
-      snapshot,
-      ctx.timing ? { timing: ctx.timing } : undefined,
-    );
-    if (schedule.conflicts.length > 0) {
-      impact.conflicts = schedule.conflicts;
-      return () => {};
-    }
-    collectTimelineDiffAgainstLocks(ctx.project, expanded, ctx.lockedLayers, impact, 'expanded');
-    return draft => applyExpandedTimeline(draft, expanded);
-  }
-  collectTimelineDiffAgainstLocks(ctx.project, snapshot, ctx.lockedLayers, impact);
-  return draft => applyExpandedTimeline(draft, snapshot);
-}
-
 export function runMoveRecord(
   ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command'>,
   recordId: string,
@@ -995,7 +1017,7 @@ export function runMoveRecord(
     }
     ctx.command(draft => {
       moveTimelineBuff(draft, recordId, clampedStart);
-    });
+    }, { skipSpawn: true, skipBuffSpawn: true });
     return { status: 'applied', count: 1, cascadedCount: 0, blockedLayers: [], message: '' };
   }
   const target = ctx.project.timeline.find(entry => entry.id === recordId);
@@ -1015,17 +1037,6 @@ export function runMoveRecord(
     return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
   }
   const impact = planMoveOrShiftImpact(ctx.project, new Map([[recordId, clampedNext]]), ctx.lockedLayers);
-  const edit = planExpandedEdit(ctx, impact, draft => moveTimelineRecord(draft, { recordId, nextTimeMs: clampedNext }));
-  if (impact.conflicts?.length) {
-    return {
-      status: 'conflict',
-      count: 0,
-      cascadedCount: 0,
-      blockedLayers: [],
-      conflicts: impact.conflicts,
-      message: formatExpansionConflictMessage(impact.conflicts),
-    };
-  }
   if (impact.blockedIds.size > 0) {
     return {
       status: 'locked',
@@ -1038,7 +1049,9 @@ export function runMoveRecord(
   if (!impact.movedIds.size) {
     return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
   }
-  ctx.command(edit);
+  ctx.command(draft => {
+    moveTimelineRecord(draft, { recordId, nextTimeMs: clampedNext });
+  }, { skipSpawn: true, skipBuffSpawn: true });
   const cascadedCount = Math.max(0, impact.movedIds.size - (impact.movedIds.has(recordId) ? 1 : 0));
   const message = cascadedCount > 0
     ? `已移动 ${impact.movedIds.size} 条记录（含 ${cascadedCount} 条联动依赖记录）`
@@ -1089,17 +1102,6 @@ export function runBatchShiftSelection(
   }
   const impact = planMoveOrShiftImpact(ctx.project, directTimeById, ctx.lockedLayers);
   for (const buff of buffTargets) impact.movedIds.add(buff.id);
-  const edit = planExpandedEdit(ctx, impact, draft => shiftSelectionRecords(draft, unlockedIds, clampedDelta));
-  if (impact.conflicts?.length) {
-    return {
-      status: 'conflict',
-      count: 0,
-      cascadedCount: 0,
-      blockedLayers: [],
-      conflicts: impact.conflicts,
-      message: formatExpansionConflictMessage(impact.conflicts),
-    };
-  }
   if (impact.blockedIds.size > 0) {
     return {
       status: 'locked',
@@ -1112,7 +1114,9 @@ export function runBatchShiftSelection(
   if (!impact.movedIds.size) {
     return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
   }
-  ctx.command(edit);
+  ctx.command(draft => {
+    shiftSelectionRecords(draft, unlockedIds, clampedDelta);
+  }, { skipSpawn: true, skipBuffSpawn: true });
   let directMovedCount = 0;
   for (const id of unlockedIds) {
     if (impact.movedIds.has(id)) directMovedCount++;
@@ -1142,21 +1146,28 @@ export function runBatchCloneSelection(
       message: formatLockedLayerMessage(lockedSelectionLayers, false),
     };
   }
-  let clonedIds: string[] = [];
-  const impact = emptyImpact();
-  const baseEdit = (draft: Project) => {
-    clonedIds = cloneTimelineSelection(draft, unlockedIds, ctx.customDurations);
-  };
-  const edit = planExpandedEdit(ctx, impact, baseEdit);
-  if (impact.conflicts?.length) {
+  const clipboard = copyTimelineRecords(ctx.project, unlockedIds);
+  if (!clipboard) {
+    return { status: 'noop', clonedIds: [], blockedLayers: [], message: '' };
+  }
+  const lockedCloneLayers = editableLayerOrder.filter(layer =>
+    ctx.lockedLayers[layer] && clipboard.records.some(rec => recordLayerOf(rec) === layer),
+  );
+  if (lockedCloneLayers.length > 0) {
     return {
-      status: 'conflict',
+      status: 'locked',
       clonedIds: [],
-      blockedLayers: [],
-      conflicts: impact.conflicts,
-      message: formatExpansionConflictMessage(impact.conflicts),
+      blockedLayers: lockedCloneLayers,
+      message: formatLockedLayerMessage(lockedCloneLayers, true),
     };
   }
+  const snapshot = JSON.parse(JSON.stringify(ctx.project)) as Project;
+  const clonedIds = cloneTimelineSelection(snapshot, unlockedIds, ctx.customDurations);
+  if (!clonedIds.length) {
+    return { status: 'noop', clonedIds: [], blockedLayers: [], message: '' };
+  }
+  const impact = emptyImpact();
+  collectTimelineDiffAgainstLocks(ctx.project, snapshot, ctx.lockedLayers, impact);
   if (impact.blockedIds.size > 0) {
     return {
       status: 'locked',
@@ -1165,30 +1176,14 @@ export function runBatchCloneSelection(
       message: formatLockedLayerMessage(impact.blockedLayers, true),
     };
   }
-  ctx.command(draft => {
-    if (shouldAutoExpandProject(ctx.project, ctx.timing)) {
-      const beforeIds = new Set([
-        ...draft.timeline.map(entry => entry.id),
-        ...(draft.buffs ?? []).map(entry => entry.id),
-      ]);
-      edit(draft);
-      clonedIds = [
-        ...draft.timeline.filter(entry => !beforeIds.has(entry.id)).map(entry => entry.id),
-        ...(draft.buffs ?? []).filter(entry => !beforeIds.has(entry.id)).map(entry => entry.id),
-      ];
-    } else {
-      baseEdit(draft);
-    }
-  }, { skipBuffSpawn: true });
-  if (clonedIds.length) {
-    ctx.setSelection(clonedIds);
-    ctx.setSelectedId(clonedIds[0]);
-  }
+  ctx.command(draft => applyExpandedTimeline(draft, snapshot), { skipSpawn: true, skipBuffSpawn: true });
+  ctx.setSelection(clonedIds);
+  ctx.setSelectedId(clonedIds[0]);
   return {
     status: 'applied',
     clonedIds,
     blockedLayers: [],
-    message: clonedIds.length ? `已克隆 ${clonedIds.length} 条记录` : '',
+    message: `已克隆 ${clonedIds.length} 条记录`,
   };
 }
 
@@ -1216,21 +1211,6 @@ export function runBatchDeleteSelection(
     };
   }
   const impact = planDeleteRecordsImpact(ctx.project, unlockedIds, ctx.lockedLayers);
-  // Include dependent records removed with their source. Re-expansion may also change unrelated casts.
-  const cutIds = mode === 'cut' ? new Set(impact.deletedIds) : undefined;
-  const remove = (draft: Project) => deleteTimelineRecords(draft, { recordIds: impact.deletedIds });
-  const edit = planExpandedEdit(ctx, impact, remove);
-  if (impact.conflicts?.length) {
-    return {
-      status: 'conflict',
-      count: 0,
-      cascadedCount: 0,
-      rewrittenCount: 0,
-      blockedLayers: [],
-      conflicts: impact.conflicts,
-      message: formatExpansionConflictMessage(impact.conflicts),
-    };
-  }
   if (impact.blockedIds.size > 0) {
     const cascaded = [...impact.blockedIds].some(id => !unlockedIds.has(id));
     return {
@@ -1247,11 +1227,11 @@ export function runBatchDeleteSelection(
   }
   let nextSelectedId = '';
   const actualDeleted = impact.deletedIds.size;
-  const clipboard = cutIds && copyTimelineRecords(ctx.project, cutIds);
+  const clipboard = mode === 'cut' ? copyTimelineRecords(ctx.project, impact.deletedIds) : undefined;
   ctx.command(draft => {
-    edit(draft);
+    deleteTimelineRecords(draft, { recordIds: impact.deletedIds });
     nextSelectedId = draft.timeline[0]?.id ?? '';
-  });
+  }, { skipSpawn: true, skipBuffSpawn: true });
   ctx.setSelection([]);
   ctx.setSelectedId(nextSelectedId);
   const directDeletedCount = [...unlockedIds].filter(id => impact.deletedIds.has(id)).length;
@@ -1285,43 +1265,30 @@ export function runQuickAddAction(
   const effectiveTiming = params.timing ?? ctx.timing;
   const snapshot = JSON.parse(JSON.stringify(ctx.project)) as Project;
   const result = addQuickAction(snapshot, { ...params, timing: effectiveTiming });
-  const impact = emptyImpact();
-  let committed: Project;
-  if (shouldAutoExpandProject(snapshot, effectiveTiming)) {
-    const { project: expanded, schedule } = expandSnapshot(
-      snapshot,
-      effectiveTiming ? { timing: effectiveTiming } : undefined,
-    );
-    if (schedule.conflicts.length > 0) {
-      return {
-        status: 'conflict',
-        blockedLayers: [],
-        conflicts: schedule.conflicts,
-        message: formatExpansionConflictMessage(schedule.conflicts),
-      };
-    }
-    collectTimelineDiffAgainstLocks(ctx.project, expanded, ctx.lockedLayers, impact, 'expanded');
-    if (impact.blockedIds.size > 0) {
-      return {
-        status: 'locked',
-        blockedLayers: impact.blockedLayers,
-        message: formatLockedLayerMessage(impact.blockedLayers, true),
-      };
-    }
-    committed = expanded;
-  } else {
-    const validated = projectSchema.parse(snapshot);
-    collectTimelineDiffAgainstLocks(ctx.project, validated, ctx.lockedLayers, impact);
-    if (impact.blockedIds.size > 0) {
-      return {
-        status: 'locked',
-        blockedLayers: impact.blockedLayers,
-        message: formatLockedLayerMessage(impact.blockedLayers, true),
-      };
-    }
-    committed = validated;
+  const createdRecord = snapshot.timeline.find(entry => entry.id === result.recordId);
+  const spawnDisabled = (effectiveTiming ?? snapshot.timing)?.autoExpand === false;
+  if (createdRecord?.kind === 'action' && !spawnDisabled) {
+    spawnActionChildren(snapshot, [result.recordId], {
+      ...(effectiveTiming ? { timing: effectiveTiming } : {}),
+      spawnBuffs: Array.isArray(snapshot.buffs),
+    });
+  } else if (createdRecord && Array.isArray(snapshot.buffs)) {
+    spawnBuffsForRecords(snapshot, [result.recordId]);
   }
-  ctx.command(draft => applyExpandedTimeline(draft, committed));
+  if (result.switchRecordId && result.switchRecordId !== result.recordId && Array.isArray(snapshot.buffs)) {
+    spawnBuffsForRecords(snapshot, [result.switchRecordId]);
+  }
+  const validated = projectSchema.parse(snapshot);
+  const impact = emptyImpact();
+  collectTimelineDiffAgainstLocks(ctx.project, validated, ctx.lockedLayers, impact, 'expanded');
+  if (impact.blockedIds.size > 0) {
+    return {
+      status: 'locked',
+      blockedLayers: impact.blockedLayers,
+      message: formatLockedLayerMessage(impact.blockedLayers, true),
+    };
+  }
+  ctx.command(draft => applyExpandedTimeline(draft, validated), { skipSpawn: true, skipBuffSpawn: true });
   return {
     status: 'applied',
     result,
@@ -1335,63 +1302,34 @@ export function runPasteClipboard(
   clipboard: TimelineClipboard,
   targetMs: number,
 ): BatchPasteOutcome {
-  const unlockedRecords = clipboard.records.filter(rec => !isRecordOnLockedLayer(rec, ctx.lockedLayers));
-  const hasBuffs = Boolean(clipboard.buffs?.length);
-  if (!unlockedRecords.length && !hasBuffs) {
-    const blockedLayers = editableLayerOrder.filter(layer =>
-      ctx.lockedLayers[layer] && clipboard.records.some(rec => recordLayerOf(rec) === layer),
-    );
+  const lockedClipboardLayers = editableLayerOrder.filter(layer =>
+    ctx.lockedLayers[layer] && clipboard.records.some(rec => recordLayerOf(rec) === layer),
+  );
+  if (lockedClipboardLayers.length > 0) {
+    const allLocked = clipboard.records.every(rec => isRecordOnLockedLayer(rec, ctx.lockedLayers)) && !clipboard.buffs?.length;
     return {
       status: 'locked',
       pastedIds: [],
-      blockedLayers,
-      message: formatLockedLayerMessage(blockedLayers, false),
+      blockedLayers: lockedClipboardLayers,
+      message: formatLockedLayerMessage(lockedClipboardLayers, !allLocked),
     };
   }
   const snapshot = JSON.parse(JSON.stringify(ctx.project)) as Project;
-  const pastedIds = pasteTimelineRecords(snapshot, { ...clipboard, records: unlockedRecords }, targetMs);
+  const pastedIds = pasteTimelineRecords(snapshot, clipboard, targetMs);
   if (!pastedIds.length) {
     return { status: 'noop', pastedIds: [], blockedLayers: [], message: '' };
   }
   const impact = emptyImpact();
-  let committed: Project;
-  if (shouldAutoExpandProject(snapshot, ctx.timing)) {
-    const { project: expanded, schedule } = expandSnapshot(
-      snapshot,
-      ctx.timing ? { timing: ctx.timing } : undefined,
-    );
-    if (schedule.conflicts.length > 0) {
-      return {
-        status: 'conflict',
-        pastedIds: [],
-        blockedLayers: [],
-        conflicts: schedule.conflicts,
-        message: formatExpansionConflictMessage(schedule.conflicts),
-      };
-    }
-    collectTimelineDiffAgainstLocks(ctx.project, expanded, ctx.lockedLayers, impact, 'expanded');
-    if (impact.blockedIds.size > 0) {
-      return {
-        status: 'locked',
-        pastedIds: [],
-        blockedLayers: impact.blockedLayers,
-        message: formatLockedLayerMessage(impact.blockedLayers, true),
-      };
-    }
-    committed = expanded;
-  } else {
-    collectTimelineDiffAgainstLocks(ctx.project, snapshot, ctx.lockedLayers, impact);
-    if (impact.blockedIds.size > 0) {
-      return {
-        status: 'locked',
-        pastedIds: [],
-        blockedLayers: impact.blockedLayers,
-        message: formatLockedLayerMessage(impact.blockedLayers, true),
-      };
-    }
-    committed = snapshot;
+  collectTimelineDiffAgainstLocks(ctx.project, snapshot, ctx.lockedLayers, impact);
+  if (impact.blockedIds.size > 0) {
+    return {
+      status: 'locked',
+      pastedIds: [],
+      blockedLayers: impact.blockedLayers,
+      message: formatLockedLayerMessage(impact.blockedLayers, true),
+    };
   }
-  ctx.command(draft => applyExpandedTimeline(draft, committed), { skipBuffSpawn: true });
+  ctx.command(draft => applyExpandedTimeline(draft, snapshot), { skipSpawn: true, skipBuffSpawn: true });
   ctx.setSelectedId(pastedIds[0]);
   return {
     status: 'applied',
@@ -1403,19 +1341,10 @@ export function runPasteClipboard(
 
 export function runExpandProjectActions(
   ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command'>,
-  options?: ExpandTimelineOptions,
+  options?: ExpandProjectActionsOptions,
 ): ExpandActionsOutcome {
   const effectiveOptions = options ?? (ctx.timing ? { timing: ctx.timing } : undefined);
   const { project: expanded, schedule } = planExpandProjectActions(ctx.project, effectiveOptions);
-  if (schedule.conflicts.length > 0) {
-    return {
-      status: 'conflict',
-      schedule,
-      blockedLayers: [],
-      conflicts: schedule.conflicts,
-      message: formatExpansionConflictMessage(schedule.conflicts),
-    };
-  }
   const impact = emptyImpact();
   collectTimelineDiffAgainstLocks(ctx.project, expanded, ctx.lockedLayers, impact, 'expanded');
   if (impact.blockedIds.size > 0) {
@@ -1426,7 +1355,7 @@ export function runExpandProjectActions(
       message: formatLockedLayerMessage(impact.blockedLayers, true),
     };
   }
-  ctx.command(draft => applyExpandedTimeline(draft, expanded));
+  ctx.command(draft => applyExpandedTimeline(draft, expanded), { skipSpawn: true, skipBuffSpawn: true });
   const hitCount = schedule.derivedRecordIds.length;
   const hitGaps = schedule.gaps.filter(gap => gap.area === 'hit-selection');
   const message = hitGaps.length > 0
@@ -1447,38 +1376,9 @@ export function runUpdateProjectTiming(
   next: ProjectTimingSettings,
 ): UpdateTimingOutcome {
   const nextTiming: ProjectTimingSettings = { ...next, delaysMs: { ...next.delaysMs } };
-  if (shouldAutoExpandProject(ctx.project, nextTiming)) {
-    const { project: expanded, schedule } = planExpandProjectActions(ctx.project, { timing: nextTiming });
-    if (schedule.conflicts.length > 0) {
-      return {
-        status: 'conflict',
-        schedule,
-        blockedLayers: [],
-        conflicts: schedule.conflicts,
-        message: formatExpansionConflictMessage(schedule.conflicts),
-      };
-    }
-    const impact = emptyImpact();
-    collectTimelineDiffAgainstLocks(ctx.project, expanded, ctx.lockedLayers, impact, 'expanded');
-    if (impact.blockedIds.size > 0) {
-      return {
-        status: 'locked',
-        schedule,
-        blockedLayers: impact.blockedLayers,
-        message: formatLockedLayerMessage(impact.blockedLayers, true),
-      };
-    }
-    ctx.command(draft => applyExpandedTimeline(draft, expanded));
-    return {
-      status: 'applied',
-      schedule,
-      blockedLayers: [],
-      message: `已保存当前轴节奏设置（${next.mode === 'optimal' ? '理论帧' : '实战节奏'}）`,
-    };
-  }
   ctx.command(draft => {
     draft.timing = nextTiming;
-  });
+  }, { skipSpawn: true, skipBuffSpawn: true });
   return {
     status: 'applied',
     blockedLayers: [],

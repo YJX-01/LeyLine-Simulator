@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compileCharacterActions, evaluateTimeline, expandTimelineActions } from '@leyline/engine';
+import { compileCharacterActions, evaluateTimeline, spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
 import { getCharacter, getCharacterActions } from '@leyline/game-data';
 import {
   characterActionsDefinitionSchema,
@@ -62,6 +62,13 @@ async function addConfiguredActor(project: Project, charId: string): Promise<{ a
   return { actorId, build, actions };
 }
 
+function spawnAllActions(project: Project) {
+  const clone = JSON.parse(JSON.stringify(project)) as Project;
+  const actionIds = clone.timeline.filter(r => r.kind === 'action').map(r => r.id);
+  spawnActionChildren(clone, actionIds);
+  return { project: clone, schedule: summarizeTimelineSchedule(clone) };
+}
+
 const STRUCTURAL_ERROR_CODES = new Set([
   'invalid-input',
   'missing-reference',
@@ -99,9 +106,9 @@ describe('P2-B character-actions batch compilation & latest-team timeline regres
     const actorId = addTestActor(project, build, 'owner');
     attachActionState(project, actorId, actions);
     const castId = addTestAction(project, actorId, cast.skillId!, 0, { actionId: cast.id, actionVariant: 'silent' });
-    expect(expandTimelineActions(project).project.timeline.filter(row => row.damage || row.derivedParticle)).toHaveLength(0);
+    expect(spawnAllActions(project).project.timeline.filter(row => row.damage || row.derivedParticle)).toHaveLength(0);
     const toggleId = addTestAction(project, actorId, toggle.skillId!, 1000, { actionId: toggle.id, actionKind: 'charged' });
-    const timeline = expandTimelineActions(project).project.timeline;
+    const timeline = spawnAllActions(project).project.timeline;
     const impact = timeline.find(row => row.derivedFrom?.actionRecordId === toggleId && row.damage)!;
     const ticks = timeline.filter(row => row.derivedFrom?.actionRecordId === castId && row.damage).sort((a, b) => a.timeMs - b.timeMs);
     expect(ticks.slice(0, 4).map(row => [row.timeMs - impact.timeMs, row.derivedFrom!.slotKey, row.derivedFrom!.ordinal]))
@@ -130,7 +137,7 @@ describe('P2-B character-actions batch compilation & latest-team timeline regres
       expect(skillAction.frames?.anim ?? null).toBeNull();
 
       addTestAction(project, actorId, `${id}.skill`, 0, { actionId: skillAction.id, actionKind: 'skill' });
-      const expanded = expandTimelineActions(project);
+      const expanded = spawnAllActions(project);
       expect(projectSchema.safeParse(expanded.project).success).toBe(true);
       expect(expanded.schedule.actions).toHaveLength(1);
       expect(expanded.schedule.actions[0].timingSource).toBe('estimated');
@@ -160,7 +167,7 @@ describe('P2-B character-actions batch compilation & latest-team timeline regres
     const vaSpE = addTestAction(project, varka.actorId, 'varka.skill', 9100, { actionKind: 'skill', actionVariant: 'special-skill' });
     const vaQ = addTestAction(project, varka.actorId, 'varka.burst', 10200, { actionKind: 'burst', actionVariant: 'burst' });
 
-    const expanded = expandTimelineActions(project);
+    const expanded = spawnAllActions(project);
     expect(projectSchema.safeParse(expanded.project).success).toBe(true);
     expect(expanded.schedule.actions).toHaveLength(10);
     expect(expanded.schedule.actions.every(a => a.timingSource === 'measured')).toBe(true);
@@ -221,7 +228,7 @@ describe('P2-B character-actions batch compilation & latest-team timeline regres
     const flE = addTestAction(project, flins.actorId, 'flins.skill', 7000, { actionKind: 'skill', actionVariant: 'special-skill' });
     const flQ = addTestAction(project, flins.actorId, 'flins.burst', 7600, { actionKind: 'burst', actionVariant: 'special-burst' });
 
-    const expanded = expandTimelineActions(project);
+    const expanded = spawnAllActions(project);
     expect(projectSchema.safeParse(expanded.project).success).toBe(true);
     expect(expanded.schedule.actions).toHaveLength(8);
     expect(expanded.schedule.actions.every(a => a.timingSource === 'measured')).toBe(true);
@@ -270,7 +277,7 @@ describe('P2-B character-actions batch compilation & latest-team timeline regres
     const maE = addTestAction(meltProject, mavuika.actorId, 'mavuika.skill', 5000, { actionKind: 'skill', actionVariant: 'tap' });
     const maQ = addTestAction(meltProject, mavuika.actorId, 'mavuika.burst', 5500, { actionKind: 'burst', actionVariant: 'burst' });
 
-    const meltRes = expandTimelineActions(meltProject);
+    const meltRes = spawnAllActions(meltProject);
     expect(projectSchema.safeParse(meltRes.project).success).toBe(true);
     expect(meltRes.schedule.actions.every(a => a.timingSource === 'measured')).toBe(true);
 
@@ -305,7 +312,7 @@ describe('P2-B character-actions batch compilation & latest-team timeline regres
     const kaQ = addTestAction(freezeProject, kazuha.actorId, 'kaedeharakazuha.burst', 3000, { actionKind: 'burst', actionVariant: 'burst' });
     const skQ = addTestAction(freezeProject, skirk.actorId, 'skirk.burst', 4800, { actionKind: 'burst', actionVariant: 'burst' });
 
-    const freezeRes = expandTimelineActions(freezeProject);
+    const freezeRes = spawnAllActions(freezeProject);
     expect(projectSchema.safeParse(freezeRes.project).success).toBe(true);
     expect(freezeRes.schedule.actions.every(a => a.timingSource === 'measured')).toBe(true);
     expect(freezeRes.project.timeline.filter(r => r.kind === 'damage' && r.derivedFrom?.actionRecordId === skQ)).toHaveLength(6); // 5 slashes + 1 final
@@ -343,7 +350,7 @@ describe('P2-B character-actions batch compilation & latest-team timeline regres
     const nePh = addTestAction(project, nefer.actorId, 'nefer.normal', 8100, { actionKind: 'charged', actionVariant: 'phantasm' });
     const neQ = addTestAction(project, nefer.actorId, 'nefer.burst', 10000, { actionKind: 'burst', actionVariant: 'burst' });
 
-    const res = expandTimelineActions(project);
+    const res = spawnAllActions(project);
     expect(projectSchema.safeParse(res.project).success).toBe(true);
     expect(res.schedule.actions).toHaveLength(9);
     expect(res.schedule.actions.every(a => a.timingSource === 'measured')).toBe(true);

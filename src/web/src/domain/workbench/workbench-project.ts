@@ -41,11 +41,6 @@ export function removeProjectActor(project: Project, id: string): void {
     .map(record => record.id);
   const removed = collectCascadeDeletedRecordIds(project.timeline, seedIds);
 
-  if (project.suppressedDerivedSlots?.length) {
-    const kept = project.suppressedDerivedSlots.filter(slot => !removed.has(slot.actionRecordId));
-    if (kept.length) project.suppressedDerivedSlots = kept;
-    else delete project.suppressedDerivedSlots;
-  }
   project.timeline = project.timeline.filter(record => !removed.has(record.id));
   project.candidate.actors = project.candidate.actors.filter(actor => actor.id !== id);
   if (project.combatStates) project.combatStates = project.combatStates.filter(interval => interval.actor !== id);

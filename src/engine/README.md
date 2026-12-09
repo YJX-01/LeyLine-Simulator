@@ -7,7 +7,9 @@
 | resolveStaticBuild | 成长、装备与静态修饰 |
 | resolveBuild | 通过共同依赖图求属性 |
 | evaluateDamage | 独立单点上下文与共同伤害公式 |
-| evaluateTimeline | 当前项目校验、状态及事件顺序求值 |
+| evaluateTimeline | 当前项目校验、直接求值并投影只读动作排程摘要与独立资源告警（不改写时间轴） |
+| spawnActionChildren / summarizeTimelineSchedule | 纯静态一次性生成新增动作的子命中、召唤节拍、产球与组合增益；纯只读汇总动作时长与取消点 |
+| resolveFallbackHits / listActionCandidateHits | 无动作帧表角色的确定性主命中降级与动作候选命中列表查询 |
 | compareTimelineLoadouts | 同轴完整Build替换，各候选独立装配 |
 | compileCalculation | 检查模板数据闭包、精确版本、单位、依赖循环与展开预算，返回不可变程序 |
 | evaluateFormula | 运行明确纯公式输出，返回known/unknown/invalid、按输出关联的诊断和逐节点追踪 |
@@ -66,7 +68,7 @@ v3装配只读取所给快照，不调用旧静态修饰求值器。成长、突
 
 高层命中入口按 HitRef 定位本次配装的角色、武器或套装定义。引擎核对队员、装备和命座，依据该击的实际伤害族读取乘区。条件成立时返回求值结果，条件为假时返回零，缺少必要事实时保留已知小计和字段诊断。证据状态单列。计算器、时间轴、比较和 Worker 共用这条路径。
 
-时间轴按毫秒和事件顺序结算施放、换人、命中与拾取。统一增益对象（`buffs`）由引擎按 `[startMs, endMs)` 直读，消费持有者、可选父事件 `parentId`（关联 `source-event` 捕获）、可选接力受益者、禁用标记及参数事实；当 `project.buffs` 为数组（含空数组）时事件型增益以 `buffs` 为单一真值且提供 `spawnBuffsForRecords` 在动作创建时一次性生成并连组，同时 `project.buffs` 缺省时 100% 兼容独立计算器隐式触发与单点 `record.confirmedBuff`。能量与冷却默认全队开场 0 能量、冷却就绪并在独立可行性轨道结算，能量不足或冷却冲突仅输出 `combatChanges` 与 `feasibility` 警告，不降级或阻断伤害求值。同一击生成的西风微粒与雷共鸣微粒可分别拾取，回能按每名受益者的元素、充能效率和拾取时的站位计算。记录队员所受的元素附着时，输入减时前的剩余时间，引擎用该队员的祭冠和队伍共鸣计算结束时刻。
+时间轴按毫秒和事件顺序结算施放、换人、命中与拾取。动作通过纯静态 `spawnActionChildren` 在创建时一次性生成子命中、召唤节拍、派生微粒（挂 `derivedFrom`）并联动 `spawnBuffsForRecords` 生成组合增益（挂 `parentId`），不进行攻速回环、卡肉延展或求值期重展开对账；缺少动作帧表的角色按 `resolveFallbackHits` 确定性降级生成可计算主命中，并可通过 `listActionCandidateHits` 查询全部可选命中段。`evaluateTimeline` 直接求值当前 `timeline` 与 `buffs` 对象并附带只读 `summarizeTimelineSchedule` 动作摘要，绝不改写原记录或复活已删子项。统一增益对象（`buffs`）由引擎按 `[startMs, endMs)` 直读，消费持有者、可选父事件 `parentId`（关联 `source-event` 捕获）、可选接力受益者、禁用标记及参数事实；当 `project.buffs` 为数组（含空数组）时事件型增益以 `buffs` 为单一真值，同时 `project.buffs` 缺省时 100% 兼容独立计算器隐式触发与单点 `record.confirmedBuff`。能量与冷却默认全队开场 0 能量、冷却就绪并在独立可行性轨道结算，能量不足或冷却冲突仅输出 `combatChanges` 与 `feasibility` 警告，不降级或阻断伤害求值。同一击生成的西风微粒与雷共鸣微粒可分别拾取，回能按每名受益者的元素、充能效率和拾取时的站位计算。记录队员所受的元素附着时，输入减时前的剩余时间，引擎用该队员的祭冠和队伍共鸣计算结束时刻。
 
 天赋治疗按每个受益人读取同一事件前的配装和事实。基础治疗等于天赋倍率乘施救者属性再加固定值，总量乘以一加施救者治疗加成与受益人受治疗加成之和。生命比例、领域条件与伤害、增益共用事实和比较公式。带明确施放触发的治疗按受益人展开，已有同来源记录优先。施予和接受治疗分别计入对应队员，海染泡沫可直接累计天赋产生的治疗总量。
 

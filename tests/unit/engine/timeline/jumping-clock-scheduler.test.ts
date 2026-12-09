@@ -4,10 +4,11 @@ import {
   computeTransitionDelayMs,
   createJumpingClock,
   evaluateTimeline,
-  expandTimelineActions,
   resolveActionTiming,
   resolveFallbackHits,
   resolveGenericActionTiming,
+  spawnActionChildren,
+  summarizeTimelineSchedule,
 } from '@leyline/engine';
 import {
   characterActionsDefinitionSchema,
@@ -95,11 +96,11 @@ describe('Schema contracts & generic reference timing fallback', () => {
     const kid = addTestActor(project, kaeya, 'kaeya', '凯亚');
     const longId = 'a'.repeat(160);
     addTestAction(project, kid, 'kaeya.skill', 0, { id: longId, actionKind: 'skill', actionVariant: 'tap' });
-    const expanded = expandTimelineActions(project);
-    const derived = expanded.project.timeline.filter(r => r.provenance === 'derived');
+    spawnActionChildren(project, [longId]);
+    const derived = project.timeline.filter(r => r.provenance === 'derived');
     expect(derived).toHaveLength(1);
     expect(derived[0].id.length).toBeLessThanOrEqual(160);
-    expect(projectSchema.safeParse(expanded.project).success).toBe(true);
+    expect(projectSchema.safeParse(project).success).toBe(true);
   }, 15000);
 
   it('falls back transparently to weapon/action reference timing when measured frames are null', () => {
@@ -139,17 +140,17 @@ describe('Schema contracts & generic reference timing fallback', () => {
     const bActor = project.candidate.actors.find(a => a.id === bid)!;
     const kActor = project.candidate.actors.find(a => a.id === kid)!;
 
-    // Bennett tap emits tap damage, while generic hold reports an explicit gap instead of fabricating tap param1
+    // Bennett tap emits tap damage; generic hold deterministically falls back to a legal hold hit with gap note
     const tapRes = resolveFallbackHits(bActor, 'bennett.skill', 'skill', 'tap');
     expect(tapRes.hitIds.length).toBe(1);
     const holdRes = resolveFallbackHits(bActor, 'bennett.skill', 'skill', 'hold');
-    expect(holdRes.hitIds).toEqual([]);
+    expect(holdRes.hitIds.length).toBeGreaterThan(0);
     expect(holdRes.gapReason).toBeTruthy();
 
-    // Kaeya sequential charged attack emits its sub-hits; normal a1 emits 1st step
+    // Kaeya sequential charged attack emits its sub-hits; normal a1 emits 1st step; plunge falls back to a legal plunge hit
     expect(resolveFallbackHits(kActor, 'kaeya.normal', 'charged', 'charged').hitIds.length).toBeGreaterThan(0);
     expect(resolveFallbackHits(kActor, 'kaeya.normal', 'normal', 'a1').hitIds.length).toBe(1);
-    expect(resolveFallbackHits(kActor, 'kaeya.normal', 'plunge', 'plunge').hitIds).toEqual([]);
+    expect(resolveFallbackHits(kActor, 'kaeya.normal', 'plunge', 'plunge').hitIds.length).toBeGreaterThan(0);
   });
 });
 
@@ -233,31 +234,29 @@ describe('Cancel matrix, delays, attack speed, hitlag & activation gates', () =>
       order: 99,
     });
 
-    const res = expandTimelineActions(project);
-    const nSummary = res.schedule.actions.find(a => a.actionRecordId === nAct)!;
-    // Chronological next action is dash (cancel = 12f = 200ms); hit at 100ms adds +100ms pre-cancel hitlag -> cancelReadyMs = 300.
-    // Hit at 400ms is after baseCancelMs (200ms), so it adds to total hitlag (+200ms) & endMs, NOT cancelReadyMs.
-    expect(nSummary.cancelReadyMs).toBe(300);
-    expect(nSummary.hitlagMs).toBe(200);
-    expect(nSummary.endMs).toBe(800);
+    spawnActionChildren(project, [nAct, eAct]);
+    const schedule = summarizeTimelineSchedule(project);
+    const nSummary = schedule.actions.find(a => a.actionRecordId === nAct)!;
+    // Pure static scheduler: cancel = 12f = 200ms, hitlagMs = 0, endMs = 600ms
+    expect(nSummary.cancelReadyMs).toBe(200);
+    expect(nSummary.hitlagMs).toBe(0);
+    expect(nSummary.endMs).toBe(600);
 
-    const derived = res.project.timeline.filter(r => r.derivedFrom?.actionRecordId === nAct);
+    const derived = project.timeline.filter(r => r.derivedFrom?.actionRecordId === nAct);
     const firstCharHit = derived.find(r => r.derivedFrom?.slotKey === `hit:${n1HitId}` && r.derivedFrom.ordinal === 0)!;
     const secondCharHit = derived.find(r => r.derivedFrom?.slotKey === `hit:${n1HitId}` && r.derivedFrom.ordinal === 1)!;
     const deployableHit = derived.find(r => r.derivedFrom?.slotKey === `hit:${n2HitId}`)!;
     expect(firstCharHit.timeMs).toBe(100);
-    // 2nd character hit gets +100ms hitlag from 1st character hit -> 500ms
-    expect(secondCharHit.timeMs).toBe(500);
-    // Deployable hit is exempt from character hitlag -> stays at 200ms
+    expect(secondCharHit.timeMs).toBe(400);
     expect(deployableHit.timeMs).toBe(200);
 
     // Explicit hits: [] on formal action emits 0 hits (never fabricates fallback hit) and cancelAfterMs=0 works
-    const eSummary = res.schedule.actions.find(a => a.actionRecordId === eAct)!;
+    const eSummary = schedule.actions.find(a => a.actionRecordId === eAct)!;
     expect(eSummary.cancelReadyMs).toBe(1000);
-    expect(res.project.timeline.filter(r => r.derivedFrom?.actionRecordId === eAct)).toHaveLength(0);
+    expect(project.timeline.filter(r => r.derivedFrom?.actionRecordId === eAct)).toHaveLength(0);
   });
 
-  it('applies real-time normalAttackSpeed and chargedAttackSpeed respecting active/expired boundaries and same-ms order', async () => {
+  it('keeps static 1.0x attackSpeed without feedback loop in summarizeTimelineSchedule', async () => {
     const kaeya = await loadTestBuild('kaeya', 'favoniussword');
     const chargedHitId = firstHitId(kaeya, 'normal', 0, 'charged');
     attachTimedEffect(kaeya, {
@@ -287,17 +286,16 @@ describe('Cancel matrix, delays, attack speed, hitlag & activation gates', () =>
       }]),
     }];
 
-    // Same-ms ordering: charged BEFORE buffing skill -> 1.0x; skill at 0ms -> charged at 0ms (later order) -> 1.25x; charged at 2500ms (expired) -> 1.0x
     const cBefore = addTestAction(project, kid, 'kaeya.normal', 0, { actionId: 'kaeya.charged', actionKind: 'charged', order: 0 });
     addTestAction(project, kid, 'kaeya.skill', 0, { actionKind: 'skill', order: 1 });
     const cAfter = addTestAction(project, kid, 'kaeya.normal', 0, { actionId: 'kaeya.charged', actionKind: 'charged', order: 2 });
     const cExpired = addTestAction(project, kid, 'kaeya.normal', 2500, { actionId: 'kaeya.charged', actionKind: 'charged', order: 3 });
 
-    const res = expandTimelineActions(project);
-    expect(res.schedule.actions.find(a => a.actionRecordId === cBefore)?.attackSpeed).toBeCloseTo(1, 5);
-    expect(res.schedule.actions.find(a => a.actionRecordId === cAfter)?.attackSpeed).toBeCloseTo(1.25, 5);
-    expect(res.schedule.actions.find(a => a.actionRecordId === cAfter)?.endMs).toBe(800);
-    expect(res.schedule.actions.find(a => a.actionRecordId === cExpired)?.attackSpeed).toBeCloseTo(1, 5);
+    const schedule = summarizeTimelineSchedule(project);
+    expect(schedule.actions.find(a => a.actionRecordId === cBefore)?.attackSpeed).toBe(1);
+    expect(schedule.actions.find(a => a.actionRecordId === cAfter)?.attackSpeed).toBe(1);
+    expect(schedule.actions.find(a => a.actionRecordId === cAfter)?.endMs).toBe(1000);
+    expect(schedule.actions.find(a => a.actionRecordId === cExpired)?.attackSpeed).toBe(1);
   });
 
   it('enforces ascension and constellation activation gates without expanding locked actions', async () => {
@@ -338,10 +336,10 @@ describe('Cancel matrix, delays, attack speed, hitlag & activation gates', () =>
 
     const a4Act = addTestAction(project, kid, 'kaeya.skill', 0, { actionId: 'kaeya.a4.skill', actionKind: 'skill' });
     const c2Act = addTestAction(project, kid, 'kaeya.burst', 1000, { actionId: 'kaeya.c2.burst', actionKind: 'burst' });
-    const res = expandTimelineActions(project);
-    expect(res.project.timeline.filter(r => r.provenance === 'derived')).toHaveLength(0);
-    expect(res.schedule.gaps.some(g => g.actionRecordId === a4Act && g.reason.includes('突破'))).toBe(true);
-    expect(res.schedule.gaps.some(g => g.actionRecordId === c2Act && g.reason.includes('命座'))).toBe(true);
+    const res = spawnActionChildren(project, [a4Act, c2Act]);
+    expect(project.timeline.filter(r => r.provenance === 'derived')).toHaveLength(0);
+    expect(res.gaps.some(g => g.actionRecordId === a4Act && g.reason.includes('突破'))).toBe(true);
+    expect(res.gaps.some(g => g.actionRecordId === c2Act && g.reason.includes('命座'))).toBe(true);
   });
 
   it('propagates same-ms LAND < ACT < zero-offset LAND priority into evaluated buff multipliers', async () => {
@@ -386,9 +384,11 @@ describe('Cancel matrix, delays, attack speed, hitlag & activation gates', () =>
       ]),
     }];
 
-    // E at 0ms lands at 500ms (prior LAND); Q at 500ms buffs +100% dmg & lands at 500ms (0-offset LAND after ACT)
+    // Sequential creation: E at 0ms spawns hit at 500ms first; Q added at 500ms spawns 0-offset hit after Q
     const eAct = addTestAction(project, kid, 'kaeya.skill', 0, { actionId: 'kaeya.e.delayed', actionKind: 'skill' });
-    const qAct = addTestAction(project, kid, 'kaeya.burst', 500, { actionId: 'kaeya.q.instant', actionKind: 'burst' });
+    spawnActionChildren(project, [eAct]);
+    const qAct = addTestAction(project, kid, 'kaeya.burst', 500, { actionId: 'kaeya.q.instant', actionKind: 'burst', order: 5 });
+    spawnActionChildren(project, [qAct]);
 
     const evaluated = evaluateTimeline(project);
     const plan = evaluated.plan!;
@@ -420,14 +420,15 @@ describe('Cancel matrix, delays, attack speed, hitlag & activation gates', () =>
       initial: Object.fromEntries(sm.states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }])),
     }];
     const firstAction = officialActions!.actions.find(a => a.skillId !== null)!;
-    addTestAction(project, vid, firstAction.skillId!, 0, { actionId: firstAction.id });
+    const firstId = addTestAction(project, vid, firstAction.skillId!, 0, { actionId: firstAction.id });
 
-    const res = expandTimelineActions(project);
-    expect(res.schedule.actions).toHaveLength(1);
-    expect(projectSchema.safeParse(res.project).success).toBe(true);
+    spawnActionChildren(project, [firstId]);
+    const schedule = summarizeTimelineSchedule(project);
+    expect(schedule.actions).toHaveLength(1);
+    expect(projectSchema.safeParse(project).success).toBe(true);
     if (firstAction.durationMs === null && firstAction.frames?.anim == null) {
-      expect(res.schedule.actions[0].timingSource).toBe('estimated');
-      expect(res.schedule.gaps.length).toBeGreaterThan(0);
+      expect(schedule.actions[0].timingSource).toBe('estimated');
+      expect(schedule.gaps.length).toBeGreaterThan(0);
     }
   });
 });

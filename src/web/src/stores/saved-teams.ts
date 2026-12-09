@@ -104,7 +104,6 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     if (!project.candidate.actors.length) throw new Error('请先从账号选择队员。');
     const snapshot = projectSchema.parse(project);
     snapshot.timeline = [];
-    delete snapshot.suppressedDerivedSlots;
     snapshot.objective = {};
     const slots = readTeamSlots(roster ?? original?.slots, snapshot);
     const ownerAccountId = accountId ?? original?.accountId ?? inferTeamAccountId(slots, snapshot) ?? (activeAccountId.value || undefined);

@@ -50,6 +50,7 @@ export function resolveSummons(project: Project): { project: Project; diagnostic
       }
       for (const cast of casts) {
         if (rejected.has(cast.id)) continue;
+        if (!cast.summon && project.timeline.some(entry => entry.derivedFrom?.actionRecordId === cast.id)) continue;
         if (!cast.summon || !duration) {
           diagnostics.push({ code: 'unknown', path: 'timeline.' + cast.id + '.summon', message: '召唤物缺少邻近创建记录、目标范围或持续时间。' });
           continue;

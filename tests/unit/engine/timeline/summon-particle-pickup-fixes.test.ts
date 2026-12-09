@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateTimeline, expandTimelineActions } from '@leyline/engine';
+import { evaluateTimeline, spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
 import { OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import { addActorFromBuild, addFieldChange, addSkillAction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { expandProjectActions, moveTimelineRecord, resetDerivedTimeOverride } from '../../../../src/web/src/domain/workbench/timeline-nle';
+import { expandProjectActions, moveTimelineRecord } from '../../../../src/web/src/domain/workbench/timeline-nle';
 import { projectTimelineView } from '../../../../src/web/src/domain/workbench/timeline-projection';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
@@ -19,8 +19,9 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
 
     const e1 = addSkillAction(project, iid, 'ineffa.skill', 0);
     project.timeline.find(r => r.id === e1)!.actionVariant = 'tap';
+    spawnActionChildren(project, [e1]);
 
-    const evaluated = evaluateTimeline(project, { expandActions: true });
+    const evaluated = evaluateTimeline(project);
     expect(projectSchema.safeParse(evaluated.plan).success).toBe(true);
 
     const birgittaHits = evaluated.plan!.timeline.filter(r => r.derivedFrom?.actionRecordId === e1 && r.derivedFrom.slotKey === 'summon:ineffa.birgitta');
@@ -38,11 +39,19 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
     const combatParticleTotal = energyChanges.reduce((sum, c) => sum + (c.particles ?? 0), 0);
     expect(combatParticleTotal).toBeCloseTo(10 * 0.66, 6);
 
-    // Recasting E at 6000ms replaces Birgitta at 7133ms -> old Birgitta only fires 3 ticks (1833, 3816, 5799ms) = 1.98 expected particles
-    const e2 = addSkillAction(project, iid, 'ineffa.skill', 6000);
-    project.timeline.find(r => r.id === e2)!.actionVariant = 'tap';
-    const replaced = evaluateTimeline(project, { expandActions: true });
-    const e1ParticlesAfterReplace = replaced.schedule!.particles.filter(p => p.actionRecordId === e1);
+    // Batch spawn of E1 + E2 at 6000ms replaces Birgitta at 7133ms -> old Birgitta only fires 3 ticks (1833, 3816, 5799ms) = 1.98 expected particles
+    const batchProject = createEmptyProject();
+    batchProject.enemy = defaultEnemy();
+    batchProject.timing = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
+    const biid = addActorFromBuild(batchProject, ineffa, '伊涅芙');
+    await hydrateProjectActionStates(batchProject);
+    const be1 = addSkillAction(batchProject, biid, 'ineffa.skill', 0);
+    batchProject.timeline.find(r => r.id === be1)!.actionVariant = 'tap';
+    const be2 = addSkillAction(batchProject, biid, 'ineffa.skill', 6000);
+    batchProject.timeline.find(r => r.id === be2)!.actionVariant = 'tap';
+    spawnActionChildren(batchProject, [be1, be2]);
+    const replaced = evaluateTimeline(batchProject);
+    const e1ParticlesAfterReplace = replaced.schedule!.particles.filter(p => p.actionRecordId === be1);
     expect(e1ParticlesAfterReplace).toHaveLength(3);
     expect(e1ParticlesAfterReplace.reduce((sum, p) => sum + p.expectedCount, 0)).toBeCloseTo(3 * 0.66, 6);
   }, 20000);
@@ -73,9 +82,10 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
       const actId = addSkillAction(project, aid, tc.skill, 0);
       project.timeline.find(r => r.id === actId)!.actionVariant = 'tap';
 
-      const expanded = expandTimelineActions(project);
-      expect(projectSchema.safeParse(expanded.project).success).toBe(true);
-      const actionParticles = expanded.schedule.particles.filter(p => p.actionRecordId === actId);
+      spawnActionChildren(project, [actId]);
+      expect(projectSchema.safeParse(project).success).toBe(true);
+      const schedule = summarizeTimelineSchedule(project);
+      const actionParticles = schedule.particles.filter(p => p.actionRecordId === actId);
       expect(actionParticles.length).toBeGreaterThanOrEqual(1);
       expect(actionParticles[0].expectedCount).toBeCloseTo(tc.expectedPerEvent, 6);
     }
@@ -91,16 +101,17 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
 
     const e1 = addSkillAction(project, fid, 'furina.skill', 0);
     project.timeline.find(r => r.id === e1)!.actionVariant = 'tap';
-    const single = expandTimelineActions(project);
-    expect(projectSchema.safeParse(single.project).success).toBe(true);
+    spawnActionChildren(project, [e1]);
+    expect(projectSchema.safeParse(project).success).toBe(true);
+    const singleSchedule = summarizeTimelineSchedule(project);
 
-    const hitsOf = (timeline: typeof single.project.timeline, actionId: string, hitId: string) =>
+    const hitsOf = (timeline: typeof project.timeline, actionId: string, hitId: string) =>
       timeline.filter(r => r.derivedFrom?.actionRecordId === actionId && r.damage?.hit.hitId === hitId).map(r => r.timeMs).sort((a, b) => a - b);
 
-    const bubble = hitsOf(single.project.timeline, e1, 'furina.skill.param1');
-    const usher = hitsOf(single.project.timeline, e1, 'furina.skill.param3');
-    const chevalmarin = hitsOf(single.project.timeline, e1, 'furina.skill.param4');
-    const crabaletta = hitsOf(single.project.timeline, e1, 'furina.skill.param5');
+    const bubble = hitsOf(project.timeline, e1, 'furina.skill.param1');
+    const usher = hitsOf(project.timeline, e1, 'furina.skill.param3');
+    const chevalmarin = hitsOf(project.timeline, e1, 'furina.skill.param4');
+    const crabaletta = hitsOf(project.timeline, e1, 'furina.skill.param5');
 
     // Deterministic mean cadence (spawn 300ms, duration 28933ms):
     // Bubble at 300ms (1 hit); Chevalmarin 17 hits (first 1839ms, step 1626ms);
@@ -114,23 +125,30 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
     expect(crabaletta[0]).toBe(2177);
 
     // Shared 2.5s particle ICD across all 3 Salon members -> exact 9 Hydro particle events over 28.933s
-    const hydroParticles = single.schedule.particles.filter(p => p.actionRecordId === e1);
+    const hydroParticles = singleSchedule.particles.filter(p => p.actionRecordId === e1);
     expect(hydroParticles).toHaveLength(9);
     for (let i = 1; i < hydroParticles.length; i++) {
       expect(hydroParticles[i].spawnMs - hydroParticles[i - 1].spawnMs).toBeGreaterThanOrEqual(2500);
     }
 
-    // Recasting Ousia E at 10000ms replaces all 3 old members at spawn 10300ms
-    const e2 = addSkillAction(project, fid, 'furina.skill', 10000);
-    project.timeline.find(r => r.id === e2)!.actionVariant = 'tap';
-    const recast = expandTimelineActions(project);
-    expect(projectSchema.safeParse(recast.project).success).toBe(true);
-    expect(hitsOf(recast.project.timeline, e1, 'furina.skill.param4').every(t => t < 10300)).toBe(true);
-    expect(hitsOf(recast.project.timeline, e1, 'furina.skill.param3').every(t => t < 10300)).toBe(true);
-    expect(hitsOf(recast.project.timeline, e1, 'furina.skill.param5').every(t => t < 10300)).toBe(true);
-    expect(hitsOf(recast.project.timeline, e2, 'furina.skill.param4')).toHaveLength(17);
-    expect(hitsOf(recast.project.timeline, e2, 'furina.skill.param3')).toHaveLength(9);
-    expect(hitsOf(recast.project.timeline, e2, 'furina.skill.param5')).toHaveLength(6);
+    // Batch spawn of E1 + recast E2 at 10000ms replaces all 3 old members at spawn 10300ms
+    const recastProject = createEmptyProject();
+    recastProject.enemy = defaultEnemy();
+    recastProject.timing = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
+    const rfid = addActorFromBuild(recastProject, furina, '芙宁娜');
+    await hydrateProjectActionStates(recastProject);
+    const re1 = addSkillAction(recastProject, rfid, 'furina.skill', 0);
+    recastProject.timeline.find(r => r.id === re1)!.actionVariant = 'tap';
+    const re2 = addSkillAction(recastProject, rfid, 'furina.skill', 10000);
+    recastProject.timeline.find(r => r.id === re2)!.actionVariant = 'tap';
+    spawnActionChildren(recastProject, [re1, re2]);
+    expect(projectSchema.safeParse(recastProject).success).toBe(true);
+    expect(hitsOf(recastProject.timeline, re1, 'furina.skill.param4').every(t => t < 10300)).toBe(true);
+    expect(hitsOf(recastProject.timeline, re1, 'furina.skill.param3').every(t => t < 10300)).toBe(true);
+    expect(hitsOf(recastProject.timeline, re1, 'furina.skill.param5').every(t => t < 10300)).toBe(true);
+    expect(hitsOf(recastProject.timeline, re2, 'furina.skill.param4')).toHaveLength(17);
+    expect(hitsOf(recastProject.timeline, re2, 'furina.skill.param3')).toHaveLength(9);
+    expect(hitsOf(recastProject.timeline, re2, 'furina.skill.param5')).toHaveLength(6);
   }, 20000);
 
   it('Item 9: materializes editable derived pickup records, preserves override across parent move & save/reopen, and changes real energy attribution when dragged across a swap', async () => {
@@ -164,25 +182,19 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
     const viewBefore = projectTimelineView(project, evalBefore);
     expect(viewBefore.byActor.get(bid)!.energyItems.some(item => item.id === derivedPickup.id && item.isDerived)).toBe(true);
 
-    // Drag derived pickup from 1600ms (before swap) to 2100ms (after swap at 1800ms)
+    // Drag derived pickup from 1600ms (before swap) to 2100ms (after swap at 1800ms) -> changes spacing to +2100ms
     moveTimelineRecord(project, { recordId: derivedPickup.id, nextTimeMs: 2100 });
-    expandProjectActions(project);
     const draggedPickup = project.timeline.find(r => r.id === derivedPickup.id)!;
     expect(draggedPickup.timeMs).toBe(2100);
-    expect(draggedPickup.timeOverrideMs).toBe(2100);
 
-    // Move parent Bennett E from 0ms -> 200ms: overridden pickup MUST stay fixed at 2100ms!
+    // Move parent Bennett E from 0ms -> 200ms: NLE group shifts child preserving custom spacing (2100ms -> 2300ms)!
     moveTimelineRecord(project, { recordId: beE, nextTimeMs: 200 });
-    expandProjectActions(project);
-    expect(project.timeline.find(r => r.id === derivedPickup.id)!.timeMs).toBe(2100);
-    expect(project.timeline.find(r => r.id === derivedPickup.id)!.timeOverrideMs).toBe(2100);
+    expect(project.timeline.find(r => r.id === derivedPickup.id)!.timeMs).toBe(2300);
 
-    // Save & reopen round-trip preserves override and genuine energy attribution shift
+    // Save & reopen round-trip preserves custom timing and genuine energy attribution shift
     const reopened = projectSchema.parse(JSON.parse(JSON.stringify(project)));
-    expandProjectActions(reopened);
     const reopenedPickup = reopened.timeline.find(r => r.id === derivedPickup.id)!;
-    expect(reopenedPickup.timeMs).toBe(2100);
-    expect(reopenedPickup.timeOverrideMs).toBe(2100);
+    expect(reopenedPickup.timeMs).toBe(2300);
 
     const evalAfter = evaluateTimeline(reopened);
     const afterBennettGain = evalAfter.combatChanges!.find(c => c.kind === 'particle-energy' && c.source === derivedPickup.id && c.recipient === bid)!.energyGain!;
@@ -193,11 +205,5 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
     expect(afterXianglingGain).toBeGreaterThan(beforeXianglingGain);
     expect(afterBennettGain / beforeBennettGain).toBeCloseTo(0.8, 5);
     expect(afterXianglingGain / beforeXianglingGain).toBeCloseTo(1 / 0.8, 5);
-
-    // Resetting override restores automatic pickup time (parent 200ms + 267 + 1333 = 1800ms)
-    expect(resetDerivedTimeOverride(reopened, derivedPickup.id)).toBe(true);
-    const resetPickup = reopened.timeline.find(r => r.id === derivedPickup.id)!;
-    expect(resetPickup.timeOverrideMs).toBeUndefined();
-    expect(resetPickup.timeMs).toBe(1800);
   }, 20000);
 });

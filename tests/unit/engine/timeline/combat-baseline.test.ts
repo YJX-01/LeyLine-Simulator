@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { createCombatStateReader, evaluateTimeline, expandTimelineActions, presetDerivedHit, resolveFallbackHits } from '@leyline/engine';
-import { characterHitRef, DEFAULT_COMBAT_BASELINE, findBuildHit, projectSchema, putHitFact, subjectFacts, type DamageRequest } from '@leyline/schema';
+import { createCombatStateReader, evaluateTimeline, resolveFallbackHits, spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
+import { characterHitRef, DEFAULT_COMBAT_BASELINE, projectSchema, putHitFact } from '@leyline/schema';
 import { createOnFieldResolver } from '../../../../src/web/src/domain/workbench/timeline-actions';
 import { addConfirmedBuff, addSelectedHit } from '../../../../src/web/src/domain/workbench/real-project';
 import { addTestAction, addTestActor, addTestFieldSwitch, addTestHit, createTestProject, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
@@ -53,15 +53,16 @@ it('evaluates an axis without action definitions with Bennett’s cast field and
   addTestActor(project, dealer, 'dealer');
   addTestActor(project, bennett, 'bennett');
   addTestActor(project, furina, 'furina');
-  addTestAction(project, 'bennett', 'bennett.burst', 0);
-  addTestAction(project, 'furina', 'furina.burst', 800);
-  addTestAction(project, 'dealer', 'keqing.skill', 2200);
+  const bq = addTestAction(project, 'bennett', 'bennett.burst', 0);
+  const fq = addTestAction(project, 'furina', 'furina.burst', 800);
+  const de = addTestAction(project, 'dealer', 'keqing.skill', 2200);
   project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
-  const expanded = expandTimelineActions(project);
-  expect(expanded.schedule.conflicts).toEqual([]);
-  const hit = expanded.project.timeline.find(record => record.actor === 'dealer' && record.kind === 'damage')!;
+  spawnActionChildren(project, [bq, fq, de]);
+  const schedule = summarizeTimelineSchedule(project);
+  expect(schedule.conflicts).toEqual([]);
+  const hit = project.timeline.find(record => record.actor === 'dealer' && record.kind === 'damage')!;
   expect(hit.damage!.hit.hitId).toBe('keqing.skill.param1');
-  const point = (strict: boolean) => evaluateTimeline({ ...expanded.project,
+  const point = (strict: boolean) => evaluateTimeline({ ...project,
     combatBaseline: { ...DEFAULT_COMBAT_BASELINE, mode: strict ? 'strict' : 'standard' },
   }).points.find(point => point.id === hit.id)!;
   const normal = point(false), unified = point(true);
@@ -88,26 +89,30 @@ it('uses a cast-linked capture-only anchor and preserves it across expansion', a
     actions: makeCustomActionsDef(build, [{ id: 'q', skillId: 'xiangling.burst', kind: 'burst', variant: 'burst', activation: {},
       durationMs: 400, cancelAfterMs: 400, sources: ['test.source'], hits: [{ hitId: 'xiangling.burst.param4', offsetsMs: [0, 300] }] }]) }];
   const cast = addTestAction(project, 'xl', 'xiangling.burst', 500, { actionId: 'q' });
-  const expanded = expandTimelineActions(project).project;
-  const anchor = expanded.timeline.find(entry => entry.kind === 'capture')!;
+  spawnActionChildren(project, [cast]);
+  const anchor = project.timeline.find(entry => entry.kind === 'capture')!;
   expect(anchor).toMatchObject({ timeMs: 500, derivedFrom: { actionRecordId: cast } });
-  const hits = expanded.timeline.filter(entry => entry.damage);
+  const hits = project.timeline.filter(entry => entry.damage);
   expect(hits).toHaveLength(2);
   for (const hit of hits) expect(hit.damage?.capture?.recordId).toBe(anchor.id);
-  projectSchema.parse(expanded);
-  expect(expandTimelineActions(expanded).project.timeline).toEqual(expanded.timeline);
+  projectSchema.parse(project);
+  const snapshot = JSON.stringify(project.timeline);
+  spawnActionChildren(project, [cast]);
+  expect(JSON.stringify(project.timeline)).toBe(snapshot);
 });
 
 it('keeps explicit talent counts and selects the charged bow hit separately from aim', async () => {
+  const ayatoProject = createTestProject();
+  ayatoProject.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
   const build = await loadTestBuild('kamisatoayato');
-  const ref = characterHitRef(build.character, 'kamisatoayato.skill.param1');
-  const selected = findBuildHit(build, ref)!;
-  const damage: DamageRequest = { hit: ref, crit: 'expected', reaction: 'none' };
-  presetDerivedHit(damage, build, 'a', selected);
-  expect(subjectFacts(damage.facts, { kind: 'event' })?.namisen?.provenance).toBe('preset');
-  putHitFact(damage.facts!, { kind: 'event' }, 'namisen', { kind: 'quantity', unit: 'count', value: 0 });
-  presetDerivedHit(damage, build, 'a', selected);
-  expect(subjectFacts(damage.facts, { kind: 'event' })?.namisen).toMatchObject({ provenance: 'explicit', value: { value: 0 } });
+  addTestActor(ayatoProject, build, 'a');
+  const hitId = addTestHit(ayatoProject, 'a', 'kamisatoayato.skill.param1', 100);
+  const baseVal = evaluateTimeline(ayatoProject).points.find(p => p.id === hitId)!.value!;
+  expect(baseVal).toBeGreaterThan(0);
+  const damage = ayatoProject.timeline.find(r => r.id === hitId)!.damage!;
+  putHitFact(damage.facts ??= [], { kind: 'event' }, 'namisen', { kind: 'quantity', unit: 'count', value: 0 });
+  const explicitZeroVal = evaluateTimeline(ayatoProject).points.find(p => p.id === hitId)!.value!;
+  expect(explicitZeroVal).toBeCloseTo(baseVal, 6);
   const project = createTestProject();
   addTestActor(project, await loadTestBuild('amber', 'favoniuswarbow'), 'amber');
   const actor = project.candidate.actors[0];

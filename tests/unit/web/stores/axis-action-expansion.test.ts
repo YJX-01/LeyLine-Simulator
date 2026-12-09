@@ -116,7 +116,7 @@ describe('Pinia axis workspace action expansion & timing persistence', () => {
     expect(view.byActor.get(kid)!.damages).toHaveLength(0);
 
     const reopened = importProject(JSON.stringify(packDocument('axis', store.project)));
-    expect(reopened.suppressedDerivedSlots).toHaveLength(1);
+    expect(reopened.timeline.filter(r => r.kind === 'damage')).toHaveLength(0);
 
     // Undo restores the deleted critical hit
     store.undo();

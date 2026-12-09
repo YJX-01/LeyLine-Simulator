@@ -333,9 +333,15 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       statContext: runtime.context,
     });
   }
-  const handledSlots = new Set(project.suppressedDerivedSlots?.map(derivedSourceKey));
+  const handledSlots = new Set<string>();
+  const handledParticleEffects = new Set<string>();
   for (const record of timeline) {
     if (record.derivedParticle && record.derivedFrom) handledSlots.add(derivedSourceKey(record.derivedFrom));
+    if (record.derivedParticle?.effect && record.sourceEventIds?.length) {
+      for (const sourceId of record.sourceEventIds) {
+        handledParticleEffects.add(`${sourceId}\0${record.derivedParticle.effect}`);
+      }
+    }
   }
   for (const entry of timeline) {
     flushPendingResources(entry.timeMs);
@@ -413,6 +419,7 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
             const key = particleCooldownKey(entry.actor, entry.skillId ?? resolution.action?.skillId ?? entry.actionId ?? resolution.action?.id, 'direct', idx);
             if (!takeParticleTrigger(particleReady, key, spawnMs, particle.icdMs)) return;
             if (handledSlots.has(derivedSourceKey({ actionRecordId: entry.id, slotKey, ordinal: 0 }))) return;
+            if (handledParticleEffects.has(`${entry.id}\0${pending.effect}`)) return;
             if (arriveMs === entry.timeMs) creditScheduledParticle(pending, entry.order);
             else pendingParticles.push(pending);
           };

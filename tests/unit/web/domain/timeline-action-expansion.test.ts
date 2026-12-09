@@ -1,16 +1,28 @@
-import { describe, expect, it } from 'vitest';
-import { evaluateTimeline } from '@leyline/engine';
-import { DEFAULT_PRACTICAL_DELAYS_MS, DEFAULT_PROJECT_TIMING, OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, disposePinia, setActivePinia } from 'pinia';
+import { evaluateTimeline, grantedBuildEffects } from '@leyline/engine';
+import {
+  DEFAULT_PRACTICAL_DELAYS_MS,
+  DEFAULT_PROJECT_TIMING,
+  OPTIMAL_ACTION_DELAYS_MS,
+  projectSchema,
+  type Project,
+} from '@leyline/schema';
 import { setDamageSelected } from '../../../../src/web/src/domain/workbench/axis-input';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
-import { addActorFromBuild, addParticlePickup, addSkillAction, addSkillHit, commitTeamDraftActors, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import {
+  addActorFromBuild,
+  addSkillAction,
+  addSkillHit,
+  commitTeamDraftActors,
+  defaultEnemy,
+} from '../../../../src/web/src/domain/workbench/real-project';
 import { addQuickAction } from '../../../../src/web/src/domain/workbench/timeline-actions';
 import {
   copyTimelineRecords,
-  expandProjectActions,
   moveTimelineRecord,
   pasteTimelineRecords,
-  resetDerivedTimeOverride,
+  runBatchCloneSelection,
   runBatchDeleteSelection,
   runExpandProjectActions,
   runMoveRecord,
@@ -20,13 +32,36 @@ import {
   shiftSelectionRecords,
   updateActionDurationOverride,
 } from '../../../../src/web/src/domain/workbench/timeline-nle';
-import { projectTimelineView } from '../../../../src/web/src/domain/workbench/timeline-projection';
+import {
+  addTimelineBuff,
+  editTimelineRecord,
+  ungroupTimelineRecord,
+} from '../../../../src/web/src/domain/workbench/timeline-record-edit';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { firstHitId, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
+import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
+import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
+import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
-describe('Timeline workbench action expansion & free-anchor editing', () => {
-  it('applies practical delays & N->N/N->C exemptions in quick-bar sequential entry while keeping explicit anchors', async () => {
-    const kaeya = await loadTestBuild('kaeya', 'favoniussword');
+describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup', () => {
+  let kaeya: Awaited<ReturnType<typeof loadTestBuild>>;
+  let pinia: ReturnType<typeof createPinia>;
+
+  beforeAll(async () => {
+    kaeya = await loadTestBuild('kaeya', 'favoniussword');
+  }, 30000);
+
+  beforeEach(() => {
+    pinia = createPinia();
+    setActivePinia(pinia);
+    vi.stubGlobal('Worker', undefined);
+  });
+
+  afterEach(() => {
+    disposePinia(pinia);
+    vi.unstubAllGlobals();
+  });
+
+  it('applies practical delays & N->N/N->C exemptions in quick-bar sequential entry via read-only schedule summary', () => {
     const project = createEmptyProject();
     project.enemy = defaultEnemy();
     project.timing = { ...DEFAULT_PROJECT_TIMING, delaysMs: { ...DEFAULT_PRACTICAL_DELAYS_MS, skill: 100 } };
@@ -47,55 +82,207 @@ describe('Timeline workbench action expansion & free-anchor editing', () => {
     expect(times[4]).toBe(5000);
   }, 15000);
 
-  it('cascades derived hits on parent move while preserving edited group spacing, and resets cleanly', async () => {
-    const kaeya = await loadTestBuild('kaeya', 'favoniussword');
+  it('enforces all 5 NLE parent-child group rules (hit + particle + buff) and supports ungrouping child hits and particles', () => {
+    const project = createEmptyProject(undefined, {
+      mode: 'optimal',
+      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
+      enableHitlag: false,
+      inputBufferExemptions: true,
+      autoExpand: true,
+    });
+    project.enemy = defaultEnemy();
+    project.buffs = [];
+    const kid = addActorFromBuild(project, kaeya, '凯亚');
+    const actorCharDef = project.candidate.actors.find(a => a.id === kid)!.character;
+
+    // Seed parent action e1 (1000ms) with grouped derived hit (1280ms), derived particle (2200ms, spawn 1280ms), and child buff (1000..13000ms)
+    const e1 = addSkillAction(project, kid, 'kaeya.skill', 1000);
+    const hitId = addSkillHit(project, kid, 'kaeya.skill', 0, 1280, { crit: 'expected', reaction: 'none' });
+    const hitRec = project.timeline.find(r => r.id === hitId)!;
+    hitRec.provenance = 'derived';
+    hitRec.derivedFrom = { actionRecordId: e1, slotKey: 'hit:0', ordinal: 0 };
+    hitRec.sourceEventIds = [e1];
+
+    const particleId = 'particle-e1';
+    project.timeline.push({
+      id: particleId,
+      actor: kid,
+      kind: 'state-change',
+      definition: actorCharDef,
+      timeMs: 2200,
+      order: 50,
+      provenance: 'derived',
+      derivedFrom: { actionRecordId: e1, slotKey: 'particle:0', ordinal: 0 },
+      sourceEventIds: [e1],
+      derivedParticle: {
+        element: 'cryo',
+        countMin: 2,
+        countMax: 3,
+        expectedCount: 2.67,
+        spawnMs: 1280,
+        sourceKind: 'hit',
+      },
+    });
+
+    const firstGrant = grantedBuildEffects(kaeya)[0];
+    const buffId = addTimelineBuff(project, {
+      actorId: kid,
+      ref: firstGrant.effect.buff ?? firstGrant.effect.identity,
+      startMs: 1000,
+      durationMs: 12000,
+      parentId: e1,
+    });
+
+    // Independent sibling action e2 at 5000ms
+    const e2 = addSkillAction(project, kid, 'kaeya.skill', 5000);
+    expect(projectSchema.safeParse(project).success).toBe(true);
+
+    const store = useAxisWorkspaceStore();
+    const editor = useAxisEditorStore();
+    store.replaceProject(project);
+
+    const makeCtx = () => ({
+      project: store.project,
+      selectedIds: editor.selectedIds,
+      fallbackSelectedId: store.selectedId,
+      lockedLayers: editor.lockedLayers,
+      customDurations: editor.customDurations,
+      timing: store.project.timing,
+      command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
+        store.command(edit, options),
+      setSelection: editor.setSelection,
+      setSelectedId: (id: string) => { store.selectedId = id; },
+    });
+
+    // Rule 1: Dragging child hit or child buff alone only adjusts its own spacing; parent stays put
+    expect(runMoveRecord(makeCtx(), hitId, 1500).status).toBe('applied');
+    expect(store.project.timeline.find(r => r.id === e1)!.timeMs).toBe(1000);
+    expect(store.project.timeline.find(r => r.id === hitId)!.timeMs).toBe(1500);
+    expect(store.project.timeline.find(r => r.id === hitId)!.timeOverrideMs).toBe(1500);
+
+    expect(runMoveRecord(makeCtx(), buffId, 1200).status).toBe('applied');
+    expect(store.project.timeline.find(r => r.id === e1)!.timeMs).toBe(1000);
+    expect(store.project.buffs!.find(b => b.id === buffId)!.startMs).toBe(1200);
+
+    // Rule 2: Moving parent e1 (1000 -> 2000ms) shifts entire group (hit + particle + buff) by +1000ms preserving custom spacing
+    expect(runMoveRecord(makeCtx(), e1, 2000).status).toBe('applied');
+    expect(store.project.timeline.find(r => r.id === e1)!.timeMs).toBe(2000);
+    expect(store.project.timeline.find(r => r.id === hitId)!.timeMs).toBe(2500);
+    expect(store.project.timeline.find(r => r.id === hitId)!.timeOverrideMs).toBe(2500);
+    expect(store.project.timeline.find(r => r.id === particleId)!.timeMs).toBe(3200);
+    expect(store.project.timeline.find(r => r.id === particleId)!.derivedParticle!.spawnMs).toBe(2280);
+    expect(store.project.buffs!.find(b => b.id === buffId)!.startMs).toBe(2200);
+    expect(store.project.buffs!.find(b => b.id === buffId)!.endMs).toBe(14200);
+    expect(store.project.timeline.find(r => r.id === e2)!.timeMs).toBe(5000);
+
+    // Updating duration override does not shift sibling actions or re-expand
+    store.command(draft => {
+      expect(updateActionDurationOverride(draft, e1, 900)).toBe(true);
+    }, { skipSpawn: true, skipBuffSpawn: true });
+    expect(store.project.timeline.find(r => r.id === e1)!.durationOverrideMs).toBe(900);
+    expect(store.project.timeline.find(r => r.id === e2)!.timeMs).toBe(5000);
+
+    // Rule 5: Copy/paste & clone selecting only parent e1 automatically brings grouped hit + particle + buff,
+    // remaps derivedFrom.actionRecordId & buff.parentId, preserves custom spacing, and skips duplicate spawning
+    const groupClip = copyTimelineRecords(store.project, new Set([e1]))!;
+    expect(groupClip.records).toHaveLength(3); // e1 + derived hit + derived particle
+    expect(groupClip.buffs).toHaveLength(1);
+
+    const pasteRes = runPasteClipboard(makeCtx(), groupClip, 10000);
+    expect(pasteRes.status).toBe('applied');
+    expect(pasteRes.pastedIds).toHaveLength(4); // 3 records + 1 buff (no duplicates!)
+    const pastedAction = store.project.timeline.find(r => pasteRes.pastedIds.includes(r.id) && r.kind === 'action')!;
+    const pastedHit = store.project.timeline.find(r => pasteRes.pastedIds.includes(r.id) && r.kind === 'damage')!;
+    const pastedParticle = store.project.timeline.find(r => pasteRes.pastedIds.includes(r.id) && Boolean(r.derivedParticle))!;
+    const pastedBuff = store.project.buffs!.find(b => pasteRes.pastedIds.includes(b.id))!;
+
+    expect(pastedAction.timeMs).toBe(10000);
+    expect(pastedHit.timeMs).toBe(10500);
+    expect(pastedHit.derivedFrom?.actionRecordId).toBe(pastedAction.id);
+    expect(pastedParticle.timeMs).toBe(11200);
+    expect(pastedParticle.derivedFrom?.actionRecordId).toBe(pastedAction.id);
+    expect(pastedParticle.derivedParticle?.spawnMs).toBe(10280);
+    expect(pastedBuff.parentId).toBe(pastedAction.id);
+    expect(pastedBuff.startMs).toBe(10200);
+    expect(pastedBuff.endMs).toBe(22200);
+    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === pastedAction.id)).toHaveLength(2);
+
+    // Clone selection of e1 also preserves group without duplicate spawning
+    editor.setSelection([e1]);
+    const cloneRes = runBatchCloneSelection(makeCtx());
+    expect(cloneRes.status).toBe('applied');
+    expect(cloneRes.clonedIds).toHaveLength(4);
+    const clonedAction = store.project.timeline.find(r => cloneRes.clonedIds.includes(r.id) && r.kind === 'action')!;
+    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === clonedAction.id)).toHaveLength(2);
+    expect(store.project.buffs!.filter(b => b.parentId === clonedAction.id)).toHaveLength(1);
+
+    // Clean up cloned group via cascade delete
+    editor.setSelection([clonedAction.id]);
+    expect(runBatchDeleteSelection(makeCtx()).status).toBe('applied');
+
+    // Rule 4: Single-deleting child hit removes ONLY that hit, never writes suppressedDerivedSlots, and never resurrects
+    editor.setSelection([pastedHit.id]);
+    const delChildRes = runBatchDeleteSelection(makeCtx());
+    expect(delChildRes.status).toBe('applied');
+    expect(store.project.timeline.some(r => r.id === pastedHit.id)).toBe(false);
+    expect(store.project.timeline.some(r => r.id === pastedAction.id)).toBe(true);
+    expect(store.project.timeline.some(r => r.id === pastedParticle.id)).toBe(true);
+    expect(store.project.buffs!.some(b => b.id === pastedBuff.id)).toBe(true);
+    expect('suppressedDerivedSlots' in store.project).toBe(false);
+
+    // Moving parent, updating timing, or reloading via replaceProject must NEVER resurrect the deleted child hit
+    expect(runMoveRecord(makeCtx(), pastedAction.id, 10500).status).toBe('applied');
+    expect(runUpdateProjectTiming(makeCtx(), { ...store.project.timing!, mode: 'practical' }).status).toBe('applied');
+    store.replaceProject(projectSchema.parse(JSON.parse(JSON.stringify(store.project))));
+    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === pastedAction.id && r.kind === 'damage')).toHaveLength(0);
+
+    // Rule 3: Deleting parent action cascades remaining derived particle + child buff
+    editor.setSelection([pastedAction.id]);
+    const delParentRes = runBatchDeleteSelection(makeCtx());
+    expect(delParentRes.status).toBe('applied');
+    expect(store.project.timeline.some(r => r.id === pastedAction.id)).toBe(false);
+    expect(store.project.timeline.some(r => r.id === pastedParticle.id)).toBe(false);
+    expect(store.project.buffs!.some(b => b.id === pastedBuff.id)).toBe(false);
+
+    // Ungroup child hit (via ungroupTimelineRecord) and child particle (via editTimelineRecord({ field: 'ungroup' }))
+    store.command(draft => {
+      expect(ungroupTimelineRecord(draft, hitId)).toBe(true);
+      expect(ungroupTimelineRecord(draft, hitId)).toBe(false);
+      editTimelineRecord(draft, particleId, { field: 'ungroup' });
+    }, { skipSpawn: true, skipBuffSpawn: true });
+
+    const ungroupedHit = store.project.timeline.find(r => r.id === hitId)!;
+    const ungroupedParticle = store.project.timeline.find(r => r.id === particleId)!;
+    expect(ungroupedHit.derivedFrom).toBeUndefined();
+    expect(ungroupedHit.provenance).toBeUndefined();
+    expect(ungroupedHit.timeOverrideMs).toBeUndefined();
+    expect(ungroupedParticle.derivedFrom).toBeUndefined();
+    expect(ungroupedParticle.provenance).toBeUndefined();
+    expect(ungroupedParticle.timeOverrideMs).toBeUndefined();
+    expect(ungroupedParticle.derivedParticle).toBeDefined();
+    expect(projectSchema.safeParse(store.project).success).toBe(true);
+
+    // Moving former parent e1 (2000 -> 2600ms) still shifts remaining child buff, but does NOT move ungrouped hit/particle
+    expect(runMoveRecord(makeCtx(), e1, 2600).status).toBe('applied');
+    expect(store.project.buffs!.find(b => b.id === buffId)!.startMs).toBe(2800);
+    expect(store.project.timeline.find(r => r.id === hitId)!.timeMs).toBe(2500);
+    expect(store.project.timeline.find(r => r.id === particleId)!.timeMs).toBe(3200);
+
+    // Deleting former parent e1 cascades child buff, but preserves ungrouped hit & particle
+    editor.setSelection([e1]);
+    expect(runBatchDeleteSelection(makeCtx()).status).toBe('applied');
+    expect(store.project.timeline.some(r => r.id === e1)).toBe(false);
+    expect(store.project.buffs!.some(b => b.id === buffId)).toBe(false);
+    expect(store.project.timeline.some(r => r.id === hitId)).toBe(true);
+    expect(store.project.timeline.some(r => r.id === particleId)).toBe(true);
+    expect(projectSchema.safeParse(store.project).success).toBe(true);
+    expect(evaluateTimeline(store.project).status).not.toBe('invalid');
+  }, 15000);
+
+  it('preserves objective selection across copy/paste, shifts groups cleanly, and respects damage layer locks without re-expanding on timing change', () => {
     const project = createEmptyProject();
     project.enemy = defaultEnemy();
     project.timing = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
-    const kid = addActorFromBuild(project, kaeya, '凯亚');
-
-    const e1 = addQuickAction(project, { actorId: kid, kind: 'skill', timeMs: 0, comboStep: 1 }).recordId;
-    const e2 = addQuickAction(project, { actorId: kid, kind: 'skill', timeMs: 2000, comboStep: 1, explicitAnchor: true }).recordId;
-    expandProjectActions(project);
-
-    const h1 = project.timeline.find(r => r.derivedFrom?.actionRecordId === e1)!;
-    const h2 = project.timeline.find(r => r.derivedFrom?.actionRecordId === e2)!;
-    expect(h1.timeMs).toBe(280);
-    expect(h2.timeMs).toBe(2280);
-
-    // Move e1 to 500ms -> h1 follows to 780ms; independent e2 stays at 2000ms (free-anchor, no ripple!)
-    moveTimelineRecord(project, { recordId: e1, nextTimeMs: 500 });
-    expect(project.timeline.find(r => r.id === h1.id)!.timeMs).toBe(780);
-    expect(project.timeline.find(r => r.id === e2)!.timeMs).toBe(2000);
-
-    // Manually shift h1 to 900ms -> spacing +400ms from e1 (500ms); moving e1 to 1000ms shifts h1 together to 1400ms preserving spacing
-    moveTimelineRecord(project, { recordId: h1.id, nextTimeMs: 900 });
-    expect(project.timeline.find(r => r.id === h1.id)!.timeOverrideMs).toBe(900);
-    moveTimelineRecord(project, { recordId: e1, nextTimeMs: 1000 });
-    expect(project.timeline.find(r => r.id === h1.id)!.timeMs).toBe(1400);
-    expect(project.timeline.find(r => r.id === h1.id)!.timeOverrideMs).toBe(1400);
-
-    // Resetting timeOverrideMs restores automatic offset (1000 + 280 = 1280ms)
-    expect(resetDerivedTimeOverride(project, h1.id)).toBe(true);
-    expect(project.timeline.find(r => r.id === h1.id)!.timeMs).toBe(1280);
-    expect(project.timeline.find(r => r.id === h1.id)!.timeOverrideMs).toBeUndefined();
-
-    // Shifting parent + derived together preserves automatic following without setting timeOverrideMs
-    shiftSelectionRecords(project, new Set([e1, h1.id]), 200);
-    expect(project.timeline.find(r => r.id === e1)!.timeMs).toBe(1200);
-    expect(project.timeline.find(r => r.id === h1.id)!.timeMs).toBe(1480);
-    expect(project.timeline.find(r => r.id === h1.id)!.timeOverrideMs).toBeUndefined();
-
-    // Updating duration override updates action timing without shifting sibling e2
-    updateActionDurationOverride(project, e1, 900);
-    expect(project.timeline.find(r => r.id === e1)!.durationOverrideMs).toBe(900);
-    expect(project.timeline.find(r => r.id === e2)!.timeMs).toBe(2000);
-  });
-
-  it('preserves objective selection across copy/paste, respects layer locks, and drops stale extended ticks on delete', async () => {
-    const kaeya = await loadTestBuild('kaeya', 'favoniussword');
-    const project = createEmptyProject();
-    project.enemy = defaultEnemy();
     const kid = addActorFromBuild(project, kaeya, '凯亚');
 
     // Objective selection preservation across copy/paste
@@ -108,69 +295,143 @@ describe('Timeline workbench action expansion & free-anchor editing', () => {
     expect(project.objective.damageIds).toContain(pasted[0]);
     expect(project.objective.damageIds).not.toContain(pasted[1]);
 
-    // Deleting 2nd extend cast drops stale derived summon ticks in both plan and canvas projection while keeping manual hits
-    const extProj = createEmptyProject();
-    extProj.enemy = defaultEnemy();
-    extProj.timing = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
-    const eid = addActorFromBuild(extProj, kaeya, '凯亚');
-    const skillHitId = firstHitId(kaeya, 'skill');
-    extProj.actionStates = [{
-      actorId: eid,
-      startMs: 0,
-      initial: { ready: { value: { kind: 'boolean', value: false }, expiresAtMs: null } },
-      actions: makeCustomActionsDef(kaeya, [{
-        id: 'kaeya.ext',
-        skillId: 'kaeya.skill',
-        kind: 'skill',
-        activation: {},
-        durationMs: 400,
-        cancelAfterMs: 300,
-        hits: [],
-        summonCadence: {
-          id: 'turret',
-          spawnOffsetMs: 0,
-          firstTickOffsetMs: 500,
-          intervalMs: 1000,
-          durationMs: 1200,
-          hitId: skillHitId,
-          replayPolicy: 'extend',
-        },
-        sources: ['test.source'],
-      }]),
-    }];
-    const c1 = addSkillAction(extProj, eid, 'kaeya.skill', 0);
-    const c2 = addSkillAction(extProj, eid, 'kaeya.skill', 1000);
-    extProj.timeline.find(r => r.id === c1)!.actionId = 'kaeya.ext';
-    extProj.timeline.find(r => r.id === c2)!.actionId = 'kaeya.ext';
-    const indepManual = addSkillHit(extProj, eid, 'kaeya.skill', 0, 3000, { crit: 'expected', reaction: 'none' });
-    expandProjectActions(extProj);
+    // Group with action + derived damage hit
+    const e1 = addSkillAction(project, kid, 'kaeya.skill', 4000);
+    const d1 = addSkillHit(project, kid, 'kaeya.skill', 0, 4280, { crit: 'expected', reaction: 'none' });
+    const d1Rec = project.timeline.find(r => r.id === d1)!;
+    d1Rec.provenance = 'derived';
+    d1Rec.derivedFrom = { actionRecordId: e1, slotKey: 'hit:0', ordinal: 0 };
+    d1Rec.sourceEventIds = [e1];
 
-    // Locked damage layer blocks moving parent action when autoExpand would move derived hit
-    const lockedMove = runMoveRecord(
-      { project: extProj, lockedLayers: { action: false, damage: true, energy: false, state: false }, command: edit => edit(extProj) },
-      c1,
-      200,
-    );
-    expect(lockedMove.status).toBe('locked');
+    // Shifting parent + derived together preserves spacing without setting timeOverrideMs
+    shiftSelectionRecords(project, new Set([e1, d1]), 200);
+    expect(project.timeline.find(r => r.id === e1)!.timeMs).toBe(4200);
+    expect(project.timeline.find(r => r.id === d1)!.timeMs).toBe(4480);
+    expect(project.timeline.find(r => r.id === d1)!.timeOverrideMs).toBeUndefined();
 
-    // Deleting c2 removes the extended tick cleanly from both evaluated plan and canvas projection
-    const delOutcome = runBatchDeleteSelection({
-      project: extProj,
-      selectedIds: [c2],
-      lockedLayers: { action: false, damage: false, energy: false, state: false },
-      command: edit => edit(extProj),
+    const damageLocked = { action: false, damage: true, energy: false, state: false };
+    let commandCalls = 0;
+    const ctx = {
+      project,
+      selectedIds: [e1],
+      lockedLayers: damageLocked,
+      timing: project.timing,
+      command: (edit: (draft: Project) => void) => {
+        commandCalls++;
+        edit(project);
+      },
       setSelection: () => {},
       setSelectedId: () => {},
+    };
+
+    // Locked damage layer blocks moving, deleting, cloning, and pasting a parent group containing a derived hit
+    const beforeLocked = JSON.stringify(project);
+    expect(runMoveRecord(ctx, e1, 4500)).toMatchObject({ status: 'locked', blockedLayers: ['damage'] });
+    expect(runBatchDeleteSelection(ctx)).toMatchObject({ status: 'locked', blockedLayers: ['damage'] });
+    expect(runBatchCloneSelection(ctx)).toMatchObject({ status: 'locked', blockedLayers: ['damage'] });
+    const groupClip = copyTimelineRecords(project, new Set([e1]))!;
+    expect(runPasteClipboard(ctx, groupClip, 8000)).toMatchObject({ status: 'locked', blockedLayers: ['damage'] });
+    expect(commandCalls).toBe(0);
+    expect(JSON.stringify(project)).toBe(beforeLocked);
+
+    // Updating project timing NEVER re-expands existing actions, so it succeeds cleanly even while damage layer is locked
+    const timingRes = runUpdateProjectTiming(ctx, { ...project.timing, mode: 'practical', autoExpand: true });
+    expect(timingRes.status).toBe('applied');
+    expect(project.timing.mode).toBe('practical');
+    expect(commandCalls).toBe(1);
+  }, 15000);
+
+  it('spawns action children once on creation via runQuickAddAction / store.command / runExpandProjectActions and respects damage layer locks', () => {
+    const project = createEmptyProject(undefined, {
+      mode: 'optimal',
+      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
+      enableHitlag: false,
+      inputBufferExemptions: true,
+      autoExpand: true,
     });
-    expect(delOutcome.status).toBe('applied');
-    const evalAfter = evaluateTimeline(extProj);
-    const view = projectTimelineView(extProj, evalAfter);
-    const lane = view.byActor.get(eid)!;
-    const planDamageIds = evalAfter.plan!.timeline.filter(r => r.kind === 'damage').map(r => r.id).sort();
-    expect(lane.damages.map(d => d.id).sort()).toEqual(planDamageIds);
-    expect(planDamageIds).toContain(indepManual);
-    expect(planDamageIds).toHaveLength(2); // 500ms tick + 3000ms independent manual hit
-  });
+    project.enemy = defaultEnemy();
+    const kid = addActorFromBuild(project, kaeya, '凯亚');
+
+    const store = useAxisWorkspaceStore();
+    const editor = useAxisEditorStore();
+    store.replaceProject(project);
+
+    const makeCtx = () => ({
+      project: store.project,
+      selectedIds: editor.selectedIds,
+      fallbackSelectedId: store.selectedId,
+      lockedLayers: editor.lockedLayers,
+      customDurations: editor.customDurations,
+      timing: store.project.timing,
+      command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
+        store.command(edit, options),
+      setSelection: editor.setSelection,
+      setSelectedId: (id: string) => { store.selectedId = id; },
+    });
+
+    // 1. Quick-add action spawns derived children once at creation time
+    const qaRes = runQuickAddAction(makeCtx(), {
+      actorId: kid,
+      kind: 'skill',
+      timeMs: 0,
+      comboStep: 1,
+      timing: store.project.timing,
+      explicitAnchor: true,
+    });
+    expect(qaRes.status).toBe('applied');
+    const e1Id = qaRes.result!.recordId;
+    const e1Children = store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e1Id);
+    expect(e1Children.length).toBeGreaterThan(0);
+
+    // 2. Manual expand button (runExpandProjectActions) skips already-spawned actions and only spawns unspawned ones
+    const editedHit = e1Children.find(r => r.kind === 'damage')!;
+    store.command(draft => {
+      draft.timeline.find(r => r.id === editedHit.id)!.damage!.crit = 'critical';
+    }, { skipSpawn: true, skipBuffSpawn: true });
+
+    let e2Id = '';
+    store.command(draft => {
+      e2Id = addSkillAction(draft, kid, 'kaeya.skill', 2000);
+    }, { skipSpawn: true, skipBuffSpawn: true });
+    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e2Id)).toHaveLength(0);
+
+    const expRes = runExpandProjectActions(makeCtx());
+    expect(expRes.status).toBe('applied');
+    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e2Id).length).toBeGreaterThan(0);
+    // Existing action e1's edited child hit was NOT overwritten or duplicated
+    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e1Id)).toHaveLength(e1Children.length);
+    expect(store.project.timeline.find(r => r.id === editedHit.id)!.damage!.crit).toBe('critical');
+
+    // 3. Direct store.command adding an action spawns its children once automatically; installProject never re-expands
+    let e3Id = '';
+    store.command(draft => {
+      e3Id = addSkillAction(draft, kid, 'kaeya.skill', 3000);
+    });
+    const e3Children = store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e3Id);
+    expect(e3Children.length).toBeGreaterThan(0);
+
+    // Deleting e3's child hit and reloading via replaceProject does NOT re-expand or resurrect it
+    store.command(draft => {
+      draft.timeline = draft.timeline.filter(r => r.id !== e3Children[0].id);
+    }, { skipSpawn: true, skipBuffSpawn: true });
+    store.replaceProject(projectSchema.parse(JSON.parse(JSON.stringify(store.project))));
+    expect(store.project.timeline.some(r => r.id === e3Children[0].id)).toBe(false);
+
+    // 4. Quick-add action is cleanly blocked when damage layer is locked and new action would spawn derived damage
+    editor.lockedLayers.damage = true;
+    const beforeBlocked = JSON.stringify(store.project);
+    const blockedQa = runQuickAddAction(makeCtx(), {
+      actorId: kid,
+      kind: 'skill',
+      timeMs: 4000,
+      comboStep: 1,
+      timing: store.project.timing,
+      explicitAnchor: true,
+    });
+    expect(blockedQa.status).toBe('locked');
+    expect(blockedQa.blockedLayers).toContain('damage');
+    expect(JSON.stringify(store.project)).toBe(beforeBlocked);
+  }, 15000);
 
   it('hydrates official character-actions and cleans mismatched actionStates when replacing a team member', async () => {
     const [vesna, kaeya] = await Promise.all([
@@ -188,153 +449,4 @@ describe('Timeline workbench action expansion & free-anchor editing', () => {
     expect(project.actionStates?.some(s => s.actorId === vid)).toBe(false);
     expect(projectSchema.safeParse(project).success).toBe(true);
   });
-
-  it('blocks destructive re-expansion conflicts before mutation, preserves stable references, and supports save/reopen & undo', async () => {
-    const furina = await loadTestBuild('furina', 'splendoroftranquilwaters');
-    const project = createEmptyProject();
-    project.enemy = defaultEnemy();
-    project.timing = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
-    const fid = addActorFromBuild(project, furina, '芙宁娜');
-    await hydrateProjectActionStates(project);
-
-    const history: string[] = [];
-    const runCommand = (edit: (draft: typeof project) => void) => {
-      history.push(JSON.stringify(project));
-      edit(project);
-    };
-    const unlocked = { action: false, damage: false, energy: false, state: false };
-
-    // 1. Cast Furina E at 0ms and expand
-    const e1Res = runQuickAddAction(
-      { project, lockedLayers: unlocked, timing: project.timing, command: runCommand },
-      { actorId: fid, kind: 'skill', timeMs: 0, comboStep: 1, timing: project.timing, explicitAnchor: true },
-    );
-    expect(e1Res.status).toBe('applied');
-    const summonHits = project.timeline
-      .filter(r => r.provenance === 'derived' && r.derivedFrom?.slotKey.startsWith('summon:'))
-      .sort((a, b) => a.timeMs - b.timeMs);
-    expect(summonHits.length).toBeGreaterThan(2);
-
-    const lastSummonHit = summonHits[summonHits.length - 1];
-    const pickupId = addParticlePickup(project, fid, lastSummonHit.id, lastSummonHit.timeMs + 500);
-    expect(projectSchema.safeParse(project).success).toBe(true);
-
-    // 2. Inserting 2nd E at 2000ms would replace 1st summon and orphan the manual pickup -> must report conflict BEFORE mutation
-    const beforeConflictJson = JSON.stringify(project);
-    const conflictRes = runQuickAddAction(
-      { project, lockedLayers: unlocked, timing: project.timing, command: runCommand },
-      { actorId: fid, kind: 'skill', timeMs: 2000, comboStep: 1, timing: project.timing, explicitAnchor: true },
-    );
-    expect(conflictRes.status).toBe('conflict');
-    expect(conflictRes.conflicts?.length).toBe(1);
-    expect(conflictRes.conflicts![0].recordId).toBe(pickupId);
-    expect(conflictRes.conflicts![0].fields).toEqual(expect.arrayContaining(['particleSource', 'sourceEventIds']));
-    expect(conflictRes.conflicts![0].referencedIds).toContain(lastSummonHit.id);
-    // Original project was NOT mutated; manual pickup was NOT dropped or reassigned
-    expect(JSON.stringify(project)).toBe(beforeConflictJson);
-    const preservedPickup = project.timeline.find(r => r.id === pickupId)!;
-    expect(preservedPickup.particleSource).toBe(lastSummonHit.id);
-    expect(projectSchema.safeParse(JSON.parse(JSON.stringify(project))).success).toBe(true);
-
-    // 3. Move manual pickup to an early summon hit that survives 2nd E at 2000ms, plus override its time
-    const earlyHit = summonHits.find(h => h.timeMs < 1900)!;
-    expect(earlyHit).toBeDefined();
-    moveTimelineRecord(project, { recordId: earlyHit.id, nextTimeMs: earlyHit.timeMs + 50 });
-    const overriddenEarlyTime = project.timeline.find(r => r.id === earlyHit.id)!.timeMs;
-    expect(project.timeline.find(r => r.id === earlyHit.id)!.timeOverrideMs).toBe(overriddenEarlyTime);
-    const pickupRec = project.timeline.find(r => r.id === pickupId)!;
-    pickupRec.particleSource = earlyHit.id;
-    pickupRec.sourceEventIds = [earlyHit.id];
-    pickupRec.timeMs = overriddenEarlyTime + 300;
-    expect(projectSchema.safeParse(project).success).toBe(true);
-
-    const beforeSecondEJson = JSON.stringify(project);
-    const okRes = runQuickAddAction(
-      { project, lockedLayers: unlocked, timing: project.timing, command: runCommand },
-      { actorId: fid, kind: 'skill', timeMs: 2000, comboStep: 1, timing: project.timing, explicitAnchor: true },
-    );
-    expect(okRes.status).toBe('applied');
-    // Surviving hit kept its exact ID, absolute timeMs, and manual timeOverrideMs
-    const survivedEarly = project.timeline.find(r => r.id === earlyHit.id)!;
-    expect(survivedEarly.timeMs).toBe(overriddenEarlyTime);
-    expect(survivedEarly.timeOverrideMs).toBe(overriddenEarlyTime);
-    expect(project.timeline.find(r => r.id === pickupId)!.particleSource).toBe(earlyHit.id);
-
-    // Save/reopen round-trip passes schema and re-expansion cleanly
-    const reopened = projectSchema.parse(JSON.parse(JSON.stringify(project)));
-    const reexpand = expandProjectActions(reopened);
-    expect(reexpand.conflicts).toEqual([]);
-    expect(projectSchema.safeParse(reopened).success).toBe(true);
-
-    // Undo restores exact pre-2nd-E state
-    const undoState = projectSchema.parse(JSON.parse(history.pop()!));
-    expect(undoState).toEqual(projectSchema.parse(JSON.parse(beforeSecondEJson)));
-  }, 15000);
-
-  it('blocks quick-add, paste, manual expand, and timing updates with zero partial writes when damage layer is locked', async () => {
-    const kaeya = await loadTestBuild('kaeya', 'favoniussword');
-    const project = createEmptyProject();
-    project.enemy = defaultEnemy();
-    project.timing = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: false };
-    const kid = addActorFromBuild(project, kaeya, '凯亚');
-    const e1 = addSkillAction(project, kid, 'kaeya.skill', 0);
-
-    const damageLocked = { action: false, damage: true, energy: false, state: false };
-    let commandCalls = 0;
-    const ctx = {
-      project,
-      lockedLayers: damageLocked,
-      timing: project.timing,
-      command: (edit: (draft: typeof project) => void) => {
-        commandCalls++;
-        edit(project);
-      },
-      setSelection: () => {},
-      setSelectedId: () => {},
-    };
-
-    // 1. Manual expand blocked (would add derived damage hit)
-    const beforeExpand = JSON.stringify(project);
-    const expRes = runExpandProjectActions(ctx);
-    expect(expRes.status).toBe('locked');
-    expect(expRes.blockedLayers).toContain('damage');
-    expect(commandCalls).toBe(0);
-    expect(JSON.stringify(project)).toBe(beforeExpand);
-
-    // 2. Timing update enabling autoExpand blocked with zero partial writes (project.timing stays false)
-    const timingRes = runUpdateProjectTiming(ctx, { ...project.timing, autoExpand: true });
-    expect(timingRes.status).toBe('locked');
-    expect(timingRes.blockedLayers).toContain('damage');
-    expect(commandCalls).toBe(0);
-    expect(project.timing.autoExpand).toBe(false);
-    expect(JSON.stringify(project)).toBe(beforeExpand);
-
-    // Unlock briefly to turn on autoExpand and expand once, then lock damage again
-    expandProjectActions(project, { timing: { ...project.timing, autoExpand: true } });
-    project.timing.autoExpand = true;
-    ctx.timing = project.timing;
-
-    // 3. Quick-add action blocked when autoExpand would add derived damage hit
-    const beforeQuickAdd = JSON.stringify(project);
-    const qaRes = runQuickAddAction(ctx, {
-      actorId: kid,
-      kind: 'skill',
-      timeMs: 3000,
-      comboStep: 1,
-      timing: project.timing,
-      explicitAnchor: true,
-    });
-    expect(qaRes.status).toBe('locked');
-    expect(qaRes.blockedLayers).toContain('damage');
-    expect(commandCalls).toBe(0);
-    expect(JSON.stringify(project)).toBe(beforeQuickAdd);
-
-    // 4. Paste action blocked when autoExpand would add derived damage hit
-    const clip = copyTimelineRecords(project, new Set([e1]))!;
-    const pasteRes = runPasteClipboard(ctx, clip, 4000);
-    expect(pasteRes.status).toBe('locked');
-    expect(pasteRes.blockedLayers).toContain('damage');
-    expect(commandCalls).toBe(0);
-    expect(JSON.stringify(project)).toBe(beforeQuickAdd);
-  }, 15000);
 });

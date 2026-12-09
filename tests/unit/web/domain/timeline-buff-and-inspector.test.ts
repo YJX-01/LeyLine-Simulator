@@ -1047,9 +1047,10 @@ describe('NLE parent-child buff grouping lifecycle', () => {
       moveTimelineRecord(draft, { recordId: buff1.id, nextTimeMs: 1300 });
     });
 
-    // 1. Copy parent Q1 -> auto-carries all its child buffs; paste at 15000ms via runPasteClipboard (skipBuffSpawn: true)
+    // 1. Copy parent Q1 -> auto-carries its derived hits and child buffs; paste at 15000ms via runPasteClipboard (skipSpawn: true)
     const groupClip = copyTimelineRecords(axis.project, new Set([q1Id]))!;
-    expect(groupClip.records).toHaveLength(1);
+    expect(groupClip.records.some(r => r.id === q1Id)).toBe(true);
+    expect(groupClip.records.filter(r => r.derivedFrom?.actionRecordId === q1Id).length).toBeGreaterThanOrEqual(1);
     expect(groupClip.buffs).toHaveLength(buff1Count);
     expect(groupClip.buffs!.every(b => b.parentId === q1Id)).toBe(true);
 
@@ -1058,7 +1059,7 @@ describe('NLE parent-child buff grouping lifecycle', () => {
 
     // Must have exactly 2 * buff1Count buffs total (NO duplicate spawn!)
     expect(axis.project.buffs).toHaveLength(buff1Count * 2);
-    const q2Id = pasteOutcome.pastedIds.find(id => axis.project.timeline.some(r => r.id === id))!;
+    const q2Id = pasteOutcome.pastedIds.find(id => axis.project.timeline.some(r => r.id === id && r.kind === 'action'))!;
     const q2Buffs = axis.project.buffs!.filter(b => b.parentId === q2Id);
     expect(q2Buffs).toHaveLength(buff1Count);
     const buff2 = q2Buffs.find(b => b.buff.id === buff1.buff.id)!;

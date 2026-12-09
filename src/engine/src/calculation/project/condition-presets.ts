@@ -1,4 +1,4 @@
-import { definitionKey, putHitFact, subjectFacts, talentInputMaximum, type CalculationBinding, type CalculationBundle, type CalculationFact, type DamageRequest, type FactSubject, type Talent, type Value, type ValueType, type Build, type Project, type findBuildHit } from '@leyline/schema';
+import { definitionKey, putHitFact, subjectFacts, talentInputMaximum, type CalculationBinding, type CalculationBundle, type CalculationFact, type DamageRequest, type FactSubject, type Talent, type Value, type ValueType, type Project, type findBuildHit } from '@leyline/schema';
 import { absorbedElements, authoredHit } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
 
@@ -350,34 +350,4 @@ export function eligibleAbsorbedElements(members: Project['candidate']['actors']
   const elements = members.filter(member => member.id !== actorId)
     .map(member => member.build?.character.identity.element ?? member.element);
   return absorbedElements.filter(element => elements.includes(element));
-}
-
-/** Apply the selected hit's premises only to absent facts. Recorded zero, false and null are authoritative. */
-export function presetDerivedHit(damage: DamageRequest, build: Build, actorId: string,
-  selected: NonNullable<ReturnType<typeof findBuildHit>>, recorded?: Record<string, CalculationFact>, members?: Project['candidate']['actors']) {
-  const owner = { kind: 'actor', id: actorId } as const;
-  const setMissing = ({ key, value, subject = owner }: CalculatorFactSetting) => {
-    if (subjectFacts(damage.facts, subject)?.[key] || subject.kind === 'event' && recorded?.[key]) return;
-    putHitFact(damage.facts ??= [], subject, key, value, 'preset');
-  };
-  const inputs = selected.talent?.inputs ?? [];
-  const bundle = selected.entity.calculation.bundle;
-  const radiance = calculatorHitRadiance(selected);
-  if (radiance) setMissing({ key: radiance.key, value: { kind: 'enum', value: radiance.defaultValue } });
-  for (const setting of hitPremiseFacts(selectedHitBranchPredicate(selected), bundle, {
-    recipient: actorId, constellation: build.constellation, ascension: build.ascension, hitInputs: inputs,
-  })) setMissing(setting);
-  for (const setting of hitBaseRequiredCountFacts(selected, actorId, build.constellation)) setMissing(setting);
-  presetCalculatorHitInputs(damage, inputs, recorded);
-  const infusion = calculatorPersonalInfusion(selected, build.constellation, actorId);
-  if (infusion) setMissing({ key: infusion.key, value: { kind: 'boolean', value: infusion.defaultValue } });
-  const elementKey = selected.hit.elementBy;
-  if (elementKey) {
-    const field = calculatorHitFactFields(selected, actorId, actorId, build.constellation).find(field => field.key === elementKey);
-    if (field) {
-      const value = selected.entity.id === 'chasca' && elementKey === 'absorbedElement' && members
-        ? { kind: 'enum' as const, value: eligibleAbsorbedElements(members, actorId)[0] ?? 'none' } : calculatorFactPreset(field, actorId);
-      setMissing({ ...field, value });
-    }
-  }
 }

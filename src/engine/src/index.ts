@@ -34,16 +34,18 @@ export type {
 } from './timeline/generic-timing';
 export { ClockBand, createJumpingClock } from './timeline/jumping-clock';
 export type { ClockTask, JumpingClock } from './timeline/jumping-clock';
-export { resolveFallbackHits } from './timeline/fallback-hits';
-export type { FallbackHitResolution } from './timeline/fallback-hits';
+export { listActionCandidateHits, resolveFallbackHits } from './timeline/fallback-hits';
+export type { ActionCandidateHit, FallbackHitResolution } from './timeline/fallback-hits';
 export {
   TIMELINE_MAX_MS,
   computeTransitionDelayMs,
-  expandTimelineActions,
+  spawnActionChildren,
+  summarizeTimelineSchedule,
 } from './timeline/scheduler';
 export type {
-  ExpandTimelineOptions,
-  ExpandTimelineResult,
+  SpawnActionChildrenOptions,
+  SpawnActionChildrenResult,
+  SummarizeScheduleOptions,
 } from './timeline/scheduler';
 export { compileCalculation, calculationBudgets } from './calculation/core/compile';
 export type { CompileResult, CompiledCalculation } from './calculation/core/compile';

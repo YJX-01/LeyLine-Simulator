@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateTimeline } from '@leyline/engine';
+import { evaluateTimeline, spawnActionChildren } from '@leyline/engine';
 import { DEFAULT_PROJECT_TIMING, type Project } from '@leyline/schema';
 import {
   addTestAction,
@@ -50,7 +50,8 @@ describe('Timeline energy & cooldown decoupling with 0-energy opening', () => {
     }];
 
     const burstId = addTestAction(project, kid, 'kaeya.burst', 0, { actionId: 'kaeya.q.test' });
-    addTestAction(project, kid, 'kaeya.skill', 1000, { actionId: 'kaeya.e.test' });
+    const skillId = addTestAction(project, kid, 'kaeya.skill', 1000, { actionId: 'kaeya.e.test' });
+    spawnActionChildren(project, [burstId, skillId]);
 
     const result = evaluateTimeline(project);
     expect(result.status).toBe('complete');
@@ -100,6 +101,7 @@ describe('Timeline energy & cooldown decoupling with 0-energy opening', () => {
 
     const firstCast = addTestAction(project, kid, 'kaeya.skill', 0, { actionId: 'kaeya.e.hit' });
     const conflictCast = addTestAction(project, kid, 'kaeya.skill', 1000, { actionId: 'kaeya.e.hit' });
+    spawnActionChildren(project, [firstCast, conflictCast]);
 
     const result = evaluateTimeline(project);
     expect(result.status).toBe('complete');

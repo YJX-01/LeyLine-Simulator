@@ -57,7 +57,6 @@ const projectFields = z.object({
     actorId: idSchema, actions: characterActionsDefinitionSchema,
   })).max(100).optional(),
   timing: projectTimingSchema.optional(),
-  suppressedDerivedSlots: z.array(derivedFromSchema).max(10000).optional(),
   enemy: enemySchema.optional(),
   timeline: z.array(z.object({
     ...preservedTimelineShape,
@@ -119,17 +118,6 @@ export const projectSchema = projectFields.superRefine((project, context) => {
     if (interval.parentId !== undefined && !captureRecords.has(interval.parentId)) {
       context.addIssue({ code: 'custom', path: ['buffs', index, 'parentId'], message: '增益区间引用的父记录不存在。' });
     }
-  }
-  const seenSuppressedKeys = new Set<string>();
-  for (const [index, slot] of (project.suppressedDerivedSlots ?? []).entries()) {
-    if (!captureRecords.has(slot.actionRecordId)) {
-      context.addIssue({ code: 'custom', path: ['suppressedDerivedSlots', index, 'actionRecordId'], message: '已删除派生槽位引用的源动作不存在。' });
-    }
-    const key = derivedSourceKey(slot);
-    if (seenSuppressedKeys.has(key)) {
-      context.addIssue({ code: 'custom', path: ['suppressedDerivedSlots', index], message: '已删除派生槽位重复。' });
-    }
-    seenSuppressedKeys.add(key);
   }
   const seenDerivedKeys = new Set<string>();
   const actionStates = new Map((project.actionStates ?? []).map(state => [state.actorId, state]));
@@ -207,8 +195,6 @@ export const projectSchema = projectFields.superRefine((project, context) => {
     if (record.derivedParticle) {
       if (
         record.kind !== 'state-change'
-        || record.provenance !== 'derived'
-        || !record.derivedFrom
         || record.particleSource
         || record.confirmedBuff
         || record.aura
@@ -216,7 +202,7 @@ export const projectSchema = projectFields.superRefine((project, context) => {
         || record.observedReaction
         || record.derivedParticle.countMax < record.derivedParticle.countMin
       ) {
-        context.addIssue({ code: 'custom', path: ['timeline', index, 'derivedParticle'], message: '派生微粒拾取须为带有稳定派生来源的独立状态事件。' });
+        context.addIssue({ code: 'custom', path: ['timeline', index, 'derivedParticle'], message: '微粒拾取须为独立状态事件，且上限不得小于下限。' });
       }
     }
     if (record.summon) {

@@ -1,4 +1,4 @@
-import { computeTransitionDelayMs, expandTimelineActions, inferActionKind, resolveActionTiming, resolveCharacterActionDef } from '@leyline/engine';
+import { computeTransitionDelayMs, inferActionKind, resolveActionTiming, resolveCharacterActionDef, summarizeTimelineSchedule } from '@leyline/engine';
 import {
   createFieldPresenceReader,
   createTalentRankReader,
@@ -273,13 +273,11 @@ function querySchedulerCancelReadyMs(
   timing: ProjectTimingSettings,
   nextCancelKind?: CancelActionKind,
 ): { kind: ActionKind; cancelReadyMs: number } | undefined {
-  const expanded = expandTimelineActions(project, {
+  const schedule = summarizeTimelineSchedule(project, {
     timing,
-    materializeHits: false,
-    settleResources: false,
     ...(nextCancelKind ? { nextKindOverrides: new Map([[actionRecordId, nextCancelKind]]) } : {}),
   });
-  const summary = expanded.schedule.actions.find(entry => entry.actionRecordId === actionRecordId);
+  const summary = schedule.actions.find(entry => entry.actionRecordId === actionRecordId);
   if (!summary) return undefined;
   return { kind: summary.kind, cancelReadyMs: clampTimeMs(summary.cancelReadyMs) };
 }
@@ -295,11 +293,7 @@ function findPrecedingActionAtCursor(
     .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
   if (!actions.length) return undefined;
 
-  const baseSchedule = expandTimelineActions(project, {
-    timing,
-    materializeHits: false,
-    settleResources: false,
-  }).schedule;
+  const baseSchedule = summarizeTimelineSchedule(project, { timing });
   const summaryById = new Map(baseSchedule.actions.map(entry => [entry.actionRecordId, entry]));
 
   const nextCancelKind: CancelActionKind | undefined = nextKind === 'other' ? undefined : nextKind;

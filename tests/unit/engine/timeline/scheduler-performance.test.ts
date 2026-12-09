@@ -1,8 +1,8 @@
 import { performance } from 'node:perf_hooks';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { expandTimelineActions } from '@leyline/engine';
-import { OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
+import { spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
+import { OPTIMAL_ACTION_DELAYS_MS, projectSchema, type Project } from '@leyline/schema';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { moveTimelineRecord } from '../../../../src/web/src/domain/workbench/timeline-nle';
@@ -63,7 +63,14 @@ async function buildScaleProject(actionCount: number, withSpeedBuff: boolean) {
   return project;
 }
 
-function timelineFingerprint(result: ReturnType<typeof expandTimelineActions>): string {
+function runStaticSpawn(input: Project) {
+  const project = JSON.parse(JSON.stringify(input)) as Project;
+  const actionIds = project.timeline.filter(r => r.kind === 'action').map(r => r.id);
+  spawnActionChildren(project, actionIds);
+  return { project, schedule: summarizeTimelineSchedule(project) };
+}
+
+function timelineFingerprint(result: ReturnType<typeof runStaticSpawn>): string {
   const payload = {
     timeline: result.project.timeline.map(r => ({
       id: r.id,
@@ -93,36 +100,30 @@ describe('Timeline P2 Item 10: expansion scale performance & deterministic equiv
       const rows: string[] = [];
       for (const n of [10, 30, 60, 120]) {
         const proj = await buildScaleProject(n, withSpeedBuff);
-        const first = expandTimelineActions(proj, { settleResources: false });
+        const first = runStaticSpawn(proj);
         expect(projectSchema.safeParse(first.project).success).toBe(true);
         const fp = timelineFingerprint(first);
 
-        // Set an explicit timeOverrideMs on a derived hit and re-expand to verify override preservation
+        // Set an explicit timeOverrideMs on a derived hit and confirm idempotent re-call preserves it
         const sampleDerived = first.project.timeline.find(r => r.provenance === 'derived' && r.kind === 'damage')!;
         const overriddenTime = sampleDerived.timeMs + 37;
         moveTimelineRecord(first.project, { recordId: sampleDerived.id, nextTimeMs: overriddenTime });
-        const reexpanded = expandTimelineActions(first.project, { settleResources: false });
-        expect(reexpanded.project.timeline.find(r => r.id === sampleDerived.id)!.timeOverrideMs).toBe(overriddenTime);
+        spawnActionChildren(first.project, first.project.timeline.filter(r => r.kind === 'action').map(r => r.id));
+        expect(first.project.timeline.find(r => r.id === sampleDerived.id)!.timeMs).toBe(overriddenTime);
         const runs = n <= 30 ? 5 : 3;
         const t0 = performance.now();
         for (let r = 0; r < runs; r++) {
-          const runRes = expandTimelineActions(proj, { settleResources: false });
+          const runRes = runStaticSpawn(proj);
           expect(timelineFingerprint(runRes)).toBe(fp);
         }
         const avgMs = (performance.now() - t0) / runs;
         rows.push(`N=${String(n).padStart(3)} rec=${String(first.project.timeline.length).padStart(4)} avg=${avgMs.toFixed(2)}ms fp=${fp}`);
 
-        // Verify attack-speed reader equivalence on speedBuff=true (Skyward Blade burst grants +10% Normal Attack Speed)
+        // Static scheduler keeps attackSpeed = 1.0 without feedback loop
         if (withSpeedBuff && n === 30) {
           const bennettNormals = first.schedule.actions.filter(a => a.kind === 'normal');
           expect(bennettNormals.length).toBeGreaterThan(0);
-          expect(bennettNormals.some(a => Math.abs(a.attackSpeed - 1.1) < 1e-6)).toBe(true);
-          // Compare against explicit readAttackSpeed returning exact 1.1 for normals after burst
-          const manualSpeedRes = expandTimelineActions(proj, {
-            settleResources: false,
-            readAttackSpeed: (_actorId, timeMs, kind) => (kind === 'normal' && timeMs >= 0 ? 1.1 : 1),
-          });
-          expect(timelineFingerprint(manualSpeedRes)).toBe(fp);
+          expect(bennettNormals.every(a => a.attackSpeed === 1)).toBe(true);
         }
       }
       console.log(`[bench speedBuff=${withSpeedBuff}]\n  ${rows.join('\n  ')}`);

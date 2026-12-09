@@ -45,7 +45,8 @@ export type TimelineRecordEdit =
   | { field: 'buffEndMs'; endMs: number }
   | { field: 'buffFact'; key: string; value: Value | null | undefined }
   | { field: 'buffRecipient'; recipientId: string | undefined }
-  | { field: 'buffToggleDisabled'; instanceIds: readonly string[]; disabled: boolean };
+  | { field: 'buffToggleDisabled'; instanceIds: readonly string[]; disabled: boolean }
+  | { field: 'ungroup' };
 
 export type TimelineProjectBuffEdit =
   | { kind: 'toggle-revision'; instanceIds: readonly string[]; disabled: boolean; recordId?: string }
@@ -321,6 +322,15 @@ export function ungroupTimelineBuff(project: Project, id: string): boolean {
   return true;
 }
 
+export function ungroupTimelineRecord(project: Project, id: string): boolean {
+  const record = project.timeline.find(entry => entry.id === id);
+  if (!record || (!record.derivedFrom && record.provenance !== 'derived')) return false;
+  delete record.derivedFrom;
+  delete record.provenance;
+  delete record.timeOverrideMs;
+  return true;
+}
+
 export function removeTimelineBuff(project: Project, id: string): boolean {
   if (!project.buffs?.length) return false;
   const before = project.buffs.length;
@@ -505,6 +515,10 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
       });
       return;
     }
+    if (edit.field === 'ungroup') {
+      ungroupTimelineBuff(project, id);
+      return;
+    }
     return;
   }
 
@@ -530,6 +544,9 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
       break;
     case 'resetTimeOverride':
       if (record.derivedFrom) delete record.timeOverrideMs;
+      break;
+    case 'ungroup':
+      ungroupTimelineRecord(project, id);
       break;
     case 'source':
       if (record.damage) record.sourceEventIds = edit.value ? [edit.value] : [];
