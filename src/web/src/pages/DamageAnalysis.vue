@@ -9,11 +9,11 @@ import { calculationArtifact, resolveBuildEquipment } from '../domain/account/bu
 import { teamArtifactEntries } from '../domain/account/team-members';
 import type { OptimizationCandidateView } from '../domain/analysis/types';
 import { calculatorBuffChoices } from '../domain/calculator/buffs';
-import { calculatorIntervals } from '../domain/calculator/conditions';
-import { emptyDamageRequest } from '../domain/calculator/document';
+import { calculatorIntervals } from '../domain/calculator';
+import { emptyDamageRequest } from '../domain/calculator';
 import { buildDamageFormulaTree, damageNumber } from '../domain/calculator/factors';
-import { calculatorHitChoices } from '../domain/calculator/hits';
-import { formatCritical, formatExpected } from '../domain/calculator/presentation';
+import { calculatorHitChoices } from '../domain/calculator';
+import { formatCritical, formatExpected } from '../domain/calculator';
 import { damageFamilyLabel, realElementLabel } from '../domain/shared/workbench-labels';
 import { loadSavedDamage } from '../platform/saved-damage';
 import { useAccountStore } from '../stores/account';

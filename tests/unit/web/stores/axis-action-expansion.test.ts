@@ -3,15 +3,15 @@ import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { DEFAULT_PRACTICAL_DELAYS_MS, DEFAULT_PROJECT_TIMING, OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { addQuickAction } from '../../../../src/web/src/domain/workbench/timeline-actions';
+import { addQuickAction } from '../../../../src/web/src/domain/timeline';
 import {
   applyExpandedTimeline,
   expandProjectActions,
   moveTimelineRecord,
   planExpandProjectActions,
   runBatchDeleteSelection,
-} from '../../../../src/web/src/domain/workbench/timeline-nle';
-import { projectTimelineView } from '../../../../src/web/src/domain/workbench/timeline-projection';
+} from '../../../../src/web/src/domain/timeline';
+import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject, importProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
 import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library-preferences';

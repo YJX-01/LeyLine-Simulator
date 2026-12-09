@@ -26,7 +26,7 @@ import {
   addSkillHit,
   addTalentHeal,
 } from '../../../../src/web/src/domain/workbench/real-project';
-import { addQuickAction } from '../../../../src/web/src/domain/workbench/timeline-actions';
+import { addQuickAction } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 

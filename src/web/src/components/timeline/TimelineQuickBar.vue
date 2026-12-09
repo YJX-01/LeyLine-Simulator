@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { elements, type CombatChange, type Project } from '@leyline/schema';
-import type { QuickActionKind } from '../../domain/workbench/timeline-actions';
-import { stripSeparatorDot, type FocusLayerId, type TimelineLayerId } from '../../domain/workbench/timeline-nle';
-import type { TimelineQuickBuffOption, TimelineQuickDamageOption } from '../../domain/workbench/timeline-quick-options';
+import type { QuickActionKind } from '../../domain/timeline';
+import { stripSeparatorDot, type FocusLayerId, type TimelineLayerId } from '../../domain/timeline';
+import type { TimelineQuickBuffOption, TimelineQuickDamageOption } from '../../domain/timeline';
 import {
   clampScale,
   cursorInputStep,
@@ -11,7 +11,7 @@ import {
   parseCursorInputValue,
   type TimelineOrientation,
   type TimeUnit,
-} from '../../domain/workbench/timeline-scale';
+} from '../../domain/timeline';
 import { realElementLabel, recordLabel } from '../../domain/shared/workbench-labels';
 import ChoiceGroup from '../ChoiceGroup.vue';
 import CornerBadge from '../CornerBadge.vue';

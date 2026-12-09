@@ -17,7 +17,13 @@ import type {
   Project,
   StatKey,
 } from '@leyline/schema';
-import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../calculator/evaluation-project';
+import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../calculator';
+import type {
+  ArtifactOptimizationOptions,
+  ArtifactOptimizationResult,
+  OptimizationCandidateView,
+  OptimizerInventoryFilter,
+} from './types';
 
 function readArtifactMainValue(item: AccountArtifact, main: Build['artifactMain']): number | undefined {
   return item.real ? main?.[item.real.rarity]?.[item.real.mainStat]?.[item.real.level] : item.attack;
@@ -26,12 +32,6 @@ function readArtifactMainValue(item: AccountArtifact, main: Build['artifactMain'
 function toCalculationArtifact(item: ArtifactItem): Build['artifacts'][number] {
   return { ...item, inventory: null, sourceRefs: [] };
 }
-import type {
-  ArtifactOptimizationOptions,
-  ArtifactOptimizationResult,
-  OptimizationCandidateView,
-  OptimizerInventoryFilter,
-} from './types';
 
 const MAX_TOP_K = 10;
 

@@ -11,9 +11,9 @@ import {
   type ProjectTimingSettings,
   type TimingSource,
 } from '@leyline/schema';
-import { addFieldChange, addSkillAction } from './real-project';
+import { addFieldChange, addSkillAction } from '../../workbench/real-project';
+import { nextRecordId } from '../../workbench/workbench-project';
 import { clampTimeMs } from './timeline-scale';
-import { nextRecordId } from './workbench-project';
 
 export const DEFAULT_SWAP_INTERVAL_MS = 200;
 

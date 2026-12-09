@@ -17,9 +17,11 @@ import {
   commitTeamDraftActors,
   defaultEnemy,
 } from '../../../../src/web/src/domain/workbench/real-project';
-import { addQuickAction } from '../../../../src/web/src/domain/workbench/timeline-actions';
 import {
+  addQuickAction,
+  addTimelineBuff,
   copyTimelineRecords,
+  editTimelineRecord,
   moveTimelineRecord,
   pasteTimelineRecords,
   runBatchCloneSelection,
@@ -30,13 +32,9 @@ import {
   runQuickAddAction,
   runUpdateProjectTiming,
   shiftSelectionRecords,
-  updateActionDurationOverride,
-} from '../../../../src/web/src/domain/workbench/timeline-nle';
-import {
-  addTimelineBuff,
-  editTimelineRecord,
   ungroupTimelineRecord,
-} from '../../../../src/web/src/domain/workbench/timeline-record-edit';
+  updateActionDurationOverride,
+} from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';

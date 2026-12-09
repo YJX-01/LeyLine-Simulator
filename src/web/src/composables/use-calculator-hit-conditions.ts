@@ -25,9 +25,9 @@ import {
   readCalculatorRadiance,
   writeCalculatorPersonalInfusion,
   writeCalculatorRadiance,
-} from '../domain/calculator/conditions';
-import type { CalculatorHitChoice } from '../domain/calculator/hits';
-import { stellarStages } from '../domain/calculator/presentation';
+} from '../domain/calculator';
+import type { CalculatorHitChoice } from '../domain/calculator';
+import { stellarStages } from '../domain/calculator';
 
 export interface UseCalculatorHitConditionsOptions {
   document: Ref<DamageCalculatorDocument | undefined>;

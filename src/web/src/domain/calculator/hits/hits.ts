@@ -1,8 +1,8 @@
 import { createTalentRankReader, equipmentHits, findBuildHit, type Build, characterHitRef, type HitRef, type CharacterDefinition, type CharacterMetadata, type CalculatorDamageGroup } from '@leyline/schema';
 import { authoredHitEntries } from '@leyline/schema/hit-bindings';
-import { damageFamilyLabel, realElementLabel } from '../shared/workbench-labels';
+import { damageFamilyLabel, realElementLabel } from '../../shared/workbench-labels';
 import { hitScalingReader } from './hit-scaling';
-import { stripRichText } from '../shared/rich-text';
+import { stripRichText } from '../../shared/rich-text';
 import { hitUnmetTeamPremise, staticRankSatisfied, type TeamPremiseActor } from './conditions';
 
 export interface CalculatorHitChoice {

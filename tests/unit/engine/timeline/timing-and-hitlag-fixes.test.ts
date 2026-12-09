@@ -4,7 +4,7 @@ import { prepareProjectRuntime } from '../../../../src/engine/src/calculation/pr
 import { OPTIMAL_ACTION_DELAYS_MS } from '@leyline/schema';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { addQuickAction } from '../../../../src/web/src/domain/workbench/timeline-actions';
+import { addQuickAction } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { firstHitId, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
 

@@ -14,12 +14,12 @@ import {
   enableCalculatorBuff,
   resolveBuffSelection,
 } from '../../../../src/web/src/domain/calculator/buffs';
-import { calculatorIntervals } from '../../../../src/web/src/domain/calculator/conditions';
+import { calculatorIntervals } from '../../../../src/web/src/domain/calculator';
 import {
   calculatorCritProject,
   createDamageCalculation,
   prepareCalculatorEvaluationProject,
-} from '../../../../src/web/src/domain/calculator/damage-calculator';
+} from '../../../../src/web/src/domain/calculator';
 import type { FormulaNode } from '../../../../src/web/src/domain/shared/formula-tree';
 import { buildStatBreakdown } from '../../../../src/web/src/domain/calculator/panel';
 import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';

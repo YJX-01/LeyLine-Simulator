@@ -1,5 +1,5 @@
-import type { BuffRecipientScope, CalculatorBuff } from './buffs/types';
-import type { CalculatorHitChoice } from './hits';
+import type { BuffRecipientScope, CalculatorBuff } from '../buffs/types';
+import type { CalculatorHitChoice } from '../hits';
 
 export type CardTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
 

@@ -2,7 +2,7 @@
 import type { AxisResponse, Build, DamageRequest, Project } from '@leyline/schema';
 import type { CalculatorBuff } from '../domain/calculator/buffs';
 import { damageNumber } from '../domain/calculator/factors';
-import { formatCritical, formatExpected } from '../domain/calculator/presentation';
+import { formatCritical, formatExpected } from '../domain/calculator';
 import CalculatorFactorCards from './CalculatorFactorCards.vue';
 import DisclosureHeading from './DisclosureHeading.vue';
 

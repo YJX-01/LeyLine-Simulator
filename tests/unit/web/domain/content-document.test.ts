@@ -5,7 +5,7 @@ import { packDocument, unpackDocument } from '../../../../src/web/src/domain/sha
 import { createAccount, parseAccount } from '../../../../src/web/src/domain/account/account';
 import { collectCalculationRoots } from '@leyline/engine';
 import { linkCharacterFile } from '@leyline/game-data/character-file';
-import { createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator';
 import { defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 async function sampleBuild(): Promise<Build> {

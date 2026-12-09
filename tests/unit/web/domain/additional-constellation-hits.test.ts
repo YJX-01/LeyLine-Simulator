@@ -2,9 +2,9 @@ import { expect, it } from 'vitest';
 import { evaluateTimeline } from '@leyline/engine';
 import { getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { putHitFact, type Build } from '@leyline/schema';
-import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
+import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
-import { calculatorWorkerRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorWorkerRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator';
 import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 it.each([

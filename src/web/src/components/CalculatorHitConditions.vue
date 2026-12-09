@@ -4,9 +4,9 @@ import { stellarSwirlCoefficients } from '@leyline/game-data';
 import { subjectFacts, talentInputMaximum, transformativeElements, type CharacterDefinition, type DamageRequest, type PartyInfusionElement, type Project, type ProjectReaction, type Talent, type findBuildHit } from '@leyline/schema';
 import { absorbedElements } from '@leyline/schema/hit-bindings';
 import { buffFactNames } from '../domain/calculator/buffs/labels';
-import type { CalculatorMainPageEventField, CalculatorPersonalInfusionSpec, CalculatorRadianceSpec } from '../domain/calculator/conditions';
+import type { CalculatorMainPageEventField, CalculatorPersonalInfusionSpec, CalculatorRadianceSpec } from '../domain/calculator';
 import { reactionNames } from '../domain/calculator/factors';
-import { inputNames, radianceLabels, stellarStages } from '../domain/calculator/presentation';
+import { inputNames, radianceLabels, stellarStages } from '../domain/calculator';
 import { realElementLabel } from '../domain/shared/workbench-labels';
 
 const props = defineProps<{

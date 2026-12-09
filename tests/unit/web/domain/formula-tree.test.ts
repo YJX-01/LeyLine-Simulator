@@ -21,17 +21,16 @@ import {
 } from '@leyline/game-data';
 import {
   applyCalculatorBuffs,
+  buildDamageFormulaTree,
   calculatorBuffChoices,
-  enableCalculatorBuff,
-  resolveBuffSelection,
-} from '../../../../src/web/src/domain/calculator/buffs';
-import { calculatorIntervals } from '../../../../src/web/src/domain/calculator/conditions';
-import { buildDamageFormulaTree, calculatorBuffReadouts } from '../../../../src/web/src/domain/calculator/factors';
-import {
+  calculatorBuffReadouts,
   calculatorCritProject,
+  calculatorIntervals,
   createDamageCalculation,
+  enableCalculatorBuff,
   prepareCalculatorEvaluationProject,
-} from '../../../../src/web/src/domain/calculator/damage-calculator';
+  resolveBuffSelection,
+} from '../../../../src/web/src/domain/calculator';
 import {
   damageNumber,
   formatCompactValue,

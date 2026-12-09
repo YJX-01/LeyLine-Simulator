@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import type { CritBalanceSummary, MultiplierDiffResult } from '@leyline/engine';
 import { damageNumber } from '../../domain/calculator/factors';
 import type { FormulaNode } from '../../domain/shared/formula-tree';
-import { formatCritical, formatExpected } from '../../domain/calculator/presentation';
+import { formatCritical, formatExpected } from '../../domain/calculator';
 import DisclosureHeading from '../DisclosureHeading.vue';
 import FormulaDrilldown from '../FormulaDrilldown.vue';
 

@@ -8,12 +8,27 @@ import { characterHitRef, createTalentRankReader, findBuildHit, isCalculatorDama
   type CalculationBinding, type CharacterDefinition, type DamageRequest, type FactSubject, type HitRef, type Project, type WeaponDefinition } from '@leyline/schema';
 import { catalogInventory, readCalculationData } from '../../../../tools/lib/catalog/catalog-data.mjs';
 import { readCalculationLibrary } from '../../../helpers/read-calculation-library';
-import { calculatorBuffChecked, calculatorBuffChoices, calculatorEffectControls, calculatorLayerSeconds, enableCalculatorBuff, resolveBuffSelection } from '../../../../src/web/src/domain/calculator/buffs';
-import { calculatorFactPreset, calculatorHitFactFields, calculatorIntervals, missingCalculatorPresets, presetCalculatorHitInputs,
-  setCalculatorFact, type CalculatorFactField } from '../../../../src/web/src/domain/calculator/conditions';
-import { calculatorSupportText } from '../../../../src/web/src/domain/calculator/factors';
-import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
-import { addCalculatorCapture, calculatorCritProject, createDamageCalculation, prepareCalculatorEvaluationProject } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import {
+  addCalculatorCapture,
+  calculatorBuffChecked,
+  calculatorBuffChoices,
+  calculatorCritProject,
+  calculatorEffectControls,
+  calculatorFactPreset,
+  calculatorHitChoices,
+  calculatorHitFactFields,
+  calculatorIntervals,
+  calculatorLayerSeconds,
+  calculatorSupportText,
+  createDamageCalculation,
+  enableCalculatorBuff,
+  missingCalculatorPresets,
+  prepareCalculatorEvaluationProject,
+  presetCalculatorHitInputs,
+  resolveBuffSelection,
+  setCalculatorFact,
+  type CalculatorFactField,
+} from '../../../../src/web/src/domain/calculator';
 import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 

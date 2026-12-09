@@ -3,8 +3,8 @@ import type { Build, CalculationBundle, CharacterDefinition, Project, ProjectRea
 import type { AccountArtifact, AccountCharacter, AccountSlot } from '../domain/account/account';
 import type { EffectiveRollBasis } from '../domain/account/effective-roll-basis';
 import type { CalculatorBuff } from '../domain/calculator/buffs';
-import type { CalculatorHitChoice } from '../domain/calculator/hits';
-import type { CardTone } from '../domain/calculator/tones';
+import type { CalculatorHitChoice } from '../domain/calculator';
+import type { CardTone } from '../domain/calculator';
 import CalculatorDamageCard from './CalculatorDamageCard.vue';
 import CharacterConfigurationCard from './CharacterConfigurationCard.vue';
 import DisclosureHeading from './DisclosureHeading.vue';

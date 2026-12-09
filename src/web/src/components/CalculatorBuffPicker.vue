@@ -20,12 +20,12 @@ import {
   withCurrentConditions,
   type CalculatorFactField,
   type CalculatorFactSetting,
-} from '../domain/calculator/conditions';
+} from '../domain/calculator';
 import {
   buffOriginTone,
   buffScopeInfo,
   buffValueTone,
-} from '../domain/calculator/tones';
+} from '../domain/calculator';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import GameIcon from './GameIcon.vue';
 import LibraryToolbar from './LibraryToolbar.vue';

@@ -3,7 +3,7 @@ import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getReacti
 import { sceneDefinitionSchema, type Build, type CalculationBundle } from '@leyline/schema';
 import { expect, it } from 'vitest';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
-import { calculatorRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator';
 import { addTransformativeReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { selectCatalogHit } from '../../../helpers/catalog-calculation';
 

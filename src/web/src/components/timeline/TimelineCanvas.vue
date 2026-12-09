@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { elements, type Project } from '@leyline/schema';
-import type { EditableLayerId, FocusLayerId, TimelineLayerId } from '../../domain/workbench/timeline-nle';
-import { selectIdsInBox, type SelectableItemBox } from '../../domain/workbench/timeline-nle';
-import type { ProjectedActionClip, ProjectedBuffBar, ProjectedDamageClip, TimelineProjection } from '../../domain/workbench/timeline-projection';
+import type { EditableLayerId, FocusLayerId, TimelineLayerId } from '../../domain/timeline';
+import { selectIdsInBox, type SelectableItemBox } from '../../domain/timeline';
+import type { ProjectedActionClip, ProjectedBuffBar, ProjectedDamageClip, TimelineProjection } from '../../domain/timeline';
 import {
   buildRulerTicks,
   clampTimeMs,
@@ -14,7 +14,7 @@ import {
   zoomScrollOffset,
   type TimelineOrientation,
   type TimeUnit,
-} from '../../domain/workbench/timeline-scale';
+} from '../../domain/timeline';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import type { TimelineMarker } from '../../stores/axis-editor';
 import GameIcon from '../GameIcon.vue';

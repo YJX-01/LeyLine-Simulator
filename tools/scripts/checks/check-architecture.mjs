@@ -39,7 +39,7 @@ function checkDomainSourceExtensions(directory) {
   }
 }
 for (const directory of ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src']) checkDomainSourceExtensions(directory);
-for (const directory of ['src/schema/src', 'src/engine/src', 'src/engine/src/analysis', 'tools/lib', 'tests/unit', 'tests/unit/engine', 'tests/unit/schema', 'tests/unit/web', 'tests/integration']) {
+for (const directory of ['src/schema/src', 'src/engine/src', 'src/engine/src/analysis', 'src/web/src/domain/calculator', 'src/web/src/domain/timeline', 'src/web/src/domain/workbench', 'src/web/src/domain/account', 'src/web/src/domain/analysis', 'src/web/src/domain/shared', 'tools/lib', 'tests/unit', 'tests/unit/engine', 'tests/unit/schema', 'tests/unit/web', 'tests/integration']) {
   if (!existsSync(resolve(root, directory))) continue;
   const entries = readdirSync(resolve(root, directory), { withFileTypes: true });
   const hasSubdir = entries.some(entry => entry.isDirectory() && entry.name !== '__pycache__');
@@ -93,6 +93,9 @@ function checkImport(from, specifier, runtime) {
     }
     if (!test && from.startsWith('src/web/src/domain/') && target.startsWith('src/web/src/') && !target.startsWith('src/web/src/domain/')) {
       fail(from, `domain modules cannot depend on UI, state, or lifecycle modules: ${specifier}`);
+    }
+    if (!test && (from.startsWith('src/web/src/domain/timeline/') || from.startsWith('src/web/src/domain/analysis/')) && target.startsWith('src/web/src/domain/calculator/') && target !== 'src/web/src/domain/calculator/index.ts') {
+      fail(from, `cross-subdomain import must use domain/calculator barrel instead of private path: ${specifier}`);
     }
   } else {
     const name = specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0];

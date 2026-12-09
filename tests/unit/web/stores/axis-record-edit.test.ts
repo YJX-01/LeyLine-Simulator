@@ -10,10 +10,10 @@ import {
 } from '../../../../src/web/src/domain/workbench/real-project';
 import {
   assertTimelineLayersUnlocked, copyTimelineRecords, createProjectFromTeam, expandProjectActions, pasteTimelineRecords, runBatchShiftSelection,
-} from '../../../../src/web/src/domain/workbench/timeline-nle';
-import { projectTimelineView } from '../../../../src/web/src/domain/workbench/timeline-projection';
-import { editableRecordDefinitions, editTimelineRecord, type TimelineRecordEdit } from '../../../../src/web/src/domain/workbench/timeline-record-edit';
-import { newAxisTiming } from '../../../../src/web/src/domain/workbench/project-timing';
+} from '../../../../src/web/src/domain/timeline';
+import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
+import { editableRecordDefinitions, editTimelineRecord, type TimelineRecordEdit } from '../../../../src/web/src/domain/timeline';
+import { newAxisTiming } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';

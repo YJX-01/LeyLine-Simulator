@@ -27,7 +27,7 @@ function workspace() {
 }
 
 it('preserves the serialized source of unreadable axis and calculator documents', async () => {
-  const { parseDamageCalculator } = await import('../../../../src/web/src/domain/calculator/damage-calculator');
+  const { parseDamageCalculator } = await import('../../../../src/web/src/domain/calculator');
   const project = createEmptyProject('custom-project');
   expect(importProject(JSON.stringify(packDocument('axis', project)))).toEqual(project);
   const snapshot = { ...project, definitions: [{ namespace: 'custom', id: 'custom-rule', nodes: [{ op: 'unsupported' }] }],

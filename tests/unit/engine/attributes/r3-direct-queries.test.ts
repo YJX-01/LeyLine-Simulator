@@ -6,7 +6,7 @@ import { type Build, type DamageRequest } from '@leyline/schema';
 import { compareTimelineLoadouts, evaluateDamage, evaluateTimeline, resolveBuild } from '@leyline/engine';
 import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { calculatorRequest, parseDamageCalculator } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorRequest, parseDamageCalculator } from '../../../../src/web/src/domain/calculator';
 import { evaluateLoadoutComparison } from '../../../../src/web/src/domain/account/loadout-comparison';
 
 // Pinned genshin-db/KQM, independent legal single-query settings. No player export or constructed combat sequence.

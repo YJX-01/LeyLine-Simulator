@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalculationBinding, CalculationBundle, DamageRequest, Value } from '@leyline/schema';
-import { calculatorFactPreset, presetCalculatorHitInputs, selectionEnumFallback, type CalculatorFactField } from '../../../../src/web/src/domain/calculator/conditions';
+import { calculatorFactPreset, presetCalculatorHitInputs, selectionEnumFallback, type CalculatorFactField } from '../../../../src/web/src/domain/calculator';
 
 it('presets Mavuika C4 to the minimum cast cost while allowing her pre-C4 buff to decay to zero', () => {
   const type = { kind: 'quantity', unit: 'scalar' } as const;

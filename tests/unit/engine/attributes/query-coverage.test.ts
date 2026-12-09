@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import type { Build, DamageRequest } from '@leyline/schema';
 import { compareTimelineLoadouts, evaluateDamage, evaluateTimeline, resolveBuild } from '@leyline/engine';
-import { calculatorRequest, createDamageCalculation, parseDamageCalculator, syncCalculatorDocumentBuiltins } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorRequest, createDamageCalculation, parseDamageCalculator, syncCalculatorDocumentBuiltins } from '../../../../src/web/src/domain/calculator';
 import { evaluateLoadoutComparison } from '../../../../src/web/src/domain/account/loadout-comparison';
 import { copyCharacterDefinition } from '../../../../src/web/src/domain/imports/character-definition';
 import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';

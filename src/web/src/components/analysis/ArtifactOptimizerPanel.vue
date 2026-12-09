@@ -14,7 +14,7 @@ import type {
   OptimizerInventoryFilter,
 } from '../../domain/analysis/types';
 import { damageNumber } from '../../domain/calculator/factors';
-import { formatExpected } from '../../domain/calculator/presentation';
+import { formatExpected } from '../../domain/calculator';
 import { compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
 import ArtifactPortrait from '../ArtifactPortrait.vue';
 import ArtifactSetSummary from '../ArtifactSetSummary.vue';

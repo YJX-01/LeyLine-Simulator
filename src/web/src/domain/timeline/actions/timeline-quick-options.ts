@@ -8,10 +8,16 @@ import {
   type Element,
   type Project,
 } from '@leyline/schema';
-import { describeBuffEffectPart, formatMergedEffectParts } from '../calculator/buffs/describe';
-import { calculatorEffectControls, resolveBuffRecipientScope } from '../calculator/buffs/controls';
-import type { BuffEffectPart, BuffRecipientScope } from '../calculator/buffs/types';
-import { calculatorHitChoices, type CalculatorHitChoice } from '../calculator/hits';
+import {
+  calculatorEffectControls,
+  calculatorHitChoices,
+  describeBuffEffectPart,
+  formatMergedEffectParts,
+  resolveBuffRecipientScope,
+  type BuffEffectPart,
+  type BuffRecipientScope,
+  type CalculatorHitChoice,
+} from '../../calculator';
 
 export const DEFAULT_CONDITIONAL_BUFF_DURATION_MS = 10000;
 

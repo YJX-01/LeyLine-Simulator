@@ -14,7 +14,7 @@ import {
   stackChoice,
   withCurrentConditions,
   type CalculatorFactSetting,
-} from '../conditions';
+} from '../hits';
 import type { BuffFactSource, BuffRecipientScope, BuffSelection, CalculatorBuff } from './types';
 
 function isDerivedTeamFact(key: string, subject?: CalculatorFactSetting['subject']) {

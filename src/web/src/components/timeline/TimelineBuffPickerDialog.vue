@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import type { TimelineQuickBuffOption } from '../../domain/workbench/timeline-quick-options';
+import type { TimelineQuickBuffOption } from '../../domain/timeline';
 import LibraryToolbar from '../LibraryToolbar.vue';
 import WorkbenchDialog from '../WorkbenchDialog.vue';
 

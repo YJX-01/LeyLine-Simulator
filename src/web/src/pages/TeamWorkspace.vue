@@ -19,7 +19,7 @@ import {
   calculatorSnapshotDraft,
   readCalculatorSource,
   resolveSnapshotDraftBuild,
-} from '../domain/calculator/damage-calculator';
+} from '../domain/calculator';
 import { localDataErrorLabel } from '../domain/shared/workbench-labels';
 import { addActorFromBuild, commitTeamDraftActors } from '../domain/workbench/real-project';
 import { hydrateProjectActionStates } from '../domain/workbench/action-states-hydration';

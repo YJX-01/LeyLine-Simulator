@@ -2,14 +2,14 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { DEFAULT_PROJECT_TIMING, type Enemy, type Project, type ProjectTimingSettings } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
-import { defaultTransformativeElement } from '../domain/calculator/presentation';
-import type { CalculatorHitChoice } from '../domain/calculator/hits';
+import { defaultTransformativeElement } from '../domain/calculator';
+import type { CalculatorHitChoice } from '../domain/calculator';
 import {
   addTimelineBuff,
   editProjectBuff,
   editTimelineRecord,
   type TimelineRecordEdit,
-} from '../domain/workbench/timeline-record-edit';
+} from '../domain/timeline';
 import { defaultEnemy } from '../domain/workbench/axis-input';
 import {
   addFieldChange,
@@ -23,7 +23,7 @@ import { setCombatStateInterval } from '../domain/workbench/combat-state';
 import {
   createOnFieldResolver,
   type QuickActionKind,
-} from '../domain/workbench/timeline-actions';
+} from '../domain/timeline';
 import {
   copyTimelineRecords,
   isEditableLayer,
@@ -40,16 +40,16 @@ import {
   sortTimelineRecords,
   type EditableLayerId,
   type TimelineLayerId,
-} from '../domain/workbench/timeline-nle';
+} from '../domain/timeline';
 import {
   buildTimelineBuffChoices,
   buildTimelineDamageChoices,
   QUICK_SLOT_KEYS,
   type TimelineQuickBuffOption,
   type TimelineQuickDamageOption,
-} from '../domain/workbench/timeline-quick-options';
-import { projectTimelineView, type ProjectedBuffBar } from '../domain/workbench/timeline-projection';
-import { clampScale, stepMsForNavigation } from '../domain/workbench/timeline-scale';
+} from '../domain/timeline';
+import { projectTimelineView, type ProjectedBuffBar } from '../domain/timeline';
+import { clampScale, stepMsForNavigation } from '../domain/timeline';
 import { useAxisEditorStore } from '../stores/axis-editor';
 import { useAxisWorkspaceStore } from '../stores/axis-workspace';
 import { useLibraryPreferencesStore } from '../stores/library-preferences';

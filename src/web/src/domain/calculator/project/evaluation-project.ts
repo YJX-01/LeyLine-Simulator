@@ -1,7 +1,7 @@
 import { findBuildHit, putHitFact, subjectFacts, type DamageRequest, type Project } from '@leyline/schema';
 import { eligibleAbsorbedElements, projectBuffContext } from '@leyline/engine';
-import { withoutAutoExpand } from '../workbench/project-timing';
-import { addAttributeCapture, addSkillAction } from '../workbench/real-project';
+import { withoutAutoExpand } from '../hits/conditions';
+import { addAttributeCapture, addSkillAction } from '../../workbench/real-project';
 import {
   applyCalculatorBuffs,
   calculatorBuffChecked,
@@ -9,7 +9,7 @@ import {
   effectInstanceInRuntime,
   reconcileTeammateCalculatorEffects,
   resolveBuffSelection,
-} from './buffs';
+} from '../buffs';
 import {
   calculatorFactPreset,
   calculatorHitFactFields,
@@ -27,7 +27,7 @@ import {
   selectionEnumFallback,
   writeCalculatorPersonalInfusion,
   writeCalculatorRadiance,
-} from './conditions';
+} from '../hits';
 
 export function addCalculatorCapture(project: Project, actor: string, skill: string, timeMs: number, hitId?: string) {
   const id = addAttributeCapture(project, actor, skill, timeMs);

@@ -1,5 +1,5 @@
 import { findBuildHit, healingGrant, matchingSceneHits, type SceneDefinition } from '@leyline/schema';
-import type { CharacterDefinition, Project, QuantityUnit } from '@leyline/schema';
+import type { CombatObservation, Project, QuantityUnit } from '@leyline/schema';
 export const observedReactionNames = {quicken:'原激化',freeze:'冻结',crystallize:'结晶','lunar-bloom':'月绽放','stellar-conduct':'星超导'};
 
 const units: Record<QuantityUnit, string> = { milliseconds: '毫秒', count: '数量', energy: '能量', stamina: '体力', staminaPerSecond: '体力/秒', pointsPerSecond: '点/秒', scalar: '倍率', attack: '攻击力', hp: '生命值', defense: '防御力', elementalMastery: '元素精通', damage: '伤害' };
@@ -102,3 +102,65 @@ export const realElementLabel = (key: string) => lookup({ physical: '物理', an
 export const damageFamilyLabel = (key: string) => lookup({ ordinary: '普通直伤', 'stellar-swirl': '星扩散', 'stellar-conduct': '星超导',
   'lunar-charged': '月感电', 'lunar-bloom': '月绽放', 'lunar-crystallize': '月结晶', transformative: '剧变反应',
   burning:'燃烧',superconduct:'超导',swirl:'扩散','electro-charged':'感电',shatter:'碎冰',overloaded:'超载',bloom:'绽放',burgeon:'烈绽放',hyperbloom:'超绽放' }, key, key);
+
+export const realPartsLabels: Readonly<Record<string, string>> = {
+  attack: '攻击力',
+  multiplier: '技能倍率',
+  bonus: '增伤乘区',
+  crit: '暴击乘区',
+  defense: '防御乘区',
+  resistance: '抗性乘区',
+};
+export const realPartLabel = (key: string) => lookup(realPartsLabels, key, key);
+
+export const eventEnumLabels: Readonly<Record<string, string>> = {
+  none: '无',
+  skill: '元素战技',
+  burst: '元素爆发',
+  'stellar-conduct': '星超导',
+  'stellar-swirl': '星扩散',
+  'four-winds': '四风将起',
+  'azure-fang': '苍噬',
+};
+export const eventEnumLabel = (key: string) => lookup(eventEnumLabels, key, key);
+
+export const buffEnumLabels: Readonly<Record<string, string>> = {
+  none: '无',
+  left: '左手',
+  right: '右手',
+  'stellar-conduct': '星超导',
+  'stellar-swirl': '星扩散',
+  burning: '燃烧',
+  burgeon: '烈绽放',
+  other: '其他',
+  'world-or-room': '大世界或普通室内',
+  domain: '秘境',
+  'trounce-domain': '征讨领域',
+  'spiral-abyss': '深境螺旋',
+  'other-scene': '其他场景',
+  'other-movement': '其他移动状态',
+  gliding: '滑翔',
+  'underwater-sprint': '水下冲刺',
+};
+export const buffEnumLabel = (key: string) => lookup(buffEnumLabels, key, key);
+
+export const combatObservationLabels: Readonly<Record<CombatObservation, string>> = {
+  hpRatioChange: '生命变化（%）',
+  damageTaken: '实际受到的伤害',
+  healingDone: '治疗量（含溢出）',
+  healingReceived: '受到治疗量（含溢出）',
+  bondOfLifeChange: '生命之契变化量',
+  nightsoulChange: '夜魂值变化量',
+  nightsoulBurst: '触发夜魂迸发',
+  shieldCreated: '创造护盾',
+};
+export const combatObservationLabel = (key: CombatObservation) => combatObservationLabels[key];
+
+export const timelineLayerLabels: Readonly<Record<'action' | 'damage' | 'buffs' | 'energy' | 'state', string>> = {
+  action: '动作',
+  damage: '伤害点',
+  buffs: '增益',
+  energy: '充能',
+  state: '状态',
+};
+export const timelineLayerLabel = (key: string) => lookup(timelineLayerLabels, key, key);

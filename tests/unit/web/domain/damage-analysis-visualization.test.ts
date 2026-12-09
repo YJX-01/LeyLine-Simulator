@@ -22,15 +22,22 @@ import {
   type StatKey,
 } from '@leyline/schema';
 import { buildRollSteps, useDamageAnalysis } from '../../../../src/web/src/composables/use-damage-analysis';
-import type {
-  AnalysisWorkerRequest,
-  AnalysisWorkerResponse,
-  VisualizeWorkerRequest,
-} from '../../../../src/web/src/domain/analysis/types';
-import { runVisualizationAnalysis } from '../../../../src/web/src/domain/analysis/visualization';
-import { applyCalculatorBuffs, calculatorBuffChoices, enableCalculatorBuff, resolveBuffSelection } from '../../../../src/web/src/domain/calculator/buffs';
-import { calculatorCritProject, createDamageCalculation, prepareCalculatorEvaluationProject } from '../../../../src/web/src/domain/calculator/damage-calculator';
-import { addActorFromBuild, addSingleContributorReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import {
+  runVisualizationAnalysis,
+  type AnalysisWorkerRequest,
+  type AnalysisWorkerResponse,
+  type VisualizeWorkerRequest,
+} from '../../../../src/web/src/domain/analysis';
+import {
+  applyCalculatorBuffs,
+  calculatorBuffChoices,
+  calculatorCritProject,
+  createDamageCalculation,
+  enableCalculatorBuff,
+  prepareCalculatorEvaluationProject,
+  resolveBuffSelection,
+} from '../../../../src/web/src/domain/calculator';
+import { addActorFromBuild, addSingleContributorReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;

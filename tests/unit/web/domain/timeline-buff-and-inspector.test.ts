@@ -14,38 +14,34 @@ import {
   addTransformativeReaction,
 } from '../../../../src/web/src/domain/workbench/real-project';
 import {
+  addTimelineBuff,
+  appendActionDerivedHit,
   buildActionGroupInspection,
+  buildTimelineBuffChoices,
   buildTimelineBuffInspection,
   buildTimelineDamageDiagnosis,
-} from '../../../../src/web/src/domain/workbench/timeline-inspector';
-import {
   cloneTimelineSelection,
   copyTimelineRecords,
   createProjectFromTeam,
   deleteTimelineRecords,
+  editProjectBuff,
+  editTimelineRecord,
   expandProjectActions,
   moveTimelineRecord,
+  newAxisTiming,
   pasteTimelineRecords,
   planDeleteRecordsImpact,
   planMoveOrShiftImpact,
+  projectTimelineView,
+  removeTimelineBuffsForActor,
+  replaceActionDerivedHit,
   runBatchCloneSelection,
   runPasteClipboard,
   runQuickAddAction,
   shiftSelectionRecords,
-} from '../../../../src/web/src/domain/workbench/timeline-nle';
-import { projectTimelineView } from '../../../../src/web/src/domain/workbench/timeline-projection';
-import { buildTimelineBuffChoices } from '../../../../src/web/src/domain/workbench/timeline-quick-options';
-import {
-  addTimelineBuff,
-  appendActionDerivedHit,
-  editProjectBuff,
-  editTimelineRecord,
-  removeTimelineBuffsForActor,
-  replaceActionDerivedHit,
   ungroupTimelineBuff,
   ungroupTimelineRecord,
-} from '../../../../src/web/src/domain/workbench/timeline-record-edit';
-import { newAxisTiming } from '../../../../src/web/src/domain/workbench/project-timing';
+} from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';

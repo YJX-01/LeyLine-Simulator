@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { CardTone } from '../domain/calculator/tones';
+import type { CardTone } from '../domain/calculator';
 import { stripRichText } from '../domain/shared/rich-text';
 import RichText from './RichText.vue';
 

@@ -13,9 +13,9 @@ import type { ArtifactReferenceTarget } from '../domain/account/artifact-referen
 import { downloadJsonText } from '../domain/shared/download';
 import { diagnosticLabel, errorLabel } from '../domain/shared/workbench-labels';
 import type { Project } from '@leyline/schema';
-import type { TimelineProjectBuffEdit, TimelineRecordEdit } from '../domain/workbench/timeline-record-edit';
-import type { TimelineBatchContext } from '../domain/workbench/timeline-nle';
-import type { ProjectedBuffBar } from '../domain/workbench/timeline-projection';
+import type { TimelineProjectBuffEdit, TimelineRecordEdit } from '../domain/timeline';
+import type { TimelineBatchContext } from '../domain/timeline';
+import type { ProjectedBuffBar } from '../domain/timeline';
 import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
 import { useLibraryPreferencesStore } from '../stores/library-preferences';
@@ -51,16 +51,16 @@ const preferences = useLibraryPreferencesStore();
 const axisStore = shallowRef<ReturnType<typeof useAxisWorkspaceStore>>();
 const axisEditorStore = shallowRef<ReturnType<typeof useAxisEditorStore>>();
 interface AxisHelpers {
-  editProjectBuff: typeof import('../domain/workbench/timeline-record-edit')['editProjectBuff'];
-  editTimelineRecord: typeof import('../domain/workbench/timeline-record-edit')['editTimelineRecord'];
-  isRecordOnLockedLayer: typeof import('../domain/workbench/timeline-nle')['isRecordOnLockedLayer'];
-  runBatchCloneSelection: typeof import('../domain/workbench/timeline-nle')['runBatchCloneSelection'];
-  runBatchDeleteSelection: typeof import('../domain/workbench/timeline-nle')['runBatchDeleteSelection'];
-  runBatchShiftSelection: typeof import('../domain/workbench/timeline-nle')['runBatchShiftSelection'];
-  runDeleteRecord: typeof import('../domain/workbench/timeline-nle')['runDeleteRecord'];
-  runMoveRecord: typeof import('../domain/workbench/timeline-nle')['runMoveRecord'];
+  editProjectBuff: typeof import('../domain/timeline')['editProjectBuff'];
+  editTimelineRecord: typeof import('../domain/timeline')['editTimelineRecord'];
+  isRecordOnLockedLayer: typeof import('../domain/timeline')['isRecordOnLockedLayer'];
+  runBatchCloneSelection: typeof import('../domain/timeline')['runBatchCloneSelection'];
+  runBatchDeleteSelection: typeof import('../domain/timeline')['runBatchDeleteSelection'];
+  runBatchShiftSelection: typeof import('../domain/timeline')['runBatchShiftSelection'];
+  runDeleteRecord: typeof import('../domain/timeline')['runDeleteRecord'];
+  runMoveRecord: typeof import('../domain/timeline')['runMoveRecord'];
   getDamagePresentation: typeof import('../domain/workbench/workbench-display')['getDamagePresentation'];
-  projectTimelineView: typeof import('../domain/workbench/timeline-projection')['projectTimelineView'];
+  projectTimelineView: typeof import('../domain/timeline')['projectTimelineView'];
 }
 const axisHelpers = shallowRef<AxisHelpers>();
 const axisLoadError = ref('');
@@ -142,10 +142,10 @@ watch(page, async () => {
     const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, recordEdit, timelineNle, workbenchDisplay, timelineProjection] = await Promise.all([
       import('../stores/axis-workspace'),
       import('../stores/axis-editor'),
-      import('../domain/workbench/timeline-record-edit'),
-      import('../domain/workbench/timeline-nle'),
+      import('../domain/timeline'),
+      import('../domain/timeline'),
       import('../domain/workbench/workbench-display'),
-      import('../domain/workbench/timeline-projection'),
+      import('../domain/timeline'),
     ]);
     axisHelpers.value = {
       editProjectBuff: recordEdit.editProjectBuff,

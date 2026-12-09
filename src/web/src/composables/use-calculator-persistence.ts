@@ -3,7 +3,7 @@ import type { AxisResponse, DamageCalculatorDocument, DamageRequest, Enemy, Proj
 import {
   calculatorRequest,
   openDamageCalculatorFile,
-} from '../domain/calculator/damage-calculator';
+} from '../domain/calculator';
 import { applyCharacterDefinition, copyCharacterDefinition, parseCharacterDefinition } from '../domain/imports/character-definition';
 import { exportCharacterSnapshot } from '../domain/imports/structured-character-import';
 import { packDocument } from '../domain/shared/content-document';

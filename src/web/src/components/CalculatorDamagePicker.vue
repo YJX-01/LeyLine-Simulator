@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, useId, watch } from 'vue';
-import { damageGroupNames, hitSearchText, type CalculatorHitChoice } from '../domain/calculator/hits';
+import { damageGroupNames, hitSearchText, type CalculatorHitChoice } from '../domain/calculator';
 import { damageFamilyLabel } from '../domain/shared/workbench-labels';
 import { singleContributorLunarElements, type SingleContributorReaction } from '../domain/workbench/real-project';
 import { calculatorDamageGroups, definitionKey, type ProjectReaction, transformativeFamilies, type CharacterMetadata, type CalculatorDamageGroup, type CalculationBundle } from '@leyline/schema';

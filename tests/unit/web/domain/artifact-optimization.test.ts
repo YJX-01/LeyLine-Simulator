@@ -30,7 +30,7 @@ import {
   calculatorCritProject,
   createDamageCalculation,
   prepareCalculatorEvaluationProject,
-} from '../../../../src/web/src/domain/calculator/damage-calculator';
+} from '../../../../src/web/src/domain/calculator';
 import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;

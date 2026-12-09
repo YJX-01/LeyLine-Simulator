@@ -5,7 +5,7 @@ import { spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine'
 import { OPTIMAL_ACTION_DELAYS_MS, projectSchema, type Project } from '@leyline/schema';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { moveTimelineRecord } from '../../../../src/web/src/domain/workbench/timeline-nle';
+import { moveTimelineRecord } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 

@@ -1,6 +1,6 @@
 import type { projectBuffContext } from '@leyline/engine';
 import type { Build, CalculationFact, DefinitionRef, FactSubject } from '@leyline/schema';
-import type { CalculatorFactField, CalculatorFactSetting, hpChoice } from '../conditions';
+import type { CalculatorFactField, CalculatorFactSetting, hpChoice } from '../hits';
 
 export interface BuffAutoScale {
   kind: 'linear' | 'capped' | 'product';

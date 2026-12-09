@@ -7,7 +7,7 @@ import {
   type Project,
   type ProjectReaction,
 } from '@leyline/schema';
-import { nextRecordId } from '../workbench/workbench-project';
+import { nextRecordId } from '../../workbench/workbench-project';
 
 type BuildTalent = NonNullable<ReturnType<typeof findBuildHit>>['talent'];
 

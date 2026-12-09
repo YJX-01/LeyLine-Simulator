@@ -1,4 +1,3 @@
-import { withoutAutoExpand } from '../../workbench/project-timing';
 import {
   buildRecipientIdentity,
   calculationEffectInstanceId,
@@ -30,7 +29,8 @@ import {
   setCalculatorFact,
   withCurrentConditions,
   type CalculatorFactSetting,
-} from '../conditions';
+} from '../hits';
+import { withoutAutoExpand } from '../hits/conditions';
 import { addConfirmedBuff, addSkillAction } from '../../workbench/real-project';
 import { buffFactValue, calculatorBuffChecked, buffConditionsMet, calculatorEffectControls } from './controls';
 import type { BuffSelection, CalculatorBuff, RuntimeBuffContext, RuntimeEffectInstance } from './types';

@@ -5,7 +5,7 @@ import type {
   ProjectedBuffBar,
   ProjectedEnergyItem,
   ProjectedEnergyPoint,
-} from '../../domain/workbench/timeline-projection';
+} from '../../domain/timeline';
 
 const props = withDefaults(defineProps<{
   mode: 'energy-h' | 'buffs-h' | 'subcol-v';

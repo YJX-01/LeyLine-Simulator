@@ -1,0 +1,225 @@
+import {
+  canonicalJson,
+  type Project,
+  type ProjectTimingSettings,
+  type TimelineExpansionConflict,
+} from '@leyline/schema';
+
+export type EditableLayerId = 'action' | 'damage' | 'energy' | 'state';
+export type RecordLayerId = EditableLayerId | 'buffs';
+export type FocusLayerId = EditableLayerId | 'buffs' | 'monster';
+export type DerivedLayerId = 'buffs' | 'auras' | 'monster';
+export type TimelineLayerId = EditableLayerId | DerivedLayerId;
+
+export interface BoxBounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export interface SelectableItemBox {
+  id: string;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export interface TimelineEditImpact {
+  deletedIds: Set<string>;
+  movedIds: Set<string>;
+  rewrittenIds: Set<string>;
+  blockedIds: Set<string>;
+  blockedLayers: EditableLayerId[];
+  conflicts?: TimelineExpansionConflict[];
+}
+
+export interface TimelineBatchContext {
+  project: Project;
+  selectedIds: readonly string[];
+  fallbackSelectedId?: string;
+  lockedLayers: Readonly<Record<EditableLayerId, boolean>>;
+  customDurations?: Readonly<Record<string, number>>;
+  timing?: ProjectTimingSettings;
+  command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) => void;
+  setSelection: (ids: string[]) => void;
+  setSelectedId: (id: string) => void;
+}
+
+export type BatchCommandStatus = 'empty' | 'noop' | 'locked' | 'conflict' | 'applied';
+
+export const editableLayerOrder: readonly EditableLayerId[] = ['action', 'damage', 'energy', 'state'];
+
+const editableLayerLabels: Record<EditableLayerId, string> = {
+  action: '动作层',
+  damage: '伤害层',
+  energy: '充能层',
+  state: '状态层',
+};
+
+export function stripSeparatorDot(raw: string): string {
+  return raw.replace(/\s+·\s+/g, ' ');
+}
+
+export function nextCombatStateId(project: Project): string {
+  const existing = new Set((project.combatStates ?? []).map(entry => entry.id));
+  let index = existing.size + 1;
+  while (existing.has(`state-${index}`)) index++;
+  return `state-${index}`;
+}
+
+export function recordLayerOf(record: Project['timeline'][number]): RecordLayerId {
+  if (record.kind === 'damage') return 'damage';
+  if (record.confirmedBuff) return 'buffs';
+  if (record.particleSource || record.derivedParticle || (record.kind === 'state-change' && Boolean(record.facts?.currentEnergy) && !record.fieldSwitch)) {
+    return 'energy';
+  }
+  if (record.kind === 'action' || Boolean(record.fieldSwitch)) return 'action';
+  return 'state';
+}
+
+export function isEditableLayer(layer: TimelineLayerId | RecordLayerId): layer is EditableLayerId {
+  return layer === 'action' || layer === 'damage' || layer === 'energy' || layer === 'state';
+}
+
+export function sortTimelineRecords(records: readonly Project['timeline'][number][]): Project['timeline'][number][] {
+  return [...records].sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
+}
+
+export function isRecordOnLockedLayer(
+  record: Project['timeline'][number],
+  lockedLayers: Readonly<Record<EditableLayerId, boolean>>,
+): boolean {
+  const layer = recordLayerOf(record);
+  return isEditableLayer(layer) && Boolean(lockedLayers[layer]);
+}
+
+export function collectBlockedLayers(
+  records: readonly Project['timeline'][number][],
+  ids: ReadonlySet<string>,
+  lockedLayers: Readonly<Record<EditableLayerId, boolean>>,
+): { blockedIds: Set<string>; blockedLayers: EditableLayerId[] } {
+  const blockedIds = new Set<string>();
+  const layerSet = new Set<EditableLayerId>();
+  for (const record of records) {
+    if (!ids.has(record.id)) continue;
+    const layer = recordLayerOf(record);
+    if (isEditableLayer(layer) && lockedLayers[layer]) {
+      blockedIds.add(record.id);
+      layerSet.add(layer);
+    }
+  }
+  return {
+    blockedIds,
+    blockedLayers: editableLayerOrder.filter(layer => layerSet.has(layer)),
+  };
+}
+
+export function formatLockedLayerMessage(blockedLayers: readonly EditableLayerId[], cascaded: boolean): string {
+  const names = blockedLayers.map(layer => editableLayerLabels[layer]).join('、') || '目标图层';
+  return cascaded
+    ? `已取消操作：联动依赖会影响已锁定的${names}记录`
+    : `已取消操作：所选记录所在的${names}已锁定`;
+}
+
+export function formatExpansionConflictMessage(conflicts: readonly TimelineExpansionConflict[]): string {
+  if (!conflicts.length) return '';
+  const first = conflicts[0];
+  const suffix = conflicts.length > 1 ? `（另有 ${conflicts.length - 1} 处冲突）` : '';
+  return `已取消操作：重展开会导致引用冲突——${first.message}${suffix}`;
+}
+
+export function selectIdsInBox(items: readonly SelectableItemBox[], box: BoxBounds): string[] {
+  const left = Math.min(box.left, box.right);
+  const right = Math.max(box.left, box.right);
+  const top = Math.min(box.top, box.bottom);
+  const bottom = Math.max(box.top, box.bottom);
+  return items
+    .filter(item => item.right >= left && item.left <= right && item.bottom >= top && item.top <= bottom)
+    .map(item => item.id);
+}
+
+export function resolveUnlockedSelectionIds(
+  project: Project,
+  selectedIds: readonly string[],
+  lockedLayers: Readonly<Record<EditableLayerId, boolean>>,
+  fallbackId?: string,
+): { activeIds: Set<string>; activeCount: number; unlockedIds: Set<string>; lockedSelectionLayers: EditableLayerId[] } {
+  const activeIds = new Set(selectedIds.length ? selectedIds : fallbackId ? [fallbackId] : []);
+  const unlockedIds = new Set<string>();
+  const lockedLayerSet = new Set<EditableLayerId>();
+  if (!activeIds.size) return { activeIds, activeCount: 0, unlockedIds, lockedSelectionLayers: [] };
+  for (const record of project.timeline) {
+    if (!activeIds.has(record.id)) continue;
+    const layer = recordLayerOf(record);
+    if (isEditableLayer(layer) && lockedLayers[layer]) {
+      lockedLayerSet.add(layer);
+    } else {
+      unlockedIds.add(record.id);
+    }
+  }
+  for (const buff of project.buffs ?? []) {
+    if (activeIds.has(buff.id)) unlockedIds.add(buff.id);
+  }
+  return {
+    activeIds,
+    activeCount: activeIds.size,
+    unlockedIds,
+    lockedSelectionLayers: editableLayerOrder.filter(layer => lockedLayerSet.has(layer)),
+  };
+}
+
+export function emptyImpact(): TimelineEditImpact {
+  return {
+    deletedIds: new Set(),
+    movedIds: new Set(),
+    rewrittenIds: new Set(),
+    blockedIds: new Set(),
+    blockedLayers: [],
+  };
+}
+
+export function collectTimelineDiffAgainstLocks(
+  before: Project,
+  after: Project,
+  lockedLayers: Readonly<Record<EditableLayerId, boolean>>,
+  impact: TimelineEditImpact,
+  comparison: 'edit' | 'expanded' = 'edit',
+): void {
+  const nextById = new Map(after.timeline.map(record => [record.id, record]));
+  for (const record of before.timeline) {
+    const next = nextById.get(record.id);
+    nextById.delete(record.id);
+    if (!next) impact.deletedIds.add(record.id);
+    else if (record.timeMs !== next.timeMs || record.order !== next.order) impact.movedIds.add(record.id);
+    else {
+      // Expansion can annotate an existing record without changing its timing or contents.
+      const original = comparison === 'expanded' && record.timingSource === undefined && next.timingSource !== undefined
+        ? { ...record, timingSource: next.timingSource }
+        : record;
+      if (canonicalJson(original) !== canonicalJson(next)) impact.rewrittenIds.add(record.id);
+    }
+  }
+  const changed = new Set([...impact.deletedIds, ...impact.movedIds, ...impact.rewrittenIds, ...nextById.keys()]);
+  Object.assign(impact, collectBlockedLayers([...before.timeline, ...nextById.values()], changed, lockedLayers));
+}
+
+export function assertTimelineLayersUnlocked(
+  before: Project,
+  after: Project,
+  locks: TimelineBatchContext['lockedLayers'],
+  comparison: 'edit' | 'expanded' = 'edit',
+) {
+  if (!Object.values(locks).some(Boolean)) return;
+  const impact = emptyImpact();
+  collectTimelineDiffAgainstLocks(before, after, locks, impact, comparison);
+  if (impact.blockedLayers.length) throw new Error(formatLockedLayerMessage(impact.blockedLayers, true));
+  if (locks.damage) {
+    const wasSelected = new Set(before.objective.damageIds ?? before.timeline.filter(row => row.kind === 'damage').map(row => row.id));
+    const isSelected = new Set(after.objective.damageIds ?? after.timeline.filter(row => row.kind === 'damage').map(row => row.id));
+    if (wasSelected.size !== isSelected.size || [...wasSelected].some(id => !isSelected.has(id))) {
+      throw new Error(formatLockedLayerMessage(['damage'], false));
+    }
+  }
+}

@@ -1,0 +1,223 @@
+import {
+  buildRecipientIdentity,
+  effectRecipientMatches,
+  grantedBuildEffects,
+} from '@leyline/engine';
+import {
+  createTalentRankReader,
+  definitionKey,
+  type EvaluationResult,
+  type Project,
+  type QuantityUnit,
+} from '@leyline/schema';
+import {
+  buffFactNames,
+  buffTargetLabel,
+  describeBuffEffectPart,
+  entityFactLabel,
+  formatMergedEffectParts,
+} from '../../calculator';
+import { actorLabel, formatRecordLabel } from '../../shared/workbench-labels';
+import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
+import { resolveTimelineBuff } from '../editing/buff-edit';
+import { stripSeparatorDot } from '../nle/layers';
+import type { ProjectedBuffBar } from '../projection/buff-bars';
+import { collectPointEffectValues, formatContributionAmount } from './shared';
+
+export interface TimelineBuffInspection {
+  bar: ProjectedBuffBar;
+  label: string;
+  sourceLabel: string;
+  originTag: string;
+  recipientSummary: string;
+  startMs: number;
+  endMs: number;
+  durationMs: number;
+  maxDurationMs?: number;
+  contributions: { label: string; value: string }[];
+  ruleDescription: string;
+  disabled: boolean;
+  canToggleDisable: boolean;
+  isConfirmedRecord: boolean;
+  parentRecordId?: string;
+  parentRecordLabel?: string;
+  triggerRecordId?: string;
+  triggerRecordLabel?: string;
+  stackSpec?: { key: string; label: string; max: number; value: number };
+  counterSpec?: { key: string; label: string; cap: number; value: number | undefined };
+  handoffSpec?: { recipientId: string; candidates: { id: string; name: string }[] };
+  revisionSpec?: { instanceId: string; unit: QuantityUnit; currentValue: number | undefined };
+}
+
+export function buildTimelineBuffInspection(
+  project: Project,
+  result: EvaluationResult | undefined,
+  bar: ProjectedBuffBar,
+): TimelineBuffInspection {
+  const owner = project.candidate.actors.find(actor => actor.id === bar.ownerId);
+  const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? bar.ownerName;
+  const buffEntry = bar.recordId
+    ? project.buffs?.find(entry => entry.id === bar.recordId)
+    : undefined;
+  const parentRecord = buffEntry?.parentId
+    ? project.timeline.find(entry => entry.id === buffEntry.parentId)
+    : undefined;
+  const sourceRecord = !buffEntry && bar.recordId
+    ? project.timeline.find(entry => entry.id === bar.recordId)
+    : undefined;
+  const resolvedBuff = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
+  const rank = createTalentRankReader(project.candidate.actors);
+
+  let originTag = bar.category === 'weapon'
+    ? '武器'
+    : bar.category === 'artifact'
+      ? '圣遗物'
+      : bar.category === 'scene'
+        ? '场景'
+        : '角色';
+  let sourceLabel = ownerName;
+  let ruleDescription = '';
+  let maxDurationMs = resolvedBuff?.maxDurationMs;
+
+  const matchedGrants = resolvedBuff?.grants ?? (owner?.build
+    ? grantedBuildEffects(owner.build).filter(grant => {
+        const ref = grant.effect.buff ?? grant.effect.identity;
+        return (bar.effectRef && definitionKey(ref) === definitionKey(bar.effectRef))
+          || bar.instanceIds.some(id => id.includes(JSON.stringify(ref.id)));
+      })
+    : []);
+
+  if (matchedGrants.length && owner?.build) {
+    const display = resolveBuildBuffDisplayName(matchedGrants[0], ownerName);
+    originTag = display.originTag;
+    sourceLabel = display.originLabel === ownerName ? `${ownerName} ${display.originTag}` : `${ownerName} ${display.originLabel}`;
+    const parts = matchedGrants.map(g => describeBuffEffectPart(g.effect, owner.build!, g.entity, rank));
+    ruleDescription = stripSeparatorDot(formatMergedEffectParts(parts));
+    if (maxDurationMs === undefined) {
+      const durations = matchedGrants.flatMap(g => g.effect.lifetime.kind === 'interval' ? [g.effect.lifetime.durationMs] : []);
+      if (durations.length) maxDurationMs = Math.max(...durations);
+    }
+  }
+
+  // Recipient summary
+  let recipientSummary = actorLabel(project, bar.recipientId);
+  if (resolvedBuff?.recipientId) {
+    recipientSummary = actorLabel(project, resolvedBuff.recipientId);
+  } else if (bar.scope === 'target') {
+    recipientSummary = '目标（减益）';
+  } else if (bar.scope === 'team') {
+    const eligible = project.candidate.actors.filter(actor => {
+      if (!matchedGrants.length) return true;
+      return matchedGrants.some(g =>
+        effectRecipientMatches(g.effect.recipient, bar.ownerId, actor.id, buildRecipientIdentity(actor.build)) !== false,
+      );
+    });
+    recipientSummary = eligible.length === project.candidate.actors.length
+      ? '全队'
+      : eligible.map(a => actorLabel(project, a.id)).join('、') || '全队';
+  } else {
+    recipientSummary = `自身（${ownerName}）`;
+  }
+
+  // Collect actual evaluated numeric contributions across damage points covered by this buff
+  const targetInstanceIds = new Set(bar.instanceIds);
+  const contributionMap = new Map<string, { label: string; value: string }>();
+  const effectInstancesById = new Map((result?.effectInstances ?? []).map(entry => [entry.id, entry]));
+
+  for (const point of result?.points ?? []) {
+    const hitRecord = project.timeline.find(entry => entry.id === point.id);
+    if (!hitRecord || hitRecord.timeMs < bar.startMs || hitRecord.timeMs > bar.endMs) continue;
+    for (const entry of collectPointEffectValues(point)) {
+      if (!targetInstanceIds.has(entry.instanceId)) continue;
+      const grant = matchedGrants.find(g => g.effect.identity.id === entry.modifierId);
+      const targetId = grant
+        ? (grant.effect.target.kind === 'attribute' ? grant.effect.target.attribute.id : grant.effect.target.port)
+        : effectInstancesById.get(entry.instanceId)?.modifiers?.find(m => m.definition === entry.modifierId)?.attribute
+          ?? effectInstancesById.get(entry.instanceId)?.attribute
+          ?? entry.modifierId;
+      const key = `${targetId}`;
+      if (!contributionMap.has(key)) {
+        contributionMap.set(key, {
+          label: buffTargetLabel(targetId),
+          value: formatContributionAmount(targetId, entry.value, entry.unit),
+        });
+      }
+    }
+  }
+
+  // Stack / counter / handoff controls for project.buffs entries
+  let stackSpec: TimelineBuffInspection['stackSpec'];
+  if (resolvedBuff?.stackControl && buffEntry) {
+    const raw = buffEntry.facts?.[resolvedBuff.stackControl.key];
+    const val = raw?.kind === 'quantity' ? raw.value : resolvedBuff.stackControl.max;
+    stackSpec = {
+      key: resolvedBuff.stackControl.key,
+      label: stripSeparatorDot(entityFactLabel(project.candidate.actors, resolvedBuff.stackControl.key, owner) ?? buffFactNames[resolvedBuff.stackControl.key] ?? '层数'),
+      max: resolvedBuff.stackControl.max,
+      value: val,
+    };
+  }
+
+  let counterSpec: TimelineBuffInspection['counterSpec'];
+  if (resolvedBuff?.counterSpec && buffEntry) {
+    const raw = buffEntry.facts?.[resolvedBuff.counterSpec.fact];
+    counterSpec = {
+      key: resolvedBuff.counterSpec.fact,
+      label: stripSeparatorDot(entityFactLabel(project.candidate.actors, resolvedBuff.counterSpec.fact, owner) ?? buffFactNames[resolvedBuff.counterSpec.fact] ?? '计数'),
+      cap: resolvedBuff.counterSpec.cap,
+      value: raw?.kind === 'quantity' ? raw.value : undefined,
+    };
+  }
+
+  let handoffSpec: TimelineBuffInspection['handoffSpec'];
+  if (resolvedBuff?.isHandoff && buffEntry) {
+    const candidates = project.candidate.actors
+      .filter(actor => actor.id !== bar.ownerId)
+      .map(actor => ({ id: actor.id, name: actorLabel(project, actor.id) }));
+    const recipientId = buffEntry.recipientId ?? candidates[0]?.id ?? '';
+    if (candidates.length) {
+      handoffSpec = { recipientId, candidates };
+    }
+  }
+
+  // Revision override (only when single engine instance with single numeric modifier)
+  let revisionSpec: TimelineBuffInspection['revisionSpec'];
+  const primaryEngineInst = bar.instanceIds.map(id => effectInstancesById.get(id)).find(Boolean);
+  if (primaryEngineInst && (!primaryEngineInst.modifiers || primaryEngineInst.modifiers.length === 1)) {
+    const rev = project.effectRevisions?.find(entry => entry.instanceId === primaryEngineInst.id);
+    revisionSpec = {
+      instanceId: primaryEngineInst.id,
+      unit: primaryEngineInst.modifiers?.[0]?.unit ?? primaryEngineInst.unit,
+      currentValue: rev?.value?.value,
+    };
+  }
+
+  const triggerRecord = parentRecord ?? sourceRecord;
+  const parentRecordLabel = parentRecord ? stripSeparatorDot(formatRecordLabel(project, parentRecord)) : undefined;
+  const canToggleDisable = Boolean(buffEntry || bar.instanceIds.some(id => effectInstancesById.has(id)));
+
+  return {
+    bar,
+    label: bar.label,
+    sourceLabel,
+    originTag,
+    recipientSummary,
+    startMs: bar.startMs,
+    endMs: bar.endMs,
+    durationMs: Math.max(0, bar.endMs - bar.startMs),
+    maxDurationMs,
+    contributions: [...contributionMap.values()],
+    ruleDescription,
+    disabled: bar.disabled,
+    canToggleDisable,
+    isConfirmedRecord: Boolean(buffEntry),
+    parentRecordId: parentRecord?.id,
+    parentRecordLabel,
+    triggerRecordId: triggerRecord?.id,
+    triggerRecordLabel: triggerRecord ? stripSeparatorDot(formatRecordLabel(project, triggerRecord)) : undefined,
+    stackSpec,
+    counterSpec,
+    handoffSpec,
+    revisionSpec,
+  };
+}

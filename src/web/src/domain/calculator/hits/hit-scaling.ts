@@ -1,6 +1,6 @@
 import { createTalentRankReader, definitionKey, talentParameterAt, type Build, type CalculationBinding,
   type CharacterDefinition } from '@leyline/schema';
-import { realStatLabel } from '../shared/workbench-labels';
+import { realStatLabel } from '../../shared/workbench-labels';
 
 type Entity = CharacterDefinition | NonNullable<Build['weapon']> | Build['sets'][number];
 type Base = CharacterDefinition['talents'][number]['hits'][number]['base'];

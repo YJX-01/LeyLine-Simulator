@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeapon, loadCatalog } from '@leyline/game-data';
 import { characterMetadataSchema, createTalentRankReader, isCalculatorDamageModifier, weaponMetadataSchema, type Build } from '@leyline/schema';
 import { formatMetadata } from '../../../../tools/lib/catalog/metadata-order.mjs';
-import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
+import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator';
 
 it('keeps the damage category independent of the casting talent and the curated pin order', async () => {
   const character = await getCharacter('varesa');

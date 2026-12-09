@@ -6,7 +6,7 @@ import type {
   FocusLayerId,
   TimelineClipboard,
   TimelineLayerId,
-} from '../domain/workbench/timeline-nle';
+} from '../domain/timeline';
 import {
   clampFps,
   clampScale,
@@ -15,7 +15,7 @@ import {
   DEFAULT_SCALE_PX,
   type TimelineOrientation,
   type TimeUnit,
-} from '../domain/workbench/timeline-scale';
+} from '../domain/timeline';
 
 export interface TimelineMarker {
   id: string;

@@ -5,33 +5,28 @@ import { createEmptyProject } from '../../../../src/web/src/domain/workbench/wor
 import { formatRecordLabel, recordLabel } from '../../../../src/web/src/domain/shared/workbench-labels';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
 import {
+  addQuickAction,
   buildRulerTicks,
   clampFps,
+  cloneTimelineSelection,
+  copyTimelineRecords,
+  createProjectFromTeam,
+  DEFAULT_SWAP_INTERVAL_MS,
+  deleteTimelineRecords,
+  estimateActionTiming,
   fitScaleForDuration,
+  formatActionVariantBadge,
   formatCursorInputValue,
   formatHoverTime,
   formatTimelineTime,
   frameToMs,
-  msToFrame,
-  parseCursorInputValue,
-  snapTimeMs,
-  zoomScrollOffset,
-} from '../../../../src/web/src/domain/workbench/timeline-scale';
-import {
-  addQuickAction,
-  DEFAULT_SWAP_INTERVAL_MS,
-  estimateActionTiming,
-  formatActionVariantBadge,
   inferOnFieldActorAt,
-} from '../../../../src/web/src/domain/workbench/timeline-actions';
-import {
-  cloneTimelineSelection,
-  copyTimelineRecords,
-  createProjectFromTeam,
-  deleteTimelineRecords,
   moveTimelineRecord,
+  msToFrame,
   nextCombatStateId,
+  parseCursorInputValue,
   pasteTimelineRecords,
+  projectTimelineView,
   recordLayerOf,
   runBatchCloneSelection,
   runBatchDeleteSelection,
@@ -40,8 +35,9 @@ import {
   runMoveRecord,
   selectIdsInBox,
   shiftSelectionRecords,
-} from '../../../../src/web/src/domain/workbench/timeline-nle';
-import { projectTimelineView } from '../../../../src/web/src/domain/workbench/timeline-projection';
+  snapTimeMs,
+  zoomScrollOffset,
+} from '../../../../src/web/src/domain/timeline';
 
 function makeTwoActorProject(): Project {
   const project = createEmptyProject('test-axis');

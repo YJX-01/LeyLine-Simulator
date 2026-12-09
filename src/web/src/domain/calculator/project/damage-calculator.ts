@@ -1,17 +1,17 @@
 import { DEFAULT_COMBAT_BASELINE, damageCalculatorSchema, definitionKey, matchingSceneHits, projectSchema, type AccountCharacter, type AxisRequest, type Build, type DamageCalculatorDocument, type DamageRequest, type Enemy, type LocalAccount, type Project, type SceneHitRequest } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
-import { readWorkbenchDocument } from '../shared/content-document';
-import { fileSignature } from '../shared/file-signature';
-import { syncBuildBuiltinDefinitions, syncCalculatorDocumentBuiltins } from '../workbench/action-states-hydration';
-import { addActorFromBuild } from '../workbench/real-project';
-import { withoutAutoExpand } from '../workbench/project-timing';
-import { createEmptyProject, nextRecordId, pruneObsoleteProjectFacts } from '../workbench/workbench-project';
-import { accountSlotLabels, cloneAccount, type AccountArtifact, type AccountSlot } from '../account/account';
-import { calculationArtifact, physicalArtifact, resolveBuildEquipment } from '../account/build-snapshot';
-import { matchingInventoryArtifact, orderedArtifactContent } from '../account/showcase-inventory';
+import { readWorkbenchDocument } from '../../shared/content-document';
+import { fileSignature } from '../../shared/file-signature';
+import { syncBuildBuiltinDefinitions, syncCalculatorDocumentBuiltins } from '../../workbench/action-states-hydration';
+import { addActorFromBuild } from '../../workbench/real-project';
+import { withoutAutoExpand } from '../hits/conditions';
+import { createEmptyProject, nextRecordId, pruneObsoleteProjectFacts } from '../../workbench/workbench-project';
+import { accountSlotLabels, cloneAccount, type AccountArtifact, type AccountSlot } from '../../account/account';
+import { calculationArtifact, physicalArtifact, resolveBuildEquipment } from '../../account/build-snapshot';
+import { matchingInventoryArtifact, orderedArtifactContent } from '../../account/showcase-inventory';
 import { prepareStructuredBuilds } from '@leyline/engine';
 export { addCalculatorCapture, calculatorCritProject, prepareCalculatorEvaluationProject, reconcileCalculatorHitState } from './evaluation-project';
-export { syncCalculatorDocumentBuiltins } from '../workbench/action-states-hydration';
+export { syncCalculatorDocumentBuiltins } from '../../workbench/action-states-hydration';
 
 /** Read wearing references even when Mona supplied no cultivation/weapon build. Never borrow a showcase. */
 export async function readCalculatorSource(account: LocalAccount, characterId: string, kind: 'local' | 'showcase') {

@@ -28,7 +28,7 @@ import {
   addTransformativeReaction,
 } from '../../domain/workbench/real-project';
 import { setCombatStateInterval } from '../../domain/workbench/combat-state';
-import { nextCombatStateId } from '../../domain/workbench/timeline-nle';
+import { nextCombatStateId } from '../../domain/timeline';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
 import { useAxisWorkspaceStore } from '../../stores/axis-workspace';
 import AuraObservationForm from '../AuraObservationForm.vue';

@@ -3,7 +3,7 @@ import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeap
 import type { ArtifactSetDefinition, Build } from '@leyline/schema';
 import { expect, it } from 'vitest';
 import { calculatorBuffChoices, type CalculatorBuff } from '../../../../src/web/src/domain/calculator/buffs';
-import { healingBonusFactFields, setCalculatorFact } from '../../../../src/web/src/domain/calculator/conditions';
+import { healingBonusFactFields, setCalculatorFact } from '../../../../src/web/src/domain/calculator';
 import { calculatorBuffValues } from '../../../../src/web/src/domain/calculator/factors';
 import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';

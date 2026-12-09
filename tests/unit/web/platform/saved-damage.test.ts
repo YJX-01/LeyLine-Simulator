@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { APP_VERSION } from '@leyline/schema/version';
 import type { Build, DamageCalculatorDocument } from '@leyline/schema';
-import { createDamageCalculation } from '../../../../src/web/src/domain/calculator/damage-calculator';
+import { createDamageCalculation } from '../../../../src/web/src/domain/calculator';
 import { defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import {
   deleteSavedDamage,

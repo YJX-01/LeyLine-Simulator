@@ -11,8 +11,8 @@ import { getDesktopBridge } from '../platform/desktop';
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/workbench/axis-task';
 import { syncProjectBuiltinDefinitions } from '../domain/workbench/action-states-hydration';
 import { fileSignature } from '../domain/shared/file-signature';
-import { assertTimelineLayersUnlocked } from '../domain/workbench/timeline-nle';
-import { removeTimelineBuffsForActor } from '../domain/workbench/timeline-record-edit';
+import { assertTimelineLayersUnlocked } from '../domain/timeline';
+import { removeTimelineBuffsForActor } from '../domain/timeline';
 import { useAxisEditorStore } from './axis-editor';
 import { useLibraryPreferencesStore } from './library-preferences';
 

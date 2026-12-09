@@ -14,9 +14,15 @@ export {
 import { effectiveHitElement } from '@leyline/schema/hit-bindings';
 import type { findBuildHit } from '@leyline/schema';
 import { putHitFact, subjectFacts, definitionKey, partyInfusionFact, partyInfusionOptions, type FactSubject, type CalculationBinding, type CalculationBundle, type CombatConditions, type CombatStateField, type DamageRequest, type PartyInfusionElement, type Project, type RequiredInput, type Value } from '@leyline/schema';
-import { realElementLabel } from '../shared/workbench-labels';
-import { nextRecordId } from '../workbench/workbench-project';
+import { realElementLabel } from '../../shared/workbench-labels';
+import { nextRecordId } from '../../workbench/workbench-project';
 import type { Build, CalculationFact } from '@leyline/schema';
+
+/** Return a shallow copy of a project with timeline auto-expansion disabled for single-hit evaluation. */
+export function withoutAutoExpand(project: Project): Project {
+  if (!project.timing?.autoExpand) return project;
+  return { ...project, timing: { ...project.timing, autoExpand: false } };
+}
 
 /** Fill only editable facts the evaluator actually needs, preserving recorded and inferred values. */
 export function missingCalculatorPresets(facts: DamageRequest['facts'], fields: CalculatorFactField[], inputs: RequiredInput[], actorId: string) {

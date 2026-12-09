@@ -26,35 +26,30 @@ import { catalogInventory } from '../../../../tools/lib/catalog/catalog-data.mjs
 import {
   applyCalculatorBuffs,
   buildCalculatorBuffCards,
+  buildCalculatorFactFields,
   buffConditionsMet,
-  calculatorBuffChecked,
-  calculatorBuffChoices,
-  disableCalculatorBuff,
-  enableCalculatorBuff,
-  resolveBuffSelection,
-  type CalculatorBuff,
-} from '../../../../src/web/src/domain/calculator/buffs';
-import {
-  calculatorMainPageEventFields,
-  calculatorMainPageFactKeys,
-  hitUnmetTeamPremise,
-  setCalculatorFact,
-} from '../../../../src/web/src/domain/calculator/conditions';
-import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator/hits';
-import {
-  createDamageCalculation,
-  prepareCalculatorEvaluationProject,
-} from '../../../../src/web/src/domain/calculator/damage-calculator';
-import { calculatorBuffReadouts } from '../../../../src/web/src/domain/calculator/factors';
-import { buildCalculatorFactFields, inputNames } from '../../../../src/web/src/domain/calculator/presentation';
-import {
   buffOriginTone,
   buffScopeInfo,
   buffValueTone,
+  calculatorBuffChecked,
+  calculatorBuffChoices,
+  calculatorBuffReadouts,
+  calculatorHitChoices,
+  calculatorMainPageEventFields,
+  calculatorMainPageFactKeys,
+  createDamageCalculation,
+  disableCalculatorBuff,
   elementTone,
+  enableCalculatorBuff,
   hitChoiceTone,
+  hitUnmetTeamPremise,
+  inputNames,
+  prepareCalculatorEvaluationProject,
   reactionTone,
-} from '../../../../src/web/src/domain/calculator/tones';
+  resolveBuffSelection,
+  setCalculatorFact,
+  type CalculatorBuff,
+} from '../../../../src/web/src/domain/calculator';
 import { addActorFromBuild, addSelectedHit, addTransformativeReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { stripRichText } from '../../../../src/web/src/domain/shared/rich-text';

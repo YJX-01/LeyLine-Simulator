@@ -1,8 +1,8 @@
 import { findBuildHit, transformativeElements, type AxisResponse, type Project, type RequiredInput, type DamageRequest, type TransformativeFamily } from '@leyline/schema';
-import { calculatorHitFactFields, calculatorOnFieldActor, type CalculatorFactField } from './conditions';
-import { calculatorSupportText } from './factors';
-import { buffFactNames } from './buffs/labels';
-import type { CalculatorBuff } from './buffs/types';
+import { calculatorHitFactFields, calculatorOnFieldActor, type CalculatorFactField } from '../hits';
+import { calculatorSupportText } from '../factors';
+import { buffFactNames } from '../buffs/labels';
+import type { CalculatorBuff } from '../buffs/types';
 
 type CandidateActor = Project['candidate']['actors'][number];
 

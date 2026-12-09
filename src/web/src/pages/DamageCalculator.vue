@@ -33,24 +33,24 @@ import {
   calculatorMainPageFactKeys,
   missingCalculatorPresets,
   selectionFacts,
-} from '../domain/calculator/conditions';
+} from '../domain/calculator';
 import {
   calculatorSnapshotDraft,
   readCalculatorSource,
   reconcileCalculatorHitState,
   resolveSnapshotDraftBuild as resolveDetachedSnapshotBuild,
-} from '../domain/calculator/damage-calculator';
+} from '../domain/calculator';
 import { syncProjectBuiltinDefinitions } from '../domain/workbench/action-states-hydration';
-import { emptyDamageRequest, prepareCalculatorDocument } from '../domain/calculator/document';
+import { emptyDamageRequest, prepareCalculatorDocument } from '../domain/calculator';
 import { calculatorBuffReadouts } from '../domain/calculator/factors';
-import { calculatorHitChoices, type CalculatorHitChoice } from '../domain/calculator/hits';
+import { calculatorHitChoices, type CalculatorHitChoice } from '../domain/calculator';
 import {
   buildCalculatorFactFields,
   defaultTransformativeElement,
   formatCalculatorUnavailable,
   radianceLabels,
-} from '../domain/calculator/presentation';
-import { buffOriginTone } from '../domain/calculator/tones';
+} from '../domain/calculator';
+import { buffOriginTone } from '../domain/calculator';
 import { DocumentReadError } from '../domain/shared/content-document';
 import { downloadJsonText } from '../domain/shared/download';
 import { fileSignature } from '../domain/shared/file-signature';

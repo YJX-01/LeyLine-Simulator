@@ -15,19 +15,19 @@ import {
   editableRecordDefinitions,
   type TimelineProjectBuffEdit,
   type TimelineRecordEdit,
-} from '../domain/workbench/timeline-record-edit';
+} from '../domain/timeline';
 import { reactionNames } from '../domain/calculator/factors';
-import { radianceLabels } from '../domain/calculator/presentation';
+import { radianceLabels } from '../domain/calculator';
 import type { getDamagePresentation } from '../domain/workbench/workbench-display';
-import { estimateActionTiming } from '../domain/workbench/timeline-actions';
+import { estimateActionTiming } from '../domain/timeline';
 import {
   buildActionGroupInspection,
   buildTimelineBuffInspection,
   buildTimelineDamageDiagnosis,
   type InspectorAssumptionEntry,
-} from '../domain/workbench/timeline-inspector';
-import { recordLayerOf, stripSeparatorDot } from '../domain/workbench/timeline-nle';
-import type { ProjectedBuffBar } from '../domain/workbench/timeline-projection';
+} from '../domain/timeline';
+import { recordLayerOf, stripSeparatorDot } from '../domain/timeline';
+import type { ProjectedBuffBar } from '../domain/timeline';
 import {
   actorLabel,
   definitionLabel,

@@ -3,8 +3,8 @@ import { evaluateTimeline, spawnActionChildren, summarizeTimelineSchedule } from
 import { OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import { addActorFromBuild, addFieldChange, addSkillAction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { expandProjectActions, moveTimelineRecord } from '../../../../src/web/src/domain/workbench/timeline-nle';
-import { projectTimelineView } from '../../../../src/web/src/domain/workbench/timeline-projection';
+import { expandProjectActions, moveTimelineRecord } from '../../../../src/web/src/domain/timeline';
+import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 

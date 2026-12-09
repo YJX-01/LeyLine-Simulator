@@ -11,7 +11,7 @@ import {buildRollBasis,type EffectiveRollBasis} from '../domain/account/effectiv
 import { markAccountDefinitionsRaw, useAccountStore } from '../stores/account';
 import { localDataErrorLabel } from '../domain/shared/workbench-labels';
 import { loadAccountGameData } from '../domain/account/account-presentation';
-import { displaySnapshotArtifact, relinkSnapshotInventory } from '../domain/calculator/damage-calculator';
+import { displaySnapshotArtifact, relinkSnapshotInventory } from '../domain/calculator';
 import { showcaseArtifact } from '../domain/imports/enka-import';
 import ArtifactPickerDialog from '../components/ArtifactPickerDialog.vue';
 import WorkbenchDialog from '../components/WorkbenchDialog.vue';

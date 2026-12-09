@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Value } from '@leyline/schema';
-import type { TimelineBuffInspection } from '../../domain/workbench/timeline-inspector';
-import type { TimelineProjectBuffEdit, TimelineRecordEdit } from '../../domain/workbench/timeline-record-edit';
+import type { TimelineBuffInspection } from '../../domain/timeline';
+import type { TimelineProjectBuffEdit, TimelineRecordEdit } from '../../domain/timeline';
 
 const props = defineProps<{
   inspection: TimelineBuffInspection;

@@ -1,5 +1,5 @@
 import { storageKeyFor } from '@leyline/schema/version';
-import { newAxisTiming } from '../domain/workbench/project-timing';
+import { newAxisTiming } from '../domain/timeline';
 import { projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';

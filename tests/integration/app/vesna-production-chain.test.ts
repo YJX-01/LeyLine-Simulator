@@ -6,7 +6,7 @@ import { getCharacterActions, getReactionCalculationBundle } from '@leyline/game
 import type { CalculationFact, DamageRequest, Value } from '@leyline/schema';
 import { createAccount } from '../../../src/web/src/domain/account/account';
 import { confirmEnkaImport, previewEnkaImport } from '../../../src/web/src/domain/imports/enka-import';
-import { calculatorRequest, createDamageCalculation, parseDamageCalculator, readCalculatorSource } from '../../../src/web/src/domain/calculator/damage-calculator';
+import { calculatorRequest, createDamageCalculation, parseDamageCalculator, readCalculatorSource } from '../../../src/web/src/domain/calculator';
 import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject, importProject, nextRecordId } from '../../../src/web/src/domain/workbench/workbench-project';
 import { compareTimelineLoadouts } from '@leyline/engine';

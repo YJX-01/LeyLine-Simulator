@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createCombatStateReader, evaluateTimeline, resolveFallbackHits, spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
 import { characterHitRef, DEFAULT_COMBAT_BASELINE, projectSchema, putHitFact } from '@leyline/schema';
-import { createOnFieldResolver } from '../../../../src/web/src/domain/workbench/timeline-actions';
+import { createOnFieldResolver } from '../../../../src/web/src/domain/timeline';
 import { addConfirmedBuff, addSelectedHit } from '../../../../src/web/src/domain/workbench/real-project';
 import { addTestAction, addTestActor, addTestFieldSwitch, addTestHit, createTestProject, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
 
