@@ -433,7 +433,7 @@ function batchContext() {
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
     timing: axis.project.timing,
-    command: (edit: (draft: Project) => void, options?: { skipBuffSpawn?: boolean }) =>
+    command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
       axis.command(edit, { alreadyExpanded: true, ...options }),
     setSelection: editor.setSelection,
     setSelectedId: (id: string) => { axis.selectedId = id; },
@@ -530,6 +530,20 @@ function cloneActiveSelection() {
   }
 }
 
+function locateRecord(targetId: string, fallbackActorId: string) {
+  const targetRecord = axis.project.timeline.find(entry => entry.id === targetId);
+  handleSelectRecord(targetId, targetRecord?.actor ?? fallbackActorId, false, false);
+  if (targetRecord) {
+    pause();
+    editor.setCursor(targetRecord.timeMs);
+  }
+  const root = canvasRef.value?.$el as HTMLElement | undefined;
+  const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+    ? CSS.escape(targetId)
+    : targetId.replace(/"/g, '\\"');
+  root?.querySelector<HTMLElement>(`[data-record-id="${escaped}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
 // Right-Click Context Menus (Reusing shared ContextMenu.vue)
 function openRecordContextMenu(event: MouseEvent, id: string) {
   const rec = axis.project.timeline.find(entry => entry.id === id);
@@ -540,6 +554,8 @@ function openRecordContextMenu(event: MouseEvent, id: string) {
     axis.actorId = rec.actor;
   }
   const locked = isRecordLocked(rec);
+  const parentId = rec.derivedFrom?.actionRecordId;
+  const parentRecord = parentId ? axis.project.timeline.find(entry => entry.id === parentId) : undefined;
   function editDamage(edit: TimelineRecordEdit) {
     if (editor.lockedLayers.damage) {
       statusHint.value = '伤害层已锁定，解锁后再编辑';
@@ -557,6 +573,12 @@ function openRecordContextMenu(event: MouseEvent, id: string) {
     { id: 'clone', label: '紧接末尾克隆', accent: 'anemo', disabled: locked },
     { id: 'align', label: '对齐至播放头', disabled: locked },
   ];
+  if (rec.derivedFrom) {
+    if (parentRecord) {
+      options.push({ id: 'jump-parent', label: '定位父动作' });
+    }
+    options.push({ id: 'ungroup', label: '解除组合', disabled: locked });
+  }
   if (rec.damage) {
     options.push(
       { id: 'crit-expected', label: '暴击：静态期望', disabled: locked },
@@ -574,6 +596,17 @@ function openRecordContextMenu(event: MouseEvent, id: string) {
       if (actionId === 'copy') copyActiveSelection();
       else if (actionId === 'clone') cloneActiveSelection();
       else if (actionId === 'align') handleMoveRecord(id, editor.cursorMs);
+      else if (actionId === 'jump-parent' && parentRecord) {
+        locateRecord(parentRecord.id, parentRecord.actor);
+      } else if (actionId === 'ungroup') {
+        try {
+          axis.command(draft => editTimelineRecord(draft, id, { field: 'ungroup' }));
+          statusHint.value = '已解除与父动作的组合联动';
+          error.value = '';
+        } catch (cause) {
+          error.value = cause instanceof Error ? cause.message : '解组失败。';
+        }
+      }
       else if (actionId === 'crit-expected') editDamage({ field: 'crit', value: 'expected' });
       else if (actionId === 'crit-critical') editDamage({ field: 'crit', value: 'critical' });
       else if (actionId === 'toggle-target') editDamage({ field: 'target', value: !inObjective });
@@ -626,8 +659,7 @@ function openBuffContextMenu(event: MouseEvent, bar: ProjectedBuffBar) {
         }
       } else if (actionId === 'jump-trigger' && (bar.parentId || bar.recordId)) {
         const targetId = bar.parentId ?? bar.recordId!;
-        const targetRecord = axis.project.timeline.find(entry => entry.id === targetId);
-        handleSelectRecord(targetId, targetRecord?.actor ?? bar.ownerId, false, false);
+        locateRecord(targetId, bar.ownerId);
       } else if (actionId === 'ungroup' && bar.recordId) {
         try {
           axis.command(draft => editProjectBuff(draft, { kind: 'ungroup', id: bar.recordId! }));

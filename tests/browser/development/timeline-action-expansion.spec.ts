@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Build, Project } from '@leyline/schema';
 import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
 
-test('Timeline action expansion, timing dialog, timeOverrideMs reset, variant-safe hold, and derived delete/undo work end-to-end', async ({ page }) => {
+test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context actions, ungroup, and cascade delete work end-to-end', async ({ page }) => {
   test.setTimeout(90000);
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -25,10 +25,12 @@ test('Timeline action expansion, timing dialog, timeOverrideMs reset, variant-sa
     // @ts-expect-error Vite browser source URL.
     const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
     // @ts-expect-error Vite browser source URL.
+    const { newAxisTiming } = await import('/src/domain/workbench/project-timing.ts');
+    // @ts-expect-error Vite browser source URL.
     const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
-    const project: Project = createEmptyProject();
+    const project: Project = createEmptyProject(undefined, newAxisTiming());
     project.enemy = defaultEnemy();
     addActorFromBuild(project, kaeyaBuild, '凯亚');
     addActorFromBuild(project, bennettBuild, '班尼特');
@@ -46,86 +48,124 @@ test('Timeline action expansion, timing dialog, timeOverrideMs reset, variant-sa
   const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
   await expect(editor).toBeVisible();
 
-  // 1. Insert Kaeya E via quick bar and click 「展开动作」 (verifies no DataCloneError on Pinia Proxy)
+  // 1. Insert Kaeya E via quick bar -> one-shot spawns derived damage dot without shell definitions
   await editor.getByRole('button', { name: /战技\s*E/ }).click();
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(1);
-  await editor.getByRole('button', { name: '展开动作', exact: true }).click();
-  await expect(editor.locator('.desk-alert')).toHaveCount(0);
-
-  // 2. Derived damage dot appears; manually edit hit time -> shows 「恢复自动时刻」 and preserves across re-expand
   const dmgDots = editor.locator('.desk-record.clip-damage-dot');
   await expect(dmgDots).toHaveCount(1);
+  await expect(editor.locator('.desk-alert')).toHaveCount(0);
+
+  const initialState = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const store = useAxisWorkspaceStore();
+    return {
+      definitionsCount: store.project.definitions.length,
+      hasBuffsArray: Array.isArray(store.project.buffs),
+    };
+  });
+  expect(initialState).toEqual({ definitionsCount: 0, hasBuffsArray: true });
+
+  // 2. Derived damage dot computes numeric value; manually editing hit time adjusts spacing independently
   await dmgDots.first().click();
   await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
   const timeInput = inspector.getByLabel('命中时间（毫秒）', { exact: true });
   await expect(timeInput).toHaveValue('280');
   await timeInput.fill('360');
   await timeInput.press('Tab');
-  const resetBtn = inspector.getByRole('button', { name: '恢复自动时刻', exact: true });
-  await expect(resetBtn).toBeVisible();
+  await expect(timeInput).toHaveValue('360');
+  await expect(inspector.getByRole('button', { name: '恢复自动时刻', exact: true })).toBeVisible();
 
-  // Re-clicking 「展开动作」 is strictly idempotent and preserves timeOverrideMs=360
+  // Clicking 「展开动作」 is idempotent and preserves the manually edited spacing
   await editor.getByRole('button', { name: '展开动作', exact: true }).click();
   await expect(dmgDots).toHaveCount(1);
   await expect(timeInput).toHaveValue('360');
 
-  // Resetting time override restores automatic 280ms
-  await resetBtn.click();
-  await editor.getByRole('button', { name: '展开动作', exact: true }).click();
-  await expect(timeInput).toHaveValue('280');
-
-  // 3. Open 「节奏」 timing dialog, set skill delay = 800ms, enable autoExpand, save to project
+  // 3. Open 「节奏」 timing dialog -> verify only mode, delays, and inputBufferExemptions exist (no hitlag/autoExpand)
   await editor.getByRole('button', { name: /节奏/ }).click();
   const timingDialog = page.getByRole('dialog', { name: '节奏与延迟设置', exact: true });
   await expect(timingDialog).toBeVisible();
+  await expect(timingDialog.getByRole('button', { name: '理论帧', exact: true })).toBeVisible();
+  await expect(timingDialog.getByRole('button', { name: '实战节奏', exact: true })).toBeVisible();
+  await expect(timingDialog.getByLabel('启用普攻连段缓冲豁免（N→N 与 N→C 零附加延迟）', { exact: true })).toBeChecked();
+  await expect(timingDialog.getByLabel('启用近战卡肉延展', { exact: false })).toHaveCount(0);
+  await expect(timingDialog.getByLabel('求值时自动展开动作派生伤害', { exact: false })).toHaveCount(0);
+
   const skillDelayInput = timingDialog.getByLabel('战技延迟 (ms)', { exact: true });
   await skillDelayInput.fill('800');
   await skillDelayInput.press('Tab');
-  await timingDialog.getByLabel('求值时自动展开动作派生伤害（默认期望暴击）', { exact: false }).check();
   await timingDialog.getByRole('button', { name: '保存到当前轴', exact: true }).click();
   await expect(timingDialog).toHaveCount(0);
 
-  // 4. Sequentially insert 2nd Kaeya E -> lands at 460 + 800 = 1260ms and auto-expands 2nd damage dot
+  // 4. Sequentially insert 2nd Kaeya E -> lands at 460 + 800 = 1260ms and one-shot spawns 2nd damage dot
   await editor.getByRole('button', { name: /战技\s*E/ }).click();
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(2);
   await expect(dmgDots).toHaveCount(2);
-  const kaeyaActionTimes = await page.evaluate(async () => {
+  const kaeyaActions = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     return useAxisWorkspaceStore().project.timeline
       .filter((r: { kind: string }) => r.kind === 'action')
-      .map((r: { timeMs: number }) => r.timeMs);
+      .map((r: { id: string; timeMs: number }) => ({ id: r.id, timeMs: r.timeMs }));
   });
-  expect(kaeyaActionTimes).toEqual([0, 1260]);
+  expect(kaeyaActions.map((a: { timeMs: number }) => a.timeMs)).toEqual([0, 1260]);
 
-  // 5. Switch to Bennett and insert Hold Skill (特殊E) -> keeps action, does NOT fabricate tap param1 hit
-  await editor.getByRole('button', { name: '2 班尼特', exact: true }).click();
-  await editor.getByRole('button', { name: /特殊战技/ }).click();
-  const bennettHits = await page.evaluate(async () => {
+  // 5. Right-click 2nd derived damage dot -> 「定位父动作」 selects 2nd Kaeya E and syncs playhead
+  await dmgDots.nth(1).click({ button: 'right' });
+  const recordMenu = page.getByRole('menu', { name: '记录快捷操作', exact: true });
+  await expect(recordMenu).toBeVisible();
+  await expect(recordMenu.getByRole('menuitem', { name: '定位父动作', exact: true })).toBeVisible();
+  await expect(recordMenu.getByRole('menuitem', { name: '解除组合', exact: true })).toBeVisible();
+  await recordMenu.getByRole('menuitem', { name: '定位父动作', exact: true }).click();
+
+  const located = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
-    const store = useAxisWorkspaceStore();
-    const bennett = store.project.candidate.actors.find((a: { name?: string }) => a.name === '班尼特')!;
-    return store.project.timeline
-      .filter((r: { actor: string; kind: string }) => r.actor === bennett.id && r.kind === 'damage')
-      .map((r: { damage?: { hit: { hitId: string } } }) => r.damage?.hit.hitId);
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    return {
+      selectedId: useAxisWorkspaceStore().selectedId,
+      cursorMs: useAxisEditorStore().cursorMs,
+    };
   });
-  expect(bennettHits).toEqual([]);
+  expect(located).toEqual({ selectedId: kaeyaActions[1].id, cursorMs: 1260 });
 
-  // 6. Edit 2nd derived hit crit -> delete single derived hit -> stays deleted across re-expand -> undo restores it
+  // 6. Edit 2nd derived hit crit -> delete single derived hit -> stays deleted (no resurrection) -> undo restores it
   await dmgDots.nth(1).click();
   await expect(inspector.locator('.inspector-damage strong')).toHaveText(/^\d/);
   await inspector.getByLabel('所选真实命中暴击', { exact: true }).selectOption('critical');
   await inspector.getByRole('button', { name: '删除所选记录', exact: true }).click();
-  await expect(dmgDots).toHaveCount(1);
-  await editor.getByRole('button', { name: '展开动作', exact: true }).click();
   await expect(dmgDots).toHaveCount(1);
   await page.getByRole('button', { name: '撤销', exact: true }).click();
   await expect(dmgDots).toHaveCount(2);
   await dmgDots.nth(1).click();
   await expect(inspector.getByLabel('所选真实命中暴击', { exact: true })).toHaveValue('critical');
 
-  // 7. Cut/paste preserves objective membership on derived hit
+  // 7. Right-click 2nd derived damage dot -> 「解除组合」 detaches it so deleting 2nd Kaeya E does NOT cascade-delete it
+  await dmgDots.nth(1).click({ button: 'right' });
+  await expect(recordMenu).toBeVisible();
+  await recordMenu.getByRole('menuitem', { name: '解除组合', exact: true }).click();
+  const afterUngroup = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const hits = useAxisWorkspaceStore().project.timeline.filter((r: { kind: string }) => r.kind === 'damage');
+    return hits.map((h: { derivedFrom?: unknown; provenance?: string }) => ({
+      hasDerivedFrom: Boolean(h.derivedFrom),
+      provenance: h.provenance ?? null,
+    }));
+  });
+  expect(afterUngroup).toEqual([
+    { hasDerivedFrom: true, provenance: 'derived' },
+    { hasDerivedFrom: false, provenance: null },
+  ]);
+
+  await editor.locator('.desk-record.clip-action').nth(1).click();
+  await inspector.getByRole('button', { name: '删除所选记录', exact: true }).click();
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(1);
+  await expect(dmgDots).toHaveCount(2);
+
+  // 8. Cut/paste preserves objective membership on independent hit
+  await dmgDots.nth(1).click();
   await inspector.getByLabel('计入当前目标', { exact: true }).uncheck();
   const readResult = () => page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
@@ -144,18 +184,35 @@ test('Timeline action expansion, timing dialog, timeOverrideMs reset, variant-sa
   await expect(inspector.getByLabel('计入当前目标', { exact: true })).not.toBeChecked();
   await expect.poll(readResult).toEqual({ points: 2, objectiveValue });
 
-  // 8. Delete first Kaeya E via inspector -> cascades derived hit cleanly and keeps project schema-valid
+  // 9. Delete 1st Kaeya E via inspector -> cascades its still-grouped derived hit cleanly
   await editor.locator('.desk-record.clip-action').first().click();
   await inspector.getByRole('button', { name: '删除所选记录', exact: true }).click();
-  const stillValid = await page.evaluate(async () => {
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(0);
+  await expect(dmgDots).toHaveCount(1);
+
+  // 10. Switch to Bennett and insert Hold Skill (特殊E) -> spawns variant-safe hold hits (not tap) and stays schema-valid
+  await editor.getByRole('button', { name: '2 班尼特', exact: true }).click();
+  await editor.getByRole('button', { name: /特殊战技/ }).click();
+  const bennettCheck = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     // @ts-expect-error Vite browser source URL.
     const { validateProject } = await import('/src/domain/workbench/workbench-project.ts');
     const store = useAxisWorkspaceStore();
     validateProject(JSON.parse(JSON.stringify(store.project)));
-    return true;
+    const bennett = store.project.candidate.actors.find((a: { name?: string }) => a.name === '班尼特')!;
+    const skill = bennett.build?.character.talents.find((t: { category: string }) => t.category === 'skill');
+    const hitNames = store.project.timeline
+      .filter((r: { actor: string; kind: string }) => r.actor === bennett.id && r.kind === 'damage')
+      .map((r: { damage?: { hit: { hitId: string } } }) =>
+        skill?.hits.find((h: { id: string }) => h.id === r.damage?.hit.hitId)?.name ?? '',
+      );
+    return { valid: true, hitNames };
   });
-  expect(stillValid).toBe(true);
+  expect(bennettCheck.valid).toBe(true);
+  expect(bennettCheck.hitNames.length).toBeGreaterThan(0);
+  for (const name of bennettCheck.hitNames) {
+    expect(name).not.toContain('点按');
+  }
   expect(pageErrors).toEqual([]);
 });

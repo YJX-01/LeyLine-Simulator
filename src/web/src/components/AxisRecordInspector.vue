@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
   findBuildHit,
   partyInfusionFact,
@@ -21,8 +21,10 @@ import { radianceLabels } from '../domain/calculator/presentation';
 import type { getDamagePresentation } from '../domain/workbench/workbench-display';
 import { estimateActionTiming } from '../domain/workbench/timeline-actions';
 import {
+  buildActionGroupInspection,
   buildTimelineBuffInspection,
   buildTimelineDamageDiagnosis,
+  type InspectorAssumptionEntry,
 } from '../domain/workbench/timeline-inspector';
 import { recordLayerOf, stripSeparatorDot } from '../domain/workbench/timeline-nle';
 import type { ProjectedBuffBar } from '../domain/workbench/timeline-projection';
@@ -109,6 +111,33 @@ const damageDiagnosis = computed(() => {
   if (!props.selected || props.selected.kind !== 'damage') return null;
   return buildTimelineDamageDiagnosis(props.project, props.result, props.selected, props.selectedResult);
 });
+
+const actionGroup = computed(() => {
+  if (multiSelection.value || buffInspection.value) return null;
+  if (!props.selected || props.selected.kind !== 'action') return null;
+  return buildActionGroupInspection(props.project, props.selected, props.result);
+});
+
+const selectedDerivedParentExists = computed(() => {
+  if (multiSelection.value || buffInspection.value || !props.selected?.derivedFrom) return false;
+  const parentId = props.selected.derivedFrom.actionRecordId;
+  return props.project.timeline.some(entry => entry.id === parentId);
+});
+
+const appendHitId = ref('');
+watch(
+  () => actionGroup.value,
+  group => {
+    if (!group?.candidateHits.length) {
+      appendHitId.value = '';
+      return;
+    }
+    if (group.candidateHits.some(cand => cand.hitId === appendHitId.value)) return;
+    const primary = group.candidateHits.find(cand => cand.isDefaultPrimary) ?? group.candidateHits[0];
+    appendHitId.value = primary?.hitId ?? '';
+  },
+  { immediate: true },
+);
 
 const primaryFactFields = computed(() =>
   (damageDiagnosis.value?.customFactFields ?? []).filter(field =>
@@ -354,6 +383,35 @@ function handleCapturePhaseChange(event: Event) {
 function toggleRevision(instanceIds: readonly string[], disabled: boolean, recordId?: string) {
   emit('buff-edit', { kind: 'toggle-revision', instanceIds, disabled, recordId });
 }
+
+function applyAssumptionOverride(item: InspectorAssumptionEntry) {
+  const action = item.overrideAction;
+  if (!action) return;
+  if (action.kind === 'open-target') {
+    emit('open-target');
+    return;
+  }
+  submit(action.edit);
+}
+
+function handleReplaceDerivedHit(hitRecordId: string, event: Event) {
+  const hitId = (event.target as HTMLSelectElement).value;
+  if (!props.selected || props.locked || !hitId) return;
+  emit('edit', props.selected.id, { field: 'replace-derived-hit', hitRecordId, hitId });
+}
+
+function handleAppendDerivedHit() {
+  if (!props.selected || props.locked || !appendHitId.value) return;
+  emit('edit', props.selected.id, { field: 'append-derived-hit', hitId: appendHitId.value });
+}
+
+function hasCandidateHit(hitId: string): boolean {
+  return Boolean(actionGroup.value?.candidateHits.some(cand => cand.hitId === hitId));
+}
+
+function formatOffsetMs(offsetMs: number): string {
+  return offsetMs >= 0 ? `+${offsetMs}ms` : `${offsetMs}ms`;
+}
 </script>
 
 <template>
@@ -415,6 +473,31 @@ function toggleRevision(instanceIds: readonly string[], disabled: boolean, recor
         >
           定位触发动作 ↗
         </button>
+        <template v-else-if="selected && !multiSelection && !buffInspection && selected.derivedFrom">
+          <button
+            v-if="selectedDerivedParentExists"
+            type="button"
+            class="ui-action soft"
+            data-size="md"
+            data-accent="anemo"
+            aria-label="定位父动作"
+            @click="emit('jump-record', selected.derivedFrom.actionRecordId)"
+          >
+            定位父动作 ↗
+          </button>
+          <button
+            type="button"
+            class="ui-action soft"
+            data-size="md"
+            data-accent="hydro"
+            :disabled="locked"
+            aria-label="解除组合"
+            title="解除与父动作的联动，改为独立记录"
+            @click="submit({ field: 'ungroup' })"
+          >
+            解除组合
+          </button>
+        </template>
         <button
           v-if="buffInspection?.isConfirmedRecord && buffInspection.bar.recordId"
           type="button"
@@ -521,10 +604,20 @@ function toggleRevision(instanceIds: readonly string[], disabled: boolean, recor
             </div>
           </div>
 
-          <!-- Section 2: Missing Required Inputs Quick-Fix Banner -->
-          <div v-if="damageDiagnosis.missingInputs.length" class="missing-panel" role="region" aria-label="缺失条件快速修复">
-            <span class="block-label missing-title">缺失条件（{{ damageDiagnosis.missingInputs.length }}）</span>
-            <fieldset class="missing-grid edit-fields" :disabled="locked">
+          <!-- Section 2A: Structural Blocking Errors (only when damage failed to produce a number) -->
+          <div
+            v-if="selectedResult?.value == null && (damageDiagnosis.blockingErrors.length || damageDiagnosis.missingInputs.length)"
+            class="missing-panel"
+            role="region"
+            aria-label="计算阻断与缺失前提"
+          >
+            <span class="block-label missing-title">
+              无法计算（{{ damageDiagnosis.blockingErrors.length + damageDiagnosis.missingInputs.length }}）
+            </span>
+            <ul v-if="damageDiagnosis.blockingErrors.length" class="blocking-error-list">
+              <li v-for="message in damageDiagnosis.blockingErrors" :key="message">{{ message }}</li>
+            </ul>
+            <fieldset v-if="damageDiagnosis.missingInputs.length" class="missing-grid edit-fields" :disabled="locked">
               <div v-for="item in damageDiagnosis.missingInputs" :key="item.id" class="missing-item">
                 <span class="missing-lbl">{{ item.label }}</span>
                 <select
@@ -623,6 +716,39 @@ function toggleRevision(instanceIds: readonly string[], disabled: boolean, recor
               </div>
             </fieldset>
           </div>
+
+          <!-- Section 2B: Lightweight Collapsible Assumptions List -->
+          <details
+            v-if="damageDiagnosis.assumptions.length"
+            class="assumptions-panel"
+            aria-label="推定假设"
+          >
+            <summary class="assumptions-summary">
+              <span>推定假设（{{ damageDiagnosis.assumptions.length }}）</span>
+            </summary>
+            <div class="assumption-list">
+              <div v-for="item in damageDiagnosis.assumptions" :key="item.id" class="assumption-row">
+                <div class="assumption-main">
+                  <span class="assumption-cat">{{ item.categoryLabel }}</span>
+                  <strong>{{ item.label }}</strong>
+                  <span class="assumption-val">{{ item.valueText }}</span>
+                </div>
+                <button
+                  v-if="item.overrideAction && item.actionLabel"
+                  type="button"
+                  class="ui-action soft"
+                  data-size="sm"
+                  data-accent="hydro"
+                  :disabled="item.overrideAction.kind === 'record-edit' && locked"
+                  :aria-label="`${item.label} ${item.actionLabel}`"
+                  @click="applyAssumptionOverride(item)"
+                >
+                  {{ item.actionLabel }}
+                </button>
+                <span v-else class="assumption-readonly">自动回退</span>
+              </div>
+            </div>
+          </details>
 
           <!-- Section 3: 3-Column Diagnosis & Edit Grid -->
           <div class="dock-grid">
@@ -1054,8 +1180,199 @@ function toggleRevision(instanceIds: readonly string[], disabled: boolean, recor
 
       <!-- Single-selection Non-Damage Inspector (Action / Energy / State) -->
       <template v-else-if="selected">
-        <div class="dock-grid">
+        <div class="dock-grid" :class="{ 'action-group-grid': Boolean(actionGroup) }">
           <div class="dock-col">
+            <!-- Action Group Children Editor -->
+            <div v-if="actionGroup" class="action-group-panel" role="region" aria-label="组合子项">
+              <span class="block-label">
+                组合子项（{{ actionGroup.derivedHits.length + actionGroup.derivedParticles.length + actionGroup.childBuffs.length }}）
+              </span>
+
+              <div v-if="actionGroup.derivedHits.length" class="group-subblock">
+                <span class="group-subtitle">子命中（{{ actionGroup.derivedHits.length }}）</span>
+                <div class="group-sublist">
+                  <div v-for="child in actionGroup.derivedHits" :key="child.id" class="group-child-row hit-row">
+                    <div class="group-child-meta">
+                      <span class="group-time">{{ formatOffsetMs(child.offsetMs) }}</span>
+                      <span v-if="child.damageValue != null" class="group-dmg">{{ formatDamageNumber(child.damageValue) }}</span>
+                    </div>
+                    <select
+                      class="compact-select group-hit-select"
+                      :aria-label="`替换子命中 ${child.hitName}`"
+                      :disabled="locked || !actionGroup.candidateHits.length"
+                      :value="child.hitId"
+                      @change="handleReplaceDerivedHit(child.id, $event)"
+                    >
+                      <option v-if="child.hitId && !hasCandidateHit(child.hitId)" :value="child.hitId">
+                        {{ child.hitName }}
+                      </option>
+                      <option v-for="cand in actionGroup.candidateHits" :key="cand.hitId" :value="cand.hitId">
+                        {{ cand.name }}
+                      </option>
+                    </select>
+                    <div class="group-row-actions">
+                      <button
+                        type="button"
+                        class="ui-action soft"
+                        data-size="sm"
+                        data-accent="anemo"
+                        :aria-label="`定位子命中 ${child.hitName}`"
+                        @click="emit('jump-record', child.id)"
+                      >
+                        定位
+                      </button>
+                      <button
+                        type="button"
+                        class="ui-action soft"
+                        data-size="sm"
+                        data-accent="hydro"
+                        :disabled="locked"
+                        :aria-label="`解除子命中 ${child.hitName} 组合`"
+                        @click="emit('edit', child.id, { field: 'ungroup' })"
+                      >
+                        解组
+                      </button>
+                      <button
+                        type="button"
+                        class="ui-action soft"
+                        data-size="sm"
+                        data-accent="pyro"
+                        :disabled="locked"
+                        :aria-label="`删除子命中 ${child.hitName}`"
+                        @click="emit('remove', child.id)"
+                      >
+                        删除
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="actionGroup.derivedParticles.length" class="group-subblock">
+                <span class="group-subtitle">子产球（{{ actionGroup.derivedParticles.length }}）</span>
+                <div class="group-sublist">
+                  <div v-for="particle in actionGroup.derivedParticles" :key="particle.id" class="group-child-row">
+                    <div class="group-child-info">
+                      <span class="group-time">{{ formatOffsetMs(particle.offsetMs) }}</span>
+                      <strong>{{ particle.label }}</strong>
+                    </div>
+                    <div class="group-row-actions">
+                      <button
+                        type="button"
+                        class="ui-action soft"
+                        data-size="sm"
+                        data-accent="anemo"
+                        :aria-label="`定位子产球 ${particle.label}`"
+                        @click="emit('jump-record', particle.id)"
+                      >
+                        定位
+                      </button>
+                      <button
+                        type="button"
+                        class="ui-action soft"
+                        data-size="sm"
+                        data-accent="hydro"
+                        :disabled="locked"
+                        :aria-label="`解除子产球 ${particle.label} 组合`"
+                        @click="emit('edit', particle.id, { field: 'ungroup' })"
+                      >
+                        解组
+                      </button>
+                      <button
+                        type="button"
+                        class="ui-action soft"
+                        data-size="sm"
+                        data-accent="pyro"
+                        :disabled="locked"
+                        :aria-label="`删除子产球 ${particle.label}`"
+                        @click="emit('remove', particle.id)"
+                      >
+                        删除
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="actionGroup.childBuffs.length" class="group-subblock">
+                <span class="group-subtitle">子增益（{{ actionGroup.childBuffs.length }}）</span>
+                <div class="group-sublist">
+                  <div v-for="buff in actionGroup.childBuffs" :key="buff.id" class="group-child-row">
+                    <div class="group-child-info">
+                      <span class="group-time">{{ (buff.startMs / 1000).toFixed(2) }}s 至 {{ (buff.endMs / 1000).toFixed(2) }}s</span>
+                      <strong>{{ buff.label }}</strong>
+                      <span v-if="buff.disabled" class="subtle-tag warn-tag">已禁用</span>
+                    </div>
+                    <div class="group-row-actions">
+                      <button
+                        type="button"
+                        class="ui-action soft"
+                        data-size="sm"
+                        data-accent="anemo"
+                        :aria-label="`定位子增益 ${buff.label}`"
+                        @click="emit('jump-record', buff.id)"
+                      >
+                        定位
+                      </button>
+                      <button
+                        type="button"
+                        class="ui-action soft"
+                        data-size="sm"
+                        data-accent="hydro"
+                        :disabled="locked"
+                        :aria-label="`解除子增益 ${buff.label} 组合`"
+                        @click="emit('edit', buff.id, { field: 'ungroup' })"
+                      >
+                        解组
+                      </button>
+                      <button
+                        type="button"
+                        class="ui-action soft"
+                        data-size="sm"
+                        data-accent="pyro"
+                        :disabled="locked"
+                        :aria-label="`删除子增益 ${buff.label}`"
+                        @click="emit('remove', buff.id)"
+                      >
+                        删除
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <span
+                v-if="!actionGroup.derivedHits.length && !actionGroup.derivedParticles.length && !actionGroup.childBuffs.length"
+                class="muted"
+              >
+                当前无组合子项
+              </span>
+
+              <div v-if="actionGroup.candidateHits.length" class="group-append-row">
+                <select
+                  v-model="appendHitId"
+                  class="compact-select group-append-select"
+                  aria-label="选择要追加的子命中"
+                  :disabled="locked"
+                >
+                  <option v-for="cand in actionGroup.candidateHits" :key="cand.hitId" :value="cand.hitId">
+                    {{ cand.name }}（+{{ cand.defaultOffsetMs }}ms）
+                  </option>
+                </select>
+                <button
+                  type="button"
+                  class="ui-action soft"
+                  data-size="md"
+                  data-accent="anemo"
+                  :disabled="locked || !appendHitId"
+                  aria-label="追加子命中"
+                  @click="handleAppendDerivedHit"
+                >
+                  追加子命中
+                </button>
+              </div>
+            </div>
+
             <p v-if="selected.definition" class="muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
             <details v-if="selectedResult?.sources?.length" class="node-details">
               <summary>节点来源</summary>
@@ -1324,6 +1641,174 @@ function toggleRevision(instanceIds: readonly string[], disabled: boolean, recor
   font-weight: 700;
   color: var(--element-pyro-deep);
   overflow-wrap: anywhere;
+}
+
+.blocking-error-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--element-pyro-deep);
+}
+
+.assumptions-panel {
+  border-radius: var(--control-radius);
+  border: 1px solid var(--neutral-line);
+  background: var(--surface-subtle);
+  padding: 6px 10px;
+  min-width: 0;
+}
+
+.assumptions-summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--neutral-muted);
+  user-select: none;
+}
+
+.assumption-list {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.assumption-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  min-width: 0;
+}
+
+.assumption-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.assumption-main strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.assumption-cat {
+  color: var(--element-hydro-deep);
+  background: var(--element-hydro-light);
+  border: 1px solid var(--element-hydro-primary);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.assumption-val,
+.assumption-readonly {
+  color: var(--neutral-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dock-bottom .dock-grid.action-group-grid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(min(100%, 240px), 1fr);
+}
+
+.action-group-panel {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.group-subblock {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.group-subtitle {
+  color: var(--neutral-muted);
+  font-weight: 700;
+}
+
+.group-sublist {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.group-child-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  min-width: 0;
+}
+
+.group-child-meta,
+.group-child-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.group-child-info strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.group-time {
+  color: var(--neutral-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.group-dmg {
+  color: var(--element-anemo-deep);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.record-inspector select.group-hit-select {
+  width: auto;
+  min-width: 130px;
+  flex: 1 1 150px;
+}
+
+.group-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.group-append-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--neutral-line);
+}
+
+.record-inspector select.group-append-select {
+  width: auto;
+  min-width: 140px;
+  flex: 1 1 180px;
 }
 
 .dock-grid {

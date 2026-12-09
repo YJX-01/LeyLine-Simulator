@@ -8,7 +8,7 @@
 | resolveBuild | 通过共同依赖图求属性 |
 | evaluateDamage | 独立单点上下文与共同伤害公式 |
 | evaluateTimeline / evaluateNativeTimeline | 校验项目并优先走原生结构化求值（跳过旧节点图与壳 `definitions`），仅在 `hasCustomRuleDefinitions` 命中自定义公式/效果时回退依赖图，并投影只读排程摘要与资源告警 |
-| spawnActionChildren / summarizeTimelineSchedule | 纯静态一次性生成新增动作的子命中、召唤节拍、产球与组合增益（原生模式不写壳定义）；纯只读汇总动作时长与取消点 |
+| spawnActionChildren / spawnBuffsForRecords / summarizeTimelineSchedule | 纯静态一次性生成新增动作的子命中、召唤节拍、产球与组合增益（原生模式不写壳定义）；纯只读汇总动作时长与取消点 |
 | resolveFallbackHits / listActionCandidateHits | 无动作帧表角色的确定性主命中降级与动作候选命中列表查询 |
 | compareTimelineLoadouts | 固定原轴动作、时刻与 `buffs`，替换候选队员完整 Build 独立重算并按新配装补生成解锁增益（兼容无壳 `definitions`） |
 | compileCalculation | 检查模板数据闭包、精确版本、单位、依赖循环与展开预算，返回不可变程序 |
@@ -76,7 +76,7 @@ v3装配只读取所给快照，不调用旧静态修饰求值器。成长、突
 
 ## 统一默认解析与运行时回退
 
-`prepareProjectRuntime` 默认开启 `CombatContext.defaultResolution`，按[战斗状态](../../docs/calculation.md#战斗状态)统一解析五类战斗条件，并将生效的默认基线、门控放行、虚拟捕获与增益回退写入 `assumptions`；未开启该开关的底层公式与单配装直接查询仍保持严格三值未知语义。
+`prepareProjectRuntime` 默认开启 `CombatContext.defaultResolution`，按[战斗状态](../../docs/calculation.md#战斗状态)统一解析五类战斗条件，并将生效的默认基线、门控放行、虚拟捕获与增益回退写入 `DamageResult.assumptions` / `StructuredDamageEvaluation.assumptions` 供检查器展示与一键覆写；未开启该开关的底层公式与单配装直接查询仍保持严格三值未知语义。
 
 开启默认解析时，已选命中的前提门控忽略预设基线事实，仅依据客观培养与配队约束以及显式或真实施放状态判定，未明门控直接放行且不附赠未录动作的姿态增益；未确认或条件未明的辅助增益默认跳过，已激活缺参增益按类型取安全下限，仍未知的辅助增益记录推定后跳过而不中断属性合并。超上限叠层、同优先级替换、同刻事件顺序及装备叠层均按确定顺序与零层起步结算；附魔、元素分支、技能输入下限与锁面板前置关联或本击虚拟捕获均在求值帧装配与读取阶段完成，不写回持久化时间轴。
 

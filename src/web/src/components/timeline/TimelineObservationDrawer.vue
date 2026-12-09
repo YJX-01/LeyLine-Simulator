@@ -79,7 +79,7 @@ const observationLabels: Record<CombatObservation, string> = {
 const healthField = ref<CombatObservation>('hpRatioChange');
 const healthValue = ref<number | string>('');
 const booleanObservation = computed(() => combatObservationUnits[healthField.value] === 'boolean');
-const exitCrit = ref<NonNullable<Project['timeline'][number]['fieldSwitch']>['crit']>(null);
+const exitCrit = ref<NonNullable<Project['timeline'][number]['fieldSwitch']>['crit']>('expected');
 const energyReading = ref<number | ''>('');
 
 function recordHealth() {
@@ -211,7 +211,7 @@ const targetInRange = ref(true);
 const summonCrit = ref<'noncritical' | 'critical' | 'expected'>('expected');
 const summonReaction = ref<'none' | 'aggravate'>('none');
 const coordinatedCrit = ref<'inherit' | 'unknown' | 'noncritical' | 'critical' | 'expected'>('inherit');
-const coordinatedReaction = ref<'unknown' | keyof typeof reactionNames>('unknown');
+const coordinatedReaction = ref<'unknown' | keyof typeof reactionNames>('none');
 const projectionReactions = computed(() => ordinaryReactions(axis.actor?.build?.character.identity.element));
 const damageChanges = computed(() => axis.actor?.build ? grantedDamageChanges(axis.actor.build) : []);
 const hasDefeatTrigger = computed(() => axis.actor?.build?.weapon?.metadata.buffs?.some(b =>
@@ -287,8 +287,8 @@ function recordAdvancedHit() {
         putHitFact(facts, { kind: 'event' }, 'enemyDefeated', { kind: 'boolean', value: defeated.value === 'true' });
       }
       const id = addSkillHit(draft, owner.id, skill.id, props.hitIndex, Math.round(props.cursorMs), {
-        crit: null,
-        reaction: null,
+        crit: 'expected',
+        reaction: 'none',
         ...(facts.length ? { facts } : {}),
       });
       if (coordinatedCrit.value !== 'inherit') {

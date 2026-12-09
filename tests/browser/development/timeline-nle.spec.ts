@@ -439,7 +439,7 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   };
 
   await page.goto('/');
-  const doc = await page.evaluate(async ({ bennettBuild, kaeyaBuild, kazuhaBuild }) => {
+  const { doc, kaeyaHitId } = await page.evaluate(async ({ bennettBuild, kaeyaBuild, kazuhaBuild }) => {
     // @ts-expect-error Vite browser source URL.
     const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -447,14 +447,17 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
     // @ts-expect-error Vite browser source URL.
     const { addActorFromBuild, addSkillAction, addSkillHit } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite browser source URL.
+    const { expandProjectActions } = await import('/src/domain/workbench/timeline-nle.ts');
+    // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     const bennettId = addActorFromBuild(project, bennettBuild, '班尼特');
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
     addActorFromBuild(project, kazuhaBuild, '万叶');
     addSkillAction(project, bennettId, 'bennett.burst', 0);
-    addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 1500);
-    return packDocument('axis', project);
+    expandProjectActions(project);
+    const kaeyaHitId = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 1500);
+    return { doc: packDocument('axis', project), kaeyaHitId };
   }, { bennettBuild, kaeyaBuild, kazuhaBuild });
 
   await page.getByTestId('workspace-nav-timeline').click();
@@ -517,17 +520,24 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(inspector.locator('.inspector-head .subtle-tag').first()).toHaveText('动作');
 
   // Click Kaeya's damage dot -> Damage Inspector shows FormulaDrilldown multiplier breakdown + active buff readouts
-  await editor.locator('.desk-record.clip-damage-dot').first().click();
+  await editor.locator(`.desk-record[data-record-id="${kaeyaHitId}"]`).click();
   await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
   await expect(inspector.locator('.formula-cascade')).toBeVisible();
   await expect(inspector).toContainText('生效增益');
   await expect(inspector).not.toContainText('·');
 
-  // Switch crit to 待确认 -> Missing-condition quick-fix banner appears, then repair inline
+  // Switch crit to 待确认 -> Engine still evaluates via L3 default (no red blocking banner),
+  // collapsible 推定假设 lists 暴击口径 and supports one-click explicit override
   const critSelect = inspector.getByLabel('所选真实命中暴击', { exact: true });
   await critSelect.selectOption('');
-  await expect(inspector.getByRole('region', { name: '缺失条件快速修复', exact: true })).toBeVisible();
-  await inspector.getByLabel('修复 暴击口径', { exact: true }).selectOption('critical');
+  await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
+  await expect(inspector.locator('.missing-panel')).toHaveCount(0);
+  const assumptionsPanel = inspector.locator('details.assumptions-panel');
+  await expect(assumptionsPanel).toBeVisible();
+  await assumptionsPanel.locator('summary').click();
+  await assumptionsPanel.getByRole('button', { name: /暴击口径/ }).click();
+  await expect(critSelect).toHaveValue('expected');
+  await critSelect.selectOption('critical');
   await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
 
   // Verify 390x844 narrow viewport with Damage Inspector open: zero horizontal overflow, readable text, valid button heights

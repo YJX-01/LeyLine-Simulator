@@ -28,9 +28,9 @@ function cloneTiming(source: ProjectTimingSettings): ProjectTimingSettings {
   return {
     mode: source.mode,
     delaysMs: { ...source.delaysMs },
-    enableHitlag: Boolean(source.enableHitlag),
+    enableHitlag: false,
     inputBufferExemptions: source.inputBufferExemptions !== false,
-    autoExpand: Boolean(source.autoExpand),
+    ...(source.autoExpand !== undefined ? { autoExpand: source.autoExpand } : {}),
   };
 }
 
@@ -132,14 +132,6 @@ function handleSaveDefault() {
         <label class="check-item">
           <input v-model="draft.inputBufferExemptions" type="checkbox">
           <span>启用普攻连段缓冲豁免（N→N 与 N→C 零附加延迟）</span>
-        </label>
-        <label class="check-item">
-          <input v-model="draft.enableHitlag" type="checkbox">
-          <span>启用近战卡肉延展（可部署召唤物不受卡肉影响）</span>
-        </label>
-        <label class="check-item">
-          <input v-model="draft.autoExpand" type="checkbox">
-          <span>求值时自动展开动作派生伤害（默认期望暴击）</span>
         </label>
       </div>
 

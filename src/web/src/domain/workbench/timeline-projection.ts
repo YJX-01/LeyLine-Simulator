@@ -5,7 +5,6 @@ import {
 } from '@leyline/engine';
 import {
   createTalentRankReader,
-  definitionKey,
   findBuildHit,
   talentParameterAt,
   type CombatChange,
@@ -782,7 +781,7 @@ export function projectTimelineView(
         share,
         selectedInObjective,
         element: hitElement,
-        isDerived: record.provenance === 'derived',
+        isDerived: Boolean(record.derivedFrom || record.provenance === 'derived'),
         hasTimeOverride: record.timeOverrideMs !== undefined,
         timingSource: record.timingSource,
         order: record.order,
@@ -805,7 +804,7 @@ export function projectTimelineView(
         sourceId: record.particleSource ?? record.derivedFrom?.actionRecordId,
         sourceTimeMs: derivedParticle?.spawnMs ?? source?.timeMs,
         element: derivedParticle && derivedParticle.element !== 'clear' ? derivedParticle.element : lane.element,
-        isDerived: record.provenance === 'derived',
+        isDerived: Boolean(record.derivedFrom || record.provenance === 'derived'),
         hasTimeOverride: record.timeOverrideMs !== undefined,
         order: record.order,
       });

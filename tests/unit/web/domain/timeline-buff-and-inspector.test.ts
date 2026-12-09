@@ -14,6 +14,7 @@ import {
   addTransformativeReaction,
 } from '../../../../src/web/src/domain/workbench/real-project';
 import {
+  buildActionGroupInspection,
   buildTimelineBuffInspection,
   buildTimelineDamageDiagnosis,
 } from '../../../../src/web/src/domain/workbench/timeline-inspector';
@@ -36,10 +37,13 @@ import { projectTimelineView } from '../../../../src/web/src/domain/workbench/ti
 import { buildTimelineBuffChoices } from '../../../../src/web/src/domain/workbench/timeline-quick-options';
 import {
   addTimelineBuff,
+  appendActionDerivedHit,
   editProjectBuff,
   editTimelineRecord,
   removeTimelineBuffsForActor,
+  replaceActionDerivedHit,
   ungroupTimelineBuff,
+  ungroupTimelineRecord,
 } from '../../../../src/web/src/domain/workbench/timeline-record-edit';
 import { newAxisTiming } from '../../../../src/web/src/domain/workbench/project-timing';
 import { createEmptyProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/workbench-project';
@@ -1103,6 +1107,302 @@ describe('NLE parent-child buff grouping lifecycle', () => {
     });
     expect(axis.project.buffs).toEqual([]);
     expect(axis.project.candidate.actors.map(a => a.id)).toEqual([kaeyaId]);
+    expect(projectSchema.safeParse(axis.project).success).toBe(true);
+  });
+});
+
+describe('Inspector assumptions, structural blockers, and action group editing', () => {
+  it('parses assumptions with one-click overrides, hides blocking/missing items on numeric hits, and reports structural blockers on hard failures', () => {
+    const project: Project = createEmptyProject(undefined, newAxisTiming());
+    delete project.enemy;
+    const beidouId = addActorFromBuild(project, beidouBuild, '北斗');
+    const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
+
+    const beidouSkill = beidouBuild.character.talents.find(t => t.category === 'skill')!;
+    const beidouHitId = addSelectedHit(
+      project,
+      beidouId,
+      { definition: { namespace: beidouBuild.character.namespace, id: beidouBuild.character.id, group: 'characters' }, hitId: beidouSkill.hits[0].id },
+      1000,
+      { crit: null, reaction: null },
+    );
+    const kaeyaBurstHitId = addSkillHit(project, kaeyaId, 'kaeya.burst', 0, 2000, { crit: 'expected', reaction: 'none' });
+
+    const evaluated = evaluateTimeline(project);
+    const beidouPoint = evaluated.points.find(p => p.id === beidouHitId)!;
+    const beidouRecord = project.timeline.find(r => r.id === beidouHitId)!;
+    expect(beidouPoint.value).toBeGreaterThan(0);
+
+    const diag = buildTimelineDamageDiagnosis(project, evaluated, beidouRecord, beidouPoint);
+    // Normal evaluated hit must never report structural blocking errors or missingInputs
+    expect(diag.blockingErrors).toEqual([]);
+    expect(diag.missingInputs).toEqual([]);
+
+    // Assumptions cover critMode, reactionMode, enemy, and default talent input (counterCharge)
+    const byKey = new Map(diag.assumptions.map(item => [item.key, item]));
+    expect(byKey.get('critMode')?.overrideAction).toEqual({ kind: 'record-edit', edit: { field: 'crit', value: 'expected' } });
+    expect(byKey.get('reactionMode')?.overrideAction).toEqual({ kind: 'record-edit', edit: { field: 'reaction', value: 'none' } });
+    expect(byKey.get('enemy')?.overrideAction).toEqual({ kind: 'open-target' });
+    expect(byKey.get('counterCharge')?.overrideAction).toEqual({
+      kind: 'record-edit',
+      edit: { field: 'hitFact', subject: { kind: 'event' }, key: 'counterCharge', value: { kind: 'quantity', unit: 'count', value: 0 } },
+    });
+    expect(diag.assumptions.every(item => !item.label.includes('·') && !item.valueText.includes('·'))).toBe(true);
+
+    // Apply one-click overrides -> those assumptions become explicit and disappear
+    for (const key of ['critMode', 'reactionMode', 'counterCharge']) {
+      const action = byKey.get(key)!.overrideAction!;
+      expect(action.kind).toBe('record-edit');
+      if (action.kind === 'record-edit') editTimelineRecord(project, beidouHitId, action.edit);
+    }
+    const reEvaluated = evaluateTimeline(project);
+    const diagAfter = buildTimelineDamageDiagnosis(
+      project,
+      reEvaluated,
+      project.timeline.find(r => r.id === beidouHitId)!,
+      reEvaluated.points.find(p => p.id === beidouHitId),
+    );
+    expect(diagAfter.assumptions.some(item => item.key === 'critMode')).toBe(false);
+    expect(diagAfter.assumptions.some(item => item.key === 'reactionMode')).toBe(false);
+    expect(diagAfter.assumptions.some(item => item.key === 'counterCharge')).toBe(false);
+
+    // Snapshotting hit (Kaeya Q) without prior capture surfaces capture assumption -> one-click creates & binds capture
+    const kaeyaPoint = reEvaluated.points.find(p => p.id === kaeyaBurstHitId)!;
+    const kaeyaRecord = project.timeline.find(r => r.id === kaeyaBurstHitId)!;
+    expect(kaeyaPoint.value).toBeGreaterThan(0);
+    const kaeyaDiag = buildTimelineDamageDiagnosis(project, reEvaluated, kaeyaRecord, kaeyaPoint);
+    expect(kaeyaDiag.blockingErrors).toEqual([]);
+    expect(kaeyaDiag.missingInputs).toEqual([]);
+    const captureAssumption = kaeyaDiag.assumptions.find(item => item.subject.startsWith('capture:'));
+    expect(captureAssumption).toBeDefined();
+    expect(captureAssumption!.overrideAction).toEqual({ kind: 'record-edit', edit: { field: 'createAndBindCapture' } });
+    editTimelineRecord(project, kaeyaBurstHitId, { field: 'createAndBindCapture' });
+    const afterCaptureEval = evaluateTimeline(project);
+    const kaeyaDiagAfter = buildTimelineDamageDiagnosis(
+      project,
+      afterCaptureEval,
+      project.timeline.find(r => r.id === kaeyaBurstHitId)!,
+      afterCaptureEval.points.find(p => p.id === kaeyaBurstHitId),
+    );
+    expect(kaeyaDiagAfter.assumptions.some(item => item.subject.startsWith('capture:'))).toBe(false);
+
+    // Synthetic assumption coverage for onField, absorbedElement infusion fallback, and explicit buff fallback
+    const explicitInstId = JSON.stringify([beidouId, 'builtin', 'test.explicit-buff', null]);
+    const syntheticPoint = {
+      ...kaeyaPoint,
+      real: {
+        ...kaeyaPoint.real!,
+        assumptions: [
+          { category: 'actor-state' as const, subject: `actor:${kaeyaId}`, key: 'onField', value: { kind: 'boolean' as const, value: true }, label: '默认站场' },
+          { category: 'hit-premise' as const, subject: 'event', key: 'absorbedElement', value: { kind: 'enum' as const, value: 'cryo' }, label: '转化元素按队友元素回退' },
+          { category: 'buff-fallback' as const, subject: `effect:${explicitInstId}`, key: 'test.explicit-buff', value: { kind: 'boolean' as const, value: false }, label: '增益适用条件未明确，默认未激活' },
+        ],
+      },
+    };
+    const syntheticResult: EvaluationResult = {
+      ...afterCaptureEval,
+      effectInstances: [
+        ...(afterCaptureEval.effectInstances ?? []),
+        {
+          id: explicitInstId,
+          owner: beidouId,
+          recipient: 'team',
+          definition: 'test-def',
+          version: '1',
+          effect: 'test.explicit-buff',
+          slot: 'character',
+          action: null,
+          attribute: 'attackPercent',
+          unit: 'scalar',
+          startMs: 0,
+          endMs: 10000,
+          disabled: false,
+          requiresApplication: true,
+        },
+      ],
+    };
+    const syntheticDiag = buildTimelineDamageDiagnosis(project, syntheticResult, kaeyaRecord, syntheticPoint);
+    expect(syntheticDiag.assumptions.find(a => a.key === 'onField')?.overrideAction).toEqual({
+      kind: 'record-edit',
+      edit: { field: 'hitFact', subject: { kind: 'actor', id: kaeyaId }, key: 'onField', value: { kind: 'boolean', value: true } },
+    });
+    expect(syntheticDiag.assumptions.find(a => a.key === 'absorbedElement')?.overrideAction).toEqual({
+      kind: 'record-edit',
+      edit: { field: 'hitFact', subject: { kind: 'event' }, key: 'absorbedElement', value: { kind: 'enum', value: 'cryo' } },
+    });
+    expect(syntheticDiag.assumptions.find(a => a.subject === `effect:${explicitInstId}`)?.overrideAction).toEqual({
+      kind: 'record-edit',
+      edit: { field: 'effectApplication', instanceId: explicitInstId, active: true },
+    });
+
+    // Hard structural failure 1: missing actor build
+    const missingBuildProject: Project = createEmptyProject(undefined, newAxisTiming());
+    const missingActorId = addActorFromBuild(missingBuildProject, kaeyaBuild, '凯亚');
+    const missingHitId = addSkillHit(missingBuildProject, missingActorId, 'kaeya.skill', 0, 1000);
+    delete missingBuildProject.candidate.actors[0].build;
+    const missingBuildEval = evaluateTimeline(missingBuildProject);
+    const missingBuildPoint = missingBuildEval.points.find(p => p.id === missingHitId);
+    expect(missingBuildPoint?.value ?? null).toBeNull();
+    const missingBuildDiag = buildTimelineDamageDiagnosis(
+      missingBuildProject,
+      missingBuildEval,
+      missingBuildProject.timeline.find(r => r.id === missingHitId)!,
+      missingBuildPoint,
+    );
+    expect(missingBuildDiag.blockingErrors.some(msg => msg.includes('配装'))).toBe(true);
+
+    // Hard structural failure 2: hit missing damage formula
+    const noFormulaBuild: Build = structuredClone(kaeyaBuild);
+    const skillTalent = noFormulaBuild.character.talents.find(t => t.id === 'kaeya.skill')!;
+    skillTalent.hits[0].damage = {};
+    const noFormulaProject: Project = createEmptyProject(undefined, newAxisTiming());
+    const nfActorId = addActorFromBuild(noFormulaProject, noFormulaBuild, '凯亚');
+    const nfHitId = addSkillHit(noFormulaProject, nfActorId, 'kaeya.skill', 0, 1000);
+    const nfEval = evaluateTimeline(noFormulaProject);
+    const nfPoint = nfEval.points.find(p => p.id === nfHitId);
+    expect(nfPoint?.value ?? null).toBeNull();
+    const nfDiag = buildTimelineDamageDiagnosis(
+      noFormulaProject,
+      nfEval,
+      noFormulaProject.timeline.find(r => r.id === nfHitId)!,
+      nfPoint,
+    );
+    expect(nfDiag.blockingErrors.some(msg => msg.includes('公式'))).toBe(true);
+  });
+
+  it('builds action group inspection with derived hits, derived particles, child buffs, and candidate hits', async () => {
+    const project: Project = createEmptyProject(undefined, { ...newAxisTiming(), autoExpand: true });
+    const bennettId = addActorFromBuild(project, bennettNoblesse, '班尼特');
+    addActorFromBuild(project, kaeyaBuild, '凯亚');
+    await hydrateProjectActionStates(project);
+
+    const axis = useAxisWorkspaceStore();
+    axis.replaceProject(project);
+
+    let bennettEId = '';
+    let bennettQId = '';
+    axis.command(draft => {
+      bennettEId = addSkillAction(draft, bennettId, 'bennett.skill', 500);
+      bennettQId = addSkillAction(draft, bennettId, 'bennett.burst', 2000);
+    });
+
+    const bennettEAction = axis.project.timeline.find(r => r.id === bennettEId)!;
+    const bennettQAction = axis.project.timeline.find(r => r.id === bennettQId)!;
+
+    const eGroup = buildActionGroupInspection(axis.project, bennettEAction, axis.result);
+    expect(eGroup.actionId).toBe(bennettEId);
+    expect(eGroup.derivedHits.length).toBeGreaterThanOrEqual(1);
+    expect(eGroup.derivedHits[0].damageValue).toBeGreaterThan(0);
+    expect(eGroup.derivedHits[0].offsetMs).toBeGreaterThanOrEqual(0);
+    expect(eGroup.derivedParticles.length).toBeGreaterThanOrEqual(1);
+    expect(eGroup.derivedParticles.every(p => !p.label.includes('·'))).toBe(true);
+    expect(eGroup.candidateHits.length).toBeGreaterThanOrEqual(2);
+    expect(eGroup.candidateHits.some(cand => cand.isDefaultPrimary)).toBe(true);
+
+    const qGroup = buildActionGroupInspection(axis.project, bennettQAction, axis.result);
+    expect(qGroup.derivedHits.length).toBeGreaterThanOrEqual(1);
+    expect(qGroup.childBuffs.length).toBeGreaterThanOrEqual(1);
+    expect(qGroup.childBuffs.every(b => !b.label.includes('·'))).toBe(true);
+    expect(qGroup.candidateHits.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('supports replaceActionDerivedHit, appendActionDerivedHit, and ungroupTimelineRecord without shell definitions or re-expanding other actions', async () => {
+    const project: Project = createEmptyProject(undefined, { ...newAxisTiming(), autoExpand: true });
+    const bennettId = addActorFromBuild(project, bennettNoblesse, '班尼特');
+    const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
+    await hydrateProjectActionStates(project);
+
+    const axis = useAxisWorkspaceStore();
+    axis.replaceProject(project);
+
+    let bennettEId = '';
+    let kaeyaEId = '';
+    axis.command(draft => {
+      bennettEId = addSkillAction(draft, bennettId, 'bennett.skill', 1000);
+      kaeyaEId = addSkillAction(draft, kaeyaId, 'kaeya.skill', 3000);
+    });
+
+    expect(axis.project.definitions).toEqual([]);
+    const kaeyaDerivedBefore = axis.project.timeline
+      .filter(r => r.derivedFrom?.actionRecordId === kaeyaEId)
+      .map(r => ({ id: r.id, timeMs: r.timeMs, hitId: r.damage?.hit.hitId }));
+    expect(kaeyaDerivedBefore.length).toBeGreaterThanOrEqual(1);
+
+    const eAction = axis.project.timeline.find(r => r.id === bennettEId)!;
+    const initialGroup = buildActionGroupInspection(axis.project, eAction, axis.result);
+    const origChild = initialGroup.derivedHits[0]!;
+    const altCandidate = initialGroup.candidateHits.find(cand => cand.hitId !== origChild.hitId)!;
+    expect(altCandidate).toBeDefined();
+
+    // 1. Replace derived hit in place via editTimelineRecord
+    axis.command(draft => {
+      editTimelineRecord(draft, bennettEId, {
+        field: 'replace-derived-hit',
+        hitRecordId: origChild.id,
+        hitId: altCandidate.hitId,
+      });
+    });
+    const replacedRecord = axis.project.timeline.find(r => r.id === origChild.id)!;
+    expect(replacedRecord.damage?.hit.hitId).toBe(altCandidate.hitId);
+    expect(replacedRecord.derivedFrom?.actionRecordId).toBe(bennettEId);
+    expect(replacedRecord.definition).toBeUndefined();
+    expect(axis.project.definitions).toEqual([]);
+
+    // Direct helper replaceActionDerivedHit back to original hitId
+    axis.command(draft => {
+      replaceActionDerivedHit(draft, bennettEId, origChild.id, origChild.hitId);
+    });
+    expect(axis.project.timeline.find(r => r.id === origChild.id)!.damage?.hit.hitId).toBe(origChild.hitId);
+
+    // 2. Append a new derived hit -> native mode keeps definitions: [] and record.definition: undefined
+    let appendedHitId = '';
+    axis.command(draft => {
+      appendedHitId = appendActionDerivedHit(draft, bennettEId, altCandidate.hitId, 450);
+    });
+    const appendedRecord = axis.project.timeline.find(r => r.id === appendedHitId)!;
+    expect(appendedRecord).toBeDefined();
+    expect(appendedRecord.derivedFrom?.actionRecordId).toBe(bennettEId);
+    expect(appendedRecord.provenance).toBe('derived');
+    expect(appendedRecord.timeMs).toBe(1450);
+    expect(appendedRecord.damage?.hit.hitId).toBe(altCandidate.hitId);
+    expect(appendedRecord.definition).toBeUndefined();
+    expect(axis.project.definitions).toEqual([]);
+    expect(axis.result.points.find(p => p.id === appendedHitId)?.value).toBeGreaterThan(0);
+
+    // Other action's derived hits were never re-expanded or mutated
+    const kaeyaDerivedAfter = axis.project.timeline
+      .filter(r => r.derivedFrom?.actionRecordId === kaeyaEId)
+      .map(r => ({ id: r.id, timeMs: r.timeMs, hitId: r.damage?.hit.hitId }));
+    expect(kaeyaDerivedAfter).toEqual(kaeyaDerivedBefore);
+
+    // 3. Ungroup derived hit -> detaches from parent action so moving/deleting parent does not affect it
+    axis.command(draft => {
+      expect(ungroupTimelineRecord(draft, appendedHitId)).toBe(true);
+      expect(ungroupTimelineRecord(draft, appendedHitId)).toBe(false);
+    });
+    const ungroupedHit = axis.project.timeline.find(r => r.id === appendedHitId)!;
+    expect(ungroupedHit.derivedFrom).toBeUndefined();
+    expect(ungroupedHit.provenance).toBeUndefined();
+    expect(ungroupedHit.timeOverrideMs).toBeUndefined();
+
+    const groupAfterUngroup = buildActionGroupInspection(
+      axis.project,
+      axis.project.timeline.find(r => r.id === bennettEId)!,
+      axis.result,
+    );
+    expect(groupAfterUngroup.derivedHits.some(hit => hit.id === appendedHitId)).toBe(false);
+
+    // Moving and deleting Bennett E leaves the ungrouped hit intact at 1450ms
+    axis.command(draft => {
+      moveTimelineRecord(draft, { recordId: bennettEId, nextTimeMs: 1800 });
+    });
+    expect(axis.project.timeline.find(r => r.id === appendedHitId)!.timeMs).toBe(1450);
+
+    axis.command(draft => {
+      deleteTimelineRecords(draft, { recordIds: new Set([bennettEId]) });
+    });
+    expect(axis.project.timeline.some(r => r.id === bennettEId)).toBe(false);
+    expect(axis.project.timeline.some(r => r.id === appendedHitId)).toBe(true);
     expect(projectSchema.safeParse(axis.project).success).toBe(true);
   });
 });

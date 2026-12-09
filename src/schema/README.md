@@ -32,7 +32,7 @@
 
 kind=capture的独立记录关联同队员技能与合法时间且无damage；原生结构化时间轴允许省略 `definitions`（默认 `[]`）、队员 `character`/`weapon` 与记录 `definition`（显式提供 `definition` 时仍校验对应定义无公式和效果）。来源与命中的先后依order明确；before/after阶段按捕获契约执行。当前命中可以明确关联自身before阶段，自身after作为来源时拒绝；同刻缺order保持待确认，ID用于稳定排序而非补足依赖事实。
 
-combatStates 保存按队员和时间段设置的生命比例、站场和护盾状态。buffs 保存按左闭右开区间 `[startMs, endMs)` 表达的统一增益对象（持有者、增益引用、可选父记录 `parentId`、可选受益队员、禁用标记与参数事实），由引擎直接读取而不回写单条伤害记录。timeline 中的派生命中与派生微粒通过 `derivedFrom` 与父动作连成组合（不再维护 `suppressedDerivedSlots` 抑制表），解组清除 `derivedFrom` 与 `provenance` 后转为独立记录（独立 `derivedParticle` 状态事件同样合法）。damage.facts 按队员、目标、队伍或事件保存带类型的覆盖值，显式 null 表示未知，省略时继承。stateReads 记录实际取值和区间。
+combatStates 保存按队员和时间段设置的生命比例、站场和护盾状态。buffs 保存按左闭右开区间 `[startMs, endMs)` 表达的统一增益对象（持有者、增益引用、可选父记录 `parentId`、可选受益队员、禁用标记与参数事实），由引擎直接读取而不回写单条伤害记录。timeline 中的派生命中与派生微粒通过 `derivedFrom` 与父动作连成组合，解组清除 `derivedFrom` 与 `provenance` 后转为独立记录（独立 `derivedParticle` 状态事件同样合法）。damage.facts 按队员、目标、队伍或事件保存带类型的覆盖值，显式 null 表示未知，省略时继承。stateReads 记录实际取值和区间。
 
 createFieldPresenceReader 按显式覆写、状态区间、换人记录、他人站场覆写和动作事件的顺序解析站场；无冲突时单点手动非后台伤害默认归属角色站场，否则回退首位队员。
 
@@ -58,7 +58,7 @@ effect.ts 定义解锁、接收者、动作/命中筛选、伤害族、时效、
 
 计算包承载来源、公式、表、属性、效果、状态机与聚合定义（不再附带手工 `coverage` / `support` 声明证书），完整性由编译校验、结构绑定、求值验证与外部生命周期缺口共同决定。动作状态见[动作与事件状态契约](#动作与事件状态契约)。
 
-query.ts 区分技能命中与事件输出请求。独立反应描述允许空技能/命中/攻击类别，多人聚合无需伪造施放者；输出用eventId+outputId定位。CalculationSelection明确选择单个输出或事件合计，缺失/失效选择拒绝。装备占用按明确账号与库存物品身份检查，返回独立feasibility；缺账号及脱离库存的快照保持unknown。StructuredDamageEvaluation保留逐输出、事件合计、追踪、所需事实、推定来源（`CalculationAssumption`）与聚合状态，数学execution和库存冲突分开。
+query.ts 区分技能命中与事件输出请求。独立反应描述允许空技能/命中/攻击类别，多人聚合无需伪造施放者；输出用eventId+outputId定位。CalculationSelection明确选择单个输出或事件合计，缺失/失效选择拒绝。装备占用按明确账号与库存物品身份检查，返回独立feasibility；缺账号及脱离库存的快照保持unknown。StructuredDamageEvaluation 与 `protocol/damage-result.ts` 中的 `DamageResult.assumptions` 共同保留逐输出、事件合计、追踪、所需事实、推定假设（`CalculationAssumption`）与聚合状态，数学execution和库存冲突分开。
 
 bound-aggregate.ts约束逐贡献者公式、读取帧、资格及概率事实绑定，要求各自读取自己的配装并共享事件、目标和阶段。概率值由受限Binding读取；crit-rate与普通probability明确区分，独立和联合模型保持显式。事件的bound-aggregate分支要求bound-aggregate-v1，不接受手工贡献值替代已声明绑定。
 

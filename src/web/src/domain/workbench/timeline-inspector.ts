@@ -6,6 +6,8 @@ import {
   effectRecipientMatches,
   grantedBuildEffects,
   hitMatches,
+  inferActionKind,
+  listActionCandidateHits,
 } from '@leyline/engine';
 import {
   createTalentRankReader,
@@ -15,6 +17,7 @@ import {
   partyInfusionFact,
   subjectFacts,
   talentInputMaximum,
+  type CalculationAssumption,
   type CombatFrame,
   type DamagePoint,
   type DamageRequest,
@@ -28,7 +31,7 @@ import {
   type Value,
   type ValueType,
 } from '@leyline/schema';
-import { authoredHit } from '@leyline/schema/hit-bindings';
+import { authoredHit, ordinaryReactions } from '@leyline/schema/hit-bindings';
 import { calculatorBuffChoices } from '../calculator/buffs/choices';
 import { nullSourceInstanceId } from '../calculator/buffs/controls';
 import { describeBuffEffectPart, formatMergedEffectParts } from '../calculator/buffs/describe';
@@ -40,18 +43,18 @@ import {
   calculatorPartyInfusionOptions,
   type CalculatorMainPageEventField,
 } from '../calculator/conditions';
-import { buildDamageFormulaTree } from '../calculator/factors';
+import { buildDamageFormulaTree, reactionNames } from '../calculator/factors';
 import {
   entityFactLabel,
   formatCalculatorDiagnostic,
   inputNames,
 } from '../calculator/presentation';
 import { damageNumber, formatPercent, type FormulaNode } from '../shared/formula-tree';
-import { actorLabel, definitionLabel, effectLabel, formatRecordLabel } from '../shared/workbench-labels';
+import { actorLabel, definitionLabel, effectLabel, formatRecordLabel, realElementLabel } from '../shared/workbench-labels';
 import { stripSeparatorDot } from './timeline-nle';
 import type { ProjectedBuffBar } from './timeline-projection';
 import { resolveBuildBuffDisplayName } from './timeline-quick-options';
-import { resolveTimelineBuff } from './timeline-record-edit';
+import { resolveTimelineBuff, type TimelineRecordEdit } from './timeline-record-edit';
 
 type TimelineRecord = Project['timeline'][number];
 type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
@@ -204,11 +207,29 @@ export interface InspectorCaptureSpec {
   candidates: { id: string; timeMs: number; label: string; kind: 'action' | 'capture' }[];
 }
 
+export type InspectorAssumptionOverrideAction =
+  | { kind: 'record-edit'; edit: TimelineRecordEdit }
+  | { kind: 'open-target' };
+
+export interface InspectorAssumptionEntry {
+  id: string;
+  category: CalculationAssumption['category'];
+  categoryLabel: string;
+  subject: string;
+  key: string;
+  label: string;
+  valueText: string;
+  actionLabel?: string;
+  overrideAction?: InspectorAssumptionOverrideAction;
+}
+
 export interface TimelineDamageDiagnosis {
   formulaTree: FormulaNode | null;
   activeBuffs: InspectorActiveBuffEntry[];
   inactiveBuffs: InspectorInactiveBuffEntry[];
   missingInputs: InspectorMissingInputEntry[];
+  blockingErrors: string[];
+  assumptions: InspectorAssumptionEntry[];
   talentInputs: InspectorTalentInputEntry[];
   hitOrdinalSpec?: { repetitions: number; value?: number };
   partyInfusionSpec?: { options: [PartyInfusionElement, string[]][]; value: string };
@@ -219,6 +240,47 @@ export interface TimelineDamageDiagnosis {
   customFactFields: InspectorFactFieldEntry[];
   explicitApplications: InspectorExplicitApplicationEntry[];
   captureSpec?: InspectorCaptureSpec;
+}
+
+export interface ActionGroupDerivedHit {
+  id: string;
+  timeMs: number;
+  offsetMs: number;
+  hitId: string;
+  hitName: string;
+  damageValue: number | null;
+}
+
+export interface ActionGroupDerivedParticle {
+  id: string;
+  timeMs: number;
+  offsetMs: number;
+  label: string;
+}
+
+export interface ActionGroupChildBuff {
+  id: string;
+  startMs: number;
+  endMs: number;
+  label: string;
+  disabled: boolean;
+}
+
+export interface ActionGroupCandidateHit {
+  skillId: string;
+  hitId: string;
+  name: string;
+  category: string;
+  defaultOffsetMs: number;
+  isDefaultPrimary: boolean;
+}
+
+export interface ActionGroupInspection {
+  actionId: string;
+  derivedHits: ActionGroupDerivedHit[];
+  derivedParticles: ActionGroupDerivedParticle[];
+  childBuffs: ActionGroupChildBuff[];
+  candidateHits: ActionGroupCandidateHit[];
 }
 
 export interface TimelineBuffInspection {
@@ -340,6 +402,467 @@ function syntheticDamageForReaction(record: TimelineRecord): DamageRequest | nul
     ...(record.reactionEvent.facts ? { facts: record.reactionEvent.facts } : {}),
     ...(record.reactionEvent.effectApplications ? { effectApplications: record.reactionEvent.effectApplications } : {}),
   };
+}
+
+const ASSUMPTION_CATEGORY_LABELS: Record<CalculationAssumption['category'], string> = {
+  'hit-setup': '命中设置',
+  'actor-state': '角色状态',
+  'hit-premise': '命中前提',
+  'buff-fallback': '增益回退',
+};
+
+const ASSUMPTION_KEY_LABELS: Record<string, string> = {
+  critMode: '暴击口径',
+  reactionMode: '元素反应',
+  enemy: '目标敌人',
+  onField: '角色站位',
+  hpRatio: '生命比例',
+  shielded: '护盾状态',
+  nightsoul: '夜魂加持',
+  nearbyEnemies: '周边目标数',
+  targetHpRatio: '目标生命比例',
+  targetsHit: '命中目标数',
+  targetsDamaged: '受伤目标数',
+  absorbedElement: '转化元素',
+  [partyInfusionFact]: '队伍附魔',
+  strikingHand: '攻击手位',
+  partyPriorityElement: '队伍优先元素',
+  predicate: '命中前提门控',
+};
+
+const ASSUMPTION_ENUM_LABELS: Record<string, string> = {
+  none: '无',
+  left: '左手',
+  right: '右手',
+  skill: '元素战技',
+  burst: '元素爆发',
+  'stellar-conduct': '星超导',
+  'stellar-swirl': '星扩散',
+  'four-winds': '四风将起',
+  'azure-fang': '苍噬',
+};
+
+function resolveAssumptionSubject(
+  project: Project,
+  record: TimelineRecord,
+  subject: string,
+  primaryActorId: string,
+): FactSubject | undefined {
+  if (subject === 'event' || subject === 'query' || subject.endsWith(':query') || subject.startsWith('event:')) {
+    return { kind: 'event' };
+  }
+  if (subject === 'target' || subject.endsWith(':target')) {
+    return { kind: 'target', id: 'target' };
+  }
+  if (subject === 'team' || subject.endsWith(':team')) {
+    return { kind: 'team' };
+  }
+  if (subject.startsWith('actor:')) {
+    const actorId = subject.slice('actor:'.length);
+    return actorId ? { kind: 'actor', id: actorId } : undefined;
+  }
+  return resolveSubjectFromScope(project, record, subject, primaryActorId);
+}
+
+function formatAssumptionValue(key: string, value: Value | null, rawLabel?: string): string {
+  if (key === 'critMode') {
+    const mode = value?.kind === 'enum' ? value.value : 'expected';
+    if (mode === 'critical') return '明确暴击';
+    if (mode === 'noncritical') return '明确不暴击';
+    return '静态暴击期望';
+  }
+  if (key === 'reactionMode') {
+    const mode = value?.kind === 'enum' ? value.value : 'none';
+    if (mode === 'none') return '无反应';
+    return (reactionNames as Record<string, string>)[mode] ?? mode;
+  }
+  if (key === 'enemy') {
+    if (rawLabel) {
+      const cleaned = stripSeparatorDot(rawLabel)
+        .replace(/^默认敌人/, '')
+        .replace(/^[（(]|[）)]$/g, '')
+        .replace(/、/g, ' ')
+        .trim();
+      if (cleaned) return cleaned;
+    }
+    return '100级 全抗性 10%';
+  }
+  if (key === 'onField') {
+    return value?.kind === 'boolean' && !value.value ? '后台' : '站场';
+  }
+  if (key === 'shielded') {
+    return value?.kind === 'boolean' && value.value ? '有护盾' : '无护盾';
+  }
+  if (key === 'nightsoul') {
+    return value?.kind === 'boolean' && value.value ? '夜魂加持' : '非夜魂加持';
+  }
+  if (value === null) {
+    return stripSeparatorDot(rawLabel ?? '默认回退');
+  }
+  if (value.kind === 'boolean') {
+    return value.value ? '是' : '否';
+  }
+  if (value.kind === 'enum') {
+    if (value.value in ASSUMPTION_ENUM_LABELS) return ASSUMPTION_ENUM_LABELS[value.value];
+    const elementText = realElementLabel(value.value);
+    return elementText !== '未知元素' ? elementText : value.value;
+  }
+  if (key === 'hpRatio' || key === 'targetHpRatio') {
+    return `${Math.round(value.value * 100)}%`;
+  }
+  return damageNumber(value.value);
+}
+
+function collectRawAssumptions(
+  point: DamagePoint | undefined,
+  talentInputs: readonly InspectorTalentInputEntry[],
+): CalculationAssumption[] {
+  const merged: CalculationAssumption[] = [];
+  const seen = new Set<string>();
+  const add = (entry: CalculationAssumption) => {
+    const key = JSON.stringify([entry.category, entry.subject, entry.key]);
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push(entry);
+  };
+
+  for (const entry of point?.real?.assumptions ?? []) add(entry);
+  for (const entry of point?.real?.structured?.assumptions ?? []) add(entry);
+
+  // Surface preset talent input defaults (e.g. counterCharge = 0) when traced as preset
+  const trace = point?.real?.structured?.trace ?? [];
+  if (trace.length && talentInputs.length) {
+    const existingKeys = new Set(merged.map(item => item.key));
+    for (const input of talentInputs) {
+      if (input.value !== undefined || existingKeys.has(input.id)) continue;
+      const presetNode = trace.find(node => node.nodeId === input.id && node.provenance === 'preset');
+      if (!presetNode) continue;
+      add({
+        category: 'hit-premise',
+        subject: 'event',
+        key: input.id,
+        value: presetNode.value ?? { kind: 'quantity', unit: input.unit, value: input.min },
+        label: `${input.label}按默认下限计算`,
+      });
+    }
+  }
+
+  return merged;
+}
+
+function buildAssumptionEntries(
+  project: Project,
+  record: TimelineRecord,
+  point: DamagePoint | undefined,
+  primaryActorId: string,
+  actor: Project['candidate']['actors'][number] | undefined,
+  selected: ReturnType<typeof findBuildHit>,
+  effectInstancesById: ReadonlyMap<string, EffectInstance>,
+  buffsById: ReadonlyMap<string, CalculatorBuff>,
+  talentInputs: readonly InspectorTalentInputEntry[],
+  explicitApplications: readonly InspectorExplicitApplicationEntry[],
+  captureSpec: InspectorCaptureSpec | undefined,
+  personalInfusionSpec: TimelineDamageDiagnosis['personalInfusionSpec'],
+): InspectorAssumptionEntry[] {
+  const hitTarget = getHitTarget(record);
+  const rawList = collectRawAssumptions(point, talentInputs);
+  const entries: InspectorAssumptionEntry[] = [];
+
+  for (const assumption of rawList) {
+    const id = `${assumption.category}|${assumption.subject}|${assumption.key}`;
+    const categoryLabel = ASSUMPTION_CATEGORY_LABELS[assumption.category] ?? '推定假设';
+
+    if (assumption.key === 'critMode') {
+      const critVal = assumption.value?.kind === 'enum'
+        && (assumption.value.value === 'critical' || assumption.value.value === 'noncritical' || assumption.value.value === 'expected')
+        ? assumption.value.value
+        : 'expected';
+      entries.push({
+        id,
+        category: assumption.category,
+        categoryLabel,
+        subject: assumption.subject,
+        key: assumption.key,
+        label: '暴击口径',
+        valueText: formatAssumptionValue('critMode', { kind: 'enum', value: critVal }),
+        ...(record.damage ? {
+          actionLabel: '固定覆写',
+          overrideAction: { kind: 'record-edit', edit: { field: 'crit', value: critVal } },
+        } : {}),
+      });
+      continue;
+    }
+
+    if (assumption.key === 'reactionMode') {
+      const allowedReactions = ordinaryReactions(actor?.build?.character.identity.element ?? actor?.element);
+      const rawMode = assumption.value?.kind === 'enum' ? assumption.value.value : 'none';
+      const matchedReaction = allowedReactions.find(item => item === rawMode);
+      const nextReaction: DamageRequest['reaction'] = matchedReaction
+        ? { type: matchedReaction, trigger: 'record-owner' }
+        : 'none';
+      entries.push({
+        id,
+        category: assumption.category,
+        categoryLabel,
+        subject: assumption.subject,
+        key: assumption.key,
+        label: '元素反应',
+        valueText: formatAssumptionValue('reactionMode', { kind: 'enum', value: matchedReaction ?? 'none' }),
+        ...(record.damage ? {
+          actionLabel: '固定覆写',
+          overrideAction: { kind: 'record-edit', edit: { field: 'reaction', value: nextReaction } },
+        } : {}),
+      });
+      continue;
+    }
+
+    if (assumption.key === 'enemy') {
+      entries.push({
+        id,
+        category: assumption.category,
+        categoryLabel,
+        subject: assumption.subject,
+        key: assumption.key,
+        label: '目标敌人',
+        valueText: formatAssumptionValue('enemy', assumption.value, assumption.label),
+        actionLabel: '调整目标',
+        overrideAction: { kind: 'open-target' },
+      });
+      continue;
+    }
+
+    if (assumption.subject.startsWith('capture:') || assumption.key === 'snapshot') {
+      let actionLabel: string | undefined;
+      let overrideAction: InspectorAssumptionOverrideAction | undefined;
+      if (record.damage && captureSpec) {
+        if (captureSpec.candidates.length > 0) {
+          actionLabel = '绑定最近施放';
+          overrideAction = {
+            kind: 'record-edit',
+            edit: { field: 'capture', recordId: captureSpec.candidates[0].id, phase: 'after' },
+          };
+        } else {
+          actionLabel = '新建并绑定捕获点';
+          overrideAction = { kind: 'record-edit', edit: { field: 'createAndBindCapture' } };
+        }
+      }
+      entries.push({
+        id,
+        category: assumption.category,
+        categoryLabel,
+        subject: assumption.subject,
+        key: assumption.key,
+        label: '属性捕获来源',
+        valueText: stripSeparatorDot(assumption.label ?? '按本击时刻即时锁面板'),
+        ...(overrideAction ? { actionLabel, overrideAction } : {}),
+      });
+      continue;
+    }
+
+    if (assumption.key === 'onField') {
+      const subjectActorId = assumption.subject.startsWith('actor:')
+        ? assumption.subject.slice('actor:'.length)
+        : primaryActorId;
+      const isOnField = assumption.value?.kind === 'boolean' ? assumption.value.value : true;
+      const label = subjectActorId === primaryActorId
+        ? '角色站位'
+        : `${actorLabel(project, subjectActorId)} 站位`;
+      entries.push({
+        id,
+        category: assumption.category,
+        categoryLabel,
+        subject: assumption.subject,
+        key: assumption.key,
+        label,
+        valueText: isOnField ? '站场' : '后台',
+        ...(hitTarget ? {
+          actionLabel: isOnField ? '固定站场' : '固定后台',
+          overrideAction: {
+            kind: 'record-edit',
+            edit: {
+              field: 'hitFact',
+              subject: { kind: 'actor', id: subjectActorId },
+              key: 'onField',
+              value: { kind: 'boolean', value: isOnField },
+            },
+          },
+        } : {}),
+      });
+      continue;
+    }
+
+    if (assumption.key === 'targetsHit') {
+      const count = assumption.value?.kind === 'quantity' ? Math.max(0, Math.round(assumption.value.value)) : 1;
+      entries.push({
+        id,
+        category: assumption.category,
+        categoryLabel,
+        subject: assumption.subject,
+        key: assumption.key,
+        label: '命中目标数',
+        valueText: `${count}`,
+        ...(record.damage ? {
+          actionLabel: '固定覆写',
+          overrideAction: { kind: 'record-edit', edit: { field: 'targetsHit', value: count } },
+        } : hitTarget ? {
+          actionLabel: '固定覆写',
+          overrideAction: {
+            kind: 'record-edit',
+            edit: { field: 'hitFact', subject: { kind: 'event' }, key: 'targetsHit', value: { kind: 'quantity', unit: 'count', value: count } },
+          },
+        } : {}),
+      });
+      continue;
+    }
+
+    if (assumption.subject.startsWith('effect:')) {
+      const instanceId = assumption.subject.slice('effect:'.length);
+      const inst = effectInstancesById.get(instanceId);
+      const fallbackId = nullSourceInstanceId(instanceId);
+      const buffCard = buffsById.get(instanceId) ?? (fallbackId ? buffsById.get(fallbackId) : undefined);
+      const resolvedTarget = resolveEffectInstanceTarget(project, effectInstancesById, instanceId, assumption.key);
+      const explicitApp = explicitApplications.find(item => item.instanceId === instanceId);
+      const label = stripSeparatorDot(
+        buffCard
+          ? buffShortName(buffCard)
+          : resolvedTarget?.label
+            ?? explicitApp?.label
+            ?? (inst ? definitionLabel(project, inst.definition) : assumption.key),
+      );
+      const isExplicit = Boolean(inst?.requiresApplication || explicitApp);
+      entries.push({
+        id,
+        category: assumption.category,
+        categoryLabel,
+        subject: assumption.subject,
+        key: assumption.key,
+        label,
+        valueText: stripSeparatorDot(assumption.label ?? '默认未激活'),
+        ...(hitTarget && isExplicit ? {
+          actionLabel: '本击设为适用',
+          overrideAction: { kind: 'record-edit', edit: { field: 'effectApplication', instanceId, active: true } },
+        } : {}),
+      });
+      continue;
+    }
+
+    if (assumption.key === 'predicate') {
+      entries.push({
+        id,
+        category: assumption.category,
+        categoryLabel,
+        subject: assumption.subject,
+        key: assumption.key,
+        label: '命中前提门控',
+        valueText: stripSeparatorDot(assumption.label ?? '已放行未明前提'),
+        ...(record.damage && selected?.hit.confirmedProc ? {
+          actionLabel: '确认已触发',
+          overrideAction: { kind: 'record-edit', edit: { field: 'confirmedProc', value: true } },
+        } : {}),
+      });
+      continue;
+    }
+
+    if (
+      assumption.subject.startsWith('stacking:')
+      || assumption.subject.startsWith('replacement:')
+      || assumption.subject.startsWith('attribute:')
+    ) {
+      entries.push({
+        id,
+        category: assumption.category,
+        categoryLabel,
+        subject: assumption.subject,
+        key: assumption.key,
+        label: stripSeparatorDot(buffTargetLabel(assumption.key) || assumption.key),
+        valueText: stripSeparatorDot(assumption.label ?? '按默认策略裁决'),
+      });
+      continue;
+    }
+
+    // General fact / talent input / infusion / element branch fallback
+    const factSubject = resolveAssumptionSubject(project, record, assumption.subject, primaryActorId);
+    const talentInput = talentInputs.find(item => item.id === assumption.key);
+    const isPersonalInfusion = personalInfusionSpec?.key === assumption.key;
+    const baseLabel = stripSeparatorDot(
+      ASSUMPTION_KEY_LABELS[assumption.key]
+      ?? (isPersonalInfusion ? personalInfusionSpec.label : undefined)
+      ?? talentInput?.label
+      ?? entityFactLabel(project.candidate.actors, assumption.key, actor)
+      ?? buffFactNames[assumption.key]
+      ?? inputNames[assumption.key]
+      ?? assumption.label
+      ?? assumption.key,
+    );
+    const subjectPrefix = factSubject?.kind === 'actor' && factSubject.id !== primaryActorId
+      ? actorLabel(project, factSubject.id)
+      : '';
+    const label = subjectPrefix && !baseLabel.startsWith(subjectPrefix)
+      ? `${subjectPrefix} ${baseLabel}`
+      : baseLabel;
+    const valueText = formatAssumptionValue(assumption.key, assumption.value, assumption.label);
+
+    entries.push({
+      id,
+      category: assumption.category,
+      categoryLabel,
+      subject: assumption.subject,
+      key: assumption.key,
+      label,
+      valueText,
+      ...(hitTarget && factSubject && assumption.value !== null ? {
+        actionLabel: '固定覆写',
+        overrideAction: {
+          kind: 'record-edit',
+          edit: { field: 'hitFact', subject: factSubject, key: assumption.key, value: assumption.value },
+        },
+      } : {}),
+    });
+  }
+
+  return entries;
+}
+
+function buildBlockingErrors(
+  result: EvaluationResult | undefined,
+  record: TimelineRecord,
+  point: DamagePoint | undefined,
+  build: Project['candidate']['actors'][number]['build'],
+  selected: ReturnType<typeof findBuildHit>,
+  hasNumericValue: boolean,
+): string[] {
+  if (hasNumericValue) return [];
+
+  const errors: string[] = [];
+  const push = (message: string | undefined) => {
+    if (!message) return;
+    const clean = stripSeparatorDot(message.trim());
+    if (clean && !errors.includes(clean)) errors.push(clean);
+  };
+
+  if (record.damage) {
+    if (!build) {
+      push('该队员缺少配装快照，无法计算真实伤害');
+    } else if (!selected) {
+      push('所选命中不属于当前角色配装');
+    } else if (!Object.keys(selected.hit.damage).length) {
+      push('该命中尚无可用伤害公式');
+    }
+  }
+
+  if (point !== undefined) {
+    for (const issue of point.real?.issues ?? []) push(issue.message);
+    for (const message of point.real?.diagnostics ?? []) push(message);
+    const recordPath = `timeline.${record.id}`;
+    for (const diag of result?.diagnostics ?? []) {
+      if (diag.code === 'unsupported') continue;
+      if (diag.path === recordPath || diag.path.startsWith(`${recordPath}.`)) {
+        push(diag.message);
+      }
+    }
+  }
+
+  return errors;
 }
 
 export function buildTimelineDamageDiagnosis(
@@ -717,68 +1240,87 @@ export function buildTimelineDamageDiagnosis(
     }
   }
 
-  // Build missingInputs list from structured requiredInputs
+  const hasNumericValue = point?.value !== null && point?.value !== undefined && Number.isFinite(point.value);
+  const blockingErrors = buildBlockingErrors(result, record, point, build, selected, hasNumericValue);
+  const assumptions = buildAssumptionEntries(
+    project,
+    record,
+    point,
+    primaryActorId,
+    actor,
+    selected,
+    effectInstancesById,
+    buffsById,
+    talentInputs,
+    explicitApplications,
+    captureSpec,
+    personalInfusionSpec,
+  );
+
+  // Build missingInputs list only when damage failed to produce a numeric value
   const missingInputs: InspectorMissingInputEntry[] = [];
   const seenMissing = new Set<string>();
   const allFields = [...customFactMap.values()];
 
-  for (const req of requiredInputs) {
-    const dedup = `${req.scope}|${req.key}`;
-    if (seenMissing.has(dedup)) continue;
-    seenMissing.add(dedup);
+  if (!hasNumericValue) {
+    for (const req of requiredInputs) {
+      const dedup = `${req.scope}|${req.key}`;
+      if (seenMissing.has(dedup)) continue;
+      seenMissing.add(dedup);
 
-    if (req.key === 'critMode') {
-      missingInputs.push({ id: dedup, key: req.key, label: '暴击口径', kind: 'crit' });
-      continue;
-    }
-    if (req.key === 'reactionMode') {
-      missingInputs.push({ id: dedup, key: req.key, label: '元素反应', kind: 'reaction' });
-      continue;
-    }
-    if (req.scope === 'capture') {
-      missingInputs.push({ id: dedup, key: req.key, label: '属性捕获来源', kind: 'capture' });
-      continue;
-    }
-    if (req.scope === 'effect-applicability') {
-      const app = explicitApplications.find(a => a.instanceId === req.key);
+      if (req.key === 'critMode') {
+        missingInputs.push({ id: dedup, key: req.key, label: '暴击口径', kind: 'crit' });
+        continue;
+      }
+      if (req.key === 'reactionMode') {
+        missingInputs.push({ id: dedup, key: req.key, label: '元素反应', kind: 'reaction' });
+        continue;
+      }
+      if (req.scope === 'capture') {
+        missingInputs.push({ id: dedup, key: req.key, label: '属性捕获来源', kind: 'capture' });
+        continue;
+      }
+      if (req.scope === 'effect-applicability') {
+        const app = explicitApplications.find(a => a.instanceId === req.key);
+        missingInputs.push({
+          id: dedup,
+          key: req.key,
+          label: app ? `${app.label} 适用确认` : '显式增益适用确认',
+          kind: 'effect-application',
+          instanceId: req.key,
+        });
+        continue;
+      }
+      if (req.scope === 'target' && (req.key === 'level' || req.key.startsWith('resistance.') || req.key === 'defenseReduction')) {
+        missingInputs.push({ id: dedup, key: req.key, label: '目标等级与抗性配置', kind: 'enemy' });
+        continue;
+      }
+
+      const subject = resolveSubjectFromScope(project, record, req.scope, primaryActorId);
+      if (!subject) continue;
+      const talentInput = subject.kind === 'event' ? talentInputs.find(t => t.id === req.key) : undefined;
+      const label = stripSeparatorDot(
+        formatCalculatorDiagnostic(`计算事实尚未明确：${req.key}`, {
+          actors: project.candidate.actors,
+          factFields: allFields,
+          requiredInputs,
+        }).replace(/^需填写/, ''),
+      );
+      const recordedFact = hitTarget ? subjectFacts(hitTarget.facts, subject)?.[req.key] : undefined;
+      registerFactField(subject, req.key, req.type, label, talentInput?.max, true);
       missingInputs.push({
         id: dedup,
         key: req.key,
-        label: app ? `${app.label} 适用确认` : '显式增益适用确认',
-        kind: 'effect-application',
-        instanceId: req.key,
+        label,
+        kind: 'fact',
+        subject,
+        valueType: req.type,
+        currentValue: recordedFact?.value,
+        min: talentInput?.min,
+        max: talentInput?.max ?? customFactMap.get(JSON.stringify([subject, req.key]))?.max,
+        integer: talentInput?.integer ?? (req.type.kind === 'quantity' && (req.type.unit === 'count' || req.type.integer)),
       });
-      continue;
     }
-    if (req.scope === 'target' && (req.key === 'level' || req.key.startsWith('resistance.') || req.key === 'defenseReduction')) {
-      missingInputs.push({ id: dedup, key: req.key, label: '目标等级与抗性配置', kind: 'enemy' });
-      continue;
-    }
-
-    const subject = resolveSubjectFromScope(project, record, req.scope, primaryActorId);
-    if (!subject) continue;
-    const talentInput = subject.kind === 'event' ? talentInputs.find(t => t.id === req.key) : undefined;
-    const label = stripSeparatorDot(
-      formatCalculatorDiagnostic(`计算事实尚未明确：${req.key}`, {
-        actors: project.candidate.actors,
-        factFields: allFields,
-        requiredInputs,
-      }).replace(/^需填写/, ''),
-    );
-    const recordedFact = hitTarget ? subjectFacts(hitTarget.facts, subject)?.[req.key] : undefined;
-    registerFactField(subject, req.key, req.type, label, talentInput?.max, true);
-    missingInputs.push({
-      id: dedup,
-      key: req.key,
-      label,
-      kind: 'fact',
-      subject,
-      valueType: req.type,
-      currentValue: recordedFact?.value,
-      min: talentInput?.min,
-      max: talentInput?.max ?? customFactMap.get(JSON.stringify([subject, req.key]))?.max,
-      integer: talentInput?.integer ?? (req.type.kind === 'quantity' && (req.type.unit === 'count' || req.type.integer)),
-    });
   }
 
   // Sort customFactFields: missing first, then recorded explicit, then rest
@@ -792,6 +1334,8 @@ export function buildTimelineDamageDiagnosis(
     activeBuffs,
     inactiveBuffs,
     missingInputs,
+    blockingErrors,
+    assumptions,
     talentInputs,
     hitOrdinalSpec,
     partyInfusionSpec,
@@ -802,6 +1346,105 @@ export function buildTimelineDamageDiagnosis(
     customFactFields,
     explicitApplications,
     captureSpec,
+  };
+}
+
+export function buildActionGroupInspection(
+  project: Project,
+  actionRecord: TimelineRecord,
+  result?: EvaluationResult,
+): ActionGroupInspection {
+  const actor = project.candidate.actors.find(entry => entry.id === actionRecord.actor);
+  const build = actor?.build;
+  const pointsById = new Map((result?.points ?? []).map(point => [point.id, point]));
+
+  const derivedHits: ActionGroupDerivedHit[] = project.timeline
+    .filter(entry => entry.kind === 'damage' && entry.derivedFrom?.actionRecordId === actionRecord.id)
+    .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id))
+    .map(entry => {
+      const hitId = entry.damage?.hit.hitId ?? '';
+      const found = entry.damage ? findBuildHit(build, entry.damage.hit) : undefined;
+      const hitName = stripSeparatorDot(found?.hit.name ?? formatRecordLabel(project, entry));
+      return {
+        id: entry.id,
+        timeMs: entry.timeMs,
+        offsetMs: entry.timeMs - actionRecord.timeMs,
+        hitId,
+        hitName,
+        damageValue: pointsById.get(entry.id)?.value ?? null,
+      };
+    });
+
+  const derivedParticles: ActionGroupDerivedParticle[] = project.timeline
+    .filter(entry =>
+      entry.derivedFrom?.actionRecordId === actionRecord.id
+      && Boolean(entry.derivedParticle || entry.particleSource),
+    )
+    .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id))
+    .map(entry => {
+      let label: string;
+      if (entry.derivedParticle) {
+        const dp = entry.derivedParticle;
+        const elem = dp.element ? `${realElementLabel(dp.element)}元素微粒` : '无元素微粒';
+        const countText = dp.countMin !== dp.countMax
+          ? `${dp.countMin}~${dp.countMax}（期望 ${damageNumber(dp.expectedCount)}）`
+          : `×${damageNumber(dp.expectedCount)}`;
+        label = `${elem} ${countText}`;
+      } else {
+        label = stripSeparatorDot(formatRecordLabel(project, entry));
+      }
+      return {
+        id: entry.id,
+        timeMs: entry.timeMs,
+        offsetMs: entry.timeMs - actionRecord.timeMs,
+        label,
+      };
+    });
+
+  const childBuffs: ActionGroupChildBuff[] = (project.buffs ?? [])
+    .filter(buff => buff.parentId === actionRecord.id)
+    .sort((a, b) => a.startMs - b.startMs || a.id.localeCompare(b.id))
+    .map(buff => {
+      const resolved = resolveTimelineBuff(project, buff);
+      const buffOwner = project.candidate.actors.find(entry => entry.id === buff.actorId);
+      const ownerName = buffOwner?.name ?? buffOwner?.build?.character.identity.name ?? actorLabel(project, buff.actorId);
+      const label = resolved?.grants[0]
+        ? stripSeparatorDot(resolveBuildBuffDisplayName(resolved.grants[0], ownerName).label)
+        : stripSeparatorDot(definitionLabel(project, buff.buff.id));
+      return {
+        id: buff.id,
+        startMs: buff.startMs,
+        endMs: buff.endMs,
+        label,
+        disabled: Boolean(resolved?.disabled ?? buff.disabled),
+      };
+    });
+
+  let candidateHits: ActionGroupCandidateHit[] = [];
+  if (build) {
+    const talent = build.character.talents.find(entry => entry.id === actionRecord.skillId);
+    const actionKind = inferActionKind({
+      actionKind: actionRecord.actionKind,
+      actionVariant: actionRecord.actionVariant,
+      fieldSwitch: Boolean(actionRecord.fieldSwitch),
+      talentCategory: talent?.category,
+    });
+    candidateHits = listActionCandidateHits(build, actionRecord.skillId, actionKind).map(item => ({
+      skillId: item.skillId,
+      hitId: item.hitId,
+      name: stripSeparatorDot(item.name),
+      category: item.category,
+      defaultOffsetMs: item.defaultOffsetMs,
+      isDefaultPrimary: item.isDefaultPrimary,
+    }));
+  }
+
+  return {
+    actionId: actionRecord.id,
+    derivedHits,
+    derivedParticles,
+    childBuffs,
+    candidateHits,
   };
 }
 

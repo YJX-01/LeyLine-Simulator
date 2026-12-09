@@ -408,12 +408,39 @@ function openTeamPicker() {
 }
 function jumpToRecord(id: string) {
   const target = project.value.timeline.find(entry => entry.id === id);
-  if (!target) return;
+  if (target) {
+    axisEditorStore.value?.clearBuffBarSelection();
+    selectedId.value = target.id;
+    axisStore.value!.actorId = target.actor;
+    axisEditorStore.value?.setSelection([target.id]);
+    axisEditorStore.value?.setCursor(target.timeMs);
+    return;
+  }
+  const buff = project.value.buffs?.find(entry => entry.id === id);
+  if (buff) {
+    const editor = axisEditorStore.value;
+    const helpers = axisHelpers.value;
+    const view = editor && helpers ? helpers.projectTimelineView(project.value, result.value, editor.customDurations) : undefined;
+    const bar = view
+      ? [...view.byActor.values()].flatMap(lane => lane.buffs).find(entry => entry.isConfirmedRecord && entry.recordId === buff.id)
+      : undefined;
+    editor?.setLayerVisible('buffs', true);
+    if (bar) editor?.selectBuffBar(bar.id, [buff.id]);
+    else editor?.setSelection([buff.id]);
+    selectedId.value = buff.id;
+    axisStore.value!.actorId = buff.actorId;
+    editor?.setCursor(buff.startMs);
+  }
+}
+function removeInspectorRecord(id: string) {
+  const prevSelectedId = selectedId.value;
+  const keepSelection = Boolean(prevSelectedId && prevSelectedId !== id);
   axisEditorStore.value?.clearBuffBarSelection();
-  selectedId.value = target.id;
-  axisStore.value!.actorId = target.actor;
-  axisEditorStore.value?.setSelection([target.id]);
-  axisEditorStore.value?.setCursor(target.timeMs);
+  runInspectorBatch((ctx, h) => h.runDeleteRecord(ctx, id));
+  if (keepSelection && project.value.timeline.some(entry => entry.id === prevSelectedId)) {
+    selectedId.value = prevSelectedId;
+    axisEditorStore.value?.setSelection([prevSelectedId]);
+  }
 }
 function openObservationsDrawer() {
   axisEditorStore.value?.openObservations('combat');
@@ -629,7 +656,7 @@ async function importFile(event: Event) {
               @edit="(id, edit) => editInspectorRecords([id], edit)"
               @buff-edit="editInspectorBuff"
               @move-time="(id, ms) => runInspectorBatch((ctx, h) => h.runMoveRecord(ctx, id, ms))"
-              @remove="id => { axisEditorStore?.clearBuffBarSelection(); runInspectorBatch((ctx, h) => h.runDeleteRecord(ctx, id)); }"
+              @remove="removeInspectorRecord"
               @batch-shift="ms => runInspectorBatch((ctx, h) => h.runBatchShiftSelection(ctx, ms))"
               @batch-clone="runInspectorBatch((ctx, h) => h.runBatchCloneSelection(ctx))"
               @batch-delete="runInspectorBatch((ctx, h) => h.runBatchDeleteSelection(ctx))"
