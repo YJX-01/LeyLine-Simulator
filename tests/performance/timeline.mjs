@@ -4,7 +4,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { sourceFingerprint } from '../../tools/lib/source-fingerprint.mjs';
+import { sourceFingerprint } from '../../tools/lib/catalog/source-fingerprint.mjs';
 import { catalogPlugin } from '../../tools/scripts/build/catalog-plugin.mjs';
 const root = resolve(import.meta.dirname, '../..');
 const input='.references/enka/official-example.json';

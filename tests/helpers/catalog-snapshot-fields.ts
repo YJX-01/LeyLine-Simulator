@@ -1,6 +1,6 @@
 import type { Build } from '@leyline/schema';
-import { createRuntimeCatalog } from '../../tools/lib/runtime-catalog.mjs';
-import { readCalculationData } from '../../tools/lib/catalog-data.mjs';
+import { createRuntimeCatalog } from '../../tools/lib/catalog/runtime-catalog.mjs';
+import { readCalculationData } from '../../tools/lib/catalog/catalog-data.mjs';
 let catalog: ReturnType<typeof createRuntimeCatalog>;
 
 export async function catalogSnapshotFields(characterId: string, weaponId: string) {

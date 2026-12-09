@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { APP_VERSION } from '../../../src/schema/src/version.mjs';
-import { formatMetadata } from '../../lib/metadata-order.mjs';
+import { APP_VERSION } from '../../../src/schema/src/common/version.ts';
+import { formatMetadata } from '../../lib/catalog/metadata-order.mjs';
 
 const root = resolve(import.meta.dirname, '../../..');
 const groups = {

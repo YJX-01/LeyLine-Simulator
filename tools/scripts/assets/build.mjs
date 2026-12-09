@@ -1,8 +1,8 @@
 import { readFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { resolve, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
-import { createAssetIndex, missingCharacterIcons, characterIconReferences } from '../../lib/asset-index.mjs';
-import { syncGeneratedFile, pruneGeneratedFiles } from '../../lib/generated-files.mjs';
+import { createAssetIndex, missingCharacterIcons, characterIconReferences } from '../../lib/assets/asset-index.mjs';
+import { syncGeneratedFile, pruneGeneratedFiles } from '../../lib/assets/generated-files.mjs';
 
 const args = process.argv.slice(2);
 if (args.some(arg => arg !== '--check')) throw new Error('Usage: pnpm data:build [--check]');

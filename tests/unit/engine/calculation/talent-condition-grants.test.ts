@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as schema from '@leyline/schema';
 import { compileCalculation, collectCalculationRoots, createStructuredCombatContext, evaluateCombatBindings, evaluateDamageQuery, evaluateStructuredHit, prepareStructuredBuilds } from '@leyline/engine';
-import { readCalculationData } from '../../../../tools/lib/catalog-data.mjs';
-import { assembleCalculationLibrary } from '../../../../tools/lib/calculation-library.mjs';
-import { createContentLinker } from '../../../../src/game-data/src/link-content.mjs';
+import { readCalculationData } from '../../../../tools/lib/catalog/catalog-data.mjs';
+import { assembleCalculationLibrary } from '../../../../tools/lib/catalog/calculation-library.mjs';
+import { createContentLinker } from '@leyline/game-data/link-content';
 import { reactionOccurrence } from '../../../../src/engine/src/calculation/project/project-reaction';
 
 const weaponKeys = {

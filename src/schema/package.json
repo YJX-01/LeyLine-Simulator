@@ -5,9 +5,12 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./version": "./src/version.mjs",
-    "./buffs": "./src/calculation/buffs.mjs",
-    "./hit-bindings": "./src/calculation/hit-bindings.mjs",
+    "./version": "./src/common/version.ts",
+    "./content-hash": "./src/common/content-hash.ts",
+    "./metadata-fields": "./src/content/metadata-fields.ts",
+    "./buffs": "./src/calculation/buffs.ts",
+    "./hit-bindings": "./src/calculation/hit-bindings.ts",
+    "./party-infusion": "./src/calculation/party-infusion.ts",
     "./enka": "./src/exchange/enka.ts"
   },
   "dependencies": {

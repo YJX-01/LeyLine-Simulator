@@ -1,5 +1,5 @@
 import { artifactSetMetadataSchema, weaponMetadataSchema } from './equipment-metadata';
-import { APP_VERSION } from '../version.mjs';
+import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { idSchema } from '../common/values';
 import { characterFieldsSchema, weaponFieldsSchema, artifactSetFieldsSchema } from './entity-fields';

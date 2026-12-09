@@ -1,4 +1,4 @@
-import { catalogInventory } from '../../../tools/lib/catalog-data.mjs';
+import { catalogInventory } from '../../../tools/lib/catalog/catalog-data.mjs';
 import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 

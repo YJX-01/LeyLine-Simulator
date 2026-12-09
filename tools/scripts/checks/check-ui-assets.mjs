@@ -1,8 +1,8 @@
-import { readAssetCapture } from '../../lib/asset-capture.mjs';
-import { currentAssetIndex } from '../../lib/display-data.mjs';
+import { readAssetCapture } from '../../lib/assets/asset-capture.mjs';
+import { currentAssetIndex } from '../../lib/assets/display-data.mjs';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
-import { missingCharacterIcons, characterIconReferences } from '../../lib/asset-index.mjs';
+import { missingCharacterIcons, characterIconReferences } from '../../lib/assets/asset-index.mjs';
 
 const iconDirectory = new URL('../../../', import.meta.url);
 const icons = JSON.parse(await readFile(new URL('assets/manifest.json', iconDirectory), 'utf8'));

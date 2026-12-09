@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { relative } from 'node:path';
-import { pruneReleases } from '../../lib/build-outputs.mjs';
+import { pruneReleases } from '../../lib/build/build-outputs.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const args = new Set(process.argv.slice(2));

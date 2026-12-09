@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { combatFactDeclaration } from '../calculation/buffs.mjs';
+import { combatFactDeclaration } from '../calculation/buffs';
 import { finiteSchema, idSchema, millisecondsSchema } from '../common/values';
 import { elements } from './stats';
 

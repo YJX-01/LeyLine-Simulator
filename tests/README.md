@@ -1,14 +1,14 @@
 # 测试入口
 
-`unit` 按包组织，`integration` 核对跨模块、文件和内容，`browser` 分开发和生产，`desktop` 和 `performance` 单独运行。辅助代码集中在 `helpers`。
+`unit` 按包组织，`integration` 拆分为 `integration/app`（Vitest 应用链路集成）与 `integration/content`（Node `--test` 内容与工具链集成），`browser` 分开发和生产，`desktop` 和 `performance` 单独运行。辅助代码集中在 `helpers`。
 
 | 命令 | 用途 |
 | --- | --- |
-| `pnpm test` | Vitest 单元及 TypeScript 集成检查 |
+| `pnpm test` | Vitest 单元及 `tests/integration/app` 应用集成检查 |
 | `pnpm exec vitest run tests/unit/web/domain/calculator-catalog-defaults.test.ts` | 遍历正式目录的命中与增益，检查默认值、命座限制和计算页文案 |
 | `pnpm exec vitest run tests/unit/engine/damage-analysis.test.ts tests/unit/engine/fast-evaluator.test.ts tests/unit/engine/artifact-optimizer.test.ts tests/unit/web/domain/damage-analysis-visualization.test.ts tests/unit/web/domain/artifact-optimization.test.ts` | 伤害分析内核、快速求值一致性、圣遗物优化器与前端领域编排检查 |
-| `pnpm test:content` | Node 内容、目录及文件工具检查 |
-| `node --test tests/integration/single-hit-modifier-matrix.test.mjs` | 离线核验五类直伤与套装、武器、队友增益的交叉组合，以及生命阈值和层数边界 |
+| `pnpm test:content` | Node `tests/integration/content` 内容、目录及文件工具检查 |
+| `node --test tests/integration/content/single-hit-modifier-matrix.test.mjs` | 离线核验五类直伤与套装、武器、队友增益的交叉组合，以及生命阈值和层数边界 |
 | `pnpm exec playwright test tests/browser/development/inventory.spec.ts --project=chromium --workers=1` | Chromium 真实库存流程 |
 | `pnpm exec playwright test tests/browser/development/damage-analysis.spec.ts --project=chromium --workers=1` | Chromium 伤害分析可视化、圣遗物优化、归因对比与回写流程 |
 | `pnpm exec playwright test tests/browser/development/ui-contracts.spec.ts --project=chromium --workers=1` | Chromium 真实样式、焦点与窄屏 |

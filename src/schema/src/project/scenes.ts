@@ -5,7 +5,7 @@ import { attributeDefinitionSchema, calculationHitSelectorSchema } from '../calc
 import { calculationEventSelectorSchema } from '../calculation/event';
 import { calculationSourceSchema } from '../calculation/source';
 import { buffExpressionSchema, characterMetadataSchema } from '../content/character-metadata';
-import { commonCombatFacts } from '../calculation/buffs.mjs';
+import { commonCombatFacts } from '../calculation/buffs';
 import { elements } from '../content/stats';
 
 const sceneAttributeScopes = {

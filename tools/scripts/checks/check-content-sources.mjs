@@ -1,10 +1,10 @@
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { readContentSource } from '../../lib/content-source.mjs';
-import { numericAudit, assertNumericAudit } from '../../lib/numeric-audit.mjs';
-import { displayData } from '../../lib/display-data.mjs';
+import { readContentSource } from '../../lib/catalog/content-source.mjs';
+import { numericAudit, assertNumericAudit } from '../../lib/audit/numeric-audit.mjs';
+import { displayData } from '../../lib/assets/display-data.mjs';
 import { checkCatalog } from './check-catalog.mjs';
-import { metadataAcquisitionPath } from '../../../src/schema/src/content/metadata-fields.mjs';
+import { metadataAcquisitionPath } from '../../../src/schema/src/content/metadata-fields.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const read = path => readContentSource(resolve(root, path));

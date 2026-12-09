@@ -1,5 +1,5 @@
 import { hitRefSchema } from '../content/hit-ref';
-import { APP_VERSION } from '../version.mjs';
+import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { idSchema } from '../common/values';
 import { buildFieldsSchema } from './build-fields';

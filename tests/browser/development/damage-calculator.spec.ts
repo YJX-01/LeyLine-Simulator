@@ -1,7 +1,7 @@
 import { officialShowcase } from '../../helpers/recorded-reference';
 import { readDocument } from '../../helpers/browser-document';
 import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
-import { createRuntimeCatalog } from '../../../tools/lib/runtime-catalog.mjs';
+import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { chooseDamageCard, revealDamageCard, test } from '../../helpers/calculator-browser';
 import { expect, type Locator, type Page } from '@playwright/test';

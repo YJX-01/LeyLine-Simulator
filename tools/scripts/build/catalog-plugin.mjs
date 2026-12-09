@@ -1,9 +1,9 @@
-import { displayData } from '../../lib/display-data.mjs';
+import { displayData } from '../../lib/assets/display-data.mjs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { catalogInventory, readCalculationData } from '../../lib/catalog-data.mjs';
-import { catalogList, createRuntimeCatalog } from '../../lib/runtime-catalog.mjs';
+import { catalogInventory, readCalculationData } from '../../lib/catalog/catalog-data.mjs';
+import { catalogList, createRuntimeCatalog } from '../../lib/catalog/runtime-catalog.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const folder = { characters: 'characters', weapons: 'weapons', sets: 'artifact-sets', actions: 'actions' };
@@ -64,10 +64,10 @@ export function catalogPlugin() {
       shared.set(name, bytes);
       const runtimePath = p => literal(resolve(root, 'src/game-data', p).replaceAll('\\','/'));
       const lines = ['import source from ' + literal(file.replaceAll('\\','/')), 'import shared from ' + literal(prefix + name)];
-      if (group === 'characters') lines.push('import {assembleCharacter} from ' + runtimePath('src/character-metadata.mjs'),
-        'import curves from ' + runtimePath('data/tables/character-curves.json'), 'import {DATA_VERSION} from ' + runtimePath('src/version.mjs'),
+      if (group === 'characters') lines.push('import {assembleCharacter} from ' + runtimePath('src/character-metadata.ts'),
+        'import curves from ' + runtimePath('data/tables/character-curves.json'), 'import {DATA_VERSION} from ' + runtimePath('src/version.ts'),
         'const entity = assembleCharacter(source, curves, DATA_VERSION)');
-      else lines.push('import {assembleEquipment} from ' + runtimePath('src/equipment-metadata.mjs'), 'const entity = assembleEquipment(source)');
+      else lines.push('import {assembleEquipment} from ' + runtimePath('src/equipment-metadata.ts'), 'const entity = assembleEquipment(source)');
       lines.push('const bundle = {...entity.calculation.bundle, requiredFeatures:' + literal(bundle.requiredFeatures) + ', damageFamilies:' + literal(bundle.damageFamilies) + '}',
         'for (const field of Object.keys(shared)) bundle[field] = [...shared[field], ...bundle[field]]',
         'entity.calculation.bundle = bundle', 'export default entity');

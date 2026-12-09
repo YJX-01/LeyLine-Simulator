@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import urllib.request
 import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'lib'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'lib' / 'python'))
 from asset_capture import read_capture
 from content_source import read_content, write_content
 

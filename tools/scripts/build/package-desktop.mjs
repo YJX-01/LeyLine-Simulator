@@ -1,5 +1,5 @@
-import { sourceFingerprint } from '../../lib/source-fingerprint.mjs';
-import { assertBuildOutput, publishRelease, removeBuildOutput, withBuildWorkspace, writeOutputAtomic } from '../../lib/build-outputs.mjs';
+import { sourceFingerprint } from '../../lib/catalog/source-fingerprint.mjs';
+import { assertBuildOutput, publishRelease, removeBuildOutput, withBuildWorkspace, writeOutputAtomic } from '../../lib/build/build-outputs.mjs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';

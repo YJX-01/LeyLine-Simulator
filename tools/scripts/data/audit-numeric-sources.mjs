@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-import { numericAudit, assertNumericAudit } from '../../lib/numeric-audit.mjs';
+import { numericAudit, assertNumericAudit } from '../../lib/audit/numeric-audit.mjs';
 const report = await numericAudit();
 assertNumericAudit(report);
 writeFileSync(new URL('../../../tools/data/audits/numeric-precision.json',import.meta.url),JSON.stringify(report,null,2)+'\n');

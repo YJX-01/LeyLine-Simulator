@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
@@ -12,18 +13,50 @@
       "@leyline/schema": [
         "./src/schema/src/index.ts"
       ],
-      "@leyline/schema/version": ["./src/schema/src/version.d.mts"],
-      "@leyline/schema/buffs": ["./src/schema/src/calculation/buffs.d.mts"],
-      "@leyline/schema/hit-bindings": ["./src/schema/src/calculation/hit-bindings.d.mts"],
+      "@leyline/schema/version": [
+        "./src/schema/src/common/version.ts"
+      ],
+      "@leyline/schema/content-hash": [
+        "./src/schema/src/common/content-hash.ts"
+      ],
+      "@leyline/schema/metadata-fields": [
+        "./src/schema/src/content/metadata-fields.ts"
+      ],
+      "@leyline/schema/buffs": [
+        "./src/schema/src/calculation/buffs.ts"
+      ],
+      "@leyline/schema/hit-bindings": [
+        "./src/schema/src/calculation/hit-bindings.ts"
+      ],
+      "@leyline/schema/party-infusion": [
+        "./src/schema/src/calculation/party-infusion.ts"
+      ],
       "@leyline/schema/enka": [
         "./src/schema/src/exchange/enka.ts"
       ],
       "@leyline/engine": [
         "./src/engine/src/index.ts"
       ],
-      "@leyline/game-data/character-file": ["./src/game-data/src/character-file.d.mts"],
       "@leyline/game-data": [
         "./src/game-data/src/index.ts"
+      ],
+      "@leyline/game-data/version": [
+        "./src/game-data/src/version.ts"
+      ],
+      "@leyline/game-data/character-file": [
+        "./src/game-data/src/character-file.ts"
+      ],
+      "@leyline/game-data/calculation-library": [
+        "./src/game-data/src/calculation-library.ts"
+      ],
+      "@leyline/game-data/link-content": [
+        "./src/game-data/src/link-content.ts"
+      ],
+      "@leyline/game-data/character-metadata": [
+        "./src/game-data/src/character-metadata.ts"
+      ],
+      "@leyline/game-data/equipment-metadata": [
+        "./src/game-data/src/equipment-metadata.ts"
       ],
       "vue": [
         "./src/web/node_modules/vue"

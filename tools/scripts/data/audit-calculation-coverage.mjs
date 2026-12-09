@@ -1,9 +1,9 @@
 import { writeFileSync } from 'node:fs';
-import { readContentSource } from '../../lib/content-source.mjs';
-import { loadContentSchema } from '../../lib/load-content-schema.mjs';
-import { createRuntimeCatalog } from '../../lib/runtime-catalog.mjs';
-import { calculationCoverage } from '../../lib/calculation-coverage.mjs';
-import { auditSingleHitModifiers } from '../../lib/single-hit-modifier-matrix.mjs';
+import { readContentSource } from '../../lib/catalog/content-source.mjs';
+import { loadContentSchema } from '../../lib/catalog/load-content-schema.mjs';
+import { createRuntimeCatalog } from '../../lib/catalog/runtime-catalog.mjs';
+import { calculationCoverage } from '../../lib/audit/calculation-coverage.mjs';
+import { auditSingleHitModifiers } from '../../lib/audit/single-hit-modifier-matrix.mjs';
 import {
   auditCharacterClauses,
   auditPublicScenes,
@@ -11,11 +11,11 @@ import {
   auditResonances,
   rosterEquipmentEvaluation,
   rosterEvaluation,
-} from '../../lib/roster-evaluation.mjs';
-import { auditHealingWindows, auditSetConditions } from '../../lib/set-condition-audit.mjs';
-import { auditTalentHealing } from '../../lib/talent-healing-audit.mjs';
-import { auditCalculatorEntries } from '../../lib/calculator-entry-audit.mjs';
-import { rosterGapReport } from '../../lib/roster-gap-report.mjs';
+} from '../../lib/audit/roster-evaluation.mjs';
+import { auditHealingWindows, auditSetConditions } from '../../lib/audit/set-condition-audit.mjs';
+import { auditTalentHealing } from '../../lib/audit/talent-healing-audit.mjs';
+import { auditCalculatorEntries } from '../../lib/audit/calculator-entry-audit.mjs';
+import { rosterGapReport } from '../../lib/audit/roster-gap-report.mjs';
 
 const args = process.argv.slice(2);
 function option(name) {

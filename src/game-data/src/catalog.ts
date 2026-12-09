@@ -1,10 +1,10 @@
 /// <reference path="./catalog-modules.d.ts" />
-import { DATA_VERSION } from './version.mjs';
+import { DATA_VERSION } from './version';
 import loaders from 'virtual:leyline-catalog/loaders';
 import artifactMain from '../data/tables/artifact-main.json';
 import stellarSwirl from '../data/tables/stellar-swirl.json';
 import common from '../data/calculation/common.json';
-import { assembleCalculationLibrary } from './calculation-library.mjs';
+import { assembleCalculationLibrary } from './calculation-library';
 export { DATA_VERSION };
 export const stellarSwirlCoefficients = Object.freeze(stellarSwirl);
 import type { ArtifactItem, ArtifactMainTable, Build, CalculationBundle, CharacterActionsDefinition, CharacterDefinition, DefinitionRef, WeaponDefinition, ArtifactSetDefinition, StatKey, Element } from '@leyline/schema';

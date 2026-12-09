@@ -397,7 +397,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
 
 test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspector damage/buff diagnosis', async ({ page }) => {
   test.setTimeout(90000);
-  const { createRuntimeCatalog } = await import('../../../tools/lib/runtime-catalog.mjs');
+  const { createRuntimeCatalog } = await import('../../../tools/lib/catalog/runtime-catalog.mjs');
   const runtime = await createRuntimeCatalog();
   const noblesseSet = await runtime.get('sets', 'noblesseoblige');
   const vvSet = await runtime.get('sets', 'viridescentvenerer');

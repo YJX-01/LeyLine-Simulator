@@ -1,7 +1,7 @@
 import * as engine from '@leyline/engine';
 import { expect, it } from 'vitest';
-import { createRuntimeCatalog } from '../../../../tools/lib/runtime-catalog.mjs';
-import { auditTalentHealing } from '../../../../tools/lib/talent-healing-audit.mjs';
+import { createRuntimeCatalog } from '../../../../tools/lib/catalog/runtime-catalog.mjs';
+import { auditTalentHealing } from '../../../../tools/lib/audit/talent-healing-audit.mjs';
 
 it('verifies seven single-heal detail fields against captured values and scoped facts', async () => {
   const result = await auditTalentHealing(await createRuntimeCatalog(), engine, undefined,

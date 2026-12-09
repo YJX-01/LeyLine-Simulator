@@ -1,5 +1,5 @@
-export { APP_VERSION, storageKeyFor } from './version.mjs';
-export { canonicalJson, contentHash, contentEntryKey } from './common/content-hash.mjs';
+export { APP_VERSION, storageKeyFor } from './common/version';
+export { canonicalJson, contentHash, contentEntryKey } from './common/content-hash';
 export * from './common/values';
 export * from './calculation/values';
 export * from './calculation/diagnostic';
@@ -14,7 +14,7 @@ export * from './calculation/binding';
 export * from './calculation/event';
 export * from './calculation/effect';
 export * from './calculation/context';
-export * from './calculation/party-infusion.mjs';
+export * from './calculation/party-infusion';
 export * from './calculation/query';
 export * from './calculation/closure';
 export * from './content/structured-content';

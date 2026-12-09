@@ -1,4 +1,4 @@
-import { readCalculationLibrary as assembleLibrary } from '../../tools/lib/calculation-library.mjs';
+import { readCalculationLibrary as assembleLibrary } from '../../tools/lib/catalog/calculation-library.mjs';
 let cached: CalculationBundle | undefined;
 import type { CalculationBundle } from '@leyline/schema';
 

@@ -5,7 +5,12 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./character-file": "./src/character-file.mjs"
+    "./version": "./src/version.ts",
+    "./character-file": "./src/character-file.ts",
+    "./calculation-library": "./src/calculation-library.ts",
+    "./link-content": "./src/link-content.ts",
+    "./character-metadata": "./src/character-metadata.ts",
+    "./equipment-metadata": "./src/equipment-metadata.ts"
   },
   "dependencies": {
     "@leyline/schema": "workspace:*"

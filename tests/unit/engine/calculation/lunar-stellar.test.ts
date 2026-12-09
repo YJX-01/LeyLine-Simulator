@@ -1,4 +1,4 @@
-import { readCalculationData } from '../../../../tools/lib/catalog-data.mjs';
+import { readCalculationData } from '../../../../tools/lib/catalog/catalog-data.mjs';
 import { readCalculationLibrary } from '../../../helpers/read-calculation-library';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { compileCalculation, describeCalculationTemplate, evaluateFormula } from '@leyline/engine';

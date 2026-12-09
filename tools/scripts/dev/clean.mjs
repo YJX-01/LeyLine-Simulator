@@ -1,6 +1,6 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { assertBuildOutput, assertNoActiveBuilds, removeBuildOutput } from '../../lib/build-outputs.mjs';
+import { assertBuildOutput, assertNoActiveBuilds, removeBuildOutput } from '../../lib/build/build-outputs.mjs';
 
 const root = realpathSync(fileURLToPath(new URL('../../../', import.meta.url)));
 const args = new Set(process.argv.slice(2));

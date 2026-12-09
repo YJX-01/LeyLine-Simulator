@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { buildBenchmarkAccountRecord } from '../../lib/benchmark-account.mjs';
+import { buildBenchmarkAccountRecord } from '../../lib/audit/benchmark-account.mjs';
 
 const MAX_ACCOUNT_BUNDLE_BYTES = 32 * 1024 * 1024;
 const DEFAULT_OUTPUT = 'artifacts/full-c6-benchmark.account.json';

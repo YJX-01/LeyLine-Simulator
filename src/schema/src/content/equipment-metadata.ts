@@ -1,6 +1,6 @@
 import { equipmentHitSchema } from './calculation';
 import { z } from 'zod';
-import { APP_VERSION } from '../version.mjs';
+import { APP_VERSION } from '../common/version';
 import { idSchema } from '../common/values';
 import { definitionRefSchema } from '../calculation/values';
 import { calculationEventSelectorSchema } from '../calculation/event';

@@ -1,5 +1,5 @@
 import { findCharacterHit, findBuildHit, hitEventFactIssues } from '../content/hit-ref';
-import { APP_VERSION } from '../version.mjs';
+import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { finiteSchema, idSchema, millisecondsSchema, quantitySchema } from '../common/values';
 import { buildSchema } from '../account/build';
@@ -7,7 +7,7 @@ import { sceneHitRequestSchema, sceneSelectionsSchema } from './scenes';
 import { damageRequestSchema } from './damage';
 import { enemySchema } from './enemy';
 import { hitFactsSchema, subjectFacts } from './hit-facts';
-import { combatFactDeclaration } from '../calculation/buffs.mjs';
+import { combatFactDeclaration } from '../calculation/buffs';
 import { talentInputIssues } from '../content/talent';
 import { elements } from '../content/stats';
 import { ruleDefinitionSchema } from './expressions';

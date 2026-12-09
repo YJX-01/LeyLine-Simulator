@@ -79,7 +79,9 @@ export {
   computeEffectAttributions,
   computeMultiplierDiff,
   computeCritBalance,
-} from './analysis/damage-analysis';
+  createFastArtifactEvaluator,
+  optimizeArtifacts,
+} from './analysis';
 export type {
   MarginalStatKey,
   RollTierMode,
@@ -92,20 +94,14 @@ export type {
   MultiplierBucketDiff,
   MultiplierDiffResult,
   CritBalanceSummary,
-} from './analysis/damage-analysis';
-export { createFastArtifactEvaluator } from './analysis/fast-evaluator';
-export type {
   FastArtifactPiece,
   OptimizerStatConstraints,
   SetComboEvaluator,
   FastEvaluatorHandle,
-} from './analysis/fast-evaluator';
-export { optimizeArtifacts } from './analysis/artifact-optimizer';
-export type {
   OptimizerSetConstraint,
   OptimizerSearchMode,
   OptimizerProgress,
   OptimizerCandidate,
   ArtifactOptimizeRequest,
   ArtifactOptimizeResult,
-} from './analysis/artifact-optimizer';
+} from './analysis';

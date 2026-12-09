@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'tools/lib'))
+sys.path.insert(0, str(ROOT / 'tools/lib/python'))
 from content_source import read_content as read, write_content
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source', type=Path, default=ROOT / 'tools/data/sources/anime-game-data')
@@ -180,7 +180,7 @@ for identifier, path in sorted(paths.items()):
     write(output / 'characters' / path.name, candidate)
 validation = """
 import {readFileSync} from 'node:fs';
-import {loadContentSchema} from './tools/lib/load-content-schema.mjs';
+import {loadContentSchema} from './tools/lib/catalog/load-content-schema.mjs';
 const {characterMetadataSchema}=await loadContentSchema('/src/schema/src/index.ts');
 for (const candidate of JSON.parse(readFileSync(0,'utf8'))) characterMetadataSchema.parse(candidate);
 """

@@ -1,5 +1,5 @@
-import { createRuntimeCatalog } from '../../lib/runtime-catalog.mjs';
-import { loadContentSchema } from '../../lib/load-content-schema.mjs';
+import { createRuntimeCatalog } from '../../lib/catalog/runtime-catalog.mjs';
+import { loadContentSchema } from '../../lib/catalog/load-content-schema.mjs';
 
 const [characterId, ...extra] = process.argv.slice(2);
 if (!characterId || extra.length) {

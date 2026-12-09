@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { desktopExecutable } from '../../lib/desktop-location.mjs';
+import { desktopExecutable } from '../../lib/build/desktop-location.mjs';
 const executable = await desktopExecutable();
 if (!existsSync(executable)) throw new Error(`Desktop build missing. Run pnpm desktop:build first.`);
 const launchEnvironment = { ...process.env };

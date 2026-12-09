@@ -1,10 +1,10 @@
 import { linkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
-import { readContentSource } from '../../lib/content-source.mjs';
-import { convertPreviousDocument } from '../../lib/previous-content.mjs';
-import { APP_VERSION } from '../../../src/schema/src/version.mjs';
-import { loadContentSchema } from '../../lib/load-content-schema.mjs';
+import { readContentSource } from '../../lib/catalog/content-source.mjs';
+import { convertPreviousDocument } from '../../lib/catalog/previous-content.mjs';
+import { APP_VERSION } from '../../../src/schema/src/common/version.ts';
+import { loadContentSchema } from '../../lib/catalog/load-content-schema.mjs';
 
 const [source, destination, ...rest] = process.argv.slice(2);
 if (!source || !destination || rest.length || resolve(source) === resolve(destination)) throw new Error('用法：convert-previous-file <旧文件.json> <新副本.json>');

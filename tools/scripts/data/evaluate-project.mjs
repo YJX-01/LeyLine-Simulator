@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { loadContentSchema } from '../../lib/load-content-schema.mjs';
+import { loadContentSchema } from '../../lib/catalog/load-content-schema.mjs';
 
 const path = process.argv[2];
 if (!path) throw new Error('Provide a current Project JSON file.');

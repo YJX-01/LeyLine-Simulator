@@ -11,7 +11,7 @@
     "desktop:build": "pnpm data:build && node tools/scripts/build/package-desktop.mjs",
     "typecheck": "tsc --noEmit && vue-tsc --noEmit -p src/web/tsconfig.json",
     "test": "vitest run",
-    "test:content": "node --test tests/integration/*.test.mjs",
+    "test:content": "node --test tests/integration/content/*.test.mjs",
     "test:e2e": "playwright test",
     "architecture:check": "node tools/scripts/checks/check-architecture.mjs",
     "data:build": "node tools/scripts/assets/build.mjs",

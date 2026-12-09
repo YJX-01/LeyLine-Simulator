@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readCalculationData } from '../../lib/catalog-data.mjs';
-import { readContentSource, writeContentSource } from '../../lib/content-source.mjs';
+import { readCalculationData } from '../../lib/catalog/catalog-data.mjs';
+import { readContentSource, writeContentSource } from '../../lib/catalog/content-source.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const DEFAULT_REVISION = 'bd35e243fa436f141f015cf221a6e19d0c34b7ca';

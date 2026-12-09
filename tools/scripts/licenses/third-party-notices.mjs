@@ -1,4 +1,4 @@
-import { copyGeneratedFile, pruneGeneratedFiles } from '../../lib/generated-files.mjs';
+import { copyGeneratedFile, pruneGeneratedFiles } from '../../lib/assets/generated-files.mjs';
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';

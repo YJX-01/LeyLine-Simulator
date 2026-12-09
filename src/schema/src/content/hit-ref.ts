@@ -1,4 +1,4 @@
-import { combatFactDeclaration } from '../calculation/buffs.mjs';
+import { combatFactDeclaration } from '../calculation/buffs';
 import type { StructuredBuild } from '../account/structured-build';
 import { z } from 'zod';
 import type { CalculationFact } from '../calculation/binding';

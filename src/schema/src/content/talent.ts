@@ -5,7 +5,7 @@ import { elements } from './stats';
 import { calculationQuantityTypeSchema } from '../calculation/values';
 import type { CharacterMetadata } from './character-metadata';
 import type { StructuredBuild } from '../account/structured-build';
-import { partyInfusionElements } from '../calculation/party-infusion.mjs';
+import { partyInfusionElements } from '../calculation/party-infusion';
 export const damageScalingStatSchema = z.enum(['attack', 'hp', 'defense', 'elementalMastery']);
 export type DamageScalingStat = z.infer<typeof damageScalingStatSchema>;
 export const parameterSchema = z.object({ id: idSchema, unit: z.enum(['ratio','scalar','seconds','energy','stamina','staminaPerSecond','pointsPerSecond','hp','attack','defense','elementalMastery','count','unknown']), values: z.array(finiteSchema).min(1).max(30) }).strict();

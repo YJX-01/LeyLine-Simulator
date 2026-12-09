@@ -22,7 +22,7 @@ import {
   type DamageResult,
   type Project,
 } from '@leyline/schema';
-import { catalogInventory } from '../../../../tools/lib/catalog-data.mjs';
+import { catalogInventory } from '../../../../tools/lib/catalog/catalog-data.mjs';
 import {
   applyCalculatorBuffs,
   buildCalculatorBuffCards,

@@ -1,11 +1,11 @@
-import { DATA_VERSION } from '../../../src/game-data/src/version.mjs';
+import { DATA_VERSION } from '../../../src/game-data/src/version.ts';
 import { mkdir, cp, readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sourceFingerprint } from '../../lib/source-fingerprint.mjs';
-import { publishRelease, withBuildWorkspace } from '../../lib/build-outputs.mjs';
+import { sourceFingerprint } from '../../lib/catalog/source-fingerprint.mjs';
+import { publishRelease, withBuildWorkspace } from '../../lib/build/build-outputs.mjs';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const fingerprint = sourceFingerprint();
 const evidence = [];

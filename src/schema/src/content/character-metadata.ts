@@ -1,7 +1,7 @@
 import { followupRulesSchema, validateFollowupRules } from './followup-rules';
 import { stanceRulesSchema, validateStanceBindings } from './stance-rules';
-import { commonCombatFacts, combatFactDeclaration } from '../calculation/buffs.mjs';
-import { APP_VERSION } from '../version.mjs';
+import { commonCombatFacts, combatFactDeclaration } from '../calculation/buffs';
+import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { finiteSchema, idSchema } from '../common/values';
 import { characterFieldsSchema } from './entity-fields';
@@ -11,7 +11,7 @@ import { effectDefinitionSchema, teamHealthCounterSchema } from '../calculation/
 import { formulaDefinitionSchema } from '../calculation/template';
 import { calculationValueTypeSchema, definitionRefSchema } from '../calculation/values';
 import { combatExpressionSchema as expression } from './combat-expression';
-import { metadataAcquisitionPath } from './metadata-fields.mjs';
+import { metadataAcquisitionPath } from './metadata-fields';
 import { directLunarFamilies } from './reactions';
 import { characterCalculatorDisplaySchema, validateCalculatorDisplay } from './calculator-display';
 

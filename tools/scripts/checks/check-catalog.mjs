@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createRuntimeCatalog } from '../../lib/runtime-catalog.mjs';
-import { loadContentSchema } from '../../lib/load-content-schema.mjs';
-import { formatMetadata } from '../../lib/metadata-order.mjs';
-import { readContentSource } from '../../lib/content-source.mjs';
+import { createRuntimeCatalog } from '../../lib/catalog/runtime-catalog.mjs';
+import { loadContentSchema } from '../../lib/catalog/load-content-schema.mjs';
+import { formatMetadata } from '../../lib/catalog/metadata-order.mjs';
+import { readContentSource } from '../../lib/catalog/content-source.mjs';
 
 const root = resolve(import.meta.dirname, '../../..');
 const read = file => readContentSource(resolve(root, file));

@@ -3,8 +3,8 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile, mkdtemp } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { desktopExecutable } from '../../tools/lib/desktop-location.mjs';
-import { sourceFingerprint } from '../../tools/lib/source-fingerprint.mjs';
+import { desktopExecutable } from '../../tools/lib/build/desktop-location.mjs';
+import { sourceFingerprint } from '../../tools/lib/catalog/source-fingerprint.mjs';
 
 const recorded = process.argv.includes('--recorded');
 if (recorded && ['.references/enka/official-example.json', '.references/artifacts_mona.json'].some(path => !existsSync(path))) {

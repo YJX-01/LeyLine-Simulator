@@ -6,7 +6,7 @@ import { authoredHit } from '@leyline/schema/hit-bindings';
 import { grantBuffs } from '@leyline/schema/buffs';
 import { characterHitRef, createTalentRankReader, findBuildHit, isCalculatorDamageModifier, putHitFact, subjectFacts, talentInputIssues, valueMatchesType, type Build,
   type CalculationBinding, type CharacterDefinition, type DamageRequest, type FactSubject, type HitRef, type Project, type WeaponDefinition } from '@leyline/schema';
-import { catalogInventory, readCalculationData } from '../../../../tools/lib/catalog-data.mjs';
+import { catalogInventory, readCalculationData } from '../../../../tools/lib/catalog/catalog-data.mjs';
 import { readCalculationLibrary } from '../../../helpers/read-calculation-library';
 import { calculatorBuffChecked, calculatorBuffChoices, calculatorEffectControls, calculatorLayerSeconds, enableCalculatorBuff, resolveBuffSelection } from '../../../../src/web/src/domain/calculator/buffs';
 import { calculatorFactPreset, calculatorHitFactFields, calculatorIntervals, missingCalculatorPresets, presetCalculatorHitInputs,

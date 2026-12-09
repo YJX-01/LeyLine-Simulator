@@ -1,11 +1,11 @@
-import { readCalculationData } from '../../../../tools/lib/catalog-data.mjs';
+import { readCalculationData } from '../../../../tools/lib/catalog/catalog-data.mjs';
 import { readCalculationLibrary } from '../../../helpers/read-calculation-library';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as schemas from '@leyline/schema';
 import { collectCalculationClosure, collectCalculationRoots, compileStructuredCharacter, createStructuredCombatContext,
   evaluateBoundFormula, evaluateStructuredHit, prepareStructuredBuilds, type PreparedStructuredTeam } from '@leyline/engine';
 import { DATA_VERSION, getArtifactMain, getCharacter, getWeapon } from '@leyline/game-data';
-import { createContentLinker } from '../../../../src/game-data/src/link-content.mjs';
+import { createContentLinker } from '@leyline/game-data/link-content';
 
 const read = (path: string) => readCalculationData(path);
 const quantity = (unit: Extract<schemas.Value, { kind: 'quantity' }>['unit'], value: number): schemas.Value => ({ kind: 'quantity', unit, value });

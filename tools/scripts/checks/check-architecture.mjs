@@ -30,6 +30,26 @@ function checkDocuments(directory = 'docs') {
     else if (!path.endsWith('.md')) fail(path, 'docs contains documentation only; move metadata, sources and raw evidence to their owning data/assets directory or authorized .references source');
   }
 }
+function checkDomainSourceExtensions(directory) {
+  if (!existsSync(resolve(root, directory))) return;
+  for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
+    const path = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) checkDomainSourceExtensions(path);
+    else if (/\.(mjs|cjs|d\.mts)$/.test(path)) fail(path, 'domain source packages must use .ts/.vue only (no .mjs/.cjs/.d.mts)');
+  }
+}
+for (const directory of ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src']) checkDomainSourceExtensions(directory);
+for (const directory of ['src/schema/src', 'src/engine/src', 'src/engine/src/analysis', 'tools/lib', 'tests/unit', 'tests/unit/engine', 'tests/unit/schema', 'tests/unit/web', 'tests/integration']) {
+  if (!existsSync(resolve(root, directory))) continue;
+  const entries = readdirSync(resolve(root, directory), { withFileTypes: true });
+  const hasSubdir = entries.some(entry => entry.isDirectory() && entry.name !== '__pycache__');
+  if (!hasSubdir) continue;
+  for (const entry of entries) {
+    if (entry.isFile() && /\.(ts|vue|mjs|cjs|js|py)$/.test(entry.name) && !entry.name.endsWith('.d.ts') && entry.name !== 'index.ts') {
+      fail(`${directory}/${entry.name}`, 'do not mix flat business files with subdirectories; move into a matching subdirectory');
+    }
+  }
+}
 checkDocuments();
 for (const path of ['apps', 'packages', 'scripts', 'patches', 'fixtures', 'tests/fixtures', 'tools/desktop', 'src/web/public', '.patch-work', '.pnpm-store']) {
   if (existsSync(resolve(root, path))) fail(path, 'retired root directory; use src/, tools/, or .cache/ instead');
@@ -67,7 +87,7 @@ function checkImport(from, specifier, runtime) {
     if (source && destination && source !== destination) fail(from, `use ${destination.name}'s public exports instead of a relative cross-workspace import`);
     const canonicalGameData = source?.name === '@leyline/game-data' && target.startsWith(`${source.directory}/data/`)
       && target.endsWith('.json');
-    const releaseVersion = from === 'src/schema/src/version.mjs' && target === 'package.json';
+    const releaseVersion = from === 'src/schema/src/common/version.ts' && target === 'package.json';
     if (!releaseVersion && source && source.name !== '@leyline/web' && !test && !target.startsWith(`${source.directory}/src/`) && !canonicalGameData) {
       fail(from, `shared production code cannot import repository adapters or fixtures: ${specifier}`);
     }
@@ -103,8 +123,8 @@ for (const path of files) {
   const content = readFileSync(resolve(root, path), 'utf8');
   if(path.startsWith('src/') && /\.(test|spec)\./.test(path))fail(path,'all tests belong under tests/');
   if(path.startsWith('src/') && /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/.test(content))fail(path,'retired API or phase name in active source');
-  const runtimeBoundary = (path.startsWith('src/') && !/\.(test|spec)\./.test(path) && path !== 'src/schema/src/content/metadata-fields.mjs')
-    || path === 'tools/lib/display-data.mjs'
+  const runtimeBoundary = (path.startsWith('src/') && !/\.(test|spec)\./.test(path) && path !== 'src/schema/src/content/metadata-fields.ts')
+    || path === 'tools/lib/assets/display-data.mjs'
     || path.startsWith('tools/scripts/build/');
   if (runtimeBoundary && /(?:(?<![.])\.references(?:[/\\'"`]|$)|tools[\\/]data[\\/]sources)/.test(content)) {
     fail(path, 'production and build code must not reference .references or tools/data/sources');
@@ -126,7 +146,7 @@ for (const path of files) {
       const argument = node.arguments[0];
       if (argument && ts.isStringLiteralLike(argument)) checkImport(path, argument.text, true);
       // Tooling resolves Vite from its owning workspace without hoisting it to the root.
-      else if (['tests/performance/timeline.mjs', 'tools/lib/load-content-schema.mjs'].includes(path) && argument?.getText(ast) === "pathToFileURL(require.resolve('vite')).href") {
+      else if (['tests/performance/timeline.mjs', 'tools/lib/catalog/load-content-schema.mjs'].includes(path) && argument?.getText(ast) === "pathToFileURL(require.resolve('vite')).href") {
         checkImport(path, 'vite', true);
       } else fail(path, 'computed module imports require an explicit architecture-check rule');
     }

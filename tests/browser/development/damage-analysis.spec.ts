@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { createRuntimeCatalog } from '../../../tools/lib/runtime-catalog.mjs';
+import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
 import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
 import { expect, test, type Page } from '@playwright/test';
 import type { Build, StatKey } from '@leyline/schema';

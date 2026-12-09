@@ -1,10 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { createRuntimeCatalog } from '../../lib/runtime-catalog.mjs';
-import { loadContentSchema } from '../../lib/load-content-schema.mjs';
-import { readContentSource } from '../../lib/content-source.mjs';
-import { metadataAcquisitionPath } from '../../../src/schema/src/content/metadata-fields.mjs';
+import { createRuntimeCatalog } from '../../lib/catalog/runtime-catalog.mjs';
+import { loadContentSchema } from '../../lib/catalog/load-content-schema.mjs';
+import { readContentSource } from '../../lib/catalog/content-source.mjs';
+import { metadataAcquisitionPath } from '../../../src/schema/src/content/metadata-fields.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const args = process.argv.slice(2);

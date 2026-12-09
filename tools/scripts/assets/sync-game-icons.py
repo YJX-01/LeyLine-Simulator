@@ -15,7 +15,7 @@ import urllib.request
 from PIL import Image, ImageOps
 import xml.etree.ElementTree as ET
 import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[2] / 'lib'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'lib' / 'python'))
 from asset_capture import read_capture, write_candidate
 from content_source import read_content
 

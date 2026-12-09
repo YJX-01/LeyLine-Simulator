@@ -2,12 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 import * as engine from '@leyline/engine';
 import { combatObservationUnits, putHitFact, type AxisRequest, type AxisResponse, type Build, type CalculationFact, type DamageRequest, type Project } from '@leyline/schema';
 import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
-import { auditTalentHealing, type HealingExpectation } from '../../../tools/lib/talent-healing-audit.mjs';
-import { createRuntimeCatalog } from '../../../tools/lib/runtime-catalog.mjs';
-import { auditPublicScenes, rosterEvaluation, rosterEquipmentEvaluation, type RosterReplayQuery } from '../../../tools/lib/roster-evaluation.mjs';
-import { readCalculationData } from '../../../tools/lib/catalog-data.mjs';
-import { assembleCalculationLibrary } from '../../../tools/lib/calculation-library.mjs';
-import { auditHealingWindows, type HealingWindowCase } from '../../../tools/lib/set-condition-audit.mjs';
+import { auditTalentHealing, type HealingExpectation } from '../../../tools/lib/audit/talent-healing-audit.mjs';
+import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
+import { auditPublicScenes, rosterEvaluation, rosterEquipmentEvaluation, type RosterReplayQuery } from '../../../tools/lib/audit/roster-evaluation.mjs';
+import { readCalculationData } from '../../../tools/lib/catalog/catalog-data.mjs';
+import { assembleCalculationLibrary } from '../../../tools/lib/catalog/calculation-library.mjs';
+import { auditHealingWindows, type HealingWindowCase } from '../../../tools/lib/audit/set-condition-audit.mjs';
 
 type ReopenedCase = RosterReplayQuery & { anemoResistance?: number; physicalResistance?: number; missingInput?: string; hpChanges?: number[]; additionalMembers?: Build[];
   reactionRecords?: (({ kind: 'freeze' | 'shatter' } | { kind: 'swirl'; element: 'pyro' | 'hydro' | 'cryo' | 'electro' })
