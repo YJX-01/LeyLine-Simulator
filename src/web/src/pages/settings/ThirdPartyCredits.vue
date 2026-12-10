@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import CloseButton from '../../components/ui/CloseButton.vue';
+import { useErrorToast } from '../../composables/use-error-toast';
 type Dependency = { id:string; license:string; productionDependencyClosure:boolean; desktopRuntime:boolean; direct:Array<{ importer:string; group:string }>; modified:string[]; noticeStatus:string };
 type Source = { id:string; name:string; url:string | null; license:string; usage:string };
 const packages = ref<Dependency[]>([]);
@@ -14,6 +15,7 @@ function usage(pkg: Dependency) {
   return pkg.productionDependencyClosure ? '生产依赖闭包' : '构建与测试';
 }
 const error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const documentText = ref('');
 const documentTitle = ref('');
 const loading = ref(false);
@@ -41,7 +43,6 @@ onMounted(async () => {
   <section class="third-party-credits">
     <p v-if="packages.length">{{ directCount }} 个直接依赖 · {{ packages.length }} 个包版本 · {{ sources.length }} 项代码、素材与资料来源</p><p v-else>正在加载许可资料…</p>
     <div class="credit-actions"><button class="ui-action soft" data-accent="anemo" :disabled="loading" @click="showDocument('THIRD_PARTY_NOTICES.md', '使用与协议说明')">使用与协议说明</button><button class="ui-action soft" data-accent="anemo" :disabled="loading" @click="showDocument('CREDITS.md', '鸣谢')">鸣谢</button><button class="ui-action soft" data-accent="anemo" :disabled="loading" @click="showDocument('npm-LICENSES.txt', '依赖许可原文')">依赖许可原文</button><button class="ui-action soft" data-accent="anemo" :disabled="loading" @click="showDocument('tooling/Pillow/LICENSE', '素材处理工具许可')">素材处理工具许可</button></div>
-    <p v-if="error" role="alert">{{ error }}</p>
     <section v-if="documentTitle" class="license-reader"><div class="license-reader-heading"><h3>{{ documentTitle }}</h3><CloseButton label="关闭原文" @click="documentTitle = ''; documentText = ''" /></div><pre tabindex="0">{{ documentText }}</pre></section>
     <details v-if="bundled.length"><summary>本次网页代码 · {{ bundled.length }} 个第三方包</summary><p v-for="pkg in bundled" :key="pkg.name">{{ pkg.name }}@{{ pkg.version }} · {{ pkg.license }}</p></details>
     <h3>软件依赖</h3><button class="ui-action soft" data-accent="anemo" @click="showAll = !showAll">{{ showAll ? '只看直接依赖' : '查看全部间接依赖' }}</button>

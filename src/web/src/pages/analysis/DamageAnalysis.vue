@@ -9,6 +9,7 @@ import StatGainPanel from '../../components/analysis/StatGainPanel.vue';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analysis-page';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
@@ -60,6 +61,17 @@ const {
   openSavedDamage,
   onSavedDeleted,
 } = useDamageAnalysisPage();
+
+useErrorToast(loadError, { onDismiss: () => { loadError.value = ''; } });
+useErrorToast(analysisError);
+useErrorToast(
+  () => (actionFeedback.value?.kind === 'error' ? actionFeedback.value.text : ''),
+  {
+    onDismiss: () => {
+      if (actionFeedback.value?.kind === 'error') actionFeedback.value = undefined;
+    },
+  },
+);
 </script>
 
 <template>
@@ -91,12 +103,10 @@ const {
       </div>
     </header>
 
-    <p v-if="loadError" class="analysis-alert" role="alert">{{ loadError }}</p>
-    <p v-if="analysisError" class="analysis-alert" role="alert">{{ analysisError }}</p>
     <p
-      v-if="actionFeedback"
-      :class="actionFeedback.kind === 'error' ? 'analysis-alert' : 'analysis-notice'"
-      :role="actionFeedback.kind === 'error' ? 'alert' : 'status'"
+      v-if="actionFeedback?.kind === 'success'"
+      class="analysis-notice"
+      role="status"
     >{{ actionFeedback.text }}</p>
 
     <p v-if="loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
@@ -190,16 +200,6 @@ const {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
-}
-
-.analysis-alert {
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--element-pyro-primary) 40%, var(--line));
-  border-radius: var(--control-radius);
-  background: var(--element-pyro-light);
-  color: var(--element-pyro-deep);
-  font-size: var(--font-body);
-  overflow-wrap: anywhere;
 }
 
 .analysis-notice {

@@ -18,6 +18,7 @@ import { loadAccountGameData } from '../../domain/account/account-presentation';
 import type { ProfileMetaPatch } from '../../domain/account/vault-helpers';
 import { confirmMonaImport, previewMonaSetRepairs, type MonaImportPreview } from '../../domain/imports/mona-import';
 import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { getDesktopBridge } from '../../platform/desktop';
 import { useAccountStore } from '../../stores/account';
 import { useAccountVaultStore } from '../../stores/account-vault';
@@ -63,7 +64,9 @@ watch(() => accountStore.account.id, () => {
 
 const isBusy = computed(() => vault.busy || accountStore.busy || monaBusy.value);
 const summary = computed(() => vault.currentSummary);
-const displayError = computed(() => actionError.value || vault.error || accountStore.error);
+useErrorToast(actionError, { format: localDataErrorLabel, onDismiss: () => { actionError.value = ''; } });
+useErrorToast(() => vault.error, { key: 'account-vault-error', format: localDataErrorLabel });
+useErrorToast(() => accountStore.error, { key: 'account-store-error', format: localDataErrorLabel });
 
 const allTotals = computed(() => vault.profiles.reduce((totals, entry) => {
   const counts = entry.meta.id === accountStore.account.id ? summary.value : entry.summary;
@@ -339,11 +342,6 @@ function confirmRepairSets() {
   <section class="account-settings panel library-page" aria-label="账号管理">
     <LibraryCornerOrnaments />
 
-    <div v-if="displayError" class="account-error" role="alert">
-      <p>{{ localDataErrorLabel(displayError) }}</p>
-      <details><summary>技术详情</summary>{{ displayError }}</details>
-    </div>
-
     <AccountProfileCard
       ref="profileCard"
       :account="accountStore.account"
@@ -471,7 +469,6 @@ function confirmRepairSets() {
 
 <style scoped>
 .account-settings { position:relative; display:grid; gap:16px; margin:0 var(--library-page-margin); }
-.account-error { padding:10px 14px; border-radius:var(--control-radius); background:var(--element-pyro-light); color:var(--element-pyro-deep); display:grid; gap:6px; }
 .account-section { display:grid; gap:16px; min-width:0; }
 .section-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
 .section-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; min-width:0; }

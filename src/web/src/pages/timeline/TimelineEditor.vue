@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { DEFAULT_PROJECT_TIMING, type ProjectTimingSettings } from '@leyline/schema';
 import { useTimelineEditorActions } from '../../composables/use-timeline-editor-actions';
 import { useTimelineEditorCommands } from '../../composables/use-timeline-editor-commands';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { defaultEnemy } from '../../domain/workbench/axis-input';
 import {
   buildTimelineBuffChoices,
@@ -41,6 +42,7 @@ const effectiveProjectTiming = computed<ProjectTimingSettings>(() =>
 const selectedSkillId = ref('');
 const hitIndex = ref(0);
 const error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const statusHint = computed({
   get: () => editor.statusHint,
   set: (value: string) => { editor.statusHint = value; },
@@ -252,8 +254,6 @@ const {
       @open-team-picker="editor.teamPickerOpen = true"
     />
 
-    <p v-if="error" class="desk-alert" role="alert">{{ error }}</p>
-
     <TimelineCanvas
       v-if="axis.project.candidate.actors.length"
       ref="canvasRef"
@@ -382,13 +382,6 @@ const {
 .editing-desk {
   display: grid;
   min-width: 0;
-}
-
-.desk-alert {
-  padding: 5px 12px;
-  border-bottom: 1px solid var(--line);
-  background: var(--element-pyro-light);
-  color: var(--element-pyro-deep);
 }
 
 .sr-only {

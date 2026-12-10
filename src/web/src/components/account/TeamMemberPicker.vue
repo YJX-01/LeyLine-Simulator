@@ -9,6 +9,7 @@ import { defaultEffectiveStats } from '../../domain/account/character-loadout-na
 import { resolveSnapshotDraftBuild } from '../../domain/calculator';
 import { useAccountStore } from '../../stores/account';
 import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
+import { useErrorToast } from '../../composables/use-error-toast';
 
 const CharacterCatalogBrowser = defineAsyncComponent(() => import('../library/CharacterCatalogBrowser.vue'));
 const CharacterDetailDialog = defineAsyncComponent(() => import('../../pages/characters/CharacterDetailDialog.vue'));
@@ -52,6 +53,12 @@ const detachedCatalogSession = shallowRef<{
 const localError = ref('');
 
 const displayError = computed(() => localError.value || props.error || '');
+useErrorToast(displayError, {
+  onDismiss: () => {
+    localError.value = '';
+    emit('clearError');
+  },
+});
 
 function defaultSource(): TeamMemberSource {
   const account = accounts.account;
@@ -162,7 +169,6 @@ defineExpose({
         移除队员
       </button>
     </template>
-    <p v-if="displayError && !memberSource" class="team-pick-error" role="alert">{{ displayError }}</p>
     <CharacterConfigurationList
       v-if="characterId"
       :character-id="characterId"
@@ -190,7 +196,6 @@ defineExpose({
         @update:model-value="changeSource"
       />
     </template>
-    <p v-if="displayError" class="team-pick-error" role="alert">{{ displayError }}</p>
     <KeepAlive>
       <CharacterCatalogBrowser v-if="memberSource === 'catalog'" @select="configureCharacter" />
       <CharacterConfigurationList v-else selectable selection-only @select="handleSelect" />
@@ -221,10 +226,6 @@ defineExpose({
 </template>
 
 <style scoped>
-.team-pick-error {
-  padding-bottom: 8px;
-}
-
 @media (max-width: 850px) {
   .team-configuration-picker > :deep(header) {
     grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(var(--control-height-md), 1fr);

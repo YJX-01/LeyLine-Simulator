@@ -2,12 +2,14 @@
 import { onMounted, ref, shallowRef } from 'vue';
 import { loadCatalog, type GameCatalog } from '@leyline/game-data';
 import CatalogBrowser from './CatalogBrowser.vue';
+import { useErrorToast } from '../../composables/use-error-toast';
 
 defineProps<{ selectedId?: string }>();
 type CatalogCharacter = GameCatalog['characters'][number];
 const emit = defineEmits<{ select: [character: CatalogCharacter] }>();
 const characters = shallowRef<CatalogCharacter[]>([]);
 const error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 onMounted(async () => {
   try {
     const catalog = await loadCatalog();
@@ -21,6 +23,5 @@ function select(id: string) {
 </script>
 
 <template>
-  <p v-if="error" role="alert">{{ error }}</p>
-  <CatalogBrowser v-else :options="characters" kind="characters" label="游戏角色" :selected-id="selectedId" @select="select" />
+  <CatalogBrowser :options="characters" kind="characters" label="游戏角色" :selected-id="selectedId" @select="select" />
 </template>

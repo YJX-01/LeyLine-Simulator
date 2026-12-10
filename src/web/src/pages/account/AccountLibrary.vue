@@ -9,6 +9,7 @@ import { hasLocalConfiguration, hasCharacterInformation, localConfigurationCompl
 import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
 import CharacterDetailDialog from '../characters/CharacterDetailDialog.vue';
 import { useAccountStore } from '../../stores/account';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
 import { loadAccountGameData } from '../../domain/account/account-presentation';
 import { showcaseArtifact } from '../../domain/imports/enka-import';
@@ -46,6 +47,7 @@ const emit = defineEmits<{ settings:[]; select:[id:string] }>();
 const store = useAccountStore();
 useLibraryScroll(()=>props.page,!props.pick);
 const { account, error, notice } = storeToRefs(store);
+useErrorToast(error, { key: 'account-store-error', format: localDataErrorLabel });
 const context = storeToRefs(store);
 const characterId = context.selectedCharacterId;
 const query = props.pick ? ref('') : context.characterQuery;
@@ -194,8 +196,6 @@ function inventoryEquipment(entry: AccountCharacter) {
   <section class="account-library panel" :class="{'pick-mode':props.pick,'library-page':!props.pick}">
     <LibraryCornerOrnaments v-if="!props.pick" />
 
-    <div v-if="error" class="account-error" role="alert">{{ localDataErrorLabel(error) }}<details><summary>技术详情</summary>{{ error }}</details></div>
-
     <template v-if="page === 'characters'">
       <div class="character-library-list">
         <CharacterLibraryTools v-model:query="query" v-model:elements="elementFilter" v-model:weapons="weaponFilter" v-model:rarities="rarityFilter" v-model:favorites="favoriteFilter" v-model:sort="sort" v-model:direction="sortDirection" label="搜索账号角色" :sort-options="sortOptions"><template v-if="!props.pick" #actions><LibraryImportActions :mona="false" showcase @showcase="modal='network'" @create="modal='create'" /></template></CharacterLibraryTools>
@@ -264,7 +264,7 @@ function inventoryEquipment(entry: AccountCharacter) {
 label { font-size:var(--font-body); display: grid; gap: 7px; } input, select { min-width: 0; width: 100%; box-sizing: border-box; }
 
 .account-copy { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 12px; }
-.account-note { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:0 0 16px; }.account-note strong { font-size:var(--font-body); }.account-note span { color:var(--muted); }.account-error { color: var(--element-pyro-deep); }
+.account-note { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:0 0 16px; }.account-note strong { font-size:var(--font-body); }.account-note span { color:var(--muted); }
 .hidden-file { display: none; }.account-inventory { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 16px; margin-top: 18px; }.account-inventory article { border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 12px; } details { font-size:var(--font-body); overflow-wrap: anywhere; }
 @media(max-width:700px) { .account-library { margin-inline:15px; }.account-editor { grid-template-columns:minmax(0,1fr); } }
 .account-editor { display:block; margin:0; }h2 { margin:0; font-size:var(--font-dialog); }h3 { font-size:var(--font-body); margin:0 0 14px; }.account-library { margin-inline:0; }

@@ -4,6 +4,7 @@ import { deleteSavedDamage, listSavedDamage, type SavedDamageSummary } from '../
 import { damageNumber } from '../../domain/calculator/factors';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 import ConfirmationDialog from '../ui/ConfirmationDialog.vue';
+import { useErrorToast } from '../../composables/use-error-toast';
 
 const props = defineProps<{ accountId: string }>();
 const emit = defineEmits<{ close: []; open: [id: string]; deleted: [id: string] }>();
@@ -14,6 +15,7 @@ const formatExpected = (value: number) => Number.isFinite(value) ? expectedForma
 const rows = shallowRef<SavedDamageSummary[]>();
 const removing = shallowRef<SavedDamageSummary>();
 const error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 let loadRequest = 0;
 
 watch(() => props.accountId, async accountId => {
@@ -41,8 +43,7 @@ async function remove() {
 
 <template>
   <WorkbenchDialog title="伤害列表" center-title @close="emit('close')">
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-else-if="!rows" role="status">正在读取…</p>
+    <p v-if="!rows" role="status">正在读取…</p>
     <p v-else-if="!rows.length">还没有保存的伤害</p>
     <ul v-if="rows?.length" class="damage-list">
       <li v-for="row in rows" :key="row.id">

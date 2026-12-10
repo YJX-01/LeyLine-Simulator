@@ -117,6 +117,7 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 | LibraryToolbar、LibraryImportActions | 库页共用工具、搜索和右对齐动作 |
 | LibraryListHeader、LibraryPagination | 计数与上下完整分页；页码32px、16px粗体 |
 | useUnsavedChanges、UnsavedChangesDialog | 保存/继续编辑/放弃；异步保存完成后继续原导航 |
+| ToastViewport、useToastStore、useErrorToast | 全局顶层悬浮报错/提示（`popover="manual"` 自动挂载至当前最顶层弹窗或 `body`，不占用文档流、不影响排版，支持自动消失、悬停暂停与关闭） |
 
 常规动作40/32px使用16px粗体，24px短操作使用14px；时间轴编辑页因高密度多轨排布专设紧凑字号12px（`--font-timeline-compact`）。控件圆角7px。图像区域48px及以下采用微型角标，套装取整组区域的尺寸。数字容器按内容增长，强化统计和来源状态使用正文尺度。
 

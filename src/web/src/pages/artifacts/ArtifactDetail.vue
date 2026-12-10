@@ -9,6 +9,7 @@ import ArtifactForm from './ArtifactForm.vue';
 import EditorActions from '../../components/ui/EditorActions.vue';
 import UnsavedChangesDialog from '../../components/ui/UnsavedChangesDialog.vue';
 import { useUnsavedChanges } from '../../composables/use-unsaved-changes';
+import { useErrorToast } from '../../composables/use-error-toast';
 import {useCharacterLoadoutsStore} from '../../stores/character-loadouts';
 import {useArtifactCombinationsStore} from '../../stores/artifact-combinations';
 import {accountConfigurations} from '../../domain/account/account-configurations';
@@ -32,6 +33,7 @@ function remove(){try{if(JSON.stringify(store.account)!==deleteBaseline)throw ne
 const form=ref<InstanceType<typeof ArtifactForm>>();
 const display=ref<AccountArtifact>(JSON.parse(JSON.stringify(props.item)));
 const revision=ref(0),dirty=ref(false),busy=ref(false),error=ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const { discardOpen, requestLeave, cancelDiscard, discardChanges, saveAndLeave }=useUnsavedChanges(dirty);
 let baseline=JSON.stringify(props.item);
 const inventory=computed(()=>props.account ?? store.account);
@@ -68,7 +70,6 @@ defineExpose({requestLeave});
   <WorkbenchDialog editor class="artifact-detail-dialog" :title="display.name" :dirty="dirty" :before-close="requestLeave" @close="emit('close')">
     <template #header-leading><div class="artifact-edit-actions"><EditorActions v-if="!readonly" :dirty="dirty" :busy="busy" allow-save-as :can-save-as="!!display.real" @save="save()" @save-as="save(true)" @restore="restore" /><button v-if="!readonly && !account && display.inventoryId!==null" class="ui-action soft" data-size="md" data-accent="pyro" @click="requestDelete">删除</button><slot name="actions" /></div></template>
     <template #header-trailing><ArtifactFavorite v-if="!readonly" :account-id="inventory.id" :item-id="display.id" /></template>
-    <p v-if="error" role="alert">{{ error }}</p>
     <div class="artifact-detail-body"><ArtifactPortrait class="artifact-portrait" :item="display" main /><fieldset class="artifact-editor-fields" :disabled="readonly"><ArtifactForm ref="form" :key="revision" details inline :item="display" :target-account="props.account" @dirty-change="dirty=$event" /></fieldset></div>
     <section v-if="references.length" class="artifact-references" aria-label="引用关系">
       <h3>引用关系</h3>

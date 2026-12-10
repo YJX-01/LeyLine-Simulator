@@ -8,6 +8,7 @@ import type { AccountCharacter } from '../../domain/account/account';
 import { assembleBuildSnapshot } from '../../domain/account/build-snapshot';
 import { loadAccountGameData } from '../../domain/account/account-presentation';
 import { useAccountStore } from '../../stores/account';
+import { useErrorToast } from '../../composables/use-error-toast';
 import CatalogPicker from '../../components/library/CatalogPicker.vue';
 import GameIcon from '../../components/ui/GameIcon.vue';
 import WeaponPlaceholder from '../../components/ui/WeaponPlaceholder.vue';
@@ -22,6 +23,7 @@ const emit = defineEmits<{ dirtyChange: [dirty: boolean] }>();
 const store = useAccountStore();
 const originalAccount = store.account;
 const error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 let disposed = false;
 onUnmounted(() => { disposed = true; });
 const data = shallowRef<Awaited<ReturnType<typeof loadAccountGameData>>>();
@@ -151,7 +153,6 @@ defineExpose({ prepare, reset, canSave, draftBuild, rollBasis, getRollBasis });
       </div>
       <CatalogPicker v-if="!showcase" ref="weaponPicker" hide-trigger label="装备武器" image-kind="weapons" v-model="weaponId" :options="weapons" :disabled="!characterId" />
     </template>
-    <p v-if="error" role="alert">{{ error }}</p>
   </div>
 </template>
 <style scoped>
@@ -183,7 +184,7 @@ defineExpose({ prepare, reset, canSave, draftBuild, rollBasis, getRollBasis });
 
 
 .inline { padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--surface); margin:12px 0; }.inline .catalog-picker { grid-column:1/-1; }
-.character-form { display:grid; gap:14px; color:var(--ink); } label { display:grid; gap:6px; font-size:var(--font-body); } input { width:100%; min-height:38px; box-sizing:border-box; } p { font-size:var(--font-body); line-height:1.8; } [role=alert] { color:var(--element-pyro-deep); }
+.character-form { display:grid; gap:14px; color:var(--ink); } label { display:grid; gap:6px; font-size:var(--font-body); } input { width:100%; min-height:38px; box-sizing:border-box; } p { font-size:var(--font-body); line-height:1.8; }
 .character-form { grid-template-columns:repeat(2,minmax(0,1fr)); }.character-form > p,.character-form > h3 { grid-column:1/-1; }@media(max-width:550px) { .character-form { grid-template-columns:1fr; } }
 @media(max-width:400px) { .constellation-row { grid-template-columns:minmax(0,1fr); gap:8px; }.constellation-strip { grid-column:1; grid-template-columns:repeat(7,32px); justify-content:space-between; gap:0; }.constellation-strip button { width:32px; height:32px; min-height:32px; padding:2px; }.constellation-strip .game-icon,.constellation-strip svg { width:28px !important; height:28px !important; } }
 </style>

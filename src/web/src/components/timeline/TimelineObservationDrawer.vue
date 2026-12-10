@@ -27,6 +27,7 @@ import { setCombatStateInterval } from '../../domain/workbench/combat-state';
 import { nextCombatStateId } from '../../domain/timeline';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
 import { useAxisWorkspaceStore } from '../../stores/axis-workspace';
+import { useErrorToast } from '../../composables/use-error-toast';
 import AuraObservationForm from './AuraObservationForm.vue';
 import BattleSceneSettings from './BattleSceneSettings.vue';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
@@ -49,6 +50,7 @@ const emit = defineEmits<{
 
 const axis = useAxisWorkspaceStore();
 const error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 
 const tabOptions: { value: ObservationTab; label: string }[] = [
   { value: 'combat', label: '战斗事件' },
@@ -252,8 +254,6 @@ function recordAdvancedHit() {
         :options="tabOptions"
         @update:model-value="emit('update:tab', $event as ObservationTab)"
       />
-
-      <p v-if="error" role="alert">{{ error }}</p>
 
       <section v-if="tab === 'combat'" class="drawer-section" aria-label="战斗事件记录">
         <div class="form-row">

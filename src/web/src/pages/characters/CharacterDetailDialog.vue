@@ -26,6 +26,7 @@ import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import UnsavedChangesDialog from '../../components/ui/UnsavedChangesDialog.vue';
 import CharacterForm from './CharacterForm.vue';
 import { useUnsavedChanges } from '../../composables/use-unsaved-changes';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { useCharacterLoadoutsStore, type CharacterLoadout } from '../../stores/character-loadouts';
 
 const props = defineProps<{
@@ -64,6 +65,9 @@ const configDialogs = ref<InstanceType<typeof CharacterDetailConfigDialogs>>();
 const cultivationDirty = ref(false);
 const formRevision = ref(0);
 const detailError = ref('');
+useErrorToast(detailError, { onDismiss: () => { detailError.value = ''; } });
+useErrorToast(() => loadouts.error, { key: 'character-loadouts-error' });
+useErrorToast(error, { key: 'account-store-error', format: localDataErrorLabel });
 const detailBusy = ref(false);
 const saveAsOpen = ref(false);
 const configurationPickerOpen = ref(false);
@@ -399,8 +403,6 @@ defineExpose({ requestLeave });
       />
     </template>
     <div class="account-editor">
-      <p v-if="detailError || loadouts.error" role="alert">{{ detailError || loadouts.error }}</p>
-      <div v-if="error" class="account-error" role="alert">{{ localDataErrorLabel(error) }}</div>
       <CharacterForm ref="characterForm" v-show="equipmentView === 'local'" details detached :key="`${character.id}-${formRevision}`" :character="character" :initial-character-id="catalogCharacter?.id" :candidate="!!detached" :resolve-identity="complete" @dirty-change="cultivationDirty = $event" />
       <CharacterForm v-if="equipmentView === 'showcase'" details :character="character" showcase />
       <CharacterDetailBuildSections
@@ -430,7 +432,7 @@ defineExpose({ requestLeave });
     :account="account" :draft-account="draftAccount" :character="character" :equipment-view="equipmentView"
     :editing-preset-id="editingPresetId" :draft-label="draftLabel" :detached="!!detached"
     :has-preferred="hasPreferred" :has-effective-stats="effectiveStats.length > 0"
-    :detail-dirty="detailDirty" :detail-busy="detailBusy" :detail-error="detailError"
+    :detail-dirty="detailDirty" :detail-busy="detailBusy"
     :configuration-picker-open="configurationPickerOpen" :can-prefer="canPrefer"
     :can-show-preferred-menu="!detached && !catalogCharacter && equipmentView === 'local' && (hasPreferred || !!editingPresetId)"
     :clear-showcase-open="clearShowcaseOpen" :clear-target="clearTarget" :save-as-open="saveAsOpen"
@@ -446,5 +448,4 @@ defineExpose({ requestLeave });
 <style scoped>
 .character-detail-dialog { overflow-y:auto; scrollbar-gutter:stable both-edges; width:min(var(--dialog-width-editor),calc(100vw - 32px)); }
 .configuration-title { grid-column:2; grid-row:1; justify-self:center; display:flex; align-items:center; justify-content:center; min-width:0; min-height:var(--control-height-md); margin:0; line-height:1.2; }
-.account-error { color:var(--element-pyro-deep); }
 </style>

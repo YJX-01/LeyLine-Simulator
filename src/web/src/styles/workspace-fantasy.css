@@ -19,14 +19,6 @@
   margin: 0 12px 12px;
 }
 
-.workspace-design .shell-error {
-  color: var(--element-pyro-deep);
-  background: var(--element-pyro-light);
-  padding: 12px;
-  border: 1px solid var(--neutral-line);
-  border-radius: 6px;
-}
-
 .workspace-design .shell-record-list {
   padding: 16px 22px;
   border-top: 1px solid var(--line);

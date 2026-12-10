@@ -12,6 +12,7 @@ import TeamMemberSlots from '../../components/account/TeamMemberSlots.vue';
 import UnsavedChangesDialog from '../../components/ui/UnsavedChangesDialog.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import { useUnsavedChanges } from '../../composables/use-unsaved-changes';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { accountConfigurations, hasLocalConfiguration } from '../../domain/account/account-configurations';
 import { effectiveTotal } from '../../domain/account/artifact-combinations';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
@@ -81,6 +82,7 @@ const picker = shallowRef<{ index: number; characterId?: string }>();
 const adding = ref(false);
 const pickError = ref('');
 const error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const deleting = ref(false);
 const menu = ref<{ index: number; x: number; y: number }>();
 const inspecting = shallowRef<OccupiedSlot>();
@@ -265,7 +267,6 @@ function removeTeam() {
     <form ref="form" class="team-form" @submit.prevent="canSave && save()">
       <EditorNameField v-model="name" label="队伍名称" placeholder="输入队伍名称" :max-length="teamNameLimit" required
         :automatic="customName === undefined" :can-generate="!!members.length" @generate="customName = undefined" />
-      <p v-if="error" role="alert">{{ error }}</p>
       <TeamMemberSlots
         :slots="slots"
         @open="inspectSlot"

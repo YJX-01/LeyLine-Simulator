@@ -53,7 +53,6 @@
 .workspace-design button.ui-action[data-size=md] { height:var(--control-height-md); min-height:var(--control-height-md); padding:0 8px; }
 .workspace-design button.ui-action[data-size=sm] { font-size:var(--font-body); height:var(--control-height-sm); min-height:var(--control-height-sm); padding:0 4px; }
 .workspace-design .ui-muted-button { height:var(--control-height-md); min-height:var(--control-height-md); padding:0 8px; color:var(--muted); background:transparent; border-color:var(--line); }
-.workspace-design [role=alert] { color:var(--element-pyro-deep); }
 .workspace-design .theme-settings { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
 .workspace-design .theme-settings > summary { cursor:pointer; font-size:var(--font-body); color:var(--ink); }
 

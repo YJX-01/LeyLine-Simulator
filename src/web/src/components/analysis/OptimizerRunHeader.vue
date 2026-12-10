@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import type { OptimizerProgress, OptimizerSearchMode } from '@leyline/engine';
 import { formatExpected } from '../../domain/calculator';
+import { useErrorToast } from '../../composables/use-error-toast';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import {
   exactDamageTooltip,
@@ -41,6 +42,14 @@ const emit = defineEmits<{
   'update:searchMode': [value: OptimizerSearchMode];
   'update:prefilterLimitPerBucket': [value: number];
 }>();
+
+useErrorToast(() => props.error);
+useErrorToast(
+  () => (props.hasNonMonotonicWarning
+    ? (props.warningMessage || '检测到非单调效果，精确分支定界已关闭上界剪枝，可切换启发式高速预筛加速。')
+    : ''),
+  { tone: 'warning' },
+);
 
 const progressPercent = computed(() => {
   const ratio = props.progress?.ratio ?? 0;
@@ -233,14 +242,6 @@ function readNumericValue(event: Event): number {
       </div>
     </dl>
   </section>
-
-  <p v-if="error" class="optimizer-alert is-error" role="alert">{{ error }}</p>
-
-  <p
-    v-if="hasNonMonotonicWarning"
-    class="optimizer-alert is-warning"
-    role="status"
-  >{{ warningMessage || '检测到非单调效果，精确分支定界已关闭上界剪枝，可切换启发式高速预筛加速。' }}</p>
 </template>
 
 <style scoped>
@@ -503,27 +504,6 @@ function readNumericValue(event: Event): number {
 
 .progress-metric dd.is-accent {
   color: var(--element-anemo-deep);
-}
-
-.optimizer-alert {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--control-radius);
-  font-size: var(--font-body);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.optimizer-alert.is-error {
-  border: 1px solid color-mix(in srgb, var(--element-pyro-primary) 45%, var(--line));
-  background: var(--element-pyro-light);
-  color: var(--element-pyro-deep);
-}
-
-.optimizer-alert.is-warning {
-  border: 1px solid color-mix(in srgb, var(--element-geo-primary) 50%, var(--line));
-  background: var(--element-geo-light);
-  color: var(--element-geo-deep);
 }
 
 @media (max-width: 720px) {

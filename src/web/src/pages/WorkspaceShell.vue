@@ -6,6 +6,7 @@ import LibraryPageSettings from '../components/library/LibraryPageSettings.vue';
 import WorkbenchDialog from '../components/ui/WorkbenchDialog.vue';
 import WorkspaceSidebar, { type WorkspacePage } from '../components/ui/WorkspaceSidebar.vue';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
+import { useErrorToast } from '../composables/use-error-toast';
 import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
 import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
@@ -107,6 +108,9 @@ function toggleNavigation() {
 
 const isAxisPage = computed(() => page.value === 'timeline');
 const needsAxis = computed(() => isAxisPage.value);
+useErrorToast(() => (needsAxis.value && !axisStore.value ? axisLoadError.value : ''), {
+  onDismiss: () => { axisLoadError.value = ''; },
+});
 
 watch(page, current => {
   if (needsAxis.value || current === 'calculator' || current === 'analysis') window.scrollTo(0, 0);
@@ -230,7 +234,6 @@ function focusClickedControl(event: MouseEvent) {
         <span class="mobile-page-label">{{ titles[visiblePage] }}</span>
       </header>
       <h1 class="page-accessible-title">{{ titles[visiblePage] }}</h1>
-      <p v-if="needsAxis && !axisStore && axisLoadError" class="axis-load-error" role="alert">{{ axisLoadError }}</p>
 
       <KeepAlive>
         <DamageCalculator v-if="page === 'calculator'" ref="calculator" />

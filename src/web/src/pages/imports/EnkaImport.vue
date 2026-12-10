@@ -5,6 +5,7 @@ import { useAccountVaultStore } from '../../stores/account-vault';
 import { fetchEnka, enkaErrorLabel } from '../../platform/enka';
 import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../domain/imports/enka-import';
 import { useInventoryHistoryMerge } from '../../composables/use-inventory-history-merge';
+import { useErrorToast } from '../../composables/use-error-toast';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import { cloneAccount } from '../../domain/account/account';
 import { planShowcaseInventory } from '../../domain/account/showcase-inventory';
@@ -19,6 +20,7 @@ onMounted(() => { void vault.hydrate(); });
 const uid = ref(store.account.uid ?? '');
 const busy = ref(false);
 const error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const preview = ref<EnkaPreview>();
 const selected = ref<string[]>([]);
 const commitMergedInventory = useInventoryHistoryMerge();
@@ -146,7 +148,6 @@ defineExpose({ confirm, confirmLabel, canConfirm, hasPreview: computed(() => !!p
       <button v-if="matchedAccount" type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || vault.busy" @click="switchAndQuery(matchedAccount.meta.id)">切换并查询</button>
       <button v-else type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || vault.busy" @click="createAccountAndQuery">新建账号并查询</button>
     </div>
-    <p v-if="error" role="alert">{{ error }}</p>
     <template v-if="preview">
       <div class="preview-title">
         <strong>{{ preview.nickname || '公开展柜' }}</strong>

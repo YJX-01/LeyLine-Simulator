@@ -7,6 +7,7 @@ import ContextMenu from '../../components/ui/ContextMenu.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import { downloadJsonText } from '../../domain/shared/download';
 import { diagnosticLabel, errorLabel } from '../../domain/shared/workbench-labels';
+import { useErrorToast } from '../../composables/use-error-toast';
 import type {
   ProjectedBuffBar,
   TimelineBatchContext,
@@ -57,6 +58,13 @@ const inspectorRevision = ref(0);
 
 const project = computed(() => props.axisStore.project);
 const result = computed(() => props.axisStore.result);
+useErrorToast(() => props.axisStore.error, {
+  key: 'axis-store-error',
+  format: errorLabel,
+  action: () => props.axisStore.unreadDocument
+    ? { label: '另存原文', run: () => downloadJsonText(props.axisStore.unreadDocument, '项目原文.json') }
+    : undefined,
+});
 const selectedId = computed({
   get: () => props.axisStore.selectedId,
   set: (id: string) => { props.axisStore.selectedId = id; },
@@ -363,15 +371,6 @@ defineExpose({ requestLeave, closeCandidateTeam });
       @select="handleAxisMoreSelect"
     />
     <input ref="fileInput" type="file" accept=".json,application/json" aria-label="导入轴项目文件" hidden @change="importFile">
-    <div v-if="axisStore.error" role="alert" class="shell-error">
-      {{ errorLabel(axisStore.error) }}
-      <details><summary>技术详情</summary>{{ axisStore.error }}</details>
-      <details v-if="axisStore.unreadDocument">
-        <summary>查看未能计算的文件原文</summary>
-        <button class="ui-action" @click="downloadJsonText(axisStore.unreadDocument, '项目原文.json')">另存原文</button>
-        <pre>{{ axisStore.unreadDocument }}</pre>
-      </details>
-    </div>
 
     <WorkbenchDialog v-if="rawProjectOpen" title="项目原始数据" @close="rawProjectOpen = false">
       <pre class="axis-raw-json">{{ JSON.stringify(project, null, 2) }}</pre>

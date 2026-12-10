@@ -2,10 +2,12 @@
 import { ref } from 'vue';
 import { loadBattleScenes } from '@leyline/game-data';
 import { sceneDomain, type SceneDefinition, type SceneSelection } from '@leyline/schema';
+import { useErrorToast } from '../../composables/use-error-toast';
 
 const props = defineProps<{ selections?: SceneSelection[] }>();
 const emit = defineEmits<{ change: [value: SceneSelection[]] }>();
 const choices = ref<SceneDefinition[]>([]), error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const groups = [
   { id: 'attack-food', name: '攻击类料理' }, { id: 'defense-food', name: '防御类料理' },
   { id: 'potion', name: '药剂' }, { id: 'field', name: '场地' },
@@ -48,7 +50,7 @@ function setTime(entry: SceneSelection, field: 'startMs' | 'endMs', event: Event
     <fieldset v-for="entry in selections" :key="entry.definition.id + entry.startMs"><legend>{{ entry.definition.name }}有效区间</legend>
       <div class="scene-fields"><label>开始（秒）<input type="number" min="0" max="3600" step="0.001" :value="entry.startMs / 1000" @change="setTime(entry, 'startMs', $event)"></label>
         <label>结束（秒）<input type="number" min="0" max="3600" step="0.001" :value="entry.endMs / 1000" @change="setTime(entry, 'endMs', $event)"></label></div>
-    </fieldset><p v-if="error" role="alert">{{ error }}</p>
+    </fieldset>
   </details>
 </template>
 

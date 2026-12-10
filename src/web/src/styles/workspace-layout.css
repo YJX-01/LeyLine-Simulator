@@ -52,7 +52,6 @@
 .axis-unified-bar { gap:8px; align-items:center; }
 .workspace-design .axis-unified-bar .ui-action { font-size:var(--font-timeline-compact); line-height:1; }
 .axis-unified-bar .choice-group { width:auto; }
-.axis-load-error { margin-inline:var(--library-page-margin); }
 .workspace-design .axis-name-input { width:min(100%,210px); height:var(--control-height-md); min-height:var(--control-height-md); padding:0 10px; font-size:var(--font-timeline-compact); line-height:normal; }
 .axis-save-badge { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:var(--font-timeline-compact); line-height:1; white-space:nowrap; }
 .axis-save-badge > i { width:7px; height:7px; border-radius:50%; background:var(--element-anemo-primary); display:inline-block; flex-shrink:0; }

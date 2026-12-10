@@ -6,6 +6,7 @@ import { combinationName, effectiveTotal, validateCombinationItems, type Artifac
 import { loadAccountGameData } from '../../domain/account/account-presentation';
 import { useAccountStore } from '../../stores/account';
 import { useArtifactCombinationsStore } from '../../stores/artifact-combinations';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { useLibraryViewStore } from '../../stores/library-view';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 import ArtifactCombinationEditor from './ArtifactCombinationEditor.vue';
@@ -35,6 +36,8 @@ const query=computed({get:()=>props.pick?localQuery.value:view.value.query,set:v
 const offset=computed({get:()=>props.pick?localOffset.value:view.value.combinationOffset,set:value=>{if(props.pick)localOffset.value=value;else view.value.combinationOffset=value;}});
 const characters=ref<{id:string;name:string}[]>([]);
 const sets=ref<{id:string;name:string;rarity:number}[]>([]),error=ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+useErrorToast(() => store.error, { key: 'artifact-combinations-error' });
 const editor=ref<ArtifactCombination>(),creating=ref(false),deleteId=ref(''),filterOpen=ref(false),sortOpen=ref(false);
 const selectedSets=ref<string[]>([]),favoriteFilter=ref<string[]>([]),sort=ref('rolls'),direction=ref<'asc'|'desc'>('desc');
 const preferences=useLibraryPreferencesStore();
@@ -73,7 +76,6 @@ function closeEditor(deleted=false){creating.value=false;editor.value=undefined;
     <LibraryToolbar v-model="query" label="搜索圣遗物组合" placeholder="查找组合或参考角色…" :filter-count="selectedSets.length+favoriteFilter.length" :sorted="sort!=='rolls' || direction!=='desc'" @filter="filterOpen=true" @sort="sortOpen=true" @reset="selectedSets=[];favoriteFilter=[];sort='rolls';direction='desc'"><template #actions><button class="ui-action library-primary-action" aria-label="新建组合" @click="creating=true;editor=undefined"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新建组合</button></template></LibraryToolbar>
     <LibraryListHeader v-model:page="page" :pages="pages" :count="shown.length" :total="all.length" unit="组组合" />
     <p v-if="pick && referenceName" class="pick-reference">按{{ referenceName }}统计</p>
-    <p v-if="error || store.error" role="alert">{{ error || store.error }}</p>
     <div v-if="visible.length" class="combination-list"><article v-for="combination in visible" :key="combination.id" class="combination-row" :data-card-action="pick ? 'select' : 'detail'" :data-combination-id="combination.id" @contextmenu.prevent="openMenu($event,combination)">
       <div class="combination-heading"><h3>{{ name(combination) }}</h3><span v-if="stale(combination)" class="stale">{{ combination.items.some(item=>item.inventoryId===null)?'含未入库':'库存已变化' }}</span><span v-if="combination.referenceName" class="combination-reference" role="img" :title="`参考角色：${combination.referenceName}`" :aria-label="`参考角色：${combination.referenceName}`"><GameIcon kind="characters" :id="referenceId(combination)" :name="combination.referenceName" :size="32" /></span><span v-if="combination.favorite" class="combination-favorite" :title="`${combination.favorite}级收藏`" :aria-label="`${combination.favorite}级收藏`"><FavoriteMark :level="combination.favorite" /></span></div>
       <EquipmentStrip :effective-stats="stats(combination)" :entries="accountSlots.map(slot=>({slot,item:combination.items.find(item=>item.slot===slot)}))" />

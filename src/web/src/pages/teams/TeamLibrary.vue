@@ -13,6 +13,7 @@ import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
 import SortPanel from '../../components/ui/SortPanel.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import { useLibraryScroll } from '../../composables/use-library-scroll';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { teamMemberName, teamMemberPortrait } from '../../domain/account/team-members';
 import { useAccountStore } from '../../stores/account';
 import { teamSortDefaults, useLibraryViewStore } from '../../stores/library-view';
@@ -24,6 +25,7 @@ const props = defineProps<{ pick?: boolean; selectedId?: string }>();
 const emit = defineEmits<{ inspect: [characterId: string, presetId: string]; select: [team: SavedTeam] }>();
 const library = ref<HTMLElement>();
 const saved = useSavedTeamsStore();
+useErrorToast(() => saved.error, { key: 'saved-teams-error' });
 const accounts = useAccountStore();
 const views = useLibraryViewStore();
 const accountTeams = computed(() => saved.teamsForAccount(accounts.account.id));
@@ -136,7 +138,6 @@ function closeDeleted() {
         </button>
       </template>
     </LibraryToolbar>
-    <p v-if="saved.error" role="alert">{{ saved.error }}</p>
     <LibraryListHeader v-model:page="page" :pages="pages" :count="matches.length" :total="accountTeams.length" unit="支队伍" />
     <ul v-if="visible.length" class="team-list">
       <li v-for="team in visible" :key="team.id">

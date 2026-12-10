@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { cloneAccount, type AccountCharacter, type LocalAccount } from '../../domain/account/account';
 import { hasLocalConfiguration, planClearedConfiguration } from '../../domain/account/account-configurations';
 import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
+import { useErrorToast } from '../../composables/use-error-toast';
 import ConfirmationDialog from '../ui/ConfirmationDialog.vue';
 import ContextMenu from '../ui/ContextMenu.vue';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
@@ -20,7 +21,6 @@ const props = defineProps<{
   hasEffectiveStats: boolean;
   detailDirty: boolean;
   detailBusy: boolean;
-  detailError: string;
   configurationPickerOpen: boolean;
   canPrefer: boolean;
   canShowPreferredMenu: boolean;
@@ -43,6 +43,10 @@ const emit = defineEmits<{
 
 const loadouts = useCharacterLoadoutsStore();
 const preferredMenu = ref<{ x: number; y: number }>();
+useErrorToast(
+  () => (props.saveAsOpen && props.character && !props.hasEffectiveStats ? '请先在详情中选择有效属性。' : ''),
+  { tone: 'warning' },
+);
 
 function showPreferredMenu(event: MouseEvent | KeyboardEvent) {
   if (!props.canShowPreferredMenu) return;
@@ -82,7 +86,6 @@ const clearPreview = computed(() => {
 
 <template>
   <WorkbenchDialog v-if="configurationPickerOpen && character" :title="`${character.name}的配置`" @close="emit('close-config-picker')">
-    <p v-if="detailError" role="alert">{{ detailError }}</p>
     <p v-if="detailDirty" class="detail-feedback">切换前会确认未保存的修改。</p>
     <CharacterConfigurationList
       :character-id="character.id"
@@ -121,8 +124,6 @@ const clearPreview = computed(() => {
   <WorkbenchDialog v-if="saveAsOpen && character" title="另存角色配装方案" @close="emit('close-save-as')">
     <label>方案名称<input :value="`${character.name} | ${draftLabel}`" aria-label="配装方案名称" readonly></label>
     <p>按角色、有效平均词条数、套装和武器自动命名。<template v-if="!detached || hasPreferred">首选配置和实际穿戴不变。</template></p>
-    <p v-if="!hasEffectiveStats" role="alert">请先在详情中选择有效属性。</p>
-    <p v-if="detailError" role="alert">{{ detailError }}</p>
     <button class="ui-action" data-accent="anemo" :disabled="detailBusy || !hasEffectiveStats" @click="emit('confirm-save-as')">确认另存</button>
   </WorkbenchDialog>
 </template>

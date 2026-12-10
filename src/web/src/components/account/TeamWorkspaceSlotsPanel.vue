@@ -4,8 +4,9 @@ import ContextMenu from '../ui/ContextMenu.vue';
 import EditorNameField from '../ui/EditorNameField.vue';
 import TeamMemberSlots, { type TeamMemberSlotItem } from './TeamMemberSlots.vue';
 import { teamNameLimit } from '../../stores/saved-teams';
+import { useErrorToast } from '../../composables/use-error-toast';
 
-defineProps<{
+const props = defineProps<{
   name: string;
   automaticName: boolean;
   canGenerateName: boolean;
@@ -26,6 +27,7 @@ const emit = defineEmits<{
 
 const form = ref<HTMLFormElement>();
 const menu = ref<{ index: number; x: number; y: number }>();
+useErrorToast(() => props.error);
 
 function focusSlot(index: number) {
   void nextTick(() => requestAnimationFrame(() => {
@@ -80,7 +82,6 @@ defineExpose({ focusSlot });
       @update:model-value="emit('update:name', $event)"
       @generate="emit('generate-name')"
     />
-    <p v-if="error" role="alert">{{ error }}</p>
     <TeamMemberSlots
       :slots="slots"
       aria-label="当前队伍队员槽"

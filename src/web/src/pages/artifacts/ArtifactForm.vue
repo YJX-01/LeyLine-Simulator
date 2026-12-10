@@ -5,6 +5,7 @@ import {accountSlots,accountSlotLabels,type AccountArtifact,type LocalAccount} f
 import {accountMainStats,accountSubstats,ratioStat,validateAccountArtifact} from '../../domain/account/account-real';
 import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatExactStatValue,formatGameStat} from '../../domain/account/account-presentation';
 import {useAccountStore} from '../../stores/account';
+import {useErrorToast} from '../../composables/use-error-toast';
 import CatalogPicker from '../../components/library/CatalogPicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
 import CancelButton from '../../components/ui/CancelButton.vue';
@@ -21,6 +22,7 @@ const subSlots=ref<(Sub|undefined)[]>(Array.from({length:4},(_,index)=>draft.val
 const setPicker=ref<InstanceType<typeof CatalogPicker>>(),setInvalid=ref(false);
 watch(()=>draft.value.real?.setId,value=>{if(value)setInvalid.value=false;});
 const baseline=ref(JSON.stringify(draft.value)),sets=ref<{id:string;name:string;rarity:number;rarities:number[];slots:ArtifactItem['slot'][]}[]>([]),main=ref<Build['artifactMain']>(),error=ref(''),preview=ref(false);
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const availableSets=computed(()=>sets.value.filter(set=>set.rarities.some(rarity=>rarity===4||rarity===5)));
 const slotOptions=computed(()=>(sets.value.find(set=>set.id===draft.value.real?.setId)?.slots ?? accountSlots).map(slot=>({id:slot,name:accountSlotLabels[slot]})));
 const rarityOptions=computed(()=>(sets.value.find(set=>set.id===draft.value.real?.setId)?.rarities ?? [4,5]).filter(rarity=>rarity===4||rarity===5).map(rarity=>({id:String(rarity),name:rarity===4?'四星':'五星'})));
@@ -111,7 +113,6 @@ defineExpose({prepare,reset});
       <div v-if="!details" class="artifact-form-actions"><CancelButton @click="emit('close')" /><button class="ui-action" @click="check">预览词条</button></div>
     </template>
     <template v-else-if="preview"><ArtifactSummary class="artifact-preview" :account="props.targetAccount" :item="draft" /><div class="artifact-form-actions"><CancelButton @click="emit('close')" /><button class="ui-action soft" @click="preview=false">返回修改</button><button class="ui-action" @click="apply">{{ item?'应用修改':'确认入库' }}</button></div></template>
-    <p v-if="error" role="alert">{{ error }}</p>
   </div>
 </template>
 <style scoped>

@@ -7,6 +7,7 @@ import { accountStatLabels } from '../../domain/account/account-real';
 import { useAccountStore } from '../../stores/account';
 import { releaseMetadata, compareReleaseNewest } from '../../domain/shared/catalog-release';
 import { useGridPageSize } from '../../composables/use-grid-page-size';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 import { loadAccountGameData } from '../../domain/account/account-presentation';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
@@ -101,6 +102,7 @@ watch(pageSize,(next,previous)=>{page.value=Math.floor((storedPage.value-1)*prev
 watch([storedPage,pages],()=>{if(storedPage.value!==page.value)storedPage.value=page.value;},{immediate:true});
 const deleteArtifact=useArtifactRemoval();
 const menu=ref<{item:AccountArtifact;x:number;y:number}>(),deleting=ref<AccountArtifact>(),menuError=ref('');let deleteBaseline='';let deleteFocus:HTMLButtonElement|undefined;
+useErrorToast(menuError, { onDismiss: () => { menuError.value = ''; } });
 const deleteReferences=computed(()=>deleting.value?artifactReferences(inventory.value,accountConfigurations(inventory.value,loadouts.loadouts),combinations.combinations,deleting.value.id):[]);
 function openMenu(event:MouseEvent,item:AccountArtifact){(event.currentTarget as HTMLElement).focus({preventScroll:true});menu.value={item,x:event.clientX,y:event.clientY};}
 function menuKey(event:KeyboardEvent,item:AccountArtifact){if(event.key==='ContextMenu' || event.shiftKey && event.key==='F10'){event.preventDefault();const box=(event.currentTarget as HTMLElement).getBoundingClientRect();menu.value={item,x:box.left+12,y:box.top+12};}}
@@ -124,7 +126,6 @@ watch(()=>inventory.value.id,()=>{menu.value=undefined;deleting.value=undefined;
       <WorkbenchDialog v-if="sortOpen" title="圣遗物排序" size="filter" @close="sortOpen=false"><SortPanel :model-value="sort" v-model:direction="sortDirection" :options="[{value:'release',label:'实装版本'},{value:'favorite',label:'收藏等级'},{value:'level',label:'等级'},{value:'default',label:'导入顺序'}]" @update:model-value="setSortKey" @reset="sort='release';sortDirection='desc'" @confirm="sortOpen=false" /></WorkbenchDialog>
       <LibraryListHeader v-model:page="page" :pages="pages" :count="filtered.length" :total="inventoryItems.length" unit="件圣遗物" class="inventory-results" />
       <div v-if="visible.length" ref="grid" class="inventory-cards" :class="density"><button v-for="item in visible" :key="item.id" class="inventory-card artifact-item-card" :data-card-action="pick ? 'select' : 'detail'" :data-artifact-id="item.id" :data-rarity="item.real?.rarity" :data-density="density" :aria-label="`${pick?'选择':'查看'} ${item.alias ?? item.name} ${item.id.slice(-6)}`" @contextmenu.prevent="openMenu($event,item)" @keydown="menuKey($event,item)" @click="props.pick?emit('select',item):selectedId=item.id"><ArtifactSummary :account="inventory" :item="item" :variant="density" :effective-stats="props.effectiveStats" /></button></div>
-      <p v-if="menuError" role="alert">{{ menuError }}</p>
       <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" label="圣遗物操作" :options="[{id:'details',label:'查看详情'},{id:favorites.level(inventory.id,menu.item.id)?'favorite-0':'favorite-1',label:favorites.level(inventory.id,menu.item.id)?'取消收藏':'收藏'},...(!pick?[{id:'delete',label:'删除',danger:true}]:[])]" @close="menu=undefined" @select="menuAction" />
       <ConfirmationDialog v-if="deleting" title="删除圣遗物？" confirm-label="删除" @cancel="cancelDelete" @confirm="remove"><p>删除「{{ deleting.alias ?? deleting.name }}」。</p><p v-if="deleteReferences.length">{{ deleteReferences.filter(item=>item.kind==='character').length }}个角色、{{ deleteReferences.filter(item=>item.kind==='configuration').length }}份配置、{{ deleteReferences.filter(item=>item.kind==='combination').length }}组组合引用此物品。佩戴、配置与组合保留内容并标为未入库。</p></ConfirmationDialog>
       <LibraryEmptyState v-if="!filtered.length" :title="slot ? '这个部位还没有圣遗物' : '圣遗物库还是空的'"

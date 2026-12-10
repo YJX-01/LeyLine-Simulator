@@ -15,6 +15,7 @@ import { useCalculatorHitConditions } from '../../composables/use-calculator-hit
 import { useCalculatorPersistence } from '../../composables/use-calculator-persistence';
 import { useCalculatorSources } from '../../composables/use-calculator-sources';
 import { useCalculatorState } from '../../composables/use-calculator-state';
+import { useErrorToast } from '../../composables/use-error-toast';
 import CalculatorBasicsSection from '../../components/calculator/CalculatorBasicsSection.vue';
 import CalculatorBuildSection from '../../components/calculator/CalculatorBuildSection.vue';
 import CalculatorEnemySettings from '../../components/calculator/CalculatorEnemySettings.vue';
@@ -45,6 +46,12 @@ const {
 
 const error = ref('');
 const unreadDocument = ref('');
+useErrorToast(error, {
+  action: () => unreadDocument.value
+    ? { label: '另存原文', run: () => downloadJsonText(unreadDocument.value, '计算文件原文.json') }
+    : undefined,
+  onDismiss: () => { error.value = ''; },
+});
 const file = ref<HTMLInputElement>();
 const basicsExpanded = ref(true);
 const resultExpanded = ref(true);
@@ -317,11 +324,6 @@ defineExpose({ requestLeave: leaveCalculator });
       @pick-damage="picker = 'damage'"
       @pick-buff="picker = 'buff'"
     />
-    <p v-if="error" role="alert">{{ error }}</p>
-    <details v-if="error && unreadDocument"><summary>查看未能计算的文件原文</summary>
-      <button class="ui-action" @click="downloadJsonText(unreadDocument, '计算文件原文.json')">另存原文</button>
-      <pre>{{ unreadDocument }}</pre>
-    </details>
     <CalculatorResultSection
       :expanded="resultExpanded"
       :working="working"

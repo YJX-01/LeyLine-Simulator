@@ -4,6 +4,7 @@ import { loadCatalog, getArtifactMain } from '@leyline/game-data';
 import { useAccountStore } from '../../stores/account';
 import { previewMonaImport, confirmMonaImport, type MonaImportPreview } from '../../domain/imports/mona-import';
 import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { accountSlots, accountSlotLabels } from '../../domain/account/account';
 import ArtifactSummary from '../artifacts/ArtifactSummary.vue';
 import LibraryToolbar from '../../components/library/LibraryToolbar.vue';
@@ -16,6 +17,7 @@ const props=defineProps<{automatic?:boolean}>();
 const emit=defineEmits<{imported:[]}>();
 const store=useAccountStore();
 const content=ref(''),filename=ref(''),error=ref(''),query=ref('');
+useErrorToast(error, { format: localDataErrorLabel, onDismiss: () => { error.value = ''; } });
 const preview=ref<MonaImportPreview>(),busy=ref(false),allowUpdates=ref(false),fileInput=ref<HTMLInputElement>();
 const category=ref('add'),page=ref(1);
 const slotFilter=ref<string[]>([]);
@@ -97,7 +99,6 @@ defineExpose({hasPreview,canConfirm,confirmLabel,confirmText,confirm,busy});
     <label class="paste-input import-field">粘贴 JSON<textarea v-model="content" aria-label="莫娜圣遗物 JSON" rows="5" :disabled="busy" spellcheck="false" placeholder="粘贴莫娜导出的 JSON…" @input="filename='';invalidate()"></textarea></label>
     <div v-if="content.trim()" class="input-tools"><button v-if="content.trim()" class="ui-action soft" data-accent="hydro" :disabled="busy" @click="inspect">{{ busy?'检查中…':'预览莫娜导入' }}</button></div>
     <p v-if="busy" role="status">正在检查文件…</p>
-    <div v-if="error" class="import-error" role="alert"><p>{{ localDataErrorLabel(error) }}</p><details><summary>查看原因</summary><p>{{ error }}</p></details></div>
     <div v-if="preview" class="import-preview" aria-label="莫娜导入预览">
       <div ref="previewSummary" class="preview-counts" role="status" tabindex="-1" aria-label="导入结果汇总"><div v-for="item in summary" :key="item.label" :data-tone="item.count?item.tone:'neutral'"><strong>{{ item.label }} {{ item.count }} 件</strong></div></div>
       <p class="import-note">穿戴备注会保留，当前装备不变。</p>
@@ -141,8 +142,7 @@ defineExpose({hasPreview,canConfirm,confirmLabel,confirmText,confirm,busy});
 .preview-counts [data-tone=geo] { color:var(--element-geo-deep); background:var(--element-geo-light); }
 .preview-counts [data-tone=pyro] { color:var(--element-pyro-deep); background:var(--element-pyro-light); }
 .import-warning,.import-issues { color:var(--element-geo-deep); }
-.import-error { color:var(--element-pyro-deep); }
-.import-issues,.import-error details { font-size:var(--font-control); }
+.import-issues { font-size:var(--font-control); }
 .import-issues p { margin-top:8px; }
 .update-choice { display:grid; gap:10px; }
 .update-choice h3,.preview-heading h3 { margin:0; font-size:var(--font-control); }

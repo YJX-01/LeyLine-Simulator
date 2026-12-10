@@ -12,6 +12,7 @@ import { useAccountStore } from '../../stores/account';
 import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
 import { useArtifactCombinationsStore } from '../../stores/artifact-combinations';
 import { useUnsavedChanges } from '../../composables/use-unsaved-changes';
+import { useErrorToast } from '../../composables/use-error-toast';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import EditorActions from '../../components/ui/EditorActions.vue';
 import EditorNameField from '../../components/ui/EditorNameField.vue';
@@ -31,6 +32,7 @@ const account=useAccountStore(),combinations=useArtifactCombinationsStore(),load
 const owner=account.account.id,inventoryBaseline=JSON.stringify(account.account);
 const initial={items:props.combination?.items ?? props.seed?.items ?? [],stats:props.combination?.stats ?? props.seed?.stats ?? [],referenceName:props.combination?.referenceName ?? props.seed?.referenceName ?? '',name:props.combination && !usesAutomaticCombinationName(props.combination)?props.combination.name:props.combination?undefined:props.seed?.name,basis:props.combination?.basis ?? props.seed?.basis ?? defaultRollBasis()};
 const draft=ref(JSON.parse(JSON.stringify(initial)) as typeof initial),baseline=JSON.stringify(initial),error=ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const sets=ref<{id:string;name:string}[]>([]),slot=ref<AccountSlot>('flower'),pickerOpen=ref(false);
 const detailItem=ref<AccountArtifact>(),equipmentMenu=ref<{slot:AccountSlot;x:number;y:number}>();
 function inspect(slot:AccountSlot){const item=draft.value.items.find(item=>item.slot===slot);if(item)detailItem.value=item;}
@@ -103,7 +105,6 @@ function select(item:AccountArtifact){draft.value.items=[...draft.value.items.fi
       <button v-if="combination" type="button" class="ui-action soft" data-size="md" data-accent="pyro" @click="requestDelete">删除</button>
     </template>
     <template v-if="combination" #header-trailing><FavoriteControl :level="favorite" label="设置组合收藏" @change="setFavorite" /></template>
-    <p v-if="error" role="alert">{{ error }}</p>
     <EditorNameField class="combination-name-row" label="组合名称" :model-value="draft.name ?? automaticName"
       :automatic="draft.name===undefined" :can-generate="canGenerateName" @update:model-value="draft.name=$event" @generate="draft.name=undefined" />
     <ArtifactEquipmentGrid density="compact" :effective-stats="draft.stats" :entries="accountSlots.map(slot=>({slot,item:draft.items.find(item=>item.slot===slot)}))" :account="inventory" context-menu @inspect="inspect" @menu="equipmentContext" @change="slot=$event;pickerOpen=true" />

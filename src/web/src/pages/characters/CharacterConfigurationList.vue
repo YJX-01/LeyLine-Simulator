@@ -23,6 +23,7 @@ import FilterActions from '../../components/ui/FilterActions.vue';
 import LibraryPagination from '../../components/library/LibraryPagination.vue';
 import LibraryListHeader from '../../components/library/LibraryListHeader.vue';
 import { useGridPageSize } from '../../composables/use-grid-page-size';
+import { useErrorToast } from '../../composables/use-error-toast';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
 import {configurationSortDefaults,useLibraryViewStore} from '../../stores/library-view';
@@ -33,6 +34,8 @@ const props=defineProps<{characterId?:string;selectable?:boolean;selectionOnly?:
 const emit=defineEmits<{select:[characterId:string,presetId:string];pickRole:[];create:[];prefer:[presetId:string];deleted:[characterId:string,presetId:string]}>();
 const account=useAccountStore(),loadouts=useCharacterLoadoutsStore();
 const data=ref<Awaited<ReturnType<typeof loadAccountGameData>>>(),error=ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+useErrorToast(() => loadouts.error, { key: 'character-loadouts-error' });
 onMounted(async()=>{try{data.value=await loadAccountGameData();}catch{error.value='套装目录加载失败，请重新打开。';}});
 const listRoot=ref<HTMLElement>();
 const views=useLibraryViewStore();
@@ -164,7 +167,6 @@ function confirmDelete(){const configuration=deleting.value;if(!configuration)re
       </LibraryShortcuts>
       <ArtifactDensitySwitch v-model="view.configurationDensity" class="configuration-density" />
     </div>
-    <p v-if="error || loadouts.error" role="alert">{{ error || loadouts.error }}</p>
     <LibraryListHeader v-model:page="page" :pages="pages" :count="configurations.length" :total="allConfigurations.length" unit="套配置" />
     <div v-if="visible.length" ref="grid" class="configuration-cards" :class="{compact:density==='compact'}">
       <CharacterConfigurationCard v-for="{ configuration, presentation } in visible" :key="configuration.id" :class="{ 'equipment-slot-card': selectionOnly }" :data-density="selectionOnly ? 'compact' : undefined"

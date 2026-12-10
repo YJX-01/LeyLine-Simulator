@@ -8,6 +8,7 @@ import {
 } from '../../domain/account/account-bundle';
 import type { ProfileMetaPatch } from '../../domain/account/vault-helpers';
 import type { VaultProfileIndex } from '../../platform/account-vault';
+import { useErrorToast } from '../../composables/use-error-toast';
 
 type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team';
 
@@ -41,6 +42,7 @@ const nameDraft = ref(props.account.name);
 const uidDraft = ref(props.account.uid ?? '');
 const noteDraft = ref(props.activeProfile?.meta.note ?? '');
 const fieldError = ref('');
+useErrorToast(fieldError, { onDismiss: () => { fieldError.value = ''; } });
 
 watch(
   [
@@ -174,7 +176,6 @@ defineExpose({ clearFieldError });
         <input v-model="noteDraft" class="ui-control" aria-label="账号备注" :maxlength="accountNoteLimit" placeholder="可选短备注" @change="commitNote" @keydown.enter.prevent="commitNote">
       </label>
     </div>
-    <p v-if="fieldError" class="field-error" role="alert">{{ fieldError }}</p>
 
     <div class="asset-overview" aria-label="账号资产概览">
       <button
@@ -243,7 +244,6 @@ defineExpose({ clearFieldError });
 .meta-chip[data-tone=electro] { background:var(--element-electro-light); border-color:var(--element-electro-primary); color:var(--element-electro-deep); }
 
 .account-profile-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.field-error { color:var(--element-pyro-deep); font-weight:600; }
 
 .asset-overview { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
 .asset-tile { display:grid; align-content:center; justify-items:start; gap:4px; padding:12px 14px; min-height:76px; background:var(--surface); text-align:left; }
