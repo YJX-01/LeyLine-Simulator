@@ -4,10 +4,10 @@ import { APP_VERSION, DEFAULT_COMBAT_BASELINE, createFieldPresenceReader, subjec
   type AttributePanel, type Build, type CalculationAssumption, type CalculationBinding, type CalculationFact, type CalculationIssue, type CombatConditions,
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
-import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility } from '../build/build-context';
+import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, grantedSceneEffects, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility } from '../build/build-context';
 import { evaluateCombatBindings, type BoundAttributeReader } from '../runtime/context';
 import { compiledData } from '../core/compile';
-import { buffEndMs, collectEffectInstances } from '../runtime/effects';
+import { buffEndMs, calculationEffectInstanceId, collectEffectInstances, type EffectInstance as RuntimeEffectInstance } from '../runtime/effects';
 import { damageBreakdown, lastTrace } from '../runtime/damage-view';
 import { compileCharacterActions } from './actions';
 import { resolveRecordedAction, type CharacterActionEntry } from './action-resolution';
@@ -28,7 +28,7 @@ const preset = (value: Value | null): CalculationFact => ({ value, provenance: '
 const ref = (id: string) => ({ namespace: 'builtin' as const, id });
 const issue = (code: CalculationIssue['code'], message: string): CalculationIssue => ({ code, message });
 
-export function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: readonly CharacterActionEntry[], baseline?: Project['combatBaseline'], defaultResolution = true): CalculationEvent {
+export function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: readonly CharacterActionEntry[], baseline?: Project['combatBaseline']): CalculationEvent {
   // Keep a frame for the query while excluding the independent scene hit from character triggers.
   if (record.sceneHit) return { id: record.id, kind: 'hit', actorId: null, targetIds: [], occurred: false,
     timeMs: record.timeMs, order: record.order, sourceEventIds: [], facts: {} };
@@ -52,7 +52,7 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
     reactionId: record.reactionEvent?.family ?? record.observedReaction ?? (reaction && reaction !== 'none' && reaction.trigger === 'record-owner' ? reaction.type : undefined),
     reactionElement: record.reactionEvent?.element ?? record.crystalElement,
     sourceEventIds, facts: {
-      ...(defaultResolution && record.damage ? {
+      ...(record.damage ? {
         targetsHit: preset(quantity('count', baseline?.targetsHit ?? DEFAULT_COMBAT_BASELINE.targetsHit)),
         targetsDamaged: preset(quantity('count', 1)),
         nearbyEnemies: preset(quantity('count', 1)),
@@ -63,8 +63,7 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
 }
 
 /** Current project records are explicit query anchors; this function never schedules extra actions or hits. */
-export function prepareProjectRuntime(world: World, options: { defaultResolution?: boolean } = {}): PreparedRuntime {
-  const defaultResolution = options.defaultResolution ?? true;
+export function prepareProjectRuntime(world: World): PreparedRuntime {
   const actors = world.candidate.actors.map(({ id, build, element }) => ({ id, build, element }));
   const builds = new Map(actors.flatMap(actor => actor.build ? [[actor.id, actor.build] as const] : []));
   const dependencies: CalculationBundle[] = world.reactionRules ? [world.reactionRules] : [];
@@ -77,32 +76,29 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
   if (!prepared.ok) return { ok: false, issues: prepared.diagnostics.map(diagnostic => issue('invalid-input', diagnostic.message)) };
   const enemy = world.enemy;
   const setup: StructuredCombatSetup = {
-    ...(defaultResolution ? { defaultResolution: true as const } : {}),
     targets: [{ id: 'target', inputs: {
-      level: enemy ? fact(quantity('count', enemy.level)) : defaultResolution ? preset(quantity('count', 100)) : fact(null),
-      defenseReduction: enemy ? fact(quantity('scalar', enemy.defenseReduction)) : defaultResolution ? preset(quantity('scalar', 0)) : fact(null),
+      level: enemy ? fact(quantity('count', enemy.level)) : preset(quantity('count', 100)),
+      defenseReduction: enemy ? fact(quantity('scalar', enemy.defenseReduction)) : preset(quantity('scalar', 0)),
       ordinaryDamageReduction: fact(quantity('scalar', 0)),
-      ...Object.fromEntries(elements.map(element => ['resistance.' + element, enemy ? fact(quantity('scalar', enemy.resistances[element])) : defaultResolution ? preset(quantity('scalar', 0.1)) : fact(null)])),
-    }, facts: defaultResolution ? {
+      ...Object.fromEntries(elements.map(element => ['resistance.' + element, enemy ? fact(quantity('scalar', enemy.resistances[element])) : preset(quantity('scalar', 0.1))])),
+    }, facts: {
       targetHpRatio: preset(quantity('scalar', 1)),
       nearbyEnemies: preset(quantity('count', 1)),
-    } : {} }],
+    } }],
     team: { inputs: {}, facts: {}, actorFacts: {} }, sources: [],
     factIntervals: (world.combatStates ?? []).map(interval => ({ id: interval.id, subject: { kind: 'actor', id: interval.actor }, startMs: interval.startMs, endMs: interval.endMs, facts: conditionsFacts(interval.values) })),
     buffs: world.buffs ?? [],
     events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor),
-      record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline, defaultResolution)),
+      record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline)),
   };
   try {
     const context = createStructuredCombatContext(prepared.team, setup);
-    if (defaultResolution) {
-      const shielded = world.combatBaseline?.shielded ?? DEFAULT_COMBAT_BASELINE.shielded;
-      for (const actor of context.actors) {
-        actor.facts.hpRatio ??= preset(quantity('scalar', 1));
-        actor.facts.shielded ??= preset({ kind: 'boolean', value: shielded });
-        actor.facts.nightsoul ??= preset({ kind: 'boolean', value: false });
-        actor.facts.nearbyEnemies ??= preset(quantity('count', 1));
-      }
+    const shielded = world.combatBaseline?.shielded ?? DEFAULT_COMBAT_BASELINE.shielded;
+    for (const actor of context.actors) {
+      actor.facts.hpRatio ??= preset(quantity('scalar', 1));
+      actor.facts.shielded ??= preset({ kind: 'boolean', value: shielded });
+      actor.facts.nightsoul ??= preset({ kind: 'boolean', value: false });
+      actor.facts.nearbyEnemies ??= preset(quantity('count', 1));
     }
     const presence = createFieldPresenceReader(world);
     const members = world.candidate.actors.filter(actor => actor.build);
@@ -115,7 +111,6 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
         for (const member of members) {
           const reading = presence(member.id, record.timeMs, record.order, after, observations);
           if (!reading) continue;
-          if (!defaultResolution && reading.source === 'default') continue;
           states[phase][member.id] = {
             onField: {
               value: reading.value === null ? null : { kind: 'boolean', value: reading.value },
@@ -130,7 +125,7 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
       }
     }
     for (const actor of context.actors) if (builds.has(actor.id)) {
-      actor.inputs.defenseIgnore = enemy ? fact(quantity('scalar', enemy.defenseIgnore)) : defaultResolution ? preset(quantity('scalar', 0)) : fact(quantity('scalar', 0));
+      actor.inputs.defenseIgnore = enemy ? fact(quantity('scalar', enemy.defenseIgnore)) : preset(quantity('scalar', 0));
     }
     for (const [index, record] of world.timeline.entries()) {
       if (record.damage && findBuildHit(builds.get(record.actor), record.damage.hit)?.hit.coordinated) {
@@ -193,7 +188,7 @@ export function updateHitOccurrences(runtime: Runtime, timeline: RecordEntry[]) 
     if (found.hit.coordinated) frame.contributorId = record.actor;
     const states = outputs.map(output => evaluateCombatBindings(runtime.team.program, runtime.context, { active: output.predicate! }, frame).outputs.active);
     event.occurred = states.some(state => state.state === 'known' && state.value.kind === 'boolean' && state.value.value)
-      ? true : states.every(state => state.state === 'known') ? false : runtime.context.defaultResolution ? true : null;
+      ? true : states.every(state => state.state === 'known') ? false : true;
   }
 }
 export function readRuntimePanel(runtime: Runtime, actorId: string, record: RecordEntry, conditions: CombatConditions = {}, query = record.damage, phase: CombatFrame['phase'] = 'before'): AttributePanel {
@@ -276,7 +271,7 @@ function directWorld(build: Build, damage?: DamageRequest, enemy?: Enemy): { wor
 export function readBuildPanel(input: unknown, conditions: CombatConditions = {}, query?: DamageRequest): AttributePanel {
   const build = buildSchema.safeParse(input);
   if (!build.success || !combatConditionsSchema.safeParse(conditions).success) return emptyPanel([issue('invalid-input', '配装或战斗条件格式无效。')]);
-  const { world, record } = directWorld(build.data, query), prepared = prepareProjectRuntime(world, { defaultResolution: false });
+  const { world, record } = directWorld(build.data, query), prepared = prepareProjectRuntime(world);
   return prepared.ok ? readRuntimePanel(prepared.runtime, 'owner', record, conditions, query) : emptyPanel(prepared.issues);
 }
 
@@ -303,7 +298,7 @@ export function resolveEquipmentPanel(input: unknown): AttributePanel {
   const parsed = buildSchema.safeParse(input);
   if (!parsed.success) return emptyPanel([issue('invalid-input', '配装格式无效。')]);
   const { world, record } = directWorld(parsed.data);
-  const prepared = prepareProjectRuntime(world, { defaultResolution: false });
+  const prepared = prepareProjectRuntime(world);
   if (!prepared.ok) return emptyPanel(prepared.issues);
   const { runtime } = prepared;
   const data = compiledData(runtime.team.program)!;
@@ -323,7 +318,6 @@ export function evaluateRuntimeHit(runtime: Runtime, actorId: string, record: Re
   const damage = record.damage, build = runtime.builds.get(actorId), panel = readRuntimePanel(runtime, actorId, record, conditions);
   const empty = (issues: CalculationIssue[]): DamageResult => ({ status: issues.some(issue => issue.code === 'invalid-input') ? 'invalid' : 'partial', value: null, panel,
     parts: { attack: panel.stats.attack, multiplier: null, bonus: null, crit: null, defense: null, resistance: null }, baseDamage: null, scaling: [], diagnostics: issues.map(issue => issue.message), issues });
-  const useDefault = !!runtime.context.defaultResolution;
   if (record.reactionEvent) {
     const program = compiledData(runtime.team.program)!, family = record.reactionEvent.family;
     if (isTransformative(family) ? !program.attributes.has(definitionKey(ref('attribute.reaction.' + family + '.coefficient')))
@@ -333,8 +327,8 @@ export function evaluateRuntimeHit(runtime: Runtime, actorId: string, record: Re
     const result = evaluateStructuredReaction(runtime.team, runtime.context, output, attributeReader);
     const target = runtime.context.targets.find(entry => entry.id === 'target');
     const reactionAssumptions = mergeAssumptions(
-      useDefault && target?.inputs.level?.provenance === 'preset' ? [{ category: 'hit-setup', subject: 'target', key: 'enemy', value: quantity('count', 100), label: '默认敌人（100级、全抗性10%）' }] : undefined,
-      useDefault ? collectTraceAssumptions(actorId, result.trace) : undefined,
+      target?.inputs.level?.provenance === 'preset' ? [{ category: 'hit-setup', subject: 'target', key: 'enemy', value: quantity('count', 100), label: '默认敌人（100级、全抗性10%）' }] : undefined,
+      collectTraceAssumptions(actorId, result.trace),
       result.assumptions,
     );
     return { ...empty(resultIssues(result)), status: result.execution, ...resultValues(result), structured: result,
@@ -358,7 +352,7 @@ export function evaluateRuntimeHit(runtime: Runtime, actorId: string, record: Re
   if (skill?.noIndependentDamage && hit?.origin !== 'triggered') return empty([issue('invalid-input', '该技能没有独立伤害。')]);
   const assumptions: CalculationAssumption[] = [...frameAssumptions];
   const target = runtime.context.targets.find(entry => entry.id === frame.targetId);
-  if (useDefault && target?.inputs.level?.provenance === 'preset') {
+  if (target?.inputs.level?.provenance === 'preset') {
     assumptions.push({ category: 'hit-setup', subject: 'target', key: 'enemy', value: quantity('count', 100), label: '默认敌人（100级、全抗性10%）' });
   }
   const triggerPending = damage.reaction !== null && damage.reaction !== 'none' && damage.reaction.trigger === null;
@@ -378,8 +372,8 @@ export function evaluateRuntimeHit(runtime: Runtime, actorId: string, record: Re
   const breakdown = damageBreakdown(compiledData(runtime.team.program)!, damage, resolvedHit, result);
   const multiplier = selectedMultiplier ?? breakdown.scaling[0]?.multiplier ?? null;
   const attackRead = lastTrace(result.trace, node => node.kind === 'attribute' && node.nodeId === 'attribute.attack' && node.context?.actorId === dealer);
-  const mergedAssumptions = mergeAssumptions(assumptions, useDefault ? collectTraceAssumptions(dealer ?? actorId, result.trace) : undefined, result.assumptions);
-  return { status: result.execution, ...resultValues(result, triggerPending), panel: dealtPanel,
+  const mergedAssumptions = mergeAssumptions(assumptions, collectTraceAssumptions(dealer ?? actorId, result.trace), result.assumptions);
+  return { status: triggerPending && result.execution === 'complete' ? 'partial' : result.execution, ...resultValues(result, triggerPending), panel: dealtPanel,
     ...breakdown, parts: { attack: attackRead?.value?.kind === 'quantity' ? attackRead.value.value : dealtPanel.stats.attack, multiplier, ...breakdown.parts },
     diagnostics: issues.map(issue => issue.message), issues,
     ...(mergedAssumptions.length ? { assumptions: mergedAssumptions } : {}),
@@ -399,7 +393,7 @@ function resultValues(result: StructuredDamageEvaluation, pending = false): Pick
 export function evaluateBuildHit(input: unknown, damageInput: unknown, enemy?: Enemy): DamageResult {
   const build = buildSchema.safeParse(input), damage = damageRequestSchema.safeParse(damageInput);
   if (!build.success || !damage.success) return { status: 'invalid', value: null, panel: readBuildPanel(input), parts: { attack: null, multiplier: null, bonus: null, crit: null, defense: null, resistance: null }, baseDamage: null, scaling: [], diagnostics: ['当前配装或稳定输出选择无效。'], issues: [issue('invalid-input', '当前配装或稳定输出选择无效。')] };
-  const { world, record } = directWorld(build.data, damage.data, enemy), prepared = prepareProjectRuntime(world, { defaultResolution: false });
+  const { world, record } = directWorld(build.data, damage.data, enemy), prepared = prepareProjectRuntime(world);
   if (!prepared.ok) return { status: 'invalid', value: null, panel: emptyPanel(prepared.issues), parts: { attack: null, multiplier: null, bonus: null, crit: null, defense: null, resistance: null }, baseDamage: null, scaling: [], diagnostics: prepared.issues.map(issue => issue.message), issues: prepared.issues };
   return evaluateRuntimeHit(prepared.runtime, 'owner', record);
 }
@@ -443,4 +437,32 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
     ...(!interval && instance.definition.application === 'explicit' ? { requiresApplication: true as const } : {}) });
   }
   return [...views.values()];
+}
+
+export function projectBuffContext(project: Project, includeInstances = false) {
+  const prepared = prepareProjectRuntime(project);
+  if (!prepared.ok) return;
+  if (project.actionStates?.length) {
+    evaluateProjectStates(prepared.runtime, project.actionStates);
+    updateHitOccurrences(prepared.runtime, project.timeline);
+  }
+  const { events, factIntervals } = prepared.runtime.context;
+  const instances = new Map<string, RuntimeEffectInstance[]>();
+  if (includeInstances) {
+    const data = compiledData(prepared.runtime.team.program)!;
+    for (const instance of collectEffectInstances(data, prepared.runtime.context, 'target', () => true)) {
+      const key = calculationEffectInstanceId(instance.owner.id, instance.definition.identity, null);
+      const list = instances.get(key) ?? [];
+      list.push(instance);
+      instances.set(key, list);
+    }
+  }
+  return {
+    events,
+    factIntervals,
+    instances,
+    teamFacts: prepared.runtime.context.team.facts,
+    stateFrames: prepared.runtime.context.stateFrames,
+    sceneGrants: grantedSceneEffects(prepared.runtime.team),
+  };
 }

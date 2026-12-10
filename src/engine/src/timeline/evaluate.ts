@@ -1,5 +1,4 @@
 import {
-  preservedTimelineFields,
   subjectFacts,
   type AttributeRead,
   type CombatStateRead,
@@ -9,7 +8,6 @@ import {
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
-import { resolveCombatChanges } from '../calculation/project/combat-changes';
 import {
   evaluateProjectStates,
   evaluateRuntimeHit,
@@ -24,50 +22,10 @@ type RecordEntry = Project['timeline'][number];
 const EVALUATION_VISIT_BUDGET = 100000;
 
 /**
- * Determine whether a project depends on legacy authored rule definitions
- * (custom formula nodes, authored definition effects, unsupported rule stubs,
- * or formula-only damage records without structured hit/reaction/scene payloads).
- */
-export function hasCustomRuleDefinitions(project: Project): boolean {
-  if (
-    project.definitions.some(
-      def =>
-        def.nodes.some(node => node.op !== 'game-damage')
-        || def.effects.length > 0
-        || def.support?.supported === false,
-    )
-  ) {
-    return true;
-  }
-  return project.timeline.some(
-    record =>
-      record.kind === 'damage'
-      && !record.damage
-      && !record.reactionEvent
-      && !record.sceneHit,
-  );
-}
-
-/**
- * Native structured timeline evaluator that bypasses the legacy rule-node graph
- * and evaluates structured hits, reactions, scene hits, healing, triggered hits,
- * resource changes, and explicit Buff intervals directly via ProjectRuntime.
+ * Native structured timeline evaluator that evaluates structured hits,
+ * reactions, scene hits, and explicit Buff intervals directly via ProjectRuntime.
  */
 export function evaluateNativeTimeline(input: Project): EvaluationResult {
-  if (hasCustomRuleDefinitions(input)) {
-    return {
-      status: 'partial',
-      points: [],
-      objectiveValue: null,
-      totalValue: null,
-      plan: input,
-      diagnostics: [{
-        code: 'unsupported',
-        path: 'definitions',
-        message: '旧版自定义规则节点或定义效果已退场，请改用结构化角色与增益定义。',
-      }],
-    };
-  }
   const project = input;
 
   const preparedRuntime = project.candidate.actors.some(actor => actor.build)
@@ -112,14 +70,6 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
   unique((project.effectRevisions ?? []).map(revision => revision.instanceId), 'effectRevisions');
 
   for (const record of timeline) {
-    const preserved: string[] = preservedTimelineFields.filter(key => Object.hasOwn(record, key));
-    if (preserved.length) {
-      diagnostics.push({
-        code: 'unsupported',
-        path: `timeline.${record.id}`,
-        message: '当前计算未使用此记录中的旧版字段：' + preserved.join('、') + '。原始记录仍保存在工程中。',
-      });
-    }
     if (!actors.has(record.actor)) missing(record.actor, `timeline.${record.id}.actor`);
   }
   for (const id of project.objective.damageIds ?? []) {
@@ -320,9 +270,6 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
       ? 'partial'
       : 'complete';
 
-  // Energy & cooldown simulation is frozen and runs read-only once after damage evaluation completes.
-  const combatChanges = runtime ? resolveCombatChanges(project, runtime) : [];
-
   return {
     status,
     points: orderedPoints,
@@ -337,6 +284,5 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
     stateReads: [...stateReads.values()],
     ...(runtime ? { feasibility: runtime.feasibility } : {}),
     ...(actionStateRuns ? { actionStateRuns } : {}),
-    ...(combatChanges.length ? { combatChanges } : {}),
   };
 }

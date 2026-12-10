@@ -126,8 +126,7 @@ export function validateRuntimeFrame(
         && hitMatches(effect.appliesTo, frame.hit) !== false
         && (!instance.buffInterval?.recipientId || frame.recipientId === instance.buffInterval.recipientId)
         && effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, actors.get(frame.recipientId)?.identity, recipientActor) !== false
-        && (!source || eventOrder(source, event, Boolean(context.defaultResolution)) !== null)
-        && instanceActive(instance, event, frame.phase, Boolean(context.defaultResolution)) !== false;
+        && instanceActive(instance, event, frame.phase) !== false;
     });
     if (!applicable) return '效果适用事实的对象、命中类型、顺序或时效不符合声明。';
   }

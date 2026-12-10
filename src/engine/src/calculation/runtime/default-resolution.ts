@@ -150,16 +150,17 @@ function resolveOptionalActivationFallback(
 export function hasRecordedActivation(
   effect: EffectDefinition,
   ownerId: string,
-  frame: Pick<CombatFrame, 'recipientId' | 'contributorId' | 'facts'>,
+  frame: Pick<CombatFrame, 'recipientId' | 'contributorId' | 'targetId' | 'facts'>,
   eventFacts: Record<string, CalculationFact>,
   readScopedFact: (subject: { kind: 'actor' | 'target'; id: string } | { kind: 'team' }, key: string) => CalculationFact | undefined,
 ): boolean {
   const fields = bindingFactFields(effect.predicate, ownerId, frame.recipientId, frame.contributorId ?? undefined);
   return fields.some(({ key, type, subject }) => {
     if (!subject || type.kind !== 'enum' && !inactiveBuffControl(key, type)) return false;
-    const fact = subject.kind === 'event'
+    const resolvedSubject = subject.kind === 'target' ? { kind: 'target' as const, id: frame.targetId } : subject;
+    const fact = resolvedSubject.kind === 'event'
       ? own(frame.facts, key) ?? own(eventFacts, key)
-      : readScopedFact(subject, key);
+      : readScopedFact(resolvedSubject, key);
     return fact !== undefined && fact.provenance !== 'preset' && fact.value?.value !== false
       && fact.value?.value !== 0 && fact.value?.value !== 'none';
   });
@@ -304,9 +305,8 @@ export type PredicateGateResolution =
 export function resolveInvocationPredicateGate(
   active: EvaluatedValue,
   session: CalculationSession,
-  defaultResolution: boolean,
 ): PredicateGateResolution {
-  if (active.state === 'unknown' && defaultResolution) {
+  if (active.state === 'unknown') {
     assumeSkippedPredicateGate(session);
     return { kind: 'allow' };
   }
@@ -344,7 +344,6 @@ export function evaluateFactBinding(
   binding: Extract<CalculationBinding, { kind: 'fact' }>,
   frame: FactResolutionFrame,
   origin: TraceOrigin,
-  useDefaults: boolean,
   silentMissing: boolean,
   bounds?: { min?: number; max?: number },
 ): EvaluatedValue {
@@ -353,8 +352,8 @@ export function evaluateFactBinding(
   const intervalFact: CalculationFact | undefined = intervalValue !== undefined
     ? { value: intervalValue, provenance: 'explicit', sourceRefs: [] }
     : undefined;
-  const allowBuffFallback = useDefaults && !frame.ignorePresets && frame.instance !== null && frame.evaluatingStage === 'value';
-  const allowHitFallback = useDefaults && !frame.ignorePresets && frame.instance === null && binding.key !== 'critMode' && binding.key !== 'reactionMode';
+  const allowBuffFallback = !frame.ignorePresets && frame.instance !== null && frame.evaluatingStage === 'value';
+  const allowHitFallback = !frame.ignorePresets && frame.instance === null && binding.key !== 'critMode' && binding.key !== 'reactionMode';
   const nonPreset = (f: CalculationFact | undefined) => frame.ignorePresets && f?.provenance === 'preset' ? undefined : f;
   if (interval && (binding.at === 'source-event' || binding.scope === 'source-event')) {
     if (intervalFact) return host.readFact(origin, binding.key, binding.type, 'source-event', intervalFact, silentMissing);
@@ -412,9 +411,9 @@ export function evaluateFactBinding(
     const current = nonPreset(frame.eventId === host.initialFrame.eventId ? host.overrides.get(host.subjectKey(actorSubject, binding.key)) : undefined);
     let latest: typeof event | undefined, last: CalculationFact | undefined;
     for (const recorded of host.events.values()) {
-      if (useDefaults ? (eventOrder(recorded, event, true) ?? 0) > 0 : recorded.timeMs > event.timeMs || recorded.timeMs === event.timeMs && recorded.order > event.order) continue;
+      if (eventOrder(recorded, event) > 0) continue;
       const observed = nonPreset(subjectFacts(recorded.subjectFacts, actorSubject)?.[binding.key]);
-      if (observed && (!latest || (eventOrder(latest, recorded, useDefaults) ?? 0) < 0)) { latest = recorded; last = observed; }
+      if (observed && (!latest || eventOrder(latest, recorded) < 0)) { latest = recorded; last = observed; }
     }
     fact = current ?? last ?? fact;
   }

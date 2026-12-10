@@ -194,7 +194,6 @@ export function collectEffectContributions(
   let groups: Map<string, Contribution[]> | undefined;
   const { session } = host;
   const fast = session.fast;
-  const useDefaults = Boolean(host.context.defaultResolution);
   const event = host.events.get(frame.eventId)!;
   const hasApps = frame.applications.length > 0;
   const overriddenPermanent = collectOverriddenPermanentEffects(candidates, event.timeMs, frame, host.effectRevisions);
@@ -221,16 +220,16 @@ export function collectEffectContributions(
     const observed = window && window.provenance !== 'preset' ? window : undefined;
     if (!interval && effect.windowFact && (instance.source ? observed !== undefined : !observed)) continue;
     const application = hasApps ? frame.applications.find(candidate => candidate.instanceId === instance.id) : undefined;
-    if (useDefaults && effect.application === 'explicit' && !application && !interval) {
+    if (effect.application === 'explicit' && !application && !interval) {
       if (!fast && hit !== false && recipientMatches !== false) host.readFact(fastEffectOrigin(effect, host.keyOf), instance.id, booleanType,
         'effect-applicability', { value: { kind: 'boolean', value: false }, provenance: 'preset', sourceRefs: [] });
       continue;
     }
-    const active = interval ? instanceActive(instance, event, frame.phase, useDefaults)
+    const active = interval ? instanceActive(instance, event, frame.phase)
       : observed ? observed.value?.kind === 'boolean' ? observed.value.value : null
-      : instanceActive(instance, event, frame.phase, useDefaults);
+      : instanceActive(instance, event, frame.phase);
     if (recipientMatches === false || hit === false || active === false || application?.active === false) continue;
-    const optionalActivation = Boolean(useDefaults && !application && !interval && !revision && !observed
+    const optionalActivation = Boolean(!application && !interval && !revision && !observed
       && !hasRecordedActivation(effect, instance.owner.id, frame, event.facts, (subject, key) => host.scopedFact(subject, key, frame)));
     const effectFrame: RuntimeReadFrame = {
       ...frame,
@@ -249,18 +248,15 @@ export function collectEffectContributions(
     const predicate = effect.predicate && !confirmedSource
       ? host.binding(effect.predicate, effectFrame, effectOrigin, depth + 1) : undefined;
     if (predicate?.state === 'known' && predicate.value.kind === 'boolean' && !predicate.value.value) continue;
-    if (useDefaults && predicate?.state === 'unknown') {
+    if (predicate?.state === 'unknown') {
       assumeUnknownBuffPredicate(session, instance.id, effect.identity.id);
       continue;
     }
     let value: EvaluatedValue;
     if (predicate && predicate.state !== 'known') value = predicate;
     else if (recipientMatches === null || hit === null || active === null || application?.active === null || effect.application === 'explicit' && !interval && application?.active !== true) {
-      if (useDefaults) {
-        assumeUnknownBuffApplicability(session, instance.id, effect.identity.id);
-        continue;
-      }
-      value = host.missing(effectOrigin, instance.id, booleanType, 'effect-applicability');
+      assumeUnknownBuffApplicability(session, instance.id, effect.identity.id);
+      continue;
     } else if (revision?.value) {
       const type = effect.target.kind === 'attribute' ? host.data.attributes.get(host.keyOf(effect.target.attribute))!.type
         : host.data.formulas.get(host.keyOf(effect.target.formula))!.definition.modifierPorts![effect.target.port].type;
@@ -271,7 +267,7 @@ export function collectEffectContributions(
       evaluatingStage: 'value',
       confirmedPredicateDefaults: undefined,
     }, effectOrigin, depth + 1);
-    if (useDefaults && value.state === 'unknown') {
+    if (value.state === 'unknown') {
       assumeUnknownBuffValue(session, instance.id, effect.identity.id);
       continue;
     }
@@ -304,13 +300,11 @@ function stackContributions(
 ): Contribution[] {
   const { stacking } = group[0].instance.definition;
   const { session } = host;
-  const useDefaults = Boolean(host.context.defaultResolution);
   if (group.length > stacking.maxStacks && stacking.retain === 'unverified') {
     const [first, ...rest] = group;
     const value = first.value.state === 'known' ? first.value.value : undefined;
     if (stacking.maxStacks === 1 && value?.kind === 'quantity' && rest.every(({ value: read }) =>
       read.state === 'known' && read.value.kind === 'quantity' && read.value.unit === value.unit && read.value.value === value.value)) return [first];
-    if (!useDefaults) return [{ instance: first.instance, value: host.missing(origin, stacking.group, booleanType, 'stacking-order') }];
     group = [...group].sort(compareContribution).slice(0, stacking.maxStacks);
     assumeStackingOrderFallback(session, stacking.group, group[0].instance.id, true);
   } else if (group.length > stacking.maxStacks) {
@@ -321,14 +315,13 @@ function stackContributions(
       if (ta === undefined || tb === undefined) return ta !== undefined ? 1 : tb !== undefined ? -1 : null;
       if (a.instance.source && b.instance.source) {
         const order = eventOrder(a.instance.source, b.instance.source);
-        return order === null ? null : stacking.retain === 'earliest' ? order : -order;
+        return stacking.retain === 'earliest' ? order : -order;
       }
       const diff = ta - tb;
       if (diff === 0) return null;
       return stacking.retain === 'earliest' ? Math.sign(diff) : -Math.sign(diff);
     };
     const hasTie = group.some((a, i) => group.slice(i + 1).some(b => compare(a, b) === null));
-    if (hasTie && !useDefaults) return [{ instance: group[0].instance, value: host.missing(origin, stacking.group, booleanType, 'stacking-order') }];
     group = [...group].sort((a, b) => compare(a, b) ?? compareContribution(a, b)).slice(0, stacking.maxStacks);
     if (hasTie) assumeStackingOrderFallback(session, stacking.group, group[0].instance.id, false);
   }
@@ -359,7 +352,6 @@ export function combineReplaceContributions(
     else if (p === priority) tied.push(item);
   }
   if (tied.length > 1) {
-    if (!host.context.defaultResolution) return host.missing(origin, id, type, 'replacement-priority');
     tied.sort(compareContribution);
     assumeReplacementTieFallback(host.session, id, tied[0].instance.id);
   }
@@ -404,11 +396,6 @@ export function combineContributions(
       && active.every(({ instance }) => instance.definition.stacking.crossOwnerAdditiveGroup === additiveGroup);
     const unresolved = active.some(({ instance }) => instance.definition.stacking.crossOwnerUnverified) || additiveGroup !== undefined;
     if (unresolved && !sharedAdditiveGroup && new Set(active.map(({ instance }) => instance.owner.id)).size > 1) {
-      if (!host.context.defaultResolution) {
-        const deps = session.fast ? emptyDeps : [base.traceId, ...contributions.map(c => c.value.traceId)];
-        const reason = session.report('unreviewed-mechanism', origin.pointer, '此项有效增益由多位队员提供，其叠加规则尚未核验。', id);
-        return session.emit(origin, id, deps, null, 'unknown', [reason]);
-      }
       assumeCrossOwnerStackingFallback(session, id);
     }
   }

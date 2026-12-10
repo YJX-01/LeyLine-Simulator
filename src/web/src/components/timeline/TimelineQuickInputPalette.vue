@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { elements, type CombatChange, type Project } from '@leyline/schema';
+import { computed, ref } from 'vue';
+import { elements, type Project } from '@leyline/schema';
 import {
   stripSeparatorDot,
   type FocusLayerId,
@@ -8,7 +8,7 @@ import {
   type TimelineQuickBuffOption,
   type TimelineQuickDamageOption,
 } from '../../domain/timeline';
-import { realElementLabel, recordLabel } from '../../domain/shared/workbench-labels';
+import { realElementLabel } from '../../domain/shared/workbench-labels';
 import CornerBadge from '../ui/CornerBadge.vue';
 
 const props = defineProps<{
@@ -18,7 +18,6 @@ const props = defineProps<{
   comboStep: number;
   quickDamages: readonly TimelineQuickDamageOption[];
   quickBuffs: readonly TimelineQuickBuffOption[];
-  changes?: CombatChange[];
   timingMode?: 'optimal' | 'practical';
 }>();
 
@@ -37,27 +36,6 @@ const emit = defineEmits<{
 }>();
 
 const energyReading = ref<number | ''>('');
-const selectedDrop = ref('');
-
-const availableDrops = computed(() => {
-  const rows = (props.changes ?? []).filter(row =>
-    (row.kind === 'clear-particles' || row.kind === 'elemental-particles')
-    && row.status !== 'excluded'
-    && row.timeMs <= props.cursorMs,
-  );
-  return rows.flatMap(row => {
-    const effect = row.kind === 'clear-particles' ? undefined : row.effect;
-    if (props.project.timeline.some(entry => entry.particleSource === row.source && entry.particleEffect === effect)) return [];
-    const label = `${stripSeparatorDot(recordLabel(props.project, row.source))} ${row.particleElement ? realElementLabel(row.particleElement) : '无元素'}微粒 ${row.timeMs}ms`;
-    return [{ key: JSON.stringify([row.source, effect]), source: row.source, effect, label }];
-  });
-});
-
-watch(availableDrops, drops => {
-  if (!drops.some(drop => drop.key === selectedDrop.value)) {
-    selectedDrop.value = drops[0]?.key ?? '';
-  }
-}, { immediate: true });
 
 const coreActions = computed<{ kind: QuickActionKind; sr: string; short: string; tip: string; prime?: boolean }[]>(() => [
   { kind: 'normal', sr: '普攻', short: 'A', tip: `普攻 A${props.comboStep}\n快捷键 A（连按自动递进连段）` },
@@ -99,11 +77,6 @@ function damageOptionTooltip(option: TimelineQuickDamageOption): string {
 
 function buffOptionTooltip(option: TimelineQuickBuffOption): string {
   return `${option.label}\n快捷键 ${option.shortcutKey ?? ''}\n${option.summary}`;
-}
-
-function submitPickup() {
-  const found = availableDrops.value.find(drop => drop.key === selectedDrop.value);
-  if (found) emit('record-particle-pickup', found.source, found.effect);
 }
 
 function submitEnergy() {
@@ -257,13 +230,6 @@ function submitEnergy() {
 
       <!-- Energy Layer -->
       <template v-else-if="focusLayer === 'energy'">
-        <template v-if="availableDrops.length">
-          <select v-model="selectedDrop" class="quick-select" aria-label="微粒来源">
-            <option v-for="drop in availableDrops" :key="drop.key" :value="drop.key">{{ drop.label }}</option>
-          </select>
-          <button type="button" class="ui-action" data-size="md" :disabled="!selectedDrop" @click="submitPickup">拾取微粒</button>
-        </template>
-        <span v-else class="strip-hint">无可拾取微粒</span>
         <input
           v-model.number="energyReading"
           class="quick-input energy-input"

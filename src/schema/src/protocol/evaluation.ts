@@ -4,7 +4,11 @@ import type { DamageResult } from './damage-result';
 import type { CombatStateField } from '../project/combat-state';
 import type { ActionKind } from '../content/actions';
 import type { TimingMode, TimingSource } from '../project/timing';
-type Definition = Project['definitions'][number];
+export interface DamagePointSourceRef {
+  kind: 'preset' | 'user';
+  reference: string;
+  verified: boolean;
+}
 export interface EffectInstance {
   id: string; owner: string; slot: string; definition: string; version: string; effect: string;
   action: string | null; startMs: number; endMs: number; possibleEndMs?: number; recipient: string; attribute: string;
@@ -23,7 +27,7 @@ export interface DamagePoint {
   id: string;
   value: number | null;
   formula: { definition: string; root: string | null; effects: { definition: string; effect: string; action: string | null }[] };
-  sources: { path: string; definition: string; version: string; source: Definition['source'] }[];
+  sources: { path: string; definition: string; version: string; source: DamagePointSourceRef }[];
   real?: DamageResult;
 }
 export interface CombatStateRead {
@@ -49,7 +53,6 @@ export interface EvaluationResult {
   effectInstances?: EffectInstance[];
   reads?: AttributeRead[];
   stateReads?: CombatStateRead[];
-  combatChanges?: CombatChange[];
   feasibility?: import('../calculation/result').CalculationFeasibility[];
   actionStateRuns?: { actorId: string; status: import('../calculation/result').FormulaEvaluation['execution'];
     diagnostics: import('../calculation/diagnostic').CalculationDiagnostic[]; requiredInputs: import('../calculation/result').RequiredInput[] }[];
@@ -117,16 +120,6 @@ export interface TimelineScheduleReport {
   derivedRecordIds: string[];
   latecomers: number;
   conflicts: TimelineExpansionConflict[];
-}
-
-export interface CombatChange {
-  source: string; actor: string; effect: string; timeMs: number; kind: 'clear-particles' | 'elemental-particles' | 'reset-skill' | 'particle-energy' | 'passive-energy' | 'skill-charge' | 'burst-energy' | 'burst-cooldown' | 'aura-duration';
-  sourceEventIds?: string[];
-  particleElement?: import('../content/stats').Element;
-  durationMs?: number;
-  status: 'applied' | 'excluded' | 'unknown'; probability?: number; nextTriggerMs?: number; missing?: string[];
-  feasibilityWarning?: 'cooldown' | 'energy';
-  particles?: number; energyGain?: number; energyAfter?: number; cooldownAfterMs?: number; recipient?: string; chargesAfter?:number; ticks?:number;
 }
 
 /** Pure v1 evaluation: each candidate rebuilds its effects; no simulation or shared run state. */

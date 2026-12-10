@@ -362,9 +362,7 @@ function recordAdvancedHit() {
             :project="axis.project"
             :actor="axis.actor.id"
             :time-ms="Math.round(cursorMs)"
-            :changes="axis.result.combatChanges"
             @reaction="(actor, reaction, element) => axis.command(draft => { axis.selectedId = addReactionObservation(draft, actor, Math.round(cursorMs), reaction, element); })"
-            @pickup="(actor, source, effect) => axis.command(draft => { axis.selectedId = addParticlePickup(draft, actor, source, Math.round(cursorMs), effect); })"
           />
         </div>
       </section>

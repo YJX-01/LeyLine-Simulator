@@ -292,18 +292,16 @@ export function createStructuredCombatContext(team: PreparedStructuredTeam, setu
   if (issues.length) throw new Error(issues[0].message);
   const world = structuredCombatSetupSchema.parse(setup);
   const bearers = [...data.builds.values()].filter(suppliesMoonsign);
-  const unknown = world.defaultResolution ? 0 : data.actors.length - data.builds.size;
   const elements = new Set(data.actors.flatMap(actor => actor.identity?.element && actor.identity.element !== 'physical' ? [actor.identity.element] : []));
-  const unknownElements = world.defaultResolution ? 0 : data.actors.filter(actor => !actor.identity?.element).length;
-  if (!world.team.facts.threeTeamElements && (elements.size >= 3 || elements.size + unknownElements < 3)) {
-    world.team.facts.threeTeamElements = derived({kind:'boolean',value:elements.size >= 3},[]);
+  if (!world.team.facts.threeTeamElements) {
+    world.team.facts.threeTeamElements = derived({ kind: 'boolean', value: elements.size >= 3 }, []);
   }
-  for (const [key,required] of [['fullMoonsign',2],['firstMoonsign',1]] as const) {
-    if (world.team.facts[key] || bearers.length < required && bearers.length + unknown >= required) continue;
-    world.team.facts[key] = derived({kind:'boolean',value:bearers.length >= required},bearers.flatMap(build => build.character.sources));
+  for (const [key, required] of [['fullMoonsign', 2], ['firstMoonsign', 1]] as const) {
+    if (world.team.facts[key]) continue;
+    world.team.facts[key] = derived({ kind: 'boolean', value: bearers.length >= required }, bearers.flatMap(build => build.character.sources));
   }
   const hexereiBearers = [...data.builds.values()].filter(isHexerei);
-  if (!world.team.facts.hexereiSecretRite && !(hexereiBearers.length < 2 && hexereiBearers.length + unknown >= 2)) {
+  if (!world.team.facts.hexereiSecretRite) {
     world.team.facts.hexereiSecretRite = derived({ kind: 'boolean', value: hexereiBearers.length >= 2 }, hexereiBearers.flatMap(build => build.character.sources));
   }
   for (const [i, { definition, startMs, endMs }] of data.scenes.entries()) {
@@ -360,21 +358,16 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
   const hitAssumptions: CalculationAssumption[] = [];
   let dealer = hit?.coordinated ? onFieldActor(team, context, query.frame) : undefined;
   if (hit?.coordinated && !dealer?.identity) {
-    if (context.defaultResolution) {
-      dealer = context.actors.find(actor => actor.id === query.actorId && actor.identity)
-        ?? context.actors.find(actor => actor.identity);
-      if (dealer) {
-        hitAssumptions.push({
-          category: 'actor-state',
-          subject: `actor:${dealer.id}`,
-          key: 'onField',
-          value: { kind: 'boolean', value: true },
-          label: '协同攻击默认归属当前队员',
-        });
-      }
-    } else {
-      const ready = (query.frame.facts[hit.coordinated.readyFact] ?? context.events.find(event => event.id === query.frame.eventId)?.facts[hit.coordinated.readyFact])?.value;
-      if (!(ready?.kind === 'boolean' && !ready.value)) missingBranch = 'onField';
+    dealer = context.actors.find(actor => actor.id === query.actorId && actor.identity)
+      ?? context.actors.find(actor => actor.identity);
+    if (dealer) {
+      hitAssumptions.push({
+        category: 'actor-state',
+        subject: `actor:${dealer.id}`,
+        key: 'onField',
+        value: { kind: 'boolean', value: true },
+        label: '协同攻击默认归属当前队员',
+      });
     }
   }
   const selection = hit && resolveCombatHitElement(team.program, context, observedFrame, hit, selectedFamily, talent?.category === 'normal', build, data.builds.values());
@@ -410,17 +403,17 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
       context = { ...context, events: context.events.map(event => event.id === query.frame.eventId ? { ...event, actorId: dealer.id } : event) };
     }
   }
-  const defaultCrit = context.defaultResolution && hit.critical !== 'always' && query.critMode === null;
+  const defaultCrit = hit.critical !== 'always' && query.critMode === null;
   const critFact: CalculationFact = hit.critical === 'always'
     ? derived({ kind: 'enum', value: 'critical' }, hit.sources)
     : defaultCrit
       ? { value: { kind: 'enum', value: 'expected' }, provenance: 'preset', sourceRefs: [] }
-      : { value: query.critMode === null ? null : { kind: 'enum', value: query.critMode }, provenance: 'explicit', sourceRefs: [] };
+      : { value: { kind: 'enum', value: query.critMode! }, provenance: 'explicit', sourceRefs: [] };
   if (defaultCrit) hitAssumptions.push({ category: 'hit-setup', subject: 'event', key: 'critMode', value: { kind: 'enum', value: 'expected' }, label: '暴击口径按期望计算' });
-  const defaultReaction = context.defaultResolution && query.reactionMode === null;
+  const defaultReaction = query.reactionMode === null;
   const reactionFact: CalculationFact = defaultReaction
     ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
-    : { value: query.reactionMode === null ? null : { kind: 'enum', value: query.reactionMode }, provenance: 'explicit', sourceRefs: [] };
+    : { value: { kind: 'enum', value: query.reactionMode! }, provenance: 'explicit', sourceRefs: [] };
   if (defaultReaction && hit.reactions !== false) hitAssumptions.push({ category: 'hit-setup', subject: 'event', key: 'reactionMode', value: { kind: 'enum', value: 'none' }, label: '元素反应按无反应计算' });
   const frame = { ...query.frame, ownerId: dealingActor, recipientId: dealingActor, contributorId: hit.coordinated ? query.actorId : null,
     facts: { ...query.frame.facts, critMode: critFact, reactionMode: reactionFact },

@@ -12,14 +12,14 @@ export function resolveCombatHitElement(program: CompiledCalculation, context: C
   else if (hit.infusion) {
     const read = evaluateCombatBindings(program, context, { infused: { kind: 'fact', scope: 'owner', key: hit.infusion.fact, type: { kind: 'boolean' } } }, frame).outputs.infused;
     if (read?.state === 'known' && read.value.kind === 'boolean') infused = read.value.value;
-    else if (context.defaultResolution) infused = false;
+    else infused = false;
   }
   const observed = context.events.find(event => event.id === frame.eventId)?.facts;
   const readFact = (key: string) => (frame.facts[key] ?? observed?.[key])?.value;
   const partyElement = normalTalent && family === 'ordinary' ? selectedPartyInfusion(hit, build?.weapon?.weaponType, builds, readFact(partyInfusionFact), infused) : undefined;
   const teamElements = context.actors.map(actor => actor.identity?.element);
   let elementFact = hit.elementBy ? readFact(hit.elementBy) : undefined;
-  if (context.defaultResolution && hit.elementBy && elementFact == null) {
+  if (hit.elementBy && elementFact == null) {
     if (hit.elementBy === 'absorbedElement') {
       const allyElements = context.actors.filter(actor => actor.id !== frame.ownerId).map(actor => actor.identity?.element);
       elementFact = { kind: 'enum', value: absorbedElements.find(element => allyElements.includes(element)) ?? 'none' };
@@ -28,12 +28,12 @@ export function resolveCombatHitElement(program: CompiledCalculation, context: C
     }
   }
   const resolved = resolveHitElement(hit, elementFact, teamElements, infused, partyElement);
-  const finalElement: ReturnType<typeof resolveHitElement> = context.defaultResolution && resolved.missing
+  const finalElement: ReturnType<typeof resolveHitElement> = resolved.missing
     ? {
       element: resolved.missing === 'partyPriorityElement'
         ? absorbedElements.find(element => teamElements.includes(element)) ?? hit.element
         : resolved.element,
     }
     : resolved;
-  return { ...finalElement, missingInfusion: infused === undefined ? hit.infusion?.fact : undefined };
+  return { ...finalElement, missingInfusion: undefined };
 }

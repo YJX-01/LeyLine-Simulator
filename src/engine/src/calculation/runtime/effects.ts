@@ -33,14 +33,14 @@ type EventPosition = Pick<CalculationEvent, 'id' | 'order' | 'timeMs'>;
 const comparePosition = (a: { timeMs: number; order: number }, b: { timeMs: number; order: number }) =>
   a.timeMs - b.timeMs || a.order - b.order;
 
-export function eventOrder(a: EventPosition, b: EventPosition, deterministic = false): number | null {
+export function eventOrder(a: EventPosition, b: EventPosition): number {
   if (a.id === b.id) return 0;
   const diff = comparePosition(a, b);
   if (diff !== 0) return Math.sign(diff);
-  return deterministic ? Math.sign(compareString(a.id, b.id)) : null;
+  return Math.sign(compareString(a.id, b.id));
 }
 
-export function eventMatches(selector: CalculationEventSelector, event: CalculationEvent, ownerId: string, targetId: string, deterministic = false): boolean | null {
+export function eventMatches(selector: CalculationEventSelector, event: CalculationEvent, ownerId: string, targetId: string): boolean | null {
   if (event.occurred === false || !selector.kinds.includes(event.kind) && !(event.kind === 'hit' && event.reactionId && selector.kinds.includes('reaction'))) return false;
   const checks: (boolean | null)[] = [];
   if (event.occurred === null) checks.push(null);
@@ -50,14 +50,10 @@ export function eventMatches(selector: CalculationEventSelector, event: Calculat
   if (event.kind === 'hit' && selector.target !== 'any' && contact?.value?.kind === 'quantity' && contact.value.value === 0) checks.push(false);
   if (event.kind === 'hit' && selector.zeroDamage === 'unknown') {
     const damaged = event.facts.targetsDamaged;
-    if (deterministic) {
-      checks.push(damaged?.value?.kind === 'quantity' ? damaged.value.value > 0 : true);
-    } else {
-      checks.push(damaged?.provenance !== 'preset' && damaged?.value?.kind === 'quantity' && damaged.value.value > 0 ? true : null);
-    }
+    checks.push(damaged?.value?.kind === 'quantity' ? damaged.value.value > 0 : true);
   } else if (event.kind === 'hit' && selector.target !== 'any' && !selector.allowZeroDamage && event.facts.targetsDamaged) {
     const count = event.facts.targetsDamaged.value;
-    checks.push(count?.kind === 'quantity' ? count.value > 0 : deterministic ? true : null);
+    checks.push(count?.kind === 'quantity' ? count.value > 0 : true);
   }
   if (selector.target === 'query') checks.push(event.targetIds === null ? null : event.targetIds.includes(targetId));
   if (selector.skillIds) checks.push(event.skillId === undefined ? null : selector.skillIds.includes(event.skillId));
@@ -140,13 +136,13 @@ export function effectUnlocked(
     && (!activation.set || (owner.setCounts[activation.set.id] ?? 0) >= activation.set.pieces);
 }
 
-function sceneTriggerMatches(definition: EffectDefinition, event: CalculationEvent, ownerId: string, targetId: string, deterministic: boolean): boolean | null {
+function sceneTriggerMatches(definition: EffectDefinition, event: CalculationEvent, ownerId: string, targetId: string): boolean | null {
   if (definition.trigger.kind !== 'event') return false;
   const { selector } = definition.trigger;
-  if (!Array.isArray(selector)) return eventMatches(selector, event, ownerId, targetId, deterministic);
+  if (!Array.isArray(selector)) return eventMatches(selector, event, ownerId, targetId);
   let unknown = false;
   for (const branch of selector) {
-    const match = eventMatches(branch, event, ownerId, targetId, deterministic);
+    const match = eventMatches(branch, event, ownerId, targetId);
     if (match === true) return true;
     if (match === null) unknown = true;
   }
@@ -175,7 +171,6 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
       else buffsByOwnerBuff.set(key, [interval]);
     }
   }
-  const deterministic = Boolean(context.defaultResolution);
   for (const owner of context.actors) for (const reference of owner.effects) {
     if (!visit()) return result;
     const definition = data.effects.get(definitionKey(reference))!;
@@ -206,8 +201,8 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
       if (!windows.length) continue;
       for (const source of context.events) {
         if (!visit()) return result;
-        const matches = sceneTriggerMatches(definition, source, owner.id, targetId, deterministic);
-        if (matches === false || deterministic && matches !== true) continue;
+        const matches = sceneTriggerMatches(definition, source, owner.id, targetId);
+        if (matches !== true) continue;
         const window = windows.find(w => w.startMs <= source.timeMs && source.timeMs < w.endMs);
         if (!window) continue;
         result.push({
@@ -215,7 +210,7 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
           owner,
           definition,
           source,
-          triggerKnown: matches === true,
+          triggerKnown: true,
           until: window.endMs,
         });
       }
@@ -233,12 +228,11 @@ export function buffEndMs(
   return Math.min(until, source.timeMs + definition.lifetime.durationMs);
 }
 
-export function instanceActive(instance: EffectInstance, event: EventPosition, phase: CombatFrame['phase'], deterministic = false): boolean | null {
+export function instanceActive(instance: EffectInstance, event: EventPosition, phase: CombatFrame['phase']): boolean | null {
   if (instance.buffInterval) {
     if (event.timeMs < instance.buffInterval.startMs || event.timeMs >= instance.buffInterval.endMs) return false;
     if (instance.afterSource && event.timeMs === instance.afterSource.timeMs) {
-      const order = eventOrder(instance.afterSource, event, deterministic);
-      if (order === null) return null;
+      const order = eventOrder(instance.afterSource, event);
       if (order > 0 || (order === 0 && instance.definition.lifetime.kind === 'interval' && instance.definition.lifetime.phase === 'after' && phase === 'before')) return false;
     }
     return true;
@@ -247,8 +241,7 @@ export function instanceActive(instance: EffectInstance, event: EventPosition, p
   if (lifetime.kind === 'permanent' || !instance.source) return instance.triggerKnown ? true : null;
   const end = buffEndMs(instance.definition, instance.source, instance.until);
   if (event.timeMs >= end || event.timeMs < instance.source.timeMs) return false;
-  const order = eventOrder(instance.source, event, deterministic);
-  if (order === null) return null;
+  const order = eventOrder(instance.source, event);
   if (order > 0 || order === 0 && lifetime.phase === 'after' && phase === 'before') return false;
   return instance.triggerKnown ? true : null;
 }

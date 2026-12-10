@@ -1,7 +1,6 @@
 import {
   createTalentRankReader,
   talentParameterAt,
-  type CombatChange,
   type Element,
   type Project,
 } from '@leyline/schema';
@@ -41,10 +40,8 @@ export function buildActorEnergySeries(
   actorId: string,
   maxEnergy: number,
   sortedTimeline: readonly Project['timeline'][number][],
-  combatChanges: readonly CombatChange[],
 ): { energyCurve: ProjectedEnergyPoint[]; energyWarnings: { timeMs: number; label: string }[] } {
   const samples: ProjectedEnergyPoint[] = [];
-  const energyWarnings: { timeMs: number; label: string }[] = [];
   const cap = Math.max(1, maxEnergy);
 
   for (const record of sortedTimeline) {
@@ -53,22 +50,6 @@ export function buildActorEnergySeries(
       samples.push({ timeMs: record.timeMs, energy, maxEnergy: cap, ratio: Math.max(0, Math.min(1, energy / cap)) });
     }
   }
-  for (const change of combatChanges) {
-    const targetActor = change.recipient ?? change.actor;
-    if (targetActor !== actorId) continue;
-    if (change.kind === 'burst-energy' && change.status === 'excluded') {
-      energyWarnings.push({ timeMs: change.timeMs, label: '能量不足' });
-    }
-    if (change.energyAfter !== undefined) {
-      samples.push({
-        timeMs: change.timeMs,
-        energy: change.energyAfter,
-        maxEnergy: cap,
-        ratio: Math.max(0, Math.min(1, change.energyAfter / cap)),
-        warning: change.status === 'excluded' ? '能量不足' : undefined,
-      });
-    }
-  }
   samples.sort((a, b) => a.timeMs - b.timeMs);
-  return { energyCurve: samples, energyWarnings };
+  return { energyCurve: samples, energyWarnings: [] };
 }

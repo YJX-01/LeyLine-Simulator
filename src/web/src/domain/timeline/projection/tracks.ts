@@ -1,6 +1,5 @@
 import {
   findBuildHit,
-  type CombatChange,
   type Element,
   type EvaluationResult,
   type Project,
@@ -153,12 +152,6 @@ export function projectTimelineView(
   const sorted = sortTimelineRecords(project.timeline);
   const pointsById = new Map(result.points.map(point => [point.id, point]));
   const scheduledActionsById = new Map((result.schedule?.actions ?? []).map(item => [item.actionRecordId, item]));
-  const changesBySource = new Map<string, CombatChange[]>();
-  for (const change of result.combatChanges ?? []) {
-    const list = changesBySource.get(change.source) ?? [];
-    list.push(change);
-    changesBySource.set(change.source, list);
-  }
 
   let maxEventMs = 0;
   for (const record of sorted) {
@@ -231,14 +224,10 @@ export function projectTimelineView(
     if (layer === 'action') {
       const timing = estimateActionTiming(project, record, customDurations);
       const scheduled = scheduledActionsById.get(record.id);
-      const sourceChanges = changesBySource.get(record.id) ?? [];
-      const warn = sourceChanges.find(change =>
-        change.status === 'excluded' && (change.kind === 'burst-energy' || change.kind === 'burst-cooldown' || change.kind === 'skill-charge'),
-      );
       const schedWarn = scheduled?.warnings[0];
-      const hasWarning = Boolean(warn || schedWarn);
+      const hasWarning = Boolean(schedWarn);
       if (hasWarning) warningCount++;
-      const warningText = warn?.kind === 'burst-energy' || schedWarn?.kind === 'energy'
+      const warningText = schedWarn?.kind === 'energy'
         ? '能量不足'
         : hasWarning ? '冷却中' : '';
       const resolvedSource: TimingSource = scheduled?.timingSource ?? record.timingSource ?? timing.timingSource;
@@ -319,8 +308,7 @@ export function projectTimelineView(
       continue;
     } else {
       if (record.aura) {
-        const durationChange = (changesBySource.get(record.id) ?? []).find(c => c.kind === 'aura-duration' && c.durationMs);
-        const endMs = clampTimeMs(record.timeMs + (durationChange?.durationMs ?? Math.max(500, record.aura.baseDurationMs)));
+        const endMs = clampTimeMs(record.timeMs + Math.max(500, record.aura.baseDurationMs));
         auraItems.push({
           id: record.id,
           actorId: record.actor,
@@ -362,13 +350,12 @@ export function projectTimelineView(
     });
   }
 
-  // Energy curves & warning markers per actor from combatChanges + explicit readings
+  // Energy curves per actor from explicit readings
   for (const [actorId, lane] of byActor.entries()) {
     const { energyCurve, energyWarnings } = buildActorEnergySeries(
       actorId,
       lane.maxEnergy,
       sorted,
-      result.combatChanges ?? [],
     );
     lane.energyCurve = energyCurve;
     lane.energyWarnings = energyWarnings;

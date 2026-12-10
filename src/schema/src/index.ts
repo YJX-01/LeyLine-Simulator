@@ -36,7 +36,6 @@ export * from './project/combat-conditions';
 export * from './project/combat-state';
 export * from './project/buff';
 export * from './project/enemy';
-export * from './project/expressions';
 export * from './project/scenes';
 export * from './project/timing';
 export * from './project/project';

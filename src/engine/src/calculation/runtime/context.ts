@@ -107,7 +107,7 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
     }
   }
   silent(frame: RuntimeReadFrame): boolean {
-    return Boolean(this.context.defaultResolution && (frame.instance !== null || frame.ignorePresets));
+    return Boolean(frame.instance !== null || frame.ignorePresets);
   }
   missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent = false): EvaluatedValue {
     if (silent) return this.session.emit(origin, key, emptyDeps, null, 'unknown', emptyReasons, 'read');
@@ -174,21 +174,21 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
     const interval = entries[left - 1];
     const intervalFact = interval && timeMs < interval.endMs ? interval.facts[key] : undefined;
     if (intervalFact && (!frame.ignorePresets || intervalFact.provenance !== 'preset')) return intervalFact;
-    const base = subject.kind === 'team' ? own(this.context.team.facts, key) : subject.kind === 'actor' ? own(this.actors.get(subject.id)!.facts, key) : own(this.targets.get(subject.id)!.facts, key);
+    const baseContainer = subject.kind === 'team' ? this.context.team.facts : subject.kind === 'actor' ? this.actors.get(subject.id)?.facts : this.targets.get(subject.id)?.facts;
+    const base = baseContainer ? own(baseContainer, key) : undefined;
     if (base && base.provenance !== 'preset') return base;
     if (frame.ignorePresets) return undefined;
     return override ?? recordFact ?? resource ?? base;
   }
   sourceTime(frame: RuntimeReadFrame, origin: TraceOrigin, phase: RuntimeReadFrame['phase']): RuntimeReadFrame | EvaluatedValue {
-    const useDefaults = Boolean(this.context.defaultResolution);
     if (!frame.sourceEventId) {
       const interval = frame.instance?.buffInterval;
       if (interval) {
         const current = this.events.get(frame.eventId);
         const parent = interval.parentId ? this.events.get(interval.parentId) : undefined;
         if (parent && current) {
-          const order = eventOrder(parent, current, useDefaults);
-          if (order !== null && (order < 0 || order === 0 && !(frame.phase === 'before' && phase === 'after'))) return { ...frame, eventId: parent.id, phase };
+          const order = eventOrder(parent, current);
+          if (order < 0 || order === 0 && !(frame.phase === 'before' && phase === 'after')) return { ...frame, eventId: parent.id, phase };
         }
         return { ...frame, phase: phase === 'after' && frame.phase === 'before' ? 'before' : phase };
       }
@@ -196,8 +196,7 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
     }
     const source = this.events.get(frame.sourceEventId), current = this.events.get(frame.eventId);
     if (!source || !current) return this.session.invalid(origin, 'source-event', '/frame/sourceEventId', '来源事件引用已失效。', 'stale-reference');
-    const order = eventOrder(source, current, useDefaults);
-    if (order === null) return this.missing(origin, 'sourceEventOrder', boolean, 'source-event');
+    const order = eventOrder(source, current);
     if (order > 0 || order === 0 && frame.phase === 'before' && phase === 'after') return this.session.invalid(origin, 'source-event', '/frame/sourceEventId', '不得读取未来来源事件。', 'invalid-range');
     return { ...frame, eventId: source.id, phase };
   }
@@ -207,7 +206,6 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
       return { ...frame, phase: at.phase === 'same' ? frame.phase : at.phase };
     }
     if (at.kind === 'source-event') return this.sourceTime(frame, origin, at.phase);
-    const useDefaults = Boolean(this.context.defaultResolution);
     if (at.kind === 'source-event-or-manual') {
       if (frame.sourceEventId || frame.instance?.buffInterval) return this.sourceTime(frame, origin, at.phase);
       const instance = frame.instance;
@@ -220,28 +218,25 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
     const slot = this.invocation.captures.find(candidate => candidate.id === at.slot), capture = own(frame.captures, at.slot);
     if (!slot || !slot.attributes.some(reference => definitionKey(reference) === definitionKey(attribute))) return this.session.invalid(origin, at.slot, '/invocation/captures', '属性未在捕获槽中声明。', 'missing-dependency');
     if (!capture) {
-      if (!useDefaults) return this.missing(origin, at.slot, { kind: 'enum', values: [...this.events.keys()] }, 'capture');
       assumeVirtualCapture(this.session, at.slot, frame.eventId);
       return { ...frame, eventId: frame.eventId, phase: 'before' };
     }
     const event = this.events.get(capture.eventId), current = this.events.get(frame.eventId)!;
     if (capture.virtual) {
       if (!event) return this.session.invalid(origin, at.slot, '/frame/captures', '捕获事件引用已失效。', 'stale-reference');
-      const order = eventOrder(event, current, true);
-      if (order === null || order > 0 || order === 0 && capture.phase === 'after' && frame.phase === 'before') return this.session.invalid(origin, at.slot, '/frame/captures', '不得读取未来捕获。', 'invalid-range');
+      const order = eventOrder(event, current);
+      if (order > 0 || order === 0 && capture.phase === 'after' && frame.phase === 'before') return this.session.invalid(origin, at.slot, '/frame/captures', '不得读取未来捕获。', 'invalid-range');
       assumeVirtualCapture(this.session, at.slot, event.id);
       return { ...frame, eventId: event.id, phase: capture.phase };
     }
     if (!event || event.actorId !== actorId || event.skillId !== slot.sourceSkillId || !slot.allowedPhases.includes(capture.phase)) return this.session.invalid(origin, at.slot, '/frame/captures', '捕获事件、施放者、技能或阶段不符合声明。', 'stale-reference');
-    const order = eventOrder(event, current, useDefaults);
-    if (order === null) return this.missing(origin, 'captureOrder.' + at.slot, boolean, 'capture');
+    const order = eventOrder(event, current);
     if (order > 0 || order === 0 && capture.phase === 'after' && frame.phase === 'before') return this.session.invalid(origin, at.slot, '/frame/captures', '不得读取未来捕获。', 'invalid-range');
     return { ...frame, eventId: event.id, phase: capture.phase };
   }
   binding(binding: CalculationBinding, frame: RuntimeReadFrame, origin: TraceOrigin, depth: number, bounds?: { min?: number; max?: number }): EvaluatedValue {
     const exhausted = this.session.enter(origin, binding.kind, depth);
     if (exhausted) return exhausted;
-    const useDefaults = Boolean(this.context.defaultResolution);
     const silentMissing = this.silent(frame);
     if (binding.kind === 'constant') return this.session.known(origin, 'constant', binding.value);
     if (binding.kind === 'formula') return this.formula(binding.formula, binding.inputs, binding.output, frame, depth + 1, false).outputs[binding.output];
@@ -331,7 +326,7 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
       if (value == null || !parameter?.type) return this.missing(origin, binding.skillId + '.' + binding.parameterId, binding.type, actorId, silentMissing);
       return this.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent.sourceRefs }, silentMissing);
     }
-    if (binding.kind === 'fact') return evaluateFactBinding(this, binding, frame, origin, useDefaults, silentMissing, bounds);
+    if (binding.kind === 'fact') return evaluateFactBinding(this, binding, frame, origin, silentMissing, bounds);
     const actorId = binding.kind === 'enemy' ? frame.targetId : this.actor(binding.actor, frame, origin);
     if (typeof actorId !== 'string') return actorId;
     const at = this.time(binding.at, frame, origin, binding.key, actorId);
@@ -497,9 +492,9 @@ export function interpretBoundFormula(program: CompiledCalculation, contextInput
   if (hasMultipleOnField(evaluator, context, initialReadFrame)) return invalid('状态区间与命中覆盖合并后有多位队员站场。');
   if (invocation.predicate) {
     const origin = originOf(data.formulas.get(definitionKey(invocation.formula))!.definition, '/invocation/predicate');
-    const predicateFrame = context.defaultResolution ? { ...initialReadFrame, ignorePresets: true } : initialReadFrame;
+    const predicateFrame = { ...initialReadFrame, ignorePresets: true };
     const active = evaluator.binding(invocation.predicate, predicateFrame, origin, 0);
-    const gate = resolveInvocationPredicateGate(active, session, Boolean(context.defaultResolution));
+    const gate = resolveInvocationPredicateGate(active, session);
     if (gate.kind === 'passthrough') return session.finish({ [invocation.output]: gate.value });
     if (gate.kind === 'invalid-type') return invalid('输出条件必须为布尔值。');
     if (gate.kind === 'excluded') {
@@ -567,7 +562,7 @@ export function prepareBoundEvaluator(
   if (parsedInvocation && hasMultipleOnField(evaluator, context, initialReadFrame)) return null;
   const compiledFormula = parsedInvocation ? data.formulas.get(fastDefinitionKey(invocation.formula))! : undefined;
   const predicateOrigin = compiledFormula && invocation.predicate ? originOf(compiledFormula.definition, '/invocation/predicate') : undefined;
-  const predicateFrame = context.defaultResolution ? { ...initialReadFrame, ignorePresets: true } : initialReadFrame;
+  const predicateFrame = { ...initialReadFrame, ignorePresets: true };
   const outputType = compiledFormula?.definition.outputs[invocation.output].type;
   const excludedDamageValue: EvaluatedValue = { state: 'known', value: { kind: 'quantity', unit: 'damage', value: 0 }, traceId: '' };
   const reset = () => { session.reset(); evaluator.memo.clear(); evaluator.active.clear(); };
@@ -578,7 +573,7 @@ export function prepareBoundEvaluator(
       reset();
       if (invocation.predicate) {
         const active = evaluator.binding(invocation.predicate, predicateFrame, predicateOrigin!, 0);
-        const gate = resolveInvocationPredicateGate(active, session, Boolean(context.defaultResolution));
+        const gate = resolveInvocationPredicateGate(active, session);
         if (gate.kind === 'passthrough') return gate.value;
         if (gate.kind === 'invalid-type') return session.invalid(predicateOrigin, 'predicate', '/invocation/predicate', '输出条件必须为布尔值。');
         if (gate.kind === 'excluded') {

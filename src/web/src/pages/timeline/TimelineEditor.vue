@@ -224,7 +224,6 @@ const {
       :combo-step="editor.comboStep"
       :quick-damages="damageChoicesBundle.quick"
       :quick-buffs="buffChoicesBundle.quick"
-      :changes="axis.result.combatChanges"
       :timing-mode="effectiveProjectTiming.mode"
       @select-actor="selectActorSmart"
       @quick-action="handleQuickAction"

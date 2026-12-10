@@ -8,7 +8,6 @@ import { damageRequestSchema } from './damage';
 import { enemySchema } from './enemy';
 import { hitFactsSchema, subjectFacts } from './hit-facts';
 import { elements } from '../content/stats';
-import { ruleDefinitionSchema } from './expressions';
 import { combatBaselineSchema, combatStateIntervalSchema, validateCombatStates } from './combat-state';
 import { timelineBuffSchema } from './buff';
 import { calculationBundleSchema } from '../calculation/bundle';
@@ -25,18 +24,10 @@ import {
   recordProvenanceSchema,
   timingSourceSchema,
 } from './timing';
-const preservedTimelineShape = {
-  confirmedCastConditions: z.array(idSchema).min(1).max(16).refine(keys => new Set(keys).size === keys.length, '同次施放条件不得重复。').optional(),
-  reactionActorFacts: z.record(idSchema, calculationFactSchema).optional(),
-  crystalPickup: z.enum(['pyro','hydro','electro','cryo']).optional(),
-  crystalFromPicker: z.boolean().optional(),
-};
-export const preservedTimelineFields = Object.freeze(Object.keys(preservedTimelineShape) as (keyof typeof preservedTimelineShape)[]);
 
 const projectFields = z.object({
   seed: z.number().int().min(0).max(4294967295).optional(),
   schemaVersion: z.literal(APP_VERSION), rulesVersion: z.literal('timeline-v1'), calculationProfile: z.enum(['direct', 'dependency']).optional(), id: idSchema, name: idSchema.optional(), revision: idSchema,
-  definitions: z.array(ruleDefinitionSchema).max(200).default([]),
   candidate: z.object({
     id: idSchema, actors: z.array(z.object({ id: idSchema, name: idSchema.optional(), character: idSchema.optional(), weapon: idSchema.optional(), element: z.enum(elements).optional(), inputs: z.record(idSchema, quantitySchema), build: buildSchema.optional(),
       accountSnapshot: z.object({ accountId: idSchema, characterId: idSchema, weapon: z.string().max(160),
@@ -57,7 +48,6 @@ const projectFields = z.object({
   timing: projectTimingSchema.optional(),
   enemy: enemySchema.optional(),
   timeline: z.array(z.object({
-    ...preservedTimelineShape,
     id: idSchema, timeMs: millisecondsSchema, order: z.number().int().nonnegative(), actor: idSchema,
     kind: z.enum(['action', 'damage', 'capture', 'state-change']), definition: idSchema.optional(), skillId: idSchema.optional(), damage: damageRequestSchema.optional(),
     actionVariant: idSchema.optional(), actionKind: actionKindSchema.optional(),
@@ -87,11 +77,6 @@ const projectFields = z.object({
 export const projectSchema = projectFields.superRefine((project, context) => {
   validateCombatStates(project, context);
   for (const [index,record] of project.timeline.entries()) validateCombatObservations(record.kind,record.facts,context,['timeline',index]);
-  project.definitions.forEach((definition, definitionIndex) => {
-    definition.nodes.forEach((node, nodeIndex) => {
-      if (node.op === 'history' && node.endMs <= node.startMs) context.addIssue({ code: 'custom', message: '累计窗口必须为非空左闭右开区间。', path: ['definitions', definitionIndex, 'nodes', nodeIndex] });
-    });
-  });
   const captureActors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const captureRecords = new Map(project.timeline.map(record => [record.id, record]));
   const seenBuffIds = new Set<string>();
@@ -214,17 +199,8 @@ export const projectSchema = projectFields.superRefine((project, context) => {
     if (record.skillId !== undefined && (record.kind === 'damage' || !captureActors.get(record.actor)?.build?.character.talents.some(talent => talent.id === record.skillId))) {
       context.addIssue({ code: 'custom', message: '记录的技能引用必须属于当前队员快照。', path: ['timeline', index, 'skillId'] });
     }
-    if (record.kind === 'capture') {
-      if (record.definition === undefined) {
-        if (!record.skillId || record.damage !== undefined) {
-          context.addIssue({ code: 'custom', message: '独立捕获点须指定所属技能且不包含伤害。', path: ['timeline', index] });
-        }
-      } else {
-        const definition = project.definitions.find(definition => definition.id === record.definition);
-        if (!record.skillId || !definition || definition.nodes.length || definition.effects.length || definition.damage !== undefined) {
-          context.addIssue({ code: 'custom', message: '独立捕获点须指定所属技能及无公式、无效果的定义；它不表示施放或伤害。', path: ['timeline', index] });
-        }
-      }
+    if (record.kind === 'capture' && (!record.skillId || record.damage !== undefined)) {
+      context.addIssue({ code: 'custom', message: '独立捕获点须指定所属技能且不包含伤害。', path: ['timeline', index] });
     }
     const capture = record.damage?.capture;
     if (!capture) return;

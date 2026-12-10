@@ -33,14 +33,14 @@ const overview = computed(() => {
   const totalDamage = props.result?.totalValue ?? null;
   const effectiveDamage = totalDamage ?? props.result?.knownSubtotal ?? null;
   const dps = effectiveDamage !== null && spanMs > 0 ? Math.round(effectiveDamage / (spanMs / 1000)) : null;
-  const warnings = (props.result?.combatChanges ?? [])
-    .filter(change => change.status === 'excluded' && (change.kind === 'burst-energy' || change.kind === 'burst-cooldown' || change.kind === 'skill-charge'))
-    .map(change => ({
-      id: change.source,
-      timeMs: change.timeMs,
-      actor: actorLabel(props.project, change.actor),
-      label: change.kind === 'burst-energy' ? '能量不足' : '冷却中',
-    }));
+  const warnings = (props.result?.schedule?.actions ?? []).flatMap(action =>
+    action.warnings.map(warning => ({
+      id: action.actionRecordId,
+      timeMs: action.startMs,
+      actor: actorLabel(props.project, action.actorId),
+      label: warning.kind === 'energy' ? '能量不足' : '冷却中',
+    })),
+  );
   return { spanMs, totalDamage, dps, warnings };
 });
 

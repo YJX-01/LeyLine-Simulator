@@ -90,10 +90,9 @@ function resolveEffectCategory(
   }
   const scene = project.sceneEffects?.find(entry => entry.definition.id === entityId || entry.definition.id === instance.definition);
   if (scene) return { category: 'scene', label: stripSeparatorDot(scene.definition.name), ownerName };
-  const def = project.definitions.find(entry => entry.id === instance.definition);
   return {
     category: instance.slot === 'weapon' ? 'weapon' : instance.slot === 'artifact' ? 'artifact' : 'character',
-    label: stripSeparatorDot(def?.name ?? instance.effect),
+    label: stripSeparatorDot(instance.effect),
     ownerName,
   };
 }

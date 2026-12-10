@@ -87,8 +87,8 @@ export function resolveSnapshotCaptures(
     let best: CalculationEvent | undefined;
     for (const candidate of context.events) {
       if (!kinds.includes(candidate.kind) || candidate.actorId !== actorId || candidate.skillId !== slot.sourceSkillId
-        || candidate.occurred === false || candidate.occurred === null || (eventOrder(candidate, current, true) ?? 1) >= 0) continue;
-      if (!best || (eventOrder(best, candidate, true) ?? 0) < 0) best = candidate;
+        || candidate.occurred === false || candidate.occurred === null || eventOrder(candidate, current) >= 0) continue;
+      if (!best || eventOrder(best, candidate) < 0) best = candidate;
     }
     return best;
   };
@@ -167,14 +167,21 @@ export function buildProjectFrame(
   if (event?.facts.partyInfusion?.provenance === 'derived' && (!facts.partyInfusion || facts.partyInfusion.provenance === 'preset')) {
     facts.partyInfusion = event.facts.partyInfusion;
   }
+  const ownerFacts = runtime.builds.get(record.actor)?.character.metadata.facts;
   for (const input of skill?.inputs ?? []) {
     const value = event?.facts[input.id];
     if (value?.provenance === 'derived' && (!facts[input.id] || facts[input.id].provenance === 'preset')) facts[input.id] = value;
+    const resolved = facts[input.id];
+    if (resolved && ownerFacts?.[input.id]?.scope === 'owner') {
+      let entry = factOverrides.find(row => row.subject.kind === 'actor' && row.subject.id === actorId);
+      if (!entry) { entry = { subject: { kind: 'actor', id: actorId }, facts: {} }; factOverrides.push(entry); }
+      if (!entry.facts[input.id] || entry.facts[input.id].provenance === 'preset') entry.facts[input.id] = resolved;
+    }
   }
   let sourceEventId: string | null = record.damage?.capture?.recordId ?? null;
   const assumptions: CalculationAssumption[] = [];
   const ownerBuild = runtime.builds.get(record.actor) ?? build;
-  if (runtime.context.defaultResolution && selected && ownerBuild) {
+  if (selected && ownerBuild) {
     const resolved = resolveSnapshotCaptures(selected.hit, actorId, runtime.context, record, captures);
     sourceEventId = resolved.sourceEventId;
     assumptions.push(...resolved.assumptions);

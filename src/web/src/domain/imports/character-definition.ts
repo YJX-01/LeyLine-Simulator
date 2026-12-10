@@ -47,11 +47,5 @@ export function applyCharacterDefinition(project: Project, actorId: string, file
     record.damage.hit = characterHitRef(definition, record.damage.hit.hitId);
   }
   actor.build.character = definition; actor.name = definition.identity.name;
-  if (actor.character) {
-    const snapshot = next.definitions.find(item => item.id === actor.character);
-    if (!snapshot) throw new Error('当前队员的角色定义快照缺失。');
-    snapshot.source = { kind: 'user', reference: definition.id + '@' + definition.dataVersion, verified: false };
-    snapshot.name = definition.identity.name + ' · 自定义角色快照';
-  }
   return schema.parse(next);
 }

@@ -11,12 +11,9 @@ export const operationLabel = (value: string) => lookup(operations, value, '未�
 export const diagnosticLabel = (value: string) => lookup(diagnostics, value, '计算需要检查');
 export const statusLabel = (value: string) => lookup({ complete: '已完整计算', partial: '部分待确认', invalid: '输入需修正' }, value, '状态待确认');
 export const inputLabel = (value: string) => lookup({ attack: '攻击力', damageBonus: '伤害加成', triggered: '触发条件' }, value, value);
-export function definitionLabel(project: Project, id: string): string {
-  const name = project.definitions.find(entry => entry.id === id)?.name;
-  if (name) return name;
+export function definitionLabel(_project: Project, id: string): string {
   const known: Record<string, string> = { 'synthetic-character': '示例角色定义', 'weapon-a': '武器甲 · 区间加成', 'weapon-b': '武器乙 · 无加成', 'ordinary-hit': '普通伤害公式' };
-  const index = project.definitions.findIndex(entry => entry.id === id);
-  return index < 0 ? '缺失定义' : lookup(known, id, `定义${index + 1}`);
+  return lookup(known, id, id || '缺失定义');
 }
 export function actorLabel(project: Project, id: string): string {
   const name = project.candidate.actors.find(entry => entry.id === id)?.name;
@@ -41,15 +38,14 @@ export function formatRecordLabel(
   if (record.particleSource) return record.particleEffect ? '拾取元素微粒' : '拾取无元素微粒';
   if (record.fieldSwitch) return '切换上场';
   if (record.kind==='state-change' && record.facts?.currentEnergy) return '元素能量记录';
-  if (record.actionId) {
-    const label = project.definitions.find(definition => definition.id === record.definition)?.name;
-    if (label) return label;
-  }
   if (record.kind === 'capture') {
     const skill = project.candidate.actors.find(actor => actor.id === record.actor)?.build?.character.talents.find(skill => skill.id === record.skillId);
     return `${skill?.name ?? '技能'} · 属性捕获`;
   }
-  if (record.kind === 'action') { const definition = project.definitions.find(entry => entry.id === record.definition); if (definition?.name) return definition.name; }
+  if (record.kind === 'action' && record.skillId) {
+    const skill = project.candidate.actors.find(actor => actor.id === record.actor)?.build?.character.talents.find(skill => skill.id === record.skillId);
+    if (skill?.name) return skill.name;
+  }
   if (record.damage) {
     const actor = project.candidate.actors.find(entry => entry.id === record.actor);
     const selected = findBuildHit(actor?.build, record.damage.hit);
@@ -63,9 +59,8 @@ export function recordLabel(project: Project, id: string): string {
   const record = project.timeline.find(entry => entry.id === id);
   return record ? formatRecordLabel(project, record) : '缺失记录';
 }
-export function effectLabel(project: Project, definitionId: string, id: string): string {
-  const index = project.definitions.find(entry => entry.id === definitionId)?.effects.findIndex(entry => entry.id === id) ?? -1;
-  return index < 0 ? '缺失效果' : id === 'opening-bonus' ? '开场伤害加成' : `效果${index + 1}`;
+export function effectLabel(_project: Project, _definitionId: string, id: string): string {
+  return id === 'opening-bonus' ? '开场伤害加成' : (id || '缺失效果');
 }
 export const errorLabel = (message: string) => message.includes('JSON') ? '项目文件格式无法识别，请检查后重试。' : '操作未完成，请检查项目文件与计算规则。';
 

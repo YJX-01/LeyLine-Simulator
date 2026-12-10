@@ -178,7 +178,7 @@ export function calculatorRequest(input: DamageCalculatorDocument, taskId: numbe
 export function calculatorWorkerRequest(document: DamageCalculatorDocument, taskId: number): AxisRequest {
   if (!document.baseline) return { taskId, session: 1, revision: taskId, project: withoutAutoExpand(document.project) };
   const baseline = withoutAutoExpand(document.baseline);
-  for (const key of ['timeline', 'buffs', 'conditions', 'enemy', 'combatStates', 'sceneEffects', 'reactionRules', 'actionStates', 'objective', 'effectRevisions', 'definitions'] as const) {
+  for (const key of ['timeline', 'buffs', 'conditions', 'enemy', 'combatStates', 'sceneEffects', 'reactionRules', 'actionStates', 'objective', 'effectRevisions'] as const) {
     if (JSON.stringify(baseline[key]) !== JSON.stringify(document.project[key])) throw new Error('同轴比较须保留基准的记录、条件与定义，请先结束对照。');
   }
   if (baseline.candidate.actors.length !== document.project.candidate.actors.length) throw new Error('比较队员已变化。');

@@ -117,7 +117,7 @@ export function createEmptyProject(id: string = crypto.randomUUID(), timing?: Pr
     buffs: [],
     ...(timing ? { combatBaseline: { ...DEFAULT_COMBAT_BASELINE } } : {}),
     enemy: defaultEnemy(100), timing: { ...(timing ?? DEFAULT_PROJECT_TIMING), autoExpand: timing?.autoExpand ?? false },
-    definitions: [], candidate: { id: `${id}-candidate`, actors: [] },
+    candidate: { id: `${id}-candidate`, actors: [] },
     conditions: {}, timeline: [], objective: {},
   });
 }

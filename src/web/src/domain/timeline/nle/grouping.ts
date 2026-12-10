@@ -139,7 +139,6 @@ export function planExpandProjectActions(
 export function applyExpandedTimeline(project: Project, validated: Project): void {
   if (validated.timing) project.timing = validated.timing;
   else delete project.timing;
-  project.definitions = validated.definitions;
   project.timeline = validated.timeline;
   project.objective = validated.objective;
   if (validated.buffs !== undefined) project.buffs = validated.buffs;

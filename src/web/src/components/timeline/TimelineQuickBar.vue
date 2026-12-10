@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CombatChange, Project } from '@leyline/schema';
+import type { Project } from '@leyline/schema';
 import {
   clampScale,
   type FocusLayerId,
@@ -32,7 +32,6 @@ const props = defineProps<{
   comboStep: number;
   quickDamages: readonly TimelineQuickDamageOption[];
   quickBuffs: readonly TimelineQuickBuffOption[];
-  changes?: CombatChange[];
   timingMode?: 'optimal' | 'practical';
 }>();
 
@@ -217,7 +216,6 @@ function handleScaleInput(event: Event) {
       :combo-step="comboStep"
       :quick-damages="quickDamages"
       :quick-buffs="quickBuffs"
-      :changes="changes"
       :timing-mode="timingMode"
       @quick-action="emit('quick-action', $event)"
       @expand-actions="emit('expand-actions')"

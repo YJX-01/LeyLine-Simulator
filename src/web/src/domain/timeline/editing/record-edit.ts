@@ -52,13 +52,8 @@ function deleteHitFact(target: EditableHitTarget, subject: FactSubject, key: str
   else delete target.facts;
 }
 
-export function editableRecordDefinitions(project: Project, record: TimelineRecord) {
-  if (record.damage || record.reactionEvent || record.sceneHit) return [];
-  return project.definitions.filter(definition => {
-    if (record.kind === 'damage') return definition.damage !== undefined;
-    if (definition.damage !== undefined) return false;
-    return record.kind !== 'capture' || (!definition.nodes.length && !definition.effects.length);
-  });
+export function editableRecordDefinitions(_project: Project, _record: TimelineRecord): { id: string }[] {
+  return [];
 }
 
 export function editTimelineRecord(project: Project, id: string, edit: TimelineRecordEdit): void {

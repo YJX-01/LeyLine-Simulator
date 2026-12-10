@@ -1,9 +1,8 @@
 import { projectSchema, type EvaluationResult } from '@leyline/schema';
-import { buildActionWarningsFromCombatChanges } from '../calculation/project/combat-changes';
-import { evaluateNativeTimeline, hasCustomRuleDefinitions } from './evaluate';
+import { evaluateNativeTimeline } from './evaluate';
 import { summarizeTimelineSchedule, type SummarizeScheduleOptions } from './scheduler';
 
-export { evaluateNativeTimeline, hasCustomRuleDefinitions } from './evaluate';
+export { evaluateNativeTimeline } from './evaluate';
 
 export interface EvaluateTimelineOptions {
   schedule?: SummarizeScheduleOptions;
@@ -33,15 +32,8 @@ export function evaluateTimeline(input: unknown, options: EvaluateTimelineOption
     return evaluated;
   }
   const summary = summarizeTimelineSchedule(project, options.schedule);
-  const warningsByAction = buildActionWarningsFromCombatChanges(evaluated.plan ?? project, evaluated.combatChanges);
   return {
     ...evaluated,
-    schedule: {
-      ...summary,
-      actions: summary.actions.map(action => ({
-        ...action,
-        warnings: warningsByAction.get(action.actionRecordId) ?? [],
-      })),
-    },
+    schedule: summary,
   };
 }

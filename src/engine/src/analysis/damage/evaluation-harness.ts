@@ -97,7 +97,7 @@ function buildCombatFrame(
     ),
   );
   let sourceEventId: string | null = record.damage?.capture?.recordId ?? null;
-  if (runtime.context.defaultResolution && hit) {
+  if (hit) {
     sourceEventId = resolveSnapshotCaptures(hit, actorId, runtime.context, record, captures).sourceEventId;
   }
   const facts = { ...subjectFacts(rows, { kind: 'event' }) };
