@@ -615,6 +615,11 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(choices.all.some(c => c.triggerKind === 'conditional')).toBe(true);
     expect(choices.all.some(c => c.triggerKind === 'event')).toBe(true);
     expect(choices.all.every(c => !c.label.includes('·') && !c.summary.includes('·'))).toBe(true);
+    expect(choices.all.some(c => c.actorId !== kaeyaId && c.recipientScope === 'owner')).toBe(false);
+    const ownCount = choices.all.filter(c => c.actorId === kaeyaId).length;
+    if (ownCount > 0) {
+      expect(choices.quick.slice(0, Math.min(ownCount, choices.quick.length)).every(c => c.actorId === kaeyaId)).toBe(true);
+    }
 
     const jeanC2 = choices.all.find(c =>
       c.actorId === jeanId && c.ref.id === 'jean.c2.peoples-aegis-speed',

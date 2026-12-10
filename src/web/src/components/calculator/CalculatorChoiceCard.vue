@@ -39,15 +39,15 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
             <span class="title" :title="fullTitle">
               <strong>{{ alias || name }}</strong><span v-if="alias && alias !== name" class="official">（{{ name }}）</span>
             </span>
-            <span v-if="code || originTag || $slots.trailing" class="badges">
+            <span v-if="code || scopeTag || $slots.trailing" class="badges">
               <b v-if="code" class="code" :data-tone="toneAttr(codeTone)" :title="code">{{ code }}</b>
-              <span v-else-if="originTag" class="origin-tag" :data-tone="toneAttr(originTone)" :title="originTag">{{ originTag }}</span>
+              <span v-if="scopeTag" class="scope-tag" :data-tone="toneAttr(scopeTone)" :title="scopeTag">{{ scopeTag }}</span>
               <slot name="trailing" />
             </span>
           </span>
-          <span v-if="source || scopeTag || metaTag" class="meta-row">
+          <span v-if="source || originTag || metaTag" class="meta-row">
             <span v-if="source" class="source" :title="source">{{ source }}</span>
-            <span v-if="scopeTag" class="scope-tag" :data-tone="toneAttr(scopeTone)" :title="scopeTag">{{ scopeTag }}</span>
+            <span v-if="originTag" class="origin-tag" :data-tone="toneAttr(originTone)" :title="originTag">{{ originTag }}</span>
             <span v-if="metaTag" class="meta-tag" :title="metaTag">{{ metaTag }}</span>
           </span>
         </span>
@@ -154,7 +154,8 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
   gap: 6px;
 }
 .code,
-.origin-tag {
+.scope-tag {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -179,16 +180,15 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
   color: var(--tone-deep);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-primary) 35%, transparent);
 }
-.origin-tag {
+.scope-tag {
   background: var(--neutral-canvas);
   color: var(--muted);
-  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-  font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 75%, transparent);
 }
-.origin-tag[data-tone] {
+.scope-tag[data-tone] {
   background: var(--tone-light);
   color: var(--tone-deep);
-  border-color: color-mix(in srgb, var(--tone-primary) 38%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-primary) 35%, transparent);
 }
 .meta-row {
   display: flex;
@@ -207,26 +207,29 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.scope-tag {
+.origin-tag {
   flex: none;
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
-  padding: 0 6px;
+  justify-content: center;
+  max-width: 7.5rem;
   min-height: 20px;
+  padding: 0 6px;
   border-radius: 6px;
+  background: var(--neutral-canvas);
+  color: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   font-size: var(--font-body);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-  background: var(--neutral-canvas);
-  color: var(--muted);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 75%, transparent);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.scope-tag[data-tone] {
+.origin-tag[data-tone] {
   background: var(--tone-light);
   color: var(--tone-deep);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-primary) 35%, transparent);
+  border-color: color-mix(in srgb, var(--tone-primary) 38%, transparent);
 }
 .meta-tag {
   flex: 0 1 auto;

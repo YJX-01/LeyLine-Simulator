@@ -1,4 +1,9 @@
-import { derivedTeamFactKeys, grantedBuildEffects } from '@leyline/engine';
+import {
+  buildRecipientIdentity,
+  derivedTeamFactKeys,
+  effectRecipientMatches,
+  grantedBuildEffects,
+} from '@leyline/engine';
 import {
   buffEventSelectors,
   createTalentRankReader,
@@ -152,8 +157,8 @@ const scopeTextMap: Record<BuffRecipientScope, string> = {
   owner: '自身',
   team: '全队',
   'on-field': '前台',
-  target: '目标',
-  specific: '指定队员',
+  target: '怪物',
+  specific: '特定',
 };
 
 export function buildTimelineBuffChoices(
@@ -168,9 +173,13 @@ export function buildTimelineBuffChoices(
   const grouped = new Map<string, BuffAccumulator>();
   const rank = createTalentRankReader(project.candidate.actors);
 
+  const effectiveActorId = activeActorId || project.candidate.actors[0]?.id || '';
+  const activeActor = project.candidate.actors.find(entry => entry.id === effectiveActorId);
+  const activeIdentity = buildRecipientIdentity(activeActor?.build);
+
   const orderedActors = [...project.candidate.actors].sort((a, b) => {
-    if (a.id === activeActorId) return -1;
-    if (b.id === activeActorId) return 1;
+    if (a.id === effectiveActorId) return -1;
+    if (b.id === effectiveActorId) return 1;
     return 0;
   });
 
@@ -179,14 +188,22 @@ export function buildTimelineBuffChoices(
     if (!build) continue;
     const actorName = actor.name ?? build.character.identity.name;
     const element = build.character.identity.element;
-    const isOwner = actor.id === activeActorId;
+    const isOwner = actor.id === effectiveActorId;
 
     for (const grant of grantedBuildEffects(build)) {
       const { effect, entity } = grant;
       const isEvent = effect.trigger.kind === 'event';
       const isConditional = !isEvent && isPermanentConditionalGrant(grant, actor.id);
       if (!isEvent && !isConditional) continue;
-      if (!isOwner && effect.recipient.role === 'owner') continue;
+      const scope = resolveBuffRecipientScope(effect, entity.calculation.bundle);
+      if (!isOwner) {
+        if (scope === 'owner' || effect.recipient.role === 'owner') continue;
+        if (effect.recipient.role !== 'target'
+          && activeIdentity
+          && effectRecipientMatches(effect.recipient, actor.id, effectiveActorId, activeIdentity) === false) {
+          continue;
+        }
+      }
 
       const ref = effect.buff ?? effect.identity;
       const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
@@ -197,7 +214,6 @@ export function buildTimelineBuffChoices(
       const key = `${actor.id}/${definitionKey(ref)}`;
       const part = describeBuffEffectPart(effect, build, entity, rank);
       const controls = calculatorEffectControls(effect, entity.calculation.bundle, actor.id, actor.id, actor.id);
-      const scope = resolveBuffRecipientScope(effect, entity.calculation.bundle);
       const durationMs = effect.lifetime.kind === 'interval' ? effect.lifetime.durationMs : undefined;
       const isHandoff = isFieldHandoffEffect(effect);
 
@@ -311,15 +327,15 @@ export function buildTimelineBuffChoices(
     list.push(option);
   }
 
-  // Prioritize timed/event and team/target buffs in the quick bar while keeping all options searchable.
+  // Prioritize buffs triggered by the active actor first, then event/timed and shared-scope buffs.
   list.sort((a, b) => {
-    const aTeam = a.recipientScope === 'team' || a.recipientScope === 'target' || a.recipientScope === 'on-field' ? 1 : 0;
-    const bTeam = b.recipientScope === 'team' || b.recipientScope === 'target' || b.recipientScope === 'on-field' ? 1 : 0;
+    const aOwn = a.actorId === effectiveActorId ? 1 : 0;
+    const bOwn = b.actorId === effectiveActorId ? 1 : 0;
     const aEvent = a.triggerKind === 'event' ? 1 : 0;
     const bEvent = b.triggerKind === 'event' ? 1 : 0;
-    const aOwn = a.actorId === activeActorId ? 1 : 0;
-    const bOwn = b.actorId === activeActorId ? 1 : 0;
-    return (bEvent - aEvent) || (bTeam - aTeam) || (bOwn - aOwn);
+    const aShared = a.recipientScope !== 'owner' ? 1 : 0;
+    const bShared = b.recipientScope !== 'owner' ? 1 : 0;
+    return (bOwn - aOwn) || (bEvent - aEvent) || (bShared - aShared);
   });
 
   const quick = list.slice(0, QUICK_SLOT_KEYS.length).map((item, index) => ({

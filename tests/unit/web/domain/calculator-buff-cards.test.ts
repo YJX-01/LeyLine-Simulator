@@ -1010,6 +1010,9 @@ describe('calculator buff cards & normalization', () => {
     const a1Card = scopeCards.find(c => c.primary.effect.id === 'odette.a1.overstreamed-attack')!;
     const c2Card = scopeCards.find(c => c.primary.effect.id === 'odette.c2.mirror-shred-electro')!;
     const blessingTeamCard = scopeCards.find(c => c.primary.effect.id === 'odette.reaction-blessing')!;
+    const splendorReactionCard = scopeCards.find(c => c.primary.effect.id === 'odette.a1.splendor-reaction-damage')!;
+    const splendorAttackCard = scopeCards.find(c => c.primary.effect.id === 'odette.c2.splendor-attack')!;
+    const splendorElevationCard = scopeCards.find(c => c.primary.effect.id === 'odette.c6-splendor-elevation')!;
     const bennettQCard = scopeCards.find(c => c.primary.effect.id === 'bennett.inspiration')!;
     const blizzardScopeCard = scopeCards.find(c => c.key === `tier:${scopeProj.ownerId}:blizzardstrayer`)!;
     const pjcLockedCard = scopeCards.find(c => c.primary.effect.id === 'primordialjadecutter.hp-to-attack.attack')!;
@@ -1032,6 +1035,9 @@ describe('calculator buff cards & normalization', () => {
     expect(bennettQCard.recipientScope).toBe('on-field');
     expect(c2Card.recipientScope).toBe('target');
     expect(c4SharedCard.recipientScope).toBe('specific');
+    expect(splendorReactionCard.recipientScope).toBe('specific');
+    expect(splendorAttackCard.recipientScope).toBe('specific');
+    expect(splendorElevationCard.recipientScope).toBe('specific');
     expect(blessingTeamCard.recipientScope).toBe('team');
     expect(a1Card.inherent).toBe(true);
     expect(a1Card.locked).toBe(true);

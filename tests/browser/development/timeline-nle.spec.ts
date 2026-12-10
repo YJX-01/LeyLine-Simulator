@@ -513,6 +513,9 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await buffDialog.getByRole('button', { name: '筛选', exact: true }).click();
   const buffFilterDialog = page.getByRole('dialog', { name: '筛选增益', exact: true });
   await expect(buffFilterDialog).toBeVisible();
+  await expect(buffFilterDialog.getByRole('button', { name: '怪物', exact: true })).toBeVisible();
+  await expect(buffFilterDialog.getByRole('button', { name: '目标', exact: true })).toHaveCount(0);
+  await expect(buffFilterDialog.getByRole('button', { name: '指定队员', exact: true })).toHaveCount(0);
   await buffFilterDialog.getByRole('button', { name: '已生效', exact: true }).click();
   await buffFilterDialog.getByRole('button', { name: '完成', exact: true }).click();
   await expect(buffFilterDialog).toHaveCount(0);
@@ -522,16 +525,22 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
     const details = node.querySelector('.details')!.getBoundingClientRect();
     const note = node.querySelector('.note')!.getBoundingClientRect();
     const value = node.querySelector('.value')!.getBoundingClientRect();
-    const scope = node.querySelector('.scope-tag')?.getBoundingClientRect();
+    const scopeInTitleRow = Boolean(node.querySelector('.title-row .badges .scope-tag'));
+    const originInMetaRow = Boolean(node.querySelector('.meta-row .origin-tag'));
+    const badges = node.querySelector('.title-row .badges')!.getBoundingClientRect();
     return {
       noteRightGap: Math.abs(details.right - note.right),
       valueRightGap: Math.abs(details.right - value.right),
-      scopeRightGap: scope ? Math.abs(details.right - scope.right) : 0,
+      badgesRightGap: Math.abs(details.right - badges.right),
+      scopeInTitleRow,
+      originInMetaRow,
     };
   });
   expect(cardLayout.noteRightGap).toBeLessThanOrEqual(2);
   expect(cardLayout.valueRightGap).toBeLessThanOrEqual(2);
-  expect(cardLayout.scopeRightGap).toBeLessThanOrEqual(2);
+  expect(cardLayout.badgesRightGap).toBeLessThanOrEqual(2);
+  expect(cardLayout.scopeInTitleRow).toBe(true);
+  expect(cardLayout.originInMetaRow).toBe(true);
   await buffDialog.getByRole('button', { name: /^筛选/ }).click();
   await expect(buffFilterDialog).toBeVisible();
   await buffFilterDialog.getByRole('button', { name: '重置筛选', exact: true }).click();

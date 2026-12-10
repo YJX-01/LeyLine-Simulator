@@ -210,8 +210,8 @@ const scopeLabels: Record<BuffRecipientScope, string> = {
   owner: '自身',
   team: '全队',
   'on-field': '前台',
-  target: '目标',
-  specific: '指定队员',
+  target: '怪物',
+  specific: '特定',
 };
 
 const originOptions = computed<{ value: BuffOriginFilter; label: string }[]>(() => {

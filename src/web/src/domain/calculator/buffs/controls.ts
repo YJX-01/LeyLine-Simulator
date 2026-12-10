@@ -258,26 +258,46 @@ export function resolveBuffRecipientScope(effect: EffectDefinition, bundle: Calc
   }
   let recipientOnField = false;
   let recipientOffField = false;
-  function inspect(binding: CalculationBinding | undefined, negated: boolean) {
+  let recipientSpecificFact = false;
+  function inspectPredicate(binding: CalculationBinding | undefined, negated: boolean) {
     if (!binding) return;
     if (binding.kind === 'fact') {
-      if (binding.key === 'onField' && binding.scope === 'recipient') {
+      if (binding.scope !== 'recipient') return;
+      if (binding.key === 'onField') {
         if (negated) recipientOffField = true;
         else recipientOnField = true;
+      } else if (binding.key !== 'hpRatio') {
+        recipientSpecificFact = true;
       }
       return;
     }
     if (binding.kind !== 'formula') return;
     const tpl = formulaTemplateOf(bundle, binding.formula);
-    if (tpl?.id !== 'condition-group') return;
-    const nextNegated = tpl.negate ? !negated : negated;
     const inputs = Object.values(binding.inputs);
-    if (inputs.length === 1 || (!nextNegated && tpl.operator === 'all') || (nextNegated && tpl.operator === 'any')) {
-      for (const input of inputs) inspect(input, nextNegated);
+    if (tpl?.id === 'condition-group') {
+      const nextNegated = tpl.negate ? !negated : negated;
+      if (inputs.length === 1 || (!nextNegated && tpl.operator === 'all') || (nextNegated && tpl.operator === 'any')) {
+        for (const input of inputs) inspectPredicate(input, nextNegated);
+      }
+      return;
+    }
+    for (const input of inputs) inspectValue(input);
+  }
+  function inspectValue(binding: CalculationBinding | undefined) {
+    if (!binding) return;
+    if (binding.kind === 'fact') {
+      if (binding.scope === 'recipient' && binding.key !== 'onField' && binding.key !== 'hpRatio') {
+        recipientSpecificFact = true;
+      }
+      return;
+    }
+    if (binding.kind === 'formula') {
+      for (const input of Object.values(binding.inputs)) inspectValue(input);
     }
   }
-  inspect(effect.predicate, false);
-  return recipientOffField ? 'specific' : recipientOnField ? 'on-field' : 'team';
+  inspectPredicate(effect.predicate, false);
+  inspectValue(effect.value);
+  return recipientOffField ? 'specific' : recipientOnField ? 'on-field' : recipientSpecificFact ? 'specific' : 'team';
 }
 
 /** Return the null-source instance ID counterpart for an event-triggered effect instance ID. */
