@@ -1,5 +1,5 @@
+import { compareNumericRelation, formulaTemplateOf, reduceConditionGroup } from '@leyline/engine';
 import {
-  definitionKey,
   findBuildHit,
   isTransformative,
   partyInfusionFact,
@@ -34,45 +34,40 @@ export function collectHitFactValues(
   current: DamageRequest,
 ): Map<string, boolean | number | string> {
   const hitFactValues = new Map<string, boolean | number | string>();
+  const recordFact = (subject: object, key: string, value: unknown) => {
+    if (value != null && typeof value !== 'object') {
+      hitFactValues.set(JSON.stringify([subject, key]), value as boolean | number | string);
+    }
+  };
   const { talent: skill, hit } = selected;
+  const actorSubject = { kind: 'actor', id: sourceId } as const;
+  const eventSubject = { kind: 'event' } as const;
   const radiance = calculatorHitRadiance(selected);
-  const currentRadiance = radiance ? calculatorFactValue(current, 'radiance', sourceId) : undefined;
-  const radianceValue = radiance
-    ? (typeof currentRadiance === 'string' && radiance.validOptions.includes(currentRadiance) ? currentRadiance : radiance.defaultValue)
-    : undefined;
-  if (radiance && radianceValue !== undefined) {
-    hitFactValues.set(JSON.stringify([{ kind: 'actor', id: sourceId }, 'radiance']), radianceValue);
+  if (radiance) {
+    const currentRadiance = calculatorFactValue(current, 'radiance', sourceId);
+    const radianceValue = typeof currentRadiance === 'string' && radiance.validOptions.includes(currentRadiance)
+      ? currentRadiance
+      : radiance.defaultValue;
+    recordFact(actorSubject, 'radiance', radianceValue);
   }
   const branchPredicate = selectedHitBranchPredicate(selected);
   const premise = branchPredicate ? hitPremiseFacts(branchPredicate, selected.entity.calculation.bundle, {
     constellation: ownerBuild?.constellation ?? 0,
     ascension: ownerBuild?.ascension ?? 6,
-    hitInputs: skill?.inputs, recipient: sourceId,
+    hitInputs: skill?.inputs,
+    recipient: sourceId,
   }) : [];
   for (const setting of premise) {
     if (radiance && setting.key === 'radiance') continue;
-    hitFactValues.set(JSON.stringify([setting.subject ?? { kind: 'actor', id: sourceId }, setting.key]), setting.value.value);
+    recordFact(setting.subject ?? actorSubject, setting.key, setting.value.value);
   }
   const infusion = calculatorPersonalInfusion(selected, ownerBuild?.constellation ?? 0, sourceId);
   if (infusion) {
     const value = calculatorFactValue(current, infusion.key, sourceId);
-    hitFactValues.set(JSON.stringify([{ kind: 'actor', id: sourceId }, infusion.key]), typeof value === 'boolean' ? value : infusion.defaultValue);
+    recordFact(actorSubject, infusion.key, typeof value === 'boolean' ? value : infusion.defaultValue);
   }
-  if (hit.elementBy) {
-    const value = calculatorFactValue(current, hit.elementBy, sourceId, { kind: 'event' });
-    if (value != null && typeof value !== 'object') {
-      hitFactValues.set(JSON.stringify([{ kind: 'event' }, hit.elementBy]), value as boolean | number | string);
-    }
-  }
-  const partyInfusion = calculatorFactValue(current, partyInfusionFact, sourceId, { kind: 'event' });
-  if (partyInfusion != null && typeof partyInfusion !== 'object') {
-    hitFactValues.set(JSON.stringify([{ kind: 'event' }, partyInfusionFact]), partyInfusion as boolean | number | string);
-  }
-  for (const input of skill?.inputs ?? []) {
-    const value = calculatorFactValue(current, input.id, sourceId, { kind: 'event' });
-    if (value != null && typeof value !== 'object') {
-      hitFactValues.set(JSON.stringify([{ kind: 'event' }, input.id]), value as boolean | number | string);
-    }
+  for (const key of [hit.elementBy, partyInfusionFact, ...(skill?.inputs ?? []).map(input => input.id)]) {
+    if (key) recordFact(eventSubject, key, calculatorFactValue(current, key, sourceId, eventSubject));
   }
   return hitFactValues;
 }
@@ -92,21 +87,15 @@ function collectBindingDependencies(
   }
 }
 
+const STAT_COMPONENT_EXPANSIONS: readonly [string, readonly string[]][] = [
+  ['attribute.attack', ['attribute.attackPercent', 'attribute.flatAttack', 'attribute.whiteAttack']],
+  ['attribute.hp', ['attribute.hpPercent', 'attribute.flatHp', 'attribute.whiteHp']],
+  ['attribute.defense', ['attribute.defensePercent', 'attribute.flatDefense', 'attribute.whiteDefense']],
+];
+
 function expandStatTargets(targets: Set<string>) {
-  if (targets.has('attribute.attack')) {
-    targets.add('attribute.attackPercent');
-    targets.add('attribute.flatAttack');
-    targets.add('attribute.whiteAttack');
-  }
-  if (targets.has('attribute.hp')) {
-    targets.add('attribute.hpPercent');
-    targets.add('attribute.flatHp');
-    targets.add('attribute.whiteHp');
-  }
-  if (targets.has('attribute.defense')) {
-    targets.add('attribute.defensePercent');
-    targets.add('attribute.flatDefense');
-    targets.add('attribute.whiteDefense');
+  for (const [stat, components] of STAT_COMPONENT_EXPANSIONS) {
+    if (targets.has(stat)) components.forEach(component => targets.add(component));
   }
 }
 
@@ -205,18 +194,12 @@ export function evalHitPredicate(
     return typeof value === 'boolean' ? value : undefined;
   }
   if (binding.kind !== 'formula') return undefined;
-  const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  const template = formulaTemplateOf(bundle, binding.formula);
   if (!template) return undefined;
   if (template.id === 'condition-group') {
     const results = Object.values(binding.inputs).map(term =>
       evalHitPredicate(term, bundle, ownerId, recipientId, sourceId, build, hitFactValues, teamFacts));
-    if (template.terms === 1) return results[0] === undefined ? undefined : results[0] !== template.negate;
-    if (template.operator === 'all') {
-      const value = results.includes(false) ? false : results.every(v => v === true) ? true : undefined;
-      return value === undefined ? undefined : value !== template.negate;
-    }
-    const value = results.includes(true) ? true : results.every(v => v === false) ? false : undefined;
-    return value === undefined ? undefined : value !== template.negate;
+    return reduceConditionGroup(template.operator, template.negate, results);
   }
   if (template.id === 'enum-condition') {
     const input = binding.inputs[template.input];
@@ -231,14 +214,7 @@ export function evalHitPredicate(
       : input?.kind === 'fact'
         ? readFact(input.scope, input.key)
         : undefined;
-    if (typeof num !== 'number') return undefined;
-    switch (template.relation) {
-      case 'gt': return num > template.threshold;
-      case 'gte': return num >= template.threshold;
-      case 'lt': return num < template.threshold;
-      case 'lte': return num <= template.threshold;
-      case 'eq': return num === template.threshold;
-    }
+    return typeof num === 'number' ? compareNumericRelation(num, template.relation, template.threshold) : undefined;
   }
   return undefined;
 }
@@ -271,6 +247,126 @@ export function collectInheritedFacts(
   return inherited;
 }
 
+const subjectKeySig = (item: { key: string; subject?: object }) => JSON.stringify([item.subject ?? null, item.key]);
+const reqSig = (req: CalculatorFactSetting) => JSON.stringify([req.subject ?? null, req.key, req.value]);
+
+function appendUniqueBySubjectKey<T extends { key: string; subject?: object }>(target: T[], additions: readonly T[]) {
+  const seen = new Set(target.map(subjectKeySig));
+  for (const item of additions) {
+    const sig = subjectKeySig(item);
+    if (!seen.has(sig)) {
+      seen.add(sig);
+      target.push(item);
+    }
+  }
+}
+
+function mergeDuplicateChoice(previous: CalculatorBuff, choice: CalculatorBuff) {
+  previous.relevant ||= choice.relevant;
+  if (choice.modifierSpecs?.length) previous.modifierSpecs = [...(previous.modifierSpecs ?? []), ...choice.modifierSpecs];
+  if (choice.fieldMaxes) {
+    previous.fieldMaxes = { ...(previous.fieldMaxes ?? {}) };
+    for (const [key, max] of Object.entries(choice.fieldMaxes)) {
+      previous.fieldMaxes[key] = previous.fieldMaxes[key] === undefined ? max : Math.max(previous.fieldMaxes[key], max);
+    }
+  }
+  if (previous.effectParts && choice.effectParts) {
+    previous.effectParts.push(...choice.effectParts);
+    previous.description = formatMergedEffectParts(previous.effectParts);
+  } else {
+    previous.description += '；' + choice.description;
+  }
+  appendUniqueBySubjectKey(previous.fields, choice.fields);
+  previous.modifiers.push(...choice.modifiers);
+  appendUniqueBySubjectKey(previous.requirements, choice.requirements);
+  if (choice.anyRequirements?.length) {
+    const mergedAny = previous.anyRequirements ?? [];
+    const seenAny = new Set(mergedAny.map(group => JSON.stringify(group)));
+    for (const group of choice.anyRequirements) {
+      const sig = JSON.stringify(group);
+      if (!seenAny.has(sig)) {
+        seenAny.add(sig);
+        mergedAny.push(group);
+      }
+    }
+    previous.anyRequirements = mergedAny;
+  }
+  previous.explicit ||= choice.explicit;
+  previous.disabled ||= choice.disabled;
+  if (choice.priority !== undefined && (previous.priority === undefined || choice.priority > previous.priority)) {
+    previous.priority = choice.priority;
+  }
+  previous.stacking ??= choice.stacking;
+  const hitSatisfied = (!previous.hasPredicateFact || Boolean(previous.hitSatisfied))
+    && (!choice.hasPredicateFact || Boolean(choice.hitSatisfied));
+  previous.hasPredicateFact = Boolean(previous.hasPredicateFact || choice.hasPredicateFact);
+  previous.hasValueFact = Boolean(previous.hasValueFact || choice.hasValueFact);
+  previous.hitSatisfied = previous.hasPredicateFact && hitSatisfied;
+  previous.teammate = Boolean(previous.teammate || choice.teammate);
+  previous.guaranteedTrigger = Boolean((previous.guaranteedTrigger || choice.guaranteedTrigger)
+    && (!previous.triggerSkill || previous.guaranteedTrigger) && (!choice.triggerSkill || choice.guaranteedTrigger));
+  previous.toggleFact ??= choice.toggleFact;
+  previous.toggleSubject ??= choice.toggleSubject;
+  previous.hp ??= choice.hp;
+  previous.stacks ??= choice.stacks;
+  previous.autoNote ??= choice.autoNote;
+  previous.checked &&= choice.checked;
+  if (previous.recipientScope === 'owner' && choice.recipientScope && choice.recipientScope !== 'owner') {
+    previous.recipientScope = choice.recipientScope;
+  }
+  previous.inherent = Boolean(previous.inherent && choice.inherent);
+  if (choice.capturedStats) {
+    if (previous.capturedStats) {
+      for (const attr of choice.capturedStats.attributes) {
+        if (!previous.capturedStats.attributes.includes(attr)) previous.capturedStats.attributes.push(attr);
+      }
+    } else {
+      previous.capturedStats = choice.capturedStats;
+    }
+  }
+}
+
+function reconcileMultiSpecRequirements(item: CalculatorBuff, specChecked: readonly boolean[]) {
+  const specs = item.modifierSpecs;
+  if (!specs || specs.length < 2 || specChecked.length !== specs.length) return;
+  const specMaps = specs.map(spec => new Map(spec.requirements.map(req => [reqSig(req), req])));
+  const commonReqs = specs[0].requirements.filter(req => specMaps.every(map => map.has(reqSig(req))));
+  const commonSigs = new Set(commonReqs.map(reqSig));
+  const triggerReady = !item.confirmTrigger && (!item.triggerSkill || Boolean(item.guaranteedTrigger));
+  const hasBaseSpec = specs.some(spec => spec.requirements.length === commonReqs.length);
+  const hasExtraSpec = specs.some(spec => spec.requirements.length > commonReqs.length);
+  if (hasBaseSpec && hasExtraSpec) {
+    const optionalMap = new Map<string, CalculatorFactSetting>();
+    for (const spec of specs) {
+      for (const req of spec.requirements) {
+        const sig = reqSig(req);
+        if (!commonSigs.has(sig) && !optionalMap.has(sig)) optionalMap.set(sig, req);
+      }
+    }
+    item.requirements = commonReqs;
+    if (optionalMap.size) item.optionalRequirements = [...optionalMap.values()];
+    const baseChecked = specs.some((spec, index) => spec.requirements.length === commonReqs.length && specChecked[index]);
+    item.checked = triggerReady && baseChecked;
+    return;
+  }
+  const extras = specs.map(spec => spec.requirements.filter(req => !commonSigs.has(reqSig(req))));
+  if (!extras.every(list => list.length === 1 && list[0].value.kind === 'quantity' && list[0].value.unit === 'count' && Number(list[0].value.value) >= 1)) {
+    return;
+  }
+  const firstFieldSig = subjectKeySig(extras[0][0]);
+  if (!extras.every(list => subjectKeySig(list[0]) === firstFieldSig)) return;
+  const byCount = new Map<number, CalculatorFactSetting>();
+  for (const [req] of extras) {
+    const count = Number(req.value.value);
+    if (!byCount.has(count)) byCount.set(count, req);
+  }
+  if (byCount.size < 2) return;
+  // Sort descending so enableCalculatorBuff defaults to the maximum tier when enabling the card.
+  item.requirements = commonReqs;
+  item.anyRequirements = [...(item.anyRequirements ?? []), [...byCount.entries()].sort((a, b) => b[0] - a[0]).map(([, req]) => [req])];
+  item.checked = triggerReady && specChecked.some(Boolean);
+}
+
 export function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
   const grouped = new Map<string, CalculatorBuff>();
   const checkedById = new Map<string, boolean[]>();
@@ -282,130 +378,12 @@ export function mergeBuffChoices(choices: CalculatorBuff[]): CalculatorBuff[] {
       continue;
     }
     checkedById.get(choice.id)!.push(choice.checked);
-    previous.relevant ||= choice.relevant;
-    if (choice.modifierSpecs?.length) {
-      previous.modifierSpecs = [...(previous.modifierSpecs ?? []), ...choice.modifierSpecs];
-    }
-    if (choice.fieldMaxes) {
-      previous.fieldMaxes = { ...(previous.fieldMaxes ?? {}) };
-      for (const [key, max] of Object.entries(choice.fieldMaxes)) {
-        previous.fieldMaxes[key] = previous.fieldMaxes[key] === undefined ? max : Math.max(previous.fieldMaxes[key], max);
-      }
-    }
-    if (previous.effectParts && choice.effectParts) {
-      previous.effectParts.push(...choice.effectParts);
-      previous.description = formatMergedEffectParts(previous.effectParts);
-    } else {
-      previous.description += '；' + choice.description;
-    }
-    for (const field of choice.fields) {
-      if (!previous.fields.some(existing => existing.key === field.key && JSON.stringify(existing.subject) === JSON.stringify(field.subject))) {
-        previous.fields.push(field);
-      }
-    }
-    previous.modifiers.push(...choice.modifiers);
-    for (const req of choice.requirements) {
-      if (!previous.requirements.some(existing => existing.key === req.key && JSON.stringify(existing.subject) === JSON.stringify(req.subject))) {
-        previous.requirements.push(req);
-      }
-    }
-    if (choice.anyRequirements?.length) {
-      const mergedAny = previous.anyRequirements ?? [];
-      for (const group of choice.anyRequirements) {
-        const sig = JSON.stringify(group);
-        if (!mergedAny.some(existing => JSON.stringify(existing) === sig)) mergedAny.push(group);
-      }
-      previous.anyRequirements = mergedAny;
-    }
-    previous.explicit ||= choice.explicit;
-    previous.disabled ||= choice.disabled;
-    if (choice.priority !== undefined && (previous.priority === undefined || choice.priority > previous.priority)) {
-      previous.priority = choice.priority;
-    }
-    previous.stacking ??= choice.stacking;
-    const hitSatisfied = (!previous.hasPredicateFact || Boolean(previous.hitSatisfied))
-      && (!choice.hasPredicateFact || Boolean(choice.hitSatisfied));
-    previous.hasPredicateFact = Boolean(previous.hasPredicateFact || choice.hasPredicateFact);
-    previous.hasValueFact = Boolean(previous.hasValueFact || choice.hasValueFact);
-    previous.hitSatisfied = previous.hasPredicateFact && hitSatisfied;
-    previous.teammate = Boolean(previous.teammate || choice.teammate);
-    previous.guaranteedTrigger = Boolean((previous.guaranteedTrigger || choice.guaranteedTrigger)
-      && (!previous.triggerSkill || previous.guaranteedTrigger) && (!choice.triggerSkill || choice.guaranteedTrigger));
-    previous.toggleFact ??= choice.toggleFact;
-    previous.toggleSubject ??= choice.toggleSubject;
-    previous.hp ??= choice.hp;
-    previous.stacks ??= choice.stacks;
-    previous.autoNote ??= choice.autoNote;
-    previous.checked &&= choice.checked;
-    if (previous.recipientScope === 'owner' && choice.recipientScope && choice.recipientScope !== 'owner') {
-      previous.recipientScope = choice.recipientScope;
-    }
-    previous.inherent = Boolean(previous.inherent && choice.inherent);
-    if (choice.capturedStats) {
-      if (previous.capturedStats) {
-        for (const attr of choice.capturedStats.attributes) {
-          if (!previous.capturedStats.attributes.includes(attr)) previous.capturedStats.attributes.push(attr);
-        }
-      } else previous.capturedStats = choice.capturedStats;
-    }
+    mergeDuplicateChoice(previous, choice);
   }
-  const reqSig = (req: CalculatorFactSetting) => JSON.stringify([req.subject ?? null, req.key, req.value]);
-  const reqFieldSig = (req: CalculatorFactSetting) => JSON.stringify([req.subject ?? null, req.key]);
   const merged = [...grouped.values()];
   for (const item of merged) {
-    const specs = item.modifierSpecs;
     const specChecked = checkedById.get(item.id);
-    if (!specs || specs.length < 2 || !specChecked || specChecked.length !== specs.length) continue;
-    const specMaps = specs.map(spec => new Map(spec.requirements.map(req => [reqSig(req), req])));
-    const commonReqs = specs[0].requirements.filter(req => {
-      const sig = reqSig(req);
-      return specMaps.every(map => map.has(sig));
-    });
-    const commonSigs = new Set(commonReqs.map(reqSig));
-    const hasBaseSpec = specs.some(spec => spec.requirements.length === commonReqs.length);
-    const hasExtraSpec = specs.some(spec => spec.requirements.length > commonReqs.length);
-    if (hasBaseSpec && hasExtraSpec) {
-      const optionalReqs: CalculatorFactSetting[] = [];
-      const seenOptional = new Set<string>();
-      for (const spec of specs) {
-        for (const req of spec.requirements) {
-          const sig = reqSig(req);
-          if (commonSigs.has(sig) || seenOptional.has(sig)) continue;
-          seenOptional.add(sig);
-          optionalReqs.push(req);
-        }
-      }
-      item.requirements = commonReqs;
-      if (optionalReqs.length) item.optionalRequirements = optionalReqs;
-      const baseChecked = specs.some((spec, index) => spec.requirements.length === commonReqs.length && specChecked[index]);
-      item.checked = !item.confirmTrigger && (!item.triggerSkill || Boolean(item.guaranteedTrigger)) && baseChecked;
-      continue;
-    }
-
-    const extras = specs.map(spec => spec.requirements.filter(req => !commonSigs.has(reqSig(req))));
-    if (!extras.every(list =>
-      list.length === 1
-      && list[0].value.kind === 'quantity'
-      && list[0].value.unit === 'count'
-      && Number(list[0].value.value) >= 1)) {
-      continue;
-    }
-    const firstFieldSig = reqFieldSig(extras[0][0]);
-    if (!extras.every(list => reqFieldSig(list[0]) === firstFieldSig)) continue;
-    const byCount = new Map<number, CalculatorFactSetting>();
-    for (const [req] of extras) {
-      const count = Number(req.value.value);
-      if (!byCount.has(count)) byCount.set(count, req);
-    }
-    if (byCount.size < 2) continue;
-    // Sort descending so enableCalculatorBuff defaults to the maximum tier when enabling the card.
-    const tierBranches = [...byCount.entries()]
-      .sort((a, b) => b[0] - a[0])
-      .map(([, req]) => [req]);
-    item.requirements = commonReqs;
-    item.anyRequirements = [...(item.anyRequirements ?? []), tierBranches];
-    const anyChecked = specChecked.some(Boolean);
-    item.checked = !item.confirmTrigger && (!item.triggerSkill || Boolean(item.guaranteedTrigger)) && anyChecked;
+    if (specChecked) reconcileMultiSpecRequirements(item, specChecked);
   }
   return merged;
 }

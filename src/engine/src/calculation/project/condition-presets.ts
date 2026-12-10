@@ -3,12 +3,41 @@ import { absorbedElements, authoredHit } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
 
 type TemplateLookup = (reference: CalculationBundle['formulas'][number]['identity']) => CalculationBundle['formulas'][number]['template'] | undefined;
+export type NumericRelation = 'gt' | 'gte' | 'lt' | 'lte' | 'eq';
 
-function templateOf(bundle: CalculationBundle | TemplateLookup, ref: CalculationBundle['formulas'][number]['identity']) {
+export function formulaTemplateOf(
+  bundle: CalculationBundle | TemplateLookup,
+  ref: CalculationBundle['formulas'][number]['identity'],
+): CalculationBundle['formulas'][number]['template'] | undefined {
   return typeof bundle === 'function' ? bundle(ref) : bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(ref))?.template;
 }
 
+export function compareNumericRelation(value: number, relation: NumericRelation, threshold: number): boolean {
+  switch (relation) {
+    case 'gt': return value > threshold;
+    case 'gte': return value >= threshold;
+    case 'lt': return value < threshold;
+    case 'lte': return value <= threshold;
+    case 'eq': return value === threshold;
+  }
+}
+
+export function reduceConditionGroup(
+  operator: 'all' | 'any',
+  negate: boolean,
+  results: readonly (boolean | undefined)[],
+): boolean | undefined {
+  if (!results.length) return undefined;
+  const raw = operator === 'all'
+    ? (results.includes(false) ? false : results.every(value => value === true) ? true : undefined)
+    : (results.includes(true) ? true : results.every(value => value === false) ? false : undefined);
+  return raw === undefined ? undefined : raw !== negate;
+}
+
 export const derivedTeamFactKeys = new Set(['fullMoonsign', 'firstMoonsign', 'hexereiSecretRite', 'threeTeamElements']);
+const defaultOneFactKeys = new Set(['hpRatio', 'targetHpRatio', 'targetsHit', 'targetsDamaged', 'nearbyEnemies', 'reactionCoefficient']);
+const protectedInactiveFactKeys = new Set(['onField', 'shielded', 'hpRatio', 'targetsHit', 'targetsDamaged']);
+const inactiveEnumLabels = new Set(['none', '无效果', '未生效', '未触发']);
 const defaultRadianceOptions = ['none', 'stellar-conduct', 'stellar-swirl'] as const;
 
 export function presetCalculatorHitInputs(damage: DamageRequest, inputs: NonNullable<Talent['inputs']>, recorded?: Record<string, CalculationFact>) {
@@ -37,8 +66,7 @@ export function calculatorFactPreset(field: CalculatorFactField, actorId: string
   if (type.kind === 'boolean') return { kind: 'boolean', value: key === 'onField' && subject?.kind === 'actor' && subject.id === actorId };
   if (type.kind === 'enum') return { kind: 'enum', value: type.values.includes('none') ? 'none' : type.values[0] };
   if (key === 'mavuika.initialKiongoziSpirit') return { kind: 'quantity', unit: type.unit, value: 100 };
-  const value = ['hpRatio', 'targetHpRatio', 'targetsHit', 'targetsDamaged', 'nearbyEnemies', 'reactionCoefficient'].includes(key) ? 1 : 0;
-  return { kind: 'quantity', unit: type.unit, value };
+  return { kind: 'quantity', unit: type.unit, value: defaultOneFactKeys.has(key) ? 1 : 0 };
 }
 
 export function bindingSubject(scope: Extract<CalculationBinding, { kind: 'fact' }>['scope'], owner: string, recipient: string, contributor?: string): FactSubject | undefined {
@@ -78,29 +106,37 @@ function selectionScopeSubject(scope: Extract<CalculationBinding, { kind: 'fact'
   return null;
 }
 
+function editableSettingTarget(
+  input: CalculationBinding | undefined,
+  recipient: string | undefined,
+  skipDerivedTeam: boolean,
+): { input: Extract<CalculationBinding, { kind: 'fact' }>; subject: FactSubject | undefined } | undefined {
+  if (input?.kind !== 'fact' || input.at === 'source-event') return undefined;
+  if (skipDerivedTeam && input.scope === 'team' && derivedTeamFactKeys.has(input.key)) return undefined;
+  const subject = selectionScopeSubject(input.scope, recipient);
+  return subject === null ? undefined : { input, subject };
+}
+
 /** Only facts uniquely implied by an explicit choice. Alternatives and open ranges stay editable. */
 export function selectionFacts(binding: CalculationBinding | undefined, bundle: CalculationBundle | TemplateLookup, active = true, recipient?: string): CalculatorFactSetting[] {
   if (!binding) return [];
-  if (binding.kind === 'fact' && binding.at !== 'source-event' && binding.type.kind === 'boolean') {
-    const subject = selectionScopeSubject(binding.scope, recipient);
-    if (subject === null) return [];
-    return [{ key: binding.key, ...(subject ? { subject } : {}), value: { kind: 'boolean', value: active } }];
+  if (binding.kind === 'fact') {
+    const target = binding.type.kind === 'boolean' ? editableSettingTarget(binding, recipient, false) : undefined;
+    return target ? [{ key: binding.key, ...(target.subject ? { subject: target.subject } : {}), value: { kind: 'boolean', value: active } }] : [];
   }
   if (binding.kind !== 'formula') return [];
-  const template = templateOf(bundle, binding.formula);
+  const template = formulaTemplateOf(bundle, binding.formula);
   if (!template) return [];
   if (template.id === 'condition-group') {
     const required = active !== template.negate;
-    if (template.terms === 1 || required === (template.operator === 'all')) {
-      return Object.values(binding.inputs).flatMap(term => selectionFacts(term, bundle, required, recipient));
-    }
-    return [];
+    return template.terms === 1 || required === (template.operator === 'all')
+      ? Object.values(binding.inputs).flatMap(term => selectionFacts(term, bundle, required, recipient))
+      : [];
   }
   if (template.id !== 'enum-condition' && template.id !== 'quantity-condition') return [];
-  const input = binding.inputs[template.input];
-  if (input?.kind !== 'fact' || input.at === 'source-event') return [];
-  const subject = selectionScopeSubject(input.scope, recipient);
-  if (subject === null) return [];
+  const target = editableSettingTarget(binding.inputs[template.input], recipient, false);
+  if (!target) return [];
+  const { input, subject } = target;
   if (template.id === 'enum-condition' && input.type.kind === 'enum') {
     const candidates = input.type.values.filter(value => (value === template.equals) === active);
     return candidates.length === 1 ? [{ key: input.key, ...(subject ? { subject } : {}), value: { kind: 'enum', value: candidates[0] } }] : [];
@@ -121,33 +157,20 @@ export interface HitPremiseOptions {
 
 export function staticRankSatisfied(binding: CalculationBinding | undefined, bundle: CalculationBundle, options: HitPremiseOptions): boolean | undefined {
   if (binding?.kind !== 'formula') return undefined;
-  const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  const template = formulaTemplateOf(bundle, binding.formula);
   if (!template) return undefined;
   if (template.id === 'condition-group') {
     const results = Object.values(binding.inputs).map(term => staticRankSatisfied(term, bundle, options));
-    if (template.terms === 1) return results[0] === undefined ? undefined : results[0] !== template.negate;
-    if (template.operator === 'all') {
-      const value = results.includes(false) ? false : results.every(v => v === true) ? true : undefined;
-      return value === undefined ? undefined : value !== template.negate;
-    }
-    const value = results.includes(true) ? true : results.every(v => v === false) ? false : undefined;
-    return value === undefined ? undefined : value !== template.negate;
+    return reduceConditionGroup(template.operator, template.negate, results);
   }
   if (template.id !== 'threshold-condition' && template.id !== 'quantity-condition') return undefined;
   const input = binding.inputs[template.input];
   if (input?.kind !== 'actor-state' || template.threshold === undefined) return undefined;
   const rank = input.property === 'constellation' ? options.constellation : options.ascension;
-  if (rank === undefined) return undefined;
-  switch (template.relation) {
-    case 'gt': return rank > template.threshold;
-    case 'gte': return rank >= template.threshold;
-    case 'lt': return rank < template.threshold;
-    case 'lte': return rank <= template.threshold;
-    case 'eq': return rank === template.threshold;
-  }
+  return rank === undefined ? undefined : compareNumericRelation(rank, template.relation, template.threshold);
 }
 
-function thresholdSatisfaction(relation: 'gt' | 'gte' | 'lt' | 'lte' | 'eq', threshold: number, unit: Extract<Value, { kind: 'quantity' }>['unit'],
+function thresholdSatisfaction(relation: NumericRelation, threshold: number, unit: Extract<Value, { kind: 'quantity' }>['unit'],
   key: string, maxInput?: number, inputSpec?: NonNullable<Talent['inputs']>[number]): number {
   const step = unit === 'count' || inputSpec?.integer ? 1 : key === 'hpRatio' || key === 'targetHpRatio' ? 0.25 : 1;
   let value = relation === 'gte' || relation === 'lte' || relation === 'eq' ? threshold
@@ -155,25 +178,24 @@ function thresholdSatisfaction(relation: 'gt' | 'gte' | 'lt' | 'lte' | 'eq', thr
     : Math.max(0, key === 'hpRatio' || key === 'targetHpRatio' ? threshold / 2 : threshold - step);
   if (inputSpec) {
     value = Math.max(inputSpec.min, value);
-    const limit = inputSpec.max;
-    if (limit !== undefined) value = Math.min(limit, value);
+    if (inputSpec.max !== undefined) value = Math.min(inputSpec.max, value);
   }
   if (maxInput !== undefined) value = Math.min(maxInput, value);
   return value;
 }
 
+const invertedRelation: Record<NumericRelation, NumericRelation> = { gt: 'lte', gte: 'lt', lt: 'gte', lte: 'gt', eq: 'gt' };
+
 /** Resolve fact presets needed so a selected hit's own `when` predicate evaluates active without missing-fact errors. */
 export function hitPremiseFacts(binding: CalculationBinding | undefined, bundle: CalculationBundle, options: HitPremiseOptions = {}): CalculatorFactSetting[] {
   const active = options.active ?? true;
   if (!binding) return [];
-  if (binding.kind === 'fact' && binding.at !== 'source-event' && binding.type.kind === 'boolean') {
-    if (binding.scope === 'team' && derivedTeamFactKeys.has(binding.key)) return [];
-    const subject = selectionScopeSubject(binding.scope, options.recipient);
-    if (subject === null) return [];
-    return [{ key: binding.key, ...(subject ? { subject } : {}), value: { kind: 'boolean', value: active } }];
+  if (binding.kind === 'fact') {
+    const target = binding.type.kind === 'boolean' ? editableSettingTarget(binding, options.recipient, true) : undefined;
+    return target ? [{ key: binding.key, ...(target.subject ? { subject: target.subject } : {}), value: { kind: 'boolean', value: active } }] : [];
   }
   if (binding.kind !== 'formula') return [];
-  const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  const template = formulaTemplateOf(bundle, binding.formula);
   if (!template) return [];
   if (template.id === 'condition-group') {
     const required = active !== template.negate;
@@ -189,24 +211,21 @@ export function hitPremiseFacts(binding: CalculationBinding | undefined, bundle:
     return [];
   }
   if (template.id === 'enum-condition') {
-    const input = binding.inputs[template.input];
-    if (input?.kind !== 'fact' || input.at === 'source-event' || input.type.kind !== 'enum') return [];
-    if (input.scope === 'team' && derivedTeamFactKeys.has(input.key)) return [];
-    const subject = selectionScopeSubject(input.scope, options.recipient);
-    if (subject === null) return [];
+    const target = editableSettingTarget(binding.inputs[template.input], options.recipient, true);
+    if (!target) return [];
+    const { input, subject } = target;
+    if (input.type.kind !== 'enum') return [];
     const candidates = input.type.values.filter(value => (value === template.equals) === active);
     if (!candidates.length) return [];
     const chosen = input.key === 'radiance' && !active && candidates.includes('stellar-conduct') ? 'stellar-conduct' : candidates[0];
     return [{ key: input.key, ...(subject ? { subject } : {}), value: { kind: 'enum', value: chosen } }];
   }
   if ((template.id === 'quantity-condition' || template.id === 'threshold-condition') && template.threshold !== undefined) {
-    const input = binding.inputs[template.input];
-    if (input?.kind !== 'fact' || input.at === 'source-event' || input.type.kind !== 'quantity') return [];
-    if (input.scope === 'team' && derivedTeamFactKeys.has(input.key)) return [];
-    const subject = selectionScopeSubject(input.scope, options.recipient);
-    if (subject === null) return [];
-    const inverted = { gt: 'lte', gte: 'lt', lt: 'gte', lte: 'gt', eq: 'gt' } as const;
-    const relation = active ? template.relation : inverted[template.relation];
+    const target = editableSettingTarget(binding.inputs[template.input], options.recipient, true);
+    if (!target) return [];
+    const { input, subject } = target;
+    if (input.type.kind !== 'quantity') return [];
+    const relation = active ? template.relation : invertedRelation[template.relation];
     const inputSpec = options.hitInputs?.find(entry => entry.id === input.key);
     const maxInput = 'maxInput' in template ? template.maxInput : undefined;
     const value = thresholdSatisfaction(relation, template.threshold, input.type.unit, input.key, maxInput, inputSpec);
@@ -218,7 +237,7 @@ export function hitPremiseFacts(binding: CalculationBinding | undefined, bundle:
 /** Read the same declared stack control from either a catalog bundle or a compiled formula index. */
 export function stackChoice(binding: CalculationBinding | undefined, bundle: CalculationBundle | TemplateLookup, recipient?: string): { key: string; max: number; subject?: FactSubject } | undefined {
   if (!binding || binding.kind !== 'formula') return;
-  const template = templateOf(bundle, binding.formula);
+  const template = formulaTemplateOf(bundle, binding.formula);
   if (!template) return;
   if (template.id === 'stat-product') {
     return stackChoice(binding.inputs.basis, bundle, recipient) ?? stackChoice(binding.inputs.rate, bundle, recipient);
@@ -245,7 +264,7 @@ function bindingUsesFact(binding: CalculationBinding | undefined, key: string): 
 
 function radianceBranchMatches(binding: CalculationBinding | undefined, bundle: CalculationBundle, value: string): boolean | undefined {
   if (!binding || binding.kind !== 'formula') return undefined;
-  const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  const template = formulaTemplateOf(bundle, binding.formula);
   if (!template) return undefined;
   if (template.id === 'enum-condition') {
     const input = binding.inputs[template.input];
@@ -253,9 +272,7 @@ function radianceBranchMatches(binding: CalculationBinding | undefined, bundle: 
   }
   if (template.id !== 'condition-group') return undefined;
   const results = Object.values(binding.inputs).map(term => radianceBranchMatches(term, bundle, value)).filter((v): v is boolean => v !== undefined);
-  if (!results.length) return undefined;
-  const combined = template.operator === 'all' ? results.every(Boolean) : results.some(Boolean);
-  return combined !== template.negate;
+  return reduceConditionGroup(template.operator, template.negate, results);
 }
 
 export interface CalculatorRadianceSpec {
@@ -283,9 +300,7 @@ export function calculatorHitRadiance(selected: ReturnType<typeof findBuildHit>)
 }
 
 export function selectedHitBranchPredicate(selected: ReturnType<typeof findBuildHit>): CalculationBinding | undefined {
-  if (!selected) return undefined;
-  const entries = Object.entries(selected.hit.damage);
-  return entries.length === 1 ? entries[0][1].predicate : entries[0]?.[1].predicate;
+  return selected ? Object.values(selected.hit.damage)[0]?.predicate : undefined;
 }
 
 export interface CalculatorPersonalInfusionSpec {
@@ -336,11 +351,11 @@ export function hitBaseRequiredCountFacts(selected: ReturnType<typeof findBuildH
 
 /** Only absent activation controls receive inactive values. Required effect magnitudes are read normally. */
 export function inactiveBuffControl(key: string, type: ValueType): Value | undefined {
-  if (derivedTeamFactKeys.has(key) || ['onField', 'shielded', 'hpRatio', 'targetsHit', 'targetsDamaged'].includes(key)) return;
+  if (derivedTeamFactKeys.has(key) || protectedInactiveFactKeys.has(key)) return;
   if (type.kind === 'boolean') return { kind: 'boolean', value: false };
   if (type.kind === 'quantity' && (type.unit === 'count' || type.unit === 'scalar')) return calculatorFactPreset({ key, type }, '');
   if (type.kind === 'enum') {
-    const inactive = type.values.find(option => ['none', '无效果', '未生效', '未触发'].includes(option));
+    const inactive = type.values.find(option => inactiveEnumLabels.has(option));
     if (inactive !== undefined) return { kind: 'enum', value: inactive };
   }
 }

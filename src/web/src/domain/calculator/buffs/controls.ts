@@ -1,4 +1,5 @@
-import { definitionKey, subjectFacts, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type EffectDefinition } from '@leyline/schema';
+import { formulaTemplateOf } from '@leyline/engine';
+import { subjectFacts, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type EffectDefinition } from '@leyline/schema';
 import {
   bindingFactFields,
   bindingFactMaxes,
@@ -23,7 +24,7 @@ function isDerivedTeamFact(key: string, subject?: CalculatorFactSetting['subject
 
 function flattenAnyTerms(binding: CalculationBinding, bundle: CalculationBundle): CalculationBinding[] {
   if (binding.kind !== 'formula') return [binding];
-  const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  const template = formulaTemplateOf(bundle, binding.formula);
   if (template?.id === 'condition-group' && !template.negate && template.operator === 'any') {
     return Object.values(binding.inputs).flatMap(term => flattenAnyTerms(term, bundle));
   }
@@ -37,15 +38,14 @@ function extractAnyBooleanBranches(
   recipient?: string,
 ): CalculatorFactSetting[][][] {
   if (binding?.kind !== 'formula') return [];
-  const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  const template = formulaTemplateOf(bundle, binding.formula);
   if (template?.id !== 'condition-group' || template.negate) return [];
   if (template.operator === 'all') {
     return Object.values(binding.inputs).flatMap(term => extractAnyBooleanBranches(term, bundle, recipient));
   }
   const terms = flattenAnyTerms(binding, bundle);
   const branches = terms.map(term => selectionFacts(term, bundle, true, recipient));
-  if (!branches.length || branches.some(branch => !branch.length)) return [];
-  return [branches];
+  return branches.length && !branches.some(branch => !branch.length) ? [branches] : [];
 }
 
 /** Read a buff-scoped fact value, falling back from explicit request facts to derived runtime facts. */
@@ -85,6 +85,13 @@ export function calculatorLayerSeconds(timing: NonNullable<CalculatorBuff['timin
   return (timing.remainingMs ?? timing.durationMs) / 1000;
 }
 
+function addUniqueBooleanRequirement(requirements: CalculatorFactSetting[], key: string, subject: CalculatorFactSetting['subject']) {
+  const subjectSig = JSON.stringify(subject);
+  if (!requirements.some(entry => entry.key === key && JSON.stringify(entry.subject) === subjectSig)) {
+    requirements.push({ key, subject, value: { kind: 'boolean', value: true } });
+  }
+}
+
 /** Derive editable fields, activation toggle facts, requirements, stack controls, and HP controls for an effect. */
 export function calculatorEffectControls(effect: EffectDefinition, bundle: CalculationBundle, owner: string, recipient: string, contributor: string) {
   const predicate = effect.predicate;
@@ -98,15 +105,11 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
   const anyRequirements = extractAnyBooleanBranches(predicate, bundle, recipient);
   const fields = [...bindingFactFields(predicate, owner, recipient, contributor), ...bindingFactFields(effect.value, owner, recipient, contributor)];
   const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
-  if (toggleFact && toggleSubject && !requirements.some(entry => entry.key === toggleFact && JSON.stringify(entry.subject) === JSON.stringify(toggleSubject))) {
-    requirements.push({ key: toggleFact, subject: toggleSubject, value: { kind: 'boolean', value: true } });
-  }
+  if (toggleFact && toggleSubject) addUniqueBooleanRequirement(requirements, toggleFact, toggleSubject);
   if ((target.startsWith('attribute.aimCharge') || effect.buff?.id === 'chasca.c6.fatal-round-crit')
     && predicate?.kind === 'fact' && predicate.type.kind === 'boolean' && (predicate.scope === 'query' || predicate.scope === 'recipient')) {
     const field = fields.find(entry => entry.key === predicate.key);
-    if (field?.subject && !requirements.some(entry => entry.key === field.key && JSON.stringify(entry.subject) === JSON.stringify(field.subject))) {
-      requirements.push({ key: field.key, subject: field.subject, value: { kind: 'boolean', value: true } });
-    }
+    if (field?.subject) addUniqueBooleanRequirement(requirements, field.key, field.subject);
   }
   if (effect.windowFact) fields.push({ fromTrigger: true, key: effect.windowFact, type: { kind: 'boolean' }, subject: { kind: 'actor', id: owner } });
   const fieldMaxes = bindingFactMaxes(predicate, bundle, owner, recipient, contributor);
@@ -184,6 +187,16 @@ export function enableCalculatorBuff(
 
 const protectedActorConditions = new Set(['onField', 'hpRatio', 'shielded']);
 
+function allCardRequirements(
+  item: Pick<CalculatorBuff, 'requirements' | 'optionalRequirements' | 'anyRequirements'>,
+): CalculatorFactSetting[] {
+  return [
+    ...item.requirements,
+    ...(item.optionalRequirements ?? []),
+    ...(item.anyRequirements?.flat(2) ?? []),
+  ];
+}
+
 /** Reset a buff's exclusive requirements/stacks when unchecked unless kept by hit facts or other active buffs. */
 export function disableCalculatorBuff(
   item: Pick<CalculatorBuff, 'id' | 'ownerId' | 'toggleFact' | 'toggleSubject' | 'requirements' | 'optionalRequirements' | 'anyRequirements' | 'stacks' | 'fields'>,
@@ -200,24 +213,14 @@ export function disableCalculatorBuff(
   const factKey = (key: string, subject: CalculatorFactSetting['subject'] | undefined, defaultOwner: string) =>
     JSON.stringify([subject ?? { kind: 'actor', id: defaultOwner }, key]);
 
-  const protectedFacts = new Set<string>();
-  for (const hitFact of hitFacts) {
-    protectedFacts.add(factKey(hitFact.key, hitFact.subject, actorId));
-  }
+  const protectedFacts = new Set<string>(hitFacts.map(hitFact => factKey(hitFact.key, hitFact.subject, actorId)));
   for (const other of allChoices) {
     if (excludedIds.has(other.id)) continue;
     const explicit = changes.get(other.id);
     if (explicit === false) continue;
-    const kept = explicit === true || (initialCheckedIds.has(other.id) && calculatorBuffChecked(other, current, explicit));
-    if (!kept) continue;
+    if (explicit !== true && !(initialCheckedIds.has(other.id) && calculatorBuffChecked(other, current, explicit))) continue;
     if (other.toggleFact) protectedFacts.add(factKey(other.toggleFact, other.toggleSubject, other.ownerId));
-    for (const req of other.requirements) protectedFacts.add(factKey(req.key, req.subject, other.ownerId));
-    for (const req of other.optionalRequirements ?? []) protectedFacts.add(factKey(req.key, req.subject, other.ownerId));
-    for (const group of other.anyRequirements ?? []) {
-      for (const branch of group) {
-        for (const req of branch) protectedFacts.add(factKey(req.key, req.subject, other.ownerId));
-      }
-    }
+    for (const req of allCardRequirements(other)) protectedFacts.add(factKey(req.key, req.subject, other.ownerId));
     if (other.stacks) protectedFacts.add(factKey(other.stacks.key, other.stacks.subject, other.ownerId));
   }
 
@@ -229,7 +232,7 @@ export function disableCalculatorBuff(
       setCalculatorFact(damage, { key, subject, value: { kind: 'boolean', value: false } }, item.ownerId);
     } else if (type === 'quantity') {
       setCalculatorFact(damage, { key, subject, value: { kind: 'quantity', unit: 'count', value: 0 } }, item.ownerId);
-    } else if (type === 'enum') {
+    } else {
       const field = item.fields?.find(f => factKey(f.key, f.subject, item.ownerId) === id);
       if (field?.type.kind !== 'enum' || !field.type.values.includes('none')) return;
       setCalculatorFact(damage, { key, subject, value: { kind: 'enum', value: 'none' } }, item.ownerId);
@@ -237,24 +240,10 @@ export function disableCalculatorBuff(
   };
 
   if (item.toggleFact) resetSetting(item.toggleFact, item.toggleSubject, 'boolean');
-  for (const req of item.requirements) {
+  for (const req of allCardRequirements(item)) {
     if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
     else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
     else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');
-  }
-  for (const req of item.optionalRequirements ?? []) {
-    if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
-    else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
-    else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');
-  }
-  for (const group of item.anyRequirements ?? []) {
-    for (const branch of group) {
-      for (const req of branch) {
-        if (req.value.kind === 'boolean') resetSetting(req.key, req.subject, 'boolean');
-        else if (req.value.kind === 'quantity' && req.value.unit === 'count') resetSetting(req.key, req.subject, 'quantity');
-        else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');
-      }
-    }
   }
   if (item.stacks) resetSetting(item.stacks.key, item.stacks.subject, 'quantity');
 }
@@ -269,7 +258,6 @@ export function resolveBuffRecipientScope(effect: EffectDefinition, bundle: Calc
   }
   let recipientOnField = false;
   let recipientOffField = false;
-  const formulas = new Map(bundle.formulas.map(entry => [definitionKey(entry.identity), entry.template]));
   function inspect(binding: CalculationBinding | undefined, negated: boolean) {
     if (!binding) return;
     if (binding.kind === 'fact') {
@@ -280,7 +268,7 @@ export function resolveBuffRecipientScope(effect: EffectDefinition, bundle: Calc
       return;
     }
     if (binding.kind !== 'formula') return;
-    const tpl = formulas.get(definitionKey(binding.formula));
+    const tpl = formulaTemplateOf(bundle, binding.formula);
     if (tpl?.id !== 'condition-group') return;
     const nextNegated = tpl.negate ? !negated : negated;
     const inputs = Object.values(binding.inputs);
@@ -289,8 +277,7 @@ export function resolveBuffRecipientScope(effect: EffectDefinition, bundle: Calc
     }
   }
   inspect(effect.predicate, false);
-  if (recipientOffField) return 'specific';
-  return recipientOnField ? 'on-field' : 'team';
+  return recipientOffField ? 'specific' : recipientOnField ? 'on-field' : 'team';
 }
 
 /** Return the null-source instance ID counterpart for an event-triggered effect instance ID. */

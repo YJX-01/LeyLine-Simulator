@@ -1,19 +1,21 @@
 import {
   bindingFactFields, bindingSubject, buildRecipientIdentity, calculatorFactPreset, calculatorHitFactFields,
-  calculatorHitRadiance, calculatorPersonalInfusion, createCombatStateReader, effectRecipientMatches,
-  grantedBuildEffects, hitMatches, isHexerei, selectionFacts, stackChoice, suppliesMoonsign,
-  type CalculatorFactSetting, type CalculatorFactField,
+  calculatorHitRadiance, calculatorPersonalInfusion, compareNumericRelation, createCombatStateReader,
+  effectRecipientMatches, formulaTemplateOf, grantedBuildEffects, hitMatches, isHexerei, selectionFacts,
+  stackChoice, suppliesMoonsign,
+  type CalculatorFactSetting, type CalculatorFactField, type NumericRelation,
 } from '@leyline/engine';
 export {
   bindingFactFields, bindingSubject, calculatorFactPreset, calculatorHitFactFields, calculatorHitRadiance,
-  calculatorPersonalInfusion, derivedTeamFactKeys, hitBaseRequiredCountFacts, hitPremiseFacts,
-  presetCalculatorHitInputs, selectedHitBranchPredicate, selectionFacts, stackChoice, staticRankSatisfied,
+  calculatorPersonalInfusion, compareNumericRelation, derivedTeamFactKeys, formulaTemplateOf,
+  hitBaseRequiredCountFacts, hitPremiseFacts, presetCalculatorHitInputs, reduceConditionGroup,
+  selectedHitBranchPredicate, selectionFacts, stackChoice, staticRankSatisfied,
   type CalculatorFactField, type CalculatorFactSetting, type CalculatorPersonalInfusionSpec, type CalculatorRadianceSpec,
-  type HitPremiseOptions,
+  type HitPremiseOptions, type NumericRelation,
 } from '@leyline/engine';
 import { effectiveHitElement } from '@leyline/schema/hit-bindings';
 import type { findBuildHit } from '@leyline/schema';
-import { putHitFact, subjectFacts, definitionKey, partyInfusionFact, partyInfusionOptions, type FactSubject, type CalculationBinding, type CalculationBundle, type CombatConditions, type CombatStateField, type DamageRequest, type PartyInfusionElement, type Project, type RequiredInput, type Value } from '@leyline/schema';
+import { putHitFact, subjectFacts, partyInfusionFact, partyInfusionOptions, type FactSubject, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type PartyInfusionElement, type Project, type RequiredInput, type Value } from '@leyline/schema';
 import { realElementLabel } from '../../shared/workbench-labels';
 import { nextRecordId } from '../../workbench/workbench-project';
 import type { Build, CalculationFact } from '@leyline/schema';
@@ -72,7 +74,7 @@ export function bindingFactMaxes(
   const maxes: Record<string, number> = {};
   function inspect(node: CalculationBinding | undefined) {
     if (!node || node.kind !== 'formula') return;
-    const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(node.formula))?.template;
+    const template = formulaTemplateOf(bundle, node.formula);
     if ((template?.id === 'quantity-condition' || template?.id === 'linear-bonus') && template.maxInput !== undefined) {
       const input = node.inputs[template.input];
       if (input?.kind === 'fact' && input.at !== 'source-event') {
@@ -117,7 +119,7 @@ export function healingBonusFactFields(members: Project['candidate']['actors'], 
 export function selectionEnumFallback(binding: CalculationBinding | undefined, bundle: CalculationBundle, fields: CalculatorFactField[], facts: DamageRequest['facts'], actorId: string): CalculatorFactSetting[] {
   function singleCondition(term: CalculationBinding | undefined): boolean {
     if (term?.kind !== 'formula') return false;
-    const template = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(term.formula))?.template;
+    const template = formulaTemplateOf(bundle, term.formula);
     if (template?.id === 'enum-condition') return true;
     const terms = Object.values(term.inputs);
     return template?.id === 'condition-group' && template.terms === 1 && terms.length === 1 && singleCondition(terms[0]);
@@ -140,13 +142,13 @@ export function selectionEnumFallback(binding: CalculationBinding | undefined, b
 
 /** Keep an entered HP value when it already activates the selected rule. */
 export function hpChoice(binding: CalculationBinding | undefined, bundle: CalculationBundle, recipient?: string): {
-  relation: 'gt' | 'gte' | 'lt' | 'lte' | 'eq';
+  relation: NumericRelation;
   threshold: number;
   preset: number;
   subject?: { kind: 'actor'; id: string };
 } | undefined {
   if (binding?.kind !== 'formula') return;
-  const rule = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  const rule = formulaTemplateOf(bundle, binding.formula);
   if (!rule) return;
   if (rule.id === 'condition-group' && !rule.negate && (rule.terms === 1 || rule.operator === 'all')) {
     for (const term of Object.values(binding.inputs)) {
@@ -174,14 +176,7 @@ export function hpChoice(binding: CalculationBinding | undefined, bundle: Calcul
 }
 
 export function hpMatches(choice: NonNullable<ReturnType<typeof hpChoice>>, value: ReturnType<typeof calculatorFactValue>) {
-  if (typeof value !== 'number') return false;
-  switch (choice.relation) {
-    case 'gt': return value > choice.threshold;
-    case 'gte': return value >= choice.threshold;
-    case 'lt': return value < choice.threshold;
-    case 'lte': return value <= choice.threshold;
-    case 'eq': return value === choice.threshold;
-  }
+  return typeof value === 'number' && compareNumericRelation(value, choice.relation, choice.threshold);
 }
 
 export function calculatorFactValue(damage: DamageRequest, key: string, actorId: string, subject?: FactSubject) {
@@ -258,6 +253,16 @@ const eventFieldBounds: Record<string, { min: number; max?: number; integer?: bo
   stellarAttachments: { min: 0, max: 12, integer: true, label: '极星辉域记录的附着次数' },
 };
 
+function baseMainPageFactKeys(selected: ReturnType<typeof findBuildHit>, constellation: number): Set<string> {
+  const keys = new Set<string>(['critMode', 'reactionMode', partyInfusionFact]);
+  for (const input of selected?.talent?.inputs ?? []) keys.add(input.id);
+  if (selected?.hit.elementBy === 'absorbedElement') keys.add('absorbedElement');
+  if (calculatorHitRadiance(selected)) keys.add('radiance');
+  const infusion = calculatorPersonalInfusion(selected, constellation);
+  if (infusion) keys.add(infusion.key);
+  return keys;
+}
+
 /** Collect non-boolean event-level hit fields (e.g. stellarAttachments) shown in main-page hit conditions. */
 export function calculatorMainPageEventFields(
   selected: ReturnType<typeof findBuildHit>,
@@ -265,17 +270,10 @@ export function calculatorMainPageEventFields(
   constellation = 0,
 ): CalculatorMainPageEventField[] {
   if (!selected) return [];
-  const occupied = new Set<string>(['critMode', 'reactionMode', partyInfusionFact]);
-  for (const input of selected.talent?.inputs ?? []) occupied.add(input.id);
-  if (selected.hit.elementBy === 'absorbedElement') occupied.add('absorbedElement');
-  if (calculatorHitRadiance(selected)) occupied.add('radiance');
-  const infusion = calculatorPersonalInfusion(selected, constellation);
-  if (infusion) occupied.add(infusion.key);
-
+  const occupied = baseMainPageFactKeys(selected, constellation);
   const unique = new Map<string, CalculatorMainPageEventField>();
   for (const field of calculatorHitFactFields(selected, ownerId, ownerId, constellation)) {
-    if (field.subject?.kind !== 'event' || field.type.kind === 'boolean' || occupied.has(field.key)) continue;
-    if (unique.has(field.key)) continue;
+    if (field.subject?.kind !== 'event' || field.type.kind === 'boolean' || occupied.has(field.key) || unique.has(field.key)) continue;
     const bounds = eventFieldBounds[field.key];
     unique.set(field.key, {
       ...field,
@@ -287,12 +285,7 @@ export function calculatorMainPageEventFields(
 }
 
 export function calculatorMainPageFactKeys(selected: ReturnType<typeof findBuildHit>, constellation = 0): Set<string> {
-  const keys = new Set<string>(['critMode', 'reactionMode', partyInfusionFact]);
-  for (const input of selected?.talent?.inputs ?? []) keys.add(input.id);
-  if (selected?.hit.elementBy === 'absorbedElement') keys.add('absorbedElement');
-  if (calculatorHitRadiance(selected)) keys.add('radiance');
-  const infusion = calculatorPersonalInfusion(selected, constellation);
-  if (infusion) keys.add(infusion.key);
+  const keys = baseMainPageFactKeys(selected, constellation);
   for (const field of calculatorMainPageEventFields(selected, 'owner', constellation)) keys.add(field.key);
   return keys;
 }
@@ -369,7 +362,7 @@ function unmetTeamBindingReason(
     return undefined;
   }
   if (binding.kind !== 'formula') return undefined;
-  const formula = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  const formula = formulaTemplateOf(bundle, binding.formula);
   if (!formula) return undefined;
   if (formula.id === 'condition-group') {
     if (formula.negate) return undefined;
@@ -386,12 +379,9 @@ function unmetTeamBindingReason(
     const input = binding.inputs[formula.input];
     if (input?.kind !== 'team-count') return undefined;
     const count = countActorsMatching(input, actors, ownerId);
-    const satisfied = formula.relation === 'gt' ? count > formula.threshold
-      : formula.relation === 'gte' ? count >= formula.threshold
-      : formula.relation === 'lt' ? count < formula.threshold
-      : formula.relation === 'lte' ? count <= formula.threshold
-      : count === formula.threshold;
-    if (!satisfied) return formatTeamCountRequirement(input, formula.relation, formula.threshold, actors, ownerId);
+    if (!compareNumericRelation(count, formula.relation, formula.threshold)) {
+      return formatTeamCountRequirement(input, formula.relation, formula.threshold, actors, ownerId);
+    }
   }
   return undefined;
 }
