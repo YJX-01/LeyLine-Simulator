@@ -509,46 +509,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "ifa.skill.heal.param2",
-          "detail": 1,
-          "stat": "elementalMastery",
-          "rate": "param2",
-          "flat": "param3",
-          "recipient": "party"
-        },
-        {
-          "id": "ifa.skill.heal.field-medic",
-          "label": "温敷战术包扎治疗当前队员",
-          "origin": {
-            "passive": 3
-          },
-          "stat": "hp",
-          "rate": 0.4,
-          "recipient": "on-field",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "ifa.field-medic-hp-below40",
-                "inputs": {
-                  "value": {
-                    "fact": "hpRatio",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "ifa.fieldMedicPhlogiston"
-              }
-            },
-            "output": "active"
-          },
-          "basisActor": "recipient"
-        }
       ]
     },
     {

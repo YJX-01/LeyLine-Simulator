@@ -71,6 +71,9 @@
               "target": "attribute.damageBonus",
               "value": 0.25
             }
+          ],
+          "onActionKinds": [
+            "skill"
           ]
         }
       ]

@@ -283,6 +283,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     },
     {
@@ -347,6 +350,9 @@
             "output": "value"
           }
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     }
   ],

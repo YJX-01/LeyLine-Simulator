@@ -53,8 +53,6 @@ export function assembleEquipment(metadata: EquipmentMetadata) {
       facts: _facts,
       formulas: _formulas,
       calculator: _calculator,
-      categoryStacks: _categoryStacks,
-      sharedEventStacks: _sharedEventStacks,
       ...fields
     } = metadata;
     return { ...fields, ...hitEntries(metadata), metadata, sources, calculation: { ruleIds, bundle } };
@@ -65,8 +63,6 @@ export function assembleEquipment(metadata: EquipmentMetadata) {
     facts: _facts,
     formulas: _formulas,
     calculator: _calculator,
-    categoryStacks: _categoryStacks,
-    backstageGrace: _backstageGrace,
     effects: pieces,
     ...fields
   } = metadata;

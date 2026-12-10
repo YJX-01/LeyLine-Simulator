@@ -661,19 +661,7 @@
       "id": "manekina.passive2",
       "name": "交战持备",
       "description": "奇偶处于队伍后台时，若元素能量低于30%，每秒为自己恢复2点元素能量。",
-      "unlockAscension": 4,
-      "buffs": [
-        {
-          "id": "manekina.reserve-energy",
-          "periodicEnergy": {
-            "belowRatio": 0.3,
-            "amount": 2,
-            "intervalMs": 1000,
-            "offField": true
-          },
-          "modifiers": []
-        }
-      ]
+      "unlockAscension": 4
     },
     {
       "id": "manekina.passive3",
@@ -730,12 +718,6 @@
         "code": "z2",
         "alias": "重击二段",
         "note": "<b>重击</b>二连斩物理伤害的第二击"
-      }
-    },
-    "buffs": {
-      "manekina.reserve-energy": {
-        "alias": "后台低能回能",
-        "note": "固有天赋二<b>交战持备</b>，奇偶处于后台且元素能量低于<b>30%</b>时每秒恢复<b>2</b>点元素能量"
       }
     }
   }

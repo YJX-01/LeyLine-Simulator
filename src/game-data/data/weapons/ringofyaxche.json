@@ -283,6 +283,9 @@
             }
           }
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     }
   ],

@@ -304,6 +304,9 @@
             "output": "active"
           }
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     }
   ],

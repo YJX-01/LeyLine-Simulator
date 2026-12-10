@@ -1034,48 +1034,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "hutao.burst.heal.param3",
-          "detail": 2,
-          "stat": "hp",
-          "rate": "param3",
-          "recipient": "self",
-          "condition": {
-            "call": "hp.above50",
-            "inputs": {
-              "ratio": {
-                "fact": "hpRatio"
-              }
-            },
-            "output": "active"
-          },
-          "count": {
-            "fact": "targetsHit",
-            "cap": 5
-          }
-        },
-        {
-          "id": "hutao.burst.heal.param4",
-          "detail": 3,
-          "stat": "hp",
-          "rate": "param4",
-          "recipient": "self",
-          "condition": {
-            "call": "hp.at-most50",
-            "inputs": {
-              "ratio": {
-                "fact": "hpRatio"
-              }
-            },
-            "output": "active"
-          },
-          "count": {
-            "fact": "targetsHit",
-            "cap": 5
-          }
-        }
       ]
     }
   ],

@@ -883,18 +883,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "lyney.skill.heal.param3",
-          "detail": 2,
-          "stat": "hp",
-          "rate": "param3",
-          "recipient": "self",
-          "count": {
-            "fact": "lyney.propSurplus"
-          }
-        }
       ]
     },
     {

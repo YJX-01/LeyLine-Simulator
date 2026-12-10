@@ -883,39 +883,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "lauma.skill.heal.lifeweave",
-          "label": "生之纺线月绽放恢复",
-          "origin": {
-            "constellation": 0
-          },
-          "stat": "elementalMastery",
-          "rate": 5,
-          "recipient": "on-field",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "lauma.lifeweaveActive"
-                  },
-                  "term1": {
-                    "fact": "lauma.lifeweaveLunarBloom"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "lauma.lifeweaveNearby"
-              }
-            },
-            "output": "active"
-          }
-        }
-      ],
       "buffs": [
         {
           "id": "lauma.frostgrove-shred",

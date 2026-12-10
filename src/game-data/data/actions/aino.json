@@ -271,6 +271,18 @@
       "sources": [
         "aino.actions.talents",
         "aino.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "aino.c1.field-mastery"
+          },
+          "durationMs": 15000,
+          "activation": {
+            "constellation": 1
+          }
+        }
       ]
     },
     {
@@ -312,6 +324,28 @@
       "sources": [
         "aino.actions.talents",
         "aino.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "aino.c1.field-mastery"
+          },
+          "durationMs": 15000,
+          "activation": {
+            "constellation": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "aino.c6.field-reactions"
+          },
+          "durationMs": 15000,
+          "activation": {
+            "constellation": 6
+          }
+        }
       ]
     }
   ],

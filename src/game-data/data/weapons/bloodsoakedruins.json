@@ -274,6 +274,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "burst"
       ]
     },
     {

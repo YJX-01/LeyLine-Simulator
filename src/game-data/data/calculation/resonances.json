@@ -395,8 +395,7 @@
         "stacking": {
           "group": "public.gleam",
           "scope": "team",
-          "policy": "replace",
-          "endOnNewTrigger": true
+          "policy": "replace"
         },
         "appliesTo": {
           "families": [

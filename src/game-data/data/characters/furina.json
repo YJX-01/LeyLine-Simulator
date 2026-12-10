@@ -700,17 +700,6 @@
       "category": "skill",
       "element": "hydro",
       "cooldownParameter": "param11",
-      "observations": {
-        "partyHpCost": {
-          "parametersByHit": {
-            "furina.skill.param3": "param6",
-            "furina.skill.param4": "param7",
-            "furina.skill.param5": "param8"
-          },
-          "aboveRatio": 0.5,
-          "countFact": "furina.salonAllies"
-        }
-      },
       "details": [
         {
           "label": "荒性泡沫伤害",
@@ -1040,79 +1029,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "furina.skill.heal.param9",
-          "detail": 8,
-          "stat": "hp",
-          "rate": "param9",
-          "flat": "param10",
-          "recipient": "on-field"
-        },
-        {
-          "id": "furina.skill.heal.endless-waltz",
-          "label": "停不了的圆舞每次恢复",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "hp",
-          "rate": 0.02,
-          "recipient": "party",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "call": "condition.all",
-                    "inputs": {
-                      "term0": {
-                        "fact": "furina.endlessWaltzExternalHeal"
-                      },
-                      "term1": {
-                        "fact": "furina.endlessWaltzOverflow"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "fact": "furina.endlessWaltzTick"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "furina.endlessWaltzNearbyRecipient"
-              }
-            },
-            "output": "active"
-          },
-          "basisActor": "recipient"
-        },
-        {
-          "id": "furina.skill.heal.center-of-attention",
-          "label": "荒性万众瞩目每次恢复",
-          "origin": {
-            "constellation": 5
-          },
-          "stat": "hp",
-          "rate": 0.04,
-          "recipient": "party",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "furina.centerOusiaHealTick"
-              },
-              "term1": {
-                "fact": "furina.centerOusiaHealRecipient"
-              }
-            },
-            "output": "active"
-          }
-        }
-      ],
       "buffs": [
         {
           "id": "furina.salon-allies",
@@ -1420,27 +1336,7 @@
                 }
               }
             }
-          ],
-          "counter": {
-            "fact": "furina.fanfarePoints",
-            "change": "hpRatioChange",
-            "perRatio": 100,
-            "cap": {
-              "parameter": "param4"
-            },
-            "bonuses": [
-              {
-                "constellation": 1,
-                "initial": 150,
-                "extraCap": 100
-              },
-              {
-                "constellation": 2,
-                "gainFactor": 3.5
-              }
-            ],
-            "overflowFact": "furina.excessFanfare"
-          }
+          ]
         }
       ]
     }
@@ -1781,148 +1677,6 @@
       ]
     }
   ],
-  "stanceRules": {
-    "pools": {
-      "pneuma": {
-        "capacity": 1
-      },
-      "center": {
-        "capacity": 6
-      },
-      "chargeCooldown": {
-        "capacity": 1
-      }
-    },
-    "transitions": [
-      {
-        "selector": {
-          "kinds": [
-            "action"
-          ],
-          "actor": "owner",
-          "target": "any",
-          "skillIds": [
-            "furina.skill"
-          ]
-        },
-        "form": {
-          "variants": [
-            "pneuma"
-          ]
-        },
-        "updates": [
-          {
-            "op": "set",
-            "pool": "pneuma",
-            "amount": 1
-          }
-        ]
-      },
-      {
-        "selector": {
-          "kinds": [
-            "action"
-          ],
-          "actor": "owner",
-          "target": "any",
-          "skillIds": [
-            "furina.skill"
-          ]
-        },
-        "when": {
-          "constellation": 6
-        },
-        "updates": [
-          {
-            "op": "set",
-            "pool": "center",
-            "amount": 6,
-            "durationMs": 10000
-          }
-        ]
-      },
-      {
-        "selector": {
-          "kinds": [
-            "hit"
-          ],
-          "actor": "owner",
-          "target": "any",
-          "skillIds": [
-            "furina.normal"
-          ],
-          "hitIds": [
-            "furina.normal.arkhe",
-            "furina.normal.c6-param1",
-            "furina.normal.c6-param2",
-            "furina.normal.c6-param3",
-            "furina.normal.c6-param4",
-            "furina.normal.c6-param5",
-            "furina.normal.c6-param7",
-            "furina.normal.c6-param8",
-            "furina.normal.c6-param9"
-          ]
-        },
-        "landed": true,
-        "when": {
-          "active": [
-            "center"
-          ],
-          "inactive": [
-            "chargeCooldown"
-          ]
-        },
-        "updates": [
-          {
-            "op": "spend",
-            "pool": "center",
-            "amount": 1
-          },
-          {
-            "op": "set",
-            "pool": "chargeCooldown",
-            "amount": 1,
-            "durationMs": 100
-          }
-        ]
-      },
-      {
-        "selector": {
-          "kinds": [
-            "hit"
-          ],
-          "actor": "owner",
-          "target": "any",
-          "skillIds": [
-            "furina.normal"
-          ],
-          "categories": [
-            "charged"
-          ]
-        },
-        "updates": [
-          {
-            "op": "toggle",
-            "pool": "pneuma"
-          }
-        ]
-      }
-    ],
-    "outputs": [
-      {
-        "fact": "furina.pneuma",
-        "scope": "owner",
-        "type": "boolean",
-        "pool": "pneuma"
-      },
-      {
-        "fact": "furina.c6Center",
-        "scope": "owner",
-        "type": "boolean",
-        "pool": "center"
-      }
-    ]
-  },
   "facts": {
     "furina.fanfarePoints": {
       "scope": "owner",

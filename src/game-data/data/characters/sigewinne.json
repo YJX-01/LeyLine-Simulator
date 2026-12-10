@@ -683,54 +683,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "sigewinne.skill.heal.param2",
-          "detail": 1,
-          "stat": "hp",
-          "rate": "param2",
-          "flat": "param3",
-          "recipient": "other"
-        },
-        {
-          "id": "sigewinne.skill.heal.param4",
-          "detail": 2,
-          "stat": "hp",
-          "rate": "param4",
-          "recipient": "self"
-        },
-        {
-          "id": "sigewinne.skill.heal.acute-dosage-total",
-          "label": "急性剂量2.5秒基础总回复",
-          "origin": {
-            "passive": 2
-          },
-          "stat": "hp",
-          "rate": 0.5,
-          "basisActor": "recipient",
-          "recipient": "on-field",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "sigewinne.acuteDosageEligible"
-              },
-              "term1": {
-                "call": "sigewinne.acute-dosage-hp-below50",
-                "inputs": {
-                  "ratio": {
-                    "fact": "hpRatio",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "bonusInteraction": "unverified"
-        }
-      ],
       "buffs": [
         {
           "id": "sigewinne.directEnergy.t1",

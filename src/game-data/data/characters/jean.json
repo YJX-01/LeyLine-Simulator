@@ -433,30 +433,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "jean.normal.heal.wind-companion",
-          "label": "普通攻击命中后顺风而行治疗",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "attack",
-          "rate": 0.15,
-          "recipient": "party",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "jean.windCompanionHit"
-              },
-              "term1": {
-                "fact": "jean.windCompanionRoll"
-              }
-            },
-            "output": "active"
-          }
-        }
       ]
     },
     {
@@ -820,25 +796,6 @@
               "parameter": "param2"
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "jean.burst.heal.param3",
-          "detail": 2,
-          "stat": "attack",
-          "rate": "param3",
-          "flat": "param4",
-          "recipient": "party",
-          "trigger": "cast"
-        },
-        {
-          "id": "jean.burst.heal.param5",
-          "detail": 3,
-          "stat": "attack",
-          "rate": "param5",
-          "flat": "param6",
-          "recipient": "on-field"
         }
       ]
     }

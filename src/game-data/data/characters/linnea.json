@@ -746,25 +746,7 @@
           ]
         }
       ],
-      "hits": [],
-      "heals": [
-        {
-          "id": "linnea.burst.heal.param2",
-          "detail": 0,
-          "stat": "defense",
-          "rate": "param2",
-          "flat": "param1",
-          "recipient": "party"
-        },
-        {
-          "id": "linnea.burst.heal.param4",
-          "detail": 1,
-          "stat": "defense",
-          "rate": "param4",
-          "flat": "param3",
-          "recipient": "on-field"
-        }
-      ]
+      "hits": []
     }
   ],
   "passives": [

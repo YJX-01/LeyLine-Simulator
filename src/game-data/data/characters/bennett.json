@@ -761,17 +761,6 @@
         "parameter": "param7"
       },
       "cooldownParameter": "param6",
-      "castWindow": {
-        "fact": "bennett.inspirationField",
-        "durationParameter": "param5",
-        "cancelOnLeave": false,
-        "areaFact": "bennett.inField",
-        "extendWithHitlag": false,
-        "partyInfusion": {
-          "element": "pyro",
-          "minConstellation": 6
-        }
-      },
       "details": [
         {
           "label": "技能伤害",
@@ -957,41 +946,6 @@
               "parameter": "param1"
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "bennett.burst.heal.param2",
-          "detail": 1,
-          "stat": "hp",
-          "rate": "param2",
-          "flat": "param3",
-          "recipient": "on-field",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "bennett.inField"
-              },
-              "term1": {
-                "call": "condition.not",
-                "inputs": {
-                  "term0": {
-                    "call": "hp.above70",
-                    "inputs": {
-                      "ratio": {
-                        "fact": "hpRatio",
-                        "of": "recipient"
-                      }
-                    },
-                    "output": "active"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          }
         }
       ],
       "buffs": [

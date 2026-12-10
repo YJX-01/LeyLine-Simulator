@@ -270,6 +270,10 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "skill",
+        "burst"
       ]
     },
     {

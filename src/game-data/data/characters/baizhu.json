@@ -523,44 +523,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "baizhu.skill.heal.param2",
-          "detail": 1,
-          "stat": "hp",
-          "rate": "param2",
-          "flat": "param3",
-          "recipient": "party"
-        },
-        {
-          "id": "baizhu.skill.heal.herbal-nourishment",
-          "label": "采集物交互恢复",
-          "origin": {
-            "passive": 2
-          },
-          "stat": "hp",
-          "rate": 0.025,
-          "recipient": "on-field",
-          "condition": {
-            "fact": "baizhu.herbalNourishmentCollected"
-          }
-        },
-        {
-          "id": "baizhu.skill.heal.gossamer-sprite-splice",
-          "label": "游丝徵灵·切返回治疗",
-          "origin": {
-            "constellation": 1
-          },
-          "stat": "hp",
-          "rate": "param2",
-          "recipient": "party",
-          "condition": {
-            "fact": "baizhu.gossamerSpriteReturned"
-          },
-          "flat": "param3",
-          "multiplier": 0.2
-        }
       ]
     },
     {
@@ -826,16 +788,6 @@
               "parameter": "param7"
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "baizhu.burst.heal.param5",
-          "detail": 2,
-          "stat": "hp",
-          "rate": "param5",
-          "flat": "param6",
-          "recipient": "on-field"
         }
       ],
       "buffs": [

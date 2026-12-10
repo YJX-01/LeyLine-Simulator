@@ -600,51 +600,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "yaoyao.skill.heal.param2",
-          "detail": 1,
-          "stat": "hp",
-          "rate": "param2",
-          "flat": "param3",
-          "recipient": "party"
-        },
-        {
-          "id": "yaoyao.skill.heal.in-others-shoes",
-          "label": "白玉萝卜后续每次恢复",
-          "origin": {
-            "passive": 1
-          },
-          "stat": "hp",
-          "rate": 0.008,
-          "recipient": "party",
-          "condition": {
-            "fact": "yaoyao.radishRegenThrow"
-          }
-        },
-        {
-          "id": "yaoyao.skill.heal.mega-radish",
-          "label": "超厉害·大萝卜炸裂治疗",
-          "origin": {
-            "constellation": 5
-          },
-          "stat": "hp",
-          "rate": 0.075,
-          "recipient": "on-field",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "yaoyao.c6MegaRadishReady"
-              },
-              "term1": {
-                "fact": "yaoyao.megaRadishHealRecipient"
-              }
-            },
-            "output": "active"
-          }
-        }
       ]
     },
     {
@@ -878,29 +833,6 @@
               "parameter": "param1"
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "yaoyao.burst.heal.param2",
-          "detail": 2,
-          "stat": "hp",
-          "rate": "param2",
-          "flat": "param3",
-          "recipient": "party"
-        },
-        {
-          "id": "yaoyao.burst.heal.in-others-shoes",
-          "label": "白玉萝卜后续每次恢复",
-          "origin": {
-            "passive": 1
-          },
-          "stat": "hp",
-          "rate": 0.008,
-          "recipient": "party",
-          "condition": {
-            "fact": "yaoyao.radishRegenJump"
-          }
         }
       ],
       "buffs": [

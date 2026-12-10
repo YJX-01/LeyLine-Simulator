@@ -893,12 +893,6 @@
         "parameter": "param6"
       },
       "cooldownParameter": "param5",
-      "castWindow": {
-        "fact": "yanfei.brilliance",
-        "durationParameter": "param3",
-        "cancelOnLeave": true,
-        "cancelOnDefeat": true
-      },
       "details": [
         {
           "label": "技能伤害",

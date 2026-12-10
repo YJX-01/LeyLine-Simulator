@@ -605,6 +605,15 @@
             "offset": 1
           }
         }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "odette.swanDream"
+          },
+          "durationMs": 20000
+        }
       ]
     }
   ],

@@ -678,32 +678,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "vodyanitsa.skill.heal.param6",
-          "detail": 4,
-          "stat": "hp",
-          "rate": "param6",
-          "flat": "param5",
-          "recipient": "on-field",
-          "multiplier": {
-            "value": 1.5,
-            "origin": {
-              "constellation": 3
-            },
-            "condition": {
-              "call": "vodyanitsa.c4-low-hp",
-              "inputs": {
-                "ratio": {
-                  "fact": "hpRatio",
-                  "of": "recipient"
-                }
-              },
-              "output": "active"
-            }
-          }
-        }
-      ],
       "buffs": [
         {
           "id": "vodyanitsa.horn-shred",

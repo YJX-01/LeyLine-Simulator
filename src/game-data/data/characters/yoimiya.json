@@ -640,11 +640,6 @@
       "category": "skill",
       "element": "pyro",
       "cooldownParameter": "param3",
-      "castWindow": {
-        "fact": "yoimiya.niwabi",
-        "durationParameter": "param2",
-        "cancelOnLeave": true
-      },
       "noIndependentDamage": true,
       "details": [
         {

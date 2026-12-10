@@ -491,15 +491,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "neuvillette.normal.heal.param7",
-          "detail": 6,
-          "stat": "hp",
-          "rate": "param7",
-          "recipient": "self"
-        }
       ]
     },
     {

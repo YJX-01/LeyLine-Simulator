@@ -438,9 +438,6 @@
       "category": "skill",
       "element": "electro",
       "cooldownParameter": "param7",
-      "observations": {
-        "onCast": "shieldCreated"
-      },
       "details": [
         {
           "label": "技能伤害",

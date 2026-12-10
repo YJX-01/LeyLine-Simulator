@@ -809,21 +809,6 @@
             "output": "base"
           }
         }
-      ],
-      "heals": [
-        {
-          "id": "lumine-anemo.skill.heal.slain-wind",
-          "label": "风涡剑击败后的每次恢复",
-          "origin": {
-            "passive": 1
-          },
-          "stat": "hp",
-          "rate": 0.02,
-          "recipient": "self",
-          "condition": {
-            "fact": "lumine-anemo.secondWindTick"
-          }
-        }
       ]
     },
     {

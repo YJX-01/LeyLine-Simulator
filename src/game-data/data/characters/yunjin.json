@@ -955,13 +955,7 @@
                 "output": "bonus"
               }
             }
-          ],
-          "charges": {
-            "parameter": "param6",
-            "categories": [
-              "normal"
-            ]
-          }
+          ]
         }
       ]
     }

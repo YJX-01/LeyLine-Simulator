@@ -718,25 +718,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "zhongli.skill.heal.chrysos",
-          "label": "玉璋护盾受击回复",
-          "origin": {
-            "constellation": 5
-          },
-          "basisAmount": {
-            "fact": "chrysosShieldDamage"
-          },
-          "rate": 0.4,
-          "recipient": "on-field",
-          "recipientHpCap": 0.08,
-          "bonusInteraction": "unverified",
-          "condition": {
-            "fact": "chrysosJadeShieldHit"
-          }
-        }
-      ],
       "buffs": [
         {
           "id": "zhongli.shield-absorption",

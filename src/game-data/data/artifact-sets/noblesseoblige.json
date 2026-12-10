@@ -106,6 +106,9 @@
                 "output": "bonus"
               }
             }
+          ],
+          "onActionKinds": [
+            "burst"
           ]
         }
       ]

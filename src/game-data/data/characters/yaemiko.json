@@ -374,30 +374,6 @@
       "element": "electro",
       "cooldownParameter": "param6",
       "skillCharges": 3,
-      "summon": {
-        "durationParameter": "param5",
-        "capacity": 3,
-        "rankHits": [
-          "yaemiko.skill.param1",
-          "yaemiko.skill.param2",
-          "yaemiko.skill.param3",
-          "yaemiko.skill.param4"
-        ],
-        "extraRankAt": 2,
-        "fps": 60,
-        "spawn": 34,
-        "firstShot": 120,
-        "interval": 176,
-        "impactDelay": 1,
-        "release": {
-          "skill": "yaemiko.burst",
-          "hit": "yaemiko.burst.param1",
-          "additionalHit": "yaemiko.burst.param2",
-          "impact": 100,
-          "firstAdditional": 154,
-          "spacing": 24
-        }
-      },
       "details": [
         {
           "label": "杀生樱伤害·壹阶",

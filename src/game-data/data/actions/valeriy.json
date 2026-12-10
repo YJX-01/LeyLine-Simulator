@@ -125,6 +125,18 @@
       ],
       "sources": [
         "valeriy.actions.talents"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "valeriy.c2-bastion-em"
+          },
+          "durationMs": 18000,
+          "activation": {
+            "constellation": 2
+          }
+        }
       ]
     },
     {

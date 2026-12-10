@@ -385,6 +385,18 @@
           "icdMs": 300,
           "summonId": "ineffa.birgitta"
         }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "ineffa.a1.parameter-reconstruction"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 4
+          }
+        }
       ]
     }
   ],

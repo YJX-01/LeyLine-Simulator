@@ -897,25 +897,7 @@
           ]
         }
       ],
-      "hits": [],
-      "heals": [
-        {
-          "id": "mika.burst.heal.param2",
-          "detail": 0,
-          "stat": "hp",
-          "rate": "param2",
-          "flat": "param1",
-          "recipient": "party"
-        },
-        {
-          "id": "mika.burst.heal.param4",
-          "detail": 1,
-          "stat": "hp",
-          "rate": "param4",
-          "flat": "param3",
-          "recipient": "on-field"
-        }
-      ]
+      "hits": []
     }
   ],
   "passives": [

@@ -534,7 +534,10 @@
         "kind": "interval",
         "durationMs": 3000,
         "phase": "after"
-      }
+      },
+      "onActionKinds": [
+        "burst"
+      ]
     },
     {
       "id": "jadefallssplendor.directEnergy",

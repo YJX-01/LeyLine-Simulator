@@ -705,49 +705,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "dehya.skill.heal.stout-heart-initial",
-          "label": "低于40%生命的立即恢复",
-          "origin": {
-            "passive": 1
-          },
-          "stat": "hp",
-          "rate": 0.2,
-          "recipient": "self",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "dehya.stout-heart-hp-below40",
-                "inputs": {
-                  "value": {
-                    "fact": "hpRatio"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "dehya.stoutHeartReady"
-              }
-            },
-            "output": "active"
-          }
-        },
-        {
-          "id": "dehya.skill.heal.stout-heart-tick",
-          "label": "崇诚之真后续每次恢复",
-          "origin": {
-            "passive": 1
-          },
-          "stat": "hp",
-          "rate": 0.06,
-          "recipient": "self",
-          "condition": {
-            "fact": "dehya.stoutHeartTick"
-          }
-        }
-      ],
       "buffs": [
         {
           "id": "dehya.t1.fiery-sanctum-mitigation",
@@ -1005,21 +962,6 @@
               "parameter": "param4"
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "dehya.burst.heal.flame-ignition",
-          "label": "炽鬃拳或焚落踢命中恢复",
-          "origin": {
-            "constellation": 3
-          },
-          "stat": "hp",
-          "rate": 0.025,
-          "recipient": "self",
-          "condition": {
-            "fact": "dehya.directEnergy.c4"
-          }
         }
       ]
     }

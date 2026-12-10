@@ -446,36 +446,6 @@
       "category": "skill",
       "element": "hydro",
       "cooldownParameter": "param8",
-      "castWindow": {
-        "fact": "kamisatoayato.stance",
-        "durationParameter": "param4",
-        "cancelOnLeave": true,
-        "cancelOnDefeat": true,
-        "hitCounter": {
-          "input": "namisen",
-          "hits": [
-            "kamisatoayato.skill.param1",
-            "kamisatoayato.skill.param2",
-            "kamisatoayato.skill.param3"
-          ],
-          "intervalMs": 100,
-          "ascension": {
-            "rank": 1,
-            "initial": 2,
-            "fillHit": "kamisatoayato.skill.param6"
-          }
-        },
-        "followUp": {
-          "triggers": [
-            "kamisatoayato.skill.param1",
-            "kamisatoayato.skill.param2",
-            "kamisatoayato.skill.param3"
-          ],
-          "hit": "kamisatoayato.c6.shunsuiken",
-          "ready": "kamisatoayato.extraSlash",
-          "recordedHits": 2
-        }
-      },
       "details": [
         {
           "label": "一段瞬水剑伤害",
@@ -968,16 +938,6 @@
       "unlockAscension": 4,
       "buffs": [
         {
-          "id": "kamisatoayato.off-field-energy",
-          "periodicEnergy": {
-            "belowEnergy": 40,
-            "amount": 2,
-            "intervalMs": 1000,
-            "offField": true
-          },
-          "modifiers": []
-        },
-        {
           "id": "kamisatoayato.directEnergy.p1",
           "application": "explicit",
           "condition": {
@@ -1356,10 +1316,6 @@
       "kamisatoayato.suiyuu": {
         "alias": "水囿普攻增伤",
         "note": "处于<b>神里流水囿</b>领域中的角色普通攻击获得基于元素爆发等级的<b>伤害提升</b>（10级为<b>20%</b>）"
-      },
-      "kamisatoayato.off-field-energy": {
-        "alias": "破月渐盈后台状态",
-        "note": "固有天赋<b>神里流破月渐盈</b>时间轴周期规则，处于后台且元素能量低于<b>40点</b>时每秒自动触发回能"
       },
       "kamisatoayato.directEnergy.p1": {
         "alias": "破月渐盈后台回能",

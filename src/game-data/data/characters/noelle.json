@@ -713,16 +713,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "noelle.skill.heal.param2",
-          "detail": 2,
-          "stat": "defense",
-          "rate": "param2",
-          "flat": "param8",
-          "recipient": "party"
-        }
-      ],
       "buffs": [
         {
           "id": "noelle.shield-absorption",

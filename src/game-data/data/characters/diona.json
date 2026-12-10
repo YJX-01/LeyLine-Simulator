@@ -1182,16 +1182,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "diona.burst.heal.param3",
-          "detail": 2,
-          "stat": "hp",
-          "rate": "param3",
-          "flat": "param4",
-          "recipient": "on-field"
-        }
       ]
     }
   ],

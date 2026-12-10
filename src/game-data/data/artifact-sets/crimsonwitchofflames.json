@@ -92,14 +92,16 @@
             "phase": "after"
           },
           "stacking": {
-            "maxStacks": 3,
-            "refreshAll": true
+            "maxStacks": 3
           },
           "modifiers": [
             {
               "target": "attribute.pyroBonus",
               "value": 0.075
             }
+          ],
+          "onActionKinds": [
+            "skill"
           ]
         }
       ]

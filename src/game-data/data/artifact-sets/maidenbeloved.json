@@ -65,6 +65,10 @@
               "target": "attribute.incomingHealingBonus",
               "value": 0.2
             }
+          ],
+          "onActionKinds": [
+            "skill",
+            "burst"
           ]
         }
       ]

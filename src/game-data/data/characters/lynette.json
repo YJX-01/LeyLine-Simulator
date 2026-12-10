@@ -734,41 +734,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "lynette.skill.heal.param4",
-          "detail": 3,
-          "stat": "hp",
-          "rate": "param4",
-          "recipient": "self"
-        },
-        {
-          "id": "lynette.skill.heal.recovery-orb",
-          "label": "复苏水团额外生命回复",
-          "origin": {
-            "passive": 2
-          },
-          "basisAmount": {
-            "fact": "recoveryOrbBaseHealing"
-          },
-          "rate": 0.25,
-          "recipient": "party",
-          "bonusInteraction": "unverified",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "recoveryOrbContact"
-              },
-              "term1": {
-                "fact": "recoveryOrbRecipient",
-                "of": "recipient"
-              }
-            },
-            "output": "active"
-          }
-        }
       ]
     },
     {

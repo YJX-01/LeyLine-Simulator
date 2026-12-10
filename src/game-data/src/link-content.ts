@@ -1,5 +1,4 @@
 import { hitInvocations } from '@leyline/schema/hit-bindings';
-import { characterExpression } from '@leyline/schema/buffs';
 import type {
   CalculationBinding,
   CalculationBundle,
@@ -81,9 +80,6 @@ export function createContentLinker<TLibrary = CalculationBundle>({
 
     if (kind === 'character') {
       const character = entity as StructuredCharacterDefinition;
-      if (character.talents.some(talent => talent.heals?.length)) {
-        roots.push({ namespace: 'builtin', id: 'attribute.incomingHealingBonus' });
-      }
       roots.push(
         ...[
           'shieldStrength', 'shieldAbsorption', 'shieldAbsorptionCap', 'shieldAbsorptionAdded',
@@ -115,16 +111,6 @@ export function createContentLinker<TLibrary = CalculationBundle>({
       );
       for (const talent of character.talents) {
         roots.push(...talent.ruleIds);
-        for (const heal of talent.heals ?? []) {
-          for (const term of [
-            heal.condition,
-            heal.basisFactor,
-            heal.basisAmount,
-            typeof heal.multiplier === 'object' ? heal.multiplier.condition : undefined,
-          ]) {
-            if (term !== undefined) bindingRoots(characterExpression(term, character.metadata), roots);
-          }
-        }
         talent.sources.forEach(source => sourceIds.add(source));
         for (const hit of talent.hits) {
           hit.sources.forEach(source => sourceIds.add(source));

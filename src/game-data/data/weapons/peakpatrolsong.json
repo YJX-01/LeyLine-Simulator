@@ -281,29 +281,6 @@
       }
     }
   ],
-  "sharedEventStacks": [
-    {
-      "countFact": "peakpatrolsong.odeLayers",
-      "fullFact": "peakpatrolsong.fullLayers",
-      "selector": {
-        "kinds": [
-          "hit"
-        ],
-        "actor": "owner",
-        "target": "enemy",
-        "categories": [
-          "normal",
-          "plunge"
-        ],
-        "zeroDamage": "unknown"
-      },
-      "durationMs": 6000,
-      "cooldownMs": 100,
-      "maxStacks": 2,
-      "refresh": "unverified",
-      "fullTriggerFact": "peakpatrolsong.fullTriggered"
-    }
-  ],
   "buffs": [
     {
       "id": "peakpatrolsong.ode-defense",
@@ -471,8 +448,7 @@
         "scope": "owner",
         "policy": "replace",
         "maxStacks": 1,
-        "retain": "latest",
-        "endOnNewTrigger": true
+        "retain": "latest"
       }
     }
   ],

@@ -754,24 +754,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "qiqi.skill.heal.param1",
-          "detail": 1,
-          "stat": "attack",
-          "rate": "param1",
-          "flat": "param2",
-          "recipient": "party"
-        },
-        {
-          "id": "qiqi.skill.heal.param3",
-          "detail": 2,
-          "stat": "attack",
-          "rate": "param3",
-          "flat": "param4",
-          "recipient": "on-field"
-        }
       ]
     },
     {
@@ -992,81 +974,6 @@
               "output": "active"
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "qiqi.burst.heal.param1",
-          "detail": 1,
-          "stat": "attack",
-          "rate": "param1",
-          "flat": "param2",
-          "recipient": "party"
-        },
-        {
-          "id": "qiqi.burst.heal.revival",
-          "label": "已确认复苏时的生命值恢复",
-          "origin": {
-            "constellation": 5
-          },
-          "stat": "hp",
-          "rate": 0.5,
-          "basisActor": "recipient",
-          "recipient": "other",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "call": "condition.all",
-                    "inputs": {
-                      "term0": {
-                        "fact": "reviveFallenRecipient",
-                        "of": "recipient"
-                      },
-                      "term1": {
-                        "fact": "qiqiRevivalBurstCast"
-                      }
-                    },
-                    "output": "active"
-                  },
-                  "term1": {
-                    "fact": "qiqiRevivalNearby",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "qiqiRevivalReady"
-              }
-            },
-            "output": "active"
-          }
-        },
-        {
-          "id": "qiqi.burst.heal.c4",
-          "label": "度厄真符额外治疗最低生命比例角色",
-          "origin": {
-            "constellation": 3
-          },
-          "stat": "attack",
-          "rate": 1.8,
-          "recipient": "party",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "qiqi.talismanHealTriggered"
-              },
-              "term1": {
-                "fact": "qiqi.c4TalismanLowestHpRecipient"
-              }
-            },
-            "output": "active"
-          }
         }
       ]
     }

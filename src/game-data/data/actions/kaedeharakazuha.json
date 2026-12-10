@@ -491,6 +491,18 @@
       "sources": [
         "kaedeharakazuha.actions.talents",
         "kaedeharakazuha.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "kaedeharakazuha.c6.crimson-momiji"
+          },
+          "durationMs": 5000,
+          "activation": {
+            "constellation": 6
+          }
+        }
       ]
     },
     {
@@ -544,6 +556,18 @@
       "sources": [
         "kaedeharakazuha.actions.talents",
         "kaedeharakazuha.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "kaedeharakazuha.c6.crimson-momiji"
+          },
+          "durationMs": 5000,
+          "activation": {
+            "constellation": 6
+          }
+        }
       ]
     },
     {
@@ -640,7 +664,19 @@
             }
           ]
         }
-      }
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "kaedeharakazuha.c6.crimson-momiji"
+          },
+          "durationMs": 5000,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
     },
     {
       "id": "kaedeharakazuha.midare-low",

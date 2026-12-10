@@ -729,45 +729,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "iansan.burst.heal.warm-up",
-          "label": "热身效应恢复夜魂时治疗",
-          "origin": {
-            "passive": 1
-          },
-          "stat": "attack",
-          "rate": 0.6,
-          "recipient": "on-field",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "iansan.warmUpActive"
-                  },
-                  "term1": {
-                    "call": "iansan.warm-up-restored",
-                    "inputs": {
-                      "value": {
-                        "fact": "iansan.nightsoulRestored"
-                      }
-                    },
-                    "output": "active"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "iansan.warmUpHealingReady"
-              }
-            },
-            "output": "active"
-          }
-        }
-      ],
       "buffs": [
         {
           "id": "iansan.t2.kinetic-high",

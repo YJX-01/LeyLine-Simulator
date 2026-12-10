@@ -212,6 +212,25 @@
       "sources": [
         "nicole.actions.talents",
         "nicole.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "nicole.kenosis"
+          },
+          "durationMs": 20000
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "nicole.kenosis-c2"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "constellation": 2
+          }
+        }
       ]
     },
     {

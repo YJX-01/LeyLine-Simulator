@@ -269,6 +269,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     }
   ],

@@ -264,6 +264,9 @@
           "target": "attribute.movementSpeed",
           "value": 0.1
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     }
   ],

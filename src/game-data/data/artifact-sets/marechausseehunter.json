@@ -66,8 +66,7 @@
             "phase": "after"
           },
           "stacking": {
-            "maxStacks": 3,
-            "refreshAll": true
+            "maxStacks": 3
           },
           "modifiers": [
             {

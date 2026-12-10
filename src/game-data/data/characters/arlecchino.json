@@ -1021,22 +1021,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "arlecchino.burst.heal.burst-bond",
-          "detail": 1,
-          "stat": "hp",
-          "rate": "param3",
-          "recipient": "self",
-          "basisFactor": {
-            "fact": "arlecchino.consumedBondRatio"
-          },
-          "extra": {
-            "stat": "attack",
-            "rate": "param4"
-          }
-        }
-      ],
       "buffs": [
         {
           "id": "arlecchino.skillReset",

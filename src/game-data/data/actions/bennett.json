@@ -733,6 +733,25 @@
       "sources": [
         "bennett.actions.talents",
         "bennett.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "bennett.inspiration"
+          },
+          "durationMs": 12000
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "bennett.c6.inspiration-pyro"
+          },
+          "durationMs": 12000,
+          "activation": {
+            "constellation": 6
+          }
+        }
       ]
     }
   ],

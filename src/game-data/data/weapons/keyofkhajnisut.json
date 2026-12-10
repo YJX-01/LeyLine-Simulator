@@ -290,27 +290,6 @@
       }
     }
   ],
-  "sharedEventStacks": [
-    {
-      "countFact": "keyofkhajnisut.grandHymnLayers",
-      "fullFact": "keyofkhajnisut.grand-hymn-teamActive",
-      "selector": {
-        "kinds": [
-          "hit"
-        ],
-        "actor": "owner",
-        "target": "enemy",
-        "categories": [
-          "skill"
-        ],
-        "zeroDamage": "unknown"
-      },
-      "sourceOwnerFact": "onField",
-      "durationMs": 20000,
-      "cooldownMs": 300,
-      "maxStacks": 3
-    }
-  ],
   "buffs": [
     {
       "id": "keyofkhajnisut.hpPercent",

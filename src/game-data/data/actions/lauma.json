@@ -235,6 +235,28 @@
       "sources": [
         "lauma.actions.talents",
         "lauma.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "lauma.skill-first-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "lauma.skill-full-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        }
       ]
     },
     {
@@ -323,6 +345,28 @@
       "sources": [
         "lauma.actions.talents",
         "lauma.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "lauma.skill-first-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "lauma.skill-full-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        }
       ]
     },
     {

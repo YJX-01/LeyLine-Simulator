@@ -667,11 +667,6 @@
         "parameter": "param5"
       },
       "cooldownParameter": "param4",
-      "castWindow": {
-        "fact": "xiao.mask",
-        "durationParameter": "param3",
-        "cancelOnLeave": true
-      },
       "noIndependentDamage": true,
       "details": [
         {

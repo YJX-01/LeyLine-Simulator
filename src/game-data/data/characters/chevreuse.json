@@ -706,16 +706,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "chevreuse.skill.heal.param5",
-          "detail": 3,
-          "stat": "hp",
-          "rate": "param5",
-          "flat": "param6",
-          "recipient": "on-field"
-        }
       ]
     },
     {

@@ -318,6 +318,50 @@
       "sources": [
         "illuga.actions.talents",
         "illuga.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath-full-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath-c6"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath-c6-full-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
+        }
       ]
     },
     {
@@ -386,6 +430,50 @@
       "sources": [
         "illuga.actions.talents",
         "illuga.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath-full-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath-c6"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath-c6-full-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
+        }
       ]
     },
     {
@@ -433,6 +521,50 @@
       "sources": [
         "illuga.actions.talents",
         "illuga.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath-full-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath-c6"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "illuga.lamp-oath-c6-full-moon"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
+        }
       ]
     }
   ],

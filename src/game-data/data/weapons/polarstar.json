@@ -285,19 +285,6 @@
       }
     }
   ],
-  "categoryStacks": [
-    {
-      "fact": "polarstar.starLayers",
-      "durationMs": 12000,
-      "categories": [
-        "normal",
-        "charged",
-        "skill",
-        "burst"
-      ],
-      "maxStacks": 4
-    }
-  ],
   "buffs": [
     {
       "id": "polarstar.skill-burst.damageBonus",

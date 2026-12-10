@@ -570,30 +570,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "kaveh.skill.heal.architects-undertaking",
-          "label": "承受草原核伤害后恢复",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "elementalMastery",
-          "rate": 3,
-          "recipient": "self",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "kaveh.dendroCoreDamageTaken"
-              },
-              "term1": {
-                "fact": "kaveh.architectsUndertakingReady"
-              }
-            },
-            "output": "active"
-          }
-        }
       ]
     },
     {
@@ -607,11 +583,6 @@
         "parameter": "param5"
       },
       "cooldownParameter": "param4",
-      "castWindow": {
-        "fact": "kaveh.painting",
-        "durationParameter": "param2",
-        "cancelOnLeave": true
-      },
       "details": [
         {
           "label": "技能伤害",

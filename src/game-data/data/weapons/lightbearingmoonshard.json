@@ -283,7 +283,10 @@
         "families": [
           "lunar-crystallize"
         ]
-      }
+      },
+      "onActionKinds": [
+        "skill"
+      ]
     }
   ],
   "calculator": {

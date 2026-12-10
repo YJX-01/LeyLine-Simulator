@@ -560,21 +560,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "gaming.skill.heal.dance-of-amity",
-          "label": "踏云献瑞命中后每次恢复",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "hp",
-          "rate": 0.015,
-          "recipient": "self",
-          "condition": {
-            "fact": "gaming.danceOfAmityTick"
-          }
-        }
       ]
     },
     {
@@ -727,29 +712,6 @@
               "parameter": "param1"
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "gaming.burst.heal.param2",
-          "detail": 1,
-          "stat": "hp",
-          "rate": "param2",
-          "recipient": "self",
-          "trigger": "cast"
-        },
-        {
-          "id": "gaming.burst.heal.man-chai-reunion",
-          "label": "猊兽·文仔会合恢复",
-          "origin": {
-            "constellation": 0
-          },
-          "stat": "hp",
-          "rate": 0.15,
-          "recipient": "self",
-          "condition": {
-            "fact": "gaming.manChaiReunion"
-          }
         }
       ]
     }

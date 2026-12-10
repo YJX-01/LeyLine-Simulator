@@ -684,34 +684,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "xingqiu.skill.heal.rain-sword-broken",
-          "label": "雨帘剑受击破碎治疗",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "hp",
-          "rate": 0.06,
-          "recipient": "on-field",
-          "condition": {
-            "fact": "xingqiu.rainSword-broken"
-          }
-        },
-        {
-          "id": "xingqiu.skill.heal.rain-sword-expired",
-          "label": "雨帘剑持续时间结束治疗",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "hp",
-          "rate": 0.06,
-          "recipient": "on-field",
-          "condition": {
-            "fact": "xingqiu.rainSword-expired"
-          }
-        }
-      ],
       "buffs": [
         {
           "id": "xingqiu.rain-sword-reduction",

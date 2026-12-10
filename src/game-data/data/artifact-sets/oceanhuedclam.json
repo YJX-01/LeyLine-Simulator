@@ -74,12 +74,6 @@
               }
             },
             "output": "base"
-          },
-          "accumulate": {
-            "eventFact": "healingDone",
-            "hitFact": "oceanhuedclam.healing",
-            "durationMs": 3000,
-            "cooldownMs": 3500
           }
         }
       ]

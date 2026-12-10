@@ -677,11 +677,6 @@
         "parameter": "param4"
       },
       "cooldownParameter": "param3",
-      "castWindow": {
-        "fact": "sethos.twilightMeditation",
-        "durationParameter": "param2",
-        "cancelOnLeave": true
-      },
       "details": [
         {
           "label": "瞑弦矢伤害提升",

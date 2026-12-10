@@ -573,6 +573,15 @@
       "sources": [
         "furina.actions.talents",
         "furina.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "furina.fanfare"
+          },
+          "durationMs": 18000
+        }
       ]
     },
     {

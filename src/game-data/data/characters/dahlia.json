@@ -708,43 +708,6 @@
           ]
         }
       ],
-      "heals": [
-        {
-          "id": "dahlia.burst.heal.revival",
-          "label": "已确认复苏时的生命值恢复",
-          "origin": {
-            "constellation": 5
-          },
-          "stat": "hp",
-          "rate": 1,
-          "basisActor": "recipient",
-          "recipient": "on-field",
-          "bonusInteraction": "unverified",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "reviveFallenRecipient",
-                    "of": "recipient"
-                  },
-                  "term1": {
-                    "fact": "dahlia.favonianFavor",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "dahliaRevivalReady"
-              }
-            },
-            "output": "active"
-          }
-        }
-      ],
       "buffs": [
         {
           "id": "dahlia.shield-absorption",

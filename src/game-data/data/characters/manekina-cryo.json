@@ -693,11 +693,6 @@
       "element": "cryo",
       "cooldownParameter": "param3",
       "skillCharges": 2,
-      "castWindow": {
-        "fact": "manekin.infused",
-        "durationParameter": "param2",
-        "cancelOnLeave": true
-      },
       "details": [
         {
           "label": "技能伤害",
@@ -1158,20 +1153,6 @@
         "parameter": "param5"
       },
       "cooldownParameter": "param4",
-      "castWindow": {
-        "fact": "manekin.zone",
-        "durationParameter": "param3",
-        "cancelOnLeave": true,
-        "contact": {
-          "hit": "manekina-cryo.burst.param2",
-          "ready": "manekin.contactReady",
-          "intervalMs": 500
-        },
-        "exit": {
-          "hit": "manekina-cryo.passive.zone-exit",
-          "ready": "manekin.zoneExit"
-        }
-      },
       "details": [
         {
           "label": "禁限区域生成伤害",
@@ -1672,19 +1653,7 @@
       "id": "manekina-cryo.passive2",
       "name": "交战持备",
       "description": "奇偶处于队伍后台时，若元素能量低于30%，每秒为自己恢复2点元素能量。",
-      "unlockAscension": 4,
-      "buffs": [
-        {
-          "id": "manekina-cryo.reserve-energy",
-          "periodicEnergy": {
-            "belowRatio": 0.3,
-            "amount": 2,
-            "intervalMs": 1000,
-            "offField": true
-          },
-          "modifiers": []
-        }
-      ]
+      "unlockAscension": 4
     },
     {
       "id": "manekina-cryo.passive3",
@@ -1800,12 +1769,6 @@
         "code": "离场爆",
         "alias": "退场引爆区域",
         "note": "奇偶退场时引爆自己的<b>禁限区域</b>，造成<b>200%攻击力</b>的范围冰伤"
-      }
-    },
-    "buffs": {
-      "manekina-cryo.reserve-energy": {
-        "alias": "后台低能回能",
-        "note": "固有天赋二<b>交战持备</b>，奇偶处于后台且元素能量低于<b>30%</b>时每秒恢复<b>2</b>点元素能量"
       }
     }
   }

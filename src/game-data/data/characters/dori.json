@@ -500,21 +500,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "dori.normal.heal.sprinkling-weight",
-          "origin": {
-            "constellation": 5
-          },
-          "stat": "hp",
-          "rate": 0.04,
-          "recipient": "party",
-          "condition": {
-            "fact": "dori.c6HealingReady"
-          },
-          "label": "不思议援手（六命）"
-        }
       ]
     },
     {
@@ -823,16 +808,6 @@
               "parameter": "param1"
             }
           ]
-        }
-      ],
-      "heals": [
-        {
-          "id": "dori.burst.heal.param2",
-          "detail": 1,
-          "stat": "hp",
-          "rate": "param2",
-          "flat": "param3",
-          "recipient": "on-field"
         }
       ],
       "buffs": [

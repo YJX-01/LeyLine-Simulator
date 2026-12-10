@@ -1342,8 +1342,7 @@
             "phase": "after"
           },
           "stacking": {
-            "maxStacks": 2,
-            "refreshUnverified": true
+            "maxStacks": 2
           },
           "modifiers": [
             {
@@ -1396,8 +1395,7 @@
             "phase": "after"
           },
           "stacking": {
-            "maxStacks": 3,
-            "refreshUnverified": true
+            "maxStacks": 3
           },
           "modifiers": [
             {

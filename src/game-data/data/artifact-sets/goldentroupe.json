@@ -25,11 +25,6 @@
       "label": "装备者在后台，或登场未满2秒"
     }
   },
-  "backstageGrace": {
-    "fact": "goldentroupe.backstageActive",
-    "pieces": 4,
-    "durationMs": 2000
-  },
   "effects": [
     {
       "pieces": 2,

@@ -659,19 +659,6 @@
           ]
         }
       ],
-      "inputs": [
-        {
-          "id": "columbina.revival.friendship",
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          },
-          "min": 0,
-          "max": 10,
-          "integer": true,
-          "usage": "healing"
-        }
-      ],
       "hits": [
         {
           "id": "columbina.skill.param1",
@@ -741,76 +728,6 @@
             "columbina.lunar-crystallizeInterference"
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "columbina.skill.heal.revival",
-          "label": "月的守望·复苏生命值",
-          "origin": {
-            "passive": 3
-          },
-          "stat": "hp",
-          "rate": 1,
-          "basisActor": "recipient",
-          "recipient": "party",
-          "bonusInteraction": "unverified",
-          "basisFactor": {
-            "call": "columbina.revival-ratio",
-            "inputs": {
-              "friendship": {
-                "call": "capped.party-bonus",
-                "inputs": {
-                  "basis": {
-                    "fact": "columbina.revival.friendship"
-                  },
-                  "rate": 1,
-                  "cap": 10
-                }
-              }
-            }
-          },
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "reviveFallenRecipient",
-                    "of": "recipient"
-                  },
-                  "term1": {
-                    "fact": "columbina.revival.localRecipient",
-                    "of": "recipient"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "call": "condition.all",
-                "inputs": {
-                  "term0": {
-                    "fact": "columbina.revival.ready"
-                  },
-                  "term1": {
-                    "call": "condition.all",
-                    "inputs": {
-                      "term0": {
-                        "fact": "columbina.revival.inRegion"
-                      },
-                      "term1": {
-                        "fact": "columbina.revival.sceneEligible"
-                      }
-                    },
-                    "output": "active"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          }
-        }
       ]
     },
     {
@@ -823,11 +740,6 @@
         "parameter": "param5"
       },
       "cooldownParameter": "param4",
-      "castWindow": {
-        "fact": "columbina.moonDomain",
-        "durationParameter": "param3",
-        "cancelOnLeave": false
-      },
       "details": [
         {
           "label": "技能伤害",
@@ -1711,64 +1623,6 @@
               "target": "attribute.critDamage",
               "value": 0.8
             }
-          ]
-        }
-      ]
-    }
-  ],
-  "followupRules": [
-    {
-      "id": "gravity",
-      "kind": "reaction-charge",
-      "sourceSkill": "columbina.skill",
-      "castAvailabilityFact": "skillCooldownRemaining",
-      "contactFact": "targetsHit",
-      "startDelayMs": 350,
-      "durationMs": 25000,
-      "activityMs": 2000,
-      "tickMs": 50,
-      "gain": 0.5,
-      "gainOverride": {
-        "constellation": 2,
-        "gain": 0.67
-      },
-      "threshold": 60,
-      "releaseOnCast": {
-        "constellation": 1,
-        "cooldownMs": 15000
-      },
-      "releaseFact": "gravityInterference",
-      "fps": 60,
-      "channels": [
-        {
-          "family": "lunar-charged",
-          "teamElement": "electro",
-          "hit": "columbina.skill.param3",
-          "readyFact": "columbina.lunar-chargedInterference",
-          "impactFrames": [
-            43
-          ]
-        },
-        {
-          "family": "lunar-bloom",
-          "teamElement": "dendro",
-          "hit": "columbina.skill.param4",
-          "readyFact": "columbina.lunar-bloomInterference",
-          "impactFrames": [
-            71,
-            76,
-            82,
-            91,
-            102
-          ]
-        },
-        {
-          "family": "lunar-crystallize",
-          "teamElement": "geo",
-          "hit": "columbina.skill.param5",
-          "readyFact": "columbina.lunar-crystallizeInterference",
-          "impactFrames": [
-            43
           ]
         }
       ]

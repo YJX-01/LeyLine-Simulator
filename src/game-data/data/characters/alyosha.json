@@ -822,52 +822,6 @@
             }
           ]
         }
-      ],
-      "heals": [
-        {
-          "id": "alyosha.burst.heal.tugarin-active",
-          "label": "图加林攻击治疗当前角色",
-          "origin": {
-            "passive": 0
-          },
-          "stat": "attack",
-          "rate": 1.2,
-          "recipient": "on-field",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "alyosha.tugarinAttacked"
-              },
-              "term1": {
-                "fact": "alyosha.tugarinNearbyRecipient"
-              }
-            },
-            "output": "active"
-          }
-        },
-        {
-          "id": "alyosha.burst.heal.tugarin-lowest",
-          "label": "图加林攻击治疗最低生命比例角色",
-          "origin": {
-            "constellation": 3
-          },
-          "stat": "attack",
-          "rate": 0.6,
-          "recipient": "party",
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "alyosha.tugarinAttacked"
-              },
-              "term1": {
-                "fact": "alyosha.tugarinLowestHpRecipient"
-              }
-            },
-            "output": "active"
-          }
-        }
       ]
     }
   ],

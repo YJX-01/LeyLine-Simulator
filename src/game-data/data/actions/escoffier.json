@@ -355,7 +355,19 @@
             }
           ]
         }
-      }
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "escoffier.c1.pairing-crit"
+          },
+          "durationMs": 15000,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ]
     },
     {
       "id": "escoffier.burst",
@@ -400,6 +412,18 @@
       "sources": [
         "escoffier.actions.talents",
         "escoffier.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "escoffier.c1.pairing-crit"
+          },
+          "durationMs": 15000,
+          "activation": {
+            "constellation": 1
+          }
+        }
       ]
     }
   ],
