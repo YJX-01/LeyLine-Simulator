@@ -66,6 +66,10 @@
               "target": "target.resistance.dendro",
               "value": -0.3
             }
+          ],
+          "onActionKinds": [
+            "skill",
+            "burst"
           ]
         }
       ]

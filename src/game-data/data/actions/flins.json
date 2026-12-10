@@ -73,6 +73,19 @@
                 "canBeDefenseHalted": true
               }
             }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "namespace": "builtin",
+                "id": "flins.c2.thunder-shred"
+              },
+              "offsetMs": 183,
+              "durationMs": 7000,
+              "activation": {
+                "constellation": 2
+              }
+            }
           ]
         }
       }
@@ -136,6 +149,19 @@
                 "canBeDefenseHalted": true
               }
             }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "namespace": "builtin",
+                "id": "flins.c2.thunder-shred"
+              },
+              "offsetMs": 183,
+              "durationMs": 7000,
+              "activation": {
+                "constellation": 2
+              }
+            }
           ]
         }
       }
@@ -197,6 +223,19 @@
                 "haltFrames": 2,
                 "factor": 0.01,
                 "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "namespace": "builtin",
+                "id": "flins.c2.thunder-shred"
+              },
+              "offsetMs": 267,
+              "durationMs": 7000,
+              "activation": {
+                "constellation": 2
               }
             }
           ]
@@ -268,6 +307,19 @@
                 "canBeDefenseHalted": false
               }
             }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "namespace": "builtin",
+                "id": "flins.c2.thunder-shred"
+              },
+              "offsetMs": 333,
+              "durationMs": 7000,
+              "activation": {
+                "constellation": 2
+              }
+            }
           ]
         }
       }
@@ -331,6 +383,19 @@
                 "canBeDefenseHalted": true
               }
             }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "namespace": "builtin",
+                "id": "flins.c2.thunder-shred"
+              },
+              "offsetMs": 483,
+              "durationMs": 7000,
+              "activation": {
+                "constellation": 2
+              }
+            }
           ]
         }
       }
@@ -376,6 +441,19 @@
               "offsetsMs": [
                 467
               ]
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "namespace": "builtin",
+                "id": "flins.c2.thunder-shred"
+              },
+              "offsetMs": 467,
+              "durationMs": 7000,
+              "activation": {
+                "constellation": 2
+              }
             }
           ]
         }
@@ -466,6 +544,19 @@
       "sources": [
         "flins.actions.talents",
         "flins.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "flins.c2.thunder-shred"
+          },
+          "offsetMs": 383,
+          "durationMs": 7000,
+          "activation": {
+            "constellation": 2
+          }
+        }
       ]
     },
     {
@@ -533,6 +624,19 @@
       "sources": [
         "flins.actions.talents",
         "flins.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "flins.c2.thunder-shred"
+          },
+          "offsetMs": 1550,
+          "durationMs": 7000,
+          "activation": {
+            "constellation": 2
+          }
+        }
       ]
     },
     {
@@ -572,6 +676,19 @@
       "sources": [
         "flins.actions.talents",
         "flins.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "flins.c2.thunder-shred"
+          },
+          "offsetMs": 733,
+          "durationMs": 7000,
+          "activation": {
+            "constellation": 2
+          }
+        }
       ]
     }
   ],

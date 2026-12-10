@@ -265,6 +265,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "normal"
       ]
     },
     {
@@ -301,6 +304,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "charged"
       ]
     }
   ],

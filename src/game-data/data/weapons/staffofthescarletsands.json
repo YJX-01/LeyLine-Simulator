@@ -327,6 +327,9 @@
             "output": "value"
           }
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     }
   ],

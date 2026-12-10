@@ -70,6 +70,10 @@
                 ]
               }
             }
+          ],
+          "onActionKinds": [
+            "charged",
+            "aim"
           ]
         }
       ]

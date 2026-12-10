@@ -259,6 +259,19 @@
       "sources": [
         "vodyanitsa.actions.talents",
         "vodyanitsa.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "vodyanitsa.c2-duet"
+          },
+          "offsetMs": 3167,
+          "durationMs": 5000,
+          "activation": {
+            "constellation": 2
+          }
+        }
       ]
     },
     {

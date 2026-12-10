@@ -288,6 +288,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "charged"
       ]
     },
     {
@@ -334,6 +337,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "charged"
       ]
     }
   ],

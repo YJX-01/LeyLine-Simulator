@@ -276,6 +276,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "plunge"
       ]
     },
     {

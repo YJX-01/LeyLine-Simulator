@@ -494,6 +494,19 @@
       "sources": [
         "durin.actions.talents",
         "durin.actions.frames"
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "durin.c6.white-dragon-defence"
+          },
+          "offsetMs": 1617,
+          "durationMs": 6000,
+          "activation": {
+            "constellation": 6
+          }
+        }
       ]
     },
     {

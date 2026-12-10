@@ -79,6 +79,13 @@
                 "fact": "adaycarvedfromrisingwinds.lessonComplete"
               }
             }
+          ],
+          "onActionKinds": [
+            "normal",
+            "charged",
+            "aim",
+            "skill",
+            "burst"
           ]
         }
       ]

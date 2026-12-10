@@ -305,7 +305,10 @@
       "condition": {
         "fact": "onField",
         "at": "source-event"
-      }
+      },
+      "onActionKinds": [
+        "skill"
+      ]
     },
     {
       "id": "sunnymorningsleepin.burst",
@@ -345,7 +348,10 @@
       "condition": {
         "fact": "onField",
         "at": "source-event"
-      }
+      },
+      "onActionKinds": [
+        "burst"
+      ]
     }
   ],
   "calculator": {

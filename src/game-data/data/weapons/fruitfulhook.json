@@ -304,6 +304,9 @@
             ]
           }
         }
+      ],
+      "onActionKinds": [
+        "plunge"
       ]
     }
   ],

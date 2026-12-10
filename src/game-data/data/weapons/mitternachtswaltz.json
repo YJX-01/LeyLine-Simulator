@@ -265,6 +265,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "normal"
       ]
     },
     {
@@ -306,6 +309,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     }
   ],

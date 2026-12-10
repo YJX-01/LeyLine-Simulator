@@ -279,6 +279,11 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "normal",
+        "charged",
+        "aim"
       ]
     }
   ],

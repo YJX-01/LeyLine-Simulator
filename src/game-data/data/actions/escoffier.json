@@ -366,6 +366,17 @@
           "activation": {
             "constellation": 1
           }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "escoffier.a1.pairing-shred"
+          },
+          "offsetMs": 383,
+          "durationMs": 12000,
+          "activation": {
+            "ascension": 4
+          }
         }
       ]
     },
@@ -422,6 +433,17 @@
           "durationMs": 15000,
           "activation": {
             "constellation": 1
+          }
+        },
+        {
+          "buff": {
+            "namespace": "builtin",
+            "id": "escoffier.a1.pairing-shred"
+          },
+          "offsetMs": 1533,
+          "durationMs": 12000,
+          "activation": {
+            "ascension": 4
           }
         }
       ]

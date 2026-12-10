@@ -266,6 +266,10 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "normal",
+        "charged"
       ]
     }
   ],

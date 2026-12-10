@@ -294,6 +294,11 @@
           "target": "attribute.attackPercent",
           "value": 0.15
         }
+      ],
+      "onActionKinds": [
+        "normal",
+        "charged",
+        "plunge"
       ]
     }
   ],

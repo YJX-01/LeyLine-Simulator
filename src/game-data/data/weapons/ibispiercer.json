@@ -265,6 +265,10 @@
             "unit": "elementalMastery"
           }
         }
+      ],
+      "onActionKinds": [
+        "charged",
+        "aim"
       ]
     }
   ],

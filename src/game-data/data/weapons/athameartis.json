@@ -293,6 +293,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "burst"
       ]
     },
     {
@@ -336,6 +339,9 @@
             "of": "recipient"
           }
         }
+      ],
+      "onActionKinds": [
+        "burst"
       ]
     },
     {
@@ -376,6 +382,9 @@
             "unit": "scalar"
           }
         }
+      ],
+      "onActionKinds": [
+        "burst"
       ]
     },
     {
@@ -422,6 +431,9 @@
             "of": "recipient"
           }
         }
+      ],
+      "onActionKinds": [
+        "burst"
       ]
     }
   ],

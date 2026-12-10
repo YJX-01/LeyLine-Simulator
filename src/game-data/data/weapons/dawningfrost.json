@@ -260,6 +260,9 @@
             "unit": "elementalMastery"
           }
         }
+      ],
+      "onActionKinds": [
+        "charged"
       ]
     },
     {
@@ -296,6 +299,9 @@
             "unit": "elementalMastery"
           }
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     }
   ],

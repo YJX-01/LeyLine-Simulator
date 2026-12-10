@@ -287,6 +287,9 @@
             "unit": "elementalMastery"
           }
         }
+      ],
+      "onActionKinds": [
+        "skill"
       ]
     }
   ],

@@ -70,6 +70,9 @@
               "target": "attribute.shieldStrength",
               "value": 0.3
             }
+          ],
+          "onActionKinds": [
+            "skill"
           ]
         }
       ]
