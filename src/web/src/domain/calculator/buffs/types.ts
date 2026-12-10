@@ -95,7 +95,6 @@ export interface CalculatorBuff {
   unknownExpiry?: boolean;
   triggerTime?: number;
   capturedStats?: { recordId: string; attributes: string[] };
-  counterFacts?: string[];
   timing?: { durationMs: number; maxLayers: number; source?: string; remainingMs?: number };
 }
 

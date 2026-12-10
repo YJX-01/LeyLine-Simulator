@@ -43,10 +43,6 @@ export function stripDeletedRecordReferences(
   options: { pruneEmptySources?: boolean } = {},
 ): void {
   for (const record of timeline) {
-    if (record.summon) {
-      record.summon.nearby = record.summon.nearby.filter(source => !removed.has(source));
-      if (record.summon.replace && removed.has(record.summon.replace)) delete record.summon.replace;
-    }
     if (record.sourceEventIds) {
       record.sourceEventIds = record.sourceEventIds.filter(source => !removed.has(source));
       if (options.pruneEmptySources && !record.sourceEventIds.length) delete record.sourceEventIds;

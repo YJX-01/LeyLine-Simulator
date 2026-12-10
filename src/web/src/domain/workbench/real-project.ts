@@ -86,19 +86,6 @@ export function addCombatObservation(project: Project, actorId: string, timeMs: 
   project.timeline.push(record);
   return id;
 }
-export function addTalentHeal(project: Project, actorId: string, recipientId: string, healId: string, timeMs: number, facts?: DamageRequest['facts']) {
-  const actor = project.candidate.actors.find(member => member.id === actorId);
-  const character = actor?.build?.character;
-  if (!actor || !character || !character.talents.some(t => t.heals?.some(h => h.id === healId))
-    || !project.candidate.actors.some(member => member.id === recipientId && member.build)) throw new Error('请选择治疗技能和有配装的受治疗队员。');
-  const { namespace, id } = character;
-  const record = { id: nextRecordId(project), kind: 'state-change' as const, actor: actorId, timeMs,
-    order: Math.max(-1, ...project.timeline.map(row => row.order)) + 1,
-    talentHeal: { definition: { namespace, id }, healId, recipientId, ...(facts?.length ? { facts } : {}) } };
-  project.timeline = projectSchema.parse({ ...project, timeline: [...project.timeline, record] }).timeline;
-  return record.id;
-}
-
 export function addParticlePickup(project: Project, actorId: string, source: string, timeMs: number, effect?: string) {
   const actor = project.candidate.actors.find(a => a.id === actorId);
   if (!actor || project.timeline.some(r => r.particleSource === source && r.particleEffect === effect)) throw new Error('请选择队员和未拾取的微粒来源。');
@@ -143,18 +130,6 @@ export function addFieldChange(project:Project,actorId:string,timeMs:number,chan
   return record.id;
 }
 
-export function addConfirmedBuff(project: Project, actorId: string, buff: DefinitionRef, timeMs: number, remainingMs?: number) {
-  const actor = project.candidate.actors.find(a => a.id === actorId);
-  if (!actor?.build) throw new Error('请选择持有增益的队员。');
-  const id = nextRecordId(project);
-  const record: Project['timeline'][number] = { id, actor: actorId, timeMs, order: Math.max(-1,...project.timeline.map(entry => entry.order)) + 1,
-    kind: 'state-change',
-    confirmedBuff: { ...buff, ...(remainingMs === undefined ? {} : { remainingMs }) } };
-  projectSchema.parse({ ...project, timeline: [...project.timeline,record] });
-  project.timeline.push(record);
-  return id;
-}
-
 export function addTransformativeReaction(project: Project, actorId: string, family: TransformativeFamily, element: ProjectReaction['element'], timeMs: number, rules: CalculationBundle, replaceId?:string) {
   return addSingleContributorReaction(project, actorId, family, element, timeMs, rules, replaceId);
 }
@@ -179,13 +154,13 @@ export function addSingleContributorReaction(project: Project, actorId: string, 
   return id;
 }
 
-export function addSkillAction(project: Project, actorId: string, skillId: string, timeMs: number, summon?: Project['timeline'][number]['summon']): string {
+export function addSkillAction(project: Project, actorId: string, skillId: string, timeMs: number): string {
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   const build = actor?.build;
   const skill = build?.character.talents.find(entry => entry.id === skillId);
   if (!build || !skill || !Number.isInteger(timeMs) || timeMs < 0 || timeMs > 3600000) throw new Error('请选择队员、技能和合法的整数毫秒时间。');
   const id = nextRecordId(project);
-  const record: Project['timeline'][number] = { id, actor: actorId, kind: 'action', skillId, timeMs, ...(summon ? { summon } : {}),
+  const record: Project['timeline'][number] = { id, actor: actorId, kind: 'action', skillId, timeMs,
     order: Math.max(-1, ...project.timeline.map(entry => entry.order)) + 1 };
   const parsed = projectSchema.parse({ ...project, timeline: [...project.timeline, record] });
   project.timeline.push(parsed.timeline[parsed.timeline.length - 1]);

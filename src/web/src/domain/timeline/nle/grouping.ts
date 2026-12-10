@@ -275,13 +275,9 @@ export function planDeleteRecordsImpact(
   const rewrittenIds = new Set<string>();
   for (const record of project.timeline) {
     if (deletedIds.has(record.id)) continue;
-    const touchesSummon = Boolean(
-      record.summon?.nearby.some(ref => deletedIds.has(ref))
-      || (record.summon?.replace !== undefined && deletedIds.has(record.summon.replace)),
-    );
     const touchesSource = Boolean(record.sourceEventIds?.some(ref => deletedIds.has(ref)));
     const touchesCapture = Boolean(record.damage?.capture?.recordId && deletedIds.has(record.damage.capture.recordId));
-    if (touchesSummon || touchesSource || touchesCapture) rewrittenIds.add(record.id);
+    if (touchesSource || touchesCapture) rewrittenIds.add(record.id);
   }
   const affectedIds = new Set<string>([...deletedIds, ...rewrittenIds]);
   const { blockedIds, blockedLayers } = collectBlockedLayers(project.timeline, affectedIds, lockedLayers);

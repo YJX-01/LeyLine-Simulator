@@ -1,4 +1,4 @@
-import { findBuildHit, healingGrant, matchingSceneHits, type SceneDefinition } from '@leyline/schema';
+import { findBuildHit, matchingSceneHits, type SceneDefinition } from '@leyline/schema';
 import type { Project, QuantityUnit } from '@leyline/schema';
 export const observedReactionNames = {quicken:'原激化',freeze:'冻结',crystallize:'结晶','lunar-bloom':'月绽放','stellar-conduct':'星超导'};
 
@@ -29,29 +29,15 @@ export function sceneHitLabel(scene?: SceneDefinition) {
   const suffix = scene.hits?.[0]?.recipient === 'character' ? ' · 高能打击' : ' · 冲击波';
   return scene.name.endsWith(suffix) ? scene.name : scene.name + suffix;
 }
-function healName(build: Project['candidate']['actors'][number]['build'], id: string): string {
-  if (!build) return id;
-  for (const talent of build.character.talents) {
-    const heal = talent.heals?.find(row => row.id === id);
-    if (heal) return heal.origin ? [healingGrant(build, heal.origin).name, heal.label].filter(Boolean).join(' · ') : talent.name;
-  }
-  return id;
-}
-
 export function formatRecordLabel(
   project: Project,
   record: Project['timeline'][number],
   fallbackIndex?: number,
 ): string {
-  if (record.talentHeal) {
-    const build = project.candidate.actors.find(actor => actor.id === record.actor)?.build;
-    return healName(build, record.talentHeal.healId) + '治疗 · ' + actorLabel(project, record.talentHeal.recipientId);
-  }
   if (record.reactionEvent) return damageFamilyLabel(record.reactionEvent.family);
   if (record.sceneHit) return sceneHitLabel(matchingSceneHits(project.sceneEffects, record.sceneHit.scene)[0]?.definition);
   if (record.observedReaction) return (record.crystalElement ? realElementLabel(record.crystalElement)+'元素' : '') + observedReactionNames[record.observedReaction];
   if (record.aura) return realElementLabel(record.aura.element)+'元素附着';
-  if (record.confirmedBuff) return '已触发增益 · ' + record.confirmedBuff.id;
   if (record.particleSource) return record.particleEffect ? '拾取元素微粒' : '拾取无元素微粒';
   if (record.fieldSwitch) return '切换上场';
   if (record.kind==='state-change' && record.facts?.currentEnergy) return '元素能量记录';

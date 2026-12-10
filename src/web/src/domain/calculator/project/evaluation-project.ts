@@ -142,39 +142,6 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
     if (existing?.value == null || existing.provenance === 'preset') {
       putHitFact(damage.facts ??= [], subject, setting.key, setting.value, 'preset');
     }
-    if (build && setting.value.kind === 'boolean' && setting.value.value === true
-      && (!setting.subject || (setting.subject.kind === 'actor' && setting.subject.id === actorId))) {
-      const castTalent = build.character.talents.find(talent => talent.castWindow?.fact === setting.key);
-      const castWindow = castTalent?.castWindow;
-      const skipSyntheticWindow = Boolean(
-        castWindow?.hitCounter?.hits.includes(selected.hit.id)
-        || castWindow?.followUp?.hit === selected.hit.id
-        || castWindow?.followUp?.triggers.includes(selected.hit.id),
-      );
-      const windowId = castTalent ? `calc-window-${actorId}-${castTalent.id}` : undefined;
-      if (castTalent && !skipSyntheticWindow && windowId && !project.timeline.some(entry => entry.id === windowId)) {
-        const hasPriorCast = project.timeline.some(entry =>
-          entry.actor === actorId
-          && entry.kind === 'action'
-          && entry.skillId === castTalent.id
-          && (entry.timeMs < timeMs || (entry.timeMs === timeMs && (!existingRecord || entry.order < existingRecord.order))),
-        );
-        if (!hasPriorCast) {
-          const added = addSkillAction(project, actorId, castTalent.id, timeMs);
-          const created = project.timeline.find(entry => entry.id === added);
-          if (created) {
-            created.id = windowId;
-            if (existingRecord) {
-              const at = existingRecord.order;
-              for (const entry of project.timeline) {
-                if (entry.id !== created.id && entry.timeMs === timeMs && entry.order >= at) entry.order += 1;
-              }
-              created.order = at;
-            }
-          }
-        }
-      }
-    }
   }
 
   for (const setting of hitBaseRequiredCountFacts(selected, actorId, build?.constellation ?? 0)) {

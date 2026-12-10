@@ -71,7 +71,6 @@ export function nextCombatStateId(project: Project): string {
 
 export function recordLayerOf(record: Project['timeline'][number]): RecordLayerId {
   if (record.kind === 'damage') return 'damage';
-  if (record.confirmedBuff) return 'buffs';
   if (record.particleSource || record.derivedParticle || (record.kind === 'state-change' && Boolean(record.facts?.currentEnergy) && !record.fieldSwitch)) {
     return 'energy';
   }

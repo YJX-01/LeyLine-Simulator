@@ -44,7 +44,6 @@ export interface TimelineBuffInspection {
   triggerRecordId?: string;
   triggerRecordLabel?: string;
   stackSpec?: { key: string; label: string; max: number; value: number };
-  counterSpec?: { key: string; label: string; cap: number; value: number | undefined };
   handoffSpec?: { recipientId: string; candidates: { id: string; name: string }[] };
   revisionSpec?: { instanceId: string; unit: QuantityUnit; currentValue: number | undefined };
 }
@@ -158,17 +157,6 @@ export function buildTimelineBuffInspection(
     };
   }
 
-  let counterSpec: TimelineBuffInspection['counterSpec'];
-  if (resolvedBuff?.counterSpec && buffEntry) {
-    const raw = buffEntry.facts?.[resolvedBuff.counterSpec.fact];
-    counterSpec = {
-      key: resolvedBuff.counterSpec.fact,
-      label: stripSeparatorDot(entityFactLabel(project.candidate.actors, resolvedBuff.counterSpec.fact, owner) ?? buffFactNames[resolvedBuff.counterSpec.fact] ?? '计数'),
-      cap: resolvedBuff.counterSpec.cap,
-      value: raw?.kind === 'quantity' ? raw.value : undefined,
-    };
-  }
-
   let handoffSpec: TimelineBuffInspection['handoffSpec'];
   if (resolvedBuff?.isHandoff && buffEntry) {
     const candidates = project.candidate.actors
@@ -216,7 +204,6 @@ export function buildTimelineBuffInspection(
     triggerRecordId: triggerRecord?.id,
     triggerRecordLabel: triggerRecord ? stripSeparatorDot(formatRecordLabel(project, triggerRecord)) : undefined,
     stackSpec,
-    counterSpec,
     handoffSpec,
     revisionSpec,
   };

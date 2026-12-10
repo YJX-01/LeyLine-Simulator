@@ -9,7 +9,7 @@ import { validateProject, createEmptyProject, importProject } from '../domain/wo
 import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/workbench/axis-task';
-import { syncProjectBuiltinDefinitions } from '../domain/workbench/action-states-hydration';
+import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../domain/workbench/action-states-hydration';
 import { fileSignature } from '../domain/shared/file-signature';
 import { assertTimelineLayersUnlocked } from '../domain/timeline';
 import { removeTimelineBuffsForActor } from '../domain/timeline';
@@ -224,12 +224,6 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
           });
           assertTimelineLayersUnlocked(project.value, draft, editor.lockedLayers, 'expanded');
         }
-        const otherAddedIds = addedRecords
-          .filter(record => record.kind !== 'action' || existingDerivedParentIds.has(record.id))
-          .map(record => record.id);
-        if (Array.isArray(draft.buffs) && !options?.skipBuffSpawn && otherAddedIds.length > 0) {
-          spawnBuffsForRecords(draft, otherAddedIds);
-        }
       }
       const parsed = projectSchema.safeParse(draft);
       if (!parsed.success) throw new Error(parsed.error.issues[0].message);
@@ -337,7 +331,8 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       throw cause;
     }
     const { project: synced } = await syncProjectBuiltinDefinitions(imported);
-    installProject(synced);
+    const hydrated = await hydrateProjectActionStates(synced);
+    installProject(hydrated);
     notice.value = '项目已打开，并已按当前官方内容定义重新计算。';
   }
 

@@ -33,7 +33,7 @@ const emit = defineEmits<{
   'open-monster-editor': [];
   'record-particle-pickup': [source: string, effect?: string];
   'record-energy': [energy: number];
-  'open-observation': [tab: 'combat' | 'aura' | 'heal' | 'reaction' | 'scene' | 'interval' | 'advanced'];
+  'open-observation': [tab: 'combat' | 'aura' | 'reaction' | 'scene' | 'interval' | 'advanced'];
 }>();
 
 const energyReading = ref<number | ''>('');
@@ -283,7 +283,6 @@ function submitEnergy() {
         <button type="button" class="ui-action" data-size="md" @click="emit('open-observation', 'interval')">状态区间</button>
         <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="emit('open-observation', 'combat')">战斗事件</button>
         <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="emit('open-observation', 'aura')">角色附着</button>
-        <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="emit('open-observation', 'heal')">技能治疗</button>
         <button type="button" class="ui-action soft" data-size="md" @click="emit('open-observation', 'scene')">场景效果</button>
       </template>
     </div>

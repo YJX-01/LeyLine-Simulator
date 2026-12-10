@@ -38,7 +38,6 @@ export interface ResolvedTimelineBuff {
   disabled: boolean;
   instanceIds: string[];
   stackControl?: { key: string; max: number; subject?: FactSubject };
-  counterSpec?: { fact: string; cap: number; overflowFact?: string };
   parentId?: string;
   recipientId?: string;
 }
@@ -51,7 +50,6 @@ export interface AddTimelineBuffParams {
   durationMs?: number;
   parentId?: string;
   stacks?: number;
-  counterValue?: number;
   recipientId?: string;
   facts?: Record<string, Value>;
 }
@@ -109,7 +107,6 @@ export function resolveTimelineBuff(
   const disabled = Boolean(buff.disabled || revisionDisabled);
 
   let stackControl: { key: string; max: number; subject?: FactSubject } | undefined;
-  let counterSpec: { fact: string; cap: number; overflowFact?: string } | undefined;
   for (const grant of grants) {
     const controls = calculatorEffectControls(
       grant.effect,
@@ -119,17 +116,6 @@ export function resolveTimelineBuff(
       buff.actorId,
     );
     if (!stackControl && controls.stacks) stackControl = controls.stacks;
-    if (!counterSpec && grant.effect.counter) {
-      let cap = grant.effect.counter.cap;
-      for (const bonus of grant.effect.counter.bonuses) {
-        if (owner.build.constellation >= bonus.constellation) cap += bonus.extraCap ?? 0;
-      }
-      counterSpec = {
-        fact: grant.effect.counter.fact,
-        cap,
-        ...(grant.effect.counter.overflowFact ? { overflowFact: grant.effect.counter.overflowFact } : {}),
-      };
-    }
   }
 
   const recipientId = buff.recipientId !== undefined
@@ -152,7 +138,6 @@ export function resolveTimelineBuff(
     disabled,
     instanceIds,
     stackControl,
-    counterSpec,
     ...(buff.parentId ? { parentId: buff.parentId } : {}),
     recipientId,
   };
@@ -208,19 +193,8 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
         : controls.stacks.max;
       facts[controls.stacks.key] = { kind: 'quantity', unit: 'count', value: count };
     }
-    if (grant.effect.counter && params.counterValue !== undefined) {
-      let cap = grant.effect.counter.cap;
-      for (const bonus of grant.effect.counter.bonuses) {
-        if (actor.build.constellation >= bonus.constellation) cap += bonus.extraCap ?? 0;
-      }
-      facts[grant.effect.counter.fact] = {
-        kind: 'quantity',
-        unit: 'scalar',
-        value: Math.max(0, Math.min(cap, params.counterValue)),
-      };
-    }
 
-    if (!isEvent && controls.hp && !('hpRatio' in facts)) {
+    if (controls.hp && !('hpRatio' in facts)) {
       facts.hpRatio = { kind: 'quantity', unit: 'scalar', value: controls.hp.preset };
     }
   }

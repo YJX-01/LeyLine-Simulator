@@ -20,16 +20,12 @@ import {
   definitionLabel,
   eventEnumLabels,
   realElementLabel,
-  recordLabel,
 } from '../../domain/shared/workbench-labels';
 
 type OrdinaryReaction = ReturnType<typeof ordinaryReactions>[number];
 
 export interface SelectedHitMeta {
-  rule?: { confirmedFact: string; sourceCategories: readonly string[] };
-  sources: Project['timeline'][number][];
   reactions: readonly OrdinaryReaction[];
-  confirmation: string;
   contacts: number | '';
 }
 
@@ -113,11 +109,6 @@ function handleContactsChange(event: Event) {
   const count = Number(value);
   if (value && (!Number.isInteger(count) || count < 0 || count > 1000)) return;
   submit({ field: 'targetsHit', value: value === '' ? null : count });
-}
-
-function handleProcChange(event: Event) {
-  const value = (event.target as HTMLSelectElement).value;
-  submit({ field: 'confirmedProc', value: value === '' ? null : value === 'true' });
 }
 
 function handleHitOrdinalChange(event: Event) {
@@ -434,30 +425,6 @@ function handleCapturePhaseChange(event: Event) {
         >
           新建并绑定独立捕获点
         </button>
-      </div>
-
-      <div v-if="hitMeta?.rule" class="two-col">
-        <label>
-          触发来源
-          <select
-            class="compact-select"
-            :value="selected.sourceEventIds?.length === 1 ? selected.sourceEventIds[0] : ''"
-            @change="submit({ field: 'source', value: ($event.target as HTMLSelectElement).value })"
-          >
-            <option value="">未指定</option>
-            <option v-for="entry in hitMeta.sources" :key="entry.id" :value="entry.id">
-              {{ (entry.timeMs / 1000).toFixed(2) }}s {{ cleanText(recordLabel(project, entry.id)) }}
-            </option>
-          </select>
-        </label>
-        <label>
-          触发结果
-          <select class="compact-select" :value="hitMeta.confirmation" @change="handleProcChange">
-            <option value="">未确认</option>
-            <option value="true">已触发</option>
-            <option value="false">未触发</option>
-          </select>
-        </label>
       </div>
 
       <label class="checkbox-line">

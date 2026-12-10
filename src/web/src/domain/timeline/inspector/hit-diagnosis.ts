@@ -204,7 +204,6 @@ export function buildTimelineDamageDiagnosis(
   if (record.damage && selected?.talent?.inputs) {
     const eventFacts = subjectFacts(record.damage.facts, { kind: 'event' });
     for (const input of selected.talent.inputs) {
-      if (input.usage === 'healing') continue;
       const raw = eventFacts?.[input.id]?.value;
       talentInputs.push({
         id: input.id,
@@ -358,7 +357,6 @@ export function buildTimelineDamageDiagnosis(
   // Custom editable facts (from hit, buffs, and already-recorded facts)
   const mainKeys = calculatorMainPageFactKeys(selected, constellation);
   mainKeys.add('targetsHit');
-  if (selected?.hit.confirmedProc) mainKeys.add(selected.hit.confirmedProc.confirmedFact);
   const customFactMap = new Map<string, InspectorFactFieldEntry>();
 
   const registerFactField = (
@@ -371,7 +369,7 @@ export function buildTimelineDamageDiagnosis(
   ) => {
     const onOwnerOrEvent = subject.kind === 'event' || (subject.kind === 'actor' && subject.id === primaryActorId);
     if (onOwnerOrEvent && mainKeys.has(key)) return;
-    if (key === 'onField') return;
+    if (key === 'onField' || key === 'hpRatio') return;
     const id = JSON.stringify([subject, key]);
     const existing = customFactMap.get(id);
     if (existing) {

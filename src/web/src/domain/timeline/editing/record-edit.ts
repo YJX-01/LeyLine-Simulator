@@ -21,7 +21,6 @@ export type TimelineRecordEdit =
   | { field: 'crit'; value: DamageRequest['crit'] }
   | { field: 'reaction'; value: DamageRequest['reaction'] }
   | { field: 'targetsHit'; value: number | null }
-  | { field: 'confirmedProc'; value: boolean | null }
   | { field: 'target'; value: boolean }
   | { field: 'durationOverrideMs'; value: number | undefined }
   | { field: 'resetTimeOverride' }
@@ -150,16 +149,6 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
           edit.value === null ? null : { kind: 'quantity', unit: 'count', value: edit.value });
       }
       break;
-    case 'confirmedProc': {
-      if (!record.damage) return;
-      const build = project.candidate.actors.find(actor => actor.id === record.actor)?.build;
-      const rule = findBuildHit(build, record.damage.hit)?.hit.confirmedProc;
-      if (rule) {
-        putHitFact(record.damage.facts ??= [], { kind: 'event' }, rule.confirmedFact,
-          edit.value === null ? null : { kind: 'boolean', value: edit.value });
-      }
-      break;
-    }
     case 'hitOrdinal':
       if (!record.damage) return;
       if (edit.value === undefined) delete record.damage.hitOrdinal;

@@ -387,10 +387,6 @@ export function buildAssumptionEntries(
         key: assumption.key,
         label: '命中前提门控',
         valueText: stripSeparatorDot(assumption.label ?? '已放行未明前提'),
-        ...(record.damage && selected?.hit.confirmedProc ? {
-          actionLabel: '确认已触发',
-          overrideAction: { kind: 'record-edit', edit: { field: 'confirmedProc', value: true } },
-        } : {}),
       });
       continue;
     }

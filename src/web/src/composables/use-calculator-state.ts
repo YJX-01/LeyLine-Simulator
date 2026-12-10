@@ -73,7 +73,7 @@ export function useCalculatorState(options: UseCalculatorStateOptions) {
   const skill = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit)?.talent);
   const selectedBinding = computed(() => findBuildHit(hitOwner.value?.build, damage.value.hit));
   const selectedHit = computed(() => selectedBinding.value?.hit);
-  const hitInputs = computed(() => (skill.value?.inputs ?? []).filter(input => input.usage !== 'healing'));
+  const hitInputs = computed(() => skill.value?.inputs ?? []);
   const selectedOutput = computed(() => Object.values(selectedHit.value?.damage ?? {})[0]);
   const hitFacts = computed(() => selectedBinding.value
     ? selectionFacts(selectedOutput.value?.predicate, selectedBinding.value.entity.calculation.bundle)

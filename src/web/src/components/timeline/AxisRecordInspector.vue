@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import {
-  findBuildHit,
   subjectFacts,
   type EvaluationResult,
   type Project,
@@ -115,24 +114,11 @@ const selectedHitMeta = computed<SelectedHitMeta | null>(() => {
   if (!record?.damage) return null;
   const actor = props.project.candidate.actors.find(entry => entry.id === record.actor);
   const build = actor?.build;
-  const rule = findBuildHit(build, record.damage.hit)?.hit.confirmedProc;
   const facts = subjectFacts(record.damage.facts, { kind: 'event' });
-  const flag = rule && facts?.[rule.confirmedFact]?.value;
   const contacts = facts?.targetsHit?.value;
-  const sources = rule
-    ? props.project.timeline.filter(source => {
-        if (source.actor !== record.actor || source.damage?.hit.definition.group !== 'characters') return false;
-        if (source.timeMs > record.timeMs || (source.timeMs === record.timeMs && source.order >= record.order)) return false;
-        const category = findBuildHit(build, source.damage.hit)?.hit.category;
-        return Boolean(category && rule.sourceCategories.includes(category));
-      })
-    : [];
   const reactions = ordinaryReactions(build?.character.identity.element ?? actor?.element);
   return {
-    rule,
-    sources,
     reactions,
-    confirmation: flag?.kind === 'boolean' ? String(flag.value) : '',
     contacts: contacts?.kind === 'quantity' ? contacts.value : '',
   };
 });
@@ -280,7 +266,7 @@ function cleanText(value: string): string {
           class="ui-action soft"
           data-size="md"
           data-accent="hydro"
-          title="录入战斗事件、角色附着、技能治疗、场景效果与状态区间"
+          title="录入战斗事件、角色附着、场景效果与状态区间"
           @click="emit('open-observations')"
         >补充观测</button>
       </div>

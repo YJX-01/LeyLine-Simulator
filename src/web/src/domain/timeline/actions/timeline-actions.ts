@@ -60,7 +60,7 @@ export type FieldPresenceReader = ReturnType<typeof createFieldPresenceReader>;
 
 export interface OnFieldResolution {
   actorId: string | undefined;
-  source: 'switch' | 'interval' | 'action' | 'default' | 'override' | 'none';
+  source: 'switch' | 'interval' | 'default' | 'override' | 'none';
 }
 
 export interface OnFieldResolver {
@@ -69,19 +69,19 @@ export interface OnFieldResolver {
 }
 
 /**
- * Unified on-field resolver shared by both timeline canvas spans and smart-switch inference.
+ * Unified on-field resolver shared by both timeline canvas spans and explicit swap insertion.
  * Respects explicit `true`, `false`, `null` (unknown) vs missing records from createFieldPresenceReader.
  */
 export function createOnFieldResolver(project: Project): OnFieldResolver {
   const actors = project.candidate.actors;
-  const reader = createFieldPresenceReader(project, { legacyCanvasOpening: true });
+  const reader = createFieldPresenceReader(project);
 
-  const actions = project.timeline
-    .filter(record => record.kind === 'action' || Boolean(record.fieldSwitch))
+  const switches = project.timeline
+    .filter(record => Boolean(record.fieldSwitch))
     .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
 
   const boundarySet = new Set<number>([0]);
-  for (const record of actions) {
+  for (const record of switches) {
     if (record.timeMs >= 0) boundarySet.add(record.timeMs);
   }
   for (const interval of project.combatStates ?? []) {
@@ -144,9 +144,6 @@ export function estimateActionTiming(
     const rank = rankReader(build, talent.category);
     const cdSec = talentParameterAt(talent, talent.cooldownParameter, rank);
     if (typeof cdSec === 'number' && Number.isFinite(cdSec) && cdSec > 0) cooldownMs = Math.round(cdSec * 1000);
-    const durParam = talent.castWindow?.durationParameter ?? talent.summon?.durationParameter;
-    const durSec = talentParameterAt(talent, durParam, rank);
-    if (typeof durSec === 'number' && Number.isFinite(durSec) && durSec > 0) activeMs = Math.round(durSec * 1000);
   }
 
   const actionState = project.actionStates?.find(state => state.actorId === record.actor);
@@ -323,9 +320,10 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
   const swapInterval = Math.max(0, Math.round(params.swapIntervalMs ?? projectSwapDelay));
 
   const incomingKind = quickActionToActionKind(params.kind);
-  const needsOnField = ['normal', 'charged', 'plunge', 'skill', 'skill-hold', 'special-skill', 'burst', 'special-burst'].includes(params.kind);
-  const currentOnField = params.smartSwitch && needsOnField ? inferOnFieldActorAt(project, safeTime) : undefined;
-  const willSmartSwitch = Boolean(params.smartSwitch && needsOnField && currentOnField && currentOnField !== actor.id);
+  const needsOnField = ['normal', 'charged', 'plunge', 'skill', 'skill-hold', 'special-skill', 'burst', 'special-burst', 'dash', 'jump'].includes(params.kind);
+  const autoSwap = params.smartSwitch !== false;
+  const currentOnField = autoSwap && needsOnField ? inferOnFieldActorAt(project, safeTime) : undefined;
+  const willSmartSwitch = Boolean(autoSwap && needsOnField && currentOnField && currentOnField !== actor.id);
 
   const preceding = params.explicitAnchor
     ? undefined
@@ -349,11 +347,17 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
   let actionTimeMs = safeTime;
 
   if (willSmartSwitch) {
-    const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
+    let switchTimeMs: number;
+    if (params.explicitAnchor && swapInterval > 0 && safeTime >= swapInterval) {
+      switchTimeMs = clampTimeMs(safeTime - swapInterval);
+      actionTimeMs = safeTime;
+    } else {
+      switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
+      actionTimeMs = clampTimeMs(switchTimeMs + swapInterval);
+    }
     switchRecordId = addFieldChange(project, actor.id, switchTimeMs, { mode: { crit: null, reaction: null } });
     const switchRec = project.timeline.find(entry => entry.id === switchRecordId)!;
     switchRec.actionKind = 'swap';
-    actionTimeMs = clampTimeMs(switchTimeMs + swapInterval);
   } else if (preceding) {
     const transitionDelayMs = computeTransitionDelayMs({
       timing: effectiveTiming,

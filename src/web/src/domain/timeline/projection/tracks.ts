@@ -345,9 +345,6 @@ export function projectTimelineView(
     const lane = byActor.get(interval.actor);
     if (!lane) continue;
     const parts: string[] = [];
-    if (interval.values.hpRatio !== undefined) {
-      parts.push(interval.values.hpRatio === null ? '生命待确认' : `生命 ${Math.round(interval.values.hpRatio * 100)}%`);
-    }
     if (interval.values.shielded !== undefined) {
       parts.push(interval.values.shielded === null ? '护盾待确认' : interval.values.shielded ? '有护盾' : '无护盾');
     }

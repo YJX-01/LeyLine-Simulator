@@ -413,11 +413,8 @@ export function runQuickAddAction(
       ...(effectiveTiming ? { timing: effectiveTiming } : {}),
       spawnBuffs: Array.isArray(snapshot.buffs),
     });
-  } else if (createdRecord && Array.isArray(snapshot.buffs)) {
+  } else if (createdRecord?.kind === 'action' && Array.isArray(snapshot.buffs)) {
     spawnBuffsForRecords(snapshot, [result.recordId]);
-  }
-  if (result.switchRecordId && result.switchRecordId !== result.recordId && Array.isArray(snapshot.buffs)) {
-    spawnBuffsForRecords(snapshot, [result.switchRecordId]);
   }
   const validated = projectSchema.parse(snapshot);
   const impact = emptyImpact();

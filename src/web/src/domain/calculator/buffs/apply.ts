@@ -8,7 +8,6 @@ import {
   instanceActive,
   inactiveBuffControl,
   projectBuffContext,
-  stackExpiryUncertain,
 } from '@leyline/engine';
 import {
   projectSchema,
@@ -31,7 +30,6 @@ import {
   type CalculatorFactSetting,
 } from '../hits';
 import { withoutAutoExpand } from '../hits/conditions';
-import { addConfirmedBuff, addSkillAction } from '../../workbench/real-project';
 import { buffFactValue, calculatorBuffChecked, buffConditionsMet, calculatorEffectControls } from './controls';
 import type { BuffSelection, CalculatorBuff, RuntimeBuffContext, RuntimeEffectInstance } from './types';
 
@@ -98,43 +96,30 @@ export function applyCalculatorBuffs(
   const singleHitProject = withoutAutoExpand(input);
   if (!changes.size) return { project: singleHitProject, applications: damage.effectApplications };
   const project = projectSchema.parse(singleHitProject);
-  const unifiedBuffMode = Array.isArray(project.buffs);
+  const projectBuffs: TimelineBuff[] = (project.buffs ??= []);
   let applications = [...damage.effectApplications ?? []];
-  const addedActions = new Map<string, string>();
   const allocateBuffId = (): string => {
     const used = new Set<string>([
       ...project.timeline.map(record => record.id),
-      ...(project.buffs ?? []).map(buff => buff.id),
+      ...projectBuffs.map(buff => buff.id),
     ]);
-    let index = (project.buffs?.length ?? 0) + 1;
+    let index = projectBuffs.length + 1;
     while (used.has(`buff-${index}`)) index++;
     return `buff-${index}`;
-  };
-  const collectCounterFacts = (ownerId: string, keys: readonly string[] | undefined): Record<string, Value> | undefined => {
-    if (!keys?.length) return undefined;
-    const result: Record<string, Value> = {};
-    for (const key of keys) {
-      const counter = subjectFacts(damage.facts, { kind: 'actor', id: ownerId })?.[key];
-      if (counter?.value) result[key] = { ...counter.value };
-    }
-    return Object.keys(result).length ? result : undefined;
   };
   const upsertProjectBuff = (
     ownerId: string,
     buffRef: CalculatorBuff['effect'],
     durationMs: number,
-    counterFacts: readonly string[] | undefined,
     existingBuffId?: string,
   ): string => {
     const startMs = Math.max(0, Math.min(3599999, Math.round(time)));
     const endMs = Math.max(startMs + 1, Math.min(3600000, startMs + Math.max(1, Math.round(durationMs))));
-    const facts = collectCounterFacts(ownerId, counterFacts);
     if (existingBuffId) {
-      const existing = project.buffs!.find(entry => entry.id === existingBuffId);
+      const existing = projectBuffs.find(entry => entry.id === existingBuffId);
       if (!existing) throw new Error('已确认的增益记录已失效。');
       existing.endMs = endMs;
       delete existing.disabled;
-      if (facts) existing.facts = { ...(existing.facts ?? {}), ...facts };
       return existing.id;
     }
     const buffId = allocateBuffId();
@@ -144,110 +129,53 @@ export function applyCalculatorBuffs(
       buff: { ...buffRef },
       startMs,
       endMs,
-      ...(facts ? { facts } : {}),
     };
-    project.buffs!.push(entry);
+    projectBuffs.push(entry);
     return buffId;
   };
-  function beforeHit(source: string) {
-    const event = project.timeline.find(record => record.id === source)!;
-    const hit = project.timeline.find(record => record.id === recordId);
-    if (!hit || time !== hit.timeMs) return;
-    const insertionOrder = hit.order;
-    for (const record of project.timeline) if (record !== event && record.timeMs === time && record.order >= insertionOrder) record.order++;
-    event.order = insertionOrder;
-  }
   for (const option of choices) {
     const enabled = changes.get(option.id);
     if (enabled === undefined) continue;
     let id = option.id;
     const layers = enabled ? durations.get(id) : undefined;
-    if (unifiedBuffMode) {
-      const existingBuff = project.buffs!.find(entry =>
-        calculationEffectInstanceId(entry.actorId, entry.buff, entry.id) === option.id,
-      );
-      if (layers?.length) {
-        const timing = option.timing;
-        if (!timing || layers.length > timing.maxLayers || layers.some(ms => !Number.isSafeInteger(ms) || ms <= 0 || ms > timing.durationMs)) {
-          throw new Error('请按增益的时长和层数范围填写剩余时间。');
-        }
-        layers.forEach((ms, index) => {
-          const buffId = upsertProjectBuff(option.ownerId, option.effect, ms, option.counterFacts, index === 0 ? timing.source : undefined);
-          id = calculationEffectInstanceId(option.ownerId, option.effect, buffId);
-          if (option.explicit) applications = [...applications.filter(entry => entry.instanceId !== id), { instanceId: id, active: true }];
-        });
-      } else if ((option.triggerSkill || option.confirmTrigger) && enabled) {
-        const durationMs = option.timing?.durationMs ?? 12000;
-        const buffId = upsertProjectBuff(option.ownerId, option.effect, durationMs, option.counterFacts);
-        id = calculationEffectInstanceId(option.ownerId, option.effect, buffId);
-      } else if (option.guaranteedTrigger && !enabled && !existingBuff) {
-        const durationMs = option.timing?.durationMs ?? 12000;
-        const buffId = upsertProjectBuff(option.ownerId, option.effect, durationMs, option.counterFacts);
-        const created = project.buffs!.find(entry => entry.id === buffId);
-        if (created) created.disabled = true;
-        continue;
-      } else if (existingBuff && !enabled) {
-        if (existingBuff.parentId) {
-          existingBuff.disabled = true;
-        } else {
-          project.buffs = project.buffs!.filter(entry => entry.id !== existingBuff.id);
-          applications = applications.filter(entry => entry.instanceId !== option.id);
-          if (project.effectRevisions?.length) {
-            const kept = project.effectRevisions.filter(entry => entry.instanceId !== option.id);
-            project.effectRevisions = kept.length ? kept : undefined;
-          }
-        }
-        continue;
-      } else if (existingBuff && enabled && existingBuff.disabled) {
-        delete existingBuff.disabled;
-      }
-    } else if (layers?.length) {
+    const existingBuff = projectBuffs.find(entry =>
+      calculationEffectInstanceId(entry.actorId, entry.buff, entry.id) === option.id,
+    );
+    if (layers?.length) {
       const timing = option.timing;
       if (!timing || layers.length > timing.maxLayers || layers.some(ms => !Number.isSafeInteger(ms) || ms <= 0 || ms > timing.durationMs)) {
         throw new Error('请按增益的时长和层数范围填写剩余时间。');
       }
-      for (const ms of layers) {
-        let sourceId = timing.source;
-        if (timing.source) {
-          const source = project.timeline.find(record => record.id === timing.source);
-          if (!source?.confirmedBuff) throw new Error('已确认的增益记录已失效。');
-          source.confirmedBuff.remainingMs = ms;
-        } else {
-          const source = addConfirmedBuff(project, option.ownerId, option.effect, time, ms);
-          sourceId = source;
-          beforeHit(source);
-          id = calculationEffectInstanceId(option.ownerId, option.effect, source);
-          if (option.explicit) applications = [...applications.filter(entry => entry.instanceId !== id), { instanceId: id, active: true }];
-        }
-        for (const key of option.counterFacts ?? []) {
-          const counter = subjectFacts(damage.facts, { kind: 'actor', id: option.ownerId })?.[key];
-          if (!counter) continue;
-          const record = project.timeline.find(row => row.id === sourceId)!;
-          (record.facts ??= {})[key] = { ...counter, value: counter.value ? { ...counter.value } : null, sourceRefs: [...counter.sourceRefs] };
-        }
-      }
+      layers.forEach((ms, index) => {
+        const buffId = upsertProjectBuff(option.ownerId, option.effect, ms, index === 0 ? timing.source : undefined);
+        id = calculationEffectInstanceId(option.ownerId, option.effect, buffId);
+        if (option.explicit) applications = [...applications.filter(entry => entry.instanceId !== id), { instanceId: id, active: true }];
+      });
     } else if ((option.triggerSkill || option.confirmTrigger) && enabled) {
-      const key = JSON.stringify([option.ownerId, option.triggerSkill ?? option.effect]);
-      let event = addedActions.get(key);
-      if (!event) {
-        event = option.triggerSkill ? addSkillAction(project, option.ownerId, option.triggerSkill, time) : addConfirmedBuff(project, option.ownerId, option.effect, time);
-        addedActions.set(key, event);
-        beforeHit(event);
+      const durationMs = option.timing?.durationMs ?? 12000;
+      const buffId = upsertProjectBuff(option.ownerId, option.effect, durationMs);
+      id = calculationEffectInstanceId(option.ownerId, option.effect, buffId);
+    } else if (option.guaranteedTrigger && !enabled && !existingBuff) {
+      const durationMs = option.timing?.durationMs ?? 12000;
+      const buffId = upsertProjectBuff(option.ownerId, option.effect, durationMs);
+      const created = projectBuffs.find(entry => entry.id === buffId);
+      if (created) created.disabled = true;
+      continue;
+    } else if (existingBuff && !enabled) {
+      if (existingBuff.parentId) {
+        existingBuff.disabled = true;
+      } else {
+        const idx = projectBuffs.indexOf(existingBuff);
+        if (idx >= 0) projectBuffs.splice(idx, 1);
+        applications = applications.filter(entry => entry.instanceId !== option.id);
+        if (project.effectRevisions?.length) {
+          const kept = project.effectRevisions.filter(entry => entry.instanceId !== option.id);
+          project.effectRevisions = kept.length ? kept : undefined;
+        }
       }
-      id = calculationEffectInstanceId(option.ownerId, option.effect, event);
-    } else if (option.guaranteedTrigger && option.triggerSkill && !enabled) {
-      const key = JSON.stringify([option.ownerId, option.triggerSkill]);
-      let event = addedActions.get(key);
-      if (!event) {
-        const added = addSkillAction(project, option.ownerId, option.triggerSkill, time);
-        const calcId = `calc-cast-${added}`;
-        const record = project.timeline.find(entry => entry.id === added)!;
-        record.id = calcId;
-        event = calcId;
-        addedActions.set(key, event);
-        beforeHit(event);
-      }
-      id = calculationEffectInstanceId(option.ownerId, option.effect, event);
+      continue;
+    } else if (existingBuff && enabled && existingBuff.disabled) {
+      delete existingBuff.disabled;
     }
     if (option.explicit) applications = [...applications.filter(entry => entry.instanceId !== id), { instanceId: id, active: enabled }];
     const toggleFalse = option.toggleFact && calculatorFactValue(damage, option.toggleFact, option.ownerId, option.toggleSubject) === false;
@@ -332,7 +260,7 @@ export function reconcileTeammateCalculatorEffects(
       if (scene && !interval) continue;
       const instances = (context.instances.get(calculationEffectInstanceId(ownerId, effect.identity, null)) ?? [])
         .filter(instance => effectInstanceInRuntime(instance, context)
-          && (instanceActive(instance, position, 'before') !== false || stackExpiryUncertain(instance, timeMs)));
+          && instanceActive(instance, position, 'before') !== false);
       if (!instances.length) continue;
 
       for (const member of members) {
@@ -351,8 +279,7 @@ export function reconcileTeammateCalculatorEffects(
             || Boolean(controls.hp)
             || Boolean(controls.stacks)
             || valueFields.length > 0
-            || effect.recipient.role === 'fact-actor'
-            || stackExpiryUncertain(instance, timeMs);
+            || effect.recipient.role === 'fact-actor';
           const isUnconditionalPermanent = effect.trigger.kind === 'permanent' && !hasConditionOrInput;
           const list = grouped.get(instance.id) ?? [];
           list.push({ ownerId, controls, sceneId: scene?.id, hasConditionOrInput, isUnconditionalPermanent });

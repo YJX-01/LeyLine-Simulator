@@ -161,17 +161,6 @@ export function pasteTimelineRecords(
       clone.sourceEventIds = [remapped];
     }
 
-    if (clone.summon) {
-      clone.summon.nearby = clone.summon.nearby
-        .map(ref => idMap.get(ref) ?? ref)
-        .filter(ref => existingIds.has(ref));
-      if (clone.summon.replace) {
-        const replaced = idMap.get(clone.summon.replace) ?? clone.summon.replace;
-        if (existingIds.has(replaced)) clone.summon.replace = replaced;
-        else delete clone.summon.replace;
-      }
-    }
-
     if (clone.damage?.capture?.recordId) {
       const remapped = idMap.get(clone.damage.capture.recordId);
       if (remapped) {

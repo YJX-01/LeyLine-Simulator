@@ -1,7 +1,7 @@
 import {
   bindingFactFields, bindingSubject, buildRecipientIdentity, calculatorFactPreset, calculatorHitFactFields,
   calculatorHitRadiance, calculatorPersonalInfusion, createCombatStateReader, effectRecipientMatches,
-  grantedBuildEffects, hitMatches, isHexerei, projectCastFact, selectionFacts, stackChoice, suppliesMoonsign,
+  grantedBuildEffects, hitMatches, isHexerei, selectionFacts, stackChoice, suppliesMoonsign,
   type CalculatorFactSetting, type CalculatorFactField,
 } from '@leyline/engine';
 export {
@@ -188,16 +188,16 @@ export function calculatorFactValue(damage: DamageRequest, key: string, actorId:
   const fact = subjectFacts(damage.facts, subject ?? { kind: 'actor', id: actorId })?.[key];
   return fact ? fact.value?.value ?? null : undefined;
 }
-export function setCalculatorCondition(damage: DamageRequest, actorId: string, field: CombatStateField, value: number | boolean | null) {
+export function setCalculatorCondition(damage: DamageRequest, actorId: string, field: keyof CombatConditions, value: number | boolean | null) {
   putHitFact(damage.facts ??= [], { kind: 'actor', id: actorId }, field, value === null ? null : typeof value === 'number'
     ? { kind: 'quantity', unit: 'scalar', value } : { kind: 'boolean', value });
 }
 export function setCalculatorFact(damage: DamageRequest, { key, value, subject }: CalculatorFactSetting, actorId: string, provenance: CalculationFact['provenance'] = 'explicit') {
   putHitFact(damage.facts ??= [], subject ?? { kind: 'actor', id: actorId }, key, value, provenance);
 }
-export function calculatorInfusion(project:Project,damage:DamageRequest,actor:string,fact:string,time:number,record?:string) {
-  const selected=subjectFacts(damage.facts,{kind:'actor',id:actor})?.[fact];
-  return selected ? selected.value?.kind==='boolean' ? selected.value.value : null : projectCastFact(project,actor,fact,time,record);
+export function calculatorInfusion(_project: Project, damage: DamageRequest, actor: string, fact: string, _time: number, _record?: string) {
+  const selected = subjectFacts(damage.facts, { kind: 'actor', id: actor })?.[fact];
+  return selected ? selected.value?.kind === 'boolean' ? selected.value.value : null : undefined;
 }
 
 type SelectedHit = NonNullable<ReturnType<typeof findBuildHit>>;
@@ -266,7 +266,7 @@ export function calculatorMainPageEventFields(
 ): CalculatorMainPageEventField[] {
   if (!selected) return [];
   const occupied = new Set<string>(['critMode', 'reactionMode', partyInfusionFact]);
-  for (const input of selected.talent?.inputs ?? []) if (input.usage !== 'healing') occupied.add(input.id);
+  for (const input of selected.talent?.inputs ?? []) occupied.add(input.id);
   if (selected.hit.elementBy === 'absorbedElement') occupied.add('absorbedElement');
   if (calculatorHitRadiance(selected)) occupied.add('radiance');
   const infusion = calculatorPersonalInfusion(selected, constellation);
@@ -288,7 +288,7 @@ export function calculatorMainPageEventFields(
 
 export function calculatorMainPageFactKeys(selected: ReturnType<typeof findBuildHit>, constellation = 0): Set<string> {
   const keys = new Set<string>(['critMode', 'reactionMode', partyInfusionFact]);
-  for (const input of selected?.talent?.inputs ?? []) if (input.usage !== 'healing') keys.add(input.id);
+  for (const input of selected?.talent?.inputs ?? []) keys.add(input.id);
   if (selected?.hit.elementBy === 'absorbedElement') keys.add('absorbedElement');
   if (calculatorHitRadiance(selected)) keys.add('radiance');
   const infusion = calculatorPersonalInfusion(selected, constellation);

@@ -69,24 +69,6 @@ function updateBuffStack(key: string, max: number, event: Event) {
   });
 }
 
-function updateBuffCounter(key: string, cap: number, event: Event) {
-  const info = props.inspection;
-  if (!info.isConfirmedRecord || !info.bar.recordId) return;
-  const raw = (event.target as HTMLInputElement).value.trim();
-  if (!raw) {
-    emit('buff-edit', { kind: 'set-fact', id: info.bar.recordId, key, value: undefined });
-    return;
-  }
-  const val = Number(raw);
-  if (!Number.isFinite(val)) return;
-  emit('buff-edit', {
-    kind: 'set-fact',
-    id: info.bar.recordId,
-    key,
-    value: { kind: 'quantity', unit: 'scalar', value: Math.max(0, Math.min(cap, val)) },
-  });
-}
-
 function updateBuffRecipient(event: Event) {
   const info = props.inspection;
   if (!info.isConfirmedRecord || !info.bar.recordId) return;
@@ -226,20 +208,6 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
             aria-label="增益层数"
             :value="inspection.stackSpec.value"
             @change="updateBuffStack(inspection.stackSpec.key, inspection.stackSpec.max, $event)"
-          >
-        </label>
-        <label v-if="inspection.counterSpec">
-          {{ inspection.counterSpec.label }}（0 ~ {{ inspection.counterSpec.cap }}）
-          <input
-            class="compact-input"
-            type="number"
-            min="0"
-            :max="inspection.counterSpec.cap"
-            step="1"
-            placeholder="自动累计"
-            aria-label="增益计数值"
-            :value="inspection.counterSpec.value ?? ''"
-            @change="updateBuffCounter(inspection.counterSpec.key, inspection.counterSpec.cap, $event)"
           >
         </label>
         <label v-if="inspection.handoffSpec">

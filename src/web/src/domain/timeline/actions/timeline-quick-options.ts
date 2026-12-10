@@ -67,7 +67,6 @@ export interface TimelineQuickBuffOption {
   isHandoff?: boolean;
   maxStacks?: number;
   stackKey?: string;
-  counterCap?: number;
   summary: string;
   shortcutKey?: string;
 }
@@ -190,13 +189,6 @@ export function buildTimelineBuffChoices(
       const scope = resolveBuffRecipientScope(effect, entity.calculation.bundle);
       const durationMs = effect.lifetime.kind === 'interval' ? effect.lifetime.durationMs : undefined;
       const isHandoff = isFieldHandoffEffect(effect);
-      let counterCap: number | undefined;
-      if (effect.counter) {
-        counterCap = effect.counter.cap;
-        for (const bonus of effect.counter.bonuses) {
-          if (build.constellation >= bonus.constellation) counterCap += bonus.extraCap ?? 0;
-        }
-      }
 
       const existing = grouped.get(key);
       if (existing) {
@@ -211,9 +203,6 @@ export function buildTimelineBuffChoices(
         if (controls.stacks && !existing.option.stackKey) {
           existing.option.stackKey = controls.stacks.key;
           existing.option.maxStacks = controls.stacks.max;
-        }
-        if (counterCap !== undefined && existing.option.counterCap === undefined) {
-          existing.option.counterCap = counterCap;
         }
         if (existing.option.recipientScope === 'owner' && scope !== 'owner') {
           existing.option.recipientScope = scope;
@@ -240,7 +229,6 @@ export function buildTimelineBuffChoices(
         explicit: effect.application === 'explicit',
         ...(isHandoff ? { isHandoff: true } : {}),
         ...(controls.stacks ? { stackKey: controls.stacks.key, maxStacks: controls.stacks.max } : {}),
-        ...(counterCap !== undefined ? { counterCap } : {}),
         summary: '',
       };
       grouped.set(key, { option, parts: [part] });

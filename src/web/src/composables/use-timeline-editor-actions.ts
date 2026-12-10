@@ -106,7 +106,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
         kind,
         timeMs: atMs,
         comboStep: editor.comboStep,
-        smartSwitch: actorOverride ? false : editor.pendingSmartSwitch,
+        smartSwitch: true,
         timing: effectiveProjectTiming.value,
         explicitAnchor: Boolean(actorOverride),
       });

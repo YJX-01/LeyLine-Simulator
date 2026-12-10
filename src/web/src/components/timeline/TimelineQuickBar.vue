@@ -48,7 +48,7 @@ const emit = defineEmits<{
   'open-monster-editor': [];
   'record-particle-pickup': [source: string, effect?: string];
   'record-energy': [energy: number];
-  'open-observation': [tab: 'combat' | 'aura' | 'heal' | 'reaction' | 'scene' | 'interval' | 'advanced'];
+  'open-observation': [tab: 'combat' | 'aura' | 'reaction' | 'scene' | 'interval' | 'advanced'];
   'toggle-layer': [layer: TimelineLayerId];
   'focus-layer': [layer: FocusLayerId];
   'toggle-snap': [];

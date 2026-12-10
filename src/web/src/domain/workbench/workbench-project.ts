@@ -35,7 +35,7 @@ function isDeclaredEventFactKey(
   ].includes(key)) {
     return true;
   }
-  if (talent?.inputs?.some(input => input.id === key && input.usage !== 'healing')) return true;
+  if (talent?.inputs?.some(input => input.id === key)) return true;
   if ('talents' in entity.metadata && entity.metadata.talents.some(skill => skill.inputs?.some(candidate => candidate.id === key))) return true;
   if (combatFactDeclaration(entity.metadata.facts, key)?.scope === 'query') return true;
   return partyBuilds.some(build =>
@@ -101,15 +101,6 @@ export function pruneObsoleteProjectFacts(
       if (cleaned) record.reactionEvent.facts = cleaned;
       else delete record.reactionEvent.facts;
     }
-    if (record.talentHeal?.facts && build) {
-      const talent = build.character.talents.find(entry => entry.heals?.some(heal => heal.id === record.talentHeal?.healId));
-      const cleaned = pruneObsoleteFactsOnRows(
-        record.talentHeal.facts, trulyRemoved, pruned,
-        key => isDeclaredEventFactKey(build.character, talent, key, partyBuilds),
-      );
-      if (cleaned) record.talentHeal.facts = cleaned;
-      else delete record.talentHeal.facts;
-    }
     if (record.captureFacts && trulyRemoved.size > 0) {
       const cleaned = pruneObsoleteFactsOnRows(record.captureFacts, trulyRemoved, pruned);
       if (cleaned) record.captureFacts = cleaned;
@@ -123,7 +114,8 @@ export function pruneObsoleteProjectFacts(
 export function createEmptyProject(id: string = crypto.randomUUID(), timing?: ProjectTimingSettings): Project {
   return projectSchema.parse({
     schemaVersion: APP_VERSION, rulesVersion: 'timeline-v1', id, revision: '1',
-    ...(timing ? { combatBaseline: { ...DEFAULT_COMBAT_BASELINE }, buffs: [] } : {}),
+    buffs: [],
+    ...(timing ? { combatBaseline: { ...DEFAULT_COMBAT_BASELINE } } : {}),
     enemy: defaultEnemy(100), timing: { ...(timing ?? DEFAULT_PROJECT_TIMING), autoExpand: timing?.autoExpand ?? false },
     definitions: [], candidate: { id: `${id}-candidate`, actors: [] },
     conditions: {}, timeline: [], objective: {},
@@ -158,7 +150,6 @@ export function removeProjectActor(project: Project, id: string): void {
   const seedIds = project.timeline
     .filter(record =>
       record.actor === id
-      || record.talentHeal?.recipientId === id
       || record.reactionEvent?.contributors.some(contributor => contributor.actorId === id),
     )
     .map(record => record.id);
@@ -180,7 +171,6 @@ export function removeProjectActor(project: Project, id: string): void {
   for (const record of project.timeline) {
     if (record.reactionEvent?.triggerActorId === id) record.reactionEvent.triggerActorId = null;
     if (record.damage?.facts) record.damage.facts = record.damage.facts.filter(row => row.subject.kind !== 'actor' || row.subject.id !== id);
-    if (record.talentHeal?.facts) record.talentHeal.facts = record.talentHeal.facts.filter(row => row.subject.kind !== 'actor' || row.subject.id !== id);
     if (record.captureFacts) record.captureFacts = record.captureFacts.filter(row => row.subject.kind !== 'actor' || row.subject.id !== id);
   }
   stripDeletedRecordReferences(project.timeline, removed, { pruneEmptySources: true });

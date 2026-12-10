@@ -87,7 +87,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const statusHint = ref('');
   let syncedProjectId = '';
   const observationDrawerOpen = ref(false);
-  const observationTab = ref<'combat' | 'aura' | 'heal' | 'reaction' | 'scene' | 'interval' | 'advanced'>('combat');
+  const observationTab = ref<'combat' | 'aura' | 'reaction' | 'scene' | 'interval' | 'advanced'>('combat');
   const shortcutsOpen = ref(false);
   const teamPickerOpen = ref(false);
   const damagePickerOpen = ref(false);
