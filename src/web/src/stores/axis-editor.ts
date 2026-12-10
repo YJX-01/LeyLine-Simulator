@@ -23,6 +23,22 @@ export interface TimelineMarker {
   label: string;
 }
 
+export interface AxisEditorSessionSnapshot {
+  cursorMs: number;
+  scale: number;
+  collapsedActors: Record<string, boolean>;
+  selectedIds: string[];
+  selectedBuffBarId: string;
+  customDurations: Record<string, number>;
+  markers: TimelineMarker[];
+  clipboard: TimelineClipboard | null;
+  comboStep: number;
+  pendingSmartSwitch: boolean;
+  linkedTeamId?: string;
+  statusHint: string;
+  syncedProjectId: string;
+}
+
 const prefsKey = storageKeyFor('axis-editor-prefs');
 
 function readPrefs(): Partial<{
@@ -241,6 +257,59 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     });
   }
 
+  function closeAllDialogs() {
+    observationDrawerOpen.value = false;
+    shortcutsOpen.value = false;
+    teamPickerOpen.value = false;
+    damagePickerOpen.value = false;
+    buffPickerOpen.value = false;
+    monsterEditorOpen.value = false;
+    timingDialogOpen.value = false;
+  }
+
+  function captureSessionState(): AxisEditorSessionSnapshot {
+    return {
+      cursorMs: cursorMs.value,
+      scale: scale.value,
+      collapsedActors: { ...collapsedActors.value },
+      selectedIds: [...selectedIds.value],
+      selectedBuffBarId: selectedBuffBarId.value,
+      customDurations: { ...customDurations.value },
+      markers: markers.value.map(marker => ({ ...marker })),
+      clipboard: clipboard.value ? JSON.parse(JSON.stringify(clipboard.value)) as TimelineClipboard : null,
+      comboStep: comboStep.value,
+      pendingSmartSwitch: pendingSmartSwitch.value,
+      linkedTeamId: linkedTeamId.value,
+      statusHint: statusHint.value,
+      syncedProjectId,
+    };
+  }
+
+  function restoreSessionState(snapshot?: AxisEditorSessionSnapshot, projectId = '') {
+    closeAllDialogs();
+    if (!snapshot) {
+      cursorMs.value = 0;
+      scale.value = DEFAULT_SCALE_PX;
+      collapsedActors.value = {};
+      clipboard.value = null;
+      resetProjectScopedState({ projectId, linkedTeamId: undefined, resetCursor: true });
+      return;
+    }
+    cursorMs.value = snapshot.cursorMs;
+    scale.value = snapshot.scale;
+    collapsedActors.value = { ...snapshot.collapsedActors };
+    selectedIds.value = [...snapshot.selectedIds];
+    selectedBuffBarId.value = snapshot.selectedBuffBarId;
+    customDurations.value = { ...snapshot.customDurations };
+    markers.value = snapshot.markers.map(marker => ({ ...marker }));
+    clipboard.value = snapshot.clipboard ? JSON.parse(JSON.stringify(snapshot.clipboard)) as TimelineClipboard : null;
+    comboStep.value = snapshot.comboStep;
+    pendingSmartSwitch.value = snapshot.pendingSmartSwitch;
+    linkedTeamId.value = snapshot.linkedTeamId;
+    statusHint.value = snapshot.statusHint;
+    syncedProjectId = snapshot.syncedProjectId || projectId;
+  }
+
   return {
     cursorMs,
     scale,
@@ -291,5 +360,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     openObservations,
     resetProjectScopedState,
     syncProject,
+    captureSessionState,
+    restoreSessionState,
   };
 });

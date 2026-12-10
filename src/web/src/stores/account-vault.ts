@@ -26,6 +26,7 @@ import { deleteSavedDamageByAccount } from '../platform/saved-damage';
 import { useAccountStore } from './account';
 import { useArtifactCombinationsStore } from './artifact-combinations';
 import { useArtifactFavoritesStore } from './artifact-favorites';
+import { useCalculatorSessionStore } from './calculator-session';
 import { useCharacterLoadoutsStore } from './character-loadouts';
 import { useSavedTeamsStore } from './saved-teams';
 
@@ -42,6 +43,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
   const loadoutsStore = useCharacterLoadoutsStore();
   const combinationsStore = useArtifactCombinationsStore();
   const favoritesStore = useArtifactFavoritesStore();
+  const calculatorSessionStore = useCalculatorSessionStore();
   const savedTeamsStore = useSavedTeamsStore();
 
   const profiles = ref<VaultProfileIndex[]>([]);
@@ -404,6 +406,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
 
       await persistBatch(nextActiveId, nextMirrorHash, remaining, [], [targetId]);
       await deleteSavedDamageByAccount(targetId).catch(() => {});
+      calculatorSessionStore.evictAccount(targetId);
       activeRecordDirty = false;
       notice.value = `已删除账号「${target.meta.name}」。`;
     });
@@ -413,6 +416,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
     return runExclusive(async () => {
       clearSyncTimer();
       await clearVault();
+      calculatorSessionStore.evictAll();
       const record = createFreshDefaultAccountRecord();
       await activateAndPersist(record, [buildProfileIndex(record)], '已清空全部账号资料，独立计算与界面设置保持不变。');
     });
@@ -468,6 +472,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
       if (options.replaceAll) {
         const plan = planImportReplaceAll(preview, profiles.value);
         const message = `已导入并替换为 ${plan.records.length} 个账号。`;
+        calculatorSessionStore.evictAll();
         await activateAndPersist(plan.targetRecord, plan.nextProfiles, message, plan.records, plan.deleteIds);
         return { added: plan.added, updated: plan.updated };
       }

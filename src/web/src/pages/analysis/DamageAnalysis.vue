@@ -14,6 +14,7 @@ import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analy
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
 
+const props = defineProps<{ accountId?: string }>();
 const emit = defineEmits<{ 'navigate-calculator': [] }>();
 
 const viewOptions = [
@@ -60,7 +61,7 @@ const {
   syncWithCalculator,
   openSavedDamage,
   onSavedDeleted,
-} = useDamageAnalysisPage();
+} = useDamageAnalysisPage(props.accountId);
 
 useErrorToast(loadError, { onDismiss: () => { loadError.value = ''; } });
 useErrorToast(analysisError);

@@ -5,6 +5,7 @@ import { computed, markRaw, ref, toRaw, watch } from 'vue';
 import { preparePreferredConfiguration } from '../domain/account/account-configurations';
 import { characterLoadoutName } from '../domain/account/character-loadout-name';
 import { useCharacterLoadoutsStore } from './character-loadouts';
+import { useCalculatorSessionStore } from './calculator-session';
 import { defineStore } from 'pinia';
 import { createAccount, parseAccount, type LocalAccount } from '../domain/account/account';
 import { downloadJson } from '../domain/shared/download';
@@ -78,6 +79,8 @@ export const useAccountStore = defineStore('local-account', () => {
     }
   } catch { error.value = '本地账号草稿无法读取，未覆盖原始草稿。'; }
   watch(account, value => markAccountDefinitionsRaw(toRaw(value)), { immediate: true, flush: 'sync' });
+  const calculatorSession = useCalculatorSessionStore();
+  watch(() => account.value.id, id => calculatorSession.setActiveAccountId(id), { immediate: true, flush: 'sync' });
   const dirty = computed(() => saved.value !== JSON.stringify(account.value));
   const revision = ref(0);
   let persistedReplacement: LocalAccount | undefined;

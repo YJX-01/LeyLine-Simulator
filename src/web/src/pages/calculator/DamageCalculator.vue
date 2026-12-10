@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DamageCalculatorDocument, DamageRequest } from '@leyline/schema';
-import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef, watch, watchEffect } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { AccountArtifact } from '../../domain/account/account';
 import { equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
 import { emptyDamageRequest, radianceLabels } from '../../domain/calculator';
@@ -26,7 +26,9 @@ import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrname
 
 const ArtifactDetail = defineAsyncComponent(() => import('../artifacts/ArtifactDetail.vue'));
 
+const props = defineProps<{ accountId?: string }>();
 const account = useAccountStore();
+const ownerAccountId = props.accountId || account.account.id;
 const loadouts = useCharacterLoadoutsStore();
 const calculatorSession = useCalculatorSessionStore();
 const document = shallowRef<DamageCalculatorDocument>();
@@ -162,7 +164,7 @@ watch(document, invalidate, { flush: 'sync' });
 watch([damage, enemy, hitTime], invalidate, { deep: true, flush: 'sync' });
 
 const persistence = useCalculatorPersistence({
-  accountId: computed(() => account.account.id),
+  accountId: computed(() => ownerAccountId),
   document,
   damage,
   enemy,
@@ -249,9 +251,10 @@ const configurationName = computed(() => {
 });
 
 watchEffect(() => {
+  if (account.account.id !== ownerAccountId) return;
   const current = document.value;
   if (!current) {
-    calculatorSession.clear();
+    calculatorSession.clear(ownerAccountId);
     return;
   }
   let prepared = current;
@@ -261,7 +264,7 @@ watchEffect(() => {
     /* keep latest valid document snapshot */
   }
   calculatorSession.publish({
-    accountId: account.account.id,
+    accountId: ownerAccountId,
     document: prepared,
     selectedLabel: selectedLabel.value,
     roleName: roleName.value,
@@ -277,6 +280,10 @@ watchEffect(() => {
     linkedConfiguration: sources.linkedConfiguration.value,
     applyBuild: sources.applyBuild,
   });
+});
+
+onBeforeUnmount(() => {
+  calculatorSession.clear(ownerAccountId);
 });
 
 function closeTransientDialogs() {
@@ -297,7 +304,7 @@ defineExpose({ requestLeave: leaveCalculator });
     <LibraryCornerOrnaments />
     <header class="library-page-toolbar damage-toolbar">
       <button type="button" class="ui-action soft" data-accent="hydro" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</button>
-      <button type="button" class="ui-action" data-accent="anemo" :disabled="!selectedLabel || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === account.account.id)" @click="persistence.saveDamage">保存伤害</button>
+      <button type="button" class="ui-action" data-accent="anemo" :disabled="!selectedLabel || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === ownerAccountId)" @click="persistence.saveDamage">保存伤害</button>
     </header>
     <CalculatorBasicsSection
       :expanded="basicsExpanded"

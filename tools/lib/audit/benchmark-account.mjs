@@ -563,7 +563,6 @@ export async function buildBenchmarkAccountRecord(options = {}) {
 
   const teams = BENCHMARK_TEAMS.map(team => {
     const projectId = `bench-proj-${team.id}`;
-    const definitions = [];
     const actors = [];
     const slots = [];
     for (const charId of team.members) {
@@ -571,17 +570,9 @@ export async function buildBenchmarkAccountRecord(options = {}) {
       if (!entry) throw new Error(`Unknown team member ${charId} in team ${team.id}`);
       const { charDef, accountChar, teamBuild } = entry;
       const actorId = `bench-actor-${team.id}-${charId}`;
-      const source = { kind: 'preset', reference: teamBuild.dataVersion, verified: true };
-      definitions.push(
-        { id: `${actorId}-character`, name: `${charDef.identity.name} · 角色快照`, version: teamBuild.dataVersion, source, nodes: [], effects: [] },
-        { id: `${actorId}-weapon`, name: `${teamBuild.weapon.name} · 武器快照`, version: teamBuild.dataVersion, source, nodes: [], effects: [] },
-        { id: `${actorId}-real-damage`, name: `${charDef.identity.name} · 真实技能伤害`, version: teamBuild.dataVersion, source, nodes: [{ id: 'real-damage', op: 'game-damage' }], damage: 'real-damage', effects: [] },
-      );
       actors.push({
         id: actorId,
         name: accountChar.name,
-        character: `${actorId}-character`,
-        weapon: `${actorId}-weapon`,
         element: charDef.identity.element,
         inputs: {},
         build: teamBuild,
@@ -601,7 +592,6 @@ export async function buildBenchmarkAccountRecord(options = {}) {
       rulesVersion: 'timeline-v1',
       id: projectId,
       revision: '1',
-      definitions,
       candidate: { id: `${projectId}-candidate`, actors },
       conditions: {},
       timeline: [],

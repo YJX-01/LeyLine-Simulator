@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onDeactivated, ref, shallowRef, watch } from 'vue';
 import type { RollTierMode } from '@leyline/engine';
 import { findBuildHit, type DamageCalculatorDocument, type StatKey } from '@leyline/schema';
 import { useCalculatorEvaluation } from '../../composables/use-calculator-evaluation';
@@ -38,8 +38,9 @@ export interface ActionFeedback {
 }
 
 /** Coordinate live calculator bridge, saved snapshot loading, visualization worker, and optimizer writeback actions. */
-export function useDamageAnalysisPage() {
+export function useDamageAnalysisPage(scopedAccountId?: string) {
   const account = useAccountStore();
+  const ownerAccountId = scopedAccountId || account.account.id;
   const artifactCombinations = useArtifactCombinationsStore();
   const artifactFavorites = useArtifactFavoritesStore();
   const calculatorSession = useCalculatorSessionStore();
@@ -79,17 +80,16 @@ export function useDamageAnalysisPage() {
   let previewRequest = 0;
   let lastAnalyzedKey = '';
 
+  onDeactivated(() => {
+    savedPickerOpen.value = false;
+  });
+
   onBeforeUnmount(() => {
     disposeWorker();
     disposeVisualization();
   });
 
-  const liveSnapshot = computed(() => {
-    const snap = calculatorSession.snapshot;
-    if (!snap) return undefined;
-    if (snap.accountId && snap.accountId !== account.account.id) return undefined;
-    return snap;
-  });
+  const liveSnapshot = computed(() => calculatorSession.snapshotFor(ownerAccountId));
 
   const isViewingSaved = computed(() => Boolean(loadedSaved.value));
   const activeDocument = computed(() => loadedSaved.value?.document ?? liveSnapshot.value?.document);
@@ -219,6 +219,7 @@ export function useDamageAnalysisPage() {
   watch(
     [viewMode, effectiveDisplayDocument, activeSelectedLabel, rollTier, analysisCritMode],
     ([mode, doc, label, tier, critMode]) => {
+      if (account.account.id !== ownerAccountId) return;
       if (!doc?.recordId || !label) {
         lastAnalyzedKey = '';
         invalidateVisualization();

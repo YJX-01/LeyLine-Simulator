@@ -7,6 +7,7 @@ import WorkbenchDialog from '../components/ui/WorkbenchDialog.vue';
 import WorkspaceSidebar, { type WorkspacePage } from '../components/ui/WorkspaceSidebar.vue';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
 import { useErrorToast } from '../composables/use-error-toast';
+import { useCalculatorSessionStore } from '../stores/calculator-session';
 import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
 import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
@@ -36,6 +37,11 @@ const activeConfiguration = ref<{ characterId: string; presetId: string }>();
 const calculator = ref<{ requestLeave: (action: () => void) => void }>();
 
 const pinia = getActivePinia()!;
+const calculatorSession = useCalculatorSessionStore(pinia);
+const activeAccountId = computed(() => calculatorSession.activeAccountId);
+const projectSessionKey = computed(() =>
+  `${calculatorSession.clearedAllSeq}:${activeAccountId.value}:${calculatorSession.epochFor(activeAccountId.value)}`,
+);
 const axisStore = shallowRef<ReturnType<typeof useAxisWorkspaceStore>>();
 const axisEditorStore = shallowRef<ReturnType<typeof useAxisEditorStore>>();
 const axisHelpers = shallowRef<WorkspaceAxisHelpers>();
@@ -80,7 +86,9 @@ onMounted(async () => {
     if (disposed) return;
     const accountStore = useAccountStore(pinia);
     const accountVault = useAccountVaultStore(pinia);
-    stopAccountIdWatch = watch(() => accountStore.account.id, () => { invalidateReferences(); });
+    stopAccountIdWatch = watch(() => accountStore.account.id, () => {
+      invalidateReferences();
+    });
     await accountVault.hydrate();
   } catch { /* Keep shell interactive even if vault bootstrap is delayed. */ }
 });
@@ -235,18 +243,28 @@ function focusClickedControl(event: MouseEvent) {
       </header>
       <h1 class="page-accessible-title">{{ titles[visiblePage] }}</h1>
 
-      <KeepAlive>
-        <DamageCalculator v-if="page === 'calculator'" ref="calculator" />
+      <KeepAlive :max="8">
+        <DamageCalculator
+          v-if="page === 'calculator' && activeAccountId"
+          :key="`calculator:${projectSessionKey}`"
+          ref="calculator"
+          :account-id="activeAccountId"
+        />
       </KeepAlive>
-      <KeepAlive>
-        <DamageAnalysis v-if="page === 'analysis'" @navigate-calculator="navigate('calculator')" />
+      <KeepAlive :max="8">
+        <DamageAnalysis
+          v-if="page === 'analysis' && activeAccountId"
+          :key="`analysis:${projectSessionKey}`"
+          :account-id="activeAccountId"
+          @navigate-calculator="navigate('calculator')"
+        />
       </KeepAlive>
       <template v-if="page !== 'calculator' && page !== 'analysis' && (axisStore || !needsAxis)">
         <TeamLibrary v-if="page === 'team'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
 
         <TimelineAxisWorkspace
           v-else-if="axisStore && axisEditorStore && axisHelpers && isAxisPage"
-          :key="page"
+          :key="`${page}:${activeAccountId}`"
           ref="axisHost"
           :axis-store="axisStore"
           :axis-editor-store="axisEditorStore"

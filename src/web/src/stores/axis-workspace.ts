@@ -13,16 +13,50 @@ import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../do
 import { fileSignature } from '../domain/shared/file-signature';
 import { assertTimelineLayersUnlocked } from '../domain/timeline';
 import { removeTimelineBuffsForActor } from '../domain/timeline';
-import { useAxisEditorStore } from './axis-editor';
+import { useAccountStore } from './account';
+import { useAxisEditorStore, type AxisEditorSessionSnapshot } from './axis-editor';
+import { useCalculatorSessionStore } from './calculator-session';
 import { useLibraryPreferencesStore } from './library-preferences';
 
 const maxProjectBytes = 8 * 1024 * 1024;
 const recoveryKey = storageKeyFor('axis-recovery');
 const recoveryWriteError = '本地恢复副本写入失败，请保存项目文件以保留修改。';
 
+interface AccountAxisSession {
+  project: Project;
+  savedSnapshot: string | null;
+  autosavedSnapshot: string | null;
+  lastAutosaveAt: number | null;
+  actorId: string;
+  selectedId: string;
+  notice: string;
+  error: string;
+  unreadDocument: string;
+  history: string[];
+  future: string[];
+  editVersion: number;
+  persistedVersion: number;
+  editor: AxisEditorSessionSnapshot;
+}
+
+const recoveryKeyFor = (accountId: string) => `${recoveryKey}:${accountId}`;
+
+function readPrimaryRecoveryAccountId(raw: string): string | undefined {
+  try {
+    const parsed = JSON.parse(raw) as { document?: { accountId?: unknown } };
+    return typeof parsed?.document?.accountId === 'string' ? parsed.document.accountId : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
+  const accountStore = useAccountStore();
+  const calculatorSession = useCalculatorSessionStore();
   const preferences = useLibraryPreferencesStore();
   const editor = useAxisEditorStore();
+  let currentAccountId = accountStore.account.id;
+  const accountSessions = new Map<string, AccountAxisSession>();
   const project = ref(createEmptyProject(undefined, preferences.timelineTiming));
   const savedSnapshot = ref<string | null>(null);
   const autosavedSnapshot = ref<string | null>(null);
@@ -54,7 +88,36 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let autosaveTimer: ReturnType<typeof setInterval> | undefined;
   let currentRequest: AxisRequest | undefined;
-  try { recoveryAvailable.value = typeof localStorage !== 'undefined' && localStorage.getItem(recoveryKey) !== null; } catch { /* Storage may be disabled. File saving remains available. */ }
+  function readRecoveryRaw(accountId: string): string | null {
+    if (typeof localStorage === 'undefined') return null;
+    try {
+      const primary = localStorage.getItem(recoveryKey);
+      if (primary !== null) {
+        const owner = readPrimaryRecoveryAccountId(primary);
+        if (owner === undefined || owner === accountId) return primary;
+      }
+      return localStorage.getItem(recoveryKeyFor(accountId));
+    } catch {
+      return null;
+    }
+  }
+
+  function hasRecoveryFor(accountId: string): boolean {
+    return readRecoveryRaw(accountId) !== null;
+  }
+
+  function clearRecoveryFor(accountId: string) {
+    if (typeof localStorage === 'undefined' || typeof localStorage.removeItem !== 'function') return;
+    try {
+      localStorage.removeItem(recoveryKeyFor(accountId));
+      const primary = localStorage.getItem(recoveryKey);
+      if (primary !== null && readPrimaryRecoveryAccountId(primary) === accountId) {
+        localStorage.removeItem(recoveryKey);
+      }
+    } catch { /* Ignore storage cleanup errors. */ }
+  }
+
+  recoveryAvailable.value = hasRecoveryFor(currentAccountId);
 
   function terminateWorker() {
     if (timer !== undefined) clearTimeout(timer);
@@ -119,9 +182,14 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     if (!parsed.success) return false;
     try {
       if (typeof localStorage === 'undefined') return false;
-      const content = JSON.stringify(packDocument('axis-recovery', { project: parsed.data, savedProject: savedSnapshot.value ? JSON.parse(savedSnapshot.value) : null }));
+      const content = JSON.stringify(packDocument('axis-recovery', {
+        accountId: currentAccountId,
+        project: parsed.data,
+        savedProject: savedSnapshot.value ? JSON.parse(savedSnapshot.value) : null,
+      }));
       if (new TextEncoder().encode(content).byteLength > maxProjectBytes) return false;
       localStorage.setItem(recoveryKey, content);
+      try { localStorage.setItem(recoveryKeyFor(currentAccountId), content); } catch { /* Secondary per-account copy is best-effort. */ }
       recoveryAvailable.value = true;
       persistedVersion = editVersion;
       if (error.value === recoveryWriteError) error.value = '';
@@ -180,6 +248,112 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     run();
   }, { flush: 'sync' });
   run();
+  function hasEditableSessionState(): boolean {
+    return editVersion > 0
+      || history.value.length > 0
+      || future.value.length > 0
+      || savedSnapshot.value !== null
+      || project.value.timeline.length > 0
+      || project.value.candidate.actors.length > 0
+      || Boolean(project.value.name);
+  }
+
+  function resetToBlankSession() {
+    terminateWorker();
+    const blank = createEmptyProject(undefined, preferences.timelineTiming);
+    session++;
+    suppressHistory = true;
+    try { project.value = blank; } finally { suppressHistory = false; }
+    observed = JSON.stringify(blank);
+    savedSnapshot.value = null;
+    autosavedSnapshot.value = null;
+    lastAutosaveAt.value = null;
+    actorId.value = '';
+    selectedId.value = '';
+    notice.value = '当前为空轴，请先准备队伍并记录动作。';
+    error.value = '';
+    unreadDocument.value = '';
+    lastCommandError = '';
+    history.value = [];
+    future.value = [];
+    editVersion = 0;
+    persistedVersion = 0;
+    editor.restoreSessionState(undefined, blank.id);
+    recoveryAvailable.value = hasRecoveryFor(currentAccountId);
+    run();
+  }
+
+  function switchAccountSession(nextAccountId: string, prevAccountId: string) {
+    if (!nextAccountId || nextAccountId === prevAccountId) return;
+    if (prevAccountId && hasEditableSessionState()) {
+      accountSessions.set(prevAccountId, {
+        project: JSON.parse(JSON.stringify(project.value)) as Project,
+        savedSnapshot: savedSnapshot.value,
+        autosavedSnapshot: autosavedSnapshot.value,
+        lastAutosaveAt: lastAutosaveAt.value,
+        actorId: actorId.value,
+        selectedId: selectedId.value,
+        notice: notice.value,
+        error: error.value,
+        unreadDocument: unreadDocument.value,
+        history: [...history.value],
+        future: [...future.value],
+        editVersion,
+        persistedVersion,
+        editor: editor.captureSessionState(),
+      });
+    }
+    currentAccountId = nextAccountId;
+    const restored = accountSessions.get(nextAccountId);
+    if (!restored) {
+      resetToBlankSession();
+      return;
+    }
+    terminateWorker();
+    session++;
+    suppressHistory = true;
+    try { project.value = JSON.parse(JSON.stringify(restored.project)) as Project; } finally { suppressHistory = false; }
+    observed = JSON.stringify(project.value);
+    savedSnapshot.value = restored.savedSnapshot;
+    autosavedSnapshot.value = restored.autosavedSnapshot;
+    lastAutosaveAt.value = restored.lastAutosaveAt;
+    actorId.value = restored.actorId;
+    selectedId.value = restored.selectedId;
+    notice.value = restored.notice;
+    error.value = restored.error;
+    unreadDocument.value = restored.unreadDocument;
+    lastCommandError = '';
+    history.value = [...restored.history];
+    future.value = [...restored.future];
+    editVersion = restored.editVersion;
+    persistedVersion = restored.persistedVersion;
+    editor.restoreSessionState(restored.editor, project.value.id);
+    recoveryAvailable.value = hasRecoveryFor(nextAccountId);
+    run();
+  }
+
+  watch(() => accountStore.account.id, (nextId, prevId) => {
+    switchAccountSession(nextId, prevId ?? currentAccountId);
+  }, { flush: 'sync' });
+
+  watch(() => calculatorSession.evictedAccount, evicted => {
+    if (!evicted) return;
+    accountSessions.delete(evicted.id);
+    clearRecoveryFor(evicted.id);
+    if (evicted.id === currentAccountId) resetToBlankSession();
+    else recoveryAvailable.value = hasRecoveryFor(currentAccountId);
+  }, { flush: 'sync' });
+
+  watch(() => calculatorSession.clearedAllSeq, () => {
+    for (const id of accountSessions.keys()) clearRecoveryFor(id);
+    clearRecoveryFor(currentAccountId);
+    accountSessions.clear();
+    if (typeof localStorage !== 'undefined' && typeof localStorage.removeItem === 'function') {
+      try { localStorage.removeItem(recoveryKey); } catch { /* ignore */ }
+    }
+    resetToBlankSession();
+  }, { flush: 'sync' });
+
   watch(() => [preferences.axisAutosave.enabled, preferences.axisAutosave.intervalSeconds] as const, restartAutosaveTimer, { immediate: true });
   onScopeDispose(() => {
     terminateWorker();
@@ -262,8 +436,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
 
   function recover(): boolean {
     try {
-      if (typeof localStorage === 'undefined') return false;
-      const content = localStorage.getItem(recoveryKey);
+      const content = readRecoveryRaw(currentAccountId);
       if (!content) return false;
       if (new TextEncoder().encode(content).byteLength > maxProjectBytes) throw new Error('恢复副本超过大小限制。');
       const {next, previousSaved} = readWorkbenchDocument('axis-recovery', JSON.parse(content), data => {
