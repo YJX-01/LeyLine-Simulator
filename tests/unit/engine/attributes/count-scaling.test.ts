@@ -85,11 +85,12 @@ describe('explicit skill counts multiply additional base scaling through the com
     expect(catalogBaseValue(evaluateCatalogBase(build.character, talent.id, 0, 9, () => attack))).toBeCloseTo(attack * 4.1752, 8);
     expect(talent.hits[1].element).toBe('physical');
     expect(talent.hits[1].snapshot).toBeUndefined();
-    for (const inputs of [undefined, { lightfallEnergy: null }]) {
-      const result = evaluateCatalogBase(build.character, talent.id, 1, 9, () => attack, inputs);
-      expect(catalogBaseValue(result)).toBeNull();
-      expect(result.requiredInputs.some(input => input.key === 'lightfallEnergy')).toBe(true);
-    }
+    const omitted = evaluateCatalogBase(build.character, talent.id, 1, 9, () => attack);
+    expect(catalogBaseValue(omitted)).toBeCloseTo(attack * 6.74344, 8);
+    expect(omitted.assumptions?.some(item => item.key === 'lightfallEnergy')).toBe(true);
+    const explicitNull = evaluateCatalogBase(build.character, talent.id, 1, 9, () => attack, { lightfallEnergy: null });
+    expect(catalogBaseValue(explicitNull)).toBeNull();
+    expect(explicitNull.requiredInputs.some(input => input.key === 'lightfallEnergy')).toBe(true);
   });
 
   it('retains Ayato base bindings across a candidate equipment change', async () => {
@@ -128,7 +129,7 @@ describe('explicit skill counts multiply additional base scaling through the com
     expect(talent.inputs).toHaveLength(1);
   });
 
-  it('does not borrow a missing hit count from actor inputs or default it to zero', async () => {
+  it('does not borrow a missing hit count from actor inputs and falls back safely to zero', async () => {
     const build = await calculation('beidou', 'wastergreatsword');
     const project = createEmptyProject();
     const actor = addActorFromBuild(project, build);
@@ -136,8 +137,9 @@ describe('explicit skill counts multiply additional base scaling through the com
     project.timeline.push({ id: 'unknown-counter-query', actor, timeMs: 0, order: 0, kind: 'damage', definition: `${actor}-real-damage`,
       damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'beidou' }, hitId: 'beidou.skill.param3' }, crit: 'noncritical', reaction: 'none' } });
     const result = evaluateTimeline(project);
-    expect(result.points[0].real?.scaling[1].count).toEqual({ input: 'counterCharge', value: null });
-    expect(result.diagnostics.some(issue => issue.code === 'unknown' && issue.message.includes('counterCharge'))).toBe(true);
+    expect(result.status).toBe('complete');
+    expect(result.points[0].real?.scaling[1].count).toEqual({ input: 'counterCharge', value: 0 });
+    expect(result.points[0].real?.scaling[1].multiplier).toBeNull();
   });
 
   it('rejects a stray counter input atomically on the actual supported Kaeya hit contract', async () => {
@@ -157,9 +159,9 @@ describe('explicit skill counts multiply additional base scaling through the com
     build.constellation = 1;
     expect(evaluateDamage(build, request, enemy).status).toBe('invalid');
     build.constellation = 2;
-    expect(evaluateDamage(build, request, enemy).value).toBeNull();
     const attack = 23.275 * 8.739 + 95.57275 + 23.245 * 5.968 + 46.7;
     const hp = 1067.7184 * 8.739 + 4384.629;
+    expect(evaluateDamage(build, request, enemy).value).toBeCloseTo((attack * 0.9717 + hp * 1.5 * 0.010308 * 5) * 0.45, 7);
     for (const stacks of [2,3,5]) for (const health of [.5,.5001]) {
       request.facts=[...eventCounts({namisen:stacks}),{subject:{kind:'target',id:'target'},values:{targetHpRatio:{value:{kind:'quantity',unit:'scalar',value:health},provenance:'explicit',sourceRefs:[]}}}];
       const accepted=evaluateDamage(build,request,enemy);

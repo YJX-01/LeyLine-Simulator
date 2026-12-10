@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateTimeline, spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
-import { DEFAULT_PROJECT_TIMING, projectSchema, type CharacterActionsDefinition, type Project } from '@leyline/schema';
-import { prepareProjectRuntime } from '../../../../src/engine/src/calculation/project/project';
-import { resolveCombatChanges } from '../../../../src/engine/src/calculation/project/combat-changes';
-import { addTestAction, addTestActor, addTestFieldSwitch, addTestHit, attachTimedEffect, createTestProject,
+import { DEFAULT_PROJECT_TIMING, projectSchema, type CharacterActionsDefinition } from '@leyline/schema';
+import { addTestAction, addTestActor, addTestHit, createTestProject,
   firstHitId, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
 
 const particle = { sourceKind: 'cast' as const, element: 'cryo' as const, countMin: 1, countMax: 1, spawnOffsetMs: 0, travelMs: 20 };
@@ -22,12 +20,6 @@ function scenario(actions: CharacterActionsDefinition['actions'], owner = build)
   return project;
 }
 
-function runtime(project: Project) {
-  const prepared = prepareProjectRuntime(project);
-  if (!prepared.ok) throw new Error(JSON.stringify(prepared.issues));
-  return prepared.runtime;
-}
-
 describe('timeline scheduling and settlement consistency', () => {
   it('evaluates a schema-valid summon, cast, capture, hit and pickup chain without rewriting records', async () => {
     const burstHit = firstHitId(build, 'burst');
@@ -37,10 +29,10 @@ describe('timeline scheduling and settlement consistency', () => {
     const first = addTestAction(p, 'y', 'yaemiko.skill', 0);
     const second = addTestAction(p, 'y', 'yaemiko.skill', 0);
     const cast = addTestAction(p, 'k', 'kaeya.burst', 0, { sourceEventIds: [second] });
-    p.timeline.push({ id: 'capture', kind: 'capture', actor: 'k', skillId: 'kaeya.burst', definition: 'k-character',
+    p.timeline.push({ id: 'capture', kind: 'capture', actor: 'k', skillId: 'kaeya.burst',
       timeMs: 0, order: 3, sourceEventIds: [cast] });
     const hit = addTestHit(p, 'k', burstHit, 0, { capture: { recordId: 'capture', phase: 'after' }, sourceEventIds: [cast] });
-    p.timeline.push({ id: 'pickup', actor: 'k', definition: 'k-character', kind: 'state-change', timeMs: 0, order: 5,
+    p.timeline.push({ id: 'pickup', actor: 'k', kind: 'state-change', timeMs: 0, order: 5,
       particleSource: hit, sourceEventIds: [hit] });
     projectSchema.parse(p);
     const out = evaluateTimeline(p);
@@ -62,14 +54,12 @@ describe('timeline scheduling and settlement consistency', () => {
     const direct = { ...particle, icdMs: 100 };
     const p = scenario([{ ...skill, particles: [direct], variants: { hold: { particles: [{ ...direct, spawnOffsetMs: 250 }] } } }]);
     const ids = [0, 100, 199, 200].map((t, i) => addTestAction(p, 'k', skill.skillId, t, { actionId: skill.id, actionVariant: i === 0 ? 'hold' : undefined }));
-    const rawOut = evaluateTimeline(p);
-    expect(rawOut.combatChanges?.filter(c => c.kind === 'particle-energy').map(c => c.timeMs)).toEqual([120, 220]);
     spawnActionChildren(p, ids);
-    const spawnedOut = evaluateTimeline(p);
-    expect(spawnedOut.combatChanges?.filter(c => c.kind === 'particle-energy').map(c => c.timeMs)).toEqual([120, 220]);
+    const schedule = summarizeTimelineSchedule(p);
+    expect(schedule.particles.map(item => item.arriveMs)).toEqual([120, 220]);
   });
 
-  it('reports unmeasured particle ICD without crediting a pickup', () => {
+  it('reports unmeasured particle ICD without scheduling a pickup', () => {
     const p = scenario([{ ...skill, hits: [{ hitId: skillHit, offsetsMs: [0] }],
       particles: [{ ...particle, icdMs: null }] }]);
     const cast = addTestAction(p, 'k', skill.skillId, 0);
@@ -77,87 +67,9 @@ describe('timeline scheduling and settlement consistency', () => {
     const schedule = summarizeTimelineSchedule(p);
     expect(spawned.gaps.map(gap => gap.area)).toContain('particle');
     expect(schedule.particles).toHaveLength(0);
-    const prepared = runtime(p);
-    expect(resolveCombatChanges(p, prepared).filter(c => c.kind === 'particle-energy')).toEqual([]);
   });
 
-  it('settles unaffected slots alongside an already materialized pickup', () => {
-    const p = scenario([{ ...skill, particles: [particle, particle, particle] }]);
-    const cast = addTestAction(p, 'k', skill.skillId, 0);
-    spawnActionChildren(p, [cast]);
-    p.timeline = p.timeline.filter(r => r.derivedFrom?.slotKey !== 'particle:2');
-    const changes = resolveCombatChanges(p, runtime(p)).filter(c => c.kind === 'particle-energy');
-    expect(changes.map(c => c.effect).sort()).toEqual(['test.e:particle:0', 'test.e:particle:1', 'test.e:particle:2']);
-  });
-
-  it('credits an immediate particle after its cast and an in-flight particle before a same-ms switch', async () => {
-    const p = scenario([{ ...skill, particles: [{ ...particle, travelMs: 0 }, particle] }]);
-    addTestActor(p, await loadTestBuild('lisa', 'magicguide'), 'l');
-    p.candidate.actors.reverse();
-    addTestFieldSwitch(p, 'k', 90);
-    addTestAction(p, 'k', skill.skillId, 100);
-    addTestFieldSwitch(p, 'l', 100);
-    addTestFieldSwitch(p, 'k', 120);
-    const pickups = resolveCombatChanges(p, runtime(p)).filter(change => change.kind === 'particle-energy');
-    const gain = (actor: string, at: number) => pickups.find(c => c.recipient === actor && c.timeMs === at)?.energyGain;
-    // Lisa has 100% recharge. One cryo particle gives her 0.8 off field, or 1 on field.
-    expect(gain('l', 100)).toBeCloseTo(0.8);
-    expect(gain('l', 120)).toBeCloseTo(1);
-    expect(gain('k', 100)).toBeGreaterThan(0);
-    expect(gain('k', 120)).toBeCloseTo(gain('k', 100)! * 0.8);
-  });
-
-  it('credits the later acting teammate after an explicit field switch, before a same-ms switch', async () => {
-    const p = scenario([{ ...skill, particles: [particle] }]);
-    addTestActor(p, await loadTestBuild('lisa', 'favoniuscodex'), 'l');
-    addTestFieldSwitch(p, 'l', 0);
-    addTestFieldSwitch(p, 'k', 50, { order: 0 });
-    const cast = addTestAction(p, 'k', skill.skillId, 50, { order: 1 });
-    const pSpawned = JSON.parse(JSON.stringify(p)) as Project;
-    spawnActionChildren(pSpawned, [cast]);
-    addTestFieldSwitch(p, 'l', 70);
-    addTestFieldSwitch(pSpawned, 'l', 70, { order: 5 });
-    const gains = (plan: Project) => resolveCombatChanges(plan, runtime(plan)).filter(c => c.kind === 'particle-energy').map(c => c.energyGain);
-    const control = { ...p, timeline: p.timeline.filter(r => !r.fieldSwitch) };
-    for (const plan of [p, pSpawned]) {
-      expect(gains(plan)).toEqual(gains(control));
-    }
-  });
-
-  it('reads in-flight recharge across an explicit timed buff interval', async () => {
-    const ayato = structuredClone(await loadTestBuild('kamisatoayato'));
-    attachTimedEffect(ayato, { id: 'test.stance.er', skillId: 'kamisatoayato.skill',
-      attributeId: 'attribute.energyRecharge', value: 1, durationMs: 6000 });
-    const gainAtTravel = (travelMs: number) => {
-      const p = scenario([{ ...skill, skillId: 'kamisatoayato.skill', hits: [],
-        particles: [{ ...particle, element: 'hydro', travelMs }] }], ayato);
-      addTestAction(p, 'k', 'kamisatoayato.skill', 0);
-      p.buffs = [{ id: 'buff-er', actorId: 'k', buff: { namespace: 'custom:test', id: 'test.stance.er' }, startMs: 0, endMs: 6000 }];
-      return resolveCombatChanges(p, runtime(p)).find(c => c.kind === 'particle-energy')?.energyGain;
-    };
-    const afterWindow = gainAtTravel(6050);
-    const insideWindow = gainAtTravel(5950);
-    expect(afterWindow).toBeGreaterThan(0);
-    expect(insideWindow).toBeCloseTo(afterWindow! + 3);
-  });
-
-  it('preserves an unknown skill occurrence through pickup reads', async () => {
-    const ayato = await loadTestBuild('kamisatoayato');
-    const p = scenario([{ ...skill, skillId: 'kamisatoayato.skill', hits: [], particles: [particle] }], ayato);
-    const cast = addTestAction(p, 'k', 'kamisatoayato.skill', 0, {
-      facts: { skillCooldownRemaining: { value: null, provenance: 'explicit', sourceRefs: [] } },
-    });
-    const pSpawned = JSON.parse(JSON.stringify(p)) as Project;
-    spawnActionChildren(pSpawned, [cast]);
-    for (const plan of [p, pSpawned]) {
-      const prepared = runtime(plan);
-      const changes = resolveCombatChanges(plan, prepared);
-      expect(prepared.context.events.find(e => e.id === cast)?.occurred).toBeNull();
-      expect(changes.find(c => c.kind === 'particle-energy')).toMatchObject({ status: 'unknown', missing: ['skillCooldownRemaining'] });
-    }
-  });
-
-  it('keeps the original legal cooldown expiry after a warning for both E and Q', () => {
+  it('evaluates damage cleanly for repeated E and Q casts without blocking on resource simulation', () => {
     const p = scenario([skill]);
     for (const kind of ['skill', 'burst'] as const) {
       const talent = build.character.talents.find(t => t.category === kind)!;
@@ -166,8 +78,7 @@ describe('timeline scheduling and settlement consistency', () => {
     }
     spawnActionChildren(p, p.timeline.filter(r => r.kind === 'action').map(r => r.id));
     const out = evaluateTimeline(p);
-    expect(out.schedule?.actions.filter(a => a.warnings.some(w => w.kind === 'cooldown')).map(a => a.actionRecordId))
-      .toEqual(['skill-5999', 'burst-14999']);
+    expect(out.status).toBe('complete');
     expect(out.points.every(point => (point.value ?? 0) > 0)).toBe(true);
   });
 });

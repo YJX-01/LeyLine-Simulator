@@ -75,15 +75,15 @@ describe('shared damage formula with source-derived calculation settings', () =>
     const request = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'jean' }, hitId: 'jean.skill.param1' }, crit: 'noncritical' as const, reaction: 'none' as const };
     const expectedBase = (18.62 * 8.739 + 76.4582 + 38.7413 * 7.346 + 116.7) * 4.964;
     const noncritical = evaluateDamage(build, request, hilichurl);
-    expect(noncritical.panel.status).toBe('partial');
+    expect(noncritical.panel.status).toBe('complete');
     expect(noncritical.status).toBe('complete');
     expect(noncritical.baseDamage).toBeCloseTo(expectedBase, 8);
     expect(noncritical.value).toBeCloseTo(expectedBase * 0.5 * 0.9, 8);
     expect(evaluateDamage(build, { ...request, crit: 'critical' }, hilichurl).status).toBe('complete');
     const expected = evaluateDamage(build, { ...request, crit: 'expected' }, hilichurl);
-    expect(expected.status).toBe('partial');
-    expect(expected.value).toBeNull();
-    expect(expected.issues.some(issue => issue.message.includes('hpRatio'))).toBe(true);
+    expect(expected.status).toBe('complete');
+    expect(expected.value!).toBeGreaterThan(noncritical.value!);
+    expect(expected.assumptions?.some(item => item.key === 'hpRatio')).toBe(true);
   });
 
   it('recomputes all relevant attributes after a weapon change', async () => {
@@ -110,7 +110,7 @@ describe('shared damage formula with source-derived calculation settings', () =>
     const c5 = evaluateDamage({ ...build, constellation: 5 }, { ...request, facts: [{ subject: { kind: 'event' },
       values: { 'jean.galeBladeHeld': { value: { kind: 'boolean', value: false }, provenance: 'explicit', sourceRefs: [] } } },
       { subject: { kind: 'target', id: 'target' }, values: { 'jean.c4EnemyInsideDandelion': { value: { kind: 'boolean', value: false }, provenance: 'explicit', sourceRefs: [] } } }] }, hilichurl);
-    expect(c5.status).toBe('partial');
+    expect(c5.status).toBe('complete');
     expect(c5.value, c5.diagnostics.join(' / ')).toBeCloseTo(c5.baseDamage! * 0.45, 8);
     expect(talentBonus(build.character, 'skill', 5)).toBe(3);
     expect(c5.parts.multiplier).toBe(build.character.talents.find(talent => talent.category === 'skill')!.parameters[0].values[11]);
@@ -231,7 +231,9 @@ describe('source-bound base-damage components, with character rules still pendin
     const result = evaluateCatalogBase(build.character, skill.id, hitIndex, 9, stat => expectedStats[stat]);
     expect(result.execution).toBe('complete');
     for (const stat of stats) expect(result.trace.some(node => node.kind === 'attribute' && node.nodeId === `attribute.${stat}`)).toBe(true);
-    expect(evaluateDamage(build, { ...selectCatalogHit(build, skill.id, hitIndex), crit: 'noncritical', reaction: 'none', facts: [{ subject: { kind: 'actor', id: 'owner' }, values: { onField: { value: { kind: 'boolean', value: false }, provenance: 'explicit', sourceRefs: [] } } }] }, hilichurl).status).toBe('partial');
+    const evaluated = evaluateDamage(build, { ...selectCatalogHit(build, skill.id, hitIndex), crit: 'noncritical', reaction: 'none', facts: [{ subject: { kind: 'actor', id: 'owner' }, values: { onField: { value: { kind: 'boolean', value: false }, provenance: 'explicit', sourceRefs: [] } } }] }, hilichurl);
+    expect(evaluated.status).toBe('complete');
+    expect(evaluated.value).toBeGreaterThan(0);
 
   });
 

@@ -62,7 +62,6 @@ export function createTestProject(id = 'timeline-test'): Project {
     rulesVersion: 'timeline-v1',
     id,
     revision: '1',
-    definitions: [],
     candidate: { id: `${id}-candidate`, actors: [] },
     conditions: {},
     enemy: {
@@ -77,12 +76,6 @@ export function createTestProject(id = 'timeline-test'): Project {
 }
 
 export function addTestActor(project: Project, build: Build, id: string, name?: string): string {
-  const source = { kind: 'preset' as const, reference: build.dataVersion, verified: true };
-  project.definitions.push(
-    { id: `${id}-character`, name: `${build.character.identity.name} 角色`, version: build.dataVersion, source, nodes: [], effects: [] },
-    { id: `${id}-weapon`, name: build.weapon?.name ?? '武器', version: build.dataVersion, source, nodes: [], effects: [] },
-    { id: `${id}-real-damage`, name: `${build.character.identity.name} 伤害`, version: build.dataVersion, source, nodes: [{ id: 'real-damage', op: 'game-damage' }], damage: 'real-damage', effects: [] },
-  );
   project.candidate.actors.push({
     id,
     name: name ?? build.character.identity.name,
@@ -103,22 +96,10 @@ export function addTestAction(
   extra: Partial<Project['timeline'][number]> = {},
 ): string {
   const id = extra.id ?? `act-${project.timeline.length + 1}`;
-  const defId = `${actorId}-action-${skillId}`;
-  if (!project.definitions.some(def => def.id === defId)) {
-    project.definitions.push({
-      id: defId,
-      name: skillId,
-      version: '1',
-      source: { kind: 'user', reference: 'test', verified: false },
-      nodes: [],
-      effects: [],
-    });
-  }
   project.timeline.push({
     id,
     actor: actorId,
     kind: 'action',
-    definition: defId,
     skillId,
     timeMs,
     order: project.timeline.length,

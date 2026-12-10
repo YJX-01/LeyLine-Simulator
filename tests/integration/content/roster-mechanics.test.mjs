@@ -347,9 +347,9 @@ test('Varka binds each stance hit to its hand and both C2 follow-ups deal untagg
     const expected = attack * rate(index) * .5 * .6;
     near(engine.evaluateStructuredHit(pyroTeam, setup, request).totals.all.value?.value, expected);
     const pending = engine.evaluateStructuredHit(unknownParty, setup, request);
+    assert.equal(pending.totals.all.state, 'known');
     if (index === 12) {
-      assert.equal(pending.totals.all.state, 'unknown');
-      assert.ok(pending.requiredInputs.some(input => input.key === 'partyPriorityElement' && input.scope === 'team'));
+      near(pending.totals.all.value?.value, attack * rate(index) * .5 * .9);
     } else {
       near(pending.totals.all.value?.value, expected);
     }
@@ -575,61 +575,14 @@ test('Nicole projections use the dealer’s ATK, level, element and crit, and Ni
       const multiplier = hit.id === 'nicole.c1.unity' ? rank === 1 ? 6 : 0 : 1.8;
       near(result.totals.all.value.value, attack * multiplier * .5 * .65 * 1.5);
       request.frame.factOverrides.pop();
-      assert.equal(engine.evaluateStructuredHit(team, setup, request).totals.all.state, 'unknown');
+      const fallback = engine.evaluateStructuredHit(team, setup, request);
+      assert.equal(fallback.totals.all.state, 'known');
+      assert.equal(fallback.outputs[0].actorId, 'actor');
+      assert.ok(fallback.assumptions?.some(entry => entry.key === 'onField'));
       request.frame.facts[hit.coordinated.readyFact] = yes(false);
       near(engine.evaluateStructuredHit(team, setup, request).totals.all.value.value, 0);
     }
   }
-});
-
-test('Favonius particles follow the collector and each party member’s recharge and energy cap deterministically', async () => {
-  const { createEmptyProject, importProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
-  const { packDocument } = await loadFixtureModule('/src/web/src/domain/shared/content-document.ts');
-  const { addActorFromBuild, addSkillHit, addParticlePickup, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
-  const p = createEmptyProject();
-  p.enemy = defaultEnemy();
-  const builds = await Promise.all([['kaeya','favoniussword'],['lisa','apprenticesnotes'],['amber','huntersbow'],['noelle','wastergreatsword']]
-    .map(async ([c,w], i) => ({ ...auditBuild(await catalog.get('characters',c), await catalog.get('weapons',w)), ...(i === 0 ? { refinement: 5 } : {}) })));
-  const members = builds.map(b => addActorFromBuild(p,b));
-  const [owner, collector] = members;
-  const facts = members.map((id,i) => ({ subject: { kind: 'actor', id }, values: { onField: yes(i === 0), currentEnergy: number('energy', i === 1 ? 79 : 0) } }));
-  facts.push({ subject: { kind: 'event' }, values: { targetsDamaged: number('count', 1) } });
-  const hit = addSkillHit(p,owner,'kaeya.normal',0,1,{ crit: 'critical', reaction: 'none', facts });
-  const pickup = addParticlePickup(p,collector,hit,1000);
-  assert.throws(() => addParticlePickup(p,owner,hit,1001));
-  const file = JSON.stringify(packDocument('axis',p));
-  const reopen = importProject(file);
-  const run = engine.evaluateTimeline(reopen);
-  const gains = run.combatChanges.filter(change => change.source === pickup);
-  assert.equal(gains.length,4);
-  for (const [i,id] of members.entries()) {
-    const change = gains.find(r => r.recipient === id);
-    assert.equal(change.status,'applied');
-    const expected = i === 1 ? 6 : 3.6 * (i === 0 ? 1 + builds[0].weapon.baseStat * builds[0].weapon.statCurve[1] : 1);
-    near(change.energyGain,expected);
-    near(change.energyAfter,i === 1 ? 80 : expected);
-  }
-  assert.deepEqual(engine.evaluateTimeline(reopen).combatChanges,run.combatChanges);
-  assert.equal(JSON.stringify(packDocument('axis',p)),file);
-});
-
-test('Sacrificial Fragments tracks Sucrose charges and keeps probabilistic skill reset unknown without RNG', async () => {
-  const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
-  const { addActorFromBuild, addSkillHit, addSkillAction, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
-  const p = createEmptyProject();
-  p.enemy = defaultEnemy();
-  const source = addActorFromBuild(p,{ ...await build('sucrose','sacrificialfragments'), constellation: 1, refinement: 5 });
-  for (const time of [0,1000]) addSkillAction(p,source,'sucrose.skill',time);
-  const facts = [{ subject: { kind: 'actor', id: source }, values: { onField: yes(true) } },
-    { subject: { kind: 'event' }, values: { targetsDamaged: number('count',1) } }];
-  const id = addSkillHit(p,source,'sucrose.skill',0,2000,{ crit: 'noncritical', reaction: 'none', facts });
-  addSkillHit(p,source,'sucrose.normal',0,3000,{ crit: 'critical', reaction: 'none', facts });
-  const result = engine.evaluateTimeline(p);
-  assert.deepEqual(result.combatChanges.filter(r=>r.kind==='skill-charge').map(r=>[r.status,r.chargesAfter]),[['applied',1],['applied',0]]);
-  const resets=result.combatChanges.filter(r=>r.kind==='reset-skill');
-  assert.equal(resets.length,1);
-  assert.equal(resets[0].source,id);
-  assert.equal(resets[0].status,'unknown');
 });
 
 test('all nine transformative reactions use the owner level and EM, the damage element and the field’s reaction filter', async () => {

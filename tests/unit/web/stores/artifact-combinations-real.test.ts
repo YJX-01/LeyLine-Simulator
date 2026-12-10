@@ -92,9 +92,15 @@ describe.skipIf(!existsSync(path))('recorded showcase to independent local combi
     const before=JSON.stringify(store.combinations),raw=memory.get('leyline-artifact-combinations-0.5.0');
     expect(()=>store.setFavorite('another-account',original,1)).toThrow('组合已不存在');
     expect(()=>store.setFavorite(account.id,original,4)).toThrow('收藏等级无效');
+    // Cross-window localStorage modification rejects writes and rolls back state.
+    memory.set('leyline-artifact-combinations-0.5.0','[]');
+    expect(()=>store.setFavorite(account.id,original,0)).toThrow('其他窗口更新');
+    expect(JSON.stringify(store.combinations)).toBe(before);
+    memory.set('leyline-artifact-combinations-0.5.0',raw!);
+    // When localStorage quota throws, store degrades gracefully to in-memory/IndexedDB authority and clears stale mirror.
     vi.spyOn(localStorage,'setItem').mockImplementationOnce(()=>{throw new Error('storage full');});
-    expect(()=>store.setFavorite(account.id,original,0)).toThrow('storage full');
-    expect(JSON.stringify(store.combinations)).toBe(before);expect(memory.get('leyline-artifact-combinations-0.5.0')).toBe(raw);
+    expect(()=>store.setFavorite(account.id,original,0)).not.toThrow();
+    expect(store.combinations.find(item=>item.id===original)?.favorite).toBe(0);
     store.setFavorite(account.id,original,0);expect(store.combinations.find(item=>item.id===original)?.favorite).toBe(0);
     expect(JSON.stringify(plan.next)).toBe(inventory);
     const invalid=JSON.parse(memory.get('leyline-artifact-combinations-0.5.0')!);invalid[0].favorite=4;

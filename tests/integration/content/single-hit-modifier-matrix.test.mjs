@@ -210,8 +210,10 @@ test('Inazuma single hits use the selected plunge or absorption and one Declensi
       near(at(1, .5), healthy);
       near(at(.5, 1), injured);
       probe.request.frame.captures = {};
-      const pending = engine.evaluateStructuredHit(dealer.team, probe.setup, probe.request);
-      assert.equal(pending.totals.all.state, 'unknown');
+      const virtual = engine.evaluateStructuredHit(dealer.team, probe.setup, probe.request);
+      assert.equal(virtual.totals.all.state, 'known');
+      assert.ok(virtual.assumptions?.some(entry => entry.category === 'hit-premise'));
+      near(virtual.totals.all.value.value, healthy);
     }
   });
 });

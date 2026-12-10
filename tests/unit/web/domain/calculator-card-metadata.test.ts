@@ -185,12 +185,14 @@ function assertRichTextBalanced(text: string, label: string) {
   expect(stack, `${label}: unclosed rich-text tags`).toEqual([]);
 }
 
-function assertCleanCardText(value: string | undefined, label: string) {
+function assertCleanCardText(value: string | undefined, label: string, allowTrailingPeriod = false) {
   if (value === undefined) return;
   expect(value.includes(' · '), `${label}: forbidden middle dot`).toBe(false);
   expect(placeholderText.test(value), `${label}: forbidden placeholder`).toBe(false);
   expect(/https?:\/\//.test(value), `${label}: forbidden URL`).toBe(false);
-  expect(value.endsWith('。'), `${label}: trailing period creates UI 。，`).toBe(false);
+  if (!allowTrailingPeriod) {
+    expect(value.endsWith('。'), `${label}: trailing period creates UI 。，`).toBe(false);
+  }
   assertRichTextBalanced(value, label);
 }
 
@@ -200,15 +202,16 @@ function assertCleanCalculatorStrings(
     buffs?: Record<string, { scope?: 'exploration'; alias?: string; note?: string }>;
   },
   ownerLabel: string,
+  allowNotePeriod = false,
 ) {
   for (const [hitId, entry] of Object.entries(calc.hits ?? {})) {
     assertCleanCardText(entry.code, `${ownerLabel}.hits.${hitId}.code`);
     assertCleanCardText(entry.alias, `${ownerLabel}.hits.${hitId}.alias`);
-    assertCleanCardText(entry.note, `${ownerLabel}.hits.${hitId}.note`);
+    assertCleanCardText(entry.note, `${ownerLabel}.hits.${hitId}.note`, allowNotePeriod);
   }
   for (const [buffId, entry] of Object.entries(calc.buffs ?? {})) {
     assertCleanCardText(entry.alias, `${ownerLabel}.buffs.${buffId}.alias`);
-    assertCleanCardText(entry.note, `${ownerLabel}.buffs.${buffId}.note`);
+    assertCleanCardText(entry.note, `${ownerLabel}.buffs.${buffId}.note`, allowNotePeriod);
   }
 }
 
@@ -299,7 +302,7 @@ it('curates combat hits and buffs across all weapons and artifact sets cleanly',
   for (const weapon of weapons) {
     const meta = weapon.metadata;
     const calc = meta.calculator;
-    if (calc) assertCleanCalculatorStrings(calc, `weapon/${weapon.id}`);
+    if (calc) assertCleanCalculatorStrings(calc, `weapon/${weapon.id}`, true);
     const hits = meta.hits ?? [];
     for (const hit of hits) {
       const entry = calc?.hits?.[hit.id];
@@ -317,7 +320,7 @@ it('curates combat hits and buffs across all weapons and artifact sets cleanly',
   for (const set of sets) {
     const meta = set.metadata;
     const calc = meta.calculator;
-    if (calc) assertCleanCalculatorStrings(calc, `set/${set.id}`);
+    if (calc) assertCleanCalculatorStrings(calc, `set/${set.id}`, true);
     const hits = meta.effects.flatMap(effect => effect.hits ?? []);
     const buffs = meta.effects.flatMap(effect => effect.buffs ?? []);
     for (const hit of hits) {

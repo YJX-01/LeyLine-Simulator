@@ -41,14 +41,6 @@ import {
 
 function makeTwoActorProject(): Project {
   const project = createEmptyProject('test-axis');
-  project.definitions.push(
-    { id: 'a1-char', name: '角色甲', version: '1', source: { kind: 'user', reference: 'test', verified: false }, nodes: [], effects: [] },
-    { id: 'a1-wpn', name: '武器甲', version: '1', source: { kind: 'user', reference: 'test', verified: false }, nodes: [], effects: [] },
-    { id: 'a1-dmg', name: '甲伤害', version: '1', source: { kind: 'user', reference: 'test', verified: false }, nodes: [{ id: 'n', op: 'constant', quantity: { unit: 'damage', value: 10000 } }], damage: 'n', effects: [] },
-    { id: 'a2-char', name: '角色乙', version: '1', source: { kind: 'user', reference: 'test', verified: false }, nodes: [], effects: [] },
-    { id: 'a2-wpn', name: '武器乙', version: '1', source: { kind: 'user', reference: 'test', verified: false }, nodes: [], effects: [] },
-    { id: 'a2-dmg', name: '乙伤害', version: '1', source: { kind: 'user', reference: 'test', verified: false }, nodes: [{ id: 'n', op: 'constant', quantity: { unit: 'damage', value: 20000 } }], damage: 'n', effects: [] },
-  );
   project.candidate.actors.push(
     { id: 'a1', name: '角色甲', character: 'a1-char', weapon: 'a1-wpn', element: 'pyro', inputs: {} },
     { id: 'a2', name: '角色乙', character: 'a2-char', weapon: 'a2-wpn', element: 'hydro', inputs: {} },
@@ -213,7 +205,6 @@ describe('timeline-actions and timeline-nle', () => {
 
     // Pasting when one clipboard record belongs to an absent actor leaves no dangling sourceEventIds
     const partialProject = createEmptyProject('partial');
-    partialProject.definitions.push(...project.definitions.filter(d => d.id.startsWith('a1-')));
     partialProject.candidate.actors.push({ ...project.candidate.actors[0] });
     const pastedCross = pasteTimelineRecords(partialProject, {
       originMs: 0,
@@ -275,9 +266,19 @@ describe('timeline-projection', () => {
           action: 'act-1', startMs: 4000, endMs: 9000, recipient: 'a1', attribute: 'attack', unit: 'attack', disabled: false, unconfirmed: true,
         },
       ],
-      combatChanges: [
-        { source: 'act-1', actor: 'a1', effect: 'burst', timeMs: 0, kind: 'burst-energy', status: 'excluded', energyAfter: 20 },
-      ],
+      schedule: {
+        mode: 'optimal',
+        actions: [{
+          actionRecordId: 'act-1', actorId: 'a1', kind: 'burst', startMs: 0, endMs: 500, cancelReadyMs: 400,
+          windupMs: 500, hitlagMs: 0, attackSpeed: 1, timingSource: 'estimated',
+          warnings: [{ kind: 'energy', message: '能量不足' }],
+        }],
+        gaps: [],
+        particles: [],
+        derivedRecordIds: [],
+        latecomers: 0,
+        conflicts: [],
+      },
     });
 
     const view = projectTimelineView(project, result);
@@ -287,7 +288,6 @@ describe('timeline-projection', () => {
     // confirmedBuff must not duplicate as a state-layer event
     expect(lane.states).toHaveLength(0);
     expect(lane.actions[0].hasWarning).toBe(true);
-    expect(lane.energyWarnings).toHaveLength(1);
     expect(view.warningCount).toBe(1);
     expect(view.dps).toBeCloseTo(50000, 1);
     expect(formatRecordLabel(project, project.timeline[0], 0)).toBe(recordLabel(project, 'act-1'));

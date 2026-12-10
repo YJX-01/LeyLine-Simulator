@@ -13,7 +13,7 @@ async function build(): Promise<Build> {
     weaponLevel: 90, weaponAscension: 6, refinement: 1, artifacts: [] };
 }
 function empty() {
-  return projectSchema.parse({ schemaVersion: '0.5.0', rulesVersion: 'timeline-v1', calculationProfile: 'direct', id: 'real-edit-test', revision: '1', definitions: [], candidate: { id: 'candidate', actors: [] }, conditions: {}, timeline: [], objective: {} });
+  return projectSchema.parse({ schemaVersion: '0.5.0', rulesVersion: 'timeline-v1', calculationProfile: 'direct', id: 'real-edit-test', revision: '1', candidate: { id: 'candidate', actors: [] }, conditions: {}, timeline: [], objective: {} });
 }
 describe('real axis editing and inventory identity', () => {
   it('creates a self-contained axis and detaches it from source data and candidate inputs', async () => {

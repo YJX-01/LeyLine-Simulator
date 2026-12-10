@@ -1313,7 +1313,6 @@ describe('Inspector assumptions, structural blockers, and action group editing',
       kaeyaEId = addSkillAction(draft, kaeyaId, 'kaeya.skill', 3000);
     });
 
-    expect(axis.project.definitions).toEqual([]);
     const kaeyaDerivedBefore = axis.project.timeline
       .filter(r => r.derivedFrom?.actionRecordId === kaeyaEId)
       .map(r => ({ id: r.id, timeMs: r.timeMs, hitId: r.damage?.hit.hitId }));
@@ -1337,7 +1336,6 @@ describe('Inspector assumptions, structural blockers, and action group editing',
     expect(replacedRecord.damage?.hit.hitId).toBe(altCandidate.hitId);
     expect(replacedRecord.derivedFrom?.actionRecordId).toBe(bennettEId);
     expect(replacedRecord.definition).toBeUndefined();
-    expect(axis.project.definitions).toEqual([]);
 
     // Direct helper replaceActionDerivedHit back to original hitId
     axis.command(draft => {
@@ -1357,7 +1355,6 @@ describe('Inspector assumptions, structural blockers, and action group editing',
     expect(appendedRecord.timeMs).toBe(1450);
     expect(appendedRecord.damage?.hit.hitId).toBe(altCandidate.hitId);
     expect(appendedRecord.definition).toBeUndefined();
-    expect(axis.project.definitions).toEqual([]);
     expect(axis.result.points.find(p => p.id === appendedHitId)?.value).toBeGreaterThan(0);
 
     // Other action's derived hits were never re-expanded or mutated

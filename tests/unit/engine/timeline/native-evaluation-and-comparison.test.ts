@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compareTimelineLoadouts, evaluateTimeline, spawnActionChildren, spawnBuffsForRecords } from '@leyline/engine';
-import { evaluateNativeTimeline, hasCustomRuleDefinitions } from '../../../../src/engine/src/timeline/evaluate';
+import { evaluateNativeTimeline } from '../../../../src/engine/src/timeline/evaluate';
 import {
   getArtifactSet,
   getCharacterActions,
@@ -56,7 +56,6 @@ function makeNativeProject(id: string): Project {
     rulesVersion: 'timeline-v1',
     id,
     revision: '1',
-    definitions: [],
     combatBaseline: { ...DEFAULT_COMBAT_BASELINE },
     buffs: [],
     timing: { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS } },
@@ -84,8 +83,6 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     const project = makeNativeProject('native-core');
     const kaeyaId = addActorFromBuild(project, kaeya, '凯亚');
     const bennettId = addActorFromBuild(project, bennett, '班尼特');
-    expect(project.definitions).toEqual([]);
-    expect(hasCustomRuleDefinitions(project)).toBe(false);
 
     // Direct hit before Bennett Q window
     const hitBeforeId = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 500, { crit: 'expected', reaction: 'none' });
@@ -109,10 +106,8 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
       endMs: 5000,
     }];
 
-    expect(project.definitions).toEqual([]);
     expect(project.timeline.every(record => record.definition === undefined)).toBe(true);
     expect(projectSchema.safeParse(project).success).toBe(true);
-    expect(hasCustomRuleDefinitions(project)).toBe(false);
 
     const direct = evaluateNativeTimeline(project);
     const full = evaluateTimeline(project);
@@ -139,7 +134,7 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     expect(full.effectInstances?.some(inst => inst.action === 'buff-bennett-q')).toBe(true);
   }, 20000);
 
-  it('reports energy and cooldown shortages as independent feasibility/schedule warnings without degrading status', async () => {
+  it('evaluates repeated E/Q casts cleanly without resource simulation blocking', async () => {
     const kaeya = await loadTestBuild('kaeya', 'favoniussword');
     const actions = await getCharacterActions(kaeya.character);
 
@@ -155,7 +150,6 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
       }];
     }
 
-    // Cast Q at 0 energy (energy shortage) + cast E twice 1s apart (cooldown shortage)
     const qId = addSkillAction(project, kaeyaId, 'kaeya.burst', 0);
     const e1Id = addSkillAction(project, kaeyaId, 'kaeya.skill', 1000);
     const e2Id = addSkillAction(project, kaeyaId, 'kaeya.skill', 2000);
@@ -164,91 +158,14 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     project.timeline.find(r => r.id === e2Id)!.actionKind = 'skill';
 
     spawnActionChildren(project, [qId, e1Id, e2Id]);
-    expect(project.definitions).toEqual([]);
-    expect(hasCustomRuleDefinitions(project)).toBe(false);
 
     const evaluated = evaluateTimeline(project);
     expect(evaluated.status).toBe('complete');
     expect(evaluated.points.length).toBeGreaterThanOrEqual(3);
     expect(evaluated.points.every(point => typeof point.value === 'number' && point.value > 0)).toBe(true);
-
-    // Feasibility records non-blocking warnings
-    expect(evaluated.feasibility?.some(entry => entry.category === 'resource-energy' && entry.status === 'conflict')).toBe(true);
-    expect(evaluated.feasibility?.some(entry => entry.category === 'resource-cooldown' && entry.status === 'conflict')).toBe(true);
-
-    // Read-only schedule mirrors the exact action warnings
-    const qAction = evaluated.schedule?.actions.find(a => a.actionRecordId === qId);
-    const e2Action = evaluated.schedule?.actions.find(a => a.actionRecordId === e2Id);
-    expect(qAction?.warnings.some(w => w.kind === 'energy')).toBe(true);
-    expect(e2Action?.warnings.some(w => w.kind === 'cooldown')).toBe(true);
   }, 20000);
 
-  it('reports unsupported diagnostic cleanly for retired custom formula nodes or authored definition effects', () => {
-    const customFormulaProject = projectSchema.parse({
-      schemaVersion: APP_VERSION,
-      rulesVersion: 'timeline-v1',
-      id: 'custom-formula-fallback',
-      revision: '1',
-      definitions: [
-        {
-          id: 'char-custom',
-          name: '自定义角色',
-          version: '1',
-          source: { kind: 'user', reference: 'custom', verified: false },
-          nodes: [{ id: 'atk-buff', op: 'constant', quantity: { value: 0.5, unit: 'scalar' } }],
-          effects: [{
-            id: 'buff-dmg',
-            startMs: 0,
-            endMs: 5000,
-            recipient: 'self',
-            attribute: 'damageBonus',
-            unit: 'scalar',
-            value: 'atk-buff',
-          }],
-        },
-        {
-          id: 'dmg-custom',
-          name: '自定义公式伤害',
-          version: '1',
-          source: { kind: 'user', reference: 'custom', verified: false },
-          nodes: [
-            { id: 'base', op: 'input', key: 'attack', unit: 'attack' },
-            { id: 'mult', op: 'constant', quantity: { value: 2, unit: 'scalar' } },
-            { id: 'raw', op: 'multiply', left: 'base', right: 'mult' },
-          ],
-          damage: 'raw',
-          effects: [],
-        },
-      ],
-      candidate: {
-        id: 'cand-1',
-        actors: [{
-          id: 'actor-1',
-          name: '测试角色',
-          character: 'char-custom',
-          inputs: { attack: { value: 1000, unit: 'attack' } },
-        }],
-      },
-      conditions: {},
-      timeline: [{
-        id: 'hit-1',
-        actor: 'actor-1',
-        kind: 'damage',
-        definition: 'dmg-custom',
-        timeMs: 1000,
-        order: 0,
-      }],
-      objective: {},
-    });
-
-    expect(hasCustomRuleDefinitions(customFormulaProject)).toBe(true);
-    const result = evaluateTimeline(customFormulaProject);
-    expect(result.status).toBe('partial');
-    expect(result.objectiveValue).toBeNull();
-    expect(result.diagnostics.some(d => d.code === 'unsupported' && d.path === 'definitions')).toBe(true);
-  });
-
-  it('compares loadouts on a shell-less (definitions: []) axis, keeping actions/times fixed and spawning newly unlocked buffs', async () => {
+  it('compares loadouts on a native axis, keeping actions/times fixed and spawning newly unlocked buffs', async () => {
     const [kaeyaBase, bennettBase, aquila, noblesse] = await Promise.all([
       loadTestBuild('kaeya', 'favoniussword'),
       loadTestBuild('bennett', 'favoniussword', { constellation: 1 }),
@@ -264,7 +181,6 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     const kaeyaHitId = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 2000, { crit: 'expected', reaction: 'none' });
     spawnBuffsForRecords(project, [bennettQId]);
 
-    expect(project.definitions).toEqual([]);
     expect(project.candidate.actors.every(a => a.character === undefined && a.weapon === undefined)).toBe(true);
     const initialBuffCount = project.buffs!.length;
     expect(initialBuffCount).toBeGreaterThan(0);
@@ -293,7 +209,6 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     expect(cAquila.points.find(p => p.id === kaeyaHitId)?.delta).toBeGreaterThan(0);
     // Axis actions and hit timestamps remain strictly unchanged
     expect(cAquila.result.plan?.timeline.map(r => [r.id, r.timeMs])).toEqual(project.timeline.map(r => [r.id, r.timeMs]));
-    expect(cAquila.result.plan?.definitions).toEqual([]);
 
     expect(cNoblesse.result.status).toBe('complete');
     expect(cNoblesse.delta).toBeGreaterThan(0);
@@ -301,7 +216,6 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     // Existing Bennett Q buff was not duplicated
     const bennettInspirationBuffs = cNoblesse.result.plan?.buffs?.filter(b => b.buff.id === 'bennett.inspiration') ?? [];
     expect(bennettInspirationBuffs).toHaveLength(1);
-    expect(cNoblesse.result.plan?.definitions).toEqual([]);
   });
 
   it('keeps shell definitions out of native timelines and always initializes buffs: []', async () => {
@@ -323,7 +237,6 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     });
     spawnActionChildren(nativeProject, [nativeActionId]);
 
-    expect(nativeProject.definitions).toEqual([]);
     expect(nativeProject.candidate.actors[0].character).toBeUndefined();
     expect(nativeProject.candidate.actors[0].weapon).toBeUndefined();
     expect(nativeProject.timeline.every(record => record.definition === undefined)).toBe(true);
@@ -345,7 +258,6 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
       explicitAnchor: true,
     });
 
-    expect(standaloneProject.definitions).toEqual([]);
     expect(standaloneProject.candidate.actors[0].character).toBeUndefined();
     expect(standaloneProject.candidate.actors[0].weapon).toBeUndefined();
     for (const id of [standaloneActionId, standaloneCapId, standaloneHitId, standaloneDash.recordId]) {

@@ -28,10 +28,6 @@ import {
   prepareProjectRuntime,
   readRuntimePanel,
 } from '../../../../src/engine/src/calculation/project/project';
-import {
-  buildActionWarningsFromCombatChanges,
-  resolveCombatChanges,
-} from '../../../../src/engine/src/calculation/project/combat-changes';
 
 const ref = (id: string): DefinitionRef => ({ namespace: 'builtin', id });
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
@@ -159,7 +155,6 @@ describe('calculation runtime default-resolution and contribution-merge', () => 
       talents: [],
     };
     const context: CombatContext = {
-      defaultResolution: true,
       actors: [actor],
       targets: [{ id: 'target', inputs: {}, facts: {} }],
       team: { inputs: {}, facts: {}, actorFacts: {} },
@@ -224,14 +219,13 @@ describe('calculation runtime default-resolution and contribution-merge', () => 
     }
   });
 
-  it('keeps project runtime preparation, panel/hit evaluation, and combat-changes warnings intact', () => {
+  it('keeps project runtime preparation and panel/hit evaluation intact', () => {
     const project: Project = {
       schemaVersion: '0.5.0',
       rulesVersion: 'timeline-v1',
       id: 'p1',
       name: 'p1',
       revision: '1',
-      definitions: [],
       conditions: {},
       objective: {},
       combatBaseline: { ...DEFAULT_COMBAT_BASELINE },
@@ -248,11 +242,5 @@ describe('calculation runtime default-resolution and contribution-merge', () => 
     expect(panel.status).toBe('partial');
     const hit = evaluateRuntimeHit(prepared.runtime, 'a1', project.timeline[0]);
     expect(hit.status).toBe('partial');
-    const changes = resolveCombatChanges(project, prepared.runtime);
-    expect(changes).toEqual([]);
-    const warnings = buildActionWarningsFromCombatChanges(project, [
-      { source: 'ev1', actor: 'a1', effect: 'kaeya.skill', timeMs: 0, kind: 'skill-charge', status: 'excluded', feasibilityWarning: 'cooldown', cooldownAfterMs: 1500 },
-    ]);
-    expect(warnings.get('ev1')).toEqual([{ kind: 'cooldown', message: 'kaeya.skill 冷却中（剩余 1500ms）', remainingMs: 1500 }]);
   });
 });

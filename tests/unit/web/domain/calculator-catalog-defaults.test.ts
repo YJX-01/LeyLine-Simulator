@@ -1,7 +1,7 @@
 import { beforeAll, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeapon, loadBattleScenes } from '@leyline/game-data';
-import { evaluateTimeline } from '@leyline/engine';
+import { derivedTeamFactKeys, evaluateTimeline } from '@leyline/engine';
 import { authoredHit } from '@leyline/schema/hit-bindings';
 import { grantBuffs } from '@leyline/schema/buffs';
 import { characterHitRef, createTalentRankReader, findBuildHit, isCalculatorDamageModifier, putHitFact, subjectFacts, talentInputIssues, valueMatchesType, type Build,
@@ -51,7 +51,8 @@ function checkField(field: CalculatorFactField, source: string) {
   const value = calculatorFactPreset(field, 'owner');
   expect(valueMatchesType(value, field.type), source + '/' + field.key).toBe(true);
   if (value.kind === 'quantity') {
-    const initial = ['hpRatio', 'targetHpRatio', 'nearbyEnemies', 'targetsHit', 'targetsDamaged', 'reactionCoefficient'].includes(field.key) ? 1 : 0;
+    const initial = field.key === 'mavuika.initialKiongoziSpirit' ? 100
+      : ['hpRatio', 'targetHpRatio', 'nearbyEnemies', 'targetsHit', 'targetsDamaged', 'reactionCoefficient'].includes(field.key) ? 1 : 0;
     expect(value.value, source + '/' + field.key).toBe(initial);
   }
   if (field.type.kind === 'enum' && field.type.values.includes('none')) expect(value.value, source).toBe('none');
@@ -87,11 +88,18 @@ it('provides initial and enabled card values for every modifier in the calculati
     if (card.confirmTrigger) expect(initial.has(id), id).toBe(false);
     enableCalculatorBuff(card, damage, {}, 'owner');
     for (const field of controls.fields) {
-      if (field.fromTrigger) continue;
+      if (field.fromTrigger || (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key))) continue;
       const saved = subjectFacts(damage.facts, field.subject!)?.[field.key]?.value;
       expect(saved && valueMatchesType(saved, field.type), id + '/' + field.key).toBe(true);
     }
-    expect(calculatorBuffChecked(card, damage, true), id).toBe(true);
+    const derivedTeamFacts: Record<string, { value: import('@leyline/schema').Value; provenance: 'derived'; sourceRefs: [] }> = {};
+    for (const req of [...controls.requirements, ...controls.anyRequirements.flat(2)]) {
+      if (req.subject?.kind === 'team' && derivedTeamFactKeys.has(req.key)) {
+        derivedTeamFacts[req.key] = { value: req.value, provenance: 'derived', sourceRefs: [] };
+      }
+    }
+    const checkedCard = Object.keys(derivedTeamFacts).length ? { ...card, derivedTeamFacts } : card;
+    expect(calculatorBuffChecked(checkedCard, damage, true), id).toBe(true);
     if (card.stacks) expect(subjectFacts(damage.facts, card.stacks.subject ?? { kind: 'actor', id: 'owner' })?.[card.stacks.key]?.value?.value, id).toBe(card.stacks.max);
     if (effect.lifetime.kind === 'interval') {
       const seconds = calculatorLayerSeconds({ durationMs: effect.lifetime.durationMs, maxLayers: effect.stacking.maxStacks });

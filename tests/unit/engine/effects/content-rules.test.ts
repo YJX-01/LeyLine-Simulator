@@ -75,10 +75,10 @@ describe('canonical content rules share panel, direct damage and timeline evalua
 });
 
 describe('existing passive effects through the current panel', () => {
-  it('keeps equipment attack and crit when conditional weapon bonuses lack combat facts', async () => {
+  it('resolves default-computable equipment attack and crit when conditional weapon bonuses lack combat facts', async () => {
     const build = await setting('noelle', 'athousandblazingsuns');
     Object.assign(build, { level: 1, ascension: 0, weaponLevel: 1, weaponAscension: 0, talents: { normal: 1, skill: 1, burst: 1 } });
-    expect(resolveBuild(build).stats).toMatchObject({ attack: null, critDamage: null });
+    expect(resolveBuild(build).stats).toMatchObject({ attack: 16.0272 + 49.1377, critDamage: 0.5 });
     expect(resolveEquipmentPanel(build).stats).toMatchObject({ attack: 16.0272 + 49.1377, critRate: 0.05 + 0.024, critDamage: 0.5 });
   });
 
@@ -108,11 +108,11 @@ describe('existing passive effects through the current panel', () => {
     expect(compileStructuredCharacter(build.character).ok).toBe(false);
   });
 
-  it('keeps unknown HP-dependent hydro bonus separate from unrelated physical attributes', async () => {
+  it('evaluates HP-dependent hydro bonus at default full HP while keeping unrelated physical bonus at zero', async () => {
     const build = await setting('neuvillette', 'apprenticesnotes');
     build.weaponLevel = 70; build.weaponAscension = 4;
     const panel = resolveBuild(build);
-    expect(panel.stats.hydroBonus).toBeNull();
+    expect(panel.stats.hydroBonus).toBeCloseTo(0.3, 12);
     expect(panel.stats.physicalBonus).toBe(0);
   });
 });

@@ -422,9 +422,9 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
       const sBaseFactor = findNode(sEval.tree, 'direct:base-factor')!;
       const sAuth = findNode(sEval.tree, 'direct:authority')!;
       expect(sBaseFactor.value).toBeGreaterThan(1);
-      expect(sBaseFactor.children?.some(c => c.label.includes('星耀祝礼·唯理为光'))).toBe(true);
+      expect(sBaseFactor.children?.some(c => c.label.includes('桑多涅星耀祝礼'))).toBe(true);
       expect(sAuth.value).toBeCloseTo(4, 6);
-      expect(sAuth.children?.some(c => c.label.includes('悠久的演算机关'))).toBe(true);
+      expect(sAuth.children?.some(c => c.label.includes('高功率E四倍伤害'))).toBe(true);
       expect(sEval.tree!.children!.reduce((acc, n) => acc * (n.value ?? 1), 1)).toBeCloseTo(sEval.real.value!, 4);
 
       const secondRayBuff = sEval.buffs.find(b => b.effect.id === 'sandrone.second-ray')!;
@@ -569,7 +569,7 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
     const evaluated = evaluateDoc(doc, 'expected');
     const atkNode = findNode(evaluated.tree, 'scaling:attr:0')!;
     const flatNode = atkNode.children!.find(c => c.id === 'attack:flat')!;
-    const pjcNode = flatNode.children!.find(c => c.label === '磐岩结绿')!;
+    const pjcNode = flatNode.children!.find(c => c.source === '磐岩结绿' || c.label.includes('生命值转攻击力'))!;
     expect(pjcNode).toBeDefined();
     expect(pjcNode.children?.length).toBe(2);
     const hpBasis = pjcNode.children![0];

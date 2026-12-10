@@ -1307,16 +1307,16 @@ describe('calculator buff cards & normalization', () => {
     const rawBuffs = calculatorBuffChoices(burstProj.project, burstProj.ownerId, burstProj.damage, 0, burstProj.recordId);
     const noblesse2 = rawBuffs.find(b => b.effect.id === 'noblesseoblige.burst-bonus.bonus');
     const noblesse4 = rawBuffs.find(b => b.effect.id === 'noblesseoblige.burst-team-attack.team-attack');
-    expect(noblesse2).toMatchObject({ checked: true, alias: '2件宗室爆发增伤' });
-    expect(noblesse4).toMatchObject({ checked: true, guaranteedTrigger: true, alias: '4件宗室全队加攻' });
+    expect(noblesse2).toMatchObject({ checked: true, alias: '2宗室爆发增伤' });
+    expect(noblesse4).toMatchObject({ checked: true, guaranteedTrigger: true, alias: '4宗室全队加攻' });
 
     const prepared = prepareCalculatorEvaluationProject(burstProj.project, burstProj.ownerId, burstProj.recordId);
     const evaluated = evaluateTimeline(prepared);
     const point = evaluated.points.find(p => p.id === burstProj.recordId)!;
     const readouts = calculatorBuffReadouts(point.real, rawBuffs);
 
-    expect(readouts.get(noblesse2!.id)).toEqual([['阿罗夏 / 2件宗室爆发增伤 伤害加成', '20%']]);
-    expect(readouts.get(noblesse4!.id)).toEqual([['阿罗夏 / 4件宗室全队加攻 攻击力加成', '20%']]);
+    expect(readouts.get(noblesse2!.id)).toEqual([['阿罗夏 / 2宗室爆发增伤 伤害加成', '20%']]);
+    expect(readouts.get(noblesse4!.id)).toEqual([['阿罗夏 / 4宗室全队加攻 攻击力加成', '20%']]);
   });
 
   it('covers Stellar-system buff card fixes across weapons, presets, priority dedupe, recipient HP, and sibling isolation', async () => {

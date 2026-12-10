@@ -96,18 +96,16 @@ describe.skipIf(!existsSync(path))('explicit hit conditions derived from recorde
     const active=resolveBuild(build,{hpRatio:1});
     expect(active.stats.critRate!-inactive.stats.critRate!).toBeCloseTo(0.14,10);
     const pending=resolveBuild(build);
-    expect(pending.stats.critRate).toBeNull();
-    expect(pending.issues).toContainEqual(expect.objectContaining({code:'unknown',message:expect.stringContaining('hpRatio')}));
-    expect(pending.status).toBe('partial');
+    expect(pending.stats.critRate).toBeCloseTo(active.stats.critRate!,10);
+    expect(pending.status).toBe('complete');
     const request={hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param1' },crit:'noncritical' as const,reaction:'none' as const};
     expect(evaluateDamage(build,{...request,facts:hpFacts('owner',1)},undefined).panel.stats.critRate).toBe(active.stats.critRate);
     expect(evaluateDamage(build,{...request,facts:hpFacts('owner',0.9)},undefined).panel.stats.critRate).toBe(inactive.stats.critRate);
     expect(build).not.toHaveProperty('hpRatio');
     const project=createEmptyProject(),id=addActorFromBuild(project,build);
-    expect(project.enemy).toBeUndefined();
-    expect(project.definitions.find(definition=>definition.id===`${id}-real-damage`)!.source.verified).toBe(true); // Builtin character definition source.
+    expect(project.candidate.actors.find(actor=>actor.id===id)?.build?.character.origin).toBe('builtin');
     addSkillHit(project,id,'xingqiu.skill',0,0);
-    expect(project.timeline.every(record=>record.damage?.crit===null && record.damage.reaction===null)).toBe(true);
+    expect(project.timeline.every(record=>record.damage?.crit==='expected' && record.damage.reaction==='none')).toBe(true);
     // Counterfactual C0 calculation from the same recorded cultivation/equipment,
     // with an explicit target assumption; not an observed player combat sequence.
     const calculation=structuredClone(build);calculation.constellation=0;
@@ -116,7 +114,7 @@ describe.skipIf(!existsSync(path))('explicit hit conditions derived from recorde
     const high=addSkillHit(axis,actor,'xingqiu.skill',0,1000,{crit:'expected',reaction:'none',facts:hpFacts(actor,1)});
     const low=addSkillHit(axis,actor,'xingqiu.skill',0,2000,{crit:'expected',reaction:'none',facts:hpFacts(actor,0.9)});
     const result=evaluateTimeline(axis),point=(id:string)=>result.points.find(point=>point.id===id)!;
-    expect(point(unknown).value).toBeNull();
+    expect(point(unknown).value).toBeCloseTo(point(high).value!,8);
     expect(point(high).value).not.toBeNull();expect(point(low).value).not.toBeNull();
     expect(point(high).real!.panel.stats.critRate! - point(low).real!.panel.stats.critRate!).toBeCloseTo(0.14,10);
   });

@@ -60,11 +60,10 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     const store = useAxisWorkspaceStore();
     return {
-      definitionsCount: store.project.definitions.length,
       hasBuffsArray: Array.isArray(store.project.buffs),
     };
   });
-  expect(initialState).toEqual({ definitionsCount: 0, hasBuffsArray: true });
+  expect(initialState).toEqual({ hasBuffsArray: true });
 
   // 2. Derived damage dot computes numeric value; manually editing hit time adjusts spacing independently
   await dmgDots.first().click();

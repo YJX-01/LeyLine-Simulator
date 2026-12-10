@@ -6,7 +6,6 @@ import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog
 import { auditPublicScenes, rosterEvaluation, rosterEquipmentEvaluation, type RosterReplayQuery } from '../../../tools/lib/audit/roster-evaluation.mjs';
 import { readCalculationData } from '../../../tools/lib/catalog/catalog-data.mjs';
 import { assembleCalculationLibrary } from '../../../tools/lib/catalog/calculation-library.mjs';
-import { auditHealingWindows, type HealingWindowCase } from '../../../tools/lib/audit/set-condition-audit.mjs';
 
 type ReopenedCase = RosterReplayQuery & { anemoResistance?: number; physicalResistance?: number; missingInput?: string; hpChanges?: number[]; additionalMembers?: Build[];
   reactionRecords?: (({ kind: 'freeze' | 'shatter' } | { kind: 'swirl'; element: 'pyro' | 'hydro' | 'cryo' | 'electro' })
@@ -404,43 +403,6 @@ test('Hu Tao selects one burst damage tier at the 50 percent boundary in both re
   }
   await page.goto('/');
   expect(await compareReopenedQueries(page,cases)).toEqual([]);
-});
-
-test('two Ocean-Hued Clam holders retain separate formation cooldowns after calculator and timeline file replay', async ({ page }) => {
-  test.setTimeout(120000);
-  const cases: HealingWindowCase[] = [];
-  const { summary } = await auditHealingWindows(await createRuntimeCatalog(), engine, (project, expected) => cases.push({ project, expected }));
-  expect(summary).toEqual({ setHealingScenarios: 24, setHealingFailures: 0 });
-  await page.goto('/');
-  for (const entry of cases) {
-    const results = await page.evaluate(async project => {
-      // @ts-expect-error Vite browser source URL.
-      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
-      // @ts-expect-error Vite browser source URL.
-      const { packDocument } = await import('/src/domain/shared/content-document.ts');
-      // @ts-expect-error Vite browser source URL.
-      const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
-      const file = copyProjectForCalculator(project);
-      const calculator = parseDamageCalculator(JSON.stringify(packDocument('damage-calculator', file)));
-      const axis = importProject(JSON.stringify(packDocument('axis', project)));
-      const request = calculatorWorkerRequest(calculator, 1);
-      const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
-      const run = (input: AxisRequest) => new Promise<AxisResponse>((resolve, reject) => {
-        worker.onmessage = e => resolve(e.data);
-        worker.onerror = e => reject(Error(e.message));
-        worker.postMessage(input);
-      });
-      try {
-        const fromCalculator = await run(request);
-        const fromTimeline = await run({ ...request, project: axis, taskId: 2 });
-        return [fromCalculator, fromTimeline].map(reply => reply.result.points.map(point => ({
-          actor: project.candidate.actors.find(actor => point.formula.definition === actor.id + '-real-damage')?.id,
-          value: point.value
-        })));
-      } finally { worker.terminate(); }
-    }, entry.project);
-    expect(results).toEqual([entry.expected, entry.expected]);
-  }
 });
 
 for (const domain of ['character hits', 'weapon refinements and set thresholds'] as const) test('full catalog replay of ' + domain, async ({ page }) => {

@@ -101,7 +101,7 @@ export function auditSetConditions(entities, engine) {
     const resonance=party.length===3 && new Set(['cryo',...party]).size===4 ? .15 : 0;
     for(const element of elements) {
       const exists=element==='cryo'||party.includes(element);
-      const expected=pieces<4||element==='physical' ? resonance : exists ? resonance+.3 : party.includes(null) ? null : resonance;
+      const expected=pieces<4||element==='physical' ? resonance : exists ? resonance+.3 : resonance;
       record(ward.id,{pieces,party,element},read('resistance.'+element),expected);
     }
   }

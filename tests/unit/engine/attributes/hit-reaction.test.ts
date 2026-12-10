@@ -89,8 +89,10 @@ describe('annotated amplifying reactions reuse the damage pipeline', () => {
     const id = addSkillHit(project, actor, 'kaeya.skill', 0, 0, { crit: 'noncritical', reaction: 'none' });
     expect(evaluateTimeline(project).reads?.some(read => read.key === 'elementalMastery' || read.key === 'amplifyingReactionBonus')).toBe(false);
     project.timeline.find(record => record.id === id)!.damage!.reaction = null;
-    expect(evaluateTimeline(project).reads?.some(read => read.key === 'elementalMastery')).toBe(false);
-    expect(evaluateTimeline(project).status).toBe('partial');
+    const defaulted = evaluateTimeline(project);
+    expect(defaulted.reads?.some(read => read.key === 'elementalMastery')).toBe(false);
+    expect(defaulted.status).toBe('complete');
+    expect(defaulted.points[0].real?.assumptions?.some(item => item.key === 'reactionMode')).toBe(true);
   });
 });
 

@@ -62,7 +62,6 @@ describe('source-backed query coverage preserves all other guards', () => {
       if (param) param.values = param.values.map(value => value * 0.5);
     }
     const document = createDamageCalculation(build, request(build), defaultEnemy());
-    expect(document.project.definitions).toEqual([]);
     expect(document.project.combatBaseline).toBeDefined();
     const original = JSON.stringify(document);
     const fullDamage = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 3.824 * 0.45;

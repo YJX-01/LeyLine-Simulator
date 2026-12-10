@@ -560,7 +560,6 @@ describe('built-in auto-sync and calculator/timeline alignment', () => {
       reaction: 'none',
       facts: [{ subject: { kind: 'event' }, values: { 'sandrone.clusterLaserReady': { value: { kind: 'boolean', value: true }, provenance: 'explicit', sourceRefs: [] } } }],
     }, defaultEnemy());
-    expect(staleDoc.project.definitions).toEqual([]);
     expect(staleDoc.project.combatBaseline).toBeDefined();
     expect(staleDoc.project.timeline[0].definition).toBeUndefined();
 
@@ -702,7 +701,6 @@ describe('built-in auto-sync and calculator/timeline alignment', () => {
     const doc = createDamageCalculation(xlBuild, { hit: pyronadoHit, crit: 'expected', reaction: 'none' }, defaultEnemy());
     addActorFromBuild(doc.project, bennettBuild);
 
-    expect(doc.project.definitions).toEqual([]);
     expect(doc.project.combatBaseline).toBeDefined();
     expect(doc.project.buffs).toEqual([]);
 

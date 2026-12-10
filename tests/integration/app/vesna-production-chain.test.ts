@@ -44,7 +44,7 @@ describe.skipIf(!existsSync(path))('recorded Vesna through the production calcul
     expect(comparison.candidates[0].delta).toBeCloseTo(expected(2) - expected(1), 8);
     expect(comparison.candidates[0].points[0].delta).toBeCloseTo(expected(2) - expected(1), 8);
     delete document.project.candidate.actors.find(actor => actor.id === teammate)!.element;
-    expect(evaluateTimeline(document.project).points[0].value).toBeNull();
+    expect(evaluateTimeline(document.project).points[0].value).toBeGreaterThan(0);
   }, 20_000);
 
   it('reopens pending, direct lunar and explicitly ranked reaction records', async () => {
@@ -75,8 +75,9 @@ describe.skipIf(!existsSync(path))('recorded Vesna through the production calcul
     const reopened = importProject(JSON.stringify(packDocument('axis', project)));
     const result = evaluateTimeline(reopened);
     const points = new Map(result.points.map(point => [point.id, point]));
-    expect(points.get(pending)?.value).toBeNull();
-    expect(result.totalValue).toBeNull();
+    expect(points.get(pending)?.value).toBeGreaterThan(0);
+    expect(points.get(pending)?.real?.assumptions?.some(item => item.key === 'critMode')).toBe(true);
+    expect(result.totalValue).toBeGreaterThan(0);
     const panels = [flins, columbina].map(build => resolveEquipmentPanel(build).stats);
     // Flins's first ascension passive adds 20% to his own Lunar-Charged damage at full Moonsign.
     const lunarBonus = (em: number, index: number) => 1 + 6 * em / (em + 2000) + (index === 0 ? .2 : 0);
@@ -108,7 +109,9 @@ describe.skipIf(!existsSync(path))('recorded Vesna through the production calcul
     delete damage.facts![0].values['vesna.disciplineStacks'];
     const document = createDamageCalculation(build, damage, defaultEnemy());
     document.project.timeline[0].timeMs = 1000;
-    expect(evaluateTimeline(document.project).points[0].value).toBeNull();
+    const beforeActions = evaluateTimeline(document.project).points[0].value;
+    expect(beforeActions).toBeGreaterThan(0);
+    expect(beforeActions!).toBeLessThan(recordedVesnaDamage(1));
     const actions = (await getCharacterActions(build.character))!;
     const initial = Object.fromEntries(actions.calculation.bundle.stateMachines[0].states.map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]));
     document.project.actionStates = [{ actorId: document.actorId, startMs: 0, actions, initial }];
@@ -184,7 +187,10 @@ describe.skipIf(!existsSync(path))('recorded Vesna through the production calcul
     const changed = evaluateTimeline(parseDamageCalculator(JSON.stringify(packDocument('damage-calculator', document))).project);
     expect(changed.totalValue).toBeCloseTo(comparison.candidates[0].result.totalValue! * 1.1, 7);
     const unknown = request(); delete unknown.facts![0].values['beyondthechrysalis.betrayalWind'];
-    expect(evaluateDamage(build, unknown, defaultEnemy()).value).toBeNull();
+    const withoutWeaponBuff = evaluateDamage(build, unknown, defaultEnemy());
+    expect(withoutWeaponBuff.status).toBe('complete');
+    expect(withoutWeaponBuff.value).toBeGreaterThan(0);
+    expect(withoutWeaponBuff.value!).toBeLessThan(direct.value!);
     expect(JSON.stringify(account)).toBe(before);
   }, 20_000);
 });

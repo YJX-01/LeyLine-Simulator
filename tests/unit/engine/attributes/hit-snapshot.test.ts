@@ -38,11 +38,10 @@ describe('hit attribute captures reuse the existing event dependency graph', () 
       expect(() => addAttributeCapture(project, owner, skill, time)).toThrow();
       expect(JSON.stringify(project)).toBe(original);
     }
-    for (const derivative of ['no-skill', 'damage', 'formula', 'future'] as const) {
+    for (const derivative of ['no-skill', 'damage', 'future'] as const) {
       const next: Project = JSON.parse(original);
       if (derivative === 'no-skill') delete next.timeline[0].skillId;
       if (derivative === 'damage') next.timeline[0].damage = { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya' }, hitId: 'kaeya.burst.param1' }, crit: 'noncritical', reaction: 'none' };
-      if (derivative === 'formula') next.definitions.find(definition => definition.id === next.timeline[0].definition)!.nodes = [{ id: 'real-damage', op: 'game-damage' }];
       if (derivative === 'future') {
         next.timeline[0].timeMs = 1001;
         next.timeline.push({ id: 'query', actor, kind: 'damage', definition: `${actor}-real-damage`, timeMs: 1000, order: 1,
@@ -88,17 +87,24 @@ describe('hit attribute captures reuse the existing event dependency graph', () 
     expect(result.capture).toBeUndefined();
   });
 
-  it.each(['missing', 'unknown-source', 'unknown-phase'] as const)('keeps %s capture information partial without a current-value fallback', async mode => {
+  it.each(['missing', 'unknown-source', 'unknown-phase'] as const)('auto-binds earlier capture or falls back to virtual current-time capture when %s capture information is omitted', async mode => {
     const build = await setting();
-    const { project, record } = query(build);
+    const { project, source, record } = query(build);
     if (mode === 'missing') delete record.damage!.capture;
     else if (mode === 'unknown-source') record.damage!.capture!.recordId = null;
     else record.damage!.capture!.phase = null;
-    const result = evaluateTimeline(project);
-    expect(result.status).toBe('partial');
-    expect(result.totalValue).toBeNull();
-    expect(result.points[0].real?.scaling[0].attribute).toBeNull();
-    expect(result.diagnostics.some(diagnostic => diagnostic.message.includes('panel') || diagnostic.message.includes('捕获'))).toBe(true);
+    const bound = evaluateTimeline(project);
+    expect(bound.status).toBe('complete');
+    expect(bound.totalValue).toBeGreaterThan(0);
+    expect(bound.reads?.find(read => read.key === 'attack')?.recordId).toBe(source);
+
+    const withoutSource = structuredClone(project);
+    withoutSource.timeline = withoutSource.timeline.filter(entry => entry.id !== source);
+    delete withoutSource.timeline[0].damage!.capture;
+    const virtual = evaluateTimeline(withoutSource);
+    expect(virtual.status).toBe('complete');
+    expect(virtual.totalValue).toBeGreaterThan(0);
+    expect(virtual.points[0].real?.assumptions?.some(item => item.category === 'hit-premise')).toBe(true);
   });
 
   it.each(['deleted', 'wrong-owner', 'wrong-skill', 'untyped', 'future', 'same-order', 'self-after', 'not-snapshotted'] as const)
