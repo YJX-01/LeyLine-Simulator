@@ -22,17 +22,12 @@ import {
 import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import { onFieldActor } from '../../calculation/build/build-context';
 import { calculationBudgets, type CompiledData } from '../../calculation/core/compile';
-import { accumulateHealingHits } from '../../calculation/project/accumulated-hits';
-import { expandCastExits } from '../../calculation/project/combat-changes';
-import { resolveTriggeredHits } from '../../calculation/project/coordinated-hits';
 import {
   resolveSnapshotCaptures,
   type ProjectRuntime,
 } from '../../calculation/project/project';
 import { reactionOccurrence } from '../../calculation/project/project-reaction';
 import { evaluateSceneHit } from '../../calculation/project/project-scene-hit';
-import { resolveSummons } from '../../calculation/project/summons';
-import { resolveTalentHealing } from '../../calculation/project/talent-healing';
 import { evaluateBoundAggregate } from '../../calculation/runtime/bound-aggregate';
 import {
   evaluateCombatBindings,
@@ -81,10 +76,7 @@ function emptyPanel(): AttributePanel {
 }
 
 export function expandProject(project: Project): Project {
-  const summons = resolveSummons(expandCastExits(project));
-  const healing = resolveTalentHealing(summons.project);
-  const triggered = resolveTriggeredHits(accumulateHealingHits(healing.project));
-  return triggered.project;
+  return project;
 }
 
 function checkHitOutcome(record: RecordEntry): 'proceed' | 'zero' | 'unknown' {
@@ -137,20 +129,6 @@ export function buildCombatFrame(
     sourceEventId = resolveSnapshotCaptures(hit, actorId, runtime.context, record, captures).sourceEventId;
   }
   const facts = { ...subjectFacts(rows, { kind: 'event' }) };
-  const counter = skill?.castWindow?.hitCounter;
-  if (counter && hit && counter.hits.includes(hit.id) && !facts[counter.input]) {
-    const state = runtime.context.events.find(event => event.id === record.id)?.derivedStates?.before[actorId];
-    if (state?.[skill!.castWindow!.fact]?.value?.value === true && state[counter.input]) {
-      facts[counter.input] = state[counter.input];
-    }
-  }
-  const contact = [skill?.castWindow?.contact, skill?.castWindow?.followUp].find(rule => rule && rule.hit === hit?.id);
-  if (contact) {
-    const ready = runtime.context.events.find(event => event.id === record.id)?.facts[contact.ready];
-    if (ready?.provenance === 'derived' && (!facts[contact.ready] || ready.value?.value !== true)) {
-      facts[contact.ready] = ready;
-    }
-  }
 
   const frame: CombatFrame = {
     ownerId: actorId,

@@ -1,10 +1,9 @@
 import {
-  createTalentRankReader, talentParameterAt,
+  createFieldPresenceReader, createTalentRankReader, talentParameterAt,
   type Build, type CalculationBinding, type CalculationEvent, type CalculationFact, type CalculationFeasibility,
   type CombatChange, type CombatContext, type Project, type ScheduledActionSummary,
 } from '@leyline/schema';
 import { grantedBuildEffects } from '../runtime/grants';
-import { castWindowStates } from './cast-windows';
 
 export type ActionWarningMap = Map<string, ScheduledActionSummary['warnings']>;
 export interface ResourceWarningEntry { actorId: string; eventId: string; message: string }
@@ -73,29 +72,22 @@ export function buildInFlightStatContext(params: {
   rejected: ReadonlySet<string>;
   resourceFacts: Record<string, Record<string, CalculationFact>>;
 }): { context: CombatContext; eventId: string } {
-  const { arriveMs, project, timeline, runtimeContext, events, rejected, resourceFacts } = params;
+  const { arriveMs, project, runtimeContext, events, resourceFacts } = params;
   let probeId = '__particle_arrive_probe__';
   for (let suffix = 1; events.has(probeId); suffix++) probeId = `__particle_arrive_probe_${suffix}__`;
-  const probeActor = project.candidate.actors[0];
   const probeDerived: NonNullable<CalculationEvent['derivedStates']> = { before: {}, after: {} };
-  if (probeActor) {
-    const probeRecord: Entry = {
-      id: probeId,
-      actor: probeActor.id,
-      kind: 'state-change',
-      definition: probeActor.character,
-      timeMs: arriveMs,
-      order: 0,
+  const presence = createFieldPresenceReader(project);
+  for (const actor of project.candidate.actors) {
+    if (!actor.build) continue;
+    const reading = presence(actor.id, arriveMs, 0, false);
+    if (!reading) continue;
+    const fact: CalculationFact = {
+      value: reading.value === null ? null : { kind: 'boolean', value: reading.value },
+      provenance: reading.source === 'default' ? 'preset' : 'derived',
+      sourceRefs: [],
     };
-    const shiftedTimeline = timeline.map(entry => (entry.timeMs === arriveMs ? { ...entry, order: entry.order + 1 } : entry));
-    const castFrames = castWindowStates({ ...project, timeline: [...shiftedTimeline, probeRecord] }, rejected).frames.get(probeId);
-    if (castFrames) {
-      for (const phase of ['before', 'after'] as const) {
-        for (const [actorId, facts] of Object.entries(castFrames[phase])) {
-          probeDerived[phase][actorId] = { ...facts };
-        }
-      }
-    }
+    probeDerived.before[actor.id] = { onField: fact };
+    probeDerived.after[actor.id] = { onField: fact };
   }
   for (const [actorId, facts] of Object.entries(resourceFacts)) {
     probeDerived.before[actorId] = { ...probeDerived.before[actorId], ...facts };

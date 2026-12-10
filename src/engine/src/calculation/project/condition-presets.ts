@@ -14,7 +14,6 @@ const defaultRadianceOptions = ['none', 'stellar-conduct', 'stellar-swirl'] as c
 export function presetCalculatorHitInputs(damage: DamageRequest, inputs: NonNullable<Talent['inputs']>, recorded?: Record<string, CalculationFact>) {
   const event = { kind: 'event' } as const;
   for (const input of inputs) {
-    if (input.usage === 'healing') continue;
     const current = subjectFacts(damage.facts, event)?.[input.id];
     if (current?.value === null || !current && recorded?.[input.id]?.value === null) continue;
     const priorFact = current?.value != null ? current : recorded?.[input.id];
@@ -321,7 +320,7 @@ export function hitBaseRequiredCountFacts(selected: ReturnType<typeof findBuildH
   for (const term of base) {
     if (typeof term.count !== 'string' || seen.has(term.count)) continue;
     seen.add(term.count);
-    const input = selected.talent?.inputs?.find(entry => entry.id === term.count && entry.usage !== 'healing');
+    const input = selected.talent?.inputs?.find(entry => entry.id === term.count);
     if (input) {
       const value = Math.min(talentInputMaximum(input, constellation), Math.max(1, input.min));
       if (value > 0) settings.push({ key: input.id, value: { ...input.type, value }, subject: { kind: 'event' } });

@@ -19,7 +19,7 @@ import {
 } from '@leyline/schema';
 import type { CompiledFormula } from '../core/compile';
 import type { CalculationSession, TraceOrigin } from '../core/session';
-import { eventOrder, teamHealthCounter, type EffectInstance } from './effects';
+import { eventOrder, type EffectInstance } from './effects';
 
 export type FormulaTemplateLookup = (ref: DefinitionRef) => CompiledFormula['configuration']['template'] | undefined;
 
@@ -84,12 +84,24 @@ export function collectConfirmedPredicateDefaults(
     }
     return;
   }
-  if (template.id === 'quantity-condition' && template.threshold !== undefined && template.relation === 'eq' && active) {
+  if (template.id === 'quantity-condition' && template.threshold !== undefined && active) {
     const input = binding.inputs[template.input];
     if (input?.kind !== 'fact' || input.type.kind !== 'quantity') return;
     if (input.scope === 'team' && derivedTeamFactKeys.has(input.key)) return;
     const isSourceFact = input.at === 'source-event' || input.scope === 'source-event';
-    record(isSourceFact ? 'source:' + input.key : input.key, { kind: 'quantity', unit: input.type.unit, value: template.threshold });
+    let value: number | undefined;
+    if (template.relation === 'eq' || template.relation === 'lte') {
+      value = template.threshold;
+    } else if (template.relation === 'gte') {
+      value = input.key === 'hpRatio' ? Math.max(template.threshold, 1) : template.threshold;
+    } else if (template.relation === 'lt') {
+      value = template.threshold > 0 ? template.threshold / 2 : template.threshold - 1;
+    } else if (template.relation === 'gt') {
+      value = input.key === 'hpRatio' && template.threshold < 1 ? 1 : template.threshold + 1;
+    }
+    if (value !== undefined) {
+      record(isSourceFact ? 'source:' + input.key : input.key, { kind: 'quantity', unit: input.type.unit, value });
+    }
   }
 }
 
@@ -387,7 +399,9 @@ export function evaluateFactBinding(
     fact = (subject ? host.intervalStateFact(subject, binding.key, frame) : undefined)
       ?? { value: { kind: 'boolean', value: true }, provenance: 'preset', sourceRefs: [] };
   } else if (interval && frame.evaluatingStage === 'predicate' && frame.confirmedPredicateDefaults?.has(binding.key)) {
+    const existingScoped = subject ? host.scopedFact(subject, binding.key, frame) : undefined;
     fact = (subject ? host.intervalStateFact(subject, binding.key, frame) : undefined)
+      ?? (existingScoped?.provenance === 'explicit' ? existingScoped : undefined)
       ?? { value: frame.confirmedPredicateDefaults.get(binding.key)!, provenance: 'preset', sourceRefs: [] };
   } else {
     fact = binding.scope === 'query' ? nonPreset(own(frame.facts, binding.key)) ?? nonPreset(own(event.facts, binding.key))
@@ -404,23 +418,11 @@ export function evaluateFactBinding(
     }
     fact = current ?? last ?? fact;
   }
-  const counter = frame.instance?.definition.counter;
-  let counterMissing = false;
-  if (binding.scope === 'owner' && frame.instance && counter && (counter.fact === binding.key || counter.overflowFact === binding.key)) {
-    const ownerSubject = { kind: 'actor', id: frame.ownerId } as const;
-    const intervalPoints = interval?.facts && Object.hasOwn(interval.facts, counter.fact)
-      ? { value: interval.facts[counter.fact], provenance: 'explicit' as const, sourceRefs: [] } : undefined;
-    const points = (interval ? (host.explicitFact(ownerSubject, counter.fact, frame) ?? intervalPoints) : undefined)
-      ?? host.scopedFact(ownerSubject, counter.fact, frame);
-    const computed = teamHealthCounter(frame.instance, host.events.values(), event, frame.phase, binding.key, points, fact, useDefaults);
-    fact = computed ?? undefined;
-    if (computed === null) counterMissing = true;
-  }
-  if (!fact && frame.optionalActivation && frame.instance && scope && !counter && binding.at !== 'source-event') {
+  if (!fact && frame.optionalActivation && frame.instance && scope && binding.at !== 'source-event') {
     fact = resolveOptionalActivationFallback(frame.instance.definition, binding.key, binding.type, frame.recipientId, frame.optionalActivation, host.templateOf);
   }
   fact = applyMissingFactFallback(host.session, fact, {
-    key: binding.key, type: binding.type, bounds, allowBuffFallback, allowHitFallback, counterMissing,
+    key: binding.key, type: binding.type, bounds, allowBuffFallback, allowHitFallback,
     subject: resolveFactFallbackSubject(binding.scope, frame.eventId, frame.targetId, scope, frame.instance?.id),
   });
   return host.readFact(origin, binding.key, binding.type, scope ?? 'contributor', fact, silentMissing);

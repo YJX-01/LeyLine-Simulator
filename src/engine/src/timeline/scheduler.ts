@@ -26,7 +26,7 @@ type ActorEntry = Project['candidate']['actors'][number];
 export interface SpawnActionChildrenOptions {
   /** Optional timing settings override; defaults to project.timing or DEFAULT_PROJECT_TIMING. */
   timing?: ProjectTimingSettings;
-  /** Whether to also spawn triggered TimelineBuff entries via spawnBuffsForRecords (defaults true when Array.isArray(project.buffs)). */
+  /** Whether to also spawn triggered TimelineBuff entries via spawnBuffsForRecords (defaults true). */
   spawnBuffs?: boolean;
 }
 
@@ -469,8 +469,8 @@ export function spawnActionChildren(
   spawnedRecords.sort(byTimelineOrder);
   project.timeline.push(...spawnedRecords);
 
-  const spawnedBuffs = options.spawnBuffs !== false && Array.isArray(project.buffs)
-    ? spawnBuffsForRecords(project, [...batchItems.map(i => i.record.id), ...spawnedRecords.map(r => r.id)])
+  const spawnedBuffs = options.spawnBuffs !== false
+    ? spawnBuffsForRecords(project, batchItems.map(i => i.record.id))
     : [];
 
   return { spawnedRecords, spawnedBuffs, gaps };

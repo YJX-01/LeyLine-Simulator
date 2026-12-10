@@ -9,9 +9,7 @@ import {
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
-import { accumulateHealingHits } from '../calculation/project/accumulated-hits';
-import { expandCastExits, resolveCombatChanges } from '../calculation/project/combat-changes';
-import { resolveTriggeredHits } from '../calculation/project/coordinated-hits';
+import { resolveCombatChanges } from '../calculation/project/combat-changes';
 import {
   evaluateProjectStates,
   evaluateRuntimeHit,
@@ -19,8 +17,6 @@ import {
   runtimeEffectViews,
   updateHitOccurrences,
 } from '../calculation/project/project';
-import { resolveSummons } from '../calculation/project/summons';
-import { resolveTalentHealing } from '../calculation/project/talent-healing';
 import { createCombatStateReader } from './combat-state';
 
 type RecordEntry = Project['timeline'][number];
@@ -72,10 +68,7 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
       }],
     };
   }
-  const summons = resolveSummons(expandCastExits(input));
-  const healing = resolveTalentHealing(summons.project);
-  const triggered = resolveTriggeredHits(accumulateHealingHits(healing.project));
-  const project = triggered.project;
+  const project = input;
 
   const preparedRuntime = project.candidate.actors.some(actor => actor.build)
     || project.timeline.some(record => record.reactionEvent || record.sceneHit)
@@ -83,7 +76,7 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
     : undefined;
   const runtime = preparedRuntime?.ok ? preparedRuntime.runtime : undefined;
 
-  const diagnostics: Diagnostic[] = [...summons.diagnostics, ...triggered.diagnostics];
+  const diagnostics: Diagnostic[] = [];
   const timeline = [...project.timeline].sort(
     (a, b) => a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   );
@@ -120,7 +113,6 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
 
   for (const record of timeline) {
     const preserved: string[] = preservedTimelineFields.filter(key => Object.hasOwn(record, key));
-    if (record.confirmedBuff?.recipientId) preserved.push('confirmedBuff.recipientId');
     if (preserved.length) {
       diagnostics.push({
         code: 'unsupported',
@@ -139,16 +131,6 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
     ? evaluateProjectStates(runtime, project.actionStates)
     : undefined;
   if (runtime && actionStateRuns) updateHitOccurrences(runtime, project.timeline);
-  const combatChanges = [...healing.changes, ...(runtime ? resolveCombatChanges(project, runtime) : [])];
-
-  const unrecorded = [...runtime?.followUps.values() ?? []].filter(row => row.remaining > 0);
-  for (const row of unrecorded) {
-    report(
-      'unknown',
-      'timeline.' + row.source + '.followUp',
-      row.hit + ' 尚缺 ' + row.remaining + ' 段追加攻击的命中时刻' + (row.uncertain ? '和触发确认' : '') + '。',
-    );
-  }
 
   const contentViews = runtime ? runtimeEffectViews(runtime, () => touch()) : [];
   const contentIds = new Set(contentViews.map(view => view.id));
@@ -325,23 +307,21 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
     return known.length === selected.length && !hasMissing ? { value: subtotal } : { value: null, subtotal };
   };
 
-  const unrecordedCount = unrecorded.length;
   const objective = sum(
     orderedPoints.filter(p => !project.objective.damageIds || project.objective.damageIds.includes(p.id)),
-    !project.objective.damageIds && unrecordedCount > 0,
   );
-  const total = sum(orderedPoints, unrecordedCount > 0);
+  const total = sum(orderedPoints);
 
   const status: EvaluationResult['status'] = invalid || diagnostics.some(d => d.code === 'arithmetic')
     ? 'invalid'
     : exhausted
-      || summons.diagnostics.length > 0
-      || triggered.diagnostics.length > 0
       || diagnostics.some(d => d.code === 'stale-revision' || d.code === 'unsupported')
       || orderedPoints.some(p => p.value === null || p.real?.status === 'partial')
-      || unrecordedCount > 0
       ? 'partial'
       : 'complete';
+
+  // Energy & cooldown simulation is frozen and runs read-only once after damage evaluation completes.
+  const combatChanges = runtime ? resolveCombatChanges(project, runtime) : [];
 
   return {
     status,

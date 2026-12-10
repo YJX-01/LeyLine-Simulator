@@ -42,7 +42,7 @@ export function createCombatStateReader(project: Project) {
           source: state?.source === 'default' ? 'preset' : state?.source ?? 'unknown',
           intervalId: state?.source === 'interval' ? state.id : interval?.id ?? null,
           ...(state?.source === 'default' ? { provenance: 'preset' as const } : {}),
-          ...(state?.source === 'switch' || state?.source === 'action' ? { sourceEventId: state.id } : {}) });
+          ...(state?.source === 'switch' ? { sourceEventId: state.id } : {}) });
         return;
       }
       const baseline = project.combatBaseline?.[field] ?? DEFAULT_COMBAT_BASELINE[field];

@@ -49,9 +49,6 @@ export function grantedDamageChanges(build: Build) {
   return contentOwners(build).owners.flatMap(({ entity, buffs }) => (buffs ?? []).flatMap(buff => buff.onDamage
     ? [{ entity, id: buff.id, rule: buff.onDamage }] : []));
 }
-export function grantedPeriodicEnergy(build:Build) {
-  return contentOwners(build).owners.flatMap(({buffs})=>(buffs??[]).flatMap(buff=>buff.periodicEnergy ? [{ id:buff.id,rule:buff.periodicEnergy }] : []));
-}
 
 export function suppliesMoonsign(build:Build) {
   return build.character.passives.some(p=>p.moonsignLevel===1 && build.ascension>=(p.unlockAscension??0));

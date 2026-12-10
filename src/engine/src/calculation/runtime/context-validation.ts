@@ -2,7 +2,7 @@ import { calculationJsonPointer, definitionKey, valueMatchesType, type Calculati
 import type { CompiledData } from '../core/compile';
 import type { FormulaEvaluationOptions } from '../core/interpret';
 import type { CalculationSession } from '../core/session';
-import { effectRecipientMatches, eventOrder, hitMatches, instanceActive, stackExpiryUncertain, type EffectInstance } from './effects';
+import { effectRecipientMatches, eventOrder, hitMatches, instanceActive, type EffectInstance } from './effects';
 import { validateCalculationEvents } from './events';
 
 const firstOwn = <T>(primary: Record<string, T>, secondary: Record<string, T>, key: string): T | undefined =>
@@ -122,7 +122,7 @@ export function validateRuntimeFrame(
       const recipientActor = recipient.role === 'fact-actor'
         ? (instance.buffInterval?.recipientId ?? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input))
         : undefined;
-      return (effect.application !== 'always' || stackExpiryUncertain(instance, event.timeMs))
+      return effect.application !== 'always'
         && hitMatches(effect.appliesTo, frame.hit) !== false
         && (!instance.buffInterval?.recipientId || frame.recipientId === instance.buffInterval.recipientId)
         && effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, actors.get(frame.recipientId)?.identity, recipientActor) !== false

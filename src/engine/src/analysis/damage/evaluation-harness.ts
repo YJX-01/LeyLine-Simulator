@@ -18,9 +18,6 @@ import {
 import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import { onFieldActor } from '../../calculation/build/build-context';
 import { calculationBudgets, compiledData, type CompiledData } from '../../calculation/core/compile';
-import { accumulateHealingHits } from '../../calculation/project/accumulated-hits';
-import { expandCastExits, resolveCombatChanges } from '../../calculation/project/combat-changes';
-import { resolveTriggeredHits } from '../../calculation/project/coordinated-hits';
 import {
   evaluateProjectStates,
   prepareProjectRuntime,
@@ -30,8 +27,6 @@ import {
 } from '../../calculation/project/project';
 import { reactionOccurrence } from '../../calculation/project/project-reaction';
 import { evaluateSceneHit } from '../../calculation/project/project-scene-hit';
-import { resolveSummons } from '../../calculation/project/summons';
-import { resolveTalentHealing } from '../../calculation/project/talent-healing';
 import { evaluateBoundAggregate } from '../../calculation/runtime/bound-aggregate';
 import { evaluateCombatBindings, interpretBoundFormula } from '../../calculation/runtime/context';
 import { validateContextDefinitions } from '../../calculation/runtime/context-validation';
@@ -106,20 +101,6 @@ function buildCombatFrame(
     sourceEventId = resolveSnapshotCaptures(hit, actorId, runtime.context, record, captures).sourceEventId;
   }
   const facts = { ...subjectFacts(rows, { kind: 'event' }) };
-  const counter = skill?.castWindow?.hitCounter;
-  if (counter && hit && counter.hits.includes(hit.id) && !facts[counter.input]) {
-    const state = runtime.context.events.find(event => event.id === record.id)?.derivedStates?.before[actorId];
-    if (state?.[skill!.castWindow!.fact]?.value?.value === true && state[counter.input]) {
-      facts[counter.input] = state[counter.input];
-    }
-  }
-  const contact = [skill?.castWindow?.contact, skill?.castWindow?.followUp].find(rule => rule && rule.hit === hit?.id);
-  if (contact) {
-    const ready = runtime.context.events.find(event => event.id === record.id)?.facts[contact.ready];
-    if (ready?.provenance === 'derived' && (!facts[contact.ready] || ready.value?.value !== true)) {
-      facts[contact.ready] = ready;
-    }
-  }
 
   const frame: CombatFrame = {
     ownerId: actorId,
@@ -409,10 +390,7 @@ export function prepareExpandedHit(project: Project, recordId: string): Prepared
   const parsed = projectSchema.safeParse(project);
   if (!parsed.success) return null;
 
-  const summons = resolveSummons(expandCastExits(parsed.data));
-  const healing = resolveTalentHealing(summons.project);
-  const triggered = resolveTriggeredHits(accumulateHealingHits(healing.project));
-  const expanded = triggered.project;
+  const expanded = parsed.data;
 
   const record = expanded.timeline.find(entry => entry.id === recordId);
   if (!record || record.kind !== 'damage' || (!record.damage && !record.sceneHit && !record.reactionEvent)) return null;
@@ -425,7 +403,6 @@ export function prepareExpandedHit(project: Project, recordId: string): Prepared
     evaluateProjectStates(runtime, expanded.actionStates);
     updateHitOccurrences(runtime, expanded.timeline);
   }
-  resolveCombatChanges(expanded, runtime);
 
   const data = compiledData(runtime.team.program);
   if (!data) return null;

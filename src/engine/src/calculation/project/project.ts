@@ -1,21 +1,19 @@
 import { authoredHit } from '@leyline/schema/hit-bindings';
 import { isTransformative } from '@leyline/schema';
-import { APP_VERSION, DEFAULT_COMBAT_BASELINE, subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentParameterAt,
+import { APP_VERSION, DEFAULT_COMBAT_BASELINE, createFieldPresenceReader, subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentParameterAt,
   type AttributePanel, type Build, type CalculationAssumption, type CalculationBinding, type CalculationFact, type CalculationIssue, type CombatConditions,
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
 import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility } from '../build/build-context';
 import { evaluateCombatBindings, type BoundAttributeReader } from '../runtime/context';
 import { compiledData } from '../core/compile';
-import { applyEquipmentStacks, buffEndMs, collectEffectInstances, isFieldHandoff } from '../runtime/effects';
+import { buffEndMs, collectEffectInstances } from '../runtime/effects';
 import { damageBreakdown, lastTrace } from '../runtime/damage-view';
 import { compileCharacterActions } from './actions';
 import { resolveRecordedAction, type CharacterActionEntry } from './action-resolution';
 import { evaluateStateMachine } from './state-machine';
 import { reactionOccurrence } from './project-reaction';
 import { evaluateSceneHit } from './project-scene-hit';
-import { deriveActorDeclarativeStates } from './actor-states';
-import { withTalentObservations } from './talent-observations';
 import { buildProjectFrame, collectTraceAssumptions, conditionsFacts, mergeAssumptions, type ProjectRuntime } from './project-frame';
 
 export { resolveSnapshotCaptures, type ProjectRuntime } from './project-frame';
@@ -39,7 +37,7 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
   const talent = selected?.talent ?? build?.character.talents.find(talent => talent.id === record.skillId);
   const hitId = record.damage?.hit.hitId;
   const captureId = record.damage?.capture?.recordId;
-  const facts = record.damage?.facts ?? record.reactionEvent?.facts ?? record.talentHeal?.facts ?? record.captureFacts;
+  const facts = record.damage?.facts ?? record.reactionEvent?.facts ?? record.captureFacts;
   const scoped = facts?.filter(row => row.subject.kind !== 'event');
   const reaction = record.damage?.reaction;
   const sourceEventIds = [...new Set([...(record.sourceEventIds ?? []), ...(captureId && captureId !== record.id ? [captureId] : [])])];
@@ -49,7 +47,7 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
       : record.kind === 'action' && talent?.category === 'skill' && record.facts?.skillCooldownRemaining?.value === null
         ? { occurred: null } : {}),
     actorId: record.reactionEvent ? record.reactionEvent.triggerActorId ?? null : record.actor, targetIds: record.kind === 'damage' || record.observedReaction || record.reactionEvent ? ['target'] : [],
-    timeMs: record.timeMs, order: record.order, actionId: record.actionId ?? action.action?.id, confirmedBuff: record.confirmedBuff, skillId, hitId, category: selected?.hit.category ?? talent?.category,
+    timeMs: record.timeMs, order: record.order, actionId: record.actionId ?? action.action?.id, skillId, hitId, category: selected?.hit.category ?? talent?.category,
     ...(scoped?.length ? { subjectFacts: scoped } : {}), applications: record.damage?.effectApplications ?? record.reactionEvent?.effectApplications,
     reactionId: record.reactionEvent?.family ?? record.observedReaction ?? (reaction && reaction !== 'none' && reaction.trigger === 'record-owner' ? reaction.type : undefined),
     reactionElement: record.reactionEvent?.element ?? record.crystalElement,
@@ -67,7 +65,6 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
 /** Current project records are explicit query anchors; this function never schedules extra actions or hits. */
 export function prepareProjectRuntime(world: World, options: { defaultResolution?: boolean } = {}): PreparedRuntime {
   const defaultResolution = options.defaultResolution ?? true;
-  world = withTalentObservations(world);
   const actors = world.candidate.actors.map(({ id, build, element }) => ({ id, build, element }));
   const builds = new Map(actors.flatMap(actor => actor.build ? [[actor.id, actor.build] as const] : []));
   const dependencies: CalculationBundle[] = world.reactionRules ? [world.reactionRules] : [];
@@ -92,23 +89,46 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
     } : {} }],
     team: { inputs: {}, facts: {}, actorFacts: {} }, sources: [],
     factIntervals: (world.combatStates ?? []).map(interval => ({ id: interval.id, subject: { kind: 'actor', id: interval.actor }, startMs: interval.startMs, endMs: interval.endMs, facts: conditionsFacts(interval.values) })),
-    ...(world.buffs !== undefined ? { buffs: world.buffs } : {}),
+    buffs: world.buffs ?? [],
     events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor),
       record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline, defaultResolution)),
   };
   try {
     const context = createStructuredCombatContext(prepared.team, setup);
     if (defaultResolution) {
-      const hpRatio = world.combatBaseline?.hpRatio ?? DEFAULT_COMBAT_BASELINE.hpRatio;
       const shielded = world.combatBaseline?.shielded ?? DEFAULT_COMBAT_BASELINE.shielded;
       for (const actor of context.actors) {
-        actor.facts.hpRatio ??= preset(quantity('scalar', hpRatio));
+        actor.facts.hpRatio ??= preset(quantity('scalar', 1));
         actor.facts.shielded ??= preset({ kind: 'boolean', value: shielded });
         actor.facts.nightsoul ??= preset({ kind: 'boolean', value: false });
         actor.facts.nearbyEnemies ??= preset(quantity('count', 1));
       }
     }
-    const { followUps } = deriveActorDeclarativeStates(world, context, { defaultResolution, builds });
+    const presence = createFieldPresenceReader(world);
+    const members = world.candidate.actors.filter(actor => actor.build);
+    for (const [index, record] of world.timeline.entries()) {
+      const event = context.events[index];
+      const observations = (record.damage?.facts ?? record.reactionEvent?.facts)?.filter(row => row.values.onField?.provenance !== 'preset');
+      const states: NonNullable<CalculationEvent['derivedStates']> = { before: {}, after: {} };
+      for (const phase of ['before', 'after'] as const) {
+        const after = phase === 'after';
+        for (const member of members) {
+          const reading = presence(member.id, record.timeMs, record.order, after, observations);
+          if (!reading) continue;
+          if (!defaultResolution && reading.source === 'default') continue;
+          states[phase][member.id] = {
+            onField: {
+              value: reading.value === null ? null : { kind: 'boolean', value: reading.value },
+              provenance: reading.source === 'default' ? 'preset' : 'derived',
+              sourceRefs: [],
+            },
+          };
+        }
+      }
+      if (Object.keys(states.before).length || Object.keys(states.after).length) {
+        event.derivedStates = states;
+      }
+    }
     for (const actor of context.actors) if (builds.has(actor.id)) {
       actor.inputs.defenseIgnore = enemy ? fact(quantity('scalar', enemy.defenseIgnore)) : defaultResolution ? preset(quantity('scalar', 0)) : fact(quantity('scalar', 0));
     }
@@ -118,7 +138,7 @@ export function prepareProjectRuntime(world: World, options: { defaultResolution
         context.events[index].actorId = dealer?.id ?? null;
       }
     }
-    const runtime = { team: prepared.team, context, setup, builds, followUps, sceneEffects: world.sceneEffects,
+    const runtime = { team: prepared.team, context, setup, builds, sceneEffects: world.sceneEffects,
       projectApplications: new Set<string>(), feasibility: [structuredTeamFeasibility(prepared.team)] };
     updateHitOccurrences(runtime, world.timeline);
     if (world.effectRevisions?.length) {
@@ -175,7 +195,6 @@ export function updateHitOccurrences(runtime: Runtime, timeline: RecordEntry[]) 
     event.occurred = states.some(state => state.state === 'known' && state.value.kind === 'boolean' && state.value.value)
       ? true : states.every(state => state.state === 'known') ? false : runtime.context.defaultResolution ? true : null;
   }
-  applyEquipmentStacks(timeline, runtime.context, runtime.builds, events);
 }
 export function readRuntimePanel(runtime: Runtime, actorId: string, record: RecordEntry, conditions: CombatConditions = {}, query = record.damage, phase: CombatFrame['phase'] = 'before'): AttributePanel {
   const build = runtime.builds.get(actorId);
@@ -415,13 +434,9 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
     const revision = runtime.context.effectRevisions?.find(entry => entry.instanceId === instance.id);
     views.set(instance.id, { id: instance.id, owner: instance.owner.id, slot: 'content', definition: instance.definition.identity.id,
     version: runtime.builds.get(instance.owner.id)?.dataVersion ?? APP_VERSION, effect: instance.definition.identity.id, action: interval?.id ?? instance.source?.id ?? null, startMs: interval?.startMs ?? instance.source?.timeMs ?? 0,
-      endMs: interval
-        ? interval.endMs
-        : Math.min(instance.certainEndMs ?? buffEndMs(instance.definition, instance.source, instance.until), instance.replacedBy?.timeMs ?? Infinity),
-      ...(instance.possibleEndMs === undefined ? {} : { possibleEndMs: instance.possibleEndMs }),
+      endMs: interval ? interval.endMs : buffEndMs(instance.definition, instance.source, instance.until),
     recipient: interval?.recipientId
-      ?? (isFieldHandoff(instance.definition) && instance.source?.actorId && !instance.source.confirmedBuff ? instance.source.actorId
-        : instance.definition.recipient.role === 'team' ? 'team' : instance.owner.id), attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],
+      ?? (instance.definition.recipient.role === 'team' ? 'team' : instance.owner.id), attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],
     disabled: Boolean(interval?.disabled || revision?.disabled),
     ...(!instance.triggerKnown ? { unconfirmed: true as const } : {}),
     content: { entity: entity(instance.owner.id, instance.definition.identity), rule: instance.definition.identity.id }, ...(!interval && instance.definition.lifetime.kind === 'permanent' ? { permanent: true as const } : {}),

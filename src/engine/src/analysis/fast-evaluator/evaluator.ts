@@ -9,7 +9,6 @@ import {
   type Value,
 } from '@leyline/schema';
 import { calculationBudgets, compiledData } from '../../calculation/core/compile';
-import { resolveCombatChanges } from '../../calculation/project/combat-changes';
 import {
   evaluateProjectStates,
   prepareProjectRuntime,
@@ -179,7 +178,6 @@ export function createFastArtifactEvaluator(options: {
       evaluateProjectStates(runtime, expanded.actionStates);
       updateHitOccurrences(runtime, expanded.timeline);
     }
-    resolveCombatChanges(expanded, runtime);
 
     const data = compiledData(runtime.team.program);
     if (!data) {

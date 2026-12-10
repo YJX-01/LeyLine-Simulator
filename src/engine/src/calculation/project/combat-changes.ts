@@ -1,10 +1,8 @@
-import { passiveEnergyClock } from './passive-energy';
 import { createFieldPresenceReader, derivedSourceKey, definitionKey, findBuildHit, subjectFacts, talentParameterAt, type CombatChange, type CombatContext, type CombatFrame, type Element, type Project } from '@leyline/schema';
 import { actorIsOnField, grantedSceneEffects } from '../build/build-context';
 import { evaluateCombatBindings } from '../runtime/context';
-import { grantedDamageChanges, grantedPeriodicEnergy, grantedResonances } from '../runtime/grants';
+import { grantedDamageChanges, grantedResonances } from '../runtime/grants';
 import { evaluateProjectStates, prepareProjectRuntime, updateHitOccurrences, type ProjectRuntime } from './project';
-import { rejectedCastIds, scheduleCastExits } from './cast-windows';
 import { compiledData } from '../core/compile';
 import { calculationEffectInstanceId, collectEffectInstances, type EffectInstance } from '../runtime/effects';
 import { mergeActionVariantSpec, particleCooldownKey, resolveActionParticleDeclaration, resolveRecordedAction, takeParticleTrigger } from './action-resolution';
@@ -17,12 +15,15 @@ export { buildActionWarningsFromCombatChanges, type ActionWarningMap } from './c
 
 type Entry = Project['timeline'][number];
 
-/** Single source of truth for resource settlement (cooldowns, burst energy, particles, and pickups). */
+/**
+ * Frozen read-only energy & cooldown feasibility observer.
+ * Runs once at the end of timeline evaluation solely to output energy curves and resource warnings;
+ * damage calculation and buff evaluation must never depend on this module.
+ */
 export function resolveCombatChanges(project: Project, runtime: ProjectRuntime): CombatChange[] {
   const rules = new Map([...runtime.builds].map(([id, build]) => [id, grantedDamageChanges(build)]));
   const partyParticles = grantedResonances(project.candidate.actors)?.particles ?? [];
-  const recovery = [...runtime.builds].flatMap(([actor, b]) => grantedPeriodicEnergy(b).map(grant => ({ actor, ...grant })));
-  const trackFacts = shouldTrackResourceFacts(project, runtime.builds, recovery.length > 0);
+  const trackFacts = shouldTrackResourceFacts(project, runtime.builds, false);
   if (!trackFacts && !partyParticles.length && ![...rules.values()].some(entries => entries.length)) return [];
   const results: CombatChange[] = [], timers = new Map<string, { ready: number; possible: number }>();
   const drops = new Map<string, CombatChange[]>(), picked = new Set<CombatChange>();
@@ -37,15 +38,8 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
   const auraEnds = new Map<string, Map<string,number | null>>();
   const burstReady = new Map<string, number>();
   const events = new Map(runtime.context.events.map(event => [event.id, event]));
-  const rejected = rejectedCastIds(runtime.context.events);
-  let seed = project.seed;
-  const roll = () => {
-    if (seed === undefined) return;
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+  const rejected = new Set(runtime.context.events.filter(event => event.occurred === false).map(event => event.id));
   const timeline = [...project.timeline].sort((a,b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
-  const restoreUntil = passiveEnergyClock(project, timeline, recovery);
   const presenceReader = createFieldPresenceReader({ ...project, timeline: timeline.filter(record =>
     record.fieldSwitch || !rejected.has(record.id) && events.get(record.id)?.occurred !== null) });
   const capacities = new Map(runtime.context.actors.map(actor => [actor.id, number(actor.inputs.energyCapacity)]));
@@ -201,16 +195,11 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       // Same-ms ordering: particle LAND arrives before burst drain ACT (matches jumping clock).
       if (particleTime <= drainTime) {
         pendingParticles.shift();
-        restoreUntil(particleTime, energy, id => capacities.get(id), results);
         creditScheduledParticle(nextParticle!);
       } else {
         pendingDrains.shift();
-        restoreUntil(drainTime, energy, id => capacities.get(id), results);
         applyBurstDrain(nextDrain!);
       }
-    }
-    if (Number.isFinite(upToMs)) {
-      restoreUntil(upToMs, energy, id => capacities.get(id), results);
     }
   }
   function frame(actor: string, eventId: string): CombatFrame {
@@ -459,9 +448,9 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
       if (entry.timeMs < timer.possible) missing.push('previousTrigger');
       const probability = n === undefined ? undefined : 1 - (1 - rule.chance[index]) ** n;
       row.probability = probability;
-      const sample = probability !== undefined && probability < 1 ? facts.triggerRoll ? number(facts.triggerRoll) : roll() : 0;
-      if (probability !== undefined && sample !== undefined && sample >= probability) continue;
-      if (sample === undefined) missing.push('triggerRoll');
+      if (probability !== undefined && probability < 1) {
+        missing.push('triggerRoll');
+      }
       if (missing.length) {
         row.status = 'unknown'; row.missing = missing;
         timers.set(key, { ...timer, possible: Math.max(timer.possible, entry.timeMs + cooldown) });
@@ -486,14 +475,6 @@ export function resolveCombatChanges(project: Project, runtime: ProjectRuntime):
   return results;
 }
 
-export function expandCastExits(project:Project) {
-  if(!project.candidate.actors.some(a=>a.build?.character.talents.some(t=>t.castWindow?.exit)) || !project.timeline.some(r=>r.kind==='action')) return project;
-  const prepared=prepareProjectRuntime(project);
-  if(!prepared.ok) return project;
-  resolveCombatChanges(project,prepared.runtime);
-  return scheduleCastExits(project, rejectedCastIds(prepared.runtime.context.events));
-}
-
 export function projectBuffContext(project: Project, includeInstances = false) {
   const prepared = prepareProjectRuntime(project);
   if (!prepared.ok) return;
@@ -501,7 +482,6 @@ export function projectBuffContext(project: Project, includeInstances = false) {
     evaluateProjectStates(prepared.runtime,project.actionStates);
     updateHitOccurrences(prepared.runtime,project.timeline);
   }
-  resolveCombatChanges(project,prepared.runtime);
   const {events, factIntervals} = prepared.runtime.context;
   const instances = new Map<string, EffectInstance[]>();
   if (includeInstances) {
@@ -518,15 +498,3 @@ export function projectBuffContext(project: Project, includeInstances = false) {
 }
 
 export function projectCombatEvents(project: Project) { return projectBuffContext(project)?.events ?? []; }
-
-export function projectCastFact(project:Project,actorId:string,fact:string,timeMs:number,recordId?:string):boolean|undefined {
-  const actor=project.candidate.actors.find(member=>member.id===actorId);
-  if (!actor?.build?.character.talents.some(t=>t.castWindow?.fact===fact)) return;
-  const source=project.timeline.find(entry=>entry.id===recordId);
-  let id='window-query';
-  for(let n=1; !source && project.timeline.some(entry=>entry.id===id); n++) id='window-query-'+n;
-  const anchor:Entry=source ? {...source,timeMs} : {id, actor:actorId,timeMs,order:Number.MAX_SAFE_INTEGER,kind:'capture',definition:actor.character};
-  const world={...project,timeline:[...project.timeline.filter(entry=>entry!==source),anchor]};
-  const value=projectCombatEvents(world).find(entry=>entry.id===anchor.id)?.derivedStates?.before[actorId]?.[fact]?.value;
-  return value?.kind==='boolean' ? value.value : undefined;
-}

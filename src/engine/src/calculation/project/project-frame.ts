@@ -7,7 +7,6 @@ import {
 import type { PreparedStructuredTeam } from '../build/build-context';
 import { eventOrder } from '../runtime/effects';
 import { resolveCombatHitElement } from '../runtime/party-infusion';
-import type { deriveActorDeclarativeStates } from './actor-states';
 import { hitBaseRequiredCountFacts } from './condition-presets';
 
 export interface ProjectRuntime {
@@ -18,7 +17,6 @@ export interface ProjectRuntime {
   projectApplications: Set<string>;
   feasibility: CalculationFeasibility[];
   sceneEffects: Project['sceneEffects'];
-  followUps: ReturnType<typeof deriveActorDeclarativeStates>['followUps'];
 }
 
 type RecordEntry = Project['timeline'][number];
@@ -131,7 +129,7 @@ function applyHitInputDefaults(
     }
   }
   for (const input of selected.talent?.inputs ?? []) {
-    if (input.usage !== 'healing' && !(facts[input.id] ?? event?.facts[input.id])) facts[input.id] = preset(quantity(input.type.unit, input.min));
+    if (!(facts[input.id] ?? event?.facts[input.id])) facts[input.id] = preset(quantity(input.type.unit, input.min));
   }
   const readyFact = selected.hit.coordinated?.readyFact;
   if (readyFact && !(facts[readyFact] ?? event?.facts[readyFact])) facts[readyFact] = preset({ kind: 'boolean', value: true });
@@ -172,19 +170,6 @@ export function buildProjectFrame(
   for (const input of skill?.inputs ?? []) {
     const value = event?.facts[input.id];
     if (value?.provenance === 'derived' && (!facts[input.id] || facts[input.id].provenance === 'preset')) facts[input.id] = value;
-  }
-  const counter = skill?.castWindow?.hitCounter;
-  if (counter && hit && counter.hits.includes(hit.id) && !facts[counter.input]) {
-    const state = runtime.context.events.find(e => e.id === record.id)?.derivedStates?.before[actorId];
-    const counterFact = state?.[counter.input];
-    if (state?.[skill!.castWindow!.fact]?.value?.value === true && counterFact && (!runtime.context.defaultResolution || counterFact.value !== null)) {
-      facts[counter.input] = counterFact;
-    }
-  }
-  const contact = [skill?.castWindow?.contact, skill?.castWindow?.followUp].find(rule => rule && rule.hit === hit?.id);
-  if (contact) {
-    const ready = runtime.context.events.find(e => e.id === record.id)?.facts[contact.ready];
-    if (ready?.provenance === 'derived' && (!facts[contact.ready] || ready.value?.value !== true)) facts[contact.ready] = ready;
   }
   let sourceEventId: string | null = record.damage?.capture?.recordId ?? null;
   const assumptions: CalculationAssumption[] = [];

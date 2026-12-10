@@ -16,11 +16,9 @@ import type { CalculationSession, TraceOrigin } from '../core/session';
 import {
   effectRecipientMatches,
   eventOrder,
-  hasRecipientCharges,
   hitMatches,
   instanceActive,
   isFieldHandoff,
-  stackExpiryUncertain,
   type EffectInstance,
 } from './effects';
 import {
@@ -219,11 +217,9 @@ export function collectEffectContributions(
     const recipientMatches = effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, host.actors.get(frame.recipientId)?.identity, recipientActor);
     const hit = hitMatches(effect.appliesTo, frame.hit);
     const handoff = isFieldHandoff(effect);
-    if (handoff && instance.source && !instance.source.confirmedBuff && instance.source.actorId !== frame.recipientId) continue;
     const window = !interval && effect.windowFact ? host.scopedFact({ kind: 'actor', id: handoff ? frame.recipientId : instance.owner.id }, effect.windowFact, frame) : undefined;
     const observed = window && window.provenance !== 'preset' ? window : undefined;
     if (!interval && effect.windowFact && (instance.source ? observed !== undefined : !observed)) continue;
-    const uncertainExpiry = stackExpiryUncertain(instance, event.timeMs);
     const application = hasApps ? frame.applications.find(candidate => candidate.instanceId === instance.id) : undefined;
     if (useDefaults && effect.application === 'explicit' && !application && !interval) {
       if (!fast && hit !== false && recipientMatches !== false) host.readFact(fastEffectOrigin(effect, host.keyOf), instance.id, booleanType,
@@ -232,11 +228,9 @@ export function collectEffectContributions(
     }
     const active = interval ? instanceActive(instance, event, frame.phase, useDefaults)
       : observed ? observed.value?.kind === 'boolean' ? observed.value.value : null
-      : uncertainExpiry && typeof application?.active === 'boolean' ? application.active : instanceActive(instance, event, frame.phase, useDefaults);
+      : instanceActive(instance, event, frame.phase, useDefaults);
     if (recipientMatches === false || hit === false || active === false || application?.active === false) continue;
-    const charges = effect.charges ? hasRecipientCharges(instance, host.events.values(), event, frame.recipientId, useDefaults) : true;
-    if (charges === false) continue;
-    const optionalActivation = Boolean(useDefaults && !application && !instance.source?.confirmedBuff && !interval && !revision && !observed
+    const optionalActivation = Boolean(useDefaults && !application && !interval && !revision && !observed
       && !hasRecordedActivation(effect, instance.owner.id, frame, event.facts, (subject, key) => host.scopedFact(subject, key, frame)));
     const effectFrame: RuntimeReadFrame = {
       ...frame,
@@ -249,12 +243,10 @@ export function collectEffectContributions(
       actorFacts: hasOwnKeys(instance.owner.actorFacts) ? { ...frame.actorFacts, ...instance.owner.actorFacts } : frame.actorFacts,
     };
     const effectOrigin = fastEffectOrigin(effect, host.keyOf);
-    const confirmedSource = (instance.source?.confirmedBuff
-      || (interval && !(interval.facts && effect.predicate?.kind === 'fact' && Object.hasOwn(interval.facts, effect.predicate.key)))
+    const confirmedSource = ((interval && !(interval.facts && effect.predicate?.kind === 'fact' && Object.hasOwn(interval.facts, effect.predicate.key)))
       || observed && !instance.source) && effect.predicate?.kind === 'fact'
       && effect.predicate.at === 'source-event' && effect.predicate.type.kind === 'boolean';
-    const switchedRecipient = handoff && instance.source && !instance.source.confirmedBuff;
-    const predicate = effect.predicate && !confirmedSource && !switchedRecipient
+    const predicate = effect.predicate && !confirmedSource
       ? host.binding(effect.predicate, effectFrame, effectOrigin, depth + 1) : undefined;
     if (predicate?.state === 'known' && predicate.value.kind === 'boolean' && !predicate.value.value) continue;
     if (useDefaults && predicate?.state === 'unknown') {
@@ -263,13 +255,12 @@ export function collectEffectContributions(
     }
     let value: EvaluatedValue;
     if (predicate && predicate.state !== 'known') value = predicate;
-    else if (charges === null || recipientMatches === null || hit === null || active === null || application?.active === null || effect.application === 'explicit' && !interval && application?.active !== true) {
-      const key = uncertainExpiry ? (effect.buff ?? effect.identity).id + '.stackRefresh' : effect.identity.id;
+    else if (recipientMatches === null || hit === null || active === null || application?.active === null || effect.application === 'explicit' && !interval && application?.active !== true) {
       if (useDefaults) {
-        assumeUnknownBuffApplicability(session, instance.id, key);
+        assumeUnknownBuffApplicability(session, instance.id, effect.identity.id);
         continue;
       }
-      value = host.missing(effectOrigin, uncertainExpiry ? key : instance.id, booleanType, 'effect-applicability');
+      value = host.missing(effectOrigin, instance.id, booleanType, 'effect-applicability');
     } else if (revision?.value) {
       const type = effect.target.kind === 'attribute' ? host.data.attributes.get(host.keyOf(effect.target.attribute))!.type
         : host.data.formulas.get(host.keyOf(effect.target.formula))!.definition.modifierPorts![effect.target.port].type;

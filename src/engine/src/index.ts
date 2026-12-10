@@ -53,7 +53,7 @@ export type { CompileResult, CompiledCalculation } from './calculation/core/comp
 export { evaluateFormula } from './calculation/core/interpret';
 export type { FormulaEvaluationOptions } from './calculation/core/interpret';
 export { evaluateBoundFormula, evaluateCombatBindings } from './calculation/runtime/context';
-export { buffEndMs, calculationEffectInstanceId, effectRecipientMatches, effectUnlocked, eventMatches, hitMatches, instanceActive, stackExpiryUncertain } from './calculation/runtime/effects';
+export { buffEndMs, calculationEffectInstanceId, effectRecipientMatches, effectUnlocked, eventMatches, hitMatches, instanceActive } from './calculation/runtime/effects';
 export { projectCalculationEvent, readBuildPanel as resolveBuild, evaluateBuildHit as evaluateDamage, resolveEquipmentPanel } from './calculation/project/project';
 export { evaluateDamageQuery, selectCalculationValue } from './calculation/runtime/queries';
 export { checkInventoryFeasibility } from './calculation/runtime/feasibility';
@@ -73,7 +73,7 @@ export { compareTimelineLoadouts } from './timeline/loadout-comparison';
 export type { EvaluationResult, DamagePoint, EffectInstance, AttributeRead, AttributePanel, DamageResult } from '@leyline/schema';
 export { describeCalculationTemplate, standardReactionParameters } from './calculation/templates/templates';
 export { buildRecipientIdentity, isHexerei, suppliesMoonsign, grantedBuildEffects, grantedDamageChanges, grantedGleamEffects, grantedResonances } from './calculation/runtime/grants';
-export { projectCastFact, projectBuffContext } from './calculation/project/combat-changes';
+export { projectBuffContext } from './calculation/project/combat-changes';
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,
   computeSubstatMarginalGains,

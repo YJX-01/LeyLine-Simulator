@@ -1,6 +1,7 @@
 import type {
   ActionApplicationDeclaration,
   ActionBehavior,
+  ActionBuffSpawn,
   ActionFrames,
   ActionHitDeclaration,
   ActionKind,
@@ -25,6 +26,7 @@ export interface MergedActionSpec {
   applications: ActionApplicationDeclaration[];
   summonCadence: ActionSummonCadence | null;
   summonCadences: ActionSummonCadence[];
+  spawnsBuffs: ActionBuffSpawn[];
 }
 
 export interface ActionDefQuery {
@@ -110,7 +112,7 @@ function resolveVariantKeyOnAction(action: CharacterActionEntry, variant?: strin
 
 export function mergeActionVariantSpec(action: CharacterActionEntry | undefined, variant?: string): MergedActionSpec {
   if (!action) {
-    return { durationMs: null, cancelAfterMs: null, hits: [], particles: [], applications: [], summonCadence: null, summonCadences: [] };
+    return { durationMs: null, cancelAfterMs: null, hits: [], particles: [], applications: [], summonCadence: null, summonCadences: [], spawnsBuffs: [] };
   }
   const effectiveVariantKey = resolveVariantKeyOnAction(action, variant);
   const override: ActionVariantOverride | undefined = effectiveVariantKey ? action.variants?.[effectiveVariantKey] : undefined;
@@ -145,6 +147,7 @@ export function mergeActionVariantSpec(action: CharacterActionEntry | undefined,
     applications: override?.applications ?? action.applications ?? [],
     summonCadence: summonCadences[0] ?? null,
     summonCadences,
+    spawnsBuffs: override?.spawnsBuffs ?? action.spawnsBuffs ?? [],
   };
 }
 
