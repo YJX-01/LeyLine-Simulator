@@ -38,8 +38,6 @@ type BuffEntryLike = {
   trigger?: BuffTriggerLike;
   lifetime?: EffectDefinition['lifetime'];
   duration?: { parameter: string };
-  counter?: Omit<NonNullable<EffectDefinition['counter']>, 'cap'> & { cap: { parameter: string } };
-  charges?: { parameter: string; categories: NonNullable<EffectDefinition['charges']>['categories'] };
   recipient?: 'owner' | 'team' | 'target';
   excludeOwner?: boolean;
   activation?: EffectDefinition['activation'];
@@ -275,24 +273,6 @@ export function grantBuffs(
         trigger = rawTrigger;
       }
 
-      let counter: EffectDefinition['counter'];
-      if (buff.counter) {
-        const cap = talent?.parameters.find(parameter => parameter.id === buff.counter?.cap.parameter);
-        if (trigger.kind !== 'event' || !cap || !cap.values.every(value => value > 0 && value === cap.values[0])) {
-          throw new Error(buff.id + ': 增益计数上限或触发无效。');
-        }
-        counter = { ...buff.counter, cap: cap.values[0] };
-      }
-
-      let charges: EffectDefinition['charges'];
-      if (buff.charges) {
-        const parameter = talent?.parameters.find(entry => entry.id === buff.charges?.parameter);
-        if (!parameter || !parameter.values.every(value => Number.isSafeInteger(value) && value > 0 && value === parameter.values[0])) {
-          throw new Error(buff.id + ': 次数参数无效。');
-        }
-        charges = { categories: buff.charges.categories, perRecipient: parameter.values[0] };
-      }
-
       const recipient = modifier.recipient ?? buff.recipient ?? 'owner';
       const activation: EffectDefinition['activation'] = {
         ...typedUnlock,
@@ -310,8 +290,6 @@ export function grantBuffs(
         activation,
         trigger,
         lifetime,
-        ...(charges ? { charges } : {}),
-        ...(counter ? { counter } : {}),
         ...(modifier.nonConvertible && { nonConvertible: true as const }),
         ...(modifier.extraAttack ? { extraAttack: true as const } : {}),
         ...(buff.windowFact ? { windowFact: buff.windowFact } : {}),

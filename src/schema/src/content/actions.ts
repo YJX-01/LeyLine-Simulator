@@ -122,6 +122,17 @@ export const actionHitSchema = z.object({
 }).strict();
 export type ActionHitDeclaration = z.infer<typeof actionHitSchema>;
 
+export const actionBuffSpawnSchema = z.object({
+  buff: definitionRefSchema,
+  offsetMs: millisecondsSchema.optional(),
+  durationMs: millisecondsSchema.positive(),
+  activation: z.object({
+    ascension: z.number().int().min(0).max(6).optional(),
+    constellation: z.number().int().min(0).max(6).optional(),
+  }).strict().optional(),
+}).strict();
+export type ActionBuffSpawn = z.infer<typeof actionBuffSpawnSchema>;
+
 export const actionVariantOverrideSchema = z.object({
   durationMs: millisecondsSchema.nullable().optional(),
   cancelAfterMs: millisecondsSchema.nullable().optional(),
@@ -132,6 +143,7 @@ export const actionVariantOverrideSchema = z.object({
   applications: z.array(actionApplicationDeclarationSchema).max(200).optional(),
   summonCadence: actionSummonCadenceSchema.nullable().optional(),
   summonCadences: z.array(actionSummonCadenceSchema).max(20).optional(),
+  spawnsBuffs: z.array(actionBuffSpawnSchema).max(32).optional(),
 }).strict();
 export type ActionVariantOverride = z.infer<typeof actionVariantOverrideSchema>;
 
@@ -212,6 +224,7 @@ export const characterActionsDefinitionSchema = z.object({
     applications: z.array(actionApplicationDeclarationSchema).max(200).optional(),
     summonCadence: actionSummonCadenceSchema.nullable().optional(),
     summonCadences: z.array(actionSummonCadenceSchema).max(20).optional(),
+    spawnsBuffs: z.array(actionBuffSpawnSchema).max(32).optional(),
     variants: z.record(idSchema, actionVariantOverrideSchema).optional(),
     sources: z.array(idSchema).min(1).max(1000),
   }).strict()).min(1).max(1000),

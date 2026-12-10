@@ -7,8 +7,6 @@ import { sceneHitRequestSchema, sceneSelectionsSchema } from './scenes';
 import { damageRequestSchema } from './damage';
 import { enemySchema } from './enemy';
 import { hitFactsSchema, subjectFacts } from './hit-facts';
-import { combatFactDeclaration } from '../calculation/buffs';
-import { talentInputIssues } from '../content/talent';
 import { elements } from '../content/stats';
 import { ruleDefinitionSchema } from './expressions';
 import { combatBaselineSchema, combatStateIntervalSchema, validateCombatStates } from './combat-state';
@@ -17,8 +15,8 @@ import { calculationBundleSchema } from '../calculation/bundle';
 import { calculationFactSchema } from '../calculation/binding';
 import { stateMachineRequestSchema } from '../calculation/state-machine';
 import { actionKindSchema, characterActionsDefinitionSchema } from '../content/actions';
-import { definitionKey, definitionRefSchema, valueMatchesType } from '../calculation/values';
-import { auraObservationSchema, confirmedBuffSchema, validateCombatObservations } from '../calculation/event';
+import { definitionKey, definitionRefSchema } from '../calculation/values';
+import { auraObservationSchema, validateCombatObservations } from '../calculation/event';
 import { projectReactionSchema } from './reaction-event';
 import {
   derivedFromSchema,
@@ -67,7 +65,6 @@ const projectFields = z.object({
     provenance: recordProvenanceSchema.optional(), derivedFrom: derivedFromSchema.optional(),
     timeOverrideMs: millisecondsSchema.optional(),
     reactionEvent: projectReactionSchema.optional(), sceneHit: sceneHitRequestSchema.optional(), actionId: idSchema.optional(), captureFacts: hitFactsSchema.optional(),
-    coordinatedMode: z.object({ crit: damageRequestSchema.shape.crit, reaction: damageRequestSchema.shape.reaction }).strict().optional(),
     particleSource: idSchema.optional(),
     particleEffect: idSchema.optional(),
     derivedParticle: z.object({
@@ -81,12 +78,8 @@ const projectFields = z.object({
     }).strict().optional(),
     observedReaction: z.enum(['quicken','freeze','crystallize','lunar-bloom','stellar-conduct']).optional(),
     crystalElement: z.enum(['pyro','hydro','electro','cryo']).optional(),
-    confirmedBuff: confirmedBuffSchema.optional(),
-    talentHeal: z.object({ definition: definitionRefSchema, healId: idSchema, recipientId: idSchema, facts: hitFactsSchema.optional() }).strict().optional(),
     aura: auraObservationSchema.optional(),
-    fieldSwitch: z.object({ crit:damageRequestSchema.shape.crit,reaction:damageRequestSchema.shape.reaction }).strict().optional(),
-    summon: z.object({ nearby: z.array(idSchema).max(8), replace: idSchema.optional(), targetInRange: z.boolean(),
-      crit: damageRequestSchema.shape.crit, reaction: damageRequestSchema.shape.reaction }).strict().optional(),
+    fieldSwitch: z.object({ crit: damageRequestSchema.shape.crit.optional(), reaction: damageRequestSchema.shape.reaction.optional() }).strict().optional(),
     facts: z.record(idSchema, calculationFactSchema).optional(), sourceEventIds: z.array(idSchema).max(1000).optional(),
   }).strict()).max(10000),
   objective: z.object({ damageIds: z.array(idSchema).optional() }).strict(),
@@ -100,8 +93,6 @@ export const projectSchema = projectFields.superRefine((project, context) => {
     });
   });
   const captureActors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
-  const teamFacts = project.candidate.actors.flatMap(actor => actor.build
-    ? [actor.build.character, actor.build.weapon, ...actor.build.sets].flatMap(entity => entity ? [entity.metadata.facts] : []) : []);
   const captureRecords = new Map(project.timeline.map(record => [record.id, record]));
   const seenBuffIds = new Set<string>();
   for (const [index, interval] of (project.buffs ?? []).entries()) {
@@ -129,37 +120,9 @@ export const projectSchema = projectFields.superRefine((project, context) => {
     }
   }
   project.timeline.forEach((record, index) => {
-    if (record.talentHeal && (record.kind !== 'state-change' || !captureActors.has(record.talentHeal.recipientId)
-      || record.confirmedBuff || record.observedReaction || record.aura || record.particleSource || record.fieldSwitch
-      || record.facts?.healingDone || record.facts?.healingReceived)) {
-      context.addIssue({ code: 'custom', path: ['timeline', index, 'talentHeal'], message: '技能治疗须单独记录施救者和受治疗队员。' });
-    }
-    if (record.talentHeal) {
-      const build = captureActors.get(record.actor)?.build;
-      const character = build?.character;
-      const talent = character?.talents.find(t => t.heals?.some(h => h.id === record.talentHeal!.healId));
-      for (const row of record.talentHeal.facts ?? []) for (const [key, fact] of Object.entries(row.values)) {
-        const declared = teamFacts.some(facts => {
-          const field = combatFactDeclaration(facts, key);
-          if (!field || fact.value && !valueMatchesType(fact.value, field.type)) return false;
-          if (row.subject.kind === 'event') return field.scope === 'query';
-          if (row.subject.kind === 'team') return field.scope === 'team';
-          if (row.subject.kind === 'target') return field.scope === 'target' && row.subject.id === 'target';
-          return ['owner', 'recipient', 'event-actor', 'contributor'].includes(field.scope) && captureActors.has(row.subject.id);
-        });
-        if (!declared || fact.value?.kind === 'quantity' && fact.value.unit === 'count' && (!Number.isSafeInteger(fact.value.value) || fact.value.value < 0)) {
-          context.addIssue({ code: 'custom', path: ['timeline',index,'talentHeal','facts',key], message: '治疗事实的字段、主体、类型或数值无效。' });
-        }
-        if (row.subject.kind === 'event' && talent?.inputs?.some(input => input.id === key) && fact.value?.kind === 'quantity') {
-          for (const message of talentInputIssues(talent, { [key]: fact.value.value }, build!.constellation)) {
-            context.addIssue({ code: 'custom', path: ['timeline',index,'talentHeal','facts',key], message });
-          }
-        }
-      }
-    }
     if (record.particleEffect && !record.particleSource) context.addIssue({code:'custom',path:['timeline',index,'particleEffect'],message:'微粒效果须引用来源记录。'});
     if (record.crystalElement && record.observedReaction !== 'crystallize') context.addIssue({code:'custom',path:['timeline',index,'crystalElement'],message:'结晶元素须与结晶反应一同记录。'});
-    if (record.observedReaction && (record.kind !== 'state-change' || !captureActors.get(record.actor)?.build || record.particleSource || record.confirmedBuff || record.aura || record.fieldSwitch)) {
+    if (record.observedReaction && (record.kind !== 'state-change' || !captureActors.get(record.actor)?.build || record.particleSource || record.aura || record.fieldSwitch)) {
       context.addIssue({code:'custom',path:['timeline',index,'observedReaction'],message:'无独立伤害的反应须记录在触发者的独立状态事件。'});
     }
     if (record.fieldSwitch && record.kind !== 'state-change') context.addIssue({ code:'custom',path:['timeline',index,'fieldSwitch'],message:'换人须记录为独立状态事件。' });
@@ -169,22 +132,7 @@ export const projectSchema = projectFields.superRefine((project, context) => {
         context.addIssue({ code:'custom', path:['timeline',index,'facts',key], message:'能量和冷却须使用对应单位及非负数值。' });
       }
     }
-    if (record.confirmedBuff && (record.kind !== 'state-change' || record.particleSource || !captureActors.get(record.actor)?.build)) {
-      context.addIssue({ code: 'custom', path: ['timeline', index, 'confirmedBuff'], message: '已触发增益须记录于持有者的独立状态事件。' });
-    }
-    const confirmed = record.confirmedBuff;
     if (record.aura && (record.kind!=='state-change' || !captureActors.get(record.actor)?.build)) context.addIssue({code:'custom',path:['timeline',index,'aura'],message:'元素附着须记录在受影响队员的状态事件中。'});
-    if (confirmed?.remainingMs !== undefined) {
-      const build = captureActors.get(record.actor)?.build;
-      const key = definitionKey(confirmed);
-      const modifiers = build && [build.character, build.weapon, ...build.sets].flatMap(entity =>
-        entity?.calculation.bundle.effects.filter(effect => definitionKey(effect.buff ?? effect.identity) === key) ?? []);
-      const sceneBuff = project.sceneEffects?.find(s=>s.definition.namespace===confirmed.namespace && s.definition.buffs.some(b=>b.id===confirmed.id))?.definition.buffs.find(b=>b.id===confirmed.id);
-      if (modifiers?.some(effect => effect.lifetime.kind !== 'interval' || confirmed.remainingMs! > effect.lifetime.durationMs)
-        || sceneBuff && (!sceneBuff.lifetime || confirmed.remainingMs > sceneBuff.lifetime.durationMs)) {
-        context.addIssue({ code: 'custom', path: ['timeline', index, 'confirmedBuff', 'remainingMs'], message: '增益剩余时间超过当前定义的持续时间。' });
-      }
-    }
     if (record.particleSource) {
       const source = captureRecords.get(record.particleSource);
       if (record.kind !== 'state-change' || !source || source.kind !== 'damage' && !source.observedReaction || !record.sourceEventIds?.includes(source.id)
@@ -196,24 +144,12 @@ export const projectSchema = projectFields.superRefine((project, context) => {
       if (
         record.kind !== 'state-change'
         || record.particleSource
-        || record.confirmedBuff
         || record.aura
         || record.fieldSwitch
         || record.observedReaction
         || record.derivedParticle.countMax < record.derivedParticle.countMin
       ) {
         context.addIssue({ code: 'custom', path: ['timeline', index, 'derivedParticle'], message: '微粒拾取须为独立状态事件，且上限不得小于下限。' });
-      }
-    }
-    if (record.summon) {
-      const talents = captureActors.get(record.actor)?.build?.character.talents ?? [];
-      const talent = talents.find(t => t.summon && (t.id === record.skillId || t.summon.release.skill === record.skillId));
-      const ids = [...record.summon.nearby, ...(record.summon.replace ? [record.summon.replace] : [])];
-      const valid = ids.every(id => { const cast = captureRecords.get(id); return cast && cast.actor === record.actor
-        && cast.skillId === talent?.id && cast.kind === 'action' && cast.summon && (cast.timeMs < record.timeMs || cast.timeMs === record.timeMs && cast.order < record.order); });
-      if (!talent || record.kind !== 'action' || !valid || new Set(record.summon.nearby).size !== record.summon.nearby.length
-        || record.summon.replace && record.skillId !== talent.id) {
-        context.addIssue({ code: 'custom', path: ['timeline', index, 'summon'], message: '邻近与替换的召唤物须引用该角色此前记录的创建动作。' });
       }
     }
     const sources = record.sourceEventIds ?? [];
@@ -224,7 +160,7 @@ export const projectSchema = projectFields.superRefine((project, context) => {
       context.addIssue({ code: 'custom', path: ['timeline', index, 'reactionEvent'], message: '反应伤害须明确引用项目队员，并单独记录。' });
     }
     if (record.sceneHit && (record.kind !== 'damage' || record.damage || record.reactionEvent || record.skillId || record.actionId
-      || record.coordinatedMode || record.facts || record.sourceEventIds?.length || !captureActors.has(record.actor))) {
+      || record.facts || record.sourceEventIds?.length || !captureActors.has(record.actor))) {
       context.addIssue({ code: 'custom', path: ['timeline', index, 'sceneHit'], message: '场景冲击须使用独立伤害记录及自身条件。' });
     }
     if (record.derivedFrom) {

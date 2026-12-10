@@ -47,7 +47,7 @@ export function hitEventFactIssues(entity: Pick<StructuredCharacterDefinition, '
   const counts: Record<string, number | null> = {}, issues: string[] = [];
   const party = [...builds];
   for (const [key, fact] of Object.entries(facts)) {
-    const input = talent?.inputs?.find(input => input.id === key && input.usage !== 'healing');
+    const input = talent?.inputs?.find(input => input.id === key);
     if (['targetsDamaged','criticalTargets'].includes(key) && fact.value?.kind === 'quantity'
       && (!Number.isSafeInteger(fact.value.value) || fact.value.value < 0 || fact.value.value > 1000)) issues.push('伤害目标数须为 0 到 1000 的整数。');
     if (key === 'triggerRoll' && fact.value?.kind === 'quantity' && (fact.value.value < 0 || fact.value.value >= 1)) issues.push('触发抽样值须在 [0,1) 内。');

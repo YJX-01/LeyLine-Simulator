@@ -97,8 +97,6 @@ export type TimelineConflictField =
   | 'particleSource'
   | 'sourceEventIds'
   | 'damage.capture.recordId'
-  | 'summon.nearby'
-  | 'summon.replace'
   | 'derivedFrom.actionRecordId';
 
 export interface TimelineExpansionConflict {
@@ -122,8 +120,8 @@ export interface TimelineScheduleReport {
 }
 
 export interface CombatChange {
-  source: string; actor: string; effect: string; timeMs: number; kind: 'clear-particles' | 'elemental-particles' | 'reset-skill' | 'particle-energy' | 'passive-energy' | 'skill-charge' | 'burst-energy' | 'burst-cooldown' | 'aura-duration' | 'talent-healing';
-  healing?: number; baseHealing?: number; sourceEventIds?: string[];
+  source: string; actor: string; effect: string; timeMs: number; kind: 'clear-particles' | 'elemental-particles' | 'reset-skill' | 'particle-energy' | 'passive-energy' | 'skill-charge' | 'burst-energy' | 'burst-cooldown' | 'aura-duration';
+  sourceEventIds?: string[];
   particleElement?: import('../content/stats').Element;
   durationMs?: number;
   status: 'applied' | 'excluded' | 'unknown'; probability?: number; nextTriggerMs?: number; missing?: string[];

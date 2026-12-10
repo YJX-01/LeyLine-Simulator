@@ -3,11 +3,9 @@ import { attackTypeSchema } from '../content/effects';
 import { idSchema, millisecondsSchema } from '../common/values';
 import { calculationFactSchema, type CalculationFact } from './binding';
 import { hitFactsSchema } from '../project/hit-facts';
-import { definitionRefSchema } from './values';
 import { elements } from '../content/stats';
 
-export const confirmedBuffSchema = definitionRefSchema.extend({ remainingMs: millisecondsSchema.positive().optional(), recipientId: idSchema.optional() });
-export const combatObservationUnits = { hpRatioChange:'scalar', damageTaken:'hp', healingDone:'hp', healingReceived:'hp', bondOfLifeChange:'hp', nightsoulChange:'scalar', nightsoulBurst:'boolean', shieldCreated:'boolean' } as const;
+export const combatObservationUnits = { damageTaken:'hp', bondOfLifeChange:'hp', nightsoulChange:'scalar', nightsoulBurst:'boolean', shieldCreated:'boolean' } as const;
 export type CombatObservation = keyof typeof combatObservationUnits;
 export function validateCombatObservations(kind:string, facts:Record<string,CalculationFact>|undefined, validation:z.RefinementCtx, path:(string|number)[] = []) {
   if (!facts) return;
@@ -16,8 +14,7 @@ export function validateCombatObservations(kind:string, facts:Record<string,Calc
     if (!fact) continue;
     const value=fact.value;
     if (kind !== 'state-change' || value && (unit === 'boolean' ? value.kind !== 'boolean'
-      : value.kind !== 'quantity' || value.unit !== unit || key === 'hpRatioChange' && Math.abs(value.value)>1
-        || ['healingDone','healingReceived','damageTaken'].includes(key) && value.value<0)) {
+      : value.kind !== 'quantity' || value.unit !== unit || key === 'damageTaken' && value.value<0)) {
       validation.addIssue({code:'custom',path:[...path,'facts',key],message:'战斗状态变化的记录类型、单位或数值范围不符。'});
     }
   }
@@ -27,7 +24,6 @@ export type AuraObservation = z.infer<typeof auraObservationSchema>;
 export const calculationEventSchema = z.object({
   id: idSchema, kind: z.enum(['action', 'hit', 'reaction', 'capture', 'state-change']),
   occurred: z.boolean().nullable().optional(),
-  confirmedBuff: confirmedBuffSchema.optional(),
   derivedStates: z.object({ before: z.record(idSchema,z.record(idSchema,calculationFactSchema)), after: z.record(idSchema,z.record(idSchema,calculationFactSchema)) }).strict().optional(),
   actionId: idSchema.optional(),
   actorId: idSchema.nullable(), targetIds: z.array(idSchema).max(10000).nullable(),

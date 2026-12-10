@@ -66,7 +66,7 @@ export const structuredCharacterDefinitionSchema = characterFieldsSchema.extend(
         validation.addIssue({ code: 'custom', path: ['talents', index, 'hits'], message: '命中捕获来源或展示属性与绑定不一致。' });
       }
       function validateBaseInput(binding: CalculationBinding): void {
-        if (binding.kind === 'fact' && binding.scope === 'query' && (binding.type.kind !== 'quantity' || inputs.get(binding.key)?.usage === 'healing' || inputs.get(binding.key)?.type.unit !== binding.type.unit)) {
+        if (binding.kind === 'fact' && binding.scope === 'query' && (binding.type.kind !== 'quantity' || inputs.get(binding.key)?.type.unit !== binding.type.unit)) {
           validation.addIssue({ code: 'custom', path: ['talents', index, 'hits'], message: '伤害基数引用了未声明或单位不一致的技能输入。' });
         }
         if (binding.kind === 'formula') Object.values(binding.inputs).forEach(validateBaseInput);
