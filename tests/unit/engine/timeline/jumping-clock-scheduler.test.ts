@@ -379,6 +379,7 @@ describe('Cancel matrix, delays, attack speed, hitlag & activation gates', () =>
           durationMs: 800,
           cancelAfterMs: 700,
           hits: [{ hitId: skillHitId, offsetsMs: [0] }],
+          spawnsBuffs: [{ buff: { namespace: 'custom:test', id: 'test.double.dmg' }, durationMs: 5000 }],
           sources: ['test.source'],
         },
       ]),

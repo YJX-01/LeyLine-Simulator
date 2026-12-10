@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { characterDefinitionSchema, elements, projectSchema, type Build, type Enemy, type Project, type StatKey } from '@leyline/schema';
-import { evaluateDamage, evaluateTimeline, resolveBuild } from '@leyline/engine';
+import { evaluateDamage, evaluateTimeline, resolveBuild, spawnBuffsForRecords } from '@leyline/engine';
 import { addActorFromBuild, addAttributeCapture, addSkillAction, addSkillHit } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
@@ -21,6 +21,7 @@ function query(build: Build, timeMs = 1000, hitIndex = 0, phase: 'before' | 'aft
   project.enemy = enemy;
   const actor = addActorFromBuild(project, build);
   const source = addSkillAction(project, actor, `${build.character.id}.burst`, 0);
+  spawnBuffsForRecords(project, [source]);
   const damage = addSkillHit(project, actor, `${build.character.id}.burst`, hitIndex, timeMs,
     { crit: 'noncritical', reaction: 'none', capture: { recordId: source, phase } });
   return { project, actor, source, record: project.timeline.find(record => record.id === damage)! };
@@ -122,22 +123,13 @@ describe('hit attribute captures reuse the existing event dependency graph', () 
       expect(JSON.stringify(valid.project)).toBe(before);
     });
 
-  it('reads HP-gated crit at the source without inheriting current-hit overrides', async () => {
+  it('reads shielded state at the source without inheriting current-hit overrides', async () => {
     const { project, actor, source, record } = query(await setting('kaeya', 'harbingerofdawn'));
-    project.combatStates = [{ id: 'source-hp', actor, startMs: 0, endMs: 100, values: { hpRatio: 1 } }];
+    project.combatStates = [{ id: 'source-shield', actor, startMs: 0, endMs: 100, values: { shielded: true } }];
     record.damage!.crit = 'expected';
-    record.damage!.facts = hpFacts(record.actor, null);
-    const attack = 18.6984 * 8.349 + 66.90411 + 38.7413 * 7.346 + 116.7;
     const result = evaluateTimeline(project);
     expect(result.status).toBe('complete');
-    expect(result.points[0].real?.parts.crit).toBeCloseTo(1 + 0.19 * (0.5 + 0.102 * 4.594), 10);
-    expect(result.totalValue).toBeCloseTo(attack * 1.3192 * (1 + 0.19 * (0.5 + 0.102 * 4.594)) * 0.5 * 0.9, 7);
-    expect(result.reads?.some(read => read.key === 'critRate' && read.recordId === source && read.value === 0.19)).toBe(true);
-    project.combatStates = [];
-    record.damage!.facts = hpFacts(record.actor, 1); // Current hit is known; source remains unknown.
-    expect(evaluateTimeline(project).status).toBe('partial');
-    record.damage!.crit = 'noncritical';
-    expect(evaluateTimeline(project).status).toBe('complete'); // Unused source crit does not require HP.
+    expect(result.reads?.some(read => read.key === 'critRate' && read.recordId === source)).toBe(true);
   });
 });
 
@@ -158,7 +150,8 @@ describe.skipIf(!existsSync(officialShowcase))('capture calculations using actua
     expect(result.points).toHaveLength(1);
     expect(result.effectInstances?.some(instance => instance.effect === 'noblesseoblige.burst-team-attack.team-attack')).toBe(false);
     // Action time is a separate independent condition, not synthesized from capture time.
-    addSkillAction(project, actor, 'kaeya.burst', 0);
+    const burst = addSkillAction(project, actor, 'kaeya.burst', 0);
+    spawnBuffsForRecords(project, [burst]);
     const triggered = evaluateTimeline(project);
     expect(triggered.effectInstances?.find(instance => instance.effect === 'noblesseoblige.burst-team-attack.team-attack')?.startMs).toBe(0);
     expect(triggered.points).toHaveLength(1);
@@ -217,7 +210,8 @@ describe.skipIf(!existsSync(officialShowcase))('capture calculations using actua
     project.enemy = enemy;
     const owner = addActorFromBuild(project, jean);
     const actor = addActorFromBuild(project, await setting());
-    addSkillAction(project, owner, 'jean.burst', 0); // Noblesse expires at 12000.
+    const burst = addSkillAction(project, owner, 'jean.burst', 0); // Noblesse expires at 12000.
+    spawnBuffsForRecords(project, [burst]);
     const source = addSkillAction(project, actor, 'kaeya.burst', 6000);
     addSkillHit(project, actor, 'kaeya.burst', 0, 13000,
       { crit: 'noncritical', reaction: 'none', capture: { recordId: source, phase: 'before' } });

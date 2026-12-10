@@ -115,9 +115,9 @@ afterEach(() => {
 });
 
 describe('Unified project.buffs CRUD, zero-write isolation, projection, and inspector', () => {
-  it('initializes buffs: [] only for axis projects and keeps buffs undefined for standalone calculator projects', () => {
+  it('always initializes buffs: [] on empty and team projects', () => {
     const calculatorProject = createEmptyProject();
-    expect(calculatorProject.buffs).toBeUndefined();
+    expect(calculatorProject.buffs).toEqual([]);
 
     const axisProject = createEmptyProject(undefined, newAxisTiming());
     expect(axisProject.buffs).toEqual([]);
@@ -140,7 +140,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     const choices = buildTimelineBuffChoices(project, xiaoId);
     const ttdsChoice = choices.all.find(c => c.actorId === barbaraId && c.isHandoff)!;
     const stackChoiceOpt = choices.all.find(c => c.actorId === xiaoId && c.maxStacks !== undefined)!;
-    const furinaChoice = choices.all.find(c => c.actorId === furinaId && c.counterCap !== undefined)!;
+    const furinaChoice = choices.all.find(c => c.actorId === furinaId && c.ref.id === 'furina.fanfare')!;
     const xilonenChoice = choices.all.find(c => c.actorId === xilonenId && c.ref.id === 'xilonen.t1.converted-samples-resistance')!;
 
     expect(ttdsChoice).toBeDefined();
@@ -166,7 +166,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
       actorId: furinaId,
       ref: furinaChoice.ref,
       startMs: 500,
-      counterValue: 250,
+      facts: { 'furina.fanfarePoints': { kind: 'quantity', unit: 'scalar', value: 250 } },
     });
     const condId = addTimelineBuff(project, {
       actorId: xilonenId,
@@ -175,7 +175,6 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
       durationMs: 5000,
     });
 
-    expect(project.timeline.some(r => Boolean(r.confirmedBuff))).toBe(false);
     expect(project.buffs).toHaveLength(4);
     expect(projectSchema.safeParse(project).success).toBe(true);
 
@@ -190,8 +189,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(stackInterval.facts?.[stackChoiceOpt.stackKey!]).toEqual({ kind: 'quantity', unit: 'count', value: 2 });
 
     const counterInterval = project.buffs!.find(b => b.id === counterId)!;
-    const counterFactKey = grantedBuildEffects(furinaBuild).find(g => g.effect.counter)?.effect.counter!.fact!;
-    expect(counterInterval.facts?.[counterFactKey]).toEqual({ kind: 'quantity', unit: 'scalar', value: 250 });
+    expect(counterInterval.facts?.['furina.fanfarePoints']).toEqual({ kind: 'quantity', unit: 'scalar', value: 250 });
 
     // 2. Move (preserves duration)
     expect(moveTimelineRecord(project, { recordId: ttdsId, nextTimeMs: 3000 })).toBe(true);
@@ -216,8 +214,8 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     });
     expect(stackInterval.facts?.[stackChoiceOpt.stackKey!]).toEqual({ kind: 'quantity', unit: 'count', value: 3 });
 
-    editProjectBuff(project, { kind: 'set-fact', id: counterId, key: counterFactKey, value: undefined });
-    expect(counterInterval.facts?.[counterFactKey]).toBeUndefined();
+    editProjectBuff(project, { kind: 'set-fact', id: counterId, key: 'furina.fanfarePoints', value: undefined });
+    expect(counterInterval.facts?.['furina.fanfarePoints']).toBeUndefined();
 
     // 5. Switch handoff recipient
     editProjectBuff(project, { kind: 'set-recipient', id: ttdsId, recipientId: xilonenId });
@@ -301,12 +299,12 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
       stacks: 2,
     });
 
-    const furinaChoice = choices.all.find(c => c.actorId === furinaId && c.counterCap !== undefined)!;
+    const furinaChoice = choices.all.find(c => c.actorId === furinaId && c.ref.id === 'furina.fanfare')!;
     const counterId = addTimelineBuff(project, {
       actorId: furinaId,
       ref: furinaChoice.ref,
       startMs: 0,
-      counterValue: 180,
+      facts: { 'furina.fanfarePoints': { kind: 'quantity', unit: 'scalar', value: 180 } },
     });
 
     // Project BEFORE evaluation (empty effectInstances) -> project.buffs must still project immediately
@@ -345,8 +343,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
 
     const counterBar = pendingView.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === counterId)!;
     const counterInfo = buildTimelineBuffInspection(project, pendingResult, counterBar);
-    expect(counterInfo.counterSpec?.value).toBe(180);
-    expect(counterInfo.counterSpec?.cap).toBeGreaterThanOrEqual(300);
+    expect(counterInfo.isConfirmedRecord).toBe(true);
 
     // Merge with engine effectInstances (instance.action === buff.id) -> deduplicated & stable bar.id
     const evaluated = evaluateTimeline(project);
@@ -807,16 +804,14 @@ describe('NLE parent-child buff grouping lifecycle', () => {
     expect(spawnedNoblesse!.startMs).toBe(1000);
     expect(spawnedNoblesse!.endMs).toBe(13000);
 
-    // Also verify TTDS spawns on Barbara -> Kaeya field switch via axis.command
+    // Field switch does NOT scan teammates to auto-spawn TTDS (added explicitly by user instead).
     let switchId = '';
     axis.command(draft => {
       addFieldChange(draft, barbaraId, 2000, { mode: { crit: null, reaction: null } });
       switchId = addFieldChange(draft, kaeyaId, 2500, { mode: { crit: null, reaction: null } });
     });
     const spawnedTtds = axis.project.buffs!.find(b => b.actorId === barbaraId && b.parentId === switchId);
-    expect(spawnedTtds).toBeDefined();
-    expect(spawnedTtds!.recipientId).toBe(kaeyaId);
-    expect(spawnedTtds!.startMs).toBe(2500);
+    expect(spawnedTtds).toBeUndefined();
 
     // 2. Adjust spacing of child buff & derived hit, then move parent Bennett Q -> both keep adjusted spacing!
     const bennettDerivedHit = axis.project.timeline.find(r => r.derivedFrom?.actionRecordId === bennettQId && r.kind === 'damage')!;

@@ -55,10 +55,7 @@ export async function auditCalculatorEntries(entities, results) {
       const pointer = field + '/' + index;
       const checks = equipmentChecks.filter(check => check.entity === entity.id && (check.field === '/hits/' + hit.id || check.settings?.hit === hit.id));
       const sample = checks.find(check => check.value > 0 && !check.issue && Number.isFinite(check.expected) && Math.abs(check.value - check.expected) <= Math.max(1e-8, Math.abs(check.expected) * 1e-9));
-      const accumulated = !sample && results.setHealing.rows.find(check => check.entity === entity.id && check.field.startsWith(pointer + '/')
-        && !check.issue && check.actual?.[0]?.value > 0);
-      const comparison = sample ? { value: sample.value, expected: sample.expected, rank: sample.rank ?? sample.settings?.refinement, field: sample.field }
-        : accumulated ? { value: accumulated.actual[0].value, expected: accumulated.expected[0].value, field: accumulated.field } : undefined;
+      const comparison = sample ? { value: sample.value, expected: sample.expected, rank: sample.rank ?? sample.settings?.refinement, field: sample.field } : undefined;
       const row = { entity: entity.id, field: pointer, hit: hit.id, comparison,
         selected: !!found && !!choice.available, inputs: calculatorHitFactFields(found, 'owner'), source: entity.sources };
       if (!row.selected || locked?.some(row => row.ref.definition.id === entity.id && row.hitId === hit.id)) row.issue = '装备命中的配装授予或选择失败';

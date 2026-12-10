@@ -127,7 +127,7 @@ it('checks every catalog hit and validates talent input defaults against its lim
         for (const field of fields) checkField(field, hitId);
         if (!row.talent?.inputs?.length) continue;
         const damage: DamageRequest = { hit: characterHitRef(entity, hitId), crit: 'critical', reaction: 'none' };
-        const inputs = row.talent.inputs.filter(input => input.usage !== 'healing');
+        const inputs = row.talent.inputs;
         presetCalculatorHitInputs(damage, inputs);
         const facts = subjectFacts(damage.facts, { kind: 'event' });
         const values = Object.fromEntries(inputs.map(input => {
@@ -492,12 +492,12 @@ it('evaluates every catalog hit with positive damage and team premise detection'
       const special = Boolean(
         hit?.snapshot || hit?.coordinated || hit?.elementBy || hit?.infusion
         || typeof authored?.family === 'object' || authored?.when?.length
-        || talent?.inputs?.some(input => input.usage !== 'healing'),
+        || talent?.inputs?.length
       );
       const differsByConstellation = Boolean(
         hit?.infusion?.minConstellation
         || authored?.when?.some(term => JSON.stringify(term).includes('constellation'))
-        || talent?.inputs?.some(input => input.usage !== 'healing' && JSON.stringify(input).includes('constellation')),
+        || talent?.inputs?.some(input => JSON.stringify(input).includes('constellation')),
       );
       return { special, differsByConstellation };
     };
@@ -672,8 +672,7 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
       const project = createEmptyProject();
       project.enemy = enemy;
       const actorId = addActorFromBuild(project, build);
-      const { prepared, outcomes } = evaluatePreparedHit(project, actorId, choice!.ref);
-      if (spec.expectWindow) expect(prepared.timeline.some(entry => entry.id.startsWith('calc-window-'))).toBe(true);
+      const { outcomes } = evaluatePreparedHit(project, actorId, choice!.ref);
       for (const { point } of outcomes) expect(point?.value).toBeGreaterThan(0);
     }
   }

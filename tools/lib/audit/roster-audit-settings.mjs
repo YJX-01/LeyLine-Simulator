@@ -24,7 +24,6 @@ export function auditHit(character, talent, hit, level = 1) {
   const frame = { eventId: 'hit', targetId: 'enemy', sourceEventId: null, phase: 'before', facts: rate, actorFacts: {}, applications: [], captures: {},
     factOverrides: [{ subject, facts: { onField: bool(true), shielded: bool(false), hpRatio: number('scalar', 1) } }] };
   if (hit.infusion) frame.factOverrides[0].facts[hit.infusion.fact] = bool(false);
-  for (const {castWindow} of character.talents) if (castWindow) frame.factOverrides[0].facts[castWindow.fact] = bool(false);
   for (const key of ['vesna.stance', 'wanderer.windfavored', 'wriothesley.chillingPenalty']) {
     if (Object.hasOwn(character.metadata.facts ?? {}, key)) frame.factOverrides[0].facts[key] = bool(false);
   }

@@ -289,7 +289,7 @@ describe('computeSubstatMarginalGains', () => {
       capture: { recordId: captureId, phase: 'before' },
     });
     project.combatStates = [
-      { id: 'state-hp', actor: actorId, startMs: 0, endMs: 5000, values: { hpRatio: 1 } },
+      { id: 'state-onfield', actor: actorId, startMs: 0, endMs: 5000, values: { onField: true } },
     ];
 
     const timelineVal = evaluateTimeline(project).points.find(point => point.id === recordId)?.value;

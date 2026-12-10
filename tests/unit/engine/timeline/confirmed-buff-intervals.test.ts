@@ -390,45 +390,8 @@ describe('Engine unified buffs[] object model and NLE parent-child groups', () =
     const hitId = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 500, { order: 5 });
     const baseVal = hitValue(project, hitId);
 
-    // Legacy single-point record.confirmedBuff entries (as used by standalone DamageCalculator).
-    addTestFieldSwitch(project, 'kaeya', 0, { id: 'sw-kaeya', order: 0 });
-    project.timeline.push(
-      {
-        id: 'legacy-bennett',
-        actor: 'bennett',
-        kind: 'state-change',
-        definition: 'bennett-character',
-        timeMs: 0,
-        order: 1,
-        confirmedBuff: { namespace: 'builtin', id: 'bennett.inspiration' },
-      },
-      {
-        id: 'legacy-furina',
-        actor: 'furina',
-        kind: 'state-change',
-        definition: 'furina-character',
-        timeMs: 0,
-        order: 2,
-        confirmedBuff: { namespace: 'builtin', id: 'furina.fanfare' },
-        facts: {
-          'furina.fanfarePoints': {
-            value: { kind: 'quantity', unit: 'scalar', value: 200 },
-            provenance: 'explicit',
-            sourceRefs: [],
-          },
-        },
-      },
-    );
-    const hitRecord = project.timeline.find(entry => entry.id === hitId)!;
-    putHitFact(hitRecord.damage!.facts ??= [], { kind: 'actor', id: 'kaeya' }, 'bennett.inField', { kind: 'boolean', value: true });
-
-    expect(project.buffs).toBeUndefined();
-    expect(projectSchema.safeParse(project).success).toBe(true);
-    const legacyVal = hitValue(project, hitId);
-    expect(legacyVal).toBeGreaterThan(baseVal);
-
-    // Compare against the exact same buffs expressed via unified buffs[] intervals (with empty damage.facts).
-    const intervalProject = createTestProject('compat-vs-intervals');
+    // Unified buffs[] intervals (Bennett Q + Furina Q) boost damage directly without implicit event scanning.
+    const intervalProject = createTestProject('unified-buff-intervals');
     addTestActor(intervalProject, kaeya, 'kaeya');
     addTestActor(intervalProject, bennett, 'bennett');
     addTestActor(intervalProject, furina, 'furina');
@@ -444,18 +407,17 @@ describe('Engine unified buffs[] object model and NLE parent-child groups', () =
         facts: { 'furina.fanfarePoints': { kind: 'quantity', unit: 'scalar', value: 200 } },
       },
     ];
-    expect(hitValue(intervalProject, intervalHitId)).toBeCloseTo(legacyVal, 6);
+    expect(hitValue(intervalProject, intervalHitId)).toBeGreaterThan(baseVal);
 
-    // Legacy implicit buffSources() still applies automatically when project.buffs is undefined.
-    const implicitProject = createTestProject('compat-implicit-action');
-    addTestActor(implicitProject, kaeya, 'kaeya');
-    addTestActor(implicitProject, bennett, 'bennett');
-    addTestFieldSwitch(implicitProject, 'bennett', 0);
-    addTestAction(implicitProject, 'bennett', 'bennett.burst', 500);
-    addTestFieldSwitch(implicitProject, 'kaeya', 1000);
-    const implicitHit = addTestHit(implicitProject, 'kaeya', 'kaeya.skill.param1', 1500);
-    expect(implicitProject.buffs).toBeUndefined();
-    expect(hitValue(implicitProject, implicitHit)).toBeGreaterThan(baseVal);
+    // Without explicit buffs[], casting an action alone does not implicitly trigger event buffs.
+    const bareProject = createTestProject('no-implicit-event-buff');
+    addTestActor(bareProject, kaeya, 'kaeya');
+    addTestActor(bareProject, bennett, 'bennett');
+    addTestFieldSwitch(bareProject, 'bennett', 0);
+    addTestAction(bareProject, 'bennett', 'bennett.burst', 500);
+    addTestFieldSwitch(bareProject, 'kaeya', 1000);
+    const bareHit = addTestHit(bareProject, 'kaeya', 'kaeya.skill.param1', 1500);
+    expect(hitValue(bareProject, bareHit)).toBeCloseTo(baseVal, 6);
   });
 
   it('spawns linked parent-child TimelineBuff objects for Bennett Q (+ Noblesse 4pc) and Barbara TTDS handoff with zero double stacking', async () => {
@@ -484,10 +446,11 @@ describe('Engine unified buffs[] object model and NLE parent-child groups', () =
     const swapToKaeya = addTestFieldSwitch(project, 'kaeya', 1500);
     const kaeyaHit = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 2500);
 
-    // Baseline in legacy implicit mode (project.buffs === undefined).
-    const implicitVal = hitValue(project, kaeyaHit);
+    // Unbuffed baseline before spawning buffs[].
+    const bareVal = hitValue(project, kaeyaHit);
 
-    // Spawn buffs for Bennett Q and swapToKaeya -> enters unified buffs[] mode.
+    // Spawn buffs for Bennett Q (self-cast character buff + acting actor's own Noblesse 4pc).
+    // Teammate swap handoff (Barbara TTDS) is added explicitly via project.buffs (no full-party scan).
     const spawned = spawnBuffsForRecords(project, [bennettQ, swapToKaeya]);
     expect(project.buffs).toBeDefined();
     expect(projectSchema.safeParse(project).success).toBe(true);
@@ -498,14 +461,14 @@ describe('Engine unified buffs[] object model and NLE parent-child groups', () =
 
     expect(inspiration).toMatchObject({ parentId: bennettQ, startMs: 500, endMs: 12500 });
     expect(noblesseBuff).toMatchObject({ parentId: bennettQ, startMs: 500, endMs: 12500 });
-    expect(ttdsBuff).toMatchObject({ parentId: swapToKaeya, startMs: 1500, endMs: 11500, recipientId: 'kaeya' });
+    expect(ttdsBuff).toBeUndefined();
 
     // Idempotent: re-spawning the same parent records creates zero duplicates.
     expect(spawnBuffsForRecords(project, [bennettQ, swapToKaeya])).toEqual([]);
 
-    // Unified buffs[] evaluation matches implicit single-application value exactly (zero double stacking).
+    // Unified buffs[] evaluation applies Bennett Q + Noblesse 4pc cleanly above baseline.
     const unifiedVal = hitValue(project, kaeyaHit);
-    expect(unifiedVal).toBeCloseTo(implicitVal, 6);
+    expect(unifiedVal).toBeGreaterThan(bareVal * 1.8);
   });
 
   it('enforces spawn-only semantics (deleting child buff leaves zero ghost buff) and respects independent spacing shifts', async () => {
@@ -615,13 +578,19 @@ describe('Engine unified buffs[] object model and NLE parent-child groups', () =
       endMs: 2000,
     }];
 
-    // Spawn Kazuha A4 Pyro DMG buff linked to swirlId.
-    const spawned = spawnBuffsForRecords(project, [swirlId]);
-    const poetics = spawned.find(entry => entry.actorId === 'kazuha' && entry.buff.id === 'kaedeharakazuha.a1.poetics-pyro');
-    expect(poetics).toBeDefined();
-    expect(poetics!.parentId).toBe(swirlId);
-    expect(poetics!.startMs).toBe(1000);
-    expect(poetics!.endMs).toBe(9000);
+    // Explicitly add Kazuha A4 Pyro DMG buff linked to swirlId via parentId.
+    const poetics: import('@leyline/schema').TimelineBuff = {
+      id: 'buff-poetics',
+      actorId: 'kazuha',
+      buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+      startMs: 1000,
+      endMs: 9000,
+      parentId: swirlId,
+    };
+    project.buffs.push(poetics);
+    expect(poetics.parentId).toBe(swirlId);
+    expect(poetics.startMs).toBe(1000);
+    expect(poetics.endMs).toBe(9000);
 
     // With parentId=swirlId, Kazuha A4 reads Kazuha's EM at t=1000ms (with Instructor +120 EM).
     const withParentSnapshot = hitValue(project, hAfterInstructorExpires);

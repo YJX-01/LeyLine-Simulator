@@ -150,9 +150,6 @@ it.skipIf(!existsSync(officialShowcase))('Harbinger trial uses the actual HP thr
   const damage = project.timeline[0].damage!;
   const option = () => calculatorBuffChoices(project, actor, damage, 1000, id).find(choice => choice.effect.id === 'harbingerofdawn.static-critRate')!;
   expect(option()).toMatchObject({ checked: false, hp: { threshold: 0.9, relation: 'gt', preset: 1 } });
-  project.combatStates = [{ id: 'trial-hp', actor, startMs: 1000, endMs: 2000, values: { hpRatio: 0.95 } }];
-  expect(option().checked).toBe(true);
-  expect(calculatorIntervals(project, actor, 2000, id)).toEqual({});
   damage.facts = hpFacts(actor, 0.9);
   expect(option().checked).toBe(false);
   const rate = () => evaluateTimeline(project).points[0].real!.panel.stats.critRate!;
@@ -161,7 +158,6 @@ it.skipIf(!existsSync(officialShowcase))('Harbinger trial uses the actual HP thr
   expect(option().checked).toBe(true);
   expect(rate() - before).toBeCloseTo(0.14, 10);
   expect(damage.facts[0].values.hpRatio.value?.value).toBe(1);
-  expect(project.combatStates[0].values.hpRatio).toBe(0.95);
 });
 
 it.skipIf(!existsSync(officialShowcase))('selecting the recorded Bennett Noblesse set places its burst before Xingqiu’s hit and removing it reverses only the trial bonus', async () => {
@@ -190,9 +186,8 @@ it.skipIf(!existsSync(officialShowcase))('selecting the recorded Bennett Nobless
   expect(calculatorWorkerRequest({ ...document, baseline: project }, 2).project.timing?.autoExpand).toBe(false);
   expect(project.timing?.autoExpand).toBe(true);
   expect(project.timeline).toHaveLength(1);
-  const action = active.project.timeline.find(record => record.kind === 'action')!;
-  expect(action).toMatchObject({actor:source, timeMs:1000, skillId:'bennett.burst'});
-  expect(action.order).toBeLessThan(active.project.timeline.find(record => record.id === hitId)!.order);
+  expect(active.project.timeline).toHaveLength(1);
+  expect(active.project.buffs).toContainEqual(expect.objectContaining({ actorId: source, buff: set.effect, startMs: 1000 }));
   const available = calculatorBuffChoices(active.project,recipient,damage,1000,hitId);
   const applied = available.find(option => option.ownerId === source && option.effect.id === set.effect.id)!;
   expect(applied.checked).toBe(true);
@@ -713,7 +708,7 @@ describe('built-in auto-sync and calculator/timeline alignment', () => {
 
     const basePrepared = prepareCalculatorEvaluationProject(doc.project, doc.actorId, doc.recordId!);
     expect(basePrepared.timeline.some(entry => entry.kind === 'capture')).toBe(false);
-    expect(basePrepared.timeline.some(entry => entry.kind === 'action' || entry.confirmedBuff)).toBe(false);
+    expect(basePrepared.timeline.some(entry => entry.kind === 'action')).toBe(false);
     const baseEval = evaluateTimeline(basePrepared);
     const basePoint = baseEval.points.find(point => point.id === doc.recordId);
     expect(basePoint?.value).toBeGreaterThan(0);
@@ -738,7 +733,7 @@ describe('built-in auto-sync and calculator/timeline alignment', () => {
     );
     expect(enabled.project.buffs?.length).toBe(2);
     expect(enabled.project.timeline.length).toBe(1);
-    expect(enabled.project.timeline.some(entry => entry.kind === 'action' || entry.kind === 'capture' || entry.confirmedBuff)).toBe(false);
+    expect(enabled.project.timeline.some(entry => entry.kind === 'action' || entry.kind === 'capture')).toBe(false);
 
     enabled.project.timeline[0].damage = { ...damage, effectApplications: enabled.applications };
     const buffedPrepared = prepareCalculatorEvaluationProject(enabled.project, doc.actorId, doc.recordId!);

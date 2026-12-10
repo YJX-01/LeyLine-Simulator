@@ -67,8 +67,7 @@ it('publishes inspector facts, source, order and objective through reversible, v
   const build = kaeya;
   const owner = addActorFromBuild(project, build);
   const source = addSkillHit(project, owner, build.character.talents[0].id, 0, 0);
-  const proc = equipmentHits(build).find(item => item.hit.confirmedProc)!;
-  const id = addSelectedHit(project, owner, proc.ref, 100);
+  const id = addSkillHit(project, owner, build.character.talents[1].id, 0, 100);
   const axis = useAxisWorkspaceStore();
   axis.replaceProject(project);
   const selected = () => axis.project.timeline.find(row => row.id === id)!;
@@ -85,13 +84,9 @@ it('publishes inspector facts, source, order and objective through reversible, v
   change({ field: 'source', value: source });
   change({ field: 'reaction', value: 'none' });
   change({ field: 'targetsHit', value: 0 });
-  change({ field: 'confirmedProc', value: false });
   expect(selected()).toMatchObject({ order: 8, sourceEventIds: [source], damage: { reaction: 'none' } });
   const facts = () => subjectFacts(selected().damage?.facts, { kind: 'event' });
   expect(facts()?.targetsHit.value).toEqual({ kind: 'quantity', value: 0, unit: 'count' });
-  expect(facts()?.[proc.hit.confirmedProc!.confirmedFact].value).toEqual({ kind: 'boolean', value: false });
-  change({ field: 'confirmedProc', value: null });
-  expect(facts()?.[proc.hit.confirmedProc!.confirmedFact].value).toBeNull();
   const saved = JSON.stringify(axis.project);
   expect(() => change({ field: 'order', value: -1 })).toThrow();
   expect(() => change({ field: 'source', value: 'absent' })).toThrow();

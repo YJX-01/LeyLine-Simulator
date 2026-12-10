@@ -260,6 +260,7 @@ describe('Action particle scheduling, ER timing & non-blocking resource warnings
       addTestAction(project, kid, 'kaeya.burst', 0, {
         facts: { currentEnergy: { value: { kind: 'quantity', unit: 'energy', value: 60 }, provenance: 'explicit', sourceRefs: [] } },
       });
+      project.buffs = [{ id: 'buff-test-er', actorId: kid, buff: { namespace: 'custom:test', id: 'test.er.buff' }, startMs: 0, endMs: 2000 }];
       addTestAction(project, kid, 'kaeya.skill', 0, { actionId: 'kaeya.e.er' });
       const res = evaluateTimeline(project);
       return res.combatChanges?.find(c => c.kind === 'particle-energy' && c.recipient === kid)?.energyGain ?? 0;

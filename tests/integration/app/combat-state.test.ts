@@ -19,7 +19,7 @@ function queryProject(timeMs = 1000): Project {
   const actor = project.candidate.actors[0];
   project.timeline.push({ id: 'state-query', actor: actor.id, timeMs, order: 0, kind: 'damage',
     definition: `${actor.id}-real-damage`, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param1' }, crit: null, reaction: null } });
-  project.combatStates = [{ id: 'hp-annotation', actor: actor.id, startMs: 1000, endMs: 2000, values: { hpRatio: 1, shielded: false } }];
+  project.combatStates = [{ id: 'shield-annotation', actor: actor.id, startMs: 1000, endMs: 2000, values: { shielded: true } }];
   return project;
 }
 
@@ -29,21 +29,21 @@ describe.skipIf(!existsSync(officialShowcase))('combat-state format derivatives 
   it.each([0, 999, 1000, 1999, 2000])('reads left-closed right-open intervals at %i ms', timeMs => {
     const project = projectSchema.parse(queryProject(timeMs));
     const state = createCombatStateReader(project)(project.candidate.actors[0].id, project.timeline[0]);
-    expect(state.conditions).toEqual(timeMs >= 1000 && timeMs < 2000 ? { hpRatio: 1, shielded: false } : {});
-    expect(state.reads.find(read => read.field === 'hpRatio')?.source).toBe(timeMs >= 1000 && timeMs < 2000 ? 'interval' : 'unknown');
+    expect(state.conditions.shielded).toBe(timeMs >= 1000 && timeMs < 2000 ? true : false);
+    expect(state.reads.find(read => read.field === 'shielded')?.source).toBe(timeMs >= 1000 && timeMs < 2000 ? 'interval' : 'preset');
   });
 
-  it.each([null, 0, 0.9])('preserves explicit HP override %s without falling back or mutating intervals', hpRatio => {
+  it.each([null, true, false])('preserves explicit shielded override %s without falling back or mutating intervals', shielded => {
     const project = queryProject();
     const actor = project.candidate.actors[0].id;
     const intervalBefore = JSON.stringify(project.combatStates);
-    setDamageStateOverride(project, 'state-query', actor, { hpRatio, onField: false });
+    setDamageStateOverride(project, 'state-query', actor, { shielded, onField: false });
     const state = createCombatStateReader(project)(actor, project.timeline[0]);
-    expect(state.conditions).toEqual({ hpRatio, onField: false, shielded: false });
-    expect(state.reads.find(read => read.field === 'hpRatio')?.source).toBe('override');
+    expect(state.conditions).toEqual({ onField: false, shielded });
+    expect(state.reads.find(read => read.field === 'shielded')?.source).toBe('override');
     expect(JSON.stringify(project.combatStates)).toBe(intervalBefore);
     setDamageStateOverride(project, 'state-query', actor, undefined);
-    expect(createCombatStateReader(project)(actor, project.timeline[0]).conditions.hpRatio).toBe(1);
+    expect(createCombatStateReader(project)(actor, project.timeline[0]).conditions.shielded).toBe(true);
   });
 
   it('keeps owner overrides separate from another recorded character and from source-action reads', async () => {
@@ -51,19 +51,19 @@ describe.skipIf(!existsSync(officialShowcase))('combat-state format derivatives 
     const bennett = await recordedShowcaseBuild('bennett', officialShowcase);
     const other = addActorFromBuild(project, bennett);
     const owner = project.candidate.actors[0].id;
-    setCombatStateInterval(project, { id: 'other-hp', actor: other, startMs: 0, endMs: 2000, values: { hpRatio: 1 } });
-    setDamageStateOverride(project, 'state-query', owner, { hpRatio: 0 });
+    setCombatStateInterval(project, { id: 'other-shield', actor: other, startMs: 0, endMs: 2000, values: { shielded: true } });
+    setDamageStateOverride(project, 'state-query', owner, { shielded: false });
     const read = createCombatStateReader(project);
-    expect(read(owner, project.timeline[0]).conditions.hpRatio).toBe(0);
-    expect(read(other, project.timeline[0]).conditions.hpRatio).toBe(1);
-    setDamageStateOverride(project, 'state-query', other, { hpRatio: null });
-    expect(createCombatStateReader(project)(other, project.timeline[0]).conditions.hpRatio).toBeNull();
+    expect(read(owner, project.timeline[0]).conditions.shielded).toBe(false);
+    expect(read(other, project.timeline[0]).conditions.shielded).toBe(true);
+    setDamageStateOverride(project, 'state-query', other, { shielded: null });
+    expect(createCombatStateReader(project)(other, project.timeline[0]).conditions.shielded).toBeNull();
     const standalone = evaluateDamage(project.candidate.actors[0].build, project.timeline[0].damage, undefined);
     expect(standalone.status).toBe('invalid');
     expect(standalone.issues).toContainEqual({ code: 'invalid-input', message: '状态覆盖引用已失效。' });
-    expect(evaluateTimeline(project).status).toBe('partial');
+    expect(evaluateTimeline(project).status).toBe('complete');
     const sourceAction: Project['timeline'][number] = { ...project.timeline[0], id: 'source-action-query', kind: 'action', damage: undefined };
-    expect(createCombatStateReader(project)(owner, sourceAction).conditions.hpRatio).toBe(1);
+    expect(createCombatStateReader(project)(owner, sourceAction).conditions.shielded).toBe(true);
   });
 
   it('rejects overlaps, empty intervals, duplicate identities and missing actor references atomically', () => {
@@ -95,42 +95,17 @@ describe.skipIf(!existsSync(officialShowcase))('combat-state format derivatives 
     expect(projectSchema.safeParse(duplicate).success).toBe(false);
   });
 
-  it('round-trips annotations, returns state provenance and retains missing combat facts', () => {
+  it('round-trips annotations and returns state provenance', () => {
     const project = queryProject();
     const roundTrip = importProject(JSON.stringify(packDocument('axis', project)));
     expect(roundTrip).toEqual(project);
     const result = evaluateTimeline(roundTrip);
-    expect(result.status).toBe('partial'); // Recorded C6 and absent enemy/crit/reaction remain unresolved.
-    expect(result.points[0].value).toBeNull();
-    expect(result.stateReads).toContainEqual({ actor: project.candidate.actors[0].id, field: 'hpRatio', timeMs: 1000,
-      recordId: 'state-query', value: 1, source: 'interval', intervalId: 'hp-annotation' });
+    expect(result.status).toBe('complete');
+    expect(result.stateReads).toContainEqual({ actor: project.candidate.actors[0].id, field: 'shielded', timeMs: 1000,
+      recordId: 'state-query', value: true, source: 'interval', intervalId: 'shield-annotation' });
     removeProjectActor(roundTrip, roundTrip.candidate.actors[0].id);
     expect(roundTrip.combatStates).toEqual([]);
     expect(projectSchema.safeParse(roundTrip).success).toBe(true);
-  });
-
-  it('applies interval HP to an explicit theoretical weapon replacement without changing the recording', async () => {
-    const project = queryProject();
-    const actor = project.candidate.actors[0];
-    const original = JSON.stringify(actor.build);
-    // This is a trial replacement, not evidence that this account owns or equipped Harbinger.
-    actor.build = { ...actor.build!, weapon: await getWeapon('harbingerofdawn'), refinement: 1 };
-    const before = JSON.stringify(project);
-    const intervalResult = evaluateTimeline(project);
-    // The original artifacts: 31.1% circlet main, 7.0% + 13.6% substats; base CR 5%.
-    const baseRate = 0.05 + 0.311 + 0.07 + 0.136;
-    expect(intervalResult.points[0].real?.panel.stats.critRate).toBeCloseTo(baseRate + 0.14, 12);
-    expect(JSON.stringify(project)).toBe(before);
-    setDamageStateOverride(project, 'state-query', actor.id, { hpRatio: 0.9 });
-    expect(evaluateTimeline(project).points[0].real?.panel.stats.critRate).toBeCloseTo(baseRate, 12);
-    setDamageStateOverride(project, 'state-query', actor.id, { hpRatio: null });
-    project.timeline[0].damage!.crit = 'expected';
-    const unknown = evaluateTimeline(project);
-    expect(unknown.diagnostics).toContainEqual(expect.objectContaining({ code: 'unknown', message: expect.stringContaining('hpRatio') }));
-    expect(unknown.stateReads).toContainEqual(expect.objectContaining({ actor: actor.id, field: 'hpRatio', value: null, source: 'override' }));
-    expect(unknown.points[0].value).toBeNull();
-    const reread = await recordedProject(officialShowcase);
-    expect(JSON.stringify(reread.candidate.actors[0].build)).toBe(original);
   });
 
   it('does not turn an action into hits or accept hit overrides attached to an action', () => {

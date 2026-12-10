@@ -13,7 +13,7 @@ import {
   type WeaponDefinition,
 } from '@leyline/schema';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon, loadCatalog } from '@leyline/game-data';
-import { addActorFromBuild, addConfirmedBuff, addSelectedHit, addSkillAction } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, addSelectedHit, addSkillAction } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { addTestAction, addTestActor, addTestFieldSwitch, addTestHit, createTestProject, loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
@@ -204,7 +204,7 @@ describe('Phase 1 unified default resolution across all characters', () => {
     expect(vsHighRes.value!).toBeCloseTo(lowHp.value! * (0.5 / 0.9), 6);
   });
 
-  it('defaults a standalone manual non-off-field hit by a non-opening actor to onField=true unless overridden', async () => {
+  it('keeps non-opening actors off-field until an explicit fieldSwitch activates them', async () => {
     const [kaeya, xiangling] = await Promise.all([loadTestBuild('kaeya'), loadTestBuild('xiangling', 'favoniuslance')]);
     const project = createTestProject('slot2-onfield');
     delete project.combatBaseline;
@@ -217,15 +217,15 @@ describe('Phase 1 unified default resolution across all characters', () => {
     const point = evaluated.points.find(item => item.id === hitId)!;
     expect(point.value).toBeGreaterThan(0);
     const onFieldRead = evaluated.stateReads?.find(read => read.actor === 'slot2' && read.recordId === hitId && read.field === 'onField');
-    expect(onFieldRead?.value).toBe(true);
+    expect(onFieldRead?.value).toBe(false);
 
-    // Explicit fieldSwitch to slot1 overrides the standalone manual default.
-    addTestFieldSwitch(project, 'slot1', 0);
+    // Explicit fieldSwitch to slot2 brings slot2 on-field before the hit.
+    addTestFieldSwitch(project, 'slot2', 0);
     project.timeline[1].order = 0;
     project.timeline[0].order = 1;
     const afterSwitch = evaluateTimeline(project);
     const switchedRead = afterSwitch.stateReads?.find(read => read.actor === 'slot2' && read.recordId === hitId && read.field === 'onField');
-    expect(switchedRead?.value).toBe(false);
+    expect(switchedRead?.value).toBe(true);
   });
 
   it('falls back to virtual instant snapshot capture without mutating timeline and auto-binds prior cast when present', async () => {
@@ -253,7 +253,8 @@ describe('Phase 1 unified default resolution across all characters', () => {
     delete project2.combatBaseline;
     addTestActor(project2, xiangling, 'xl');
     addTestActor(project2, bennett, 'bennett');
-    addTestAction(project2, 'bennett', 'bennett.burst', 0);
+    const bq = addTestAction(project2, 'bennett', 'bennett.burst', 0);
+    project2.buffs = [{ id: 'buff-bennett-q', actorId: 'bennett', buff: { namespace: 'builtin', id: 'bennett.inspiration' }, startMs: 0, endMs: 12000, parentId: bq }];
     addTestFieldSwitch(project2, 'xl', 150);
     addTestAction(project2, 'xl', 'xiangling.burst', 200);
     const lateHitId = addTestHit(project2, 'xl', 'xiangling.burst.param4', 20000);
@@ -275,12 +276,12 @@ describe('Phase 1 unified default resolution across all characters', () => {
     const fourStacks = evaluateTimeline(project).points[0].value!;
     expect(fourStacks).toBeGreaterThan(defaultVal);
 
-    // Furina confirmedBuff with missing starting fanfare falls back to safe lower bound 0 instead of poisoning damage.
+    // Furina explicit TimelineBuff with missing starting fanfare falls back to safe lower bound 0 instead of poisoning damage.
     const furina = await loadTestBuild('furina');
     const furinaProject = createTestProject('furina-safe-fallback');
     delete furinaProject.combatBaseline;
     const fId = addActorFromBuild(furinaProject, furina);
-    addConfirmedBuff(furinaProject, fId, { namespace: 'builtin', id: 'furina.fanfare' }, 0);
+    furinaProject.buffs = [{ id: 'buff-furina', actorId: fId, buff: { namespace: 'builtin', id: 'furina.fanfare' }, startMs: 0, endMs: 18000 }];
     const fHitId = addSelectedHit(furinaProject, fId, characterHitRef(furina.character, 'furina.burst.param1'), 300);
     const furinaPoint = evaluateTimeline(furinaProject).points.find(item => item.id === fHitId)!;
     expect(furinaPoint.value).toBeGreaterThan(0);

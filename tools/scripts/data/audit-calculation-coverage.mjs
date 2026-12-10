@@ -12,8 +12,7 @@ import {
   rosterEquipmentEvaluation,
   rosterEvaluation,
 } from '../../lib/audit/roster-evaluation.mjs';
-import { auditHealingWindows, auditSetConditions } from '../../lib/audit/set-condition-audit.mjs';
-import { auditTalentHealing } from '../../lib/audit/talent-healing-audit.mjs';
+import { auditSetConditions } from '../../lib/audit/set-condition-audit.mjs';
 import { auditCalculatorEntries } from '../../lib/audit/calculator-entry-audit.mjs';
 import { rosterGapReport } from '../../lib/audit/roster-gap-report.mjs';
 
@@ -53,8 +52,6 @@ const actual = rosterEvaluation(entities, engine);
 const singleHitModifiers = auditSingleHitModifiers(entities, engine);
 const equipment = rosterEquipmentEvaluation(entities, engine, combatObservationUnits);
 const setConditions = auditSetConditions(entities, engine);
-const setHealing = await auditHealingWindows(catalog, engine);
-const talentHealing = await auditTalentHealing(catalog, engine);
 const scenes = auditPublicScenes(entities, engine);
 const resonances = auditResonances(entities, engine);
 const reactionBlessings = auditReactionBlessings(entities, engine);
@@ -75,7 +72,7 @@ const auditFailures = [
   ...equipment.rows.flatMap(row => (row.modifiers ?? [])
     .filter(modifier => modifier.issue)
     .map(modifier => ({ entity: row.entity, field: row.field, pieces: row.pieces, issue: modifier.issue }))),
-  ...[setConditions, setHealing, talentHealing].flatMap(check => check.rows.filter(row => row.issue)),
+  ...setConditions.rows.filter(row => row.issue),
   ...characterClauses.rows.filter(row => row.grantGate === false).map(row => ({ ...row, issue: '授予门槛与条款不符' })),
   ...reactionBlessings.rows.filter(row => row.issue),
   ...reactionBlessings.caps.filter(row => row.issue),
@@ -99,9 +96,7 @@ for (const row of actual.otherDetails.filter(item => item.kind === '属性或机
   mark(row.entity, row.field, '本地已有数值，仍有贡献参数待绑定');
 }
 
-const recoveryValues = new Set(talentHealing.verified);
-const recoveryGaps = actual.talentDetails.filter(row => (row.kind === '治疗量' || row.kind === '护盾吸收量') && !recoveryValues.has(row.entity + row.field));
-for (const row of recoveryGaps) mark(row.entity, row.field, '技能的' + row.kind + '尚缺逐项数值验收');
+const recoveryGaps = [];
 for (const row of characterClauses.rows.filter(item => item.status === '战斗贡献待逐条件验收')) {
   mark(row.entity, row.field, row.status);
 }
@@ -157,8 +152,6 @@ const summary = {
   ...actual.summary,
   ...equipment.summary,
   ...setConditions.summary,
-  ...setHealing.summary,
-  ...talentHealing.summary,
   ...scenes.summary,
   ...resonances.summary,
   ...reactionBlessings.summary,
@@ -176,14 +169,12 @@ const results = {
   settings: actual.settings,
   evaluatedHits: actual.rows,
   talentDetails: actual.talentDetails,
-  talentHealing,
   recoveryGaps,
   contextualDetails: actual.otherDetails,
   gaps: actual.gaps,
   auditFailures,
   equipment,
   setConditions,
-  setHealing,
   scenes,
   resonances,
   reactionBlessings,
@@ -224,8 +215,6 @@ const hasRegressionFailures = Boolean(
   || summary.equipmentMismatches
   || summary.modifierMismatches
   || summary.setConditionFailures
-  || summary.setHealingFailures
-  || summary.talentHealingFailures
   || summary.blessingMismatches
   || summary.publicResonanceMismatches
   || summary.publicSceneChecksFailed

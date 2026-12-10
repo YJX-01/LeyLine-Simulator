@@ -21,6 +21,7 @@ import {
   compileCalculation,
   createFastArtifactEvaluator,
   evaluateTimeline,
+  spawnBuffsForRecords,
   type FastArtifactPiece,
   type OptimizerStatConstraints,
 } from '@leyline/engine';
@@ -721,8 +722,9 @@ describe('createFastArtifactEvaluator', () => {
     const bennettId = addActorFromBuild(project, bennettWith4pc);
     const kaeyaId = addActorFromBuild(project, kaeya);
 
-    // Bennett burst at t=0 activates 4pc Noblesse team ATK+20% before Kaeya snapshots at t=500
-    addSkillAction(project, bennettId, 'bennett.burst', 0);
+    // Bennett burst at t=0 activates 4pc Noblesse team ATK+20% via explicit TimelineBuff before Kaeya snapshots at t=500
+    const burstId = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    spawnBuffsForRecords(project, [burstId]);
     const captureId = addAttributeCapture(project, kaeyaId, 'kaeya.burst', 500);
     const captureRecord = project.timeline.find(entry => entry.id === captureId)!;
     captureRecord.captureFacts = [];
@@ -736,13 +738,13 @@ describe('createFastArtifactEvaluator', () => {
     kaeyaHitRecord.damage!.facts = [];
     putHitFact(kaeyaHitRecord.damage!.facts, { kind: 'actor', id: kaeyaId }, 'bennett.inField', { kind: 'boolean', value: true });
 
-    // CombatState keeps Harbinger of Dawn (>90% HP CR bonus) and Bennett Inspiration Field (onField + hpRatio) active
+    // CombatState keeps Bennett Inspiration Field (onField) active
     project.combatStates = [{
-      id: 'kaeya-full-hp',
+      id: 'kaeya-onfield',
       actor: kaeyaId,
       startMs: 0,
       endMs: 2000,
-      values: { hpRatio: 1, onField: true },
+      values: { onField: true },
     }];
 
     const pieces = makeSampleFivePieces(mainTable, [glad.id, glad.id, glad.id, glad.id, noblesse.id]);

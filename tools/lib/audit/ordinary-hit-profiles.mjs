@@ -165,6 +165,8 @@ export function auditOrdinaryHitProfiles(character, entries, starter, context) {
           setup.events[0].timeMs = 1000;
           setup.events.unshift({ id: 'cast', kind: 'action', actorId: sourceIsDealer ? 'actor' : 'peer', targetIds: [],
             timeMs: 0, order: 0, category: 'burst', skillId: 'bennett.burst', sourceEventIds: [], facts: {} });
+          setup.buffs = [{ id: 'bennett-field', actorId: sourceIsDealer ? 'actor' : 'peer',
+            buff: { namespace: 'builtin', id: 'bennett.inspiration' }, startMs: 0, endMs: 12000, parentId: 'cast' }];
           frame.factOverrides[0].facts['bennett.inField'] = bool(field);
           frame.factOverrides.push({ subject: { kind: 'actor', id: 'peer' }, facts: {
             onField: bool(false), 'bennett.inField': bool(false), hpRatio: number('scalar', 1),

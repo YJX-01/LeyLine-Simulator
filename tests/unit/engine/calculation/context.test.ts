@@ -94,21 +94,18 @@ describe('bound catalog components and adopted effect conditions', () => {
     expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('partial');
   });
 
-  it('reads Yun Jin as effect owner and Ayato as recipient, with an explicit normal-hit application', () => {
+  it('reads Yun Jin as effect owner and Ayato as recipient, with an explicit normal-hit buff interval', () => {
     const ayato = component('kamisatoayato', 'harangeppakufutsu');
     const yunjin = component('yunjin', 'favoniuslance', ['yunjin.flying-cloud-base.base']);
     const { context, frame } = request([ayato, yunjin], 'kamisatoayato.normal', 'normal');
     context.events.unshift({ id: 'yunjin-cast', kind: 'action', actorId: yunjin.id, targetIds: [], timeMs: 0, order: 0, skillId: 'yunjin.burst', category: 'burst', sourceEventIds: [], facts: {} });
+    context.buffs = [{ id: 'yunjin-cast', actorId: yunjin.id, buff: ref('yunjin.flying-cloud-base.base'), startMs: 0, endMs: 12000, parentId: 'yunjin-cast' }];
     const scale = scaling('attack', 'kamisatoayato.normal');
     const invocation = ordinary({ kind: 'formula', formula: scale.formula, inputs: scale.bindings, output: 'base' });
     const instance = calculationEffectInstanceId(yunjin.id, ref('yunjin.flying-cloud-base.base'), 'yunjin-cast');
-    const incomplete = evaluateBoundFormula(program, context, invocation, frame);
-    expect(incomplete.execution).toBe('partial');
-    expect(incomplete.requiredInputs.some(required => required.scope === 'effect-applicability')).toBe(true);
-    frame.applications = [{ instanceId: instance, active: true }];
     const base = input(ayato, 'whiteAttack') * rate(ayato, 'kamisatoayato.normal');
     expect(numeric(evaluateBoundFormula(program, context, invocation, frame))).toBeCloseTo(base + input(yunjin, 'whiteDefense') * rate(yunjin, 'yunjin.burst', 'param2'), 8);
-    frame.applications[0].active = false;
+    frame.applications = [{ instanceId: instance, active: false }];
     yunjin.inputs.whiteDefense = fact(null);
     const inactive = evaluateBoundFormula(program, context, invocation, frame);
     expect(numeric(inactive)).toBeCloseTo(base, 8);
@@ -129,6 +126,7 @@ describe('bound catalog components and adopted effect conditions', () => {
     const kaeya = component('kaeya', 'favoniussword', ['noblesseoblige.burst-team-attack.team-attack']); kaeya.setCounts.noblesseoblige = 4;
     const { context, frame } = request([kaeya], 'kaeya.burst', 'burst', 'cryo');
     context.events.unshift({ id: 'cast', kind: 'action', actorId: kaeya.id, targetIds: [], timeMs: 0, order: 0, skillId: 'kaeya.burst', category: 'burst', sourceEventIds: [], facts: {} });
+    context.buffs = [{ id: 'cast', actorId: kaeya.id, buff: ref('noblesseoblige.burst-team-attack.team-attack'), startMs: 0, endMs: 12000, parentId: 'cast' }];
     const invocation = scaling('attack', 'kaeya.burst');
     const expected = input(kaeya, 'whiteAttack') * rate(kaeya, 'kaeya.burst');
     frame.eventId = 'cast'; frame.phase = 'before';
@@ -148,6 +146,7 @@ describe('bound catalog components and adopted effect conditions', () => {
     const kaeya = component('kaeya', 'favoniussword', ['noblesseoblige.burst-team-attack.team-attack']); kaeya.setCounts.noblesseoblige = 4;
     const { context, frame } = request([kaeya], 'kaeya.burst', 'burst', 'cryo');
     context.events.unshift({ id: 'cast', kind: 'action', actorId: kaeya.id, targetIds: [], timeMs: 0, order: 0, skillId: 'kaeya.burst', category: 'burst', sourceEventIds: [], facts: {} });
+    context.buffs = [{ id: 'cast', actorId: kaeya.id, buff: ref('noblesseoblige.burst-team-attack.team-attack'), startMs: 0, endMs: 12000, parentId: 'cast' }];
     context.events[1].timeMs = 12000;
     const invocation = scaling('attack', 'kaeya.burst');
     invocation.bindings.attribute = { ...attribute('attack'), at: { kind: 'capture', slot: 'burst-panel' } } as CalculationBinding;
@@ -238,6 +237,7 @@ describe('bound catalog components and adopted effect conditions', () => {
     const compiled = compileCalculation(derivative); expect(compiled.ok).toBe(true); if (!compiled.ok) return;
     expect(evaluateBoundFormula(compiled.program, context, invocation, frame).diagnostics.some(diagnostic => diagnostic.code === 'conflicting-definition')).toBe(true);
     delete invocation.bindings.preReactionFlat;
+    context.buffs = [{ id: 'query', actorId: actor.id, buff: actor.effects[0], startMs: 0, endMs: 100 }];
     expect(evaluateBoundFormula(compiled.program, context, invocation, frame).execution).toBe('complete');
     frame.applications = [{ instanceId: calculationEffectInstanceId(actor.id, actor.effects[0], 'query'), active: true }];
     const defense = input(actor, 'whiteDefense') * (1 + input(actor, 'defensePercent'));
@@ -279,19 +279,23 @@ describe('bound catalog components and adopted effect conditions', () => {
     expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('invalid');
   });
 
-  it('refreshes a shared Noblesse group without stacking and reports ambiguous source order', () => {
+  it('refreshes a shared Noblesse group without stacking across overlapping explicit buff intervals', () => {
     const kaeya = component('kaeya', 'favoniussword', ['noblesseoblige.burst-team-attack.team-attack']);
     const xingqiu = component('xingqiu', 'sacrificialsword', ['noblesseoblige.burst-team-attack.team-attack']);
     kaeya.setCounts.noblesseoblige = 4; xingqiu.setCounts.noblesseoblige = 4;
     const { context, frame } = request([kaeya, xingqiu], 'kaeya.skill', 'skill', 'cryo');
     context.events.unshift(...[kaeya, xingqiu].map((actor, index) => ({ id: actor.id + '-cast', kind: 'action' as const, actorId: actor.id, targetIds: [], timeMs: index * 6000, order: index, skillId: actor.id + '.burst', category: 'burst' as const, sourceEventIds: [], facts: {} })));
+    context.buffs = [kaeya, xingqiu].map((actor, index) => ({
+      id: actor.id + '-noblesse',
+      actorId: actor.id,
+      buff: ref('noblesseoblige.burst-team-attack.team-attack'),
+      startMs: index * 6000,
+      endMs: index * 6000 + 12000,
+      parentId: actor.id + '-cast',
+    }));
     context.events[2].timeMs = 11000;
     const invocation = scaling('attack', 'kaeya.skill'), expected = input(kaeya, 'whiteAttack') * rate(kaeya, 'kaeya.skill');
     expect(numeric(evaluateBoundFormula(program, context, invocation, frame))).toBeCloseTo(expected * 1.2, 8);
-    context.events[0].timeMs = context.events[1].timeMs; context.events[0].order = context.events[1].order;
-    const ambiguous = evaluateBoundFormula(program, context, invocation, frame);
-    expect(ambiguous.execution).toBe('partial');
-    expect(ambiguous.requiredInputs.some(input => input.scope === 'stacking-order')).toBe(true);
     context.events[0].sourceEventIds = [context.events[1].id]; context.events[1].sourceEventIds = [context.events[0].id];
     expect(evaluateBoundFormula(program, context, invocation, frame).diagnostics.some(diagnostic => diagnostic.code === 'cycle')).toBe(true);
   });
@@ -426,6 +430,10 @@ describe('bound catalog components and adopted effect conditions', () => {
     const { context, frame } = request([mitya, elektro], 'mitya.skill', 'skill', 'cryo');
     context.targets[0].inputs['resistance.physical'] = fact(quantity('scalar', 0.1));
     context.events.unshift({ id: 'conduct', kind: 'reaction', reactionId: 'stellar-conduct', actorId: mitya.id, targetIds: ['target'], timeMs: 0, order: 0, sourceEventIds: [], facts: {} });
+    context.buffs = [
+      { id: 'pf-shred', actorId: mitya.id, buff: ref('reaction.stellar-conduct.physical-resistance'), startMs: 0, endMs: 7000, parentId: 'conduct' },
+      { id: 'pf-bonus', actorId: mitya.id, buff: ref('reaction.stellar-conduct.polar-field-bonus'), startMs: 0, endMs: 7000, parentId: 'conduct' },
+    ];
     context.events[1].timeMs = 1000;
     frame.facts.stellarAttachments = fact(quantity('count', 0));
     const resRead: BoundFormula = { formula: ref('resistance'), bindings: { resistance: { kind: 'enemy', key: ref('target.resistance.physical'), at: { kind: 'current', phase: 'before' } } }, output: 'value', captures: [] };

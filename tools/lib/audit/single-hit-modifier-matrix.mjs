@@ -227,6 +227,10 @@ export function auditSingleHitModifiers(entities, engine) {
         setup.events[0].timeMs = 1000;
         setup.events.unshift({ id: 'cast', kind: 'action', actorId: caster === dealer ? 'actor' : 'peer', targetIds: [],
           timeMs: 0, order: 0, category: 'burst', skillId: caster.id + '.burst', sourceEventIds: [], facts: {} });
+        if (caster === bennett) {
+          setup.buffs = [{ id: 'bennett-field', actorId: caster === dealer ? 'actor' : 'peer',
+            buff: { namespace: 'builtin', id: 'bennett.inspiration' }, startMs: 0, endMs: 12000, parentId: 'cast' }];
+        }
         Object.assign(frame.factOverrides[0].facts, { onField: bool(onField), 'bennett.inField': bool(inField) });
         frame.factOverrides.push({ subject: { kind: 'actor', id: 'peer' }, facts: {
           onField: bool(!onField), 'bennett.inField': bool(!inField), hpRatio: number('scalar', 1),

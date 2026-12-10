@@ -245,21 +245,14 @@ describe('Timeline P2 Group 2: quick-input cancel sync, cancel-matrix fallback, 
         .filter(r => r.derivedFrom?.slotKey === 'summon:deployable.turret')
         .map(r => r.timeMs)
         .sort((a, b) => a - b);
-      const midStance = runtime.runtime.context.events
-        .find(e => e.id === midProbeId)?.derivedStates?.before[aid]?.['kamisatoayato.stance']?.value;
-      const lateStance = runtime.runtime.context.events
-        .find(e => e.id === lateProbeId)?.derivedStates?.before[aid]?.['kamisatoayato.stance']?.value;
       const midDamage = evaluated.points.find(p => p.id === midProbeId)?.value ?? null;
-      return { evaluated, summonTicks, midStance, lateStance, midDamage };
+      return { evaluated, summonTicks, midDamage };
     };
 
     const withoutHitlag = buildScenario(false);
     const withHitlag = buildScenario(true);
 
-    // Hitlag extension coupling is decoupled from timeline main path: stance ends deterministically at 6000ms
-    expect(withoutHitlag.midStance).toEqual({ kind: 'boolean', value: false });
-    expect(withHitlag.midStance).toEqual({ kind: 'boolean', value: false });
-    expect(withHitlag.lateStance).toEqual({ kind: 'boolean', value: false });
+    // Hitlag extension coupling is decoupled from timeline main path
     expect(withoutHitlag.midDamage).not.toBeNull();
     expect(withHitlag.midDamage).toBeCloseTo(withoutHitlag.midDamage!, 6);
 

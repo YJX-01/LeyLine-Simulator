@@ -19,12 +19,10 @@ import {
 import {
   addActorFromBuild,
   addAttributeCapture,
-  addConfirmedBuff,
   addFieldChange,
   addSingleContributorReaction,
   addSkillAction,
   addSkillHit,
-  addTalentHeal,
 } from '../../../../src/web/src/domain/workbench/real-project';
 import { addQuickAction } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
@@ -140,59 +138,6 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     expect(full.stateReads?.length).toBeGreaterThan(0);
     expect(full.effectInstances?.some(inst => inst.action === 'buff-bennett-q')).toBe(true);
   }, 20000);
-
-  it('evaluates shell-less talentHeal + Ocean-Hued Clam accumulation and coordinated follow-up hits natively', async () => {
-    const [barbaraBase, clamSet, nicole, kaeya] = await Promise.all([
-      loadTestBuild('barbara', 'favoniuscodex'),
-      getArtifactSet('oceanhuedclam'),
-      loadTestBuild('nicole', 'favoniuscodex'),
-      loadTestBuild('kaeya', 'favoniussword'),
-    ]);
-
-    const barbara: Build = {
-      ...barbaraBase,
-      sets: [clamSet],
-      artifacts: makeFourPieceArtifacts(clamSet.id, 'barbara-clam'),
-    };
-
-    // 1. Healing + Ocean-Hued Clam bubble accumulation without shell definitions
-    const healProject = makeNativeProject('native-clam');
-    const barbaraId = addActorFromBuild(healProject, barbara, '芭芭拉');
-    addTalentHeal(healProject, barbaraId, barbaraId, 'barbara.skill.heal.param1', 1000);
-    expect(healProject.definitions).toEqual([]);
-    expect(hasCustomRuleDefinitions(healProject)).toBe(false);
-
-    const healEval = evaluateTimeline(healProject);
-    expect(healEval.status).toBe('complete');
-    expect(healEval.combatChanges?.some(change => change.kind === 'talent-healing' && change.status === 'applied' && (change.healing ?? 0) > 0)).toBe(true);
-    const bubblePoint = healEval.points.find(point => point.id.startsWith('derived-healing-'));
-    expect(bubblePoint).toBeDefined();
-    expect(bubblePoint!.value).toBeGreaterThan(0);
-
-    // 2. Coordinated follow-up hit (Nicole Q -> Kaeya on-field hit triggers nicole.burst.projection) without shell definitions
-    const coordProject = makeNativeProject('native-coordinated');
-    const nicoleId = addActorFromBuild(coordProject, nicole, '尼可');
-    const kaeyaId = addActorFromBuild(coordProject, kaeya, '凯亚');
-    const qId = addSkillAction(coordProject, nicoleId, 'nicole.burst', 0);
-    const qRec = coordProject.timeline.find(record => record.id === qId)!;
-    qRec.facts = {
-      currentEnergy: { value: { kind: 'quantity', unit: 'energy', value: 100 }, provenance: 'explicit', sourceRefs: [] },
-    };
-    addFieldChange(coordProject, kaeyaId, 500, { mode: { crit: 'expected', reaction: 'none' } });
-    const kaeyaHitId = addSkillHit(coordProject, kaeyaId, 'kaeya.skill', 0, 1000, { crit: 'expected', reaction: 'none' });
-    const kaeyaHitRec = coordProject.timeline.find(record => record.id === kaeyaHitId)!;
-    kaeyaHitRec.coordinatedMode = { crit: 'expected', reaction: 'none' };
-
-    expect(coordProject.definitions).toEqual([]);
-    expect(hasCustomRuleDefinitions(coordProject)).toBe(false);
-
-    const coordEval = evaluateTimeline(coordProject);
-    expect(coordEval.status).toBe('complete');
-    const coordPoint = coordEval.points.find(point => point.id.startsWith('derived-coordinated-'));
-    expect(coordPoint).toBeDefined();
-    expect(coordPoint!.value).toBeGreaterThan(0);
-    expect(coordEval.points.find(point => point.id === kaeyaHitId)?.value).toBeGreaterThan(0);
-  });
 
   it('reports energy and cooldown shortages as independent feasibility/schedule warnings without degrading status', async () => {
     const kaeya = await loadTestBuild('kaeya', 'favoniussword');
@@ -359,7 +304,7 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     expect(cNoblesse.result.plan?.definitions).toEqual([]);
   });
 
-  it('keeps shell definitions out of native timelines (buffs: []) while preserving them in calculator compatibility mode (buffs: undefined)', async () => {
+  it('keeps shell definitions out of native timelines and always initializes buffs: []', async () => {
     const kaeya = await loadTestBuild('kaeya', 'favoniussword');
 
     // 1. Native timeline mode: createEmptyProject(id, timing) -> buffs: []
@@ -368,7 +313,6 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     const nativeActorId = addActorFromBuild(nativeProject, kaeya, '凯亚');
     const nativeActionId = addSkillAction(nativeProject, nativeActorId, 'kaeya.skill', 0);
     addAttributeCapture(nativeProject, nativeActorId, 'kaeya.burst', 500);
-    addConfirmedBuff(nativeProject, nativeActorId, { namespace: 'builtin', id: 'bennett.inspiration' }, 800);
     addSkillHit(nativeProject, nativeActorId, 'kaeya.skill', 0, 1000);
     addQuickAction(nativeProject, {
       actorId: nativeActorId,
@@ -386,13 +330,12 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     expect(projectSchema.safeParse(nativeProject).success).toBe(true);
     expect(evaluateTimeline(nativeProject).status).toBe('complete');
 
-    // 2. Standalone / calculator project (buffs: undefined) also stays completely shell-less
+    // 2. Standalone / calculator project also initializes buffs: [] and stays completely shell-less
     const standaloneProject = createEmptyProject('mode-standalone');
-    expect(standaloneProject.buffs).toBeUndefined();
+    expect(standaloneProject.buffs).toEqual([]);
     const standaloneActorId = addActorFromBuild(standaloneProject, kaeya, '凯亚');
     const standaloneActionId = addSkillAction(standaloneProject, standaloneActorId, 'kaeya.skill', 0);
     const standaloneCapId = addAttributeCapture(standaloneProject, standaloneActorId, 'kaeya.burst', 500);
-    const standaloneBuffId = addConfirmedBuff(standaloneProject, standaloneActorId, { namespace: 'builtin', id: 'bennett.inspiration' }, 800);
     const standaloneHitId = addSkillHit(standaloneProject, standaloneActorId, 'kaeya.skill', 0, 1000);
     const standaloneDash = addQuickAction(standaloneProject, {
       actorId: standaloneActorId,
@@ -405,7 +348,7 @@ describe('Native structured timeline evaluation, de-shelling, and loadout compar
     expect(standaloneProject.definitions).toEqual([]);
     expect(standaloneProject.candidate.actors[0].character).toBeUndefined();
     expect(standaloneProject.candidate.actors[0].weapon).toBeUndefined();
-    for (const id of [standaloneActionId, standaloneCapId, standaloneBuffId, standaloneHitId, standaloneDash.recordId]) {
+    for (const id of [standaloneActionId, standaloneCapId, standaloneHitId, standaloneDash.recordId]) {
       expect(standaloneProject.timeline.find(r => r.id === id)?.definition).toBeUndefined();
     }
     expect(projectSchema.safeParse(standaloneProject).success).toBe(true);

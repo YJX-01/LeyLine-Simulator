@@ -253,14 +253,14 @@ describe('timeline-actions and timeline-nle', () => {
 });
 
 describe('timeline-projection', () => {
-  it('merges overlapping same-source buffs, classifies confirmedBuff to buffs layer, and projects warnings/DPS', () => {
+  it('merges overlapping same-source buffs and projects warnings/DPS', () => {
     const project = makeTwoActorProject();
     project.timeline.push(
       { id: 'act-1', actor: 'a1', kind: 'action', definition: 'a1-char', timeMs: 0, order: 0 },
       { id: 'dmg-1', actor: 'a1', kind: 'damage', definition: 'a1-dmg', timeMs: 2000, order: 1 },
-      { id: 'buff-1', actor: 'a1', kind: 'state-change', definition: 'a1-char', timeMs: 1000, order: 2, confirmedBuff: { namespace: 'builtin', id: 'atk-buff' } },
     );
-    expect(recordLayerOf(project.timeline[2])).toBe('buffs');
+    expect(recordLayerOf(project.timeline[0])).toBe('action');
+    expect(recordLayerOf(project.timeline[1])).toBe('damage');
 
     const result = emptyResult({
       totalValue: 100000,

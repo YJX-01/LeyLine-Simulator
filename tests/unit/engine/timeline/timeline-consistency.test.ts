@@ -34,12 +34,8 @@ describe('timeline scheduling and settlement consistency', () => {
     const p = scenario([{ ...skill, id: 'test.q', kind: 'burst', skillId: 'kaeya.burst', hits: [{ hitId: burstHit, offsetsMs: [0] }] }]);
     const yae = await loadTestBuild('yaemiko', 'favoniuscodex');
     addTestActor(p, yae, 'y');
-    const first = addTestAction(p, 'y', 'yaemiko.skill', 0, {
-      summon: { nearby: [], targetInRange: true, crit: null, reaction: null },
-    });
-    const second = addTestAction(p, 'y', 'yaemiko.skill', 0, {
-      summon: { nearby: [first], replace: first, targetInRange: true, crit: null, reaction: null },
-    });
+    const first = addTestAction(p, 'y', 'yaemiko.skill', 0);
+    const second = addTestAction(p, 'y', 'yaemiko.skill', 0);
     const cast = addTestAction(p, 'k', 'kaeya.burst', 0, { sourceEventIds: [second] });
     p.timeline.push({ id: 'capture', kind: 'capture', actor: 'k', skillId: 'kaeya.burst', definition: 'k-character',
       timeMs: 0, order: 3, sourceEventIds: [cast] });
@@ -98,6 +94,7 @@ describe('timeline scheduling and settlement consistency', () => {
     const p = scenario([{ ...skill, particles: [{ ...particle, travelMs: 0 }, particle] }]);
     addTestActor(p, await loadTestBuild('lisa', 'magicguide'), 'l');
     p.candidate.actors.reverse();
+    addTestFieldSwitch(p, 'k', 90);
     addTestAction(p, 'k', skill.skillId, 100);
     addTestFieldSwitch(p, 'l', 100);
     addTestFieldSwitch(p, 'k', 120);
@@ -110,11 +107,12 @@ describe('timeline scheduling and settlement consistency', () => {
     expect(gain('k', 120)).toBeCloseTo(gain('k', 100)! * 0.8);
   });
 
-  it('credits the later acting teammate after an early field switch, before a same-ms switch', async () => {
+  it('credits the later acting teammate after an explicit field switch, before a same-ms switch', async () => {
     const p = scenario([{ ...skill, particles: [particle] }]);
     addTestActor(p, await loadTestBuild('lisa', 'favoniuscodex'), 'l');
     addTestFieldSwitch(p, 'l', 0);
-    const cast = addTestAction(p, 'k', skill.skillId, 50);
+    addTestFieldSwitch(p, 'k', 50, { order: 0 });
+    const cast = addTestAction(p, 'k', skill.skillId, 50, { order: 1 });
     const pSpawned = JSON.parse(JSON.stringify(p)) as Project;
     spawnActionChildren(pSpawned, [cast]);
     addTestFieldSwitch(p, 'l', 70);
@@ -126,17 +124,15 @@ describe('timeline scheduling and settlement consistency', () => {
     }
   });
 
-  it('reads in-flight recharge from the fixed cast window without hitlag extension', async () => {
+  it('reads in-flight recharge across an explicit timed buff interval', async () => {
     const ayato = structuredClone(await loadTestBuild('kamisatoayato'));
     attachTimedEffect(ayato, { id: 'test.stance.er', skillId: 'kamisatoayato.skill',
-      attributeId: 'attribute.energyRecharge', value: 1, durationMs: 10000 });
-    ayato.character.calculation.bundle.effects.at(-1)!.predicate = {
-      kind: 'fact', key: 'kamisatoayato.stance', scope: 'owner', type: { kind: 'boolean' },
-    };
+      attributeId: 'attribute.energyRecharge', value: 1, durationMs: 6000 });
     const gainAtTravel = (travelMs: number) => {
       const p = scenario([{ ...skill, skillId: 'kamisatoayato.skill', hits: [],
         particles: [{ ...particle, element: 'hydro', travelMs }] }], ayato);
       addTestAction(p, 'k', 'kamisatoayato.skill', 0);
+      p.buffs = [{ id: 'buff-er', actorId: 'k', buff: { namespace: 'custom:test', id: 'test.stance.er' }, startMs: 0, endMs: 6000 }];
       return resolveCombatChanges(p, runtime(p)).find(c => c.kind === 'particle-energy')?.energyGain;
     };
     const afterWindow = gainAtTravel(6050);
@@ -145,20 +141,18 @@ describe('timeline scheduling and settlement consistency', () => {
     expect(insideWindow).toBeCloseTo(afterWindow! + 3);
   });
 
-  it('preserves an unknown skill occurrence through later window and pickup reads', async () => {
+  it('preserves an unknown skill occurrence through pickup reads', async () => {
     const ayato = await loadTestBuild('kamisatoayato');
     const p = scenario([{ ...skill, skillId: 'kamisatoayato.skill', hits: [], particles: [particle] }], ayato);
     const cast = addTestAction(p, 'k', 'kamisatoayato.skill', 0, {
       facts: { skillCooldownRemaining: { value: null, provenance: 'explicit', sourceRefs: [] } },
     });
-    const hit = addTestHit(p, 'k', firstHitId(ayato, 'normal'), 100);
     const pSpawned = JSON.parse(JSON.stringify(p)) as Project;
     spawnActionChildren(pSpawned, [cast]);
     for (const plan of [p, pSpawned]) {
       const prepared = runtime(plan);
       const changes = resolveCombatChanges(plan, prepared);
       expect(prepared.context.events.find(e => e.id === cast)?.occurred).toBeNull();
-      expect(prepared.context.events.find(e => e.id === hit)?.derivedStates?.before.k['kamisatoayato.stance'].value).toBeNull();
       expect(changes.find(c => c.kind === 'particle-energy')).toMatchObject({ status: 'unknown', missing: ['skillCooldownRemaining'] });
     }
   });

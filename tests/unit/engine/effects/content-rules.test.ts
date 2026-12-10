@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import { elements, type Build, type Enemy, type Project, type StatKey } from '@leyline/schema';
-import { compileStructuredCharacter, evaluateDamage, evaluateTimeline, resolveBuild, resolveEquipmentPanel } from '@leyline/engine';
+import { compileStructuredCharacter, evaluateDamage, evaluateTimeline, resolveBuild, resolveEquipmentPanel, spawnBuffsForRecords } from '@leyline/engine';
 import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
@@ -135,6 +135,7 @@ describe.skipIf(!existsSync(officialShowcase))('Noblesse format queries derived 
     const attack = white * (1.2 + (values.attackPercent ?? 0)) + (values.attack ?? 0) + hp * 0.012;
     const { project, actor } = query(build, 'jean.skill', 0, 11999);
     project.timeline.unshift({ id: 'specified-cast', timeMs: 0, order: 0, actor, kind: 'action', definition: `${actor}-character`, skillId: 'jean.burst' });
+    spawnBuffsForRecords(project, ['specified-cast']);
     const result = evaluateTimeline(project);
     expect(result.status).toBe('complete');
     expect(result.points[0].real?.parts.attack).toBeCloseTo(attack, 8);
@@ -149,8 +150,9 @@ describe.skipIf(!existsSync(officialShowcase))('Noblesse format queries derived 
     const recipient = await setting('jean', 'primordialjadecutter');
     recipient.artifacts = build.artifacts; recipient.sets = build.sets; recipient.sources = build.sources;
     const { project, actor } = query(recipient, 'jean.skill', 0, timeMs);
-    // Action and hit are explicit query inputs. No observed battle sequence is claimed.
+    // Action and hit are explicit query inputs. Buffs are explicitly spawned on action creation.
     project.timeline.unshift({ id: 'explicit-burst', actor, timeMs: 0, order: 0, kind: 'action', definition: actor + '-character', skillId: 'jean.burst' });
+    spawnBuffsForRecords(project, ['explicit-burst']);
     const evaluate = () => evaluateTimeline(project);
     const initial = evaluate();
     const instance = initial.effectInstances!.find(instance => instance.effect === 'noblesseoblige.burst-team-attack.team-attack');
@@ -159,10 +161,5 @@ describe.skipIf(!existsSync(officialShowcase))('Noblesse format queries derived 
     expect(initial.points[0].formula.effects.some(effect => effect.effect === instance!.effect)).toBe(timeMs < 12000);
     project.timeline[0].order = 2;
     if (timeMs === 0) expect(applied()).toBe(false);
-    project.timeline[0].order = 0;
-    delete project.timeline[0].skillId;
-    const unconfirmed = evaluate();
-    expect(unconfirmed.effectInstances?.some(instance => instance.effect === 'noblesseoblige.burst-team-attack.team-attack' && instance.unconfirmed)).toBe(true);
-    if (timeMs < 12000) expect(unconfirmed.status).toBe('partial');
   });
 });

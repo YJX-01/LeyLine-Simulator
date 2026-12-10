@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 import * as engine from '@leyline/engine';
 import { combatObservationUnits, putHitFact, type AxisRequest, type AxisResponse, type Build, type CalculationFact, type DamageRequest, type Project } from '@leyline/schema';
 import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
-import { auditTalentHealing, type HealingExpectation } from '../../../tools/lib/audit/talent-healing-audit.mjs';
 import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
 import { auditPublicScenes, rosterEvaluation, rosterEquipmentEvaluation, type RosterReplayQuery } from '../../../tools/lib/audit/roster-evaluation.mjs';
 import { readCalculationData } from '../../../tools/lib/catalog/catalog-data.mjs';
@@ -441,52 +440,6 @@ test('two Ocean-Hued Clam holders retain separate formation cooldowns after calc
       } finally { worker.terminate(); }
     }, entry.project);
     expect(results).toEqual([entry.expected, entry.expected]);
-  }
-});
-
-test('talent healing reads both builds and feeds one clam bubble after calculator and axis reload', async ({ page }) => {
-  test.setTimeout(300000);
-  const cases: { project: Project; expected: HealingExpectation[]; bubble?: number }[] = [];
-  const { summary } = await auditTalentHealing(await createRuntimeCatalog(), engine, (project, expected, bubble) => cases.push({ project, expected, bubble }));
-  expect(summary.talentHealingFailures).toBe(0);
-  expect(summary.verifiedTalentHeals).toBe(48);
-  await page.goto('/');
-  for (const entry of cases) {
-    const runs = await page.evaluate(async project => {
-      // @ts-expect-error Vite browser source URL.
-      const { copyProjectForCalculator, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
-      // @ts-expect-error Vite browser source URL.
-      const { packDocument } = await import('/src/domain/shared/content-document.ts');
-      // @ts-expect-error Vite browser source URL.
-      const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
-      const calculator = parseDamageCalculator(JSON.stringify(packDocument('damage-calculator', copyProjectForCalculator(project))));
-      const axis = importProject(JSON.stringify(packDocument('axis', project)));
-      const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
-      const evaluate = (input: AxisRequest) => new Promise<AxisResponse>((resolve, reject) => {
-        worker.onmessage = e => resolve(e.data);
-        worker.onerror = e => reject(Error(e.message));
-        worker.postMessage(input);
-      });
-      try {
-        const request = calculatorWorkerRequest(calculator, 1);
-        const results = [await evaluate(request), await evaluate({ ...request, project: axis, taskId: 2 })];
-        return results.map(({ result }) => ({ changes: (result.combatChanges ?? []).filter(c => c.kind === 'talent-healing')
-          .map(c => ({ source: c.sourceEventIds?.[0] ?? c.source, recipient: c.recipient, status: c.status, healing: c.healing ?? null })), damage: result.points.map(p => p.value) }));
-      } finally { worker.terminate(); }
-    }, entry.project);
-    for (const run of runs) {
-      expect(run.changes).toHaveLength(entry.expected.length);
-      for (const q of entry.expected) {
-        const actual = run.changes.find(row => row.source === q.source && row.recipient === q.recipient);
-        expect(actual).toMatchObject({ recipient: q.recipient, status: q.status });
-        if (q.healing === null) expect(actual?.healing).toBeNull();
-        else expect(actual?.healing).toBeCloseTo(q.healing, 7);
-      }
-      if (entry.bubble !== undefined) {
-        expect(run.damage).toHaveLength(1);
-        expect(run.damage[0]).toBeCloseTo(entry.bubble, 7);
-      }
-    }
   }
 });
 

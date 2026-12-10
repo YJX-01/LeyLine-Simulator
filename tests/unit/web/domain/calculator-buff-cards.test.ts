@@ -153,11 +153,11 @@ function testFactFields(project: Project, ownerId: string, damage: DamageRequest
 }
 
 describe('calculator buff cards & normalization', () => {
-  it('distinguishes Nilou’s Pirouette finish from Lunar Prayer in C4 while giving both C1', async () => {
+  it('gives both Pirouette and Lunar Prayer C1 and applies explicit C4 burst bonus cleanly', async () => {
     const build = await buildActor(await getCharacter('nilou'), await getWeapon('dullblade'), { constellation: 4 });
     const pirouette = 'nilou.skill.param4';
     const lunarPrayer = 'nilou.skill.lunar-prayer-param4';
-    const read = (hitId: string) => {
+    const read = (hitId: string, withC4: boolean) => {
       const { project, ownerId, recordId, damage } = makeProjectWithHit([build], 0, hitId);
       project.enemy = defaultEnemy();
       const bonus = calculatorBuffChoices(project, ownerId, damage, 0, recordId)
@@ -169,10 +169,13 @@ describe('calculator buff cards & normalization', () => {
       const waterMoon = damageAt(recordId)!;
       const burst = calculatorHitChoices(build.character, build).find(hit => hit.hitId === 'nilou.burst.param1')!;
       const burstId = addSelectedHit(project, ownerId, burst.ref, 1000, { crit: 'critical', reaction: 'none' });
+      if (withC4) {
+        project.buffs = [{ id: 'buff-nilou-c4', actorId: ownerId, buff: { namespace: 'builtin', id: 'nilou.c4.fricative-pulse' }, startMs: 0, endMs: 8000 }];
+      }
       return { waterMoon, burst: damageAt(burstId)! };
     };
-    const finish = read(pirouette);
-    const repeat = read(lunarPrayer);
+    const finish = read(pirouette, true);
+    const repeat = read(lunarPrayer, false);
     expect(finish.waterMoon).toBeGreaterThan(0);
     expect(finish.waterMoon).toBeCloseTo(repeat.waterMoon, 8);
     expect(repeat.burst).toBeGreaterThan(0);

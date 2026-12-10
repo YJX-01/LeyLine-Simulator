@@ -77,7 +77,7 @@ describe('source-defined hit conditions and grants', () => {
     const query: Record<string, schema.CalculationFact> = { strikingHand: fact({ kind: 'enum', value: 'left' }), stellarAttachments: fact(q('count', 1)) };
     const scoped = { owner: actorFacts, recipient: actorFacts, target: targetFacts, team: teamFacts, query,
       contributor: actorFacts, 'source-event': query };
-    const hitInputs = (talent.inputs ?? []).filter(input => input.usage !== 'healing');
+    const hitInputs = talent.inputs ?? [];
     const currentInputs = new Set(hitInputs.map(input => input.id));
     if (hit.elementBy === 'absorbedElement') query.absorbedElement = fact({ kind: 'enum', value: String(options.changes?.absorbedElement ?? 'none') });
     const otherInputs = new Set(character.talents.flatMap(t => t.inputs?.map(input => input.id) ?? []));
@@ -174,15 +174,14 @@ describe('source-defined hit conditions and grants', () => {
     expect(known(probe('emilie', 'skill.param5', { rank: 1 }))).toBeCloseTo(expected * 1.2, 8);
   });
 
-  it('starts Emilie C2 dendro shred after Spiritbreath Thorn hits its target', () => {
+  it('starts Emilie C2 dendro shred when its explicit buff interval is active', () => {
     const test = probe('emilie', 'skill.param5', { rank: 2 });
     const basis = test.attack * multipliers.emilie.combat2.param5[0] * 1.2 * 0.5;
     expect(known(test)).toBeCloseTo(basis * 0.9, 8);
 
     const { setup, team, request } = test;
     const hit = setup.events[0];
-    const priorHit = { ...hit, id: 'thorn', timeMs: 100, order: 0 };
-    setup.events.unshift(priorHit);
+    setup.buffs = [{ id: 'emilie-c2', actorId: 'actor', buff: { namespace: 'builtin', id: 'emilie.c2.perfume-shred' }, startMs: 100, endMs: 10100 }];
     const currentDamage = () => known({ ...test, result: evaluateStructuredHit(team, setup, request) });
     expect(currentDamage()).toBeCloseTo(basis * 1.1, 8);
 
