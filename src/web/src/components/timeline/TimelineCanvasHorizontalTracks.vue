@@ -53,6 +53,7 @@ defineProps<{
   pxAt: (ms: number) => number;
   spanPx: (ms: number) => number;
   previewTimeMs: (id: string, baseMs: number) => number;
+  previewIntervalRange: (intervalId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
   visibleSubTracks: (actorId: string) => SubTrackSpec[];
   isSlimLane: (actorId: string, subId: TimelineLayerId) => boolean;
   laneDynamicStyle: (actorId: string, subId: TimelineLayerId) => Record<string, string> | undefined;
@@ -72,9 +73,10 @@ const emit = defineEmits<{
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
-  'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialMs: number];
+  'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
+  'context-interval': [event: MouseEvent, intervalId: string];
 }>();
 </script>
 
@@ -340,16 +342,16 @@ const emit = defineEmits<{
               orientation="horizontal"
               :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
               :label="item.label"
-              :pos-px="pxAt(item.kind === 'event' ? previewTimeMs(item.id, item.startMs) : item.startMs)"
-              :span-px="spanPx(item.endMs - item.startMs)"
+              :pos-px="pxAt(item.kind === 'event' ? previewTimeMs(item.id, item.startMs) : previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs)"
+              :span-px="item.kind === 'interval' ? spanPx(previewIntervalRange(item.intervalId, item.startMs, item.endMs).endMs - previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs) : spanPx(item.endMs - item.startMs)"
               :selected="selectedSet.has(item.id)"
-              :tooltip="`${item.label}\n${formatHoverTime(item.startMs, fps)} 至 ${formatHoverTime(item.endMs, fps)}`"
+              :tooltip="`${item.label}\n${formatHoverTime(item.startMs, fps)} 至 ${formatHoverTime(item.endMs, fps)}${item.kind === 'interval' ? '\n拖动左右边缘调整时长，右键可删除' : ''}`"
               :locked="lockedLayers.state"
               :accessible-label="`选择状态 ${item.label}`"
               @select="item.kind === 'event' ? emit('select-record', item.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey) : undefined"
               @dragstart="item.kind === 'event' ? emit('record-dragstart', $event, item.id, actor.id, item.startMs, 'state') : undefined"
-              @resizestart="(ev, edge) => item.intervalId ? emit('interval-resizestart', ev, item.intervalId, edge, edge === 'start' ? item.startMs : item.endMs) : undefined"
-              @contextmenu="item.kind === 'event' ? emit('context-record', $event, item.id) : undefined"
+              @resizestart="(ev, edge) => item.intervalId ? emit('interval-resizestart', ev, item.intervalId, edge, item.startMs, item.endMs) : undefined"
+              @contextmenu="item.kind === 'event' ? emit('context-record', $event, item.id) : (item.intervalId ? emit('context-interval', $event, item.intervalId) : undefined)"
             />
           </template>
         </div>
@@ -419,11 +421,11 @@ const emit = defineEmits<{
 
 .global-snap-guide {
   position: absolute;
-  top: 0;
+  top: 38px;
   bottom: 0;
   border-left: 2px dashed var(--element-hydro-deep);
   pointer-events: none;
-  z-index: 11;
+  z-index: 9;
 }
 
 .h-group-header {
@@ -534,6 +536,7 @@ const emit = defineEmits<{
 }
 
 .head-icon-btn {
+  --button-hover-border: var(--line);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -542,7 +545,7 @@ const emit = defineEmits<{
   min-height: 24px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--muted);
   opacity: 0.38;
@@ -568,6 +571,7 @@ const emit = defineEmits<{
 }
 
 .head-icon-btn[aria-pressed='true'] {
+  --button-hover-border: var(--element-pyro-primary);
   background: var(--element-pyro-light);
   border-color: var(--element-pyro-primary);
   color: var(--element-pyro-deep);
@@ -588,7 +592,7 @@ const emit = defineEmits<{
   top: 3px;
   height: 24px;
   padding: 0 8px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--el-light);
   border: 1px solid var(--el-primary);
   color: var(--el-deep);

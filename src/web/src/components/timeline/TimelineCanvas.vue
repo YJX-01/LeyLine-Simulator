@@ -51,6 +51,7 @@ const emit = defineEmits<{
   'zoom-scale': [nextScale: number];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
+  'context-interval': [event: MouseEvent, intervalId: string];
   'context-lane': [event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number];
   'context-ruler': [event: MouseEvent, timeMs: number];
 }>();
@@ -63,6 +64,7 @@ const {
   dragHud,
   selectedSet,
   previewTimeMs,
+  previewIntervalRange,
   handleRulerMove,
   clearRulerGhost,
   handleRulerPointerDown,
@@ -98,6 +100,7 @@ const {
   visibleSubTracks,
   isSlimLane,
   damageLayoutByActor,
+  verticalSubColWidth,
   laneDynamicStyle,
 } = useTimelineCanvasViewport(props, scrollRef, previewTimeMs, nextScale => emit('zoom-scale', nextScale));
 
@@ -142,6 +145,7 @@ defineExpose({ computeFitScale });
         :px-at="pxAt"
         :span-px="spanPx"
         :preview-time-ms="previewTimeMs"
+        :preview-interval-range="previewIntervalRange"
         :visible-sub-tracks="visibleSubTracks"
         :is-slim-lane="isSlimLane"
         :lane-dynamic-style="laneDynamicStyle"
@@ -161,6 +165,7 @@ defineExpose({ computeFitScale });
         @interval-resizestart="startIntervalResize"
         @context-record="(ev, id) => emit('context-record', ev, id)"
         @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
+        @context-interval="(ev, intervalId) => emit('context-interval', ev, intervalId)"
       />
 
       <TimelineCanvasVerticalTracks
@@ -185,9 +190,12 @@ defineExpose({ computeFitScale });
         :monster-lane-info="monsterLaneInfo"
         :ruler-ghost="rulerGhost"
         :drag-hud="dragHud"
+        :damage-layout-by-actor="damageLayoutByActor"
+        :vertical-sub-col-width="verticalSubColWidth"
         :px-at="pxAt"
         :span-px="spanPx"
         :preview-time-ms="previewTimeMs"
+        :preview-interval-range="previewIntervalRange"
         @focus-layer="emit('focus-layer', $event)"
         @open-monster-editor="emit('open-monster-editor')"
         @ruler-pointerdown="handleRulerPointerDown"
@@ -202,6 +210,7 @@ defineExpose({ computeFitScale });
         @interval-resizestart="startIntervalResize"
         @context-record="(ev, id) => emit('context-record', ev, id)"
         @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
+        @context-interval="(ev, intervalId) => emit('context-interval', ev, intervalId)"
       />
 
       <!-- Marquee selection overlay -->
@@ -238,13 +247,14 @@ defineExpose({ computeFitScale });
   position: relative;
   min-width: 0;
   overflow: hidden;
+  border-radius: 0 0 9px 9px;
   background: var(--surface-raised);
   font-size: var(--font-timeline-compact);
 }
 
 .canvas-scroll {
   overflow: auto;
-  height: clamp(460px, calc(100vh - 270px), 900px);
+  height: clamp(360px, calc(100dvh - 300px), 840px);
   position: relative;
   font-variant-numeric: tabular-nums;
   background: var(--surface-subtle);
@@ -252,11 +262,11 @@ defineExpose({ computeFitScale });
 }
 
 .canvas-shell.dock-collapsed .canvas-scroll {
-  height: clamp(540px, calc(100vh - 205px), 980px);
+  height: clamp(460px, calc(100dvh - 220px), 940px);
 }
 
 .canvas-shell.mode-vertical .canvas-scroll {
-  height: clamp(540px, calc(100vh - 205px), 980px);
+  height: clamp(460px, calc(100dvh - 220px), 940px);
 }
 
 .canvas-scroll:focus-visible {
@@ -276,7 +286,7 @@ defineExpose({ computeFitScale });
   position: fixed;
   z-index: 60;
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: var(--ink);
   color: var(--surface-raised);
   font-weight: 700;

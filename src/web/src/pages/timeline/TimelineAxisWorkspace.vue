@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue';
 import type { Project } from '@leyline/schema';
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
+import StatusBadge from '../../components/ui/StatusBadge.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import { downloadJsonText } from '../../domain/shared/download';
 import { diagnosticLabel, errorLabel } from '../../domain/shared/workbench-labels';
@@ -114,6 +115,30 @@ const saveBadgeText = computed(() => {
     return `自动保存 ${timeText}`;
   }
   return '未保存';
+});
+
+const saveBadgeState = computed<'complete' | 'pending'>(() =>
+  props.axisStore.saveState === 'dirty' ? 'pending' : 'complete',
+);
+
+const saveBadgeTone = computed<'hydro' | undefined>(() =>
+  props.axisStore.saveState === 'autosaved' ? 'hydro' : undefined,
+);
+
+let statusHintTimer = 0;
+watch(() => props.axisEditorStore.statusHint, hint => {
+  if (statusHintTimer) {
+    window.clearTimeout(statusHintTimer);
+    statusHintTimer = 0;
+  }
+  if (!hint) return;
+  statusHintTimer = window.setTimeout(() => {
+    statusHintTimer = 0;
+    if (props.axisEditorStore.statusHint === hint) props.axisEditorStore.statusHint = '';
+  }, 5000);
+});
+onBeforeUnmount(() => {
+  if (statusHintTimer) window.clearTimeout(statusHintTimer);
 });
 
 const saveBadgeTooltip = computed(() => {
@@ -322,17 +347,17 @@ defineExpose({ requestLeave, closeCandidateTeam });
         maxlength="160"
         placeholder="未命名轴项目"
       >
-      <span
-        class="axis-save-badge"
-        :class="axisStore.saveState"
-        :title="saveBadgeTooltip"
-      >
-        <i aria-hidden="true"></i>
-        <span>{{ saveBadgeText }}</span>
-      </span>
-      <span v-if="axisStore.runState === '计算中'" class="library-page-status" role="status">计算中…</span>
-      <span v-else-if="axisStore.runState === '已取消'" class="library-page-status" role="status">已取消</span>
-      <span v-else-if="axisEditorStore.statusHint" class="library-page-status" role="status" aria-live="polite">{{ axisEditorStore.statusHint }}</span>
+      <StatusBadge
+        class="axis-save-status"
+        :label="saveBadgeText"
+        :state="saveBadgeState"
+        :tone="saveBadgeTone"
+        :description="saveBadgeTooltip"
+        :accessible-name="`保存状态：${saveBadgeText}`"
+      />
+      <span v-if="axisStore.runState === '计算中'" class="library-page-status axis-status-hint" role="status">计算中…</span>
+      <span v-else-if="axisStore.runState === '已取消'" class="library-page-status axis-status-hint" role="status">已取消</span>
+      <span v-else-if="axisEditorStore.statusHint" class="library-page-status axis-status-hint" role="status" aria-live="polite" :title="axisEditorStore.statusHint">{{ axisEditorStore.statusHint }}</span>
       <div class="library-page-actions">
         <button class="ui-action soft" data-size="md" data-accent="hydro" title="从队伍库载入整支队伍" @click="openTeamPicker">
           从队伍载入
@@ -432,7 +457,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
       <ul aria-label="计算诊断">
         <li v-for="diagnostic in result.diagnostics" :key="`${diagnostic.code}/${diagnostic.path}/${diagnostic.message}`">
           <strong>{{ diagnosticLabel(diagnostic.code) }}</strong>
-          <details><summary>技术详情</summary>{{ diagnostic.message }}<code>{{ diagnostic.code }} / {{ diagnostic.path }}</code></details>
+          <details class="axis-details"><summary>技术详情</summary>{{ diagnostic.message }}<code>{{ diagnostic.code }} / {{ diagnostic.path }}</code></details>
         </li>
       </ul>
     </section>
@@ -440,26 +465,16 @@ defineExpose({ requestLeave, closeCandidateTeam });
 </template>
 
 <style scoped>
-.workspace-design *,
-.workspace-design *::before,
-.workspace-design *::after {
-  box-sizing: border-box;
+.axis-save-status {
+  padding-inline: 8px;
+  font-size: var(--font-timeline-compact);
 }
 
-.workspace-design .timeline-main {
-  padding: 0;
+.axis-status-hint {
+  max-width: min(100%, 28ch);
   overflow: hidden;
-}
-
-@media (max-width: 700px) {
-  .workspace-design .panel {
-    padding: 18px;
-  }
-
-  .workspace-design .timeline-main {
-    padding: 0;
-  }
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-timeline-compact);
 }
 </style>
-<style scoped src="../../styles/workspace-fantasy.css"></style>
-<style scoped src="../../styles/workspace-layout.css"></style>

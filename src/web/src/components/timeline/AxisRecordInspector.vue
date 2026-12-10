@@ -23,6 +23,7 @@ import {
   recordLabel,
   timelineLayerLabels,
 } from '../../domain/shared/workbench-labels';
+import StatusBadge from '../ui/StatusBadge.vue';
 import AxisActionGroupSection from './AxisActionGroupSection.vue';
 import AxisBuffInspector from './AxisBuffInspector.vue';
 import AxisDamageBuffsColumn from './AxisDamageBuffsColumn.vue';
@@ -177,25 +178,36 @@ function cleanText(value: string): string {
         </button>
 
         <template v-if="multiSelection">
-          <span class="subtle-tag">已选 {{ multiSelection.count }} 项</span>
+          <StatusBadge class="subtle-tag" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="hydro" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
           <strong class="head-title">{{ (multiSelection.minMs / 1000).toFixed(2) }}s 至 {{ (multiSelection.maxMs / 1000).toFixed(2) }}s</strong>
         </template>
         <template v-else-if="buffInspection">
-          <span class="subtle-tag" :class="buffInspection.disabled ? 'warn-tag' : 'overview'">增益</span>
+          <StatusBadge
+            class="subtle-tag"
+            label="增益"
+            :state="buffInspection.disabled ? 'missing' : 'complete'"
+            description="所选增益条"
+            accessible-name="增益"
+          />
           <strong class="head-title">{{ buffInspection.label }}</strong>
-          <span class="subtle-tag" :class="buffInspection.disabled ? 'warn-tag' : ''">
-            {{ buffInspection.disabled ? '已禁用' : buffInspection.bar.unconfirmed ? '待确认' : '生效中' }}
-          </span>
+          <StatusBadge
+            class="subtle-tag"
+            :label="buffInspection.disabled ? '已禁用' : buffInspection.bar.unconfirmed ? '待确认' : '生效中'"
+            :state="buffInspection.disabled ? 'missing' : buffInspection.bar.unconfirmed ? 'pending' : 'complete'"
+            :tone="buffInspection.disabled || buffInspection.bar.unconfirmed ? undefined : 'hydro'"
+            description="增益生效状态"
+            :accessible-name="buffInspection.disabled ? '已禁用' : buffInspection.bar.unconfirmed ? '待确认' : '生效中'"
+          />
         </template>
         <template v-else-if="selected">
-          <span class="subtle-tag">{{ selectedTypeLabel }}</span>
+          <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="hydro" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
           <strong class="head-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
           <span v-if="dock === 'bottom' && collapsed && selected.kind === 'damage'" class="head-dmg-inline">
             {{ formatNumber(selectedResult?.value) }}
           </span>
         </template>
         <template v-else>
-          <span class="subtle-tag overview">轴概览</span>
+          <StatusBadge class="subtle-tag" label="轴概览" state="complete" description="当前时间轴整体概览" accessible-name="轴概览" />
           <strong class="head-title">{{ axisCounts.actionCount }} 动作 / {{ axisCounts.damageCount }} 伤害</strong>
         </template>
       </div>
@@ -304,7 +316,7 @@ function cleanText(value: string): string {
           @edit="submit"
           @open-target="emit('open-target')"
         />
-        <div class="dock-grid">
+        <div class="axis-dock-grid">
           <AxisDamageBuffsColumn
             :active-buffs="damageDiagnosis.activeBuffs"
             :inactive-buffs="damageDiagnosis.inactiveBuffs"
@@ -332,8 +344,8 @@ function cleanText(value: string): string {
         </div>
       </div>
 
-      <div v-else-if="selected" class="dock-grid" :class="{ 'action-group-grid': Boolean(actionGroup) }">
-        <div class="dock-col">
+      <div v-else-if="selected" class="axis-dock-grid" :class="{ 'action-group-grid': Boolean(actionGroup) }">
+        <div class="axis-dock-col">
           <AxisActionGroupSection
             v-if="actionGroup"
             :action-group="actionGroup"
@@ -344,10 +356,10 @@ function cleanText(value: string): string {
             @ungroup="id => emit('edit', id, { field: 'ungroup' })"
             @remove="id => emit('remove', id)"
           />
-          <p v-if="selected.definition" class="muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
-          <details v-if="selectedResult?.sources?.length" class="node-details">
+          <p v-if="selected.definition" class="axis-muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
+          <details v-if="selectedResult?.sources?.length" class="axis-details">
             <summary>节点来源</summary>
-            <code v-for="source in selectedResult.sources" :key="source.path" class="source-path">{{ source.path }}</code>
+            <code v-for="source in selectedResult.sources" :key="source.path" class="axis-source-path">{{ source.path }}</code>
           </details>
         </div>
 
@@ -442,26 +454,9 @@ function cleanText(value: string): string {
   width: var(--control-height-sm);
 }
 
-.subtle-tag {
-  color: var(--element-hydro-deep);
-  background: var(--element-hydro-light);
-  border: 1px solid var(--element-hydro-primary);
-  border-radius: 5px;
-  padding: 2px 7px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.subtle-tag.overview {
-  color: var(--element-anemo-deep);
-  background: var(--element-anemo-light);
-  border-color: var(--element-anemo-primary);
-}
-
-.subtle-tag.warn-tag {
-  color: var(--element-pyro-deep);
-  background: var(--element-pyro-light);
-  border-color: var(--element-pyro-primary);
+.inspector-head :deep(.status-badge) {
+  padding-inline: 7px;
+  font-size: var(--font-timeline-compact);
 }
 
 .inspector-body {
@@ -474,53 +469,6 @@ function cleanText(value: string): string {
   display: grid;
   gap: 10px;
   min-width: 0;
-}
-
-.dock-grid {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-
-.dock-bottom .dock-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  align-items: start;
-}
-
-.dock-bottom .dock-grid.action-group-grid {
-  grid-template-columns: minmax(0, 1.5fr) minmax(min(100%, 240px), 1fr);
-}
-
-.dock-right .dock-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.dock-col {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  align-content: start;
-}
-
-.node-details {
-  color: var(--neutral-muted);
-  min-width: 0;
-}
-
-.node-details > summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.source-path {
-  display: block;
-  margin-top: 4px;
-  overflow-wrap: anywhere;
-}
-
-.muted {
-  color: var(--neutral-muted);
-  line-height: 1.5;
 }
 
 .def-name {

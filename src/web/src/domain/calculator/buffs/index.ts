@@ -14,10 +14,18 @@ export {
 } from './controls';
 export { calculatorBuffChoices } from './choices';
 export {
+  applyBuffCardFieldValue,
+  applyBuffCardTier,
+  applyBuffCardToggle,
+  buffCardDuration,
+  buffCardOrigin,
   buildCalculatorBuffCards,
   buffFieldDraftValue,
   type BuffCardTier,
+  type BuffDurationFilter,
   type BuffFieldWithLabel,
+  type BuffOriginFilter,
+  type BuffPickerMutationContext,
   type CalculatorBuffCard,
   type CalculatorBuffGroup,
 } from './cards';

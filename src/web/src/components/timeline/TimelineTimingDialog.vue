@@ -88,7 +88,7 @@ function handleSaveDefault() {
 </script>
 
 <template>
-  <WorkbenchDialog title="节奏与延迟设置" @close="emit('close')">
+  <WorkbenchDialog title="节奏与延迟设置" size="filter" sticky-footer @close="emit('close')">
     <div class="timing-body">
       <div class="timing-row">
         <span class="timing-label">排轴口径</span>
@@ -106,10 +106,10 @@ function handleSaveDefault() {
       <div class="timing-row">
         <span class="timing-label">预设模板</span>
         <div class="preset-strip">
-          <button type="button" class="ui-action soft" data-size="sm" @click="applyPreset('optimal')">理论 0ms</button>
-          <button type="button" class="ui-action soft" data-size="sm" data-accent="hydro" @click="applyPreset('standard')">常规实战</button>
-          <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" @click="applyPreset('fast')">紧凑手操</button>
-          <button type="button" class="ui-action soft" data-size="sm" @click="loadLocalDefault">载入本地默认</button>
+          <button type="button" class="ui-action soft" data-size="md" @click="applyPreset('optimal')">理论 0ms</button>
+          <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="applyPreset('standard')">常规实战</button>
+          <button type="button" class="ui-action soft" data-size="md" data-accent="anemo" @click="applyPreset('fast')">紧凑手操</button>
+          <button type="button" class="ui-action soft" data-size="md" @click="loadLocalDefault">本地默认</button>
         </div>
       </div>
 
@@ -129,21 +129,23 @@ function handleSaveDefault() {
       </div>
 
       <div class="option-checks">
-        <label class="check-item">
+        <label class="check-item" title="普攻连段（N→N 与 N→C）不额外叠加动作延迟">
           <input v-model="draft.inputBufferExemptions" type="checkbox">
-          <span>启用普攻连段缓冲豁免（N→N 与 N→C 零附加延迟）</span>
+          <span>启用普攻连段缓冲豁免</span>
         </label>
       </div>
+    </div>
 
+    <template #footer>
       <div class="timing-foot">
-        <span class="foot-note">{{ hasProjectTiming ? '当前轴已保存独立延迟配置' : '当前轴使用兼容节奏设置' }}</span>
+        <span class="foot-note">{{ hasProjectTiming ? '当前轴已保存独立配置' : '当前轴沿用兼容节奏' }}</span>
         <div class="foot-actions">
-          <button type="button" class="ui-action soft" data-size="md" @click="emit('reset-default')">重置本地默认</button>
-          <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="handleSaveDefault">设为本地默认并应用</button>
+          <button type="button" class="ui-action soft" data-size="md" @click="emit('reset-default')">重置默认</button>
+          <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="handleSaveDefault">设为默认并应用</button>
           <button type="button" class="ui-action" data-size="md" data-accent="anemo" @click="handleSaveProject">保存到当前轴</button>
         </div>
       </div>
-    </div>
+    </template>
   </WorkbenchDialog>
 </template>
 
@@ -163,6 +165,7 @@ function handleSaveDefault() {
 }
 
 .timing-label {
+  font-size: var(--font-body);
   font-weight: 700;
   color: var(--ink);
 }
@@ -173,10 +176,15 @@ function handleSaveDefault() {
   gap: 6px;
 }
 
+.preset-strip .ui-action,
+.foot-actions .ui-action {
+  font-size: var(--font-body);
+}
+
 .delay-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-  gap: 8px 10px;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 10px;
 }
 
 .delay-grid.muted {
@@ -186,24 +194,27 @@ function handleSaveDefault() {
 .delay-field {
   display: grid;
   gap: 4px;
-  font-size: var(--font-timeline-compact);
+  font-size: var(--font-body);
   color: var(--muted);
 }
 
 .delay-field input {
   height: var(--control-height-md);
+  min-height: var(--control-height-md);
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
   background: var(--surface-raised);
   color: var(--ink);
+  font-size: var(--font-body);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .option-checks {
   display: grid;
   gap: 6px;
-  padding-top: 4px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -211,7 +222,7 @@ function handleSaveDefault() {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--font-timeline-compact);
+  font-size: var(--font-body);
   color: var(--ink);
   cursor: pointer;
 }
@@ -221,19 +232,18 @@ function handleSaveDefault() {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+  gap: 10px;
 }
 
 .foot-note {
-  font-size: var(--font-timeline-compact);
+  font-size: var(--font-body);
   color: var(--muted);
 }
 
 .foot-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
+  margin-inline-start: auto;
 }
 </style>

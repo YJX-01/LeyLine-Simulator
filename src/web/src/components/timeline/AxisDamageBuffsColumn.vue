@@ -27,9 +27,9 @@ function applyExplicitEffect(instanceId: string) {
 </script>
 
 <template>
-  <div class="dock-col">
+  <div class="axis-dock-col">
     <div class="buff-block">
-      <span class="block-label">生效增益（{{ activeBuffs.length }}）</span>
+      <span class="axis-block-label">生效增益（{{ activeBuffs.length }}）</span>
       <div v-if="activeBuffs.length" class="diag-buff-list">
         <div v-for="buff in activeBuffs" :key="buff.id" class="diag-buff-row active">
           <div class="diag-buff-main">
@@ -49,10 +49,10 @@ function applyExplicitEffect(instanceId: string) {
           </button>
         </div>
       </div>
-      <span v-else class="muted">无生效增益</span>
+      <span v-else class="axis-muted">无生效增益</span>
     </div>
 
-    <details v-if="inactiveBuffs.length" class="node-details" :open="inactiveBuffs.some(b => b.reason !== 'untriggered')">
+    <details v-if="inactiveBuffs.length" class="axis-details" :open="inactiveBuffs.some(b => b.reason !== 'untriggered')">
       <summary>未生效与缺条件增益（{{ inactiveBuffs.length }}）</summary>
       <div class="diag-buff-list">
         <div v-for="buff in inactiveBuffs" :key="buff.id" class="diag-buff-row inactive">
@@ -89,18 +89,6 @@ function applyExplicitEffect(instanceId: string) {
 </template>
 
 <style scoped>
-.dock-col {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  align-content: start;
-}
-
-.block-label {
-  color: var(--neutral-muted);
-  font-weight: 700;
-}
-
 .buff-block {
   display: grid;
   gap: 6px;
@@ -119,7 +107,7 @@ function applyExplicitEffect(instanceId: string) {
   justify-content: space-between;
   gap: 8px;
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   border: 1px solid var(--line);
   background: var(--surface-raised);
   min-width: 0;
@@ -157,20 +145,5 @@ function applyExplicitEffect(instanceId: string) {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-}
-
-.node-details {
-  color: var(--neutral-muted);
-  min-width: 0;
-}
-
-.node-details > summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.muted {
-  color: var(--neutral-muted);
-  line-height: 1.5;
 }
 </style>

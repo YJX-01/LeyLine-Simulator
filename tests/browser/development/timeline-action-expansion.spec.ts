@@ -86,7 +86,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await expect(timingDialog).toBeVisible();
   await expect(timingDialog.getByRole('button', { name: '理论帧', exact: true })).toBeVisible();
   await expect(timingDialog.getByRole('button', { name: '实战节奏', exact: true })).toBeVisible();
-  await expect(timingDialog.getByLabel('启用普攻连段缓冲豁免（N→N 与 N→C 零附加延迟）', { exact: true })).toBeChecked();
+  await expect(timingDialog.getByLabel('启用普攻连段缓冲豁免', { exact: true })).toBeChecked();
   await expect(timingDialog.getByLabel('启用近战卡肉延展', { exact: false })).toHaveCount(0);
   await expect(timingDialog.getByLabel('求值时自动展开动作派生伤害', { exact: false })).toHaveCount(0);
 

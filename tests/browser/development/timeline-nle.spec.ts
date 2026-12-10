@@ -116,7 +116,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Backquote');
   await expect(modeSelect).toHaveValue('buffs');
   await editor.getByRole('button', { name: '更多增益', exact: true }).click();
-  const buffDialog = page.getByRole('dialog', { name: '选择增益（在播放头记录触发）', exact: true });
+  const buffDialog = page.getByRole('dialog', { name: '选择增益', exact: true });
   await expect(buffDialog).toBeVisible();
   const firstBuffCard = buffDialog.locator('.buff-card').first();
   if (await firstBuffCard.count()) {
@@ -189,9 +189,15 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await editor.getByRole('button', { name: '竖排', exact: true }).click();
   await expect(inspector).toHaveClass(/dock-right/);
   await expect(editor.getByLabel('辅助图层细子列')).toHaveCount(2);
-  // Vertical mode also renders Monster bar when F6 is toggled
+  // Vertical mode also renders Monster bar when F6 is toggled without covering column headers
   await page.keyboard.press('F6');
-  await expect(editor.locator('.v-monster-bar')).toBeVisible();
+  const vMonsterBar = editor.locator('.v-monster-bar');
+  await expect(vMonsterBar).toBeVisible();
+  const vMonsterBox = await vMonsterBar.boundingBox();
+  const vActorHeadBox = await editor.locator('.actor-col-head').first().boundingBox();
+  expect(vMonsterBox).not.toBeNull();
+  expect(vActorHeadBox).not.toBeNull();
+  expect(vActorHeadBox!.y).toBeGreaterThanOrEqual(vMonsterBox!.y + vMonsterBox!.height - 1);
   await page.keyboard.press('F6');
   await editor.getByRole('button', { name: '横排', exact: true }).click();
   await expect(inspector).toHaveClass(/dock-bottom/);
@@ -298,12 +304,14 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Control+d');
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(7);
 
-  // Open consolidated observation drawer from inspector and record shieldCreated
+  // Open consolidated observation drawer from inspector, record shieldCreated, and verify scene tab loads directly without collapsed details
   await inspector.getByRole('button', { name: '补充观测', exact: true }).click();
   const obsDialog = page.getByRole('dialog', { name: '补充观测与高级条件', exact: true });
   await expect(obsDialog).toBeVisible();
   await obsDialog.getByLabel('记录类型', { exact: true }).selectOption('shieldCreated');
   await obsDialog.getByRole('button', { name: '在光标处记录', exact: true }).click();
+  await obsDialog.getByRole('button', { name: '场景效果', exact: true }).click();
+  await expect(obsDialog.getByRole('combobox', { name: '攻击类料理', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(obsDialog).toHaveCount(0);
 
@@ -482,16 +490,58 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(editor.locator('.buff-strip-v[data-buff-scope="team"]').first()).toBeVisible();
   await editor.getByRole('button', { name: '横排', exact: true }).click();
 
-  // Open Buff Picker -> filter by 常驻条件 -> verify permanent conditional buffs are listed and selectable
+  // Open unified Damage Picker -> verify secondary filter dialog (筛选伤害) works with actor/type/origin/element filters
+  await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('damage');
+  await editor.getByRole('button', { name: '更多伤害', exact: true }).click();
+  const damageDialog = page.getByRole('dialog', { name: '选择伤害', exact: true });
+  await expect(damageDialog).toBeVisible();
+  await damageDialog.getByRole('button', { name: '筛选', exact: true }).click();
+  const damageFilterDialog = page.getByRole('dialog', { name: '筛选伤害', exact: true });
+  await expect(damageFilterDialog).toBeVisible();
+  await expect(damageFilterDialog.getByRole('heading', { name: '归属角色', exact: true })).toBeVisible();
+  await expect(damageFilterDialog.getByRole('heading', { name: '伤害类型', exact: true })).toBeVisible();
+  await damageFilterDialog.getByRole('button', { name: '完成', exact: true }).click();
+  await expect(damageFilterDialog).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(damageDialog).toHaveCount(0);
+
+  // Open unified Buff Picker -> filter by 已生效 and 常驻条件 via secondary filter dialog (筛选增益)
   await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('buffs');
   await editor.getByRole('button', { name: '更多增益', exact: true }).click();
-  const buffDialog = page.getByRole('dialog', { name: '选择增益（在播放头记录触发）', exact: true });
+  const buffDialog = page.getByRole('dialog', { name: '选择增益', exact: true });
   await expect(buffDialog).toBeVisible();
-  await buffDialog.getByRole('button', { name: '常驻条件', exact: true }).click();
+  await buffDialog.getByRole('button', { name: '筛选', exact: true }).click();
+  const buffFilterDialog = page.getByRole('dialog', { name: '筛选增益', exact: true });
+  await expect(buffFilterDialog).toBeVisible();
+  await buffFilterDialog.getByRole('button', { name: '已生效', exact: true }).click();
+  await buffFilterDialog.getByRole('button', { name: '完成', exact: true }).click();
+  await expect(buffFilterDialog).toHaveCount(0);
+  expect(await buffDialog.locator('.buff-card').count()).toBeGreaterThan(0);
+  await expect(buffDialog.locator('.buff-card.chosen .buff-active-check').first()).toBeVisible();
+  const cardLayout = await buffDialog.locator('.buff-card.chosen').first().evaluate(node => {
+    const details = node.querySelector('.details')!.getBoundingClientRect();
+    const note = node.querySelector('.note')!.getBoundingClientRect();
+    const value = node.querySelector('.value')!.getBoundingClientRect();
+    const scope = node.querySelector('.scope-tag')?.getBoundingClientRect();
+    return {
+      noteRightGap: Math.abs(details.right - note.right),
+      valueRightGap: Math.abs(details.right - value.right),
+      scopeRightGap: scope ? Math.abs(details.right - scope.right) : 0,
+    };
+  });
+  expect(cardLayout.noteRightGap).toBeLessThanOrEqual(2);
+  expect(cardLayout.valueRightGap).toBeLessThanOrEqual(2);
+  expect(cardLayout.scopeRightGap).toBeLessThanOrEqual(2);
+  await buffDialog.getByRole('button', { name: /^筛选/ }).click();
+  await expect(buffFilterDialog).toBeVisible();
+  await buffFilterDialog.getByRole('button', { name: '重置筛选', exact: true }).click();
+  await buffFilterDialog.getByRole('button', { name: '常驻条件', exact: true }).click();
+  await buffFilterDialog.getByRole('button', { name: '完成', exact: true }).click();
   const condCards = buffDialog.locator('.buff-card');
   expect(await condCards.count()).toBeGreaterThan(0);
   await expect(condCards.first()).not.toContainText('·');
   await expect(condCards.first()).not.toContainText('builtin');
+  await expect(condCards.first()).not.toContainText('常驻条件');
   await condCards.first().click();
   await expect(buffDialog).toHaveCount(0);
 

@@ -115,7 +115,7 @@ function handleScaleInput(event: Event) {
     <!-- ROW 3: Input Mode Dropdown (first, ` shortcut) + Squad Avatars (1-4) | Right = Zoom, Fit, Shortcuts (?) -->
     <div class="deck-row deck-row-meta">
       <div class="meta-left">
-        <div class="mode-select-wrap" :title="`当前输入模式\n按 \`（反引号键）在动作 / 伤害 / 增益间循环切换`">
+        <div class="mode-select-wrap" :title="`当前输入模式\n按 \` 键在动作 / 伤害 / 增益间循环切换`">
           <select
             class="mode-select"
             aria-label="当前快捷输入模式"
@@ -126,7 +126,9 @@ function handleScaleInput(event: Event) {
               {{ opt.label }}
             </option>
           </select>
-          <CornerBadge small transparent class="mode-key">`</CornerBadge>
+          <span class="mode-key-slot" aria-hidden="true">
+            <CornerBadge small transparent>`</CornerBadge>
+          </span>
         </div>
 
         <span class="deck-sep" aria-hidden="true"></span>
@@ -150,7 +152,7 @@ function handleScaleInput(event: Event) {
             />
             <CornerBadge small class="squad-num">{{ index + 1 }}</CornerBadge>
             <span v-if="onFieldActorId === actor.id" class="onfield-dot" aria-hidden="true"></span>
-            <span class="sr-only">{{ actor.name ?? actor.build?.character.identity.name ?? `队员${index + 1}` }}</span>
+            <span class="axis-sr-only">{{ actor.name ?? actor.build?.character.identity.name ?? `队员${index + 1}` }}</span>
           </button>
         </div>
         <div v-else class="roster-empty">
@@ -187,7 +189,7 @@ function handleScaleInput(event: Event) {
           >+</button>
           <button
             type="button"
-            class="tool-btn"
+            class="axis-tool-btn"
             aria-label="适配全轴宽度"
             title="一键适配全轴宽度"
             @click="emit('fit-scale')"
@@ -296,71 +298,30 @@ function handleScaleInput(event: Event) {
   flex-shrink: 0;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.tool-btn {
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  padding: 0 7px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--muted);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  cursor: pointer;
-}
-
-.tool-btn svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex-shrink: 0;
-}
-
-.tool-btn:hover {
-  color: var(--ink);
-  border-color: var(--element-anemo-primary);
-}
-
 .studio-deck .sq-btn {
   width: var(--control-height-md);
   padding: 0;
 }
 
 .mode-select-wrap {
-  position: relative;
   display: inline-flex;
-  align-items: center;
-}
-
-.studio-deck select.mode-select {
+  align-items: stretch;
   height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  width: auto;
-  min-width: 118px;
-  padding: 0 40px 0 10px;
   border: 1px solid var(--element-anemo-primary);
   border-radius: var(--control-radius);
   background: var(--element-anemo-light);
+  overflow: hidden;
+}
+
+.studio-deck select.mode-select {
+  height: 100%;
+  min-height: 0;
+  width: auto;
+  min-width: 96px;
+  padding: 0 24px 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--element-anemo-deep);
   font-size: var(--font-timeline-compact);
   font-weight: 700;
@@ -368,13 +329,18 @@ function handleScaleInput(event: Event) {
   cursor: pointer;
 }
 
-.mode-key {
-  position: absolute;
-  right: 24px;
+.mode-key-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-left: 1px solid color-mix(in srgb, var(--element-anemo-primary) 45%, transparent);
+  color: var(--element-anemo-deep);
   pointer-events: none;
 }
 
 .avatar-tile {
+  --button-hover-border: var(--el-primary);
   position: relative;
   width: 32px;
   height: 32px;
@@ -387,10 +353,6 @@ function handleScaleInput(event: Event) {
   place-items: center;
   overflow: visible;
   cursor: pointer;
-}
-
-.avatar-tile:hover {
-  border-color: var(--el-primary);
 }
 
 .avatar-tile:focus-visible {

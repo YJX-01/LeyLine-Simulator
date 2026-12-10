@@ -85,13 +85,13 @@ function factNumberDisplay(value: Value | null | undefined, key: string): string
 </script>
 
 <template>
-  <fieldset class="dock-col edit-fields" :disabled="locked">
+  <fieldset class="axis-dock-col edit-fields" :disabled="locked">
     <div v-if="diagnosis.explicitApplications.length" class="buff-block">
-      <span class="block-label">显式效果适用声明</span>
+      <span class="axis-block-label">显式效果适用声明</span>
       <div v-for="app in diagnosis.explicitApplications" :key="app.instanceId" class="app-row">
         <span class="app-label">{{ app.sourceLabel }} {{ app.label }}</span>
         <select
-          class="compact-select app-select"
+          class="axis-compact-select app-select"
           :aria-label="`${app.label} 适用状态`"
           :value="app.active === undefined ? '' : String(app.active)"
           @change="handleEffectApplicationChange(app.instanceId, $event)"
@@ -105,13 +105,13 @@ function factNumberDisplay(value: Value | null | undefined, key: string): string
     </div>
 
     <div v-if="primaryFactFields.length" class="buff-block">
-      <span class="block-label">已记录条件事实</span>
-      <div class="two-col">
+      <span class="axis-block-label">已记录条件事实</span>
+      <div class="axis-two-col">
         <label v-for="field in primaryFactFields" :key="field.id">
           {{ field.label }}
           <select
             v-if="field.type.kind === 'boolean'"
-            class="compact-select"
+            class="axis-compact-select"
             :aria-label="field.label"
             :value="factSelectValue(field.value, field.type)"
             @change="handleFactChange(field.subject, field.key, field.type, $event)"
@@ -123,7 +123,7 @@ function factNumberDisplay(value: Value | null | undefined, key: string): string
           </select>
           <select
             v-else-if="field.type.kind === 'enum'"
-            class="compact-select"
+            class="axis-compact-select"
             :aria-label="field.label"
             :value="factSelectValue(field.value, field.type)"
             @change="handleFactChange(field.subject, field.key, field.type, $event)"
@@ -136,7 +136,7 @@ function factNumberDisplay(value: Value | null | undefined, key: string): string
           </select>
           <input
             v-else
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             min="0"
             :max="field.key === 'hpRatio' || field.key === 'targetHpRatio' ? 100 : field.max"
@@ -150,14 +150,14 @@ function factNumberDisplay(value: Value | null | undefined, key: string): string
       </div>
     </div>
 
-    <details v-if="extraFactFields.length" class="node-details">
+    <details v-if="extraFactFields.length" class="axis-details">
       <summary>更多条件事实（{{ extraFactFields.length }}）</summary>
-      <div class="two-col extra-facts-grid">
+      <div class="axis-two-col extra-facts-grid">
         <label v-for="field in extraFactFields" :key="field.id">
           {{ field.label }}
           <select
             v-if="field.type.kind === 'boolean'"
-            class="compact-select"
+            class="axis-compact-select"
             :aria-label="field.label"
             :value="factSelectValue(field.value, field.type)"
             @change="handleFactChange(field.subject, field.key, field.type, $event)"
@@ -169,7 +169,7 @@ function factNumberDisplay(value: Value | null | undefined, key: string): string
           </select>
           <select
             v-else-if="field.type.kind === 'enum'"
-            class="compact-select"
+            class="axis-compact-select"
             :aria-label="field.label"
             :value="factSelectValue(field.value, field.type)"
             @change="handleFactChange(field.subject, field.key, field.type, $event)"
@@ -181,7 +181,7 @@ function factNumberDisplay(value: Value | null | undefined, key: string): string
           </select>
           <input
             v-else
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             min="0"
             :max="field.key === 'hpRatio' || field.key === 'targetHpRatio' ? 100 : field.max"
@@ -195,34 +195,20 @@ function factNumberDisplay(value: Value | null | undefined, key: string): string
       </div>
     </details>
 
-    <p v-for="message in selectedResult?.real?.diagnostics ?? []" :key="message" class="muted">{{ cleanText(message) }}</p>
+    <p v-for="message in selectedResult?.real?.diagnostics ?? []" :key="message" class="axis-muted">{{ cleanText(message) }}</p>
 
-    <details v-if="selectedResult?.sources?.length" class="node-details">
+    <details v-if="selectedResult?.sources?.length" class="axis-details">
       <summary>节点来源</summary>
-      <code v-for="source in selectedResult.sources" :key="source.path" class="source-path">{{ source.path }}</code>
+      <code v-for="source in selectedResult.sources" :key="source.path" class="axis-source-path">{{ source.path }}</code>
     </details>
   </fieldset>
 </template>
 
 <style scoped>
-.dock-col {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  align-content: start;
-}
-
 .edit-fields {
   border: 0;
   padding: 0;
   margin: 0;
-  min-width: 0;
-}
-
-.two-col {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
   min-width: 0;
 }
 
@@ -231,21 +217,6 @@ label {
   font-size: var(--font-timeline-compact);
   gap: 4px;
   min-width: 0;
-}
-
-input.compact-input,
-select.compact-select {
-  width: 100%;
-  min-width: 0;
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  font-size: var(--font-timeline-compact);
-  padding: 0 8px;
-}
-
-.block-label {
-  color: var(--neutral-muted);
-  font-weight: 700;
 }
 
 .buff-block {
@@ -275,32 +246,5 @@ select.compact-select {
 
 .extra-facts-grid {
   margin-top: 6px;
-}
-
-.node-details {
-  color: var(--neutral-muted);
-  min-width: 0;
-}
-
-.node-details > summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.source-path {
-  display: block;
-  margin-top: 4px;
-  overflow-wrap: anywhere;
-}
-
-.muted {
-  color: var(--neutral-muted);
-  line-height: 1.5;
-}
-
-@media (max-width: 480px) {
-  .two-col {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 </style>

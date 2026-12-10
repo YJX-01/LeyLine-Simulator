@@ -69,9 +69,19 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
 }
 
 function handleCursorInput(event: Event) {
-  const raw = Number((event.target as HTMLInputElement).value);
-  if (!Number.isFinite(raw)) return;
+  const input = event.target as HTMLInputElement;
+  const raw = Number(input.value);
+  if (!Number.isFinite(raw) || raw < 0) {
+    input.value = formattedCursorInput.value;
+    return;
+  }
   emit('update-cursor', parseCursorInputValue(raw, props.timeUnit, props.fps));
+}
+
+function resetCursorInput(event: KeyboardEvent) {
+  const input = event.target as HTMLInputElement;
+  input.value = formattedCursorInput.value;
+  input.blur();
 }
 
 function handleFpsChange(event: Event) {
@@ -142,7 +152,7 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="tool-btn"
+          class="axis-tool-btn"
           :class="{ active: snapEnabled }"
           :aria-pressed="snapEnabled"
           :title="snapEnabled
@@ -156,7 +166,7 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="tool-btn"
+          class="axis-tool-btn"
           :title="`时间标记\n在当前播放头添加或移除标记点`"
           @click="emit('add-marker')"
         >
@@ -195,6 +205,7 @@ onBeforeUnmount(() => {
               :value="formattedCursorInput"
               @change="handleCursorInput"
               @keydown.enter="handleCursorInput"
+              @keydown.esc.stop.prevent="resetCursorInput"
             >
             <button
               type="button"
@@ -222,7 +233,7 @@ onBeforeUnmount(() => {
               <span>帧率（1 ~ 1000 FPS）</span>
               <input
                 v-model="fpsDraft"
-                class="quick-input"
+                class="axis-compact-input"
                 type="number"
                 min="1"
                 max="1000"
@@ -283,6 +294,7 @@ onBeforeUnmount(() => {
 }
 
 .layer-toggle {
+  --button-hover-border: var(--element-hydro-primary);
   height: var(--control-height-md);
   min-height: var(--control-height-md);
   padding: 0 6px;
@@ -306,7 +318,6 @@ onBeforeUnmount(() => {
 
 .layer-toggle:hover {
   color: var(--ink);
-  border-color: var(--element-hydro-primary);
 }
 
 .layer-toggle.active {
@@ -316,46 +327,7 @@ onBeforeUnmount(() => {
 }
 
 .layer-toggle.active.focused {
-  background: var(--element-anemo-light);
-  border-color: var(--element-anemo-primary);
-  color: var(--element-anemo-deep);
-}
-
-.tool-btn {
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  padding: 0 7px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--muted);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  cursor: pointer;
-}
-
-.tool-btn svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex-shrink: 0;
-}
-
-.tool-btn:hover {
-  color: var(--ink);
-  border-color: var(--element-anemo-primary);
-}
-
-.tool-btn.active {
+  --button-hover-border: var(--element-anemo-primary);
   background: var(--element-anemo-light);
   border-color: var(--element-anemo-primary);
   color: var(--element-anemo-deep);
@@ -409,6 +381,7 @@ input.cursor-input:focus {
 }
 
 .timecode-unit-btn {
+  --button-hover-border: var(--line);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -435,11 +408,11 @@ input.cursor-input:focus {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  z-index: 30;
+  z-index: 40;
   width: 224px;
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: var(--control-radius);
+  border-radius: 10px;
   background: var(--surface-raised);
   box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 16%, transparent);
   display: grid;
@@ -451,19 +424,6 @@ input.cursor-input:focus {
   gap: 5px;
   font-size: var(--font-timeline-compact);
   color: var(--muted);
-}
-
-input.quick-input {
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--ink);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 700px) {

@@ -21,11 +21,13 @@ const props = withDefaults(defineProps<{
   buffs: readonly ProjectedBuffBar[];
   showEnergy?: boolean;
   showBuffs?: boolean;
+  subColWidthPx?: number;
 }>(), {
   leadPx: 0,
   selectedIds: () => [],
   selectedBuffBarId: '',
   energyItems: () => [],
+  subColWidthPx: 40,
 });
 
 const emit = defineEmits<{
@@ -186,7 +188,7 @@ function spanPx(ms: number): number {
     <svg
       v-if="showEnergy && energyPolylineV"
       class="energy-svg"
-      :viewBox="`0 0 42 ${lengthPx}`"
+      :viewBox="`0 0 ${Math.max(40, subColWidthPx)} ${lengthPx}`"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
@@ -225,7 +227,7 @@ function spanPx(ms: number): number {
         :style="{
           top: `${posPx(bar.startMs)}px`,
           height: `${Math.max(16, spanPx(bar.endMs - bar.startMs))}px`,
-          left: `${3 + (bar.row % 4) * 9}px`,
+          left: `${3 + bar.row * 9}px`,
         }"
         :title="buffTooltip(bar)"
         role="button"
@@ -273,7 +275,7 @@ function spanPx(ms: number): number {
   position: absolute;
   height: 20px;
   padding: 0 6px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--element-geo-light);
   border: 1px solid var(--element-geo-primary);
   color: var(--element-geo-deep);

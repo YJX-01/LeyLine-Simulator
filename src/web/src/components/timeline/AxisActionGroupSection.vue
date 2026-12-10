@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import type { ActionGroupInspection } from '../../domain/timeline';
+import StatusBadge from '../ui/StatusBadge.vue';
 
 const props = defineProps<{
   actionGroup: ActionGroupInspection;
@@ -58,7 +59,7 @@ function handleAppendDerivedHit() {
 
 <template>
   <div class="action-group-panel" role="region" aria-label="组合子项">
-    <span class="block-label">
+    <span class="axis-block-label">
       组合子项（{{ actionGroup.derivedHits.length + actionGroup.derivedParticles.length + actionGroup.childBuffs.length }}）
     </span>
 
@@ -71,7 +72,7 @@ function handleAppendDerivedHit() {
             <span v-if="child.damageValue != null" class="group-dmg">{{ formatNumber(child.damageValue) }}</span>
           </div>
           <select
-            class="compact-select group-hit-select"
+            class="axis-compact-select group-hit-select"
             :aria-label="`替换子命中 ${child.hitName}`"
             :disabled="locked || !actionGroup.candidateHits.length"
             :value="child.hitId"
@@ -175,7 +176,7 @@ function handleAppendDerivedHit() {
           <div class="group-child-info">
             <span class="group-time">{{ (buff.startMs / 1000).toFixed(2) }}s 至 {{ (buff.endMs / 1000).toFixed(2) }}s</span>
             <strong>{{ buff.label }}</strong>
-            <span v-if="buff.disabled" class="subtle-tag warn-tag">已禁用</span>
+            <StatusBadge v-if="buff.disabled" class="compact-badge" label="已禁用" state="missing" description="该增益已禁用" accessible-name="已禁用" />
           </div>
           <div class="group-row-actions">
             <button
@@ -217,7 +218,7 @@ function handleAppendDerivedHit() {
 
     <span
       v-if="!actionGroup.derivedHits.length && !actionGroup.derivedParticles.length && !actionGroup.childBuffs.length"
-      class="muted"
+      class="axis-muted"
     >
       当前无组合子项
     </span>
@@ -225,7 +226,7 @@ function handleAppendDerivedHit() {
     <div v-if="actionGroup.candidateHits.length" class="group-append-row">
       <select
         v-model="appendHitId"
-        class="compact-select group-append-select"
+        class="axis-compact-select group-append-select"
         aria-label="选择要追加的子命中"
         :disabled="locked"
       >
@@ -255,11 +256,6 @@ function handleAppendDerivedHit() {
   min-width: 0;
 }
 
-.block-label {
-  color: var(--neutral-muted);
-  font-weight: 700;
-}
-
 .group-subblock {
   display: grid;
   gap: 5px;
@@ -284,7 +280,7 @@ function handleAppendDerivedHit() {
   justify-content: space-between;
   gap: 6px 8px;
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   border: 1px solid var(--line);
   background: var(--surface-raised);
   min-width: 0;
@@ -317,15 +313,6 @@ function handleAppendDerivedHit() {
   white-space: nowrap;
 }
 
-select.compact-select {
-  width: 100%;
-  min-width: 0;
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  font-size: var(--font-timeline-compact);
-  padding: 0 8px;
-}
-
 select.group-hit-select {
   width: auto;
   min-width: 130px;
@@ -355,24 +342,8 @@ select.group-append-select {
   flex: 1 1 180px;
 }
 
-.subtle-tag {
-  color: var(--element-hydro-deep);
-  background: var(--element-hydro-light);
-  border: 1px solid var(--element-hydro-primary);
-  border-radius: 5px;
-  padding: 2px 7px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.subtle-tag.warn-tag {
-  color: var(--element-pyro-deep);
-  background: var(--element-pyro-light);
-  border-color: var(--element-pyro-primary);
-}
-
-.muted {
-  color: var(--neutral-muted);
-  line-height: 1.5;
+.compact-badge {
+  padding-inline: 6px;
+  font-size: var(--font-timeline-compact);
 }
 </style>

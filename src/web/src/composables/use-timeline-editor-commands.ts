@@ -228,6 +228,28 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     };
   }
 
+  function openIntervalContextMenu(event: MouseEvent, intervalId: string) {
+    const locked = editor.lockedLayers.state;
+    contextMenu.value = {
+      x: event.clientX,
+      y: event.clientY,
+      label: '状态区间操作',
+      options: [
+        { id: 'delete-interval', label: '删除状态区间', danger: true, disabled: locked },
+      ],
+      onSelect: actionId => {
+        if (actionId === 'delete-interval' && !locked) {
+          axis.command(draft => {
+            if (!draft.combatStates) return;
+            draft.combatStates = draft.combatStates.filter(entry => entry.id !== intervalId);
+          });
+          statusHint.value = '已删除状态区间';
+          error.value = '';
+        }
+      },
+    };
+  }
+
   function openLaneContextMenu(event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number) {
     const editableLayer: EditableLayerId | null = layer === 'buffs' || layer === 'auras' || layer === 'monster' ? null : layer;
     const locked = editableLayer ? editor.lockedLayers[editableLayer] : false;
@@ -414,6 +436,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     contextMenu,
     openRecordContextMenu,
     openBuffContextMenu,
+    openIntervalContextMenu,
     openLaneContextMenu,
     openRulerContextMenu,
     handleContextMenuSelect,

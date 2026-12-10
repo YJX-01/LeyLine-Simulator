@@ -189,23 +189,23 @@ function handleCapturePhaseChange(event: Event) {
 </script>
 
 <template>
-  <fieldset class="dock-col edit-fields" :disabled="locked">
-    <div class="two-col">
+  <fieldset class="axis-dock-col edit-fields" :disabled="locked">
+    <div class="axis-two-col">
       <label>
         {{ isDamage ? '命中时间（毫秒）' : '时刻（毫秒）' }}
-        <input class="compact-input" aria-label="命中时间（毫秒）" type="number" min="0" max="3600000" step="1" :value="selected.timeMs" @change="updateTime">
+        <input class="axis-compact-input" aria-label="命中时间（毫秒）" type="number" min="0" max="3600000" step="1" :value="selected.timeMs" @change="updateTime">
       </label>
       <label>
         同刻顺序
-        <input class="compact-input" type="number" min="0" step="1" :value="selected.order" @change="updateOrder">
+        <input class="axis-compact-input" type="number" min="0" step="1" :value="selected.order" @change="updateOrder">
       </label>
     </div>
 
-    <div v-if="!isDamage && actionTiming" class="two-col">
+    <div v-if="!isDamage && actionTiming" class="axis-two-col">
       <label>
         前摇覆写（ms，{{ actionTiming.timingSource === 'measured' ? '实测帧' : actionTiming.timingSource === 'override' ? '已覆写' : '参考估算' }}）
         <input
-          class="compact-input"
+          class="axis-compact-input"
           type="number"
           min="0"
           max="3600000"
@@ -217,8 +217,8 @@ function handleCapturePhaseChange(event: Event) {
       </label>
     </div>
 
-    <div v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined" class="two-col">
-      <span class="muted">已手动覆写时刻（{{ selected.timeOverrideMs }}ms）</span>
+    <div v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined" class="axis-two-col override-row">
+      <span class="axis-muted">已覆写时刻（{{ selected.timeOverrideMs }}ms）</span>
       <button
         type="button"
         class="ui-action soft"
@@ -230,18 +230,18 @@ function handleCapturePhaseChange(event: Event) {
       </button>
     </div>
 
-    <div class="two-col">
+    <div class="axis-two-col">
       <label>
         归属角色
-        <input class="compact-input" aria-label="归属角色" readonly :value="actorLabel(project, selected.actor)">
+        <input class="axis-compact-input" aria-label="归属角色" readonly :value="actorLabel(project, selected.actor)">
       </label>
       <label v-if="isDamage && selected.damage">
         命中敌人数
-        <input class="compact-input" type="number" min="0" max="1000" placeholder="未记录" :value="hitMeta?.contacts" @change="handleContactsChange">
+        <input class="axis-compact-input" type="number" min="0" max="1000" placeholder="未记录" :value="hitMeta?.contacts" @change="handleContactsChange">
       </label>
       <label v-else-if="!isDamage && definitions?.length">
         记录定义
-        <select :value="selected.definition" @change="submit({ field: 'definition', value: ($event.target as HTMLSelectElement).value })" class="compact-select" aria-label="记录定义">
+        <select :value="selected.definition" @change="submit({ field: 'definition', value: ($event.target as HTMLSelectElement).value })" class="axis-compact-select" aria-label="记录定义">
           <option v-for="definition in definitions" :key="definition.id" :value="definition.id">
             {{ cleanText(definitionLabel(project, definition.id)) }}
           </option>
@@ -250,10 +250,10 @@ function handleCapturePhaseChange(event: Event) {
     </div>
 
     <template v-if="isDamage && diagnosis">
-      <div v-if="selected.damage" class="two-col">
+      <div v-if="selected.damage" class="axis-two-col">
         <label>
           暴击口径
-          <select :value="selected.damage.crit ?? ''" @change="changeCrit" class="compact-select" aria-label="所选真实命中暴击">
+          <select :value="selected.damage.crit ?? ''" @change="changeCrit" class="axis-compact-select" aria-label="所选真实命中暴击">
             <option value="">待确认</option>
             <option value="noncritical">明确不暴击</option>
             <option value="critical">明确暴击</option>
@@ -262,7 +262,7 @@ function handleCapturePhaseChange(event: Event) {
         </label>
         <label>
           反应
-          <select :value="reactionValue ?? ''" @change="changeReaction" class="compact-select" aria-label="所选真实命中反应">
+          <select :value="reactionValue ?? ''" @change="changeReaction" class="axis-compact-select" aria-label="所选真实命中反应">
             <option value="">待确认</option>
             <option value="none">明确无反应</option>
             <option v-for="reaction in hitMeta?.reactions ?? []" :key="reaction" :value="reaction">
@@ -275,11 +275,11 @@ function handleCapturePhaseChange(event: Event) {
       <!-- Talent Inputs & Hit Conditions -->
       <div
         v-if="diagnosis.talentInputs.length || diagnosis.hitOrdinalSpec || diagnosis.partyInfusionSpec || diagnosis.personalInfusionSpec || diagnosis.absorbedElementSpec || diagnosis.radianceSpec || diagnosis.extraEventFields.length"
-        class="two-col"
+        class="axis-two-col"
       >
         <label v-if="diagnosis.hitOrdinalSpec">
           本次命中序号
-          <select class="compact-select" :value="diagnosis.hitOrdinalSpec.value ?? ''" @change="handleHitOrdinalChange">
+          <select class="axis-compact-select" :value="diagnosis.hitOrdinalSpec.value ?? ''" @change="handleHitOrdinalChange">
             <option value="">未指定</option>
             <option v-for="ord in diagnosis.hitOrdinalSpec.repetitions" :key="ord" :value="ord">第{{ ord }}击</option>
           </select>
@@ -287,7 +287,7 @@ function handleCapturePhaseChange(event: Event) {
         <label v-if="diagnosis.partyInfusionSpec">
           队伍附魔
           <select
-            class="compact-select"
+            class="axis-compact-select"
             :value="diagnosis.partyInfusionSpec.value"
             @change="submit({ field: 'hitFact', subject: { kind: 'event' }, key: partyInfusionFact, value: { kind: 'enum', value: ($event.target as HTMLSelectElement).value } })"
           >
@@ -300,7 +300,7 @@ function handleCapturePhaseChange(event: Event) {
         <label v-if="diagnosis.personalInfusionSpec">
           自身附魔
           <select
-            class="compact-select"
+            class="axis-compact-select"
             :value="String(diagnosis.personalInfusionSpec.value)"
             @change="submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: diagnosis.personalInfusionSpec.key, value: { kind: 'boolean', value: ($event.target as HTMLSelectElement).value === 'true' } })"
           >
@@ -311,7 +311,7 @@ function handleCapturePhaseChange(event: Event) {
         <label v-if="diagnosis.absorbedElementSpec">
           转化元素
           <select
-            class="compact-select"
+            class="axis-compact-select"
             :value="diagnosis.absorbedElementSpec.value"
             @change="submit({ field: 'hitFact', subject: { kind: 'event' }, key: 'absorbedElement', value: { kind: 'enum', value: ($event.target as HTMLSelectElement).value } })"
           >
@@ -322,7 +322,7 @@ function handleCapturePhaseChange(event: Event) {
         <label v-if="diagnosis.radianceSpec">
           星辉状态
           <select
-            class="compact-select"
+            class="axis-compact-select"
             :value="diagnosis.radianceSpec.value"
             @change="submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: 'radiance', value: { kind: 'enum', value: ($event.target as HTMLSelectElement).value } })"
           >
@@ -335,7 +335,7 @@ function handleCapturePhaseChange(event: Event) {
           {{ input.label }}
           <select
             v-if="input.isCounterCharge"
-            class="compact-select"
+            class="axis-compact-select"
             :aria-label="input.label"
             :value="input.value ?? ''"
             @change="handleTalentInputChange(input.id, input.unit, true, $event)"
@@ -347,7 +347,7 @@ function handleCapturePhaseChange(event: Event) {
           </select>
           <input
             v-else
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             :min="input.min"
             :max="input.max"
@@ -362,7 +362,7 @@ function handleCapturePhaseChange(event: Event) {
           {{ field.label }}
           <select
             v-if="field.type.kind === 'enum'"
-            class="compact-select"
+            class="axis-compact-select"
             :aria-label="field.label"
             :value="factSelectValue(field.value, field.type)"
             @change="handleFactChange({ kind: 'event' }, field.key, field.type, $event)"
@@ -372,7 +372,7 @@ function handleCapturePhaseChange(event: Event) {
           </select>
           <input
             v-else
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             :min="field.min ?? 0"
             :max="field.max"
@@ -386,11 +386,11 @@ function handleCapturePhaseChange(event: Event) {
 
       <!-- Snapshot Capture Source Editor -->
       <div v-if="diagnosis.captureSpec" class="capture-block">
-        <div class="two-col">
+        <div class="axis-two-col">
           <label>
             属性捕获来源
             <select
-              class="compact-select"
+              class="axis-compact-select"
               aria-label="属性捕获来源"
               :value="diagnosis.captureSpec.recordId === undefined ? '__unset__' : diagnosis.captureSpec.recordId === null ? '__null__' : diagnosis.captureSpec.recordId"
               @change="handleCaptureRecordChange"
@@ -405,7 +405,7 @@ function handleCapturePhaseChange(event: Event) {
           <label v-if="diagnosis.captureSpec.recordId">
             捕获阶段
             <select
-              class="compact-select"
+              class="axis-compact-select"
               aria-label="捕获阶段"
               :value="diagnosis.captureSpec.phase ?? 'after'"
               @change="handleCapturePhaseChange"
@@ -435,24 +435,10 @@ function handleCapturePhaseChange(event: Event) {
 </template>
 
 <style scoped>
-.dock-col {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  align-content: start;
-}
-
 .edit-fields {
   border: 0;
   padding: 0;
   margin: 0;
-  min-width: 0;
-}
-
-.two-col {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
   min-width: 0;
 }
 
@@ -463,14 +449,8 @@ label {
   min-width: 0;
 }
 
-input.compact-input,
-select.compact-select {
-  width: 100%;
-  min-width: 0;
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  font-size: var(--font-timeline-compact);
-  padding: 0 8px;
+.override-row {
+  align-items: center;
 }
 
 .checkbox-line {
@@ -484,16 +464,5 @@ select.compact-select {
   display: grid;
   gap: 6px;
   min-width: 0;
-}
-
-.muted {
-  color: var(--neutral-muted);
-  line-height: 1.5;
-}
-
-@media (max-width: 480px) {
-  .two-col {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 </style>

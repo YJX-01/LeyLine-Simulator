@@ -90,29 +90,29 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
 </script>
 
 <template>
-  <div class="buff-dock-grid" :class="`dock-${dock ?? 'bottom'}`">
-    <div class="dock-col">
-      <span class="block-label">增益信息</span>
-      <div class="parts-grid single-col-narrow">
-        <div class="field-line"><span>来源</span><strong>{{ inspection.sourceLabel }}</strong></div>
-        <div v-if="inspection.parentRecordId && inspection.parentRecordLabel" class="field-line">
+  <div class="axis-dock-grid" :class="`dock-${dock ?? 'bottom'}`">
+    <div class="axis-dock-col">
+      <span class="axis-block-label">增益信息</span>
+      <div class="axis-kv-grid single-col-narrow">
+        <div class="axis-kv-line"><span>来源</span><strong>{{ inspection.sourceLabel }}</strong></div>
+        <div v-if="inspection.parentRecordId && inspection.parentRecordLabel" class="axis-kv-line">
           <span>所属组合</span>
           <strong>{{ inspection.parentRecordLabel }}</strong>
         </div>
-        <div class="field-line"><span>受益者</span><strong>{{ inspection.recipientSummary }}</strong></div>
-        <div class="field-line">
+        <div class="axis-kv-line"><span>受益者</span><strong>{{ inspection.recipientSummary }}</strong></div>
+        <div class="axis-kv-line">
           <span>覆盖区间</span>
           <strong>{{ (inspection.startMs / 1000).toFixed(2) }}s 至 {{ (inspection.endMs / 1000).toFixed(2) }}s</strong>
         </div>
-        <div class="field-line">
+        <div class="axis-kv-line">
           <span>持续时长</span>
           <strong>{{ (inspection.durationMs / 1000).toFixed(2) }}s{{ inspection.maxDurationMs ? ` / ${(inspection.maxDurationMs / 1000).toFixed(1)}s` : '' }}</strong>
         </div>
-        <div v-if="inspection.bar.snapshot" class="field-line"><span>快照状态</span><strong>已锁面板</strong></div>
+        <div v-if="inspection.bar.snapshot" class="axis-kv-line"><span>快照状态</span><strong>已锁面板</strong></div>
       </div>
 
       <div class="buff-block">
-        <span class="block-label">数值贡献</span>
+        <span class="axis-block-label">数值贡献</span>
         <div v-if="inspection.contributions.length" class="source-list">
           <span
             v-for="item in inspection.contributions"
@@ -122,13 +122,13 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
             {{ item.label }} {{ item.value }}
           </span>
         </div>
-        <p v-else-if="inspection.ruleDescription" class="muted">{{ inspection.ruleDescription }}</p>
-        <span v-else class="muted">区间内暂无受影响的伤害点</span>
+        <p v-else-if="inspection.ruleDescription" class="axis-muted">{{ inspection.ruleDescription }}</p>
+        <span v-else class="axis-muted">区间内暂无受影响的伤害点</span>
       </div>
     </div>
 
-    <div class="dock-col">
-      <span class="block-label">状态与区间控制</span>
+    <div class="axis-dock-col">
+      <span class="axis-block-label">状态与区间控制</span>
       <div class="buff-action-row">
         <button
           v-if="inspection.canToggleDisable"
@@ -157,11 +157,11 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
         </button>
       </div>
 
-      <div v-if="inspection.isConfirmedRecord && inspection.bar.recordId" class="two-col">
+      <div v-if="inspection.isConfirmedRecord && inspection.bar.recordId" class="axis-two-col">
         <label>
           开始时刻（毫秒）
           <input
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             min="0"
             max="3600000"
@@ -174,7 +174,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
         <label>
           结束时刻（毫秒）
           <input
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             :min="inspection.startMs + 100"
             max="3600000"
@@ -185,9 +185,9 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
           >
         </label>
         <label>
-          持续 / 剩余时长（毫秒）
+          持续时长（毫秒）
           <input
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             min="1"
             :max="inspection.maxDurationMs ?? 3600000"
@@ -200,7 +200,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
         <label v-if="inspection.stackSpec">
           {{ inspection.stackSpec.label }}（0 ~ {{ inspection.stackSpec.max }}）
           <input
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             min="0"
             :max="inspection.stackSpec.max"
@@ -213,7 +213,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
         <label v-if="inspection.handoffSpec">
           接力受益队员
           <select
-            class="compact-select"
+            class="axis-compact-select"
             aria-label="接力受益队员"
             :value="inspection.handoffSpec.recipientId"
             @change="updateBuffRecipient"
@@ -227,9 +227,9 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
 
       <div v-if="inspection.revisionSpec" class="revision-row">
         <label class="revision-field">
-          修订数值覆写（留空按规则）
+          数值覆写（留空按规则）
           <input
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             step="any"
             placeholder="规则默认"
@@ -242,7 +242,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
           v-if="inspection.revisionSpec.currentValue !== undefined"
           type="button"
           class="ui-action soft"
-          data-size="sm"
+          data-size="md"
           data-accent="hydro"
           @click="emit('buff-edit', { kind: 'set-revision-value', instanceId: inspection.revisionSpec.instanceId, value: null })"
         >
@@ -254,83 +254,11 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
 </template>
 
 <style scoped>
-.buff-dock-grid {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-
-.buff-dock-grid.dock-bottom {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  align-items: start;
-}
-
-.buff-dock-grid.dock-right {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.dock-col {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  align-content: start;
-}
-
-.two-col {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  min-width: 0;
-}
-
 label {
   display: grid;
   font-size: var(--font-timeline-compact);
   gap: 4px;
   min-width: 0;
-}
-
-input.compact-input,
-select.compact-select {
-  width: 100%;
-  min-width: 0;
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  font-size: var(--font-timeline-compact);
-  padding: 0 8px;
-}
-
-.block-label {
-  color: var(--neutral-muted);
-  font-weight: 700;
-}
-
-.parts-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 12px;
-}
-
-.field-line {
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-  align-items: center;
-  padding: 2px 0;
-  font-variant-numeric: tabular-nums;
-  min-width: 0;
-}
-
-.field-line > span {
-  color: var(--neutral-muted);
-  flex-shrink: 0;
-}
-
-.field-line strong {
-  color: var(--ink);
-  font-weight: 700;
-  text-align: right;
-  overflow-wrap: anywhere;
 }
 
 .buff-block {
@@ -366,21 +294,9 @@ select.compact-select {
   padding: 3px 8px;
   background: var(--element-geo-light);
   border: 1px solid var(--element-geo-primary);
-  border-radius: 5px;
+  border-radius: 4px;
   color: var(--element-geo-deep);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-.muted {
-  color: var(--neutral-muted);
-  line-height: 1.5;
-}
-
-@media (max-width: 480px) {
-  .two-col,
-  .parts-grid.single-col-narrow {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 </style>

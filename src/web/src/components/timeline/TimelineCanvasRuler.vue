@@ -62,6 +62,7 @@ const emit = defineEmits<{
   <div v-else class="v-ruler-col">
     <div class="v-col-head" title="时间标尺（拖动搓轴 / 右键菜单）">
       <svg class="head-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+      <span class="ruler-unit-tag">{{ timeUnit === 'ms' ? 'ms' : timeUnit === 'frame' ? `${fps}f` : 's' }}</span>
     </div>
     <div
       class="v-ruler-body"
@@ -265,16 +266,16 @@ const emit = defineEmits<{
 
 .v-col-head {
   position: sticky;
-  top: 0;
+  top: var(--v-sticky-top, 0px);
   z-index: 11;
   height: 36px;
-  padding: 0 8px;
+  padding: 0 6px;
   background: var(--surface-subtle);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   font-weight: 700;
   white-space: nowrap;
   color: var(--muted);

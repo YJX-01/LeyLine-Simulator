@@ -59,32 +59,34 @@ const emit = defineEmits<{
   </div>
 
   <div v-else class="v-monster-bar" @click="emit('open-monster-editor')">
-    <span class="lane-head-lbl">
-      <GameIcon kind="stats" id="defense" :size="15" />
-      <span>怪物</span>
-    </span>
-    <div class="monster-strip">
-      <span class="m-pill level">Lv.{{ monsterLaneInfo.level }}</span>
-      <span v-if="monsterLaneInfo.defRed" class="m-pill">减防 {{ monsterLaneInfo.defRed }}%</span>
-      <span v-if="monsterLaneInfo.defIgn" class="m-pill">无视 {{ monsterLaneInfo.defIgn }}%</span>
-      <span
-        v-for="res in monsterLaneInfo.resistances"
-        :key="res.element"
-        class="m-pill res"
-        :data-element="res.element === 'physical' ? 'geo' : res.element"
-        :class="{ custom: Math.abs(res.pct - 10) > 1e-6 }"
-      >
-        {{ res.label }} {{ res.pct }}%
+    <div class="v-monster-inner">
+      <span class="lane-head-lbl">
+        <GameIcon kind="stats" id="defense" :size="15" />
+        <span>怪物</span>
       </span>
-      <button
-        type="button"
-        class="ui-action soft m-edit-btn"
-        data-size="sm"
-        data-accent="pyro"
-        @click.stop="emit('open-monster-editor')"
-      >
-        调抗性
-      </button>
+      <div class="monster-strip">
+        <span class="m-pill level">Lv.{{ monsterLaneInfo.level }}</span>
+        <span v-if="monsterLaneInfo.defRed" class="m-pill">减防 {{ monsterLaneInfo.defRed }}%</span>
+        <span v-if="monsterLaneInfo.defIgn" class="m-pill">无视 {{ monsterLaneInfo.defIgn }}%</span>
+        <span
+          v-for="res in monsterLaneInfo.resistances"
+          :key="res.element"
+          class="m-pill res"
+          :data-element="res.element === 'physical' ? 'geo' : res.element"
+          :class="{ custom: Math.abs(res.pct - 10) > 1e-6 }"
+        >
+          {{ res.label }} {{ res.pct }}%
+        </span>
+        <button
+          type="button"
+          class="ui-action soft m-edit-btn"
+          data-size="sm"
+          data-accent="pyro"
+          @click.stop="emit('open-monster-editor')"
+        >
+          调抗性
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -163,14 +165,22 @@ const emit = defineEmits<{
   top: 0;
   left: 0;
   z-index: 12;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 34px;
-  padding: 4px 10px;
+  height: 36px;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--element-pyro-light) 26%, var(--surface));
   cursor: pointer;
+}
+
+.v-monster-inner {
+  position: sticky;
+  left: 0;
+  width: fit-content;
+  max-width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
 }
 
 .monster-strip {
@@ -182,7 +192,7 @@ const emit = defineEmits<{
 
 .m-pill {
   padding: 2px 7px;
-  border-radius: 5px;
+  border-radius: 4px;
   border: 1px solid var(--line);
   background: var(--surface-raised);
   color: var(--ink);

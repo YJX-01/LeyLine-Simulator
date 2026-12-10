@@ -26,6 +26,7 @@ import {
 import { setCombatStateInterval } from '../../domain/workbench/combat-state';
 import { nextCombatStateId } from '../../domain/timeline';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
+import { useAxisEditorStore } from '../../stores/axis-editor';
 import { useAxisWorkspaceStore } from '../../stores/axis-workspace';
 import { useErrorToast } from '../../composables/use-error-toast';
 import AuraObservationForm from './AuraObservationForm.vue';
@@ -49,8 +50,16 @@ const emit = defineEmits<{
 }>();
 
 const axis = useAxisWorkspaceStore();
+const editor = useAxisEditorStore();
 const error = ref('');
+const notice = ref('');
 useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+
+function reportRecorded(text: string) {
+  error.value = '';
+  notice.value = text;
+  editor.statusHint = text;
+}
 
 const tabOptions: { value: ObservationTab; label: string }[] = [
   { value: 'combat', label: '战斗事件' },
@@ -85,7 +94,7 @@ function recordHealth() {
     axis.command(draft => {
       axis.selectedId = addCombatObservation(draft, actor.id, Math.round(props.cursorMs), healthField.value, value);
     });
-    error.value = '';
+    reportRecorded(`已记录${observationLabels[healthField.value]}`);
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '无法记录战斗事件。';
   }
@@ -101,7 +110,7 @@ function recordField(enter: boolean) {
         ...(energyReading.value === '' ? {} : { energy: energyReading.value }),
       });
     });
-    error.value = '';
+    reportRecorded(enter ? '已记录切人状态' : '已记录能量读数');
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '状态记录无效。';
   }
@@ -123,7 +132,7 @@ function recordCapture() {
     axis.command(draft => {
       axis.selectedId = addAttributeCapture(draft, actor.id, captureSkillId.value, Math.round(props.cursorMs));
     });
-    error.value = '';
+    reportRecorded('已记录属性捕获点');
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '无法记录属性捕获点。';
   }
@@ -160,7 +169,7 @@ function addStateInterval() {
         values,
       });
     });
-    error.value = '';
+    reportRecorded('已添加状态区间');
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '状态区间无效，请确保起止时刻与字段合法且无重叠。';
   }
@@ -181,7 +190,7 @@ async function addReactionDamage() {
     axis.command(draft => {
       axis.selectedId = addTransformativeReaction(draft, owner, reactionFamily.value, reactionElement.value, at, rules);
     });
-    error.value = '';
+    reportRecorded(`已记录${damageFamilyLabel(reactionFamily.value)}伤害`);
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '无法记录反应伤害。';
   }
@@ -252,8 +261,9 @@ function recordAdvancedHit() {
         tone="hydro"
         :model-value="tab"
         :options="tabOptions"
-        @update:model-value="emit('update:tab', $event as ObservationTab)"
+        @update:model-value="notice = ''; emit('update:tab', $event as ObservationTab)"
       />
+      <p v-if="notice" class="obs-notice" role="status">{{ notice }}</p>
 
       <section v-if="tab === 'combat'" class="drawer-section" aria-label="战斗事件记录">
         <div class="form-row">
@@ -335,7 +345,7 @@ function recordAdvancedHit() {
           v-if="axis.actor?.build"
           :members="axis.project.candidate.actors.filter(a => a.build)"
           :actor="axis.actor.id"
-          @apply="(id, aura) => axis.command(draft => { axis.selectedId = addAuraObservation(draft, id, Math.round(cursorMs), aura); })"
+          @apply="(id, aura) => { axis.command(draft => { axis.selectedId = addAuraObservation(draft, id, Math.round(cursorMs), aura); }); reportRecorded('已记录元素附着'); }"
         />
         <p v-else class="muted">请先选择有配装的队员。</p>
       </section>
@@ -362,7 +372,7 @@ function recordAdvancedHit() {
             :project="axis.project"
             :actor="axis.actor.id"
             :time-ms="Math.round(cursorMs)"
-            @reaction="(actor, reaction, element) => axis.command(draft => { axis.selectedId = addReactionObservation(draft, actor, Math.round(cursorMs), reaction, element); })"
+            @reaction="(actor, reaction, element) => { axis.command(draft => { axis.selectedId = addReactionObservation(draft, actor, Math.round(cursorMs), reaction, element); }); reportRecorded('已记录反应触发'); }"
           />
         </div>
       </section>
@@ -426,10 +436,13 @@ function recordAdvancedHit() {
   border-top: 1px solid var(--line);
 }
 
-.check-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.obs-notice {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--control-radius);
+  background: var(--element-anemo-light);
+  color: var(--element-anemo-deep);
+  font-weight: 700;
 }
 
 .muted {

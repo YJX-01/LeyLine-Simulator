@@ -1,5 +1,6 @@
 import { derivedTeamFactKeys, grantedBuildEffects } from '@leyline/engine';
 import {
+  buffEventSelectors,
   createTalentRankReader,
   definitionKey,
   isCalculatorDamageModifier,
@@ -11,11 +12,13 @@ import {
 import {
   calculatorEffectControls,
   calculatorHitChoices,
+  describeBuffAutoNote,
   describeBuffEffectPart,
   formatMergedEffectParts,
   resolveBuffRecipientScope,
   type BuffEffectPart,
   type BuffRecipientScope,
+  type CalculatorBuff,
   type CalculatorHitChoice,
 } from '../../calculator';
 
@@ -56,6 +59,13 @@ export interface TimelineQuickBuffOption {
   ref: DefinitionRef;
   effectIdentity: DefinitionRef;
   label: string;
+  name: string;
+  alias?: string;
+  code?: string;
+  note?: string;
+  target: string;
+  effectParts: BuffEffectPart[];
+  icon: CalculatorBuff['icon'];
   originLabel: string;
   originTag: string;
   originKind: 'character' | 'weapon' | 'set';
@@ -67,6 +77,7 @@ export interface TimelineQuickBuffOption {
   isHandoff?: boolean;
   maxStacks?: number;
   stackKey?: string;
+  valueText: string;
   summary: string;
   shortcutKey?: string;
 }
@@ -118,7 +129,7 @@ export function resolveBuildBuffDisplayName(
     : originKind === 'set'
       ? '圣遗物'
       : constellation
-        ? `${constellation.rank}命`
+        ? '命座'
         : passive
           ? '天赋'
           : talent
@@ -190,9 +201,33 @@ export function buildTimelineBuffChoices(
       const durationMs = effect.lifetime.kind === 'interval' ? effect.lifetime.durationMs : undefined;
       const isHandoff = isFieldHandoffEffect(effect);
 
+      const character = build.character;
+      const castSelectors = isEvent && effect.trigger.kind === 'event'
+        ? buffEventSelectors(effect.trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation)
+        : [];
+      const matchedCastSkills = castSelectors.length
+        ? character.talents.filter(t => castSelectors.some(branch => (!branch.skillIds || branch.skillIds.includes(t.id))
+          && (!branch.categories || branch.categories.includes(t.category))))
+        : [];
+      const castCategoryLabels = [...new Set(matchedCastSkills.map(t => ({ normal: '普通攻击', skill: '元素战技', burst: '元素爆发' }[t.category])))];
+      const autoNoteBase = describeBuffAutoNote(effect, entity, {
+        castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
+        castCategories: matchedCastSkills.length > 1 ? castCategoryLabels : undefined,
+        hp: controls.hp,
+        hasStacks: Boolean(controls.stacks),
+      });
+      const formulaHint = part.autoScale?.formulaHint;
+      const autoNote = formulaHint && !autoNoteBase.includes(formulaHint)
+        ? (autoNoteBase ? `${formulaHint}；${autoNoteBase}` : formulaHint)
+        : autoNoteBase;
+      const note = card?.note || autoNote || undefined;
+
       const existing = grouped.get(key);
       if (existing) {
         existing.parts.push(part);
+        existing.option.effectParts.push(part);
+        if (card?.note) existing.option.note = card.note;
+        else if (!existing.option.note && note) existing.option.note = note;
         if (isEvent) existing.option.triggerKind = 'event';
         if (durationMs !== undefined && (!existing.option.durationMs || durationMs > existing.option.durationMs)) {
           existing.option.durationMs = durationMs;
@@ -211,6 +246,22 @@ export function buildTimelineBuffChoices(
       }
 
       const { label, originLabel, originTag, originKind } = resolveBuildBuffDisplayName(grant, actorName);
+      const portrait = character.derivedFrom?.id ?? character.id;
+      const icon: CalculatorBuff['icon'] = entity.kind === 'weapon-definition'
+        ? { kind: 'weapons', id: entity.id }
+        : entity.kind === 'artifact-set-definition'
+          ? { kind: 'artifacts', id: entity.id }
+          : grant.constellation
+            ? { kind: 'constellations', id: `${portrait}-c${grant.constellation.rank}` }
+            : grant.passive
+              ? { kind: 'skills', id: `${portrait}-passive${character.passives.indexOf(grant.passive) + 1}` }
+              : grant.talent
+                ? { kind: 'skills', id: `${portrait}-combat${{ normal: 1, skill: 2, burst: 3 }[grant.talent.category]}` }
+                : { kind: 'characters', id: portrait };
+      const officialName = grant.passive?.name
+        ?? grant.constellation?.name
+        ?? grant.talent?.name
+        ?? originLabel;
       const option: TimelineQuickBuffOption = {
         key,
         actorId: actor.id,
@@ -219,6 +270,13 @@ export function buildTimelineBuffChoices(
         ref,
         effectIdentity: effect.identity,
         label,
+        name: officialName,
+        ...(card?.alias && card.alias !== officialName ? { alias: card.alias } : {}),
+        ...(card?.code ? { code: card.code } : {}),
+        ...(note ? { note } : {}),
+        target,
+        effectParts: [part],
+        icon,
         originLabel,
         originTag,
         originKind,
@@ -229,6 +287,7 @@ export function buildTimelineBuffChoices(
         explicit: effect.application === 'explicit',
         ...(isHandoff ? { isHandoff: true } : {}),
         ...(controls.stacks ? { stackKey: controls.stacks.key, maxStacks: controls.stacks.max } : {}),
+        valueText: '',
         summary: '',
       };
       grouped.set(key, { option, parts: [part] });
@@ -241,8 +300,9 @@ export function buildTimelineBuffChoices(
     const scopeText = scopeTextMap[option.recipientScope];
     const timingText = option.durationMs
       ? `${(option.durationMs / 1000).toFixed(1).replace(/\.0$/, '')}s`
-      : '常驻条件';
+      : undefined;
     const stackText = option.maxStacks ? `至多${option.maxStacks}层` : undefined;
+    option.valueText = [effectDesc || undefined, timingText, stackText].filter(Boolean).join(' / ');
     option.summary = [
       `${option.actorName} ${option.originTag}`,
       effectDesc || undefined,

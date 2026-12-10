@@ -60,7 +60,7 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
   const saved = readFileSync((await (await download).path())!, 'utf8');
   expect((await readDocument<Project>(page, 'axis', saved)).name).toBe('行秋试配');
   await timeline.getByRole('button', { name: '新建轴', exact: true }).click();
-  await expect(timeline).toContainText('载入一支队伍后即可开始多轨排轴');
+  await expect(timeline).toContainText('载入队伍后即可排轴');
   await file.setInputFiles({ name: 'recorded-showcase-custom-axis.json', mimeType: 'application/json', buffer: Buffer.from(saved) });
   await expect(axisName).toHaveValue('行秋试配');
   const recovered = async () => {

@@ -2,7 +2,6 @@
 import type { EvaluationResult, FactSubject, Project, Value, ValueType } from '@leyline/schema';
 import type { ordinaryReactions } from '@leyline/schema/hit-bindings';
 import {
-  stripSeparatorDot,
   type InspectorAssumptionEntry,
   type TimelineDamageDiagnosis,
   type TimelineRecordEdit,
@@ -14,6 +13,7 @@ import {
   realPartsLabels,
 } from '../../domain/shared/workbench-labels';
 import FormulaDrilldown from '../calculator/FormulaDrilldown.vue';
+import StatusBadge from '../ui/StatusBadge.vue';
 
 type OrdinaryReaction = ReturnType<typeof ordinaryReactions>[number];
 
@@ -38,10 +38,6 @@ const formatNumber = (value: number | null | undefined) =>
 
 const formatDamageNumber = (value: number | null | undefined, subtotal?: number) =>
   value == null && subtotal !== undefined ? `已知小计 ${formatNumber(subtotal)}` : formatNumber(value);
-
-function cleanText(value: string): string {
-  return stripSeparatorDot(value);
-}
 
 function submit(edit: TimelineRecordEdit) {
   if (!props.locked) emit('edit', edit);
@@ -124,16 +120,16 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
     <div v-if="diagnosis.formulaTree" class="inspector-formula-wrap">
       <FormulaDrilldown :node="diagnosis.formulaTree" compact />
     </div>
-    <div v-else-if="selectedResult?.real" class="parts-grid">
-      <div v-if="selectedResult.real.baseDamage != null" class="field-line">
+    <div v-else-if="selectedResult?.real" class="axis-kv-grid">
+      <div v-if="selectedResult.real.baseDamage != null" class="axis-kv-line">
         <span>技能基数</span>
         <strong>{{ formatNumber(selectedResult.real.baseDamage) }}</strong>
       </div>
-      <div v-if="selectedResult.real.baseDamageBonus != null && selectedResult.real.baseDamageBonus !== 0" class="field-line">
+      <div v-if="selectedResult.real.baseDamageBonus != null && selectedResult.real.baseDamageBonus !== 0" class="axis-kv-line">
         <span>附加基础</span>
         <strong>{{ formatNumber(selectedResult.real.baseDamageBonus) }}</strong>
       </div>
-      <div v-for="(value, key) in selectedResult.real.parts" :key="key" class="field-line">
+      <div v-for="(value, key) in selectedResult.real.parts" :key="key" class="axis-kv-line">
         <span>{{ realPartsLabels[key] }}</span>
         <strong>{{ formatNumber(value) }}</strong>
       </div>
@@ -147,7 +143,7 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
     role="region"
     aria-label="计算阻断与缺失前提"
   >
-    <span class="block-label missing-title">
+    <span class="axis-block-label missing-title">
       无法计算（{{ diagnosis.blockingErrors.length + diagnosis.missingInputs.length }}）
     </span>
     <ul v-if="diagnosis.blockingErrors.length" class="blocking-error-list">
@@ -158,7 +154,7 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
         <span class="missing-lbl">{{ item.label }}</span>
         <select
           v-if="item.kind === 'crit'"
-          class="compact-select"
+          class="axis-compact-select"
           :aria-label="`修复 ${item.label}`"
           :value="selected.damage?.crit ?? ''"
           @change="changeCrit"
@@ -170,7 +166,7 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
         </select>
         <select
           v-else-if="item.kind === 'reaction'"
-          class="compact-select"
+          class="axis-compact-select"
           :aria-label="`修复 ${item.label}`"
           :value="reactionValue"
           @change="changeReaction"
@@ -203,7 +199,7 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
         </button>
         <select
           v-else-if="item.kind === 'effect-application' && item.instanceId"
-          class="compact-select"
+          class="axis-compact-select"
           :aria-label="`修复 ${item.label}`"
           :value="String((selected.damage?.effectApplications ?? selected.reactionEvent?.effectApplications)?.find(a => a.instanceId === item.instanceId)?.active ?? '')"
           @change="handleEffectApplicationChange(item.instanceId, $event)"
@@ -215,7 +211,7 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
         <template v-else-if="item.kind === 'fact' && item.subject && item.valueType">
           <select
             v-if="item.valueType.kind === 'boolean'"
-            class="compact-select"
+            class="axis-compact-select"
             :aria-label="`修复 ${item.label}`"
             :value="factSelectValue(item.currentValue, item.valueType)"
             @change="handleFactChange(item.subject, item.key, item.valueType, $event)"
@@ -226,7 +222,7 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
           </select>
           <select
             v-else-if="item.valueType.kind === 'enum'"
-            class="compact-select"
+            class="axis-compact-select"
             :aria-label="`修复 ${item.label}`"
             :value="factSelectValue(item.currentValue, item.valueType)"
             @change="handleFactChange(item.subject, item.key, item.valueType, $event)"
@@ -238,7 +234,7 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
           </select>
           <input
             v-else
-            class="compact-input"
+            class="axis-compact-input"
             type="number"
             :min="item.min ?? 0"
             :max="item.max"
@@ -256,16 +252,16 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
   <!-- Section 2B: Lightweight Collapsible Assumptions List -->
   <details
     v-if="diagnosis.assumptions.length"
-    class="assumptions-panel"
+    class="assumptions-panel axis-details"
     aria-label="推定假设"
   >
-    <summary class="assumptions-summary">
+    <summary>
       <span>推定假设（{{ diagnosis.assumptions.length }}）</span>
     </summary>
     <div class="assumption-list">
       <div v-for="item in diagnosis.assumptions" :key="item.id" class="assumption-row">
         <div class="assumption-main">
-          <span class="assumption-cat">{{ item.categoryLabel }}</span>
+          <StatusBadge class="assumption-cat" :label="item.categoryLabel" state="complete" tone="hydro" :description="item.categoryLabel" :accessible-name="item.categoryLabel" />
           <strong>{{ item.label }}</strong>
           <span class="assumption-val">{{ item.valueText }}</span>
         </div>
@@ -387,13 +383,6 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
   min-width: 0;
 }
 
-.assumptions-summary {
-  cursor: pointer;
-  font-weight: 700;
-  color: var(--neutral-muted);
-  user-select: none;
-}
-
 .assumption-list {
   display: grid;
   gap: 5px;
@@ -407,7 +396,7 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
   justify-content: space-between;
   gap: 8px;
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   border: 1px solid var(--line);
   background: var(--surface-raised);
   min-width: 0;
@@ -427,13 +416,8 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
 }
 
 .assumption-cat {
-  color: var(--element-hydro-deep);
-  background: var(--element-hydro-light);
-  border: 1px solid var(--element-hydro-primary);
-  border-radius: 5px;
-  padding: 1px 6px;
-  font-weight: 700;
-  white-space: nowrap;
+  padding-inline: 6px;
+  font-size: var(--font-timeline-compact);
 }
 
 .assumption-val,
@@ -448,62 +432,5 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
   padding: 0;
   margin: 0;
   min-width: 0;
-}
-
-input.compact-input,
-select.compact-select {
-  width: 100%;
-  min-width: 0;
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  font-size: var(--font-timeline-compact);
-  padding: 0 8px;
-}
-
-.block-label {
-  color: var(--neutral-muted);
-  font-weight: 700;
-}
-
-.parts-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 12px;
-}
-
-.field-line {
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-  align-items: center;
-  padding: 2px 0;
-  font-variant-numeric: tabular-nums;
-  min-width: 0;
-}
-
-.field-line > span {
-  color: var(--neutral-muted);
-  flex-shrink: 0;
-}
-
-.field-line strong {
-  color: var(--ink);
-  font-weight: 700;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.formula-box {
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: var(--element-dendro-light);
-  border: 1px solid var(--neutral-line);
-  display: grid;
-  gap: 4px;
-}
-
-.formula-box > strong {
-  color: var(--element-cryo-deep);
-  overflow-wrap: anywhere;
 }
 </style>

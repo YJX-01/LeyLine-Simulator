@@ -1,42 +1,125 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, useId, watch } from 'vue';
 import { damageGroupNames, hitSearchText, type CalculatorHitChoice } from '../../domain/calculator';
-import { damageFamilyLabel } from '../../domain/shared/workbench-labels';
+import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
 import { singleContributorLunarElements, type SingleContributorReaction } from '../../domain/workbench/real-project';
-import { calculatorDamageGroups, definitionKey, type ProjectReaction, transformativeFamilies, type CharacterMetadata, type CalculatorDamageGroup, type CalculationBundle } from '@leyline/schema';
+import { calculatorDamageGroups, definitionKey, type ProjectReaction, transformativeElements, transformativeFamilies, type CharacterMetadata, type CalculatorDamageGroup, type CalculationBundle } from '@leyline/schema';
 import { getReactionCalculationBundle } from '@leyline/game-data';
 import CalculatorDamageCard from './CalculatorDamageCard.vue';
+import LibraryEmptyState from '../library/LibraryEmptyState.vue';
 import LibraryToolbar from '../library/LibraryToolbar.vue';
+import ChoiceGroup from '../ui/ChoiceGroup.vue';
+import FilterActions from '../ui/FilterActions.vue';
+import FilterPanel from '../ui/FilterPanel.vue';
+import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
-const props = defineProps<{ choices: CalculatorHitChoice[]; selected?: CalculatorHitChoice;
-  groupSettings?: NonNullable<CharacterMetadata['calculator']>['groups']; swirlElement?: ProjectReaction['element']; selectedReaction?: string; reactionRules?: CalculationBundle }>();
-const emit = defineEmits<{ select: [choice: CalculatorHitChoice]; reaction: [family: SingleContributorReaction]; close: [] }>();
+export interface DamagePickerActorOption {
+  id: string;
+  name: string;
+  portraitId?: string;
+}
+
+const props = defineProps<{
+  choices: CalculatorHitChoice[];
+  selected?: CalculatorHitChoice;
+  groupSettings?: NonNullable<CharacterMetadata['calculator']>['groups'];
+  swirlElement?: ProjectReaction['element'];
+  selectedReaction?: string;
+  reactionRules?: CalculationBundle;
+  actors?: readonly DamagePickerActorOption[];
+  activeActorId?: string;
+}>();
+
+const emit = defineEmits<{
+  select: [choice: CalculatorHitChoice];
+  reaction: [family: SingleContributorReaction];
+  'select-actor': [actorId: string];
+  close: [];
+}>();
+
 const query = ref('');
 const term = computed(() => query.value.trim().toLowerCase());
 const panelId = useId();
+const filterOpen = ref(false);
+
 type Group = CalculatorDamageGroup | 'common' | 'lunar-reaction' | 'stellar-reaction';
+type DamageOrigin = 'character' | 'weapon' | 'set' | 'reaction';
+
 const lunarFamilies = Object.keys(singleContributorLunarElements) as (keyof typeof singleContributorLunarElements)[];
-const groupNames = { ...damageGroupNames, 'lunar-reaction': '月曜反应', 'stellar-reaction': '星烁反应' };
+const groupNames: Record<Group, string> = { ...damageGroupNames, 'lunar-reaction': '月曜反应', 'stellar-reaction': '星烁反应' };
+
 const selectedGroups = ref<Group[]>([]);
+const selectedOrigins = ref<DamageOrigin[]>([]);
+const selectedElements = ref<string[]>([]);
+const availabilityFilter = ref<'all' | 'available'>('all');
+
 const browsing = ref(new Map<Group, boolean>());
 const searching = ref(new Map<Group, boolean>());
 const filteredExpanded = ref(new Map<Group, boolean>());
 watch(term, () => searching.value.clear());
+
 const defaultRules = shallowRef<CalculationBundle>();
 onMounted(async () => {
   if (!props.reactionRules) defaultRules.value = await getReactionCalculationBundle();
 });
-const reactions = computed(() => transformativeFamilies.filter(family =>
-  ('剧变反应 ' + damageFamilyLabel(family) + ' ' + family).toLowerCase().includes(term.value)));
-const lunarReactions = computed(() => lunarFamilies.filter(family =>
-  ('月曜反应 ' + damageFamilyLabel(family) + ' ' + family).toLowerCase().includes(term.value)));
+
+const originOptions: { value: DamageOrigin; label: string }[] = [
+  { value: 'character', label: '角色技能' },
+  { value: 'weapon', label: '武器效果' },
+  { value: 'set', label: '圣遗物效果' },
+  { value: 'reaction', label: '独立反应' },
+];
+
+const availabilityOptions: { value: 'all' | 'available'; label: string }[] = [
+  { value: 'all', label: '全部' },
+  { value: 'available', label: '仅已解锁' },
+];
+
+const actorPickerOptions = computed(() =>
+  (props.actors ?? []).map(actor => ({
+    id: actor.id,
+    name: actor.name,
+    icon: actor.portraitId,
+  })),
+);
+
+function choiceOrigin(choice: CalculatorHitChoice): DamageOrigin {
+  if (choice.ref.definition.group === 'weapons') return 'weapon';
+  if (choice.ref.definition.group === 'sets') return 'set';
+  return 'character';
+}
+
+function reactionElementOf(family: SingleContributorReaction): string | undefined {
+  if (family === 'lunar-charged' || family === 'lunar-crystallize') return singleContributorLunarElements[family];
+  if (family === 'stellar-swirl') return 'anemo';
+  if (family === 'swirl') return props.swirlElement ?? 'anemo';
+  return transformativeElements[family]?.[0];
+}
+
+const elementOrder = ['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo', 'physical'];
+
+const elementOptions = computed(() => {
+  const present = new Set<string>();
+  for (const choice of props.choices) {
+    if (choice.element) present.add(choice.element);
+  }
+  for (const family of [...transformativeFamilies, ...lunarFamilies, 'stellar-swirl' as const]) {
+    const el = reactionElementOf(family);
+    if (el) present.add(el);
+  }
+  return elementOrder
+    .filter(el => present.has(el))
+    .map(el => ({ value: el, label: realElementLabel(el) }));
+});
+
 const groupOrder = computed(() => {
   const configured = props.groupSettings ?? [];
   const order: Group[] = ['common', ...new Set([...configured.map(group => group.type), ...calculatorDamageGroups].filter(id => id !== 'scene'))];
   order.splice(order.indexOf('reaction') + 1, 0, 'lunar-reaction', 'stellar-reaction');
   return order;
 });
+
 const shortcuts = computed(() => {
   const available = new Set<Group>(['reaction', 'lunar-reaction', 'stellar-reaction']);
   for (const choice of props.choices) {
@@ -45,10 +128,44 @@ const shortcuts = computed(() => {
   }
   return groupOrder.value.filter(id => available.has(id));
 });
+
+const groupFilterOptions = computed(() =>
+  shortcuts.value.map(id => ({ value: id, label: groupNames[id] })),
+);
+
+const filterCount = computed(() =>
+  selectedGroups.value.length
+  + selectedOrigins.value.length
+  + selectedElements.value.length
+  + Number(availabilityFilter.value !== 'all'),
+);
+
+const hasActiveFilter = computed(() => Boolean(term.value) || filterCount.value > 0);
+
+function matchesReactionFilter(family: SingleContributorReaction, searchLabel: string): boolean {
+  if (selectedOrigins.value.length && !selectedOrigins.value.includes('reaction')) return false;
+  if (selectedElements.value.length) {
+    const el = reactionElementOf(family);
+    if (!el || !selectedElements.value.includes(el)) return false;
+  }
+  if (term.value && !searchLabel.toLowerCase().includes(term.value)) return false;
+  return true;
+}
+
+const reactions = computed(() => transformativeFamilies.filter(family =>
+  matchesReactionFilter(family, '剧变反应 ' + damageFamilyLabel(family) + ' ' + family)));
+const lunarReactions = computed(() => lunarFamilies.filter(family =>
+  matchesReactionFilter(family, '月曜反应 ' + damageFamilyLabel(family) + ' ' + family)));
+const stellarReactions = computed<SingleContributorReaction[]>(() =>
+  matchesReactionFilter('stellar-swirl', '星烁反应 星扩散 stellar-swirl') ? ['stellar-swirl'] : []);
+
 const groups = computed(() => {
   const configured = props.groupSettings ?? [];
   const hits = new Map<Group, CalculatorHitChoice[]>();
   for (const choice of props.choices) {
+    if (availabilityFilter.value === 'available' && !choice.available) continue;
+    if (selectedOrigins.value.length && !selectedOrigins.value.includes(choiceOrigin(choice))) continue;
+    if (selectedElements.value.length && !selectedElements.value.includes(choice.element)) continue;
     if (term.value && !hitSearchText(choice).includes(term.value)) continue;
     if (choice.common) {
       const commonRows = hits.get('common') ?? [];
@@ -62,13 +179,13 @@ const groups = computed(() => {
   for (const [id, rows] of hits) {
     if (id !== 'common') rows.sort((a, b) => a.order - b.order);
   }
-  const activeFilter = selectedGroups.value.length > 0;
+  const activeFilter = filterCount.value > 0;
   const visible = groupOrder.value
-    .filter(id => !activeFilter || selectedGroups.value.includes(id))
+    .filter(id => !selectedGroups.value.length || selectedGroups.value.includes(id))
     .map(id => {
       const rows = hits.get(id) ?? [];
       const familyChoices: SingleContributorReaction[] = id === 'reaction' ? reactions.value : id === 'lunar-reaction' ? lunarReactions.value
-        : id === 'stellar-reaction' && '星烁反应 星扩散 stellar-swirl'.includes(term.value) ? ['stellar-swirl'] : [];
+        : id === 'stellar-reaction' ? stellarReactions.value : [];
       const count = rows.length + familyChoices.length;
       return { id, rows, count, familyChoices };
     }).filter(group => group.count);
@@ -80,9 +197,11 @@ const groups = computed(() => {
     return { ...group, expanded };
   });
 });
+
 function selectAllGroups() {
   selectedGroups.value = [];
 }
+
 function toggleShortcut(id: Group) {
   if (selectedGroups.value.includes(id)) {
     selectedGroups.value = selectedGroups.value.filter(group => group !== id);
@@ -91,14 +210,31 @@ function toggleShortcut(id: Group) {
   selectedGroups.value = [...selectedGroups.value, id];
   filteredExpanded.value.set(id, true);
 }
+
 function toggle(group: Group, expanded: boolean) {
-  (selectedGroups.value.length ? filteredExpanded.value : term.value ? searching.value : browsing.value).set(group, !expanded);
+  (filterCount.value ? filteredExpanded.value : term.value ? searching.value : browsing.value).set(group, !expanded);
+}
+
+function resetFilters() {
+  selectedGroups.value = [];
+  selectedOrigins.value = [];
+  selectedElements.value = [];
+  availabilityFilter.value = 'all';
+  filteredExpanded.value.clear();
 }
 </script>
 <template>
   <WorkbenchDialog title="选择伤害" center-title @close="emit('close')">
     <div class="damage-picker">
-      <LibraryToolbar v-model="query" label="搜索伤害" placeholder="搜索编号、伤害名称或别名…" search-only />
+      <LibraryToolbar
+        v-model="query"
+        hide-sort
+        :filter-count="filterCount"
+        label="搜索伤害"
+        placeholder="搜索编号、伤害名称或别名…"
+        @filter="filterOpen = true"
+        @reset="resetFilters"
+      />
       <div class="damage-shortcuts" role="group" aria-label="快捷定位伤害类型">
         <button type="button" :aria-pressed="!selectedGroups.length" @click="selectAllGroups">全部</button>
         <button v-for="id in shortcuts" :key="id" type="button" :data-group="id" :aria-pressed="selectedGroups.includes(id)" @click="toggleShortcut(id)">
@@ -123,11 +259,72 @@ function toggle(group: Group, expanded: boolean) {
           </button>
         </div>
       </section>
-      <div v-if="!groups.length" class="empty-state">
-        <p class="empty">没有符合条件的伤害</p>
-        <button v-if="selectedGroups.length" type="button" class="ui-action soft" data-size="md" @click="selectAllGroups">查看全部伤害</button>
-      </div>
+      <LibraryEmptyState
+        v-if="!groups.length"
+        title="没有可选伤害"
+        filtered-title="没有符合条件的伤害"
+        :clear-label="filterCount ? '查看全部伤害' : '清除搜索与筛选'"
+        :filtered="hasActiveFilter"
+        @clear="filterCount ? resetFilters() : (query = '')"
+      />
     </div>
+  </WorkbenchDialog>
+
+  <WorkbenchDialog v-if="filterOpen" title="筛选伤害" size="filter" @close="filterOpen = false">
+    <FilterPanel>
+      <section v-if="actorPickerOptions.length > 1">
+        <h3>归属角色</h3>
+        <SingleSelectPicker
+          class="picker-filter-select"
+          :model-value="activeActorId"
+          label="归属角色"
+          empty-label="选择角色"
+          image-kind="characters"
+          :options="actorPickerOptions"
+          @update:model-value="emit('select-actor', $event)"
+        />
+      </section>
+      <section>
+        <h3>伤害类型</h3>
+        <ChoiceGroup
+          :model-value="selectedGroups"
+          :options="groupFilterOptions"
+          label="筛选伤害类型"
+          @update:model-value="selectedGroups = $event as Group[]"
+        />
+      </section>
+      <section>
+        <h3>伤害来源</h3>
+        <ChoiceGroup
+          :model-value="selectedOrigins"
+          :options="originOptions"
+          label="筛选伤害来源"
+          tone="hydro"
+          @update:model-value="selectedOrigins = $event as DamageOrigin[]"
+        />
+      </section>
+      <section v-if="elementOptions.length > 1">
+        <h3>元素属性</h3>
+        <ChoiceGroup
+          :model-value="selectedElements"
+          :options="elementOptions"
+          label="筛选元素属性"
+          tone="electro"
+          @update:model-value="selectedElements = $event as string[]"
+        />
+      </section>
+      <section>
+        <h3>解锁状态</h3>
+        <ChoiceGroup
+          joined
+          :model-value="availabilityFilter"
+          :options="availabilityOptions"
+          label="筛选解锁状态"
+          @update:model-value="availabilityFilter = $event as 'all' | 'available'"
+        />
+      </section>
+    </FilterPanel>
+    <template #footer><FilterActions flush @reset="resetFilters" @confirm="filterOpen = false" /></template>
   </WorkbenchDialog>
 </template>
 <style scoped>
@@ -144,6 +341,5 @@ h3 { margin:0; }
 .hit-options { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); align-items:stretch; gap:10px; padding:4px 0 10px; }
 .hit-options button { display:grid; align-content:stretch; text-align:left; height:100%; min-width:0; padding:12px; background:var(--surface-raised); color:var(--ink); }
 .hit-options button[aria-pressed=true] { background:var(--surface-raised); --card-rest-edge:var(--element-hydro-primary); }
-.empty-state { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
-.empty { color:var(--muted); }
+.picker-filter-select :deep(.picker-menu) { position:static; margin-top:5px; min-width:0; }
 </style>

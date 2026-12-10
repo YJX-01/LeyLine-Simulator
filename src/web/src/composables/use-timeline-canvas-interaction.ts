@@ -76,6 +76,7 @@ export function useTimelineCanvasInteraction(
   const marquee = ref<MarqueeState | null>(null);
   const dragHud = ref<DragHudState | null>(null);
   const dragPreview = ref<{ ids: Set<string>; deltaMs: number } | null>(null);
+  const intervalResizePreview = ref<{ id: string; startMs: number; endMs: number } | null>(null);
 
   const selectedSet = computed(() => new Set(source.selectedIds));
 
@@ -83,6 +84,12 @@ export function useTimelineCanvasInteraction(
     const preview = dragPreview.value;
     if (!preview || !preview.ids.has(id)) return baseMs;
     return clampTimeMs(baseMs + preview.deltaMs);
+  }
+
+  function previewIntervalRange(intervalId: string | undefined, baseStartMs: number, baseEndMs: number): { startMs: number; endMs: number } {
+    const preview = intervalResizePreview.value;
+    if (!intervalId || !preview || preview.id !== intervalId) return { startMs: baseStartMs, endMs: baseEndMs };
+    return { startMs: preview.startMs, endMs: preview.endMs };
   }
 
   function msFromClient(container: HTMLElement, clientX: number, clientY: number): number {
@@ -291,25 +298,44 @@ export function useTimelineCanvasInteraction(
     event: PointerEvent,
     intervalId: string,
     edge: 'start' | 'end',
-    initialMs: number,
+    initialStartMs: number,
+    initialEndMs: number,
   ) {
     if (event.button !== 0 || source.lockedLayers.state) return;
     event.stopPropagation();
+    const initialMs = edge === 'start' ? initialStartMs : initialEndMs;
     const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
     let nextMs = initialMs;
     const move = (ev: PointerEvent) => {
       const curAxis = source.orientation === 'horizontal' ? ev.clientX : ev.clientY;
       const raw = clampTimeMs(initialMs + (curAxis - startAxis) / source.scale * 1000);
-      nextMs = snapCandidate(raw, ev.altKey).timeMs;
+      const snapped = snapCandidate(raw, ev.altKey);
+      nextMs = snapped.timeMs;
+      const previewStart = edge === 'start' ? Math.min(nextMs, initialEndMs - 1) : initialStartMs;
+      const previewEnd = edge === 'end' ? Math.max(nextMs, initialStartMs + 1) : initialEndMs;
+      intervalResizePreview.value = { id: intervalId, startMs: previewStart, endMs: previewEnd };
+      const showGuide = snapped.snappedTo === 'playhead' || snapped.snappedTo === 'action-edge' || snapped.snappedTo === 'marker';
+      const note = SNAP_REASON[snapped.snappedTo];
+      const shownMs = edge === 'start' ? previewStart : previewEnd;
+      dragHud.value = {
+        guideMs: showGuide ? shownMs : null,
+        text: `${(previewStart / 1000).toFixed(2)}s – ${(previewEnd / 1000).toFixed(2)}s${note ? ` ${note}` : ''}`,
+        x: Math.min(window.innerWidth - 230, ev.clientX + 14),
+        y: Math.max(10, ev.clientY - 38),
+        snapped: showGuide,
+      };
     };
     const cleanup = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', cancel);
+      intervalResizePreview.value = null;
+      dragHud.value = null;
     };
     const end = () => {
+      const finalMs = nextMs;
       cleanup();
-      if (nextMs !== initialMs) callbacks.resizeInterval(intervalId, edge, nextMs);
+      if (finalMs !== initialMs) callbacks.resizeInterval(intervalId, edge, finalMs);
     };
     const cancel = () => {
       cleanup();
@@ -325,6 +351,7 @@ export function useTimelineCanvasInteraction(
     dragHud,
     selectedSet,
     previewTimeMs,
+    previewIntervalRange,
     handleRulerMove,
     clearRulerGhost,
     handleRulerPointerDown,

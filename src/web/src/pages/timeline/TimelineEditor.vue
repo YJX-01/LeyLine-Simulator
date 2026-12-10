@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { DEFAULT_PROJECT_TIMING, type ProjectTimingSettings } from '@leyline/schema';
+import { DEFAULT_PROJECT_TIMING, definitionKey, type ProjectTimingSettings } from '@leyline/schema';
 import { useTimelineEditorActions } from '../../composables/use-timeline-editor-actions';
 import { useTimelineEditorCommands } from '../../composables/use-timeline-editor-commands';
 import { useErrorToast } from '../../composables/use-error-toast';
@@ -14,11 +14,12 @@ import {
 import { useAxisEditorStore } from '../../stores/axis-editor';
 import { useAxisWorkspaceStore } from '../../stores/axis-workspace';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
+import CalculatorBuffPicker from '../../components/calculator/CalculatorBuffPicker.vue';
 import CalculatorDamagePicker from '../../components/calculator/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../../components/calculator/CalculatorEnemySettings.vue';
+import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import TimelineBuffPickerDialog from '../../components/timeline/TimelineBuffPickerDialog.vue';
 import TimelineCanvas from '../../components/timeline/TimelineCanvas.vue';
 import TimelineObservationDrawer from '../../components/timeline/TimelineObservationDrawer.vue';
 import TimelineQuickBar from '../../components/timeline/TimelineQuickBar.vue';
@@ -87,6 +88,51 @@ const projection = computed(() =>
 );
 
 const onFieldActorId = computed(() => onFieldResolver.value.resolveAt(editor.cursorMs).actorId);
+
+const pickerActors = computed(() =>
+  axis.project.candidate.actors.map(actor => ({
+    id: actor.id,
+    name: actor.name ?? actor.build?.character.identity.name ?? actor.id,
+    portraitId: actor.build?.character.derivedFrom?.id ?? actor.build?.character.id,
+  })),
+);
+
+const activeBuffKeysAtCursor = computed(() => {
+  const active = new Set<string>();
+  const at = editor.cursorMs;
+  const activeEffectIdsByOwner = new Map<string, Set<string>>();
+  const recordActiveId = (ownerId: string, refId: string) => {
+    let bucket = activeEffectIdsByOwner.get(ownerId);
+    if (!bucket) {
+      bucket = new Set();
+      activeEffectIdsByOwner.set(ownerId, bucket);
+    }
+    bucket.add(refId);
+  };
+  for (const lane of projection.value.byActor.values()) {
+    for (const bar of lane.buffs) {
+      if (bar.disabled || bar.startMs > at || bar.endMs < at) continue;
+      if (bar.effectRef) {
+        active.add(`${bar.ownerId}/${definitionKey(bar.effectRef)}`);
+        recordActiveId(bar.ownerId, bar.effectRef.id);
+      }
+    }
+  }
+  for (const entry of axis.project.buffs ?? []) {
+    if (entry.disabled) continue;
+    if (entry.startMs <= at && at <= entry.endMs) {
+      active.add(`${entry.actorId}/${definitionKey(entry.buff)}`);
+      recordActiveId(entry.actorId, entry.buff.id);
+    }
+  }
+  for (const option of buffChoicesBundle.value.all) {
+    const ownerIds = activeEffectIdsByOwner.get(option.actorId);
+    if (ownerIds && (ownerIds.has(option.ref.id) || ownerIds.has(option.effectIdentity.id))) {
+      active.add(option.key);
+    }
+  }
+  return active;
+});
 
 function pause() {
   playing.value = false;
@@ -177,6 +223,7 @@ const {
   contextMenu,
   openRecordContextMenu,
   openBuffContextMenu,
+  openIntervalContextMenu,
   openLaneContextMenu,
   openRulerContextMenu,
   handleContextMenuSelect,
@@ -288,48 +335,67 @@ const {
       @zoom-scale="editor.setScale($event)"
       @context-record="openRecordContextMenu"
       @context-buff="openBuffContextMenu"
+      @context-interval="openIntervalContextMenu"
       @context-lane="openLaneContextMenu"
       @context-ruler="openRulerContextMenu"
     />
-    <div v-else class="empty-team-stage">
-      <p>载入一支队伍后即可开始多轨排轴</p>
+    <LibraryEmptyState
+      v-else
+      title="载入队伍后即可排轴"
+    >
       <div class="empty-team-actions">
         <button type="button" class="ui-action" data-accent="hydro" @click="editor.teamPickerOpen = true">从队伍载入</button>
         <button type="button" class="ui-action soft" @click="emit('navigate-team')">前往队伍</button>
       </div>
-    </div>
+    </LibraryEmptyState>
 
     <CalculatorDamagePicker
       v-if="editor.damagePickerOpen"
       :choices="damageChoicesBundle.all"
       :group-settings="axis.actor?.build?.character.metadata.calculator?.groups"
       :reaction-rules="axis.project.reactionRules"
+      :actors="pickerActors"
+      :active-actor-id="axis.actorId"
       @select="handleRecordDamageChoice($event)"
       @reaction="handleRecordStandaloneReaction($event)"
+      @select-actor="selectActorSmart"
       @close="editor.damagePickerOpen = false"
     />
 
-    <TimelineBuffPickerDialog
+    <CalculatorBuffPicker
       v-if="editor.buffPickerOpen"
-      :choices="buffChoicesBundle.all"
+      mode="timeline"
+      :timeline-choices="buffChoicesBundle.all"
       :active-actor-id="axis.actorId"
       :cursor-ms="editor.cursorMs"
-      @select="handleRecordBuffChoice"
+      :active-buff-keys="activeBuffKeysAtCursor"
+      @select-timeline="handleRecordBuffChoice"
       @close="editor.buffPickerOpen = false"
     />
 
     <WorkbenchDialog
       v-if="editor.monsterEditorOpen"
       title="怪物状态与元素抗性"
+      sticky-footer
       @close="editor.monsterEditorOpen = false"
     >
-      <CalculatorEnemySettings
-        v-if="axis.project.enemy"
-        :enemy="axis.project.enemy"
-        @change="handleUpdateEnemy"
-      />
-      <button v-if="axis.project.enemy" type="button" class="ui-action soft" data-size="md" @click="axis.command(draft => { delete draft.enemy; })">清空目标配置</button>
-      <button v-else type="button" class="ui-action" data-size="md" @click="handleUpdateEnemy(defaultEnemy(100))">使用默认目标（Lv.100）</button>
+      <div class="monster-dialog-body">
+        <CalculatorEnemySettings
+          v-if="axis.project.enemy"
+          :enemy="axis.project.enemy"
+          @change="handleUpdateEnemy"
+        />
+        <LibraryEmptyState
+          v-else
+          title="尚未配置目标怪物"
+        />
+      </div>
+      <template #footer>
+        <div class="dialog-footer-actions">
+          <button v-if="axis.project.enemy" type="button" class="ui-action soft" data-accent="pyro" @click="axis.command(draft => { delete draft.enemy; })">清空目标配置</button>
+          <button v-else type="button" class="ui-action" @click="handleUpdateEnemy(defaultEnemy(100))">使用默认目标（Lv.100）</button>
+        </div>
+      </template>
     </WorkbenchDialog>
 
     <ContextMenu
@@ -384,30 +450,27 @@ const {
   min-width: 0;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.empty-team-stage {
-  display: grid;
-  place-items: center;
-  gap: 12px;
-  padding: 40px 16px;
-  color: var(--muted);
-  text-align: center;
-}
-
 .empty-team-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  gap: 8px;
+}
+
+.monster-dialog-body :deep(.library-section.monster) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.monster-dialog-body :deep(.disclosure-heading) {
+  display: none;
+}
+
+.dialog-footer-actions {
+  display: flex;
+  justify-content: flex-end;
   gap: 8px;
 }
 </style>

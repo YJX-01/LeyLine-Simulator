@@ -209,6 +209,7 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
 }
 .scope-tag {
   flex: none;
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   padding: 0 6px;

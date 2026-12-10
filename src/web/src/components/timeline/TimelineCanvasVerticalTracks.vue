@@ -5,6 +5,7 @@ import {
   type EditableLayerId,
   type FocusLayerId,
   type ProjectedBuffBar,
+  type ProjectedDamageClip,
   type RulerTick,
   type TimelineLayerId,
   type TimelineProjection,
@@ -46,9 +47,12 @@ defineProps<{
   monsterLaneInfo: MonsterLaneInfo;
   rulerGhost: RulerGhostState | null;
   dragHud: DragHudState | null;
+  damageLayoutByActor: ReadonlyMap<string, { items: (ProjectedDamageClip & { row: number })[]; rowCount: number }>;
+  verticalSubColWidth: (actorId: string) => number;
   pxAt: (ms: number) => number;
   spanPx: (ms: number) => number;
   previewTimeMs: (id: string, baseMs: number) => number;
+  previewIntervalRange: (intervalId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
 }>();
 
 const emit = defineEmits<{
@@ -63,16 +67,17 @@ const emit = defineEmits<{
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
-  'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialMs: number];
+  'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
+  'context-interval': [event: MouseEvent, intervalId: string];
 }>();
 </script>
 
 <template>
   <div
     class="v-shell"
-    :style="{ '--grid-step': `${scale}px` }"
+    :style="{ '--grid-step': `${scale}px`, '--v-sticky-top': visibleLayers.monster ? '36px' : '0px' }"
   >
     <TimelineCanvasMonsterBar
       v-if="visibleLayers.monster"
@@ -141,7 +146,7 @@ const emit = defineEmits<{
         class="v-actor-group"
         :data-element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
       >
-        <div class="v-main-col">
+        <div class="v-main-col" :class="{ 'has-damage': visibleLayers.damage }">
           <div class="v-col-head actor-col-head">
             <GameIcon
               kind="characters"
@@ -204,7 +209,7 @@ const emit = defineEmits<{
             </template>
             <template v-if="visibleLayers.damage">
               <TimelineTrackBlock
-                v-for="clip in projection.byActor.get(actor.id)?.damages ?? []"
+                v-for="clip in damageLayoutByActor.get(actor.id)?.items ?? []"
                 :key="clip.id"
                 :id="clip.id"
                 kind="damage"
@@ -214,6 +219,7 @@ const emit = defineEmits<{
                 :damage-text="formatShortDamage(clip.value)"
                 :hero="clip.share >= 0.6"
                 :pos-px="pxAt(previewTimeMs(clip.id, clip.timeMs))"
+                :right-px="4 + clip.row * 18"
                 :selected="selectedSet.has(clip.id)"
                 :tooltip="damageTooltip(actor.name ?? actor.build?.character.identity.name ?? '角色', clip, fps)"
                 :locked="lockedLayers.damage"
@@ -251,23 +257,28 @@ const emit = defineEmits<{
                 orientation="vertical"
                 :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
                 :label="item.label"
-                :pos-px="pxAt(item.kind === 'event' ? previewTimeMs(item.id, item.startMs) : item.startMs)"
-                :span-px="spanPx(item.endMs - item.startMs)"
+                :pos-px="pxAt(item.kind === 'event' ? previewTimeMs(item.id, item.startMs) : previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs)"
+                :span-px="item.kind === 'interval' ? spanPx(previewIntervalRange(item.intervalId, item.startMs, item.endMs).endMs - previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs) : spanPx(item.endMs - item.startMs)"
                 :selected="selectedSet.has(item.id)"
-                :tooltip="`${item.label}\n${formatHoverTime(item.startMs, fps)}`"
+                :tooltip="`${item.label}\n${formatHoverTime(item.startMs, fps)}${item.kind === 'interval' ? ` 至 ${formatHoverTime(item.endMs, fps)}\n拖动上下边缘调整时长，右键可删除` : ''}`"
                 :locked="lockedLayers.state"
                 :accessible-label="`选择状态 ${item.label}`"
                 @select="item.kind === 'event' ? emit('select-record', item.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey) : undefined"
                 @dragstart="item.kind === 'event' ? emit('record-dragstart', $event, item.id, actor.id, item.startMs, 'state') : undefined"
-                @resizestart="(ev, edge) => item.intervalId ? emit('interval-resizestart', ev, item.intervalId, edge, edge === 'start' ? item.startMs : item.endMs) : undefined"
-                @contextmenu="item.kind === 'event' ? emit('context-record', $event, item.id) : undefined"
+                @resizestart="(ev, edge) => item.intervalId ? emit('interval-resizestart', ev, item.intervalId, edge, item.startMs, item.endMs) : undefined"
+                @contextmenu="item.kind === 'event' ? emit('context-record', $event, item.id) : (item.intervalId ? emit('context-interval', $event, item.intervalId) : undefined)"
               />
             </template>
             <span class="v-playhead" :style="{ top: `${cursorPx}px` }"></span>
           </div>
         </div>
 
-        <div v-if="showVerticalSubCol" class="v-sub-col" aria-label="辅助图层细子列">
+        <div
+          v-if="showVerticalSubCol"
+          class="v-sub-col"
+          :style="{ width: `${verticalSubColWidth(actor.id)}px` }"
+          aria-label="辅助图层细子列"
+        >
           <div class="v-col-head sub-head" :title="visibleLayers.energy && visibleLayers.buffs ? '充能与增益细子列' : visibleLayers.energy ? '充能折线' : '增益覆盖'">
             <GameIcon v-if="visibleLayers.energy" kind="stats" id="energyRecharge" :size="14" />
             <GameIcon v-if="visibleLayers.buffs" kind="stats" id="attackPercent" :size="14" />
@@ -290,6 +301,7 @@ const emit = defineEmits<{
               :buffs="projection.byActor.get(actor.id)?.buffs ?? []"
               :show-energy="visibleLayers.energy"
               :show-buffs="visibleLayers.buffs"
+              :sub-col-width-px="verticalSubColWidth(actor.id)"
               @select-buff="(ev, bar) => emit('select-buff', bar, ev.ctrlKey || ev.metaKey, ev.shiftKey)"
               @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
             />
@@ -315,7 +327,7 @@ const emit = defineEmits<{
 
 .v-col-head {
   position: sticky;
-  top: 0;
+  top: var(--v-sticky-top, 0px);
   z-index: 9;
   height: 36px;
   padding: 0 8px;
@@ -348,7 +360,7 @@ const emit = defineEmits<{
   left: 4px;
   right: 4px;
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--el-light);
   border: 1px solid var(--el-primary);
   color: var(--el-deep);
@@ -364,8 +376,15 @@ const emit = defineEmits<{
 }
 
 .v-main-col {
-  width: 162px;
+  width: 172px;
   flex-shrink: 0;
+}
+
+.v-main-col.has-damage :deep(.v-clip),
+.v-main-col.has-damage :deep(.v-clip-energy),
+.v-main-col.has-damage :deep(.v-state-interval),
+.v-main-col.has-damage :deep(.v-clip-state-event) {
+  right: 28px;
 }
 
 .actor-col-head {

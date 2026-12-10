@@ -1,68 +1,128 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue';
-import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, FactSubject, Value } from '@leyline/schema';
+import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, Value } from '@leyline/schema';
 import {
-  buffConditionsMet,
+  applyBuffCardFieldValue,
+  applyBuffCardTier,
+  applyBuffCardToggle,
+  buffCardDuration,
+  buffCardOrigin,
   buffFieldDraftValue,
+  buffOriginTone,
+  buffScopeInfo,
+  buffValueTone,
   buildCalculatorBuffCards,
   calculatorFactPreset,
   calculatorFactValue,
-  disableCalculatorBuff,
-  enableCalculatorBuff,
+  emptyDamageRequest,
   hpMatches,
   resolveBuffSelection,
-  setCalculatorFact,
   withCurrentConditions,
   type BuffCardTier,
+  type BuffDurationFilter,
+  type BuffOriginFilter,
+  type BuffPickerMutationContext,
+  type BuffRecipientScope,
   type CalculatorBuff,
   type CalculatorBuffCard,
   type CalculatorFactField,
   type CalculatorFactSetting,
 } from '../../domain/calculator';
+import type { TimelineQuickBuffOption } from '../../domain/timeline';
 import CalculatorBuffCardItem from './CalculatorBuffCard.vue';
+import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
+import LibraryEmptyState from '../library/LibraryEmptyState.vue';
 import LibraryToolbar from '../library/LibraryToolbar.vue';
+import ChoiceGroup from '../ui/ChoiceGroup.vue';
+import FilterActions from '../ui/FilterActions.vue';
+import FilterPanel from '../ui/FilterPanel.vue';
+import GameIcon from '../ui/GameIcon.vue';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
-const props = defineProps<{
-  choices: CalculatorBuff[];
-  damage: DamageRequest;
-  actorId: string;
-  actorNames: ReadonlyMap<string, string>;
-  intervals: CombatConditions;
-  fields: (CalculatorFactField & { label: string })[];
-  hitFacts: CalculatorFactSetting[];
-  mainPageFactKeys: Set<string>;
+export interface TimelineBuffInsertOptions {
+  startMs?: number;
+  durationMs?: number;
+}
+
+const props = withDefaults(defineProps<{
+  mode?: 'calculator' | 'timeline';
+  choices?: CalculatorBuff[];
+  damage?: DamageRequest;
+  actorId?: string;
+  actorNames?: ReadonlyMap<string, string>;
+  intervals?: CombatConditions;
+  fields?: (CalculatorFactField & { label: string })[];
+  hitFacts?: CalculatorFactSetting[];
+  mainPageFactKeys?: Set<string>;
   realResult?: DamageResult;
   actorPanels?: ReadonlyMap<string, AttributePanel>;
-}>();
+  timelineChoices?: readonly TimelineQuickBuffOption[];
+  activeActorId?: string;
+  cursorMs?: number;
+  activeBuffKeys?: ReadonlySet<string>;
+}>(), {
+  mode: 'calculator',
+  choices: () => [],
+  actorId: '',
+  actorNames: () => new Map(),
+  intervals: () => ({}),
+  fields: () => [],
+  hitFacts: () => [],
+  mainPageFactKeys: () => new Set(),
+  timelineChoices: () => [],
+  activeActorId: '',
+  cursorMs: 0,
+  activeBuffKeys: () => new Set(),
+});
 
 const emit = defineEmits<{
   apply: [changes: Map<string, boolean>, damage: DamageRequest];
+  'select-timeline': [choice: TimelineQuickBuffOption, options?: TimelineBuffInsertOptions];
   close: [];
 }>();
 
+type ActiveStateFilter = 'all' | 'active' | 'inactive';
+
+const isTimelineMode = computed(() => props.mode === 'timeline');
 const panelId = useId();
-const changes = ref(new Map<string, boolean>());
-const unlockedCards = ref(new Set<string>());
-const draft = ref<DamageRequest>(JSON.parse(JSON.stringify(props.damage)));
-const current = computed(() => withCurrentConditions(draft.value, props.intervals, props.actorId));
+const filterOpen = ref(false);
+
 const query = ref('');
 const term = computed(() => query.value.trim().toLowerCase());
 const selectedGroups = ref<string[]>([]);
+const activeStateFilter = ref<ActiveStateFilter>('all');
+const selectedOrigins = ref<BuffOriginFilter[]>([]);
+const selectedDurations = ref<BuffDurationFilter[]>([]);
+const selectedScopes = ref<BuffRecipientScope[]>([]);
+
 const browsing = ref(new Map<string, boolean>());
 const searching = ref(new Map<string, boolean>());
 const filteredExpanded = ref(new Map<string, boolean>());
 watch(term, () => searching.value.clear());
 
+// Timeline insert interval controls
+const startSec = ref(Number((props.cursorMs / 1000).toFixed(2)));
+const customDurationSec = ref<number | ''>('');
+watch(() => props.cursorMs, ms => {
+  startSec.value = Number((ms / 1000).toFixed(2));
+});
+
+// Calculator mode state
+const changes = ref(new Map<string, boolean>());
+const unlockedCards = ref(new Set<string>());
+const draft = ref<DamageRequest>(props.damage ? JSON.parse(JSON.stringify(props.damage)) : emptyDamageRequest());
+const current = computed(() => withCurrentConditions(draft.value, props.intervals, props.actorId));
+
 const initialCheckedIds = new Set(props.choices.filter(item => item.checked).map(item => item.id));
 
-type Field = typeof props.fields[number];
+type Field = (CalculatorFactField & { label: string });
 const isMainPageField = (field: Field) => Boolean(props.mainPageFactKeys.has(field.key)
   && (field.subject?.kind === 'event' || (field.subject?.kind === 'actor' && field.subject.id === props.actorId)));
 const eligibleFields = computed(() => props.fields.filter(field => !isMainPageField(field)));
 
 // Freeze card ordering at picker open so toggling checkboxes never moves cards under the user's cursor.
 const initialOrder = (() => {
+  if (props.mode === 'timeline') return new Map<string, number>();
   const initialGroups = buildCalculatorBuffCards({
     choices: props.choices,
     current: current.value,
@@ -83,7 +143,7 @@ const initialOrder = (() => {
   return map;
 })();
 
-const allGroups = computed(() => buildCalculatorBuffCards({
+const allCalcGroups = computed(() => isTimelineMode.value ? [] : buildCalculatorBuffCards({
   choices: props.choices,
   current: current.value,
   changes: changes.value,
@@ -95,32 +155,167 @@ const allGroups = computed(() => buildCalculatorBuffCards({
   actorPanels: props.actorPanels,
 }));
 
-const shortcuts = computed(() => allGroups.value.map(group => ({
-  id: group.id,
-  label: group.label,
-  count: group.cards.length,
-})));
+interface TimelineBuffGroup {
+  id: string;
+  label: string;
+  items: TimelineQuickBuffOption[];
+}
 
-const visibleGroups = computed(() => {
-  const activeFilter = selectedGroups.value.length > 0;
-  return allGroups.value
-    .filter(group => !activeFilter || selectedGroups.value.includes(group.id))
-    .map(group => {
-      const cards = term.value
-        ? group.cards.filter(card => card.searchText.includes(term.value))
-        : group.cards;
-      const expanded = activeFilter
-        ? (filteredExpanded.value.get(group.id) ?? true)
-        : term.value
-          ? (searching.value.get(group.id) ?? true)
-          : (browsing.value.get(group.id) ?? group.defaultExpanded);
-      return { ...group, cards, expanded };
-    })
-    .filter(group => group.cards.length > 0);
+const allTimelineGroups = computed<TimelineBuffGroup[]>(() => {
+  if (!isTimelineMode.value) return [];
+  const byActor = new Map<string, TimelineBuffGroup>();
+  for (const item of props.timelineChoices) {
+    const existing = byActor.get(item.actorId);
+    if (existing) {
+      existing.items.push(item);
+    } else {
+      byActor.set(item.actorId, {
+        id: item.actorId,
+        label: item.actorName,
+        items: [item],
+      });
+    }
+  }
+  return [...byActor.values()].sort((a, b) => {
+    if (a.id === props.activeActorId) return -1;
+    if (b.id === props.activeActorId) return 1;
+    return 0;
+  });
 });
 
+function timelineItemOrigin(item: TimelineQuickBuffOption): BuffOriginFilter {
+  return item.originKind === 'set' ? 'artifact' : item.originKind;
+}
+
+function timelineItemDuration(item: TimelineQuickBuffOption): BuffDurationFilter {
+  return item.triggerKind === 'event' ? 'timed' : 'permanent';
+}
+
+function isTimelineItemActive(item: TimelineQuickBuffOption): boolean {
+  return props.activeBuffKeys.has(item.key);
+}
+
+const activeStateOptions: { value: ActiveStateFilter; label: string }[] = [
+  { value: 'all', label: '全部' },
+  { value: 'active', label: '已生效' },
+  { value: 'inactive', label: '未生效' },
+];
+
+const durationOptions: { value: BuffDurationFilter; label: string }[] = [
+  { value: 'timed', label: '限时触发' },
+  { value: 'permanent', label: '常驻条件' },
+];
+
+const scopeLabels: Record<BuffRecipientScope, string> = {
+  owner: '自身',
+  team: '全队',
+  'on-field': '前台',
+  target: '目标',
+  specific: '指定队员',
+};
+
+const originOptions = computed<{ value: BuffOriginFilter; label: string }[]>(() => {
+  const base: { value: BuffOriginFilter; label: string }[] = [
+    { value: 'character', label: '角色' },
+    { value: 'weapon', label: '武器' },
+    { value: 'artifact', label: '圣遗物' },
+  ];
+  if (!isTimelineMode.value && allCalcGroups.value.some(g => g.cards.some(c => buffCardOrigin(c) === 'public'))) {
+    base.push({ value: 'public', label: '共鸣与场景' });
+  }
+  return base;
+});
+
+const scopeOptions = computed<{ value: BuffRecipientScope; label: string }[]>(() => {
+  const present = new Set<BuffRecipientScope>();
+  if (isTimelineMode.value) {
+    for (const item of props.timelineChoices) present.add(item.recipientScope);
+  } else {
+    for (const group of allCalcGroups.value) {
+      for (const card of group.cards) {
+        if (card.recipientScope) present.add(card.recipientScope);
+      }
+    }
+  }
+  const order: BuffRecipientScope[] = ['owner', 'team', 'on-field', 'target', 'specific'];
+  return order.filter(scope => present.has(scope)).map(scope => ({ value: scope, label: scopeLabels[scope] }));
+});
+
+const shortcuts = computed(() =>
+  isTimelineMode.value
+    ? allTimelineGroups.value.map(group => ({ id: group.id, label: group.label, count: group.items.length }))
+    : allCalcGroups.value.map(group => ({ id: group.id, label: group.label, count: group.cards.length })),
+);
+
+const groupFilterOptions = computed(() =>
+  shortcuts.value.map(item => ({ value: item.id, label: item.label })),
+);
+
+const filterCount = computed(() =>
+  selectedGroups.value.length
+  + Number(activeStateFilter.value !== 'all')
+  + selectedOrigins.value.length
+  + selectedDurations.value.length
+  + selectedScopes.value.length,
+);
+
+const hasActiveFilter = computed(() => Boolean(term.value) || filterCount.value > 0);
+
 const activeCount = computed(() =>
-  allGroups.value.reduce((total, group) => total + group.cards.filter(card => card.checked).length, 0),
+  isTimelineMode.value
+    ? props.timelineChoices.filter(isTimelineItemActive).length
+    : allCalcGroups.value.reduce((total, group) => total + group.cards.filter(card => card.checked).length, 0),
+);
+
+function matchesFilter(
+  active: boolean,
+  origin: BuffOriginFilter,
+  duration: BuffDurationFilter,
+  scope: BuffRecipientScope | undefined,
+  searchText: string,
+): boolean {
+  if (activeStateFilter.value === 'active' && !active) return false;
+  if (activeStateFilter.value === 'inactive' && active) return false;
+  if (selectedOrigins.value.length && !selectedOrigins.value.includes(origin)) return false;
+  if (selectedDurations.value.length && !selectedDurations.value.includes(duration)) return false;
+  if (selectedScopes.value.length && (!scope || !selectedScopes.value.includes(scope))) return false;
+  return !term.value || searchText.includes(term.value);
+}
+
+function isGroupExpanded(id: string, defaultExpanded: boolean): boolean {
+  if (filterCount.value > 0) return filteredExpanded.value.get(id) ?? true;
+  if (term.value) return searching.value.get(id) ?? true;
+  return browsing.value.get(id) ?? defaultExpanded;
+}
+
+const visibleCalcGroups = computed(() => isTimelineMode.value ? [] : allCalcGroups.value
+  .filter(group => !selectedGroups.value.length || selectedGroups.value.includes(group.id))
+  .map(group => ({
+    ...group,
+    cards: group.cards.filter(card => matchesFilter(card.checked, buffCardOrigin(card), buffCardDuration(card), card.recipientScope, card.searchText)),
+    expanded: isGroupExpanded(group.id, group.defaultExpanded),
+  }))
+  .filter(group => group.cards.length > 0));
+
+const visibleTimelineGroups = computed(() => !isTimelineMode.value ? [] : allTimelineGroups.value
+  .filter(group => !selectedGroups.value.length || selectedGroups.value.includes(group.id))
+  .map(group => ({
+    ...group,
+    items: group.items.filter(item => matchesFilter(
+      isTimelineItemActive(item),
+      timelineItemOrigin(item),
+      timelineItemDuration(item),
+      item.recipientScope,
+      `${item.label} ${item.name} ${item.alias ?? ''} ${item.actorName} ${item.originLabel} ${item.summary}`.toLowerCase(),
+    )),
+    expanded: isGroupExpanded(group.id, true),
+  }))
+  .filter(group => group.items.length > 0));
+
+const visibleTotalCount = computed(() =>
+  isTimelineMode.value
+    ? visibleTimelineGroups.value.reduce((sum, g) => sum + g.items.length, 0)
+    : visibleCalcGroups.value.reduce((sum, g) => sum + g.cards.length, 0),
 );
 
 function selectAllGroups() {
@@ -136,12 +331,58 @@ function toggleShortcut(id: string) {
   filteredExpanded.value.set(id, true);
 }
 
-function toggleGroup(id: string, expanded: boolean) {
-  (selectedGroups.value.length ? filteredExpanded.value : term.value ? searching.value : browsing.value).set(id, !expanded);
+function toggleActiveShortcut() {
+  activeStateFilter.value = activeStateFilter.value === 'active' ? 'all' : 'active';
 }
 
-function fieldId(field: { key: string; subject?: FactSubject }) {
-  return JSON.stringify([field.subject, field.key]);
+function toggleGroup(id: string, expanded: boolean) {
+  (filterCount.value ? filteredExpanded.value : term.value ? searching.value : browsing.value).set(id, !expanded);
+}
+
+function resetFilters() {
+  selectedGroups.value = [];
+  activeStateFilter.value = 'all';
+  selectedOrigins.value = [];
+  selectedDurations.value = [];
+  selectedScopes.value = [];
+  filteredExpanded.value.clear();
+}
+
+function selectTimelineChoice(item: TimelineQuickBuffOption) {
+  const parsedStart = Number.isFinite(startSec.value) && startSec.value >= 0
+    ? Math.round(startSec.value * 1000)
+    : Math.round(props.cursorMs);
+  const parsedDur = customDurationSec.value !== '' && Number.isFinite(Number(customDurationSec.value)) && Number(customDurationSec.value) > 0
+    ? Math.round(Number(customDurationSec.value) * 1000)
+    : undefined;
+  emit('select-timeline', item, {
+    startMs: parsedStart,
+    ...(parsedDur !== undefined ? { durationMs: parsedDur } : {}),
+  });
+}
+
+function timelineOriginTone(item: TimelineQuickBuffOption) {
+  return buffOriginTone({
+    category: item.originKind === 'set' ? 'artifact' : item.originKind,
+    originTag: item.originTag,
+  });
+}
+
+function timelineValueTone(item: TimelineQuickBuffOption) {
+  return buffValueTone({ target: item.target, modifiers: [], effectParts: item.effectParts }, true);
+}
+
+function mutationContext(): BuffPickerMutationContext {
+  return {
+    draft: draft.value,
+    current: current.value,
+    intervals: props.intervals,
+    actorId: props.actorId,
+    choices: props.choices,
+    changes: changes.value,
+    initialCheckedIds,
+    hitFacts: props.hitFacts,
+  };
 }
 
 function fieldValue(field: Field): string | number | boolean {
@@ -151,24 +392,6 @@ function fieldValue(field: Field): string | number | boolean {
   return val;
 }
 
-function applyFieldValue(card: CalculatorBuffCard, field: Field, value: Value) {
-  setCalculatorFact(draft.value, { ...field, value }, props.actorId);
-
-  for (const choice of props.choices) {
-    if (!choice.fields.some(entry => fieldId(entry) === fieldId(field))) continue;
-    const met = buffConditionsMet(choice, current.value);
-    const isToggle = choice.toggleFact === field.key
-      && JSON.stringify(choice.toggleSubject ?? { kind: 'actor', id: choice.ownerId }) === JSON.stringify(field.subject ?? { kind: 'actor', id: choice.ownerId });
-    if (isToggle && !choice.triggerSkill && !choice.confirmTrigger && !choice.disabled && (!choice.explicit || !met && (changes.value.get(choice.id) ?? choice.checked))) {
-      changes.value.set(choice.id, met);
-    } else if (!met && changes.value.get(choice.id) === true) {
-      changes.value.delete(choice.id);
-    } else if (met && !choice.explicit && !choice.triggerSkill && !choice.confirmTrigger && !choice.disabled && !choice.checked && !changes.value.has(choice.id)) {
-      if (card.items.some(item => item.id === choice.id)) changes.value.set(choice.id, true);
-    }
-  }
-}
-
 function setField(card: CalculatorBuffCard, field: Field, event: Event) {
   const raw = (event.target as HTMLInputElement).value;
   const type = field.type;
@@ -176,42 +399,17 @@ function setField(card: CalculatorBuffCard, field: Field, event: Event) {
     : type.kind === 'quantity' ? { ...type, value: Number(raw) / (field.key === 'hpRatio' ? 100 : 1) }
     : type.kind === 'boolean' ? { kind: 'boolean', value: raw === 'true' }
     : { kind: 'enum', value: raw };
-  applyFieldValue(card, field, value);
+  applyBuffCardFieldValue(card, field, value, mutationContext());
   if (raw === '') (event.target as HTMLInputElement).value = String(fieldValue(field));
 }
 
 function setCountField(card: CalculatorBuffCard, field: Field, nextValue: number) {
   if (field.type.kind !== 'quantity') return;
-  applyFieldValue(card, field, { ...field.type, value: nextValue });
+  applyBuffCardFieldValue(card, field, { ...field.type, value: nextValue }, mutationContext());
 }
 
 function selectTier(card: CalculatorBuffCard, tier: BuffCardTier) {
-  const excludedIds = new Set(card.items.map(item => item.id));
-  for (const inactive of tier.inactiveItems) {
-    changes.value.set(inactive.id, false);
-  }
-  for (const active of tier.activeItems) {
-    enableCalculatorBuff(active, draft.value, props.intervals, props.actorId);
-    changes.value.set(active.id, true);
-  }
-  for (const setting of tier.facts) {
-    setCalculatorFact(draft.value, setting, card.primary.ownerId);
-  }
-  const tierFactIds = new Set(
-    tier.facts.map(setting => fieldId({ key: setting.key, subject: setting.subject ?? { kind: 'actor', id: card.primary.ownerId } })),
-  );
-  for (const choice of props.choices) {
-    if (card.items.some(item => item.id === choice.id)) continue;
-    if (!choice.fields.some(entry => tierFactIds.has(fieldId(entry)))) continue;
-    if (!buffConditionsMet(choice, current.value) && changes.value.get(choice.id) === true) {
-      changes.value.delete(choice.id);
-    }
-  }
-  for (const inactive of tier.inactiveItems) {
-    if (!tier.facts.some(fact => fact.key === inactive.toggleFact)) {
-      disableCalculatorBuff(inactive, draft.value, props.intervals, props.actorId, props.choices, changes.value, initialCheckedIds, props.hitFacts, excludedIds);
-    }
-  }
+  applyBuffCardTier(card, tier, mutationContext());
 }
 
 function isUnlocked(card: CalculatorBuffCard): boolean {
@@ -238,24 +436,7 @@ function handleLockClick(card: CalculatorBuffCard) {
 
 function toggleCard(card: CalculatorBuffCard, checked: boolean) {
   clearUnlocked(card.key);
-  if (checked) {
-    if (card.tiers?.length) {
-      const targetTier = card.tiers.find(t => t.id === card.defaultTierId) ?? card.tiers[0];
-      selectTier(card, targetTier);
-      return;
-    }
-    enableCalculatorBuff(card.primary, draft.value, props.intervals, props.actorId);
-    changes.value.set(card.primary.id, true);
-    return;
-  }
-
-  const excludedIds = new Set(card.items.map(item => item.id));
-  for (const item of card.items) {
-    changes.value.set(item.id, false);
-  }
-  for (const item of card.items) {
-    disableCalculatorBuff(item, draft.value, props.intervals, props.actorId, props.choices, changes.value, initialCheckedIds, props.hitFacts, excludedIds);
-  }
+  applyBuffCardToggle(card, checked, mutationContext());
 }
 
 function cardNoteWithHints(card: CalculatorBuffCard): string | undefined {
@@ -277,124 +458,190 @@ function apply() {
 <template>
   <WorkbenchDialog title="选择增益" center-title sticky-footer @close="emit('close')">
     <div class="buff-picker">
-      <LibraryToolbar v-model="query" search-only label="搜索增益" placeholder="搜索增益名称、别名、来源或效果…" />
+      <LibraryToolbar
+        v-model="query"
+        hide-sort
+        :filter-count="filterCount"
+        label="搜索增益"
+        placeholder="搜索增益名称、别名、来源或效果…"
+        @filter="filterOpen = true"
+        @reset="resetFilters"
+      />
       <div v-if="shortcuts.length" class="buff-shortcuts" role="group" aria-label="快捷定位增益来源">
-        <button type="button" :aria-pressed="!selectedGroups.length" @click="selectAllGroups">全部</button>
+        <button type="button" :aria-pressed="!selectedGroups.length && activeStateFilter === 'all'" @click="selectAllGroups(); activeStateFilter = 'all'">全部</button>
+        <button
+          type="button"
+          class="active-shortcut"
+          :aria-pressed="activeStateFilter === 'active'"
+          @click="toggleActiveShortcut"
+        >
+          已生效 <span class="shortcut-count">{{ activeCount }}</span>
+        </button>
         <button v-for="item in shortcuts" :key="item.id" type="button" :data-group="item.id" :aria-pressed="selectedGroups.includes(item.id)" @click="toggleShortcut(item.id)">
           {{ item.label }} <span class="shortcut-count">{{ item.count }}</span>
         </button>
       </div>
-      <section v-for="group in visibleGroups" :key="group.id" :aria-label="group.label" class="buff-group">
-        <h3>
-          <button class="group-toggle" type="button" :aria-expanded="group.expanded" :aria-controls="panelId + '-' + group.id"
-            @click="toggleGroup(group.id, group.expanded)">
-            <span class="chevron" aria-hidden="true"></span>
-            {{ group.label }} <span class="count">{{ group.cards.length }}</span>
-          </button>
-        </h3>
-        <div v-show="group.expanded" :id="panelId + '-' + group.id" class="buff-options">
-          <CalculatorBuffCardItem
-            v-for="card in group.cards"
-            :key="card.key"
-            :card="card"
-            :panel-id="panelId"
-            :unlocked="isUnlocked(card)"
-            :note="cardNoteWithHints(card)"
-            :field-value="fieldValue"
-            @lock-click="handleLockClick(card)"
-            @toggle="toggleCard(card, $event)"
-            @select-tier="selectTier(card, $event)"
-            @set-field="(field, event) => setField(card, field, event)"
-            @set-count-field="(field, value) => setCountField(card, field, value)"
-          />
-        </div>
-      </section>
-      <div v-if="!visibleGroups.length" class="empty-state">
-        <p class="empty">{{ query ? '没有匹配的增益' : '当前配装与伤害没有可选增益' }}</p>
-        <button v-if="selectedGroups.length" type="button" class="ui-action soft" data-size="md" @click="selectAllGroups">查看全部增益</button>
-      </div>
+
+      <!-- Calculator Mode Groups -->
+      <template v-if="!isTimelineMode">
+        <section v-for="group in visibleCalcGroups" :key="group.id" :aria-label="group.label" class="buff-group">
+          <h3>
+            <button class="group-toggle" type="button" :aria-expanded="group.expanded" :aria-controls="panelId + '-' + group.id"
+              @click="toggleGroup(group.id, group.expanded)">
+              <span class="chevron" aria-hidden="true"></span>
+              {{ group.label }} <span class="count">{{ group.cards.length }}</span>
+            </button>
+          </h3>
+          <div v-show="group.expanded" :id="panelId + '-' + group.id" class="buff-options">
+            <CalculatorBuffCardItem
+              v-for="card in group.cards"
+              :key="card.key"
+              :card="card"
+              :panel-id="panelId"
+              :unlocked="isUnlocked(card)"
+              :note="cardNoteWithHints(card)"
+              :field-value="fieldValue"
+              @lock-click="handleLockClick(card)"
+              @toggle="toggleCard(card, $event)"
+              @select-tier="selectTier(card, $event)"
+              @set-field="(field, event) => setField(card, field, event)"
+              @set-count-field="(field, value) => setCountField(card, field, value)"
+            />
+          </div>
+        </section>
+      </template>
+
+      <!-- Timeline Mode Groups (Reusing CalculatorChoiceCard & Unified Grouping) -->
+      <template v-else>
+        <section v-for="group in visibleTimelineGroups" :key="group.id" :aria-label="group.label" class="buff-group">
+          <h3>
+            <button class="group-toggle" type="button" :aria-expanded="group.expanded" :aria-controls="panelId + '-' + group.id"
+              @click="toggleGroup(group.id, group.expanded)">
+              <span class="chevron" aria-hidden="true"></span>
+              {{ group.label }} <span class="count">{{ group.items.length }}</span>
+            </button>
+          </h3>
+          <div v-show="group.expanded" :id="panelId + '-' + group.id" class="buff-options">
+            <button
+              v-for="item in group.items"
+              :key="item.key"
+              type="button"
+              class="buff-card"
+              :class="{ chosen: isTimelineItemActive(item) }"
+              data-card-action="select"
+              @click="selectTimelineChoice(item)"
+            >
+              <CalculatorChoiceCard
+                :name="item.name"
+                :alias="item.alias ?? (item.label !== item.name ? item.label : undefined)"
+                :code="item.code"
+                :origin-tag="item.originTag"
+                :origin-tone="timelineOriginTone(item)"
+                :portrait-tone="timelineOriginTone(item)"
+                :source="item.actorName"
+                :scope-tag="buffScopeInfo(item.recipientScope)?.label"
+                :scope-tone="buffScopeInfo(item.recipientScope)?.tone"
+                :note="item.note"
+                :note-tone="timelineValueTone(item)"
+                :value="item.valueText"
+                :value-tone="timelineValueTone(item)"
+              >
+                <template #icon>
+                  <GameIcon
+                    :kind="item.icon.kind"
+                    :id="item.icon.id"
+                    :monochrome="item.icon.kind === 'constellations' || item.icon.kind === 'buffs'"
+                    :size="item.icon.kind === 'elements' ? 28 : 38"
+                  >
+                    <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
+                  </GameIcon>
+                </template>
+                <template v-if="isTimelineItemActive(item)" #trailing>
+                  <span class="buff-active-check" role="img" aria-label="已生效" title="当前播放头时刻已生效" />
+                </template>
+              </CalculatorChoiceCard>
+            </button>
+          </div>
+        </section>
+      </template>
+
+      <LibraryEmptyState
+        v-if="!visibleTotalCount"
+        :title="isTimelineMode ? '当前队伍暂无可记录增益' : '当前配装与伤害没有可选增益'"
+        filtered-title="没有匹配的增益"
+        :filtered="hasActiveFilter"
+        @clear="query = ''; resetFilters()"
+      />
     </div>
+
     <template #footer>
-      <div class="buff-actions">
+      <div v-if="!isTimelineMode" class="buff-actions">
         <span class="buff-footer-count">已启用 {{ activeCount }} 项</span>
         <button type="button" class="ui-action" data-accent="anemo" @click="apply">应用增益</button>
       </div>
+      <div v-else class="buff-actions timeline-footer">
+        <span class="buff-footer-count">当前时刻已生效 {{ activeCount }} 项</span>
+        <div class="interval-bar" role="group" aria-label="覆盖区间设置">
+          <label class="interval-field">
+            <span>起始（秒）</span>
+            <input v-model.number="startSec" class="interval-input" type="number" min="0" max="3600" step="0.1" aria-label="增益起始时间（秒）">
+          </label>
+          <label class="interval-field">
+            <span>持续（秒）</span>
+            <input v-model="customDurationSec" class="interval-input" type="number" min="0.1" max="3600" step="0.5" placeholder="默认" aria-label="增益持续时长（秒）">
+          </label>
+        </div>
+      </div>
     </template>
+  </WorkbenchDialog>
+
+  <WorkbenchDialog v-if="filterOpen" title="筛选增益" size="filter" @close="filterOpen = false">
+    <FilterPanel>
+      <section>
+        <h3>生效状态</h3>
+        <ChoiceGroup joined :model-value="activeStateFilter" :options="activeStateOptions" label="筛选生效状态" tone="hydro" @update:model-value="activeStateFilter = $event as ActiveStateFilter" />
+      </section>
+      <section v-if="groupFilterOptions.length > 1">
+        <h3>归属角色</h3>
+        <ChoiceGroup :model-value="selectedGroups" :options="groupFilterOptions" label="筛选归属角色" @update:model-value="selectedGroups = $event as string[]" />
+      </section>
+      <section>
+        <h3>增益来源</h3>
+        <ChoiceGroup :model-value="selectedOrigins" :options="originOptions" label="筛选增益来源" tone="hydro" @update:model-value="selectedOrigins = $event as BuffOriginFilter[]" />
+      </section>
+      <section>
+        <h3>持续类型</h3>
+        <ChoiceGroup :model-value="selectedDurations" :options="durationOptions" label="筛选持续类型" tone="electro" @update:model-value="selectedDurations = $event as BuffDurationFilter[]" />
+      </section>
+      <section v-if="scopeOptions.length > 1">
+        <h3>作用范围</h3>
+        <ChoiceGroup :model-value="selectedScopes" :options="scopeOptions" label="筛选作用范围" @update:model-value="selectedScopes = $event as BuffRecipientScope[]" />
+      </section>
+    </FilterPanel>
+    <template #footer><FilterActions flush @reset="resetFilters" @confirm="filterOpen = false" /></template>
   </WorkbenchDialog>
 </template>
 
 <style scoped>
 .buff-picker { display: grid; gap: 10px; }
 .buff-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.buff-shortcuts button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--muted);
-  font-size: var(--font-control);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.buff-shortcuts button[aria-pressed=true] {
-  color: var(--element-anemo-deep);
-  background: var(--element-anemo-light);
-  border-color: var(--element-anemo-primary);
-}
+.buff-shortcuts button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: var(--control-height-md); min-height: var(--control-height-md); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--surface-raised); color: var(--muted); font-size: var(--font-control); font-weight: 700; white-space: nowrap; }
+.buff-shortcuts button[aria-pressed=true] { color: var(--element-anemo-deep); background: var(--element-anemo-light); border-color: var(--element-anemo-primary); }
+.buff-shortcuts button.active-shortcut[aria-pressed=true] { color: var(--element-hydro-deep); background: var(--element-hydro-light); border-color: var(--element-hydro-primary); }
 .shortcut-count { font-size: var(--font-body); font-weight: 600; opacity: 0.85; font-variant-numeric: tabular-nums; }
 .buff-group h3 { margin: 0; }
-.group-toggle {
-  width: 100%;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 4px;
-  min-height: 42px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 18px;
-  font-weight: 650;
-  text-align: left;
-}
-.chevron {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(-45deg);
-  margin: 0 4px;
-}
+.group-toggle { width: 100%; display: flex; justify-content: flex-start; align-items: center; gap: 9px; padding: 8px 4px; min-height: 42px; border: 0; background: transparent; color: var(--ink); font-size: 18px; font-weight: 650; text-align: left; }
+.chevron { display: inline-block; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); margin: 0 4px; }
 [aria-expanded=true] .chevron { transform: rotate(45deg); }
 .count { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
-.buff-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
-  align-items: stretch;
-  gap: 12px;
-  padding: 4px 0 10px;
-}
-.empty-state { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.empty { color: var(--muted); }
-.buff-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-}
-.buff-footer-count {
-  font-size: var(--font-body);
-  font-weight: 700;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
+.buff-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); align-items: stretch; gap: 12px; padding: 4px 0 10px; }
+.buff-card { display: grid; align-content: stretch; text-align: left; height: 100%; min-width: 0; padding: 12px; background: var(--surface-raised); color: var(--ink); }
+.buff-card.chosen { --card-rest-edge: var(--element-hydro-primary); }
+.buff-active-check { flex: none; width: 20px; height: 20px; border: 1.5px solid var(--element-hydro-deep); border-radius: 6px; background: var(--element-hydro-deep); display: grid; place-items: center; }
+.buff-active-check::after { content: ''; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(42deg) translate(-1px, -1px); }
+.buff-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.buff-footer-count { font-size: var(--font-body); font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.interval-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.interval-field { display: flex; align-items: center; gap: 6px; font-size: var(--font-body); color: var(--ink); }
+.interval-input { width: 88px; height: var(--control-height-md); min-height: var(--control-height-md); padding: 0 8px; font-size: var(--font-body); font-variant-numeric: tabular-nums; }
 </style>

@@ -14,6 +14,7 @@ defineProps<{
   variantBadge?: string;
   posPx: number;
   topPx?: number;
+  rightPx?: number;
   windupPx?: number;
   activePx?: number;
   cooldownPx?: number;
@@ -126,9 +127,8 @@ const emit = defineEmits<{
     :style="{ left: `${posPx}px`, width: `${Math.max(44, spanPx ?? 64)}px` }"
     :aria-label="accessibleLabel"
     :title="tooltip"
-    role="button"
-    tabindex="0"
-    @click.stop="emit('select', $event)"
+    @click.stop
+    @contextmenu.prevent.stop="emit('contextmenu', $event)"
   >
     <span v-if="!locked" class="resize-handle left" @pointerdown.stop="emit('resizestart', $event, 'start')"></span>
     <span class="clip-title">{{ label }}</span>
@@ -162,6 +162,7 @@ const emit = defineEmits<{
     :hero="hero"
     :variant-badge="variantBadge"
     :pos-px="posPx"
+    :right-px="rightPx"
     :windup-px="windupPx"
     :active-px="activePx"
     :cooldown-px="cooldownPx"
@@ -237,7 +238,7 @@ const emit = defineEmits<{
 .clip-windup {
   height: 100%;
   padding: 0 7px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--el-light);
   border: 1px solid var(--el-primary);
   border-left: 4px solid var(--el-primary);
@@ -422,7 +423,7 @@ const emit = defineEmits<{
   top: 5px;
   height: 24px;
   padding: 0 9px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--element-dendro-light) 85%, transparent);
   border: 1px solid var(--element-dendro-primary);
   color: var(--element-dendro-deep);
@@ -455,11 +456,12 @@ const emit = defineEmits<{
 .resize-handle.right { right: 0; }
 
 .clip-state-event {
+  --button-hover-border: var(--element-dendro-deep);
   position: absolute;
   top: 5px;
   height: 24px;
   padding: 0 7px;
-  border-radius: 5px;
+  border-radius: 4px;
   border: 1px solid var(--element-dendro-primary);
   background: var(--surface-raised);
   color: var(--element-dendro-deep);

@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 import { elements, type Project } from '@leyline/schema';
 import {
-  stripSeparatorDot,
   type FocusLayerId,
   type QuickActionKind,
   type TimelineQuickBuffOption,
@@ -104,7 +103,7 @@ function submitEnergy() {
             :title="item.tip"
             @click="emit('quick-action', item.kind)"
           >
-            <span class="sr-only">{{ item.sr }}</span>
+            <span class="axis-sr-only">{{ item.sr }}</span>
             <span>{{ item.short }}</span>
           </button>
           <span class="deck-sep" aria-hidden="true"></span>
@@ -116,7 +115,7 @@ function submitEnergy() {
             :title="item.tip"
             @click="emit('quick-action', item.kind)"
           >
-            <span class="sr-only">{{ item.sr }}</span>
+            <span class="axis-sr-only">{{ item.sr }}</span>
             <span>{{ item.short }}</span>
             <CornerBadge v-if="item.key" small transparent>{{ item.key }}</CornerBadge>
           </button>
@@ -232,7 +231,7 @@ function submitEnergy() {
       <template v-else-if="focusLayer === 'energy'">
         <input
           v-model.number="energyReading"
-          class="quick-input energy-input"
+          class="axis-compact-input energy-input"
           type="number"
           min="0"
           step="any"
@@ -284,17 +283,6 @@ function submitEnergy() {
   flex-shrink: 0;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .key-cap {
   min-width: 36px;
   padding: 0 10px;
@@ -302,6 +290,7 @@ function submitEnergy() {
 }
 
 .act-secondary {
+  --button-hover-border: var(--element-hydro-primary);
   height: var(--control-height-md);
   min-height: var(--control-height-md);
   padding: 0 9px;
@@ -320,7 +309,6 @@ function submitEnergy() {
 }
 
 .act-secondary:hover {
-  border-color: var(--element-hydro-primary);
   background: var(--element-hydro-light);
   color: var(--element-hydro-deep);
 }
@@ -339,7 +327,7 @@ function submitEnergy() {
   height: var(--control-height-md);
   padding: 0 9px;
   border: 1px solid var(--line);
-  border-radius: var(--control-radius);
+  border-radius: 4px;
   background: var(--surface-raised);
   color: var(--ink);
   font-size: var(--font-timeline-compact);
@@ -354,32 +342,6 @@ function submitEnergy() {
   border-color: var(--element-pyro-primary);
   background: var(--element-pyro-light);
   color: var(--element-pyro-deep);
-}
-
-select.quick-select {
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  width: auto;
-  max-width: 240px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--ink);
-  font-size: var(--font-timeline-compact);
-}
-
-input.quick-input {
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--ink);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 input.energy-input {

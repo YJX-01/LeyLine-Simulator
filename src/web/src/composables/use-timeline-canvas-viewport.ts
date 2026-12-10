@@ -180,13 +180,13 @@ export function useTimelineCanvasViewport(
       const rowEnds: number[] = [];
       const items: (ProjectedDamageClip & { row: number })[] = [];
       for (const clip of lane.damages) {
-        const x = pxAt(previewTimeMs(clip.id, clip.timeMs));
-        let row = rowEnds.findIndex(endPx => endPx <= x - 8);
+        const pos = pxAt(previewTimeMs(clip.id, clip.timeMs));
+        let row = rowEnds.findIndex(endPx => endPx <= pos - 18);
         if (row === -1) {
           row = rowEnds.length;
-          rowEnds.push(x + 8);
+          rowEnds.push(pos + 18);
         } else {
-          rowEnds[row] = x + 8;
+          rowEnds[row] = pos + 18;
         }
         items.push({ ...clip, row });
       }
@@ -194,6 +194,12 @@ export function useTimelineCanvasViewport(
     }
     return result;
   });
+
+  function verticalSubColWidth(actorId: string): number {
+    if (!source.visibleLayers.buffs) return 40;
+    const rows = Math.max(1, source.projection.byActor.get(actorId)?.buffRowCount ?? 1);
+    return Math.max(40, 8 + rows * 9);
+  }
 
   function damageLaneHeight(actorId: string): number {
     const layout = damageLayoutByActor.value.get(actorId);
@@ -228,6 +234,7 @@ export function useTimelineCanvasViewport(
     visibleSubTracks,
     isSlimLane,
     damageLayoutByActor,
+    verticalSubColWidth,
     laneDynamicStyle,
   };
 }

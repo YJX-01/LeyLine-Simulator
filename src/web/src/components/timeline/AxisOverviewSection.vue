@@ -51,18 +51,18 @@ const formatNumber = (value: number | null | undefined) =>
 </script>
 
 <template>
-  <div class="dock-grid" :class="`dock-${dock}`">
-    <div class="dock-col">
-      <div class="parts-grid">
-        <div class="field-line"><span>总伤</span><strong data-testid="workspace-total">{{ formatNumber(overview.totalDamage) }}</strong></div>
-        <div class="field-line"><span>DPS</span><strong>{{ formatNumber(overview.dps) }}</strong></div>
-        <div class="field-line"><span>轴长</span><strong>{{ (overview.spanMs / 1000).toFixed(2) }}s</strong></div>
-        <div class="field-line"><span>目标等级</span><strong>{{ project.enemy ? `Lv.${project.enemy.level}` : '未设置' }}</strong></div>
+  <div class="axis-dock-grid" :class="`dock-${dock}`">
+    <div class="axis-dock-col">
+      <div class="axis-kv-grid">
+        <div class="axis-kv-line"><span>总伤</span><strong data-testid="workspace-total">{{ formatNumber(overview.totalDamage) }}</strong></div>
+        <div class="axis-kv-line"><span>DPS</span><strong>{{ formatNumber(overview.dps) }}</strong></div>
+        <div class="axis-kv-line"><span>轴长</span><strong>{{ (overview.spanMs / 1000).toFixed(2) }}s</strong></div>
+        <div class="axis-kv-line"><span>目标等级</span><strong>{{ project.enemy ? `Lv.${project.enemy.level}` : '未设置' }}</strong></div>
       </div>
-      <button type="button" class="ui-action soft" data-size="md" @click="emit('open-target')">调整目标抗性与等级</button>
+      <button type="button" class="ui-action soft" data-size="md" @click="emit('open-target')">调整目标抗性</button>
     </div>
-    <div class="dock-col">
-      <span class="block-label">可执行性告警</span>
+    <div class="axis-dock-col">
+      <span class="axis-block-label">可执行性告警</span>
       <div v-if="overview.warnings.length" class="warn-list">
         <button
           v-for="(warn, idx) in overview.warnings"
@@ -75,73 +75,19 @@ const formatNumber = (value: number | null | undefined) =>
           <span>{{ warn.label }} ↗</span>
         </button>
       </div>
-      <span v-else class="muted">当前无能量或冷却告警</span>
+      <span v-else class="axis-muted">当前无能量或冷却告警</span>
     </div>
   </div>
 </template>
 
 <style scoped>
-.dock-grid {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-
-.dock-grid.dock-bottom {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  align-items: start;
-}
-
-.dock-grid.dock-right {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.dock-col {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  align-content: start;
-}
-
-.block-label {
-  color: var(--neutral-muted);
-  font-weight: 700;
-}
-
-.parts-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 12px;
-}
-
-.field-line {
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-  align-items: center;
-  padding: 2px 0;
-  font-variant-numeric: tabular-nums;
-  min-width: 0;
-}
-
-.field-line > span {
-  color: var(--neutral-muted);
-  flex-shrink: 0;
-}
-
-.field-line strong {
-  color: var(--ink);
-  font-weight: 700;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
 .warn-list {
   display: grid;
   gap: 6px;
 }
 
 .warn-jump {
+  --button-hover-border: var(--element-pyro-deep);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -154,10 +100,5 @@ const formatNumber = (value: number | null | undefined) =>
   background: var(--element-pyro-light);
   color: var(--element-pyro-deep);
   font-weight: 700;
-}
-
-.muted {
-  color: var(--neutral-muted);
-  line-height: 1.5;
 }
 </style>

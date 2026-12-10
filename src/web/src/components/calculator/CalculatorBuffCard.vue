@@ -59,6 +59,16 @@ function cardScope() {
   return buffScopeInfo(props.card.recipientScope);
 }
 
+function cardValueTone(relevant: boolean) {
+  const activeItem = props.card.activeTierId
+    ? props.card.items.find(item => item.id === props.card.activeTierId)
+    : undefined;
+  if (activeItem) return buffValueTone(activeItem, relevant);
+  const modifiers = props.card.items.flatMap(item => item.modifiers);
+  const effectParts = props.card.items.flatMap(item => item.effectParts ?? []);
+  return buffValueTone({ target: props.card.primary.target, modifiers, effectParts }, relevant);
+}
+
 function checkboxLabel(): string {
   return [props.card.source, props.card.title, props.card.valueText].filter(Boolean).join(' / ');
 }
@@ -78,9 +88,9 @@ function checkboxLabel(): string {
         :scope-tag="cardScope()?.label"
         :scope-tone="card.relevant ? cardScope()?.tone : 'neutral'"
         :note="note"
-        :note-tone="card.relevant ? buffValueTone(card.primary, true) : 'neutral'"
+        :note-tone="card.relevant ? cardValueTone(true) : 'neutral'"
         :value="card.valueText"
-        :value-tone="buffValueTone(card.primary, card.relevant)"
+        :value-tone="cardValueTone(card.relevant)"
         :muted="!card.relevant"
       >
         <template #icon>
@@ -93,30 +103,32 @@ function checkboxLabel(): string {
             <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
           </GameIcon>
         </template>
+        <template #trailing>
+          <button
+            v-if="card.locked"
+            type="button"
+            class="buff-lock-icon"
+            :class="{ 'is-unlocked': unlocked }"
+            :aria-label="unlocked ? `${checkboxLabel()}：已解锁，再次点击取消生效` : `${checkboxLabel()}：固有生效，点击解锁`"
+            :title="unlocked ? '已解锁，再次点击取消生效' : '固有生效，点击解锁'"
+            @click="emit('lock-click')"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path v-if="unlocked" d="M8 11V7a4 4 0 0 1 7.6-1.7" />
+              <path v-else d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </button>
+          <input
+            v-else
+            type="checkbox"
+            class="buff-check-input"
+            :aria-label="checkboxLabel()"
+            :checked="card.checked"
+            @change="emit('toggle', ($event.target as HTMLInputElement).checked)"
+          >
+        </template>
       </CalculatorChoiceCard>
-      <button
-        v-if="card.locked"
-        type="button"
-        class="buff-lock-icon"
-        :class="{ 'is-unlocked': unlocked }"
-        :aria-label="unlocked ? `${checkboxLabel()}：已解锁，再次点击取消生效` : `${checkboxLabel()}：固有生效，点击解锁`"
-        :title="unlocked ? '已解锁，再次点击取消生效' : '固有生效，点击解锁'"
-        @click="emit('lock-click')"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="5" y="11" width="14" height="10" rx="2" />
-          <path v-if="unlocked" d="M8 11V7a4 4 0 0 1 7.6-1.7" />
-          <path v-else d="M8 11V7a4 4 0 0 1 8 0v4" />
-        </svg>
-      </button>
-      <input
-        v-else
-        type="checkbox"
-        class="buff-check-input"
-        :aria-label="checkboxLabel()"
-        :checked="card.checked"
-        @change="emit('toggle', ($event.target as HTMLInputElement).checked)"
-      >
     </label>
     <div v-if="card.checked && (card.tiers?.length || card.fields.length || card.autoReadouts?.length)" class="buff-controls">
       <div v-if="card.tiers?.length" class="buff-tiers" role="group" aria-label="生效档位">
@@ -189,9 +201,7 @@ function checkboxLabel(): string {
 .buff-entry .card-action-trigger {
   flex: 1 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 10px;
   padding: 12px;
   cursor: pointer;
 }
@@ -202,7 +212,6 @@ button.buff-lock-icon {
   width: 20px;
   height: 20px;
   min-height: 20px;
-  margin-top: 2px;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--element-geo-primary) 42%, var(--line));
   border-radius: 6px;
@@ -236,7 +245,6 @@ button.buff-lock-icon svg {
   width: 20px;
   height: 20px;
   min-height: 20px;
-  margin-top: 2px;
   padding: 0;
   border: 1.5px solid var(--muted);
   border-radius: 6px;

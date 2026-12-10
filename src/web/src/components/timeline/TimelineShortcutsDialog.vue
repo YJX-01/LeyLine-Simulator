@@ -53,7 +53,7 @@ const groups = [
 <template>
   <WorkbenchDialog title="快捷键速查" @close="$emit('close')">
     <div class="shortcut-grid">
-      <section v-for="group in groups" :key="group.title" class="shortcut-card">
+      <section v-for="group in groups" :key="group.title" class="library-section shortcut-card">
         <h3>{{ group.title }}</h3>
         <ul>
           <li v-for="item in group.items" :key="item.label">
@@ -74,10 +74,6 @@ const groups = [
 }
 
 .shortcut-card {
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-raised);
   display: grid;
   gap: 8px;
   align-content: start;
@@ -107,8 +103,8 @@ const groups = [
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 22px;
-  padding: 0 6px;
+  min-height: 24px;
+  padding: 0 7px;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--surface-subtle);
