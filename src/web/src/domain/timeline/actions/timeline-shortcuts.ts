@@ -151,35 +151,41 @@ export function defaultTimelineShortcutSettings(): TimelineShortcutSettings {
 
 const MODIFIER_ONLY_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta', 'OS', 'AltGraph']);
 
+const SPECIAL_KEY_NAMES: Readonly<Record<string, string>> = {
+  space: 'Space',
+  spacebar: 'Space',
+  arrowleft: 'ArrowLeft',
+  arrowright: 'ArrowRight',
+  arrowup: 'ArrowUp',
+  arrowdown: 'ArrowDown',
+  delete: 'Delete',
+  backspace: 'Backspace',
+  home: 'Home',
+  end: 'End',
+  pageup: 'PageUp',
+  pagedown: 'PageDown',
+  enter: 'Enter',
+  tab: 'Tab',
+  insert: 'Insert',
+};
+
 export function normalizeBaseKey(rawKey: string, code = ''): string | null {
   if (!rawKey || MODIFIER_ONLY_KEYS.has(rawKey)) return null;
   if (code === 'Space' || rawKey === ' ') return 'Space';
+  const specialFromKey = SPECIAL_KEY_NAMES[rawKey.toLowerCase()];
+  if (specialFromKey) return specialFromKey;
   if (code === 'Backquote' || rawKey === '`' || rawKey === '~') return '`';
-  if (rawKey === '?' || (code === 'Slash' && rawKey === '?')) return '?';
-  if (rawKey === '+' || rawKey === '=' || code === 'NumpadAdd') return '+';
-  if (rawKey === '-' || rawKey === '_' || code === 'NumpadSubtract') return '-';
+  if (rawKey === '?' || rawKey === '？' || (code === 'Slash' && rawKey === '?')) return '?';
+  if (rawKey === '+' || rawKey === '=' || code === 'Equal' || code === 'NumpadAdd') return '+';
+  if (rawKey === '-' || rawKey === '_' || code === 'Minus' || code === 'NumpadSubtract') return '-';
   if (/^F([1-9]|1[0-2])$/i.test(rawKey)) return rawKey.toUpperCase();
+  if (/^F([1-9]|1[0-2])$/i.test(code)) return code.toUpperCase();
   if (/^[a-z]$/i.test(rawKey)) return rawKey.toUpperCase();
   if (/^[0-9]$/.test(rawKey)) return rawKey;
   if (/^Digit[0-9]$/.test(code)) return code.slice(5);
   if (/^Key[A-Z]$/.test(code)) return code.slice(3);
-  if (
-    rawKey === 'ArrowLeft'
-    || rawKey === 'ArrowRight'
-    || rawKey === 'ArrowUp'
-    || rawKey === 'ArrowDown'
-    || rawKey === 'Delete'
-    || rawKey === 'Backspace'
-    || rawKey === 'Home'
-    || rawKey === 'End'
-    || rawKey === 'PageUp'
-    || rawKey === 'PageDown'
-    || rawKey === 'Enter'
-    || rawKey === 'Tab'
-    || rawKey === 'Insert'
-  ) {
-    return rawKey;
-  }
+  const specialFromCode = SPECIAL_KEY_NAMES[code.toLowerCase()];
+  if (specialFromCode) return specialFromCode;
   if (rawKey.length === 1) return rawKey.toUpperCase();
   return null;
 }
@@ -211,7 +217,7 @@ export function normalizeShortcutCombo(raw: string): string {
 }
 
 export function eventToShortcutCombo(event: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>): string | null {
-  if (event.key === '?' || (event.shiftKey && event.key === '/')) {
+  if (event.key === '?' || event.key === '？' || (event.shiftKey && (event.key === '/' || event.code === 'Slash'))) {
     const mods: string[] = [];
     if (event.ctrlKey || event.metaKey) mods.push('Ctrl');
     if (event.altKey) mods.push('Alt');
@@ -228,7 +234,9 @@ export function eventToShortcutCombo(event: Pick<KeyboardEvent, 'key' | 'code' |
   const mods: string[] = [];
   if (event.ctrlKey || event.metaKey) mods.push('Ctrl');
   if (event.altKey) mods.push('Alt');
-  const implicitShift = (base === '+' && event.key === '+') || (base === '-' && event.key === '_') || base === '?';
+  const implicitShift = (base === '+' && (event.key === '+' || event.code === 'Equal'))
+    || (base === '-' && (event.key === '_' || event.code === 'Minus'))
+    || base === '?';
   if (event.shiftKey && !implicitShift) mods.push('Shift');
   return [...mods, base].join('+');
 }

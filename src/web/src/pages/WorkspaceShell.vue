@@ -223,7 +223,10 @@ function openShortcutSettings() {
 }
 
 function focusClickedControl(event: MouseEvent) {
-  (event.target as Element).closest<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+  const button = (event.target as Element).closest<HTMLButtonElement>('button');
+  if (!button) return;
+  if (isAxisPage.value && !button.closest('dialog, [role="menu"]')) return;
+  button.focus({ preventScroll: true });
 }
 </script>
 

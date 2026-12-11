@@ -159,6 +159,7 @@ function togglePlay() {
   playing.value = true;
   const tick = () => {
     editor.setCursor(start + performance.now() - origin);
+    canvasRef.value?.ensureCursorVisible();
     if (editor.cursorMs >= 3600000) {
       pause();
       return;
@@ -252,6 +253,7 @@ const {
   pause,
   togglePlay,
   fitScale,
+  ensureCursorVisible: () => canvasRef.value?.ensureCursorVisible(),
   locateRecord,
   selectActorSmart,
   handleQuickAction,

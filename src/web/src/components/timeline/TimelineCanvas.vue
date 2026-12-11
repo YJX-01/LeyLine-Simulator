@@ -111,6 +111,7 @@ const {
   spanPx,
   handleWheel,
   computeFitScale,
+  ensureCursorVisible,
   visibleSubTracks,
   isSlimLane,
   damageLayoutByActor,
@@ -120,7 +121,7 @@ const {
   verticalLaneWidth,
 } = useTimelineCanvasViewport(props, scrollRef, previewTimeMs, nextScale => emit('zoom-scale', nextScale));
 
-defineExpose({ computeFitScale });
+defineExpose({ computeFitScale, ensureCursorVisible });
 </script>
 
 <template>

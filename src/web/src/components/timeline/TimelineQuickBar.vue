@@ -99,13 +99,18 @@ function actorTitle(actor: Project['candidate']['actors'][number], index: number
 }
 
 function handleInputModeChange(event: Event) {
-  const next = (event.target as HTMLSelectElement).value as FocusLayerId;
-  emit('focus-layer', next);
+  const select = event.target as HTMLSelectElement;
+  emit('focus-layer', select.value as FocusLayerId);
+  select.blur();
 }
 
 function handleScaleInput(event: Event) {
   const val = Number((event.target as HTMLInputElement).value);
   if (Number.isFinite(val)) emit('update-scale', val);
+}
+
+function releaseSliderFocus(event: PointerEvent) {
+  (event.target as HTMLInputElement | null)?.blur();
 }
 </script>
 
@@ -198,6 +203,8 @@ function handleScaleInput(event: Event) {
             aria-label="时间轴缩放"
             :value="scale"
             @input="handleScaleInput"
+            @pointerup="releaseSliderFocus"
+            @pointercancel="releaseSliderFocus"
           >
           <button
             type="button"

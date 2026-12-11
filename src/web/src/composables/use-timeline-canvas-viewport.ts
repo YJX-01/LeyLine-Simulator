@@ -263,6 +263,25 @@ export function useTimelineCanvasViewport(
     return fitScaleForDuration(source.projection.activeSpanMs || 15000, trackViewportSpanPx.value);
   }
 
+  function ensureCursorVisible(): void {
+    const scroller = scrollRef.value;
+    if (!scroller) return;
+    const horizontal = source.orientation === 'horizontal';
+    const currentScroll = horizontal ? scroller.scrollLeft : scroller.scrollTop;
+    const viewSpan = trackViewportSpanPx.value;
+    const pos = cursorPx.value;
+    const margin = Math.min(48, Math.round(viewSpan * 0.12));
+    if (pos < currentScroll + margin) {
+      const next = Math.max(0, Math.round(pos - margin));
+      if (horizontal) scroller.scrollLeft = next;
+      else scroller.scrollTop = next;
+    } else if (pos > currentScroll + viewSpan - margin) {
+      const next = Math.max(0, Math.round(pos - viewSpan + margin));
+      if (horizontal) scroller.scrollLeft = next;
+      else scroller.scrollTop = next;
+    }
+  }
+
   function visibleSubTracks(actorId: string): SubTrackSpec[] {
     const enabled = SUB_TRACK_ORDER.filter(item => source.visibleLayers[item.id]);
     if (!enabled.length) return [];
@@ -356,6 +375,7 @@ export function useTimelineCanvasViewport(
     msFromClient,
     handleWheel,
     computeFitScale,
+    ensureCursorVisible,
     visibleSubTracks,
     isSlimLane,
     damageLayoutByActor,

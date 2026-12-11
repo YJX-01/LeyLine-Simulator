@@ -86,6 +86,11 @@ function handleCursorInput(event: Event) {
   emit('update-cursor', parseCursorInputValue(raw, props.timeUnit, props.fps));
 }
 
+function commitCursorInput(event: KeyboardEvent) {
+  handleCursorInput(event);
+  (event.target as HTMLInputElement).blur();
+}
+
 function resetCursorInput(event: KeyboardEvent) {
   const input = event.target as HTMLInputElement;
   input.value = formattedCursorInput.value;
@@ -215,7 +220,7 @@ onBeforeUnmount(() => {
               :title="cursorInputTitle"
               :value="formattedCursorInput"
               @change="handleCursorInput"
-              @keydown.enter="handleCursorInput"
+              @keydown.enter.prevent="commitCursorInput"
               @keydown.esc.stop.prevent="resetCursorInput"
             >
             <button

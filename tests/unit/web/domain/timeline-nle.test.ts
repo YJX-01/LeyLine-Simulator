@@ -254,9 +254,25 @@ describe('timeline-scale', () => {
   it('normalizes, matches, formats, detects conflicts, and inspects timeline shortcuts', () => {
     const bindings = defaultTimelineShortcutBindings();
     expect(findShortcutConflicts(bindings).size).toBe(0);
+    for (const def of TIMELINE_SHORTCUT_DEFS) {
+      expect(normalizeShortcutCombo(def.defaultKey)).toBe(def.defaultKey);
+      expect(formatShortcutKeycap(def.defaultKey).length).toBeGreaterThan(0);
+    }
     expect(normalizeShortcutCombo('ctrl+shift+e')).toBe('Ctrl+Shift+E');
+    expect(normalizeShortcutCombo('space')).toBe('Space');
+    expect(normalizeShortcutCombo('Ctrl+Space')).toBe('Ctrl+Space');
+    expect(formatShortcutKeycap('Space')).toBe('Space');
     expect(formatShortcutKeycap('Delete')).toBe('Del');
     expect(formatShortcutKeycap('ArrowLeft')).toBe('←');
+
+    const spacePress = { key: ' ', code: 'Space', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false };
+    expect(matchesShortcutEvent(spacePress, bindings.playPause)).toBe(true);
+    expect(inspectShortcutEvent(spacePress, bindings).matches.map(item => item.id)).toEqual(['playPause']);
+
+    const imeSpacePress = { key: 'Process', code: 'Space', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false };
+    expect(matchesShortcutEvent(imeSpacePress, bindings.playPause)).toBe(true);
+    const imeArrowRight = { key: 'Process', code: 'ArrowRight', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false };
+    expect(matchesShortcutEvent(imeArrowRight, bindings.stepForward)).toBe(true);
 
     const shiftE = { key: 'E', code: 'KeyE', ctrlKey: false, metaKey: false, altKey: false, shiftKey: true };
     expect(matchesShortcutEvent(shiftE, bindings.actionSpecialSkill)).toBe(true);

@@ -40,6 +40,7 @@ export interface UseTimelineEditorCommandsOptions {
   pause: () => void;
   togglePlay: () => void;
   fitScale: () => void;
+  ensureCursorVisible?: () => void;
   locateRecord: (targetId: string, fallbackActorId: string) => void;
   selectActorSmart: (actorId: string) => void;
   handleQuickAction: (kind: QuickActionKind, atMs?: number, actorOverride?: string) => void;
@@ -103,6 +104,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     pause,
     togglePlay,
     fitScale,
+    ensureCursorVisible,
     locateRecord,
     selectActorSmart,
     handleQuickAction,
@@ -381,10 +383,42 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     active?.onSelect(actionId);
   }
 
+  function isKeyboardFocusedControl(element: HTMLElement): boolean {
+    try {
+      return element.matches(':focus-visible');
+    } catch {
+      return false;
+    }
+  }
+
+  function isSpaceYieldedToTarget(target: HTMLElement | null): boolean {
+    if (!target) return false;
+    const control = target.closest<HTMLElement>('button, summary');
+    if (!control) return false;
+    // Only yield Space to a native button/summary when explicitly keyboard-focused (:focus-visible).
+    // Pointer-clicked buttons, links, and non-native [role="button"] elements must not hijack Space.
+    return isKeyboardFocusedControl(control);
+  }
+
+  function handlePointerClickRelease(event: MouseEvent) {
+    // Only release focus for pointer-triggered clicks (event.detail > 0);
+    // preserve focus for keyboard activation (Tab + Enter/Space, event.detail === 0).
+    if (event.detail === 0) return;
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+    if (target.closest('dialog, [role="menu"]')) return;
+    const control = target.closest<HTMLElement>('button, [role="button"], input[type="range"], input[type="checkbox"], input[type="radio"]');
+    if (!control) return;
+    queueMicrotask(() => {
+      if (document.activeElement === control) control.blur();
+    });
+  }
+
   function handleKeydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;
     if (target?.closest('input, textarea, select, [contenteditable], dialog, [role="menu"]')) return;
     if (editor.shortcutsOpen) return;
+    if (document.querySelector('dialog[open]')) return;
 
     if (event.key === 'Escape') {
       contextMenu.value = null;
@@ -401,29 +435,44 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     const match = (id: TimelineShortcutActionId, opts?: { allowShiftModifier?: boolean }) =>
       matchesShortcutEvent(event, bindings[id] ?? '', opts);
 
-    // Undo / Redo / Clipboard (allow repeat for undo/redo)
-    if (match('undo')) { axis.undo(); event.preventDefault(); return; }
-    if (match('redo') || (bindings.redo === 'Ctrl+Y' && matchesShortcutEvent(event, 'Ctrl+Shift+Z'))) {
-      axis.redo();
+    const run = (action: () => void, repeatable = false): void => {
       event.preventDefault();
+      if (!event.repeat || repeatable) action();
+    };
+
+    if (event.key === 'Enter' && target?.closest('button, a, summary, [role="button"]')) return;
+    if ((event.code === 'Space' || event.key === ' ') && isSpaceYieldedToTarget(target)) return;
+
+    // Undo / Redo (allow repeat)
+    if (match('undo')) { run(() => axis.undo(), true); return; }
+    if (match('redo') || (bindings.redo === 'Ctrl+Y' && matchesShortcutEvent(event, 'Ctrl+Shift+Z'))) {
+      run(() => axis.redo(), true);
       return;
     }
-    if (match('copy')) { if (copyActiveSelection()) event.preventDefault(); return; }
-    if (match('cut')) { if (cutActiveSelection()) event.preventDefault(); return; }
-    if (match('paste')) { if (editor.clipboard) { pasteClipboard(); event.preventDefault(); } return; }
-    if (match('clone')) { cloneActiveSelection(); event.preventDefault(); return; }
 
-    if (event.repeat) return;
-    if ((event.key === 'Enter' || event.code === 'Space') && target?.closest('button, a, summary, [role="button"]')) return;
+    // Clipboard / Clone (prevent repeat spam while blocking default browser behavior when active)
+    if (match('copy')) {
+      if (event.repeat) { event.preventDefault(); return; }
+      if (copyActiveSelection()) event.preventDefault();
+      return;
+    }
+    if (match('cut')) {
+      if (event.repeat) { event.preventDefault(); return; }
+      if (cutActiveSelection()) event.preventDefault();
+      return;
+    }
+    if (match('paste')) {
+      if (editor.clipboard) { run(() => pasteClipboard()); }
+      return;
+    }
+    if (match('clone')) { run(() => cloneActiveSelection()); return; }
 
     if (match('openShortcuts')) {
-      editor.shortcutsOpen = !editor.shortcutsOpen;
-      event.preventDefault();
+      run(() => { editor.shortcutsOpen = !editor.shortcutsOpen; });
       return;
     }
     if (match('playPause')) {
-      togglePlay();
-      event.preventDefault();
+      run(() => togglePlay());
       return;
     }
 
@@ -432,46 +481,50 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     const isForward = match('stepForward', { allowShiftModifier: true })
       || (editor.orientation === 'vertical' && bindings.stepForward === 'ArrowRight' && event.key === 'ArrowDown' && !event.ctrlKey && !event.metaKey && !event.altKey);
     if (isBackward || isForward) {
-      pause();
-      const step = stepMsForNavigation(editor.timeUnit, editor.fps, event.shiftKey);
-      editor.setCursor(editor.cursorMs + (isBackward ? -step : step));
-      event.preventDefault();
+      run(() => {
+        pause();
+        const step = stepMsForNavigation(editor.timeUnit, editor.fps, event.shiftKey);
+        editor.setCursor(editor.cursorMs + (isBackward ? -step : step));
+        ensureCursorVisible?.();
+      }, true);
       return;
     }
-    if (match('jumpStart')) { pause(); editor.setCursor(0); event.preventDefault(); return; }
-    if (match('jumpEnd')) { pause(); editor.setCursor(projection.value.activeSpanMs); event.preventDefault(); return; }
-    if (match('zoomIn')) { editor.setScale(clampScale(editor.scale * 1.15)); event.preventDefault(); return; }
-    if (match('zoomOut')) { editor.setScale(clampScale(editor.scale * 0.87)); event.preventDefault(); return; }
-    if (match('fitScale')) { fitScale(); event.preventDefault(); return; }
+    if (match('jumpStart')) { run(() => { pause(); editor.setCursor(0); ensureCursorVisible?.(); }); return; }
+    if (match('jumpEnd')) { run(() => { pause(); editor.setCursor(projection.value.activeSpanMs); ensureCursorVisible?.(); }); return; }
+    if (match('zoomIn')) { run(() => editor.setScale(clampScale(editor.scale * 1.15)), true); return; }
+    if (match('zoomOut')) { run(() => editor.setScale(clampScale(editor.scale * 0.87)), true); return; }
+    if (match('fitScale')) { run(() => fitScale()); return; }
     if (match('togglePermanentBuffs')) {
-      editor.toggleShowPermanentBuffs();
-      statusHint.value = editor.showPermanentBuffs ? '已显示常驻增益' : '已隐藏常驻增益';
-      event.preventDefault();
+      run(() => {
+        editor.toggleShowPermanentBuffs();
+        statusHint.value = editor.showPermanentBuffs ? '已显示常驻增益' : '已隐藏常驻增益';
+      });
       return;
     }
-    if (match('addMarker')) { editor.addOrJumpMarker(); event.preventDefault(); return; }
+    if (match('addMarker')) { run(() => { editor.addOrJumpMarker(); }); return; }
 
     if (match('cycleInputMode')) {
-      const cycle: ('action' | 'damage' | 'buffs')[] = ['action', 'damage', 'buffs'];
-      const idx = cycle.indexOf(editor.focusLayer as 'action' | 'damage' | 'buffs');
-      editor.setFocusLayer(cycle[(idx + 1) % cycle.length]);
-      event.preventDefault();
+      run(() => {
+        const cycle: ('action' | 'damage' | 'buffs')[] = ['action', 'damage', 'buffs'];
+        const idx = cycle.indexOf(editor.focusLayer as 'action' | 'damage' | 'buffs');
+        editor.setFocusLayer(cycle[(idx + 1) % cycle.length]);
+      });
       return;
     }
 
     for (const [actionId, layerId] of LAYER_SHORTCUT_ENTRIES) {
       if (match(actionId)) {
-        editor.toggleLayerChip(layerId);
-        event.preventDefault();
+        run(() => editor.toggleLayerChip(layerId));
         return;
       }
     }
 
     for (let i = 0; i < ACTOR_SHORTCUT_IDS.length; i++) {
       if (match(ACTOR_SHORTCUT_IDS[i])) {
-        const actor = axis.project.candidate.actors[i];
-        if (actor) selectActorSmart(actor.id);
-        event.preventDefault();
+        run(() => {
+          const actor = axis.project.candidate.actors[i];
+          if (actor) selectActorSmart(actor.id);
+        });
         return;
       }
     }
@@ -480,50 +533,65 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
       for (let slotIndex = 0; slotIndex < QUICK_SLOT_SHORTCUT_IDS.length; slotIndex++) {
         if (!match(QUICK_SLOT_SHORTCUT_IDS[slotIndex])) continue;
         if (editor.focusLayer === 'buffs') {
-          const option = buffChoicesBundle.value.quick[slotIndex];
-          if (option) handleRecordBuffChoice(option);
-          event.preventDefault();
+          run(() => {
+            const option = buffChoicesBundle.value.quick[slotIndex];
+            if (option) handleRecordBuffChoice(option);
+          });
           return;
         }
         if (editor.focusLayer === 'damage') {
-          const option = damageChoicesBundle.value.quick[slotIndex];
-          if (option) handleRecordDamageChoice(option.choice);
-          event.preventDefault();
+          run(() => {
+            const option = damageChoicesBundle.value.quick[slotIndex];
+            if (option) handleRecordDamageChoice(option.choice);
+          });
           return;
         }
       }
     }
 
     if (match('delete') || (bindings.delete === 'Delete' && event.key === 'Backspace' && !event.ctrlKey && !event.metaKey && !event.altKey)) {
-      deleteActiveSelection();
-      event.preventDefault();
+      run(() => { deleteActiveSelection(); });
       return;
     }
 
     if (editor.focusLayer === 'action') {
       for (const [actionId, quickKind] of ACTION_SHORTCUT_ENTRIES) {
         if (match(actionId)) {
-          handleQuickAction(quickKind);
-          event.preventDefault();
+          run(() => handleQuickAction(quickKind));
           return;
         }
       }
       if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        handleQuickAction('skill');
-        event.preventDefault();
+        run(() => handleQuickAction('skill'));
         return;
       }
     } else if (editor.focusLayer === 'damage' && event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      const first = damageChoicesBundle.value.quick[0];
-      if (first) handleRecordDamageChoice(first.choice);
-      event.preventDefault();
+      run(() => {
+        const first = damageChoicesBundle.value.quick[0];
+        if (first) handleRecordDamageChoice(first.choice);
+      });
     }
   }
 
-  onMounted(() => window.addEventListener('keydown', handleKeydown));
+  onMounted(() => {
+    // If the user navigated here by pointer-clicking a sidebar/nav button, release focus from that button
+    // so Space immediately starts playback instead of re-activating the nav button.
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement
+      && active.matches('button, [role="button"]')
+      && !active.closest('dialog, [role="menu"]')
+      && !isKeyboardFocusedControl(active)
+    ) {
+      active.blur();
+    }
+    window.addEventListener('keydown', handleKeydown);
+    window.addEventListener('click', handlePointerClickRelease, true);
+  });
   onBeforeUnmount(() => {
     pause();
     window.removeEventListener('keydown', handleKeydown);
+    window.removeEventListener('click', handlePointerClickRelease, true);
   });
 
   return {

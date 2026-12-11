@@ -980,3 +980,166 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   );
   expect(wrongSizes).toEqual([]);
 });
+
+test('Timeline shortcuts resist page scroll, sticky button focus, and repeated arrow key scrolling', async ({ page }) => {
+  test.setTimeout(60000);
+  const kaeyaBuild: Build = {
+    ...await catalogSnapshotFields('kaeya', 'favoniussword'),
+    sets: [], artifacts: [], level: 90, ascension: 6, constellation: 0,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    weaponLevel: 90, weaponAscension: 6, refinement: 1,
+  };
+  const jeanBuild: Build = {
+    ...await catalogSnapshotFields('jean', 'favoniussword'),
+    sets: [], artifacts: [], level: 90, ascension: 6, constellation: 0,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    weaponLevel: 90, weaponAscension: 6, refinement: 1,
+  };
+
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto('/');
+  const doc = await page.evaluate(async ({ kaeyaBuild, jeanBuild }) => {
+    // @ts-expect-error Vite browser source URL.
+    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    const project: Project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    addActorFromBuild(project, kaeyaBuild, '凯亚');
+    addActorFromBuild(project, jeanBuild, '琴');
+    return packDocument('axis', project);
+  }, { kaeyaBuild, jeanBuild });
+
+  await page.getByTestId('workspace-nav-timeline').click();
+  await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({
+    name: 'shortcut-focus-test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
+
+  const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
+  await expect(editor).toBeVisible();
+
+  // Force the document itself to be vertically scrollable so any leaked Space / Arrow default would visibly scroll the page.
+  await page.evaluate(() => {
+    document.body.style.paddingBottom = '600px';
+    window.scrollTo(0, 0);
+  });
+
+  const playBtn = editor.locator('button.play-btn');
+  await expect(playBtn.locator('kbd.axis-kbd')).toHaveText('Space');
+
+  const readState = () => page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const scroller = document.querySelector<HTMLElement>('.canvas-scroll');
+    return {
+      cursorMs: useAxisEditorStore().cursorMs as number,
+      scrollY: window.scrollY,
+      scrollLeft: scroller?.scrollLeft ?? 0,
+      scrollTop: scroller?.scrollTop ?? 0,
+      activeTag: document.activeElement?.tagName ?? '',
+    };
+  });
+
+  // 1. Clicking workspace lane then pressing Space toggles playback instead of paging/scrolling the page.
+  await editor.locator('.h-lane.lane-action').first().click({ position: { x: 80, y: 20 } });
+  const beforePlay = await readState();
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'true');
+  // Holding Space (repeat) must neither flicker playback nor scroll the page.
+  await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', repeat: true, bubbles: true, cancelable: true }));
+  });
+  await page.waitForTimeout(120);
+  const whilePlaying = await readState();
+  expect(whilePlaying.cursorMs).toBeGreaterThan(beforePlay.cursorMs);
+  expect(whilePlaying.scrollY).toBe(beforePlay.scrollY);
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'false');
+
+  // 2. Clicking toolbar buttons, clips, select, or slider must not trap focus and cause Space to re-click them.
+  const skillBtn = editor.getByRole('button', { name: /战技/ }).first();
+  await skillBtn.click();
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(1);
+  expect((await readState()).activeTag).not.toBe('BUTTON');
+
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(1);
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'false');
+
+  // Clicking a toggle button (常驻增益) then pressing Space plays instead of toggling it back.
+  const permBtn = editor.getByRole('button', { name: '显示常驻增益', exact: true });
+  await permBtn.click();
+  await expect(permBtn).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(permBtn).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'false');
+
+  // Clicking an action clip button on the canvas then pressing Space starts playback without scrolling.
+  await editor.locator('.desk-record.clip-action').first().click();
+  expect((await readState()).activeTag).not.toBe('BUTTON');
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'true');
+  expect((await readState()).scrollY).toBe(0);
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'false');
+
+  // Changing input mode <select> releases focus so Space still starts playback instead of reopening the dropdown.
+  const modeSelect = editor.getByLabel('当前快捷输入模式', { exact: true });
+  await modeSelect.selectOption('damage');
+  expect((await readState()).activeTag).not.toBe('SELECT');
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Space');
+  await expect(playBtn).toHaveAttribute('aria-pressed', 'false');
+
+  // 3. Holding ArrowRight / ArrowLeft moves the playhead continuously instead of scrolling the viewport.
+  await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const ed = useAxisEditorStore();
+    ed.setScale(180);
+    ed.setCursor(1000);
+    const scroller = document.querySelector<HTMLElement>('.canvas-scroll');
+    if (scroller) scroller.scrollLeft = 0;
+  });
+  await editor.locator('.canvas-scroll').focus();
+  const beforeRightHold = await readState();
+  const rightHoldPrevented = await page.evaluate(() => {
+    const target = document.activeElement ?? window;
+    const results: boolean[] = [];
+    results.push(!target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', code: 'ArrowRight', repeat: false, bubbles: true, cancelable: true })));
+    for (let i = 0; i < 5; i++) {
+      results.push(!target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', code: 'ArrowRight', repeat: true, bubbles: true, cancelable: true })));
+    }
+    return results;
+  });
+  expect(rightHoldPrevented.every(Boolean)).toBe(true);
+  const afterRightHold = await readState();
+  // Default 60 FPS steps 17ms per event: 6 events = +102ms
+  expect(afterRightHold.cursorMs).toBe(beforeRightHold.cursorMs + 102);
+  expect(afterRightHold.scrollLeft).toBe(beforeRightHold.scrollLeft);
+  expect(afterRightHold.scrollY).toBe(0);
+
+  const leftHoldPrevented = await page.evaluate(() => {
+    const target = document.activeElement ?? window;
+    const results: boolean[] = [];
+    results.push(!target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', code: 'ArrowLeft', repeat: false, bubbles: true, cancelable: true })));
+    for (let i = 0; i < 4; i++) {
+      results.push(!target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', code: 'ArrowLeft', repeat: true, bubbles: true, cancelable: true })));
+    }
+    return results;
+  });
+  expect(leftHoldPrevented.every(Boolean)).toBe(true);
+  const afterLeftHold = await readState();
+  expect(afterLeftHold.cursorMs).toBe(afterRightHold.cursorMs - 85);
+  expect(afterLeftHold.scrollLeft).toBe(beforeRightHold.scrollLeft);
+  expect(afterLeftHold.scrollY).toBe(0);
+});
