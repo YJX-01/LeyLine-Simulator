@@ -102,7 +102,7 @@ function spanPx(ms: number): number {
 const energyPolylineH = computed(() => {
   if (props.energyCurve.length < 2) return '';
   return props.energyCurve
-    .map(pt => `${posPx(pt.timeMs)},${Math.round(33 - pt.ratio * 26)}`)
+    .map(pt => `${posPx(pt.timeMs)},${Math.round(40 - pt.ratio * 32)}`)
     .join(' ');
 });
 
@@ -141,7 +141,7 @@ const energyConnectorsV = computed(() =>
       v-if="energyPolylineH || energyConnectorsH.length"
       class="energy-svg h-energy-svg"
       :style="{ width: `${lengthPx}px` }"
-      :viewBox="`0 0 ${lengthPx} 38`"
+      :viewBox="`0 0 ${lengthPx} 46`"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
@@ -149,9 +149,9 @@ const energyConnectorsV = computed(() =>
         v-for="conn in energyConnectorsH"
         :key="`conn-${conn.id}`"
         :x1="conn.x1"
-        y1="19"
+        y1="23"
         :x2="conn.x2"
-        y2="19"
+        y2="23"
         :stroke="`var(--element-${element}-deep)`"
         stroke-width="1.5"
         stroke-dasharray="4 3"
@@ -196,7 +196,7 @@ const energyConnectorsV = computed(() =>
       :style="{
         left: `${posPx(barRange(bar).startMs)}px`,
         width: `${Math.max(44, spanPx(barRange(bar).endMs - barRange(bar).startMs))}px`,
-        top: `${7 + bar.row * 26}px`,
+        top: `${8 + bar.row * 34}px`,
       }"
       :title="buffTooltip(bar)"
       role="button"
@@ -295,8 +295,8 @@ const energyConnectorsV = computed(() =>
       :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
         top: `${posPx(barRange(bar).startMs)}px`,
-        height: `${Math.max(22, spanPx(barRange(bar).endMs - barRange(bar).startMs))}px`,
-        left: `${8 + bar.row * 16}px`,
+        height: `${Math.max(36, spanPx(barRange(bar).endMs - barRange(bar).startMs))}px`,
+        left: `${6 + bar.row * 30}px`,
       }"
       :title="buffTooltip(bar)"
       role="button"
@@ -315,6 +315,13 @@ const energyConnectorsV = computed(() =>
         title="拖动调整开始时间"
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
       ></span>
+      <span
+        v-if="scopeBadge(bar)"
+        class="buff-badge scope-tag v-buff-scope"
+        :class="`scope-tone-${scopeBadge(bar)!.tone}`"
+        data-ui-badge="mini"
+      >{{ scopeBadge(bar)!.label }}</span>
+      <span class="v-buff-label">{{ bar.label }}</span>
       <span
         v-if="canEditBar(bar)"
         class="buff-resize-handle bottom"
@@ -364,7 +371,7 @@ const energyConnectorsV = computed(() =>
 
 .buff-bar {
   position: absolute;
-  height: 24px;
+  height: 30px;
   padding: 0 8px;
   border-radius: 4px;
   background: var(--element-geo-light);
@@ -381,47 +388,39 @@ const energyConnectorsV = computed(() =>
   z-index: 3;
 }
 
-.buff-bar.cat-character {
+.buff-bar.cat-character,
+.buff-strip-v.cat-character {
   background: var(--element-anemo-light);
   border-color: var(--element-anemo-primary);
   color: var(--element-anemo-deep);
 }
 
-.buff-bar.cat-weapon {
+.buff-bar.cat-weapon,
+.buff-strip-v.cat-weapon {
   background: var(--element-hydro-light);
   border-color: var(--element-hydro-primary);
   color: var(--element-hydro-deep);
 }
 
-.buff-bar.cat-artifact {
+.buff-bar.cat-artifact,
+.buff-strip-v.cat-artifact {
   background: var(--element-geo-light);
   border-color: var(--element-geo-primary);
   color: var(--element-geo-deep);
 }
 
-.buff-bar.cat-scene {
+.buff-bar.cat-scene,
+.buff-strip-v.cat-scene {
   background: var(--element-electro-light);
   border-color: var(--element-electro-primary);
   color: var(--element-electro-deep);
 }
 
-.buff-bar.scope-target {
+.buff-bar.scope-target,
+.buff-strip-v.scope-target {
   background: var(--element-pyro-light);
   border-color: var(--element-pyro-primary);
-  border-left: 3px solid var(--element-pyro-deep);
   color: var(--element-pyro-deep);
-}
-
-.buff-bar.scope-team {
-  border-left: 3px solid var(--element-anemo-deep);
-}
-
-.buff-bar.scope-on-field {
-  border-left: 3px solid var(--element-geo-deep);
-}
-
-.buff-bar.scope-specific {
-  border-left: 3px solid var(--element-hydro-deep);
 }
 
 .buff-bar.unconfirmed {
@@ -529,29 +528,52 @@ const energyConnectorsV = computed(() =>
 
 .buff-strip-v {
   position: absolute;
-  width: 12px;
-  border-radius: 3px;
-  background: var(--element-geo-primary);
-  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  opacity: 0.92;
+  width: 26px;
+  padding: 6px 2px;
+  border-radius: 4px;
+  background: var(--element-geo-light);
+  border: 1px solid var(--element-geo-primary);
+  color: var(--element-geo-deep);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
   touch-action: none;
   z-index: 3;
 }
 
-.buff-strip-v.cat-character { background: var(--element-anemo-primary); }
-.buff-strip-v.cat-weapon { background: var(--element-hydro-primary); }
-.buff-strip-v.cat-scene { background: var(--element-electro-primary); }
-.buff-strip-v.scope-team { border-left: 3px solid var(--element-anemo-deep); }
-.buff-strip-v.scope-on-field { border-left: 3px solid var(--element-geo-deep); }
-.buff-strip-v.scope-specific { border-left: 3px solid var(--element-hydro-deep); }
-.buff-strip-v.scope-target { background: var(--element-pyro-primary); border-left: 3px solid var(--element-pyro-deep); }
-.buff-strip-v.snapshot { border-top: 3px solid var(--element-electro-deep); }
-.buff-strip-v.unconfirmed { opacity: 0.45; border-style: dashed; }
-.buff-strip-v.disabled { background: var(--line); opacity: 0.5; border-style: dashed; }
+.buff-strip-v.snapshot { border-top: 2px solid var(--element-electro-deep); }
+.buff-strip-v.unconfirmed { opacity: 0.65; border-style: dashed; background: var(--surface); }
+.buff-strip-v.disabled { background: var(--surface-subtle); border-color: var(--line); color: var(--muted); opacity: 0.72; border-style: dashed; }
+
+.v-buff-scope {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  height: auto;
+  width: 17px;
+  padding: 3px 0;
+  line-height: 1.05;
+}
+
+.v-buff-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 100%;
+}
 
 .buff-resize-handle {
   position: absolute;
   z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .buff-resize-handle.left,
@@ -569,24 +591,46 @@ const energyConnectorsV = computed(() =>
 .buff-resize-handle.bottom {
   left: 0;
   right: 0;
-  height: 7px;
+  height: 8px;
   cursor: ns-resize;
 }
 
-.buff-resize-handle.top { top: 0; }
-.buff-resize-handle.bottom { bottom: 0; }
+.buff-resize-handle.top { top: 0; border-radius: 3px 3px 0 0; }
+.buff-resize-handle.bottom { bottom: 0; border-radius: 0 0 3px 3px; }
+
+.buff-resize-handle.top::after,
+.buff-resize-handle.bottom::after {
+  content: '';
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
 
 .buff-bar:hover .buff-resize-handle.left,
 .buff-bar:hover .buff-resize-handle.right,
 .buff-bar.selected .buff-resize-handle.left,
 .buff-bar.selected .buff-resize-handle.right {
-  background: color-mix(in srgb, currentColor 18%, transparent);
+  background: color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .buff-strip-v:hover .buff-resize-handle.top,
 .buff-strip-v:hover .buff-resize-handle.bottom,
 .buff-strip-v.selected .buff-resize-handle.top,
 .buff-strip-v.selected .buff-resize-handle.bottom {
-  background: color-mix(in srgb, var(--surface-raised) 48%, transparent);
+  background: color-mix(in srgb, currentColor 26%, transparent);
+}
+
+.buff-strip-v:hover .buff-resize-handle.top::after,
+.buff-strip-v:hover .buff-resize-handle.bottom::after,
+.buff-strip-v.selected .buff-resize-handle.top::after,
+.buff-strip-v.selected .buff-resize-handle.bottom::after {
+  opacity: 0.92;
+}
+
+.buff-strip-v .buff-resize-handle:hover {
+  background: color-mix(in srgb, var(--element-hydro-deep) 36%, transparent);
 }
 </style>

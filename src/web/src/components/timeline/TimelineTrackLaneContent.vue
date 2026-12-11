@@ -38,6 +38,7 @@ defineProps<{
   pxAt: (ms: number) => number;
   spanPx: (ms: number) => number;
   previewTimeMs: (id: string, baseMs: number) => number;
+  previewActionRange: (actionId: string, baseStartMs: number, baseWindupMs: number) => { startMs: number; windupMs: number };
   previewIntervalRange: (intervalId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
   previewBuffRange: (recordId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
 }>();
@@ -46,6 +47,7 @@ const emit = defineEmits<{
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
+  'action-resizestart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, windupMs: number, edge: 'start' | 'end'];
   'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
   'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
   'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
@@ -57,15 +59,6 @@ const emit = defineEmits<{
 
 <template>
   <template v-if="subId === 'action'">
-    <span
-      v-for="(span, idx) in lane?.onFieldSpans ?? []"
-      :key="`${actorId}-onfield-${idx}`"
-      :class="orientation === 'horizontal' ? 'onfield-span' : 'v-onfield-span'"
-      :style="orientation === 'horizontal'
-        ? { left: `${pxAt(span.startMs)}px`, width: `${Math.max(4, spanPx((span.openEnded ? displayDurationMs : span.endMs) - span.startMs))}px` }
-        : { top: `${pxAt(span.startMs)}px`, height: `${Math.max(4, spanPx((span.openEnded ? displayDurationMs : span.endMs) - span.startMs))}px` }"
-      aria-hidden="true"
-    ></span>
     <TimelineTrackBlock
       v-for="clip in lane?.actions ?? []"
       :key="clip.id"
@@ -73,10 +66,10 @@ const emit = defineEmits<{
       kind="action"
       :orientation="orientation"
       :element="element"
-      :label="clip.label"
+      :label="clip.shortLabel"
       :variant-badge="clip.variantBadge"
-      :pos-px="pxAt(previewTimeMs(clip.id, clip.timeMs))"
-      :windup-px="spanPx(clip.windupMs)"
+      :pos-px="pxAt(previewActionRange(clip.id, clip.timeMs, clip.windupMs).startMs)"
+      :windup-px="spanPx(previewActionRange(clip.id, clip.timeMs, clip.windupMs).windupMs)"
       :active-px="clip.activeMs > 0 ? spanPx(clip.activeMs) : 0"
       :cooldown-px="clip.cooldownMs > clip.activeMs ? spanPx(clip.cooldownMs - clip.activeMs) : 0"
       :selected="selectedSet.has(clip.id)"
@@ -87,6 +80,7 @@ const emit = defineEmits<{
       :accessible-label="`选择动作 ${clip.label}`"
       @select="emit('select-record', clip.id, actorId, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
       @dragstart="emit('record-dragstart', $event, clip.id, actorId, clip.timeMs, 'action')"
+      @resizestart="(ev, edge) => emit('action-resizestart', ev, clip.id, actorId, clip.timeMs, clip.windupMs, edge)"
       @contextmenu="emit('context-record', $event, clip.id)"
     />
   </template>
@@ -103,8 +97,8 @@ const emit = defineEmits<{
       :damage-text="formatShortDamage(clip.value)"
       :hero="clip.share >= 0.6"
       :pos-px="pxAt(previewTimeMs(clip.id, clip.timeMs))"
-      :top-px="orientation === 'horizontal' && (damageLayout?.rowCount ?? 1) > 1 ? 6 + clip.row * 22 : undefined"
-      :left-px="orientation === 'vertical' ? 14 + clip.row * 18 : undefined"
+      :top-px="orientation === 'horizontal' && (damageLayout?.rowCount ?? 1) > 1 ? 10 + clip.row * 24 : undefined"
+      :left-px="orientation === 'vertical' ? ((damageLayout?.rowCount ?? 1) <= 1 ? 40 : 12 + clip.row * 20) : undefined"
       :height-px="orientation === 'horizontal' ? Math.round(6 + clip.share * 9) : undefined"
       :selected="selectedSet.has(clip.id)"
       :tooltip="damageTooltip(actorName, clip, fps)"
@@ -192,27 +186,3 @@ const emit = defineEmits<{
     />
   </template>
 </template>
-
-<style scoped>
-.onfield-span {
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--el-light) 48%, transparent);
-  border-bottom: 2px solid color-mix(in srgb, var(--el-primary) 72%, transparent);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.v-onfield-span {
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--el-light) 44%, transparent);
-  border-left: 2px solid color-mix(in srgb, var(--el-primary) 72%, transparent);
-  pointer-events: none;
-  z-index: 2;
-}
-</style>

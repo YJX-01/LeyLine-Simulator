@@ -26,6 +26,7 @@ import TimelineTrackLaneContent from './TimelineTrackLaneContent.vue';
 defineProps<{
   project: Project;
   projection: TimelineProjection;
+  activeActorId: string;
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   lockedLayers: Record<EditableLayerId, boolean>;
@@ -49,6 +50,7 @@ defineProps<{
   pxAt: (ms: number) => number;
   spanPx: (ms: number) => number;
   previewTimeMs: (id: string, baseMs: number) => number;
+  previewActionRange: (actionId: string, baseStartMs: number, baseWindupMs: number) => { startMs: number; windupMs: number };
   previewIntervalRange: (intervalId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
   previewBuffRange: (recordId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
   visibleSubTracks: (actorId: string) => SubTrackSpec[];
@@ -57,7 +59,7 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  'focus-layer': [layer: FocusLayerId];
+  'focus-layer': [layer: FocusLayerId, actorId?: string];
   'toggle-collapse': [actorId: string];
   'toggle-lock': [layer: EditableLayerId];
   'open-monster-editor': [];
@@ -70,6 +72,7 @@ const emit = defineEmits<{
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
+  'action-resizestart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, windupMs: number, edge: 'start' | 'end'];
   'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
   'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
   'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
@@ -84,6 +87,13 @@ function actorPortraitId(actor: Project['candidate']['actors'][number]): string 
 
 function actorDisplayName(actor: Project['candidate']['actors'][number]): string {
   return actor.name ?? actor.build?.character.identity.name ?? '角色';
+}
+
+function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: TimelineLayerId) {
+  if (!(event.target as HTMLElement | null)?.closest('[data-record-id], [data-buff-id]')) {
+    emit('focus-layer', subId as FocusLayerId, actorId);
+  }
+  emit('lane-pointerdown', event, event.currentTarget as HTMLElement);
 }
 </script>
 
@@ -150,10 +160,15 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 
     <div v-if="visibleLayers.auras" class="h-lane-row aura-row">
       <div class="h-sticky-head aura-head" title="目标附着层">
-        <span class="lane-head-lbl">
-          <GameIcon kind="stats" id="elementalMastery" :size="14" />
-          <span>附着</span>
-        </span>
+        <div class="h-row-l1 aura-l1">
+          <GameIcon kind="stats" id="elementalMastery" :size="18" />
+        </div>
+        <div class="h-row-l2 aura-l2">
+          <span class="lane-head-lbl">
+            <GameIcon kind="stats" id="elementalMastery" :size="13" />
+            <span>附着</span>
+          </span>
+        </div>
       </div>
       <div
         class="h-lane aura-lane"
@@ -203,9 +218,9 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
               v-for="sub in visibleSubTracks(actor.id)"
               :key="`${actor.id}-head-${sub.id}`"
               class="h-sub-head"
-              :class="[{ focused: focusLayer === sub.id, slim: isSlimLane(actor.id, sub.id) }, `head-${sub.id}`]"
+              :class="[{ focused: actor.id === activeActorId && focusLayer === sub.id, slim: isSlimLane(actor.id, sub.id) }, `head-${sub.id}`]"
               :style="laneDynamicStyle(actor.id, sub.id)"
-              @click="emit('focus-layer', sub.id as FocusLayerId)"
+              @click="emit('focus-layer', sub.id as FocusLayerId, actor.id)"
             >
               <span class="lane-head-lbl">
                 <GameIcon kind="stats" :id="sub.statIcon" :size="13" />
@@ -238,12 +253,12 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
               `lane-${sub.id}`,
               {
                 slim: isSlimLane(actor.id, sub.id),
-                dim: focusLayer !== sub.id,
+                focused: actor.id === activeActorId && focusLayer === sub.id,
                 locked: sub.editable && lockedLayers[sub.id as EditableLayerId],
               },
             ]"
             :style="laneDynamicStyle(actor.id, sub.id)"
-            @pointerdown="emit('lane-pointerdown', $event, $event.currentTarget as HTMLElement)"
+            @pointerdown="handleSubLanePointerDown($event, actor.id, sub.id)"
             @contextmenu.prevent="emit('lane-context', $event, actor.id, sub.id, $event.currentTarget as HTMLElement)"
           >
             <TimelineTrackLaneContent
@@ -265,11 +280,13 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
               :px-at="pxAt"
               :span-px="spanPx"
               :preview-time-ms="previewTimeMs"
+              :preview-action-range="previewActionRange"
               :preview-interval-range="previewIntervalRange"
               :preview-buff-range="previewBuffRange"
               @select-record="(id, actorId, additive, range) => emit('select-record', id, actorId, additive, range)"
               @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
               @record-dragstart="(ev, id, actorId, startMs, layer) => emit('record-dragstart', ev, id, actorId, startMs, layer)"
+              @action-resizestart="(ev, id, actorId, startMs, windupMs, edge) => emit('action-resizestart', ev, id, actorId, startMs, windupMs, edge)"
               @buff-dragstart="(ev, bar) => emit('buff-dragstart', ev, bar)"
               @buff-resizestart="(ev, bar, edge) => emit('buff-resizestart', ev, bar, edge)"
               @interval-resizestart="(ev, intervalId, edge, startMs, endMs) => emit('interval-resizestart', ev, intervalId, edge, startMs, endMs)"
@@ -319,8 +336,7 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
   bottom: 0;
   width: 2px;
   margin-left: -1px;
-  background: linear-gradient(180deg, var(--element-pyro-deep) 0%, color-mix(in srgb, var(--element-pyro-primary) 75%, transparent) 100%);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--element-pyro-primary) 35%, transparent);
+  background: var(--element-pyro-deep);
   pointer-events: none;
   z-index: 8;
 }
@@ -356,20 +372,44 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
   left: 0;
   z-index: 10;
   background: var(--surface);
-  border-right: 1px solid color-mix(in srgb, var(--muted) 22%, var(--line));
-  padding: 0 8px;
+  border-right: 1px solid color-mix(in srgb, var(--muted) 24%, var(--line));
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.h-row-l1.aura-l1 {
+  width: var(--head-l1-w);
+  flex: 0 0 var(--head-l1-w);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 4%, transparent);
+  border-left: 3px solid var(--element-cryo-primary);
+  border-right: 1px solid color-mix(in srgb, var(--element-cryo-primary) 26%, var(--line));
+  background: var(--element-cryo-light);
+  color: var(--element-cryo-deep);
+}
+
+.h-row-l1.aura-l1 :deep(.stats) {
+  color: inherit;
+}
+
+.h-row-l2.aura-l2 {
+  width: var(--head-l2-w);
+  flex: 0 0 var(--head-l2-w);
+  height: 46px;
+  padding: 0 4px 0 6px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 600;
+  background: var(--surface);
 }
 
 .aura-head {
-  height: 32px;
-  color: var(--muted);
-  font-weight: 700;
+  height: 46px;
 }
 
 .h-actor-block {
@@ -443,7 +483,7 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 }
 
 .h-sub-head {
-  height: 38px;
+  height: 46px;
   padding: 0 4px 0 6px;
   display: flex;
   align-items: center;
@@ -462,7 +502,11 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 }
 
 .h-sub-head.focused {
-  background: color-mix(in srgb, var(--element-hydro-light) 48%, var(--surface));
+  background: color-mix(in srgb, var(--element-hydro-light) 44%, var(--surface));
+  box-shadow:
+    inset 0 2px 0 var(--element-hydro-primary),
+    inset 0 -2px 0 var(--element-hydro-primary);
+  border-radius: 0;
   color: var(--element-hydro-deep);
   font-weight: 700;
 }
@@ -489,7 +533,7 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 .h-lane {
   position: relative;
   width: 100%;
-  height: 38px;
+  height: 46px;
   cursor: crosshair;
   background-color: var(--surface-raised);
   border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
@@ -502,13 +546,17 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 .h-lane.aura-lane {
   flex: 1 0 var(--track-len);
   min-width: var(--track-len);
-  height: 32px;
+  height: 46px;
   border-top: 0;
-  background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface));
+  background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface-raised));
 }
 
-.h-lane.dim {
-  background-color: color-mix(in srgb, var(--surface-subtle) 55%, var(--surface-raised));
+.h-lane.focused {
+  background-color: color-mix(in srgb, var(--element-hydro-light) 36%, var(--surface-raised));
+  box-shadow:
+    inset 0 2px 0 var(--element-hydro-primary),
+    inset 0 -2px 0 var(--element-hydro-primary);
+  border-radius: 0;
 }
 
 .h-lane.locked {
@@ -516,13 +564,13 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 }
 
 .head-damage,
-.lane-damage { height: 38px; }
+.lane-damage { height: 46px; }
 .head-buffs,
-.lane-buffs { height: 38px; }
+.lane-buffs { height: 46px; }
 .head-energy,
-.lane-energy { height: 38px; }
+.lane-energy { height: 46px; }
 .head-state,
-.lane-state { height: 38px; }
+.lane-state { height: 46px; }
 
 .lane-buffs {
   background-color: color-mix(in srgb, var(--element-geo-light) 18%, var(--surface-raised));
@@ -572,8 +620,8 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 
 .aura-pill {
   position: absolute;
-  top: 2px;
-  height: 20px;
+  top: 11px;
+  height: 24px;
   padding: 0 7px;
   border-radius: 4px;
   background: var(--el-light);

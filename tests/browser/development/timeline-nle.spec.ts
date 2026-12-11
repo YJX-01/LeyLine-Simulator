@@ -83,7 +83,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await expect(inspector).toHaveCount(0);
 
   // Keyboard flow: E (Kaeya skill), A (A1), 2 (smart switch to Jean) + E (auto switch + Jean skill), C (explicit switch)
-  await editor.locator('.canvas-scroll').click();
+  await editor.locator('.canvas-scroll').focus();
   await page.keyboard.press('e');
   await page.keyboard.press('a');
   await page.keyboard.press('2');
@@ -107,10 +107,17 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   expect(cryoColor.toLowerCase()).toBe('#73adbc');
   expect(anemoColor.toLowerCase()).toBe('#4ca98b');
 
-  // Quick damage shortcut (5 & 6 at same timestamp) renders textless dots stacked onto non-overlapping rows with aligned lane/head heights
+  // Action mode must NOT trigger damage quick slots on 5-9; switch to damage mode with Backquote first
+  const modeSelect = editor.getByLabel('当前快捷输入模式', { exact: true });
+  await expect(modeSelect).toHaveValue('action');
+  await page.keyboard.press('5');
+  const dmgDots = editor.locator('.desk-record.clip-damage-dot');
+  await expect(dmgDots).toHaveCount(0);
+
+  await page.keyboard.press('Backquote');
+  await expect(modeSelect).toHaveValue('damage');
   await page.keyboard.press('5');
   await page.keyboard.press('6');
-  const dmgDots = editor.locator('.desk-record.clip-damage-dot');
   await expect(dmgDots).toHaveCount(2);
   await expect(dmgDots.first().locator('.dmg-diamond')).toBeVisible();
   await expect(dmgDots.first().locator('.dmg-label')).toHaveCount(0);
@@ -124,11 +131,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   expect(Math.abs(dmgHeadBox!.height - dmgLaneBox!.height)).toBeLessThanOrEqual(1);
   await expect(editor.locator('.desk-status')).toHaveCount(0);
 
-  // Cycle Row 3 input mode dropdown with Backquote (`) and record a real buff
-  const modeSelect = editor.getByLabel('当前快捷输入模式', { exact: true });
-  await expect(modeSelect).toHaveValue('action');
-  await page.keyboard.press('Backquote');
-  await expect(modeSelect).toHaveValue('damage');
+  // Cycle Row 3 input mode dropdown with Backquote (`) to buffs and record a real buff
   await page.keyboard.press('Backquote');
   await expect(modeSelect).toHaveValue('buffs');
   await editor.getByRole('button', { name: '更多增益', exact: true }).click();
@@ -145,12 +148,13 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Backquote');
   await expect(modeSelect).toHaveValue('action');
 
-  // Verify playhead cap and full-height global playhead needle are pixel-aligned (<= 1px delta)
-  const capBox = await editor.locator('.playhead-cap').boundingBox();
+  // Verify arrow-less thin red playhead across ruler and tracks is strictly pixel-aligned
+  await expect(editor.locator('.playhead-cap')).toHaveCount(0);
+  const rulerLineBox = await editor.locator('.h-playhead').boundingBox();
   const needleBox = await editor.locator('.global-playhead').boundingBox();
-  expect(capBox).not.toBeNull();
+  expect(rulerLineBox).not.toBeNull();
   expect(needleBox).not.toBeNull();
-  expect(Math.abs((capBox!.x + capBox!.width / 2) - (needleBox!.x + needleBox!.width / 2))).toBeLessThanOrEqual(1.5);
+  expect(Math.abs((rulerLineBox!.x + rulerLineBox!.width / 2) - (needleBox!.x + needleBox!.width / 2))).toBeLessThanOrEqual(0.5);
 
   // Verify no bottom TimelineStatusBar exists
   await expect(editor.locator('.timeline-statusbar')).toHaveCount(0);
@@ -230,15 +234,21 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await expect(inspector).toHaveClass(/dock-floating/);
   await expect(editor.locator('.v-actor-l1')).toHaveCount(2);
   await expect(editor.locator('.v-sub-head')).toHaveCount(6);
-  // Vertical mode also renders Monster bar when F6 is toggled without covering column headers
+  // Vertical mode renders Monster as a vertical column next to ruler (NOT a top bar), and vertical playhead aligns strictly
   await page.keyboard.press('F6');
-  const vMonsterBar = editor.locator('.v-monster-bar');
-  await expect(vMonsterBar).toBeVisible();
-  const vMonsterBox = await vMonsterBar.boundingBox();
+  const vMonsterCol = editor.locator('.v-monster-col');
+  await expect(vMonsterCol).toBeVisible();
+  const vMonsterBox = await vMonsterCol.boundingBox();
   const vActorHeadBox = await editor.locator('.actor-col-head').first().boundingBox();
   expect(vMonsterBox).not.toBeNull();
   expect(vActorHeadBox).not.toBeNull();
-  expect(vActorHeadBox!.y).toBeGreaterThanOrEqual(vMonsterBox!.y + vMonsterBox!.height - 1);
+  expect(Math.abs(vMonsterBox!.y - vActorHeadBox!.y)).toBeLessThanOrEqual(2);
+  expect(vActorHeadBox!.x).toBeGreaterThanOrEqual(vMonsterBox!.x + vMonsterBox!.width - 1);
+  const vRulerLineBox = await editor.locator('.v-playhead').boundingBox();
+  const vGlobalLineBox = await editor.locator('.v-global-playhead').boundingBox();
+  expect(vRulerLineBox).not.toBeNull();
+  expect(vGlobalLineBox).not.toBeNull();
+  expect(Math.abs((vRulerLineBox!.y + vRulerLineBox!.height / 2) - (vGlobalLineBox!.y + vGlobalLineBox!.height / 2))).toBeLessThanOrEqual(0.5);
   await page.keyboard.press('F6');
   await editor.getByRole('button', { name: '横排', exact: true }).click();
   await expect(inspector).toHaveClass(/dock-floating/);
@@ -560,33 +570,90 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   expect(await editor.locator('.h-actor-block').nth(1).locator('.buff-bar').count()).toBe(0);
   expect(await editor.locator('.h-actor-block').nth(2).locator('.buff-bar').count()).toBe(0);
 
-  // Verify Aura head & Aura lane have exact matching height (no gray height-mismatch strip between Monster, Aura, and Actor)
+  // Verify Monster & Aura horizontal headers unify with Actor L1+L2 structure and 46px height (zero gray strip)
   await editor.getByRole('button', { name: '附着层', exact: true }).click();
   await editor.getByRole('button', { name: '怪物层', exact: true }).click();
   const auraHeights = await editor.locator('.aura-row').evaluate(row => ({
     head: Math.round(row.querySelector('.aura-head')!.getBoundingClientRect().height),
     lane: Math.round(row.querySelector('.aura-lane')!.getBoundingClientRect().height),
     laneBorderTop: getComputedStyle(row.querySelector('.aura-lane')!).borderTopWidth,
+    hasL1: Boolean(row.querySelector('.h-row-l1.aura-l1')),
+    hasL2: Boolean(row.querySelector('.h-row-l2.aura-l2')),
   }));
-  expect(auraHeights.head).toBe(auraHeights.lane);
+  expect(auraHeights.head).toBe(46);
+  expect(auraHeights.lane).toBe(46);
   expect(auraHeights.laneBorderTop).toBe('0px');
+  expect(auraHeights.hasL1).toBe(true);
+  expect(auraHeights.hasL2).toBe(true);
+  await expect(editor.locator('.monster-row .h-row-l1.monster-l1')).toBeVisible();
+  await expect(editor.locator('.monster-row .h-row-l2.monster-l2')).toBeVisible();
   await editor.getByRole('button', { name: '附着层', exact: true }).click();
   await editor.getByRole('button', { name: '怪物层', exact: true }).click();
 
-  // Verify uniform horizontal Level-2 sub-track heights (>= 38px and equal across single-row action/damage/buffs on Kaeya's track)
+  // Verify uniform taller horizontal Level-2 sub-track heights (46px), no dmg-stem, and uniform 1px left borders
   const subHeights = await editor.locator('.h-actor-block').nth(1).locator('.h-actor-lanes .h-lane').evaluateAll(rows =>
     rows.map(row => Math.round(row.getBoundingClientRect().height)),
   );
   expect(subHeights.length).toBeGreaterThanOrEqual(3);
-  expect(subHeights[0]).toBeGreaterThanOrEqual(38);
-  expect(subHeights[1]).toBe(subHeights[0]);
-  expect(subHeights[2]).toBe(subHeights[0]);
+  expect(subHeights[0]).toBe(46);
+  expect(subHeights[1]).toBe(46);
+  expect(subHeights[2]).toBe(46);
+  await expect(editor.locator('.dmg-stem')).toHaveCount(0);
+  const leftBorders = await editor.evaluate(root => ({
+    action: getComputedStyle(root.querySelector('.clip-windup')!).borderLeftWidth,
+    buff: getComputedStyle(root.querySelector('.buff-bar')!).borderLeftWidth,
+  }));
+  expect(leftBorders.action).toBe('1px');
+  expect(leftBorders.buff).toBe('1px');
 
-  // Verify vertical mode renders buff strips only on Bennett's column, plus always-visible Level-2 labels and Buff lock button
+  // Verify action clip displays 2-char short label (爆发) and matches buff bar height (30px)
+  const firstAction = editor.locator('.clip-action').first();
+  await expect(firstAction.locator('.clip-title')).toHaveText('爆发');
+  const actionBoxH = Math.round((await firstAction.boundingBox())!.height);
+  const buffBoxH = Math.round((await teamBars.first().boundingBox())!.height);
+  expect(actionBoxH).toBe(30);
+  expect(buffBoxH).toBe(actionBoxH);
+
+  // Verify focused highlight moves strictly to the focused actor + track (sharp square edges), and collapsing keeps the focused track
+  await expect(editor.locator('.h-lane.focused')).toHaveCount(1);
+  await editor.locator('.h-actor-block').nth(1).locator('.head-damage').click();
+  await expect(editor.locator('.h-lane.focused')).toHaveCount(1);
+  await expect(editor.locator('.h-actor-block').nth(1).locator('.lane-damage.focused')).toHaveCount(1);
+  const focusedRadius = await editor.locator('.h-lane.focused').evaluate(el => getComputedStyle(el).borderRadius);
+  expect(focusedRadius).toBe('0px');
+  await editor.locator('.h-actor-block').nth(1).locator('.h-actor-l1').click();
+  await expect(editor.locator('.h-actor-block').nth(1).locator('.h-sub-head')).toHaveCount(1);
+  await expect(editor.locator('.h-actor-block').nth(1).locator('.head-damage')).toHaveCount(1);
+  await editor.locator('.h-actor-block').nth(1).locator('.h-actor-l1').click();
+  await editor.locator('.h-actor-block').nth(0).locator('.head-action').click();
+
+  // Verify action clip right resize handle extends duration cleanly
+  const actionWidthBefore = (await firstAction.locator('.clip-windup').boundingBox())!.width;
+  const actionRightHandle = firstAction.locator('.resize-handle.right');
+  const actionHandleBox = await actionRightHandle.boundingBox();
+  expect(actionHandleBox).not.toBeNull();
+  await page.mouse.move(actionHandleBox!.x + actionHandleBox!.width / 2, actionHandleBox!.y + actionHandleBox!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(actionHandleBox!.x + actionHandleBox!.width / 2 + 48, actionHandleBox!.y + actionHandleBox!.height / 2, { steps: 5 });
+  await page.mouse.up();
+  const actionWidthAfter = (await firstAction.locator('.clip-windup').boundingBox())!.width;
+  expect(actionWidthAfter).toBeGreaterThan(actionWidthBefore + 20);
+
+  // Verify vertical mode: uniform initial 96px column widths, wider buff bars with vertical text, textless vertical damage dots, and always-visible Level-2 labels
   await editor.getByRole('button', { name: '竖排', exact: true }).click();
   await expect(editor.locator('.v-actor-group').nth(0).locator('.buff-strip-v[data-buff-scope="team"]')).toHaveCount(1);
   await expect(editor.locator('.v-actor-group').nth(0).locator('.buff-strip-v[data-buff-scope="on-field"]')).toHaveCount(1);
   await expect(editor.locator('.v-actor-group').nth(1).locator('.buff-strip-v')).toHaveCount(0);
+  const kaeyaColWidths = await editor.locator('.v-actor-group').nth(1).locator('.v-sub-head').evaluateAll(cols =>
+    cols.map(col => Math.round(col.getBoundingClientRect().width)),
+  );
+  expect(kaeyaColWidths).toEqual([96, 96, 96]);
+  const vBuffStrip = editor.locator('.v-actor-group').nth(0).locator('.buff-strip-v').first();
+  expect((await vBuffStrip.boundingBox())!.width).toBeGreaterThanOrEqual(24);
+  await expect(vBuffStrip.locator('.v-buff-label')).toBeVisible();
+  const vDamageDot = editor.locator('.v-clip-dot').first();
+  await expect(vDamageDot.locator('.dmg-diamond')).toBeVisible();
+  await expect(vDamageDot.locator('.v-dmg-text')).toHaveCount(0);
   const firstVerticalL2 = editor.locator('.v-actor-group').first().locator('.v-actor-l2-row');
   await expect(firstVerticalL2).toContainText('动作');
   await expect(firstVerticalL2).toContainText('伤害');

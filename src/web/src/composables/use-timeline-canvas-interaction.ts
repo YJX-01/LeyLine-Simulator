@@ -58,6 +58,7 @@ export interface TimelineCanvasInteractionCallbacks {
   clearSelection: () => void;
   moveRecord: (id: string, nextMs: number) => void;
   shiftSelection: (deltaMs: number) => void;
+  resizeAction: (actionId: string, nextStartMs: number, nextDurationMs: number) => void;
   resizeInterval: (intervalId: string, edge: 'start' | 'end', nextMs: number) => void;
   resizeBuff: (buffId: string, edge: 'start' | 'end', nextMs: number) => void;
   contextLane: (event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number) => void;
@@ -88,6 +89,7 @@ export function useTimelineCanvasInteraction(
   const marqueePreviewIds = ref<Set<string>>(new Set());
   const dragHud = ref<DragHudState | null>(null);
   const dragPreview = ref<{ ids: Set<string>; deltaMs: number } | null>(null);
+  const actionResizePreview = ref<{ id: string; startMs: number; endMs: number } | null>(null);
   const intervalResizePreview = ref<{ id: string; startMs: number; endMs: number } | null>(null);
   const buffResizePreview = ref<{ id: string; startMs: number; endMs: number } | null>(null);
 
@@ -123,6 +125,14 @@ export function useTimelineCanvasInteraction(
     const preview = dragPreview.value;
     if (!preview || !preview.ids.has(id)) return baseMs;
     return clampTimeMs(baseMs + preview.deltaMs);
+  }
+
+  function previewActionRange(actionId: string, baseStartMs: number, baseWindupMs: number): { startMs: number; windupMs: number } {
+    const resize = actionResizePreview.value;
+    if (resize && resize.id === actionId) {
+      return { startMs: resize.startMs, windupMs: Math.max(50, resize.endMs - resize.startMs) };
+    }
+    return { startMs: previewTimeMs(actionId, baseStartMs), windupMs: baseWindupMs };
   }
 
   function previewIntervalRange(intervalId: string | undefined, baseStartMs: number, baseEndMs: number): { startMs: number; endMs: number } {
@@ -326,6 +336,7 @@ export function useTimelineCanvasInteraction(
     layer: EditableLayerId,
   ) {
     if (event.button !== 0 || source.lockedLayers[layer]) return;
+    if ((event.target as HTMLElement | null)?.closest('.resize-handle')) return;
     event.preventDefault();
     event.stopPropagation();
     clearNativeTextSelection();
@@ -477,20 +488,28 @@ export function useTimelineCanvasInteraction(
     window.addEventListener('pointercancel', cancel, { once: true });
   }
 
-  function startBuffResize(event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end') {
-    if (event.button !== 0 || source.lockedLayers.buffs) return;
-    if (!bar.isConfirmedRecord || !bar.recordId) return;
+  function runEdgeResize(options: {
+    event: PointerEvent;
+    id: string;
+    initialStartMs: number;
+    initialEndMs: number;
+    minSpanMs: number;
+    edge: 'start' | 'end';
+    previewRef: Ref<{ id: string; startMs: number; endMs: number } | null>;
+    formatHud: (startMs: number, endMs: number, note: string) => string;
+    onCommit: (nextStartMs: number, nextEndMs: number) => void;
+    suppressClickId?: string;
+  }) {
+    const { event, id, initialStartMs, initialEndMs, minSpanMs, edge, previewRef, formatHud, onCommit, suppressClickId } = options;
     event.preventDefault();
     event.stopPropagation();
     clearNativeTextSelection();
     scrollRef.value?.focus({ preventScroll: true });
 
-    const buffId = bar.recordId;
-    const initialStartMs = bar.startMs;
-    const initialEndMs = bar.endMs;
     const initialMs = edge === 'start' ? initialStartMs : initialEndMs;
     const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
-    let nextMs = initialMs;
+    let nextStart = initialStartMs;
+    let nextEnd = initialEndMs;
     let moved = false;
 
     const move = (ev: PointerEvent) => {
@@ -501,17 +520,14 @@ export function useTimelineCanvasInteraction(
       moved = true;
       const raw = clampTimeMs(initialMs + ((curAxis - startAxis) / source.scale) * 1000);
       const snapped = snapCandidate(raw, ev.altKey);
-      nextMs = snapped.timeMs;
-      const previewStart = edge === 'start' ? Math.min(nextMs, initialEndMs - 10) : initialStartMs;
-      const previewEnd = edge === 'end' ? Math.max(nextMs, initialStartMs + 10) : initialEndMs;
-      buffResizePreview.value = { id: buffId, startMs: previewStart, endMs: previewEnd };
+      nextStart = edge === 'start' ? Math.min(snapped.timeMs, initialEndMs - minSpanMs) : initialStartMs;
+      nextEnd = edge === 'end' ? Math.max(snapped.timeMs, initialStartMs + minSpanMs) : initialEndMs;
+      previewRef.value = { id, startMs: nextStart, endMs: nextEnd };
       const showGuide = snapped.snappedTo === 'playhead' || snapped.snappedTo === 'action-edge' || snapped.snappedTo === 'marker';
       const note = SNAP_REASON[snapped.snappedTo];
-      const shownMs = edge === 'start' ? previewStart : previewEnd;
-      const durSec = ((previewEnd - previewStart) / 1000).toFixed(2);
       dragHud.value = {
-        guideMs: showGuide ? shownMs : null,
-        text: `${(previewStart / 1000).toFixed(2)}s – ${(previewEnd / 1000).toFixed(2)}s (${durSec}s)${note ? ` ${note}` : ''}`,
+        guideMs: showGuide ? (edge === 'start' ? nextStart : nextEnd) : null,
+        text: formatHud(nextStart, nextEnd, note),
         x: Math.min(window.innerWidth - 260, ev.clientX + 14),
         y: Math.max(10, ev.clientY - 38),
         snapped: showGuide,
@@ -522,29 +538,68 @@ export function useTimelineCanvasInteraction(
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', cancel);
-      buffResizePreview.value = null;
+      previewRef.value = null;
       dragHud.value = null;
     };
 
     const end = () => {
-      const finalMs = nextMs;
+      const finalStart = nextStart;
+      const finalEnd = nextEnd;
       const didMove = moved;
       cleanup();
       if (didMove) {
-        armSuppressClick(buffId);
-        if (finalMs !== initialMs) {
-          callbacks.resizeBuff(buffId, edge, finalMs);
+        if (suppressClickId) armSuppressClick(suppressClickId);
+        if (finalStart !== initialStartMs || finalEnd !== initialEndMs) {
+          onCommit(finalStart, finalEnd);
         }
       }
     };
 
-    const cancel = () => {
-      cleanup();
-    };
-
+    const cancel = () => { cleanup(); };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end, { once: true });
     window.addEventListener('pointercancel', cancel, { once: true });
+  }
+
+  function startActionResize(
+    event: PointerEvent,
+    id: string,
+    _actorId: string,
+    initialStartMs: number,
+    initialWindupMs: number,
+    edge: 'start' | 'end',
+  ) {
+    if (event.button !== 0 || source.lockedLayers.action) return;
+    runEdgeResize({
+      event,
+      id,
+      initialStartMs,
+      initialEndMs: initialStartMs + Math.max(50, initialWindupMs),
+      minSpanMs: 50,
+      edge,
+      previewRef: actionResizePreview,
+      suppressClickId: id,
+      formatHud: (s, e, note) => `${(s / 1000).toFixed(2)}s – ${(e / 1000).toFixed(2)}s (${e - s}ms)${note ? ` ${note}` : ''}`,
+      onCommit: (nextStart, nextEnd) => callbacks.resizeAction(id, nextStart, Math.max(50, nextEnd - nextStart)),
+    });
+  }
+
+  function startBuffResize(event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end') {
+    if (event.button !== 0 || source.lockedLayers.buffs) return;
+    if (!bar.isConfirmedRecord || !bar.recordId) return;
+    const buffId = bar.recordId;
+    runEdgeResize({
+      event,
+      id: buffId,
+      initialStartMs: bar.startMs,
+      initialEndMs: bar.endMs,
+      minSpanMs: 10,
+      edge,
+      previewRef: buffResizePreview,
+      suppressClickId: buffId,
+      formatHud: (s, e, note) => `${(s / 1000).toFixed(2)}s – ${(e / 1000).toFixed(2)}s (${((e - s) / 1000).toFixed(2)}s)${note ? ` ${note}` : ''}`,
+      onCommit: (nextStart, nextEnd) => callbacks.resizeBuff(buffId, edge, edge === 'start' ? nextStart : nextEnd),
+    });
   }
 
   function startIntervalResize(
@@ -555,50 +610,17 @@ export function useTimelineCanvasInteraction(
     initialEndMs: number,
   ) {
     if (event.button !== 0 || source.lockedLayers.state) return;
-    event.preventDefault();
-    event.stopPropagation();
-    clearNativeTextSelection();
-    const initialMs = edge === 'start' ? initialStartMs : initialEndMs;
-    const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
-    let nextMs = initialMs;
-    const move = (ev: PointerEvent) => {
-      ev.preventDefault();
-      const curAxis = source.orientation === 'horizontal' ? ev.clientX : ev.clientY;
-      const raw = clampTimeMs(initialMs + ((curAxis - startAxis) / source.scale) * 1000);
-      const snapped = snapCandidate(raw, ev.altKey);
-      nextMs = snapped.timeMs;
-      const previewStart = edge === 'start' ? Math.min(nextMs, initialEndMs - 1) : initialStartMs;
-      const previewEnd = edge === 'end' ? Math.max(nextMs, initialStartMs + 1) : initialEndMs;
-      intervalResizePreview.value = { id: intervalId, startMs: previewStart, endMs: previewEnd };
-      const showGuide = snapped.snappedTo === 'playhead' || snapped.snappedTo === 'action-edge' || snapped.snappedTo === 'marker';
-      const note = SNAP_REASON[snapped.snappedTo];
-      const shownMs = edge === 'start' ? previewStart : previewEnd;
-      dragHud.value = {
-        guideMs: showGuide ? shownMs : null,
-        text: `${(previewStart / 1000).toFixed(2)}s – ${(previewEnd / 1000).toFixed(2)}s${note ? ` ${note}` : ''}`,
-        x: Math.min(window.innerWidth - 230, ev.clientX + 14),
-        y: Math.max(10, ev.clientY - 38),
-        snapped: showGuide,
-      };
-    };
-    const cleanup = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', end);
-      window.removeEventListener('pointercancel', cancel);
-      intervalResizePreview.value = null;
-      dragHud.value = null;
-    };
-    const end = () => {
-      const finalMs = nextMs;
-      cleanup();
-      if (finalMs !== initialMs) callbacks.resizeInterval(intervalId, edge, finalMs);
-    };
-    const cancel = () => {
-      cleanup();
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', end, { once: true });
-    window.addEventListener('pointercancel', cancel, { once: true });
+    runEdgeResize({
+      event,
+      id: intervalId,
+      initialStartMs,
+      initialEndMs,
+      minSpanMs: 1,
+      edge,
+      previewRef: intervalResizePreview,
+      formatHud: (s, e, note) => `${(s / 1000).toFixed(2)}s – ${(e / 1000).toFixed(2)}s${note ? ` ${note}` : ''}`,
+      onCommit: (nextStart, nextEnd) => callbacks.resizeInterval(intervalId, edge, edge === 'start' ? nextStart : nextEnd),
+    });
   }
 
   return {
@@ -607,6 +629,7 @@ export function useTimelineCanvasInteraction(
     dragHud,
     selectedSet,
     previewTimeMs,
+    previewActionRange,
     previewIntervalRange,
     previewBuffRange,
     handleRecordClick,
@@ -618,6 +641,7 @@ export function useTimelineCanvasInteraction(
     handleLaneContext,
     handleLanePointerDown,
     startRecordDrag,
+    startActionResize,
     startBuffDrag,
     startBuffResize,
     startIntervalResize,

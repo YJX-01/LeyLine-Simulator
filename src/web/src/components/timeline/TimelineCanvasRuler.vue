@@ -55,7 +55,7 @@ const emit = defineEmits<{
       </span>
       <span v-if="rulerGhost" class="ruler-ghost-line" :style="{ left: `${rulerGhost.posPx}px` }" aria-hidden="true"></span>
       <span v-if="rulerGhost" class="ruler-ghost-pill" data-ui-badge="normal" :style="{ left: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
-      <span class="playhead-cap" :style="{ left: `${cursorPx}px` }" aria-hidden="true"></span>
+      <span class="h-playhead" :style="{ left: `${cursorPx}px` }" aria-hidden="true"></span>
     </div>
   </div>
 
@@ -243,15 +243,13 @@ const emit = defineEmits<{
   z-index: 11;
 }
 
-.playhead-cap {
+.h-playhead {
   position: absolute;
-  top: 1px;
-  transform: translateX(-50%);
-  width: 12px;
-  height: 14px;
-  background: linear-gradient(180deg, var(--element-pyro-primary), var(--element-pyro-deep));
-  clip-path: polygon(10% 0, 90% 0, 100% 55%, 50% 100%, 0 55%);
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--element-pyro-deep) 35%, transparent));
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--element-pyro-deep);
   pointer-events: none;
   z-index: 12;
 }
@@ -364,8 +362,9 @@ const emit = defineEmits<{
   left: 0;
   right: 0;
   height: 2px;
+  margin-top: -1px;
   background: var(--element-pyro-deep);
   pointer-events: none;
-  z-index: 7;
+  z-index: 12;
 }
 </style>

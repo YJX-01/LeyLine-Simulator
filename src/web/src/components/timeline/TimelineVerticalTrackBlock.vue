@@ -43,7 +43,7 @@ const emit = defineEmits<{
     :class="{ selected, locked, hero }"
     :style="{
       top: `${posPx}px`,
-      ...(leftPx !== undefined ? { left: `${leftPx}px`, right: 'auto' } : { right: `${rightPx ?? 6}px` }),
+      ...(leftPx !== undefined ? { left: `${leftPx}px`, right: 'auto' } : { left: '40px' }),
     }"
     :aria-label="accessibleLabel"
     :title="tooltip"
@@ -117,7 +117,7 @@ const emit = defineEmits<{
     :data-record-id="id"
     :data-element="element"
     :class="{ selected, alert: hasWarning, locked, estimated, hero, slim: (spanPx ?? windupPx ?? 24) < 22 }"
-    :style="{ top: `${posPx}px`, height: `${Math.max(16, (spanPx ?? windupPx ?? 24) - 2)}px` }"
+    :style="{ top: `${posPx}px`, height: `${Math.max(20, (spanPx ?? windupPx ?? 24) - 2)}px` }"
     :aria-label="accessibleLabel"
     :title="tooltip"
     @click.stop="emit('select', $event)"
@@ -125,8 +125,20 @@ const emit = defineEmits<{
     @contextmenu.prevent.stop="emit('contextmenu', $event)"
     @dragstart.prevent
   >
-    <span class="clip-title">{{ variantBadge || label }}</span>
+    <span
+      v-if="!locked"
+      class="resize-handle top"
+      title="拖动调整开始时间"
+      @pointerdown.stop="emit('resizestart', $event, 'start')"
+    ></span>
+    <span class="clip-title">{{ label }}</span>
     <CornerBadge v-if="variantBadge && (spanPx ?? windupPx ?? 24) >= 34" small>{{ variantBadge }}</CornerBadge>
+    <span
+      v-if="!locked"
+      class="resize-handle bottom"
+      title="拖动调整结束时间"
+      @pointerdown.stop="emit('resizestart', $event, 'end')"
+    ></span>
     <span
       v-if="activePx && activePx > 0"
       class="v-clip-active"
@@ -191,9 +203,9 @@ const emit = defineEmits<{
 
 .v-clip-dot {
   position: absolute;
-  width: 16px;
-  height: 16px;
-  min-height: 16px;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
   transform: translateY(-50%);
   padding: 0;
   border: 0;
@@ -335,29 +347,42 @@ const emit = defineEmits<{
 
 .resize-handle {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .resize-handle.top,
 .resize-handle.bottom {
   left: 0;
   right: 0;
-  height: 7px;
+  height: 8px;
   cursor: ns-resize;
 }
 
-.resize-handle.top { top: 0; }
-.resize-handle.bottom { bottom: 0; }
+.resize-handle.top { top: 0; border-radius: 3px 3px 0 0; }
+.resize-handle.bottom { bottom: 0; border-radius: 0 0 3px 3px; }
+
+.resize-handle.top::after,
+.resize-handle.bottom::after {
+  content: '';
+  width: 22px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
 
 .v-clip {
   --button-hover-border: var(--el-deep);
   position: absolute;
-  left: 3px;
-  right: 3px;
-  padding: 0 5px;
+  left: 4px;
+  right: 4px;
+  padding: 6px 5px;
   border-radius: 4px;
   border: 1px solid var(--el-primary);
-  border-left: 3px solid var(--el-primary);
   background: var(--el-light);
   color: var(--el-deep);
   font-weight: 700;
@@ -370,6 +395,25 @@ const emit = defineEmits<{
   touch-action: none;
   cursor: grab;
   z-index: 4;
+}
+
+.v-clip:hover .resize-handle,
+.v-clip.selected .resize-handle,
+.v-state-interval:hover .resize-handle,
+.v-state-interval.selected .resize-handle {
+  background: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.v-clip:hover .resize-handle::after,
+.v-clip.selected .resize-handle::after,
+.v-state-interval:hover .resize-handle::after,
+.v-state-interval.selected .resize-handle::after {
+  opacity: 0.9;
+}
+
+.v-clip .resize-handle:hover,
+.v-state-interval .resize-handle:hover {
+  background: color-mix(in srgb, var(--element-hydro-deep) 34%, transparent);
 }
 
 .v-clip.selected {
@@ -385,7 +429,6 @@ const emit = defineEmits<{
 
 .v-clip.estimated {
   border-style: dashed;
-  border-left-style: solid;
 }
 
 .v-clip-active {

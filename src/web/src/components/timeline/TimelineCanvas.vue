@@ -20,6 +20,7 @@ const props = defineProps<{
   project: Project;
   projection: TimelineProjection;
   orientation: TimelineOrientation;
+  activeActorId: string;
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   lockedLayers: Record<EditableLayerId, boolean>;
@@ -42,11 +43,12 @@ const emit = defineEmits<{
   'clear-selection': [];
   'move-record': [id: string, nextMs: number];
   'shift-selection': [deltaMs: number];
+  'resize-action': [actionId: string, nextStartMs: number, nextDurationMs: number];
   'resize-interval': [intervalId: string, edge: 'start' | 'end', nextMs: number];
   'resize-buff': [buffId: string, edge: 'start' | 'end', nextMs: number];
   'toggle-collapse': [actorId: string];
   'toggle-lock': [layer: EditableLayerId];
-  'focus-layer': [layer: FocusLayerId];
+  'focus-layer': [layer: FocusLayerId, actorId?: string];
   'open-monster-editor': [];
   'zoom-scale': [nextScale: number];
   'context-record': [event: MouseEvent, id: string];
@@ -64,6 +66,7 @@ const {
   dragHud,
   selectedSet,
   previewTimeMs,
+  previewActionRange,
   previewIntervalRange,
   previewBuffRange,
   handleRecordClick,
@@ -75,6 +78,7 @@ const {
   handleLaneContext,
   handleLanePointerDown,
   startRecordDrag,
+  startActionResize,
   startBuffDrag,
   startBuffResize,
   startIntervalResize,
@@ -86,6 +90,7 @@ const {
   clearSelection: () => emit('clear-selection'),
   moveRecord: (id, nextMs) => emit('move-record', id, nextMs),
   shiftSelection: deltaMs => emit('shift-selection', deltaMs),
+  resizeAction: (actionId, nextStartMs, nextDurationMs) => emit('resize-action', actionId, nextStartMs, nextDurationMs),
   resizeInterval: (intervalId, edge, nextMs) => emit('resize-interval', intervalId, edge, nextMs),
   resizeBuff: (buffId, edge, nextMs) => emit('resize-buff', buffId, edge, nextMs),
   contextLane: (event, actorId, layer, timeMs) => emit('context-lane', event, actorId, layer, timeMs),
@@ -129,6 +134,7 @@ defineExpose({ computeFitScale });
         v-if="orientation === 'horizontal'"
         :project="project"
         :projection="projection"
+        :active-actor-id="activeActorId"
         :focus-layer="focusLayer"
         :visible-layers="visibleLayers"
         :locked-layers="lockedLayers"
@@ -152,12 +158,13 @@ defineExpose({ computeFitScale });
         :px-at="pxAt"
         :span-px="spanPx"
         :preview-time-ms="previewTimeMs"
+        :preview-action-range="previewActionRange"
         :preview-interval-range="previewIntervalRange"
         :preview-buff-range="previewBuffRange"
         :visible-sub-tracks="visibleSubTracks"
         :is-slim-lane="isSlimLane"
         :lane-dynamic-style="laneDynamicStyle"
-        @focus-layer="emit('focus-layer', $event)"
+        @focus-layer="(layer, actorId) => emit('focus-layer', layer, actorId)"
         @toggle-collapse="emit('toggle-collapse', $event)"
         @toggle-lock="emit('toggle-lock', $event)"
         @open-monster-editor="emit('open-monster-editor')"
@@ -170,6 +177,7 @@ defineExpose({ computeFitScale });
         @select-record="handleRecordClick"
         @select-buff="handleBuffClick"
         @record-dragstart="startRecordDrag"
+        @action-resizestart="startActionResize"
         @buff-dragstart="startBuffDrag"
         @buff-resizestart="startBuffResize"
         @interval-resizestart="startIntervalResize"
@@ -182,6 +190,7 @@ defineExpose({ computeFitScale });
         v-else
         :project="project"
         :projection="projection"
+        :active-actor-id="activeActorId"
         :focus-layer="focusLayer"
         :visible-layers="visibleLayers"
         :locked-layers="lockedLayers"
@@ -207,9 +216,10 @@ defineExpose({ computeFitScale });
         :px-at="pxAt"
         :span-px="spanPx"
         :preview-time-ms="previewTimeMs"
+        :preview-action-range="previewActionRange"
         :preview-interval-range="previewIntervalRange"
         :preview-buff-range="previewBuffRange"
-        @focus-layer="emit('focus-layer', $event)"
+        @focus-layer="(layer, actorId) => emit('focus-layer', layer, actorId)"
         @toggle-collapse="emit('toggle-collapse', $event)"
         @toggle-lock="emit('toggle-lock', $event)"
         @open-monster-editor="emit('open-monster-editor')"
@@ -222,6 +232,7 @@ defineExpose({ computeFitScale });
         @select-record="handleRecordClick"
         @select-buff="handleBuffClick"
         @record-dragstart="startRecordDrag"
+        @action-resizestart="startActionResize"
         @buff-dragstart="startBuffDrag"
         @buff-resizestart="startBuffResize"
         @interval-resizestart="startIntervalResize"

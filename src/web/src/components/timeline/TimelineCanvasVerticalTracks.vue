@@ -21,6 +21,7 @@ import TimelineTrackLaneContent from './TimelineTrackLaneContent.vue';
 defineProps<{
   project: Project;
   projection: TimelineProjection;
+  activeActorId: string;
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   lockedLayers: Record<EditableLayerId, boolean>;
@@ -46,12 +47,13 @@ defineProps<{
   pxAt: (ms: number) => number;
   spanPx: (ms: number) => number;
   previewTimeMs: (id: string, baseMs: number) => number;
+  previewActionRange: (actionId: string, baseStartMs: number, baseWindupMs: number) => { startMs: number; windupMs: number };
   previewIntervalRange: (intervalId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
   previewBuffRange: (recordId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
 }>();
 
 const emit = defineEmits<{
-  'focus-layer': [layer: FocusLayerId];
+  'focus-layer': [layer: FocusLayerId, actorId?: string];
   'toggle-collapse': [actorId: string];
   'toggle-lock': [layer: EditableLayerId];
   'open-monster-editor': [];
@@ -64,6 +66,7 @@ const emit = defineEmits<{
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
+  'action-resizestart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, windupMs: number, edge: 'start' | 'end'];
   'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
   'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
   'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
@@ -79,22 +82,20 @@ function actorPortraitId(actor: Project['candidate']['actors'][number]): string 
 function actorDisplayName(actor: Project['candidate']['actors'][number]): string {
   return actor.name ?? actor.build?.character.identity.name ?? '角色';
 }
+
+function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: TimelineLayerId) {
+  if (!(event.target as HTMLElement | null)?.closest('[data-record-id], [data-buff-id]')) {
+    emit('focus-layer', subId as FocusLayerId, actorId);
+  }
+  emit('lane-pointerdown', event, event.currentTarget as HTMLElement);
+}
 </script>
 
 <template>
   <div
     class="v-shell"
-    :style="{ '--v-sticky-top': visibleLayers.monster ? '32px' : '0px' }"
+    :style="{ '--v-sticky-top': '0px' }"
   >
-    <TimelineCanvasMonsterBar
-      v-if="visibleLayers.monster"
-      orientation="vertical"
-      :focus-layer="focusLayer"
-      :monster-lane-info="monsterLaneInfo"
-      @focus-layer="emit('focus-layer', $event)"
-      @open-monster-editor="emit('open-monster-editor')"
-    />
-
     <div class="v-grid">
       <TimelineCanvasRuler
         orientation="vertical"
@@ -143,10 +144,30 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
         aria-hidden="true"
       ></span>
 
+      <TimelineCanvasMonsterBar
+        v-if="visibleLayers.monster"
+        orientation="vertical"
+        :focus-layer="focusLayer"
+        :monster-lane-info="monsterLaneInfo"
+        :track-length-px="trackLengthPx"
+        @focus-layer="emit('focus-layer', $event)"
+        @open-monster-editor="emit('open-monster-editor')"
+      />
+
       <div v-if="visibleLayers.auras" class="v-aura-col">
-        <div class="v-col-head v-aura-head">
-          <GameIcon kind="stats" id="elementalMastery" :size="14" />
-          <span>附着</span>
+        <div class="v-actor-sticky-head v-aura-sticky-head">
+          <div class="v-aura-l1">
+            <GameIcon kind="stats" id="elementalMastery" :size="15" />
+            <span>目标</span>
+          </div>
+          <div class="v-actor-l2-row">
+            <div class="v-sub-head v-aura-l2">
+              <span class="v-sub-lbl">
+                <GameIcon kind="stats" id="elementalMastery" :size="12" />
+                <span>附着</span>
+              </span>
+            </div>
+          </div>
         </div>
         <div
           class="v-lane-body"
@@ -198,10 +219,10 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
                 v-for="sub in visibleSubTracks(actor.id)"
                 :key="`${actor.id}-vhead-${sub.id}`"
                 class="v-sub-head"
-                :class="[{ focused: focusLayer === sub.id }, `vhead-${sub.id}`]"
+                :class="[{ focused: actor.id === activeActorId && focusLayer === sub.id }, `vhead-${sub.id}`]"
                 :style="{ width: `${verticalLaneWidth(actor.id, sub.id)}px` }"
                 :title="`${actorDisplayName(actor)} ${sub.label}轨`"
-                @click="emit('focus-layer', sub.id as FocusLayerId)"
+                @click="emit('focus-layer', sub.id as FocusLayerId, actor.id)"
               >
                 <span class="v-sub-lbl">
                   <GameIcon kind="stats" :id="sub.statIcon" :size="12" />
@@ -233,13 +254,13 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
               :class="[
                 `vlane-${sub.id}`,
                 {
-                  dim: focusLayer !== sub.id,
+                  focused: actor.id === activeActorId && focusLayer === sub.id,
                   locked: sub.editable && lockedLayers[sub.id as EditableLayerId],
                 },
               ]"
               :style="{ width: `${verticalLaneWidth(actor.id, sub.id)}px`, height: `${trackLengthPx}px` }"
               :aria-label="`${actorDisplayName(actor)}${sub.label}轨`"
-              @pointerdown="emit('lane-pointerdown', $event, $event.currentTarget as HTMLElement)"
+              @pointerdown="handleSubLanePointerDown($event, actor.id, sub.id)"
               @contextmenu.prevent="emit('lane-context', $event, actor.id, sub.id, $event.currentTarget as HTMLElement)"
             >
               <TimelineTrackLaneContent
@@ -262,11 +283,13 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
                 :px-at="pxAt"
                 :span-px="spanPx"
                 :preview-time-ms="previewTimeMs"
+                :preview-action-range="previewActionRange"
                 :preview-interval-range="previewIntervalRange"
                 :preview-buff-range="previewBuffRange"
                 @select-record="(id, actorId, additive, range) => emit('select-record', id, actorId, additive, range)"
                 @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
                 @record-dragstart="(ev, id, actorId, startMs, layer) => emit('record-dragstart', ev, id, actorId, startMs, layer)"
+                @action-resizestart="(ev, id, actorId, startMs, windupMs, edge) => emit('action-resizestart', ev, id, actorId, startMs, windupMs, edge)"
                 @buff-dragstart="(ev, bar) => emit('buff-dragstart', ev, bar)"
                 @buff-resizestart="(ev, bar, edge) => emit('buff-resizestart', ev, bar, edge)"
                 @interval-resizestart="(ev, intervalId, edge, startMs, endMs) => emit('interval-resizestart', ev, intervalId, edge, startMs, endMs)"
@@ -321,7 +344,6 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
   height: 2px;
   margin-top: -1px;
   background: var(--element-pyro-deep);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--element-pyro-primary) 35%, transparent);
   pointer-events: none;
   z-index: 8;
 }
@@ -361,14 +383,36 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 }
 
 .v-aura-col {
-  width: 78px;
+  width: 96px;
   flex-shrink: 0;
   border-right: 1px solid var(--line);
-  background: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface));
+  background: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface-raised));
 }
 
-.v-aura-head {
-  color: var(--muted);
+.v-aura-l1 {
+  height: 30px;
+  width: 100%;
+  padding: 0 8px;
+  border-top: 3px solid var(--element-cryo-primary);
+  border-bottom: 1px solid color-mix(in srgb, var(--element-cryo-primary) 26%, var(--line));
+  background: var(--element-cryo-light);
+  color: var(--element-cryo-deep);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.v-aura-l1 :deep(.stats) {
+  color: inherit;
+}
+
+.v-aura-l2 {
+  width: 100%;
+  border-left: 0;
+  cursor: default;
 }
 
 .v-aura-item {
@@ -482,7 +526,11 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 }
 
 .v-sub-head.focused {
-  background: color-mix(in srgb, var(--element-hydro-light) 48%, var(--surface));
+  background: color-mix(in srgb, var(--element-hydro-light) 44%, var(--surface));
+  box-shadow:
+    inset 2px 0 0 var(--element-hydro-primary),
+    inset -2px 0 0 var(--element-hydro-primary);
+  border-radius: 0;
   color: var(--element-hydro-deep);
   font-weight: 700;
 }
@@ -561,8 +609,12 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
   background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface));
 }
 
-.v-lane-body.dim {
-  background-color: color-mix(in srgb, var(--surface-subtle) 55%, var(--surface-raised));
+.v-lane-body.focused {
+  background-color: color-mix(in srgb, var(--element-hydro-light) 36%, var(--surface-raised));
+  box-shadow:
+    inset 2px 0 0 var(--element-hydro-primary),
+    inset -2px 0 0 var(--element-hydro-primary);
+  border-radius: 0;
 }
 
 .v-lane-body.locked {

@@ -58,17 +58,29 @@ const emit = defineEmits<{
       :class="{ compact: (windupPx ?? 48) < 62, micro: (windupPx ?? 48) < 22 }"
       :style="{ width: `${Math.max(12, (windupPx ?? 48) - 2)}px` }"
     >
+      <span
+        v-if="!locked"
+        class="resize-handle left"
+        title="拖动调整开始时间"
+        @pointerdown.stop="emit('resizestart', $event, 'start')"
+      ></span>
       <template v-if="(windupPx ?? 48) < 22">
         <span class="sr-only">{{ label }}</span>
       </template>
       <template v-else-if="(windupPx ?? 48) < 62">
-        <span class="clip-title">{{ variantBadge || label }}</span>
+        <span class="clip-title">{{ label }}</span>
       </template>
       <template v-else>
         <span class="clip-title">{{ label }}</span>
         <CornerBadge v-if="variantBadge" small>{{ variantBadge }}</CornerBadge>
         <CornerBadge v-if="estimated" small transparent>估</CornerBadge>
       </template>
+      <span
+        v-if="!locked"
+        class="resize-handle right"
+        title="拖动调整结束时间"
+        @pointerdown.stop="emit('resizestart', $event, 'end')"
+      ></span>
     </span>
     <span
       v-if="activePx && activePx > 0"
@@ -100,7 +112,6 @@ const emit = defineEmits<{
     @dragstart.prevent
   >
     <span class="dmg-diamond" aria-hidden="true"></span>
-    <span v-if="topPx === undefined" class="dmg-stem" :style="{ height: `${Math.max(3, Math.min(11, heightPx ?? 6))}px` }" aria-hidden="true"></span>
     <span class="sr-only">{{ label }} {{ damageText ?? '' }}</span>
   </button>
 
@@ -212,9 +223,9 @@ const emit = defineEmits<{
 
 .clip-action {
   position: absolute;
-  top: 5px;
-  height: 28px;
-  min-height: 28px;
+  top: 8px;
+  height: 30px;
+  min-height: 30px;
   display: inline-flex;
   align-items: stretch;
   border: 0;
@@ -246,11 +257,10 @@ const emit = defineEmits<{
 
 .clip-windup {
   height: 100%;
-  padding: 0 6px;
+  padding: 0 8px;
   border-radius: 4px;
   background: var(--el-light);
   border: 1px solid var(--el-primary);
-  border-left: 4px solid var(--el-primary);
   color: var(--el-deep);
   font-weight: 700;
   display: inline-flex;
@@ -263,19 +273,22 @@ const emit = defineEmits<{
 }
 
 .clip-windup.compact {
-  padding: 0 2px;
-  border-left-width: 3px;
+  padding: 0 4px;
   justify-content: center;
 }
 
 .clip-windup.micro {
   padding: 0;
-  border-left-width: 3px;
   justify-content: center;
 }
 
+.clip-action:hover .clip-windup .resize-handle,
+.clip-action.selected .clip-windup .resize-handle {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
 .clip-action:hover .clip-windup {
-  border-top-color: var(--element-anemo-primary);
+  border-color: var(--el-deep);
 }
 
 .clip-action.selected .clip-windup {
@@ -290,7 +303,6 @@ const emit = defineEmits<{
 
 .clip-action.estimated .clip-windup {
   border-style: dashed;
-  border-left-style: solid;
 }
 
 .clip-active {
@@ -334,7 +346,7 @@ const emit = defineEmits<{
   position: absolute;
   top: 2px;
   bottom: 2px;
-  width: 16px;
+  width: 20px;
   min-height: 0;
   transform: translateX(-50%);
   padding: 0;
@@ -344,21 +356,11 @@ const emit = defineEmits<{
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 0;
   touch-action: none;
   cursor: grab;
   z-index: 5;
-}
-
-.clip-damage-dot .dmg-stem {
-  width: 2px;
-  margin-top: -1px;
-  margin-bottom: 1px;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--el-primary) 75%, transparent);
-  flex-shrink: 0;
-  pointer-events: none;
 }
 
 .clip-damage-dot .dmg-diamond {
@@ -397,8 +399,8 @@ const emit = defineEmits<{
 
 .clip-energy {
   position: absolute;
-  top: 7px;
-  height: 24px;
+  top: 10px;
+  height: 26px;
   padding: 0 6px;
   border-radius: 11px;
   border: 1px solid var(--el-primary);
@@ -428,8 +430,8 @@ const emit = defineEmits<{
 
 .state-interval {
   position: absolute;
-  top: 7px;
-  height: 24px;
+  top: 10px;
+  height: 26px;
   padding: 0 8px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--element-dendro-light) 85%, transparent);
@@ -466,8 +468,8 @@ const emit = defineEmits<{
 .clip-state-event {
   --button-hover-border: var(--element-dendro-deep);
   position: absolute;
-  top: 7px;
-  height: 24px;
+  top: 10px;
+  height: 26px;
   padding: 0 6px;
   border-radius: 4px;
   border: 1px solid var(--element-dendro-primary);

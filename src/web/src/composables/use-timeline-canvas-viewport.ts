@@ -11,6 +11,7 @@ import {
   timeToPx,
   TRACK_LEAD_PX,
   zoomScrollOffsetForAnchor,
+  type FocusLayerId,
   type ProjectedActionClip,
   type ProjectedDamageClip,
   type TimelineLayerId,
@@ -24,7 +25,9 @@ export { TRACK_LEAD_PX };
 
 export const HORIZONTAL_HEAD_WIDTH_PX = 108;
 export const VERTICAL_STICKY_HEADER_HEIGHT_PX = 56;
-export const VERTICAL_MONSTER_BAR_HEIGHT_PX = 32;
+export const VERTICAL_MONSTER_BAR_HEIGHT_PX = 36;
+export const HORIZONTAL_SUB_TRACK_HEIGHT_PX = 46;
+export const VERTICAL_BASE_LANE_WIDTH_PX = 96;
 
 export interface SubTrackSpec {
   id: TimelineLayerId;
@@ -66,7 +69,7 @@ export function actionTooltip(actorName: string, clip: ProjectedActionClip, fps:
     `前摇 ${clip.windupMs}ms（${sourceLabel}）${clip.activeMs ? ` 持续 ${(clip.activeMs / 1000).toFixed(1)}s` : ''}${clip.cooldownMs ? ` 冷却 ${(clip.cooldownMs / 1000).toFixed(1)}s` : ''}`,
   ];
   if (clip.warningText) lines.push(`告警 ${clip.warningText}`);
-  lines.push('拖拽移动 (Alt 精确 1ms) 右键菜单');
+  lines.push('拖拽移动或拖动边缘调时长 (Alt 精确 1ms) 右键菜单');
   return lines.join('\n');
 }
 
@@ -79,7 +82,7 @@ export function damageTooltip(actorName: string, clip: ProjectedDamageClip, fps:
   if (clip.isDerived) {
     lines.push(clip.hasTimeOverride ? '自动展开 已手动覆写时刻' : clip.timingSource === 'estimated' ? '自动展开 参考估算时刻' : '自动展开');
   }
-  lines.push('拖拽移动 (Alt 精确 1ms) 右键菜单');
+  lines.push('拖拽移动或拖动边缘调时长 (Alt 精确 1ms) 右键菜单');
   return lines.join('\n');
 }
 
@@ -87,6 +90,7 @@ export interface TimelineCanvasViewportSource {
   project: Project;
   projection: TimelineProjection;
   orientation: TimelineOrientation;
+  focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   collapsedActors: Record<string, boolean>;
   cursorMs: number;
@@ -128,7 +132,7 @@ export function useTimelineCanvasViewport(
 
   const stickyLeadPx = computed(() => {
     if (source.orientation === 'horizontal') return HORIZONTAL_HEAD_WIDTH_PX;
-    return VERTICAL_STICKY_HEADER_HEIGHT_PX + (source.visibleLayers.monster ? VERTICAL_MONSTER_BAR_HEIGHT_PX : 0);
+    return VERTICAL_STICKY_HEADER_HEIGHT_PX;
   });
 
   const trackViewportSpanPx = computed(() => {
@@ -262,7 +266,10 @@ export function useTimelineCanvasViewport(
   function visibleSubTracks(actorId: string): SubTrackSpec[] {
     const enabled = SUB_TRACK_ORDER.filter(item => source.visibleLayers[item.id]);
     if (!enabled.length) return [];
-    if (source.collapsedActors[actorId]) return enabled.slice(0, 1);
+    if (source.collapsedActors[actorId]) {
+      const focused = enabled.find(item => item.id === source.focusLayer);
+      return [focused ?? enabled[0]];
+    }
     return enabled;
   }
 
@@ -271,23 +278,24 @@ export function useTimelineCanvasViewport(
   }
 
   function buffLaneHeight(rowCount: number, hasBuffs: boolean): number {
-    if (!hasBuffs || rowCount <= 1) return 38;
-    return Math.max(38, rowCount * 26 + 12);
+    if (!hasBuffs || rowCount <= 1) return HORIZONTAL_SUB_TRACK_HEIGHT_PX;
+    return Math.max(HORIZONTAL_SUB_TRACK_HEIGHT_PX, rowCount * 34 + 12);
   }
 
   const damageLayoutByActor = computed(() => {
     const result = new Map<string, { items: (ProjectedDamageClip & { row: number })[]; rowCount: number }>();
+    const gapPx = source.orientation === 'vertical' ? 20 : 16;
     for (const [actorId, lane] of source.projection.byActor.entries()) {
       const rowEnds: number[] = [];
       const items: (ProjectedDamageClip & { row: number })[] = [];
       for (const clip of lane.damages) {
         const pos = pxAt(previewTimeMs(clip.id, clip.timeMs));
-        let row = rowEnds.findIndex(endPx => endPx <= pos - 16);
+        let row = rowEnds.findIndex(endPx => endPx <= pos - gapPx);
         if (row === -1) {
           row = rowEnds.length;
-          rowEnds.push(pos + 16);
+          rowEnds.push(pos + gapPx);
         } else {
-          rowEnds[row] = pos + 16;
+          rowEnds[row] = pos + gapPx;
         }
         items.push({ ...clip, row });
       }
@@ -298,8 +306,8 @@ export function useTimelineCanvasViewport(
 
   function damageLaneHeight(actorId: string): number {
     const layout = damageLayoutByActor.value.get(actorId);
-    if (!layout || !layout.items.length || layout.rowCount <= 1) return 38;
-    return Math.max(38, layout.rowCount * 22 + 12);
+    if (!layout || !layout.items.length || layout.rowCount <= 1) return HORIZONTAL_SUB_TRACK_HEIGHT_PX;
+    return Math.max(HORIZONTAL_SUB_TRACK_HEIGHT_PX, layout.rowCount * 24 + 14);
   }
 
   function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<string, string> | undefined {
@@ -314,20 +322,17 @@ export function useTimelineCanvasViewport(
   }
 
   function verticalLaneWidth(actorId: string, subId: TimelineLayerId): number {
-    if (subId === 'action') return 92;
     if (subId === 'damage') {
       const layout = damageLayoutByActor.value.get(actorId);
       const rows = Math.max(1, layout?.rowCount ?? 1);
-      return Math.max(66, 28 + rows * 18);
+      return Math.max(VERTICAL_BASE_LANE_WIDTH_PX, 16 + rows * 20);
     }
     if (subId === 'buffs') {
       const lane = source.projection.byActor.get(actorId);
       const rows = Math.max(1, lane?.buffRowCount ?? 1);
-      return Math.max(72, 18 + rows * 16);
+      return Math.max(VERTICAL_BASE_LANE_WIDTH_PX, 12 + rows * 30);
     }
-    if (subId === 'energy') return 72;
-    if (subId === 'state') return 78;
-    return 72;
+    return VERTICAL_BASE_LANE_WIDTH_PX;
   }
 
   return {

@@ -12,7 +12,9 @@
 }
 
 ::-webkit-scrollbar-track:horizontal {
-  background: #F4F6F1;
+  background:
+    url('../../../../assets/ui/ornaments/celtic-scrollbar-track-h.svg') left center repeat-x,
+    #F4F6F1;
   border-left: 0;
   border-top: 1px solid #E2E7DF;
 }
@@ -38,7 +40,7 @@
 }
 
 ::-webkit-scrollbar-thumb:horizontal {
-  background: #E4DCC8;
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-thumb-h.svg') center / 22px 8px no-repeat #E4DCC8;
   border: 2px solid transparent;
   background-clip: padding-box;
   border-radius: 6px;
@@ -47,13 +49,13 @@
 }
 
 ::-webkit-scrollbar-thumb:horizontal:hover {
-  background: #D6CAAE;
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-thumb-h.svg') center / 22px 8px no-repeat #D6CAAE;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:horizontal:active {
-  background: #C7B792;
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-thumb-h.svg') center / 22px 8px no-repeat #C7B792;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
@@ -62,8 +64,22 @@
   display: none;
 }
 
-::-webkit-scrollbar-button:horizontal {
-  display: none;
+::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  display: block;
+  width: 14px;
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-left.svg') center / 10px 10px no-repeat #F4F6F1;
+  border-top: 1px solid #E2E7DF;
+}
+
+::-webkit-scrollbar-button:single-button:horizontal:increment {
+  display: block;
+  width: 14px;
+  background: url('../../../../assets/ui/ornaments/celtic-scrollbar-right.svg') center / 10px 10px no-repeat #F4F6F1;
+  border-top: 1px solid #E2E7DF;
+}
+
+::-webkit-scrollbar-button:single-button:horizontal:hover {
+  background-color: #EDE8DA;
 }
 
 ::-webkit-scrollbar-button:single-button:vertical:decrement {

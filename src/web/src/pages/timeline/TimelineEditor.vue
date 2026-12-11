@@ -182,6 +182,7 @@ const {
   isRecordLocked,
   handleMoveRecord,
   handleShiftSelection,
+  handleResizeAction,
   handleResizeInterval,
   handleResizeBuff,
   deleteActiveSelection,
@@ -310,6 +311,7 @@ const {
       :project="axis.project"
       :projection="projection"
       :orientation="editor.orientation"
+      :active-actor-id="axis.actorId"
       :focus-layer="editor.focusLayer"
       :visible-layers="editor.visibleLayers"
       :locked-layers="editor.lockedLayers"
@@ -329,11 +331,12 @@ const {
       @clear-selection="handleClearSelection"
       @move-record="handleMoveRecord"
       @shift-selection="handleShiftSelection"
+      @resize-action="handleResizeAction"
       @resize-interval="handleResizeInterval"
       @resize-buff="handleResizeBuff"
       @toggle-collapse="editor.toggleActorCollapse($event)"
       @toggle-lock="editor.toggleLayerLock($event)"
-      @focus-layer="editor.setFocusLayer($event)"
+      @focus-layer="(layer, actorId) => { editor.setFocusLayer(layer); if (actorId) axis.actorId = actorId; }"
       @open-monster-editor="openMonsterEditor"
       @zoom-scale="editor.setScale($event)"
       @context-record="openRecordContextMenu"

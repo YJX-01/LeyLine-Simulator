@@ -6,7 +6,11 @@ import {
   addTimelineBuff,
   copyTimelineRecords,
   editProjectBuff,
+  editTimelineRecord,
+  formatLockedLayerMessage,
   isEditableLayer,
+  moveTimelineRecord,
+  planMoveOrShiftImpact,
   prepareProjectFromTeam,
   recordLayerOf,
   runBatchCloneSelection,
@@ -359,6 +363,35 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     if (outcome.message) statusHint.value = outcome.message;
   }
 
+  function handleResizeAction(actionId: string, nextStartMs: number, nextDurationMs: number) {
+    if (editor.lockedLayers.action) {
+      statusHint.value = '已取消操作：动作层已锁定';
+      return;
+    }
+    const existing = axis.project.timeline.find(item => item.id === actionId);
+    if (!existing || recordLayerOf(existing) !== 'action') return;
+    const duration = Math.max(50, Math.round(nextDurationMs));
+    const startMs = Math.max(0, Math.round(nextStartMs));
+    if (startMs !== existing.timeMs) {
+      const impact = planMoveOrShiftImpact(axis.project, new Map([[actionId, startMs]]), editor.lockedLayers);
+      if (impact.blockedLayers.length > 0) {
+        statusHint.value = formatLockedLayerMessage(impact.blockedLayers, true);
+        return;
+      }
+    }
+    try {
+      axis.command(draft => {
+        if (startMs !== existing.timeMs) {
+          moveTimelineRecord(draft, { recordId: actionId, nextTimeMs: startMs });
+        }
+        editTimelineRecord(draft, actionId, { field: 'durationOverrideMs', value: duration });
+      }, { alreadyExpanded: true, skipSpawn: true, skipBuffSpawn: true });
+      error.value = '';
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '动作时长调整失败。';
+    }
+  }
+
   function handleResizeInterval(intervalId: string, edge: 'start' | 'end', nextMs: number) {
     if (editor.lockedLayers.state) {
       statusHint.value = '已取消操作：状态层已锁定';
@@ -528,6 +561,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     isRecordLocked,
     handleMoveRecord,
     handleShiftSelection,
+    handleResizeAction,
     handleResizeInterval,
     handleResizeBuff,
     deleteActiveSelection,

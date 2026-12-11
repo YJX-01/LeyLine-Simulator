@@ -439,7 +439,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
           event.preventDefault();
           return;
         }
-        if (editor.focusLayer === 'damage' || (editor.focusLayer === 'action' && editor.visibleLayers.damage)) {
+        if (editor.focusLayer === 'damage') {
           const option = damageChoicesBundle.value.quick[slotIndex];
           if (option) handleRecordDamageChoice(option.choice);
           event.preventDefault();

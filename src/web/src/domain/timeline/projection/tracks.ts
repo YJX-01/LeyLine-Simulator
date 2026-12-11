@@ -1,5 +1,6 @@
 import {
   findBuildHit,
+  type ActionKind,
   type Element,
   type EvaluationResult,
   type Project,
@@ -30,6 +31,7 @@ export interface ProjectedActionClip {
   id: string;
   actorId: string;
   label: string;
+  shortLabel: string;
   variantBadge: string;
   timeMs: number;
   windupMs: number;
@@ -114,6 +116,20 @@ export interface TimelineProjection {
   actionEdgesMs: number[];
 }
 
+const ACTION_SHORT_LABELS: Record<ActionKind, string> = {
+  normal: '普攻',
+  charged: '重击',
+  plunge: '下落',
+  skill: '战技',
+  burst: '爆发',
+  dash: '闪避',
+  jump: '跳跃',
+  walk: '移动',
+  swap: '切人',
+  aim: '瞄准',
+  other: '动作',
+};
+
 function buildOnFieldSpans(resolver: OnFieldResolver, durationMs: number): ProjectedOnFieldSpan[] {
   const boundarySet = new Set<number>([0, durationMs]);
   for (const ms of resolver.boundaryTimesMs) {
@@ -156,7 +172,7 @@ export function projectTimelineView(
   let maxEventMs = 0;
   for (const record of sorted) {
     const timing = recordLayerOf(record) === 'action'
-      ? (scheduledActionsById.get(record.id)?.windupMs ?? estimateActionTiming(project, record, customDurations).windupMs)
+      ? (record.durationOverrideMs ?? scheduledActionsById.get(record.id)?.windupMs ?? estimateActionTiming(project, record, customDurations).windupMs)
       : 0;
     maxEventMs = Math.max(maxEventMs, record.timeMs + timing);
   }
@@ -235,12 +251,18 @@ export function projectTimelineView(
       const warningText = schedWarn?.kind === 'energy'
         ? '能量不足'
         : hasWarning ? '冷却中' : '';
-      const resolvedSource: TimingSource = scheduled?.timingSource ?? record.timingSource ?? timing.timingSource;
-      const resolvedWindup = scheduled?.windupMs ?? timing.windupMs;
+      const hasOverride = record.durationOverrideMs !== undefined;
+      const resolvedSource: TimingSource = hasOverride
+        ? 'override'
+        : (scheduled?.timingSource ?? record.timingSource ?? timing.timingSource);
+      const resolvedWindup = hasOverride
+        ? record.durationOverrideMs!
+        : (scheduled?.windupMs ?? timing.windupMs);
       lane.actions.push({
         id: record.id,
         actorId: record.actor,
         label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
+        shortLabel: ACTION_SHORT_LABELS[timing.kind] ?? '动作',
         variantBadge: formatActionVariantBadge(record.actionVariant),
         timeMs: record.timeMs,
         windupMs: resolvedWindup,
