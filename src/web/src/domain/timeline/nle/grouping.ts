@@ -279,7 +279,8 @@ export function planDeleteRecordsImpact(
     if (touchesSource || touchesCapture) rewrittenIds.add(record.id);
   }
   const affectedIds = new Set<string>([...deletedIds, ...rewrittenIds]);
-  const { blockedIds, blockedLayers } = collectBlockedLayers(project.timeline, affectedIds, lockedLayers);
+  const buffIds = new Set((project.buffs ?? []).map(buff => buff.id));
+  const { blockedIds, blockedLayers } = collectBlockedLayers(project.timeline, affectedIds, lockedLayers, buffIds);
   return {
     deletedIds,
     movedIds: new Set(),
@@ -345,7 +346,8 @@ export function planMoveOrShiftImpact(
     }
   }
   const checkIds = new Set<string>([...movedIds, ...directTimeById.keys()]);
-  const { blockedIds, blockedLayers } = collectBlockedLayers(project.timeline, checkIds, lockedLayers);
+  const buffIds = new Set((project.buffs ?? []).map(buff => buff.id));
+  const { blockedIds, blockedLayers } = collectBlockedLayers(project.timeline, checkIds, lockedLayers, buffIds);
   return {
     deletedIds: new Set(),
     movedIds,

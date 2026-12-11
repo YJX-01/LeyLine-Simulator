@@ -47,6 +47,7 @@ defineProps<{
   spanPx: (ms: number) => number;
   previewTimeMs: (id: string, baseMs: number) => number;
   previewIntervalRange: (intervalId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
+  previewBuffRange: (recordId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
 }>();
 
 const emit = defineEmits<{
@@ -63,6 +64,8 @@ const emit = defineEmits<{
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
+  'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
+  'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
   'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
@@ -202,10 +205,10 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
               >
                 <span class="v-sub-lbl">
                   <GameIcon kind="stats" :id="sub.statIcon" :size="12" />
-                  <span v-if="verticalLaneWidth(actor.id, sub.id) >= 48">{{ sub.label }}</span>
+                  <span>{{ sub.label }}</span>
                 </span>
                 <button
-                  v-if="sub.editable && verticalLaneWidth(actor.id, sub.id) >= 54"
+                  v-if="sub.editable"
                   type="button"
                   class="head-icon-btn"
                   :aria-pressed="lockedLayers[sub.id as EditableLayerId]"
@@ -260,9 +263,12 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
                 :span-px="spanPx"
                 :preview-time-ms="previewTimeMs"
                 :preview-interval-range="previewIntervalRange"
+                :preview-buff-range="previewBuffRange"
                 @select-record="(id, actorId, additive, range) => emit('select-record', id, actorId, additive, range)"
                 @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
                 @record-dragstart="(ev, id, actorId, startMs, layer) => emit('record-dragstart', ev, id, actorId, startMs, layer)"
+                @buff-dragstart="(ev, bar) => emit('buff-dragstart', ev, bar)"
+                @buff-resizestart="(ev, bar, edge) => emit('buff-resizestart', ev, bar, edge)"
                 @interval-resizestart="(ev, intervalId, edge, startMs, endMs) => emit('interval-resizestart', ev, intervalId, edge, startMs, endMs)"
                 @context-record="(ev, id) => emit('context-record', ev, id)"
                 @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
@@ -384,7 +390,7 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 .v-actor-group {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid color-mix(in srgb, var(--muted) 26%, var(--line));
+  border-right: 1px solid var(--line);
   flex-shrink: 0;
 }
 
@@ -548,6 +554,11 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 
 .v-actor-lanes > .v-lane-body:first-child {
   border-left: 0;
+}
+
+.v-aura-col > .v-lane-body {
+  border-left: 0;
+  background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface));
 }
 
 .v-lane-body.dim {

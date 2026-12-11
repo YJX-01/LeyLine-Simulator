@@ -341,8 +341,11 @@ describe('timeline-projection', () => {
 
     const view = projectTimelineView(project, result);
     const lane = view.byActor.get('a1')!;
-    expect(lane.buffs).toHaveLength(1);
-    expect(lane.buffs[0]).toMatchObject({ startMs: 1000, endMs: 9000, unconfirmed: true });
+    const ownerLane = view.byActor.get('a2')!;
+    // Buff owned by a2 targeting a1 now renders only on its triggering/owner track (a2)
+    expect(lane.buffs).toHaveLength(0);
+    expect(ownerLane.buffs).toHaveLength(1);
+    expect(ownerLane.buffs[0]).toMatchObject({ startMs: 1000, endMs: 9000, unconfirmed: true });
     // confirmedBuff must not duplicate as a state-layer event
     expect(lane.states).toHaveLength(0);
     expect(lane.actions[0].hasWarning).toBe(true);
@@ -390,7 +393,7 @@ describe('timeline-projection', () => {
       project,
       selectedIds,
       fallbackSelectedId: selectedId,
-      lockedLayers: { action: true, damage: false, energy: false, state: false },
+      lockedLayers: { action: true, damage: false, buffs: false, energy: false, state: false },
       command: (edit: (draft: Project) => void) => edit(project),
       setSelection: (ids: string[]) => { selectedIds = ids; },
       setSelectedId: (id: string) => { selectedId = id; },
@@ -436,7 +439,7 @@ describe('timeline-projection', () => {
     let commandCalls = 0;
     let selectedIds = ['act-src'];
     let selectedId = 'act-src';
-    const lockedLayers = { action: false, damage: false, energy: true, state: false };
+    const lockedLayers = { action: false, damage: false, buffs: false, energy: true, state: false };
     const ctx = () => ({
       project,
       selectedIds,

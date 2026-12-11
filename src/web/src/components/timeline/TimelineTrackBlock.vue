@@ -212,9 +212,9 @@ const emit = defineEmits<{
 
 .clip-action {
   position: absolute;
-  top: 3px;
-  height: 27px;
-  min-height: 27px;
+  top: 5px;
+  height: 28px;
+  min-height: 28px;
   display: inline-flex;
   align-items: stretch;
   border: 0;
@@ -397,8 +397,8 @@ const emit = defineEmits<{
 
 .clip-energy {
   position: absolute;
-  top: 4px;
-  height: 22px;
+  top: 7px;
+  height: 24px;
   padding: 0 6px;
   border-radius: 11px;
   border: 1px solid var(--el-primary);
@@ -428,8 +428,8 @@ const emit = defineEmits<{
 
 .state-interval {
   position: absolute;
-  top: 3px;
-  height: 21px;
+  top: 7px;
+  height: 24px;
   padding: 0 8px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--element-dendro-light) 85%, transparent);
@@ -466,8 +466,8 @@ const emit = defineEmits<{
 .clip-state-event {
   --button-hover-border: var(--element-dendro-deep);
   position: absolute;
-  top: 3px;
-  height: 21px;
+  top: 7px;
+  height: 24px;
   padding: 0 6px;
   border-radius: 4px;
   border: 1px solid var(--element-dendro-primary);

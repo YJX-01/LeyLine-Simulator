@@ -16,6 +16,7 @@ import {
 import {
   addTimelineBuff,
   appendActionDerivedHit,
+  assertTimelineLayersUnlocked,
   buildActionGroupInspection,
   buildTimelineBuffChoices,
   buildTimelineBuffInspection,
@@ -36,6 +37,8 @@ import {
   removeTimelineBuffsForActor,
   replaceActionDerivedHit,
   runBatchCloneSelection,
+  runBatchDeleteSelection,
+  runMoveRecord,
   runPasteClipboard,
   runQuickAddAction,
   shiftSelectionRecords,
@@ -307,28 +310,32 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
       facts: { 'furina.fanfarePoints': { kind: 'quantity', unit: 'scalar', value: 180 } },
     });
 
-    // Project BEFORE evaluation (empty effectInstances) -> project.buffs must still project immediately
+    // Project BEFORE evaluation (empty effectInstances) -> project.buffs must still project immediately on owner's lane only
     const pendingResult: EvaluationResult = pendingAxisResult();
     const pendingView = projectTimelineView(project, pendingResult);
-    const pendingVvOnKaeya = pendingView.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === vvId);
-    expect(pendingVvOnKaeya).toBeDefined();
-    expect(pendingVvOnKaeya!.isConfirmedRecord).toBe(true);
-    expect(pendingVvOnKaeya!.scope).toBe('target');
-    expect(pendingVvOnKaeya!.startMs).toBe(1000);
-    expect(pendingVvOnKaeya!.endMs).toBe(11000);
+    const pendingVvOnKazuha = pendingView.byActor.get(kazuhaId)!.buffs.find(b => b.recordId === vvId);
+    expect(pendingVvOnKazuha).toBeDefined();
+    expect(pendingVvOnKazuha!.isConfirmedRecord).toBe(true);
+    expect(pendingVvOnKazuha!.scope).toBe('target');
+    expect(pendingVvOnKazuha!.startMs).toBe(1000);
+    expect(pendingVvOnKazuha!.endMs).toBe(11000);
+    expect(pendingView.byActor.get(kaeyaId)!.buffs.some(b => b.recordId === vvId)).toBe(false);
 
-    // TTDS projects on Barbara (owner) and Kaeya (recipient), NOT on Kazuha or Bennett
-    expect(pendingView.byActor.get(kaeyaId)!.buffs.some(b => b.recordId === ttdsId)).toBe(true);
+    // TTDS projects ONLY on Barbara (triggering owner) with recipientName='凯亚', NOT duplicated onto Kaeya or Kazuha
     expect(pendingView.byActor.get(barbaraId)!.buffs.some(b => b.recordId === ttdsId)).toBe(true);
+    expect(pendingView.byActor.get(kaeyaId)!.buffs.some(b => b.recordId === ttdsId)).toBe(false);
     expect(pendingView.byActor.get(kazuhaId)!.buffs.some(b => b.recordId === ttdsId)).toBe(false);
 
-    // Stack bar exposes stacks & maxStacks directly from project.buffs
+    // Stack bar exposes stacks & maxStacks directly from project.buffs and has owner scope (no prefix displayed)
     const stackBar = pendingView.byActor.get(xiaoId)!.buffs.find(b => b.recordId === stackId)!;
     expect(stackBar.stacks).toBe(2);
     expect(stackBar.maxStacks).toBe(stackChoiceOpt.maxStacks);
+    expect(stackBar.scope).toBe('owner');
 
     // Inspect each buff directly via buildTimelineBuffInspection
-    const ttdsBar = pendingView.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === ttdsId)!;
+    const ttdsBar = pendingView.byActor.get(barbaraId)!.buffs.find(b => b.recordId === ttdsId)!;
+    expect(ttdsBar.scope).toBe('specific');
+    expect(ttdsBar.recipientName).toBe('凯亚');
     const ttdsInfo = buildTimelineBuffInspection(project, pendingResult, ttdsBar);
     expect(ttdsInfo.isConfirmedRecord).toBe(true);
     expect(ttdsInfo.handoffSpec?.recipientId).toBe(kaeyaId);
@@ -336,12 +343,14 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(ttdsInfo.canToggleDisable).toBe(true);
     expect(ttdsInfo.parentRecordId).toBeUndefined();
     expect(ttdsInfo.triggerRecordId).toBeUndefined();
+    expect(ttdsInfo.card.originTag).toBe('武器');
+    expect(ttdsInfo.card.icon.kind).toBe('weapons');
 
     const stackInfo = buildTimelineBuffInspection(project, pendingResult, stackBar);
     expect(stackInfo.stackSpec?.value).toBe(2);
     expect(stackInfo.stackSpec?.max).toBe(stackChoiceOpt.maxStacks);
 
-    const counterBar = pendingView.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === counterId)!;
+    const counterBar = pendingView.byActor.get(furinaId)!.buffs.find(b => b.recordId === counterId)!;
     const counterInfo = buildTimelineBuffInspection(project, pendingResult, counterBar);
     expect(counterInfo.isConfirmedRecord).toBe(true);
 
@@ -371,27 +380,29 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
       ],
     };
     const mergedView = projectTimelineView(project, mergedResult);
-    const mergedVvBars = mergedView.byActor.get(kaeyaId)!.buffs.filter(b => b.recordId === vvId);
+    const mergedVvBars = mergedView.byActor.get(kazuhaId)!.buffs.filter(b => b.recordId === vvId);
     expect(mergedVvBars).toHaveLength(1);
-    expect(mergedVvBars[0].id).toBe(pendingVvOnKaeya!.id);
+    expect(mergedVvBars[0].id).toBe(pendingVvOnKazuha!.id);
     expect(mergedVvBars[0].instanceIds).toContain(vvInstanceId);
 
-    // Noblesse 4pc (spawned child of Bennett Q) projects onto all teammates with scope === 'team' & parentId
+    // Noblesse 4pc -> scope === 'team', Bennett Q field -> scope === 'on-field', both ONLY on Bennett's track
     const bennettNoblesseBar = mergedView.byActor.get(bennettId)!.buffs.find(b => b.category === 'artifact' && b.scope === 'team');
+    const bennettFieldBar = mergedView.byActor.get(bennettId)!.buffs.find(b => b.category === 'character' && b.scope === 'on-field');
     expect(bennettNoblesseBar).toBeDefined();
     expect(bennettNoblesseBar!.parentId).toBe(bennettQId);
-    expect(mergedView.byActor.get(kaeyaId)!.buffs.some(b => b.category === 'artifact' && b.scope === 'team')).toBe(true);
+    expect(bennettFieldBar).toBeDefined();
+    expect(mergedView.byActor.get(kaeyaId)!.buffs.some(b => b.category === 'artifact' && b.scope === 'team')).toBe(false);
 
     // Disabling VV keeps bar visible as disabled; re-enabling restores active
     editProjectBuff(project, { kind: 'toggle-revision', instanceIds: mergedVvBars[0].instanceIds, disabled: true, recordId: vvId });
     const viewDisabled = projectTimelineView(project, pendingResult);
-    const disabledVv = viewDisabled.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === vvId)!;
+    const disabledVv = viewDisabled.byActor.get(kazuhaId)!.buffs.find(b => b.recordId === vvId)!;
     expect(disabledVv.disabled).toBe(true);
     expect(disabledVv.active).toBe(false);
 
     editProjectBuff(project, { kind: 'toggle-revision', instanceIds: disabledVv.instanceIds, disabled: false, recordId: vvId });
     const viewEnabled = projectTimelineView(project, pendingResult);
-    const enabledVv = viewEnabled.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === vvId)!;
+    const enabledVv = viewEnabled.byActor.get(kazuhaId)!.buffs.find(b => b.recordId === vvId)!;
     expect(enabledVv.disabled).toBe(false);
     expect(enabledVv.active).toBe(true);
   });
@@ -638,8 +649,9 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     const evaluated = evaluateTimeline(project);
     expect(evaluated.status).not.toBe('invalid');
     const view = projectTimelineView(project, evaluated);
+    // Team buff projects ONLY on Jean's (triggering owner) track while applying to the whole team in calculation
     expect(view.byActor.get(jeanId)!.buffs.some(b => b.recordId === buffId && b.scope === 'team')).toBe(true);
-    expect(view.byActor.get(kaeyaId)!.buffs.some(b => b.recordId === buffId && b.scope === 'team')).toBe(true);
+    expect(view.byActor.get(kaeyaId)!.buffs.some(b => b.recordId === buffId && b.scope === 'team')).toBe(false);
   });
 
   it('marks snapshot ("已锁面板") ONLY when a capture actually reads that effect instance', () => {
@@ -668,17 +680,17 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(evaluated.status).not.toBe('invalid');
     const view = projectTimelineView(project, evaluated);
 
-    const kaeyaNoblesse = view.byActor.get(kaeyaId)!.buffs.find(b => b.category === 'artifact' && b.scope === 'team');
-    const kaeyaJeanC2 = view.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === jeanC2Id);
+    // Owner-only visual projection: Noblesse lives on Bennett's lane, Jean C2 lives on Jean's lane
+    expect(view.byActor.get(kaeyaId)!.buffs).toHaveLength(0);
     const bennettNoblesseBar = view.byActor.get(bennettId)!.buffs.find(b => b.category === 'artifact' && b.scope === 'team');
+    const jeanC2Bar = view.byActor.get(jeanId)!.buffs.find(b => b.recordId === jeanC2Id);
 
-    expect(kaeyaNoblesse).toBeDefined();
-    expect(kaeyaJeanC2).toBeDefined();
     expect(bennettNoblesseBar).toBeDefined();
+    expect(jeanC2Bar).toBeDefined();
 
-    expect(kaeyaNoblesse!.snapshot).toBe(true);
-    expect(kaeyaJeanC2!.snapshot).toBe(false);
-    expect(bennettNoblesseBar!.snapshot).toBe(false);
+    // Kaeya Q's capture reads Noblesse -> marks Bennett's team Noblesse bar as snapshot=true; Jean C2 is not read -> false
+    expect(bennettNoblesseBar!.snapshot).toBe(true);
+    expect(jeanC2Bar!.snapshot).toBe(false);
   });
 
   it('converges record and buff bar selection transitions cleanly and preserves buff selection on undo/redo', () => {
@@ -836,10 +848,12 @@ describe('NLE parent-child buff grouping lifecycle', () => {
     expect(shiftedNoblesse.endMs).toBe(13400);
     expect(shiftedHit.timeOverrideMs).toBe(origHitTime + 300);
 
-    // Attach a buff to the derived hit to verify moving derived hit alone cascades its child buff
+    // Attach a distinct buff to the derived hit to verify moving derived hit alone cascades its child buff
     let hitChildBuffId = '';
     axis.command(draft => {
-      const anyBuff = buildTimelineBuffChoices(draft, bennettId).all.find(c => c.actorId === bennettId)!;
+      const anyBuff = buildTimelineBuffChoices(draft, bennettId).all.find(c =>
+        c.actorId === bennettId && c.ref.id !== spawnedNoblesse!.buff.id,
+      )!;
       hitChildBuffId = addTimelineBuff(draft, {
         actorId: bennettId,
         ref: anyBuff.ref,
@@ -909,9 +923,9 @@ describe('NLE parent-child buff grouping lifecycle', () => {
     const dmgWithNoblesse = axis.result.points.find(p => p.id === kaeyaHitId)!.value!;
     expect(dmgWithNoblesse).toBeGreaterThan(0);
 
-    // Inspector shows parentRecordId & parentRecordLabel before ungroup
+    // Inspector shows parentRecordId & parentRecordLabel before ungroup (on owner Bennett's lane)
     const viewBefore = projectTimelineView(axis.project, axis.result);
-    const barBefore = viewBefore.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === noblesse.id)!;
+    const barBefore = viewBefore.byActor.get(bennettId)!.buffs.find(b => b.recordId === noblesse.id)!;
     expect(barBefore.parentId).toBe(bennettQId);
     const infoBefore = buildTimelineBuffInspection(axis.project, axis.result, barBefore);
     expect(infoBefore.parentRecordId).toBe(bennettQId);
@@ -980,9 +994,9 @@ describe('NLE parent-child buff grouping lifecycle', () => {
     expect(ungrouped.parentId).toBeUndefined();
     expect(ungroupTimelineBuff(axis.project, noblesse3.id)).toBe(false);
 
-    // Inspector no longer shows parentRecordId after ungroup
+    // Inspector no longer shows parentRecordId after ungroup (on owner Bennett's lane)
     const viewUngrouped = projectTimelineView(axis.project, axis.result);
-    const barUngrouped = viewUngrouped.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === noblesse3.id)!;
+    const barUngrouped = viewUngrouped.byActor.get(bennettId)!.buffs.find(b => b.recordId === noblesse3.id)!;
     expect(barUngrouped.parentId).toBeUndefined();
     expect(buildTimelineBuffInspection(axis.project, axis.result, barUngrouped).parentRecordId).toBeUndefined();
 
@@ -1397,5 +1411,80 @@ describe('Inspector assumptions, structural blockers, and action group editing',
     expect(axis.project.timeline.some(r => r.id === bennettEId)).toBe(false);
     expect(axis.project.timeline.some(r => r.id === appendedHitId)).toBe(true);
     expect(projectSchema.safeParse(axis.project).success).toBe(true);
+  });
+
+  it('truncates previous overlapping same-buff on refresh onto the same row, allows free range editing, and enforces buffs layer lock', () => {
+    const project: Project = createEmptyProject(undefined, newAxisTiming());
+    const bennettId = addActorFromBuild(project, bennettNoblesse, '班尼特');
+    const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
+    const hitId = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 22000, { crit: 'expected', reaction: 'none' });
+    const baselineDmg = evaluateTimeline(project).points.find(p => p.id === hitId)!.value!;
+
+    const noblesseChoice = buildTimelineBuffChoices(project, bennettId).all.find(c =>
+      c.actorId === bennettId && c.ref.id.includes('noblesseoblige'),
+    )!;
+    expect(noblesseChoice).toBeDefined();
+
+    // 1. Insert first Noblesse [0, 12000], then refresh same buff at 5000ms [5000, 17000]
+    const firstId = addTimelineBuff(project, {
+      actorId: bennettId,
+      ref: noblesseChoice.ref,
+      startMs: 0,
+      durationMs: 12000,
+    });
+    const secondId = addTimelineBuff(project, {
+      actorId: bennettId,
+      ref: noblesseChoice.ref,
+      startMs: 5000,
+      durationMs: 12000,
+    });
+
+    const firstBuff = project.buffs!.find(b => b.id === firstId)!;
+    const secondBuff = project.buffs!.find(b => b.id === secondId)!;
+    expect(firstBuff.startMs).toBe(0);
+    expect(firstBuff.endMs).toBe(5000);
+    expect(secondBuff.startMs).toBe(5000);
+    expect(secondBuff.endMs).toBe(17000);
+
+    // Projected bars for refreshed same buff pack on the exact same row (row === 0, buffRowCount === 1)
+    const view = projectTimelineView(project, evaluateTimeline(project));
+    const bennettLane = view.byActor.get(bennettId)!;
+    const noblesseBars = bennettLane.buffs.filter(b => b.recordId === firstId || b.recordId === secondId);
+    expect(noblesseBars).toHaveLength(2);
+    expect(noblesseBars.every(b => b.row === 0)).toBe(true);
+    expect(bennettLane.buffRowCount).toBe(1);
+    expect(view.byActor.get(kaeyaId)!.buffs).toHaveLength(0);
+
+    // 2. Freely extend second buff's endMs beyond its default 12000ms maxDurationMs to cover Kaeya's hit at 22000ms
+    editProjectBuff(project, { kind: 'set-range', id: secondId, endMs: 25000 });
+    expect(project.buffs!.find(b => b.id === secondId)!.endMs).toBe(25000);
+    const extendedDmg = evaluateTimeline(project).points.find(p => p.id === hitId)!.value!;
+    expect(extendedDmg).toBeGreaterThan(baselineDmg);
+
+    // 3. Locking the buffs layer blocks move, delete, and direct diff assertion without mutating project
+    const buffsLocked = { action: false, damage: false, buffs: true, energy: false, state: false };
+    let commandCalls = 0;
+    const ctx = {
+      project,
+      selectedIds: [secondId],
+      lockedLayers: buffsLocked,
+      command: (edit: (draft: Project) => void) => {
+        commandCalls++;
+        edit(project);
+      },
+      setSelection: () => {},
+      setSelectedId: () => {},
+    };
+
+    const moveRes = runMoveRecord(ctx, secondId, 7000);
+    expect(moveRes).toMatchObject({ status: 'locked', blockedLayers: ['buffs'] });
+    const delRes = runBatchDeleteSelection(ctx);
+    expect(delRes).toMatchObject({ status: 'locked', blockedLayers: ['buffs'] });
+    expect(commandCalls).toBe(0);
+    expect(project.buffs!.find(b => b.id === secondId)!.startMs).toBe(5000);
+
+    const cloned = structuredClone(project);
+    cloned.buffs!.find(b => b.id === secondId)!.endMs = 26000;
+    expect(() => assertTimelineLayersUnlocked(project, cloned, buffsLocked)).toThrow('增益层');
   });
 });

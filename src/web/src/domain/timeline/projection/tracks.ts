@@ -171,6 +171,10 @@ export function projectTimelineView(
 
   const maxDamage = Math.max(0, ...result.points.map(point => point.value ?? 0));
   const capturedInstancesByActor = collectCapturedEffectInstancesByActor(project, result);
+  const capturedAnyInstances = new Set<string>();
+  for (const set of capturedInstancesByActor.values()) {
+    for (const id of set) capturedAnyInstances.add(id);
+  }
   const emptyCapturedSet: ReadonlySet<string> = new Set<string>();
 
   const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
@@ -189,6 +193,7 @@ export function projectTimelineView(
       result.effectInstances ?? [],
       actor.id,
       capturedInstancesByActor.get(actor.id) ?? emptyCapturedSet,
+      capturedAnyInstances,
     );
     byActor.set(actor.id, {
       actorId: actor.id,

@@ -17,11 +17,14 @@ import {
   type ValueType,
 } from '@leyline/schema';
 import {
+  buffDisplayName,
   buffFactNames,
+  buffOriginTone,
   buffShortName,
   buffTargetLabel,
   buildDamageFormulaTree,
   calculatorBuffChoices,
+  calculatorBuffReadouts,
   calculatorMainPageEventFields,
   calculatorMainPageFactKeys,
   calculatorPartyInfusionOptions,
@@ -31,6 +34,7 @@ import {
   nullSourceInstanceId,
   type CalculatorBuff,
 } from '../../calculator';
+import { stripRichText } from '../../shared/rich-text';
 import { actorLabel, definitionLabel, effectLabel, formatRecordLabel } from '../../shared/workbench-labels';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
 import { stripSeparatorDot } from '../nle/layers';
@@ -46,6 +50,7 @@ import {
   resolveSubjectFromScope,
   syntheticDamageForReaction,
   type InspectorActiveBuffEntry,
+  type InspectorBuffIconSummary,
   type InspectorCaptureSpec,
   type InspectorExplicitApplicationEntry,
   type InspectorFactFieldEntry,
@@ -113,8 +118,10 @@ export function buildTimelineDamageDiagnosis(
   const applicationsById = new Map((hitTarget?.effectApplications ?? []).map(entry => [entry.instanceId, entry.active]));
 
   const activeBuffs: InspectorActiveBuffEntry[] = [];
+  const activeBuffIcons: InspectorBuffIconSummary[] = [];
   const inactiveBuffs: InspectorInactiveBuffEntry[] = [];
   const seenActiveIds = new Set<string>();
+  const calculatorReadoutMap = calculatorBuffReadouts(point?.real, buffChoices);
 
   for (const buff of buffChoices) {
     const readouts = readoutsByBuffId.get(buff.id) ?? [];
@@ -125,6 +132,19 @@ export function buildTimelineDamageDiagnosis(
 
     if (!buff.disabled && (readouts.length > 0 || buff.checked)) {
       seenActiveIds.add(buff.id);
+      const calcRows = calculatorReadoutMap.get(buff.id) ?? [];
+      const fallbackRows: [string, string][] = readouts.map(text => {
+        const idx = text.lastIndexOf(' ');
+        return idx > 0 ? [text.slice(0, idx), text.slice(idx + 1)] : [text, ''];
+      });
+      const detailText = buff.intro || buff.autoNote || buff.description;
+      activeBuffIcons.push({
+        id: buff.id,
+        icon: buff.icon,
+        tone: buffOriginTone(buff),
+        label: stripSeparatorDot([buffDisplayName(buff), buff.source, detailText ? stripRichText(detailText) : ''].filter(Boolean).join(' ')),
+        rows: calcRows.length ? calcRows : fallbackRows,
+      });
       activeBuffs.push({
         id: buff.id,
         instanceId: hasEngineInstance ? buff.id : undefined,
@@ -521,6 +541,7 @@ export function buildTimelineDamageDiagnosis(
   return {
     formulaTree,
     activeBuffs,
+    activeBuffIcons,
     inactiveBuffs,
     missingInputs,
     blockingErrors,

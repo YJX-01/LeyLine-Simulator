@@ -21,7 +21,7 @@ import {
   type ValueType,
 } from '@leyline/schema';
 import { authoredHit } from '@leyline/schema/hit-bindings';
-import type { CalculatorMainPageEventField } from '../../calculator';
+import type { CalculatorBuff, CalculatorMainPageEventField, CardTone } from '../../calculator';
 import { damageNumber, formatPercent, type FormulaNode } from '../../shared/formula-tree';
 import { definitionLabel } from '../../shared/workbench-labels';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
@@ -122,9 +122,18 @@ export interface InspectorAssumptionEntry {
   overrideAction?: InspectorAssumptionOverrideAction;
 }
 
+export interface InspectorBuffIconSummary {
+  id: string;
+  icon: CalculatorBuff['icon'];
+  tone?: CardTone;
+  label: string;
+  rows: readonly (readonly [string, string])[];
+}
+
 export interface TimelineDamageDiagnosis {
   formulaTree: FormulaNode | null;
   activeBuffs: InspectorActiveBuffEntry[];
+  activeBuffIcons: InspectorBuffIconSummary[];
   inactiveBuffs: InspectorInactiveBuffEntry[];
   missingInputs: InspectorMissingInputEntry[];
   blockingErrors: string[];

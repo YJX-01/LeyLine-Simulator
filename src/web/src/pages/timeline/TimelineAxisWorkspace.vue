@@ -81,7 +81,8 @@ const selected = computed(() => project.value.timeline.find(r => r.id === select
 const selectedResult = computed(() => result.value.points.find(p => p.id === selectedId.value));
 const selectedTarget = computed(() => !project.value.objective.damageIds || project.value.objective.damageIds.includes(selectedId.value));
 const selectedLocked = computed(() => Boolean(
-  selected.value && props.axisHelpers.isRecordOnLockedLayer(selected.value, props.axisEditorStore.lockedLayers),
+  (selected.value && props.axisHelpers.isRecordOnLockedLayer(selected.value, props.axisEditorStore.lockedLayers))
+  || (selectedBuffBar.value && props.axisEditorStore.lockedLayers.buffs),
 ));
 
 const undoKey = computed(() => preferences.shortcutKeycap('undo'));
@@ -246,6 +247,11 @@ function editInspectorRecords(ids: readonly string[], edit: TimelineRecordEdit) 
 }
 
 function editInspectorBuff(edit: TimelineProjectBuffEdit) {
+  if (props.axisEditorStore.lockedLayers.buffs) {
+    props.axisEditorStore.statusHint = '已取消操作：增益层已锁定';
+    inspectorRevision.value++;
+    return;
+  }
   try {
     props.axisStore.command(draft => {
       props.axisHelpers.editProjectBuff(draft, edit);

@@ -183,6 +183,7 @@ const {
   handleMoveRecord,
   handleShiftSelection,
   handleResizeInterval,
+  handleResizeBuff,
   deleteActiveSelection,
   cutActiveSelection,
   copyActiveSelection,
@@ -329,6 +330,7 @@ const {
       @move-record="handleMoveRecord"
       @shift-selection="handleShiftSelection"
       @resize-interval="handleResizeInterval"
+      @resize-buff="handleResizeBuff"
       @toggle-collapse="editor.toggleActorCollapse($event)"
       @toggle-lock="editor.toggleLayerLock($event)"
       @focus-layer="editor.setFocusLayer($event)"

@@ -307,7 +307,7 @@ describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup',
     expect(project.timeline.find(r => r.id === d1)!.timeMs).toBe(4480);
     expect(project.timeline.find(r => r.id === d1)!.timeOverrideMs).toBeUndefined();
 
-    const damageLocked = { action: false, damage: true, energy: false, state: false };
+    const damageLocked = { action: false, damage: true, buffs: false, energy: false, state: false };
     let commandCalls = 0;
     const ctx = {
       project,

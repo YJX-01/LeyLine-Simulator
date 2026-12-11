@@ -190,7 +190,7 @@ it('keeps locked actions untouched while shifting an unlocked hit', () => {
     actor, definition: project.candidate.actors[0].character, timeMs: 1000, order: 1,
   };
   project.timeline.push(action);
-  const locks = { action: true, damage: false, energy: false, state: false };
+  const locks = { action: true, damage: false, buffs: false, energy: false, state: false };
   const outcome = runBatchShiftSelection({
     project, selectedIds: [action.id, hit], lockedLayers: locks,
     command: edit => edit(project), setSelection: () => {}, setSelectedId: () => {},

@@ -1,20 +1,23 @@
 import {
-  buildRecipientIdentity,
-  effectRecipientMatches,
   grantedBuildEffects,
 } from '@leyline/engine';
 import {
+  definitionKey,
   type DefinitionRef,
   type EffectInstance,
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
+import {
+  resolveBuffRecipientScope,
+  type BuffRecipientScope,
+} from '../../calculator';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
 import { clampTimeMs } from '../actions/timeline-scale';
 import { resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
 
-export type ProjectedBuffScope = 'self' | 'team' | 'target';
+export type ProjectedBuffScope = BuffRecipientScope;
 
 export interface ProjectedBuffBar {
   id: string;
@@ -26,6 +29,7 @@ export interface ProjectedBuffBar {
   ownerId: string;
   ownerName: string;
   recipientId: string;
+  recipientName?: string;
   scope: ProjectedBuffScope;
   label: string;
   category: 'character' | 'weapon' | 'artifact' | 'scene';
@@ -107,60 +111,17 @@ function isTargetDebuffInstance(
   return Boolean(instance.modifiers?.some(mod => mod.attribute.startsWith('target.')));
 }
 
-function targetDebuffAppliesToActor(
+function resolveInstanceScope(
   instance: EffectInstance,
-  recipientActor: Project['candidate']['actors'][number] | undefined,
-): boolean {
-  if (!recipientActor) return false;
-  if (instance.owner === recipientActor.id) return true;
-  const attrs = instance.modifiers?.length
-    ? instance.modifiers.map(mod => mod.attribute)
-    : [instance.attribute];
-  const resistanceElements = new Set<string>();
-  let hasGeneralDebuff = false;
-  for (const attr of attrs) {
-    if (attr.startsWith('target.resistance.')) {
-      resistanceElements.add(attr.slice('target.resistance.'.length));
-    } else {
-      hasGeneralDebuff = true;
-    }
-  }
-  if (hasGeneralDebuff || resistanceElements.size === 0) return true;
-  const actorElement = recipientActor.build?.character.identity.element ?? recipientActor.element;
-  return Boolean(actorElement && resistanceElements.has(actorElement));
-}
-
-function instanceScopeForActor(
-  project: Project,
-  instance: EffectInstance,
-  recipientActor: Project['candidate']['actors'][number] | undefined,
   matched?: ReturnType<typeof grantedBuildEffects>[number],
-): ProjectedBuffScope | null {
-  if (!recipientActor) return null;
-  const recipientId = recipientActor.id;
-
-  if (isTargetDebuffInstance(instance, matched)) {
-    return targetDebuffAppliesToActor(instance, recipientActor) ? 'target' : null;
-  }
-
-  if (instance.recipient === 'team') {
-    if (matched) {
-      const ok = effectRecipientMatches(
-        matched.effect.recipient,
-        instance.owner,
-        recipientId,
-        buildRecipientIdentity(recipientActor.build),
-      );
-      if (ok === false) return null;
-    }
-    return 'team';
-  }
-
-  if (instance.recipient === recipientId || (instance.recipient === 'self' && instance.owner === recipientId)) {
-    return instance.owner === recipientId ? 'self' : 'team';
-  }
-
-  return null;
+  buffEntry?: NonNullable<Project['buffs']>[number],
+): ProjectedBuffScope {
+  if (buffEntry?.recipientId) return 'specific';
+  if (isTargetDebuffInstance(instance, matched)) return 'target';
+  if (matched) return resolveBuffRecipientScope(matched.effect, matched.entity.calculation.bundle);
+  if (instance.recipient === 'team') return 'team';
+  if (instance.recipient !== 'self' && instance.recipient !== instance.owner) return 'specific';
+  return 'owner';
 }
 
 /**
@@ -233,15 +194,33 @@ export function collectCapturedEffectInstancesByActor(
   return byActor;
 }
 
+/**
+ * Projects buffs exclusively onto their triggering/owner actor's track.
+ * Team buffs and target debuffs still evaluate across all eligible actors in the engine,
+ * while remaining visually single-source on their owner's Buff lane.
+ */
 export function mergeBuffInstances(
   project: Project,
   instances: readonly EffectInstance[],
-  recipientId: string,
+  laneActorId: string,
   capturedInstances: ReadonlySet<string>,
+  capturedAnyInstances: ReadonlySet<string> = capturedInstances,
 ): { bars: ProjectedBuffBar[]; rowCount: number } {
-  const recipientActor = project.candidate.actors.find(actor => actor.id === recipientId);
+  const actorIds = new Set(project.candidate.actors.map(actor => actor.id));
+  const firstActorId = project.candidate.actors[0]?.id;
   const timelineById = new Map(project.timeline.map(entry => [entry.id, entry]));
   const buffById = new Map((project.buffs ?? []).map(entry => [entry.id, entry]));
+
+  const belongsToLane = (ownerId: string): boolean => {
+    if (actorIds.has(ownerId)) return ownerId === laneActorId;
+    return Boolean(firstActorId && laneActorId === firstActorId);
+  };
+
+  const actorNameOf = (id: string | undefined): string | undefined => {
+    if (!id) return undefined;
+    const actor = project.candidate.actors.find(entry => entry.id === id);
+    return actor?.name ?? actor?.build?.character.identity.name ?? id;
+  };
 
   const relevant: {
     instance: EffectInstance;
@@ -249,20 +228,18 @@ export function mergeBuffInstances(
     matched?: ReturnType<typeof grantedBuildEffects>[number];
     buffEntry?: NonNullable<Project['buffs']>[number];
   }[] = [];
+
   for (const instance of instances) {
     if (instance.permanent) continue;
     if (instance.endMs <= instance.startMs) continue;
     const buffEntry = instance.action ? buffById.get(instance.action) : undefined;
-    if (buffEntry?.recipientId && recipientId !== buffEntry.recipientId && recipientId !== buffEntry.actorId) {
-      continue;
-    }
+    const ownerId = buffEntry?.actorId ?? instance.owner;
+    if (!belongsToLane(ownerId)) continue;
     const matched = findMatchedGrant(project, instance);
-    const scope = buffEntry?.recipientId
-      ? 'team'
-      : instanceScopeForActor(project, instance, recipientActor, matched);
-    if (!scope) continue;
+    const scope = resolveInstanceScope(instance, matched, buffEntry);
     relevant.push({ instance, scope, matched, buffEntry });
   }
+
   relevant.sort((a, b) =>
     a.instance.startMs - b.instance.startMs
     || a.instance.endMs - b.instance.endMs
@@ -284,7 +261,9 @@ export function mergeBuffInstances(
     const sourceRecordId = buffEntry?.id ?? sourceRecord?.id;
     const isConfirmedRecord = Boolean(buffEntry);
     const buffMeta = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
-    const hasSnapshot = capturedInstances.has(instance.id);
+    const hasSnapshot = scope === 'owner'
+      ? capturedInstances.has(instance.id)
+      : capturedAnyInstances.has(instance.id);
     const disabled = Boolean(instance.disabled || buffMeta?.disabled);
     const unconfirmed = Boolean(instance.unconfirmed);
     const requiresApplication = Boolean(instance.requiresApplication);
@@ -309,16 +288,18 @@ export function mergeBuffInstances(
       last.snapshot = last.snapshot || hasSnapshot;
       last.remainingMs = last.endMs - last.startMs;
     } else {
+      const explicitRecipientId = buffMeta?.recipientId ?? buffEntry?.recipientId;
       list.push({
-        id: buffEntry ? `${recipientId}::buff-${buffEntry.id}` : `${recipientId}::${instance.id}`,
+        id: buffEntry ? `${laneActorId}::buff-${buffEntry.id}` : `${laneActorId}::${instance.id}`,
         instanceId: instance.id,
         instanceIds: [instance.id],
         recordId: sourceRecordId,
         ...(buffEntry?.parentId ? { parentId: buffEntry.parentId } : {}),
         isConfirmedRecord,
-        ownerId: instance.owner,
+        ownerId: buffEntry?.actorId ?? instance.owner,
         ownerName: info.ownerName,
-        recipientId,
+        recipientId: explicitRecipientId ?? laneActorId,
+        ...(explicitRecipientId ? { recipientName: actorNameOf(explicitRecipientId) } : {}),
         scope,
         label: info.label,
         category: info.category,
@@ -340,21 +321,19 @@ export function mergeBuffInstances(
     grouped.set(key, list);
   }
 
-  // Project project.buffs entries (including before evaluation finishes, disabled entries, or owner lanes)
-  // onto every eligible recipient actor's Buff track.
+  // Project project.buffs entries owned by this lane (including before evaluation finishes or when disabled).
   for (const buff of project.buffs ?? []) {
     if (representedSources.has(buff.id)) continue;
+    if (!belongsToLane(buff.actorId)) continue;
     const resolved = resolveTimelineBuff(project, buff);
     if (!resolved) {
-      // Fallback for unresolvable buff on owner track.
-      if (buff.actorId !== recipientId) continue;
       const owner = project.candidate.actors.find(actor => actor.id === buff.actorId);
       const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? buff.actorId;
       const startMs = clampTimeMs(buff.startMs);
       const endMs = clampTimeMs(Math.max(startMs + 1, buff.endMs));
       const disabled = Boolean(buff.disabled);
       grouped.set(`buff|${buff.id}`, [{
-        id: `${recipientId}::buff-${buff.id}`,
+        id: `${laneActorId}::buff-${buff.id}`,
         instanceId: `buff-${buff.id}`,
         instanceIds: [],
         recordId: buff.id,
@@ -362,8 +341,9 @@ export function mergeBuffInstances(
         isConfirmedRecord: true,
         ownerId: buff.actorId,
         ownerName,
-        recipientId,
-        scope: 'self',
+        recipientId: buff.recipientId ?? laneActorId,
+        ...(buff.recipientId ? { recipientName: actorNameOf(buff.recipientId) } : {}),
+        scope: buff.recipientId ? 'specific' : 'owner',
         label: stripSeparatorDot(buff.buff.id),
         category: 'character',
         startMs,
@@ -385,46 +365,20 @@ export function mergeBuffInstances(
     const primaryGrant = resolved.grants[0];
     const info = resolveBuildBuffDisplayName(primaryGrant, ownerName);
 
-    let scope: ProjectedBuffScope | null = null;
-    const isTarget = resolved.grants.some(grant => grant.effect.recipient.role === 'target');
-    const isTeam = resolved.grants.some(grant => grant.effect.recipient.role === 'team');
-
-    if (resolved.recipientId) {
-      if (recipientId === resolved.recipientId || recipientId === resolved.ownerId) {
-        scope = 'team';
-      }
-    } else if (isTarget) {
-      if (recipientId === resolved.ownerId) {
-        scope = 'target';
-      } else {
-        const resElements = new Set(resolved.grants.flatMap(g =>
-          g.effect.target.kind === 'attribute' && g.effect.target.attribute.id.startsWith('target.resistance.')
-            ? [g.effect.target.attribute.id.slice('target.resistance.'.length)]
-            : [],
-        ));
-        const hasGeneral = resolved.grants.some(g =>
-          !(g.effect.target.kind === 'attribute' && g.effect.target.attribute.id.startsWith('target.resistance.')),
-        );
-        const actorEl = recipientActor?.build?.character.identity.element ?? recipientActor?.element;
-        if (hasGeneral || resElements.size === 0 || (actorEl && resElements.has(actorEl))) {
-          scope = 'target';
-        }
-      }
-    } else if (isTeam) {
-      const ok = resolved.grants.some(grant =>
-        effectRecipientMatches(
-          grant.effect.recipient,
-          resolved.ownerId,
-          recipientId,
-          buildRecipientIdentity(recipientActor?.build),
-        ) !== false,
-      );
-      if (ok) scope = 'team';
-    } else if (recipientId === resolved.ownerId) {
-      scope = 'self';
-    }
-
-    if (!scope) continue;
+    const scopes = resolved.grants.map(grant =>
+      resolveBuffRecipientScope(grant.effect, grant.entity.calculation.bundle),
+    );
+    const scope: ProjectedBuffScope = resolved.recipientId
+      ? 'specific'
+      : scopes.includes('target')
+        ? 'target'
+        : scopes.includes('team')
+          ? 'team'
+          : scopes.includes('on-field')
+            ? 'on-field'
+            : scopes.includes('specific')
+              ? 'specific'
+              : 'owner';
 
     const storedStack = resolved.stackControl
       ? buff.facts?.[resolved.stackControl.key]
@@ -432,11 +386,12 @@ export function mergeBuffInstances(
     const stacks = resolved.stackControl
       ? (storedStack?.kind === 'quantity' ? storedStack.value : resolved.stackControl.max)
       : undefined;
-    const hasSnapshot = resolved.instanceIds.some(id => capturedInstances.has(id));
+    const snapshotSource = scope === 'owner' ? capturedInstances : capturedAnyInstances;
+    const hasSnapshot = resolved.instanceIds.some(id => snapshotSource.has(id));
     const primaryInstanceId = resolved.instanceIds[0] ?? `buff-${buff.id}`;
 
     grouped.set(`buff|${buff.id}`, [{
-      id: `${recipientId}::buff-${buff.id}`,
+      id: `${laneActorId}::buff-${buff.id}`,
       instanceId: primaryInstanceId,
       instanceIds: resolved.instanceIds,
       recordId: buff.id,
@@ -444,7 +399,8 @@ export function mergeBuffInstances(
       isConfirmedRecord: true,
       ownerId: resolved.ownerId,
       ownerName,
-      recipientId,
+      recipientId: resolved.recipientId ?? laneActorId,
+      ...(resolved.recipientId ? { recipientName: actorNameOf(resolved.recipientId) } : {}),
       scope,
       label: stripSeparatorDot(info.label),
       category: info.originKind === 'set' ? 'artifact' : info.originKind,
@@ -464,12 +420,22 @@ export function mergeBuffInstances(
     }]);
   }
 
+  // Pack rows keeping consecutive/refreshed occurrences of the same buff on the same row.
   const allBars = [...grouped.values()]
     .flat()
     .sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs || a.label.localeCompare(b.label));
   const rowEnds: number[] = [];
+  const preferredRowByBuffKey = new Map<string, number>();
+
   for (const bar of allBars) {
-    let row = rowEnds.findIndex(end => end <= bar.startMs);
+    const buffKey = `${bar.ownerId}|${bar.effectRef ? definitionKey(bar.effectRef) : bar.label}`;
+    const preferred = preferredRowByBuffKey.get(buffKey);
+    let row = -1;
+    if (preferred !== undefined && rowEnds[preferred] <= bar.startMs) {
+      row = preferred;
+    } else {
+      row = rowEnds.findIndex(end => end <= bar.startMs);
+    }
     if (row === -1) {
       row = rowEnds.length;
       rowEnds.push(bar.endMs);
@@ -477,6 +443,8 @@ export function mergeBuffInstances(
       rowEnds[row] = bar.endMs;
     }
     bar.row = row;
+    preferredRowByBuffKey.set(buffKey, row);
   }
+
   return { bars: allBars, rowCount: Math.max(1, rowEnds.length) };
 }

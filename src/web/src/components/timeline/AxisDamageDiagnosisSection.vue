@@ -1,23 +1,28 @@
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue';
 import type { EvaluationResult, FactSubject, Project, Value, ValueType } from '@leyline/schema';
 import type { ordinaryReactions } from '@leyline/schema/hit-bindings';
 import {
+  buildTimelineDamageChoices,
   type InspectorAssumptionEntry,
   type TimelineDamageDiagnosis,
   type TimelineRecordEdit,
 } from '../../domain/timeline';
-import { reactionNames } from '../../domain/calculator';
+import { damageNumber, formatCritical, formatExpected, reactionNames } from '../../domain/calculator';
 import {
   eventEnumLabels,
   realElementLabel,
   realPartsLabels,
 } from '../../domain/shared/workbench-labels';
+import CalculatorBuffSummaryCard from '../calculator/CalculatorBuffSummaryCard.vue';
+import CalculatorDamageCard from '../calculator/CalculatorDamageCard.vue';
 import FormulaDrilldown from '../calculator/FormulaDrilldown.vue';
 import StatusBadge from '../ui/StatusBadge.vue';
 
 type OrdinaryReaction = ReturnType<typeof ordinaryReactions>[number];
 
 const props = defineProps<{
+  project: Project;
   selected: Project['timeline'][number];
   selectedResult?: EvaluationResult['points'][number];
   diagnosis: TimelineDamageDiagnosis;
@@ -31,13 +36,43 @@ const emit = defineEmits<{
   'open-target': [];
 }>();
 
+const selectedFactorIds = ref<string[]>([]);
+watch(() => props.selected.id, () => { selectedFactorIds.value = []; });
+
+const matchedHitChoice = computed(() => {
+  if (!props.selected.damage) return undefined;
+  const target = props.selected.damage.hit;
+  const bundle = buildTimelineDamageChoices(props.project, props.selected.actor);
+  return bundle.all.find(choice =>
+    choice.ref.hitId === target.hitId
+    && choice.ref.definition.id === target.definition.id
+    && choice.ref.definition.namespace === target.definition.namespace,
+  );
+});
+
+const critMode = computed(() => props.selected.damage?.crit ?? 'expected');
+const critModeLabel = computed(() => {
+  if (props.selected.reactionEvent) return '反应伤害值';
+  if (critMode.value === 'critical') return '暴击伤害值';
+  if (critMode.value === 'noncritical') return '未暴击伤害';
+  return '期望伤害值';
+});
+
+const formattedCalculatorDamage = computed(() => {
+  const val = props.selectedResult?.value;
+  if (val === null || val === undefined || !Number.isFinite(val)) return '待确认';
+  return critMode.value === 'critical' ? formatCritical(val) : formatExpected(val);
+});
+
+const exactDamageTitle = computed(() => {
+  const val = props.selectedResult?.value;
+  return val != null && Number.isFinite(val) ? `精确值：${damageNumber(val)}` : undefined;
+});
+
 const formatNumber = (value: number | null | undefined) =>
   value === null || value === undefined || !Number.isFinite(value)
     ? '待确认'
     : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });
-
-const formatDamageNumber = (value: number | null | undefined, subtotal?: number) =>
-  value == null && subtotal !== undefined ? `已知小计 ${formatNumber(subtotal)}` : formatNumber(value);
 
 function submit(edit: TimelineRecordEdit) {
   if (!props.locked) emit('edit', edit);
@@ -111,14 +146,45 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
 </script>
 
 <template>
-  <!-- Section 1: Hero + Real Multiplier Breakdown (Reusing FormulaDrilldown) -->
+  <!-- Section 1: Side-by-side Calculator Damage Card + Buff Summary Card, Totals & Formula Breakdown -->
   <div class="damage-hero-band">
-    <div class="inspector-damage">
-      <span>计算伤害</span>
-      <strong>{{ formatDamageNumber(selectedResult?.value) }}</strong>
+    <div class="damage-hero-top-row" :class="{ 'single-col': !(matchedHitChoice || selected.reactionEvent) }">
+      <div v-if="matchedHitChoice || selected.reactionEvent" class="calc-damage-card-shell">
+        <CalculatorDamageCard
+          v-if="matchedHitChoice"
+          :hit="matchedHitChoice"
+        />
+        <CalculatorDamageCard
+          v-else-if="selected.reactionEvent"
+          :family="selected.reactionEvent.family"
+          :element="selected.reactionEvent.element"
+          :rules="project.reactionRules"
+          :coefficient="selected.reactionEvent.coefficient"
+          single-contributor
+        />
+      </div>
+      <CalculatorBuffSummaryCard
+        class="calc-buff-card-shell"
+        :buff-icons="diagnosis.activeBuffIcons"
+        heading="生效增益"
+        empty-label="暂无生效增益"
+        tooltip-id="timeline-damage-buff-summary"
+        :interactive="false"
+        compact
+      />
+    </div>
+    <div class="damage-totals">
+      <div class="inspector-damage" :class="critMode === 'critical' ? 'critical-total' : 'expected-total'">
+        <span>{{ critModeLabel }}</span>
+        <strong :title="exactDamageTitle">{{ formattedCalculatorDamage }}</strong>
+      </div>
+      <div class="damage-meta-total">
+        <span>命中时刻</span>
+        <strong class="meta-total-val">{{ (selected.timeMs / 1000).toFixed(2) }}s（{{ selected.timeMs }}ms）</strong>
+      </div>
     </div>
     <div v-if="diagnosis.formulaTree" class="inspector-formula-wrap">
-      <FormulaDrilldown :node="diagnosis.formulaTree" compact />
+      <FormulaDrilldown :node="diagnosis.formulaTree" v-model:selected-ids="selectedFactorIds" show-header compact />
     </div>
     <div v-else-if="selectedResult?.real" class="axis-kv-grid">
       <div v-if="selectedResult.real.baseDamage != null" class="axis-kv-line">
@@ -290,21 +356,142 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
   min-width: 0;
 }
 
-.inspector-damage {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+.damage-hero-top-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 6px 12px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.damage-hero-top-row.single-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.calc-damage-card-shell {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-top: 2px solid color-mix(in srgb, var(--element-pyro-primary) 45%, var(--line));
   border-radius: var(--control-radius);
-  background: var(--element-anemo-light);
-  border: 1px solid var(--element-anemo-primary);
-  color: var(--element-anemo-deep);
+  background: var(--surface-raised);
+  min-width: 0;
+  display: grid;
+  align-items: center;
+}
+
+.calc-damage-card-shell :deep(.choice-card) {
+  min-height: 0;
+  gap: 4px;
+}
+
+.calc-damage-card-shell :deep(.choice-head) {
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 7px;
+}
+
+.calc-damage-card-shell :deep(.portrait) {
+  width: 32px;
+  height: 32px;
+}
+
+.calc-damage-card-shell :deep(.portrait > *) {
+  transform: scale(0.8);
+}
+
+.calc-damage-card-shell :deep(.details) {
+  gap: 4px;
+}
+
+.calc-damage-card-shell :deep(.title),
+.calc-damage-card-shell :deep(.title strong) {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.calc-damage-card-shell :deep(.official),
+.calc-damage-card-shell :deep(.source),
+.calc-damage-card-shell :deep(.meta-tag),
+.calc-damage-card-shell :deep(.meta-row),
+.calc-damage-card-shell :deep(.note),
+.calc-damage-card-shell :deep(.value),
+.calc-damage-card-shell :deep(.code),
+.calc-damage-card-shell :deep(.scope-tag),
+.calc-damage-card-shell :deep(.origin-tag) {
+  font-size: var(--font-timeline-compact);
+  line-height: 1.25;
+}
+
+.calc-damage-card-shell :deep(.code),
+.calc-damage-card-shell :deep(.origin-tag) {
+  min-height: 18px;
+  padding: 0 5px;
+}
+
+.calc-damage-card-shell :deep(.note) {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.calc-damage-card-shell :deep(.value) {
+  padding: 2px 6px;
+}
+
+.calc-buff-card-shell {
+  min-width: 0;
+  height: 100%;
+}
+
+@media (max-width: 480px) {
+  .damage-hero-top-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.damage-totals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
   font-variant-numeric: tabular-nums;
+}
+
+.damage-totals > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+.damage-totals > div + div {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
 }
 
 .inspector-damage strong {
   font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.critical-total {
+  color: var(--element-pyro-deep);
+}
+
+.expected-total {
+  color: var(--element-anemo-deep);
+}
+
+.damage-meta-total {
+  color: var(--muted);
+  align-content: center;
+}
+
+.meta-total-val {
+  color: var(--ink);
+  font-size: var(--font-body);
   font-weight: 700;
 }
 

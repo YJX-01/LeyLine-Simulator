@@ -73,7 +73,7 @@ describe('Pinia axis workspace action expansion & timing persistence', () => {
     const del = runBatchDeleteSelection({
       project: store.project,
       selectedIds: [actionId],
-      lockedLayers: { action: false, damage: false, energy: false, state: false },
+      lockedLayers: { action: false, damage: false, buffs: false, energy: false, state: false },
       command: edit => store.command(edit),
       setSelection: () => {},
       setSelectedId: () => {},
@@ -105,7 +105,7 @@ describe('Pinia axis workspace action expansion & timing persistence', () => {
     runBatchDeleteSelection({
       project: store.project,
       selectedIds: [hit.id],
-      lockedLayers: { action: false, damage: false, energy: false, state: false },
+      lockedLayers: { action: false, damage: false, buffs: false, energy: false, state: false },
       command: edit => store.command(edit),
       setSelection: () => {},
       setSelectedId: () => {},

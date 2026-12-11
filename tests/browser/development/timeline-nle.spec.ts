@@ -62,17 +62,18 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Escape');
   await expect(teamDialog).toHaveCount(0);
 
-  // Default layer filter: ONLY action (F1) & damage (F2) enabled; others off
+  // Default layer filter: action (F1), damage (F2) & buffs (F3) enabled; others off
   await expect(editor.getByRole('button', { name: '动作层', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(editor.getByRole('button', { name: '伤害层', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(editor.getByRole('button', { name: '增益层', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await expect(editor.getByRole('button', { name: '增益层', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.getByRole('button', { name: '充能层', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(editor.getByRole('button', { name: '怪物层', exact: true })).toHaveAttribute('aria-pressed', 'false');
 
-  // Horizontal mode has Level-1 avatar-only headers (no actor name text) and Level-2 sub-track headers
+  // Horizontal mode has Level-1 avatar-only headers (no actor name text) and Level-2 sub-track headers (2 actors x 3 default tracks = 6)
   const hActorL1 = editor.locator('.h-actor-l1');
   await expect(hActorL1).toHaveCount(2);
   expect((await hActorL1.first().innerText()).trim()).toBe('');
-  await expect(editor.locator('.h-sub-head')).toHaveCount(4);
+  await expect(editor.locator('.h-sub-head')).toHaveCount(6);
 
   // Boxed shortcut keycaps are displayed on buttons
   await expect(editor.locator('kbd.axis-kbd').first()).toBeVisible();
@@ -545,16 +546,61 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
   await expect(editor).toBeVisible();
 
-  // Enable F3 Buffs layer and verify team buff (Noblesse 4pc) is visible on BOTH Bennett & Kaeya tracks
-  await editor.getByRole('button', { name: '增益层', exact: true }).click();
+  // Buffs layer is enabled by default alongside action & damage; verify accurate scope prefixes on Bennett's track only:
+  // Noblesse 4pc -> 全队 (team / anemo), Bennett Q field -> 前台 (on-field / geo), zero duplicates on teammates
+  await expect(editor.getByRole('button', { name: '增益层', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const teamBars = editor.locator('.buff-bar[data-buff-scope="team"]');
+  const onFieldBars = editor.locator('.buff-bar[data-buff-scope="on-field"]');
   await expect(teamBars.first()).toBeVisible();
-  expect(await teamBars.count()).toBeGreaterThanOrEqual(2);
+  await expect(onFieldBars.first()).toBeVisible();
+  expect(await editor.locator('.h-actor-block').nth(0).locator('.buff-bar[data-buff-scope="team"]').count()).toBe(1);
+  expect(await editor.locator('.h-actor-block').nth(0).locator('.buff-bar[data-buff-scope="on-field"]').count()).toBe(1);
+  await expect(teamBars.first().locator('.scope-tag.scope-tone-anemo')).toHaveText('全队');
+  await expect(onFieldBars.first().locator('.scope-tag.scope-tone-geo')).toHaveText('前台');
+  expect(await editor.locator('.h-actor-block').nth(1).locator('.buff-bar').count()).toBe(0);
+  expect(await editor.locator('.h-actor-block').nth(2).locator('.buff-bar').count()).toBe(0);
 
-  // Verify vertical mode renders buff strips too
+  // Verify Aura head & Aura lane have exact matching height (no gray height-mismatch strip between Monster, Aura, and Actor)
+  await editor.getByRole('button', { name: '附着层', exact: true }).click();
+  await editor.getByRole('button', { name: '怪物层', exact: true }).click();
+  const auraHeights = await editor.locator('.aura-row').evaluate(row => ({
+    head: Math.round(row.querySelector('.aura-head')!.getBoundingClientRect().height),
+    lane: Math.round(row.querySelector('.aura-lane')!.getBoundingClientRect().height),
+    laneBorderTop: getComputedStyle(row.querySelector('.aura-lane')!).borderTopWidth,
+  }));
+  expect(auraHeights.head).toBe(auraHeights.lane);
+  expect(auraHeights.laneBorderTop).toBe('0px');
+  await editor.getByRole('button', { name: '附着层', exact: true }).click();
+  await editor.getByRole('button', { name: '怪物层', exact: true }).click();
+
+  // Verify uniform horizontal Level-2 sub-track heights (>= 38px and equal across single-row action/damage/buffs on Kaeya's track)
+  const subHeights = await editor.locator('.h-actor-block').nth(1).locator('.h-actor-lanes .h-lane').evaluateAll(rows =>
+    rows.map(row => Math.round(row.getBoundingClientRect().height)),
+  );
+  expect(subHeights.length).toBeGreaterThanOrEqual(3);
+  expect(subHeights[0]).toBeGreaterThanOrEqual(38);
+  expect(subHeights[1]).toBe(subHeights[0]);
+  expect(subHeights[2]).toBe(subHeights[0]);
+
+  // Verify vertical mode renders buff strips only on Bennett's column, plus always-visible Level-2 labels and Buff lock button
   await editor.getByRole('button', { name: '竖排', exact: true }).click();
-  await expect(editor.locator('.buff-strip-v[data-buff-scope="team"]').first()).toBeVisible();
+  await expect(editor.locator('.v-actor-group').nth(0).locator('.buff-strip-v[data-buff-scope="team"]')).toHaveCount(1);
+  await expect(editor.locator('.v-actor-group').nth(0).locator('.buff-strip-v[data-buff-scope="on-field"]')).toHaveCount(1);
+  await expect(editor.locator('.v-actor-group').nth(1).locator('.buff-strip-v')).toHaveCount(0);
+  const firstVerticalL2 = editor.locator('.v-actor-group').first().locator('.v-actor-l2-row');
+  await expect(firstVerticalL2).toContainText('动作');
+  await expect(firstVerticalL2).toContainText('伤害');
+  await expect(firstVerticalL2).toContainText('增益');
+  await expect(editor.getByRole('button', { name: '锁定增益层', exact: true }).first()).toBeVisible();
   await editor.getByRole('button', { name: '横排', exact: true }).click();
+
+  // Verify Buff layer lock button toggles cleanly in horizontal mode
+  const lockBuffBtn = editor.getByRole('button', { name: '锁定增益层', exact: true }).first();
+  await expect(lockBuffBtn).toBeVisible();
+  await lockBuffBtn.click();
+  await expect(editor.getByRole('button', { name: '解锁增益层', exact: true }).first()).toBeVisible();
+  await editor.getByRole('button', { name: '解锁增益层', exact: true }).first().click();
+  await expect(editor.getByRole('button', { name: '锁定增益层', exact: true }).first()).toBeVisible();
 
   // Open unified Damage Picker -> verify secondary filter dialog (筛选伤害) works with actor/type/origin/element filters
   await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('damage');
@@ -620,8 +666,9 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await condCards.first().click();
   await expect(buffDialog).toHaveCount(0);
 
-  // Click a team buff bar -> Buff Inspector opens with source, beneficiary, interval, numeric readout & disable/enable toggle
+  // Click a team buff bar -> Buff Inspector reuses CalculatorChoiceCard + shows source, beneficiary, interval & disable/enable toggle
   await teamBars.first().click();
+  await expect(inspector.locator('.buff-card-shell .choice-card')).toBeVisible();
   await expect(inspector).toContainText('增益信息');
   await expect(inspector).toContainText('受益者');
   await expect(inspector).toContainText('覆盖区间');
@@ -631,6 +678,38 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(editor.locator('.buff-bar.disabled').first()).toBeVisible();
   await inspector.getByRole('button', { name: '启用增益', exact: true }).click();
   await expect(inspector.getByRole('button', { name: '禁用增益', exact: true })).toBeVisible();
+
+  // Verify free edge resizing on the buff bar updates its endMs without artificial cap
+  const endInputBefore = Number(await inspector.getByLabel('增益结束时刻（毫秒）', { exact: true }).inputValue());
+  const startInputBefore = Number(await inspector.getByLabel('增益开始时刻（毫秒）', { exact: true }).inputValue());
+  // Collapse the floating inspector so the right edge of the 12s buff bar is unobstructed while dragging
+  await inspector.getByRole('button', { name: '收起详情面板', exact: true }).click();
+  const rightHandle = teamBars.first().locator('.buff-resize-handle.right');
+  await rightHandle.scrollIntoViewIfNeeded();
+  const handleBox = await rightHandle.boundingBox();
+  expect(handleBox).not.toBeNull();
+  await page.mouse.move(handleBox!.x + handleBox!.width / 2, handleBox!.y + handleBox!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handleBox!.x + handleBox!.width / 2 + 96, handleBox!.y + handleBox!.height / 2, { steps: 6 });
+  await page.mouse.up();
+
+  // Verify free dragging on the buff bar shifts its startMs
+  await editor.locator('.canvas-scroll').evaluate(el => { el.scrollLeft = 0; });
+  const barBox = await teamBars.first().boundingBox();
+  expect(barBox).not.toBeNull();
+  const dragStartX = barBox!.x + Math.min(80, barBox!.width / 2);
+  const dragStartY = barBox!.y + barBox!.height / 2;
+  await page.mouse.move(dragStartX, dragStartY);
+  await page.mouse.down();
+  await page.mouse.move(dragStartX + 60, dragStartY, { steps: 6 });
+  await page.mouse.up();
+
+  // Expand the floating inspector and verify both startMs and endMs increased
+  await inspector.getByRole('button', { name: '展开详情面板', exact: true }).click();
+  const startInputAfter = Number(await inspector.getByLabel('增益开始时刻（毫秒）', { exact: true }).inputValue());
+  const endInputAfter = Number(await inspector.getByLabel('增益结束时刻（毫秒）', { exact: true }).inputValue());
+  expect(startInputAfter).toBeGreaterThan(startInputBefore);
+  expect(endInputAfter).toBeGreaterThan(endInputBefore + (startInputAfter - startInputBefore));
 
   // Regression: after selecting a Buff bar, switching to action mode and keyboard-entering an action ('e')
   // MUST immediately clear Buff selection and switch Inspector to the newly created action!
@@ -644,8 +723,20 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(inspector).not.toContainText('增益信息');
   await expect(inspector.locator('.inspector-head .subtle-tag').first()).toHaveText('动作');
 
-  // Click Kaeya's damage dot -> Damage Inspector shows FormulaDrilldown multiplier breakdown + active buff readouts
+  // Click Kaeya's damage dot -> Damage Inspector puts CalculatorDamageCard and CalculatorBuffSummaryCard side-by-side in Row 1
   await editor.locator(`.desk-record[data-record-id="${kaeyaHitId}"]`).click();
+  const dmgCard = inspector.locator('.calc-damage-card-shell');
+  const buffCard = inspector.locator('.calc-buff-card-shell');
+  await expect(dmgCard.locator('.choice-card')).toBeVisible();
+  await expect(buffCard).toBeVisible();
+  await expect(buffCard.locator('.buff-icon').first()).toBeVisible();
+  const dmgBox = await dmgCard.boundingBox();
+  const buffBox = await buffCard.boundingBox();
+  expect(dmgBox).not.toBeNull();
+  expect(buffBox).not.toBeNull();
+  expect(Math.abs(dmgBox!.y - buffBox!.y)).toBeLessThanOrEqual(4);
+  expect(buffBox!.x).toBeGreaterThan(dmgBox!.x + dmgBox!.width - 2);
+  await expect(inspector.locator('.damage-totals')).toBeVisible();
   await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
   await expect(inspector.locator('.formula-cascade')).toBeVisible();
   await expect(inspector).toContainText('生效增益');

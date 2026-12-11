@@ -43,6 +43,7 @@ const emit = defineEmits<{
   'move-record': [id: string, nextMs: number];
   'shift-selection': [deltaMs: number];
   'resize-interval': [intervalId: string, edge: 'start' | 'end', nextMs: number];
+  'resize-buff': [buffId: string, edge: 'start' | 'end', nextMs: number];
   'toggle-collapse': [actorId: string];
   'toggle-lock': [layer: EditableLayerId];
   'focus-layer': [layer: FocusLayerId];
@@ -64,7 +65,9 @@ const {
   selectedSet,
   previewTimeMs,
   previewIntervalRange,
+  previewBuffRange,
   handleRecordClick,
+  handleBuffClick,
   handleRulerMove,
   clearRulerGhost,
   handleRulerPointerDown,
@@ -72,15 +75,19 @@ const {
   handleLaneContext,
   handleLanePointerDown,
   startRecordDrag,
+  startBuffDrag,
+  startBuffResize,
   startIntervalResize,
 } = useTimelineCanvasInteraction(props, scrollRef, {
   seek: ms => emit('seek', ms),
   selectRecord: (id, actorId, additive, range) => emit('select-record', id, actorId, additive, range),
+  selectBuff: (bar, additive, range) => emit('select-buff', bar, additive, range),
   selectMany: ids => emit('select-many', ids),
   clearSelection: () => emit('clear-selection'),
   moveRecord: (id, nextMs) => emit('move-record', id, nextMs),
   shiftSelection: deltaMs => emit('shift-selection', deltaMs),
   resizeInterval: (intervalId, edge, nextMs) => emit('resize-interval', intervalId, edge, nextMs),
+  resizeBuff: (buffId, edge, nextMs) => emit('resize-buff', buffId, edge, nextMs),
   contextLane: (event, actorId, layer, timeMs) => emit('context-lane', event, actorId, layer, timeMs),
   contextRuler: (event, timeMs) => emit('context-ruler', event, timeMs),
 });
@@ -146,6 +153,7 @@ defineExpose({ computeFitScale });
         :span-px="spanPx"
         :preview-time-ms="previewTimeMs"
         :preview-interval-range="previewIntervalRange"
+        :preview-buff-range="previewBuffRange"
         :visible-sub-tracks="visibleSubTracks"
         :is-slim-lane="isSlimLane"
         :lane-dynamic-style="laneDynamicStyle"
@@ -160,8 +168,10 @@ defineExpose({ computeFitScale });
         @lane-pointerdown="handleLanePointerDown"
         @lane-context="(ev, actorId, layer, lane) => handleLaneContext(ev, actorId, layer, lane)"
         @select-record="handleRecordClick"
-        @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
+        @select-buff="handleBuffClick"
         @record-dragstart="startRecordDrag"
+        @buff-dragstart="startBuffDrag"
+        @buff-resizestart="startBuffResize"
         @interval-resizestart="startIntervalResize"
         @context-record="(ev, id) => emit('context-record', ev, id)"
         @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
@@ -198,6 +208,7 @@ defineExpose({ computeFitScale });
         :span-px="spanPx"
         :preview-time-ms="previewTimeMs"
         :preview-interval-range="previewIntervalRange"
+        :preview-buff-range="previewBuffRange"
         @focus-layer="emit('focus-layer', $event)"
         @toggle-collapse="emit('toggle-collapse', $event)"
         @toggle-lock="emit('toggle-lock', $event)"
@@ -209,8 +220,10 @@ defineExpose({ computeFitScale });
         @lane-pointerdown="handleLanePointerDown"
         @lane-context="(ev, actorId, layer, lane) => handleLaneContext(ev, actorId, layer, lane)"
         @select-record="handleRecordClick"
-        @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
+        @select-buff="handleBuffClick"
         @record-dragstart="startRecordDrag"
+        @buff-dragstart="startBuffDrag"
+        @buff-resizestart="startBuffResize"
         @interval-resizestart="startIntervalResize"
         @context-record="(ev, id) => emit('context-record', ev, id)"
         @context-buff="(ev, bar) => emit('context-buff', ev, bar)"

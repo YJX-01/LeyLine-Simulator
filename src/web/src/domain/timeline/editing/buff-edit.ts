@@ -167,13 +167,10 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
 
   let endMs: number;
   if (params.endMs !== undefined) {
-    const clampedEnd = clampTimeMs(Math.max(startMs + 1, Math.round(params.endMs)));
-    endMs = maxDurationMs !== undefined
-      ? Math.max(startMs + 1, Math.min(clampedEnd, clampTimeMs(startMs + maxDurationMs)))
-      : clampedEnd;
+    endMs = clampTimeMs(Math.max(startMs + 1, Math.round(params.endMs)));
   } else {
     const defaultDurationMs = isEvent && maxDurationMs !== undefined
-      ? (params.durationMs !== undefined ? Math.max(1, Math.min(maxDurationMs, Math.round(params.durationMs))) : maxDurationMs)
+      ? (params.durationMs !== undefined ? Math.max(1, Math.min(TIMELINE_MAX_MS, Math.round(params.durationMs))) : maxDurationMs)
       : Math.max(100, Math.min(TIMELINE_MAX_MS, Math.round(params.durationMs ?? DEFAULT_CONDITIONAL_BUFF_DURATION_MS)));
     endMs = clampTimeMs(Math.max(startMs + 1, startMs + defaultDurationMs));
   }
@@ -211,6 +208,32 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
   const parentId = params.parentId && project.timeline.some(record => record.id === params.parentId)
     ? params.parentId
     : undefined;
+
+  const buffs = (project.buffs ??= []);
+  const shadowedIds = new Set<string>();
+  let nextLaterStartMs: number | undefined;
+
+  for (const existing of buffs) {
+    if (existing.disabled) continue;
+    if (existing.actorId !== actor.id || definitionKey(existing.buff) !== targetKey) continue;
+    if (existing.startMs === startMs) {
+      shadowedIds.add(existing.id);
+    } else if (existing.startMs < startMs && existing.endMs > startMs) {
+      // Refreshing the same buff truncates the preceding interval cleanly at the new startMs.
+      existing.endMs = Math.max(existing.startMs + 1, startMs);
+    } else if (existing.startMs > startMs && existing.startMs < endMs) {
+      if (nextLaterStartMs === undefined || existing.startMs < nextLaterStartMs) {
+        nextLaterStartMs = existing.startMs;
+      }
+    }
+  }
+
+  if (shadowedIds.size) {
+    project.buffs = buffs.filter(existing => !shadowedIds.has(existing.id));
+  }
+  if (nextLaterStartMs !== undefined) {
+    endMs = Math.max(startMs + 1, nextLaterStartMs);
+  }
 
   const id = nextTimelineBuffId(project);
   const entry: TimelineBuff = {
@@ -340,7 +363,7 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
     const buff = project.buffs?.find(entry => entry.id === edit.id);
     if (!buff) return;
     const resolved = resolveTimelineBuff(project, buff);
-    const maxDurationMs = resolved?.isEvent ? resolved.maxDurationMs : undefined;
+    const defaultDurationMs = (resolved?.isEvent ? resolved.maxDurationMs : undefined) ?? DEFAULT_CONDITIONAL_BUFF_DURATION_MS;
 
     if (edit.startMs !== undefined && edit.endMs === undefined && !('durationMs' in edit)) {
       moveTimelineBuff(project, edit.id, edit.startMs);
@@ -353,15 +376,11 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
 
     let nextEndMs = buff.endMs;
     if (edit.endMs !== undefined) {
-      const clampedEnd = clampTimeMs(Math.max(nextStartMs + 1, Math.round(edit.endMs)));
-      nextEndMs = maxDurationMs !== undefined
-        ? Math.max(nextStartMs + 1, Math.min(clampedEnd, clampTimeMs(nextStartMs + maxDurationMs)))
-        : clampedEnd;
+      nextEndMs = clampTimeMs(Math.max(nextStartMs + 1, Math.round(edit.endMs)));
     } else if ('durationMs' in edit) {
-      const defaultDur = maxDurationMs ?? DEFAULT_CONDITIONAL_BUFF_DURATION_MS;
-      const requestedDur = edit.durationMs === undefined ? defaultDur : Math.max(1, Math.round(edit.durationMs));
-      const cappedDur = maxDurationMs !== undefined ? Math.min(maxDurationMs, requestedDur) : Math.min(TIMELINE_MAX_MS, requestedDur);
-      nextEndMs = clampTimeMs(Math.max(nextStartMs + 1, nextStartMs + cappedDur));
+      const requestedDur = edit.durationMs === undefined ? defaultDurationMs : Math.max(1, Math.round(edit.durationMs));
+      const clampedDur = Math.min(TIMELINE_MAX_MS, requestedDur);
+      nextEndMs = clampTimeMs(Math.max(nextStartMs + 1, nextStartMs + clampedDur));
     } else {
       nextEndMs = Math.max(nextStartMs + 1, nextEndMs);
     }

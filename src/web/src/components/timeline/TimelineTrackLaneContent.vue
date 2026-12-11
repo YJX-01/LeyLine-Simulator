@@ -39,12 +39,15 @@ defineProps<{
   spanPx: (ms: number) => number;
   previewTimeMs: (id: string, baseMs: number) => number;
   previewIntervalRange: (intervalId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
+  previewBuffRange: (recordId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
 }>();
 
 const emit = defineEmits<{
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
+  'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
+  'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
   'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
@@ -100,9 +103,9 @@ const emit = defineEmits<{
       :damage-text="formatShortDamage(clip.value)"
       :hero="clip.share >= 0.6"
       :pos-px="pxAt(previewTimeMs(clip.id, clip.timeMs))"
-      :top-px="orientation === 'horizontal' && (damageLayout?.rowCount ?? 1) > 1 ? 3 + clip.row * 18 : undefined"
-      :left-px="orientation === 'vertical' ? 11 + clip.row * 16 : undefined"
-      :height-px="orientation === 'horizontal' ? Math.round(4 + clip.share * 7) : undefined"
+      :top-px="orientation === 'horizontal' && (damageLayout?.rowCount ?? 1) > 1 ? 6 + clip.row * 22 : undefined"
+      :left-px="orientation === 'vertical' ? 14 + clip.row * 18 : undefined"
+      :height-px="orientation === 'horizontal' ? Math.round(6 + clip.share * 9) : undefined"
       :selected="selectedSet.has(clip.id)"
       :tooltip="damageTooltip(actorName, clip, fps)"
       :locked="lockedLayers.damage"
@@ -152,13 +155,17 @@ const emit = defineEmits<{
       :scale="scale"
       :length-px="trackLengthPx"
       :lead-px="TRACK_LEAD_PX"
+      :locked="lockedLayers.buffs"
       :selected-ids="selectedIds"
       :selected-buff-bar-id="selectedBuffBarId"
       :energy-curve="[]"
       :energy-warnings="[]"
       :buffs="lane?.buffs ?? []"
       :col-width-px="colWidthPx"
+      :preview-buff-range="previewBuffRange"
       @select-buff="(ev, bar) => emit('select-buff', bar, ev.ctrlKey || ev.metaKey, ev.shiftKey)"
+      @buff-dragstart="(ev, bar) => emit('buff-dragstart', ev, bar)"
+      @buff-resizestart="(ev, bar, edge) => emit('buff-resizestart', ev, bar, edge)"
       @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
     />
   </template>

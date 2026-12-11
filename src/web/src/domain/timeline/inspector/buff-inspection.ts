@@ -4,6 +4,7 @@ import {
   grantedBuildEffects,
 } from '@leyline/engine';
 import {
+  buffEventSelectors,
   createTalentRankReader,
   definitionKey,
   type EvaluationResult,
@@ -12,10 +13,18 @@ import {
 } from '@leyline/schema';
 import {
   buffFactNames,
+  buffOriginTone,
+  buffScopeInfo,
   buffTargetLabel,
+  buffValueTone,
+  calculatorEffectControls,
+  describeBuffAutoNote,
   describeBuffEffectPart,
   entityFactLabel,
   formatMergedEffectParts,
+  resolveBuffRecipientScope,
+  type CalculatorBuff,
+  type CardTone,
 } from '../../calculator';
 import { actorLabel, formatRecordLabel } from '../../shared/workbench-labels';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
@@ -23,6 +32,21 @@ import { resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
 import type { ProjectedBuffBar } from '../projection/buff-bars';
 import { collectPointEffectValues, formatContributionAmount } from './shared';
+
+export interface TimelineBuffCardView {
+  name: string;
+  alias?: string;
+  code?: string;
+  source: string;
+  originTag: string;
+  originTone: CardTone;
+  scopeTag?: string;
+  scopeTone?: CardTone;
+  note?: string;
+  valueText?: string;
+  valueTone: CardTone;
+  icon: CalculatorBuff['icon'];
+}
 
 export interface TimelineBuffInspection {
   bar: ProjectedBuffBar;
@@ -36,6 +60,7 @@ export interface TimelineBuffInspection {
   maxDurationMs?: number;
   contributions: { label: string; value: string }[];
   ruleDescription: string;
+  card: TimelineBuffCardView;
   disabled: boolean;
   canToggleDisable: boolean;
   isConfirmedRecord: boolean;
@@ -86,16 +111,97 @@ export function buildTimelineBuffInspection(
       })
     : []);
 
-  if (matchedGrants.length && owner?.build) {
-    const display = resolveBuildBuffDisplayName(matchedGrants[0], ownerName);
+  const primaryGrant = matchedGrants[0];
+  let cardName = bar.label;
+  let cardAlias: string | undefined;
+  let cardCode: string | undefined;
+  let cardNote: string | undefined;
+  let cardSource = ownerName;
+  let cardOriginTone: CardTone = buffOriginTone({
+    category: bar.category,
+    originTag,
+  });
+  let cardValueTone: CardTone = 'anemo';
+  let cardScope = buffScopeInfo(bar.scope);
+  let cardIcon: CalculatorBuff['icon'] = {
+    kind: 'characters',
+    id: owner?.build?.character.derivedFrom?.id ?? owner?.build?.character.id ?? 'elementalMastery',
+  };
+
+  if (primaryGrant && owner?.build) {
+    const build = owner.build;
+    const character = build.character;
+    const display = resolveBuildBuffDisplayName(primaryGrant, ownerName);
+    const ref = primaryGrant.effect.buff ?? primaryGrant.effect.identity;
+    const metaCard = primaryGrant.entity.metadata.calculator?.buffs?.[ref.id];
     originTag = display.originTag;
     sourceLabel = display.originLabel === ownerName ? `${ownerName} ${display.originTag}` : `${ownerName} ${display.originLabel}`;
-    const parts = matchedGrants.map(g => describeBuffEffectPart(g.effect, owner.build!, g.entity, rank));
+    cardSource = display.originLabel;
+
+    const parts = matchedGrants.map(g => describeBuffEffectPart(g.effect, build, g.entity, rank));
     ruleDescription = stripSeparatorDot(formatMergedEffectParts(parts));
     if (maxDurationMs === undefined) {
       const durations = matchedGrants.flatMap(g => g.effect.lifetime.kind === 'interval' ? [g.effect.lifetime.durationMs] : []);
       if (durations.length) maxDurationMs = Math.max(...durations);
     }
+
+    const officialName = primaryGrant.passive?.name
+      ?? primaryGrant.constellation?.name
+      ?? primaryGrant.talent?.name
+      ?? display.originLabel;
+    cardName = officialName;
+    if (metaCard?.alias && metaCard.alias !== officialName) cardAlias = metaCard.alias;
+    else if (display.label !== officialName) cardAlias = display.label;
+    cardCode = metaCard?.code;
+
+    const controls = calculatorEffectControls(primaryGrant.effect, primaryGrant.entity.calculation.bundle, bar.ownerId, bar.ownerId, bar.ownerId);
+    const isEvent = primaryGrant.effect.trigger.kind === 'event';
+    const castSelectors = isEvent && primaryGrant.effect.trigger.kind === 'event'
+      ? buffEventSelectors(primaryGrant.effect.trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation)
+      : [];
+    const matchedCastSkills = castSelectors.length
+      ? character.talents.filter(t => castSelectors.some(branch => (!branch.skillIds || branch.skillIds.includes(t.id))
+        && (!branch.categories || branch.categories.includes(t.category))))
+      : [];
+    const castCategoryLabels = [...new Set(matchedCastSkills.map(t => ({ normal: '普通攻击', skill: '元素战技', burst: '元素爆发' }[t.category])))];
+    const autoNoteBase = describeBuffAutoNote(primaryGrant.effect, primaryGrant.entity, {
+      castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
+      castCategories: matchedCastSkills.length > 1 ? castCategoryLabels : undefined,
+      hp: controls.hp,
+      hasStacks: Boolean(controls.stacks),
+    });
+    const formulaHint = parts[0]?.autoScale?.formulaHint;
+    const autoNote = formulaHint && !autoNoteBase.includes(formulaHint)
+      ? (autoNoteBase ? `${formulaHint}；${autoNoteBase}` : formulaHint)
+      : autoNoteBase;
+    cardNote = metaCard?.note || autoNote || undefined;
+
+    const portrait = character.derivedFrom?.id ?? character.id;
+    cardIcon = primaryGrant.entity.kind === 'weapon-definition'
+      ? { kind: 'weapons', id: primaryGrant.entity.id }
+      : primaryGrant.entity.kind === 'artifact-set-definition'
+        ? { kind: 'artifacts', id: primaryGrant.entity.id }
+        : primaryGrant.constellation
+          ? { kind: 'constellations', id: `${portrait}-c${primaryGrant.constellation.rank}` }
+          : primaryGrant.passive
+            ? { kind: 'skills', id: `${portrait}-passive${character.passives.indexOf(primaryGrant.passive) + 1}` }
+            : primaryGrant.talent
+              ? { kind: 'skills', id: `${portrait}-combat${{ normal: 1, skill: 2, burst: 3 }[primaryGrant.talent.category]}` }
+              : { kind: 'characters', id: portrait };
+
+    const resolvedScope = resolveBuffRecipientScope(primaryGrant.effect, primaryGrant.entity.calculation.bundle);
+    cardScope = buffScopeInfo(resolvedScope);
+    const target = primaryGrant.effect.target.kind === 'attribute' ? primaryGrant.effect.target.attribute.id : primaryGrant.effect.target.port;
+    cardOriginTone = buffOriginTone({
+      category: bar.category,
+      originTag: display.originTag,
+      icon: cardIcon,
+    });
+    cardValueTone = buffValueTone({
+      target,
+      modifiers: [],
+      effectParts: parts,
+    }, !bar.disabled);
   }
 
   // Recipient summary
@@ -103,17 +209,19 @@ export function buildTimelineBuffInspection(
   if (resolvedBuff?.recipientId) {
     recipientSummary = actorLabel(project, resolvedBuff.recipientId);
   } else if (bar.scope === 'target') {
-    recipientSummary = '目标（减益）';
-  } else if (bar.scope === 'team') {
+    recipientSummary = '怪物（减益）';
+  } else if (bar.scope === 'on-field') {
+    recipientSummary = '前台角色';
+  } else if (bar.scope === 'team' || bar.scope === 'specific') {
     const eligible = project.candidate.actors.filter(actor => {
       if (!matchedGrants.length) return true;
       return matchedGrants.some(g =>
         effectRecipientMatches(g.effect.recipient, bar.ownerId, actor.id, buildRecipientIdentity(actor.build)) !== false,
       );
     });
-    recipientSummary = eligible.length === project.candidate.actors.length
+    recipientSummary = bar.scope === 'team' && eligible.length === project.candidate.actors.length
       ? '全队'
-      : eligible.map(a => actorLabel(project, a.id)).join('、') || '全队';
+      : eligible.map(a => actorLabel(project, a.id)).join('、') || (bar.scope === 'team' ? '全队' : '特定队员');
   } else {
     recipientSummary = `自身（${ownerName}）`;
   }
@@ -144,7 +252,11 @@ export function buildTimelineBuffInspection(
     }
   }
 
-  // Stack / counter / handoff controls for project.buffs entries
+  const contributions = [...contributionMap.values()];
+  const evaluatedValueText = contributions.length
+    ? contributions.map(item => `${item.label} ${item.value}`).join(' / ')
+    : ruleDescription || undefined;
+
   let stackSpec: TimelineBuffInspection['stackSpec'];
   if (resolvedBuff?.stackControl && buffEntry) {
     const raw = buffEntry.facts?.[resolvedBuff.stackControl.key];
@@ -168,7 +280,6 @@ export function buildTimelineBuffInspection(
     }
   }
 
-  // Revision override (only when single engine instance with single numeric modifier)
   let revisionSpec: TimelineBuffInspection['revisionSpec'];
   const primaryEngineInst = bar.instanceIds.map(id => effectInstancesById.get(id)).find(Boolean);
   if (primaryEngineInst && (!primaryEngineInst.modifiers || primaryEngineInst.modifiers.length === 1)) {
@@ -194,8 +305,22 @@ export function buildTimelineBuffInspection(
     endMs: bar.endMs,
     durationMs: Math.max(0, bar.endMs - bar.startMs),
     maxDurationMs,
-    contributions: [...contributionMap.values()],
+    contributions,
     ruleDescription,
+    card: {
+      name: cardName,
+      ...(cardAlias ? { alias: cardAlias } : {}),
+      ...(cardCode ? { code: cardCode } : {}),
+      source: cardSource,
+      originTag,
+      originTone: bar.disabled ? 'neutral' : cardOriginTone,
+      scopeTag: cardScope?.label,
+      scopeTone: bar.disabled ? 'neutral' : cardScope?.tone,
+      ...(cardNote ? { note: cardNote } : {}),
+      ...(evaluatedValueText ? { valueText: evaluatedValueText } : {}),
+      valueTone: bar.disabled ? 'neutral' : cardValueTone,
+      icon: cardIcon,
+    },
     disabled: bar.disabled,
     canToggleDisable,
     isConfirmedRecord: Boolean(buffEntry),

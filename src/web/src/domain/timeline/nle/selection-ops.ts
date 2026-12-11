@@ -210,6 +210,15 @@ export function runMoveRecord(
 ): BatchMoveOutcome {
   const buffTarget = ctx.project.buffs?.find(entry => entry.id === recordId);
   if (buffTarget) {
+    if (ctx.lockedLayers.buffs) {
+      return {
+        status: 'locked',
+        count: 0,
+        cascadedCount: 0,
+        blockedLayers: ['buffs'],
+        message: formatLockedLayerMessage(['buffs'], false),
+      };
+    }
     const durationMs = Math.max(1, buffTarget.endMs - buffTarget.startMs);
     const clampedStart = Math.max(0, Math.min(Math.max(0, TIMELINE_MAX_MS - durationMs), Math.round(nextTimeMs)));
     if (clampedStart === buffTarget.startMs) {

@@ -77,7 +77,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const visibleLayers = ref<Record<TimelineLayerId, boolean>>({
     action: true,
     damage: true,
-    buffs: false,
+    buffs: true,
     energy: false,
     auras: false,
     monster: false,
@@ -86,6 +86,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const lockedLayers = ref<Record<EditableLayerId, boolean>>({
     action: false,
     damage: false,
+    buffs: false,
     energy: false,
     state: false,
   });

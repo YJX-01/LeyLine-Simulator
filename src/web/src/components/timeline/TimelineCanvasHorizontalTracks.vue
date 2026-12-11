@@ -50,6 +50,7 @@ defineProps<{
   spanPx: (ms: number) => number;
   previewTimeMs: (id: string, baseMs: number) => number;
   previewIntervalRange: (intervalId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
+  previewBuffRange: (recordId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
   visibleSubTracks: (actorId: string) => SubTrackSpec[];
   isSlimLane: (actorId: string, subId: TimelineLayerId) => boolean;
   laneDynamicStyle: (actorId: string, subId: TimelineLayerId) => Record<string, string> | undefined;
@@ -69,6 +70,8 @@ const emit = defineEmits<{
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
+  'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
+  'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
   'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
@@ -263,9 +266,12 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
               :span-px="spanPx"
               :preview-time-ms="previewTimeMs"
               :preview-interval-range="previewIntervalRange"
+              :preview-buff-range="previewBuffRange"
               @select-record="(id, actorId, additive, range) => emit('select-record', id, actorId, additive, range)"
               @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
               @record-dragstart="(ev, id, actorId, startMs, layer) => emit('record-dragstart', ev, id, actorId, startMs, layer)"
+              @buff-dragstart="(ev, bar) => emit('buff-dragstart', ev, bar)"
+              @buff-resizestart="(ev, bar, edge) => emit('buff-resizestart', ev, bar, edge)"
               @interval-resizestart="(ev, intervalId, edge, startMs, endMs) => emit('interval-resizestart', ev, intervalId, edge, startMs, endMs)"
               @context-record="(ev, id) => emit('context-record', ev, id)"
               @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
@@ -340,7 +346,7 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 .h-lane-row {
   display: flex;
   width: 100%;
-  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  border-bottom: 1px solid var(--line);
 }
 
 .h-sticky-head {
@@ -360,24 +366,16 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
   box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
-.aura-head,
-.aura-lane {
-  height: 26px;
-}
-
 .aura-head {
+  height: 32px;
   color: var(--muted);
   font-weight: 700;
-}
-
-.aura-lane {
-  background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface));
 }
 
 .h-actor-block {
   display: flex;
   width: 100%;
-  border-top: 1px solid color-mix(in srgb, var(--muted) 26%, var(--line));
+  border-bottom: 1px solid var(--line);
 }
 
 .h-actor-sticky {
@@ -445,7 +443,7 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 }
 
 .h-sub-head {
-  height: 34px;
+  height: 38px;
   padding: 0 4px 0 6px;
   display: flex;
   align-items: center;
@@ -491,7 +489,7 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 .h-lane {
   position: relative;
   width: 100%;
-  height: 34px;
+  height: 38px;
   cursor: crosshair;
   background-color: var(--surface-raised);
   border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
@@ -499,6 +497,14 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 
 .h-actor-lanes > .h-lane:first-child {
   border-top: 0;
+}
+
+.h-lane.aura-lane {
+  flex: 1 0 var(--track-len);
+  min-width: var(--track-len);
+  height: 32px;
+  border-top: 0;
+  background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface));
 }
 
 .h-lane.dim {
@@ -510,13 +516,13 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 }
 
 .head-damage,
-.lane-damage { height: 28px; }
+.lane-damage { height: 38px; }
+.head-buffs,
+.lane-buffs { height: 38px; }
 .head-energy,
-.lane-energy { height: 32px; }
+.lane-energy { height: 38px; }
 .head-state,
-.lane-state { height: 28px; }
-.h-sub-head.slim,
-.h-lane.slim { height: 22px; }
+.lane-state { height: 38px; }
 
 .lane-buffs {
   background-color: color-mix(in srgb, var(--element-geo-light) 18%, var(--surface-raised));

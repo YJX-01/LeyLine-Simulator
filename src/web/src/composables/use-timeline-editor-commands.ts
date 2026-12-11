@@ -195,26 +195,28 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
 
   function openBuffContextMenu(event: MouseEvent, bar: ProjectedBuffBar) {
     handleSelectBuffBar(bar, false, false);
+    const locked = editor.lockedLayers.buffs;
     const menuOptions: ActiveContextMenu['options'] = [
       {
         id: 'toggle-disable',
         label: bar.disabled ? '启用此增益' : '禁用此增益',
         accent: bar.disabled ? 'anemo' : undefined,
         danger: !bar.disabled,
+        disabled: locked,
       },
     ];
     if (bar.parentId) {
       menuOptions.push(
         { id: 'jump-trigger', label: '定位父记录' },
-        { id: 'ungroup', label: '解除组合' },
+        { id: 'ungroup', label: '解除组合', disabled: locked },
       );
     } else if (bar.recordId && !bar.isConfirmedRecord) {
       menuOptions.push({ id: 'jump-trigger', label: '定位触发动作' });
     }
     if (bar.isConfirmedRecord && bar.recordId) {
       menuOptions.push(
-        { id: 'align', label: '对齐至播放头' },
-        { id: 'delete', label: '删除增益记录', danger: true },
+        { id: 'align', label: '对齐至播放头', disabled: locked },
+        { id: 'delete', label: '删除增益记录', danger: true, disabled: locked },
       );
     }
     contextMenu.value = {
@@ -278,7 +280,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
   }
 
   function openLaneContextMenu(event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number) {
-    const editableLayer: EditableLayerId | null = layer === 'buffs' || layer === 'auras' || layer === 'monster' ? null : layer;
+    const editableLayer: EditableLayerId | null = layer === 'auras' || layer === 'monster' ? null : layer;
     const locked = editableLayer ? editor.lockedLayers[editableLayer] : false;
     const menuOptions: ActiveContextMenu['options'] = [
       { id: 'seek', label: '定位播放头至此' },

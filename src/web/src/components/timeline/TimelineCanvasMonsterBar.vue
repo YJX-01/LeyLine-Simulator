@@ -93,9 +93,11 @@ const emit = defineEmits<{
 
 <style scoped>
 .h-lane-row {
+  position: relative;
+  z-index: 2;
   display: flex;
   width: 100%;
-  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  border-bottom: 1px solid var(--line);
 }
 
 .h-sticky-head {

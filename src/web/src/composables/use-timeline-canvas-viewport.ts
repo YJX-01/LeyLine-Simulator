@@ -36,7 +36,7 @@ export interface SubTrackSpec {
 export const SUB_TRACK_ORDER: readonly SubTrackSpec[] = [
   { id: 'action', label: '动作', statIcon: 'attack', editable: true },
   { id: 'damage', label: '伤害', statIcon: 'critDamage', editable: true },
-  { id: 'buffs', label: '增益', statIcon: 'attackPercent', editable: false },
+  { id: 'buffs', label: '增益', statIcon: 'attackPercent', editable: true },
   { id: 'energy', label: '充能', statIcon: 'energyRecharge', editable: true },
   { id: 'state', label: '状态', statIcon: 'cooldownReduction', editable: true },
 ];
@@ -266,17 +266,13 @@ export function useTimelineCanvasViewport(
     return enabled;
   }
 
-  function isSlimLane(actorId: string, subId: TimelineLayerId): boolean {
-    const lane = source.projection.byActor.get(actorId);
-    if (!lane) return false;
-    if (subId === 'damage') return lane.damages.length === 0;
-    if (subId === 'buffs') return lane.buffs.length === 0;
-    if (subId === 'state') return lane.states.length === 0;
+  function isSlimLane(_actorId: string, _subId: TimelineLayerId): boolean {
     return false;
   }
 
   function buffLaneHeight(rowCount: number, hasBuffs: boolean): number {
-    return hasBuffs ? Math.max(24, rowCount * 20 + 6) : 22;
+    if (!hasBuffs || rowCount <= 1) return 38;
+    return Math.max(38, rowCount * 26 + 12);
   }
 
   const damageLayoutByActor = computed(() => {
@@ -302,8 +298,8 @@ export function useTimelineCanvasViewport(
 
   function damageLaneHeight(actorId: string): number {
     const layout = damageLayoutByActor.value.get(actorId);
-    if (!layout || !layout.items.length) return 22;
-    return layout.rowCount === 1 ? 28 : Math.max(28, layout.rowCount * 18 + 8);
+    if (!layout || !layout.items.length || layout.rowCount <= 1) return 38;
+    return Math.max(38, layout.rowCount * 22 + 12);
   }
 
   function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<string, string> | undefined {
@@ -318,20 +314,20 @@ export function useTimelineCanvasViewport(
   }
 
   function verticalLaneWidth(actorId: string, subId: TimelineLayerId): number {
-    if (subId === 'action') return 88;
+    if (subId === 'action') return 92;
     if (subId === 'damage') {
       const layout = damageLayoutByActor.value.get(actorId);
       const rows = Math.max(1, layout?.rowCount ?? 1);
-      return Math.max(40, 20 + rows * 16);
+      return Math.max(66, 28 + rows * 18);
     }
     if (subId === 'buffs') {
       const lane = source.projection.byActor.get(actorId);
       const rows = Math.max(1, lane?.buffRowCount ?? 1);
-      return Math.max(46, 12 + rows * 12);
+      return Math.max(72, 18 + rows * 16);
     }
-    if (subId === 'energy') return 56;
-    if (subId === 'state') return 68;
-    return 56;
+    if (subId === 'energy') return 72;
+    if (subId === 'state') return 78;
+    return 72;
   }
 
   return {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Element } from '@leyline/schema';
+import { buffScopeInfo, type CardTone } from '../../domain/calculator';
 import {
   spanToPx,
   timeToPx,
@@ -15,6 +16,7 @@ const props = withDefaults(defineProps<{
   scale: number;
   lengthPx: number;
   leadPx?: number;
+  locked?: boolean;
   selectedIds?: readonly string[];
   selectedBuffBarId?: string;
   energyCurve: readonly ProjectedEnergyPoint[];
@@ -22,16 +24,20 @@ const props = withDefaults(defineProps<{
   energyItems?: readonly ProjectedEnergyItem[];
   buffs: readonly ProjectedBuffBar[];
   colWidthPx?: number;
+  previewBuffRange?: (recordId: string | undefined, startMs: number, endMs: number) => { startMs: number; endMs: number };
 }>(), {
   leadPx: 0,
+  locked: false,
   selectedIds: () => [],
   selectedBuffBarId: '',
   energyItems: () => [],
-  colWidthPx: 48,
+  colWidthPx: 72,
 });
 
 const emit = defineEmits<{
   'select-buff': [event: MouseEvent, bar: ProjectedBuffBar];
+  'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
+  'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
 }>();
 
@@ -42,19 +48,31 @@ function isBuffSelected(bar: ProjectedBuffBar): boolean {
   return Boolean(bar.isConfirmedRecord && bar.recordId && selectedSet.value.has(bar.recordId));
 }
 
-function buffDisplayLabel(bar: ProjectedBuffBar): string {
-  if (bar.ownerId !== bar.recipientId && bar.ownerName && !bar.label.includes(bar.ownerName)) {
-    return `${bar.ownerName} ${bar.label}`;
-  }
-  return bar.label;
+function barRange(bar: ProjectedBuffBar): { startMs: number; endMs: number } {
+  return props.previewBuffRange
+    ? props.previewBuffRange(bar.recordId, bar.startMs, bar.endMs)
+    : { startMs: bar.startMs, endMs: bar.endMs };
+}
+
+function canEditBar(bar: ProjectedBuffBar): boolean {
+  return Boolean(!props.locked && bar.isConfirmedRecord && bar.recordId);
 }
 
 function isBarPending(bar: ProjectedBuffBar): boolean {
   return !bar.disabled && (bar.unconfirmed || (!bar.isConfirmedRecord && bar.requiresApplication));
 }
 
+function scopeBadge(bar: ProjectedBuffBar): { label: string; tone: CardTone } | null {
+  if (bar.scope === 'owner') return null;
+  const info = buffScopeInfo(bar.scope);
+  if (!info) return null;
+  if (bar.recipientName) return { label: `${info.label}→${bar.recipientName}`, tone: info.tone };
+  return info;
+}
+
 function buffTooltip(bar: ProjectedBuffBar): string {
-  const scopeText = bar.scope === 'team' ? '全队' : bar.scope === 'target' ? '目标减益' : '自身';
+  const badge = scopeBadge(bar);
+  const scopeText = badge ? badge.label : '自身';
   const stateText = bar.disabled
     ? '已禁用'
     : isBarPending(bar)
@@ -64,10 +82,11 @@ function buffTooltip(bar: ProjectedBuffBar): string {
     ? ` ${bar.stacks}${bar.maxStacks ? `/${bar.maxStacks}` : ''}层`
     : '';
   const snapText = bar.snapshot ? ' 锁面板' : '';
+  const { startMs, endMs } = barRange(bar);
   const lines = [
-    `${buffDisplayLabel(bar)}（${scopeText} ${stateText}${stackText}${snapText}）`,
-    `${(bar.startMs / 1000).toFixed(2)}s 至 ${(bar.endMs / 1000).toFixed(2)}s`,
-    '点击查看详情与编辑 / 右键快捷操作',
+    `${bar.label}（${scopeText} ${stateText}${stackText}${snapText}）`,
+    `${(startMs / 1000).toFixed(2)}s 至 ${(endMs / 1000).toFixed(2)}s（${((endMs - startMs) / 1000).toFixed(2)}s）`,
+    canEditBar(bar) ? '拖动移动，拖动边缘调整作用时间，右键快捷操作' : '点击查看详情 / 右键快捷操作',
   ];
   return lines.join('\n');
 }
@@ -83,13 +102,13 @@ function spanPx(ms: number): number {
 const energyPolylineH = computed(() => {
   if (props.energyCurve.length < 2) return '';
   return props.energyCurve
-    .map(pt => `${posPx(pt.timeMs)},${Math.round(28 - pt.ratio * 22)}`)
+    .map(pt => `${posPx(pt.timeMs)},${Math.round(33 - pt.ratio * 26)}`)
     .join(' ');
 });
 
 const energyPolylineV = computed(() => {
   if (props.energyCurve.length < 2) return '';
-  const maxX = Math.max(24, props.colWidthPx - 8);
+  const maxX = Math.max(28, props.colWidthPx - 8);
   return props.energyCurve
     .map(pt => `${Math.round(6 + pt.ratio * (maxX - 6))},${posPx(pt.timeMs)}`)
     .join(' ');
@@ -122,7 +141,7 @@ const energyConnectorsV = computed(() =>
       v-if="energyPolylineH || energyConnectorsH.length"
       class="energy-svg h-energy-svg"
       :style="{ width: `${lengthPx}px` }"
-      :viewBox="`0 0 ${lengthPx} 32`"
+      :viewBox="`0 0 ${lengthPx} 38`"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
@@ -130,9 +149,9 @@ const energyConnectorsV = computed(() =>
         v-for="conn in energyConnectorsH"
         :key="`conn-${conn.id}`"
         :x1="conn.x1"
-        y1="16"
+        y1="19"
         :x2="conn.x2"
-        y2="16"
+        y2="19"
         :stroke="`var(--element-${element}-deep)`"
         stroke-width="1.5"
         stroke-dasharray="4 3"
@@ -167,32 +186,52 @@ const energyConnectorsV = computed(() =>
           disabled: bar.disabled,
           unconfirmed: isBarPending(bar),
           selected: isBuffSelected(bar),
+          editable: canEditBar(bar),
+          locked,
         },
       ]"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
       :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
-        left: `${posPx(bar.startMs)}px`,
-        width: `${Math.max(46, spanPx(bar.endMs - bar.startMs))}px`,
-        top: `${3 + bar.row * 20}px`,
+        left: `${posPx(barRange(bar).startMs)}px`,
+        width: `${Math.max(44, spanPx(barRange(bar).endMs - barRange(bar).startMs))}px`,
+        top: `${7 + bar.row * 26}px`,
       }"
       :title="buffTooltip(bar)"
       role="button"
       tabindex="0"
-      :aria-label="`选择增益 ${buffDisplayLabel(bar)}`"
+      :aria-label="`选择增益 ${bar.label}`"
       :aria-pressed="isBuffSelected(bar)"
       @click.stop="emit('select-buff', $event, bar)"
+      @pointerdown="emit('buff-dragstart', $event, bar)"
       @keydown.enter.stop="emit('select-buff', $event as unknown as MouseEvent, bar)"
       @contextmenu.prevent.stop="emit('context-buff', $event, bar)"
+      @dragstart.prevent
     >
-      <span v-if="bar.scope === 'team'" class="buff-badge scope-tag" data-ui-badge="mini">全队</span>
-      <span v-else-if="bar.scope === 'target'" class="buff-badge target-tag" data-ui-badge="mini">目标</span>
-      <span class="buff-label">{{ buffDisplayLabel(bar) }}</span>
+      <span
+        v-if="canEditBar(bar)"
+        class="buff-resize-handle left"
+        title="拖动调整开始时间"
+        @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
+      ></span>
+      <span
+        v-if="scopeBadge(bar)"
+        class="buff-badge scope-tag"
+        :class="`scope-tone-${scopeBadge(bar)!.tone}`"
+        data-ui-badge="mini"
+      >{{ scopeBadge(bar)!.label }}</span>
+      <span class="buff-label">{{ bar.label }}</span>
       <span v-if="bar.stacks !== undefined" class="buff-badge" data-ui-badge="mini">×{{ bar.stacks }}</span>
       <span v-if="bar.snapshot" class="buff-badge snap-tag" data-ui-badge="mini">锁</span>
       <span v-if="bar.disabled" class="buff-badge off-tag" data-ui-badge="mini">禁用</span>
       <span v-else-if="isBarPending(bar)" class="buff-badge" data-ui-badge="mini">待确认</span>
+      <span
+        v-if="canEditBar(bar)"
+        class="buff-resize-handle right"
+        title="拖动调整结束时间"
+        @pointerdown.stop="emit('buff-resizestart', $event, bar, 'end')"
+      ></span>
     </div>
   </template>
 
@@ -208,9 +247,9 @@ const energyConnectorsV = computed(() =>
       <line
         v-for="conn in energyConnectorsV"
         :key="`vconn-${conn.id}`"
-        x1="24"
+        x1="28"
         :y1="conn.y1"
-        x2="24"
+        x2="28"
         :y2="conn.y2"
         :stroke="`var(--element-${element}-deep)`"
         stroke-width="1.5"
@@ -247,25 +286,42 @@ const energyConnectorsV = computed(() =>
           unconfirmed: isBarPending(bar),
           snapshot: bar.snapshot,
           selected: isBuffSelected(bar),
+          editable: canEditBar(bar),
+          locked,
         },
       ]"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
       :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
-        top: `${posPx(bar.startMs)}px`,
-        height: `${Math.max(18, spanPx(bar.endMs - bar.startMs))}px`,
-        left: `${5 + bar.row * 12}px`,
+        top: `${posPx(barRange(bar).startMs)}px`,
+        height: `${Math.max(22, spanPx(barRange(bar).endMs - barRange(bar).startMs))}px`,
+        left: `${8 + bar.row * 16}px`,
       }"
       :title="buffTooltip(bar)"
       role="button"
       tabindex="0"
-      :aria-label="`选择增益 ${buffDisplayLabel(bar)}`"
+      :aria-label="`选择增益 ${bar.label}`"
       :aria-pressed="isBuffSelected(bar)"
       @click.stop="emit('select-buff', $event, bar)"
+      @pointerdown="emit('buff-dragstart', $event, bar)"
       @keydown.enter.stop="emit('select-buff', $event as unknown as MouseEvent, bar)"
       @contextmenu.prevent.stop="emit('context-buff', $event, bar)"
-    ></div>
+      @dragstart.prevent
+    >
+      <span
+        v-if="canEditBar(bar)"
+        class="buff-resize-handle top"
+        title="拖动调整开始时间"
+        @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
+      ></span>
+      <span
+        v-if="canEditBar(bar)"
+        class="buff-resize-handle bottom"
+        title="拖动调整结束时间"
+        @pointerdown.stop="emit('buff-resizestart', $event, bar, 'end')"
+      ></span>
+    </div>
   </template>
 </template>
 
@@ -308,8 +364,8 @@ const energyConnectorsV = computed(() =>
 
 .buff-bar {
   position: absolute;
-  height: 18px;
-  padding: 0 5px;
+  height: 24px;
+  padding: 0 8px;
   border-radius: 4px;
   background: var(--element-geo-light);
   border: 1px solid var(--element-geo-primary);
@@ -318,9 +374,10 @@ const energyConnectorsV = computed(() =>
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   overflow: hidden;
   pointer-events: auto;
+  touch-action: none;
   z-index: 3;
 }
 
@@ -351,11 +408,20 @@ const energyConnectorsV = computed(() =>
 .buff-bar.scope-target {
   background: var(--element-pyro-light);
   border-color: var(--element-pyro-primary);
+  border-left: 3px solid var(--element-pyro-deep);
   color: var(--element-pyro-deep);
 }
 
 .buff-bar.scope-team {
-  border-left-width: 3px;
+  border-left: 3px solid var(--element-anemo-deep);
+}
+
+.buff-bar.scope-on-field {
+  border-left: 3px solid var(--element-geo-deep);
+}
+
+.buff-bar.scope-specific {
+  border-left: 3px solid var(--element-hydro-deep);
 }
 
 .buff-bar.unconfirmed {
@@ -380,6 +446,21 @@ const energyConnectorsV = computed(() =>
   cursor: pointer;
 }
 
+.buff-bar.editable,
+.buff-strip-v.editable {
+  cursor: grab;
+}
+
+.buff-bar.editable:active,
+.buff-strip-v.editable:active {
+  cursor: grabbing;
+}
+
+.buff-bar.locked,
+.buff-strip-v.locked {
+  cursor: default;
+}
+
 .buff-bar.interactive:hover,
 .buff-strip-v.interactive:hover {
   filter: brightness(0.95);
@@ -401,8 +482,8 @@ const energyConnectorsV = computed(() =>
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 13px;
-  padding: 0 3px;
+  height: 15px;
+  padding: 0 4px;
   border-radius: 3px;
   background: var(--surface-raised);
   color: var(--ink);
@@ -412,11 +493,26 @@ const energyConnectorsV = computed(() =>
 }
 
 .buff-badge.scope-tag {
+  background: var(--element-anemo-deep);
+  color: var(--surface-raised);
+}
+
+.buff-badge.scope-tone-anemo {
+  background: var(--element-anemo-deep);
+  color: var(--surface-raised);
+}
+
+.buff-badge.scope-tone-geo {
+  background: var(--element-geo-deep);
+  color: var(--surface-raised);
+}
+
+.buff-badge.scope-tone-hydro {
   background: var(--element-hydro-deep);
   color: var(--surface-raised);
 }
 
-.buff-badge.target-tag {
+.buff-badge.scope-tone-pyro {
   background: var(--element-pyro-deep);
   color: var(--surface-raised);
 }
@@ -433,19 +529,64 @@ const energyConnectorsV = computed(() =>
 
 .buff-strip-v {
   position: absolute;
-  width: 9px;
+  width: 12px;
   border-radius: 3px;
   background: var(--element-geo-primary);
   border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
   opacity: 0.92;
+  touch-action: none;
   z-index: 3;
 }
 
 .buff-strip-v.cat-character { background: var(--element-anemo-primary); }
 .buff-strip-v.cat-weapon { background: var(--element-hydro-primary); }
 .buff-strip-v.cat-scene { background: var(--element-electro-primary); }
-.buff-strip-v.scope-target { background: var(--element-pyro-primary); }
+.buff-strip-v.scope-team { border-left: 3px solid var(--element-anemo-deep); }
+.buff-strip-v.scope-on-field { border-left: 3px solid var(--element-geo-deep); }
+.buff-strip-v.scope-specific { border-left: 3px solid var(--element-hydro-deep); }
+.buff-strip-v.scope-target { background: var(--element-pyro-primary); border-left: 3px solid var(--element-pyro-deep); }
 .buff-strip-v.snapshot { border-top: 3px solid var(--element-electro-deep); }
 .buff-strip-v.unconfirmed { opacity: 0.45; border-style: dashed; }
 .buff-strip-v.disabled { background: var(--line); opacity: 0.5; border-style: dashed; }
+
+.buff-resize-handle {
+  position: absolute;
+  z-index: 4;
+}
+
+.buff-resize-handle.left,
+.buff-resize-handle.right {
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+.buff-resize-handle.left { left: 0; }
+.buff-resize-handle.right { right: 0; }
+
+.buff-resize-handle.top,
+.buff-resize-handle.bottom {
+  left: 0;
+  right: 0;
+  height: 7px;
+  cursor: ns-resize;
+}
+
+.buff-resize-handle.top { top: 0; }
+.buff-resize-handle.bottom { bottom: 0; }
+
+.buff-bar:hover .buff-resize-handle.left,
+.buff-bar:hover .buff-resize-handle.right,
+.buff-bar.selected .buff-resize-handle.left,
+.buff-bar.selected .buff-resize-handle.right {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.buff-strip-v:hover .buff-resize-handle.top,
+.buff-strip-v:hover .buff-resize-handle.bottom,
+.buff-strip-v.selected .buff-resize-handle.top,
+.buff-strip-v.selected .buff-resize-handle.bottom {
+  background: color-mix(in srgb, var(--surface-raised) 48%, transparent);
+}
 </style>

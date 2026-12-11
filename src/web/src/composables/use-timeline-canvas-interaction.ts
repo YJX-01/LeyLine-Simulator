@@ -5,8 +5,10 @@ import {
   pxToTime,
   selectIdsInBox,
   snapTimeMs,
+  TIMELINE_MAX_MS,
   TRACK_LEAD_PX,
   type EditableLayerId,
+  type ProjectedBuffBar,
   type SelectableItemBox,
   type TimelineLayerId,
   type TimelineOrientation,
@@ -51,11 +53,13 @@ export interface TimelineCanvasInteractionSource {
 export interface TimelineCanvasInteractionCallbacks {
   seek: (ms: number) => void;
   selectRecord: (id: string, actorId: string, additive: boolean, range: boolean) => void;
+  selectBuff: (bar: ProjectedBuffBar, additive: boolean, range: boolean) => void;
   selectMany: (ids: string[]) => void;
   clearSelection: () => void;
   moveRecord: (id: string, nextMs: number) => void;
   shiftSelection: (deltaMs: number) => void;
   resizeInterval: (intervalId: string, edge: 'start' | 'end', nextMs: number) => void;
+  resizeBuff: (buffId: string, edge: 'start' | 'end', nextMs: number) => void;
   contextLane: (event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number) => void;
   contextRuler: (event: MouseEvent, timeMs: number) => void;
 }
@@ -85,9 +89,29 @@ export function useTimelineCanvasInteraction(
   const dragHud = ref<DragHudState | null>(null);
   const dragPreview = ref<{ ids: Set<string>; deltaMs: number } | null>(null);
   const intervalResizePreview = ref<{ id: string; startMs: number; endMs: number } | null>(null);
+  const buffResizePreview = ref<{ id: string; startMs: number; endMs: number } | null>(null);
 
-  let suppressNextRecordClickId: string | null = null;
+  let suppressNextClickId: string | null = null;
   let suppressClickTimer = 0;
+
+  function armSuppressClick(id: string) {
+    suppressNextClickId = id;
+    if (suppressClickTimer) window.clearTimeout(suppressClickTimer);
+    suppressClickTimer = window.setTimeout(() => {
+      suppressNextClickId = null;
+      suppressClickTimer = 0;
+    }, 140);
+  }
+
+  function consumeSuppressedClick(id: string): boolean {
+    if (suppressNextClickId !== id) return false;
+    suppressNextClickId = null;
+    if (suppressClickTimer) {
+      window.clearTimeout(suppressClickTimer);
+      suppressClickTimer = 0;
+    }
+    return true;
+  }
 
   const selectedSet = computed(() => {
     const merged = new Set(source.selectedIds);
@@ -105,6 +129,22 @@ export function useTimelineCanvasInteraction(
     const preview = intervalResizePreview.value;
     if (!intervalId || !preview || preview.id !== intervalId) return { startMs: baseStartMs, endMs: baseEndMs };
     return { startMs: preview.startMs, endMs: preview.endMs };
+  }
+
+  function previewBuffRange(recordId: string | undefined, baseStartMs: number, baseEndMs: number): { startMs: number; endMs: number } {
+    if (!recordId) return { startMs: baseStartMs, endMs: baseEndMs };
+    const resize = buffResizePreview.value;
+    if (resize && resize.id === recordId) {
+      return { startMs: resize.startMs, endMs: resize.endMs };
+    }
+    const drag = dragPreview.value;
+    if (drag && drag.ids.has(recordId)) {
+      const durationMs = Math.max(1, baseEndMs - baseStartMs);
+      const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
+      const nextStart = Math.max(0, Math.min(maxStart, Math.round(baseStartMs + drag.deltaMs)));
+      return { startMs: nextStart, endMs: clampTimeMs(Math.max(nextStart + 1, nextStart + durationMs)) };
+    }
+    return { startMs: baseStartMs, endMs: baseEndMs };
   }
 
   function msFromClient(container: HTMLElement, clientX: number, clientY: number): number {
@@ -139,15 +179,13 @@ export function useTimelineCanvasInteraction(
   }
 
   function handleRecordClick(id: string, actorId: string, additive: boolean, range: boolean) {
-    if (suppressNextRecordClickId === id) {
-      suppressNextRecordClickId = null;
-      if (suppressClickTimer) {
-        window.clearTimeout(suppressClickTimer);
-        suppressClickTimer = 0;
-      }
-      return;
-    }
+    if (consumeSuppressedClick(id)) return;
     callbacks.selectRecord(id, actorId, additive, range);
+  }
+
+  function handleBuffClick(bar: ProjectedBuffBar, additive: boolean, range: boolean) {
+    if (bar.recordId && consumeSuppressedClick(bar.recordId)) return;
+    callbacks.selectBuff(bar, additive, range);
   }
 
   function handleRulerMove(event: MouseEvent, targetOverride?: HTMLElement) {
@@ -339,12 +377,7 @@ export function useTimelineCanvasInteraction(
       dragHud.value = null;
       dragPreview.value = null;
       if (moved) {
-        suppressNextRecordClickId = id;
-        if (suppressClickTimer) window.clearTimeout(suppressClickTimer);
-        suppressClickTimer = window.setTimeout(() => {
-          suppressNextRecordClickId = null;
-          suppressClickTimer = 0;
-        }, 120);
+        armSuppressClick(id);
         if (nextMs !== startTimeMs) {
           if (multiDrag) callbacks.shiftSelection(nextMs - startTimeMs);
           else callbacks.moveRecord(id, nextMs);
@@ -362,6 +395,156 @@ export function useTimelineCanvasInteraction(
     target.addEventListener('pointermove', move);
     target.addEventListener('pointerup', end, { once: true });
     target.addEventListener('pointercancel', cancel, { once: true });
+  }
+
+  function startBuffDrag(event: PointerEvent, bar: ProjectedBuffBar) {
+    if (event.button !== 0 || source.lockedLayers.buffs) return;
+    if (!bar.isConfirmedRecord || !bar.recordId) return;
+    if ((event.target as HTMLElement | null)?.closest('.buff-resize-handle')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clearNativeTextSelection();
+    scrollRef.value?.focus({ preventScroll: true });
+
+    const buffId = bar.recordId;
+    const isSelected = source.selectedIds.includes(buffId);
+    if (!isSelected && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      callbacks.selectBuff(bar, false, false);
+    }
+    const multiDrag = isSelected && source.selectedIds.length > 1;
+    const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
+    const startTimeMs = bar.startMs;
+    const durationMs = Math.max(1, bar.endMs - bar.startMs);
+    const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
+    let nextMs = startTimeMs;
+    let moved = false;
+
+    const move = (ev: PointerEvent) => {
+      const curAxis = source.orientation === 'horizontal' ? ev.clientX : ev.clientY;
+      if (!moved && Math.abs(curAxis - startAxis) < 4) return;
+      moved = true;
+      ev.preventDefault();
+      clearNativeTextSelection();
+      const rawDeltaMs = ((curAxis - startAxis) / source.scale) * 1000;
+      const rawTarget = Math.max(0, Math.min(maxStart, Math.round(startTimeMs + rawDeltaMs)));
+      const snapped = snapCandidate(rawTarget, ev.altKey);
+      nextMs = Math.max(0, Math.min(maxStart, snapped.timeMs));
+
+      const delta = nextMs - startTimeMs;
+      dragPreview.value = {
+        ids: multiDrag ? new Set(source.selectedIds) : new Set([buffId]),
+        deltaMs: delta,
+      };
+
+      const showGuide = snapped.snappedTo === 'playhead' || snapped.snappedTo === 'action-edge' || snapped.snappedTo === 'marker';
+      const note = SNAP_REASON[snapped.snappedTo];
+      dragHud.value = {
+        guideMs: showGuide ? nextMs : null,
+        text: `${(nextMs / 1000).toFixed(2)}s – ${((nextMs + durationMs) / 1000).toFixed(2)}s Δ${delta >= 0 ? '+' : ''}${delta}ms${note ? ` ${note}` : ''}`,
+        x: Math.min(window.innerWidth - 260, ev.clientX + 14),
+        y: Math.max(10, ev.clientY - 38),
+        snapped: showGuide,
+      };
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', cancel);
+      dragHud.value = null;
+      dragPreview.value = null;
+    };
+
+    const end = () => {
+      const finalMs = nextMs;
+      const didMove = moved;
+      cleanup();
+      if (didMove) {
+        armSuppressClick(buffId);
+        if (finalMs !== startTimeMs) {
+          if (multiDrag) callbacks.shiftSelection(finalMs - startTimeMs);
+          else callbacks.moveRecord(buffId, finalMs);
+        }
+      }
+    };
+
+    const cancel = () => {
+      cleanup();
+    };
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end, { once: true });
+    window.addEventListener('pointercancel', cancel, { once: true });
+  }
+
+  function startBuffResize(event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end') {
+    if (event.button !== 0 || source.lockedLayers.buffs) return;
+    if (!bar.isConfirmedRecord || !bar.recordId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clearNativeTextSelection();
+    scrollRef.value?.focus({ preventScroll: true });
+
+    const buffId = bar.recordId;
+    const initialStartMs = bar.startMs;
+    const initialEndMs = bar.endMs;
+    const initialMs = edge === 'start' ? initialStartMs : initialEndMs;
+    const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
+    let nextMs = initialMs;
+    let moved = false;
+
+    const move = (ev: PointerEvent) => {
+      ev.preventDefault();
+      clearNativeTextSelection();
+      const curAxis = source.orientation === 'horizontal' ? ev.clientX : ev.clientY;
+      if (!moved && Math.abs(curAxis - startAxis) < 2) return;
+      moved = true;
+      const raw = clampTimeMs(initialMs + ((curAxis - startAxis) / source.scale) * 1000);
+      const snapped = snapCandidate(raw, ev.altKey);
+      nextMs = snapped.timeMs;
+      const previewStart = edge === 'start' ? Math.min(nextMs, initialEndMs - 10) : initialStartMs;
+      const previewEnd = edge === 'end' ? Math.max(nextMs, initialStartMs + 10) : initialEndMs;
+      buffResizePreview.value = { id: buffId, startMs: previewStart, endMs: previewEnd };
+      const showGuide = snapped.snappedTo === 'playhead' || snapped.snappedTo === 'action-edge' || snapped.snappedTo === 'marker';
+      const note = SNAP_REASON[snapped.snappedTo];
+      const shownMs = edge === 'start' ? previewStart : previewEnd;
+      const durSec = ((previewEnd - previewStart) / 1000).toFixed(2);
+      dragHud.value = {
+        guideMs: showGuide ? shownMs : null,
+        text: `${(previewStart / 1000).toFixed(2)}s – ${(previewEnd / 1000).toFixed(2)}s (${durSec}s)${note ? ` ${note}` : ''}`,
+        x: Math.min(window.innerWidth - 260, ev.clientX + 14),
+        y: Math.max(10, ev.clientY - 38),
+        snapped: showGuide,
+      };
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', cancel);
+      buffResizePreview.value = null;
+      dragHud.value = null;
+    };
+
+    const end = () => {
+      const finalMs = nextMs;
+      const didMove = moved;
+      cleanup();
+      if (didMove) {
+        armSuppressClick(buffId);
+        if (finalMs !== initialMs) {
+          callbacks.resizeBuff(buffId, edge, finalMs);
+        }
+      }
+    };
+
+    const cancel = () => {
+      cleanup();
+    };
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end, { once: true });
+    window.addEventListener('pointercancel', cancel, { once: true });
   }
 
   function startIntervalResize(
@@ -425,7 +608,9 @@ export function useTimelineCanvasInteraction(
     selectedSet,
     previewTimeMs,
     previewIntervalRange,
+    previewBuffRange,
     handleRecordClick,
+    handleBuffClick,
     handleRulerMove,
     clearRulerGhost,
     handleRulerPointerDown,
@@ -433,6 +618,8 @@ export function useTimelineCanvasInteraction(
     handleLaneContext,
     handleLanePointerDown,
     startRecordDrag,
+    startBuffDrag,
+    startBuffResize,
     startIntervalResize,
   };
 }

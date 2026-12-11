@@ -5,10 +5,10 @@ import {
   type TimelineExpansionConflict,
 } from '@leyline/schema';
 
-export type EditableLayerId = 'action' | 'damage' | 'energy' | 'state';
-export type RecordLayerId = EditableLayerId | 'buffs';
-export type FocusLayerId = EditableLayerId | 'buffs' | 'monster';
-export type DerivedLayerId = 'buffs' | 'auras' | 'monster';
+export type EditableLayerId = 'action' | 'damage' | 'buffs' | 'energy' | 'state';
+export type RecordLayerId = EditableLayerId;
+export type FocusLayerId = EditableLayerId | 'monster';
+export type DerivedLayerId = 'auras' | 'monster';
 export type TimelineLayerId = EditableLayerId | DerivedLayerId;
 
 export interface BoxBounds {
@@ -49,11 +49,12 @@ export interface TimelineBatchContext {
 
 export type BatchCommandStatus = 'empty' | 'noop' | 'locked' | 'conflict' | 'applied';
 
-export const editableLayerOrder: readonly EditableLayerId[] = ['action', 'damage', 'energy', 'state'];
+export const editableLayerOrder: readonly EditableLayerId[] = ['action', 'damage', 'buffs', 'energy', 'state'];
 
 const editableLayerLabels: Record<EditableLayerId, string> = {
   action: '动作层',
   damage: '伤害层',
+  buffs: '增益层',
   energy: '充能层',
   state: '状态层',
 };
@@ -79,7 +80,7 @@ export function recordLayerOf(record: Project['timeline'][number]): RecordLayerI
 }
 
 export function isEditableLayer(layer: TimelineLayerId | RecordLayerId): layer is EditableLayerId {
-  return layer === 'action' || layer === 'damage' || layer === 'energy' || layer === 'state';
+  return layer === 'action' || layer === 'damage' || layer === 'buffs' || layer === 'energy' || layer === 'state';
 }
 
 export function sortTimelineRecords(records: readonly Project['timeline'][number][]): Project['timeline'][number][] {
@@ -98,6 +99,7 @@ export function collectBlockedLayers(
   records: readonly Project['timeline'][number][],
   ids: ReadonlySet<string>,
   lockedLayers: Readonly<Record<EditableLayerId, boolean>>,
+  buffIds?: ReadonlySet<string>,
 ): { blockedIds: Set<string>; blockedLayers: EditableLayerId[] } {
   const blockedIds = new Set<string>();
   const layerSet = new Set<EditableLayerId>();
@@ -107,6 +109,14 @@ export function collectBlockedLayers(
     if (isEditableLayer(layer) && lockedLayers[layer]) {
       blockedIds.add(record.id);
       layerSet.add(layer);
+    }
+  }
+  if (lockedLayers.buffs && buffIds?.size) {
+    for (const id of ids) {
+      if (buffIds.has(id)) {
+        blockedIds.add(id);
+        layerSet.add('buffs');
+      }
     }
   }
   return {
@@ -159,7 +169,12 @@ export function resolveUnlockedSelectionIds(
     }
   }
   for (const buff of project.buffs ?? []) {
-    if (activeIds.has(buff.id)) unlockedIds.add(buff.id);
+    if (!activeIds.has(buff.id)) continue;
+    if (lockedLayers.buffs) {
+      lockedLayerSet.add('buffs');
+    } else {
+      unlockedIds.add(buff.id);
+    }
   }
   return {
     activeIds,
@@ -200,8 +215,38 @@ export function collectTimelineDiffAgainstLocks(
       if (canonicalJson(original) !== canonicalJson(next)) impact.rewrittenIds.add(record.id);
     }
   }
-  const changed = new Set([...impact.deletedIds, ...impact.movedIds, ...impact.rewrittenIds, ...nextById.keys()]);
-  Object.assign(impact, collectBlockedLayers([...before.timeline, ...nextById.values()], changed, lockedLayers));
+
+  const changedBuffIds = new Set<string>();
+  const allBuffIds = new Set<string>();
+  const nextBuffsById = new Map((after.buffs ?? []).map(buff => [buff.id, buff]));
+  for (const buff of before.buffs ?? []) {
+    allBuffIds.add(buff.id);
+    const next = nextBuffsById.get(buff.id);
+    nextBuffsById.delete(buff.id);
+    if (!next) {
+      impact.deletedIds.add(buff.id);
+      changedBuffIds.add(buff.id);
+    } else if (buff.startMs !== next.startMs || buff.endMs !== next.endMs) {
+      impact.movedIds.add(buff.id);
+      changedBuffIds.add(buff.id);
+    } else if (canonicalJson(buff) !== canonicalJson(next)) {
+      impact.rewrittenIds.add(buff.id);
+      changedBuffIds.add(buff.id);
+    }
+  }
+  for (const addedId of nextBuffsById.keys()) {
+    allBuffIds.add(addedId);
+    changedBuffIds.add(addedId);
+  }
+
+  const changed = new Set([
+    ...impact.deletedIds,
+    ...impact.movedIds,
+    ...impact.rewrittenIds,
+    ...nextById.keys(),
+    ...changedBuffIds,
+  ]);
+  Object.assign(impact, collectBlockedLayers([...before.timeline, ...nextById.values()], changed, lockedLayers, allBuffIds));
 }
 
 export function assertTimelineLayersUnlocked(
@@ -214,6 +259,9 @@ export function assertTimelineLayersUnlocked(
   const impact = emptyImpact();
   collectTimelineDiffAgainstLocks(before, after, locks, impact, comparison);
   if (impact.blockedLayers.length) throw new Error(formatLockedLayerMessage(impact.blockedLayers, true));
+  if (locks.buffs && canonicalJson(before.effectRevisions ?? []) !== canonicalJson(after.effectRevisions ?? [])) {
+    throw new Error(formatLockedLayerMessage(['buffs'], false));
+  }
   if (locks.damage) {
     const wasSelected = new Set(before.objective.damageIds ?? before.timeline.filter(row => row.kind === 'damage').map(row => row.id));
     const isSelected = new Set(after.objective.damageIds ?? after.timeline.filter(row => row.kind === 'damage').map(row => row.id));

@@ -5,6 +5,7 @@ import { defaultTransformativeElement, type CalculatorHitChoice } from '../domai
 import {
   addTimelineBuff,
   copyTimelineRecords,
+  editProjectBuff,
   isEditableLayer,
   prepareProjectFromTeam,
   recordLayerOf,
@@ -198,6 +199,10 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   }
 
   function handleRecordBuffChoice(option: TimelineQuickBuffOption, insertOptions?: TimelineBuffInsertOptions) {
+    if (editor.lockedLayers.buffs) {
+      statusHint.value = '增益层已锁定，解锁后再编辑';
+      return;
+    }
     try {
       let id = '';
       const atMs = Math.round(insertOptions?.startMs ?? editor.cursorMs);
@@ -210,7 +215,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
         });
       });
       editor.setLayerVisible('buffs', true);
-      const createdBar = projection.value.byActor.get(axis.actorId)?.buffs.find(bar => bar.recordId === id)
+      const createdBar = projection.value.byActor.get(option.actorId)?.buffs.find(bar => bar.recordId === id)
         ?? [...projection.value.byActor.values()].flatMap(lane => lane.buffs).find(bar => bar.recordId === id);
       if (createdBar) editor.selectBuffBar(createdBar.id, [id]);
       else editor.setSelection([id]);
@@ -373,6 +378,26 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     }
   }
 
+  function handleResizeBuff(buffId: string, edge: 'start' | 'end', nextMs: number) {
+    if (editor.lockedLayers.buffs) {
+      statusHint.value = '已取消操作：增益层已锁定';
+      return;
+    }
+    const existing = axis.project.buffs?.find(item => item.id === buffId);
+    if (!existing) return;
+    const startMs = edge === 'start' ? Math.min(nextMs, existing.endMs - 10) : existing.startMs;
+    const endMs = edge === 'end' ? Math.max(nextMs, existing.startMs + 10) : existing.endMs;
+    if (startMs === existing.startMs && endMs === existing.endMs) return;
+    try {
+      axis.command(draft => {
+        editProjectBuff(draft, { kind: 'set-range', id: buffId, startMs, endMs });
+      }, { skipSpawn: true, skipBuffSpawn: true });
+      error.value = '';
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '增益区间调整失败。';
+    }
+  }
+
   function deleteActiveSelection(): boolean {
     const outcome = runBatchDeleteSelection(batchContext());
     if (outcome.status === 'conflict') error.value = outcome.message;
@@ -504,6 +529,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     handleMoveRecord,
     handleShiftSelection,
     handleResizeInterval,
+    handleResizeBuff,
     deleteActiveSelection,
     cutActiveSelection,
     copyActiveSelection,

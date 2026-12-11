@@ -281,6 +281,7 @@ function cleanText(value: string): string {
           class="ui-action soft head-del-btn"
           data-size="sm"
           data-accent="pyro"
+          :disabled="locked"
           aria-label="删除所选增益记录"
           :title="`删除所选增益记录${deleteKey ? ` (${deleteKey})` : ''}`"
           @click="emit('remove', buffInspection.bar.recordId)"
@@ -339,6 +340,7 @@ function cleanText(value: string): string {
         v-else-if="buffInspection"
         :inspection="buffInspection"
         :dock="dock"
+        :locked="locked"
         @edit="(id, edit) => emit('edit', id, edit)"
         @buff-edit="edit => emit('buff-edit', edit)"
         @move-time="(id, ms) => emit('move-time', id, ms)"
@@ -346,6 +348,7 @@ function cleanText(value: string): string {
 
       <div v-else-if="selected && selected.kind === 'damage' && damageDiagnosis" class="damage-inspector-stack">
         <AxisDamageDiagnosisSection
+          :project="project"
           :selected="selected"
           :selected-result="selectedResult"
           :diagnosis="damageDiagnosis"
