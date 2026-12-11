@@ -17,7 +17,6 @@ import GameIcon from '../ui/GameIcon.vue';
 const props = defineProps<{
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
-  snapEnabled: boolean;
   showPermanentBuffs: boolean;
   orientation: TimelineOrientation;
   timeUnit: TimeUnit;
@@ -28,7 +27,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'toggle-layer': [layer: TimelineLayerId];
-  'toggle-snap': [];
   'toggle-permanent-buffs': [];
   'update-orientation': [orientation: TimelineOrientation];
   'update-time-unit': [unit: TimeUnit];
@@ -54,7 +52,6 @@ const layerDefs: { id: TimelineLayerId; actionId: TimelineShortcutActionId; labe
   { id: 'state', actionId: 'layerState', label: '状态', statIcon: 'cooldownReduction', desc: '状态区间、护盾与战斗观测事件' },
 ];
 
-const snapKey = computed(() => preferences.shortcutKeycap('toggleSnap'));
 const permanentKey = computed(() => preferences.shortcutKeycap('togglePermanentBuffs'));
 const markerKey = computed(() => preferences.shortcutKeycap('addMarker'));
 const playKey = computed(() => preferences.shortcutKeycap('playPause'));
@@ -175,21 +172,6 @@ onBeforeUnmount(() => {
           <GameIcon kind="stats" id="attackPercent" :size="14" />
           <span>常驻</span>
           <kbd v-if="permanentKey" class="axis-kbd" data-ui-badge="normal">{{ permanentKey }}</kbd>
-        </button>
-
-        <button
-          type="button"
-          class="axis-tool-btn"
-          :class="{ active: snapEnabled }"
-          :aria-pressed="snapEnabled"
-          :title="snapEnabled
-            ? '智能磁吸：已开启\n拖动时自动对齐边界、标记与网格，按住 Alt 可临时精确到 1ms'
-            : '智能磁吸：已关闭\n拖动按精确毫秒自由放置，点击开启吸附'"
-          @click="emit('toggle-snap')"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4M6 8h4M14 8h4" /></svg>
-          <span>磁吸</span>
-          <kbd v-if="snapKey" class="axis-kbd" data-ui-badge="normal">{{ snapKey }}</kbd>
         </button>
 
         <button

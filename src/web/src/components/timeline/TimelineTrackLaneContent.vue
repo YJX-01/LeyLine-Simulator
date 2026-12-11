@@ -18,7 +18,7 @@ import {
 import TimelineDerivedLayers from './TimelineDerivedLayers.vue';
 import TimelineTrackBlock from './TimelineTrackBlock.vue';
 
-defineProps<{
+const props = defineProps<{
   orientation: TimelineOrientation;
   actorId: string;
   actorName: string;
@@ -55,6 +55,20 @@ const emit = defineEmits<{
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
   'context-interval': [event: MouseEvent, intervalId: string];
 }>();
+
+function rangePx(startMs: number, endMs: number): number {
+  return Math.max(0, props.pxAt(endMs) - props.pxAt(startMs));
+}
+
+function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: number): number {
+  const range = props.previewActionRange(actionId, baseStartMs, baseWindupMs);
+  return rangePx(range.startMs, range.startMs + Math.max(1, range.windupMs));
+}
+
+function intervalSpanPx(intervalId: string | undefined, baseStartMs: number, baseEndMs: number): number {
+  const range = props.previewIntervalRange(intervalId, baseStartMs, baseEndMs);
+  return rangePx(range.startMs, range.endMs);
+}
 </script>
 
 <template>
@@ -69,7 +83,7 @@ const emit = defineEmits<{
       :label="clip.shortLabel"
       :variant-badge="clip.variantBadge"
       :pos-px="pxAt(previewActionRange(clip.id, clip.timeMs, clip.windupMs).startMs)"
-      :windup-px="spanPx(previewActionRange(clip.id, clip.timeMs, clip.windupMs).windupMs)"
+      :windup-px="actionWindupPx(clip.id, clip.timeMs, clip.windupMs)"
       :active-px="clip.activeMs > 0 ? spanPx(clip.activeMs) : 0"
       :cooldown-px="clip.cooldownMs > clip.activeMs ? spanPx(clip.cooldownMs - clip.activeMs) : 0"
       :selected="selectedSet.has(clip.id)"
@@ -174,7 +188,7 @@ const emit = defineEmits<{
       :element="element"
       :label="item.label"
       :pos-px="pxAt(item.kind === 'event' ? previewTimeMs(item.id, item.startMs) : previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs)"
-      :span-px="item.kind === 'interval' ? spanPx(previewIntervalRange(item.intervalId, item.startMs, item.endMs).endMs - previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs) : spanPx(item.endMs - item.startMs)"
+      :span-px="item.kind === 'interval' ? intervalSpanPx(item.intervalId, item.startMs, item.endMs) : rangePx(item.startMs, item.endMs)"
       :selected="selectedSet.has(item.id)"
       :tooltip="`${item.label}\n${formatHoverTime(item.startMs, fps)} 至 ${formatHoverTime(item.endMs, fps)}${item.kind === 'interval' ? (orientation === 'horizontal' ? '\n拖动左右边缘调整时长，右键可删除' : '\n拖动上下边缘调整时长，右键可删除') : ''}`"
       :locked="lockedLayers.state"

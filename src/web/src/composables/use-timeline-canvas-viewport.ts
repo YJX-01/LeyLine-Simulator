@@ -82,7 +82,7 @@ export function damageTooltip(actorName: string, clip: ProjectedDamageClip, fps:
   if (clip.isDerived) {
     lines.push(clip.hasTimeOverride ? '自动展开 已手动覆写时刻' : clip.timingSource === 'estimated' ? '自动展开 参考估算时刻' : '自动展开');
   }
-  lines.push('拖拽移动或拖动边缘调时长 (Alt 精确 1ms) 右键菜单');
+  lines.push('拖拽移动 (Alt 精确 1ms) 右键菜单');
   return lines.join('\n');
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RulerTick, TimelineOrientation, TimeUnit } from '../../domain/timeline';
+import type { RulerTick, SnapGuide, TimelineOrientation, TimeUnit } from '../../domain/timeline';
 import type { TimelineMarker } from '../../stores/axis-editor';
 import type { RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
 
@@ -12,6 +12,7 @@ defineProps<{
   ticks: readonly RulerTick[];
   markers: readonly TimelineMarker[];
   rulerGhost: RulerGhostState | null;
+  snapGuides?: readonly SnapGuide[];
   pxAt: (ms: number) => number;
 }>();
 
@@ -54,7 +55,15 @@ const emit = defineEmits<{
         {{ marker.label }}
       </span>
       <span v-if="rulerGhost" class="ruler-ghost-line" :style="{ left: `${rulerGhost.posPx}px` }" aria-hidden="true"></span>
-      <span v-if="rulerGhost" class="ruler-ghost-pill" data-ui-badge="normal" :style="{ left: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
+      <span v-if="rulerGhost" class="ruler-ghost-pill" :class="{ snapped: rulerGhost.snapped }" data-ui-badge="normal" :style="{ left: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
+      <span
+        v-for="(guide, idx) in snapGuides ?? []"
+        :key="`h-ruler-snap-${idx}-${guide.timeMs}`"
+        class="h-ruler-snap"
+        :class="guide.kind === 'grid' ? 'is-grid' : 'is-semantic'"
+        :style="{ left: `${pxAt(guide.timeMs)}px` }"
+        aria-hidden="true"
+      ></span>
       <span class="h-playhead" :style="{ left: `${cursorPx}px` }" aria-hidden="true"></span>
     </div>
   </div>
@@ -89,7 +98,15 @@ const emit = defineEmits<{
       >
         {{ marker.label }}
       </span>
-      <span v-if="rulerGhost" class="v-ghost-pill" data-ui-badge="mini" :style="{ top: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
+      <span v-if="rulerGhost" class="v-ghost-pill" :class="{ snapped: rulerGhost.snapped }" data-ui-badge="mini" :style="{ top: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
+      <span
+        v-for="(guide, idx) in snapGuides ?? []"
+        :key="`v-ruler-snap-${idx}-${guide.timeMs}`"
+        class="v-ruler-snap"
+        :class="guide.kind === 'grid' ? 'is-grid' : 'is-semantic'"
+        :style="{ top: `${pxAt(guide.timeMs)}px` }"
+        aria-hidden="true"
+      ></span>
       <span class="v-playhead" :style="{ top: `${cursorPx}px` }"></span>
     </div>
   </div>
@@ -249,9 +266,28 @@ const emit = defineEmits<{
   bottom: 0;
   width: 2px;
   margin-left: -1px;
-  background: var(--element-pyro-deep);
+  background: var(--ink);
   pointer-events: none;
   z-index: 12;
+}
+
+.h-ruler-snap {
+  position: absolute;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 13;
+}
+
+.h-ruler-snap.is-semantic {
+  top: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--element-hydro-primary);
+}
+
+.h-ruler-snap.is-grid {
+  height: 12px;
+  border-left: 1px dashed var(--element-hydro-deep);
 }
 
 .v-ruler-col {
@@ -363,8 +399,27 @@ const emit = defineEmits<{
   right: 0;
   height: 2px;
   margin-top: -1px;
-  background: var(--element-pyro-deep);
+  background: var(--ink);
   pointer-events: none;
   z-index: 12;
+}
+
+.v-ruler-snap {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+  z-index: 13;
+}
+
+.v-ruler-snap.is-semantic {
+  left: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--element-hydro-primary);
+}
+
+.v-ruler-snap.is-grid {
+  width: 12px;
+  border-top: 1px dashed var(--element-hydro-deep);
 }
 </style>

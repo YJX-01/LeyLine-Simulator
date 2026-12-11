@@ -6,12 +6,13 @@ import type {
   ProjectedBuffBar,
   ProjectedDamageClip,
   RulerTick,
+  SnapGuide,
   TimelineLayerId,
   TimelineProjection,
   TimeUnit,
 } from '../../domain/timeline';
 import type { TimelineMarker } from '../../stores/axis-editor';
-import type { DragHudState, RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
+import type { RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
 import { TRACK_LEAD_PX, type MonsterLaneInfo, type SubTrackSpec } from '../../composables/use-timeline-canvas-viewport';
 import GameIcon from '../ui/GameIcon.vue';
 import TimelineCanvasMonsterBar from './TimelineCanvasMonsterBar.vue';
@@ -42,7 +43,7 @@ defineProps<{
   gridTicks: readonly RulerTick[];
   monsterLaneInfo: MonsterLaneInfo;
   rulerGhost: RulerGhostState | null;
-  dragHud: DragHudState | null;
+  snapGuides: readonly SnapGuide[];
   damageLayoutByActor: ReadonlyMap<string, { items: (ProjectedDamageClip & { row: number })[]; rowCount: number }>;
   visibleSubTracks: (actorId: string) => SubTrackSpec[];
   verticalLaneWidth: (actorId: string, subId: TimelineLayerId) => number;
@@ -109,6 +110,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
         :ticks="ticks"
         :markers="markers"
         :ruler-ghost="rulerGhost"
+        :snap-guides="snapGuides"
         :px-at="pxAt"
         @ruler-pointerdown="(ev, target) => emit('ruler-pointerdown', ev, target)"
         @ruler-move="(ev, target) => emit('ruler-move', ev, target)"
@@ -141,9 +143,11 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
         aria-hidden="true"
       ></span>
       <span
-        v-if="dragHud?.guideMs !== null && dragHud?.guideMs !== undefined"
+        v-for="(guide, idx) in snapGuides"
+        :key="`v-snap-${idx}-${guide.timeMs}`"
         class="v-global-snap"
-        :style="{ top: `${56 + pxAt(dragHud.guideMs)}px` }"
+        :class="guide.kind === 'grid' ? 'is-grid' : 'is-semantic'"
+        :style="{ top: `${56 + pxAt(guide.timeMs)}px` }"
         aria-hidden="true"
       ></span>
 
@@ -220,7 +224,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
           :key="aura.id"
           class="v-aura-item"
           :data-element="aura.element"
-          :style="{ top: `${pxAt(aura.startMs)}px`, height: `${Math.max(22, spanPx(aura.endMs - aura.startMs))}px` }"
+          :style="{ top: `${pxAt(aura.startMs)}px`, height: `${Math.max(22, pxAt(aura.endMs) - pxAt(aura.startMs))}px` }"
           :title="aura.label"
         >
           {{ aura.label }}
@@ -384,7 +388,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
   right: 0;
   height: 2px;
   margin-top: -1px;
-  background: var(--element-pyro-deep);
+  background: var(--ink);
   pointer-events: none;
   z-index: 8;
 }
@@ -402,9 +406,19 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
   position: absolute;
   left: 64px;
   right: 0;
-  border-top: 2px dashed var(--element-hydro-deep);
   pointer-events: none;
   z-index: 9;
+}
+
+.v-global-snap.is-semantic {
+  height: 2px;
+  margin-top: -1px;
+  background: var(--element-hydro-primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--element-hydro-light) 70%, transparent);
+}
+
+.v-global-snap.is-grid {
+  border-top: 1px dashed color-mix(in srgb, var(--element-hydro-deep) 70%, transparent);
 }
 
 .v-col-head {

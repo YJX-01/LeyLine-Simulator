@@ -84,8 +84,8 @@ function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
       ]"
       :data-enemy-segment-id="seg.segmentId ?? seg.id"
       :style="orientation === 'horizontal'
-        ? { left: `${pxAt(seg.startMs)}px`, width: `${Math.max(88, spanPx(segmentEndMs(seg, idx) - seg.startMs))}px` }
-        : { top: `${pxAt(seg.startMs)}px`, height: `${Math.max(48, spanPx(segmentEndMs(seg, idx) - seg.startMs))}px` }"
+        ? { left: `${pxAt(seg.startMs)}px`, width: `${Math.max(88, pxAt(segmentEndMs(seg, idx)) - pxAt(seg.startMs))}px` }
+        : { top: `${pxAt(seg.startMs)}px`, height: `${Math.max(48, pxAt(segmentEndMs(seg, idx)) - pxAt(seg.startMs))}px` }"
       :title="segmentTooltip(seg, idx)"
       role="button"
       tabindex="0"

@@ -68,6 +68,8 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await expect(editor.getByRole('button', { name: '增益层', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(editor.getByRole('button', { name: '充能层', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(editor.getByRole('button', { name: '怪物层', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  // Magnetic snap is fixed always-on with no toolbar toggle button
+  await expect(editor.getByRole('button', { name: /磁吸/ })).toHaveCount(0);
 
   // Horizontal mode has Level-1 avatar-only headers (no actor name text) and Level-2 sub-track headers (2 actors x 3 default tracks = 6)
   const hActorL1 = editor.locator('.h-actor-l1');
@@ -91,6 +93,33 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(4);
   await expect(inspector).toBeVisible();
   await expect(inspector).toHaveClass(/dock-floating/);
+
+  // Action clip visual right edge aligns flush (0px gap) with playhead at its exact logical end time
+  const prevCursorMs = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { estimateActionTiming } = await import('/src/domain/timeline/index.ts');
+    const axis = useAxisWorkspaceStore();
+    const ed = useAxisEditorStore();
+    const prev = ed.cursorMs as number;
+    const firstAct = axis.project.timeline.find((r: { kind: string }) => r.kind === 'action')!;
+    const windup = firstAct.durationOverrideMs ?? axis.result.schedule?.actions.find((a: { actionRecordId: string }) => a.actionRecordId === firstAct.id)?.windupMs ?? estimateActionTiming(axis.project, firstAct).windupMs;
+    ed.setCursor(firstAct.timeMs + windup);
+    return prev;
+  });
+  const firstWindupBox = await editor.locator('.desk-record.clip-action').nth(0).locator('.clip-windup').boundingBox();
+  const endPlayheadBox = await editor.locator('.global-playhead').boundingBox();
+  expect(firstWindupBox).not.toBeNull();
+  expect(endPlayheadBox).not.toBeNull();
+  expect(Math.abs((firstWindupBox!.x + firstWindupBox!.width) - (endPlayheadBox!.x + endPlayheadBox!.width / 2))).toBeLessThanOrEqual(0.5);
+  await page.evaluate(async prev => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    useAxisEditorStore().setCursor(prev);
+  }, prevCursorMs);
 
   // Tab preserves keyboard navigation and does not insert a switch record; C inserts explicit switch
   await page.keyboard.press('Tab');
@@ -148,13 +177,23 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Backquote');
   await expect(modeSelect).toHaveValue('action');
 
-  // Verify arrow-less thin red playhead across ruler and tracks is strictly pixel-aligned
+  // Verify arrow-less thin black playhead across ruler and tracks is strictly pixel-aligned
   await expect(editor.locator('.playhead-cap')).toHaveCount(0);
   const rulerLineBox = await editor.locator('.h-playhead').boundingBox();
   const needleBox = await editor.locator('.global-playhead').boundingBox();
   expect(rulerLineBox).not.toBeNull();
   expect(needleBox).not.toBeNull();
   expect(Math.abs((rulerLineBox!.x + rulerLineBox!.width / 2) - (needleBox!.x + needleBox!.width / 2))).toBeLessThanOrEqual(0.5);
+  const playheadColors = await editor.evaluate(root => {
+    const ink = getComputedStyle(root.querySelector('.canvas-shell')!).color;
+    return {
+      ink,
+      rulerBg: getComputedStyle(root.querySelector('.h-playhead')!).backgroundColor,
+      trackBg: getComputedStyle(root.querySelector('.global-playhead')!).backgroundColor,
+    };
+  });
+  expect(playheadColors.rulerBg).toBe(playheadColors.ink);
+  expect(playheadColors.trackBg).toBe(playheadColors.ink);
 
   // Verify no bottom TimelineStatusBar exists
   await expect(editor.locator('.timeline-statusbar')).toHaveCount(0);
@@ -371,6 +410,56 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.mouse.up();
   await expect(inspector).toContainText('已选 2 项');
 
+  // Ruler scrub moves playhead smoothly without self-sticking and snaps to nearby clip edge
+  const rulerBox = await editor.locator('.h-ruler-scale').boundingBox();
+  expect(rulerBox).not.toBeNull();
+  await page.mouse.move(rulerBox!.x + 120, rulerBox!.y + rulerBox!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(rulerBox!.x + 125, rulerBox!.y + rulerBox!.height / 2, { steps: 2 });
+  const cursorAfterNudge = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    return useAxisEditorStore().cursorMs as number;
+  });
+  await page.mouse.move(rulerBox!.x + 150, rulerBox!.y + rulerBox!.height / 2, { steps: 4 });
+  const cursorAfterScrub = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    return useAxisEditorStore().cursorMs as number;
+  });
+  await page.mouse.up();
+  expect(cursorAfterScrub).toBeGreaterThan(cursorAfterNudge + 150);
+
+  // Dragging the black playhead directly from empty lane space snaps onto a nearby action's start/end edge with no ruler arrow
+  const snapTarget = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const axis = useAxisWorkspaceStore();
+    const ed = useAxisEditorStore();
+    const targetRec = axis.project.timeline.find((r: { kind: string; timeMs: number }) => r.kind === 'action' && r.timeMs > 0)!;
+    ed.setCursor(targetRec.timeMs + 1200);
+    return { targetMs: targetRec.timeMs as number };
+  });
+  const laneBox = await editor.locator('.h-lane.lane-damage').first().boundingBox();
+  const playheadBox = await editor.locator('.global-playhead').boundingBox();
+  expect(laneBox).not.toBeNull();
+  expect(playheadBox).not.toBeNull();
+  const targetClientX = laneBox!.x + 14 + Math.round((snapTarget.targetMs * 72) / 1000) + 4;
+  await page.mouse.move(playheadBox!.x + playheadBox!.width / 2, laneBox!.y + laneBox!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(targetClientX, laneBox!.y + laneBox!.height / 2, { steps: 6 });
+  const rulerSnapArrow = await editor.locator('.h-ruler-snap.is-semantic').first().evaluate(el => getComputedStyle(el, '::after').content);
+  expect(rulerSnapArrow).toBe('none');
+  await page.mouse.up();
+  const snappedPlayheadMs = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    return useAxisEditorStore().cursorMs as number;
+  });
+  expect(snappedPlayheadMs).toBe(snapTarget.targetMs);
+
   // Multi-select + clone (Ctrl+D)
   await page.keyboard.press('Control+d');
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(7);
@@ -390,6 +479,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await editor.getByRole('button', { name: '快捷键调试与设置', exact: true }).click();
   const shortcutsDialog = page.getByRole('dialog', { name: '快捷键调试与设置', exact: true });
   await expect(shortcutsDialog).toBeVisible();
+  await expect(shortcutsDialog).not.toContainText('切换磁吸对齐');
   await shortcutsDialog.getByRole('button', { name: '开始按键监听', exact: true }).click();
   await page.keyboard.press('e');
   await expect(shortcutsDialog).toContainText('命中命令：元素战技');

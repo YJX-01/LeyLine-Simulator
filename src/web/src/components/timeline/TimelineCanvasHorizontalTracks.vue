@@ -7,12 +7,13 @@ import {
   type ProjectedBuffBar,
   type ProjectedDamageClip,
   type RulerTick,
+  type SnapGuide,
   type TimelineLayerId,
   type TimelineProjection,
   type TimeUnit,
 } from '../../domain/timeline';
 import type { TimelineMarker } from '../../stores/axis-editor';
-import type { DragHudState, RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
+import type { RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
 import {
   TRACK_LEAD_PX,
   type MonsterLaneInfo,
@@ -47,7 +48,7 @@ defineProps<{
   gridTicks: readonly RulerTick[];
   monsterLaneInfo: MonsterLaneInfo;
   rulerGhost: RulerGhostState | null;
-  dragHud: DragHudState | null;
+  snapGuides: readonly SnapGuide[];
   damageLayoutByActor: ReadonlyMap<string, { items: (ProjectedDamageClip & { row: number })[]; rowCount: number }>;
   pxAt: (ms: number) => number;
   spanPx: (ms: number) => number;
@@ -114,6 +115,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
       :ticks="ticks"
       :markers="markers"
       :ruler-ghost="rulerGhost"
+      :snap-guides="snapGuides"
       :px-at="pxAt"
       @ruler-pointerdown="(ev, target) => emit('ruler-pointerdown', ev, target)"
       @ruler-move="(ev, target) => emit('ruler-move', ev, target)"
@@ -146,9 +148,11 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
       aria-hidden="true"
     ></span>
     <span
-      v-if="dragHud?.guideMs !== null && dragHud?.guideMs !== undefined"
+      v-for="(guide, idx) in snapGuides"
+      :key="`h-snap-${idx}-${guide.timeMs}`"
       class="global-snap-guide"
-      :style="{ left: `calc(var(--head-w) + ${pxAt(dragHud.guideMs)}px)` }"
+      :class="guide.kind === 'grid' ? 'is-grid' : 'is-semantic'"
+      :style="{ left: `calc(var(--head-w) + ${pxAt(guide.timeMs)}px)` }"
       aria-hidden="true"
     ></span>
 
@@ -228,7 +232,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
         :key="aura.id"
         class="aura-pill"
         :data-element="aura.element"
-        :style="{ left: `${pxAt(aura.startMs)}px`, width: `${Math.max(60, spanPx(aura.endMs - aura.startMs))}px` }"
+        :style="{ left: `${pxAt(aura.startMs)}px`, width: `${Math.max(60, pxAt(aura.endMs) - pxAt(aura.startMs))}px` }"
         :title="`${aura.label}\n${formatHoverTime(aura.startMs, fps)} 至 ${formatHoverTime(aura.endMs, fps)}`"
       >
         {{ aura.label }}
@@ -385,7 +389,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
   bottom: 0;
   width: 2px;
   margin-left: -1px;
-  background: var(--element-pyro-deep);
+  background: var(--ink);
   pointer-events: none;
   z-index: 8;
 }
@@ -403,9 +407,19 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
   position: absolute;
   top: 34px;
   bottom: 0;
-  border-left: 2px dashed var(--element-hydro-deep);
   pointer-events: none;
   z-index: 9;
+}
+
+.global-snap-guide.is-semantic {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--element-hydro-primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--element-hydro-light) 70%, transparent);
+}
+
+.global-snap-guide.is-grid {
+  border-left: 1px dashed color-mix(in srgb, var(--element-hydro-deep) 70%, transparent);
 }
 
 .h-actor-block {

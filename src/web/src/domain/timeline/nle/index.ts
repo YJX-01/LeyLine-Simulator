@@ -64,3 +64,19 @@ export {
   type MoveRecordParams,
   type QuickAddOutcome,
 } from './selection-ops';
+export {
+  collectDragGroupIds,
+  collectTimelineSnapTargets,
+  freePlacementMs,
+  snapRangeDeltaMs,
+  snapTimeMs,
+  type CollectSnapTargetsOptions,
+  type SemanticSnapKind,
+  type SnapGuide,
+  type SnapKind,
+  type SnapPointOptions,
+  type SnapPointResult,
+  type SnapRangeOptions,
+  type SnapRangeResult,
+  type SnapTarget,
+} from './snap';

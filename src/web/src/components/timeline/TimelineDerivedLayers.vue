@@ -7,7 +7,6 @@ import {
   formatBuffBarTooltip,
   isBuffBarEditable,
   isBuffBarPending,
-  spanToPx,
   timeToPx,
   type ProjectedBuffBar,
   type ProjectedEnergyItem,
@@ -65,7 +64,7 @@ const barDisplayLabel = (bar: ProjectedBuffBar) => buffBarDisplayLabel(bar);
 const buffTooltip = (bar: ProjectedBuffBar) => formatBuffBarTooltip(bar, barRange(bar), props.locked);
 
 function posPx(ms: number): number { return timeToPx(ms, props.scale, props.leadPx); }
-function spanPx(ms: number): number { return spanToPx(ms, props.scale); }
+function rangePx(startMs: number, endMs: number): number { return Math.max(0, posPx(endMs) - posPx(startMs)); }
 
 const energyPolylineH = computed(() => {
   if (props.energyCurve.length < 2) return '';
@@ -165,7 +164,7 @@ const energyConnectorsV = computed(() =>
       :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
         left: `${posPx(barRange(bar).startMs)}px`,
-        width: `${Math.max(44, spanPx(barRange(bar).endMs - barRange(bar).startMs))}px`,
+        width: `${Math.max(44, rangePx(barRange(bar).startMs, barRange(bar).endMs))}px`,
         top: `${8 + bar.row * 34}px`,
       }"
       :title="buffTooltip(bar)"
@@ -272,7 +271,7 @@ const energyConnectorsV = computed(() =>
       :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
         top: `${posPx(barRange(bar).startMs)}px`,
-        height: `${Math.max(36, spanPx(barRange(bar).endMs - barRange(bar).startMs))}px`,
+        height: `${Math.max(36, rangePx(barRange(bar).startMs, barRange(bar).endMs))}px`,
         left: `${6 + bar.row * 30}px`,
       }"
       :title="buffTooltip(bar)"

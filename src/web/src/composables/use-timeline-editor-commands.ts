@@ -443,7 +443,6 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     if (match('zoomIn')) { editor.setScale(clampScale(editor.scale * 1.15)); event.preventDefault(); return; }
     if (match('zoomOut')) { editor.setScale(clampScale(editor.scale * 0.87)); event.preventDefault(); return; }
     if (match('fitScale')) { fitScale(); event.preventDefault(); return; }
-    if (match('toggleSnap')) { editor.setSnapEnabled(!editor.snapEnabled); event.preventDefault(); return; }
     if (match('togglePermanentBuffs')) {
       editor.toggleShowPermanentBuffs();
       statusHint.value = editor.showPermanentBuffs ? '已显示常驻增益' : '已隐藏常驻增益';

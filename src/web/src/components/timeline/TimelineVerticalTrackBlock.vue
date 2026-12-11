@@ -117,7 +117,7 @@ const emit = defineEmits<{
     :data-record-id="id"
     :data-element="element"
     :class="{ selected, alert: hasWarning, locked, estimated, hero, slim: (spanPx ?? windupPx ?? 24) < 22 }"
-    :style="{ top: `${posPx}px`, height: `${Math.max(20, (spanPx ?? windupPx ?? 24) - 2)}px` }"
+    :style="{ top: `${posPx}px`, height: `${Math.max(20, spanPx ?? windupPx ?? 24)}px` }"
     :aria-label="accessibleLabel"
     :title="tooltip"
     @click.stop="emit('select', $event)"
@@ -142,13 +142,13 @@ const emit = defineEmits<{
     <span
       v-if="activePx && activePx > 0"
       class="v-clip-active"
-      :style="{ top: 'calc(100% - 2px)', height: `${activePx}px` }"
+      :style="{ top: '100%', height: `${activePx}px` }"
       aria-hidden="true"
     ></span>
     <span
       v-if="cooldownPx && cooldownPx > 0"
       class="v-clip-cd"
-      :style="{ top: `calc(100% + ${(activePx && activePx > 0 ? activePx : 0) - 2}px)`, height: `${cooldownPx}px` }"
+      :style="{ top: activePx && activePx > 0 ? `calc(100% + ${activePx}px)` : '100%', height: `${cooldownPx}px` }"
       aria-hidden="true"
     ></span>
   </button>

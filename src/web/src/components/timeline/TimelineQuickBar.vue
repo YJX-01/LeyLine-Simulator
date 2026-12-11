@@ -24,7 +24,6 @@ const props = defineProps<{
   onFieldActorId?: string;
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
-  snapEnabled: boolean;
   showPermanentBuffs: boolean;
   orientation: TimelineOrientation;
   timeUnit: TimeUnit;
@@ -53,7 +52,6 @@ const emit = defineEmits<{
   'open-observation': [tab: 'combat' | 'aura' | 'reaction' | 'scene' | 'interval' | 'advanced'];
   'toggle-layer': [layer: TimelineLayerId];
   'focus-layer': [layer: FocusLayerId];
-  'toggle-snap': [];
   'toggle-permanent-buffs': [];
   'update-orientation': [orientation: TimelineOrientation];
   'update-time-unit': [unit: TimeUnit];
@@ -116,7 +114,6 @@ function handleScaleInput(event: Event) {
     <TimelineQuickTransportRow
       :focus-layer="focusLayer"
       :visible-layers="visibleLayers"
-      :snap-enabled="snapEnabled"
       :show-permanent-buffs="showPermanentBuffs"
       :orientation="orientation"
       :time-unit="timeUnit"
@@ -124,7 +121,6 @@ function handleScaleInput(event: Event) {
       :cursor-ms="cursorMs"
       :playing="playing"
       @toggle-layer="emit('toggle-layer', $event)"
-      @toggle-snap="emit('toggle-snap')"
       @toggle-permanent-buffs="emit('toggle-permanent-buffs')"
       @update-orientation="emit('update-orientation', $event)"
       @update-time-unit="emit('update-time-unit', $event)"

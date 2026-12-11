@@ -9,6 +9,8 @@ import {
   buildRulerTicks,
   clampFps,
   cloneTimelineSelection,
+  collectDragGroupIds,
+  collectTimelineSnapTargets,
   copyTimelineRecords,
   createProjectFromTeam,
   DEFAULT_SWAP_INTERVAL_MS,
@@ -41,7 +43,9 @@ import {
   runMoveRecord,
   selectIdsInBox,
   shiftSelectionRecords,
+  snapRangeDeltaMs,
   snapTimeMs,
+  TIMELINE_SHORTCUT_DEFS,
   timeToPx,
   zoomScrollOffset,
   zoomScrollOffsetForAnchor,
@@ -90,12 +94,131 @@ describe('timeline-scale', () => {
     expect(zoomScrollOffset(5000, 60, 120, 100, 600)).toBe(400);
   });
 
-  it('snaps by priority playhead -> action edge -> grid and bypasses with Alt', () => {
-    const base = { enabled: true, unit: 'frame' as const, fps: 60, scalePxPerSec: 100, playheadMs: 1000, actionEdgesMs: [1015, 2000] };
-    expect(snapTimeMs(1005, base)).toEqual({ timeMs: 1000, snappedTo: 'playhead' });
-    expect(snapTimeMs(2008, base)).toEqual({ timeMs: 2000, snappedTo: 'action-edge' });
-    expect(snapTimeMs(3010, base)).toEqual({ timeMs: 3017, snappedTo: 'grid' });
-    expect(snapTimeMs(1005, { ...base, bypass: true })).toEqual({ timeMs: 1005, snappedTo: 'exact' });
+  it('uses distance-first magnetic snapping, dual-edge alignment, hysteresis, smooth free movement, and Alt bypass', () => {
+    const targets = [
+      { timeMs: 1000, kind: 'playhead' as const, label: '播放头' },
+      { timeMs: 1060, kind: 'action-edge' as const, sourceId: 'act-1', actorId: 'a1', label: '战技末尾' },
+      { timeMs: 2000, kind: 'action-edge' as const, sourceId: 'act-2', actorId: 'a1', label: '爆发起点' },
+    ];
+    const gridTicksMs = [0, 500, 1000, 1500, 2000, 2500, 3000];
+    const base = {
+      unit: 's' as const,
+      fps: 60,
+      scalePxPerSec: 72,
+      targets,
+      gridTicksMs,
+      activeActorId: 'a1',
+    };
+
+    // Distance-first: cursor near action edge (1055ms) snaps to 1060ms instead of being hijacked by playhead at 1000ms
+    expect(snapTimeMs(1055, base)).toMatchObject({ timeMs: 1060, snappedTo: 'action-edge', label: '战技末尾' });
+    // Cursor near playhead (1005ms) snaps to playhead
+    expect(snapTimeMs(1005, base)).toMatchObject({ timeMs: 1000, snappedTo: 'playhead', label: '播放头' });
+    // Near a visible ruler grid tick (2515ms -> 2500ms) magnetically snaps to grid
+    expect(snapTimeMs(2515, base)).toMatchObject({ timeMs: 2500, snappedTo: 'grid', label: '刻度' });
+    // Between ticks and far from targets: moves smoothly at 10ms (0.01s) without coarse 100ms/250ms staircase quantization
+    expect(snapTimeMs(2740, base)).toMatchObject({ timeMs: 2740, snappedTo: 'exact', guides: [] });
+    // Frame mode rounds free movement to nearest exact frame
+    expect(snapTimeMs(3010, { ...base, unit: 'frame', gridTicksMs: [] })).toMatchObject({ timeMs: 3017, snappedTo: 'exact' });
+    // Alt bypass releases to exact 1ms
+    expect(snapTimeMs(1055, { ...base, bypass: true })).toEqual({ timeMs: 1055, snappedTo: 'exact', guides: [] });
+
+    // Hysteresis holds the snap lock slightly past capture radius to prevent edge jitter
+    const atEdgeMs = 1195; // 135ms from 1060ms (~9.7px at 72px/s: beyond 9px capture, within 11.5px sticky release)
+    expect(snapTimeMs(atEdgeMs, base).snappedTo).toBe('exact');
+    expect(snapTimeMs(atEdgeMs, { ...base, previousSnapMs: 1060 })).toMatchObject({ timeMs: 1060, snappedTo: 'action-edge' });
+
+    // Dual-edge range snap: dragging a 500ms clip [0, 500] so its trailing edge nears 2000ms snaps tail-to-head
+    const tailSnap = snapRangeDeltaMs({
+      ...base,
+      baseStartMs: 0,
+      baseEndMs: 500,
+      rawDeltaMs: 1490, // raw range [1490, 1990] -> end 1990 nears 2000ms
+    });
+    expect(tailSnap).toMatchObject({
+      deltaMs: 1500,
+      startMs: 1500,
+      endMs: 2000,
+      snappedTo: 'action-edge',
+      snappedAnchor: 'end',
+      guideMs: 2000,
+    });
+
+    // Double-snap: fitting a 940ms clip exactly into [1060, 2000] lights up both leading and trailing guides
+    const fitSnap = snapRangeDeltaMs({
+      ...base,
+      baseStartMs: 0,
+      baseEndMs: 940,
+      rawDeltaMs: 1056,
+    });
+    expect(fitSnap.startMs).toBe(1060);
+    expect(fitSnap.endMs).toBe(2000);
+    expect(fitSnap.guides.map(g => g.timeMs).sort((a, b) => a - b)).toEqual([1060, 2000]);
+  });
+
+  it('collects snap targets only from visible layers, excludes moving group descendants, and prevents playhead self-snap', () => {
+    const project = makeTwoActorProject();
+    project.timeline.push(
+      { id: 'act-1', actor: 'a1', kind: 'action', definition: 'a1-char', timeMs: 1000, order: 0, durationOverrideMs: 500 },
+      { id: 'dmg-child', actor: 'a1', kind: 'damage', definition: 'a1-dmg', timeMs: 1200, order: 1, derivedFrom: { actionRecordId: 'act-1', slotKey: 'hit', ordinal: 0 } },
+      { id: 'dmg-free', actor: 'a2', kind: 'damage', definition: 'a2-dmg', timeMs: 2400, order: 2 },
+      { id: 'eng-1', actor: 'a2', kind: 'state-change', definition: 'a2-char', timeMs: 3100, order: 3, particleSource: 'act-1' },
+    );
+    project.combatStates = [
+      { id: 'st-1', actor: 'a2', startMs: 4000, endMs: 5500, values: { shielded: true } },
+    ];
+    project.enemySegments = [
+      {
+        id: 'seg-1',
+        startMs: 6000,
+        endMs: 8000,
+        resistances: {
+          physical: 0.1,
+          anemo: 0.1,
+          geo: 0.1,
+          electro: 0.1,
+          hydro: 0.1,
+          pyro: 0.1,
+          cryo: 0.1,
+          dendro: 0.1,
+        },
+      },
+    ];
+    const view = projectTimelineView(project, emptyResult());
+    const { excludeIds, previewIds } = collectDragGroupIds(project, ['act-1']);
+    expect(excludeIds.has('act-1')).toBe(true);
+    expect(excludeIds.has('dmg-child')).toBe(true);
+    expect(previewIds.has('act-1')).toBe(true);
+    expect(previewIds.has('dmg-child')).toBe(true);
+
+    // Dragging act-1 with action+damage visible (energy/state/monster hidden): excludes act-1 and its derived dmg-child, includes dmg-free
+    const visibleDefault = { action: true, damage: true, buffs: true, energy: false, auras: false, monster: false, state: false };
+    const dragTargets = collectTimelineSnapTargets({
+      projection: view,
+      visibleLayers: visibleDefault,
+      cursorMs: 1800,
+      markers: [{ id: 'm1', timeMs: 2800, label: '标记 1' }],
+      excludeIds,
+    });
+    expect(dragTargets.some(t => t.sourceId === 'act-1' || t.sourceId === 'dmg-child')).toBe(false);
+    expect(dragTargets.some(t => t.kind === 'damage' && t.timeMs === 2400)).toBe(true);
+    expect(dragTargets.some(t => t.kind === 'playhead' && t.timeMs === 1800)).toBe(true);
+    expect(dragTargets.some(t => t.kind === 'marker' && t.timeMs === 2800)).toBe(true);
+    // Hidden layers do not produce phantom snap targets
+    expect(dragTargets.some(t => t.kind === 'energy' || t.kind === 'state-edge' || t.kind === 'enemy-edge')).toBe(false);
+
+    // Playhead scrub omits cursorMs so playhead never self-snaps, and enabling layers exposes their anchors
+    const scrubTargets = collectTimelineSnapTargets({
+      projection: view,
+      visibleLayers: { action: true, damage: true, buffs: true, energy: true, auras: true, monster: true, state: true },
+      cursorMs: undefined,
+    });
+    expect(scrubTargets.some(t => t.kind === 'playhead')).toBe(false);
+    expect(scrubTargets.some(t => t.kind === 'energy' && t.timeMs === 3100)).toBe(true);
+    expect(scrubTargets.some(t => t.kind === 'state-edge' && t.timeMs === 4000)).toBe(true);
+    expect(scrubTargets.some(t => t.kind === 'enemy-edge' && t.timeMs === 6000)).toBe(true);
+    // Toggle-snap shortcut has been removed because magnetic snap is always enabled
+    expect(TIMELINE_SHORTCUT_DEFS.some(def => (def.id as string) === 'toggleSnap')).toBe(false);
   });
 
   it('builds strictly aligned non-overlapping ruler ticks across zoom levels, units, fps, and orientations', () => {

@@ -32,7 +32,6 @@ const props = defineProps<{
   scale: number;
   timeUnit: TimeUnit;
   fps: number;
-  snapEnabled: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -65,6 +64,7 @@ const {
   rulerGhost,
   marquee,
   dragHud,
+  snapGuides,
   selectedSet,
   previewTimeMs,
   previewActionRange,
@@ -97,6 +97,7 @@ const {
   resizeBuff: (buffId, edge, nextMs) => emit('resize-buff', buffId, edge, nextMs),
   contextLane: (event, actorId, layer, timeMs) => emit('context-lane', event, actorId, layer, timeMs),
   contextRuler: (event, timeMs) => emit('context-ruler', event, timeMs),
+  getGridTicksMs: () => gridTicks.value.map(tick => tick.timeMs),
 });
 
 const {
@@ -157,7 +158,7 @@ defineExpose({ computeFitScale });
         :grid-ticks="gridTicks"
         :monster-lane-info="monsterLaneInfo"
         :ruler-ghost="rulerGhost"
-        :drag-hud="dragHud"
+        :snap-guides="snapGuides"
         :damage-layout-by-actor="damageLayoutByActor"
         :px-at="pxAt"
         :span-px="spanPx"
@@ -214,7 +215,7 @@ defineExpose({ computeFitScale });
         :grid-ticks="gridTicks"
         :monster-lane-info="monsterLaneInfo"
         :ruler-ghost="rulerGhost"
-        :drag-hud="dragHud"
+        :snap-guides="snapGuides"
         :damage-layout-by-actor="damageLayoutByActor"
         :visible-sub-tracks="visibleSubTracks"
         :vertical-lane-width="verticalLaneWidth"
@@ -257,7 +258,7 @@ defineExpose({ computeFitScale });
     <div
       v-if="dragHud"
       class="drag-hud"
-      :class="{ snapped: dragHud.snapped }"
+      :class="{ snapped: dragHud.snapped, bypassed: dragHud.bypassed }"
       :style="{ left: `${dragHud.x}px`, top: `${dragHud.y}px` }"
     >
       {{ dragHud.text }}
@@ -326,6 +327,10 @@ defineExpose({ computeFitScale });
 
 .drag-hud.snapped {
   background: var(--element-hydro-deep);
+}
+
+.drag-hud.bypassed {
+  background: var(--element-geo-deep);
 }
 
 @media (max-width: 700px) {

@@ -45,7 +45,6 @@ function readPrefs(): Partial<{
   orientation: TimelineOrientation;
   timeUnit: TimeUnit;
   fps: number;
-  snapEnabled: boolean;
 }> {
   try {
     if (typeof localStorage === 'undefined') return {};
@@ -56,7 +55,6 @@ function readPrefs(): Partial<{
       orientation: parsed.orientation === 'vertical' ? 'vertical' : 'horizontal',
       timeUnit: parsed.timeUnit === 'ms' || parsed.timeUnit === 'frame' ? parsed.timeUnit : 's',
       fps: typeof parsed.fps === 'number' ? clampFps(parsed.fps) : DEFAULT_FPS,
-      snapEnabled: typeof parsed.snapEnabled === 'boolean' ? parsed.snapEnabled : true,
     };
   } catch {
     return {};
@@ -69,7 +67,6 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const cursorMs = ref(0);
   const scale = ref(DEFAULT_SCALE_PX);
   const orientation = ref<TimelineOrientation>(saved.orientation ?? 'horizontal');
-  const snapEnabled = ref<boolean>(saved.snapEnabled ?? true);
   const showPermanentBuffs = ref<boolean>(false);
   const timeUnit = ref<TimeUnit>(saved.timeUnit ?? 's');
   const fps = ref<number>(saved.fps ?? DEFAULT_FPS);
@@ -122,7 +119,6 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
         orientation: orientation.value,
         timeUnit: timeUnit.value,
         fps: fps.value,
-        snapEnabled: snapEnabled.value,
       }));
     } catch { /* Ignore quota errors for UI preferences. */ }
   }
@@ -147,11 +143,6 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
 
   function setOrientation(next: TimelineOrientation) {
     orientation.value = next;
-    savePrefs();
-  }
-
-  function setSnapEnabled(next: boolean) {
-    snapEnabled.value = next;
     savePrefs();
   }
 
@@ -326,7 +317,6 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     cursorMs,
     scale,
     orientation,
-    snapEnabled,
     showPermanentBuffs,
     timeUnit,
     fps,
@@ -358,7 +348,6 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     setScale,
     setTimeUnit,
     setOrientation,
-    setSnapEnabled,
     setShowPermanentBuffs,
     toggleShowPermanentBuffs,
     setLayerVisible,

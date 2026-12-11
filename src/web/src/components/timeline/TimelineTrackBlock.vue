@@ -56,7 +56,7 @@ const emit = defineEmits<{
     <span
       class="clip-windup"
       :class="{ compact: (windupPx ?? 48) < 62, micro: (windupPx ?? 48) < 22 }"
-      :style="{ width: `${Math.max(12, (windupPx ?? 48) - 2)}px` }"
+      :style="{ width: `${Math.max(12, windupPx ?? 48)}px` }"
     >
       <span
         v-if="!locked"
@@ -85,13 +85,13 @@ const emit = defineEmits<{
     <span
       v-if="activePx && activePx > 0"
       class="clip-active"
-      :style="{ left: 'calc(100% - 2px)', width: `${activePx}px` }"
+      :style="{ left: '100%', width: `${activePx}px` }"
       aria-hidden="true"
     ></span>
     <span
       v-if="cooldownPx && cooldownPx > 0"
       class="clip-cd"
-      :style="{ left: `calc(100% + ${(activePx && activePx > 0 ? activePx : 0) - 2}px)`, width: `${cooldownPx}px` }"
+      :style="{ left: activePx && activePx > 0 ? `calc(100% + ${activePx}px)` : '100%', width: `${cooldownPx}px` }"
       aria-hidden="true"
     ></span>
   </button>

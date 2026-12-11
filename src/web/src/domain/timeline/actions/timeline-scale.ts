@@ -26,25 +26,6 @@ export interface RulerSpec {
   majorEvery: number;
 }
 
-export type SnapKind = 'playhead' | 'action-edge' | 'marker' | 'grid' | 'exact';
-
-export interface SnapOptions {
-  enabled: boolean;
-  bypass?: boolean;
-  unit: TimeUnit;
-  fps: number;
-  scalePxPerSec: number;
-  playheadMs: number;
-  actionEdgesMs: readonly number[];
-  markersMs?: readonly number[];
-  thresholdPx?: number;
-}
-
-export interface SnapResult {
-  timeMs: number;
-  snappedTo: SnapKind;
-}
-
 export function clampTimeMs(ms: number): number {
   if (!Number.isFinite(ms)) return 0;
   return Math.max(0, Math.min(TIMELINE_MAX_MS, Math.round(ms)));
@@ -255,66 +236,6 @@ export function buildRulerTicks(
     });
   }
   return ticks;
-}
-
-export function snapGridMs(rawMs: number, unit: TimeUnit, fps: number, scalePxPerSec: number): number {
-  const safe = clampTimeMs(rawMs);
-  if (unit === 'frame') {
-    const safeFps = clampFps(fps);
-    const frame = Math.round((safe * safeFps) / 1000);
-    return frameToMs(frame, safeFps);
-  }
-  if (unit === 'ms') {
-    return clampTimeMs(Math.round(safe / 10) * 10);
-  }
-  const step = scalePxPerSec >= 130 ? 50 : scalePxPerSec >= 60 ? 100 : 250;
-  return clampTimeMs(Math.round(safe / step) * step);
-}
-
-export function snapTimeMs(rawMs: number, options: SnapOptions): SnapResult {
-  const exact = clampTimeMs(rawMs);
-  if (!options.enabled || options.bypass) {
-    return { timeMs: exact, snappedTo: 'exact' };
-  }
-  const thresholdPx = options.thresholdPx ?? 8;
-  const thresholdMs = Math.max(12, Math.round((thresholdPx / clampScale(options.scalePxPerSec)) * 1000));
-
-  if (Math.abs(exact - options.playheadMs) <= thresholdMs) {
-    return { timeMs: clampTimeMs(options.playheadMs), snappedTo: 'playhead' };
-  }
-
-  let bestEdge: number | undefined;
-  let bestEdgeDist = thresholdMs + 1;
-  for (const edge of options.actionEdgesMs) {
-    const dist = Math.abs(exact - edge);
-    if (dist < bestEdgeDist) {
-      bestEdgeDist = dist;
-      bestEdge = edge;
-    }
-  }
-  if (bestEdge !== undefined) {
-    return { timeMs: clampTimeMs(bestEdge), snappedTo: 'action-edge' };
-  }
-
-  if (options.markersMs?.length) {
-    let bestMarker: number | undefined;
-    let bestMarkerDist = thresholdMs + 1;
-    for (const marker of options.markersMs) {
-      const dist = Math.abs(exact - marker);
-      if (dist < bestMarkerDist) {
-        bestMarkerDist = dist;
-        bestMarker = marker;
-      }
-    }
-    if (bestMarker !== undefined) {
-      return { timeMs: clampTimeMs(bestMarker), snappedTo: 'marker' };
-    }
-  }
-
-  return {
-    timeMs: snapGridMs(exact, options.unit, options.fps, options.scalePxPerSec),
-    snappedTo: 'grid',
-  };
 }
 
 export function zoomScrollOffset(
