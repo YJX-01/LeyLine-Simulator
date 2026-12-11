@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { Project } from '@leyline/schema';
 import {
   clampScale,
@@ -8,10 +9,11 @@ import {
   type TimelineOrientation,
   type TimelineQuickBuffOption,
   type TimelineQuickDamageOption,
+  type TimelineShortcutActionId,
   type TimeUnit,
 } from '../../domain/timeline';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
-import CornerBadge from '../ui/CornerBadge.vue';
+import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 import GameIcon from '../ui/GameIcon.vue';
 import TimelineQuickInputPalette from './TimelineQuickInputPalette.vue';
 import TimelineQuickTransportRow from './TimelineQuickTransportRow.vue';
@@ -63,6 +65,8 @@ const emit = defineEmits<{
   'open-team-picker': [];
 }>();
 
+const preferences = useLibraryPreferencesStore();
+
 const inputModeOptions: { id: FocusLayerId; label: string }[] = [
   { id: 'action', label: '动作输入' },
   { id: 'damage', label: '伤害输入' },
@@ -72,12 +76,26 @@ const inputModeOptions: { id: FocusLayerId; label: string }[] = [
   { id: 'state', label: '状态观测' },
 ];
 
+const actorShortcutIds: readonly TimelineShortcutActionId[] = ['actor1', 'actor2', 'actor3', 'actor4'];
+
+const cycleModeKey = computed(() => preferences.shortcutKeycap('cycleInputMode'));
+const zoomOutKey = computed(() => preferences.shortcutKeycap('zoomOut'));
+const zoomInKey = computed(() => preferences.shortcutKeycap('zoomIn'));
+const fitKey = computed(() => preferences.shortcutKeycap('fitScale'));
+const shortcutsKey = computed(() => preferences.shortcutKeycap('openShortcuts'));
+
+function actorShortcut(index: number): string {
+  const actionId = actorShortcutIds[index];
+  return actionId ? preferences.shortcutKeycap(actionId) : '';
+}
+
 function actorTitle(actor: Project['candidate']['actors'][number], index: number): string {
   const name = actor.name ?? actor.build?.character.identity.name ?? `队员${index + 1}`;
   const element = actor.build?.character.identity.element ?? actor.element;
   const elText = element ? realElementLabel(element) : '';
   const fieldText = props.onFieldActorId === actor.id ? '当前站场' : '按下技能键自动补切人';
-  return `${name}${elText ? ` (${elText})` : ''}\n快捷键 ${index + 1}\n${fieldText}`;
+  const key = actorShortcut(index);
+  return `${name}${elText ? ` (${elText})` : ''}${key ? `\n快捷键 ${key}` : ''}\n${fieldText}`;
 }
 
 function handleInputModeChange(event: Event) {
@@ -112,10 +130,9 @@ function handleScaleInput(event: Event) {
       @add-marker="emit('add-marker')"
     />
 
-    <!-- ROW 3: Input Mode Dropdown (first, ` shortcut) + Squad Avatars (1-4) | Right = Zoom, Fit, Shortcuts (?) -->
     <div class="deck-row deck-row-meta">
       <div class="meta-left">
-        <div class="mode-select-wrap" :title="`当前输入模式\n按 \` 键在动作 / 伤害 / 增益间循环切换`">
+        <div class="mode-select-wrap" :title="`当前输入模式${cycleModeKey ? `\n按 ${cycleModeKey} 键在动作 / 伤害 / 增益间循环切换` : ''}`">
           <select
             class="mode-select"
             aria-label="当前快捷输入模式"
@@ -126,8 +143,8 @@ function handleScaleInput(event: Event) {
               {{ opt.label }}
             </option>
           </select>
-          <span class="mode-key-slot" aria-hidden="true">
-            <CornerBadge small transparent>`</CornerBadge>
+          <span v-if="cycleModeKey" class="mode-key-slot" aria-hidden="true">
+            <kbd class="axis-kbd" data-ui-badge="normal">{{ cycleModeKey }}</kbd>
           </span>
         </div>
 
@@ -150,7 +167,7 @@ function handleScaleInput(event: Event) {
               :name="actor.name"
               :size="28"
             />
-            <CornerBadge small class="squad-num">{{ index + 1 }}</CornerBadge>
+            <kbd v-if="actorShortcut(index)" class="axis-kbd squad-num" data-ui-badge="mini">{{ actorShortcut(index) }}</kbd>
             <span v-if="onFieldActorId === actor.id" class="onfield-dot" aria-hidden="true"></span>
             <span class="axis-sr-only">{{ actor.name ?? actor.build?.character.identity.name ?? `队员${index + 1}` }}</span>
           </button>
@@ -164,12 +181,15 @@ function handleScaleInput(event: Event) {
         <div class="zoom-cluster" role="group" aria-label="时间轴缩放控制">
           <button
             type="button"
-            class="ui-action soft sq-btn"
+            class="ui-action soft zoom-btn"
             data-size="md"
             aria-label="缩小时间轴"
-            title="缩小时间轴 (-)"
+            :title="`缩小时间轴${zoomOutKey ? ` (${zoomOutKey})` : ''}`"
             @click="emit('update-scale', clampScale(scale * 0.85))"
-          >−</button>
+          >
+            <span>−</span>
+            <kbd v-if="zoomOutKey && zoomOutKey !== '-'" class="axis-kbd" data-ui-badge="normal">{{ zoomOutKey }}</kbd>
+          </button>
           <input
             class="zoom-slider"
             type="range"
@@ -181,33 +201,40 @@ function handleScaleInput(event: Event) {
           >
           <button
             type="button"
-            class="ui-action soft sq-btn"
+            class="ui-action soft zoom-btn"
             data-size="md"
             aria-label="放大时间轴"
-            title="放大时间轴 (+)"
+            :title="`放大时间轴${zoomInKey ? ` (${zoomInKey})` : ''}`"
             @click="emit('update-scale', clampScale(scale * 1.18))"
-          >+</button>
+          >
+            <span>+</span>
+            <kbd v-if="zoomInKey && zoomInKey !== '+'" class="axis-kbd" data-ui-badge="normal">{{ zoomInKey }}</kbd>
+          </button>
           <button
             type="button"
             class="axis-tool-btn"
             aria-label="适配全轴宽度"
-            title="一键适配全轴宽度"
+            :title="`一键适配全轴宽度${fitKey ? ` (${fitKey})` : ''}`"
             @click="emit('fit-scale')"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
             <span>全轴宽</span>
+            <kbd v-if="fitKey" class="axis-kbd" data-ui-badge="normal">{{ fitKey }}</kbd>
           </button>
         </div>
 
         <button
           type="button"
-          class="ui-action soft sq-btn"
+          class="ui-action soft shortcut-trigger-btn"
           data-size="md"
           data-accent="hydro"
-          aria-label="快捷键速查"
-          title="快捷键速查 (?)"
+          aria-label="快捷键调试与设置"
+          :title="`快捷键调试与设置${shortcutsKey ? ` (${shortcutsKey})` : ''}`"
           @click="emit('open-shortcuts')"
-        >?</button>
+        >
+          <span>快捷键</span>
+          <kbd v-if="shortcutsKey" class="axis-kbd" data-ui-badge="normal">{{ shortcutsKey }}</kbd>
+        </button>
       </div>
     </div>
 
@@ -298,9 +325,15 @@ function handleScaleInput(event: Event) {
   flex-shrink: 0;
 }
 
-.studio-deck .sq-btn {
-  width: var(--control-height-md);
-  padding: 0;
+.studio-deck .zoom-btn {
+  min-width: var(--control-height-md);
+  padding: 0 7px;
+  gap: 4px;
+}
+
+.studio-deck .shortcut-trigger-btn {
+  padding: 0 8px;
+  gap: 5px;
 }
 
 .mode-select-wrap {
@@ -317,8 +350,8 @@ function handleScaleInput(event: Event) {
   height: 100%;
   min-height: 0;
   width: auto;
-  min-width: 96px;
-  padding: 0 24px 0 10px;
+  min-width: 94px;
+  padding: 0 22px 0 10px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -389,7 +422,7 @@ function handleScaleInput(event: Event) {
 }
 
 .studio-deck input.zoom-slider {
-  width: 88px;
+  width: 84px;
   height: 20px;
   min-height: 0;
   padding: 0;

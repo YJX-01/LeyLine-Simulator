@@ -7,10 +7,11 @@ import {
   type FocusLayerId,
   type TimelineLayerId,
   type TimelineOrientation,
+  type TimelineShortcutActionId,
   type TimeUnit,
 } from '../../domain/timeline';
+import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import CornerBadge from '../ui/CornerBadge.vue';
 import GameIcon from '../ui/GameIcon.vue';
 
 const props = defineProps<{
@@ -35,20 +36,25 @@ const emit = defineEmits<{
   'add-marker': [];
 }>();
 
+const preferences = useLibraryPreferencesStore();
 const timePopOpen = ref(false);
 const timePopRef = ref<HTMLElement>();
 const fpsDraft = ref(String(props.fps));
 watch(() => props.fps, next => { fpsDraft.value = String(next); });
 
-const layerDefs: { id: TimelineLayerId; label: string; key: string; statIcon: string; desc: string }[] = [
-  { id: 'action', label: '动作', key: 'F1', statIcon: 'attack', desc: '角色出招、切人与取消动作' },
-  { id: 'damage', label: '伤害', key: 'F2', statIcon: 'critDamage', desc: '伤害命中时间点与快捷录入' },
-  { id: 'buffs', label: '增益', key: 'F3', statIcon: 'attackPercent', desc: '队伍增益覆盖与主动触发记录' },
-  { id: 'energy', label: '充能', key: 'F4', statIcon: 'energyRecharge', desc: '能量曲线、微粒拾取与能量读数' },
-  { id: 'auras', label: '附着', key: 'F5', statIcon: 'elementalMastery', desc: '目标元素附着观测轨' },
-  { id: 'monster', label: '怪物', key: 'F6', statIcon: 'defense', desc: '怪物等级、减防与各元素抗性' },
-  { id: 'state', label: '状态', key: 'F7', statIcon: 'cooldownReduction', desc: '状态区间、护盾与战斗观测事件' },
+const layerDefs: { id: TimelineLayerId; actionId: TimelineShortcutActionId; label: string; statIcon: string; desc: string }[] = [
+  { id: 'action', actionId: 'layerAction', label: '动作', statIcon: 'attack', desc: '角色出招、切人与取消动作' },
+  { id: 'damage', actionId: 'layerDamage', label: '伤害', statIcon: 'critDamage', desc: '伤害命中时间点与快捷录入' },
+  { id: 'buffs', actionId: 'layerBuffs', label: '增益', statIcon: 'attackPercent', desc: '队伍增益覆盖与主动触发记录' },
+  { id: 'energy', actionId: 'layerEnergy', label: '充能', statIcon: 'energyRecharge', desc: '能量曲线、微粒拾取与能量读数' },
+  { id: 'auras', actionId: 'layerAuras', label: '附着', statIcon: 'elementalMastery', desc: '目标元素附着观测轨' },
+  { id: 'monster', actionId: 'layerMonster', label: '怪物', statIcon: 'defense', desc: '怪物等级、减防与各元素抗性' },
+  { id: 'state', actionId: 'layerState', label: '状态', statIcon: 'cooldownReduction', desc: '状态区间、护盾与战斗观测事件' },
 ];
+
+const snapKey = computed(() => preferences.shortcutKeycap('toggleSnap'));
+const markerKey = computed(() => preferences.shortcutKeycap('addMarker'));
+const playKey = computed(() => preferences.shortcutKeycap('playPause'));
 
 const formattedCursorInput = computed(() => formatCursorInputValue(props.cursorMs, props.timeUnit, props.fps));
 const cursorStep = computed(() => cursorInputStep(props.timeUnit));
@@ -65,7 +71,9 @@ const cursorInputTitle = computed(() => {
 
 function layerTooltip(def: (typeof layerDefs)[number]): string {
   const on = props.visibleLayers[def.id];
-  return `${def.label}层 (${def.key})：${on ? '已开启' : '已关闭'}\n${def.desc}\n点击或按 ${def.key} 切换显隐`;
+  const key = preferences.shortcutKeycap(def.actionId);
+  const keyText = key ? ` (${key})` : '';
+  return `${def.label}层${keyText}：${on ? '已开启' : '已关闭'}\n${def.desc}`;
 }
 
 function handleCursorInput(event: Event) {
@@ -116,7 +124,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- ROW 2: Left = Layer Filter Toggles (F1-F7, stat icons) | Right = Orientation Switch, Snap, Marker + Transport/Timecode -->
   <div class="deck-row deck-row-global">
     <div class="layer-chips" role="group" aria-label="轨道图层过滤">
       <button
@@ -132,12 +139,13 @@ onBeforeUnmount(() => {
       >
         <GameIcon kind="stats" :id="def.statIcon" :size="15" />
         <span>{{ def.label }}</span>
-        <CornerBadge small transparent>{{ def.key }}</CornerBadge>
+        <kbd v-if="preferences.shortcutKeycap(def.actionId)" class="axis-kbd" data-ui-badge="normal">
+          {{ preferences.shortcutKeycap(def.actionId) }}
+        </kbd>
       </button>
     </div>
 
     <div class="global-right">
-      <!-- Explicit Segmented Orientation Switch + Click-only Snap & Marker -->
       <div class="tools-group" role="group" aria-label="视图与辅助工具">
         <ChoiceGroup
           joined
@@ -162,35 +170,37 @@ onBeforeUnmount(() => {
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4M6 8h4M14 8h4" /></svg>
           <span>磁吸</span>
+          <kbd v-if="snapKey" class="axis-kbd" data-ui-badge="normal">{{ snapKey }}</kbd>
         </button>
 
         <button
           type="button"
           class="axis-tool-btn"
-          :title="`时间标记\n在当前播放头添加或移除标记点`"
+          title="在当前播放头添加或移除标记点"
           @click="emit('add-marker')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l4 5-4 5H5Z" /><path d="M5 4v17" /></svg>
           <span>标记</span>
+          <kbd v-if="markerKey" class="axis-kbd" data-ui-badge="normal">{{ markerKey }}</kbd>
         </button>
       </div>
 
       <span class="deck-sep" aria-hidden="true"></span>
 
-      <!-- Far-right Transport + Optically Centered Unit-Aware Timecode -->
       <div class="transport-group">
         <button
           type="button"
-          class="ui-action icon-btn"
+          class="ui-action play-btn"
           data-size="md"
           :data-accent="playing ? 'pyro' : 'anemo'"
           :aria-pressed="playing"
           :aria-label="playing ? '暂停播放头' : '播放时间轴'"
-          :title="playing ? '暂停播放头\n快捷键 Space' : '播放时间轴\n快捷键 Space'"
+          :title="playing ? '暂停播放头' : '播放时间轴'"
           @click="emit('toggle-play')"
         >
           <svg v-if="playing" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" /></svg>
           <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z" /></svg>
+          <kbd v-if="playKey" class="axis-kbd on-solid" data-ui-badge="normal">{{ playKey }}</kbd>
         </button>
 
         <div ref="timePopRef" class="timecode-anchor">
@@ -212,7 +222,7 @@ onBeforeUnmount(() => {
               class="timecode-unit-btn"
               aria-label="时间刻度与帧率设置"
               :aria-expanded="timePopOpen"
-              :title="`计时单位与帧率\n当前：${unitLabel}（${fps} FPS）\n点击切换 秒 / 毫秒 / 帧 或自定义帧率`"
+              :title="`计时单位与帧率\n当前：${unitLabel}（${fps} FPS）`"
               @click="timePopOpen = !timePopOpen"
             >
               <span>{{ unitLabel }}</span>
@@ -333,16 +343,17 @@ onBeforeUnmount(() => {
   color: var(--element-anemo-deep);
 }
 
-.icon-btn {
-  width: var(--control-height-md);
-  padding: 0;
+.play-btn {
+  padding: 0 8px;
+  gap: 5px;
 }
 
-.icon-btn svg {
-  width: 15px;
-  height: 15px;
+.play-btn svg {
+  width: 14px;
+  height: 14px;
   fill: currentColor;
   stroke: none;
+  flex-shrink: 0;
 }
 
 .timecode-anchor {

@@ -68,6 +68,19 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await expect(editor.getByRole('button', { name: '增益层', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(editor.getByRole('button', { name: '怪物层', exact: true })).toHaveAttribute('aria-pressed', 'false');
 
+  // Horizontal mode has Level-1 avatar-only headers (no actor name text) and Level-2 sub-track headers
+  const hActorL1 = editor.locator('.h-actor-l1');
+  await expect(hActorL1).toHaveCount(2);
+  expect((await hActorL1.first().innerText()).trim()).toBe('');
+  await expect(editor.locator('.h-sub-head')).toHaveCount(4);
+
+  // Boxed shortcut keycaps are displayed on buttons
+  await expect(editor.locator('kbd.axis-kbd').first()).toBeVisible();
+  await expect(editor.getByRole('button', { name: '动作层', exact: true }).locator('kbd.axis-kbd')).toHaveText('F1');
+
+  // Floating inspector is hidden until an element or overview is opened
+  await expect(inspector).toHaveCount(0);
+
   // Keyboard flow: E (Kaeya skill), A (A1), 2 (smart switch to Jean) + E (auto switch + Jean skill), C (explicit switch)
   await editor.locator('.canvas-scroll').click();
   await page.keyboard.press('e');
@@ -75,6 +88,8 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('2');
   await page.keyboard.press('e');
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(4);
+  await expect(inspector).toBeVisible();
+  await expect(inspector).toHaveClass(/dock-floating/);
 
   // Tab preserves keyboard navigation and does not insert a switch record; C inserts explicit switch
   await page.keyboard.press('Tab');
@@ -176,19 +191,44 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Escape');
   await expect(editor.getByRole('region', { name: '时间刻度与帧率', exact: true })).toHaveCount(0);
 
-  // Horizontal mode docks inspector at bottom and supports collapsing/expanding
-  await expect(inspector).toHaveClass(/dock-bottom/);
+  // Floating inspector supports collapsing/expanding and closing in both horizontal & vertical modes
+  await expect(inspector).toHaveClass(/dock-floating/);
   await inspector.getByRole('button', { name: '收起详情面板', exact: true }).click();
   await expect(inspector).toHaveClass(/collapsed/);
   await inspector.getByRole('button', { name: '展开详情面板', exact: true }).click();
   await expect(inspector).not.toHaveClass(/collapsed/);
 
+  // Zoom across multiple scales and verify ruler major ticks never overlap and align with SVG gridlines
+  const zoomSlider = editor.getByLabel('时间轴缩放', { exact: true });
+  for (const scaleVal of ['24', '72', '160', '240']) {
+    await zoomSlider.fill(scaleVal);
+    await zoomSlider.dispatchEvent('input');
+    const rulerCheck = await editor.evaluate(root => {
+      const labels = Array.from(root.querySelectorAll<HTMLElement>('.h-tick-major .tick-lbl'));
+      let overlap = false;
+      for (let i = 1; i < labels.length; i++) {
+        const prev = labels[i - 1].getBoundingClientRect();
+        const curr = labels[i].getBoundingClientRect();
+        if (curr.left < prev.right - 0.5) overlap = true;
+      }
+      const tickCount = root.querySelectorAll('.h-tick-major').length;
+      const gridMajorCount = root.querySelectorAll('.h-grid-overlay .grid-line-major').length;
+      return { overlap, tickCount, gridMajorCount };
+    });
+    expect(rulerCheck.overlap).toBe(false);
+    expect(rulerCheck.tickCount).toBeGreaterThan(2);
+    expect(rulerCheck.gridMajorCount).toBe(rulerCheck.tickCount);
+  }
+  await zoomSlider.fill('72');
+  await zoomSlider.dispatchEvent('input');
+
   // Buffs layer was turned ON during Backquote cycle; switch to Vertical Waterfall mode via ChoiceGroup
   await editor.locator('.canvas-scroll').focus();
   await expect(editor.getByRole('button', { name: '增益层', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await editor.getByRole('button', { name: '竖排', exact: true }).click();
-  await expect(inspector).toHaveClass(/dock-right/);
-  await expect(editor.getByLabel('辅助图层细子列')).toHaveCount(2);
+  await expect(inspector).toHaveClass(/dock-floating/);
+  await expect(editor.locator('.v-actor-l1')).toHaveCount(2);
+  await expect(editor.locator('.v-sub-head')).toHaveCount(6);
   // Vertical mode also renders Monster bar when F6 is toggled without covering column headers
   await page.keyboard.press('F6');
   const vMonsterBar = editor.locator('.v-monster-bar');
@@ -200,8 +240,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   expect(vActorHeadBox!.y).toBeGreaterThanOrEqual(vMonsterBox!.y + vMonsterBox!.height - 1);
   await page.keyboard.press('F6');
   await editor.getByRole('button', { name: '横排', exact: true }).click();
-  await expect(inspector).toHaveClass(/dock-bottom/);
-  await expect(editor.getByLabel('辅助图层细子列')).toHaveCount(0);
+  await expect(inspector).toHaveClass(/dock-floating/);
   await page.keyboard.press('F3');
 
   // Layer lock blocks action insertion, deletion, and cascaded particle-pickup edits until unlocked
@@ -297,10 +336,31 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Escape');
   await expect(rulerMenu).toHaveCount(0);
 
-  // Multi-select + clone (Ctrl+D)
-  await clips.first().click();
-  await clips.nth(1).click({ modifiers: ['Control'] });
+  // Marquee multi-select prevents native text selection and keeps multi-selection intact during drag
+  const userSelectMode = await editor.locator('.canvas-shell').evaluate(el => getComputedStyle(el).userSelect);
+  expect(userSelectMode).toBe('none');
+  const firstClipBox = await clips.first().boundingBox();
+  const secondClipBox = await clips.nth(1).boundingBox();
+  expect(firstClipBox).not.toBeNull();
+  expect(secondClipBox).not.toBeNull();
+  await page.mouse.move(firstClipBox!.x - 8, firstClipBox!.y - 2);
+  await page.mouse.down();
+  await page.mouse.move(secondClipBox!.x + secondClipBox!.width + 8, secondClipBox!.y + secondClipBox!.height + 4, { steps: 6 });
+  await page.mouse.up();
+  const selectedText = await page.evaluate(() => window.getSelection()?.toString() ?? '');
+  expect(selectedText).toBe('');
   await expect(inspector).toContainText('已选 2 项');
+
+  // Dragging one selected clip moves the multi-selection without collapsing selection
+  const dragStartBox = await clips.first().boundingBox();
+  expect(dragStartBox).not.toBeNull();
+  await page.mouse.move(dragStartBox!.x + dragStartBox!.width / 2, dragStartBox!.y + dragStartBox!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(dragStartBox!.x + dragStartBox!.width / 2 + 40, dragStartBox!.y + dragStartBox!.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(inspector).toContainText('已选 2 项');
+
+  // Multi-select + clone (Ctrl+D)
   await page.keyboard.press('Control+d');
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(7);
 
@@ -315,12 +375,18 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Escape');
   await expect(obsDialog).toHaveCount(0);
 
-  // Open shortcuts cheatsheet (?) and close with Escape
-  await editor.getByRole('button', { name: '快捷键速查', exact: true }).click();
-  const shortcutsDialog = page.getByRole('dialog', { name: '快捷键速查', exact: true });
+  // Open shortcuts calibration/debug dialog, verify live debugger & link to Settings
+  await editor.getByRole('button', { name: '快捷键调试与设置', exact: true }).click();
+  const shortcutsDialog = page.getByRole('dialog', { name: '快捷键调试与设置', exact: true });
   await expect(shortcutsDialog).toBeVisible();
-  await page.keyboard.press('Escape');
+  await shortcutsDialog.getByRole('button', { name: '开始按键监听', exact: true }).click();
+  await page.keyboard.press('e');
+  await expect(shortcutsDialog).toContainText('命中命令：元素战技');
+  await shortcutsDialog.getByRole('button', { name: '前往设置页', exact: true }).click();
   await expect(shortcutsDialog).toHaveCount(0);
+  await expect(page.locator('#timeline-shortcut-settings')).toBeVisible();
+  await page.getByTestId('workspace-nav-timeline').click();
+  await expect(editor).toBeVisible();
 
   // Loading a saved team preserves linkedTeamId so saving locally updates the original team (no duplicate created)
   const seededTeamCount = await page.evaluate(async ({ kaeyaBuild, jeanBuild }) => {

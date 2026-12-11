@@ -4,7 +4,7 @@ import {
   clampScale,
   editProjectBuff,
   editTimelineRecord,
-  QUICK_SLOT_KEYS,
+  matchesShortcutEvent,
   stepMsForNavigation,
   type EditableLayerId,
   type ProjectedBuffBar,
@@ -14,9 +14,11 @@ import {
   type TimelineQuickBuffOption,
   type TimelineQuickDamageOption,
   type TimelineRecordEdit,
+  type TimelineShortcutActionId,
 } from '../domain/timeline';
 import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
+import type { useLibraryPreferencesStore } from '../stores/library-preferences';
 
 export interface ActiveContextMenu {
   x: number;
@@ -29,6 +31,7 @@ export interface ActiveContextMenu {
 export interface UseTimelineEditorCommandsOptions {
   axis: ReturnType<typeof useAxisWorkspaceStore>;
   editor: ReturnType<typeof useAxisEditorStore>;
+  preferences: ReturnType<typeof useLibraryPreferencesStore>;
   projection: ComputedRef<TimelineProjection>;
   damageChoicesBundle: ComputedRef<{ quick: TimelineQuickDamageOption[] }>;
   buffChoicesBundle: ComputedRef<{ quick: TimelineQuickBuffOption[] }>;
@@ -53,20 +56,45 @@ export interface UseTimelineEditorCommandsOptions {
   cloneActiveSelection: () => void;
 }
 
-const FN_LAYER_MAP: Record<string, TimelineLayerId> = {
-  F1: 'action',
-  F2: 'damage',
-  F3: 'buffs',
-  F4: 'energy',
-  F5: 'auras',
-  F6: 'monster',
-  F7: 'state',
-};
+const LAYER_SHORTCUT_ENTRIES: readonly [TimelineShortcutActionId, TimelineLayerId][] = [
+  ['layerAction', 'action'],
+  ['layerDamage', 'damage'],
+  ['layerBuffs', 'buffs'],
+  ['layerEnergy', 'energy'],
+  ['layerAuras', 'auras'],
+  ['layerMonster', 'monster'],
+  ['layerState', 'state'],
+];
+
+const ACTOR_SHORTCUT_IDS: readonly TimelineShortcutActionId[] = ['actor1', 'actor2', 'actor3', 'actor4'];
+
+const QUICK_SLOT_SHORTCUT_IDS: readonly TimelineShortcutActionId[] = [
+  'quickSlot1',
+  'quickSlot2',
+  'quickSlot3',
+  'quickSlot4',
+  'quickSlot5',
+  'quickSlot6',
+];
+
+const ACTION_SHORTCUT_ENTRIES: readonly [TimelineShortcutActionId, QuickActionKind][] = [
+  ['actionSpecialSkill', 'special-skill'],
+  ['actionSpecialBurst', 'special-burst'],
+  ['actionNormal', 'normal'],
+  ['actionCharged', 'charged'],
+  ['actionSkill', 'skill'],
+  ['actionBurst', 'burst'],
+  ['actionSwitch', 'switch'],
+  ['actionDash', 'dash'],
+  ['actionJump', 'jump'],
+  ['actionPlunge', 'plunge'],
+];
 
 export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOptions) {
   const {
     axis,
     editor,
+    preferences,
     projection,
     damageChoicesBundle,
     buffChoicesBundle,
@@ -93,7 +121,6 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
 
   const contextMenu = ref<ActiveContextMenu | null>(null);
 
-  // Right-Click Context Menus (Reusing shared ContextMenu.vue)
   function openRecordContextMenu(event: MouseEvent, id: string) {
     const rec = axis.project.timeline.find(entry => entry.id === id);
     if (!rec) return;
@@ -314,42 +341,53 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
   function handleKeydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;
     if (target?.closest('input, textarea, select, [contenteditable], dialog, [role="menu"]')) return;
+    if (editor.shortcutsOpen) return;
 
-    const ctrl = event.ctrlKey || event.metaKey;
-    const lower = event.key.toLowerCase();
-
-    if (ctrl && !event.altKey) {
-      if (lower === 'z' && !event.shiftKey) { axis.undo(); event.preventDefault(); return; }
-      if (lower === 'y' || (lower === 'z' && event.shiftKey)) { axis.redo(); event.preventDefault(); return; }
-      if (lower === 'c') { if (copyActiveSelection()) event.preventDefault(); return; }
-      if (lower === 'x') { if (cutActiveSelection()) event.preventDefault(); return; }
-      if (lower === 'v') { if (editor.clipboard) { pasteClipboard(); event.preventDefault(); } return; }
-      if (lower === 'd') { cloneActiveSelection(); event.preventDefault(); return; }
+    if (event.key === 'Escape') {
+      contextMenu.value = null;
+      handleClearSelection();
+      editor.overviewOpen = false;
+      statusHint.value = '';
       return;
     }
 
-    if (event.repeat || event.altKey) return;
+    const shortcutSettings = preferences.timelineShortcuts;
+    if (!shortcutSettings.enabled) return;
+    const bindings = shortcutSettings.bindings;
+
+    const match = (id: TimelineShortcutActionId, opts?: { allowShiftModifier?: boolean }) =>
+      matchesShortcutEvent(event, bindings[id] ?? '', opts);
+
+    // Undo / Redo / Clipboard (allow repeat for undo/redo)
+    if (match('undo')) { axis.undo(); event.preventDefault(); return; }
+    if (match('redo') || (bindings.redo === 'Ctrl+Y' && matchesShortcutEvent(event, 'Ctrl+Shift+Z'))) {
+      axis.redo();
+      event.preventDefault();
+      return;
+    }
+    if (match('copy')) { if (copyActiveSelection()) event.preventDefault(); return; }
+    if (match('cut')) { if (cutActiveSelection()) event.preventDefault(); return; }
+    if (match('paste')) { if (editor.clipboard) { pasteClipboard(); event.preventDefault(); } return; }
+    if (match('clone')) { cloneActiveSelection(); event.preventDefault(); return; }
+
+    if (event.repeat) return;
     if ((event.key === 'Enter' || event.code === 'Space') && target?.closest('button, a, summary, [role="button"]')) return;
 
-    if (event.key === '?' || (event.shiftKey && event.key === '/')) {
+    if (match('openShortcuts')) {
       editor.shortcutsOpen = !editor.shortcutsOpen;
       event.preventDefault();
       return;
     }
-    if (event.key === 'Escape') {
-      contextMenu.value = null;
-      handleClearSelection();
-      statusHint.value = '';
-      return;
-    }
-    if (event.code === 'Space') {
+    if (match('playPause')) {
       togglePlay();
       event.preventDefault();
       return;
     }
 
-    const isBackward = event.key === 'ArrowLeft' || (editor.orientation === 'vertical' && event.key === 'ArrowUp');
-    const isForward = event.key === 'ArrowRight' || (editor.orientation === 'vertical' && event.key === 'ArrowDown');
+    const isBackward = match('stepBack', { allowShiftModifier: true })
+      || (editor.orientation === 'vertical' && bindings.stepBack === 'ArrowLeft' && event.key === 'ArrowUp' && !event.ctrlKey && !event.metaKey && !event.altKey);
+    const isForward = match('stepForward', { allowShiftModifier: true })
+      || (editor.orientation === 'vertical' && bindings.stepForward === 'ArrowRight' && event.key === 'ArrowDown' && !event.ctrlKey && !event.metaKey && !event.altKey);
     if (isBackward || isForward) {
       pause();
       const step = stepMsForNavigation(editor.timeUnit, editor.fps, event.shiftKey);
@@ -357,13 +395,15 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
       event.preventDefault();
       return;
     }
-    if (event.key === 'Home') { pause(); editor.setCursor(0); event.preventDefault(); return; }
-    if (event.key === 'End') { pause(); editor.setCursor(projection.value.activeSpanMs); event.preventDefault(); return; }
-    if (event.key === '+' || event.key === '=') { editor.setScale(clampScale(editor.scale * 1.15)); event.preventDefault(); return; }
-    if (event.key === '-' || event.key === '_') { editor.setScale(clampScale(editor.scale * 0.87)); event.preventDefault(); return; }
+    if (match('jumpStart')) { pause(); editor.setCursor(0); event.preventDefault(); return; }
+    if (match('jumpEnd')) { pause(); editor.setCursor(projection.value.activeSpanMs); event.preventDefault(); return; }
+    if (match('zoomIn')) { editor.setScale(clampScale(editor.scale * 1.15)); event.preventDefault(); return; }
+    if (match('zoomOut')) { editor.setScale(clampScale(editor.scale * 0.87)); event.preventDefault(); return; }
+    if (match('fitScale')) { fitScale(); event.preventDefault(); return; }
+    if (match('toggleSnap')) { editor.setSnapEnabled(!editor.snapEnabled); event.preventDefault(); return; }
+    if (match('addMarker')) { editor.addOrJumpMarker(); event.preventDefault(); return; }
 
-    // Cycle Row 3 input mode dropdown with Backquote (`)
-    if (event.code === 'Backquote' && !event.shiftKey) {
+    if (match('cycleInputMode')) {
       const cycle: ('action' | 'damage' | 'buffs')[] = ['action', 'damage', 'buffs'];
       const idx = cycle.indexOf(editor.focusLayer as 'action' | 'damage' | 'buffs');
       editor.setFocusLayer(cycle[(idx + 1) % cycle.length]);
@@ -371,55 +411,61 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
       return;
     }
 
-    // Layer Filter Toggle shortcuts (F1 ~ F7)
-    if (Object.hasOwn(FN_LAYER_MAP, event.key)) {
-      editor.toggleLayerChip(FN_LAYER_MAP[event.key]);
-      event.preventDefault();
-      return;
-    }
-
-    // Squad switch (1 ~ 4)
-    if (/^[1-4]$/.test(event.key)) {
-      const actor = axis.project.candidate.actors[Number(event.key) - 1];
-      if (actor) selectActorSmart(actor.id);
-      event.preventDefault();
-      return;
-    }
-
-    // Quick Damage / Quick Buff slots (5 ~ 9, 0)
-    const slotIndex = QUICK_SLOT_KEYS.indexOf(event.key as (typeof QUICK_SLOT_KEYS)[number]);
-    if (slotIndex >= 0 && axis.project.candidate.actors.length) {
-      if (editor.focusLayer === 'buffs') {
-        const option = buffChoicesBundle.value.quick[slotIndex];
-        if (option) handleRecordBuffChoice(option);
-        event.preventDefault();
-        return;
-      }
-      if (editor.focusLayer === 'damage' || (editor.focusLayer === 'action' && editor.visibleLayers.damage)) {
-        const option = damageChoicesBundle.value.quick[slotIndex];
-        if (option) handleRecordDamageChoice(option.choice);
+    for (const [actionId, layerId] of LAYER_SHORTCUT_ENTRIES) {
+      if (match(actionId)) {
+        editor.toggleLayerChip(layerId);
         event.preventDefault();
         return;
       }
     }
 
-    if (event.key === 'Delete' || event.key === 'Backspace') {
+    for (let i = 0; i < ACTOR_SHORTCUT_IDS.length; i++) {
+      if (match(ACTOR_SHORTCUT_IDS[i])) {
+        const actor = axis.project.candidate.actors[i];
+        if (actor) selectActorSmart(actor.id);
+        event.preventDefault();
+        return;
+      }
+    }
+
+    if (axis.project.candidate.actors.length) {
+      for (let slotIndex = 0; slotIndex < QUICK_SLOT_SHORTCUT_IDS.length; slotIndex++) {
+        if (!match(QUICK_SLOT_SHORTCUT_IDS[slotIndex])) continue;
+        if (editor.focusLayer === 'buffs') {
+          const option = buffChoicesBundle.value.quick[slotIndex];
+          if (option) handleRecordBuffChoice(option);
+          event.preventDefault();
+          return;
+        }
+        if (editor.focusLayer === 'damage' || (editor.focusLayer === 'action' && editor.visibleLayers.damage)) {
+          const option = damageChoicesBundle.value.quick[slotIndex];
+          if (option) handleRecordDamageChoice(option.choice);
+          event.preventDefault();
+          return;
+        }
+      }
+    }
+
+    if (match('delete') || (bindings.delete === 'Delete' && event.key === 'Backspace' && !event.ctrlKey && !event.metaKey && !event.altKey)) {
       deleteActiveSelection();
       event.preventDefault();
       return;
     }
 
     if (editor.focusLayer === 'action') {
-      if (lower === 'a') { handleQuickAction('normal'); event.preventDefault(); return; }
-      if (lower === 'z') { handleQuickAction('charged'); event.preventDefault(); return; }
-      if (lower === 'e') { handleQuickAction(event.shiftKey ? 'special-skill' : 'skill'); event.preventDefault(); return; }
-      if (lower === 'q') { handleQuickAction(event.shiftKey ? 'special-burst' : 'burst'); event.preventDefault(); return; }
-      if (lower === 'c' && !event.shiftKey) { handleQuickAction('switch'); event.preventDefault(); return; }
-      if (lower === 'd') { handleQuickAction('dash'); event.preventDefault(); return; }
-      if (lower === 'j') { handleQuickAction('jump'); event.preventDefault(); return; }
-      if (lower === 'p') { handleQuickAction('plunge'); event.preventDefault(); return; }
-      if (event.key === 'Enter') { handleQuickAction('skill'); event.preventDefault(); return; }
-    } else if (editor.focusLayer === 'damage' && event.key === 'Enter') {
+      for (const [actionId, quickKind] of ACTION_SHORTCUT_ENTRIES) {
+        if (match(actionId)) {
+          handleQuickAction(quickKind);
+          event.preventDefault();
+          return;
+        }
+      }
+      if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        handleQuickAction('skill');
+        event.preventDefault();
+        return;
+      }
+    } else if (editor.focusLayer === 'damage' && event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
       const first = damageChoicesBundle.value.quick[0];
       if (first) handleRecordDamageChoice(first.choice);
       event.preventDefault();

@@ -38,9 +38,9 @@ const emit = defineEmits<{
     >
       <span
         v-for="tick in ticks"
-        :key="tick.timeMs"
-        :class="tick.major ? 'h-tick-major' : 'h-tick-mid'"
-        :style="{ left: `${pxAt(tick.timeMs)}px` }"
+        :key="`h-${tick.kind}-${tick.timeMs}`"
+        :class="`h-tick-${tick.kind}`"
+        :style="{ left: `${tick.posPx}px` }"
       >
         <span v-if="tick.major" class="tick-lbl">{{ tick.label }}</span>
       </span>
@@ -60,7 +60,7 @@ const emit = defineEmits<{
   </div>
 
   <div v-else class="v-ruler-col">
-    <div class="v-col-head" title="时间标尺（拖动搓轴 / 右键菜单）">
+    <div class="v-col-head v-ruler-head" title="时间标尺（拖动搓轴 / 右键菜单）">
       <svg class="head-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
       <span class="ruler-unit-tag">{{ timeUnit === 'ms' ? 'ms' : timeUnit === 'frame' ? `${fps}f` : 's' }}</span>
     </div>
@@ -74,11 +74,11 @@ const emit = defineEmits<{
     >
       <div
         v-for="tick in ticks"
-        :key="tick.timeMs"
-        :class="tick.major ? 'v-tick' : 'v-tick-mid'"
-        :style="{ top: `${pxAt(tick.timeMs)}px` }"
+        :key="`v-${tick.kind}-${tick.timeMs}`"
+        :class="`v-tick-${tick.kind}`"
+        :style="{ top: `${tick.posPx}px` }"
       >
-        {{ tick.label }}
+        <span v-if="tick.major" class="v-tick-lbl">{{ tick.label }}</span>
       </div>
       <span
         v-for="marker in markers"
@@ -102,10 +102,12 @@ const emit = defineEmits<{
   position: sticky;
   top: 0;
   z-index: 12;
-  height: 38px;
+  height: 34px;
   background: linear-gradient(180deg, var(--surface) 0%, var(--surface-subtle) 100%);
   border-bottom: 1px solid color-mix(in srgb, var(--muted) 34%, var(--line));
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 6%, transparent);
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .h-sticky-head {
@@ -150,15 +152,7 @@ const emit = defineEmits<{
   flex: 1 0 var(--track-len);
   min-width: var(--track-len);
   cursor: ew-resize;
-  user-select: none;
-  background-image: repeating-linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--muted) 22%, transparent) 0 1px,
-    transparent 1px var(--sub-step)
-  );
-  background-size: 100% 5px;
-  background-position: var(--track-lead) bottom;
-  background-repeat: no-repeat;
+  overflow: hidden;
 }
 
 .h-tick-major {
@@ -175,26 +169,35 @@ const emit = defineEmits<{
   bottom: 0;
   width: 1px;
   height: 12px;
-  background: color-mix(in srgb, var(--muted) 56%, transparent);
+  background: color-mix(in srgb, var(--muted) 62%, transparent);
 }
 
 .tick-lbl {
   position: absolute;
   top: 3px;
-  left: 5px;
+  left: 4px;
   color: var(--ink);
   font-size: var(--font-timeline-compact);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   white-space: nowrap;
 }
 
-.h-tick-mid {
+.h-tick-medium {
   position: absolute;
   bottom: 0;
   width: 1px;
   height: 8px;
-  background: color-mix(in srgb, var(--muted) 36%, transparent);
+  background: color-mix(in srgb, var(--muted) 42%, transparent);
+  pointer-events: none;
+}
+
+.h-tick-minor {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 4px;
+  background: color-mix(in srgb, var(--muted) 26%, transparent);
   pointer-events: none;
 }
 
@@ -202,7 +205,7 @@ const emit = defineEmits<{
   position: absolute;
   bottom: 2px;
   padding: 0 5px;
-  height: 18px;
+  height: 17px;
   border-radius: 3px;
   background: var(--element-geo-light);
   border: 1px solid var(--element-geo-primary);
@@ -244,8 +247,8 @@ const emit = defineEmits<{
   position: absolute;
   top: 1px;
   transform: translateX(-50%);
-  width: 14px;
-  height: 15px;
+  width: 12px;
+  height: 14px;
   background: linear-gradient(180deg, var(--element-pyro-primary), var(--element-pyro-deep));
   clip-path: polygon(10% 0, 90% 0, 100% 55%, 50% 100%, 0 55%);
   filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--element-pyro-deep) 35%, transparent));
@@ -254,24 +257,26 @@ const emit = defineEmits<{
 }
 
 .v-ruler-col {
-  width: 68px;
+  width: 64px;
   flex-shrink: 0;
   position: sticky;
   left: 0;
-  z-index: 10;
+  z-index: 11;
   background: linear-gradient(90deg, var(--surface) 0%, var(--surface-subtle) 100%);
   border-right: 1px solid color-mix(in srgb, var(--muted) 32%, var(--line));
   box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 5%, transparent);
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.v-col-head {
+.v-col-head.v-ruler-head {
   position: sticky;
   top: var(--v-sticky-top, 0px);
-  z-index: 11;
-  height: 36px;
-  padding: 0 6px;
-  background: var(--surface-subtle);
-  border-bottom: 1px solid var(--line);
+  z-index: 13;
+  height: 56px;
+  padding: 0 4px;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-subtle) 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 28%, var(--line));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -283,25 +288,41 @@ const emit = defineEmits<{
 
 .v-ruler-body {
   position: relative;
-  cursor: crosshair;
+  cursor: ns-resize;
+  overflow: hidden;
 }
 
-.v-tick {
+.v-tick-major {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
-  padding: 2px 5px;
-  color: var(--ink);
-  font-weight: 700;
+  border-top: 1px solid color-mix(in srgb, var(--muted) 52%, transparent);
   pointer-events: none;
 }
 
-.v-tick-mid {
+.v-tick-lbl {
+  display: block;
+  padding: 2px 4px 0;
+  color: var(--ink);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.v-tick-medium {
   position: absolute;
   right: 0;
-  width: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--muted) 32%, transparent);
+  width: 11px;
+  border-top: 1px solid color-mix(in srgb, var(--muted) 38%, transparent);
+  pointer-events: none;
+}
+
+.v-tick-minor {
+  position: absolute;
+  right: 0;
+  width: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--muted) 24%, transparent);
   pointer-events: none;
 }
 

@@ -12,18 +12,24 @@ import {
   copyTimelineRecords,
   createProjectFromTeam,
   DEFAULT_SWAP_INTERVAL_MS,
+  defaultTimelineShortcutBindings,
   deleteTimelineRecords,
   estimateActionTiming,
+  findShortcutConflicts,
   fitScaleForDuration,
   formatActionVariantBadge,
   formatCursorInputValue,
   formatHoverTime,
+  formatShortcutKeycap,
   formatTimelineTime,
   frameToMs,
   inferOnFieldActorAt,
+  inspectShortcutEvent,
+  matchesShortcutEvent,
   moveTimelineRecord,
   msToFrame,
   nextCombatStateId,
+  normalizeShortcutCombo,
   parseCursorInputValue,
   pasteTimelineRecords,
   projectTimelineView,
@@ -36,7 +42,9 @@ import {
   selectIdsInBox,
   shiftSelectionRecords,
   snapTimeMs,
+  timeToPx,
   zoomScrollOffset,
+  zoomScrollOffsetForAnchor,
 } from '../../../../src/web/src/domain/timeline';
 
 function makeTwoActorProject(): Project {
@@ -88,6 +96,56 @@ describe('timeline-scale', () => {
     expect(snapTimeMs(2008, base)).toEqual({ timeMs: 2000, snappedTo: 'action-edge' });
     expect(snapTimeMs(3010, base)).toEqual({ timeMs: 3017, snappedTo: 'grid' });
     expect(snapTimeMs(1005, { ...base, bypass: true })).toEqual({ timeMs: 1005, snappedTo: 'exact' });
+  });
+
+  it('builds strictly aligned non-overlapping ruler ticks across zoom levels, units, fps, and orientations', () => {
+    const scales = [24, 36, 56, 72, 120, 180, 240];
+    const units = ['s', 'ms', 'frame'] as const;
+    const orientations = ['horizontal', 'vertical'] as const;
+    for (const orientation of orientations) {
+      for (const unit of units) {
+        for (const scale of scales) {
+          const ticks = buildRulerTicks(30000, scale, unit, 144, orientation);
+          expect(ticks.length).toBeGreaterThan(2);
+          let prevTime = -1;
+          let prevMajorPx = -Infinity;
+          for (const tick of ticks) {
+            expect(tick.timeMs).toBeGreaterThan(prevTime);
+            expect(tick.posPx).toBe(timeToPx(tick.timeMs, scale));
+            prevTime = tick.timeMs;
+            if (tick.major) {
+              expect(tick.label.length).toBeGreaterThan(0);
+              if (Number.isFinite(prevMajorPx)) {
+                const minGap = orientation === 'vertical' ? 40 : 60;
+                expect(tick.posPx - prevMajorPx).toBeGreaterThanOrEqual(minGap - 1);
+              }
+              prevMajorPx = tick.posPx;
+            }
+          }
+        }
+      }
+    }
+    expect(zoomScrollOffsetForAnchor(5000, 120, 200)).toBe(timeToPx(5000, 120) - 200);
+  });
+
+  it('normalizes, matches, formats, detects conflicts, and inspects timeline shortcuts', () => {
+    const bindings = defaultTimelineShortcutBindings();
+    expect(findShortcutConflicts(bindings).size).toBe(0);
+    expect(normalizeShortcutCombo('ctrl+shift+e')).toBe('Ctrl+Shift+E');
+    expect(formatShortcutKeycap('Delete')).toBe('Del');
+    expect(formatShortcutKeycap('ArrowLeft')).toBe('←');
+
+    const shiftE = { key: 'E', code: 'KeyE', ctrlKey: false, metaKey: false, altKey: false, shiftKey: true };
+    expect(matchesShortcutEvent(shiftE, bindings.actionSpecialSkill)).toBe(true);
+    expect(matchesShortcutEvent(shiftE, bindings.actionSkill)).toBe(false);
+
+    const inspected = inspectShortcutEvent(shiftE, bindings);
+    expect(inspected.combo).toBe('Shift+E');
+    expect(inspected.matches.map(item => item.id)).toEqual(['actionSpecialSkill']);
+
+    const conflicted = { ...bindings, actionDash: 'E' };
+    const conflictMap = findShortcutConflicts(conflicted);
+    expect(conflictMap.get('E')).toEqual(['actionSkill', 'actionDash']);
   });
 });
 

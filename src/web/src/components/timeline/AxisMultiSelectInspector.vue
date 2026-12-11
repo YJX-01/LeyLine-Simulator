@@ -3,9 +3,9 @@ import { ref } from 'vue';
 
 withDefaults(defineProps<{
   damageCount: number;
-  dock?: 'bottom' | 'right';
+  dock?: 'bottom' | 'right' | 'floating';
 }>(), {
-  dock: 'bottom',
+  dock: 'floating',
 });
 
 const emit = defineEmits<{

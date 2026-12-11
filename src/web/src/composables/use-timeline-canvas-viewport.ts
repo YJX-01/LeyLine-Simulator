@@ -1,21 +1,30 @@
-import { computed, type Ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
 import { elements, type Project } from '@leyline/schema';
 import {
   buildRulerTicks,
+  clampScale,
   clampTimeMs,
   fitScaleForDuration,
   formatHoverTime,
+  pxToTime,
+  spanToPx,
+  timeToPx,
+  TRACK_LEAD_PX,
+  zoomScrollOffsetForAnchor,
   type ProjectedActionClip,
   type ProjectedDamageClip,
   type TimelineLayerId,
   type TimelineOrientation,
   type TimelineProjection,
   type TimeUnit,
-  zoomScrollOffset,
 } from '../domain/timeline';
 import { realElementLabel } from '../domain/shared/workbench-labels';
 
-export const TRACK_LEAD_PX = 14;
+export { TRACK_LEAD_PX };
+
+export const HORIZONTAL_HEAD_WIDTH_PX = 108;
+export const VERTICAL_STICKY_HEADER_HEIGHT_PX = 56;
+export const VERTICAL_MONSTER_BAR_HEIGHT_PX = 32;
 
 export interface SubTrackSpec {
   id: TimelineLayerId;
@@ -24,7 +33,7 @@ export interface SubTrackSpec {
   editable: boolean;
 }
 
-const SUB_TRACK_ORDER: readonly SubTrackSpec[] = [
+export const SUB_TRACK_ORDER: readonly SubTrackSpec[] = [
   { id: 'action', label: '动作', statIcon: 'attack', editable: true },
   { id: 'damage', label: '伤害', statIcon: 'critDamage', editable: true },
   { id: 'buffs', label: '增益', statIcon: 'attackPercent', editable: false },
@@ -92,12 +101,71 @@ export function useTimelineCanvasViewport(
   previewTimeMs: (id: string, baseMs: number) => number,
   onZoomScale: (nextScale: number) => void,
 ) {
-  const displayDurationMs = computed(() => clampTimeMs(Math.max(source.projection.durationMs, source.cursorMs + 3000)));
-  const trackLengthPx = computed(() => Math.max(920, TRACK_LEAD_PX + Math.round(displayDurationMs.value / 1000 * source.scale) + 72));
-  const ticks = computed(() => buildRulerTicks(displayDurationMs.value, source.scale, source.timeUnit, source.fps));
-  const cursorPx = computed(() => TRACK_LEAD_PX + Math.round(source.cursorMs / 1000 * source.scale));
-  const subStepPx = computed(() => Math.max(8, Math.round(source.scale / 8)));
-  const showVerticalSubCol = computed(() => source.visibleLayers.energy || source.visibleLayers.buffs);
+  const viewportWidth = ref(960);
+  const viewportHeight = ref(560);
+  let resizeObserver: ResizeObserver | null = null;
+  let pendingZoomAnchor: { anchorMs: number; viewportOffsetPx: number } | null = null;
+
+  function syncViewportSize() {
+    const el = scrollRef.value;
+    if (!el) return;
+    if (el.clientWidth > 0) viewportWidth.value = el.clientWidth;
+    if (el.clientHeight > 0) viewportHeight.value = el.clientHeight;
+  }
+
+  onMounted(() => {
+    syncViewportSize();
+    if (typeof ResizeObserver !== 'undefined' && scrollRef.value) {
+      resizeObserver = new ResizeObserver(() => syncViewportSize());
+      resizeObserver.observe(scrollRef.value);
+    }
+  });
+
+  onBeforeUnmount(() => {
+    resizeObserver?.disconnect();
+    resizeObserver = null;
+  });
+
+  const stickyLeadPx = computed(() => {
+    if (source.orientation === 'horizontal') return HORIZONTAL_HEAD_WIDTH_PX;
+    return VERTICAL_STICKY_HEADER_HEIGHT_PX + (source.visibleLayers.monster ? VERTICAL_MONSTER_BAR_HEIGHT_PX : 0);
+  });
+
+  const trackViewportSpanPx = computed(() => {
+    const raw = source.orientation === 'horizontal'
+      ? viewportWidth.value - HORIZONTAL_HEAD_WIDTH_PX
+      : viewportHeight.value - stickyLeadPx.value;
+    return Math.max(360, raw);
+  });
+
+  const displayDurationMs = computed(() => {
+    const safeScale = clampScale(source.scale);
+    const minVisibleDurationMs = Math.ceil(((trackViewportSpanPx.value + 96) / safeScale) * 1000);
+    return clampTimeMs(Math.max(
+      source.projection.durationMs,
+      source.cursorMs + 3000,
+      minVisibleDurationMs,
+    ));
+  });
+
+  const trackLengthPx = computed(() => {
+    const contentEndPx = timeToPx(displayDurationMs.value, source.scale, TRACK_LEAD_PX) + 48;
+    return Math.max(trackViewportSpanPx.value, contentEndPx);
+  });
+
+  const ticks = computed(() =>
+    buildRulerTicks(
+      displayDurationMs.value,
+      source.scale,
+      source.timeUnit,
+      source.fps,
+      source.orientation,
+      TRACK_LEAD_PX,
+    ),
+  );
+
+  const gridTicks = computed(() => ticks.value.filter(tick => tick.kind === 'major' || tick.kind === 'medium'));
+  const cursorPx = computed(() => timeToPx(source.cursorMs, source.scale, TRACK_LEAD_PX));
 
   const monsterLaneInfo = computed<MonsterLaneInfo>(() => {
     const enemy = source.project.enemy;
@@ -113,50 +181,87 @@ export function useTimelineCanvasViewport(
   });
 
   function pxAt(ms: number): number {
-    return TRACK_LEAD_PX + Math.round(ms / 1000 * source.scale);
+    return timeToPx(ms, source.scale, TRACK_LEAD_PX);
   }
 
   function spanPx(ms: number): number {
-    return Math.round(ms / 1000 * source.scale);
+    return spanToPx(ms, source.scale);
   }
 
   function msFromClient(container: HTMLElement, clientX: number, clientY: number): number {
     const rect = container.getBoundingClientRect();
-    const offset = (source.orientation === 'horizontal' ? clientX - rect.left : clientY - rect.top) - TRACK_LEAD_PX;
-    return clampTimeMs(offset / source.scale * 1000);
+    const offset = source.orientation === 'horizontal' ? clientX - rect.left : clientY - rect.top;
+    return pxToTime(offset, source.scale, TRACK_LEAD_PX);
   }
+
+  watch(() => source.scale, (nextScale, prevScale) => {
+    const scroller = scrollRef.value;
+    if (!scroller || nextScale === prevScale) {
+      pendingZoomAnchor = null;
+      return;
+    }
+    const horizontal = source.orientation === 'horizontal';
+    const currentScroll = horizontal ? scroller.scrollLeft : scroller.scrollTop;
+    const trackViewSpan = trackViewportSpanPx.value;
+
+    let anchorMs: number;
+    let viewportOffsetPx: number;
+    if (pendingZoomAnchor) {
+      anchorMs = pendingZoomAnchor.anchorMs;
+      viewportOffsetPx = pendingZoomAnchor.viewportOffsetPx;
+      pendingZoomAnchor = null;
+    } else {
+      const playheadOldPx = timeToPx(source.cursorMs, prevScale, TRACK_LEAD_PX);
+      const playheadScreenOffset = playheadOldPx - currentScroll;
+      if (playheadScreenOffset >= 0 && playheadScreenOffset <= trackViewSpan) {
+        anchorMs = source.cursorMs;
+        viewportOffsetPx = playheadScreenOffset;
+      } else {
+        viewportOffsetPx = Math.round(trackViewSpan / 2);
+        anchorMs = pxToTime(currentScroll + viewportOffsetPx, prevScale, TRACK_LEAD_PX);
+      }
+    }
+
+    const nextScroll = zoomScrollOffsetForAnchor(anchorMs, nextScale, viewportOffsetPx, TRACK_LEAD_PX);
+    void nextTick(() => {
+      if (horizontal) scroller.scrollLeft = nextScroll;
+      else scroller.scrollTop = nextScroll;
+    });
+  });
 
   function handleWheel(event: WheelEvent) {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
     const scroller = scrollRef.value;
     const factor = event.deltaY < 0 ? 1.15 : 0.87;
-    const nextScale = Math.max(24, Math.min(240, Math.round(source.scale * factor)));
+    const nextScale = clampScale(source.scale * factor);
     if (nextScale === source.scale) return;
+
     if (scroller) {
-      const currentScroll = source.orientation === 'horizontal' ? scroller.scrollLeft : scroller.scrollTop;
-      const viewport = source.orientation === 'horizontal' ? scroller.clientWidth : scroller.clientHeight;
-      const nextScroll = zoomScrollOffset(source.cursorMs, source.scale, nextScale, currentScroll, viewport);
-      onZoomScale(nextScale);
-      requestAnimationFrame(() => {
-        if (source.orientation === 'horizontal') scroller.scrollLeft = nextScroll;
-        else scroller.scrollTop = nextScroll;
-      });
-    } else {
-      onZoomScale(nextScale);
+      const rect = scroller.getBoundingClientRect();
+      const horizontal = source.orientation === 'horizontal';
+      const lead = stickyLeadPx.value;
+      const pointerInTrackView = Math.max(
+        0,
+        Math.min(
+          trackViewportSpanPx.value,
+          (horizontal ? event.clientX - rect.left : event.clientY - rect.top) - lead,
+        ),
+      );
+      const currentScroll = horizontal ? scroller.scrollLeft : scroller.scrollTop;
+      const anchorMs = pxToTime(currentScroll + pointerInTrackView, source.scale, TRACK_LEAD_PX);
+      pendingZoomAnchor = { anchorMs, viewportOffsetPx: pointerInTrackView };
     }
+    onZoomScale(nextScale);
   }
 
   function computeFitScale(): number {
-    const scroller = scrollRef.value;
-    const viewport = scroller
-      ? (source.orientation === 'horizontal' ? Math.max(360, scroller.clientWidth - 118) : Math.max(320, scroller.clientHeight - 48))
-      : 760;
-    return fitScaleForDuration(source.projection.activeSpanMs || 15000, viewport);
+    return fitScaleForDuration(source.projection.activeSpanMs || 15000, trackViewportSpanPx.value);
   }
 
-  function visibleSubTracks(actorId: string) {
+  function visibleSubTracks(actorId: string): SubTrackSpec[] {
     const enabled = SUB_TRACK_ORDER.filter(item => source.visibleLayers[item.id]);
+    if (!enabled.length) return [];
     if (source.collapsedActors[actorId]) return enabled.slice(0, 1);
     return enabled;
   }
@@ -171,7 +276,7 @@ export function useTimelineCanvasViewport(
   }
 
   function buffLaneHeight(rowCount: number, hasBuffs: boolean): number {
-    return hasBuffs ? Math.max(28, rowCount * 24 + 8) : 24;
+    return hasBuffs ? Math.max(24, rowCount * 20 + 6) : 22;
   }
 
   const damageLayoutByActor = computed(() => {
@@ -181,12 +286,12 @@ export function useTimelineCanvasViewport(
       const items: (ProjectedDamageClip & { row: number })[] = [];
       for (const clip of lane.damages) {
         const pos = pxAt(previewTimeMs(clip.id, clip.timeMs));
-        let row = rowEnds.findIndex(endPx => endPx <= pos - 18);
+        let row = rowEnds.findIndex(endPx => endPx <= pos - 16);
         if (row === -1) {
           row = rowEnds.length;
-          rowEnds.push(pos + 18);
+          rowEnds.push(pos + 16);
         } else {
-          rowEnds[row] = pos + 18;
+          rowEnds[row] = pos + 16;
         }
         items.push({ ...clip, row });
       }
@@ -195,16 +300,10 @@ export function useTimelineCanvasViewport(
     return result;
   });
 
-  function verticalSubColWidth(actorId: string): number {
-    if (!source.visibleLayers.buffs) return 40;
-    const rows = Math.max(1, source.projection.byActor.get(actorId)?.buffRowCount ?? 1);
-    return Math.max(40, 8 + rows * 9);
-  }
-
   function damageLaneHeight(actorId: string): number {
     const layout = damageLayoutByActor.value.get(actorId);
-    if (!layout || !layout.items.length) return 24;
-    return layout.rowCount === 1 ? 34 : Math.max(34, layout.rowCount * 22 + 8);
+    if (!layout || !layout.items.length) return 22;
+    return layout.rowCount === 1 ? 28 : Math.max(28, layout.rowCount * 18 + 8);
   }
 
   function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<string, string> | undefined {
@@ -218,13 +317,29 @@ export function useTimelineCanvasViewport(
     return undefined;
   }
 
+  function verticalLaneWidth(actorId: string, subId: TimelineLayerId): number {
+    if (subId === 'action') return 88;
+    if (subId === 'damage') {
+      const layout = damageLayoutByActor.value.get(actorId);
+      const rows = Math.max(1, layout?.rowCount ?? 1);
+      return Math.max(40, 20 + rows * 16);
+    }
+    if (subId === 'buffs') {
+      const lane = source.projection.byActor.get(actorId);
+      const rows = Math.max(1, lane?.buffRowCount ?? 1);
+      return Math.max(46, 12 + rows * 12);
+    }
+    if (subId === 'energy') return 56;
+    if (subId === 'state') return 68;
+    return 56;
+  }
+
   return {
     displayDurationMs,
     trackLengthPx,
     ticks,
+    gridTicks,
     cursorPx,
-    subStepPx,
-    showVerticalSubCol,
     monsterLaneInfo,
     pxAt,
     spanPx,
@@ -234,7 +349,7 @@ export function useTimelineCanvasViewport(
     visibleSubTracks,
     isSlimLane,
     damageLayoutByActor,
-    verticalSubColWidth,
     laneDynamicStyle,
+    verticalLaneWidth,
   };
 }

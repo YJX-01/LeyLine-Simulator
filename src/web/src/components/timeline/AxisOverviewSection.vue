@@ -7,9 +7,9 @@ import { actorLabel } from '../../domain/shared/workbench-labels';
 const props = withDefaults(defineProps<{
   project: Project;
   result?: EvaluationResult;
-  dock?: 'bottom' | 'right';
+  dock?: 'bottom' | 'right' | 'floating';
 }>(), {
-  dock: 'bottom',
+  dock: 'floating',
 });
 
 const emit = defineEmits<{

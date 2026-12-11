@@ -29,6 +29,7 @@ import TimelineTimingDialog from '../../components/timeline/TimelineTimingDialog
 
 const emit = defineEmits<{
   'navigate-team': [];
+  'navigate-settings': [];
 }>();
 
 const axis = useAxisWorkspaceStore();
@@ -230,6 +231,7 @@ const {
 } = useTimelineEditorCommands({
   axis,
   editor,
+  preferences,
   projection,
   damageChoicesBundle,
   buffChoicesBundle,
@@ -307,7 +309,6 @@ const {
       :project="axis.project"
       :projection="projection"
       :orientation="editor.orientation"
-      :dock-collapsed="editor.dockCollapsed"
       :focus-layer="editor.focusLayer"
       :visible-layers="editor.visibleLayers"
       :locked-layers="editor.lockedLayers"
@@ -429,6 +430,7 @@ const {
     <TimelineShortcutsDialog
       v-if="editor.shortcutsOpen"
       @close="editor.shortcutsOpen = false"
+      @open-settings="editor.shortcutsOpen = false; emit('navigate-settings')"
     />
 
     <TimelineTimingDialog

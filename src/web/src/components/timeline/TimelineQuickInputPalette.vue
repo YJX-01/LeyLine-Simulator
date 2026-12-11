@@ -6,8 +6,10 @@ import {
   type QuickActionKind,
   type TimelineQuickBuffOption,
   type TimelineQuickDamageOption,
+  type TimelineShortcutActionId,
 } from '../../domain/timeline';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
+import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 import CornerBadge from '../ui/CornerBadge.vue';
 
 const props = defineProps<{
@@ -34,22 +36,44 @@ const emit = defineEmits<{
   'open-observation': [tab: 'combat' | 'aura' | 'reaction' | 'scene' | 'interval' | 'advanced'];
 }>();
 
+const preferences = useLibraryPreferencesStore();
 const energyReading = ref<number | ''>('');
 
-const coreActions = computed<{ kind: QuickActionKind; sr: string; short: string; tip: string; prime?: boolean }[]>(() => [
-  { kind: 'normal', sr: '普攻', short: 'A', tip: `普攻 A${props.comboStep}\n快捷键 A（连按自动递进连段）` },
-  { kind: 'charged', sr: '重击', short: 'Z', tip: '重击\n快捷键 Z（重置普攻连段）' },
-  { kind: 'skill', sr: '战技', short: 'E', tip: '元素战技\n快捷键 E', prime: true },
-  { kind: 'burst', sr: '爆发', short: 'Q', tip: '元素爆发\n快捷键 Q', prime: true },
+const quickSlotShortcutIds: readonly TimelineShortcutActionId[] = [
+  'quickSlot1',
+  'quickSlot2',
+  'quickSlot3',
+  'quickSlot4',
+  'quickSlot5',
+  'quickSlot6',
+];
+
+const coreActions = computed<{
+  kind: QuickActionKind;
+  actionId: TimelineShortcutActionId;
+  label: string;
+  tip: string;
+  prime?: boolean;
+}[]>(() => [
+  { kind: 'normal', actionId: 'actionNormal', label: '普攻', tip: `普攻 A${props.comboStep}（连按自动递进连段）` },
+  { kind: 'charged', actionId: 'actionCharged', label: '重击', tip: '重击（重置普攻连段）' },
+  { kind: 'skill', actionId: 'actionSkill', label: '战技', tip: '元素战技', prime: true },
+  { kind: 'burst', actionId: 'actionBurst', label: '爆发', tip: '元素爆发', prime: true },
 ]);
 
-const secondaryActions: { kind: QuickActionKind; sr: string; short: string; key: string; tip: string }[] = [
-  { kind: 'switch', sr: '切人', short: '切人', key: 'C', tip: '显式插入切人\n快捷键 C' },
-  { kind: 'dash', sr: '闪避', short: '闪避', key: 'D', tip: '闪避取消\n快捷键 D' },
-  { kind: 'jump', sr: '跳跃', short: '跳跃', key: 'J', tip: '跳跃取消\n快捷键 J' },
-  { kind: 'special-skill', sr: '特殊战技', short: '特殊E', key: '', tip: '特殊战技 / 长按战技\n快捷键 Shift+E' },
-  { kind: 'special-burst', sr: '特殊爆发', short: '特殊Q', key: '', tip: '特殊爆发 / 短按大招\n快捷键 Shift+Q' },
-  { kind: 'plunge', sr: '下落攻击', short: '下落', key: 'P', tip: '下落攻击\n快捷键 P' },
+const secondaryActions: {
+  kind: QuickActionKind;
+  actionId: TimelineShortcutActionId;
+  sr: string;
+  short: string;
+  tip: string;
+}[] = [
+  { kind: 'switch', actionId: 'actionSwitch', sr: '切人', short: '切人', tip: '显式插入切人' },
+  { kind: 'dash', actionId: 'actionDash', sr: '闪避', short: '闪避', tip: '闪避取消' },
+  { kind: 'jump', actionId: 'actionJump', sr: '跳跃', short: '跳跃', tip: '跳跃取消' },
+  { kind: 'special-skill', actionId: 'actionSpecialSkill', sr: '特殊战技', short: '特殊E', tip: '特殊战技 / 长按战技' },
+  { kind: 'special-burst', actionId: 'actionSpecialBurst', sr: '特殊爆发', short: '特殊Q', tip: '特殊爆发 / 短按大招' },
+  { kind: 'plunge', actionId: 'actionPlunge', sr: '下落攻击', short: '下落', tip: '下落攻击' },
 ];
 
 const monsterSummary = computed(() => {
@@ -67,15 +91,24 @@ const monsterSummary = computed(() => {
   };
 });
 
-function damageOptionTooltip(option: TimelineQuickDamageOption): string {
-  const lines = [`${option.choice.skillName} ${option.choice.name}`, `快捷键 ${option.shortcutKey}`];
+function slotKeycap(index: number, fallback?: string): string {
+  const id = quickSlotShortcutIds[index];
+  if (id) return preferences.shortcutKeycap(id);
+  return fallback ?? '';
+}
+
+function damageOptionTooltip(option: TimelineQuickDamageOption, index: number): string {
+  const key = slotKeycap(index, option.shortcutKey);
+  const lines = [`${option.choice.skillName} ${option.choice.name}`];
+  if (key) lines.push(`快捷键 ${key}`);
   if (option.choice.scaling) lines.push(`倍率 ${option.choice.scaling}`);
   if (option.choice.note) lines.push(option.choice.note);
   return lines.join('\n');
 }
 
-function buffOptionTooltip(option: TimelineQuickBuffOption): string {
-  return `${option.label}\n快捷键 ${option.shortcutKey ?? ''}\n${option.summary}`;
+function buffOptionTooltip(option: TimelineQuickBuffOption, index: number): string {
+  const key = slotKeycap(index, option.shortcutKey);
+  return `${option.label}${key ? `\n快捷键 ${key}` : ''}\n${option.summary}`;
 }
 
 function submitEnergy() {
@@ -86,10 +119,8 @@ function submitEnergy() {
 </script>
 
 <template>
-  <!-- ROW 4: Dedicated Context Input Buttons for Active Mode (Action / Damage / Buff / Monster / Energy / State) -->
   <div class="deck-row deck-row-inputs">
     <div class="action-strip skill-palette" role="group" aria-label="当前图层快捷操作">
-      <!-- Action Layer -->
       <template v-if="focusLayer === 'action'">
         <template v-if="project.candidate.actors.length">
           <button
@@ -100,11 +131,18 @@ function submitEnergy() {
             :class="item.prime ? '' : 'soft'"
             data-size="md"
             :data-accent="item.prime ? 'anemo' : 'hydro'"
-            :title="item.tip"
+            :title="`${item.tip}${preferences.shortcutKeycap(item.actionId) ? `\n快捷键 ${preferences.shortcutKeycap(item.actionId)}` : ''}`"
             @click="emit('quick-action', item.kind)"
           >
-            <span class="axis-sr-only">{{ item.sr }}</span>
-            <span>{{ item.short }}</span>
+            <span>{{ item.label }}</span>
+            <kbd
+              v-if="preferences.shortcutKeycap(item.actionId)"
+              class="axis-kbd"
+              :class="{ 'on-solid': item.prime }"
+              data-ui-badge="normal"
+            >
+              {{ preferences.shortcutKeycap(item.actionId) }}
+            </kbd>
           </button>
           <span class="deck-sep" aria-hidden="true"></span>
           <button
@@ -112,12 +150,14 @@ function submitEnergy() {
             :key="item.kind"
             type="button"
             class="act-secondary"
-            :title="item.tip"
+            :title="`${item.tip}${preferences.shortcutKeycap(item.actionId) ? `\n快捷键 ${preferences.shortcutKeycap(item.actionId)}` : ''}`"
             @click="emit('quick-action', item.kind)"
           >
             <span class="axis-sr-only">{{ item.sr }}</span>
             <span>{{ item.short }}</span>
-            <CornerBadge v-if="item.key" small transparent>{{ item.key }}</CornerBadge>
+            <kbd v-if="preferences.shortcutKeycap(item.actionId)" class="axis-kbd" data-ui-badge="normal">
+              {{ preferences.shortcutKeycap(item.actionId) }}
+            </kbd>
           </button>
           <span class="deck-sep" aria-hidden="true"></span>
           <button
@@ -143,21 +183,22 @@ function submitEnergy() {
         <span v-else class="strip-hint">载入队伍后即可快捷录入动作</span>
       </template>
 
-      <!-- Damage Layer -->
       <template v-else-if="focusLayer === 'damage'">
         <template v-if="project.candidate.actors.length">
           <button
-            v-for="option in quickDamages"
+            v-for="(option, index) in quickDamages"
             :key="`${option.choice.skillId}-${option.choice.hitId}`"
             type="button"
             class="ui-action soft quick-choice-btn"
             data-size="md"
             data-accent="anemo"
-            :title="damageOptionTooltip(option)"
+            :title="damageOptionTooltip(option, index)"
             @click="emit('record-damage-choice', option)"
           >
             <span class="choice-lbl">{{ option.shortLabel }}</span>
-            <CornerBadge small transparent>{{ option.shortcutKey }}</CornerBadge>
+            <kbd v-if="slotKeycap(index, option.shortcutKey)" class="axis-kbd" data-ui-badge="normal">
+              {{ slotKeycap(index, option.shortcutKey) }}
+            </kbd>
           </button>
           <span v-if="!quickDamages.length" class="strip-hint">当前角色暂无可录伤害</span>
           <button
@@ -174,21 +215,22 @@ function submitEnergy() {
         <span v-else class="strip-hint">载入队伍后即可录入伤害</span>
       </template>
 
-      <!-- Buffs Layer -->
       <template v-else-if="focusLayer === 'buffs'">
         <template v-if="project.candidate.actors.length">
           <button
-            v-for="option in quickBuffs"
+            v-for="(option, index) in quickBuffs"
             :key="option.key"
             type="button"
             class="ui-action soft quick-choice-btn"
             data-size="md"
             data-accent="electro"
-            :title="buffOptionTooltip(option)"
+            :title="buffOptionTooltip(option, index)"
             @click="emit('record-buff-choice', option)"
           >
             <span class="choice-lbl">{{ option.label }}</span>
-            <CornerBadge v-if="option.shortcutKey" small transparent>{{ option.shortcutKey }}</CornerBadge>
+            <kbd v-if="slotKeycap(index, option.shortcutKey)" class="axis-kbd" data-ui-badge="normal">
+              {{ slotKeycap(index, option.shortcutKey) }}
+            </kbd>
           </button>
           <span v-if="!quickBuffs.length" class="strip-hint">当前队伍暂无可手动触发的限时增益</span>
           <button
@@ -205,7 +247,6 @@ function submitEnergy() {
         <span v-else class="strip-hint">载入队伍后即可录入增益</span>
       </template>
 
-      <!-- Monster State Layer -->
       <template v-else-if="focusLayer === 'monster'">
         <template v-if="monsterSummary">
           <span class="monster-chip">Lv.{{ monsterSummary.level }}</span>
@@ -227,7 +268,6 @@ function submitEnergy() {
         </button>
       </template>
 
-      <!-- Energy Layer -->
       <template v-else-if="focusLayer === 'energy'">
         <input
           v-model.number="energyReading"
@@ -243,7 +283,6 @@ function submitEnergy() {
         </button>
       </template>
 
-      <!-- State Layer -->
       <template v-else>
         <button type="button" class="ui-action" data-size="md" @click="emit('open-observation', 'interval')">状态区间</button>
         <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="emit('open-observation', 'combat')">战斗事件</button>
@@ -284,16 +323,16 @@ function submitEnergy() {
 }
 
 .key-cap {
-  min-width: 36px;
-  padding: 0 10px;
-  font-weight: 800;
+  padding: 0 8px;
+  gap: 5px;
+  font-weight: 700;
 }
 
 .act-secondary {
   --button-hover-border: var(--element-hydro-primary);
   height: var(--control-height-md);
   min-height: var(--control-height-md);
-  padding: 0 9px;
+  padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
   background: var(--surface-raised);
@@ -314,7 +353,8 @@ function submitEnergy() {
 }
 
 .quick-choice-btn {
-  max-width: 176px;
+  max-width: 186px;
+  gap: 5px;
 }
 
 .choice-lbl {

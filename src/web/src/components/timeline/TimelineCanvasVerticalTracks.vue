@@ -1,30 +1,22 @@
 <script setup lang="ts">
 import type { Project } from '@leyline/schema';
-import {
-  formatHoverTime,
-  type EditableLayerId,
-  type FocusLayerId,
-  type ProjectedBuffBar,
-  type ProjectedDamageClip,
-  type RulerTick,
-  type TimelineLayerId,
-  type TimelineProjection,
-  type TimeUnit,
+import type {
+  EditableLayerId,
+  FocusLayerId,
+  ProjectedBuffBar,
+  ProjectedDamageClip,
+  RulerTick,
+  TimelineLayerId,
+  TimelineProjection,
+  TimeUnit,
 } from '../../domain/timeline';
 import type { TimelineMarker } from '../../stores/axis-editor';
 import type { DragHudState, RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
-import {
-  actionTooltip,
-  damageTooltip,
-  formatShortDamage,
-  TRACK_LEAD_PX,
-  type MonsterLaneInfo,
-} from '../../composables/use-timeline-canvas-viewport';
+import type { MonsterLaneInfo, SubTrackSpec } from '../../composables/use-timeline-canvas-viewport';
 import GameIcon from '../ui/GameIcon.vue';
 import TimelineCanvasMonsterBar from './TimelineCanvasMonsterBar.vue';
 import TimelineCanvasRuler from './TimelineCanvasRuler.vue';
-import TimelineDerivedLayers from './TimelineDerivedLayers.vue';
-import TimelineTrackBlock from './TimelineTrackBlock.vue';
+import TimelineTrackLaneContent from './TimelineTrackLaneContent.vue';
 
 defineProps<{
   project: Project;
@@ -32,6 +24,7 @@ defineProps<{
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   lockedLayers: Record<EditableLayerId, boolean>;
+  collapsedActors: Record<string, boolean>;
   selectedIds: readonly string[];
   selectedSet: ReadonlySet<string>;
   selectedBuffBarId?: string;
@@ -43,12 +36,13 @@ defineProps<{
   trackLengthPx: number;
   cursorPx: number;
   ticks: readonly RulerTick[];
-  showVerticalSubCol: boolean;
+  gridTicks: readonly RulerTick[];
   monsterLaneInfo: MonsterLaneInfo;
   rulerGhost: RulerGhostState | null;
   dragHud: DragHudState | null;
   damageLayoutByActor: ReadonlyMap<string, { items: (ProjectedDamageClip & { row: number })[]; rowCount: number }>;
-  verticalSubColWidth: (actorId: string) => number;
+  visibleSubTracks: (actorId: string) => SubTrackSpec[];
+  verticalLaneWidth: (actorId: string, subId: TimelineLayerId) => number;
   pxAt: (ms: number) => number;
   spanPx: (ms: number) => number;
   previewTimeMs: (id: string, baseMs: number) => number;
@@ -57,6 +51,8 @@ defineProps<{
 
 const emit = defineEmits<{
   'focus-layer': [layer: FocusLayerId];
+  'toggle-collapse': [actorId: string];
+  'toggle-lock': [layer: EditableLayerId];
   'open-monster-editor': [];
   'ruler-pointerdown': [event: PointerEvent, target: HTMLElement];
   'ruler-move': [event: MouseEvent, target: HTMLElement];
@@ -72,12 +68,20 @@ const emit = defineEmits<{
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
   'context-interval': [event: MouseEvent, intervalId: string];
 }>();
+
+function actorPortraitId(actor: Project['candidate']['actors'][number]): string | undefined {
+  return actor.build?.character.derivedFrom?.id ?? actor.build?.character.id;
+}
+
+function actorDisplayName(actor: Project['candidate']['actors'][number]): string {
+  return actor.name ?? actor.build?.character.identity.name ?? '角色';
+}
 </script>
 
 <template>
   <div
     class="v-shell"
-    :style="{ '--grid-step': `${scale}px`, '--v-sticky-top': visibleLayers.monster ? '36px' : '0px' }"
+    :style="{ '--v-sticky-top': visibleLayers.monster ? '32px' : '0px' }"
   >
     <TimelineCanvasMonsterBar
       v-if="visibleLayers.monster"
@@ -105,8 +109,42 @@ const emit = defineEmits<{
         @ruler-context="(ev, target) => emit('ruler-context', ev, target)"
       />
 
+      <svg class="v-grid-overlay" :style="{ height: `${trackLengthPx}px` }" aria-hidden="true">
+        <line
+          v-for="tick in gridTicks"
+          :key="`vg-${tick.kind}-${tick.timeMs}`"
+          :class="tick.major ? 'grid-line-major' : 'grid-line-medium'"
+          x1="0"
+          :y1="tick.posPx + 0.5"
+          x2="100%"
+          :y2="tick.posPx + 0.5"
+        />
+      </svg>
+
+      <span
+        v-for="marker in markers"
+        :key="`vm-global-${marker.id}`"
+        class="v-global-marker"
+        :style="{ top: `${56 + pxAt(marker.timeMs)}px` }"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="v-global-playhead"
+        :style="{ top: `${56 + cursorPx}px` }"
+        aria-hidden="true"
+      ></span>
+      <span
+        v-if="dragHud?.guideMs !== null && dragHud?.guideMs !== undefined"
+        class="v-global-snap"
+        :style="{ top: `${56 + pxAt(dragHud.guideMs)}px` }"
+        aria-hidden="true"
+      ></span>
+
       <div v-if="visibleLayers.auras" class="v-aura-col">
-        <div class="v-col-head">附着</div>
+        <div class="v-col-head v-aura-head">
+          <GameIcon kind="stats" id="elementalMastery" :size="14" />
+          <span>附着</span>
+        </div>
         <div
           class="v-lane-body"
           :style="{ height: `${trackLengthPx}px` }"
@@ -118,197 +156,122 @@ const emit = defineEmits<{
             :key="aura.id"
             class="v-aura-item"
             :data-element="aura.element"
-            :style="{ top: `${pxAt(aura.startMs)}px`, height: `${Math.max(24, spanPx(aura.endMs - aura.startMs))}px` }"
+            :style="{ top: `${pxAt(aura.startMs)}px`, height: `${Math.max(22, spanPx(aura.endMs - aura.startMs))}px` }"
             :title="aura.label"
           >
             {{ aura.label }}
           </div>
-          <span
-            v-for="marker in markers"
-            :key="`vm-aura-${marker.id}`"
-            class="v-marker-line"
-            :style="{ top: `${pxAt(marker.timeMs)}px` }"
-            aria-hidden="true"
-          ></span>
-          <span
-            v-if="dragHud?.guideMs !== null && dragHud?.guideMs !== undefined"
-            class="v-snap-guide"
-            :style="{ top: `${pxAt(dragHud.guideMs)}px` }"
-            aria-hidden="true"
-          ></span>
-          <span class="v-playhead" :style="{ top: `${cursorPx}px` }"></span>
         </div>
       </div>
 
-      <div
-        v-for="actor in project.candidate.actors"
-        :key="actor.id"
-        class="v-actor-group"
-        :data-element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
-      >
-        <div class="v-main-col" :class="{ 'has-damage': visibleLayers.damage }">
-          <div class="v-col-head actor-col-head">
-            <GameIcon
-              kind="characters"
-              :id="actor.build?.character.id"
-              :name="actor.name"
-              :size="22"
-            />
-            <span class="group-actor-name">{{ actor.name ?? actor.build?.character.identity.name ?? '角色' }}</span>
-          </div>
-          <div
-            class="v-lane-body"
-            :style="{ height: `${trackLengthPx}px` }"
-            @pointerdown="emit('lane-pointerdown', $event, $event.currentTarget as HTMLElement)"
-            @contextmenu.prevent="emit('lane-context', $event, actor.id, 'action', $event.currentTarget as HTMLElement)"
-          >
-            <span
-              v-for="(span, idx) in visibleLayers.action ? (projection.byActor.get(actor.id)?.onFieldSpans ?? []) : []"
-              :key="`${actor.id}-vonfield-${idx}`"
-              class="v-onfield-span"
-              :style="{ top: `${pxAt(span.startMs)}px`, height: `${Math.max(4, spanPx((span.openEnded ? displayDurationMs : span.endMs) - span.startMs))}px` }"
-              aria-hidden="true"
-            ></span>
-            <span
-              v-for="marker in markers"
-              :key="`vm-${actor.id}-${marker.id}`"
-              class="v-marker-line"
-              :style="{ top: `${pxAt(marker.timeMs)}px` }"
-              aria-hidden="true"
-            ></span>
-            <span
-              v-if="dragHud?.guideMs !== null && dragHud?.guideMs !== undefined"
-              class="v-snap-guide"
-              :style="{ top: `${pxAt(dragHud.guideMs)}px` }"
-              aria-hidden="true"
-            ></span>
-            <template v-if="visibleLayers.action">
-              <TimelineTrackBlock
-                v-for="clip in projection.byActor.get(actor.id)?.actions ?? []"
-                :key="clip.id"
-                :id="clip.id"
-                kind="action"
-                orientation="vertical"
-                :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
-                :label="clip.label"
-                :variant-badge="clip.variantBadge"
-                :pos-px="pxAt(previewTimeMs(clip.id, clip.timeMs))"
-                :windup-px="spanPx(clip.windupMs)"
-                :active-px="clip.activeMs > 0 ? spanPx(clip.activeMs) : 0"
-                :cooldown-px="clip.cooldownMs > clip.activeMs ? spanPx(clip.cooldownMs - clip.activeMs) : 0"
-                :selected="selectedSet.has(clip.id)"
-                :estimated="clip.estimated"
-                :has-warning="clip.hasWarning"
-                :tooltip="actionTooltip(actor.name ?? actor.build?.character.identity.name ?? '角色', clip, fps)"
-                :locked="lockedLayers.action"
-                :accessible-label="`选择动作 ${clip.label}`"
-                @select="emit('select-record', clip.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
-                @dragstart="emit('record-dragstart', $event, clip.id, actor.id, clip.timeMs, 'action')"
-                @contextmenu="emit('context-record', $event, clip.id)"
-              />
-            </template>
-            <template v-if="visibleLayers.damage">
-              <TimelineTrackBlock
-                v-for="clip in damageLayoutByActor.get(actor.id)?.items ?? []"
-                :key="clip.id"
-                :id="clip.id"
-                kind="damage"
-                orientation="vertical"
-                :element="clip.element"
-                :label="clip.shortLabel"
-                :damage-text="formatShortDamage(clip.value)"
-                :hero="clip.share >= 0.6"
-                :pos-px="pxAt(previewTimeMs(clip.id, clip.timeMs))"
-                :right-px="4 + clip.row * 18"
-                :selected="selectedSet.has(clip.id)"
-                :tooltip="damageTooltip(actor.name ?? actor.build?.character.identity.name ?? '角色', clip, fps)"
-                :locked="lockedLayers.damage"
-                :accessible-label="`选择伤害点 ${clip.label}`"
-                @select="emit('select-record', clip.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
-                @dragstart="emit('record-dragstart', $event, clip.id, actor.id, clip.timeMs, 'damage')"
-                @contextmenu="emit('context-record', $event, clip.id)"
-              />
-            </template>
-            <template v-if="visibleLayers.energy">
-              <TimelineTrackBlock
-                v-for="item in projection.byActor.get(actor.id)?.energyItems ?? []"
-                :key="item.id"
-                :id="item.id"
-                kind="energy"
-                orientation="vertical"
-                :element="item.element ?? 'anemo'"
-                :label="item.label"
-                :pos-px="pxAt(previewTimeMs(item.id, item.timeMs))"
-                :selected="selectedSet.has(item.id)"
-                :tooltip="`${item.label}\n${formatHoverTime(item.timeMs, fps)}\n右键打开菜单`"
-                :locked="lockedLayers.energy"
-                :accessible-label="`选择充能记录 ${item.label}`"
-                @select="emit('select-record', item.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
-                @dragstart="emit('record-dragstart', $event, item.id, actor.id, item.timeMs, 'energy')"
-                @contextmenu="emit('context-record', $event, item.id)"
-              />
-            </template>
-            <template v-if="visibleLayers.state">
-              <TimelineTrackBlock
-                v-for="item in projection.byActor.get(actor.id)?.states ?? []"
-                :key="item.id"
-                :id="item.id"
-                :kind="item.kind === 'interval' ? 'state-interval' : 'state-event'"
-                orientation="vertical"
-                :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
-                :label="item.label"
-                :pos-px="pxAt(item.kind === 'event' ? previewTimeMs(item.id, item.startMs) : previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs)"
-                :span-px="item.kind === 'interval' ? spanPx(previewIntervalRange(item.intervalId, item.startMs, item.endMs).endMs - previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs) : spanPx(item.endMs - item.startMs)"
-                :selected="selectedSet.has(item.id)"
-                :tooltip="`${item.label}\n${formatHoverTime(item.startMs, fps)}${item.kind === 'interval' ? ` 至 ${formatHoverTime(item.endMs, fps)}\n拖动上下边缘调整时长，右键可删除` : ''}`"
-                :locked="lockedLayers.state"
-                :accessible-label="`选择状态 ${item.label}`"
-                @select="item.kind === 'event' ? emit('select-record', item.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey) : undefined"
-                @dragstart="item.kind === 'event' ? emit('record-dragstart', $event, item.id, actor.id, item.startMs, 'state') : undefined"
-                @resizestart="(ev, edge) => item.intervalId ? emit('interval-resizestart', ev, item.intervalId, edge, item.startMs, item.endMs) : undefined"
-                @contextmenu="item.kind === 'event' ? emit('context-record', $event, item.id) : (item.intervalId ? emit('context-interval', $event, item.intervalId) : undefined)"
-              />
-            </template>
-            <span class="v-playhead" :style="{ top: `${cursorPx}px` }"></span>
-          </div>
-        </div>
-
+      <template v-for="actor in project.candidate.actors" :key="actor.id">
         <div
-          v-if="showVerticalSubCol"
-          class="v-sub-col"
-          :style="{ width: `${verticalSubColWidth(actor.id)}px` }"
-          aria-label="辅助图层细子列"
+          v-if="visibleSubTracks(actor.id).length"
+          class="v-actor-group"
+          :data-element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
         >
-          <div class="v-col-head sub-head" :title="visibleLayers.energy && visibleLayers.buffs ? '充能与增益细子列' : visibleLayers.energy ? '充能折线' : '增益覆盖'">
-            <GameIcon v-if="visibleLayers.energy" kind="stats" id="energyRecharge" :size="14" />
-            <GameIcon v-if="visibleLayers.buffs" kind="stats" id="attackPercent" :size="14" />
+          <div class="v-actor-sticky-head">
+            <button
+              type="button"
+              class="actor-col-head v-actor-l1"
+              :class="{ collapsed: collapsedActors[actor.id] }"
+              :aria-expanded="!collapsedActors[actor.id]"
+              :aria-label="`${collapsedActors[actor.id] ? '展开' : '收起'}${actorDisplayName(actor)}子轨`"
+              :title="`${actorDisplayName(actor)}（点击${collapsedActors[actor.id] ? '展开' : '收起'}子轨）`"
+              @click="emit('toggle-collapse', actor.id)"
+            >
+              <GameIcon
+                kind="characters"
+                :id="actorPortraitId(actor)"
+                :name="actorDisplayName(actor)"
+                :size="22"
+              />
+              <span class="group-actor-name">{{ actorDisplayName(actor) }}</span>
+              <span v-if="collapsedActors[actor.id]" class="l1-collapse-dot" aria-hidden="true">+</span>
+            </button>
+
+            <div class="v-actor-l2-row">
+              <div
+                v-for="sub in visibleSubTracks(actor.id)"
+                :key="`${actor.id}-vhead-${sub.id}`"
+                class="v-sub-head"
+                :class="[{ focused: focusLayer === sub.id }, `vhead-${sub.id}`]"
+                :style="{ width: `${verticalLaneWidth(actor.id, sub.id)}px` }"
+                :title="`${actorDisplayName(actor)} ${sub.label}轨`"
+                @click="emit('focus-layer', sub.id as FocusLayerId)"
+              >
+                <span class="v-sub-lbl">
+                  <GameIcon kind="stats" :id="sub.statIcon" :size="12" />
+                  <span v-if="verticalLaneWidth(actor.id, sub.id) >= 48">{{ sub.label }}</span>
+                </span>
+                <button
+                  v-if="sub.editable && verticalLaneWidth(actor.id, sub.id) >= 54"
+                  type="button"
+                  class="head-icon-btn"
+                  :aria-pressed="lockedLayers[sub.id as EditableLayerId]"
+                  :aria-label="`${lockedLayers[sub.id as EditableLayerId] ? '解锁' : '锁定'}${sub.label}层`"
+                  :title="`${lockedLayers[sub.id as EditableLayerId] ? '解锁' : '锁定'}${sub.label}层`"
+                  @click.stop="emit('toggle-lock', sub.id as EditableLayerId)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path :d="lockedLayers[sub.id as EditableLayerId] ? 'M8 11V7a4 4 0 1 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.6-1.7'" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           </div>
-          <div
-            class="v-lane-body"
-            :style="{ height: `${trackLengthPx}px` }"
-            @pointerdown="emit('lane-pointerdown', $event, $event.currentTarget as HTMLElement)"
-          >
-            <TimelineDerivedLayers
-              mode="subcol-v"
-              :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
-              :scale="scale"
-              :length-px="trackLengthPx"
-              :lead-px="TRACK_LEAD_PX"
-              :selected-ids="selectedIds"
-              :selected-buff-bar-id="selectedBuffBarId"
-              :energy-curve="projection.byActor.get(actor.id)?.energyCurve ?? []"
-              :energy-warnings="projection.byActor.get(actor.id)?.energyWarnings ?? []"
-              :buffs="projection.byActor.get(actor.id)?.buffs ?? []"
-              :show-energy="visibleLayers.energy"
-              :show-buffs="visibleLayers.buffs"
-              :sub-col-width-px="verticalSubColWidth(actor.id)"
-              @select-buff="(ev, bar) => emit('select-buff', bar, ev.ctrlKey || ev.metaKey, ev.shiftKey)"
-              @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
-            />
-            <span class="v-playhead" :style="{ top: `${cursorPx}px` }"></span>
+
+          <div class="v-actor-lanes">
+            <div
+              v-for="sub in visibleSubTracks(actor.id)"
+              :key="`${actor.id}-vlane-${sub.id}`"
+              class="v-lane-body"
+              :class="[
+                `vlane-${sub.id}`,
+                {
+                  dim: focusLayer !== sub.id,
+                  locked: sub.editable && lockedLayers[sub.id as EditableLayerId],
+                },
+              ]"
+              :style="{ width: `${verticalLaneWidth(actor.id, sub.id)}px`, height: `${trackLengthPx}px` }"
+              :aria-label="`${actorDisplayName(actor)}${sub.label}轨`"
+              @pointerdown="emit('lane-pointerdown', $event, $event.currentTarget as HTMLElement)"
+              @contextmenu.prevent="emit('lane-context', $event, actor.id, sub.id, $event.currentTarget as HTMLElement)"
+            >
+              <TimelineTrackLaneContent
+                orientation="vertical"
+                :actor-id="actor.id"
+                :actor-name="actorDisplayName(actor)"
+                :sub-id="sub.id"
+                :lane="projection.byActor.get(actor.id)"
+                :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
+                :locked-layers="lockedLayers"
+                :selected-ids="selectedIds"
+                :selected-set="selectedSet"
+                :selected-buff-bar-id="selectedBuffBarId"
+                :scale="scale"
+                :fps="fps"
+                :display-duration-ms="displayDurationMs"
+                :track-length-px="trackLengthPx"
+                :col-width-px="verticalLaneWidth(actor.id, sub.id)"
+                :damage-layout="damageLayoutByActor.get(actor.id)"
+                :px-at="pxAt"
+                :span-px="spanPx"
+                :preview-time-ms="previewTimeMs"
+                :preview-interval-range="previewIntervalRange"
+                @select-record="(id, actorId, additive, range) => emit('select-record', id, actorId, additive, range)"
+                @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
+                @record-dragstart="(ev, id, actorId, startMs, layer) => emit('record-dragstart', ev, id, actorId, startMs, layer)"
+                @interval-resizestart="(ev, intervalId, edge, startMs, endMs) => emit('interval-resizestart', ev, intervalId, edge, startMs, endMs)"
+                @context-record="(ev, id) => emit('context-record', ev, id)"
+                @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
+                @context-interval="(ev, intervalId) => emit('context-interval', ev, intervalId)"
+              />
+            </div>
           </div>
         </div>
-      </div>
+      </template>
     </div>
   </div>
 </template>
@@ -325,41 +288,88 @@ const emit = defineEmits<{
   position: relative;
 }
 
+.v-grid-overlay {
+  position: absolute;
+  top: 56px;
+  left: 64px;
+  right: 0;
+  width: calc(100% - 64px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.grid-line-major {
+  stroke: color-mix(in srgb, var(--line) 72%, transparent);
+  stroke-width: 1;
+}
+
+.grid-line-medium {
+  stroke: color-mix(in srgb, var(--line) 36%, transparent);
+  stroke-width: 1;
+}
+
+.v-global-playhead {
+  position: absolute;
+  left: 64px;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--element-pyro-deep);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--element-pyro-primary) 35%, transparent);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.v-global-marker {
+  position: absolute;
+  left: 64px;
+  right: 0;
+  border-top: 1px dashed var(--element-geo-primary);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.v-global-snap {
+  position: absolute;
+  left: 64px;
+  right: 0;
+  border-top: 2px dashed var(--element-hydro-deep);
+  pointer-events: none;
+  z-index: 9;
+}
+
 .v-col-head {
   position: sticky;
   top: var(--v-sticky-top, 0px);
-  z-index: 9;
-  height: 36px;
-  padding: 0 8px;
+  z-index: 10;
+  height: 56px;
+  padding: 0 6px;
   background: var(--surface-subtle);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 28%, var(--line));
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   font-weight: 700;
   white-space: nowrap;
 }
 
-.v-lane-body {
-  position: relative;
-  cursor: crosshair;
-  background-image: repeating-linear-gradient(180deg, color-mix(in srgb, var(--line) 48%, transparent) 0 1px, transparent 1px var(--grid-step));
-  background-position: 0 var(--track-lead);
-}
-
 .v-aura-col {
-  width: 92px;
+  width: 78px;
   flex-shrink: 0;
   border-right: 1px solid var(--line);
   background: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface));
+}
+
+.v-aura-head {
+  color: var(--muted);
 }
 
 .v-aura-item {
   position: absolute;
   left: 4px;
   right: 4px;
-  padding: 2px 6px;
+  padding: 2px 5px;
   border-radius: 4px;
   background: var(--el-light);
   border: 1px solid var(--el-primary);
@@ -368,90 +378,187 @@ const emit = defineEmits<{
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  z-index: 2;
 }
 
 .v-actor-group {
   display: flex;
-  border-right: 1px solid var(--line);
-}
-
-.v-main-col {
-  width: 172px;
+  flex-direction: column;
+  border-right: 1px solid color-mix(in srgb, var(--muted) 26%, var(--line));
   flex-shrink: 0;
 }
 
-.v-main-col.has-damage :deep(.v-clip),
-.v-main-col.has-damage :deep(.v-clip-energy),
-.v-main-col.has-damage :deep(.v-state-interval),
-.v-main-col.has-damage :deep(.v-clip-state-event) {
-  right: 28px;
+.v-actor-sticky-head {
+  position: sticky;
+  top: var(--v-sticky-top, 0px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
-.actor-col-head {
+.v-actor-l1 {
+  position: relative;
+  height: 30px;
+  width: 100%;
+  padding: 0 8px;
+  border: 0;
+  border-top: 3px solid var(--el-primary);
+  border-bottom: 1px solid color-mix(in srgb, var(--el-primary) 26%, var(--line));
+  border-radius: 0;
   background: var(--el-light);
   color: var(--el-deep);
-  border-top: 3px solid var(--el-primary);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.v-actor-l1:hover {
+  filter: brightness(0.96);
+}
+
+.v-actor-l1:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 .group-actor-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 96px;
 }
 
-.v-sub-col {
-  width: 40px;
+.l1-collapse-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: var(--el-deep);
+  color: var(--surface-raised);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  border-left: 1px dashed var(--line);
-  background: color-mix(in srgb, var(--surface-subtle) 55%, var(--surface-raised));
 }
 
-.sub-head {
-  padding: 0 2px;
-  gap: 3px;
+.v-actor-l2-row {
+  display: flex;
+  height: 26px;
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 28%, var(--line));
+  background: var(--surface);
+}
+
+.v-sub-head {
+  height: 100%;
+  flex-shrink: 0;
+  padding: 0 4px;
+  border-left: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.sub-head :deep(.stats) {
+.v-sub-head:first-child {
+  border-left: 0;
+}
+
+.v-sub-head.focused {
+  background: color-mix(in srgb, var(--element-hydro-light) 48%, var(--surface));
+  color: var(--element-hydro-deep);
+  font-weight: 700;
+}
+
+.v-sub-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.v-sub-lbl :deep(.stats) {
   color: inherit;
 }
 
-.v-playhead {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--element-pyro-deep);
-  pointer-events: none;
-  z-index: 7;
+.head-icon-btn {
+  --button-hover-border: var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  min-height: 17px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.35;
+  flex-shrink: 0;
+  cursor: pointer;
 }
 
-.v-marker-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px dashed var(--element-geo-primary);
-  pointer-events: none;
-  z-index: 4;
+.head-icon-btn svg {
+  width: 11px;
+  height: 11px;
 }
 
-.v-snap-guide {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 2px dashed var(--element-hydro-deep);
-  pointer-events: none;
-  z-index: 10;
+.v-sub-head:hover .head-icon-btn,
+.head-icon-btn:focus-visible,
+.head-icon-btn[aria-pressed='true'] {
+  opacity: 1;
 }
 
-.v-onfield-span {
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--el-light) 44%, transparent);
-  border-left: 2px solid color-mix(in srgb, var(--el-primary) 72%, transparent);
-  pointer-events: none;
-  z-index: 1;
+.head-icon-btn:hover {
+  background: var(--surface-subtle);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.head-icon-btn[aria-pressed='true'] {
+  --button-hover-border: var(--element-pyro-primary);
+  background: var(--element-pyro-light);
+  border-color: var(--element-pyro-primary);
+  color: var(--element-pyro-deep);
+}
+
+.v-actor-lanes {
+  display: flex;
+}
+
+.v-lane-body {
+  position: relative;
+  flex-shrink: 0;
+  cursor: crosshair;
+  background-color: var(--surface-raised);
+  border-left: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.v-actor-lanes > .v-lane-body:first-child {
+  border-left: 0;
+}
+
+.v-lane-body.dim {
+  background-color: color-mix(in srgb, var(--surface-subtle) 55%, var(--surface-raised));
+}
+
+.v-lane-body.locked {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--muted) 8%, transparent) 8px 16px);
+}
+
+.vlane-buffs {
+  background-color: color-mix(in srgb, var(--element-geo-light) 18%, var(--surface-raised));
 }
 </style>

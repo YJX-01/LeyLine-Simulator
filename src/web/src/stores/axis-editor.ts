@@ -111,6 +111,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const monsterEditorOpen = ref(false);
   const timingDialogOpen = ref(false);
   const dockCollapsed = ref(false);
+  const overviewOpen = ref(false);
 
   function savePrefs() {
     try {
@@ -265,6 +266,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     buffPickerOpen.value = false;
     monsterEditorOpen.value = false;
     timingDialogOpen.value = false;
+    overviewOpen.value = false;
   }
 
   function captureSessionState(): AxisEditorSessionSnapshot {
@@ -339,6 +341,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     monsterEditorOpen,
     timingDialogOpen,
     dockCollapsed,
+    overviewOpen,
     setCursor,
     setFps,
     setScale,

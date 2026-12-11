@@ -5,7 +5,7 @@ import type { TimelineProjectBuffEdit, TimelineRecordEdit } from '../../domain/t
 
 const props = defineProps<{
   inspection: TimelineBuffInspection;
-  dock?: 'bottom' | 'right';
+  dock?: 'bottom' | 'right' | 'floating';
 }>();
 
 const emit = defineEmits<{

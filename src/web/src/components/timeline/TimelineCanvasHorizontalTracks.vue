@@ -14,9 +14,6 @@ import {
 import type { TimelineMarker } from '../../stores/axis-editor';
 import type { DragHudState, RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
 import {
-  actionTooltip,
-  damageTooltip,
-  formatShortDamage,
   TRACK_LEAD_PX,
   type MonsterLaneInfo,
   type SubTrackSpec,
@@ -24,8 +21,7 @@ import {
 import GameIcon from '../ui/GameIcon.vue';
 import TimelineCanvasMonsterBar from './TimelineCanvasMonsterBar.vue';
 import TimelineCanvasRuler from './TimelineCanvasRuler.vue';
-import TimelineDerivedLayers from './TimelineDerivedLayers.vue';
-import TimelineTrackBlock from './TimelineTrackBlock.vue';
+import TimelineTrackLaneContent from './TimelineTrackLaneContent.vue';
 
 defineProps<{
   project: Project;
@@ -44,8 +40,8 @@ defineProps<{
   displayDurationMs: number;
   trackLengthPx: number;
   cursorPx: number;
-  subStepPx: number;
   ticks: readonly RulerTick[];
+  gridTicks: readonly RulerTick[];
   monsterLaneInfo: MonsterLaneInfo;
   rulerGhost: RulerGhostState | null;
   dragHud: DragHudState | null;
@@ -78,12 +74,20 @@ const emit = defineEmits<{
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
   'context-interval': [event: MouseEvent, intervalId: string];
 }>();
+
+function actorPortraitId(actor: Project['candidate']['actors'][number]): string | undefined {
+  return actor.build?.character.derivedFrom?.id ?? actor.build?.character.id;
+}
+
+function actorDisplayName(actor: Project['candidate']['actors'][number]): string {
+  return actor.name ?? actor.build?.character.identity.name ?? '角色';
+}
 </script>
 
 <template>
   <div
     class="h-tracks"
-    :style="{ '--track-len': `${trackLengthPx}px`, '--track-lead': `${TRACK_LEAD_PX}px`, '--grid-step': `${scale}px`, '--sub-step': `${subStepPx}px` }"
+    :style="{ '--track-len': `${trackLengthPx}px`, '--track-lead': `${TRACK_LEAD_PX}px` }"
   >
     <TimelineCanvasRuler
       orientation="horizontal"
@@ -101,7 +105,18 @@ const emit = defineEmits<{
       @ruler-context="(ev, target) => emit('ruler-context', ev, target)"
     />
 
-    <!-- Global full-height continuous Playhead & Snap Guide & Markers -->
+    <svg class="h-grid-overlay" :width="trackLengthPx" aria-hidden="true">
+      <line
+        v-for="tick in gridTicks"
+        :key="`hg-${tick.kind}-${tick.timeMs}`"
+        :class="tick.major ? 'grid-line-major' : 'grid-line-medium'"
+        :x1="tick.posPx + 0.5"
+        y1="0"
+        :x2="tick.posPx + 0.5"
+        y2="100%"
+      />
+    </svg>
+
     <span
       v-for="marker in markers"
       :key="`line-${marker.id}`"
@@ -130,11 +145,10 @@ const emit = defineEmits<{
       @open-monster-editor="emit('open-monster-editor')"
     />
 
-    <!-- Top Target Aura Slot -->
     <div v-if="visibleLayers.auras" class="h-lane-row aura-row">
-      <div class="h-sticky-head lane-head" title="目标附着层 (F5)">
+      <div class="h-sticky-head aura-head" title="目标附着层">
         <span class="lane-head-lbl">
-          <GameIcon kind="stats" id="elementalMastery" :size="15" />
+          <GameIcon kind="stats" id="elementalMastery" :size="14" />
           <span>附着</span>
         </span>
       </div>
@@ -148,7 +162,7 @@ const emit = defineEmits<{
           :key="aura.id"
           class="aura-pill"
           :data-element="aura.element"
-          :style="{ left: `${pxAt(aura.startMs)}px`, width: `${Math.max(66, spanPx(aura.endMs - aura.startMs))}px` }"
+          :style="{ left: `${pxAt(aura.startMs)}px`, width: `${Math.max(60, spanPx(aura.endMs - aura.startMs))}px` }"
           :title="`${aura.label}\n${formatHoverTime(aura.startMs, fps)} 至 ${formatHoverTime(aura.endMs, fps)}`"
         >
           {{ aura.label }}
@@ -156,204 +170,108 @@ const emit = defineEmits<{
       </div>
     </div>
 
-    <!-- Per-actor compact grouped lanes -->
     <template v-for="actor in project.candidate.actors" :key="actor.id">
       <div
-        class="h-group-header"
+        v-if="visibleSubTracks(actor.id).length"
+        class="h-actor-block"
         :data-element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
       >
-        <div class="h-sticky-head group-head">
-          <span class="group-actor">
-            <button
-              type="button"
-              class="head-icon-btn always"
-              :aria-expanded="!collapsedActors[actor.id]"
-              :aria-label="`${collapsedActors[actor.id] ? '展开' : '收起'}${actor.name ?? '角色'}子轨`"
-              :title="`${collapsedActors[actor.id] ? '展开' : '收起'}子轨`"
-              @click="emit('toggle-collapse', actor.id)"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path :d="collapsedActors[actor.id] ? 'm9 6 6 6-6 6' : 'm6 9 6 6 6-6'" />
-              </svg>
-            </button>
-            <span class="group-actor-name">{{ actor.name ?? actor.build?.character.identity.name ?? '角色' }}</span>
-          </span>
-        </div>
-        <div
-          class="h-group-banner"
-          @pointerdown="emit('lane-pointerdown', $event, $event.currentTarget as HTMLElement)"
-          @contextmenu.prevent="emit('lane-context', $event, actor.id, 'action', $event.currentTarget as HTMLElement)"
-        ></div>
-      </div>
-
-      <div
-        v-for="sub in visibleSubTracks(actor.id)"
-        :key="`${actor.id}-${sub.id}`"
-        class="h-lane-row"
-        :class="{
-          dim: focusLayer !== sub.id,
-          locked: sub.editable && lockedLayers[sub.id as EditableLayerId],
-        }"
-        :data-element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
-      >
-        <div
-          class="h-sticky-head lane-head"
-          :class="[{ focused: focusLayer === sub.id, slim: isSlimLane(actor.id, sub.id) }, `head-${sub.id}`]"
-          :style="laneDynamicStyle(actor.id, sub.id)"
-          @click="emit('focus-layer', sub.id as FocusLayerId)"
-        >
-          <span class="lane-head-lbl">
-            <GameIcon kind="stats" :id="sub.statIcon" :size="15" />
-            <span>{{ sub.label }}</span>
-          </span>
+        <div class="h-actor-sticky">
           <button
-            v-if="sub.editable"
             type="button"
-            class="head-icon-btn"
-            :aria-pressed="lockedLayers[sub.id as EditableLayerId]"
-            :aria-label="`${lockedLayers[sub.id as EditableLayerId] ? '解锁' : '锁定'}${sub.label}层`"
-            :title="`${lockedLayers[sub.id as EditableLayerId] ? '解锁' : '锁定'}${sub.label}层`"
-            @click.stop="emit('toggle-lock', sub.id as EditableLayerId)"
+            class="h-actor-l1"
+            :class="{ collapsed: collapsedActors[actor.id] }"
+            :aria-expanded="!collapsedActors[actor.id]"
+            :aria-label="`${collapsedActors[actor.id] ? '展开' : '收起'}${actorDisplayName(actor)}子轨`"
+            :title="`${actorDisplayName(actor)}（点击${collapsedActors[actor.id] ? '展开' : '收起'}子轨）`"
+            @click="emit('toggle-collapse', actor.id)"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="5" y="11" width="14" height="10" rx="2" />
-              <path :d="lockedLayers[sub.id as EditableLayerId] ? 'M8 11V7a4 4 0 1 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.6-1.7'" />
-            </svg>
+            <GameIcon
+              kind="characters"
+              :id="actorPortraitId(actor)"
+              :name="actorDisplayName(actor)"
+              :size="26"
+            />
+            <span v-if="collapsedActors[actor.id]" class="l1-collapse-dot" aria-hidden="true">+</span>
           </button>
+
+          <div class="h-actor-l2-list">
+            <div
+              v-for="sub in visibleSubTracks(actor.id)"
+              :key="`${actor.id}-head-${sub.id}`"
+              class="h-sub-head"
+              :class="[{ focused: focusLayer === sub.id, slim: isSlimLane(actor.id, sub.id) }, `head-${sub.id}`]"
+              :style="laneDynamicStyle(actor.id, sub.id)"
+              @click="emit('focus-layer', sub.id as FocusLayerId)"
+            >
+              <span class="lane-head-lbl">
+                <GameIcon kind="stats" :id="sub.statIcon" :size="13" />
+                <span>{{ sub.label }}</span>
+              </span>
+              <button
+                v-if="sub.editable"
+                type="button"
+                class="head-icon-btn"
+                :aria-pressed="lockedLayers[sub.id as EditableLayerId]"
+                :aria-label="`${lockedLayers[sub.id as EditableLayerId] ? '解锁' : '锁定'}${sub.label}层`"
+                :title="`${lockedLayers[sub.id as EditableLayerId] ? '解锁' : '锁定'}${sub.label}层`"
+                @click.stop="emit('toggle-lock', sub.id as EditableLayerId)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path :d="lockedLayers[sub.id as EditableLayerId] ? 'M8 11V7a4 4 0 1 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.6-1.7'" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div
-          class="h-lane"
-          :class="[`lane-${sub.id}`, { slim: isSlimLane(actor.id, sub.id) }]"
-          :style="laneDynamicStyle(actor.id, sub.id)"
-          @pointerdown="emit('lane-pointerdown', $event, $event.currentTarget as HTMLElement)"
-          @contextmenu.prevent="emit('lane-context', $event, actor.id, sub.id, $event.currentTarget as HTMLElement)"
-        >
-          <template v-if="sub.id === 'action'">
-            <span
-              v-for="(span, idx) in projection.byActor.get(actor.id)?.onFieldSpans ?? []"
-              :key="`${actor.id}-onfield-${idx}`"
-              class="onfield-span"
-              :style="{ left: `${pxAt(span.startMs)}px`, width: `${Math.max(4, spanPx((span.openEnded ? displayDurationMs : span.endMs) - span.startMs))}px` }"
-            ></span>
-            <TimelineTrackBlock
-              v-for="clip in projection.byActor.get(actor.id)?.actions ?? []"
-              :key="clip.id"
-              :id="clip.id"
-              kind="action"
+        <div class="h-actor-lanes">
+          <div
+            v-for="sub in visibleSubTracks(actor.id)"
+            :key="`${actor.id}-lane-${sub.id}`"
+            class="h-lane"
+            :class="[
+              `lane-${sub.id}`,
+              {
+                slim: isSlimLane(actor.id, sub.id),
+                dim: focusLayer !== sub.id,
+                locked: sub.editable && lockedLayers[sub.id as EditableLayerId],
+              },
+            ]"
+            :style="laneDynamicStyle(actor.id, sub.id)"
+            @pointerdown="emit('lane-pointerdown', $event, $event.currentTarget as HTMLElement)"
+            @contextmenu.prevent="emit('lane-context', $event, actor.id, sub.id, $event.currentTarget as HTMLElement)"
+          >
+            <TimelineTrackLaneContent
               orientation="horizontal"
+              :actor-id="actor.id"
+              :actor-name="actorDisplayName(actor)"
+              :sub-id="sub.id"
+              :lane="projection.byActor.get(actor.id)"
               :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
-              :label="clip.label"
-              :variant-badge="clip.variantBadge"
-              :pos-px="pxAt(previewTimeMs(clip.id, clip.timeMs))"
-              :windup-px="spanPx(clip.windupMs)"
-              :active-px="clip.activeMs > 0 ? spanPx(clip.activeMs) : 0"
-              :cooldown-px="clip.cooldownMs > clip.activeMs ? spanPx(clip.cooldownMs - clip.activeMs) : 0"
-              :selected="selectedSet.has(clip.id)"
-              :estimated="clip.estimated"
-              :has-warning="clip.hasWarning"
-              :tooltip="actionTooltip(actor.name ?? actor.build?.character.identity.name ?? '角色', clip, fps)"
-              :locked="lockedLayers.action"
-              :accessible-label="`选择动作 ${clip.label}`"
-              @select="emit('select-record', clip.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
-              @dragstart="emit('record-dragstart', $event, clip.id, actor.id, clip.timeMs, 'action')"
-              @contextmenu="emit('context-record', $event, clip.id)"
-            />
-          </template>
-
-          <template v-else-if="sub.id === 'damage'">
-            <TimelineTrackBlock
-              v-for="clip in damageLayoutByActor.get(actor.id)?.items ?? []"
-              :key="clip.id"
-              :id="clip.id"
-              kind="damage"
-              orientation="horizontal"
-              :element="clip.element"
-              :label="clip.label"
-              :damage-text="formatShortDamage(clip.value)"
-              :hero="clip.share >= 0.6"
-              :pos-px="pxAt(previewTimeMs(clip.id, clip.timeMs))"
-              :top-px="(damageLayoutByActor.get(actor.id)?.rowCount ?? 1) > 1 ? 4 + clip.row * 22 : undefined"
-              :height-px="Math.round(5 + clip.share * 9)"
-              :selected="selectedSet.has(clip.id)"
-              :tooltip="damageTooltip(actor.name ?? actor.build?.character.identity.name ?? '角色', clip, fps)"
-              :locked="lockedLayers.damage"
-              :accessible-label="`选择伤害点 ${clip.label}`"
-              @select="emit('select-record', clip.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
-              @dragstart="emit('record-dragstart', $event, clip.id, actor.id, clip.timeMs, 'damage')"
-              @contextmenu="emit('context-record', $event, clip.id)"
-            />
-          </template>
-
-          <template v-else-if="sub.id === 'energy'">
-            <TimelineDerivedLayers
-              mode="energy-h"
-              :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
-              :scale="scale"
-              :length-px="trackLengthPx"
-              :lead-px="TRACK_LEAD_PX"
-              :energy-curve="projection.byActor.get(actor.id)?.energyCurve ?? []"
-              :energy-warnings="projection.byActor.get(actor.id)?.energyWarnings ?? []"
-              :energy-items="projection.byActor.get(actor.id)?.energyItems ?? []"
-              :buffs="[]"
-            />
-            <TimelineTrackBlock
-              v-for="item in projection.byActor.get(actor.id)?.energyItems ?? []"
-              :key="item.id"
-              :id="item.id"
-              kind="energy"
-              orientation="horizontal"
-              :element="item.element ?? 'anemo'"
-              :label="item.label"
-              :pos-px="pxAt(previewTimeMs(item.id, item.timeMs))"
-              :selected="selectedSet.has(item.id)"
-              :tooltip="`${item.label}\n${formatHoverTime(item.timeMs, fps)}\n右键打开菜单`"
-              :locked="lockedLayers.energy"
-              :accessible-label="`选择充能记录 ${item.label}`"
-              @select="emit('select-record', item.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
-              @dragstart="emit('record-dragstart', $event, item.id, actor.id, item.timeMs, 'energy')"
-              @contextmenu="emit('context-record', $event, item.id)"
-            />
-          </template>
-
-          <template v-else-if="sub.id === 'buffs'">
-            <TimelineDerivedLayers
-              mode="buffs-h"
-              :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
-              :scale="scale"
-              :length-px="trackLengthPx"
-              :lead-px="TRACK_LEAD_PX"
+              :locked-layers="lockedLayers"
               :selected-ids="selectedIds"
+              :selected-set="selectedSet"
               :selected-buff-bar-id="selectedBuffBarId"
-              :energy-curve="[]"
-              :energy-warnings="[]"
-              :buffs="projection.byActor.get(actor.id)?.buffs ?? []"
-              @select-buff="(ev, bar) => emit('select-buff', bar, ev.ctrlKey || ev.metaKey, ev.shiftKey)"
+              :scale="scale"
+              :fps="fps"
+              :display-duration-ms="displayDurationMs"
+              :track-length-px="trackLengthPx"
+              :damage-layout="damageLayoutByActor.get(actor.id)"
+              :px-at="pxAt"
+              :span-px="spanPx"
+              :preview-time-ms="previewTimeMs"
+              :preview-interval-range="previewIntervalRange"
+              @select-record="(id, actorId, additive, range) => emit('select-record', id, actorId, additive, range)"
+              @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
+              @record-dragstart="(ev, id, actorId, startMs, layer) => emit('record-dragstart', ev, id, actorId, startMs, layer)"
+              @interval-resizestart="(ev, intervalId, edge, startMs, endMs) => emit('interval-resizestart', ev, intervalId, edge, startMs, endMs)"
+              @context-record="(ev, id) => emit('context-record', ev, id)"
               @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
+              @context-interval="(ev, intervalId) => emit('context-interval', ev, intervalId)"
             />
-          </template>
-
-          <template v-else>
-            <TimelineTrackBlock
-              v-for="item in projection.byActor.get(actor.id)?.states ?? []"
-              :key="item.id"
-              :id="item.id"
-              :kind="item.kind === 'interval' ? 'state-interval' : 'state-event'"
-              orientation="horizontal"
-              :element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
-              :label="item.label"
-              :pos-px="pxAt(item.kind === 'event' ? previewTimeMs(item.id, item.startMs) : previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs)"
-              :span-px="item.kind === 'interval' ? spanPx(previewIntervalRange(item.intervalId, item.startMs, item.endMs).endMs - previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs) : spanPx(item.endMs - item.startMs)"
-              :selected="selectedSet.has(item.id)"
-              :tooltip="`${item.label}\n${formatHoverTime(item.startMs, fps)} 至 ${formatHoverTime(item.endMs, fps)}${item.kind === 'interval' ? '\n拖动左右边缘调整时长，右键可删除' : ''}`"
-              :locked="lockedLayers.state"
-              :accessible-label="`选择状态 ${item.label}`"
-              @select="item.kind === 'event' ? emit('select-record', item.id, actor.id, $event.ctrlKey || $event.metaKey, $event.shiftKey) : undefined"
-              @dragstart="item.kind === 'event' ? emit('record-dragstart', $event, item.id, actor.id, item.startMs, 'state') : undefined"
-              @resizestart="(ev, edge) => item.intervalId ? emit('interval-resizestart', ev, item.intervalId, edge, item.startMs, item.endMs) : undefined"
-              @contextmenu="item.kind === 'event' ? emit('context-record', $event, item.id) : (item.intervalId ? emit('context-interval', $event, item.intervalId) : undefined)"
-            />
-          </template>
+          </div>
         </div>
       </div>
     </template>
@@ -367,18 +285,62 @@ const emit = defineEmits<{
   min-height: 100%;
   position: relative;
   background-color: var(--surface-subtle);
-  background-image: repeating-linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--line) 42%, transparent) 0 1px,
-    transparent 1px var(--grid-step)
-  );
-  background-position: calc(var(--head-w) + var(--track-lead)) 0;
 }
 
-.h-group-header,
+.h-grid-overlay {
+  position: absolute;
+  top: 34px;
+  bottom: 0;
+  left: var(--head-w);
+  height: calc(100% - 34px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.grid-line-major {
+  stroke: color-mix(in srgb, var(--line) 72%, transparent);
+  stroke-width: 1;
+}
+
+.grid-line-medium {
+  stroke: color-mix(in srgb, var(--line) 36%, transparent);
+  stroke-width: 1;
+}
+
+.global-playhead {
+  position: absolute;
+  top: 34px;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, var(--element-pyro-deep) 0%, color-mix(in srgb, var(--element-pyro-primary) 75%, transparent) 100%);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--element-pyro-primary) 35%, transparent);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.global-marker-line {
+  position: absolute;
+  top: 34px;
+  bottom: 0;
+  border-left: 1px dashed var(--element-geo-primary);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.global-snap-guide {
+  position: absolute;
+  top: 34px;
+  bottom: 0;
+  border-left: 2px dashed var(--element-hydro-deep);
+  pointer-events: none;
+  z-index: 9;
+}
+
 .h-lane-row {
   display: flex;
   width: 100%;
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
 }
 
 .h-sticky-head {
@@ -392,97 +354,117 @@ const emit = defineEmits<{
   padding: 0 8px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 4px;
   min-width: 0;
   box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
-.global-playhead {
-  position: absolute;
-  top: 38px;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: linear-gradient(180deg, var(--element-pyro-deep) 0%, color-mix(in srgb, var(--element-pyro-primary) 75%, transparent) 100%);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--element-pyro-primary) 35%, transparent);
-  pointer-events: none;
-  z-index: 8;
+.aura-head,
+.aura-lane {
+  height: 26px;
 }
 
-.global-marker-line {
-  position: absolute;
-  top: 38px;
-  bottom: 0;
-  border-left: 1px dashed var(--element-geo-primary);
-  pointer-events: none;
-  z-index: 4;
-}
-
-.global-snap-guide {
-  position: absolute;
-  top: 38px;
-  bottom: 0;
-  border-left: 2px dashed var(--element-hydro-deep);
-  pointer-events: none;
-  z-index: 9;
-}
-
-.h-group-header {
-  border-top: 1px solid var(--line);
-}
-
-.group-head {
-  height: 28px;
-  background: var(--el-light);
-  border-left: 3px solid var(--el-primary);
-  color: var(--el-deep);
-  font-weight: 700;
-  padding-left: 5px;
-}
-
-.group-actor {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.group-actor-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.h-group-banner {
-  flex: 1 0 var(--track-len);
-  min-width: var(--track-len);
-  height: 28px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--el-light) 38%, var(--surface-raised)) 0%, var(--surface-raised) 36%);
-  position: relative;
-}
-
-.h-lane-row {
-  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
-}
-
-.h-lane-row.dim .h-lane {
-  background-color: color-mix(in srgb, var(--surface-subtle) 55%, var(--surface-raised));
-}
-
-.h-lane-row.locked .h-lane {
-  background-image: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--muted) 8%, transparent) 8px 16px);
-}
-
-.lane-head {
-  height: 40px;
+.aura-head {
   color: var(--muted);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.aura-lane {
+  background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface));
+}
+
+.h-actor-block {
+  display: flex;
+  width: 100%;
+  border-top: 1px solid color-mix(in srgb, var(--muted) 26%, var(--line));
+}
+
+.h-actor-sticky {
+  width: var(--head-w);
+  flex: 0 0 var(--head-w);
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: stretch;
+  background: var(--surface);
+  border-right: 1px solid color-mix(in srgb, var(--muted) 24%, var(--line));
+  box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.h-actor-l1 {
+  position: relative;
+  width: var(--head-l1-w);
+  flex: 0 0 var(--head-l1-w);
+  padding: 2px;
+  border: 0;
+  border-left: 3px solid var(--el-primary);
+  border-right: 1px solid color-mix(in srgb, var(--el-primary) 26%, var(--line));
+  border-radius: 0;
+  background: var(--el-light);
+  color: var(--el-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
-.lane-head.focused {
-  background: color-mix(in srgb, var(--element-hydro-light) 46%, var(--surface));
+.h-actor-l1:hover {
+  filter: brightness(0.96);
+}
+
+.h-actor-l1:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.l1-collapse-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: var(--el-deep);
+  color: var(--surface-raised);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.h-actor-l2-list {
+  width: var(--head-l2-w);
+  flex: 0 0 var(--head-l2-w);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.h-sub-head {
+  height: 34px;
+  padding: 0 4px 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface);
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.h-sub-head:first-child {
+  border-top: 0;
+}
+
+.h-sub-head.focused {
+  background: color-mix(in srgb, var(--element-hydro-light) 48%, var(--surface));
   color: var(--element-hydro-deep);
   font-weight: 700;
 }
@@ -490,46 +472,51 @@ const emit = defineEmits<{
 .lane-head-lbl {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
   min-width: 0;
+  white-space: nowrap;
 }
 
 .lane-head-lbl :deep(.stats) {
   color: inherit;
 }
 
-.h-lane {
-  position: relative;
+.h-actor-lanes {
   flex: 1 0 var(--track-len);
   min-width: var(--track-len);
-  height: 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.h-lane {
+  position: relative;
+  width: 100%;
+  height: 34px;
   cursor: crosshair;
   background-color: var(--surface-raised);
-  background-image: repeating-linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--line) 54%, transparent) 0 1px,
-    transparent 1px var(--grid-step)
-  );
-  background-position: var(--track-lead) 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.h-actor-lanes > .h-lane:first-child {
+  border-top: 0;
+}
+
+.h-lane.dim {
+  background-color: color-mix(in srgb, var(--surface-subtle) 55%, var(--surface-raised));
+}
+
+.h-lane.locked {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--muted) 8%, transparent) 8px 16px);
 }
 
 .head-damage,
-.lane-damage { height: 34px; }
+.lane-damage { height: 28px; }
 .head-energy,
-.lane-energy { height: 38px; }
+.lane-energy { height: 32px; }
 .head-state,
-.lane-state { height: 34px; }
-.lane-head.slim,
-.h-lane.slim { height: 24px; }
-
-.aura-row .lane-head,
-.aura-lane {
-  height: 30px;
-}
-
-.aura-lane {
-  background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface));
-}
+.lane-state { height: 28px; }
+.h-sub-head.slim,
+.h-lane.slim { height: 22px; }
 
 .lane-buffs {
   background-color: color-mix(in srgb, var(--element-geo-light) 18%, var(--surface-raised));
@@ -540,27 +527,27 @@ const emit = defineEmits<{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  min-height: 24px;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: 3px;
   background: transparent;
   color: var(--muted);
-  opacity: 0.38;
+  opacity: 0.35;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .head-icon-btn svg {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
 }
 
-.h-sticky-head:hover .head-icon-btn,
+.h-sub-head:hover .head-icon-btn,
 .head-icon-btn:focus-visible,
-.head-icon-btn[aria-pressed='true'],
-.head-icon-btn.always {
+.head-icon-btn[aria-pressed='true'] {
   opacity: 1;
 }
 
@@ -577,21 +564,11 @@ const emit = defineEmits<{
   color: var(--element-pyro-deep);
 }
 
-.onfield-span {
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--el-light) 48%, transparent);
-  border-bottom: 2px solid color-mix(in srgb, var(--el-primary) 72%, transparent);
-  pointer-events: none;
-}
-
 .aura-pill {
   position: absolute;
-  top: 3px;
-  height: 24px;
-  padding: 0 8px;
+  top: 2px;
+  height: 20px;
+  padding: 0 7px;
   border-radius: 4px;
   background: var(--el-light);
   border: 1px solid var(--el-primary);

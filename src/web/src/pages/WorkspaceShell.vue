@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, type Component } from 'vue';
 import { getActivePinia } from 'pinia';
 import AxisAutosaveSettings from '../components/timeline/AxisAutosaveSettings.vue';
+import TimelineShortcutSettings from '../components/timeline/TimelineShortcutSettings.vue';
 import LibraryPageSettings from '../components/library/LibraryPageSettings.vue';
 import WorkbenchDialog from '../components/ui/WorkbenchDialog.vue';
 import WorkspaceSidebar, { type WorkspacePage } from '../components/ui/WorkspaceSidebar.vue';
@@ -215,6 +216,12 @@ function editAccountConfiguration(characterId: string, presetId: string) {
   activeConfiguration.value = { characterId, presetId };
 }
 
+function openShortcutSettings() {
+  navigate('settings', () => {
+    document.getElementById('timeline-shortcut-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
 function focusClickedControl(event: MouseEvent) {
   (event.target as Element).closest<HTMLButtonElement>('button')?.focus({ preventScroll: true });
 }
@@ -272,6 +279,7 @@ function focusClickedControl(event: MouseEvent) {
           :narrow="narrow"
           :title="titles[page]"
           @navigate-team="navigate('team')"
+          @navigate-settings="openShortcutSettings"
         />
 
         <AccountConfigurations
@@ -291,6 +299,7 @@ function focusClickedControl(event: MouseEvent) {
         <section v-else class="panel settings-page">
           <LibraryPageSettings />
           <AxisAutosaveSettings />
+          <TimelineShortcutSettings />
           <details class="theme-settings">
             <summary>界面配色 · 七元素三阶</summary>
             <ThemePalette />

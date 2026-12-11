@@ -2,8 +2,10 @@ import { computed, ref, type Ref } from 'vue';
 import {
   clampTimeMs,
   msToFrame,
+  pxToTime,
   selectIdsInBox,
   snapTimeMs,
+  TRACK_LEAD_PX,
   type EditableLayerId,
   type SelectableItemBox,
   type TimelineLayerId,
@@ -12,7 +14,6 @@ import {
   type TimeUnit,
 } from '../domain/timeline';
 import type { TimelineMarker } from '../stores/axis-editor';
-import { TRACK_LEAD_PX } from './use-timeline-canvas-viewport';
 
 export interface RulerGhostState {
   posPx: number;
@@ -67,6 +68,12 @@ const SNAP_REASON: Record<string, string> = {
   exact: '精确 1ms',
 };
 
+function clearNativeTextSelection() {
+  if (typeof window === 'undefined') return;
+  const sel = window.getSelection?.();
+  if (sel && sel.rangeCount > 0) sel.removeAllRanges();
+}
+
 export function useTimelineCanvasInteraction(
   source: TimelineCanvasInteractionSource,
   scrollRef: Ref<HTMLElement | undefined>,
@@ -74,11 +81,19 @@ export function useTimelineCanvasInteraction(
 ) {
   const rulerGhost = ref<RulerGhostState | null>(null);
   const marquee = ref<MarqueeState | null>(null);
+  const marqueePreviewIds = ref<Set<string>>(new Set());
   const dragHud = ref<DragHudState | null>(null);
   const dragPreview = ref<{ ids: Set<string>; deltaMs: number } | null>(null);
   const intervalResizePreview = ref<{ id: string; startMs: number; endMs: number } | null>(null);
 
-  const selectedSet = computed(() => new Set(source.selectedIds));
+  let suppressNextRecordClickId: string | null = null;
+  let suppressClickTimer = 0;
+
+  const selectedSet = computed(() => {
+    const merged = new Set(source.selectedIds);
+    for (const id of marqueePreviewIds.value) merged.add(id);
+    return merged;
+  });
 
   function previewTimeMs(id: string, baseMs: number): number {
     const preview = dragPreview.value;
@@ -94,8 +109,8 @@ export function useTimelineCanvasInteraction(
 
   function msFromClient(container: HTMLElement, clientX: number, clientY: number): number {
     const rect = container.getBoundingClientRect();
-    const offset = (source.orientation === 'horizontal' ? clientX - rect.left : clientY - rect.top) - TRACK_LEAD_PX;
-    return clampTimeMs(offset / source.scale * 1000);
+    const offset = source.orientation === 'horizontal' ? clientX - rect.left : clientY - rect.top;
+    return pxToTime(offset, source.scale, TRACK_LEAD_PX);
   }
 
   function snapCandidate(rawMs: number, bypass: boolean) {
@@ -111,11 +126,35 @@ export function useTimelineCanvasInteraction(
     });
   }
 
+  function collectSelectableBoxes(scroller: HTMLElement): SelectableItemBox[] {
+    const items: SelectableItemBox[] = [];
+    scroller.querySelectorAll<HTMLElement>('[data-record-id]').forEach(node => {
+      const id = node.dataset.recordId;
+      if (!id || id.startsWith('state:')) return;
+      const rect = node.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      items.push({ id, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom });
+    });
+    return items;
+  }
+
+  function handleRecordClick(id: string, actorId: string, additive: boolean, range: boolean) {
+    if (suppressNextRecordClickId === id) {
+      suppressNextRecordClickId = null;
+      if (suppressClickTimer) {
+        window.clearTimeout(suppressClickTimer);
+        suppressClickTimer = 0;
+      }
+      return;
+    }
+    callbacks.selectRecord(id, actorId, additive, range);
+  }
+
   function handleRulerMove(event: MouseEvent, targetOverride?: HTMLElement) {
     const target = targetOverride ?? (event.currentTarget as HTMLElement);
     const rect = target.getBoundingClientRect();
     const rawOffset = source.orientation === 'horizontal' ? event.clientX - rect.left : event.clientY - rect.top;
-    const ms = clampTimeMs((rawOffset - TRACK_LEAD_PX) / source.scale * 1000);
+    const ms = pxToTime(rawOffset, source.scale, TRACK_LEAD_PX);
     rulerGhost.value = {
       posPx: Math.max(TRACK_LEAD_PX, Math.round(rawOffset)),
       label: `${(ms / 1000).toFixed(2)}s / ${msToFrame(ms, source.fps)}f`,
@@ -128,6 +167,9 @@ export function useTimelineCanvasInteraction(
 
   function handleRulerPointerDown(event: PointerEvent, targetOverride?: HTMLElement) {
     if (event.button !== 0) return;
+    event.preventDefault();
+    clearNativeTextSelection();
+    scrollRef.value?.focus({ preventScroll: true });
     const target = targetOverride ?? (event.currentTarget as HTMLElement);
     target.setPointerCapture(event.pointerId);
     const update = (ev: PointerEvent) => {
@@ -151,18 +193,23 @@ export function useTimelineCanvasInteraction(
   }
 
   function handleLaneContext(event: MouseEvent, actorId: string, layer: TimelineLayerId, targetOverride?: HTMLElement) {
-    if ((event.target as HTMLElement).closest('[data-record-id]')) return;
+    if ((event.target as HTMLElement).closest('[data-record-id], [data-buff-id]')) return;
     const target = targetOverride ?? (event.currentTarget as HTMLElement);
     callbacks.contextLane(event, actorId, layer, msFromClient(target, event.clientX, event.clientY));
   }
 
   function handleLanePointerDown(event: PointerEvent, laneOverride?: HTMLElement) {
     if (event.button !== 0) return;
-    if ((event.target as HTMLElement).closest('[data-record-id]')) return;
+    if ((event.target as HTMLElement).closest('[data-record-id], [data-buff-id]')) return;
+    event.preventDefault();
+    clearNativeTextSelection();
     const lane = laneOverride ?? (event.currentTarget as HTMLElement);
     const scroller = scrollRef.value;
     if (!scroller) return;
+    scroller.focus({ preventScroll: true });
 
+    const additive = event.ctrlKey || event.metaKey || event.shiftKey;
+    const initialSelection = additive ? [...source.selectedIds] : [];
     const startX = event.clientX;
     const startY = event.clientY;
     const scrollRect = scroller.getBoundingClientRect();
@@ -173,6 +220,8 @@ export function useTimelineCanvasInteraction(
       const dy = ev.clientY - startY;
       if (!dragged && Math.hypot(dx, dy) < 6) return;
       dragged = true;
+      ev.preventDefault();
+      clearNativeTextSelection();
       const x1 = startX - scrollRect.left + scroller.scrollLeft;
       const y1 = startY - scrollRect.top + scroller.scrollTop;
       const x2 = ev.clientX - scrollRect.left + scroller.scrollLeft;
@@ -183,6 +232,14 @@ export function useTimelineCanvasInteraction(
         w: Math.abs(x2 - x1),
         h: Math.abs(y2 - y1),
       };
+      const box = {
+        left: Math.min(startX, ev.clientX),
+        right: Math.max(startX, ev.clientX),
+        top: Math.min(startY, ev.clientY),
+        bottom: Math.max(startY, ev.clientY),
+      };
+      const hit = selectIdsInBox(collectSelectableBoxes(scroller), box);
+      marqueePreviewIds.value = new Set(hit);
     };
 
     const end = (ev: PointerEvent) => {
@@ -190,9 +247,10 @@ export function useTimelineCanvasInteraction(
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', cancel);
       if (!dragged) {
+        marqueePreviewIds.value = new Set();
         const raw = msFromClient(lane, ev.clientX, ev.clientY);
         callbacks.seek(ev.altKey ? raw : snapCandidate(raw, false).timeMs);
-        callbacks.clearSelection();
+        if (!additive) callbacks.clearSelection();
         return;
       }
       const box = {
@@ -201,20 +259,17 @@ export function useTimelineCanvasInteraction(
         top: Math.min(startY, ev.clientY),
         bottom: Math.max(startY, ev.clientY),
       };
-      const items: SelectableItemBox[] = [];
-      scroller.querySelectorAll<HTMLElement>('[data-record-id]').forEach(node => {
-        const id = node.dataset.recordId;
-        if (!id || id.startsWith('state:')) return;
-        const rect = node.getBoundingClientRect();
-        items.push({ id, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom });
-      });
-      const hit = selectIdsInBox(items, box);
-      if (hit.length) callbacks.selectMany(hit);
+      const hit = selectIdsInBox(collectSelectableBoxes(scroller), box);
+      const merged = additive ? [...new Set([...initialSelection, ...hit])] : hit;
       marquee.value = null;
+      marqueePreviewIds.value = new Set();
+      if (merged.length) callbacks.selectMany(merged);
+      else if (!additive) callbacks.clearSelection();
     };
 
     const cancel = () => {
       marquee.value = null;
+      marqueePreviewIds.value = new Set();
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', cancel);
@@ -233,8 +288,12 @@ export function useTimelineCanvasInteraction(
     layer: EditableLayerId,
   ) {
     if (event.button !== 0 || source.lockedLayers[layer]) return;
+    event.preventDefault();
     event.stopPropagation();
-    const isSelected = selectedSet.value.has(id);
+    clearNativeTextSelection();
+    scrollRef.value?.focus({ preventScroll: true });
+
+    const isSelected = source.selectedIds.includes(id);
     if (!isSelected && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       callbacks.selectRecord(id, actorId, false, false);
     }
@@ -249,7 +308,9 @@ export function useTimelineCanvasInteraction(
       const curAxis = source.orientation === 'horizontal' ? ev.clientX : ev.clientY;
       if (!moved && Math.abs(curAxis - startAxis) < 4) return;
       moved = true;
-      const rawDeltaMs = (curAxis - startAxis) / source.scale * 1000;
+      ev.preventDefault();
+      clearNativeTextSelection();
+      const rawDeltaMs = ((curAxis - startAxis) / source.scale) * 1000;
       const rawTarget = clampTimeMs(startTimeMs + rawDeltaMs);
       const snapped = snapCandidate(rawTarget, ev.altKey);
       nextMs = snapped.timeMs;
@@ -277,14 +338,23 @@ export function useTimelineCanvasInteraction(
       target.removeEventListener('pointercancel', cancel);
       dragHud.value = null;
       dragPreview.value = null;
-      if (moved && nextMs !== startTimeMs) {
-        if (multiDrag) callbacks.shiftSelection(nextMs - startTimeMs);
-        else callbacks.moveRecord(id, nextMs);
+      if (moved) {
+        suppressNextRecordClickId = id;
+        if (suppressClickTimer) window.clearTimeout(suppressClickTimer);
+        suppressClickTimer = window.setTimeout(() => {
+          suppressNextRecordClickId = null;
+          suppressClickTimer = 0;
+        }, 120);
+        if (nextMs !== startTimeMs) {
+          if (multiDrag) callbacks.shiftSelection(nextMs - startTimeMs);
+          else callbacks.moveRecord(id, nextMs);
+        }
       }
     };
 
     const cancel = () => {
       nextMs = startTimeMs;
+      moved = false;
       dragPreview.value = null;
       end();
     };
@@ -302,13 +372,16 @@ export function useTimelineCanvasInteraction(
     initialEndMs: number,
   ) {
     if (event.button !== 0 || source.lockedLayers.state) return;
+    event.preventDefault();
     event.stopPropagation();
+    clearNativeTextSelection();
     const initialMs = edge === 'start' ? initialStartMs : initialEndMs;
     const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
     let nextMs = initialMs;
     const move = (ev: PointerEvent) => {
+      ev.preventDefault();
       const curAxis = source.orientation === 'horizontal' ? ev.clientX : ev.clientY;
-      const raw = clampTimeMs(initialMs + (curAxis - startAxis) / source.scale * 1000);
+      const raw = clampTimeMs(initialMs + ((curAxis - startAxis) / source.scale) * 1000);
       const snapped = snapCandidate(raw, ev.altKey);
       nextMs = snapped.timeMs;
       const previewStart = edge === 'start' ? Math.min(nextMs, initialEndMs - 1) : initialStartMs;
@@ -352,6 +425,7 @@ export function useTimelineCanvasInteraction(
     selectedSet,
     previewTimeMs,
     previewIntervalRange,
+    handleRecordClick,
     handleRulerMove,
     clearRulerGhost,
     handleRulerPointerDown,

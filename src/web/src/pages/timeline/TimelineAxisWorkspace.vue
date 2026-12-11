@@ -45,6 +45,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'navigate-team': [];
+  'navigate-settings': [];
 }>();
 
 const preferences = useLibraryPreferencesStore();
@@ -83,6 +84,9 @@ const selectedLocked = computed(() => Boolean(
   selected.value && props.axisHelpers.isRecordOnLockedLayer(selected.value, props.axisEditorStore.lockedLayers),
 ));
 
+const undoKey = computed(() => preferences.shortcutKeycap('undo'));
+const redoKey = computed(() => preferences.shortcutKeycap('redo'));
+
 const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
   const editor = props.axisEditorStore;
   const current = selected.value;
@@ -102,6 +106,28 @@ const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
   }
   return undefined;
 });
+
+const hasActiveSelection = computed(() => Boolean(
+  selected.value || selectedBuffBar.value || props.axisEditorStore.selectedIds.length > 0,
+));
+
+const floatingInspectorOpen = computed(() => hasActiveSelection.value || props.axisEditorStore.overviewOpen);
+
+function toggleOverviewInspector() {
+  if (floatingInspectorOpen.value && !hasActiveSelection.value) {
+    props.axisEditorStore.overviewOpen = false;
+    return;
+  }
+  props.axisEditorStore.setSelection([]);
+  selectedId.value = '';
+  props.axisEditorStore.overviewOpen = true;
+}
+
+function closeFloatingInspector() {
+  props.axisEditorStore.setSelection([]);
+  selectedId.value = '';
+  props.axisEditorStore.overviewOpen = false;
+}
 
 const saveBadgeText = computed(() => {
   const store = props.axisStore;
@@ -365,11 +391,40 @@ defineExpose({ requestLeave, closeCandidateTeam });
         <button class="ui-action soft" data-size="md" title="创建新的空白时间轴项目" :disabled="axisStore.busy" @click="newAxis">
           新建轴
         </button>
-        <button v-if="!narrow" class="ui-action soft axis-icon-btn" data-size="md" aria-label="撤销" title="撤销 (Ctrl+Z)" :disabled="!axisStore.canUndo" @click="axisStore.undo()">
+        <button
+          v-if="!narrow"
+          class="ui-action soft axis-kbd-btn"
+          data-size="md"
+          aria-label="撤销"
+          :title="`撤销${undoKey ? ` (${undoKey})` : ''}`"
+          :disabled="!axisStore.canUndo"
+          @click="axisStore.undo()"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 1 1 0 12h-3" /></svg>
+          <kbd v-if="undoKey" class="axis-kbd" data-ui-badge="normal">{{ undoKey }}</kbd>
         </button>
-        <button v-if="!narrow" class="ui-action soft axis-icon-btn" data-size="md" aria-label="重做" title="重做 (Ctrl+Y)" :disabled="!axisStore.canRedo" @click="axisStore.redo()">
+        <button
+          v-if="!narrow"
+          class="ui-action soft axis-kbd-btn"
+          data-size="md"
+          aria-label="重做"
+          :title="`重做${redoKey ? ` (${redoKey})` : ''}`"
+          :disabled="!axisStore.canRedo"
+          @click="axisStore.redo()"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a6 6 0 1 0 0 12h3" /></svg>
+          <kbd v-if="redoKey" class="axis-kbd" data-ui-badge="normal">{{ redoKey }}</kbd>
+        </button>
+        <button
+          type="button"
+          class="ui-action soft"
+          data-size="md"
+          :data-accent="floatingInspectorOpen && !hasActiveSelection ? 'anemo' : undefined"
+          :aria-pressed="floatingInspectorOpen && !hasActiveSelection"
+          title="打开或关闭悬浮轴概览与观测入口"
+          @click="toggleOverviewInspector"
+        >
+          轴概览
         </button>
         <button v-if="axisStore.runState === '计算中'" class="ui-action soft" data-size="md" @click="axisStore.cancelRun()">取消计算</button>
         <button class="ui-action" data-size="md" title="保存当前轴项目到本地文件" :disabled="axisStore.busy" @click="axisStore.saveProject()">保存轴</button>
@@ -418,14 +473,15 @@ defineExpose({ requestLeave, closeCandidateTeam });
       @team-library="candidateTeamOpen = false; emit('navigate-team')"
     />
 
-    <div
-      class="axis-timeline"
-      :class="axisEditorStore.orientation === 'vertical' ? 'orient-vertical' : 'orient-horizontal'"
-    >
+    <div class="axis-timeline">
       <section class="timeline-main library-section" aria-label="时间轴记录">
-        <TimelineEditor @navigate-team="emit('navigate-team')" />
+        <TimelineEditor
+          @navigate-team="emit('navigate-team')"
+          @navigate-settings="emit('navigate-settings')"
+        />
       </section>
       <AxisRecordInspector
+        v-if="floatingInspectorOpen"
         :key="inspectorRevision"
         :locked="selectedLocked"
         :project="project"
@@ -435,9 +491,10 @@ defineExpose({ requestLeave, closeCandidateTeam });
         :selected-result="selectedResult"
         :selected-buff-bar="selectedBuffBar"
         :selected-target="selectedTarget"
-        :dock="axisEditorStore.orientation === 'vertical' ? 'right' : 'bottom'"
-        :collapsed="axisEditorStore.orientation !== 'vertical' && Boolean(axisEditorStore.dockCollapsed)"
+        dock="floating"
+        :collapsed="Boolean(axisEditorStore.dockCollapsed)"
         @toggle-collapse="axisEditorStore.toggleDockCollapsed()"
+        @close="closeFloatingInspector"
         @edit="(id, edit) => editInspectorRecords([id], edit)"
         @buff-edit="editInspectorBuff"
         @move-time="(id, ms) => runInspectorBatch((ctx, h) => h.runMoveRecord(ctx, id, ms))"

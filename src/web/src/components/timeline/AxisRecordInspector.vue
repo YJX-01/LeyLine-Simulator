@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import {
   subjectFacts,
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
 import { ordinaryReactions } from '@leyline/schema/hit-bindings';
+import { useFloatingPanelDrag } from '../../composables/use-floating-panel-drag';
 import {
   buildActionGroupInspection,
   buildTimelineBuffInspection,
@@ -23,6 +24,7 @@ import {
   recordLabel,
   timelineLayerLabels,
 } from '../../domain/shared/workbench-labels';
+import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 import StatusBadge from '../ui/StatusBadge.vue';
 import AxisActionGroupSection from './AxisActionGroupSection.vue';
 import AxisBuffInspector from './AxisBuffInspector.vue';
@@ -42,15 +44,16 @@ const props = withDefaults(defineProps<{
   selectedBuffBar?: ProjectedBuffBar;
   selectedTarget: boolean;
   locked?: boolean;
-  dock?: 'bottom' | 'right';
+  dock?: 'bottom' | 'right' | 'floating';
   collapsed?: boolean;
 }>(), {
-  dock: 'bottom',
+  dock: 'floating',
   collapsed: false,
 });
 
 const emit = defineEmits<{
   'toggle-collapse': [];
+  close: [];
   edit: [id: string, edit: TimelineRecordEdit];
   'buff-edit': [edit: TimelineProjectBuffEdit];
   'move-time': [id: string, timeMs: number];
@@ -63,6 +66,14 @@ const emit = defineEmits<{
   'open-target': [];
   'jump-record': [id: string];
 }>();
+
+const preferences = useLibraryPreferencesStore();
+const deleteKey = computed(() => preferences.shortcutKeycap('delete'));
+const panelRef = ref<HTMLElement>();
+const { dragging, floatingStyle, startDrag: startPanelDrag } = useFloatingPanelDrag(
+  panelRef,
+  () => props.dock === 'floating',
+);
 
 const multiSelection = computed(() => {
   const ids = new Set(props.selectedIds ?? []);
@@ -135,6 +146,9 @@ const selectedActionTiming = computed<ActionTimingSummary | null>(() => {
   return actionTiming(props.selected);
 });
 
+const isWideContent = computed(() => Boolean(damageDiagnosis.value));
+const isCollapsible = computed(() => props.dock === 'bottom' || props.dock === 'floating');
+
 function submit(edit: TimelineRecordEdit) {
   if (props.selected && !props.locked) emit('edit', props.selected.id, edit);
 }
@@ -155,21 +169,34 @@ function cleanText(value: string): string {
 
 <template>
   <aside
+    ref="panelRef"
     class="record-inspector library-section"
-    :class="[`dock-${dock}`, { collapsed: dock === 'bottom' && collapsed }]"
+    :class="[
+      `dock-${dock}`,
+      {
+        collapsed: isCollapsible && collapsed,
+        wide: dock === 'floating' && isWideContent && !collapsed,
+        dragging,
+      },
+    ]"
+    :style="floatingStyle"
     aria-label="所选记录详情"
   >
-    <!-- Header Bar (Shared between bottom dock & right sidebar) -->
-    <div class="inspector-head">
+    <div
+      class="inspector-head"
+      :class="{ draggable: dock === 'floating' }"
+      @pointerdown="startPanelDrag"
+    >
       <div class="head-lead">
+        <span v-if="dock === 'floating'" class="drag-grip" aria-hidden="true" title="拖动悬浮栏">⋮⋮</span>
         <button
-          v-if="dock === 'bottom'"
+          v-if="isCollapsible"
           type="button"
           class="ui-action soft head-ic"
           data-size="sm"
           :aria-expanded="!collapsed"
           :aria-label="collapsed ? '展开详情面板' : '收起详情面板'"
-          :title="collapsed ? '展开详情面板' : '收起详情面板以最大化画布'"
+          :title="collapsed ? '展开详情面板' : '收起详情面板'"
           @click="emit('toggle-collapse')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -202,7 +229,7 @@ function cleanText(value: string): string {
         <template v-else-if="selected">
           <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="hydro" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
           <strong class="head-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
-          <span v-if="dock === 'bottom' && collapsed && selected.kind === 'damage'" class="head-dmg-inline">
+          <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline">
             {{ formatNumber(selectedResult?.value) }}
           </span>
         </template>
@@ -217,18 +244,18 @@ function cleanText(value: string): string {
           v-if="buffInspection?.triggerRecordId"
           type="button"
           class="ui-action soft"
-          data-size="md"
+          data-size="sm"
           data-accent="anemo"
           @click="emit('jump-record', buffInspection.triggerRecordId)"
         >
-          定位触发动作 ↗
+          定位触发 ↗
         </button>
         <template v-else-if="selected && !multiSelection && !buffInspection && selected.derivedFrom">
           <button
             v-if="selectedDerivedParentExists"
             type="button"
             class="ui-action soft"
-            data-size="md"
+            data-size="sm"
             data-accent="anemo"
             aria-label="定位父动作"
             @click="emit('jump-record', selected.derivedFrom.actionRecordId)"
@@ -238,54 +265,66 @@ function cleanText(value: string): string {
           <button
             type="button"
             class="ui-action soft"
-            data-size="md"
+            data-size="sm"
             data-accent="hydro"
             :disabled="locked"
             aria-label="解除组合"
             title="解除与父动作的联动，改为独立记录"
             @click="submit({ field: 'ungroup' })"
           >
-            解除组合
+            解组
           </button>
         </template>
         <button
           v-if="buffInspection?.isConfirmedRecord && buffInspection.bar.recordId"
           type="button"
-          class="ui-action soft head-ic"
-          data-size="md"
+          class="ui-action soft head-del-btn"
+          data-size="sm"
           data-accent="pyro"
           aria-label="删除所选增益记录"
-          title="删除所选增益记录"
+          :title="`删除所选增益记录${deleteKey ? ` (${deleteKey})` : ''}`"
           @click="emit('remove', buffInspection.bar.recordId)"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+          <kbd v-if="deleteKey" class="axis-kbd" data-ui-badge="mini">{{ deleteKey }}</kbd>
         </button>
         <button
           v-else-if="selected && !multiSelection && !buffInspection"
           type="button"
-          class="ui-action soft head-ic"
-          data-size="md"
+          class="ui-action soft head-del-btn"
+          data-size="sm"
           data-accent="pyro"
           :disabled="locked"
           aria-label="删除所选记录"
-          title="删除所选记录 (Delete)"
+          :title="`删除所选记录${deleteKey ? ` (${deleteKey})` : ''}`"
           @click="emit('remove', selected.id)"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+          <kbd v-if="deleteKey" class="axis-kbd" data-ui-badge="mini">{{ deleteKey }}</kbd>
         </button>
         <button
           type="button"
           class="ui-action soft"
-          data-size="md"
+          data-size="sm"
           data-accent="hydro"
           title="录入战斗事件、角色附着、场景效果与状态区间"
           @click="emit('open-observations')"
         >补充观测</button>
+        <button
+          v-if="dock === 'floating'"
+          type="button"
+          class="ui-action soft head-ic"
+          data-size="sm"
+          aria-label="关闭详情悬浮栏"
+          title="关闭详情悬浮栏 (Esc)"
+          @click="emit('close')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg>
+        </button>
       </div>
     </div>
 
-    <!-- Body (hidden when bottom dock collapsed) -->
-    <div v-if="!(dock === 'bottom' && collapsed)" class="inspector-body">
+    <div v-if="!(isCollapsible && collapsed)" class="inspector-body">
       <AxisMultiSelectInspector
         v-if="multiSelection"
         :damage-count="multiSelection.damageCount"
@@ -394,9 +433,9 @@ function cleanText(value: string): string {
 }
 
 .record-inspector.library-section {
-  padding: 10px 14px;
+  padding: 8px 10px;
   display: grid;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   font-size: var(--font-timeline-compact);
 }
@@ -404,6 +443,52 @@ function cleanText(value: string): string {
 .record-inspector :deep(.ui-action) {
   font-size: var(--font-timeline-compact);
   line-height: 1;
+}
+
+.record-inspector.dock-floating {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 35;
+  width: min(500px, calc(100vw - 24px));
+  max-height: min(64dvh, 480px);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--element-hydro-primary) 42%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-raised) 96%, var(--surface));
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 20%, transparent);
+  overflow: hidden;
+}
+
+.record-inspector.dock-floating.wide {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.record-inspector.dock-floating.collapsed {
+  width: auto;
+  max-width: min(500px, calc(100vw - 24px));
+}
+
+.record-inspector.dock-floating.dragging {
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+.record-inspector.dock-floating .inspector-head {
+  padding: 6px 9px;
+  background: var(--surface-subtle);
+  flex-shrink: 0;
+}
+
+.record-inspector.dock-floating .inspector-body {
+  padding: 8px 10px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
 }
 
 .record-inspector.dock-right {
@@ -422,7 +507,23 @@ function cleanText(value: string): string {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+}
+
+.inspector-head.draggable {
+  cursor: grab;
+}
+
+.record-inspector.dragging .inspector-head.draggable {
+  cursor: grabbing;
+}
+
+.drag-grip {
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1;
+  user-select: none;
 }
 
 .head-lead,
@@ -430,12 +531,13 @@ function cleanText(value: string): string {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .head-title {
-  font-size: var(--font-body);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -446,32 +548,57 @@ function cleanText(value: string): string {
 }
 
 .record-inspector .head-ic {
-  width: var(--control-height-md);
+  width: var(--control-height-sm);
   padding: 0;
 }
 
-.record-inspector .head-ic[data-size='sm'] {
-  width: var(--control-height-sm);
+.record-inspector .head-del-btn {
+  padding: 0 6px;
+  gap: 4px;
+}
+
+.record-inspector .head-del-btn svg,
+.record-inspector .head-ic svg {
+  width: 13px;
+  height: 13px;
 }
 
 .inspector-head :deep(.status-badge) {
-  padding-inline: 7px;
+  padding-inline: 6px;
   font-size: var(--font-timeline-compact);
 }
 
 .inspector-body {
   border-top: 1px solid var(--neutral-line);
-  padding-top: 10px;
+  padding-top: 8px;
   min-width: 0;
 }
 
 .damage-inspector-stack {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .def-name {
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .record-inspector.dock-floating,
+  .record-inspector.dock-floating.wide,
+  .record-inspector.dock-floating.collapsed {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    top: auto;
+    width: auto;
+    max-width: none;
+    max-height: 54dvh;
+  }
+
+  .drag-grip {
+    display: none;
+  }
 }
 </style>

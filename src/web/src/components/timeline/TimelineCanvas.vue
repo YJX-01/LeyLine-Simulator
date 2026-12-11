@@ -20,7 +20,6 @@ const props = defineProps<{
   project: Project;
   projection: TimelineProjection;
   orientation: TimelineOrientation;
-  dockCollapsed?: boolean;
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   lockedLayers: Record<EditableLayerId, boolean>;
@@ -65,6 +64,7 @@ const {
   selectedSet,
   previewTimeMs,
   previewIntervalRange,
+  handleRecordClick,
   handleRulerMove,
   clearRulerGhost,
   handleRulerPointerDown,
@@ -89,9 +89,8 @@ const {
   displayDurationMs,
   trackLengthPx,
   ticks,
+  gridTicks,
   cursorPx,
-  subStepPx,
-  showVerticalSubCol,
   monsterLaneInfo,
   pxAt,
   spanPx,
@@ -100,15 +99,15 @@ const {
   visibleSubTracks,
   isSlimLane,
   damageLayoutByActor,
-  verticalSubColWidth,
   laneDynamicStyle,
+  verticalLaneWidth,
 } = useTimelineCanvasViewport(props, scrollRef, previewTimeMs, nextScale => emit('zoom-scale', nextScale));
 
 defineExpose({ computeFitScale });
 </script>
 
 <template>
-  <div class="canvas-shell" :class="[`mode-${orientation}`, { 'dock-collapsed': dockCollapsed }]">
+  <div class="canvas-shell" :class="`mode-${orientation}`">
     <div
       ref="scrollRef"
       class="canvas-scroll"
@@ -117,6 +116,7 @@ defineExpose({ computeFitScale });
       tabindex="0"
       @wheel="handleWheel"
       @mouseleave="clearRulerGhost"
+      @dragstart.prevent
     >
       <TimelineCanvasHorizontalTracks
         v-if="orientation === 'horizontal'"
@@ -136,8 +136,8 @@ defineExpose({ computeFitScale });
         :display-duration-ms="displayDurationMs"
         :track-length-px="trackLengthPx"
         :cursor-px="cursorPx"
-        :sub-step-px="subStepPx"
         :ticks="ticks"
+        :grid-ticks="gridTicks"
         :monster-lane-info="monsterLaneInfo"
         :ruler-ghost="rulerGhost"
         :drag-hud="dragHud"
@@ -159,7 +159,7 @@ defineExpose({ computeFitScale });
         @ruler-context="handleRulerContext"
         @lane-pointerdown="handleLanePointerDown"
         @lane-context="(ev, actorId, layer, lane) => handleLaneContext(ev, actorId, layer, lane)"
-        @select-record="(id, actorId, additive, range) => emit('select-record', id, actorId, additive, range)"
+        @select-record="handleRecordClick"
         @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
         @record-dragstart="startRecordDrag"
         @interval-resizestart="startIntervalResize"
@@ -175,6 +175,7 @@ defineExpose({ computeFitScale });
         :focus-layer="focusLayer"
         :visible-layers="visibleLayers"
         :locked-layers="lockedLayers"
+        :collapsed-actors="collapsedActors"
         :selected-ids="selectedIds"
         :selected-set="selectedSet"
         :selected-buff-bar-id="selectedBuffBarId"
@@ -186,17 +187,20 @@ defineExpose({ computeFitScale });
         :track-length-px="trackLengthPx"
         :cursor-px="cursorPx"
         :ticks="ticks"
-        :show-vertical-sub-col="showVerticalSubCol"
+        :grid-ticks="gridTicks"
         :monster-lane-info="monsterLaneInfo"
         :ruler-ghost="rulerGhost"
         :drag-hud="dragHud"
         :damage-layout-by-actor="damageLayoutByActor"
-        :vertical-sub-col-width="verticalSubColWidth"
+        :visible-sub-tracks="visibleSubTracks"
+        :vertical-lane-width="verticalLaneWidth"
         :px-at="pxAt"
         :span-px="spanPx"
         :preview-time-ms="previewTimeMs"
         :preview-interval-range="previewIntervalRange"
         @focus-layer="emit('focus-layer', $event)"
+        @toggle-collapse="emit('toggle-collapse', $event)"
+        @toggle-lock="emit('toggle-lock', $event)"
         @open-monster-editor="emit('open-monster-editor')"
         @ruler-pointerdown="handleRulerPointerDown"
         @ruler-move="handleRulerMove"
@@ -204,7 +208,7 @@ defineExpose({ computeFitScale });
         @ruler-context="handleRulerContext"
         @lane-pointerdown="handleLanePointerDown"
         @lane-context="(ev, actorId, layer, lane) => handleLaneContext(ev, actorId, layer, lane)"
-        @select-record="(id, actorId, additive, range) => emit('select-record', id, actorId, additive, range)"
+        @select-record="handleRecordClick"
         @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
         @record-dragstart="startRecordDrag"
         @interval-resizestart="startIntervalResize"
@@ -213,7 +217,6 @@ defineExpose({ computeFitScale });
         @context-interval="(ev, intervalId) => emit('context-interval', ev, intervalId)"
       />
 
-      <!-- Marquee selection overlay -->
       <div
         v-if="marquee"
         class="marquee-box"
@@ -221,7 +224,6 @@ defineExpose({ computeFitScale });
       ></div>
     </div>
 
-    <!-- Live Drag Delta & Snap HUD -->
     <div
       v-if="dragHud"
       class="drag-hud"
@@ -239,10 +241,14 @@ defineExpose({ computeFitScale });
 .canvas-shell *::before,
 .canvas-shell *::after {
   box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .canvas-shell {
-  --head-w: 112px;
+  --head-l1-w: 40px;
+  --head-l2-w: 68px;
+  --head-w: 108px;
   --track-lead: 14px;
   position: relative;
   min-width: 0;
@@ -254,19 +260,11 @@ defineExpose({ computeFitScale });
 
 .canvas-scroll {
   overflow: auto;
-  height: clamp(360px, calc(100dvh - 300px), 840px);
+  height: clamp(460px, calc(100dvh - 205px), 940px);
   position: relative;
   font-variant-numeric: tabular-nums;
   background: var(--surface-subtle);
   outline: none;
-}
-
-.canvas-shell.dock-collapsed .canvas-scroll {
-  height: clamp(460px, calc(100dvh - 220px), 940px);
-}
-
-.canvas-shell.mode-vertical .canvas-scroll {
-  height: clamp(460px, calc(100dvh - 220px), 940px);
 }
 
 .canvas-scroll:focus-visible {
@@ -302,7 +300,9 @@ defineExpose({ computeFitScale });
 
 @media (max-width: 700px) {
   .canvas-shell {
-    --head-w: 92px;
+    --head-l1-w: 36px;
+    --head-l2-w: 58px;
+    --head-w: 94px;
   }
 }
 </style>

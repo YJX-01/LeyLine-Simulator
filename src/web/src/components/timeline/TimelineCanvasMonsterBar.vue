@@ -20,11 +20,11 @@ const emit = defineEmits<{
     <div
       class="h-sticky-head lane-head"
       :class="{ focused: focusLayer === 'monster' }"
-      :title="`怪物状态层 (F6)\n点击聚焦并调整怪物等级与元素抗性`"
+      title="怪物状态层，点击聚焦并调整怪物等级与元素抗性"
       @click="emit('focus-layer', 'monster')"
     >
       <span class="lane-head-lbl">
-        <GameIcon kind="stats" id="defense" :size="15" />
+        <GameIcon kind="stats" id="defense" :size="14" />
         <span>怪物</span>
       </span>
     </div>
@@ -61,7 +61,7 @@ const emit = defineEmits<{
   <div v-else class="v-monster-bar" @click="emit('open-monster-editor')">
     <div class="v-monster-inner">
       <span class="lane-head-lbl">
-        <GameIcon kind="stats" id="defense" :size="15" />
+        <GameIcon kind="stats" id="defense" :size="14" />
         <span>怪物</span>
       </span>
       <div class="monster-strip">
@@ -109,14 +109,14 @@ const emit = defineEmits<{
   padding: 0 8px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 4px;
   min-width: 0;
   box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .lane-head {
-  height: 36px;
+  height: 32px;
   color: var(--muted);
   font-weight: 600;
   cursor: pointer;
@@ -131,7 +131,7 @@ const emit = defineEmits<{
 .lane-head-lbl {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -143,13 +143,7 @@ const emit = defineEmits<{
   position: relative;
   flex: 1 0 var(--track-len);
   min-width: var(--track-len);
-  height: 36px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--line) 54%, transparent) 0 1px,
-    transparent 1px var(--grid-step)
-  );
-  background-position: var(--track-lead) 0;
+  height: 32px;
 }
 
 .monster-lane {
@@ -164,8 +158,8 @@ const emit = defineEmits<{
   position: sticky;
   top: 0;
   left: 0;
-  z-index: 12;
-  height: 36px;
+  z-index: 14;
+  height: 32px;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--element-pyro-light) 26%, var(--surface));
   cursor: pointer;
@@ -179,19 +173,19 @@ const emit = defineEmits<{
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 0 10px;
 }
 
 .monster-strip {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   white-space: nowrap;
 }
 
 .m-pill {
-  padding: 2px 7px;
+  padding: 1px 6px;
   border-radius: 4px;
   border: 1px solid var(--line);
   background: var(--surface-raised);

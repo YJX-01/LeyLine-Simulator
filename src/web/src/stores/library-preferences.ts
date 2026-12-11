@@ -1,5 +1,15 @@
 import { storageKeyFor } from '@leyline/schema/version';
 import { newAxisTiming } from '../domain/timeline/actions/project-timing';
+import {
+  defaultTimelineShortcutBindings,
+  defaultTimelineShortcutSettings,
+  formatShortcutKeycap,
+  normalizeShortcutCombo,
+  TIMELINE_SHORTCUT_DEF_MAP,
+  TIMELINE_SHORTCUT_DEFS,
+  type TimelineShortcutActionId,
+  type TimelineShortcutSettings,
+} from '../domain/timeline/actions/timeline-shortcuts';
 import { projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
@@ -77,18 +87,49 @@ function readTimelineTiming(): { settings: ProjectTimingSettings; hasSaved: bool
   return { settings: newAxisTiming(), hasSaved: false };
 }
 
+function readTimelineShortcuts(): TimelineShortcutSettings {
+  const defaults = defaultTimelineShortcutSettings();
+  try {
+    const raw = localStorage.getItem(storageKeyFor('timeline-shortcuts'));
+    if (!raw) return defaults;
+    const saved = JSON.parse(raw) as unknown;
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return defaults;
+    const record = saved as Record<string, unknown>;
+    if (typeof record.enabled === 'boolean') defaults.enabled = record.enabled;
+    if (typeof record.showBadges === 'boolean') defaults.showBadges = record.showBadges;
+    if (record.bindings && typeof record.bindings === 'object' && !Array.isArray(record.bindings)) {
+      const savedBindings = record.bindings as Record<string, unknown>;
+      for (const def of TIMELINE_SHORTCUT_DEFS) {
+        const value = savedBindings[def.id];
+        if (typeof value === 'string') {
+          defaults.bindings[def.id] = value === '' ? '' : (normalizeShortcutCombo(value) || def.defaultKey);
+        }
+      }
+    }
+  } catch {
+    // Unavailable or invalid shortcut preferences fall back to defaults.
+  }
+  return defaults;
+}
+
 export const useLibraryPreferencesStore = defineStore('library-preferences', () => {
   const rows = ref<LibraryPageRows>(readRows());
   const axisAutosave = ref<AxisAutosaveSettings>(readAxisAutosave());
   const initialTiming = readTimelineTiming();
   const timelineTiming = ref<ProjectTimingSettings>(initialTiming.settings);
   const hasSavedTimelineTiming = ref<boolean>(initialTiming.hasSaved);
+  const timelineShortcuts = ref<TimelineShortcutSettings>(readTimelineShortcuts());
+
   watch(rows, value => {
     try { localStorage.setItem(storageKeyFor('library-page-rows'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
   }, { deep: true, flush: 'sync' });
   watch(axisAutosave, value => {
     try { localStorage.setItem(storageKeyFor('axis-autosave'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
   }, { deep: true, flush: 'sync' });
+  watch(timelineShortcuts, value => {
+    try { localStorage.setItem(storageKeyFor('timeline-shortcuts'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
+  }, { deep: true, flush: 'sync' });
+
   function setTimelineTiming(next: ProjectTimingSettings) {
     const parsed = projectTimingSchema.parse(next);
     timelineTiming.value = newAxisTiming(parsed);
@@ -100,8 +141,25 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
     hasSavedTimelineTiming.value = false;
     try { localStorage.removeItem(storageKeyFor('timeline-timing')); } catch { /* Ignore storage errors. */ }
   }
+  function setTimelineShortcut(actionId: TimelineShortcutActionId, combo: string) {
+    timelineShortcuts.value.bindings[actionId] = combo === '' ? '' : normalizeShortcutCombo(combo);
+  }
+  function resetTimelineShortcut(actionId: TimelineShortcutActionId) {
+    timelineShortcuts.value.bindings[actionId] = TIMELINE_SHORTCUT_DEF_MAP[actionId].defaultKey;
+  }
+  function resetTimelineShortcuts() {
+    timelineShortcuts.value = defaultTimelineShortcutSettings();
+  }
+  function resetTimelineShortcutBindings() {
+    timelineShortcuts.value.bindings = defaultTimelineShortcutBindings();
+  }
+  function shortcutKeycap(actionId: TimelineShortcutActionId): string {
+    if (!timelineShortcuts.value.showBadges) return '';
+    return formatShortcutKeycap(timelineShortcuts.value.bindings[actionId] ?? '');
+  }
   function resetRows() { rows.value = { ...libraryPageRowDefaults }; }
   function resetAxisAutosave() { axisAutosave.value = { ...axisAutosaveDefaults }; }
+
   return {
     rows,
     resetRows,
@@ -111,5 +169,11 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
     hasSavedTimelineTiming,
     setTimelineTiming,
     resetTimelineTiming,
+    timelineShortcuts,
+    setTimelineShortcut,
+    resetTimelineShortcut,
+    resetTimelineShortcuts,
+    resetTimelineShortcutBindings,
+    shortcutKeycap,
   };
 });

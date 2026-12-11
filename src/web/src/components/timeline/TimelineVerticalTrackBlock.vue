@@ -11,6 +11,7 @@ defineProps<{
   hero?: boolean;
   variantBadge?: string;
   posPx: number;
+  leftPx?: number;
   rightPx?: number;
   windupPx?: number;
   activePx?: number;
@@ -40,12 +41,16 @@ const emit = defineEmits<{
     :data-record-id="id"
     :data-element="element"
     :class="{ selected, locked, hero }"
-    :style="{ top: `${posPx}px`, right: `${rightPx ?? 6}px` }"
+    :style="{
+      top: `${posPx}px`,
+      ...(leftPx !== undefined ? { left: `${leftPx}px`, right: 'auto' } : { right: `${rightPx ?? 6}px` }),
+    }"
     :aria-label="accessibleLabel"
     :title="tooltip"
     @click.stop="emit('select', $event)"
     @pointerdown="emit('dragstart', $event)"
     @contextmenu.prevent.stop="emit('contextmenu', $event)"
+    @dragstart.prevent
   >
     <span class="dmg-diamond" aria-hidden="true"></span>
     <span class="sr-only">{{ label }} {{ damageText ?? '' }}</span>
@@ -64,6 +69,7 @@ const emit = defineEmits<{
     @click.stop="emit('select', $event)"
     @pointerdown="emit('dragstart', $event)"
     @contextmenu.prevent.stop="emit('contextmenu', $event)"
+    @dragstart.prevent
   >
     <span class="energy-dot" aria-hidden="true"></span>
     <span class="clip-title">{{ label }}</span>
@@ -74,11 +80,12 @@ const emit = defineEmits<{
     class="state-interval v-state-interval"
     :data-record-id="id"
     :class="{ selected, locked }"
-    :style="{ top: `${posPx}px`, height: `${Math.max(24, spanPx ?? 40)}px` }"
+    :style="{ top: `${posPx}px`, height: `${Math.max(22, spanPx ?? 38)}px` }"
     :aria-label="accessibleLabel"
     :title="tooltip"
     @click.stop
     @contextmenu.prevent.stop="emit('contextmenu', $event)"
+    @dragstart.prevent
   >
     <span v-if="!locked" class="resize-handle top" @pointerdown.stop="emit('resizestart', $event, 'start')"></span>
     <span class="clip-title">{{ label }}</span>
@@ -97,6 +104,7 @@ const emit = defineEmits<{
     @click.stop="emit('select', $event)"
     @pointerdown="emit('dragstart', $event)"
     @contextmenu.prevent.stop="emit('contextmenu', $event)"
+    @dragstart.prevent
   >
     <span class="diamond-mark" aria-hidden="true"></span>
     <span class="clip-title">{{ label }}</span>
@@ -108,17 +116,17 @@ const emit = defineEmits<{
     class="desk-record v-clip"
     :data-record-id="id"
     :data-element="element"
-    :class="{ selected, alert: hasWarning, locked, estimated, hero, slim: (spanPx ?? windupPx ?? 24) < 24 }"
+    :class="{ selected, alert: hasWarning, locked, estimated, hero, slim: (spanPx ?? windupPx ?? 24) < 22 }"
     :style="{ top: `${posPx}px`, height: `${Math.max(16, (spanPx ?? windupPx ?? 24) - 2)}px` }"
     :aria-label="accessibleLabel"
     :title="tooltip"
     @click.stop="emit('select', $event)"
     @pointerdown="emit('dragstart', $event)"
     @contextmenu.prevent.stop="emit('contextmenu', $event)"
+    @dragstart.prevent
   >
-    <span class="clip-title">{{ label }}</span>
-    <span v-if="damageText" class="dmg-short">{{ damageText }}</span>
-    <CornerBadge v-if="variantBadge" small>{{ variantBadge }}</CornerBadge>
+    <span class="clip-title">{{ variantBadge || label }}</span>
+    <CornerBadge v-if="variantBadge && (spanPx ?? windupPx ?? 24) >= 34" small>{{ variantBadge }}</CornerBadge>
     <span
       v-if="activePx && activePx > 0"
       class="v-clip-active"
@@ -140,6 +148,8 @@ const emit = defineEmits<{
 .state-interval,
 .state-interval * {
   box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .desk-record,
@@ -181,10 +191,9 @@ const emit = defineEmits<{
 
 .v-clip-dot {
   position: absolute;
-  right: 6px;
-  width: 18px;
-  height: 18px;
-  min-height: 18px;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
   transform: translateY(-50%);
   padding: 0;
   border: 0;
@@ -201,8 +210,8 @@ const emit = defineEmits<{
 .v-clip-dot .dmg-diamond {
   position: relative;
   z-index: 2;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 2px;
   transform: rotate(45deg);
   background: var(--el-primary);
@@ -214,8 +223,8 @@ const emit = defineEmits<{
 }
 
 .v-clip-dot.hero .dmg-diamond {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   box-shadow: 0 0 0 1.5px var(--el-deep), 0 0 7px color-mix(in srgb, var(--el-primary) 55%, transparent);
 }
 
@@ -232,27 +241,21 @@ const emit = defineEmits<{
   box-shadow: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--element-hydro-primary);
 }
 
-.dmg-short {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
 .v-clip-energy {
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 3px;
+  right: 3px;
   transform: translateY(-50%);
-  height: 24px;
-  padding: 0 7px;
-  border-radius: 12px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 10px;
   border: 1px solid var(--el-primary);
   background: var(--surface-raised);
   color: var(--el-deep);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   touch-action: none;
   cursor: grab;
   z-index: 5;
@@ -264,8 +267,8 @@ const emit = defineEmits<{
 }
 
 .energy-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--el-primary);
   flex-shrink: 0;
@@ -273,8 +276,6 @@ const emit = defineEmits<{
 
 .state-interval {
   position: absolute;
-  top: 5px;
-  height: 24px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--element-dendro-light) 85%, transparent);
   border: 1px solid var(--element-dendro-primary);
@@ -286,21 +287,21 @@ const emit = defineEmits<{
 }
 
 .v-state-interval {
-  left: 6px;
-  right: 6px;
-  padding: 4px 8px;
+  left: 3px;
+  right: 3px;
+  padding: 3px 5px;
   align-items: flex-start;
 }
 
 .v-clip-state-event {
   --button-hover-border: var(--element-dendro-deep);
   position: absolute;
-  left: 6px;
-  right: 6px;
+  left: 3px;
+  right: 3px;
   transform: translateY(-50%);
-  height: 24px;
-  min-height: 24px;
-  padding: 0 7px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0 4px;
   border-radius: 4px;
   border: 1px solid var(--element-dendro-primary);
   background: var(--surface-raised);
@@ -308,7 +309,7 @@ const emit = defineEmits<{
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
   touch-action: none;
   cursor: grab;
   z-index: 5;
@@ -320,8 +321,8 @@ const emit = defineEmits<{
 }
 
 .diamond-mark {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   transform: rotate(45deg);
   background: var(--element-dendro-primary);
   flex-shrink: 0;
@@ -351,19 +352,19 @@ const emit = defineEmits<{
 .v-clip {
   --button-hover-border: var(--el-deep);
   position: absolute;
-  left: 5px;
-  right: 5px;
-  padding: 0 7px;
+  left: 3px;
+  right: 3px;
+  padding: 0 5px;
   border-radius: 4px;
   border: 1px solid var(--el-primary);
-  border-left: 4px solid var(--el-primary);
+  border-left: 3px solid var(--el-primary);
   background: var(--el-light);
   color: var(--el-deep);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 3px;
   text-align: left;
   overflow: visible;
   touch-action: none;
@@ -389,8 +390,8 @@ const emit = defineEmits<{
 
 .v-clip-active {
   position: absolute;
-  left: 4px;
-  width: 10px;
+  left: 3px;
+  width: 8px;
   background: color-mix(in srgb, var(--el-primary) 20%, transparent);
   border: 1px solid color-mix(in srgb, var(--el-primary) 42%, transparent);
   border-top: 0;
@@ -401,8 +402,8 @@ const emit = defineEmits<{
 
 .v-clip-cd {
   position: absolute;
-  left: 6px;
-  width: 6px;
+  left: 5px;
+  width: 5px;
   background: repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--muted) 16%, transparent) 4px 8px);
   border: 1px dashed color-mix(in srgb, var(--muted) 32%, transparent);
   border-top: 0;
