@@ -1,4 +1,5 @@
 import {
+  elements,
   findBuildHit,
   type ActionKind,
   type Element,
@@ -18,6 +19,7 @@ import { recordLayerOf, sortTimelineRecords, stripSeparatorDot } from '../nle/la
 import {
   collectCapturedEffectInstancesByActor,
   mergeBuffInstances,
+  projectGlobalBuffBars,
   type ProjectedBuffBar,
 } from './buff-bars';
 import {
@@ -102,6 +104,23 @@ export interface ActorTimelineProjection {
   onFieldSpans: ProjectedOnFieldSpan[];
 }
 
+export interface ProjectedEnemySegment {
+  id: string;
+  startMs: number;
+  endMs: number;
+  isBase: boolean;
+  label: string;
+  level: number;
+  defRed: number;
+  defIgn: number;
+  resistances: { element: Element; label: string; pct: number }[];
+  segmentId?: string;
+}
+
+export interface TimelineProjectionOptions {
+  showPermanentBuffs?: boolean;
+}
+
 export interface TimelineProjection {
   durationMs: number;
   activeSpanMs: number;
@@ -112,6 +131,9 @@ export interface TimelineProjection {
   damageCount: number;
   warningCount: number;
   auraItems: ProjectedAuraItem[];
+  globalBuffs: ProjectedBuffBar[];
+  globalBuffRowCount: number;
+  enemySegments: ProjectedEnemySegment[];
   byActor: Map<string, ActorTimelineProjection>;
   actionEdgesMs: number[];
 }
@@ -159,11 +181,94 @@ function buildOnFieldSpans(resolver: OnFieldResolver, durationMs: number): Proje
   return spans;
 }
 
+function buildEnemySegments(project: Project, durationMs: number): ProjectedEnemySegment[] {
+  const enemy = project.enemy;
+  const level = enemy?.level ?? 100;
+  const baseDefRed = Number(((enemy?.defenseReduction ?? 0) * 100).toPrecision(10));
+  const baseDefIgn = Number(((enemy?.defenseIgnore ?? 0) * 100).toPrecision(10));
+  const buildResistances = (source?: Partial<Record<Element, number>>) =>
+    elements.map(el => ({
+      element: el,
+      label: realElementLabel(el),
+      pct: Number((((source?.[el] ?? 0.1) * 100)).toPrecision(10)),
+    }));
+  const baseResistances = buildResistances(enemy?.resistances);
+
+  const customSegments = [...(project.enemySegments ?? [])]
+    .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
+  if (!customSegments.length) {
+    return [{
+      id: 'enemy-base-0',
+      startMs: 0,
+      endMs: durationMs,
+      isBase: true,
+      label: '常驻抗性',
+      level,
+      defRed: baseDefRed,
+      defIgn: baseDefIgn,
+      resistances: baseResistances,
+    }];
+  }
+
+  const segments: ProjectedEnemySegment[] = [];
+  let cursor = 0;
+  let baseIdx = 0;
+  for (const seg of customSegments) {
+    const startMs = Math.max(0, Math.min(durationMs, seg.startMs));
+    const endMs = Math.max(0, Math.min(durationMs, seg.endMs));
+    if (startMs > cursor) {
+      segments.push({
+        id: `enemy-base-${baseIdx++}`,
+        startMs: cursor,
+        endMs: startMs,
+        isBase: true,
+        label: '常驻抗性',
+        level,
+        defRed: baseDefRed,
+        defIgn: baseDefIgn,
+        resistances: baseResistances,
+      });
+    }
+    if (endMs > startMs) {
+      segments.push({
+        id: `enemy-seg-${seg.id}`,
+        segmentId: seg.id,
+        startMs,
+        endMs,
+        isBase: false,
+        label: seg.label ?? '阶段抗性',
+        level,
+        defRed: seg.defenseReduction !== undefined
+          ? Number((seg.defenseReduction * 100).toPrecision(10))
+          : baseDefRed,
+        defIgn: baseDefIgn,
+        resistances: buildResistances(seg.resistances),
+      });
+      cursor = Math.max(cursor, endMs);
+    }
+  }
+  if (cursor < durationMs) {
+    segments.push({
+      id: `enemy-base-${baseIdx++}`,
+      startMs: cursor,
+      endMs: durationMs,
+      isBase: true,
+      label: '常驻抗性',
+      level,
+      defRed: baseDefRed,
+      defIgn: baseDefIgn,
+      resistances: baseResistances,
+    });
+  }
+  return segments;
+}
+
 export function projectTimelineView(
   project: Project,
   result: EvaluationResult,
   customDurations?: Readonly<Record<string, number>>,
   cachedOnFieldResolver?: OnFieldResolver,
+  options: TimelineProjectionOptions = {},
 ): TimelineProjection {
   const sorted = sortTimelineRecords(project.timeline);
   const pointsById = new Map(result.points.map(point => [point.id, point]));
@@ -182,8 +287,12 @@ export function projectTimelineView(
   for (const interval of project.combatStates ?? []) {
     maxEventMs = Math.max(maxEventMs, interval.endMs);
   }
+  for (const seg of project.enemySegments ?? []) {
+    maxEventMs = Math.max(maxEventMs, seg.endMs);
+  }
   const activeSpanMs = maxEventMs;
   const durationMs = clampTimeMs(Math.max(15000, maxEventMs + 3000));
+  const showPermanent = Boolean(options.showPermanentBuffs);
 
   const maxDamage = Math.max(0, ...result.points.map(point => point.value ?? 0));
   const capturedInstancesByActor = collectCapturedEffectInstancesByActor(project, result);
@@ -201,6 +310,15 @@ export function projectTimelineView(
   const allOnField = buildOnFieldSpans(onFieldResolver, durationMs);
   let warningCount = 0;
 
+  const { bars: globalBuffs, rowCount: globalBuffRowCount } = projectGlobalBuffBars(
+    project,
+    result.effectInstances ?? [],
+    capturedAnyInstances,
+    durationMs,
+    showPermanent,
+  );
+  const enemySegments = buildEnemySegments(project, durationMs);
+
   for (const actor of project.candidate.actors) {
     const element: Element = actor.build?.character.identity.element ?? actor.element ?? 'anemo';
     const maxEnergy = actorBurstCapacity(project, actor);
@@ -210,6 +328,7 @@ export function projectTimelineView(
       actor.id,
       capturedInstancesByActor.get(actor.id) ?? emptyCapturedSet,
       capturedAnyInstances,
+      { durationMs, showPermanent },
     );
     byActor.set(actor.id, {
       actorId: actor.id,
@@ -405,6 +524,9 @@ export function projectTimelineView(
     damageCount: sorted.filter(record => record.kind === 'damage').length,
     warningCount,
     auraItems,
+    globalBuffs,
+    globalBuffRowCount,
+    enemySegments,
     byActor,
     actionEdgesMs: [...actionEdges].sort((a, b) => a - b),
   };

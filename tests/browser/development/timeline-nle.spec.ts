@@ -335,7 +335,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await clipMenu.getByRole('menuitem', { name: '紧接末尾克隆', exact: true }).click();
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(5);
 
-  await editor.locator('.h-lane').first().click({ button: 'right', position: { x: 260, y: 18 } });
+  await editor.locator('.h-lane.lane-action').first().click({ button: 'right', position: { x: 260, y: 18 } });
   const laneMenu = page.getByRole('menu', { name: '轨道快捷操作', exact: true });
   await expect(laneMenu).toBeVisible();
   await page.keyboard.press('Escape');
@@ -354,7 +354,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   const secondClipBox = await clips.nth(1).boundingBox();
   expect(firstClipBox).not.toBeNull();
   expect(secondClipBox).not.toBeNull();
-  await page.mouse.move(firstClipBox!.x - 8, firstClipBox!.y - 2);
+  await page.mouse.move(firstClipBox!.x - 4, firstClipBox!.y - 2);
   await page.mouse.down();
   await page.mouse.move(secondClipBox!.x + secondClipBox!.width + 8, secondClipBox!.y + secondClipBox!.height + 4, { steps: 6 });
   await page.mouse.up();
@@ -587,6 +587,36 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   expect(auraHeights.hasL2).toBe(true);
   await expect(editor.locator('.monster-row .h-row-l1.monster-l1')).toBeVisible();
   await expect(editor.locator('.monster-row .h-row-l2.monster-l2')).toBeVisible();
+  await expect(editor.locator('.monster-row .monster-res-bar.base')).toBeVisible();
+  await expect(editor.locator('.monster-row .monster-res-bar.base')).toContainText('常驻');
+  await expect(editor.getByRole('button', { name: '全局增益层', exact: true })).toHaveCount(0);
+  await expect(editor.locator('.global-buff-row .h-row-l1.global-buff-l1')).toBeVisible();
+  await expect(editor.locator('.global-buff-row .h-row-l2.global-buff-l2')).toBeVisible();
+  // Verify time grid overlay is NOT obscured by Monster or Global Buff row z-index
+  const gridZCheck = await editor.evaluate(root => {
+    const gridZ = Number(getComputedStyle(root.querySelector('.h-grid-overlay')!).zIndex || 0);
+    const monsterZ = getComputedStyle(root.querySelector('.monster-row')!).zIndex;
+    const globalZ = getComputedStyle(root.querySelector('.global-buff-row')!).zIndex;
+    return { gridZ, monsterZ, globalZ };
+  });
+  expect(gridZCheck.gridZ).toBeGreaterThanOrEqual(1);
+  expect(gridZCheck.monsterZ).toBe('auto');
+  expect(gridZCheck.globalZ).toBe('auto');
+  // Toggling Buffs layer (F3) also toggles Global Buffs track together
+  await editor.getByRole('button', { name: '增益层', exact: true }).click();
+  await expect(editor.locator('.global-buff-row')).toHaveCount(0);
+  await editor.getByRole('button', { name: '增益层', exact: true }).click();
+  await expect(editor.locator('.global-buff-row')).toBeVisible();
+  const permBtn = editor.getByRole('button', { name: '显示常驻增益', exact: true });
+  await expect(permBtn).toHaveAttribute('aria-pressed', 'false');
+  await expect(editor.locator('.buff-bar[data-buff-permanent="true"]')).toHaveCount(0);
+  await editor.locator('.canvas-scroll').focus();
+  await page.keyboard.press('b');
+  await expect(permBtn).toHaveAttribute('aria-pressed', 'true');
+  expect(await editor.locator('.buff-bar[data-buff-permanent="true"]').count()).toBeGreaterThan(0);
+  await page.keyboard.press('b');
+  await expect(permBtn).toHaveAttribute('aria-pressed', 'false');
+  await expect(editor.locator('.buff-bar[data-buff-permanent="true"]')).toHaveCount(0);
   await editor.getByRole('button', { name: '附着层', exact: true }).click();
   await editor.getByRole('button', { name: '怪物层', exact: true }).click();
 
@@ -732,6 +762,13 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(condCards.first()).not.toContainText('常驻条件');
   await condCards.first().click();
   await expect(buffDialog).toHaveCount(0);
+
+  // Click Bennett Q on-field bar -> Inspector shows recipient selector & split button; splitting moves tail onto recipient lane
+  await onFieldBars.first().click();
+  await expect(inspector.getByLabel('前台受益队员', { exact: true })).toBeVisible();
+  await expect(inspector.getByRole('button', { name: '拆段', exact: true })).toBeVisible();
+  await inspector.getByRole('button', { name: '拆段', exact: true }).click();
+  await expect(editor.locator('.h-actor-block').nth(1).locator('.buff-bar[data-buff-scope="on-field"]')).toHaveCount(1);
 
   // Click a team buff bar -> Buff Inspector reuses CalculatorChoiceCard + shows source, beneficiary, interval & disable/enable toggle
   await teamBars.first().click();

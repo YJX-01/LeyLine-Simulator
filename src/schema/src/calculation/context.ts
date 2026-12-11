@@ -35,9 +35,15 @@ export const combatActorSchema = z.object({
   }).strict().refine(talent => talent.upperLevel === undefined || talent.upperLevel > talent.level, '可能的天赋等级上限须高于已确定等级。')).max(1000),
 }).strict().refine(actor => !actor.effects.length || actor.ascension !== null && actor.constellation !== null && actor.refinement !== null,
   '启用配装效果需要对应的突破、命座和精炼。');
+export const targetInputIntervalSchema = z.object({
+  id: idSchema,
+  startMs: millisecondsSchema,
+  endMs: millisecondsSchema,
+  inputs: facts,
+}).strict().refine(interval => interval.endMs > interval.startMs, '目标属性区间必须为非空左闭右开区间。');
 export const combatContextSchema = z.object({
   actors: z.array(combatActorSchema).max(1000),
-  targets: z.array(z.object({ id: idSchema, inputs: facts, facts: stateFacts }).strict()).max(10000),
+  targets: z.array(z.object({ id: idSchema, inputs: facts, facts: stateFacts, inputIntervals: z.array(targetInputIntervalSchema).max(1000).optional() }).strict()).max(10000),
   team: z.object({ inputs: facts, facts: stateFacts, actorFacts }).strict(),
   events: z.array(calculationEventSchema).max(10000), sources: z.array(calculationSourceSchema).max(20000),
   factIntervals: z.array(calculationFactIntervalSchema).max(10000),

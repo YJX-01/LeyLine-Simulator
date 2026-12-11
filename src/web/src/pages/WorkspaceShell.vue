@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, type Component } from 'vue';
 import { getActivePinia } from 'pinia';
-import AxisAutosaveSettings from '../components/timeline/AxisAutosaveSettings.vue';
-import TimelineShortcutSettings from '../components/timeline/TimelineShortcutSettings.vue';
-import LibraryPageSettings from '../components/library/LibraryPageSettings.vue';
 import WorkbenchDialog from '../components/ui/WorkbenchDialog.vue';
 import WorkspaceSidebar, { type WorkspacePage } from '../components/ui/WorkspaceSidebar.vue';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
@@ -14,6 +11,9 @@ import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
 import type { WorkspaceAxisHelpers } from './timeline/TimelineAxisWorkspace.vue';
 
+const AxisAutosaveSettings = defineAsyncComponent(() => import('../components/timeline/AxisAutosaveSettings.vue'));
+const TimelineShortcutSettings = defineAsyncComponent(() => import('../components/timeline/TimelineShortcutSettings.vue'));
+const LibraryPageSettings = defineAsyncComponent(() => import('../components/library/LibraryPageSettings.vue'));
 const ThirdPartyCredits = defineAsyncComponent(() => import('./settings/ThirdPartyCredits.vue'));
 const ThemePalette = defineAsyncComponent(() => import('./settings/ThemePalette.vue'));
 const AccountSettings = defineAsyncComponent(() => import('./account/AccountSettings.vue'));

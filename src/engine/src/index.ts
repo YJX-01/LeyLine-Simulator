@@ -53,7 +53,18 @@ export type { CompileResult, CompiledCalculation } from './calculation/core/comp
 export { evaluateFormula } from './calculation/core/interpret';
 export type { FormulaEvaluationOptions } from './calculation/core/interpret';
 export { evaluateBoundFormula, evaluateCombatBindings } from './calculation/runtime/context';
-export { buffEndMs, calculationEffectInstanceId, effectRecipientMatches, effectUnlocked, eventMatches, hitMatches, instanceActive } from './calculation/runtime/effects';
+export {
+  buffEndMs,
+  calculationEffectInstanceId,
+  classifyEffectRecipientScope,
+  effectRecipientMatches,
+  effectUnlocked,
+  eventMatches,
+  hitMatches,
+  instanceActive,
+  isFieldHandoff,
+} from './calculation/runtime/effects';
+export type { EffectRecipientScope } from './calculation/runtime/effects';
 export { projectCalculationEvent, readBuildPanel as resolveBuild, evaluateBuildHit as evaluateDamage, resolveEquipmentPanel } from './calculation/project/project';
 export { evaluateDamageQuery, selectCalculationValue } from './calculation/runtime/queries';
 export { checkInventoryFeasibility } from './calculation/runtime/feasibility';

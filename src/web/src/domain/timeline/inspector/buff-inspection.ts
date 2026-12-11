@@ -70,6 +70,12 @@ export interface TimelineBuffInspection {
   triggerRecordLabel?: string;
   stackSpec?: { key: string; label: string; max: number; value: number };
   handoffSpec?: { recipientId: string; candidates: { id: string; name: string }[] };
+  recipientSpec?: {
+    recipientId: string;
+    label: string;
+    candidates: { id: string; name: string }[];
+    canSplit: boolean;
+  };
   revisionSpec?: { instanceId: string; unit: QuantityUnit; currentValue: number | undefined };
 }
 
@@ -96,10 +102,14 @@ export function buildTimelineBuffInspection(
     ? '武器'
     : bar.category === 'artifact'
       ? '圣遗物'
-      : bar.category === 'scene'
-        ? '场景'
-        : '角色';
-  let sourceLabel = ownerName;
+      : bar.category === 'resonance'
+        ? '共鸣'
+        : bar.category === 'gleam'
+          ? '满辉'
+          : bar.category === 'scene'
+            ? '场景'
+            : '角色';
+  let sourceLabel = bar.globalKind ? bar.ownerName : ownerName;
   let ruleDescription = '';
   let maxDurationMs = resolvedBuff?.maxDurationMs;
 
@@ -206,12 +216,14 @@ export function buildTimelineBuffInspection(
 
   // Recipient summary
   let recipientSummary = actorLabel(project, bar.recipientId);
-  if (resolvedBuff?.recipientId) {
+  if (bar.globalKind) {
+    recipientSummary = bar.scope === 'target' ? '怪物（减益）' : '全队';
+  } else if (resolvedBuff?.recipientId) {
     recipientSummary = actorLabel(project, resolvedBuff.recipientId);
   } else if (bar.scope === 'target') {
     recipientSummary = '怪物（减益）';
   } else if (bar.scope === 'on-field') {
-    recipientSummary = '前台角色';
+    recipientSummary = bar.recipientName || actorLabel(project, bar.recipientId) || '前台角色';
   } else if (bar.scope === 'team' || bar.scope === 'specific') {
     const eligible = project.candidate.actors.filter(actor => {
       if (!matchedGrants.length) return true;
@@ -221,7 +233,9 @@ export function buildTimelineBuffInspection(
     });
     recipientSummary = bar.scope === 'team' && eligible.length === project.candidate.actors.length
       ? '全队'
-      : eligible.map(a => actorLabel(project, a.id)).join('、') || (bar.scope === 'team' ? '全队' : '特定队员');
+      : bar.scope === 'specific' && bar.recipientName
+        ? bar.recipientName
+        : eligible.map(a => actorLabel(project, a.id)).join('、') || (bar.scope === 'team' ? '全队' : '特定队员');
   } else {
     recipientSummary = `自身（${ownerName}）`;
   }
@@ -270,13 +284,34 @@ export function buildTimelineBuffInspection(
   }
 
   let handoffSpec: TimelineBuffInspection['handoffSpec'];
-  if (resolvedBuff?.isHandoff && buffEntry) {
-    const candidates = project.candidate.actors
-      .filter(actor => actor.id !== bar.ownerId)
+  let recipientSpec: TimelineBuffInspection['recipientSpec'];
+  if (buffEntry && (resolvedBuff?.supportsRecipient || bar.scope === 'on-field' || bar.scope === 'specific')) {
+    const excludeOwner = Boolean(
+      resolvedBuff?.isHandoff
+      || matchedGrants.some(g => g.effect.recipient.role === 'team' && g.effect.recipient.excludeOwner),
+    );
+    const filteredActors = project.candidate.actors.filter(actor => {
+      if (excludeOwner && actor.id === bar.ownerId) return false;
+      if (bar.scope === 'specific' && matchedGrants.length) {
+        return matchedGrants.some(g =>
+          effectRecipientMatches(g.effect.recipient, bar.ownerId, actor.id, buildRecipientIdentity(actor.build)) !== false,
+        );
+      }
+      return true;
+    });
+    const candidates = (filteredActors.length ? filteredActors : project.candidate.actors)
       .map(actor => ({ id: actor.id, name: actorLabel(project, actor.id) }));
-    const recipientId = buffEntry.recipientId ?? candidates[0]?.id ?? '';
+    const recipientId = buffEntry.recipientId ?? bar.recipientId ?? candidates[0]?.id ?? '';
     if (candidates.length) {
-      handoffSpec = { recipientId, candidates };
+      recipientSpec = {
+        recipientId,
+        label: bar.scope === 'on-field' ? '前台受益队员' : resolvedBuff?.isHandoff ? '接力受益队员' : '受益队员',
+        candidates,
+        canSplit: bar.endMs - bar.startMs >= 2 && candidates.length > 1,
+      };
+      if (resolvedBuff?.isHandoff) {
+        handoffSpec = { recipientId, candidates };
+      }
     }
   }
 
@@ -330,6 +365,7 @@ export function buildTimelineBuffInspection(
     triggerRecordLabel: triggerRecord ? stripSeparatorDot(formatRecordLabel(project, triggerRecord)) : undefined,
     stackSpec,
     handoffSpec,
+    recipientSpec,
     revisionSpec,
   };
 }

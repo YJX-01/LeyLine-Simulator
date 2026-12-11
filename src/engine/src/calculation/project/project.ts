@@ -5,6 +5,7 @@ import { APP_VERSION, DEFAULT_COMBAT_BASELINE, createFieldPresenceReader, subjec
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
 import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, grantedSceneEffects, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility } from '../build/build-context';
+import { grantedGleamEffects, grantedResonances } from '../runtime/grants';
 import { evaluateCombatBindings, type BoundAttributeReader } from '../runtime/context';
 import { compiledData } from '../core/compile';
 import { buffEndMs, calculationEffectInstanceId, collectEffectInstances, type EffectInstance as RuntimeEffectInstance } from '../runtime/effects';
@@ -19,7 +20,7 @@ import { buildProjectFrame, collectTraceAssumptions, conditionsFacts, mergeAssum
 export { resolveSnapshotCaptures, type ProjectRuntime } from './project-frame';
 
 type RecordEntry = Project['timeline'][number];
-type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'buffs' | 'enemy' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
+type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'buffs' | 'enemy' | 'enemySegments' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
 type Runtime = ProjectRuntime;
 type PreparedRuntime = { ok: true; runtime: Runtime } | { ok: false; issues: CalculationIssue[] };
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
@@ -75,6 +76,17 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
   const prepared = prepareStructuredBuilds(actors, dependencies, world.sceneEffects);
   if (!prepared.ok) return { ok: false, issues: prepared.diagnostics.map(diagnostic => issue('invalid-input', diagnostic.message)) };
   const enemy = world.enemy;
+  const targetInputIntervals = world.enemySegments?.length
+    ? world.enemySegments.map(segment => ({
+        id: segment.id,
+        startMs: segment.startMs,
+        endMs: segment.endMs,
+        inputs: {
+          ...(segment.defenseReduction !== undefined ? { defenseReduction: fact(quantity('scalar', segment.defenseReduction)) } : {}),
+          ...Object.fromEntries(elements.map(element => ['resistance.' + element, fact(quantity('scalar', segment.resistances[element]))])),
+        },
+      }))
+    : undefined;
   const setup: StructuredCombatSetup = {
     targets: [{ id: 'target', inputs: {
       level: enemy ? fact(quantity('count', enemy.level)) : preset(quantity('count', 100)),
@@ -84,7 +96,7 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
     }, facts: {
       targetHpRatio: preset(quantity('scalar', 1)),
       nearbyEnemies: preset(quantity('count', 1)),
-    } }],
+    }, ...(targetInputIntervals ? { inputIntervals: targetInputIntervals } : {}) }],
     team: { inputs: {}, facts: {}, actorFacts: {} }, sources: [],
     factIntervals: (world.combatStates ?? []).map(interval => ({ id: interval.id, subject: { kind: 'actor', id: interval.actor }, startMs: interval.startMs, endMs: interval.endMs, facts: conditionsFacts(interval.values) })),
     buffs: world.buffs ?? [],
@@ -409,6 +421,37 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
       : data.formulas.get(definitionKey(target.formula))!.definition.modifierPorts![target.port].type;
     return type.kind === 'quantity' ? type.unit : 'scalar';
   };
+  const globalMetaByKey = new Map<string, { kind: 'resonance' | 'gleam' | 'scene'; label: string }>();
+  const actorMembers = runtime.context.actors.map(actor => ({
+    id: actor.id,
+    build: runtime.builds.get(actor.id),
+    element: actor.identity?.element,
+  }));
+  const resonances = grantedResonances(actorMembers);
+  if (resonances) {
+    for (const grant of resonances.grants) {
+      globalMetaByKey.set(
+        `${resonances.ownerId}|${definitionKey(grant.effect.identity)}`,
+        { kind: 'resonance', label: grant.resonance ?? '元素共鸣' },
+      );
+    }
+  }
+  for (const [ownerId, grants] of grantedGleamEffects(actorMembers)) {
+    for (const grant of grants) {
+      globalMetaByKey.set(
+        `${ownerId}|${definitionKey(grant.effect.identity)}`,
+        { kind: 'gleam', label: grant.gleam ?? '月兆满辉' },
+      );
+    }
+  }
+  for (const [ownerId, grants] of grantedSceneEffects(runtime.team)) {
+    for (const grant of grants) {
+      globalMetaByKey.set(
+        `${ownerId}|${definitionKey(grant.effect.identity)}`,
+        { kind: 'scene', label: grant.scene?.name ?? '场景效果' },
+      );
+    }
+  }
   const views = new Map<string, EffectInstance>();
   for (const instance of collectEffectInstances(data, runtime.context, 'target', visit)) {
     const interval = instance.buffInterval;
@@ -426,13 +469,19 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
     const previous = views.get(instance.id);
     if (previous) { previous.modifiers!.push(modifier); continue; }
     const revision = runtime.context.effectRevisions?.find(entry => entry.instanceId === instance.id);
+    const globalMeta = globalMetaByKey.get(`${instance.owner.id}|${definitionKey(instance.definition.identity)}`);
     views.set(instance.id, { id: instance.id, owner: instance.owner.id, slot: 'content', definition: instance.definition.identity.id,
     version: runtime.builds.get(instance.owner.id)?.dataVersion ?? APP_VERSION, effect: instance.definition.identity.id, action: interval?.id ?? instance.source?.id ?? null, startMs: interval?.startMs ?? instance.source?.timeMs ?? 0,
       endMs: interval ? interval.endMs : buffEndMs(instance.definition, instance.source, instance.until),
     recipient: interval?.recipientId
-      ?? (instance.definition.recipient.role === 'team' ? 'team' : instance.owner.id), attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],
+      ?? (instance.definition.recipient.role === 'target'
+        ? 'target'
+        : instance.definition.recipient.role === 'team'
+          ? 'team'
+          : instance.owner.id), attribute: modifier.attribute, unit: modifier.unit, modifiers: [modifier],
     disabled: Boolean(interval?.disabled || revision?.disabled),
     ...(!instance.triggerKnown ? { unconfirmed: true as const } : {}),
+    ...(globalMeta ? { globalKind: globalMeta.kind, globalLabel: globalMeta.label } : {}),
     content: { entity: entity(instance.owner.id, instance.definition.identity), rule: instance.definition.identity.id }, ...(!interval && instance.definition.lifetime.kind === 'permanent' ? { permanent: true as const } : {}),
     ...(!interval && instance.definition.application === 'explicit' ? { requiresApplication: true as const } : {}) });
   }

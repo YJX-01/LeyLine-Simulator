@@ -5,7 +5,7 @@ import { finiteSchema, idSchema, millisecondsSchema, quantitySchema } from '../c
 import { buildSchema } from '../account/build';
 import { sceneHitRequestSchema, sceneSelectionsSchema } from './scenes';
 import { damageRequestSchema } from './damage';
-import { enemySchema } from './enemy';
+import { enemySchema, enemySegmentSchema } from './enemy';
 import { hitFactsSchema, subjectFacts } from './hit-facts';
 import { elements } from '../content/stats';
 import { combatBaselineSchema, combatStateIntervalSchema, validateCombatStates } from './combat-state';
@@ -47,6 +47,7 @@ const projectFields = z.object({
   })).max(100).optional(),
   timing: projectTimingSchema.optional(),
   enemy: enemySchema.optional(),
+  enemySegments: z.array(enemySegmentSchema).max(1000).optional(),
   timeline: z.array(z.object({
     id: idSchema, timeMs: millisecondsSchema, order: z.number().int().nonnegative(), actor: idSchema,
     kind: z.enum(['action', 'damage', 'capture', 'state-change']), definition: idSchema.optional(), skillId: idSchema.optional(), damage: damageRequestSchema.optional(),
@@ -79,6 +80,21 @@ export const projectSchema = projectFields.superRefine((project, context) => {
   for (const [index,record] of project.timeline.entries()) validateCombatObservations(record.kind,record.facts,context,['timeline',index]);
   const captureActors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const captureRecords = new Map(project.timeline.map(record => [record.id, record]));
+  const seenEnemySegmentIds = new Set<string>();
+  const sortedEnemySegments = (project.enemySegments ?? [])
+    .map((segment, index) => ({ segment, index }))
+    .sort((a, b) => a.segment.startMs - b.segment.startMs || a.segment.endMs - b.segment.endMs);
+  let lastEnemySegmentEnd = -1;
+  for (const { segment, index } of sortedEnemySegments) {
+    if (seenEnemySegmentIds.has(segment.id)) {
+      context.addIssue({ code: 'custom', path: ['enemySegments', index, 'id'], message: '怪物抗性区间标识重复。' });
+    }
+    seenEnemySegmentIds.add(segment.id);
+    if (segment.startMs < lastEnemySegmentEnd) {
+      context.addIssue({ code: 'custom', path: ['enemySegments', index], message: '怪物抗性区间不能重叠。' });
+    }
+    lastEnemySegmentEnd = Math.max(lastEnemySegmentEnd, segment.endMs);
+  }
   const seenBuffIds = new Set<string>();
   for (const [index, interval] of (project.buffs ?? []).entries()) {
     if (seenBuffIds.has(interval.id)) {

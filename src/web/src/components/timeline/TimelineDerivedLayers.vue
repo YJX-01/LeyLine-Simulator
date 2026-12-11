@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Element } from '@leyline/schema';
-import { buffScopeInfo, type CardTone } from '../../domain/calculator';
 import {
+  buffBarDisplayLabel,
+  buffBarScopeBadge,
+  formatBuffBarTooltip,
+  isBuffBarEditable,
+  isBuffBarPending,
   spanToPx,
   timeToPx,
   type ProjectedBuffBar,
@@ -54,50 +58,14 @@ function barRange(bar: ProjectedBuffBar): { startMs: number; endMs: number } {
     : { startMs: bar.startMs, endMs: bar.endMs };
 }
 
-function canEditBar(bar: ProjectedBuffBar): boolean {
-  return Boolean(!props.locked && bar.isConfirmedRecord && bar.recordId);
-}
+const canEditBar = (bar: ProjectedBuffBar) => isBuffBarEditable(bar, props.locked);
+const isBarPending = (bar: ProjectedBuffBar) => isBuffBarPending(bar);
+const scopeBadge = (bar: ProjectedBuffBar) => buffBarScopeBadge(bar);
+const barDisplayLabel = (bar: ProjectedBuffBar) => buffBarDisplayLabel(bar);
+const buffTooltip = (bar: ProjectedBuffBar) => formatBuffBarTooltip(bar, barRange(bar), props.locked);
 
-function isBarPending(bar: ProjectedBuffBar): boolean {
-  return !bar.disabled && (bar.unconfirmed || (!bar.isConfirmedRecord && bar.requiresApplication));
-}
-
-function scopeBadge(bar: ProjectedBuffBar): { label: string; tone: CardTone } | null {
-  if (bar.scope === 'owner') return null;
-  const info = buffScopeInfo(bar.scope);
-  if (!info) return null;
-  if (bar.recipientName) return { label: `${info.label}→${bar.recipientName}`, tone: info.tone };
-  return info;
-}
-
-function buffTooltip(bar: ProjectedBuffBar): string {
-  const badge = scopeBadge(bar);
-  const scopeText = badge ? badge.label : '自身';
-  const stateText = bar.disabled
-    ? '已禁用'
-    : isBarPending(bar)
-      ? '待确认'
-      : '生效中';
-  const stackText = bar.stacks !== undefined
-    ? ` ${bar.stacks}${bar.maxStacks ? `/${bar.maxStacks}` : ''}层`
-    : '';
-  const snapText = bar.snapshot ? ' 锁面板' : '';
-  const { startMs, endMs } = barRange(bar);
-  const lines = [
-    `${bar.label}（${scopeText} ${stateText}${stackText}${snapText}）`,
-    `${(startMs / 1000).toFixed(2)}s 至 ${(endMs / 1000).toFixed(2)}s（${((endMs - startMs) / 1000).toFixed(2)}s）`,
-    canEditBar(bar) ? '拖动移动，拖动边缘调整作用时间，右键快捷操作' : '点击查看详情 / 右键快捷操作',
-  ];
-  return lines.join('\n');
-}
-
-function posPx(ms: number): number {
-  return timeToPx(ms, props.scale, props.leadPx);
-}
-
-function spanPx(ms: number): number {
-  return spanToPx(ms, props.scale);
-}
+function posPx(ms: number): number { return timeToPx(ms, props.scale, props.leadPx); }
+function spanPx(ms: number): number { return spanToPx(ms, props.scale); }
 
 const energyPolylineH = computed(() => {
   if (props.energyCurve.length < 2) return '';
@@ -184,6 +152,7 @@ const energyConnectorsV = computed(() =>
         `scope-${bar.scope}`,
         {
           disabled: bar.disabled,
+          permanent: bar.permanent,
           unconfirmed: isBarPending(bar),
           selected: isBuffSelected(bar),
           editable: canEditBar(bar),
@@ -192,6 +161,7 @@ const energyConnectorsV = computed(() =>
       ]"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
+      :data-buff-permanent="bar.permanent ? 'true' : undefined"
       :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
         left: `${posPx(barRange(bar).startMs)}px`,
@@ -216,12 +186,17 @@ const energyConnectorsV = computed(() =>
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
       ></span>
       <span
+        v-if="bar.permanent"
+        class="buff-badge perm-tag"
+        data-ui-badge="mini"
+      >常驻</span>
+      <span
         v-if="scopeBadge(bar)"
         class="buff-badge scope-tag"
         :class="`scope-tone-${scopeBadge(bar)!.tone}`"
         data-ui-badge="mini"
       >{{ scopeBadge(bar)!.label }}</span>
-      <span class="buff-label">{{ bar.label }}</span>
+      <span class="buff-label">{{ barDisplayLabel(bar) }}</span>
       <span v-if="bar.stacks !== undefined" class="buff-badge" data-ui-badge="mini">×{{ bar.stacks }}</span>
       <span v-if="bar.snapshot" class="buff-badge snap-tag" data-ui-badge="mini">锁</span>
       <span v-if="bar.disabled" class="buff-badge off-tag" data-ui-badge="mini">禁用</span>
@@ -283,6 +258,7 @@ const energyConnectorsV = computed(() =>
         `scope-${bar.scope}`,
         {
           disabled: bar.disabled,
+          permanent: bar.permanent,
           unconfirmed: isBarPending(bar),
           snapshot: bar.snapshot,
           selected: isBuffSelected(bar),
@@ -292,6 +268,7 @@ const energyConnectorsV = computed(() =>
       ]"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
+      :data-buff-permanent="bar.permanent ? 'true' : undefined"
       :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
         top: `${posPx(barRange(bar).startMs)}px`,
@@ -316,12 +293,17 @@ const energyConnectorsV = computed(() =>
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
       ></span>
       <span
+        v-if="bar.permanent"
+        class="buff-badge perm-tag v-buff-scope"
+        data-ui-badge="mini"
+      >常驻</span>
+      <span
         v-if="scopeBadge(bar)"
         class="buff-badge scope-tag v-buff-scope"
         :class="`scope-tone-${scopeBadge(bar)!.tone}`"
         data-ui-badge="mini"
       >{{ scopeBadge(bar)!.label }}</span>
-      <span class="v-buff-label">{{ bar.label }}</span>
+      <span class="v-buff-label">{{ barDisplayLabel(bar) }}</span>
       <span
         v-if="canEditBar(bar)"
         class="buff-resize-handle bottom"
@@ -416,6 +398,26 @@ const energyConnectorsV = computed(() =>
   color: var(--element-electro-deep);
 }
 
+.buff-bar.cat-resonance,
+.buff-strip-v.cat-resonance {
+  background: var(--element-anemo-light);
+  border-color: var(--element-anemo-primary);
+  color: var(--element-anemo-deep);
+}
+
+.buff-bar.cat-gleam,
+.buff-strip-v.cat-gleam {
+  background: var(--element-hydro-light);
+  border-color: var(--element-hydro-primary);
+  color: var(--element-hydro-deep);
+}
+
+.buff-bar.permanent,
+.buff-strip-v.permanent {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--surface-raised) 36%, transparent);
+}
+
 .buff-bar.scope-target,
 .buff-strip-v.scope-target {
   background: var(--element-pyro-light);
@@ -491,30 +493,12 @@ const energyConnectorsV = computed(() =>
   flex-shrink: 0;
 }
 
-.buff-badge.scope-tag {
-  background: var(--element-anemo-deep);
-  color: var(--surface-raised);
-}
-
-.buff-badge.scope-tone-anemo {
-  background: var(--element-anemo-deep);
-  color: var(--surface-raised);
-}
-
-.buff-badge.scope-tone-geo {
-  background: var(--element-geo-deep);
-  color: var(--surface-raised);
-}
-
-.buff-badge.scope-tone-hydro {
-  background: var(--element-hydro-deep);
-  color: var(--surface-raised);
-}
-
-.buff-badge.scope-tone-pyro {
-  background: var(--element-pyro-deep);
-  color: var(--surface-raised);
-}
+.buff-badge.scope-tag, .buff-badge.scope-tone-anemo { background: var(--element-anemo-deep); color: var(--surface-raised); }
+.buff-badge.scope-tone-geo { background: var(--element-geo-deep); color: var(--surface-raised); }
+.buff-badge.scope-tone-hydro { background: var(--element-hydro-deep); color: var(--surface-raised); }
+.buff-badge.scope-tone-pyro { background: var(--element-pyro-deep); color: var(--surface-raised); }
+.buff-badge.scope-tone-electro { background: var(--element-electro-deep); color: var(--surface-raised); }
+.buff-badge.perm-tag { background: color-mix(in srgb, var(--ink) 14%, var(--surface-raised)); color: var(--ink); }
 
 .buff-badge.snap-tag {
   background: var(--element-electro-deep);

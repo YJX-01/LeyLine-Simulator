@@ -14,16 +14,6 @@
               "value": 0.25
             }
           ]
-        },
-        {
-          "id": "resonance.pyro.aura",
-          "recipient": "team",
-          "modifiers": [
-            {
-              "target": "attribute.auraDurationReduction.cryo",
-              "value": 0.4
-            }
-          ]
         }
       ]
     },
@@ -38,16 +28,6 @@
             {
               "target": "attribute.hpPercent",
               "value": 0.25
-            }
-          ]
-        },
-        {
-          "id": "resonance.hydro.aura",
-          "recipient": "team",
-          "modifiers": [
-            {
-              "target": "attribute.auraDurationReduction.pyro",
-              "value": 0.4
             }
           ]
         }
@@ -76,16 +56,6 @@
             {
               "target": "attribute.critRate",
               "value": 0.15
-            }
-          ]
-        },
-        {
-          "id": "resonance.cryo.aura",
-          "recipient": "team",
-          "modifiers": [
-            {
-              "target": "attribute.auraDurationReduction.electro",
-              "value": 0.4
             }
           ]
         }
@@ -333,18 +303,7 @@
     {
       "element": "electro",
       "name": "强能之雷",
-      "buffs": [
-        {
-          "id": "resonance.electro.aura",
-          "recipient": "team",
-          "modifiers": [
-            {
-              "target": "attribute.auraDurationReduction.hydro",
-              "value": 0.4
-            }
-          ]
-        }
-      ],
+      "buffs": [],
       "particles": {
         "id": "resonance.electro.particles",
         "element": "electro",

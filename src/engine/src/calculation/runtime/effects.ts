@@ -1,5 +1,7 @@
 import {
   definitionKey,
+  type CalculationBinding,
+  type CalculationBundle,
   type CalculationEvent,
   type CalculationEventSelector,
   type CalculationHitSelector,
@@ -88,6 +90,70 @@ export function eventMatches(selector: CalculationEventSelector, event: Calculat
 export function isFieldHandoff(effect: EffectDefinition): boolean {
   return effect.trigger.kind === 'event' && !Array.isArray(effect.trigger.selector)
     && effect.trigger.selector.observation?.key === 'handoffFromOwner';
+}
+
+export type EffectRecipientScope = 'owner' | 'team' | 'on-field' | 'target' | 'specific';
+
+/** Classify an effect's recipient scope into normalized categories (`owner`, `team`, `on-field`, `target`, `specific`). */
+export function classifyEffectRecipientScope(
+  effect: EffectDefinition,
+  bundle: CalculationBundle,
+): EffectRecipientScope {
+  if (effect.recipient.role === 'target') return 'target';
+  if (effect.recipient.role === 'owner') return 'owner';
+  if (effect.recipient.role === 'fact-actor') return 'specific';
+  if (
+    effect.recipient.excludeOwner
+    || effect.recipient.elements?.length
+    || effect.recipient.weaponTypes?.length
+    || effect.recipient.moonsign
+    || effect.recipient.hexerei
+  ) {
+    return 'specific';
+  }
+  const templates = new Map(bundle.formulas.map(formula => [definitionKey(formula.identity), formula.template]));
+  let recipientOnField = false;
+  let recipientOffField = false;
+  let recipientSpecificFact = false;
+  function inspectPredicate(binding: CalculationBinding | undefined, negated: boolean) {
+    if (!binding) return;
+    if (binding.kind === 'fact') {
+      if (binding.scope !== 'recipient') return;
+      if (binding.key === 'onField') {
+        if (negated) recipientOffField = true;
+        else recipientOnField = true;
+      } else if (binding.key !== 'hpRatio') {
+        recipientSpecificFact = true;
+      }
+      return;
+    }
+    if (binding.kind !== 'formula') return;
+    const tpl = templates.get(definitionKey(binding.formula));
+    const inputs = Object.values(binding.inputs);
+    if (tpl?.id === 'condition-group') {
+      const nextNegated = tpl.negate ? !negated : negated;
+      if (inputs.length === 1 || (!nextNegated && tpl.operator === 'all') || (nextNegated && tpl.operator === 'any')) {
+        for (const input of inputs) inspectPredicate(input, nextNegated);
+      }
+      return;
+    }
+    for (const input of inputs) inspectValue(input);
+  }
+  function inspectValue(binding: CalculationBinding | undefined) {
+    if (!binding) return;
+    if (binding.kind === 'fact') {
+      if (binding.scope === 'recipient' && binding.key !== 'onField' && binding.key !== 'hpRatio') {
+        recipientSpecificFact = true;
+      }
+      return;
+    }
+    if (binding.kind === 'formula') {
+      for (const input of Object.values(binding.inputs)) inspectValue(input);
+    }
+  }
+  inspectPredicate(effect.predicate, false);
+  inspectValue(effect.value);
+  return recipientOffField ? 'specific' : recipientOnField ? 'on-field' : recipientSpecificFact ? 'specific' : 'team';
 }
 
 export function hitMatches(selector: CalculationHitSelector, hit: CombatFrame['hit']): boolean | null {

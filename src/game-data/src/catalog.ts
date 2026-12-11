@@ -4,6 +4,7 @@ import loaders from 'virtual:leyline-catalog/loaders';
 import artifactMain from '../data/tables/artifact-main.json';
 import stellarSwirl from '../data/tables/stellar-swirl.json';
 import common from '../data/calculation/common.json' with { type: 'json' };
+import reactions from '../data/calculation/reactions.json' with { type: 'json' };
 import { assembleCalculationLibrary } from './calculation-library';
 export { DATA_VERSION };
 export const stellarSwirlCoefficients = Object.freeze(stellarSwirl);
@@ -32,7 +33,6 @@ export async function getArtifactMain(): Promise<ArtifactMainTable> {
   return clone(artifactMain as ArtifactMainTable);
 }
 export async function getReactionCalculationBundle(): Promise<CalculationBundle> {
-  const { default: reactions } = await import('../data/calculation/reactions.json', { with: { type: 'json' } });
   return assembleCalculationLibrary(common, reactions, []);
 }
 /** Optional companion for the specified character definition. */

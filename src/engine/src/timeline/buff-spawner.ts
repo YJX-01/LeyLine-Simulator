@@ -12,13 +12,55 @@ import {
   mergeActionVariantSpec,
   resolveRecordedAction,
 } from '../calculation/project/action-resolution';
-import { effectUnlocked } from '../calculation/runtime/effects';
-import { grantedBuildEffects } from '../calculation/runtime/grants';
+import {
+  classifyEffectRecipientScope,
+  effectRecipientMatches,
+  effectUnlocked,
+  isFieldHandoff,
+} from '../calculation/runtime/effects';
+import { buildRecipientIdentity, grantedBuildEffects } from '../calculation/runtime/grants';
 
 const TIMELINE_BUFF_MAX_MS = 3_600_000;
 const PERMANENT_EVENT_BUFF_DURATION_MS = 10_000;
 
 const tripleKey = (a: string, b: string, c: string): string => `${a.length}:${a}|${b.length}:${b}|${c}`;
+const quadKey = (a: string, b: string, c: string, d: string): string => `${a.length}:${a}|${b.length}:${b}|${c.length}:${c}|${d}`;
+
+function resolveSpawnRecipients(
+  project: Project,
+  ownerId: string,
+  build: Build,
+  buffKey: string,
+): readonly (string | undefined)[] {
+  const grants = grantedBuildEffects(build).filter(
+    grant => definitionKey(grant.effect.buff ?? grant.effect.identity) === buffKey,
+  );
+  if (!grants.length) return [undefined];
+  const scopes = grants.map(grant => classifyEffectRecipientScope(grant.effect, grant.entity.calculation.bundle));
+  if (scopes.includes('target') || scopes.includes('team')) return [undefined];
+  if (scopes.includes('on-field')) return [ownerId];
+  if (scopes.includes('specific')) {
+    const isSingleTarget = grants.some(grant => isFieldHandoff(grant.effect) || grant.effect.recipient.role === 'fact-actor');
+    if (isSingleTarget) {
+      const teammate = project.candidate.actors.find(actor => actor.id !== ownerId)?.id;
+      return [teammate ?? ownerId];
+    }
+    const eligible = project.candidate.actors
+      .filter(candidate =>
+        grants.some(grant =>
+          effectRecipientMatches(
+            grant.effect.recipient,
+            ownerId,
+            candidate.id,
+            buildRecipientIdentity(candidate.build),
+          ) !== false,
+        ),
+      )
+      .map(candidate => candidate.id);
+    return eligible.length ? eligible : [ownerId];
+  }
+  return [undefined];
+}
 
 function ownerUnlockView(build: Build) {
   return {
@@ -88,21 +130,27 @@ export function spawnBuffsForRecords(
   const addDraft = (actorId: string, parentId: string, buffRef: DefinitionRef, startMs: number, durationMs: number) => {
     if (startMs >= TIMELINE_BUFF_MAX_MS) return;
     const buffKey = definitionKey(buffRef);
-    const key = tripleKey(actorId, buffKey, parentId);
-    if (existingKeys.has(key)) return;
+    const parentBuffKey = tripleKey(actorId, buffKey, parentId);
+    if (existingKeys.has(parentBuffKey)) return;
+    const ownerBuild = actorsById.get(actorId)?.build;
+    const recipients = ownerBuild ? resolveSpawnRecipients(project, actorId, ownerBuild, buffKey) : [undefined];
     const endMs = Math.min(TIMELINE_BUFF_MAX_MS, Math.max(startMs + 1, Math.round(startMs + durationMs)));
-    const existing = drafts.get(key);
-    if (existing) {
-      if (endMs > existing.endMs) existing.endMs = endMs;
-    } else {
-      drafts.set(key, {
-        id: allocateId(),
-        actorId,
-        buff: { namespace: buffRef.namespace, id: buffRef.id },
-        startMs,
-        endMs,
-        parentId,
-      });
+    for (const recipientId of recipients) {
+      const key = quadKey(actorId, buffKey, parentId, recipientId ?? '');
+      const existing = drafts.get(key);
+      if (existing) {
+        if (endMs > existing.endMs) existing.endMs = endMs;
+      } else {
+        drafts.set(key, {
+          id: allocateId(),
+          actorId,
+          buff: { namespace: buffRef.namespace, id: buffRef.id },
+          startMs,
+          endMs,
+          parentId,
+          ...(recipientId ? { recipientId } : {}),
+        });
+      }
     }
   };
 

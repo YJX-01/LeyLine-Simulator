@@ -85,7 +85,9 @@ watch(() => axis.selectedId, id => {
 const onFieldResolver = computed(() => createOnFieldResolver(axis.project));
 
 const projection = computed(() =>
-  projectTimelineView(axis.project, axis.result, editor.customDurations, onFieldResolver.value),
+  projectTimelineView(axis.project, axis.result, editor.customDurations, onFieldResolver.value, {
+    showPermanentBuffs: editor.showPermanentBuffs,
+  }),
 );
 
 const onFieldActorId = computed(() => onFieldResolver.value.resolveAt(editor.cursorMs).actorId);
@@ -117,6 +119,13 @@ const activeBuffKeysAtCursor = computed(() => {
         active.add(`${bar.ownerId}/${definitionKey(bar.effectRef)}`);
         recordActiveId(bar.ownerId, bar.effectRef.id);
       }
+    }
+  }
+  for (const bar of projection.value.globalBuffs) {
+    if (bar.disabled || bar.startMs > at || bar.endMs < at) continue;
+    if (bar.effectRef) {
+      active.add(`${bar.ownerId}/${definitionKey(bar.effectRef)}`);
+      recordActiveId(bar.ownerId, bar.effectRef.id);
     }
   }
   for (const entry of axis.project.buffs ?? []) {
@@ -181,6 +190,7 @@ const {
   handleClearSelection,
   isRecordLocked,
   handleMoveRecord,
+  handleMoveBuffToActor,
   handleShiftSelection,
   handleResizeAction,
   handleResizeInterval,
@@ -268,6 +278,7 @@ const {
       :focus-layer="editor.focusLayer"
       :visible-layers="editor.visibleLayers"
       :snap-enabled="editor.snapEnabled"
+      :show-permanent-buffs="editor.showPermanentBuffs"
       :orientation="editor.orientation"
       :time-unit="editor.timeUnit"
       :fps="editor.fps"
@@ -293,6 +304,7 @@ const {
       @toggle-layer="editor.toggleLayerChip($event)"
       @focus-layer="editor.setFocusLayer($event)"
       @toggle-snap="editor.setSnapEnabled(!editor.snapEnabled)"
+      @toggle-permanent-buffs="editor.toggleShowPermanentBuffs()"
       @update-orientation="editor.setOrientation($event)"
       @update-time-unit="editor.setTimeUnit($event)"
       @update-fps="editor.setFps($event)"
@@ -330,6 +342,7 @@ const {
       @select-many="handleSelectMany"
       @clear-selection="handleClearSelection"
       @move-record="handleMoveRecord"
+      @move-buff-to-actor="handleMoveBuffToActor"
       @shift-selection="handleShiftSelection"
       @resize-action="handleResizeAction"
       @resize-interval="handleResizeInterval"

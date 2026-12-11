@@ -1,13 +1,46 @@
 import { catalogPlugin } from '../../tools/scripts/build/catalog-plugin.mjs';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { serveEnka } from './server/enka.mjs';
 import vue from '@vitejs/plugin-vue';
 import { thirdPartyBundle } from '../../tools/scripts/build/third-party-bundle.mjs';
+
+const staticJsonImportWithAttrs = /(from\s+['"][^'"]+\.json['"])\s+with\s*\{\s*type\s*:\s*['"]json['"]\s*\}/g;
+
+// Vite 7's build-import-analysis strips static JSON import attributes only in files containing
+// dynamic `import(...)`, causing Rollup attribute-mismatch warnings against static-only files.
+function stripJsonImportAttributes(): Plugin {
+  return {
+    name: 'leyline-strip-json-import-attributes',
+    apply: 'build',
+    transform(code) {
+      if (!code.includes('.json') || !code.includes('with')) return null;
+      const next = code.replace(staticJsonImportWithAttrs, '$1');
+      return next === code ? null : { code: next, map: null };
+    },
+  };
+}
+
 export default defineConfig({
   publicDir: '../../.cache/public',
-  plugins: [catalogPlugin(), thirdPartyBundle(), vue(), { name: 'leyline-enka-import', configureServer(server) { server.middlewares.use((request, response, next) => { const match = /^\/api\/enka\/(\d{9,10})(?:\?.*)?$/.exec(request.url ?? ''); if (match) void serveEnka(request, response, match[1]); else next(); }); } }],
+  plugins: [
+    catalogPlugin(),
+    thirdPartyBundle(),
+    stripJsonImportAttributes(),
+    vue(),
+    {
+      name: 'leyline-enka-import',
+      configureServer(server) {
+        server.middlewares.use((request, response, next) => {
+          const match = /^\/api\/enka\/(\d{9,10})(?:\?.*)?$/.exec(request.url ?? '');
+          if (match) void serveEnka(request, response, match[1]);
+          else next();
+        });
+      },
+    },
+  ],
   worker: {
     format: 'es',
+    plugins: () => [stripJsonImportAttributes()],
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -19,5 +52,20 @@ export default defineConfig({
       },
     },
   },
-  build: { manifest: true, assetsInlineLimit: 1024 },
+  build: {
+    manifest: true,
+    assetsInlineLimit: 1024,
+    rollupOptions: {
+      onwarn(warning, warn) {
+        // Upstream zod@4.6.7 prose comments mention `@__PURE__`, triggering Rollup INVALID_ANNOTATION noise.
+        if (
+          warning.code === 'INVALID_ANNOTATION'
+          && warning.id?.replaceAll('\\', '/').includes('/node_modules/zod/')
+        ) {
+          return;
+        }
+        warn(warning);
+      },
+    },
+  },
 });

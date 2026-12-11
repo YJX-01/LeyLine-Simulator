@@ -59,7 +59,12 @@ export function collectConfirmedPredicateDefaults(
     if (binding.type.kind !== 'boolean') return;
     if (binding.scope === 'team' && derivedTeamFactKeys.has(binding.key)) return;
     const isSourceFact = binding.at === 'source-event' || binding.scope === 'source-event';
-    if (!isSourceFact && binding.key === 'onField') return;
+    if (!isSourceFact && binding.key === 'onField') {
+      if (binding.scope === 'recipient') {
+        record('recipient:onField', { kind: 'boolean', value: active });
+      }
+      return;
+    }
     record(isSourceFact ? 'source:' + binding.key : binding.key, { kind: 'boolean', value: active });
     return;
   }
@@ -394,7 +399,17 @@ export function evaluateFactBinding(
     : subject ? host.explicitFact(subject, binding.key, frame) : undefined;
   let fact: CalculationFact | undefined;
   if (interval && (explicitOverride || intervalFact)) fact = explicitOverride ?? intervalFact;
-  else if (interval && frame.instance && binding.key === frame.instance.definition.windowFact && binding.type.kind === 'boolean') {
+  else if (
+    interval?.recipientId
+    && binding.scope === 'recipient'
+    && binding.key === 'onField'
+    && binding.type.kind === 'boolean'
+    && frame.recipientId === interval.recipientId
+    && frame.evaluatingStage === 'predicate'
+    && frame.confirmedPredicateDefaults?.has('recipient:onField')
+  ) {
+    fact = { value: frame.confirmedPredicateDefaults.get('recipient:onField')!, provenance: 'preset', sourceRefs: [] };
+  } else if (interval && frame.instance && binding.key === frame.instance.definition.windowFact && binding.type.kind === 'boolean') {
     fact = (subject ? host.intervalStateFact(subject, binding.key, frame) : undefined)
       ?? { value: { kind: 'boolean', value: true }, provenance: 'preset', sourceRefs: [] };
   } else if (interval && frame.evaluatingStage === 'predicate' && frame.confirmedPredicateDefaults?.has(binding.key)) {

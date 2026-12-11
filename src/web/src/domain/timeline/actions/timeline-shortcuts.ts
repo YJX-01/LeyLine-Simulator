@@ -11,6 +11,7 @@ export type TimelineShortcutActionId =
   | 'playPause'
   | 'cycleInputMode'
   | 'toggleSnap'
+  | 'togglePermanentBuffs'
   | 'addMarker'
   | 'zoomIn'
   | 'zoomOut'
@@ -81,6 +82,7 @@ export const TIMELINE_SHORTCUT_DEFS: readonly TimelineShortcutDef[] = [
   { id: 'playPause', group: 'transport', label: '播放 / 暂停', defaultKey: 'Space', scope: 'global' },
   { id: 'cycleInputMode', group: 'transport', label: '循环切换输入模式', defaultKey: '`', scope: 'global' },
   { id: 'toggleSnap', group: 'transport', label: '切换磁吸对齐', defaultKey: 'S', scope: 'global' },
+  { id: 'togglePermanentBuffs', group: 'transport', label: '显示 / 隐藏常驻增益', defaultKey: 'B', scope: 'global' },
   { id: 'addMarker', group: 'transport', label: '添加 / 移除时间标记', defaultKey: 'M', scope: 'global' },
   { id: 'zoomOut', group: 'transport', label: '缩小时间轴', defaultKey: '-', scope: 'global' },
   { id: 'zoomIn', group: 'transport', label: '放大时间轴', defaultKey: '+', scope: 'global' },

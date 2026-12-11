@@ -214,6 +214,19 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
       menuOptions.push({ id: 'jump-trigger', label: '定位触发动作' });
     }
     if (bar.isConfirmedRecord && bar.recordId) {
+      const canSplit = Boolean(bar.supportsRecipient && bar.endMs - bar.startMs >= 2);
+      const splitTargets = canSplit
+        ? axis.project.candidate.actors.filter(actor => actor.id !== bar.recipientId)
+        : [];
+      for (const target of splitTargets) {
+        const name = target.name ?? target.build?.character.identity.name ?? target.id;
+        menuOptions.push({
+          id: `split:${target.id}`,
+          label: `拆分后半段给 ${name}`,
+          accent: 'anemo',
+          disabled: locked,
+        });
+      }
       menuOptions.push(
         { id: 'align', label: '对齐至播放头', disabled: locked },
         { id: 'delete', label: '删除增益记录', danger: true, disabled: locked },
@@ -247,6 +260,34 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
             error.value = '';
           } catch (cause) {
             error.value = cause instanceof Error ? cause.message : '解组失败。';
+          }
+        } else if (actionId.startsWith('split:') && bar.recordId) {
+          const targetRecipientId = actionId.slice('split:'.length);
+          const splitMs = editor.cursorMs > bar.startMs && editor.cursorMs < bar.endMs
+            ? editor.cursorMs
+            : Math.round((bar.startMs + bar.endMs) / 2);
+          try {
+            const beforeIds = new Set((axis.project.buffs ?? []).map(entry => entry.id));
+            axis.command(draft => editProjectBuff(draft, {
+              kind: 'split',
+              id: bar.recordId!,
+              splitMs,
+              recipientId: targetRecipientId,
+            }));
+            const created = (axis.project.buffs ?? []).find(entry => !beforeIds.has(entry.id));
+            if (created) {
+              axis.actorId = targetRecipientId;
+              const createdBar = projection.value.byActor.get(targetRecipientId)?.buffs.find(b => b.recordId === created.id);
+              if (createdBar) editor.selectBuffBar(createdBar.id, [created.id]);
+              else editor.setSelection([created.id]);
+              axis.selectedId = created.id;
+            }
+            const targetActor = axis.project.candidate.actors.find(a => a.id === targetRecipientId);
+            const targetName = targetActor?.name ?? targetActor?.build?.character.identity.name ?? targetRecipientId;
+            statusHint.value = `已于 ${(splitMs / 1000).toFixed(2)}s 拆出后半段至 ${targetName} 轨`;
+            error.value = '';
+          } catch (cause) {
+            error.value = cause instanceof Error ? cause.message : '拆分增益失败。';
           }
         } else if (actionId === 'align' && bar.recordId) {
           handleMoveRecord(bar.recordId, editor.cursorMs);
@@ -403,6 +444,12 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     if (match('zoomOut')) { editor.setScale(clampScale(editor.scale * 0.87)); event.preventDefault(); return; }
     if (match('fitScale')) { fitScale(); event.preventDefault(); return; }
     if (match('toggleSnap')) { editor.setSnapEnabled(!editor.snapEnabled); event.preventDefault(); return; }
+    if (match('togglePermanentBuffs')) {
+      editor.toggleShowPermanentBuffs();
+      statusHint.value = editor.showPermanentBuffs ? '已显示常驻增益' : '已隐藏常驻增益';
+      event.preventDefault();
+      return;
+    }
     if (match('addMarker')) { editor.addOrJumpMarker(); event.preventDefault(); return; }
 
     if (match('cycleInputMode')) {

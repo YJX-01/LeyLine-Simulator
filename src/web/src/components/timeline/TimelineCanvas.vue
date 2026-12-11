@@ -42,6 +42,7 @@ const emit = defineEmits<{
   'select-many': [ids: string[]];
   'clear-selection': [];
   'move-record': [id: string, nextMs: number];
+  'move-buff-to-actor': [buffId: string, nextStartMs: number, recipientId: string];
   'shift-selection': [deltaMs: number];
   'resize-action': [actionId: string, nextStartMs: number, nextDurationMs: number];
   'resize-interval': [intervalId: string, edge: 'start' | 'end', nextMs: number];
@@ -89,6 +90,7 @@ const {
   selectMany: ids => emit('select-many', ids),
   clearSelection: () => emit('clear-selection'),
   moveRecord: (id, nextMs) => emit('move-record', id, nextMs),
+  moveBuffToActor: (buffId, nextStartMs, recipientId) => emit('move-buff-to-actor', buffId, nextStartMs, recipientId),
   shiftSelection: deltaMs => emit('shift-selection', deltaMs),
   resizeAction: (actionId, nextStartMs, nextDurationMs) => emit('resize-action', actionId, nextStartMs, nextDurationMs),
   resizeInterval: (intervalId, edge, nextMs) => emit('resize-interval', intervalId, edge, nextMs),
@@ -112,6 +114,8 @@ const {
   isSlimLane,
   damageLayoutByActor,
   laneDynamicStyle,
+  globalBuffLaneStyle,
+  globalBuffVerticalWidth,
   verticalLaneWidth,
 } = useTimelineCanvasViewport(props, scrollRef, previewTimeMs, nextScale => emit('zoom-scale', nextScale));
 
@@ -164,6 +168,7 @@ defineExpose({ computeFitScale });
         :visible-sub-tracks="visibleSubTracks"
         :is-slim-lane="isSlimLane"
         :lane-dynamic-style="laneDynamicStyle"
+        :global-buff-lane-style="globalBuffLaneStyle"
         @focus-layer="(layer, actorId) => emit('focus-layer', layer, actorId)"
         @toggle-collapse="emit('toggle-collapse', $event)"
         @toggle-lock="emit('toggle-lock', $event)"
@@ -213,6 +218,7 @@ defineExpose({ computeFitScale });
         :damage-layout-by-actor="damageLayoutByActor"
         :visible-sub-tracks="visibleSubTracks"
         :vertical-lane-width="verticalLaneWidth"
+        :global-buff-vertical-width="globalBuffVerticalWidth"
         :px-at="pxAt"
         :span-px="spanPx"
         :preview-time-ms="previewTimeMs"

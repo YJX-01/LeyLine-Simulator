@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import type { FocusLayerId, TimelineOrientation } from '../../domain/timeline';
+import type { FocusLayerId, ProjectedEnemySegment, TimelineOrientation } from '../../domain/timeline';
 import type { MonsterLaneInfo } from '../../composables/use-timeline-canvas-viewport';
-import GameIcon from '../ui/GameIcon.vue';
+import TimelineTopLaneShell from './TimelineTopLaneShell.vue';
 
-defineProps<{
+const props = defineProps<{
   orientation: TimelineOrientation;
   focusLayer: FocusLayerId;
   monsterLaneInfo: MonsterLaneInfo;
+  enemySegments: readonly ProjectedEnemySegment[];
+  displayDurationMs: number;
+  pxAt: (ms: number) => number;
+  spanPx: (ms: number) => number;
   trackLengthPx?: number;
 }>();
 
@@ -14,47 +18,108 @@ const emit = defineEmits<{
   'focus-layer': [layer: FocusLayerId];
   'open-monster-editor': [];
 }>();
+
+function segmentEndMs(seg: ProjectedEnemySegment, index: number): number {
+  if (index === props.enemySegments.length - 1 && seg.isBase) {
+    return Math.max(seg.endMs, props.displayDurationMs);
+  }
+  return seg.endMs;
+}
+
+function segmentCustomResistances(seg: ProjectedEnemySegment) {
+  return seg.resistances.filter(res => Math.abs(res.pct - 10) > 1e-6);
+}
+
+function segmentUniformResPct(seg: ProjectedEnemySegment): number | null {
+  if (!seg.resistances.length) return null;
+  const first = seg.resistances[0].pct;
+  return seg.resistances.every(res => Math.abs(res.pct - first) <= 1e-6) ? first : null;
+}
+
+function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
+  const endMs = segmentEndMs(seg, index);
+  const rangeText = seg.isBase && props.enemySegments.length === 1
+    ? '常驻全轴'
+    : `${(seg.startMs / 1000).toFixed(2)}s 至 ${(endMs / 1000).toFixed(2)}s`;
+  const resText = seg.resistances.map(res => `${res.label} ${res.pct}%`).join(' / ');
+  const defParts: string[] = [];
+  if (seg.defRed) defParts.push(`减防 ${seg.defRed}%`);
+  if (seg.defIgn) defParts.push(`无视 ${seg.defIgn}%`);
+  return [
+    `${seg.label}（Lv.${seg.level}${defParts.length ? ` · ${defParts.join(' ')}` : ''}）`,
+    rangeText,
+    resText,
+    '点击调整怪物等级与元素抗性',
+  ].join('\n');
+}
 </script>
 
 <template>
-  <div v-if="orientation === 'horizontal'" class="h-lane-row monster-row">
+  <TimelineTopLaneShell
+    :orientation="orientation"
+    tone="pyro"
+    l1-icon="defense"
+    l1-label="怪物"
+    l2-icon="defense"
+    :l2-label="orientation === 'horizontal' ? '怪物' : '抗性'"
+    head-title="怪物抗性轨，点击聚焦并调整怪物等级与元素抗性"
+    :focused="focusLayer === 'monster'"
+    clickable
+    :track-length-px="trackLengthPx"
+    row-class="monster-row"
+    head-class="monster-sticky"
+    l1-class="h-row-l1 monster-l1"
+    l2-class="h-row-l2 monster-l2"
+    lane-class="monster-lane"
+    col-class="v-monster-col"
+    @head-click="emit('focus-layer', 'monster')"
+    @lane-click="emit('focus-layer', 'monster'); emit('open-monster-editor')"
+  >
     <div
-      class="h-sticky-head monster-sticky"
-      :class="{ focused: focusLayer === 'monster' }"
-      title="怪物状态层，点击聚焦并调整怪物等级与元素抗性"
-      @click="emit('focus-layer', 'monster')"
+      v-for="(seg, idx) in enemySegments"
+      :key="seg.id"
+      :class="[
+        orientation === 'horizontal' ? 'monster-res-bar' : 'v-monster-res-bar',
+        { base: seg.isBase, custom: !seg.isBase },
+      ]"
+      :data-enemy-segment-id="seg.segmentId ?? seg.id"
+      :style="orientation === 'horizontal'
+        ? { left: `${pxAt(seg.startMs)}px`, width: `${Math.max(88, spanPx(segmentEndMs(seg, idx) - seg.startMs))}px` }
+        : { top: `${pxAt(seg.startMs)}px`, height: `${Math.max(48, spanPx(segmentEndMs(seg, idx) - seg.startMs))}px` }"
+      :title="segmentTooltip(seg, idx)"
+      role="button"
+      tabindex="0"
+      @click.stop="emit('focus-layer', 'monster'); emit('open-monster-editor')"
+      @keydown.enter.stop="emit('focus-layer', 'monster'); emit('open-monster-editor')"
     >
-      <div class="h-row-l1 monster-l1">
-        <GameIcon kind="stats" id="defense" :size="18" />
-      </div>
-      <div class="h-row-l2 monster-l2" :class="{ focused: focusLayer === 'monster' }">
-        <span class="lane-head-lbl">
-          <GameIcon kind="stats" id="defense" :size="13" />
-          <span>怪物</span>
-        </span>
-      </div>
-    </div>
-    <div
-      class="h-lane monster-lane"
-      :class="{ focused: focusLayer === 'monster' }"
-      @click="emit('focus-layer', 'monster'); emit('open-monster-editor')"
-    >
-      <div class="monster-strip">
-        <span class="m-pill level">Lv.{{ monsterLaneInfo.level }}</span>
-        <span v-if="monsterLaneInfo.defRed" class="m-pill">减防 {{ monsterLaneInfo.defRed }}%</span>
-        <span v-if="monsterLaneInfo.defIgn" class="m-pill">无视 {{ monsterLaneInfo.defIgn }}%</span>
-        <span
-          v-for="res in monsterLaneInfo.resistances"
-          :key="res.element"
-          class="m-pill res"
-          :data-element="res.element === 'physical' ? 'geo' : res.element"
-          :class="{ custom: Math.abs(res.pct - 10) > 1e-6 }"
-        >
-          {{ res.label }} {{ res.pct }}%
-        </span>
+      <div :class="orientation === 'horizontal' ? 'monster-bar-content' : 'v-monster-bar-content'">
+        <span class="m-badge" :class="{ base: seg.isBase }" data-ui-badge="mini">{{ seg.isBase ? '常驻' : seg.label }}</span>
+        <span class="m-pill level">Lv.{{ seg.level }}</span>
+        <span v-if="seg.defRed" class="m-pill">减防 {{ seg.defRed }}%</span>
+        <span v-if="seg.defIgn" class="m-pill">无视 {{ seg.defIgn }}%</span>
+        <template v-if="segmentUniformResPct(seg) !== null">
+          <span class="m-pill res" :class="{ custom: Math.abs(segmentUniformResPct(seg)! - 10) > 1e-6 }">
+            全抗 {{ segmentUniformResPct(seg) }}%
+          </span>
+        </template>
+        <template v-else>
+          <span
+            v-for="res in (segmentCustomResistances(seg).length ? segmentCustomResistances(seg) : seg.resistances)"
+            :key="res.element"
+            class="m-pill res"
+            :data-element="res.element === 'physical' ? 'geo' : res.element"
+            :class="{ custom: Math.abs(res.pct - 10) > 1e-6 }"
+          >
+            {{ res.label }} {{ res.pct }}%
+          </span>
+          <span v-if="segmentCustomResistances(seg).length && segmentCustomResistances(seg).length < seg.resistances.length" class="m-pill res">
+            其余 10%
+          </span>
+        </template>
         <button
           type="button"
           class="ui-action soft m-edit-btn"
+          :class="{ 'v-m-edit-btn': orientation === 'vertical' }"
           data-size="sm"
           data-accent="pyro"
           @click.stop="emit('open-monster-editor')"
@@ -63,267 +128,92 @@ const emit = defineEmits<{
         </button>
       </div>
     </div>
-  </div>
-
-  <div v-else class="v-monster-col" :class="{ focused: focusLayer === 'monster' }">
-    <div class="v-monster-sticky-head" @click="emit('focus-layer', 'monster')">
-      <div class="v-monster-l1">
-        <GameIcon kind="stats" id="defense" :size="15" />
-        <span>怪物</span>
-      </div>
-      <div class="v-monster-l2-row">
-        <div class="v-monster-l2" :class="{ focused: focusLayer === 'monster' }">
-          <span class="lane-head-lbl">
-            <GameIcon kind="stats" id="defense" :size="12" />
-            <span>状态</span>
-          </span>
-        </div>
-      </div>
-    </div>
-    <div
-      class="v-monster-body"
-      :class="{ focused: focusLayer === 'monster' }"
-      :style="trackLengthPx ? { height: `${trackLengthPx}px` } : undefined"
-      @click="emit('focus-layer', 'monster'); emit('open-monster-editor')"
-    >
-      <div class="v-monster-card">
-        <span class="m-pill level">Lv.{{ monsterLaneInfo.level }}</span>
-        <span v-if="monsterLaneInfo.defRed" class="m-pill">减防 {{ monsterLaneInfo.defRed }}%</span>
-        <span v-if="monsterLaneInfo.defIgn" class="m-pill">无视 {{ monsterLaneInfo.defIgn }}%</span>
-        <span
-          v-for="res in monsterLaneInfo.resistances"
-          :key="res.element"
-          class="m-pill res"
-          :data-element="res.element === 'physical' ? 'geo' : res.element"
-          :class="{ custom: Math.abs(res.pct - 10) > 1e-6 }"
-        >
-          {{ res.label }} {{ res.pct }}%
-        </span>
-        <button
-          type="button"
-          class="ui-action soft m-edit-btn v-m-edit-btn"
-          data-size="sm"
-          data-accent="pyro"
-          @click.stop="emit('open-monster-editor')"
-        >
-          调抗性
-        </button>
-      </div>
-    </div>
-  </div>
+  </TimelineTopLaneShell>
 </template>
 
 <style scoped>
-.h-lane-row {
-  position: relative;
-  z-index: 2;
+.monster-res-bar {
+  position: absolute;
+  top: 8px;
+  height: 30px;
+  border-radius: 4px;
+  border: 1px dashed color-mix(in srgb, var(--element-pyro-primary) 72%, var(--line));
+  background: color-mix(in srgb, var(--element-pyro-light) 44%, transparent);
   display: flex;
-  width: 100%;
-  border-bottom: 1px solid var(--line);
-}
-
-.h-sticky-head {
-  width: var(--head-w);
-  flex: 0 0 var(--head-w);
-  position: sticky;
-  left: 0;
-  z-index: 10;
-  background: var(--surface);
-  border-right: 1px solid color-mix(in srgb, var(--muted) 24%, var(--line));
-  padding: 0;
-  display: flex;
-  align-items: stretch;
-  min-width: 0;
-  box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 5%, transparent);
+  align-items: center;
+  overflow: hidden;
   cursor: pointer;
+  z-index: 3;
 }
 
-.h-row-l1 {
-  width: var(--head-l1-w);
-  flex: 0 0 var(--head-l1-w);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-left: 3px solid var(--element-pyro-primary);
-  border-right: 1px solid color-mix(in srgb, var(--element-pyro-primary) 26%, var(--line));
-  background: var(--element-pyro-light);
-  color: var(--element-pyro-deep);
+.v-monster-res-bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  border-radius: 4px;
+  border: 1px dashed color-mix(in srgb, var(--element-pyro-primary) 72%, var(--line));
+  background: color-mix(in srgb, var(--element-pyro-light) 44%, transparent);
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 3;
 }
 
-.h-row-l1 :deep(.stats) {
-  color: inherit;
+.monster-res-bar.custom,
+.v-monster-res-bar.custom {
+  border-style: solid;
+  border-color: var(--element-pyro-primary);
+  background: color-mix(in srgb, var(--element-pyro-light) 78%, var(--surface-raised));
 }
 
-.h-row-l2 {
-  width: var(--head-l2-w);
-  flex: 0 0 var(--head-l2-w);
-  height: 46px;
-  padding: 0 4px 0 6px;
-  display: flex;
-  align-items: center;
-  color: var(--muted);
-  font-weight: 600;
-  background: var(--surface);
+.monster-res-bar:hover,
+.v-monster-res-bar:hover {
+  filter: brightness(0.97);
 }
 
-.h-row-l2.focused {
-  background: color-mix(in srgb, var(--element-hydro-light) 44%, var(--surface));
-  box-shadow:
-    inset 0 2px 0 var(--element-hydro-primary),
-    inset 0 -2px 0 var(--element-hydro-primary);
-  border-radius: 0;
-  color: var(--element-hydro-deep);
-  font-weight: 700;
-}
-
-.lane-head-lbl {
+.monster-bar-content {
+  position: sticky;
+  left: 8px;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  min-width: 0;
+  gap: 5px;
+  padding: 0 8px;
   white-space: nowrap;
 }
 
-.lane-head-lbl :deep(.stats) {
-  color: inherit;
-}
-
-.h-lane {
-  position: relative;
-  flex: 1 0 var(--track-len);
-  min-width: var(--track-len);
-  height: 46px;
-}
-
-.monster-lane {
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-  cursor: pointer;
-  background-color: color-mix(in srgb, var(--element-pyro-light) 22%, var(--surface-raised));
-}
-
-.monster-lane.focused {
-  background-color: color-mix(in srgb, var(--element-hydro-light) 36%, var(--surface-raised));
-  box-shadow:
-    inset 0 2px 0 var(--element-hydro-primary),
-    inset 0 -2px 0 var(--element-hydro-primary);
-  border-radius: 0;
-}
-
-.v-monster-col {
-  width: 96px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid var(--line);
-  background: color-mix(in srgb, var(--element-pyro-light) 22%, var(--surface-raised));
-  position: relative;
-  z-index: 2;
-}
-
-.v-monster-sticky-head {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 5%, transparent);
-  cursor: pointer;
-}
-
-.v-monster-l1 {
-  height: 30px;
-  width: 100%;
-  padding: 0 8px;
-  border-top: 3px solid var(--element-pyro-primary);
-  border-bottom: 1px solid color-mix(in srgb, var(--element-pyro-primary) 26%, var(--line));
-  background: var(--element-pyro-light);
-  color: var(--element-pyro-deep);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-
-.v-monster-l1 :deep(.stats) {
-  color: inherit;
-}
-
-.v-monster-l2-row {
-  display: flex;
-  height: 26px;
-  border-bottom: 1px solid color-mix(in srgb, var(--muted) 28%, var(--line));
-  background: var(--surface);
-}
-
-.v-monster-l2 {
-  width: 100%;
-  height: 100%;
-  padding: 0 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.v-monster-l2.focused {
-  background: color-mix(in srgb, var(--element-hydro-light) 44%, var(--surface));
-  box-shadow:
-    inset 2px 0 0 var(--element-hydro-primary),
-    inset -2px 0 0 var(--element-hydro-primary);
-  border-radius: 0;
-  color: var(--element-hydro-deep);
-  font-weight: 700;
-}
-
-.v-monster-body {
-  position: relative;
-  flex: 1 0 auto;
-  cursor: pointer;
-  background-color: color-mix(in srgb, var(--element-pyro-light) 22%, var(--surface-raised));
-}
-
-.v-monster-body.focused {
-  background-color: color-mix(in srgb, var(--element-hydro-light) 36%, var(--surface-raised));
-  box-shadow:
-    inset 2px 0 0 var(--element-hydro-primary),
-    inset -2px 0 0 var(--element-hydro-primary);
-  border-radius: 0;
-}
-
-.v-monster-card {
+.v-monster-bar-content {
   position: sticky;
   top: 62px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
-  padding: 8px 6px;
+  padding: 6px 5px;
 }
 
-.v-monster-card .m-pill {
+.v-monster-bar-content .m-pill,
+.v-monster-bar-content .m-badge {
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.v-m-edit-btn {
-  margin-left: 0;
-  margin-top: 2px;
-  width: 100%;
+.m-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--element-pyro-deep);
+  color: var(--surface-raised);
+  font-size: var(--font-badge-mini);
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
-.monster-strip {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
+.m-badge.base {
+  background: color-mix(in srgb, var(--element-pyro-deep) 78%, var(--surface-raised));
 }
 
 .m-pill {
@@ -356,5 +246,11 @@ const emit = defineEmits<{
 
 .m-edit-btn {
   margin-left: 4px;
+}
+
+.v-m-edit-btn {
+  margin-left: 0;
+  margin-top: 2px;
+  width: 100%;
 }
 </style>

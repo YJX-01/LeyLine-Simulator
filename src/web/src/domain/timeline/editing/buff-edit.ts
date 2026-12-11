@@ -9,7 +9,11 @@ import {
   type TimelineBuff,
   type Value,
 } from '@leyline/schema';
-import { calculatorEffectControls } from '../../calculator';
+import {
+  calculatorEffectControls,
+  resolveBuffRecipientScope,
+  type BuffRecipientScope,
+} from '../../calculator';
 import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, isFieldHandoffEffect } from '../actions/timeline-quick-options';
 import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 
@@ -21,6 +25,8 @@ export type TimelineProjectBuffEdit =
   | { kind: 'set-range'; id: string; startMs?: number; endMs?: number; durationMs?: number }
   | { kind: 'set-fact'; id: string; key: string; value: Value | undefined }
   | { kind: 'set-recipient'; id: string; recipientId: string | undefined }
+  | { kind: 'move-recipient'; id: string; startMs: number; recipientId: string }
+  | { kind: 'split'; id: string; splitMs: number; recipientId: string }
   | { kind: 'ungroup'; id: string };
 
 export interface ResolvedTimelineBuff {
@@ -28,6 +34,8 @@ export interface ResolvedTimelineBuff {
   ownerId: string;
   ref: DefinitionRef;
   grants: BuildGrant[];
+  scope: BuffRecipientScope;
+  supportsRecipient: boolean;
   isEvent: boolean;
   isPermanent: boolean;
   isHandoff: boolean;
@@ -40,6 +48,15 @@ export interface ResolvedTimelineBuff {
   stackControl?: { key: string; max: number; subject?: FactSubject };
   parentId?: string;
   recipientId?: string;
+}
+
+function aggregateGrantScope(grants: readonly BuildGrant[]): BuffRecipientScope {
+  const scopes = grants.map(grant => resolveBuffRecipientScope(grant.effect, grant.entity.calculation.bundle));
+  if (scopes.includes('target')) return 'target';
+  if (scopes.includes('team')) return 'team';
+  if (scopes.includes('on-field')) return 'on-field';
+  if (scopes.includes('specific')) return 'specific';
+  return 'owner';
 }
 
 export interface AddTimelineBuffParams {
@@ -76,6 +93,8 @@ export function resolveTimelineBuff(
   );
   if (!grants.length) return null;
 
+  const scope = aggregateGrantScope(grants);
+  const supportsRecipient = scope === 'on-field' || scope === 'specific';
   const isEvent = grants.some(grant => grant.effect.trigger.kind === 'event');
   const isPermanent = !isEvent;
   const isHandoff = grants.some(grant => isFieldHandoffEffect(grant.effect));
@@ -128,6 +147,8 @@ export function resolveTimelineBuff(
     ownerId: buff.actorId,
     ref: buff.buff,
     grants,
+    scope,
+    supportsRecipient,
     isEvent,
     isPermanent,
     isHandoff,
@@ -155,6 +176,8 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
   const grants = grantedBuildEffects(actor.build).filter(grant =>
     definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey,
   );
+  const scope = aggregateGrantScope(grants);
+  const supportsRecipient = scope === 'on-field' || scope === 'specific';
   const isEvent = grants.some(grant => grant.effect.trigger.kind === 'event');
   const isHandoff = grants.some(grant => isFieldHandoffEffect(grant.effect));
   const intervalDurations = grants.flatMap(grant =>
@@ -201,7 +224,11 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
   }
 
   const candidateRecipientId = params.recipientId
-    ?? (isHandoff ? project.candidate.actors.find(member => member.id !== actor.id)?.id : undefined);
+    ?? (isHandoff
+      ? (project.candidate.actors.find(member => member.id !== actor.id)?.id ?? actor.id)
+      : supportsRecipient
+        ? actor.id
+        : undefined);
   const recipientId = candidateRecipientId && project.candidate.actors.some(member => member.id === candidateRecipientId)
     ? candidateRecipientId
     : undefined;
@@ -216,6 +243,7 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
   for (const existing of buffs) {
     if (existing.disabled) continue;
     if (existing.actorId !== actor.id || definitionKey(existing.buff) !== targetKey) continue;
+    if ((existing.recipientId ?? '') !== (recipientId ?? '')) continue;
     if (existing.startMs === startMs) {
       shadowedIds.add(existing.id);
     } else if (existing.startMs < startMs && existing.endMs > startMs) {
@@ -250,6 +278,37 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
   (project.buffs ??= []).push(entry);
   projectSchema.parse(project);
   return id;
+}
+
+export function splitTimelineBuff(
+  project: Project,
+  id: string,
+  splitMs: number,
+  recipientId: string,
+): string | null {
+  const entry = project.buffs?.find(item => item.id === id);
+  if (!entry) return null;
+  if (!project.candidate.actors.some(actor => actor.id === recipientId)) return null;
+  const durationMs = entry.endMs - entry.startMs;
+  if (durationMs < 2) return null;
+  const cutMs = Math.max(entry.startMs + 1, Math.min(entry.endMs - 1, Math.round(splitMs)));
+  const originalEndMs = entry.endMs;
+  entry.endMs = cutMs;
+  const nextId = nextTimelineBuffId(project);
+  const tail: TimelineBuff = {
+    id: nextId,
+    actorId: entry.actorId,
+    buff: { ...entry.buff },
+    startMs: cutMs,
+    endMs: originalEndMs,
+    recipientId,
+    ...(entry.parentId ? { parentId: entry.parentId } : {}),
+    ...(entry.disabled ? { disabled: true } : {}),
+    ...(entry.facts ? { facts: JSON.parse(JSON.stringify(entry.facts)) as Record<string, Value> } : {}),
+  };
+  (project.buffs ??= []).push(tail);
+  projectSchema.parse(project);
+  return nextId;
 }
 
 export function moveTimelineBuff(project: Project, id: string, nextStartMs: number): boolean {
@@ -412,5 +471,20 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
     } else if (project.candidate.actors.some(actor => actor.id === edit.recipientId)) {
       buff.recipientId = edit.recipientId;
     }
+    return;
+  }
+
+  if (edit.kind === 'move-recipient') {
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff) return;
+    moveTimelineBuff(project, edit.id, edit.startMs);
+    if (project.candidate.actors.some(actor => actor.id === edit.recipientId)) {
+      buff.recipientId = edit.recipientId;
+    }
+    return;
+  }
+
+  if (edit.kind === 'split') {
+    splitTimelineBuff(project, edit.id, edit.splitMs, edit.recipientId);
   }
 }

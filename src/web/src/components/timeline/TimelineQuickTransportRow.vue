@@ -18,6 +18,7 @@ const props = defineProps<{
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   snapEnabled: boolean;
+  showPermanentBuffs: boolean;
   orientation: TimelineOrientation;
   timeUnit: TimeUnit;
   fps: number;
@@ -28,6 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'toggle-layer': [layer: TimelineLayerId];
   'toggle-snap': [];
+  'toggle-permanent-buffs': [];
   'update-orientation': [orientation: TimelineOrientation];
   'update-time-unit': [unit: TimeUnit];
   'update-fps': [fps: number];
@@ -45,7 +47,7 @@ watch(() => props.fps, next => { fpsDraft.value = String(next); });
 const layerDefs: { id: TimelineLayerId; actionId: TimelineShortcutActionId; label: string; statIcon: string; desc: string }[] = [
   { id: 'action', actionId: 'layerAction', label: '动作', statIcon: 'attack', desc: '角色出招、切人与取消动作' },
   { id: 'damage', actionId: 'layerDamage', label: '伤害', statIcon: 'critDamage', desc: '伤害命中时间点与快捷录入' },
-  { id: 'buffs', actionId: 'layerBuffs', label: '增益', statIcon: 'attackPercent', desc: '队伍增益覆盖与主动触发记录' },
+  { id: 'buffs', actionId: 'layerBuffs', label: '增益', statIcon: 'attackPercent', desc: '角色与全局增益覆盖及主动触发记录' },
   { id: 'energy', actionId: 'layerEnergy', label: '充能', statIcon: 'energyRecharge', desc: '能量曲线、微粒拾取与能量读数' },
   { id: 'auras', actionId: 'layerAuras', label: '附着', statIcon: 'elementalMastery', desc: '目标元素附着观测轨' },
   { id: 'monster', actionId: 'layerMonster', label: '怪物', statIcon: 'defense', desc: '怪物等级、减防与各元素抗性' },
@@ -53,6 +55,7 @@ const layerDefs: { id: TimelineLayerId; actionId: TimelineShortcutActionId; labe
 ];
 
 const snapKey = computed(() => preferences.shortcutKeycap('toggleSnap'));
+const permanentKey = computed(() => preferences.shortcutKeycap('togglePermanentBuffs'));
 const markerKey = computed(() => preferences.shortcutKeycap('addMarker'));
 const playKey = computed(() => preferences.shortcutKeycap('playPause'));
 
@@ -157,6 +160,22 @@ onBeforeUnmount(() => {
           :options="[{ value: 'horizontal', label: '横排' }, { value: 'vertical', label: '竖排' }]"
           @update:model-value="emit('update-orientation', $event as TimelineOrientation)"
         />
+
+        <button
+          type="button"
+          class="axis-tool-btn"
+          :class="{ active: showPermanentBuffs }"
+          :aria-pressed="showPermanentBuffs"
+          aria-label="显示常驻增益"
+          :title="showPermanentBuffs
+            ? `常驻增益：已显示${permanentKey ? ` (${permanentKey})` : ''}\n在角色轨与全局增益轨中显示生效中的常驻效果`
+            : `常驻增益：已隐藏${permanentKey ? ` (${permanentKey})` : ''}\n点击显示生效中的常驻机制增益与共鸣`"
+          @click="emit('toggle-permanent-buffs')"
+        >
+          <GameIcon kind="stats" id="attackPercent" :size="14" />
+          <span>常驻</span>
+          <kbd v-if="permanentKey" class="axis-kbd" data-ui-badge="normal">{{ permanentKey }}</kbd>
+        </button>
 
         <button
           type="button"

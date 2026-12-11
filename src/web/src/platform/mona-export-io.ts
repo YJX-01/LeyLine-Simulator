@@ -1,3 +1,4 @@
+import { getArtifactMain, loadCatalog } from '@leyline/game-data';
 import { formatJson } from '@leyline/schema';
 import type { LocalAccount } from '../domain/account/account';
 import { packAccountBundle, type FullAccountRecord } from '../domain/account/account-bundle';
@@ -22,7 +23,6 @@ export async function loadMonaExportData(): Promise<MonaExportData> {
   if (cachedMonaExportData) return cachedMonaExportData;
   if (!monaExportDataPromise) {
     monaExportDataPromise = (async () => {
-      const { getArtifactMain, loadCatalog } = await import('@leyline/game-data');
       const [catalog, main] = await Promise.all([loadCatalog(), getArtifactMain()]);
       const loaded: MonaExportData = { main, sets: catalog.sets };
       cachedMonaExportData = loaded;

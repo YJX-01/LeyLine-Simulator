@@ -459,14 +459,20 @@ describe('Engine unified buffs[] object model and NLE parent-child groups', () =
     const noblesseBuff = spawned.find(entry => entry.actorId === 'bennett' && entry.buff.id === 'noblesseoblige.burst-team-attack.team-attack');
     const ttdsBuff = spawned.find(entry => entry.actorId === 'barbara' && entry.buff.id === 'thrillingtalesofdragonslayers.handoff-attack');
 
-    expect(inspiration).toMatchObject({ parentId: bennettQ, startMs: 500, endMs: 12500 });
+    expect(inspiration).toMatchObject({ parentId: bennettQ, recipientId: 'bennett', startMs: 500, endMs: 12500 });
     expect(noblesseBuff).toMatchObject({ parentId: bennettQ, startMs: 500, endMs: 12500 });
     expect(ttdsBuff).toBeUndefined();
 
     // Idempotent: re-spawning the same parent records creates zero duplicates.
     expect(spawnBuffsForRecords(project, [bennettQ, swapToKaeya])).toEqual([]);
 
-    // Unified buffs[] evaluation applies Bennett Q + Noblesse 4pc cleanly above baseline.
+    // Before assigning Bennett Q segment to Kaeya, Kaeya receives Noblesse 4pc (team buff) only.
+    const noblesseOnlyVal = hitValue(project, kaeyaHit);
+    expect(noblesseOnlyVal).toBeGreaterThan(bareVal);
+    expect(noblesseOnlyVal).toBeLessThan(bareVal * 1.5);
+
+    // Reassigning Bennett Q (Route B on-field) onto Kaeya's lane applies both Bennett Q + Noblesse 4pc.
+    inspiration!.recipientId = 'kaeya';
     const unifiedVal = hitValue(project, kaeyaHit);
     expect(unifiedVal).toBeGreaterThan(bareVal * 1.8);
   });
@@ -496,14 +502,17 @@ describe('Engine unified buffs[] object model and NLE parent-child groups', () =
     expect(baseEarly).toBeCloseTo(baseMid, 6);
     expect(baseLate).toBeCloseTo(baseMid, 6);
 
-    // Spawn Bennett Q buff [1000, 13000) linked to bennettQ.
+    // Spawn Bennett Q buff [1000, 13000) linked to bennettQ; Route B starts on caster ('bennett') until moved/split to 'kaeya'.
     const spawned = spawnBuffsForRecords(project, [bennettQ]);
     expect(spawned).toHaveLength(1);
     const buff = spawned[0];
     expect(buff.parentId).toBe(bennettQ);
+    expect(buff.recipientId).toBe('bennett');
     expect(buff.startMs).toBe(1000);
     expect(buff.endMs).toBe(13000);
 
+    // Move Bennett Q segment onto Kaeya's track
+    buff.recipientId = 'kaeya';
     const boostedEarly = hitValue(project, hEarly);
     expect(boostedEarly).toBeGreaterThan(baseEarly);
     expect(hitValue(project, hMid)).toBeCloseTo(boostedEarly, 6);
@@ -648,5 +657,64 @@ describe('Engine unified buffs[] object model and NLE parent-child groups', () =
     expect(comparison.candidates[0].result.status).toBe('complete');
     const pointDiff = comparison.candidates[0].points.find(entry => entry.id === kaeyaHit)!;
     expect(pointDiff.after!).toBeGreaterThan(pointDiff.before!);
+  });
+
+  it('evaluates Route B recipient-scoped on-field buffs without switches and supports timed enemySegments resistance changes', async () => {
+    const [kaeya, bennett] = await Promise.all([
+      loadTestBuild('kaeya', 'favoniussword'),
+      loadTestBuild('bennett', 'favoniussword', { constellation: 1 }),
+    ]);
+
+    const project = createTestProject('route-b-and-enemy-segments');
+    addTestActor(project, bennett, 'bennett');
+    addTestActor(project, kaeya, 'kaeya');
+    // Note: ZERO fieldSwitch and ZERO combatStates — opening default puts actor 1 ('bennett') on field.
+    const kaeyaHitEarly = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 2000);
+    const kaeyaHitMid = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 6000);
+    const kaeyaHitLate = addTestHit(project, 'kaeya', 'kaeya.skill.param1', 12000);
+
+    const baseEarly = hitValue(project, kaeyaHitEarly);
+
+    // Route B: split Bennett Q onto Kaeya [1000, 4000) and Bennett [4000, 10000).
+    // Kaeya's hit at 2000ms MUST receive Bennett Q even though Bennett is opening default on-field,
+    // while Kaeya's hit at 6000ms MUST NOT receive Bennett's segment.
+    project.buffs = [
+      {
+        id: 'buff-kaeya-seg',
+        actorId: 'bennett',
+        recipientId: 'kaeya',
+        buff: { namespace: 'builtin', id: 'bennett.inspiration' },
+        startMs: 1000,
+        endMs: 4000,
+      },
+      {
+        id: 'buff-bennett-seg',
+        actorId: 'bennett',
+        recipientId: 'bennett',
+        buff: { namespace: 'builtin', id: 'bennett.inspiration' },
+        startMs: 4000,
+        endMs: 10000,
+      },
+    ];
+    expect(hitValue(project, kaeyaHitEarly)).toBeGreaterThan(baseEarly * 1.5);
+    expect(hitValue(project, kaeyaHitMid)).toBeCloseTo(baseEarly, 6);
+
+    // Mid-timeline enemy resistance drop [5000, 9000): Cryo RES drops from 10% to -50% (paralyzed phase).
+    project.enemySegments = [{
+      id: 'seg-paralyzed',
+      label: '瘫痪期',
+      startMs: 5000,
+      endMs: 9000,
+      resistances: {
+        pyro: -0.5, hydro: -0.5, electro: -0.5, cryo: -0.5,
+        anemo: -0.5, geo: -0.5, dendro: -0.5, physical: -0.5,
+      },
+    }];
+    expect(projectSchema.safeParse(project).success).toBe(true);
+    const paralyzedMid = hitValue(project, kaeyaHitMid);
+    const recoveredLate = hitValue(project, kaeyaHitLate);
+    // At 10% RES multiplier is 0.9; at -50% RES multiplier is 1.25 -> ratio 1.25 / 0.9 ≈ 1.3889
+    expect(paralyzedMid / baseEarly).toBeCloseTo(1.25 / 0.9, 5);
+    expect(recoveredLate).toBeCloseTo(baseEarly, 6);
   });
 });

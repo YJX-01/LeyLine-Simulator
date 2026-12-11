@@ -210,16 +210,27 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     try {
       let id = '';
       const atMs = Math.round(insertOptions?.startMs ?? editor.cursorMs);
+      const isRecipientScoped = option.recipientScope === 'on-field' || option.recipientScope === 'specific';
+      let recipientId: string | undefined;
+      if (isRecipientScoped) {
+        if (option.isHandoff && axis.actorId === option.actorId) {
+          recipientId = axis.project.candidate.actors.find(member => member.id !== option.actorId)?.id ?? axis.actorId;
+        } else {
+          recipientId = axis.actorId || option.actorId;
+        }
+      }
       axis.command(draft => {
         id = addTimelineBuff(draft, {
           actorId: option.actorId,
           ref: option.ref,
           startMs: atMs,
           durationMs: insertOptions?.durationMs,
+          ...(recipientId ? { recipientId } : {}),
         });
       });
       editor.setLayerVisible('buffs', true);
-      const createdBar = projection.value.byActor.get(option.actorId)?.buffs.find(bar => bar.recordId === id)
+      const preferredLaneId = recipientId ?? option.actorId;
+      const createdBar = projection.value.byActor.get(preferredLaneId)?.buffs.find(bar => bar.recordId === id)
         ?? [...projection.value.byActor.values()].flatMap(lane => lane.buffs).find(bar => bar.recordId === id);
       if (createdBar) editor.selectBuffBar(createdBar.id, [id]);
       else editor.setSelection([id]);
@@ -307,7 +318,13 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   }
 
   function handleSelectBuffBar(bar: ProjectedBuffBar, additive: boolean, range: boolean) {
-    axis.actorId = bar.ownerId;
+    if (bar.laneId === 'global') {
+      editor.setFocusLayer('buffs');
+    } else if (axis.project.candidate.actors.some(actor => actor.id === bar.laneId)) {
+      axis.actorId = bar.laneId;
+    } else {
+      axis.actorId = bar.ownerId;
+    }
     if (bar.isConfirmedRecord && bar.recordId) {
       if (additive) {
         editor.toggleSelection(bar.recordId);
@@ -354,6 +371,29 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     if (outcome.status === 'conflict') error.value = outcome.message;
     else if (outcome.status === 'applied') error.value = '';
     if (outcome.message) statusHint.value = outcome.message;
+  }
+
+  function handleMoveBuffToActor(buffId: string, nextStartMs: number, recipientId: string) {
+    if (editor.lockedLayers.buffs) {
+      statusHint.value = '增益层已锁定，解锁后再编辑';
+      return;
+    }
+    try {
+      axis.command(draft => {
+        editProjectBuff(draft, { kind: 'move-recipient', id: buffId, startMs: nextStartMs, recipientId });
+      });
+      axis.actorId = recipientId;
+      const movedBar = projection.value.byActor.get(recipientId)?.buffs.find(bar => bar.recordId === buffId);
+      if (movedBar) editor.selectBuffBar(movedBar.id, [buffId]);
+      else editor.setSelection([buffId]);
+      axis.selectedId = buffId;
+      const targetActor = axis.project.candidate.actors.find(actor => actor.id === recipientId);
+      const targetName = targetActor?.name ?? targetActor?.build?.character.identity.name ?? recipientId;
+      statusHint.value = `已将增益移至 ${targetName} 轨`;
+      error.value = '';
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '移动增益失败。';
+    }
   }
 
   function handleShiftSelection(deltaMs: number) {
@@ -560,6 +600,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     handleClearSelection,
     isRecordLocked,
     handleMoveRecord,
+    handleMoveBuffToActor,
     handleShiftSelection,
     handleResizeAction,
     handleResizeInterval,

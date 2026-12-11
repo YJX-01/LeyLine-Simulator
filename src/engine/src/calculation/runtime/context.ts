@@ -157,6 +157,21 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
     this.confirmedPredicateCache.set(cacheKey, merged);
     return merged;
   }
+  targetInputAt(target: CombatContext['targets'][number], key: string, frame: RuntimeReadFrame): CalculationFact | undefined {
+    const intervals = target.inputIntervals;
+    if (!intervals?.length) return undefined;
+    const event = this.events.get(frame.eventId);
+    if (!event) return undefined;
+    const timeMs = event.timeMs;
+    for (let i = 0; i < intervals.length; i++) {
+      const interval = intervals[i];
+      if (interval.startMs <= timeMs && timeMs < interval.endMs) {
+        const hit = own(interval.inputs, key);
+        if (hit) return hit;
+      }
+    }
+    return undefined;
+  }
   scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined {
     const identity = subjectKey(subject, key);
     const override = frame.eventId === this.initialFrame.eventId ? this.overrides.get(identity) : undefined;
@@ -390,8 +405,11 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
       let base: EvaluatedValue;
       if (definition.base.kind === 'input') {
         const subject = definition.scope === 'target' ? this.targets.get(frame.targetId)! : definition.scope === 'team' ? this.context.team : this.actors.get(actorId)!;
-        base = this.readFact(origin, definition.base.key, definition.type, definition.scope === 'team' ? 'team' : actorId,
-          definition.scope === 'hit' ? own(frame.facts, definition.base.key) : own(subject.inputs, definition.base.key), silentMissing);
+        const inputFact = definition.scope === 'hit'
+          ? own(frame.facts, definition.base.key)
+          : (definition.scope === 'target' ? this.targetInputAt(subject as CombatContext['targets'][number], definition.base.key, frame) : undefined)
+            ?? own(subject.inputs, definition.base.key);
+        base = this.readFact(origin, definition.base.key, definition.type, definition.scope === 'team' ? 'team' : actorId, inputFact, silentMissing);
       } else {
         const baseFrame: RuntimeReadFrame = definition.scope === 'target' || definition.scope === 'team' || (frame.ownerId === actorId && frame.recipientId === actorId)
           ? frame.evaluatingStage || frame.optionalActivation ? { ...frame, evaluatingStage: undefined, optionalActivation: undefined } : frame

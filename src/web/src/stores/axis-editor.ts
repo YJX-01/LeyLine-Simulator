@@ -70,6 +70,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const scale = ref(DEFAULT_SCALE_PX);
   const orientation = ref<TimelineOrientation>(saved.orientation ?? 'horizontal');
   const snapEnabled = ref<boolean>(saved.snapEnabled ?? true);
+  const showPermanentBuffs = ref<boolean>(false);
   const timeUnit = ref<TimeUnit>(saved.timeUnit ?? 's');
   const fps = ref<number>(saved.fps ?? DEFAULT_FPS);
 
@@ -152,6 +153,14 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   function setSnapEnabled(next: boolean) {
     snapEnabled.value = next;
     savePrefs();
+  }
+
+  function setShowPermanentBuffs(next: boolean) {
+    showPermanentBuffs.value = next;
+  }
+
+  function toggleShowPermanentBuffs() {
+    showPermanentBuffs.value = !showPermanentBuffs.value;
   }
 
   const focusPriority: FocusLayerId[] = ['action', 'damage', 'buffs', 'energy', 'monster', 'state'];
@@ -318,6 +327,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     scale,
     orientation,
     snapEnabled,
+    showPermanentBuffs,
     timeUnit,
     fps,
     focusLayer,
@@ -349,6 +359,8 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     setTimeUnit,
     setOrientation,
     setSnapEnabled,
+    setShowPermanentBuffs,
+    toggleShowPermanentBuffs,
     setLayerVisible,
     setFocusLayer,
     focusEditableLayer,

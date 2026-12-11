@@ -1,38 +1,47 @@
 import {
+  buildRecipientIdentity,
+  effectRecipientMatches,
   grantedBuildEffects,
 } from '@leyline/engine';
 import {
   definitionKey,
   type DefinitionRef,
   type EffectInstance,
-  type EvaluationResult,
+  type Element,
   type Project,
 } from '@leyline/schema';
+export { collectCapturedEffectInstancesByActor } from './buff-capture';
 import {
   resolveBuffRecipientScope,
   type BuffRecipientScope,
 } from '../../calculator';
-import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
+import { isPermanentConditionalGrant, resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
 import { clampTimeMs } from '../actions/timeline-scale';
 import { resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
 
 export type ProjectedBuffScope = BuffRecipientScope;
+export type ProjectedGlobalBuffKind = 'resonance' | 'gleam' | 'scene';
 
 export interface ProjectedBuffBar {
   id: string;
+  laneId: string;
   instanceId: string;
   instanceIds: string[];
   recordId?: string;
   parentId?: string;
   isConfirmedRecord?: boolean;
+  supportsRecipient?: boolean;
   ownerId: string;
   ownerName: string;
+  ownerElement?: Element;
   recipientId: string;
   recipientName?: string;
   scope: ProjectedBuffScope;
+  globalKind?: ProjectedGlobalBuffKind;
+  globalLabel?: string;
   label: string;
-  category: 'character' | 'weapon' | 'artifact' | 'scene';
+  category: 'character' | 'weapon' | 'artifact' | 'scene' | 'resonance' | 'gleam';
   startMs: number;
   endMs: number;
   row: number;
@@ -48,6 +57,11 @@ export interface ProjectedBuffBar {
   effectRef?: DefinitionRef;
 }
 
+export interface MergeBuffInstancesOptions {
+  durationMs?: number;
+  showPermanent?: boolean;
+}
+
 function findMatchedGrant(project: Project, instance: EffectInstance) {
   const owner = project.candidate.actors.find(actor => actor.id === instance.owner);
   if (!owner?.build) return undefined;
@@ -61,14 +75,45 @@ function findMatchedGrant(project: Project, instance: EffectInstance) {
   );
 }
 
+function isGlobalEffectInstance(project: Project, instance: EffectInstance): boolean {
+  if (instance.globalKind) return true;
+  const entityId = instance.content?.entity;
+  return Boolean(
+    project.sceneEffects?.some(
+      entry => entry.definition.id === entityId || entry.definition.id === instance.definition,
+    ),
+  );
+}
+
 function resolveEffectCategory(
   project: Project,
   instance: EffectInstance,
   matched?: ReturnType<typeof grantedBuildEffects>[number],
-): { category: ProjectedBuffBar['category']; label: string; ownerName: string; effectRef?: DefinitionRef } {
+): {
+  category: ProjectedBuffBar['category'];
+  label: string;
+  ownerName: string;
+  ownerElement?: Element;
+  effectRef?: DefinitionRef;
+} {
   const owner = project.candidate.actors.find(actor => actor.id === instance.owner);
   const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? instance.owner;
+  const ownerElement = owner?.build?.character.identity.element ?? owner?.element;
   const entityId = instance.content?.entity;
+
+  if (instance.globalKind === 'resonance') {
+    const label = stripSeparatorDot(instance.globalLabel || instance.effect);
+    return { category: 'resonance', label, ownerName: '元素共鸣', effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect } };
+  }
+  if (instance.globalKind === 'gleam') {
+    const label = stripSeparatorDot(instance.globalLabel || instance.effect);
+    return { category: 'gleam', label, ownerName: '月兆满辉', effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect } };
+  }
+  if (instance.globalKind === 'scene') {
+    const label = stripSeparatorDot(instance.globalLabel || instance.effect);
+    return { category: 'scene', label, ownerName: '场景效果', effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect } };
+  }
+
   if (owner?.build) {
     if (matched) {
       const info = resolveBuildBuffDisplayName(matched, ownerName);
@@ -76,28 +121,30 @@ function resolveEffectCategory(
         category: info.originKind === 'set' ? 'artifact' : info.originKind,
         label: stripSeparatorDot(info.label),
         ownerName,
+        ownerElement,
         effectRef: matched.effect.buff ?? matched.effect.identity,
       };
     }
     if (entityId) {
       if (owner.build.character.id === entityId) {
-        return { category: 'character', label: `${ownerName} 增益`, ownerName };
+        return { category: 'character', label: `${ownerName} 增益`, ownerName, ownerElement };
       }
       if (owner.build.weapon?.id === entityId) {
-        return { category: 'weapon', label: stripSeparatorDot(owner.build.weapon.name), ownerName };
+        return { category: 'weapon', label: stripSeparatorDot(owner.build.weapon.name), ownerName, ownerElement };
       }
       const set = owner.build.sets.find(entry => entry.id === entityId);
       if (set) {
-        return { category: 'artifact', label: stripSeparatorDot(set.name), ownerName };
+        return { category: 'artifact', label: stripSeparatorDot(set.name), ownerName, ownerElement };
       }
     }
   }
   const scene = project.sceneEffects?.find(entry => entry.definition.id === entityId || entry.definition.id === instance.definition);
-  if (scene) return { category: 'scene', label: stripSeparatorDot(scene.definition.name), ownerName };
+  if (scene) return { category: 'scene', label: stripSeparatorDot(scene.definition.name), ownerName: '场景效果' };
   return {
     category: instance.slot === 'weapon' ? 'weapon' : instance.slot === 'artifact' ? 'artifact' : 'character',
     label: stripSeparatorDot(instance.effect),
     ownerName,
+    ownerElement,
   };
 }
 
@@ -116,88 +163,155 @@ function resolveInstanceScope(
   matched?: ReturnType<typeof grantedBuildEffects>[number],
   buffEntry?: NonNullable<Project['buffs']>[number],
 ): ProjectedBuffScope {
-  if (buffEntry?.recipientId) return 'specific';
   if (isTargetDebuffInstance(instance, matched)) return 'target';
   if (matched) return resolveBuffRecipientScope(matched.effect, matched.entity.calculation.bundle);
+  if (buffEntry?.recipientId) return 'specific';
   if (instance.recipient === 'team') return 'team';
   if (instance.recipient !== 'self' && instance.recipient !== instance.owner) return 'specific';
   return 'owner';
 }
 
-/**
- * Collects the exact set of effect instance IDs actually read by attribute captures for each actor.
- * Only marks instances reachable from a real `capture` trace node (or a legacy non-structured read
- * at a capture record), never by mere timestamp overlap.
- */
-export function collectCapturedEffectInstancesByActor(
-  project: Project,
-  result: EvaluationResult,
-): Map<string, Set<string>> {
-  const byActor = new Map<string, Set<string>>();
-  const add = (actorId: string, instanceId: string) => {
-    let set = byActor.get(actorId);
-    if (!set) {
-      set = new Set<string>();
-      byActor.set(actorId, set);
+function packBuffBarRows(bars: ProjectedBuffBar[]): { bars: ProjectedBuffBar[]; rowCount: number } {
+  const timed = bars
+    .filter(bar => !bar.permanent)
+    .sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs || a.label.localeCompare(b.label));
+  const permanent = bars
+    .filter(bar => bar.permanent)
+    .sort((a, b) => a.category.localeCompare(b.category) || a.label.localeCompare(b.label));
+
+  const rowEnds: number[] = [];
+  const preferredRowByBuffKey = new Map<string, number>();
+
+  for (const bar of timed) {
+    const buffKey = `${bar.ownerId}|${bar.recipientId}|${bar.effectRef ? definitionKey(bar.effectRef) : bar.label}`;
+    const preferred = preferredRowByBuffKey.get(buffKey);
+    let row = -1;
+    if (preferred !== undefined && rowEnds[preferred] <= bar.startMs) {
+      row = preferred;
+    } else {
+      row = rowEnds.findIndex(end => end <= bar.startMs);
     }
-    set.add(instanceId);
+    if (row === -1) {
+      row = rowEnds.length;
+      rowEnds.push(bar.endMs);
+    } else {
+      rowEnds[row] = bar.endMs;
+    }
+    bar.row = row;
+    preferredRowByBuffKey.set(buffKey, row);
+  }
+
+  let nextPermanentRow = rowEnds.length;
+  for (const bar of permanent) {
+    bar.row = nextPermanentRow++;
+  }
+
+  return {
+    bars: [...timed, ...permanent],
+    rowCount: Math.max(1, nextPermanentRow),
   };
-
-  const recordsById = new Map(project.timeline.map(record => [record.id, record]));
-
-  for (const point of result.points) {
-    const trace = point.real?.structured?.trace;
-    if (!trace?.length) continue;
-    const nodesById = new Map(trace.map(node => [node.id, node]));
-    for (const node of trace) {
-      if (node.kind !== 'capture') continue;
-      const captureActorId = node.context?.actorId ?? recordsById.get(point.id)?.actor;
-      if (!captureActorId) continue;
-      const visited = new Set<string>();
-      const stack = [...node.dependencies];
-      while (stack.length) {
-        const depId = stack.pop()!;
-        if (visited.has(depId)) continue;
-        visited.add(depId);
-        const dep = nodesById.get(depId);
-        if (!dep) continue;
-        if (dep.kind === 'effect' && dep.context?.effectInstanceId) {
-          add(captureActorId, dep.context.effectInstanceId);
-        }
-        for (const childId of dep.dependencies) stack.push(childId);
-      }
-    }
-  }
-
-  const captureRecordsByActor = new Map<string, Set<string>>();
-  for (const record of project.timeline) {
-    const captureId = record.damage?.capture?.recordId;
-    if (!captureId) continue;
-    let set = captureRecordsByActor.get(record.actor);
-    if (!set) {
-      set = new Set<string>();
-      captureRecordsByActor.set(record.actor, set);
-    }
-    set.add(captureId);
-  }
-  if (captureRecordsByActor.size > 0) {
-    const knownInstanceIds = new Set((result.effectInstances ?? []).map(instance => instance.id));
-    for (const read of result.reads ?? []) {
-      if (read.id.startsWith('structured:')) continue;
-      if (!captureRecordsByActor.get(read.actor)?.has(read.recordId)) continue;
-      for (const dep of read.dependencies) {
-        if (knownInstanceIds.has(dep)) add(read.actor, dep);
-      }
-    }
-  }
-
-  return byActor;
 }
 
 /**
- * Projects buffs exclusively onto their triggering/owner actor's track.
- * Team buffs and target debuffs still evaluate across all eligible actors in the engine,
- * while remaining visually single-source on their owner's Buff lane.
+ * Projects team-wide global effects (resonances, moonsign gleam, scene effects)
+ * onto the top-level Global Buffs lane.
+ */
+export function projectGlobalBuffBars(
+  project: Project,
+  instances: readonly EffectInstance[],
+  capturedAnyInstances: ReadonlySet<string>,
+  durationMs: number,
+  showPermanent = false,
+): { bars: ProjectedBuffBar[]; rowCount: number } {
+  const safeDurationMs = clampTimeMs(Math.max(1000, durationMs));
+  const grouped = new Map<string, ProjectedBuffBar[]>();
+
+  const relevant = instances
+    .filter(instance => {
+      if (!isGlobalEffectInstance(project, instance)) return false;
+      if (instance.permanent) {
+        if (!showPermanent || instance.requiresApplication) return false;
+        return true;
+      }
+      return instance.endMs > instance.startMs;
+    })
+    .sort((a, b) =>
+      (a.permanent ? 1 : 0) - (b.permanent ? 1 : 0)
+      || a.startMs - b.startMs
+      || a.endMs - b.endMs
+      || a.id.localeCompare(b.id),
+    );
+
+  for (const instance of relevant) {
+    const globalKind: ProjectedGlobalBuffKind = instance.globalKind ?? 'scene';
+    const info = resolveEffectCategory(project, instance);
+    const scope: ProjectedBuffScope = isTargetDebuffInstance(instance) ? 'target' : 'team';
+    const isPermanent = Boolean(instance.permanent);
+    const startMs = isPermanent ? 0 : clampTimeMs(instance.startMs);
+    const endMs = isPermanent ? safeDurationMs : clampTimeMs(instance.endMs);
+    const disabled = Boolean(instance.disabled);
+    const unconfirmed = Boolean(instance.unconfirmed);
+    const requiresApplication = Boolean(instance.requiresApplication);
+    const hasSnapshot = capturedAnyInstances.has(instance.id);
+    const key = [
+      globalKind,
+      info.label,
+      scope,
+      isPermanent ? 'perm' : (instance.action ?? `${startMs}-${endMs}`),
+      disabled ? 'off' : 'on',
+    ].join('|');
+
+    const list = grouped.get(key) ?? [];
+    const last = list[list.length - 1];
+    if (last && (isPermanent || startMs <= last.endMs + 20)) {
+      last.endMs = Math.max(last.endMs, endMs);
+      if (!last.instanceIds.includes(instance.id)) last.instanceIds.push(instance.id);
+      last.disabled = last.disabled && disabled;
+      last.unconfirmed = last.unconfirmed || unconfirmed;
+      last.requiresApplication = last.requiresApplication || requiresApplication;
+      last.active = !last.disabled && !last.unconfirmed;
+      last.snapshot = last.snapshot || hasSnapshot;
+      last.remainingMs = last.endMs - last.startMs;
+    } else {
+      list.push({
+        id: `global::${instance.id}`,
+        laneId: 'global',
+        instanceId: instance.id,
+        instanceIds: [instance.id],
+        isConfirmedRecord: false,
+        ownerId: instance.owner,
+        ownerName: info.ownerName,
+        recipientId: scope === 'target' ? 'target' : 'team',
+        scope,
+        globalKind,
+        globalLabel: instance.globalLabel ?? info.label,
+        label: info.label,
+        category: info.category,
+        startMs,
+        endMs,
+        row: 0,
+        active: !disabled && !unconfirmed,
+        disabled,
+        unconfirmed,
+        requiresApplication,
+        snapshot: hasSnapshot,
+        ...(isPermanent ? { permanent: true } : {}),
+        remainingMs: endMs - startMs,
+        effectRef: info.effectRef,
+      });
+    }
+    grouped.set(key, list);
+  }
+
+  return packBuffBarRows([...grouped.values()].flat());
+}
+
+/**
+ * Projects character/equipment buffs according to the unified timeline rule:
+ * - `owner`, `team`, and single-actor `target` debuffs project onto their provider (`ownerId`) lane.
+ * - `on-field` and `specific` buffs project directly onto their explicit recipient (`recipientId`) lane.
+ * - Global effects (resonances, gleam, scenes) are excluded here and rendered in the top Global Buffs lane.
+ * - Permanent unconditional effects are included as full-span bars only when `showPermanent` is true.
  */
 export function mergeBuffInstances(
   project: Project,
@@ -205,13 +319,18 @@ export function mergeBuffInstances(
   laneActorId: string,
   capturedInstances: ReadonlySet<string>,
   capturedAnyInstances: ReadonlySet<string> = capturedInstances,
+  options: MergeBuffInstancesOptions = {},
 ): { bars: ProjectedBuffBar[]; rowCount: number } {
+  const showPermanent = Boolean(options.showPermanent);
+  const safeDurationMs = clampTimeMs(Math.max(1000, options.durationMs ?? 15000));
   const actorIds = new Set(project.candidate.actors.map(actor => actor.id));
   const firstActorId = project.candidate.actors[0]?.id;
+  const laneActor = project.candidate.actors.find(actor => actor.id === laneActorId);
+  const laneIdentity = buildRecipientIdentity(laneActor?.build);
   const timelineById = new Map(project.timeline.map(entry => [entry.id, entry]));
   const buffById = new Map((project.buffs ?? []).map(entry => [entry.id, entry]));
 
-  const belongsToLane = (ownerId: string): boolean => {
+  const isOwnedLane = (ownerId: string): boolean => {
     if (actorIds.has(ownerId)) return ownerId === laneActorId;
     return Boolean(firstActorId && laneActorId === firstActorId);
   };
@@ -230,18 +349,46 @@ export function mergeBuffInstances(
   }[] = [];
 
   for (const instance of instances) {
-    if (instance.permanent) continue;
-    if (instance.endMs <= instance.startMs) continue;
+    if (isGlobalEffectInstance(project, instance)) continue;
     const buffEntry = instance.action ? buffById.get(instance.action) : undefined;
     const ownerId = buffEntry?.actorId ?? instance.owner;
-    if (!belongsToLane(ownerId)) continue;
     const matched = findMatchedGrant(project, instance);
+
+    if (instance.permanent) {
+      if (!showPermanent || instance.requiresApplication || !matched) continue;
+      if (isPermanentConditionalGrant(matched, ownerId)) continue;
+      const scope = resolveInstanceScope(instance, matched, buffEntry);
+      if (scope === 'specific') {
+        const matchesLane = effectRecipientMatches(
+          matched.effect.recipient,
+          ownerId,
+          laneActorId,
+          laneIdentity,
+        );
+        if (matchesLane === false) continue;
+      } else if (!isOwnedLane(ownerId)) {
+        continue;
+      }
+      relevant.push({ instance, scope, matched, buffEntry });
+      continue;
+    }
+
+    if (instance.endMs <= instance.startMs) continue;
     const scope = resolveInstanceScope(instance, matched, buffEntry);
+    const recipientLaneScope = scope === 'on-field' || scope === 'specific' || Boolean(buffEntry?.recipientId);
+    if (recipientLaneScope) {
+      const targetActorId = buffEntry?.recipientId
+        ?? (actorIds.has(instance.recipient) ? instance.recipient : ownerId);
+      if (targetActorId !== laneActorId) continue;
+    } else if (!isOwnedLane(ownerId)) {
+      continue;
+    }
     relevant.push({ instance, scope, matched, buffEntry });
   }
 
   relevant.sort((a, b) =>
-    a.instance.startMs - b.instance.startMs
+    (a.instance.permanent ? 1 : 0) - (b.instance.permanent ? 1 : 0)
+    || a.instance.startMs - b.instance.startMs
     || a.instance.endMs - b.instance.endMs
     || a.instance.id.localeCompare(b.instance.id),
   );
@@ -250,18 +397,27 @@ export function mergeBuffInstances(
   const grouped = new Map<string, ProjectedBuffBar[]>();
   for (const { instance, scope, matched, buffEntry } of relevant) {
     if (instance.action) representedSources.add(instance.action);
+    const isPermanent = Boolean(instance.permanent && !buffEntry);
     const buffId = matched?.effect.buff?.id ?? instance.content?.rule ?? instance.effect;
     const key = buffEntry
       ? `buff|${buffEntry.id}`
-      : [instance.owner, instance.slot, instance.content?.entity ?? instance.definition, buffId, scope, instance.disabled ? 'off' : 'on'].join('|');
+      : [
+          instance.owner,
+          instance.slot,
+          instance.content?.entity ?? instance.definition,
+          buffId,
+          scope,
+          isPermanent ? 'perm' : 'evt',
+          instance.disabled ? 'off' : 'on',
+        ].join('|');
     const info = resolveEffectCategory(project, instance, matched);
-    const startMs = clampTimeMs(instance.startMs);
-    const endMs = clampTimeMs(instance.endMs);
+    const startMs = isPermanent ? 0 : clampTimeMs(instance.startMs);
+    const endMs = isPermanent ? safeDurationMs : clampTimeMs(instance.endMs);
     const sourceRecord = !buffEntry && instance.action ? timelineById.get(instance.action) : undefined;
     const sourceRecordId = buffEntry?.id ?? sourceRecord?.id;
     const isConfirmedRecord = Boolean(buffEntry);
     const buffMeta = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
-    const hasSnapshot = scope === 'owner'
+    const hasSnapshot = scope === 'owner' || scope === 'on-field' || scope === 'specific'
       ? capturedInstances.has(instance.id)
       : capturedAnyInstances.has(instance.id);
     const disabled = Boolean(instance.disabled || buffMeta?.disabled);
@@ -278,7 +434,7 @@ export function mergeBuffInstances(
 
     const list = grouped.get(key) ?? [];
     const last = list[list.length - 1];
-    if (last && startMs <= last.endMs + 20 && last.recordId === sourceRecordId) {
+    if (last && (isPermanent || (startMs <= last.endMs + 20 && last.recordId === sourceRecordId))) {
       last.endMs = Math.max(last.endMs, endMs);
       if (!last.instanceIds.includes(instance.id)) last.instanceIds.push(instance.id);
       last.disabled = last.disabled && disabled;
@@ -289,17 +445,24 @@ export function mergeBuffInstances(
       last.remainingMs = last.endMs - last.startMs;
     } else {
       const explicitRecipientId = buffMeta?.recipientId ?? buffEntry?.recipientId;
+      const effectiveRecipientId = explicitRecipientId ?? laneActorId;
+      const supportsRecipient = Boolean(isConfirmedRecord && (buffMeta?.supportsRecipient || scope === 'on-field' || scope === 'specific'));
       list.push({
         id: buffEntry ? `${laneActorId}::buff-${buffEntry.id}` : `${laneActorId}::${instance.id}`,
+        laneId: laneActorId,
         instanceId: instance.id,
         instanceIds: [instance.id],
         recordId: sourceRecordId,
         ...(buffEntry?.parentId ? { parentId: buffEntry.parentId } : {}),
         isConfirmedRecord,
+        supportsRecipient,
         ownerId: buffEntry?.actorId ?? instance.owner,
         ownerName: info.ownerName,
-        recipientId: explicitRecipientId ?? laneActorId,
-        ...(explicitRecipientId ? { recipientName: actorNameOf(explicitRecipientId) } : {}),
+        ...(info.ownerElement ? { ownerElement: info.ownerElement } : {}),
+        recipientId: effectiveRecipientId,
+        ...(explicitRecipientId || scope === 'on-field' || scope === 'specific'
+          ? { recipientName: actorNameOf(effectiveRecipientId) }
+          : {}),
         scope,
         label: info.label,
         category: info.category,
@@ -311,7 +474,7 @@ export function mergeBuffInstances(
         unconfirmed,
         requiresApplication,
         snapshot: hasSnapshot,
-        ...(buffMeta?.isPermanent ? { permanent: true } : {}),
+        ...(isPermanent ? { permanent: true } : {}),
         ...(stacks !== undefined ? { stacks } : {}),
         ...(maxStacks !== undefined ? { maxStacks } : {}),
         remainingMs: endMs - startMs,
@@ -321,26 +484,31 @@ export function mergeBuffInstances(
     grouped.set(key, list);
   }
 
-  // Project project.buffs entries owned by this lane (including before evaluation finishes or when disabled).
+  // Project project.buffs entries belonging to this lane (including before evaluation finishes or when disabled).
   for (const buff of project.buffs ?? []) {
     if (representedSources.has(buff.id)) continue;
-    if (!belongsToLane(buff.actorId)) continue;
     const resolved = resolveTimelineBuff(project, buff);
     if (!resolved) {
+      const targetLaneId = buff.recipientId ?? buff.actorId;
+      if (targetLaneId !== laneActorId) continue;
       const owner = project.candidate.actors.find(actor => actor.id === buff.actorId);
       const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? buff.actorId;
+      const ownerElement = owner?.build?.character.identity.element ?? owner?.element;
       const startMs = clampTimeMs(buff.startMs);
       const endMs = clampTimeMs(Math.max(startMs + 1, buff.endMs));
       const disabled = Boolean(buff.disabled);
       grouped.set(`buff|${buff.id}`, [{
         id: `${laneActorId}::buff-${buff.id}`,
+        laneId: laneActorId,
         instanceId: `buff-${buff.id}`,
         instanceIds: [],
         recordId: buff.id,
         ...(buff.parentId ? { parentId: buff.parentId } : {}),
         isConfirmedRecord: true,
+        supportsRecipient: Boolean(buff.recipientId),
         ownerId: buff.actorId,
         ownerName,
+        ...(ownerElement ? { ownerElement } : {}),
         recipientId: buff.recipientId ?? laneActorId,
         ...(buff.recipientId ? { recipientName: actorNameOf(buff.recipientId) } : {}),
         scope: buff.recipientId ? 'specific' : 'owner',
@@ -360,25 +528,16 @@ export function mergeBuffInstances(
       continue;
     }
 
+    const scope: ProjectedBuffScope = resolved.scope;
+    const recipientLaneScope = resolved.supportsRecipient || Boolean(resolved.recipientId);
+    const targetLaneId = recipientLaneScope ? (resolved.recipientId ?? resolved.ownerId) : resolved.ownerId;
+    if (recipientLaneScope ? targetLaneId !== laneActorId : !isOwnedLane(resolved.ownerId)) continue;
+
     const owner = project.candidate.actors.find(actor => actor.id === resolved.ownerId);
     const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? resolved.ownerId;
+    const ownerElement = owner?.build?.character.identity.element ?? owner?.element;
     const primaryGrant = resolved.grants[0];
     const info = resolveBuildBuffDisplayName(primaryGrant, ownerName);
-
-    const scopes = resolved.grants.map(grant =>
-      resolveBuffRecipientScope(grant.effect, grant.entity.calculation.bundle),
-    );
-    const scope: ProjectedBuffScope = resolved.recipientId
-      ? 'specific'
-      : scopes.includes('target')
-        ? 'target'
-        : scopes.includes('team')
-          ? 'team'
-          : scopes.includes('on-field')
-            ? 'on-field'
-            : scopes.includes('specific')
-              ? 'specific'
-              : 'owner';
 
     const storedStack = resolved.stackControl
       ? buff.facts?.[resolved.stackControl.key]
@@ -386,21 +545,27 @@ export function mergeBuffInstances(
     const stacks = resolved.stackControl
       ? (storedStack?.kind === 'quantity' ? storedStack.value : resolved.stackControl.max)
       : undefined;
-    const snapshotSource = scope === 'owner' ? capturedInstances : capturedAnyInstances;
+    const snapshotSource = scope === 'owner' || scope === 'on-field' || scope === 'specific'
+      ? capturedInstances
+      : capturedAnyInstances;
     const hasSnapshot = resolved.instanceIds.some(id => snapshotSource.has(id));
     const primaryInstanceId = resolved.instanceIds[0] ?? `buff-${buff.id}`;
 
+    const effectiveRecipientId = resolved.recipientId ?? laneActorId;
     grouped.set(`buff|${buff.id}`, [{
       id: `${laneActorId}::buff-${buff.id}`,
+      laneId: laneActorId,
       instanceId: primaryInstanceId,
       instanceIds: resolved.instanceIds,
       recordId: buff.id,
       ...(buff.parentId ? { parentId: buff.parentId } : {}),
       isConfirmedRecord: true,
+      supportsRecipient: resolved.supportsRecipient,
       ownerId: resolved.ownerId,
       ownerName,
-      recipientId: resolved.recipientId ?? laneActorId,
-      ...(resolved.recipientId ? { recipientName: actorNameOf(resolved.recipientId) } : {}),
+      ...(ownerElement ? { ownerElement } : {}),
+      recipientId: effectiveRecipientId,
+      ...(recipientLaneScope ? { recipientName: actorNameOf(effectiveRecipientId) } : {}),
       scope,
       label: stripSeparatorDot(info.label),
       category: info.originKind === 'set' ? 'artifact' : info.originKind,
@@ -412,7 +577,6 @@ export function mergeBuffInstances(
       unconfirmed: false,
       requiresApplication: resolved.explicit,
       snapshot: hasSnapshot,
-      permanent: resolved.isPermanent,
       ...(stacks !== undefined ? { stacks } : {}),
       ...(resolved.stackControl ? { maxStacks: resolved.stackControl.max } : {}),
       remainingMs: resolved.endMs - resolved.startMs,
@@ -420,31 +584,5 @@ export function mergeBuffInstances(
     }]);
   }
 
-  // Pack rows keeping consecutive/refreshed occurrences of the same buff on the same row.
-  const allBars = [...grouped.values()]
-    .flat()
-    .sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs || a.label.localeCompare(b.label));
-  const rowEnds: number[] = [];
-  const preferredRowByBuffKey = new Map<string, number>();
-
-  for (const bar of allBars) {
-    const buffKey = `${bar.ownerId}|${bar.effectRef ? definitionKey(bar.effectRef) : bar.label}`;
-    const preferred = preferredRowByBuffKey.get(buffKey);
-    let row = -1;
-    if (preferred !== undefined && rowEnds[preferred] <= bar.startMs) {
-      row = preferred;
-    } else {
-      row = rowEnds.findIndex(end => end <= bar.startMs);
-    }
-    if (row === -1) {
-      row = rowEnds.length;
-      rowEnds.push(bar.endMs);
-    } else {
-      rowEnds[row] = bar.endMs;
-    }
-    bar.row = row;
-    preferredRowByBuffKey.set(buffKey, row);
-  }
-
-  return { bars: allBars, rowCount: Math.max(1, rowEnds.length) };
+  return packBuffBarRows([...grouped.values()].flat());
 }

@@ -96,8 +96,17 @@ const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
   const barId = editor.selectedBuffBarId;
   const buffEntry = project.value.buffs?.find(entry => entry.id === selectedId.value);
   if (!barId && !buffEntry) return undefined;
-  const view = props.axisHelpers.projectTimelineView(project.value, result.value, editor.customDurations);
-  const allBars = [...view.byActor.values()].flatMap(lane => lane.buffs);
+  const view = props.axisHelpers.projectTimelineView(
+    project.value,
+    result.value,
+    editor.customDurations,
+    undefined,
+    { showPermanentBuffs: editor.showPermanentBuffs },
+  );
+  const allBars = [
+    ...view.globalBuffs,
+    ...[...view.byActor.values()].flatMap(lane => lane.buffs),
+  ];
   if (barId) {
     const exact = allBars.find(bar => bar.id === barId);
     if (exact) return exact;

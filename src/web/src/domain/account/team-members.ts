@@ -1,3 +1,4 @@
+import { getArtifactSet } from '@leyline/game-data';
 import { buildSchema, idSchema, projectSchema, type Build, type Project } from '@leyline/schema';
 import { accountSlots, accountSlotLabels, type AccountArtifact, type LocalAccount } from './account';
 import type { AccountConfiguration } from './account-configurations';
@@ -116,7 +117,6 @@ export async function prepareTeamMember(target: TeamConflictScope, account: Loca
     }
     return calculationArtifact(item.real, owned ? account.id : undefined);
   });
-  const { getArtifactSet } = await import('@leyline/game-data');
   const sets = await Promise.all([...new Set(artifacts.map(item => item.setId))].filter(id => id !== 'none')
     .map(id => build.sets.find(set => set.id === id) ?? getArtifactSet(id)));
   return { name: character.name, build: buildSchema.parse({ ...build, artifacts, sets }) };

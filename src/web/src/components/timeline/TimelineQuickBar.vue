@@ -25,6 +25,7 @@ const props = defineProps<{
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   snapEnabled: boolean;
+  showPermanentBuffs: boolean;
   orientation: TimelineOrientation;
   timeUnit: TimeUnit;
   fps: number;
@@ -53,6 +54,7 @@ const emit = defineEmits<{
   'toggle-layer': [layer: TimelineLayerId];
   'focus-layer': [layer: FocusLayerId];
   'toggle-snap': [];
+  'toggle-permanent-buffs': [];
   'update-orientation': [orientation: TimelineOrientation];
   'update-time-unit': [unit: TimeUnit];
   'update-fps': [fps: number];
@@ -115,6 +117,7 @@ function handleScaleInput(event: Event) {
       :focus-layer="focusLayer"
       :visible-layers="visibleLayers"
       :snap-enabled="snapEnabled"
+      :show-permanent-buffs="showPermanentBuffs"
       :orientation="orientation"
       :time-unit="timeUnit"
       :fps="fps"
@@ -122,6 +125,7 @@ function handleScaleInput(event: Event) {
       :playing="playing"
       @toggle-layer="emit('toggle-layer', $event)"
       @toggle-snap="emit('toggle-snap')"
+      @toggle-permanent-buffs="emit('toggle-permanent-buffs')"
       @update-orientation="emit('update-orientation', $event)"
       @update-time-unit="emit('update-time-unit', $event)"
       @update-fps="emit('update-fps', $event)"

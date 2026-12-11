@@ -321,9 +321,9 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(pendingVvOnKazuha!.endMs).toBe(11000);
     expect(pendingView.byActor.get(kaeyaId)!.buffs.some(b => b.recordId === vvId)).toBe(false);
 
-    // TTDS projects ONLY on Barbara (triggering owner) with recipientName='凯亚', NOT duplicated onto Kaeya or Kazuha
-    expect(pendingView.byActor.get(barbaraId)!.buffs.some(b => b.recordId === ttdsId)).toBe(true);
-    expect(pendingView.byActor.get(kaeyaId)!.buffs.some(b => b.recordId === ttdsId)).toBe(false);
+    // TTDS (specific) projects directly onto recipient Kaeya's lane (not Barbara or Kazuha)
+    expect(pendingView.byActor.get(kaeyaId)!.buffs.some(b => b.recordId === ttdsId)).toBe(true);
+    expect(pendingView.byActor.get(barbaraId)!.buffs.some(b => b.recordId === ttdsId)).toBe(false);
     expect(pendingView.byActor.get(kazuhaId)!.buffs.some(b => b.recordId === ttdsId)).toBe(false);
 
     // Stack bar exposes stacks & maxStacks directly from project.buffs and has owner scope (no prefix displayed)
@@ -333,12 +333,15 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(stackBar.scope).toBe('owner');
 
     // Inspect each buff directly via buildTimelineBuffInspection
-    const ttdsBar = pendingView.byActor.get(barbaraId)!.buffs.find(b => b.recordId === ttdsId)!;
+    const ttdsBar = pendingView.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === ttdsId)!;
     expect(ttdsBar.scope).toBe('specific');
+    expect(ttdsBar.ownerId).toBe(barbaraId);
+    expect(ttdsBar.recipientId).toBe(kaeyaId);
     expect(ttdsBar.recipientName).toBe('凯亚');
     const ttdsInfo = buildTimelineBuffInspection(project, pendingResult, ttdsBar);
     expect(ttdsInfo.isConfirmedRecord).toBe(true);
     expect(ttdsInfo.handoffSpec?.recipientId).toBe(kaeyaId);
+    expect(ttdsInfo.recipientSpec?.recipientId).toBe(kaeyaId);
     expect(ttdsInfo.recipientSummary).toBe('凯亚');
     expect(ttdsInfo.canToggleDisable).toBe(true);
     expect(ttdsInfo.parentRecordId).toBeUndefined();
@@ -1486,5 +1489,102 @@ describe('Inspector assumptions, structural blockers, and action group editing',
     const cloned = structuredClone(project);
     cloned.buffs!.find(b => b.id === secondId)!.endMs = 26000;
     expect(() => assertTimelineLayersUnlocked(project, cloned, buffsLocked)).toThrow('增益层');
+  });
+
+  it('splits on-field buffs across recipients, projects global resonances and permanent buffs on toggle, and partitions enemySegments', async () => {
+    const [kaeyaRaw, bennett, xiangling, rosaria, goldenTroupe] = await Promise.all([
+      loadTestBuild('kaeya', 'favoniussword'),
+      loadTestBuild('bennett', 'favoniussword', { constellation: 1 }),
+      loadTestBuild('xiangling', 'favoniuslance'),
+      loadTestBuild('rosaria', 'favoniuslance'),
+      getArtifactSet('goldentroupe'),
+    ]);
+    const kaeya: Build = {
+      ...kaeyaRaw,
+      sets: [goldenTroupe!],
+      artifacts: (['flower', 'plume'] as const).map(slot => ({
+        id: `kaeya-gt-${slot}`,
+        setId: goldenTroupe!.id,
+        slot,
+        rarity: 5 as const,
+        level: 20,
+        mainStat: slot === 'flower' ? 'hp' as const : 'attack' as const,
+        substats: [{ stat: 'critRate' as const, value: 0.066 }],
+        inventory: null,
+        sourceRefs: [],
+      })),
+    };
+
+    // 2 Pyro (Bennett + Xiangling) + 2 Cryo (Kaeya + Rosaria) -> triggers Pyro & Cryo team resonances!
+    const project = createEmptyProject();
+    project.enemy = {
+      level: 100,
+      resistances: {
+        pyro: 0.1, hydro: 0.1, electro: 0.1, cryo: 0.1,
+        anemo: 0.1, geo: 0.1, dendro: 0.1, physical: 0.1,
+      },
+      defenseReduction: 0,
+      defenseIgnore: 0,
+    };
+    const bennettId = addActorFromBuild(project, bennett, '班尼特');
+    const xianglingId = addActorFromBuild(project, xiangling, '香菱');
+    const kaeyaId = addActorFromBuild(project, kaeya, '凯亚');
+    addActorFromBuild(project, rosaria, '罗莎莉亚');
+
+    const bennettQId = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    spawnBuffsForRecords(project, [bennettQId]);
+    const bennettField = project.buffs!.find(b => b.buff.id === 'bennett.inspiration')!;
+    expect(bennettField.recipientId).toBe(bennettId);
+
+    // Split Bennett Q at 3000ms -> [0, 3000) stays on Bennett, [3000, 12000) moves to Kaeya
+    editProjectBuff(project, { kind: 'split', id: bennettField.id, splitMs: 3000, recipientId: kaeyaId });
+    const splitTail = project.buffs!.find(b => b.id !== bennettField.id && b.buff.id === 'bennett.inspiration')!;
+    expect(bennettField.endMs).toBe(3000);
+    expect(splitTail.startMs).toBe(3000);
+    expect(splitTail.endMs).toBe(12000);
+    expect(splitTail.recipientId).toBe(kaeyaId);
+
+    // Move tail onto Xiangling via move-recipient
+    editProjectBuff(project, { kind: 'move-recipient', id: splitTail.id, startMs: 4000, recipientId: xianglingId });
+    expect(splitTail.startMs).toBe(4000);
+    expect(splitTail.recipientId).toBe(xianglingId);
+
+    // Default projection (showPermanentBuffs: false):
+    // - Bennett Q segments project directly onto their respective recipients (Bennett & Xiangling)
+    // - Permanent buffs (2pc Golden Troupe, Pyro Resonance) are hidden by default
+    // - Enemy track projects 1 full-span permanent base resistance segment
+    const evaluated = evaluateTimeline(project);
+    const defaultView = projectTimelineView(project, evaluated);
+    expect(defaultView.byActor.get(bennettId)!.buffs.some(b => b.recordId === bennettField.id)).toBe(true);
+    expect(defaultView.byActor.get(xianglingId)!.buffs.some(b => b.recordId === splitTail.id)).toBe(true);
+    expect(defaultView.byActor.get(kaeyaId)!.buffs.some(b => b.permanent)).toBe(false);
+    expect(defaultView.globalBuffs.some(b => b.permanent)).toBe(false);
+    expect(defaultView.enemySegments).toHaveLength(1);
+    expect(defaultView.enemySegments[0]).toMatchObject({ isBase: true, startMs: 0, endMs: defaultView.durationMs });
+
+    // Enable showPermanentBuffs: true ->
+    // - Kaeya's permanent 2pc Golden Troupe shows on Kaeya's lane as a full-span permanent bar
+    // - Pyro Resonance shows ONLY in globalBuffs (never on Bennett's actor lane)
+    const permView = projectTimelineView(project, evaluated, undefined, undefined, { showPermanentBuffs: true });
+    expect(permView.byActor.get(kaeyaId)!.buffs.some(b => b.permanent && b.category === 'artifact')).toBe(true);
+    expect(permView.globalBuffs.some(b => b.permanent && b.globalKind === 'resonance')).toBe(true);
+    expect(permView.byActor.get(bennettId)!.buffs.some(b => b.globalKind === 'resonance')).toBe(false);
+
+    // Configure mid-timeline enemySegments -> partitions [0, durationMs] into 3 segments
+    project.enemySegments = [{
+      id: 'seg-1',
+      label: '瘫痪降抗',
+      startMs: 5000,
+      endMs: 9000,
+      resistances: {
+        pyro: -0.5, hydro: -0.5, electro: -0.5, cryo: -0.5,
+        anemo: -0.5, geo: -0.5, dendro: -0.5, physical: -0.5,
+      },
+    }];
+    const segView = projectTimelineView(project, evaluateTimeline(project));
+    expect(segView.enemySegments).toHaveLength(3);
+    expect(segView.enemySegments[0]).toMatchObject({ isBase: true, startMs: 0, endMs: 5000 });
+    expect(segView.enemySegments[1]).toMatchObject({ isBase: false, label: '瘫痪降抗', startMs: 5000, endMs: 9000 });
+    expect(segView.enemySegments[2]).toMatchObject({ isBase: true, startMs: 9000, endMs: segView.durationMs });
   });
 });

@@ -321,6 +321,15 @@ export function useTimelineCanvasViewport(
     return undefined;
   }
 
+  const globalBuffLaneStyle = computed<Record<string, string>>(() => ({
+    height: `${buffLaneHeight(source.projection.globalBuffRowCount, Boolean(source.projection.globalBuffs.length))}px`,
+  }));
+
+  const globalBuffVerticalWidth = computed<number>(() => {
+    const rows = Math.max(1, source.projection.globalBuffRowCount);
+    return Math.max(VERTICAL_BASE_LANE_WIDTH_PX, 12 + rows * 30);
+  });
+
   function verticalLaneWidth(actorId: string, subId: TimelineLayerId): number {
     if (subId === 'damage') {
       const layout = damageLayoutByActor.value.get(actorId);
@@ -351,6 +360,8 @@ export function useTimelineCanvasViewport(
     isSlimLane,
     damageLayoutByActor,
     laneDynamicStyle,
+    globalBuffLaneStyle,
+    globalBuffVerticalWidth,
     verticalLaneWidth,
   };
 }

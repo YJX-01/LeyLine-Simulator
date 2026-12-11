@@ -1,4 +1,4 @@
-import { formulaTemplateOf } from '@leyline/engine';
+import { classifyEffectRecipientScope, formulaTemplateOf } from '@leyline/engine';
 import { subjectFacts, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type EffectDefinition } from '@leyline/schema';
 import {
   bindingFactFields,
@@ -250,54 +250,7 @@ export function disableCalculatorBuff(
 
 /** Classify a buff's recipient scope into normalized display categories (`owner`, `team`, `on-field`, `target`, `specific`). */
 export function resolveBuffRecipientScope(effect: EffectDefinition, bundle: CalculationBundle): BuffRecipientScope {
-  if (effect.recipient.role === 'target') return 'target';
-  if (effect.recipient.role === 'owner') return 'owner';
-  if (effect.recipient.role === 'fact-actor') return 'specific';
-  if (effect.recipient.excludeOwner || effect.recipient.elements?.length || effect.recipient.weaponTypes?.length || effect.recipient.moonsign || effect.recipient.hexerei) {
-    return 'specific';
-  }
-  let recipientOnField = false;
-  let recipientOffField = false;
-  let recipientSpecificFact = false;
-  function inspectPredicate(binding: CalculationBinding | undefined, negated: boolean) {
-    if (!binding) return;
-    if (binding.kind === 'fact') {
-      if (binding.scope !== 'recipient') return;
-      if (binding.key === 'onField') {
-        if (negated) recipientOffField = true;
-        else recipientOnField = true;
-      } else if (binding.key !== 'hpRatio') {
-        recipientSpecificFact = true;
-      }
-      return;
-    }
-    if (binding.kind !== 'formula') return;
-    const tpl = formulaTemplateOf(bundle, binding.formula);
-    const inputs = Object.values(binding.inputs);
-    if (tpl?.id === 'condition-group') {
-      const nextNegated = tpl.negate ? !negated : negated;
-      if (inputs.length === 1 || (!nextNegated && tpl.operator === 'all') || (nextNegated && tpl.operator === 'any')) {
-        for (const input of inputs) inspectPredicate(input, nextNegated);
-      }
-      return;
-    }
-    for (const input of inputs) inspectValue(input);
-  }
-  function inspectValue(binding: CalculationBinding | undefined) {
-    if (!binding) return;
-    if (binding.kind === 'fact') {
-      if (binding.scope === 'recipient' && binding.key !== 'onField' && binding.key !== 'hpRatio') {
-        recipientSpecificFact = true;
-      }
-      return;
-    }
-    if (binding.kind === 'formula') {
-      for (const input of Object.values(binding.inputs)) inspectValue(input);
-    }
-  }
-  inspectPredicate(effect.predicate, false);
-  inspectValue(effect.value);
-  return recipientOffField ? 'specific' : recipientOnField ? 'on-field' : recipientSpecificFact ? 'specific' : 'team';
+  return classifyEffectRecipientScope(effect, bundle);
 }
 
 /** Return the null-source instance ID counterpart for an event-triggered effect instance ID. */

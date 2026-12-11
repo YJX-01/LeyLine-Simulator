@@ -21,6 +21,8 @@ import {
 import GameIcon from '../ui/GameIcon.vue';
 import TimelineCanvasMonsterBar from './TimelineCanvasMonsterBar.vue';
 import TimelineCanvasRuler from './TimelineCanvasRuler.vue';
+import TimelineDerivedLayers from './TimelineDerivedLayers.vue';
+import TimelineTopLaneShell from './TimelineTopLaneShell.vue';
 import TimelineTrackLaneContent from './TimelineTrackLaneContent.vue';
 
 defineProps<{
@@ -56,6 +58,7 @@ defineProps<{
   visibleSubTracks: (actorId: string) => SubTrackSpec[];
   isSlimLane: (actorId: string, subId: TimelineLayerId) => boolean;
   laneDynamicStyle: (actorId: string, subId: TimelineLayerId) => Record<string, string> | undefined;
+  globalBuffLaneStyle: Record<string, string>;
 }>();
 
 const emit = defineEmits<{
@@ -154,45 +157,91 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
       orientation="horizontal"
       :focus-layer="focusLayer"
       :monster-lane-info="monsterLaneInfo"
+      :enemy-segments="projection.enemySegments"
+      :display-duration-ms="displayDurationMs"
+      :px-at="pxAt"
+      :span-px="spanPx"
       @focus-layer="emit('focus-layer', $event)"
       @open-monster-editor="emit('open-monster-editor')"
     />
 
-    <div v-if="visibleLayers.auras" class="h-lane-row aura-row">
-      <div class="h-sticky-head aura-head" title="目标附着层">
-        <div class="h-row-l1 aura-l1">
-          <GameIcon kind="stats" id="elementalMastery" :size="18" />
-        </div>
-        <div class="h-row-l2 aura-l2">
-          <span class="lane-head-lbl">
-            <GameIcon kind="stats" id="elementalMastery" :size="13" />
-            <span>附着</span>
-          </span>
-        </div>
-      </div>
+    <TimelineTopLaneShell
+      v-if="visibleLayers.buffs"
+      orientation="horizontal"
+      tone="anemo"
+      l1-icon="attackPercent"
+      l1-label="全局"
+      l2-icon="attackPercent"
+      l2-label="增益"
+      head-title="全局增益轨（元素共鸣、月兆满辉与场景效果，随增益层显隐）"
+      :focused="focusLayer === 'buffs' && !activeActorId"
+      clickable
+      :lane-style="globalBuffLaneStyle"
+      row-class="global-buff-row"
+      head-class="global-buff-head"
+      l1-class="h-row-l1 global-buff-l1"
+      l2-class="h-row-l2 global-buff-l2"
+      lane-class="global-buff-lane"
+      @head-click="emit('focus-layer', 'buffs')"
+      @lane-pointerdown="(ev, lane) => { emit('focus-layer', 'buffs'); emit('lane-pointerdown', ev, lane); }"
+      @lane-context="(ev, lane) => emit('lane-context', ev, project.candidate.actors[0]?.id ?? '', 'buffs', lane)"
+    >
+      <TimelineDerivedLayers
+        mode="buffs-h"
+        element="anemo"
+        :scale="scale"
+        :length-px="trackLengthPx"
+        :lead-px="TRACK_LEAD_PX"
+        :locked="lockedLayers.buffs"
+        :selected-ids="selectedIds"
+        :selected-buff-bar-id="selectedBuffBarId"
+        :energy-curve="[]"
+        :energy-warnings="[]"
+        :buffs="projection.globalBuffs"
+        :preview-buff-range="previewBuffRange"
+        @select-buff="(ev, bar) => emit('select-buff', bar, ev.ctrlKey || ev.metaKey, ev.shiftKey)"
+        @buff-dragstart="(ev, bar) => emit('buff-dragstart', ev, bar)"
+        @buff-resizestart="(ev, bar, edge) => emit('buff-resizestart', ev, bar, edge)"
+        @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
+      />
+    </TimelineTopLaneShell>
+
+    <TimelineTopLaneShell
+      v-if="visibleLayers.auras"
+      orientation="horizontal"
+      tone="cryo"
+      l1-icon="elementalMastery"
+      l1-label="目标"
+      l2-icon="elementalMastery"
+      l2-label="附着"
+      head-title="目标附着层"
+      row-class="aura-row"
+      head-class="aura-head"
+      l1-class="h-row-l1 aura-l1"
+      l2-class="h-row-l2 aura-l2"
+      lane-class="aura-lane"
+      @lane-pointerdown="(ev, lane) => emit('lane-pointerdown', ev, lane)"
+      @lane-context="(ev, lane) => emit('lane-context', ev, project.candidate.actors[0]?.id ?? '', 'auras', lane)"
+    >
       <div
-        class="h-lane aura-lane"
-        @pointerdown="emit('lane-pointerdown', $event, $event.currentTarget as HTMLElement)"
-        @contextmenu.prevent="emit('lane-context', $event, project.candidate.actors[0]?.id ?? '', 'auras', $event.currentTarget as HTMLElement)"
+        v-for="aura in projection.auraItems"
+        :key="aura.id"
+        class="aura-pill"
+        :data-element="aura.element"
+        :style="{ left: `${pxAt(aura.startMs)}px`, width: `${Math.max(60, spanPx(aura.endMs - aura.startMs))}px` }"
+        :title="`${aura.label}\n${formatHoverTime(aura.startMs, fps)} 至 ${formatHoverTime(aura.endMs, fps)}`"
       >
-        <div
-          v-for="aura in projection.auraItems"
-          :key="aura.id"
-          class="aura-pill"
-          :data-element="aura.element"
-          :style="{ left: `${pxAt(aura.startMs)}px`, width: `${Math.max(60, spanPx(aura.endMs - aura.startMs))}px` }"
-          :title="`${aura.label}\n${formatHoverTime(aura.startMs, fps)} 至 ${formatHoverTime(aura.endMs, fps)}`"
-        >
-          {{ aura.label }}
-        </div>
+        {{ aura.label }}
       </div>
-    </div>
+    </TimelineTopLaneShell>
 
     <template v-for="actor in project.candidate.actors" :key="actor.id">
       <div
         v-if="visibleSubTracks(actor.id).length"
         class="h-actor-block"
         :data-element="projection.byActor.get(actor.id)?.element ?? 'anemo'"
+        :data-actor-lane-id="actor.id"
+        :data-actor-lane-name="actorDisplayName(actor)"
       >
         <div class="h-actor-sticky">
           <button
@@ -359,59 +408,6 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
   z-index: 9;
 }
 
-.h-lane-row {
-  display: flex;
-  width: 100%;
-  border-bottom: 1px solid var(--line);
-}
-
-.h-sticky-head {
-  width: var(--head-w);
-  flex: 0 0 var(--head-w);
-  position: sticky;
-  left: 0;
-  z-index: 10;
-  background: var(--surface);
-  border-right: 1px solid color-mix(in srgb, var(--muted) 24%, var(--line));
-  padding: 0;
-  display: flex;
-  align-items: stretch;
-  min-width: 0;
-  box-shadow: 2px 0 6px color-mix(in srgb, var(--ink) 5%, transparent);
-}
-
-.h-row-l1.aura-l1 {
-  width: var(--head-l1-w);
-  flex: 0 0 var(--head-l1-w);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-left: 3px solid var(--element-cryo-primary);
-  border-right: 1px solid color-mix(in srgb, var(--element-cryo-primary) 26%, var(--line));
-  background: var(--element-cryo-light);
-  color: var(--element-cryo-deep);
-}
-
-.h-row-l1.aura-l1 :deep(.stats) {
-  color: inherit;
-}
-
-.h-row-l2.aura-l2 {
-  width: var(--head-l2-w);
-  flex: 0 0 var(--head-l2-w);
-  height: 46px;
-  padding: 0 4px 0 6px;
-  display: flex;
-  align-items: center;
-  color: var(--muted);
-  font-weight: 600;
-  background: var(--surface);
-}
-
-.aura-head {
-  height: 46px;
-}
-
 .h-actor-block {
   display: flex;
   width: 100%;
@@ -563,18 +559,11 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
   background-image: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--muted) 8%, transparent) 8px 16px);
 }
 
-.head-damage,
-.lane-damage { height: 46px; }
-.head-buffs,
-.lane-buffs { height: 46px; }
-.head-energy,
-.lane-energy { height: 46px; }
-.head-state,
-.lane-state { height: 46px; }
-
-.lane-buffs {
-  background-color: color-mix(in srgb, var(--element-geo-light) 18%, var(--surface-raised));
-}
+.head-damage, .lane-damage,
+.head-buffs, .lane-buffs,
+.head-energy, .lane-energy,
+.head-state, .lane-state { height: 46px; }
+.lane-buffs { background-color: color-mix(in srgb, var(--element-geo-light) 18%, var(--surface-raised)); }
 
 .head-icon-btn {
   --button-hover-border: var(--line);
@@ -601,38 +590,18 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
 
 .h-sub-head:hover .head-icon-btn,
 .head-icon-btn:focus-visible,
-.head-icon-btn[aria-pressed='true'] {
-  opacity: 1;
-}
-
-.head-icon-btn:hover {
-  background: var(--surface-subtle);
-  border-color: var(--line);
-  color: var(--ink);
-}
-
+.head-icon-btn[aria-pressed='true'] { opacity: 1; }
+.head-icon-btn:hover { background: var(--surface-subtle); border-color: var(--line); color: var(--ink); }
 .head-icon-btn[aria-pressed='true'] {
   --button-hover-border: var(--element-pyro-primary);
   background: var(--element-pyro-light);
   border-color: var(--element-pyro-primary);
   color: var(--element-pyro-deep);
 }
-
 .aura-pill {
-  position: absolute;
-  top: 11px;
-  height: 24px;
-  padding: 0 7px;
-  border-radius: 4px;
-  background: var(--el-light);
-  border: 1px solid var(--el-primary);
-  color: var(--el-deep);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  z-index: 2;
+  position: absolute; top: 11px; height: 24px; padding: 0 7px; border-radius: 4px;
+  background: var(--el-light); border: 1px solid var(--el-primary); color: var(--el-deep);
+  font-weight: 700; display: inline-flex; align-items: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2;
 }
 </style>

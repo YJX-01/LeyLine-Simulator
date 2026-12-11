@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue';
 import type { Value } from '@leyline/schema';
 import type { TimelineBuffInspection } from '../../domain/timeline';
 import type { TimelineProjectBuffEdit, TimelineRecordEdit } from '../../domain/timeline';
@@ -78,6 +79,37 @@ function updateBuffStack(key: string, max: number, event: Event) {
   });
 }
 
+const activeRecipientSpec = computed(() => props.inspection.recipientSpec ?? (
+  props.inspection.handoffSpec
+    ? { ...props.inspection.handoffSpec, label: '接力受益队员', canSplit: false }
+    : undefined
+));
+
+const splitTargetId = ref('');
+
+watch(activeRecipientSpec, spec => {
+  if (!spec) {
+    splitTargetId.value = '';
+    return;
+  }
+  const other = spec.candidates.find(cand => cand.id !== spec.recipientId) ?? spec.candidates[0];
+  splitTargetId.value = other?.id ?? '';
+}, { immediate: true });
+
+function splitBuffToTeammate() {
+  if (props.locked) return;
+  const info = props.inspection;
+  const target = splitTargetId.value;
+  if (!info.isConfirmedRecord || !info.bar.recordId || !target) return;
+  const splitMs = Math.round((info.startMs + info.endMs) / 2);
+  emit('buff-edit', {
+    kind: 'split',
+    id: info.bar.recordId,
+    splitMs,
+    recipientId: target,
+  });
+}
+
 function updateBuffRecipient(event: Event) {
   if (props.locked) return;
   const info = props.inspection;
@@ -154,9 +186,10 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
           <div class="axis-kv-line"><span>受益者</span><strong>{{ inspection.recipientSummary }}</strong></div>
           <div class="axis-kv-line">
             <span>覆盖区间</span>
-            <strong>{{ (inspection.startMs / 1000).toFixed(2) }}s 至 {{ (inspection.endMs / 1000).toFixed(2) }}s</strong>
+            <strong v-if="inspection.bar.permanent">常驻生效（全轴覆盖）</strong>
+            <strong v-else>{{ (inspection.startMs / 1000).toFixed(2) }}s 至 {{ (inspection.endMs / 1000).toFixed(2) }}s</strong>
           </div>
-          <div class="axis-kv-line">
+          <div v-if="!inspection.bar.permanent" class="axis-kv-line">
             <span>持续时长</span>
             <strong>{{ (inspection.durationMs / 1000).toFixed(2) }}s{{ inspection.maxDurationMs ? `（默认 ${(inspection.maxDurationMs / 1000).toFixed(1)}s）` : '' }}</strong>
           </div>
@@ -251,19 +284,48 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
               @change="updateBuffStack(inspection.stackSpec.key, inspection.stackSpec.max, $event)"
             >
           </label>
-          <label v-if="inspection.handoffSpec">
-            接力受益队员
+          <label v-if="activeRecipientSpec">
+            {{ activeRecipientSpec.label }}
             <select
               class="axis-compact-select"
-              aria-label="接力受益队员"
-              :value="inspection.handoffSpec.recipientId"
+              :aria-label="activeRecipientSpec.label"
+              :value="activeRecipientSpec.recipientId"
               @change="updateBuffRecipient"
             >
-              <option v-for="cand in inspection.handoffSpec.candidates" :key="cand.id" :value="cand.id">
+              <option v-for="cand in activeRecipientSpec.candidates" :key="cand.id" :value="cand.id">
                 {{ cand.name }}
               </option>
             </select>
           </label>
+        </div>
+
+        <div v-if="activeRecipientSpec?.canSplit && inspection.isConfirmedRecord && inspection.bar.recordId" class="split-row">
+          <label class="split-field">
+            拆出后半段给
+            <select
+              v-model="splitTargetId"
+              class="axis-compact-select"
+              aria-label="拆分目标队员"
+            >
+              <option
+                v-for="cand in activeRecipientSpec.candidates"
+                :key="`split-${cand.id}`"
+                :value="cand.id"
+              >
+                {{ cand.name }}
+              </option>
+            </select>
+          </label>
+          <button
+            type="button"
+            class="ui-action soft"
+            data-size="md"
+            data-accent="anemo"
+            title="从当前区间中点拆分为两段，后半段归属所选队员"
+            @click="splitBuffToTeammate"
+          >
+            拆段
+          </button>
         </div>
 
         <div v-if="inspection.revisionSpec" class="revision-row">
@@ -397,5 +459,16 @@ label {
 
 .revision-field {
   flex: 1 1 150px;
+}
+
+.split-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.split-field {
+  flex: 1 1 140px;
 }
 </style>
