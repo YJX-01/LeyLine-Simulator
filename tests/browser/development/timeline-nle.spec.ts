@@ -1029,7 +1029,23 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   });
 
   const playBtn = editor.locator('button.play-btn');
-  await expect(playBtn.locator('kbd.axis-kbd')).toHaveText('Space');
+  await expect(playBtn.locator('kbd.axis-kbd')).toHaveCount(0);
+
+  // Verify Row 2 right-side order (标记、常驻、全览(L)、快捷键) and Row 3 right-side order (横竖切换、放大缩小、开始暂停、秒数)
+  const row2Tools = editor.locator('.deck-row-global .tools-group > *');
+  await expect(row2Tools).toHaveCount(4);
+  await expect(row2Tools.nth(0)).toContainText('标记');
+  await expect(row2Tools.nth(1)).toContainText('常驻');
+  await expect(row2Tools.nth(2)).toContainText('全览');
+  await expect(row2Tools.nth(2).locator('kbd.axis-kbd')).toHaveText('L');
+  await expect(row2Tools.nth(3)).toContainText('快捷键');
+
+  const row3Right = editor.locator('.deck-row-meta .meta-right > *');
+  await expect(row3Right).toHaveCount(4);
+  await expect(row3Right.nth(0)).toHaveClass(/orient-choice/);
+  await expect(row3Right.nth(1)).toHaveClass(/zoom-cluster/);
+  await expect(row3Right.nth(2)).toHaveClass(/play-btn/);
+  await expect(row3Right.nth(3)).toHaveClass(/timecode-anchor/);
 
   const readState = () => page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
@@ -1142,4 +1158,71 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   expect(afterLeftHold.cursorMs).toBe(afterRightHold.cursorMs - 85);
   expect(afterLeftHold.scrollLeft).toBe(beforeRightHold.scrollLeft);
   expect(afterLeftHold.scrollY).toBe(0);
+
+  // 4. Ruler hover ghost pill displays only the active unit (never mixes s and f).
+  const rulerBox = await editor.locator('.h-ruler-scale').boundingBox();
+  expect(rulerBox).not.toBeNull();
+  await page.mouse.move(rulerBox!.x + 120, rulerBox!.y + rulerBox!.height / 2);
+  const ghostPill = editor.locator('.ruler-ghost-pill');
+  await expect(ghostPill).toBeVisible();
+  const secGhost = (await ghostPill.innerText()).trim();
+  expect(secGhost).toContain('s');
+  expect(secGhost).not.toContain('f');
+  expect(secGhost).not.toContain('/');
+
+  const timecodeBtn = editor.getByRole('button', { name: '时间刻度与帧率设置', exact: true });
+  await timecodeBtn.click();
+  await editor.getByRole('button', { name: '帧', exact: true }).click();
+  await timecodeBtn.click();
+  await page.mouse.move(rulerBox!.x + 160, rulerBox!.y + rulerBox!.height / 2);
+  const frameGhost = (await ghostPill.innerText()).trim();
+  expect(frameGhost).toContain('f');
+  expect(frameGhost).not.toContain('s');
+  expect(frameGhost).not.toContain('/');
+
+  // 5. Shortcut 'f' toggles floating inspector collapse, 'l' triggers 全览 (fitScale),
+  //    and dragged floating inspector position is remembered across close & reopen.
+  const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
+  await editor.locator('.desk-record.clip-action').first().click();
+  await expect(inspector).toBeVisible();
+  await expect(inspector).not.toHaveClass(/collapsed/);
+  await page.keyboard.press('f');
+  await expect(inspector).toHaveClass(/collapsed/);
+  await page.keyboard.press('f');
+  await expect(inspector).not.toHaveClass(/collapsed/);
+
+  const scaleBeforeFit = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const ed = useAxisEditorStore();
+    ed.setScale(240);
+    return ed.scale as number;
+  });
+  await page.keyboard.press('l');
+  const scaleAfterFit = await page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    return useAxisEditorStore().scale as number;
+  });
+  expect(scaleAfterFit).toBeLessThan(scaleBeforeFit);
+
+  const headBox = await inspector.locator('.inspector-head').boundingBox();
+  expect(headBox).not.toBeNull();
+  const dragFromX = headBox!.x + headBox!.width / 2;
+  const dragFromY = headBox!.y + headBox!.height / 2;
+  await page.mouse.move(dragFromX, dragFromY);
+  await page.mouse.down();
+  await page.mouse.move(dragFromX - 180, dragFromY - 120, { steps: 5 });
+  await page.mouse.up();
+  const draggedBox = await inspector.boundingBox();
+  expect(draggedBox).not.toBeNull();
+
+  await inspector.getByRole('button', { name: '关闭详情悬浮栏', exact: true }).click();
+  await expect(inspector).toHaveCount(0);
+  await editor.locator('.desk-record.clip-action').first().click();
+  await expect(inspector).toBeVisible();
+  const reopenedBox = await inspector.boundingBox();
+  expect(reopenedBox).not.toBeNull();
+  expect(Math.abs(reopenedBox!.x - draggedBox!.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(reopenedBox!.y - draggedBox!.y)).toBeLessThanOrEqual(2);
 });

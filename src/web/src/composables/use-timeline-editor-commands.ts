@@ -365,7 +365,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
         { id: 'unit-s', label: '标尺口径：秒' },
         { id: 'unit-ms', label: '标尺口径：毫秒' },
         { id: 'unit-frame', label: '标尺口径：帧' },
-        { id: 'fit', label: '适配全轴宽度' },
+        { id: 'fit', label: '全览' },
       ],
       onSelect: actionId => {
         if (actionId === 'marker') { editor.setCursor(timeMs); editor.addOrJumpMarker(); }
@@ -494,6 +494,18 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     if (match('zoomIn')) { run(() => editor.setScale(clampScale(editor.scale * 1.15)), true); return; }
     if (match('zoomOut')) { run(() => editor.setScale(clampScale(editor.scale * 0.87)), true); return; }
     if (match('fitScale')) { run(() => fitScale()); return; }
+    if (match('toggleInspectorCollapse')) {
+      run(() => {
+        const inspectorOpen = Boolean(
+          axis.selectedId
+          || editor.selectedIds.length > 0
+          || editor.selectedBuffBarId
+          || editor.overviewOpen,
+        );
+        if (inspectorOpen) editor.toggleDockCollapsed();
+      });
+      return;
+    }
     if (match('togglePermanentBuffs')) {
       run(() => {
         editor.toggleShowPermanentBuffs();

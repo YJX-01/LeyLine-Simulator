@@ -1,46 +1,28 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import {
-  cursorInputStep,
-  formatCursorInputValue,
-  parseCursorInputValue,
-  type FocusLayerId,
-  type TimelineLayerId,
-  type TimelineOrientation,
-  type TimelineShortcutActionId,
-  type TimeUnit,
+import { computed } from 'vue';
+import type {
+  FocusLayerId,
+  TimelineLayerId,
+  TimelineShortcutActionId,
 } from '../../domain/timeline';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import GameIcon from '../ui/GameIcon.vue';
 
 const props = defineProps<{
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   showPermanentBuffs: boolean;
-  orientation: TimelineOrientation;
-  timeUnit: TimeUnit;
-  fps: number;
-  cursorMs: number;
-  playing: boolean;
 }>();
 
 const emit = defineEmits<{
   'toggle-layer': [layer: TimelineLayerId];
-  'toggle-permanent-buffs': [];
-  'update-orientation': [orientation: TimelineOrientation];
-  'update-time-unit': [unit: TimeUnit];
-  'update-fps': [fps: number];
-  'update-cursor': [ms: number];
-  'toggle-play': [];
   'add-marker': [];
+  'toggle-permanent-buffs': [];
+  'fit-scale': [];
+  'open-shortcuts': [];
 }>();
 
 const preferences = useLibraryPreferencesStore();
-const timePopOpen = ref(false);
-const timePopRef = ref<HTMLElement>();
-const fpsDraft = ref(String(props.fps));
-watch(() => props.fps, next => { fpsDraft.value = String(next); });
 
 const layerDefs: { id: TimelineLayerId; actionId: TimelineShortcutActionId; label: string; statIcon: string; desc: string }[] = [
   { id: 'action', actionId: 'layerAction', label: '动作', statIcon: 'attack', desc: '角色出招、切人与取消动作' },
@@ -52,22 +34,10 @@ const layerDefs: { id: TimelineLayerId; actionId: TimelineShortcutActionId; labe
   { id: 'state', actionId: 'layerState', label: '状态', statIcon: 'cooldownReduction', desc: '状态区间、护盾与战斗观测事件' },
 ];
 
-const permanentKey = computed(() => preferences.shortcutKeycap('togglePermanentBuffs'));
 const markerKey = computed(() => preferences.shortcutKeycap('addMarker'));
-const playKey = computed(() => preferences.shortcutKeycap('playPause'));
-
-const formattedCursorInput = computed(() => formatCursorInputValue(props.cursorMs, props.timeUnit, props.fps));
-const cursorStep = computed(() => cursorInputStep(props.timeUnit));
-const unitLabel = computed(() => {
-  if (props.timeUnit === 'ms') return '毫秒';
-  if (props.timeUnit === 'frame') return `${props.fps}帧`;
-  return '秒';
-});
-
-const cursorInputTitle = computed(() => {
-  const unitText = props.timeUnit === 'ms' ? '毫秒 (ms)' : props.timeUnit === 'frame' ? `帧 (${props.fps} FPS)` : '秒 (s)';
-  return `播放头当前时刻\n当前单位：${unitText}\n输入数值后按回车跳转`;
-});
+const permanentKey = computed(() => preferences.shortcutKeycap('togglePermanentBuffs'));
+const fitKey = computed(() => preferences.shortcutKeycap('fitScale'));
+const shortcutsKey = computed(() => preferences.shortcutKeycap('openShortcuts'));
 
 function layerTooltip(def: (typeof layerDefs)[number]): string {
   const on = props.visibleLayers[def.id];
@@ -75,57 +45,6 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
   const keyText = key ? ` (${key})` : '';
   return `${def.label}层${keyText}：${on ? '已开启' : '已关闭'}\n${def.desc}`;
 }
-
-function handleCursorInput(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const raw = Number(input.value);
-  if (!Number.isFinite(raw) || raw < 0) {
-    input.value = formattedCursorInput.value;
-    return;
-  }
-  emit('update-cursor', parseCursorInputValue(raw, props.timeUnit, props.fps));
-}
-
-function commitCursorInput(event: KeyboardEvent) {
-  handleCursorInput(event);
-  (event.target as HTMLInputElement).blur();
-}
-
-function resetCursorInput(event: KeyboardEvent) {
-  const input = event.target as HTMLInputElement;
-  input.value = formattedCursorInput.value;
-  input.blur();
-}
-
-function handleFpsChange(event: Event) {
-  const raw = (event.target as HTMLInputElement).value;
-  fpsDraft.value = raw;
-  const val = Number(raw);
-  if (Number.isFinite(val) && val >= 1) emit('update-fps', val);
-}
-
-function onDocClick(event: MouseEvent) {
-  if (timePopOpen.value && timePopRef.value && !timePopRef.value.contains(event.target as Node)) {
-    timePopOpen.value = false;
-  }
-}
-
-function onDocKeydown(event: KeyboardEvent) {
-  if (timePopOpen.value && event.key === 'Escape') {
-    timePopOpen.value = false;
-    event.preventDefault();
-    event.stopPropagation();
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('pointerdown', onDocClick, true);
-  document.addEventListener('keydown', onDocKeydown, true);
-});
-onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', onDocClick, true);
-  document.removeEventListener('keydown', onDocKeydown, true);
-});
 </script>
 
 <template>
@@ -152,20 +71,20 @@ onBeforeUnmount(() => {
 
     <div class="global-right">
       <div class="tools-group" role="group" aria-label="视图与辅助工具">
-        <ChoiceGroup
-          joined
-          small
-          class="orient-choice"
-          label="排版方向切换"
-          tone="anemo"
-          :model-value="orientation"
-          :options="[{ value: 'horizontal', label: '横排' }, { value: 'vertical', label: '竖排' }]"
-          @update:model-value="emit('update-orientation', $event as TimelineOrientation)"
-        />
+        <button
+          type="button"
+          class="axis-tool-btn compact-tool-btn"
+          :title="`在当前播放头添加或移除标记点${markerKey ? ` (${markerKey})` : ''}`"
+          @click="emit('add-marker')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l4 5-4 5H5Z" /><path d="M5 4v17" /></svg>
+          <span>标记</span>
+          <kbd v-if="markerKey" class="axis-kbd" data-ui-badge="normal">{{ markerKey }}</kbd>
+        </button>
 
         <button
           type="button"
-          class="axis-tool-btn"
+          class="axis-tool-btn compact-tool-btn"
           :class="{ active: showPermanentBuffs }"
           :aria-pressed="showPermanentBuffs"
           aria-label="显示常驻增益"
@@ -181,86 +100,28 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="axis-tool-btn"
-          title="在当前播放头添加或移除标记点"
-          @click="emit('add-marker')"
+          class="axis-tool-btn compact-tool-btn"
+          aria-label="全览"
+          :title="`全览：适配全轴宽度${fitKey ? ` (${fitKey})` : ''}`"
+          @click="emit('fit-scale')"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l4 5-4 5H5Z" /><path d="M5 4v17" /></svg>
-          <span>标记</span>
-          <kbd v-if="markerKey" class="axis-kbd" data-ui-badge="normal">{{ markerKey }}</kbd>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          <span>全览</span>
+          <kbd v-if="fitKey" class="axis-kbd" data-ui-badge="normal">{{ fitKey }}</kbd>
         </button>
-      </div>
 
-      <span class="deck-sep" aria-hidden="true"></span>
-
-      <div class="transport-group">
         <button
           type="button"
-          class="ui-action play-btn"
+          class="ui-action soft shortcut-trigger-btn"
           data-size="md"
-          :data-accent="playing ? 'pyro' : 'anemo'"
-          :aria-pressed="playing"
-          :aria-label="playing ? '暂停播放头' : '播放时间轴'"
-          :title="playing ? '暂停播放头' : '播放时间轴'"
-          @click="emit('toggle-play')"
+          data-accent="hydro"
+          aria-label="快捷键调试与设置"
+          :title="`快捷键调试与设置${shortcutsKey ? ` (${shortcutsKey})` : ''}`"
+          @click="emit('open-shortcuts')"
         >
-          <svg v-if="playing" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" /></svg>
-          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z" /></svg>
-          <kbd v-if="playKey" class="axis-kbd on-solid" data-ui-badge="normal">{{ playKey }}</kbd>
+          <span>快捷键</span>
+          <kbd v-if="shortcutsKey" class="axis-kbd" data-ui-badge="normal">{{ shortcutsKey }}</kbd>
         </button>
-
-        <div ref="timePopRef" class="timecode-anchor">
-          <div class="timecode-box">
-            <input
-              class="cursor-input"
-              type="number"
-              min="0"
-              :step="cursorStep"
-              aria-label="标注光标时间"
-              :title="cursorInputTitle"
-              :value="formattedCursorInput"
-              @change="handleCursorInput"
-              @keydown.enter.prevent="commitCursorInput"
-              @keydown.esc.stop.prevent="resetCursorInput"
-            >
-            <button
-              type="button"
-              class="timecode-unit-btn"
-              aria-label="时间刻度与帧率设置"
-              :aria-expanded="timePopOpen"
-              :title="`计时单位与帧率\n当前：${unitLabel}（${fps} FPS）`"
-              @click="timePopOpen = !timePopOpen"
-            >
-              <span>{{ unitLabel }}</span>
-            </button>
-          </div>
-
-          <div v-if="timePopOpen" class="timecode-popover" role="region" aria-label="时间刻度与帧率">
-            <ChoiceGroup
-              joined
-              small
-              label="时间刻度单位"
-              tone="hydro"
-              :model-value="timeUnit"
-              :options="[{ value: 's', label: '秒' }, { value: 'ms', label: '毫秒' }, { value: 'frame', label: '帧' }]"
-              @update:model-value="emit('update-time-unit', $event as TimeUnit)"
-            />
-            <label class="pop-field">
-              <span>帧率（1 ~ 1000 FPS）</span>
-              <input
-                v-model="fpsDraft"
-                class="axis-compact-input"
-                type="number"
-                min="1"
-                max="1000"
-                step="1"
-                aria-label="自定义帧率"
-                @change="handleFpsChange"
-                @keydown.enter="handleFpsChange"
-              >
-            </label>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -271,8 +132,8 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 6px;
-  padding: 5px 10px;
+  gap: 4px 5px;
+  padding: 5px 8px;
   min-width: 0;
 }
 
@@ -284,36 +145,23 @@ onBeforeUnmount(() => {
 
 .layer-chips,
 .global-right,
-.tools-group,
-.transport-group {
+.tools-group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
 }
 
 .global-right {
   margin-left: auto;
-  gap: 6px 8px;
-}
-
-.deck-sep {
-  width: 1px;
-  height: 20px;
-  background: var(--line);
-  flex-shrink: 0;
-}
-
-.layer-chips {
-  gap: 4px;
 }
 
 .layer-toggle {
   --button-hover-border: var(--element-hydro-primary);
   height: var(--control-height-md);
   min-height: var(--control-height-md);
-  padding: 0 6px;
+  padding: 0 5px;
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
   background: var(--surface-raised);
@@ -324,7 +172,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   cursor: pointer;
 }
 
@@ -349,98 +197,14 @@ onBeforeUnmount(() => {
   color: var(--element-anemo-deep);
 }
 
-.play-btn {
-  padding: 0 8px;
-  gap: 5px;
-}
-
-.play-btn svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-  stroke: none;
-  flex-shrink: 0;
-}
-
-.timecode-anchor {
-  position: relative;
-}
-
-.timecode-box {
-  display: inline-flex;
-  align-items: stretch;
-  height: var(--control-height-md);
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  overflow: hidden;
-}
-
-input.cursor-input {
-  width: 64px;
-  height: 100%;
-  min-height: 0;
+.compact-tool-btn {
   padding: 0 6px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  line-height: normal;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  gap: 3px;
 }
 
-input.cursor-input:focus {
-  outline: none;
-  background: var(--element-hydro-light);
-}
-
-.timecode-unit-btn {
-  --button-hover-border: var(--line);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  min-height: 0;
-  padding: 0 10px;
-  border: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--surface-subtle);
-  color: var(--element-hydro-deep);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.timecode-unit-btn:hover {
-  background: var(--element-hydro-light);
-}
-
-.timecode-popover {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 40;
-  width: 224px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface-raised);
-  box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 16%, transparent);
-  display: grid;
-  gap: 10px;
-}
-
-.pop-field {
-  display: grid;
-  gap: 5px;
-  font-size: var(--font-timeline-compact);
-  color: var(--muted);
+.shortcut-trigger-btn {
+  padding: 0 6px;
+  gap: 4px;
 }
 
 @media (max-width: 700px) {
@@ -450,11 +214,6 @@ input.cursor-input:focus {
 
   .global-right {
     margin-left: 0;
-  }
-
-  .timecode-popover {
-    right: auto;
-    left: 0;
   }
 }
 </style>

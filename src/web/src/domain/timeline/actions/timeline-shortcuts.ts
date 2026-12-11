@@ -15,6 +15,7 @@ export type TimelineShortcutActionId =
   | 'zoomIn'
   | 'zoomOut'
   | 'fitScale'
+  | 'toggleInspectorCollapse'
   | 'openShortcuts'
   | 'actor1'
   | 'actor2'
@@ -84,7 +85,8 @@ export const TIMELINE_SHORTCUT_DEFS: readonly TimelineShortcutDef[] = [
   { id: 'addMarker', group: 'transport', label: '添加 / 移除时间标记', defaultKey: 'M', scope: 'global' },
   { id: 'zoomOut', group: 'transport', label: '缩小时间轴', defaultKey: '-', scope: 'global' },
   { id: 'zoomIn', group: 'transport', label: '放大时间轴', defaultKey: '+', scope: 'global' },
-  { id: 'fitScale', group: 'transport', label: '适配全轴宽度', defaultKey: 'F', scope: 'global' },
+  { id: 'fitScale', group: 'transport', label: '全览', defaultKey: 'L', scope: 'global' },
+  { id: 'toggleInspectorCollapse', group: 'transport', label: '收起 / 展开详情面板', defaultKey: 'F', scope: 'global' },
   { id: 'openShortcuts', group: 'transport', label: '打开快捷键调试', defaultKey: '?', scope: 'global' },
 
   { id: 'actor1', group: 'squad', label: '切换 1 号位队员', defaultKey: '1', scope: 'global' },

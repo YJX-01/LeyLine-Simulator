@@ -105,6 +105,10 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
           defaults.bindings[def.id] = value === '' ? '' : (normalizeShortcutCombo(value) || def.defaultKey);
         }
       }
+      // Migrate legacy default fitScale ('F') to 'L' when toggleInspectorCollapse was introduced on 'F'.
+      if (savedBindings.toggleInspectorCollapse === undefined && defaults.bindings.fitScale === 'F') {
+        defaults.bindings.fitScale = 'L';
+      }
     }
   } catch {
     // Unavailable or invalid shortcut preferences fall back to defaults.

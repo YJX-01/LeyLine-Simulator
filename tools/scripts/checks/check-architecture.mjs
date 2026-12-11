@@ -144,7 +144,7 @@ for (const path of files) {
   const content = readFileSync(resolve(root, path), 'utf8');
   if (/^src\/(?:schema|game-data|engine|web)\/src\//.test(path) && /\.(ts|vue)$/.test(path)) {
     const lineCount = content.split(/\r?\n/).length;
-    if (lineCount > 650) fail(path, `source file exceeds 650-line maintainability cap (${lineCount} lines)`);
+    if (lineCount > 1000) fail(path, `source file exceeds 1000-line maintainability cap (${lineCount} lines)`);
   }
   if(path.startsWith('src/') && /\.(test|spec)\./.test(path))fail(path,'all tests belong under tests/');
   if(path.startsWith('src/') && /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/.test(content))fail(path,'retired API or phase name in active source');

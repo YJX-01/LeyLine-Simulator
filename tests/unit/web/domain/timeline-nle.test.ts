@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import type { EvaluationResult, Project } from '@leyline/schema';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { formatGhostTime } from '../../../../src/web/src/composables/timeline-canvas-snap-helpers';
 import { formatRecordLabel, recordLabel } from '../../../../src/web/src/domain/shared/workbench-labels';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
 import {
@@ -89,6 +90,9 @@ describe('timeline-scale', () => {
     expect(parseCursorInputValue(1.5, 's', 60)).toBe(1500);
     expect(parseCursorInputValue(72, 'frame', 144)).toBe(500);
     expect(formatHoverTime(1000, 60)).toBe('1.00s (1000ms / 60f)');
+    expect(formatGhostTime(1500, 's', 60)).toBe('1.50s');
+    expect(formatGhostTime(1500, 'ms', 60)).toBe('1500ms');
+    expect(formatGhostTime(1500, 'frame', 60)).toBe('90f');
     expect(buildRulerTicks(5000, 72, 's', 60).some(t => t.major && t.label === '5s')).toBe(true);
     expect(fitScaleForDuration(20000, 800)).toBeGreaterThanOrEqual(24);
     expect(zoomScrollOffset(5000, 60, 120, 100, 600)).toBe(400);
@@ -254,6 +258,8 @@ describe('timeline-scale', () => {
   it('normalizes, matches, formats, detects conflicts, and inspects timeline shortcuts', () => {
     const bindings = defaultTimelineShortcutBindings();
     expect(findShortcutConflicts(bindings).size).toBe(0);
+    expect(bindings.fitScale).toBe('L');
+    expect(bindings.toggleInspectorCollapse).toBe('F');
     for (const def of TIMELINE_SHORTCUT_DEFS) {
       expect(normalizeShortcutCombo(def.defaultKey)).toBe(def.defaultKey);
       expect(formatShortcutKeycap(def.defaultKey).length).toBeGreaterThan(0);

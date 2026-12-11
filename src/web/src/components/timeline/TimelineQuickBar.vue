@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Project } from '@leyline/schema';
 import {
   clampScale,
+  cursorInputStep,
+  formatCursorInputValue,
+  parseCursorInputValue,
   type FocusLayerId,
   type QuickActionKind,
   type TimelineLayerId,
@@ -14,6 +17,7 @@ import {
 } from '../../domain/timeline';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
+import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import GameIcon from '../ui/GameIcon.vue';
 import TimelineQuickInputPalette from './TimelineQuickInputPalette.vue';
 import TimelineQuickTransportRow from './TimelineQuickTransportRow.vue';
@@ -66,6 +70,10 @@ const emit = defineEmits<{
 }>();
 
 const preferences = useLibraryPreferencesStore();
+const timePopOpen = ref(false);
+const timePopRef = ref<HTMLElement>();
+const fpsDraft = ref(String(props.fps));
+watch(() => props.fps, next => { fpsDraft.value = String(next); });
 
 const inputModeOptions: { id: FocusLayerId; label: string }[] = [
   { id: 'action', label: '动作输入' },
@@ -81,8 +89,20 @@ const actorShortcutIds: readonly TimelineShortcutActionId[] = ['actor1', 'actor2
 const cycleModeKey = computed(() => preferences.shortcutKeycap('cycleInputMode'));
 const zoomOutKey = computed(() => preferences.shortcutKeycap('zoomOut'));
 const zoomInKey = computed(() => preferences.shortcutKeycap('zoomIn'));
-const fitKey = computed(() => preferences.shortcutKeycap('fitScale'));
-const shortcutsKey = computed(() => preferences.shortcutKeycap('openShortcuts'));
+const playKey = computed(() => preferences.shortcutKeycap('playPause'));
+
+const formattedCursorInput = computed(() => formatCursorInputValue(props.cursorMs, props.timeUnit, props.fps));
+const cursorStep = computed(() => cursorInputStep(props.timeUnit));
+const unitLabel = computed(() => {
+  if (props.timeUnit === 'ms') return '毫秒';
+  if (props.timeUnit === 'frame') return `${props.fps}帧`;
+  return '秒';
+});
+
+const cursorInputTitle = computed(() => {
+  const unitText = props.timeUnit === 'ms' ? '毫秒 (ms)' : props.timeUnit === 'frame' ? `帧 (${props.fps} FPS)` : '秒 (s)';
+  return `播放头当前时刻\n当前单位：${unitText}\n输入数值后按回车跳转`;
+});
 
 function actorShortcut(index: number): string {
   const actionId = actorShortcutIds[index];
@@ -112,6 +132,57 @@ function handleScaleInput(event: Event) {
 function releaseSliderFocus(event: PointerEvent) {
   (event.target as HTMLInputElement | null)?.blur();
 }
+
+function handleCursorInput(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const raw = Number(input.value);
+  if (!Number.isFinite(raw) || raw < 0) {
+    input.value = formattedCursorInput.value;
+    return;
+  }
+  emit('update-cursor', parseCursorInputValue(raw, props.timeUnit, props.fps));
+}
+
+function commitCursorInput(event: KeyboardEvent) {
+  handleCursorInput(event);
+  (event.target as HTMLInputElement).blur();
+}
+
+function resetCursorInput(event: KeyboardEvent) {
+  const input = event.target as HTMLInputElement;
+  input.value = formattedCursorInput.value;
+  input.blur();
+}
+
+function handleFpsChange(event: Event) {
+  const raw = (event.target as HTMLInputElement).value;
+  fpsDraft.value = raw;
+  const val = Number(raw);
+  if (Number.isFinite(val) && val >= 1) emit('update-fps', val);
+}
+
+function onDocClick(event: MouseEvent) {
+  if (timePopOpen.value && timePopRef.value && !timePopRef.value.contains(event.target as Node)) {
+    timePopOpen.value = false;
+  }
+}
+
+function onDocKeydown(event: KeyboardEvent) {
+  if (timePopOpen.value && event.key === 'Escape') {
+    timePopOpen.value = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('pointerdown', onDocClick, true);
+  document.addEventListener('keydown', onDocKeydown, true);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onDocClick, true);
+  document.removeEventListener('keydown', onDocKeydown, true);
+});
 </script>
 
 <template>
@@ -120,19 +191,11 @@ function releaseSliderFocus(event: PointerEvent) {
       :focus-layer="focusLayer"
       :visible-layers="visibleLayers"
       :show-permanent-buffs="showPermanentBuffs"
-      :orientation="orientation"
-      :time-unit="timeUnit"
-      :fps="fps"
-      :cursor-ms="cursorMs"
-      :playing="playing"
       @toggle-layer="emit('toggle-layer', $event)"
-      @toggle-permanent-buffs="emit('toggle-permanent-buffs')"
-      @update-orientation="emit('update-orientation', $event)"
-      @update-time-unit="emit('update-time-unit', $event)"
-      @update-fps="emit('update-fps', $event)"
-      @update-cursor="emit('update-cursor', $event)"
-      @toggle-play="emit('toggle-play')"
       @add-marker="emit('add-marker')"
+      @toggle-permanent-buffs="emit('toggle-permanent-buffs')"
+      @fit-scale="emit('fit-scale')"
+      @open-shortcuts="emit('open-shortcuts')"
     />
 
     <div class="deck-row deck-row-meta">
@@ -183,6 +246,17 @@ function releaseSliderFocus(event: PointerEvent) {
       </div>
 
       <div class="meta-right">
+        <ChoiceGroup
+          joined
+          small
+          class="orient-choice"
+          label="排版方向切换"
+          tone="anemo"
+          :model-value="orientation"
+          :options="[{ value: 'horizontal', label: '横排' }, { value: 'vertical', label: '竖排' }]"
+          @update:model-value="emit('update-orientation', $event as TimelineOrientation)"
+        />
+
         <div class="zoom-cluster" role="group" aria-label="时间轴缩放控制">
           <button
             type="button"
@@ -217,31 +291,74 @@ function releaseSliderFocus(event: PointerEvent) {
             <span>+</span>
             <kbd v-if="zoomInKey && zoomInKey !== '+'" class="axis-kbd" data-ui-badge="normal">{{ zoomInKey }}</kbd>
           </button>
-          <button
-            type="button"
-            class="axis-tool-btn"
-            aria-label="适配全轴宽度"
-            :title="`一键适配全轴宽度${fitKey ? ` (${fitKey})` : ''}`"
-            @click="emit('fit-scale')"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
-            <span>全轴宽</span>
-            <kbd v-if="fitKey" class="axis-kbd" data-ui-badge="normal">{{ fitKey }}</kbd>
-          </button>
         </div>
 
         <button
           type="button"
-          class="ui-action soft shortcut-trigger-btn"
+          class="ui-action play-btn"
           data-size="md"
-          data-accent="hydro"
-          aria-label="快捷键调试与设置"
-          :title="`快捷键调试与设置${shortcutsKey ? ` (${shortcutsKey})` : ''}`"
-          @click="emit('open-shortcuts')"
+          :data-accent="playing ? 'pyro' : 'anemo'"
+          :aria-pressed="playing"
+          :aria-label="playing ? '暂停播放头' : '播放时间轴'"
+          :title="`${playing ? '暂停播放头' : '播放时间轴'}${playKey ? ` (${playKey})` : ''}`"
+          @click="emit('toggle-play')"
         >
-          <span>快捷键</span>
-          <kbd v-if="shortcutsKey" class="axis-kbd" data-ui-badge="normal">{{ shortcutsKey }}</kbd>
+          <svg v-if="playing" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" /></svg>
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z" /></svg>
         </button>
+
+        <div ref="timePopRef" class="timecode-anchor">
+          <div class="timecode-box">
+            <input
+              class="cursor-input"
+              type="number"
+              min="0"
+              :step="cursorStep"
+              aria-label="标注光标时间"
+              :title="cursorInputTitle"
+              :value="formattedCursorInput"
+              @change="handleCursorInput"
+              @keydown.enter.prevent="commitCursorInput"
+              @keydown.esc.stop.prevent="resetCursorInput"
+            >
+            <button
+              type="button"
+              class="timecode-unit-btn"
+              aria-label="时间刻度与帧率设置"
+              :aria-expanded="timePopOpen"
+              :title="`计时单位与帧率\n当前：${unitLabel}（${fps} FPS）`"
+              @click="timePopOpen = !timePopOpen"
+            >
+              <span>{{ unitLabel }}</span>
+            </button>
+          </div>
+
+          <div v-if="timePopOpen" class="timecode-popover" role="region" aria-label="时间刻度与帧率">
+            <ChoiceGroup
+              joined
+              small
+              label="时间刻度单位"
+              tone="hydro"
+              :model-value="timeUnit"
+              :options="[{ value: 's', label: '秒' }, { value: 'ms', label: '毫秒' }, { value: 'frame', label: '帧' }]"
+              @update:model-value="emit('update-time-unit', $event as TimeUnit)"
+            />
+            <label class="pop-field">
+              <span>帧率（1 ~ 1000 FPS）</span>
+              <input
+                v-model="fpsDraft"
+                class="axis-compact-input"
+                type="number"
+                min="1"
+                max="1000"
+                step="1"
+                aria-label="自定义帧率"
+                @change="handleFpsChange"
+                @keydown.enter="handleFpsChange"
+              >
+            </label>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -297,8 +414,8 @@ function releaseSliderFocus(event: PointerEvent) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 6px;
-  padding: 5px 10px;
+  gap: 4px 5px;
+  padding: 5px 8px;
   min-width: 0;
 }
 
@@ -316,13 +433,13 @@ function releaseSliderFocus(event: PointerEvent) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
 }
 
 .meta-right {
   margin-left: auto;
-  gap: 6px 8px;
+  gap: 5px;
 }
 
 .deck-sep {
@@ -332,15 +449,28 @@ function releaseSliderFocus(event: PointerEvent) {
   flex-shrink: 0;
 }
 
-.studio-deck .zoom-btn {
-  min-width: var(--control-height-md);
-  padding: 0 7px;
-  gap: 4px;
+.orient-choice :deep(button) {
+  padding: 0 6px;
 }
 
-.studio-deck .shortcut-trigger-btn {
-  padding: 0 8px;
-  gap: 5px;
+.studio-deck .zoom-btn {
+  min-width: 26px;
+  padding: 0 5px;
+  gap: 3px;
+}
+
+.studio-deck .play-btn {
+  width: var(--control-height-md);
+  min-width: var(--control-height-md);
+  padding: 0;
+}
+
+.play-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  stroke: none;
+  flex-shrink: 0;
 }
 
 .mode-select-wrap {
@@ -357,8 +487,8 @@ function releaseSliderFocus(event: PointerEvent) {
   height: 100%;
   min-height: 0;
   width: auto;
-  min-width: 94px;
-  padding: 0 22px 0 10px;
+  min-width: 90px;
+  padding: 0 20px 0 8px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -373,7 +503,7 @@ function releaseSliderFocus(event: PointerEvent) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 5px;
+  padding: 0 4px;
   border-left: 1px solid color-mix(in srgb, var(--element-anemo-primary) 45%, transparent);
   color: var(--element-anemo-deep);
   pointer-events: none;
@@ -429,7 +559,7 @@ function releaseSliderFocus(event: PointerEvent) {
 }
 
 .studio-deck input.zoom-slider {
-  width: 84px;
+  width: 76px;
   height: 20px;
   min-height: 0;
   padding: 0;
@@ -437,6 +567,87 @@ function releaseSliderFocus(event: PointerEvent) {
   background: transparent;
   accent-color: var(--element-anemo-deep);
   cursor: pointer;
+}
+
+.timecode-anchor {
+  position: relative;
+}
+
+.timecode-box {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--control-height-md);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+input.cursor-input {
+  width: 58px;
+  height: 100%;
+  min-height: 0;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
+  line-height: normal;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+input.cursor-input:focus {
+  outline: none;
+  background: var(--element-hydro-light);
+}
+
+.timecode-unit-btn {
+  --button-hover-border: var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+  padding: 0 7px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-subtle);
+  color: var(--element-hydro-deep);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.timecode-unit-btn:hover {
+  background: var(--element-hydro-light);
+}
+
+.timecode-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: 224px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 16%, transparent);
+  display: grid;
+  gap: 10px;
+}
+
+.pop-field {
+  display: grid;
+  gap: 5px;
+  font-size: var(--font-timeline-compact);
+  color: var(--muted);
 }
 
 .strip-hint {
@@ -452,6 +663,11 @@ function releaseSliderFocus(event: PointerEvent) {
 
   .meta-right {
     margin-left: 0;
+  }
+
+  .timecode-popover {
+    right: auto;
+    left: 0;
   }
 }
 </style>

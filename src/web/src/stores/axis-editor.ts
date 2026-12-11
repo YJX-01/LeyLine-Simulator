@@ -39,12 +39,26 @@ export interface AxisEditorSessionSnapshot {
   syncedProjectId: string;
 }
 
+export interface FloatingPanelPosition {
+  x: number;
+  y: number;
+}
+
 const prefsKey = storageKeyFor('axis-editor-prefs');
+
+function parseSavedPosition(raw: unknown): FloatingPanelPosition | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const record = raw as Record<string, unknown>;
+  if (typeof record.x !== 'number' || typeof record.y !== 'number') return null;
+  if (!Number.isFinite(record.x) || !Number.isFinite(record.y)) return null;
+  return { x: Math.round(record.x), y: Math.round(record.y) };
+}
 
 function readPrefs(): Partial<{
   orientation: TimelineOrientation;
   timeUnit: TimeUnit;
   fps: number;
+  inspectorPosition: FloatingPanelPosition | null;
 }> {
   try {
     if (typeof localStorage === 'undefined') return {};
@@ -55,6 +69,7 @@ function readPrefs(): Partial<{
       orientation: parsed.orientation === 'vertical' ? 'vertical' : 'horizontal',
       timeUnit: parsed.timeUnit === 'ms' || parsed.timeUnit === 'frame' ? parsed.timeUnit : 's',
       fps: typeof parsed.fps === 'number' ? clampFps(parsed.fps) : DEFAULT_FPS,
+      inspectorPosition: parseSavedPosition(parsed.inspectorPosition),
     };
   } catch {
     return {};
@@ -110,6 +125,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const monsterEditorOpen = ref(false);
   const timingDialogOpen = ref(false);
   const dockCollapsed = ref(false);
+  const inspectorPosition = ref<FloatingPanelPosition | null>(saved.inspectorPosition ?? null);
   const overviewOpen = ref(false);
 
   function savePrefs() {
@@ -119,8 +135,14 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
         orientation: orientation.value,
         timeUnit: timeUnit.value,
         fps: fps.value,
+        inspectorPosition: inspectorPosition.value,
       }));
     } catch { /* Ignore quota errors for UI preferences. */ }
+  }
+
+  function setInspectorPosition(next: FloatingPanelPosition | null) {
+    inspectorPosition.value = next ? { x: Math.round(next.x), y: Math.round(next.y) } : null;
+    savePrefs();
   }
 
   function setCursor(ms: number) {
@@ -342,12 +364,14 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     monsterEditorOpen,
     timingDialogOpen,
     dockCollapsed,
+    inspectorPosition,
     overviewOpen,
     setCursor,
     setFps,
     setScale,
     setTimeUnit,
     setOrientation,
+    setInspectorPosition,
     setShowPermanentBuffs,
     toggleShowPermanentBuffs,
     setLayerVisible,

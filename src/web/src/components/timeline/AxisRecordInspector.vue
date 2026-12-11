@@ -46,13 +46,16 @@ const props = withDefaults(defineProps<{
   locked?: boolean;
   dock?: 'bottom' | 'right' | 'floating';
   collapsed?: boolean;
+  initialPosition?: { x: number; y: number } | null;
 }>(), {
   dock: 'floating',
   collapsed: false,
+  initialPosition: null,
 });
 
 const emit = defineEmits<{
   'toggle-collapse': [];
+  'update-position': [pos: { x: number; y: number }];
   close: [];
   edit: [id: string, edit: TimelineRecordEdit];
   'buff-edit': [edit: TimelineProjectBuffEdit];
@@ -69,10 +72,15 @@ const emit = defineEmits<{
 
 const preferences = useLibraryPreferencesStore();
 const deleteKey = computed(() => preferences.shortcutKeycap('delete'));
+const collapseKey = computed(() => preferences.shortcutKeycap('toggleInspectorCollapse'));
 const panelRef = ref<HTMLElement>();
 const { dragging, floatingStyle, startDrag: startPanelDrag } = useFloatingPanelDrag(
   panelRef,
   () => props.dock === 'floating',
+  {
+    initialPosition: () => props.initialPosition,
+    onPositionChange: pos => emit('update-position', pos),
+  },
 );
 
 const multiSelection = computed(() => {
@@ -196,7 +204,7 @@ function cleanText(value: string): string {
           data-size="sm"
           :aria-expanded="!collapsed"
           :aria-label="collapsed ? '展开详情面板' : '收起详情面板'"
-          :title="collapsed ? '展开详情面板' : '收起详情面板'"
+          :title="`${collapsed ? '展开详情面板' : '收起详情面板'}${collapseKey ? ` (${collapseKey})` : ''}`"
           @click="emit('toggle-collapse')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">

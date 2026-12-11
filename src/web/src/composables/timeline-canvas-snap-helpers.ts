@@ -48,9 +48,7 @@ export function formatSnapNote(snappedTo: SnapKind, label: string | undefined, b
 }
 
 export function formatGhostTime(ms: number, unit: TimeUnit, fps: number): string {
-  const primary = formatTimelineTime(ms, unit, fps);
-  if (unit === 'frame') return `${primary} / ${(ms / 1000).toFixed(2)}s`;
-  return `${primary} / ${msToFrame(ms, fps)}f`;
+  return formatTimelineTime(ms, unit, fps);
 }
 
 export function findDropActorAtPoint(clientX: number, clientY: number): { id: string; name: string } | undefined {
