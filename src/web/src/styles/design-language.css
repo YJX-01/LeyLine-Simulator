@@ -171,7 +171,6 @@ html { scrollbar-gutter:stable; }
   transform:rotate(-45deg); transition:transform .15s;
 }
 .workspace-design .axis-page .axis-details[open] > summary::before { transform:rotate(45deg); }
-.workspace-design .axis-page .axis-source-path { display:block; margin-top:4px; overflow-wrap:anywhere; }
 .workspace-design .axis-page .shell-diagnostics { margin:0; display:grid; gap:8px; }
 .workspace-design .axis-page .shell-diagnostics h2 { font-size:var(--font-control); }
 .workspace-design .axis-page .shell-diagnostics ul { margin:0; padding-left:18px; display:grid; gap:6px; }

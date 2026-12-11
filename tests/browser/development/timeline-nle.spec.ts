@@ -972,17 +972,17 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(inspector).toContainText('生效增益');
   await expect(inspector).not.toContainText('·');
 
-  // Switch crit to 待确认 -> Engine still evaluates via L3 default (no red blocking banner),
-  // collapsible 推定假设 lists 暴击口径 and supports one-click explicit override
+  // Switch crit to 待确认 -> Engine still evaluates via default (no red blocking banner),
+  // and legacy diagnostic panels (推定假设 / 节点来源 / 重复增益列 / 显式效果适用声明 / 更多条件事实) are absent
   const critSelect = inspector.getByLabel('所选真实命中暴击', { exact: true });
   await critSelect.selectOption('');
   await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
   await expect(inspector.locator('.missing-panel')).toHaveCount(0);
-  const assumptionsPanel = inspector.locator('details.assumptions-panel');
-  await expect(assumptionsPanel).toBeVisible();
-  await assumptionsPanel.locator('summary').click();
-  await assumptionsPanel.getByRole('button', { name: /暴击口径/ }).click();
-  await expect(critSelect).toHaveValue('expected');
+  await expect(inspector).not.toContainText('推定假设');
+  await expect(inspector).not.toContainText('节点来源');
+  await expect(inspector).not.toContainText('未生效与缺条件增益');
+  await expect(inspector).not.toContainText('显式效果适用声明');
+  await expect(inspector).not.toContainText('更多条件事实');
   await critSelect.selectOption('critical');
   await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
 

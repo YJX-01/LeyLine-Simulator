@@ -29,9 +29,7 @@ import CloseButton from '../ui/CloseButton.vue';
 import StatusBadge from '../ui/StatusBadge.vue';
 import AxisActionGroupSection from './AxisActionGroupSection.vue';
 import AxisBuffInspector from './AxisBuffInspector.vue';
-import AxisDamageBuffsColumn from './AxisDamageBuffsColumn.vue';
-import AxisDamageDiagnosisSection from './AxisDamageDiagnosisSection.vue';
-import AxisDamageFactsColumn from './AxisDamageFactsColumn.vue';
+import AxisDamageSummarySection from './AxisDamageSummarySection.vue';
 import AxisMultiSelectInspector from './AxisMultiSelectInspector.vue';
 import AxisOverviewSection from './AxisOverviewSection.vue';
 import AxisRecordFormSection, { type ActionTimingSummary, type SelectedHitMeta } from './AxisRecordFormSection.vue';
@@ -332,43 +330,23 @@ function cleanText(value: string): string {
       />
 
       <div v-else-if="selected && selected.kind === 'damage' && damageDiagnosis" class="damage-inspector-stack">
-        <AxisDamageDiagnosisSection
+        <AxisDamageSummarySection
           :project="project"
           :selected="selected"
           :selected-result="selectedResult"
           :diagnosis="damageDiagnosis"
-          :reactions="selectedHitMeta?.reactions ?? []"
+        />
+        <AxisRecordFormSection
+          :project="project"
+          :selected="selected"
+          :diagnosis="damageDiagnosis"
+          :hit-meta="selectedHitMeta"
           :reaction-value="reactionValue"
+          :selected-target="selectedTarget"
           :locked="locked"
           @edit="submit"
-          @open-target="emit('open-target')"
+          @move-time="moveSelectedTime"
         />
-        <div class="axis-dock-grid">
-          <AxisDamageBuffsColumn
-            :active-buffs="damageDiagnosis.activeBuffs"
-            :inactive-buffs="damageDiagnosis.inactiveBuffs"
-            :locked="locked"
-            @edit="submit"
-            @buff-edit="edit => emit('buff-edit', edit)"
-          />
-          <AxisRecordFormSection
-            :project="project"
-            :selected="selected"
-            :diagnosis="damageDiagnosis"
-            :hit-meta="selectedHitMeta"
-            :reaction-value="reactionValue"
-            :selected-target="selectedTarget"
-            :locked="locked"
-            @edit="submit"
-            @move-time="moveSelectedTime"
-          />
-          <AxisDamageFactsColumn
-            :diagnosis="damageDiagnosis"
-            :selected-result="selectedResult"
-            :locked="locked"
-            @edit="submit"
-          />
-        </div>
       </div>
 
       <div v-else-if="selected" class="axis-dock-grid" :class="{ 'action-group-grid': Boolean(actionGroup) }">
@@ -385,10 +363,6 @@ function cleanText(value: string): string {
             @remove="id => emit('remove', id)"
           />
           <p v-if="selected.definition" class="axis-muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
-          <details v-if="selectedResult?.sources?.length" class="axis-details">
-            <summary>节点来源</summary>
-            <code v-for="source in selectedResult.sources" :key="source.path" class="axis-source-path">{{ source.path }}</code>
-          </details>
         </div>
 
         <AxisRecordFormSection

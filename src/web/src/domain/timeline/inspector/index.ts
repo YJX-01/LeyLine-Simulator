@@ -1,12 +1,6 @@
 export type {
-  InspectorActiveBuffEntry,
-  InspectorAssumptionEntry,
-  InspectorAssumptionOverrideAction,
+  InspectorBuffIconSummary,
   InspectorCaptureSpec,
-  InspectorExplicitApplicationEntry,
-  InspectorFactFieldEntry,
-  InspectorInactiveBuffEntry,
-  InspectorMissingInputEntry,
   InspectorTalentInputEntry,
   TimelineDamageDiagnosis,
 } from './shared';

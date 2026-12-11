@@ -194,7 +194,8 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
       const captureId = addAttributeCapture(project, record.actor, snapshot.sourceSkillId, record.timeMs);
       const captureRecord = project.timeline.find(entry => entry.id === captureId);
       if (captureRecord) captureRecord.order = insertOrder;
-      record.damage.capture = { recordId: captureId, phase: 'after' };
+      const latestRecord = project.timeline.find(entry => entry.id === id);
+      if (latestRecord?.damage) latestRecord.damage.capture = { recordId: captureId, phase: 'after' };
       break;
     }
     case 'buffDuration':

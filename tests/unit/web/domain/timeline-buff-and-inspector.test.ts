@@ -488,7 +488,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(diagAfter.formulaTree).not.toBeNull();
     expect(diagAfter.formulaTree!.value).toBeCloseTo(repairedPoint.value!, 2);
     expect(diagAfter.formulaTree!.children?.length).toBeGreaterThanOrEqual(4);
-    expect(diagAfter.activeBuffs.some(buff => buff.readouts.some(r => r.includes('20%')))).toBe(true);
+    expect(diagAfter.activeBuffIcons.some(buff => buff.rows.some(([, val]) => val.includes('20%')))).toBe(true);
 
     // Layer lock protection: locking damage layer rejects inline hitFact edits
     const editor = useAxisEditorStore();
@@ -1124,8 +1124,8 @@ describe('NLE parent-child buff grouping lifecycle', () => {
   });
 });
 
-describe('Inspector assumptions, structural blockers, and action group editing', () => {
-  it('parses assumptions with one-click overrides, hides blocking/missing items on numeric hits, and reports structural blockers on hard failures', () => {
+describe('Inspector structural blockers and action group editing', () => {
+  it('hides blocking/missing items on numeric hits, supports capture binding, and reports structural blockers on hard failures', () => {
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     delete project.enemy;
     const beidouId = addActorFromBuild(project, beidouBuild, '北斗');
@@ -1147,48 +1147,17 @@ describe('Inspector assumptions, structural blockers, and action group editing',
     expect(beidouPoint.value).toBeGreaterThan(0);
 
     const diag = buildTimelineDamageDiagnosis(project, evaluated, beidouRecord, beidouPoint);
-    // Normal evaluated hit must never report structural blocking errors or missingInputs
+    // Normal evaluated hit must never report structural blocking errors
     expect(diag.blockingErrors).toEqual([]);
-    expect(diag.missingInputs).toEqual([]);
+    expect(diag.talentInputs.some(input => input.id === 'counterCharge')).toBe(true);
 
-    // Assumptions cover critMode, reactionMode, enemy, and default talent input (counterCharge)
-    const byKey = new Map(diag.assumptions.map(item => [item.key, item]));
-    expect(byKey.get('critMode')?.overrideAction).toEqual({ kind: 'record-edit', edit: { field: 'crit', value: 'expected' } });
-    expect(byKey.get('reactionMode')?.overrideAction).toEqual({ kind: 'record-edit', edit: { field: 'reaction', value: 'none' } });
-    expect(byKey.get('enemy')?.overrideAction).toEqual({ kind: 'open-target' });
-    expect(byKey.get('counterCharge')?.overrideAction).toEqual({
-      kind: 'record-edit',
-      edit: { field: 'hitFact', subject: { kind: 'event' }, key: 'counterCharge', value: { kind: 'quantity', unit: 'count', value: 0 } },
-    });
-    expect(diag.assumptions.every(item => !item.label.includes('·') && !item.valueText.includes('·'))).toBe(true);
-
-    // Apply one-click overrides -> those assumptions become explicit and disappear
-    for (const key of ['critMode', 'reactionMode', 'counterCharge']) {
-      const action = byKey.get(key)!.overrideAction!;
-      expect(action.kind).toBe('record-edit');
-      if (action.kind === 'record-edit') editTimelineRecord(project, beidouHitId, action.edit);
-    }
-    const reEvaluated = evaluateTimeline(project);
-    const diagAfter = buildTimelineDamageDiagnosis(
-      project,
-      reEvaluated,
-      project.timeline.find(r => r.id === beidouHitId)!,
-      reEvaluated.points.find(p => p.id === beidouHitId),
-    );
-    expect(diagAfter.assumptions.some(item => item.key === 'critMode')).toBe(false);
-    expect(diagAfter.assumptions.some(item => item.key === 'reactionMode')).toBe(false);
-    expect(diagAfter.assumptions.some(item => item.key === 'counterCharge')).toBe(false);
-
-    // Snapshotting hit (Kaeya Q) without prior capture surfaces capture assumption -> one-click creates & binds capture
-    const kaeyaPoint = reEvaluated.points.find(p => p.id === kaeyaBurstHitId)!;
+    // Snapshotting hit (Kaeya Q) surfaces captureSpec and supports creating & binding capture
+    const kaeyaPoint = evaluated.points.find(p => p.id === kaeyaBurstHitId)!;
     const kaeyaRecord = project.timeline.find(r => r.id === kaeyaBurstHitId)!;
     expect(kaeyaPoint.value).toBeGreaterThan(0);
-    const kaeyaDiag = buildTimelineDamageDiagnosis(project, reEvaluated, kaeyaRecord, kaeyaPoint);
+    const kaeyaDiag = buildTimelineDamageDiagnosis(project, evaluated, kaeyaRecord, kaeyaPoint);
     expect(kaeyaDiag.blockingErrors).toEqual([]);
-    expect(kaeyaDiag.missingInputs).toEqual([]);
-    const captureAssumption = kaeyaDiag.assumptions.find(item => item.subject.startsWith('capture:'));
-    expect(captureAssumption).toBeDefined();
-    expect(captureAssumption!.overrideAction).toEqual({ kind: 'record-edit', edit: { field: 'createAndBindCapture' } });
+    expect(kaeyaDiag.captureSpec?.recordId).toBeUndefined();
     editTimelineRecord(project, kaeyaBurstHitId, { field: 'createAndBindCapture' });
     const afterCaptureEval = evaluateTimeline(project);
     const kaeyaDiagAfter = buildTimelineDamageDiagnosis(
@@ -1197,56 +1166,7 @@ describe('Inspector assumptions, structural blockers, and action group editing',
       project.timeline.find(r => r.id === kaeyaBurstHitId)!,
       afterCaptureEval.points.find(p => p.id === kaeyaBurstHitId),
     );
-    expect(kaeyaDiagAfter.assumptions.some(item => item.subject.startsWith('capture:'))).toBe(false);
-
-    // Synthetic assumption coverage for onField, absorbedElement infusion fallback, and explicit buff fallback
-    const explicitInstId = JSON.stringify([beidouId, 'builtin', 'test.explicit-buff', null]);
-    const syntheticPoint = {
-      ...kaeyaPoint,
-      real: {
-        ...kaeyaPoint.real!,
-        assumptions: [
-          { category: 'actor-state' as const, subject: `actor:${kaeyaId}`, key: 'onField', value: { kind: 'boolean' as const, value: true }, label: '默认站场' },
-          { category: 'hit-premise' as const, subject: 'event', key: 'absorbedElement', value: { kind: 'enum' as const, value: 'cryo' }, label: '转化元素按队友元素回退' },
-          { category: 'buff-fallback' as const, subject: `effect:${explicitInstId}`, key: 'test.explicit-buff', value: { kind: 'boolean' as const, value: false }, label: '增益适用条件未明确，默认未激活' },
-        ],
-      },
-    };
-    const syntheticResult: EvaluationResult = {
-      ...afterCaptureEval,
-      effectInstances: [
-        ...(afterCaptureEval.effectInstances ?? []),
-        {
-          id: explicitInstId,
-          owner: beidouId,
-          recipient: 'team',
-          definition: 'test-def',
-          version: '1',
-          effect: 'test.explicit-buff',
-          slot: 'character',
-          action: null,
-          attribute: 'attackPercent',
-          unit: 'scalar',
-          startMs: 0,
-          endMs: 10000,
-          disabled: false,
-          requiresApplication: true,
-        },
-      ],
-    };
-    const syntheticDiag = buildTimelineDamageDiagnosis(project, syntheticResult, kaeyaRecord, syntheticPoint);
-    expect(syntheticDiag.assumptions.find(a => a.key === 'onField')?.overrideAction).toEqual({
-      kind: 'record-edit',
-      edit: { field: 'hitFact', subject: { kind: 'actor', id: kaeyaId }, key: 'onField', value: { kind: 'boolean', value: true } },
-    });
-    expect(syntheticDiag.assumptions.find(a => a.key === 'absorbedElement')?.overrideAction).toEqual({
-      kind: 'record-edit',
-      edit: { field: 'hitFact', subject: { kind: 'event' }, key: 'absorbedElement', value: { kind: 'enum', value: 'cryo' } },
-    });
-    expect(syntheticDiag.assumptions.find(a => a.subject === `effect:${explicitInstId}`)?.overrideAction).toEqual({
-      kind: 'record-edit',
-      edit: { field: 'effectApplication', instanceId: explicitInstId, active: true },
-    });
+    expect(kaeyaDiagAfter.captureSpec?.recordId).toBeTruthy();
 
     // Hard structural failure 1: missing actor build
     const missingBuildProject: Project = createEmptyProject(undefined, newAxisTiming());
