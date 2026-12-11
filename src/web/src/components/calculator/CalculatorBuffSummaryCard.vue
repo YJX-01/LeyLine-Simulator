@@ -168,10 +168,6 @@ const emit = defineEmits<{
 }
 
 .buff-slot.readonly-slot {
-  border: 1px solid var(--line);
-  border-top: 2px solid color-mix(in srgb, var(--element-anemo-primary) 55%, var(--line));
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
   overflow: visible;
   justify-content: center;
 }
@@ -181,12 +177,12 @@ const emit = defineEmits<{
 }
 
 .buff-slot.compact-card.filled-slot {
-  padding: 8px 9px;
+  padding: 10px 12px;
   gap: 6px;
 }
 
 .buff-slot.compact-card[data-empty="true"] {
-  padding: 8px 9px;
+  padding: 10px 12px;
   min-height: 76px;
 }
 

@@ -863,6 +863,11 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   // Click a team buff bar -> Buff Inspector reuses CalculatorChoiceCard + shows source, beneficiary, interval & disable/enable toggle
   await teamBars.first().click();
   await expect(inspector.locator('.buff-card-shell .choice-card')).toBeVisible();
+  await expect(inspector.locator('.inspector-head .head-title')).toHaveCount(0);
+  await expect(inspector.locator('.inspector-head')).not.toContainText('生效中');
+  await expect(inspector.locator('.inspector-head .head-del-btn kbd')).toHaveCount(0);
+  await expect(inspector.locator('.inspector-head .ui-close')).toBeVisible();
+  await expect(inspector.locator('.inspector-head')).not.toContainText('↗');
   await expect(inspector).toContainText('增益信息');
   await expect(inspector).toContainText('受益者');
   await expect(inspector).toContainText('覆盖区间');
@@ -916,14 +921,45 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(actionCountBeforeKey + 1);
   await expect(inspector).not.toContainText('增益信息');
   await expect(inspector.locator('.inspector-head .subtle-tag').first()).toHaveText('动作');
+  await expect(inspector.locator('.inspector-head .head-title')).toHaveCount(0);
+  await expect(inspector.locator('.record-body-title')).toBeVisible();
 
   // Click Kaeya's damage dot -> Damage Inspector puts CalculatorDamageCard and CalculatorBuffSummaryCard side-by-side in Row 1
   await editor.locator(`.desk-record[data-record-id="${kaeyaHitId}"]`).click();
   const dmgCard = inspector.locator('.calc-damage-card-shell');
   const buffCard = inspector.locator('.calc-buff-card-shell');
-  await expect(dmgCard.locator('.choice-card')).toBeVisible();
+  await expect(dmgCard.locator('.choice-card.equipment-slot-card')).toBeVisible();
   await expect(buffCard).toBeVisible();
   await expect(buffCard.locator('.buff-icon').first()).toBeVisible();
+  const dmgCardColors = await inspector.evaluate(el => {
+    const dmg = el.querySelector('.calc-damage-card-shell .choice-card.equipment-slot-card');
+    const buff = el.querySelector('.calc-buff-card-shell');
+    return {
+      dmgTop: dmg ? getComputedStyle(dmg).borderTopColor : '',
+      buffTop: buff ? getComputedStyle(buff).borderTopColor : '',
+    };
+  });
+  expect(dmgCardColors.dmgTop).toBe(dmgCardColors.buffTop);
+  const portraitBox = await dmgCard.locator('.portrait').boundingBox();
+  const iconBox = await dmgCard.locator('.portrait .game-icon').boundingBox();
+  expect(portraitBox).not.toBeNull();
+  expect(iconBox).not.toBeNull();
+  expect(Math.abs((iconBox!.x + iconBox!.width / 2) - (portraitBox!.x + portraitBox!.width / 2))).toBeLessThanOrEqual(1.5);
+  expect(Math.abs((iconBox!.y + iconBox!.height / 2) - (portraitBox!.y + portraitBox!.height / 2))).toBeLessThanOrEqual(1.5);
+  await expect(inspector.locator('.inspector-head .head-del-btn kbd')).toHaveCount(0);
+  await expect(inspector.locator('.inspector-head .ui-close')).toBeVisible();
+  await expect(inspector.locator('.inspector-head')).not.toContainText('↗');
+  // Collapse damage inspector: inline damage uses at most 1 decimal place and all header texts share the same font size
+  await inspector.getByRole('button', { name: '收起详情面板', exact: true }).click();
+  const inlineDmgText = (await inspector.locator('.head-dmg-inline').innerText()).trim();
+  expect(inlineDmgText).toMatch(/^\d+(?:\.\d)?$/);
+  const headFontSizes = await inspector.locator('.inspector-head').evaluate(el =>
+    [...el.querySelectorAll('.status-badge, .head-dmg-inline, button.ui-action')]
+      .filter(n => n.textContent?.trim())
+      .map(n => getComputedStyle(n).fontSize),
+  );
+  expect(new Set(headFontSizes).size).toBe(1);
+  await inspector.getByRole('button', { name: '展开详情面板', exact: true }).click();
   const dmgBox = await dmgCard.boundingBox();
   const buffBox = await buffCard.boundingBox();
   expect(dmgBox).not.toBeNull();

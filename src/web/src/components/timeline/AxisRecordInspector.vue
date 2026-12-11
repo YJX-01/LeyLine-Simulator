@@ -25,6 +25,7 @@ import {
   timelineLayerLabels,
 } from '../../domain/shared/workbench-labels';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
+import CloseButton from '../ui/CloseButton.vue';
 import StatusBadge from '../ui/StatusBadge.vue';
 import AxisActionGroupSection from './AxisActionGroupSection.vue';
 import AxisBuffInspector from './AxisBuffInspector.vue';
@@ -122,11 +123,6 @@ function actionTiming(record: Project['timeline'][number]): ActionTimingSummary 
   return scheduledActions.value.get(record.id) ?? estimateActionTiming(props.project, record);
 }
 
-const axisCounts = computed(() => ({
-  actionCount: props.project.timeline.filter(entry => recordLayerOf(entry) === 'action').length,
-  damageCount: props.project.timeline.filter(entry => entry.kind === 'damage').length,
-}));
-
 const selectedTypeLabel = computed(() => (props.selected ? timelineLayerLabels[recordLayerOf(props.selected)] : ''));
 
 const selectedHitMeta = computed<SelectedHitMeta | null>(() => {
@@ -168,7 +164,7 @@ function moveSelectedTime(ms: number) {
 const formatNumber = (value: number | null | undefined) =>
   value === null || value === undefined || !Number.isFinite(value)
     ? '待确认'
-    : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });
+    : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 1 });
 
 function cleanText(value: string): string {
   return stripSeparatorDot(value);
@@ -214,7 +210,6 @@ function cleanText(value: string): string {
 
         <template v-if="multiSelection">
           <StatusBadge class="subtle-tag" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="hydro" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
-          <strong class="head-title">{{ (multiSelection.minMs / 1000).toFixed(2) }}s 至 {{ (multiSelection.maxMs / 1000).toFixed(2) }}s</strong>
         </template>
         <template v-else-if="buffInspection">
           <StatusBadge
@@ -224,26 +219,15 @@ function cleanText(value: string): string {
             description="所选增益条"
             accessible-name="增益"
           />
-          <strong class="head-title">{{ buffInspection.label }}</strong>
-          <StatusBadge
-            class="subtle-tag"
-            :label="buffInspection.disabled ? '已禁用' : buffInspection.bar.unconfirmed ? '待确认' : '生效中'"
-            :state="buffInspection.disabled ? 'missing' : buffInspection.bar.unconfirmed ? 'pending' : 'complete'"
-            :tone="buffInspection.disabled || buffInspection.bar.unconfirmed ? undefined : 'hydro'"
-            description="增益生效状态"
-            :accessible-name="buffInspection.disabled ? '已禁用' : buffInspection.bar.unconfirmed ? '待确认' : '生效中'"
-          />
         </template>
         <template v-else-if="selected">
           <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="hydro" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
-          <strong class="head-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
           <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline">
             {{ formatNumber(selectedResult?.value) }}
           </span>
         </template>
         <template v-else>
           <StatusBadge class="subtle-tag" label="轴概览" state="complete" description="当前时间轴整体概览" accessible-name="轴概览" />
-          <strong class="head-title">{{ axisCounts.actionCount }} 动作 / {{ axisCounts.damageCount }} 伤害</strong>
         </template>
       </div>
 
@@ -256,7 +240,7 @@ function cleanText(value: string): string {
           data-accent="anemo"
           @click="emit('jump-record', buffInspection.triggerRecordId)"
         >
-          定位触发 ↗
+          定位上级
         </button>
         <template v-else-if="selected && !multiSelection && !buffInspection && selected.derivedFrom">
           <button
@@ -265,10 +249,10 @@ function cleanText(value: string): string {
             class="ui-action soft"
             data-size="sm"
             data-accent="anemo"
-            aria-label="定位父动作"
+            aria-label="定位上级"
             @click="emit('jump-record', selected.derivedFrom.actionRecordId)"
           >
-            定位父动作 ↗
+            定位上级
           </button>
           <button
             type="button"
@@ -276,11 +260,11 @@ function cleanText(value: string): string {
             data-size="sm"
             data-accent="hydro"
             :disabled="locked"
-            aria-label="解除组合"
-            title="解除与父动作的联动，改为独立记录"
+            aria-label="移出组"
+            title="解除与上级的联动，改为独立记录"
             @click="submit({ field: 'ungroup' })"
           >
-            解组
+            移出组
           </button>
         </template>
         <button
@@ -295,7 +279,6 @@ function cleanText(value: string): string {
           @click="emit('remove', buffInspection.bar.recordId)"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-          <kbd v-if="deleteKey" class="axis-kbd" data-ui-badge="mini">{{ deleteKey }}</kbd>
         </button>
         <button
           v-else-if="selected && !multiSelection && !buffInspection"
@@ -309,7 +292,6 @@ function cleanText(value: string): string {
           @click="emit('remove', selected.id)"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-          <kbd v-if="deleteKey" class="axis-kbd" data-ui-badge="mini">{{ deleteKey }}</kbd>
         </button>
         <button
           type="button"
@@ -319,17 +301,12 @@ function cleanText(value: string): string {
           title="录入战斗事件、角色附着、场景效果与状态区间"
           @click="emit('open-observations')"
         >补充观测</button>
-        <button
+        <CloseButton
           v-if="dock === 'floating'"
-          type="button"
-          class="ui-action soft head-ic"
-          data-size="sm"
-          aria-label="关闭详情悬浮栏"
-          title="关闭详情悬浮栏 (Esc)"
+          class="head-close"
+          label="关闭详情悬浮栏"
           @click="emit('close')"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg>
-        </button>
+        />
       </div>
     </div>
 
@@ -396,6 +373,7 @@ function cleanText(value: string): string {
 
       <div v-else-if="selected" class="axis-dock-grid" :class="{ 'action-group-grid': Boolean(actionGroup) }">
         <div class="axis-dock-col">
+          <strong class="record-body-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
           <AxisActionGroupSection
             v-if="actionGroup"
             :action-group="actionGroup"
@@ -546,32 +524,50 @@ function cleanText(value: string): string {
   min-width: 0;
 }
 
-.head-title {
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
 .head-dmg-inline {
   color: var(--element-anemo-deep);
+  font-size: var(--font-timeline-compact);
   font-weight: 700;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-.record-inspector .head-ic {
-  width: var(--control-height-sm);
-  padding: 0;
+.record-inspector .inspector-head button.ui-action[data-size="sm"] {
+  font-size: var(--font-timeline-compact);
+  line-height: 1;
+  padding: 0 7px;
 }
 
-.record-inspector .head-del-btn {
-  padding: 0 6px;
-  gap: 4px;
+.record-inspector .inspector-head button.ui-action[data-size="sm"].head-ic,
+.record-inspector .inspector-head button.ui-action[data-size="sm"].head-del-btn {
+  width: var(--control-height-sm);
+  padding: 0;
 }
 
 .record-inspector .head-del-btn svg,
 .record-inspector .head-ic svg {
   width: 13px;
   height: 13px;
+}
+
+.record-inspector .head-close.head-close {
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  padding: 4px;
+}
+
+.record-inspector .head-close :deep(.ui-close-mark) {
+  width: 16px;
+  height: 16px;
+}
+
+.record-body-title {
+  color: var(--ink);
+  font-size: var(--font-body);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .inspector-head :deep(.status-badge) {

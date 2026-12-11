@@ -152,10 +152,14 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
       <div v-if="matchedHitChoice || selected.reactionEvent" class="calc-damage-card-shell">
         <CalculatorDamageCard
           v-if="matchedHitChoice"
+          class="equipment-slot-card"
+          data-density="compact"
           :hit="matchedHitChoice"
         />
         <CalculatorDamageCard
           v-else-if="selected.reactionEvent"
+          class="equipment-slot-card"
+          data-density="compact"
           :family="selected.reactionEvent.family"
           :element="selected.reactionEvent.element"
           :rules="project.reactionRules"
@@ -369,43 +373,39 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
 }
 
 .calc-damage-card-shell {
-  padding: 7px 9px;
-  border: 1px solid var(--line);
-  border-top: 2px solid color-mix(in srgb, var(--element-pyro-primary) 45%, var(--line));
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
   min-width: 0;
   display: grid;
-  align-items: center;
+  align-items: stretch;
 }
 
-.calc-damage-card-shell :deep(.choice-card) {
+.calc-damage-card-shell :deep(.choice-card.equipment-slot-card) {
+  box-sizing: border-box;
   min-height: 0;
-  gap: 4px;
-}
-
-.calc-damage-card-shell :deep(.choice-head) {
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 7px;
-}
-
-.calc-damage-card-shell :deep(.portrait) {
-  width: 32px;
-  height: 32px;
-}
-
-.calc-damage-card-shell :deep(.portrait > *) {
-  transform: scale(0.8);
+  padding: 10px 12px;
 }
 
 .calc-damage-card-shell :deep(.details) {
-  gap: 4px;
+  gap: 5px;
+}
+
+.calc-damage-card-shell :deep(.choice-head) {
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.calc-damage-card-shell :deep(.portrait) {
+  width: 40px;
+  height: 40px;
+}
+
+.calc-damage-card-shell :deep(.portrait > *) {
+  transform: scale(0.86);
 }
 
 .calc-damage-card-shell :deep(.title),
 .calc-damage-card-shell :deep(.title strong) {
-  font-size: 13px;
-  line-height: 1.25;
+  font-size: var(--font-body);
+  line-height: 1.3;
 }
 
 .calc-damage-card-shell :deep(.official),
@@ -418,13 +418,13 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
 .calc-damage-card-shell :deep(.scope-tag),
 .calc-damage-card-shell :deep(.origin-tag) {
   font-size: var(--font-timeline-compact);
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .calc-damage-card-shell :deep(.code),
 .calc-damage-card-shell :deep(.origin-tag) {
-  min-height: 18px;
-  padding: 0 5px;
+  min-height: 20px;
+  padding: 0 6px;
 }
 
 .calc-damage-card-shell :deep(.note) {
@@ -433,7 +433,9 @@ function applyAssumptionOverride(item: InspectorAssumptionEntry) {
 }
 
 .calc-damage-card-shell :deep(.value) {
-  padding: 2px 6px;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  padding: 3px 7px;
 }
 
 .calc-buff-card-shell {

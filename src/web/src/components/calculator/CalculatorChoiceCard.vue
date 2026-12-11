@@ -92,6 +92,7 @@ const toneAttr = (tone?: CardTone) => (tone && tone !== 'neutral' ? tone : undef
 .portrait {
   display: grid;
   place-items: center;
+  place-content: center;
   width: 44px;
   height: 44px;
   border-radius: 50%;
