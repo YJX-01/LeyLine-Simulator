@@ -836,7 +836,17 @@
             ]
           },
           "condition": {
-            "fact": "chongyun.c2.recipientCastInFrostField"
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "chongyun.c2.recipientCastInFrostField"
+              },
+              "term1": {
+                "fact": "onField",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
           },
           "modifiers": [
             {

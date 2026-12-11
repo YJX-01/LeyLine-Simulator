@@ -1295,7 +1295,6 @@
       "buffs": [
         {
           "id": "nefer.a4.slither-dew-mastery",
-          "recipient": "team",
           "condition": {
             "call": "condition.all",
             "inputs": {

@@ -779,6 +779,7 @@
       "buffs": [
         {
           "id": "kaeya.c4.frozen-kiss",
+          "recipient": "team",
           "condition": {
             "call": "condition.all",
             "inputs": {
@@ -789,7 +790,8 @@
                     "fact": "kaeya.c4.frozen-kiss.hit-eligible"
                   },
                   "term1": {
-                    "fact": "onField"
+                    "fact": "onField",
+                    "of": "recipient"
                   }
                 },
                 "output": "active"

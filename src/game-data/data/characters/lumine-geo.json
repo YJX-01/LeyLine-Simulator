@@ -793,7 +793,17 @@
           "id": "lumine-geo.c1.invincible-stonewall",
           "recipient": "team",
           "condition": {
-            "fact": "lumine-geo.stonewallEnclosed"
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "lumine-geo.stonewallEnclosed"
+              },
+              "term1": {
+                "fact": "onField",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
           },
           "modifiers": [
             {
@@ -809,7 +819,17 @@
           "id": "lumine-geo.c1.stonewall-poise",
           "recipient": "team",
           "condition": {
-            "fact": "lumine-geo.stonewallEnclosed"
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "lumine-geo.stonewallEnclosed"
+              },
+              "term1": {
+                "fact": "onField",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
           },
           "stacking": {
             "group": "traveler-geo.c1.stonewall-poise",

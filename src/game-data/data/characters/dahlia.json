@@ -968,7 +968,17 @@
           "id": "dahlia.c2.sacred-favor-strength",
           "recipient": "team",
           "condition": {
-            "fact": "dahlia.c2.sacred-favor-strength.active"
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "dahlia.c2.sacred-favor-strength.active"
+              },
+              "term1": {
+                "fact": "onField",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
           },
           "modifiers": [
             {
