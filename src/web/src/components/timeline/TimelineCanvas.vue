@@ -22,6 +22,7 @@ const props = defineProps<{
   orientation: TimelineOrientation;
   activeActorId: string;
   focusLayer: FocusLayerId;
+  focusGlobalBuffs?: boolean;
   visibleLayers: Record<TimelineLayerId, boolean>;
   lockedLayers: Record<EditableLayerId, boolean>;
   collapsedActors: Record<string, boolean>;
@@ -142,6 +143,7 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         :projection="projection"
         :active-actor-id="activeActorId"
         :focus-layer="focusLayer"
+        :focus-global-buffs="focusGlobalBuffs"
         :visible-layers="visibleLayers"
         :locked-layers="lockedLayers"
         :collapsed-actors="collapsedActors"
@@ -199,6 +201,7 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         :projection="projection"
         :active-actor-id="activeActorId"
         :focus-layer="focusLayer"
+        :focus-global-buffs="focusGlobalBuffs"
         :visible-layers="visibleLayers"
         :locked-layers="lockedLayers"
         :collapsed-actors="collapsedActors"

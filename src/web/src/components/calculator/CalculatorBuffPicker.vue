@@ -58,6 +58,7 @@ const props = withDefaults(defineProps<{
   actorPanels?: ReadonlyMap<string, AttributePanel>;
   timelineChoices?: readonly TimelineQuickBuffOption[];
   activeActorId?: string;
+  preferGlobal?: boolean;
   cursorMs?: number;
   activeBuffKeys?: ReadonlySet<string>;
 }>(), {
@@ -71,6 +72,7 @@ const props = withDefaults(defineProps<{
   mainPageFactKeys: () => new Set(),
   timelineChoices: () => [],
   activeActorId: '',
+  preferGlobal: false,
   cursorMs: 0,
   activeBuffKeys: () => new Set(),
 });
@@ -179,8 +181,8 @@ const allTimelineGroups = computed<TimelineBuffGroup[]>(() => {
     }
   }
   return [...byGroup.values()].sort((a, b) => {
-    if (a.id === '__global__') return 1;
-    if (b.id === '__global__') return -1;
+    if (a.id === '__global__') return props.preferGlobal ? -1 : 1;
+    if (b.id === '__global__') return props.preferGlobal ? 1 : -1;
     if (a.id === props.activeActorId) return -1;
     if (b.id === props.activeActorId) return 1;
     return 0;

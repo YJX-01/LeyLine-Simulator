@@ -33,6 +33,7 @@ import {
   buffValueTone,
   calculatorBuffChecked,
   calculatorBuffChoices,
+  calculatorFactValue,
   calculatorBuffReadouts,
   calculatorHitChoices,
   calculatorMainPageEventFields,
@@ -145,6 +146,7 @@ function testFactFields(project: Project, ownerId: string, damage: DamageRequest
   return buildCalculatorFactFields({
     project,
     selectedBinding: selected,
+    hitOwner: actor,
     damage,
     hitTimeMs: 0,
     buffs,
@@ -710,8 +712,30 @@ describe('calculator buff cards & normalization', () => {
     const polarCard = sceneGroup!.cards.find(c => c.primary.effect.id === 'reaction.stellar-conduct.polar-field');
     expect(polarCard).toBeDefined();
     expect(polarCard!.relevant).toBe(true);
-    expect(polarCard!.primary.stacks).toMatchObject({ key: 'stellarAttachments', max: 12 });
+    expect(polarCard!.primary.stacks).toMatchObject({ key: 'stellarAttachments', max: 12, allowZero: true, defaultValue: 0 });
     expect(polarCard!.fields.some(f => f.key === 'stellarAttachments')).toBe(false);
+
+    // Enabling 极星辉域 defaults to 0 layers (not 12), stays checked at 0 layers, fixes radiance='stellar-conduct', and hides any radiance dropdown.
+    const draft = JSON.parse(JSON.stringify(hitRecord.damage!));
+    const changes = new Map<string, boolean>();
+    enableCalculatorBuff(polarCard!.primary, draft, {}, doc.actorId);
+    changes.set(polarCard!.primary.id, true);
+    expect(calculatorFactValue(draft, 'stellarAttachments', doc.actorId, { kind: 'event' })).toBe(0);
+    expect(calculatorFactValue(draft, 'radiance', doc.actorId)).toBe('stellar-conduct');
+    expect(buffConditionsMet(polarCard!.primary, draft)).toBe(true);
+
+    const enabledGroups = buildCalculatorBuffCards({
+      choices,
+      current: draft,
+      changes,
+      fields,
+      hitOwnerId: doc.actorId,
+      actorNames: makeActorNames(prepared),
+    });
+    const enabledPolarCard = enabledGroups.find(g => g.label === '共鸣与场景')!
+      .cards.find(c => c.primary.effect.id === 'reaction.stellar-conduct.polar-field')!;
+    expect(enabledPolarCard.checked).toBe(true);
+    expect(enabledPolarCard.fields.map(f => f.key)).toEqual(['stellarAttachments']);
   });
 
   it('classifies semantic palette tones aligned with formula factors, elements, reactions, and scopes', () => {

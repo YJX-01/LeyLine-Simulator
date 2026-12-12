@@ -15,6 +15,7 @@ import CornerBadge from '../ui/CornerBadge.vue';
 const props = defineProps<{
   project: Project;
   focusLayer: FocusLayerId;
+  focusGlobalBuffs?: boolean;
   cursorMs: number;
   comboStep: number;
   quickDamages: readonly TimelineQuickDamageOption[];
@@ -232,7 +233,9 @@ function submitEnergy() {
               {{ slotKeycap(index, option.shortcutKey) }}
             </kbd>
           </button>
-          <span v-if="!quickBuffs.length" class="strip-hint">当前队伍暂无可手动触发的限时增益</span>
+          <span v-if="!quickBuffs.length" class="strip-hint">
+            {{ focusGlobalBuffs ? '当前队伍暂无可手动添加的全局增益' : '当前队伍暂无可手动触发的限时增益' }}
+          </span>
           <button
             type="button"
             class="ui-action"

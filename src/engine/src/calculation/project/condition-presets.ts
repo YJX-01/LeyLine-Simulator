@@ -237,7 +237,13 @@ export function hitPremiseFacts(binding: CalculationBinding | undefined, bundle:
 }
 
 /** Read the same declared stack control from either a catalog bundle or a compiled formula index. */
-export function stackChoice(binding: CalculationBinding | undefined, bundle: CalculationBundle | TemplateLookup, recipient?: string): { key: string; max: number; subject?: FactSubject } | undefined {
+export function stackChoice(binding: CalculationBinding | undefined, bundle: CalculationBundle | TemplateLookup, recipient?: string): {
+  key: string;
+  max: number;
+  subject?: FactSubject;
+  allowZero?: boolean;
+  defaultValue?: number;
+} | undefined {
   if (!binding || binding.kind !== 'formula') return;
   const template = formulaTemplateOf(bundle, binding.formula);
   if (!template) return;
@@ -247,14 +253,21 @@ export function stackChoice(binding: CalculationBinding | undefined, bundle: Cal
   if (template.id === 'count-coefficient' && template.max) {
     const input = binding.inputs.count;
     if (input?.kind === 'fact') {
+      const table = 'tables' in bundle
+        ? bundle.tables.find(entry => entry.identity.namespace === template.table.namespace && entry.identity.id === template.table.id)
+        : undefined;
+      const zeroEntry = Array.isArray(table?.values) ? table.values[0] : table?.values?.['0'];
+      const allowZero = Boolean((zeroEntry?.kind === 'quantity' && zeroEntry.value !== 0) || input.key === 'stellarAttachments');
+      const zeroMeta = allowZero ? { allowZero: true, defaultValue: 0 } : {};
       if (input.scope === 'query') {
-        return { key: input.key, max: template.max, subject: { kind: 'event' } };
+        return { key: input.key, max: template.max, subject: { kind: 'event' }, ...zeroMeta };
       }
       if (input.scope === 'owner' || (input.scope === 'recipient' && Boolean(recipient))) {
         return {
           key: input.key,
           max: template.max,
           ...(input.scope === 'recipient' && recipient ? { subject: { kind: 'actor' as const, id: recipient } } : {}),
+          ...zeroMeta,
         };
       }
     }

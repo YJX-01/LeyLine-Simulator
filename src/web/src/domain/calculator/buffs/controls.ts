@@ -67,7 +67,8 @@ export function buffConditionsMet(item: Pick<CalculatorBuff, 'requirements' | 'a
     && (!item.anyRequirements?.length || item.anyRequirements.every(group =>
       group.some(branch => branch.every(({ key, value, subject }) => buffFactValue(item, damage, key, subject) === value.value))))
     && (!item.hp || hpMatches(item.hp, calculatorFactValue(damage, 'hpRatio', item.ownerId, item.hp.subject)))
-    && (!item.stacks || Number(calculatorFactValue(damage, item.stacks.key, item.ownerId, item.stacks.subject)) > 0);
+    && (!item.stacks || item.stacks.allowZero
+      || Number(calculatorFactValue(damage, item.stacks.key, item.ownerId, item.stacks.subject)) > 0);
 }
 
 /** Determine whether a buff option is currently active given optional selection override and conditions. */
@@ -180,8 +181,15 @@ export function enableCalculatorBuff(
       setCalculatorFact(damage, { key: 'hpRatio', subject: hpSubject, value: existing.value }, item.ownerId, 'explicit');
     }
   }
-  if (item.stacks && !(Number(calculatorFactValue(damage, item.stacks.key, item.ownerId, item.stacks.subject)) > 0)) {
-    setCalculatorFact(damage, { key: item.stacks.key, subject: item.stacks.subject, value: { kind: 'quantity', unit: 'count', value: item.stacks.max } }, item.ownerId);
+  if (item.stacks) {
+    const currentStacks = calculatorFactValue(damage, item.stacks.key, item.ownerId, item.stacks.subject);
+    const satisfied = item.stacks.allowZero
+      ? currentStacks != null && Number(currentStacks) >= 0
+      : Number(currentStacks) > 0;
+    if (!satisfied) {
+      const initial = item.stacks.defaultValue ?? item.stacks.max;
+      setCalculatorFact(damage, { key: item.stacks.key, subject: item.stacks.subject, value: { kind: 'quantity', unit: 'count', value: initial } }, item.ownerId);
+    }
   }
 }
 

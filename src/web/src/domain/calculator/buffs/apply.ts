@@ -61,7 +61,7 @@ export function resolveBuffSelection(
     if (item.toggleFact && absent(item.toggleFact, item.toggleSubject)) {
       setCalculatorFact(damage, { key: item.toggleFact, subject: item.toggleSubject, value: { kind: 'boolean', value: false } }, item.ownerId, provenance);
     }
-    if (item.stacks && absent(item.stacks.key, item.stacks.subject)) {
+    if (item.stacks && !item.stacks.allowZero && absent(item.stacks.key, item.stacks.subject)) {
       setCalculatorFact(damage, { key: item.stacks.key, subject: item.stacks.subject, value: { kind: 'quantity', unit: 'count', value: 0 } }, item.ownerId, provenance);
     }
     if (!item.explicit) {

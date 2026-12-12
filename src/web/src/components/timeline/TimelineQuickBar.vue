@@ -27,6 +27,7 @@ const props = defineProps<{
   actorId: string;
   onFieldActorId?: string;
   focusLayer: FocusLayerId;
+  focusGlobalBuffs?: boolean;
   visibleLayers: Record<TimelineLayerId, boolean>;
   showPermanentBuffs: boolean;
   orientation: TimelineOrientation;
@@ -225,7 +226,7 @@ onBeforeUnmount(() => {
             type="button"
             class="avatar-tile"
             :data-element="actor.build?.character.identity.element ?? actor.element ?? 'anemo'"
-            :aria-pressed="actorId === actor.id"
+            :aria-pressed="!(focusLayer === 'buffs' && focusGlobalBuffs) && actorId === actor.id"
             :title="actorTitle(actor, index)"
             @click="emit('select-actor', actor.id)"
           >
@@ -365,6 +366,7 @@ onBeforeUnmount(() => {
     <TimelineQuickInputPalette
       :project="project"
       :focus-layer="focusLayer"
+      :focus-global-buffs="focusGlobalBuffs"
       :cursor-ms="cursorMs"
       :combo-step="comboStep"
       :quick-damages="quickDamages"

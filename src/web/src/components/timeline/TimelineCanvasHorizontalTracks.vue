@@ -31,6 +31,7 @@ defineProps<{
   projection: TimelineProjection;
   activeActorId: string;
   focusLayer: FocusLayerId;
+  focusGlobalBuffs?: boolean;
   visibleLayers: Record<TimelineLayerId, boolean>;
   lockedLayers: Record<EditableLayerId, boolean>;
   collapsedActors: Record<string, boolean>;
@@ -177,8 +178,8 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
       l1-label="全局"
       l2-icon="attackPercent"
       l2-label="增益"
-      head-title="全局增益轨（元素共鸣、月兆满辉与场景效果，随增益层显隐）"
-      :focused="focusLayer === 'buffs' && !activeActorId"
+      head-title="全局增益轨（元素共鸣、月兆满辉与极星辉域，点击聚焦即可快捷添加）"
+      :focused="focusLayer === 'buffs' && Boolean(focusGlobalBuffs)"
       clickable
       :lane-style="globalBuffLaneStyle"
       row-class="global-buff-row"
@@ -186,9 +187,9 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
       l1-class="h-row-l1 global-buff-l1"
       l2-class="h-row-l2 global-buff-l2"
       lane-class="global-buff-lane"
-      @head-click="emit('focus-layer', 'buffs')"
-      @lane-pointerdown="(ev, lane) => { emit('focus-layer', 'buffs'); emit('lane-pointerdown', ev, lane); }"
-      @lane-context="(ev, lane) => emit('lane-context', ev, project.candidate.actors[0]?.id ?? '', 'buffs', lane)"
+      @head-click="emit('focus-layer', 'buffs', '__global__')"
+      @lane-pointerdown="(ev, lane) => { emit('focus-layer', 'buffs', '__global__'); emit('lane-pointerdown', ev, lane); }"
+      @lane-context="(ev, lane) => emit('lane-context', ev, '__global__', 'buffs', lane)"
     >
       <TimelineDerivedLayers
         mode="buffs-h"
@@ -271,7 +272,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
               v-for="sub in visibleSubTracks(actor.id)"
               :key="`${actor.id}-head-${sub.id}`"
               class="h-sub-head"
-              :class="[{ focused: actor.id === activeActorId && focusLayer === sub.id, slim: isSlimLane(actor.id, sub.id) }, `head-${sub.id}`]"
+              :class="[{ focused: actor.id === activeActorId && focusLayer === sub.id && !(sub.id === 'buffs' && focusGlobalBuffs), slim: isSlimLane(actor.id, sub.id) }, `head-${sub.id}`]"
               :style="laneDynamicStyle(actor.id, sub.id)"
               @click="emit('focus-layer', sub.id as FocusLayerId, actor.id)"
             >
@@ -306,7 +307,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
               `lane-${sub.id}`,
               {
                 slim: isSlimLane(actor.id, sub.id),
-                focused: actor.id === activeActorId && focusLayer === sub.id,
+                focused: actor.id === activeActorId && focusLayer === sub.id && !(sub.id === 'buffs' && focusGlobalBuffs),
                 locked: sub.editable && lockedLayers[sub.id as EditableLayerId],
               },
             ]"

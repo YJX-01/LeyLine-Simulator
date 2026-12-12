@@ -87,7 +87,7 @@ export interface CalculatorBuff {
   derivedFacts?: Record<string, CalculationFact>;
   fields: CalculatorFactField[];
   fieldMaxes?: Record<string, number>;
-  stacks?: { key: string; max: number; subject?: FactSubject };
+  stacks?: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number };
   hp?: ReturnType<typeof hpChoice>;
   disabled: boolean;
   triggerSkill?: string;

@@ -102,7 +102,7 @@ export interface ResolvedTimelineBuff {
   maxDurationMs?: number;
   disabled: boolean;
   instanceIds: string[];
-  stackControl?: { key: string; max: number; subject?: FactSubject };
+  stackControl?: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number };
   parentId?: string;
   recipientId?: string;
 }
@@ -185,7 +185,7 @@ export function resolveTimelineBuff(
     && intervalInstanceIds.every(id => revisionsById.get(id)?.disabled === true);
   const disabled = Boolean(buff.disabled || revisionDisabled);
 
-  let stackControl: { key: string; max: number; subject?: FactSubject } | undefined;
+  let stackControl: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number } | undefined;
   for (const grant of grants) {
     const controls = calculatorEffectControls(
       grant.effect,
@@ -275,7 +275,7 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
     if (controls.stacks) {
       const count = params.stacks !== undefined
         ? Math.max(0, Math.min(controls.stacks.max, Math.round(params.stacks)))
-        : controls.stacks.max;
+        : (controls.stacks.defaultValue ?? controls.stacks.max);
       facts[controls.stacks.key] = { kind: 'quantity', unit: 'count', value: count };
     }
 

@@ -34,7 +34,7 @@ export interface UseTimelineEditorCommandsOptions {
   preferences: ReturnType<typeof useLibraryPreferencesStore>;
   projection: ComputedRef<TimelineProjection>;
   damageChoicesBundle: ComputedRef<{ quick: TimelineQuickDamageOption[] }>;
-  buffChoicesBundle: ComputedRef<{ quick: TimelineQuickBuffOption[] }>;
+  buffChoicesBundle: ComputedRef<{ all: TimelineQuickBuffOption[]; quick: TimelineQuickBuffOption[] }>;
   error: Ref<string>;
   statusHint: WritableComputedRef<string>;
   pause: () => void;
@@ -45,7 +45,7 @@ export interface UseTimelineEditorCommandsOptions {
   selectActorSmart: (actorId: string) => void;
   handleQuickAction: (kind: QuickActionKind, atMs?: number, actorOverride?: string) => void;
   handleRecordDamageChoice: (choice: CalculatorHitChoice, atMs?: number) => void;
-  handleRecordBuffChoice: (option: TimelineQuickBuffOption) => void;
+  handleRecordBuffChoice: (option: TimelineQuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) => void;
   handleSelectBuffBar: (bar: ProjectedBuffBar, additive: boolean, range: boolean) => void;
   handleClearSelection: () => void;
   isRecordLocked: (record: ReturnType<typeof useAxisWorkspaceStore>['project']['timeline'][number]) => boolean;
@@ -325,8 +325,47 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
   function openLaneContextMenu(event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number) {
     const editableLayer: EditableLayerId | null = layer === 'auras' || layer === 'monster' ? null : layer;
     const locked = editableLayer ? editor.lockedLayers[editableLayer] : false;
+    if (actorId === '__global__' && layer === 'buffs') {
+      editor.setFocusLayer('buffs', { global: true });
+      const globalOptions = buffChoicesBundle.value.all.filter(option => Boolean(option.globalKind));
+      const menuOptions: ActiveContextMenu['options'] = [
+        { id: 'seek', label: '定位播放头至此' },
+        ...globalOptions.slice(0, 6).map((option, index) => ({
+          id: `add-global:${index}`,
+          label: `在此添加 ${option.label}`,
+          accent: 'anemo' as const,
+          disabled: locked,
+        })),
+        { id: 'open-global-picker', label: '选择更多全局增益…', accent: 'anemo', disabled: locked },
+        { id: 'paste', label: '在此粘贴', disabled: !editor.clipboard },
+        { id: 'marker', label: '在此添加时间标记' },
+        { id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' },
+      ];
+      contextMenu.value = {
+        x: event.clientX,
+        y: event.clientY,
+        label: '全局增益轨操作',
+        options: menuOptions,
+        onSelect: actionId => {
+          if (actionId === 'seek') { pause(); editor.setCursor(timeMs); }
+          else if (actionId.startsWith('add-global:')) {
+            const option = globalOptions[Number(actionId.slice('add-global:'.length))];
+            if (option) handleRecordBuffChoice(option, { startMs: timeMs });
+          } else if (actionId === 'open-global-picker') {
+            pause();
+            editor.setCursor(timeMs);
+            editor.setFocusLayer('buffs', { global: true });
+            editor.buffPickerOpen = true;
+          } else if (actionId === 'paste') pasteClipboard(timeMs);
+          else if (actionId === 'marker') { editor.setCursor(timeMs); editor.addOrJumpMarker(); }
+          else if (actionId === 'lock') editor.toggleLayerLock('buffs');
+        },
+      };
+      return;
+    }
     const menuOptions: ActiveContextMenu['options'] = [
       { id: 'seek', label: '定位播放头至此' },
+      ...(layer === 'buffs' ? [{ id: 'open-buff-picker', label: '在此添加增益…', accent: 'anemo' as const, disabled: locked || !actorId }] : []),
       { id: 'add-skill', label: '在此插入战技 E', accent: 'anemo', disabled: !actorId },
       { id: 'add-burst', label: '在此插入爆发 Q', accent: 'anemo', disabled: !actorId },
       { id: 'add-normal', label: '在此插入普攻 A', disabled: !actorId },
@@ -344,6 +383,13 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
       options: menuOptions,
       onSelect: actionId => {
         if (actionId === 'seek') { pause(); editor.setCursor(timeMs); }
+        else if (actionId === 'open-buff-picker') {
+          pause();
+          editor.setCursor(timeMs);
+          if (actorId) axis.actorId = actorId;
+          editor.setFocusLayer('buffs');
+          editor.buffPickerOpen = true;
+        }
         else if (actionId === 'add-skill') handleQuickAction('skill', timeMs, actorId);
         else if (actionId === 'add-burst') handleQuickAction('burst', timeMs, actorId);
         else if (actionId === 'add-normal') handleQuickAction('normal', timeMs, actorId);

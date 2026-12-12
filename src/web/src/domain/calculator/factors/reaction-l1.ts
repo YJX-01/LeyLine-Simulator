@@ -137,18 +137,15 @@ export function buildReactionHitL1Factors(options: {
       const attachVal = traceNumeric(attachNode);
       const radianceNode = trace.find(n => n.nodeId === 'radiance' && n.state === 'known' && n.value?.kind === 'enum');
       const notConduct = radianceNode?.value?.kind === 'enum' && radianceNode.value.value !== 'stellar-conduct';
-      let badge: string | undefined;
       let coeffChildren: FormulaNode[] | undefined;
       if (!notConduct && attachVal != null && attachVal > 0) {
         if (attachVal <= 12) {
-          badge = `附着 ${damageNumber(attachVal)} 层`;
           coeffChildren = [
             { id: `${prefixId}:coeff:step`, label: '每层系数', kind: 'leaf', value: 0.05, format: 'number' },
             { id: `${prefixId}:attach`, label: '极星辉域层数', kind: 'leaf', value: attachVal, format: 'integer', operator: '×' },
             { id: `${prefixId}:coeff:base`, label: '基础系数', kind: 'leaf', value: 1.4, format: 'number', operator: '+' },
           ];
         } else {
-          badge = `附着 ${damageNumber(attachVal)} 层，上限 12 层`;
           coeffChildren = [{ id: `${prefixId}:attach`, label: '极星辉域层数', kind: 'leaf', value: attachVal, format: 'integer' }];
         }
       }
@@ -160,7 +157,6 @@ export function buildReactionHitL1Factors(options: {
         value: coeffVal,
         format: 'multiplier',
         operator: '×',
-        badge,
         ...(coeffChildren ? { children: coeffChildren } : {}),
       });
     } else {

@@ -60,6 +60,9 @@ export function isFieldControlledByToggle(item: CalculatorBuff, field: Calculato
     if (item.requirements.some(r => r.value.kind === 'enum' && r.key === field.key && subjectKey(r.subject, item.ownerId) === fSubj)) {
       return true;
     }
+    if (item.optionalRequirements?.some(r => r.value.kind === 'enum' && r.key === field.key && subjectKey(r.subject, item.ownerId) === fSubj)) {
+      return true;
+    }
   }
   if (field.type.kind === 'quantity' && !item.stacks) {
     if (item.requirements.some(r => r.value.kind === 'quantity' && r.key === field.key && subjectKey(r.subject, item.ownerId) === fSubj)) {

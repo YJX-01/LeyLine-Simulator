@@ -310,7 +310,8 @@ export function buildTimelineBuffInspection(
   let stackSpec: TimelineBuffInspection['stackSpec'];
   if (resolvedBuff?.stackControl && buffEntry) {
     const raw = buffEntry.facts?.[resolvedBuff.stackControl.key];
-    const val = raw?.kind === 'quantity' ? raw.value : resolvedBuff.stackControl.max;
+    const fallback = resolvedBuff.stackControl.defaultValue ?? resolvedBuff.stackControl.max;
+    const val = raw?.kind === 'quantity' ? raw.value : fallback;
     stackSpec = {
       key: resolvedBuff.stackControl.key,
       label: stripSeparatorDot(entityFactLabel(project.candidate.actors, resolvedBuff.stackControl.key, owner) ?? buffFactNames[resolvedBuff.stackControl.key] ?? '层数'),

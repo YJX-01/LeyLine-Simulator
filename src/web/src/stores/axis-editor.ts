@@ -87,6 +87,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const fps = ref<number>(saved.fps ?? DEFAULT_FPS);
 
   const focusLayer = ref<FocusLayerId>('action');
+  const focusGlobalBuffs = ref(false);
   const visibleLayers = ref<Record<TimelineLayerId, boolean>>({
     action: true,
     damage: true,
@@ -182,14 +183,17 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     visibleLayers.value[layer] = visible;
     if (visible && layer !== 'auras') {
       focusLayer.value = layer;
+      if (layer !== 'buffs') focusGlobalBuffs.value = false;
     } else if (!visible && focusLayer.value === layer) {
       focusLayer.value = focusPriority.find(candidate => visibleLayers.value[candidate]) ?? 'action';
+      focusGlobalBuffs.value = false;
     }
   }
 
-  function setFocusLayer(layer: FocusLayerId) {
+  function setFocusLayer(layer: FocusLayerId, options?: { global?: boolean }) {
     visibleLayers.value[layer] = true;
     focusLayer.value = layer;
+    focusGlobalBuffs.value = layer === 'buffs' && Boolean(options?.global);
   }
 
   function focusEditableLayer(layer: EditableLayerId) {
@@ -343,6 +347,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     timeUnit,
     fps,
     focusLayer,
+    focusGlobalBuffs,
     visibleLayers,
     lockedLayers,
     collapsedActors,

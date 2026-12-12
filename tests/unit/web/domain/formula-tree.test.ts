@@ -331,8 +331,8 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
       expect(coeffNode?.kind).toBe('piecewise');
       const expectedCoeff = layers === 0 ? 1 : Math.min(1.4 + 0.05 * layers, 2);
       expect(coeffNode?.value).toBeCloseTo(expectedCoeff, 6);
-      if (layers === 0) expect(coeffNode?.badge).toBeUndefined();
-      else expect(coeffNode?.badge).toBe(`附着 ${layers} 层`);
+      expect(coeffNode?.badge).toBeUndefined();
+      if (layers > 0) expect(coeffNode?.children?.some(c => c.id === 'direct:attach' && c.value === layers)).toBe(true);
 
       // Even at low ATK (<= 1000) where authority = 1, 星烁基础增伤 and 星烁大权区 are separate nodes
       const lowBaseFactor = findNode(tree, 'direct:base-factor')!;

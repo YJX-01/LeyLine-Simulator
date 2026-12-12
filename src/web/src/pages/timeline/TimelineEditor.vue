@@ -62,7 +62,9 @@ watch(skills, list => {
 }, { immediate: true });
 
 const damageChoicesBundle = computed(() => buildTimelineDamageChoices(axis.project, axis.actorId));
-const buffChoicesBundle = computed(() => buildTimelineBuffChoices(axis.project, axis.actorId));
+const buffChoicesBundle = computed(() =>
+  buildTimelineBuffChoices(axis.project, axis.actorId, { preferGlobal: editor.focusGlobalBuffs }),
+);
 
 watch(() => axis.project.id, id => {
   editor.syncProject(id, { resetCursor: true });
@@ -278,6 +280,7 @@ const {
       :actor-id="axis.actorId"
       :on-field-actor-id="onFieldActorId"
       :focus-layer="editor.focusLayer"
+      :focus-global-buffs="editor.focusGlobalBuffs"
       :visible-layers="editor.visibleLayers"
       :show-permanent-buffs="editor.showPermanentBuffs"
       :orientation="editor.orientation"
@@ -325,6 +328,7 @@ const {
       :orientation="editor.orientation"
       :active-actor-id="axis.actorId"
       :focus-layer="editor.focusLayer"
+      :focus-global-buffs="editor.focusGlobalBuffs"
       :visible-layers="editor.visibleLayers"
       :locked-layers="editor.lockedLayers"
       :collapsed-actors="editor.collapsedActors"
@@ -348,7 +352,7 @@ const {
       @resize-buff="handleResizeBuff"
       @toggle-collapse="editor.toggleActorCollapse($event)"
       @toggle-lock="editor.toggleLayerLock($event)"
-      @focus-layer="(layer, actorId) => { editor.setFocusLayer(layer); if (actorId) axis.actorId = actorId; }"
+      @focus-layer="(layer, actorId) => { if (actorId === '__global__') { editor.setFocusLayer('buffs', { global: true }); } else { editor.setFocusLayer(layer); if (actorId) axis.actorId = actorId; } }"
       @open-monster-editor="openMonsterEditor"
       @zoom-scale="editor.setScale($event)"
       @context-record="openRecordContextMenu"
@@ -385,6 +389,7 @@ const {
       mode="timeline"
       :timeline-choices="buffChoicesBundle.all"
       :active-actor-id="axis.actorId"
+      :prefer-global="editor.focusGlobalBuffs"
       :cursor-ms="editor.cursorMs"
       :active-buff-keys="activeBuffKeysAtCursor"
       @select-timeline="handleRecordBuffChoice"

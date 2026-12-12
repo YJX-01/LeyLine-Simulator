@@ -242,7 +242,19 @@ describe('polar field global buff and timeline global buff editing', () => {
     addActorFromBuild(project, fischl);
     addActorFromBuild(project, kazuha);
 
-    const choices = buildTimelineBuffChoices(project, odetteId).all;
+    const actorBundle = buildTimelineBuffChoices(project, odetteId);
+    const globalBundle = buildTimelineBuffChoices(project, odetteId, { preferGlobal: true });
+    // On a character track, non-global buffs come before global buffs; on the global track, global buffs come first.
+    const firstGlobalIdxActor = actorBundle.all.findIndex(o => Boolean(o.globalKind));
+    const lastNonGlobalIdxActor = actorBundle.all.reduce((idx, o, i) => (o.globalKind ? idx : i), -1);
+    expect(firstGlobalIdxActor).toBeGreaterThan(lastNonGlobalIdxActor);
+    expect(globalBundle.all[0]?.globalKind).toBeTruthy();
+    expect(globalBundle.quick.length).toBeGreaterThan(0);
+    expect(globalBundle.quick.every(o => Boolean(o.globalKind))).toBe(true);
+    expect(globalBundle.quick.some(o => o.ref.id === 'reaction.stellar-conduct.polar-field')).toBe(true);
+    expect(globalBundle.quick.some(o => o.ref.id === 'resonance.cryo')).toBe(true);
+
+    const choices = actorBundle.all;
     const cryoRes = choices.find(option => option.ref.id === 'resonance.cryo');
     const polarField = choices.find(option => option.ref.id === 'reaction.stellar-conduct.polar-field');
     expect(cryoRes).toBeDefined();
@@ -250,6 +262,12 @@ describe('polar field global buff and timeline global buff editing', () => {
     expect(polarField).toBeDefined();
     expect(polarField?.globalKind).toBe('field');
     expect(polarField?.maxStacks).toBe(12);
+
+    // Adding Polar Field without explicit stacks defaults to 0 layers (not 12).
+    const defaultPolarId = addTimelineBuff(project, { actorId: polarField!.actorId, ref: polarField!.ref, startMs: 0, durationMs: 7000 });
+    const defaultPolarEntry = project.buffs!.find(b => b.id === defaultPolarId)!;
+    expect(defaultPolarEntry.facts?.stellarAttachments).toEqual({ kind: 'quantity', unit: 'count', value: 0 });
+    project.buffs = project.buffs!.filter(b => b.id !== defaultPolarId);
 
     // Place a Cryo resonance bar [0, 5000) and a Polar Field bar [2000, 9000) with 6 layers
     const cryoBuffId = addTimelineBuff(project, { actorId: cryoRes!.actorId, ref: cryoRes!.ref, startMs: 0, durationMs: 5000 });

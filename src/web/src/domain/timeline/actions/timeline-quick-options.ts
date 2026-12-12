@@ -190,6 +190,7 @@ const scopeTextMap: Record<BuffRecipientScope, string> = {
 export function buildTimelineBuffChoices(
   project: Project,
   activeActorId: string,
+  options: { preferGlobal?: boolean } = {},
 ): { all: TimelineQuickBuffOption[]; quick: TimelineQuickBuffOption[] } {
   interface BuffAccumulator {
     option: TimelineQuickBuffOption;
@@ -482,10 +483,14 @@ export function buildTimelineBuffChoices(
     list.push(option);
   }
 
-  // Prioritize buffs triggered by the active actor first, then event/timed and shared-scope buffs.
+  const preferGlobal = Boolean(options.preferGlobal);
+  // Prioritize global buffs when focused on the Global Buff Track; otherwise keep character/teammate buffs ahead of global buffs.
   list.sort((a, b) => {
-    const aOwn = a.actorId === effectiveActorId ? 1 : 0;
-    const bOwn = b.actorId === effectiveActorId ? 1 : 0;
+    const aGlobal = a.globalKind ? 1 : 0;
+    const bGlobal = b.globalKind ? 1 : 0;
+    if (aGlobal !== bGlobal) return preferGlobal ? (bGlobal - aGlobal) : (aGlobal - bGlobal);
+    const aOwn = !aGlobal && a.actorId === effectiveActorId ? 1 : 0;
+    const bOwn = !bGlobal && b.actorId === effectiveActorId ? 1 : 0;
     const aEvent = a.triggerKind === 'event' ? 1 : 0;
     const bEvent = b.triggerKind === 'event' ? 1 : 0;
     const aShared = a.recipientScope !== 'owner' ? 1 : 0;
@@ -493,7 +498,9 @@ export function buildTimelineBuffChoices(
     return (bOwn - aOwn) || (bEvent - aEvent) || (bShared - aShared);
   });
 
-  const quick = list.slice(0, QUICK_SLOT_KEYS.length).map((item, index) => ({
+  // When focused on the Global Buff Track, quick shortcuts show ONLY global buffs (never mixed with character buffs).
+  const quickPool = preferGlobal ? list.filter(item => Boolean(item.globalKind)) : list;
+  const quick = quickPool.slice(0, QUICK_SLOT_KEYS.length).map((item, index) => ({
     ...item,
     shortcutKey: QUICK_SLOT_KEYS[index],
   }));

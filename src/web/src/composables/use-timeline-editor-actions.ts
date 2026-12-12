@@ -89,6 +89,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   }
 
   function selectActorSmart(actorId: string) {
+    editor.focusGlobalBuffs = false;
     axis.actorId = actorId;
     editor.comboStep = 1;
     editor.pendingSmartSwitch = Boolean(onFieldActorId.value && onFieldActorId.value !== actorId);
@@ -228,7 +229,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
           ...(recipientId ? { recipientId } : {}),
         });
       });
-      editor.setLayerVisible('buffs', true);
+      editor.setFocusLayer('buffs', { global: Boolean(option.globalKind) });
       const preferredLaneId = recipientId ?? option.actorId;
       const createdBar = (option.globalKind
         ? projection.value.globalBuffs.find(bar => bar.recordId === id)
@@ -323,10 +324,12 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
 
   function handleSelectBuffBar(bar: ProjectedBuffBar, additive: boolean, range: boolean) {
     if (bar.laneId === 'global') {
-      editor.setFocusLayer('buffs');
+      editor.setFocusLayer('buffs', { global: true });
     } else if (axis.project.candidate.actors.some(actor => actor.id === bar.laneId)) {
+      editor.focusGlobalBuffs = false;
       axis.actorId = bar.laneId;
     } else {
+      editor.focusGlobalBuffs = false;
       axis.actorId = bar.ownerId;
     }
     if (bar.isConfirmedRecord && bar.recordId) {

@@ -274,7 +274,9 @@ export function projectGlobalBuffBars(
     if (buffMeta?.stackControl) {
       maxStacks = buffMeta.stackControl.max;
       const stored = buffEntry?.facts?.[buffMeta.stackControl.key];
-      stacks = stored?.kind === 'quantity' ? stored.value : maxStacks;
+      stacks = stored?.kind === 'quantity'
+        ? stored.value
+        : (buffMeta.stackControl.defaultValue ?? maxStacks);
     }
     const key = buffEntry
       ? `buff|${buffEntry.id}`
@@ -339,7 +341,7 @@ export function projectGlobalBuffBars(
     if (!resolved?.globalKind) continue;
     const storedStack = resolved.stackControl ? buff.facts?.[resolved.stackControl.key] : undefined;
     const stacks = resolved.stackControl
-      ? (storedStack?.kind === 'quantity' ? storedStack.value : resolved.stackControl.max)
+      ? (storedStack?.kind === 'quantity' ? storedStack.value : (resolved.stackControl.defaultValue ?? resolved.stackControl.max))
       : undefined;
     const hasSnapshot = resolved.instanceIds.some(id => capturedAnyInstances.has(id));
     const category: ProjectedBuffBar['category'] = resolved.globalKind === 'resonance'
@@ -512,7 +514,9 @@ export function mergeBuffInstances(
     if (buffMeta?.stackControl) {
       maxStacks = buffMeta.stackControl.max;
       const stored = buffEntry?.facts?.[buffMeta.stackControl.key];
-      stacks = stored?.kind === 'quantity' ? stored.value : maxStacks;
+      stacks = stored?.kind === 'quantity'
+        ? stored.value
+        : (buffMeta.stackControl.defaultValue ?? maxStacks);
     }
 
     const list = grouped.get(key) ?? [];
@@ -627,7 +631,7 @@ export function mergeBuffInstances(
       ? buff.facts?.[resolved.stackControl.key]
       : undefined;
     const stacks = resolved.stackControl
-      ? (storedStack?.kind === 'quantity' ? storedStack.value : resolved.stackControl.max)
+      ? (storedStack?.kind === 'quantity' ? storedStack.value : (resolved.stackControl.defaultValue ?? resolved.stackControl.max))
       : undefined;
     const snapshotSource = scope === 'owner' || scope === 'on-field' || scope === 'specific'
       ? capturedInstances
