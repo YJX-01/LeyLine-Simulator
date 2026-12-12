@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "debateclub",
   "name": "以理服人",
   "weaponType": "WEAPON_CLAYMORE",

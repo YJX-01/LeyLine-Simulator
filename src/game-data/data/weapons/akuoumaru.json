@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "akuoumaru",
   "name": "恶王丸",
   "weaponType": "WEAPON_CLAYMORE",

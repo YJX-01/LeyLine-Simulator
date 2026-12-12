@@ -1,7 +1,6 @@
 import publicData from '../data/calculation/resonances.json' with { type: 'json' };
 import { authoredHitEntries } from '@leyline/schema/hit-bindings';
 import { all, expression, grantBuffs, type BuffExpression, type FactDeclarations } from '@leyline/schema/buffs';
-import { APP_VERSION } from '@leyline/schema/version';
 import { assembleHit } from './character-hits.ts';
 import type { CalculationBinding, CharacterMetadata, DefinitionRef, EffectDefinition } from '@leyline/schema';
 
@@ -22,8 +21,8 @@ export function assembleCharacter(
   curves: Record<string, unknown>,
   dataVersion: string,
 ) {
-  const { namespace, id, identity, attributes, progression, talents, passives, constellations, facts = {}, formulas = [] } = metadata;
-  if (metadata.schemaVersion !== APP_VERSION || metadata.kind !== 'character-definition') {
+  const { namespace = 'builtin', id, identity, attributes, progression, talents, passives, constellations, facts = {}, formulas = [] } = metadata;
+  if (metadata.kind !== 'character-definition') {
     throw new Error('Unsupported character metadata: ' + id);
   }
   for (const key of Object.keys(metadata.curves ?? {})) {
@@ -94,11 +93,11 @@ export function assembleCharacter(
   }));
   const builtConstellations = constellations.map(({ buffs, hits: _hits, ...c }) => ({
     ...c,
+    talentBonuses: c.talentBonuses ?? [],
     ruleIds: grant({ buffs }, { constellation: c.rank }),
   }));
 
   const definition = {
-    schemaVersion: APP_VERSION,
     kind: metadata.kind,
     namespace,
     id,
@@ -136,15 +135,6 @@ export function assembleCharacter(
         ...('particles' in rest && rest.particles ? { particles: rest.particles } : {}),
       })),
       bundle: {
-        schemaVersion: APP_VERSION,
-        runtimeVersion: APP_VERSION,
-        requiredFeatures: [
-          'fixed-templates-v1',
-          'formula-call-v1',
-          'table-lookup-v1',
-          'combat-binding-v1',
-          ...(effects.length ? ['effect-v1'] : []),
-        ],
         sources: [{ kind: 'definition' as const, id: sources[0] }],
         tables: [],
         attributes: [],
@@ -152,7 +142,6 @@ export function assembleCharacter(
         aggregates: [],
         damageFamilies: [...new Set(['ordinary', ...builtTalents.flatMap(t => t.hits.flatMap(h => Object.keys(h.damage)))])],
         formulas: localFormulas.map(({ id: formulaId, template }) => ({
-          schemaVersion: APP_VERSION,
           identity: ref(formulaId),
           sources,
           template,
@@ -174,5 +163,5 @@ export function assembleCharacter(
     };
     relink(definition);
   }
-  return { ...definition, metadata };
+  return { ...definition, metadata: { ...metadata, namespace } };
 }

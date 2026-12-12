@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "jadefallssplendor",
   "name": "碧落之珑",
   "weaponType": "WEAPON_CATALYST",
@@ -246,7 +244,6 @@
       "id": "jadefallssplendor.hp-to-elemental",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "hp",
         "to": "scalar",
         "per": 1000

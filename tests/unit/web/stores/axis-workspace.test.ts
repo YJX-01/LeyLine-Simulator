@@ -32,7 +32,7 @@ it('preserves the serialized source of unreadable axis and calculator documents'
   expect(importProject(JSON.stringify(packDocument('axis', project)))).toEqual(project);
   const snapshot = { ...project, definitions: [{ namespace: 'custom', id: 'custom-rule', nodes: [{ op: 'unsupported' }] }],
     timeline: [{ id: 'event-1', actionVariant: 'custom.variant' }] };
-  const calculator = { kind: 'damage-calculator', schemaVersion: project.schemaVersion, project: snapshot, actorId: 'owner' };
+  const calculator = { kind: 'damage-calculator', project: snapshot, actorId: 'owner' };
   for (const [packed, parse] of [
     [packDocument('axis', snapshot), importProject],
     [packDocument('damage-calculator', calculator), parseDamageCalculator],
@@ -75,7 +75,6 @@ describe('axis-workspace autosave draft protection', () => {
 
     const oldDraft = createEmptyProject('old-draft');
     oldDraft.name = '旧草稿';
-    oldDraft.revision = '9';
     data.set('leyline-axis-recovery-0.5.0', JSON.stringify(packDocument('axis-recovery', { project: oldDraft, savedProject: null })));
 
     const prefs = useLibraryPreferencesStore();
@@ -91,8 +90,8 @@ describe('axis-workspace autosave draft protection', () => {
     expect(store.project.name).toBe('旧草稿');
 
     // 2. Multiple edits + undo/redo inside one interval do NOT write immediately; writes ONCE on expiry
-    store.command(draft => { draft.revision = '10'; });
-    store.command(draft => { draft.revision = '11'; });
+    store.command(draft => { draft.name = '10'; });
+    store.command(draft => { draft.name = '11'; });
     store.undo();
     store.redo();
     expect(recoveryWrites()).toBe(0);
@@ -100,7 +99,7 @@ describe('axis-workspace autosave draft protection', () => {
     vi.advanceTimersByTime(300_000);
     expect(recoveryWrites()).toBe(1);
     const written1 = JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project;
-    expect(written1.revision).toBe('11');
+    expect(written1.name).toBe('11');
 
     // 3. Subsequent interval with no edits does not repeat writes
     vi.advanceTimersByTime(300_000);
@@ -108,22 +107,22 @@ describe('axis-workspace autosave draft protection', () => {
     expect(store.runAutosave()).toBe(false);
 
     // 4. Write failure preserves previous recovery and retries successfully on next tick
-    store.command(draft => { draft.revision = '12'; });
+    store.command(draft => { draft.name = '12'; });
     failWrites = true;
     vi.advanceTimersByTime(300_000);
     expect(recoveryWrites()).toBe(2);
-    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).revision).toBe('11');
+    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).name).toBe('11');
 
     failWrites = false;
     vi.advanceTimersByTime(300_000);
     expect(recoveryWrites()).toBe(3);
-    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).revision).toBe('12');
+    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).name).toBe('12');
 
     // 5. Invalid draft preserves last valid recovery and retries once valid again
     store.project.id = '';
     vi.advanceTimersByTime(300_000);
     expect(recoveryWrites()).toBe(3);
-    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).revision).toBe('12');
+    expect((JSON.parse(data.get('leyline-axis-recovery-0.5.0')!).document.project as Project).name).toBe('12');
 
     store.project.id = 'old-draft';
     store.project.name = '恢复有效';
@@ -133,7 +132,7 @@ describe('axis-workspace autosave draft protection', () => {
 
     // 6. Disabling autosave writes nothing on timer or manual runAutosave
     prefs.axisAutosave.enabled = false;
-    store.command(draft => { draft.revision = '13'; });
+    store.command(draft => { draft.name = '13'; });
     vi.advanceTimersByTime(600_000);
     expect(recoveryWrites()).toBe(4);
     expect(store.runAutosave()).toBe(false);
@@ -175,17 +174,17 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
 
   it('groups undo/redo and discards abandoned edit branches', () => {
     const store = workspace();
-    store.command(project => { project.revision = '2'; project.candidate.id = 'renamed-candidate'; });
+    store.command(project => { project.name = '2'; project.candidate.id = 'renamed-candidate'; });
     store.undo();
     expect(store.project).toEqual(recorded);
     expect(store.canUndo).toBe(false);
     store.redo();
-    expect(store.project.revision).toBe('2');
+    expect(store.project.name).toBe('2');
     expect(store.project.candidate.id).toBe('renamed-candidate');
-    store.project.revision = '3';
+    store.project.name = '3';
     store.undo();
-    expect(store.project.revision).toBe('2');
-    store.project.revision = '4';
+    expect(store.project.name).toBe('2');
+    store.project.name = '4';
     expect(store.canRedo).toBe(false);
     store.createProject();
     expect(store.canUndo).toBe(false);
@@ -193,14 +192,14 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
 
   it('preserves edits after cancelled or failed native saves', async () => {
     const store = workspace();
-    store.project.revision = '2';
+    store.project.name = '2';
     adapters.bridge = nativeBridge({ saveProject: vi.fn(async () => false) });
     expect(await store.saveProject()).toBe(false);
     expect(store.dirty).toBe(true);
     adapters.bridge = nativeBridge({ saveProject: vi.fn(async () => { throw new Error('Disk unavailable'); }) });
     expect(await store.saveProject()).toBe(false);
     expect(store.error).toBe('Disk unavailable');
-    expect(store.project.revision).toBe('2');
+    expect(store.project.name).toBe('2');
     expect(store.busy).toBe(false);
   });
 
@@ -209,13 +208,13 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     let finish!: (saved: boolean) => void;
     const save = vi.fn((_content: string) => new Promise<boolean>(resolve => { finish = resolve; }));
     adapters.bridge = nativeBridge({ saveProject: save });
-    store.project.revision = '2';
+    store.project.name = '2';
     const pending = store.saveProject();
-    store.project.revision = '3';
+    store.project.name = '3';
     expect(await store.saveProject()).toBe(false);
     finish(true);
     expect(await pending).toBe(true);
-    expect(JSON.parse(save.mock.calls[0][0]).document.revision).toBe('2');
+    expect(JSON.parse(save.mock.calls[0][0]).document.name).toBe('2');
     expect(store.dirty).toBe(true);
     const previous = store.saveProject();
     store.createProject('next-axis');
@@ -246,14 +245,14 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
   it('preserves edits on cancelled/invalid native open and accepts current files', async () => {
     const store = workspace();
     expect(await store.openNativeProject()).toBe(false);
-    store.project.revision = '2';
+    store.project.name = '2';
     adapters.bridge = nativeBridge();
     expect(await store.openNativeProject()).toBe(true);
-    expect(store.project.revision).toBe('2');
+    expect(store.project.name).toBe('2');
     adapters.bridge = nativeBridge({ openProject: vi.fn(async () => '{broken') });
     await store.openNativeProject();
     expect(store.error).toContain('当前项目保持不变');
-    expect(store.project.revision).toBe('2');
+    expect(store.project.name).toBe('2');
     adapters.bridge = nativeBridge({ openProject: vi.fn(async () => JSON.stringify(packDocument('axis', recorded))) });
     await store.openNativeProject();
     expect(store.project).toEqual(recorded);
@@ -317,7 +316,7 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     const first = TestWorker.instances.at(-1)!;
     expect(first.request.project.timing).toEqual(timing);
     expect(first.request.project.enemy).toEqual(store.project.enemy);
-    store.project.revision = '2';
+    store.project.name = '2';
     expect(first.terminated).toBe(true);
     first.reply();
     expect(store.runState).toBe('计算中');
@@ -373,7 +372,7 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
 
     store.run();
     vi.runOnlyPendingTimers();
-    store.project.revision = '2';
+    store.project.name = '2';
     expect(worker.terminated).toBe(true);
     vi.runOnlyPendingTimers();
     expect(TestWorker.instances).toHaveLength(2);

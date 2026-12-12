@@ -619,7 +619,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(swirlRec.reactionEvent?.effectApplications).toBeUndefined();
   });
 
-  it('exposes permanent conditional and combat-event non-damage buffs (Jean C2 speed) in picker and projects them on team lanes', () => {
+  it('excludes non-damage combat-tempo buffs (Jean C2 speed) from default timeline-combat picker while allowing explicit all-combat profile and legacy team-lane projection', () => {
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     const jeanId = addActorFromBuild(project, jeanC2Build, '琴');
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
@@ -627,7 +627,6 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
 
     const choices = buildTimelineBuffChoices(project, kaeyaId);
     expect(choices.all.some(c => c.triggerKind === 'conditional')).toBe(true);
-    expect(choices.all.some(c => c.triggerKind === 'event')).toBe(true);
     expect(choices.all.every(c => !c.label.includes('·') && !c.summary.includes('·'))).toBe(true);
     expect(choices.all.some(c => c.actorId !== kaeyaId && c.recipientScope === 'owner')).toBe(false);
     const ownCount = choices.all.filter(c => c.actorId === kaeyaId).length;
@@ -635,7 +634,12 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
       expect(choices.quick.slice(0, Math.min(ownCount, choices.quick.length)).every(c => c.actorId === kaeyaId)).toBe(true);
     }
 
-    const jeanC2 = choices.all.find(c =>
+    // Default timeline-combat picker excludes non-damage speed buffs
+    expect(choices.all.find(c => c.actorId === jeanId && c.ref.id === 'jean.c2.peoples-aegis-speed')).toBeUndefined();
+
+    // Explicit all-combat profile keeps combat-tempo buffs available for future extensions
+    const allCombatChoices = buildTimelineBuffChoices(project, kaeyaId, { profile: 'all-combat' });
+    const jeanC2 = allCombatChoices.all.find(c =>
       c.actorId === jeanId && c.ref.id === 'jean.c2.peoples-aegis-speed',
     );
     expect(jeanC2).toBeDefined();
@@ -643,6 +647,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(jeanC2!.recipientScope).toBe('team');
     expect(jeanC2!.durationMs).toBe(15000);
 
+    // Existing/explicitly placed project.buffs entries still project cleanly on Jean's lane
     const buffId = addTimelineBuff(project, {
       actorId: jeanId,
       ref: jeanC2!.ref,
@@ -665,7 +670,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
 
     const bennettQId = addSkillAction(project, bennettId, 'bennett.burst', 0);
     spawnBuffsForRecords(project, [bennettQId]);
-    const jeanC2Choice = buildTimelineBuffChoices(project, kaeyaId).all.find(c =>
+    const jeanC2Choice = buildTimelineBuffChoices(project, kaeyaId, { profile: 'all-combat' }).all.find(c =>
       c.actorId === jeanId && c.ref.id === 'jean.c2.peoples-aegis-speed',
     )!;
     const jeanC2Id = addTimelineBuff(project, {
@@ -720,7 +725,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
     axis.replaceProject(project);
 
-    const jeanC2 = buildTimelineBuffChoices(axis.project, kaeyaId).all.find(c =>
+    const jeanC2 = buildTimelineBuffChoices(axis.project, kaeyaId, { profile: 'all-combat' }).all.find(c =>
       c.actorId === jeanId && c.ref.id === 'jean.c2.peoples-aegis-speed',
     )!;
     let buffId = '';

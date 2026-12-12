@@ -1,24 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "lohen.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "lohen"
   },
-  "sources": [
-    "lohen.actions.talents"
-  ],
   "actions": [
     {
       "id": "lohen.normal.1",
       "skillId": "lohen.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -28,9 +21,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "lohen.actions.talents"
       ]
     },
     {
@@ -38,7 +28,6 @@
       "skillId": "lohen.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -48,9 +37,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "lohen.actions.talents"
       ]
     },
     {
@@ -58,7 +44,6 @@
       "skillId": "lohen.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -68,9 +53,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "lohen.actions.talents"
       ]
     },
     {
@@ -78,7 +60,6 @@
       "skillId": "lohen.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -88,9 +69,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "lohen.actions.talents"
       ]
     },
     {
@@ -98,7 +76,6 @@
       "skillId": "lohen.normal",
       "kind": "normal",
       "variant": "a5",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -114,9 +91,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "lohen.actions.talents"
       ]
     },
     {
@@ -124,7 +98,6 @@
       "skillId": "lohen.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -134,9 +107,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "lohen.actions.talents"
       ]
     },
     {
@@ -144,7 +114,6 @@
       "skillId": "lohen.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "behavior": {
@@ -161,9 +130,6 @@
           "travelMs": null,
           "sourceKind": "hit"
         }
-      ],
-      "sources": [
-        "lohen.actions.talents"
       ]
     },
     {
@@ -171,7 +137,6 @@
       "skillId": "lohen.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "behavior": {
@@ -185,9 +150,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "lohen.actions.talents"
       ]
     },
     {
@@ -195,7 +157,6 @@
       "skillId": "lohen.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "behavior": {
@@ -210,43 +171,19 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "lohen.actions.talents"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "lohen.actions.talents",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "lohen.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "lohen.actions.talents"
-          ],
           "states": [
             {
               "key": "lohen.active",
@@ -259,20 +196,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "lohen.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

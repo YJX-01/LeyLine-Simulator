@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "obsidiancodex",
   "name": "黑曜秘典",
   "rarity": 5,

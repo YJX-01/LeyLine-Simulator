@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "razor",
   "identity": {
     "name": "雷泽",
@@ -1357,7 +1355,6 @@
       "rank": 1,
       "name": "狼性",
       "description": "雷泽获取元素晶球或元素微粒后的8秒内，造成的伤害提高10%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "razor.c1.wolf-instinct",
@@ -1380,7 +1377,6 @@
       "rank": 2,
       "name": "压制",
       "description": "雷泽攻击生命值低于30%的敌人时，暴击率提高10%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "razor.c2.suppression",
@@ -1420,7 +1416,6 @@
       "rank": 4,
       "name": "撕咬",
       "description": "<color=#FFD780FF>利爪与苍雷</color>点按时，会使命中的敌人防御力降低15%，持续7秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "razor.c4.bite-defence",
@@ -1470,7 +1465,6 @@
       "rank": 6,
       "name": "天狼",
       "description": "每10秒，雷泽的大剑将自动充能，使下一次普通攻击引发落雷，造成100%攻击力的<color=#FFACFFFF>雷元素伤害</color>。\n不处于<color=#FFD780FF>雷牙</color>状态下时，若落雷击中敌人，会为雷泽积攒一个<color=#FFD780FF>利爪与苍雷</color>的雷之印。\n完成魔女的课业后，上述落雷与元素战技改为积攒三个雷之印。消耗雷之印后的15秒内，雷泽的暴击率提升10%，暴击伤害提升50%。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "razor.c6.lupus-fulgur",
@@ -1632,8 +1626,7 @@
         "input": "value",
         "relation": "lt",
         "threshold": 0.3,
-        "maxInput": 1,
-        "revision": "1"
+        "maxInput": 1
       }
     },
     {
@@ -1647,8 +1640,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
@@ -1661,8 +1653,7 @@
           "长按利爪与苍雷",
           "施放雷牙"
         ],
-        "equals": "长按利爪与苍雷",
-        "revision": "1"
+        "equals": "长按利爪与苍雷"
       }
     },
     {
@@ -1676,8 +1667,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "energy",
-        "cap": 15,
-        "revision": "1"
+        "cap": 15
       }
     },
     {
@@ -1690,8 +1680,7 @@
           "长按利爪与苍雷",
           "施放雷牙"
         ],
-        "equals": "施放雷牙",
-        "revision": "1"
+        "equals": "施放雷牙"
       }
     },
     {
@@ -1705,8 +1694,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "energy",
-        "cap": 15,
-        "revision": "1"
+        "cap": 15
       }
     },
     {
@@ -1720,8 +1708,7 @@
         "rate": -2,
         "offset": 10,
         "threshold": 0,
-        "output": "energy",
-        "revision": "1"
+        "output": "energy"
       }
     }
   ],

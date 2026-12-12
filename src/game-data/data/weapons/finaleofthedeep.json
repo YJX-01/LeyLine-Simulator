@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "finaleofthedeep",
   "name": "海渊终曲",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -240,7 +238,6 @@
       "id": "finaleofthedeep.bond-to-attack",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "hp",
         "to": "attack",
         "per": 1

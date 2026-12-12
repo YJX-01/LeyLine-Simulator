@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "kaeya",
   "identity": {
     "name": "凯亚",
@@ -723,7 +721,6 @@
       "rank": 1,
       "name": "卓越的血脉",
       "description": "对受到<color=#99FFFFFF>冰元素</color>影响的敌人，凯亚的普通攻击与重击暴击率提升15%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kaeya.constellation-one",
@@ -757,8 +754,7 @@
     {
       "rank": 2,
       "name": "无尽的霜舞",
-      "description": "在<color=#FFD780FF>凛冽轮舞</color>的持续时间内击败敌人时，持续时间延长2.5秒，最多不会超过15秒。",
-      "talentBonuses": []
+      "description": "在<color=#FFD780FF>凛冽轮舞</color>的持续时间内击败敌人时，持续时间延长2.5秒，最多不会超过15秒。"
     },
     {
       "rank": 3,
@@ -775,7 +771,6 @@
       "rank": 4,
       "name": "极寒的轻吻",
       "description": "凯亚的生命值低于20%时自动触发：\n生成一个伤害吸收量等于生命值上限30%的护盾，持续20秒。\n该护盾对<color=#99FFFFFF>冰元素伤害</color>有250%的吸收效果。\n该效果每60秒只能触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kaeya.c4.frozen-kiss",
@@ -906,7 +901,6 @@
       "rank": 6,
       "name": "轮旋的冰凌",
       "description": "<color=#FFD780FF>凛冽轮舞</color>会产生一个额外的寒冰之棱，并在施放时返还15点元素能量。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "kaeya.c6.fourth-icicle",
@@ -984,8 +978,7 @@
         "input": "ratio",
         "relation": "lt",
         "threshold": 0.2,
-        "maxInput": 1,
-        "revision": "1"
+        "maxInput": 1
       }
     },
     {
@@ -1003,8 +996,7 @@
           "cryo",
           "dendro"
         ],
-        "equals": "cryo",
-        "revision": "1"
+        "equals": "cryo"
       }
     }
   ],

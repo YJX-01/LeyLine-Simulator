@@ -1,24 +1,15 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "vesna.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "vesna"
   },
-  "sources": [
-    "vesna.actions.talents",
-    "vesna.actions.constellations",
-    "vesna.actions.pinion-research"
-  ],
   "actions": [
     {
       "id": "vesna.skill-enter",
       "skillId": "vesna.skill",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -28,16 +19,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.special.1",
       "skillId": "vesna.skill",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -47,16 +33,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.special.2",
       "skillId": "vesna.skill",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -78,16 +59,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.special.3",
       "skillId": "vesna.skill",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -121,16 +97,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.burst",
       "skillId": "vesna.burst",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -146,10 +117,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
@@ -179,16 +146,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.normal.1",
       "skillId": "vesna.normal",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -204,16 +166,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.normal.2",
       "skillId": "vesna.normal",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -229,16 +186,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.normal.3",
       "skillId": "vesna.normal",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -256,16 +208,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.normal.4",
       "skillId": "vesna.normal",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -281,16 +228,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.normal.5",
       "skillId": "vesna.normal",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -306,16 +248,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.normal.6",
       "skillId": "vesna.normal",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -331,16 +268,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.charged",
       "skillId": "vesna.normal",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -356,16 +288,11 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.pinion-emitted",
       "skillId": "vesna.skill",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -375,270 +302,153 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
       ]
     },
     {
       "id": "vesna.leave-field",
       "skillId": null,
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [],
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations"
-      ]
+      "hits": []
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "fixed-templates-v1",
-        "combat-binding-v1",
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "vesna.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "vesna.actions.constellations",
-          "kind": "definition"
-        },
-        {
-          "id": "vesna.actions.pinion-research",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
       "formulas": [
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.all.1.yes"
           },
           "template": {
             "id": "condition-group",
             "terms": 1,
             "operator": "all",
-            "negate": false,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": false
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.all.1.not"
           },
           "template": {
             "id": "condition-group",
             "terms": 1,
             "operator": "all",
-            "negate": true,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": true
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.any.1.yes"
           },
           "template": {
             "id": "condition-group",
             "terms": 1,
             "operator": "any",
-            "negate": false,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": false
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.any.1.not"
           },
           "template": {
             "id": "condition-group",
             "terms": 1,
             "operator": "any",
-            "negate": true,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": true
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.all.2.yes"
           },
           "template": {
             "id": "condition-group",
             "terms": 2,
             "operator": "all",
-            "negate": false,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": false
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.all.2.not"
           },
           "template": {
             "id": "condition-group",
             "terms": 2,
             "operator": "all",
-            "negate": true,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": true
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.any.2.yes"
           },
           "template": {
             "id": "condition-group",
             "terms": 2,
             "operator": "any",
-            "negate": false,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": false
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.any.2.not"
           },
           "template": {
             "id": "condition-group",
             "terms": 2,
             "operator": "any",
-            "negate": true,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": true
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.all.3.yes"
           },
           "template": {
             "id": "condition-group",
             "terms": 3,
             "operator": "all",
-            "negate": false,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": false
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.all.3.not"
           },
           "template": {
             "id": "condition-group",
             "terms": 3,
             "operator": "all",
-            "negate": true,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": true
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.any.3.yes"
           },
           "template": {
             "id": "condition-group",
             "terms": 3,
             "operator": "any",
-            "negate": false,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": false
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.any.3.not"
           },
           "template": {
             "id": "condition-group",
             "terms": 3,
             "operator": "any",
-            "negate": true,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "negate": true
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.c0"
           },
           "template": {
@@ -646,18 +456,11 @@
             "input": "value",
             "unit": "count",
             "relation": "eq",
-            "threshold": 0,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 0
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.c1"
           },
           "template": {
@@ -665,18 +468,11 @@
             "input": "value",
             "unit": "count",
             "relation": "gte",
-            "threshold": 1,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 1
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.c6"
           },
           "template": {
@@ -684,18 +480,11 @@
             "input": "value",
             "unit": "count",
             "relation": "gte",
-            "threshold": 6,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 6
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.first-highest"
           },
           "template": {
@@ -703,18 +492,11 @@
             "input": "value",
             "unit": "count",
             "relation": "eq",
-            "threshold": 0,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 0
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.positive-cost"
           },
           "template": {
@@ -722,18 +504,11 @@
             "input": "value",
             "unit": "count",
             "relation": "gt",
-            "threshold": 0,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 0
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.stage.1"
           },
           "template": {
@@ -741,18 +516,11 @@
             "input": "value",
             "unit": "count",
             "relation": "eq",
-            "threshold": 1,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 1
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.stage.2"
           },
           "template": {
@@ -760,18 +528,11 @@
             "input": "value",
             "unit": "count",
             "relation": "eq",
-            "threshold": 2,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 2
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.stage.3"
           },
           "template": {
@@ -779,18 +540,11 @@
             "input": "value",
             "unit": "count",
             "relation": "eq",
-            "threshold": 3,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 3
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.third-highest"
           },
           "template": {
@@ -798,18 +552,11 @@
             "input": "value",
             "unit": "count",
             "relation": "gte",
-            "threshold": 3,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 3
+          }
         },
         {
-          "schemaVersion": "0.5.0",
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.fourth-highest"
           },
           "template": {
@@ -817,33 +564,18 @@
             "input": "value",
             "unit": "count",
             "relation": "gte",
-            "threshold": 4,
-            "revision": "1"
-          },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations"
-          ]
+            "threshold": 4
+          }
         }
       ],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "vesna.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "vesna.actions.talents",
-            "vesna.actions.constellations",
-            "vesna.actions.pinion-research"
-          ],
           "states": [
             {
               "key": "vesna.stance",
@@ -872,7 +604,6 @@
                 "kind": "formula",
                 "invocation": {
                   "formula": {
-                    "namespace": "builtin",
                     "id": "binding.milliseconds"
                   },
                   "bindings": {
@@ -908,7 +639,6 @@
               },
               "capacity": 6,
               "overflow": "unknown",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -930,7 +660,6 @@
               },
               "capacity": null,
               "overflow": "unknown",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -953,8 +682,7 @@
                 "value": 0
               },
               "capacity": 3,
-              "overflow": "unknown",
-              "expireUpdates": []
+              "overflow": "unknown"
             },
             {
               "key": "vesna.highestCasts",
@@ -969,8 +697,7 @@
                 "value": 0
               },
               "capacity": 4,
-              "overflow": "unknown",
-              "expireUpdates": []
+              "overflow": "unknown"
             },
             {
               "key": "vesna.swordQiSixths",
@@ -986,7 +713,6 @@
               },
               "capacity": null,
               "overflow": "unknown",
-              "expireUpdates": [],
               "knownCapacityFloor": 12
             }
           ],
@@ -1005,7 +731,6 @@
               },
               "predicate": {
                 "formula": {
-                  "namespace": "builtin",
                   "id": "vesna.actions.all.3.yes"
                 },
                 "bindings": {
@@ -1020,7 +745,6 @@
                   "term1": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.stage.1"
                     },
                     "inputs": {
@@ -1039,7 +763,6 @@
                   "term2": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.positive-cost"
                     },
                     "inputs": {
@@ -1074,7 +797,6 @@
               },
               "predicate": {
                 "formula": {
-                  "namespace": "builtin",
                   "id": "vesna.actions.all.3.yes"
                 },
                 "bindings": {
@@ -1089,7 +811,6 @@
                   "term1": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.stage.2"
                     },
                     "inputs": {
@@ -1108,7 +829,6 @@
                   "term2": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.positive-cost"
                     },
                     "inputs": {
@@ -1143,7 +863,6 @@
               },
               "predicate": {
                 "formula": {
-                  "namespace": "builtin",
                   "id": "vesna.actions.all.3.yes"
                 },
                 "bindings": {
@@ -1158,7 +877,6 @@
                   "term1": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.stage.3"
                     },
                     "inputs": {
@@ -1177,21 +895,18 @@
                   "term2": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.any.2.yes"
                     },
                     "inputs": {
                       "term0": {
                         "kind": "formula",
                         "formula": {
-                          "namespace": "builtin",
                           "id": "vesna.actions.all.2.yes"
                         },
                         "inputs": {
                           "term0": {
                             "kind": "formula",
                             "formula": {
-                              "namespace": "builtin",
                               "id": "vesna.actions.c1"
                             },
                             "inputs": {
@@ -1208,7 +923,6 @@
                           "term1": {
                             "kind": "formula",
                             "formula": {
-                              "namespace": "builtin",
                               "id": "vesna.actions.first-highest"
                             },
                             "inputs": {
@@ -1230,7 +944,6 @@
                       "term1": {
                         "kind": "formula",
                         "formula": {
-                          "namespace": "builtin",
                           "id": "vesna.actions.positive-cost"
                         },
                         "inputs": {
@@ -1268,7 +981,6 @@
               },
               "predicate": {
                 "formula": {
-                  "namespace": "builtin",
                   "id": "vesna.actions.all.1.yes"
                 },
                 "bindings": {
@@ -1299,14 +1011,12 @@
               },
               "predicate": {
                 "formula": {
-                  "namespace": "builtin",
                   "id": "vesna.actions.all.2.yes"
                 },
                 "bindings": {
                   "term0": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.c6"
                     },
                     "inputs": {
@@ -1349,7 +1059,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.disciplineStacks",
@@ -1406,7 +1115,6 @@
               },
               "phase": "after",
               "priority": 2,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.swordQiSixths",
@@ -1469,7 +1177,6 @@
               },
               "phase": "after",
               "priority": 4,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.swordQiSixths",
@@ -1499,7 +1206,6 @@
               },
               "phase": "after",
               "priority": 5,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.swordQiSixths",
@@ -1530,7 +1236,6 @@
               },
               "phase": "after",
               "priority": 6,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.swordQiSixths",
@@ -1561,7 +1266,6 @@
               },
               "phase": "after",
               "priority": 7,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.swordQiSixths",
@@ -1579,21 +1283,18 @@
               ],
               "predicate": {
                 "formula": {
-                  "namespace": "builtin",
                   "id": "vesna.actions.all.1.not"
                 },
                 "bindings": {
                   "term0": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.all.2.yes"
                     },
                     "inputs": {
                       "term0": {
                         "kind": "formula",
                         "formula": {
-                          "namespace": "builtin",
                           "id": "vesna.actions.c1"
                         },
                         "inputs": {
@@ -1610,7 +1311,6 @@
                       "term1": {
                         "kind": "formula",
                         "formula": {
-                          "namespace": "builtin",
                           "id": "vesna.actions.first-highest"
                         },
                         "inputs": {
@@ -1649,7 +1349,6 @@
               },
               "phase": "after",
               "priority": 8,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.specialStage",
@@ -1714,7 +1413,6 @@
               },
               "phase": "after",
               "priority": 10,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.highestCasts",
@@ -1775,7 +1473,6 @@
               },
               "phase": "after",
               "priority": 12,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.stance",
@@ -1784,21 +1481,18 @@
               ],
               "predicate": {
                 "formula": {
-                  "namespace": "builtin",
                   "id": "vesna.actions.any.2.yes"
                 },
                 "bindings": {
                   "term0": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.all.2.yes"
                     },
                     "inputs": {
                       "term0": {
                         "kind": "formula",
                         "formula": {
-                          "namespace": "builtin",
                           "id": "vesna.actions.c0"
                         },
                         "inputs": {
@@ -1815,7 +1509,6 @@
                       "term1": {
                         "kind": "formula",
                         "formula": {
-                          "namespace": "builtin",
                           "id": "vesna.actions.third-highest"
                         },
                         "inputs": {
@@ -1837,14 +1530,12 @@
                   "term1": {
                     "kind": "formula",
                     "formula": {
-                      "namespace": "builtin",
                       "id": "vesna.actions.all.2.yes"
                     },
                     "inputs": {
                       "term0": {
                         "kind": "formula",
                         "formula": {
-                          "namespace": "builtin",
                           "id": "vesna.actions.c1"
                         },
                         "inputs": {
@@ -1861,7 +1552,6 @@
                       "term1": {
                         "kind": "formula",
                         "formula": {
-                          "namespace": "builtin",
                           "id": "vesna.actions.fourth-highest"
                         },
                         "inputs": {
@@ -1899,7 +1589,6 @@
               },
               "phase": "after",
               "priority": 13,
-              "activation": {},
               "updates": [
                 {
                   "state": "vesna.disciplineStacks",
@@ -1934,59 +1623,32 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "vesna.actions.state"
     }
   },
   "gaps": [
     {
       "id": "vesna.action-timing",
-      "area": "timing",
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations",
-        "vesna.actions.pinion-research"
-      ]
+      "area": "timing"
     },
     {
       "id": "vesna.sword-qi-capacity-and-cost",
-      "area": "resource",
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations",
-        "vesna.actions.pinion-research"
-      ]
+      "area": "resource"
     },
     {
       "id": "vesna.c6-discipline-and-reuse",
-      "area": "transition",
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations",
-        "vesna.actions.pinion-research"
-      ]
+      "area": "transition"
     },
     {
       "id": "vesna.radiance-priority",
-      "area": "transition",
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations",
-        "vesna.actions.pinion-research"
-      ]
+      "area": "transition"
     },
     {
       "id": "vesna.action-recording",
-      "area": "observation",
-      "sources": [
-        "vesna.actions.talents",
-        "vesna.actions.constellations",
-        "vesna.actions.pinion-research"
-      ]
+      "area": "observation"
     }
   ]
 }

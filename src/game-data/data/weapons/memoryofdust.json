@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "memoryofdust",
   "name": "尘世之锁",
   "weaponType": "WEAPON_CATALYST",
@@ -240,7 +238,6 @@
       "id": "memoryofdust.attack-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

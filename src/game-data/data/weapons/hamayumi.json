@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "hamayumi",
   "name": "破魔之弓",
   "weaponType": "WEAPON_BOW",

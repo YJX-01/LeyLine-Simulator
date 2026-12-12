@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "lumine-anemo",
   "identity": {
     "name": "荧（风）",
@@ -1034,14 +1032,12 @@
     {
       "rank": 1,
       "name": "回转的怒风",
-      "description": "<color=#FFD780FF>风涡剑</color>可将周围5米内的敌人与物体缓慢牵引到角色面前。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>风涡剑</color>可将周围5米内的敌人与物体缓慢牵引到角色面前。"
     },
     {
       "rank": 2,
       "name": "革新的旋风",
       "description": "元素充能效率提升16%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lumine-anemo.c2-recharge",
@@ -1069,7 +1065,6 @@
       "rank": 4,
       "name": "眷护的和风",
       "description": "<color=#FFD780FF>风涡剑</color>持续期间，受到的伤害降低10%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lumine-anemo.palm-vortex-reduction",
@@ -1100,7 +1095,6 @@
       "rank": 6,
       "name": "纠缠的信风",
       "description": "受到<color=#FFD780FF>风息激荡</color>伤害的目标，<color=#80FFD7FF>风元素抗性</color>下降20%。\n如果产生了元素转化，那么对应元素抗性也下降20%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lumine-anemo.c6.gust-surge-shred-anemo",
@@ -1350,7 +1344,6 @@
       "id": "lumine-anemo.gust-surge-absorbed-pyro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "value",
         "values": [
           "none",
@@ -1366,7 +1359,6 @@
       "id": "lumine-anemo.gust-surge-absorbed-hydro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "value",
         "values": [
           "none",
@@ -1382,7 +1374,6 @@
       "id": "lumine-anemo.gust-surge-absorbed-cryo",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "value",
         "values": [
           "none",
@@ -1398,7 +1389,6 @@
       "id": "lumine-anemo.gust-surge-absorbed-electro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "value",
         "values": [
           "none",

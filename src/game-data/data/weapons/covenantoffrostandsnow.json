@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "covenantoffrostandsnow",
   "name": "霜雪誓约",
   "weaponType": "WEAPON_BOW",

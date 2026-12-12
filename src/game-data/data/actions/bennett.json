@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "bennett.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "bennett"
   },
-  "sources": [
-    "bennett.actions.talents",
-    "bennett.actions.frames"
-  ],
   "actions": [
     {
       "id": "bennett.normal.1",
       "skillId": "bennett.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 550,
       "cancelAfterMs": 333,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "bennett.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 450,
       "cancelAfterMs": 283,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "bennett.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 767,
       "cancelAfterMs": 617,
       "frames": {
@@ -146,10 +128,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
       ]
     },
     {
@@ -157,7 +135,6 @@
       "skillId": "bennett.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 800,
       "cancelAfterMs": 733,
       "frames": {
@@ -192,10 +169,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
       ]
     },
     {
@@ -203,7 +176,6 @@
       "skillId": "bennett.normal",
       "kind": "normal",
       "variant": "a5",
-      "activation": {},
       "durationMs": 1000,
       "cancelAfterMs": 1000,
       "frames": {
@@ -238,10 +210,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
       ]
     },
     {
@@ -249,7 +217,6 @@
       "skillId": "bennett.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 917,
       "cancelAfterMs": 733,
       "frames": {
@@ -280,10 +247,6 @@
             350
           ]
         }
-      ],
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
       ]
     },
     {
@@ -291,7 +254,6 @@
       "skillId": "bennett.normal",
       "kind": "plunge",
       "variant": "plunge",
-      "activation": {},
       "durationMs": 1133,
       "cancelAfterMs": 900,
       "frames": {
@@ -341,18 +303,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
-      ]
+      }
     },
     {
       "id": "bennett.skill",
       "skillId": "bennett.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 700,
       "cancelAfterMs": 683,
       "frames": {
@@ -595,18 +552,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
-      ]
+      }
     },
     {
       "id": "bennett.skill.hold",
       "skillId": "bennett.skill",
       "kind": "skill",
       "variant": "hold",
-      "activation": {},
       "durationMs": 1633,
       "cancelAfterMs": 1600,
       "frames": {
@@ -683,10 +635,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
       ]
     },
     {
@@ -694,7 +642,6 @@
       "skillId": "bennett.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 883,
       "cancelAfterMs": 850,
       "frames": {
@@ -730,21 +677,15 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "bennett.actions.talents",
-        "bennett.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "bennett.inspiration"
           },
           "durationMs": 12000
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "bennett.c6.inspiration-pyro"
           },
           "durationMs": 12000,
@@ -757,39 +698,14 @@
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "bennett.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "bennett.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "bennett.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "bennett.actions.talents"
-          ],
           "states": [
             {
               "key": "bennett.active",
@@ -802,8 +718,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "bennett.inspirationField",
@@ -817,7 +732,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -828,7 +742,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-inspirationField",
@@ -844,7 +757,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "bennett.inspirationField",
@@ -861,13 +773,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "bennett.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

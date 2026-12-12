@@ -32,7 +32,7 @@ async function recordedDocuments() {
   return structuredClone(await (recordedDocumentsPromise ??= prepareRecordedDocuments()));
 }
 
-it.skipIf(!existsSync('.references/enka/official-example.json'))('accepts current documents and rejects old version tags without converting recorded snapshots', async () => {
+it.skipIf(!existsSync('.references/enka/official-example.json'))('accepts slim current documents and rejects retired version tags without mutating snapshots', async () => {
   const {account,build,project}=await recordedDocuments();
   const before=JSON.stringify({account,build,project});
   const axisFile = packDocument('axis', project);
@@ -41,17 +41,16 @@ it.skipIf(!existsSync('.references/enka/official-example.json'))('accepts curren
   const softwareVersion = JSON.parse(readFileSync('package.json', 'utf8')).version;
   expect(APP_VERSION).toBe(softwareVersion);
   for (const file of [axisFile, accountFile, characterFile, build, build.weapon, build.character.calculation.bundle]) {
-    expect(file.schemaVersion).toBe(softwareVersion);
+    expect('schemaVersion' in (file as object)).toBe(false);
   }
-  expect(build.character.calculation.bundle.runtimeVersion).toBe(softwareVersion);
+  expect('runtimeVersion' in build.character.calculation.bundle).toBe(false);
   expect(parseAccount(unpackDocument('account', accountFile))).toEqual(account);
   expect(importProject(JSON.stringify(axisFile))).toEqual(project);
   expect(parseCharacterDefinition(JSON.stringify(characterFile), [build.character])).toEqual(build.character);
 
-  // Each boundary case changes only the tag of a current document derived from the recording.
-  expect(() => unpackDocument('account', { ...accountFile, schemaVersion: 6 })).toThrow();
-  expect(() => importProject(JSON.stringify({ ...axisFile, schemaVersion: 6 }))).toThrow();
-  expect(() => parseCharacterDefinition(JSON.stringify({ ...characterFile, schemaVersion: 4 }))).toThrow();
+  // Strict schemas reject retired schemaVersion tags on documents and character definitions.
+  expect(() => parseAccount({ ...account, schemaVersion: softwareVersion })).toThrow();
+  expect(() => parseCharacterDefinition(JSON.stringify({ ...characterFile, schemaVersion: softwareVersion }), [build.character])).toThrow();
   expect(JSON.stringify({account,build,project})).toBe(before);
 });
 

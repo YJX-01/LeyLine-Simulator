@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "wintersheavyheart",
   "name": "凝雪沉心",
   "weaponType": "WEAPON_CATALYST",
@@ -239,7 +237,6 @@
       "id": "wintersheavyheart.mastery-per-cryo",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "elementalMastery",
         "per": 1
@@ -249,7 +246,6 @@
       "id": "wintersheavyheart.attack-per-electro",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -259,7 +255,6 @@
       "id": "wintersheavyheart.mastery-per-cryo-electro",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "elementalMastery",
         "per": 1
@@ -269,7 +264,6 @@
       "id": "wintersheavyheart.stellar-conduct-per-member",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -279,7 +273,6 @@
       "id": "wintersheavyheart.stellar-swirl-per-member",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

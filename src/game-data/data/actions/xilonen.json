@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "xilonen.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "xilonen"
   },
-  "sources": [
-    "xilonen.actions.talents",
-    "xilonen.actions.frames"
-  ],
   "actions": [
     {
       "id": "xilonen.normal.1",
       "skillId": "xilonen.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 567,
       "cancelAfterMs": 333,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "xilonen.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 950,
       "cancelAfterMs": 767,
       "frames": {
@@ -115,10 +102,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
       ]
     },
     {
@@ -126,7 +109,6 @@
       "skillId": "xilonen.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1167,
       "cancelAfterMs": 950,
       "frames": {
@@ -161,10 +143,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
       ]
     },
     {
@@ -172,7 +150,6 @@
       "skillId": "xilonen.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 700,
       "cancelAfterMs": 450,
       "frames": {
@@ -193,10 +170,6 @@
             383
           ]
         }
-      ],
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
       ]
     },
     {
@@ -204,7 +177,6 @@
       "skillId": "xilonen.normal",
       "kind": "plunge",
       "variant": "plunge",
-      "activation": {},
       "durationMs": 1250,
       "cancelAfterMs": 1017,
       "frames": {
@@ -254,18 +226,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
-      ]
+      }
     },
     {
       "id": "xilonen.skill",
       "skillId": "xilonen.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 333,
       "cancelAfterMs": 317,
       "frames": {
@@ -310,10 +277,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
       ]
     },
     {
@@ -321,7 +284,6 @@
       "skillId": "xilonen.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 1683,
       "cancelAfterMs": 1533,
       "frames": {
@@ -421,18 +383,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
-      ]
+      }
     },
     {
       "id": "xilonen.roller.n1",
       "skillId": "xilonen.normal",
       "kind": "normal",
       "variant": "roller-n1",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -442,10 +399,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
       ]
     },
     {
@@ -453,7 +406,6 @@
       "skillId": "xilonen.normal",
       "kind": "normal",
       "variant": "roller-n2",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -463,10 +415,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
       ]
     },
     {
@@ -474,7 +422,6 @@
       "skillId": "xilonen.normal",
       "kind": "normal",
       "variant": "roller-n3",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -484,10 +431,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
       ]
     },
     {
@@ -495,7 +438,6 @@
       "skillId": "xilonen.normal",
       "kind": "normal",
       "variant": "roller-n4",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -505,48 +447,19 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "xilonen.actions.talents",
-        "xilonen.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "xilonen.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "xilonen.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "xilonen.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "xilonen.actions.talents"
-          ],
           "states": [
             {
               "key": "xilonen.active",
@@ -559,8 +472,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "xilonen.sourceSamplesActive",
@@ -574,7 +486,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -585,7 +496,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "activate-samples",
@@ -602,7 +512,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "xilonen.sourceSamplesActive",
@@ -619,13 +528,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "xilonen.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

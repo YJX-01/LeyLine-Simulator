@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "prune",
   "identity": {
     "name": "布伦妮",
@@ -773,7 +771,6 @@
       "rank": 1,
       "name": "立下寻救的誓言，旅途由此开端",
       "description": "经过元素转化后的{LINK#N11320001}<color=#FFD780FF>「狩灾誓锤」</color>{/LINK}的攻击命中敌人后，将为布伦妮恢复2点元素能量，该效果每1.8秒至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "prune.directEnergy.c1",
@@ -797,7 +794,6 @@
       "rank": 2,
       "name": "整理杂乱的包袱，元素妙力果然",
       "description": "元素爆发<color=#FFD780FF>{LINK#S11325}铃鸣·狩魔之刻{/LINK}</color>中，当「诱巫饵铃」处于「寻猎」模式时，布伦妮还会获得「寻猎魔女」效果：布伦妮的攻击力提升10%；「诱巫饵铃」和经过元素转化的{LINK#N11320001}<color=#FFD780FF>「狩灾誓锤」</color>{/LINK}命中敌人时，还会进一步使攻击力提升5%。通过上述方式，至多使攻击力提升至40%。\n效果存在期间重新施放铃鸣·狩魔之刻，将移除原有的上述效果。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "prune.c2.hunter-attack",
@@ -835,7 +831,6 @@
       "rank": 4,
       "name": "循风同行回头看，影子还缺一半",
       "description": "经过元素转化的{LINK#N11320001}<color=#FFD780FF>「狩灾誓锤」</color>{/LINK}在命中敌人后，会再次弹起并于附近敌人处落下，对命中的敌人造成80%攻击力的对应元素类型的元素伤害。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "prune.c4.oathhammer-ricochet",
@@ -868,7 +863,6 @@
       "rank": 6,
       "name": "故事结尾在这儿，念给伙伴听完",
       "description": "元素爆发<color=#FFD780FF>{LINK#S11325}铃鸣·狩魔之刻{/LINK}</color>中「诱巫饵铃」的「寻猎」模式的持续时间延长4秒。\n此外，队伍中处于「振铃鼓舞」效果影响下的角色在对敌人触发任意元素反应后，都会使布伦妮及附近当前场上拥有「振铃鼓舞」效果的其他角色攻击力提升350点，持续5秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "prune.c6.reaction-inspiration-owner",
@@ -1003,8 +997,7 @@
         "offset": 0,
         "threshold": 2000,
         "output": "value",
-        "cap": 0.5,
-        "revision": "1"
+        "cap": 0.5
       }
     },
     {
@@ -1019,7 +1012,6 @@
         "threshold": 0,
         "output": "value",
         "cap": 0.4,
-        "revision": "1",
         "maxInput": 6
       }
     }

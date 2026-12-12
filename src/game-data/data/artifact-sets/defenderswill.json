@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "defenderswill",
   "name": "守护之心",
   "rarity": 4,
@@ -21,7 +19,6 @@
       "id": "defenderswill.party-element",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "members",
         "relation": "gte",
         "threshold": 1,

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "ateaspoonoftranscendence",
   "name": "超越之匙",
   "weaponType": "WEAPON_CLAYMORE",

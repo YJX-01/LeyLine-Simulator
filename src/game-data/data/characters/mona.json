@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "mona",
   "identity": {
     "name": "莫娜",
@@ -861,7 +859,6 @@
       "rank": 1,
       "name": "沉没的预言",
       "description": "队伍中自己的角色攻击命中处于星异状态下的敌人后的8秒内，<color=#80C0FFFF>水元素相关反应</color>的效果提升：\n·感电反应造成的伤害提升15%，月感电反应造成的伤害提升15%，蒸发反应造成的伤害提升15%，水元素扩散反应造成的伤害提升15%，月结晶反应造成的伤害提升15%；\n·冻结反应的持续时间延长15%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "mona.c1-reactions",
@@ -992,7 +989,6 @@
       "rank": 2,
       "name": "星月的连珠",
       "description": "普通攻击命中时，有20%的几率自动施放一次重击。\n该效果每5秒只能触发一次。\n完成魔女的课业后，施放元素爆发后的5秒内，下次普通攻击命中时必定触发自动重击，与常规触发共用冷却时间。重击命中时，全队元素精通提升80点，持续12秒。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "mona.normal.c2-charged",
@@ -1060,7 +1056,6 @@
       "rank": 4,
       "name": "灭绝的预言",
       "description": "队伍中所有角色攻击处于星异状态下的敌人时，暴击率提升15%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "mona.c4-omen-crit",
@@ -1118,7 +1113,6 @@
       "rank": 6,
       "name": "厄运的修辞",
       "description": "莫娜潜行时，每移动1秒使下一次重击伤害提高60%，至多提升180%，持续至多8秒。完成魔女的课业后，莫娜在场上且附近有星异目标时也可积攒该效果，并对星异目标造成原本200%的重击伤害。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "mona.c6-rhetoric",
@@ -1213,7 +1207,6 @@
     {
       "id": "mona.c6-rhetoric-scale",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "count",
@@ -1229,7 +1222,6 @@
       "id": "mona.magus-glow-vaporize",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "basis",
         "inputUnit": "count",
         "outputUnit": "scalar",

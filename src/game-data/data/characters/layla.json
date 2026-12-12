@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "layla",
   "identity": {
     "name": "莱依拉",
@@ -937,7 +935,6 @@
       "rank": 1,
       "name": "寐领围垣",
       "description": "<color=#FFD780FF>垂裳端凝之夜</color>的安眠帷幕护盾的伤害吸收量提高20%。\n此外，施放垂裳端凝之夜时，将为队伍中附近不处于安眠帷幕护盾庇护下的所有角色生成伤害吸收量为安眠帷幕护盾35%的护盾，该护盾持续12秒，对<color=#99FFFFFF>冰元素伤害</color>有250%的吸收效果。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "layla.c1.curtain-of-slumber-coop",
@@ -1127,7 +1124,6 @@
       "rank": 2,
       "name": "归芒携信",
       "description": "<color=#FFD780FF>垂裳端凝之夜</color>发射的飞星命中敌人时，为莱依拉恢复1点能量。每枚飞星至多通过这种方式为莱依拉恢复一次能量。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "layla.directEnergy.c2",
@@ -1162,7 +1158,6 @@
       "rank": 4,
       "name": "星示昭明",
       "description": "<color=#FFD780FF>垂裳端凝之夜</color>开始发射一轮飞星时，将为附近的队伍中所有角色赋予「启明」效果，使普通攻击与重击造成的伤害提升，提升值相当于莱依拉生命值上限的5%。\n「启明」效果至多持续3秒，将在造成普通攻击或重击伤害后的0.05秒后移除。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "layla.c4.dawn-star",
@@ -1207,7 +1202,6 @@
       "rank": 6,
       "name": "曜光灵炬",
       "description": "<color=#FFD780FF>垂裳端凝之夜</color>的飞星造成的伤害提升40%，<color=#FFD780FF>星流摇床之梦</color>的星光弹造成的伤害提升40%。\n此外，垂裳端凝之夜产生晚星的间隔时间减少20%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "layla.c6.stellar-stars",
@@ -1279,8 +1273,7 @@
         "rate": 0.015,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1293,8 +1286,7 @@
         "rate": 0.05,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1308,7 +1300,6 @@
         "offset": 1,
         "threshold": 0,
         "output": "value",
-        "revision": "1",
         "maxInput": 6,
         "cap": 1.2
       }
@@ -1324,7 +1315,6 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "revision": "1",
         "cap": 0.24
       }
     },
@@ -1343,8 +1333,7 @@
           "cryo",
           "dendro"
         ],
-        "equals": "cryo",
-        "revision": "1"
+        "equals": "cryo"
       }
     }
   ],

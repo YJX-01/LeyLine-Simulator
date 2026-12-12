@@ -9,7 +9,7 @@ const unranked = new Set(Object.entries(depotArchive.bindings).filter(([, bindin
   return slots?.length === 6 && slots.every(talentId => talentId === 0);
 }).map(([id]) => id));
 
-const structured = entity => entity.schemaVersion === APP_VERSION && entity.calculation?.bundle !== undefined;
+const structured = entity => entity.calculation?.bundle !== undefined;
 
 export function calculationCoverage(manifest, characters, weapons, sets, options = {}) {
   for (const [group, entities] of [['characters', characters], ['weapons', weapons], ['sets', sets]]) {

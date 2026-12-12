@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "newbough",
   "name": "新枝",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -247,7 +245,6 @@
       "id": "newbough.normal-attack-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -257,7 +254,6 @@
       "id": "newbough.mastery-at-layer1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -269,7 +265,6 @@
       "id": "newbough.mastery-at-layer2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -281,7 +276,6 @@
       "id": "newbough.mastery-at-layer3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -293,7 +287,6 @@
       "id": "newbough.gleam-attack-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -303,7 +296,6 @@
       "id": "newbough.stellar-conduct-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -313,7 +305,6 @@
       "id": "newbough.stellar-swirl-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

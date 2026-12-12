@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "tamayurateinoohanashi",
   "name": "且住亭御咄",
   "weaponType": "WEAPON_POLE",

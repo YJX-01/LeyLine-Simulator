@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "favoniussword",
   "name": "西风剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",

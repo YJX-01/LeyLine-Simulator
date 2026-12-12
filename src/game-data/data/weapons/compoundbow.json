@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "compoundbow",
   "name": "钢轮弓",
   "weaponType": "WEAPON_BOW",

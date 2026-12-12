@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "deepwoodmemories",
   "name": "深林的记忆",
   "rarity": 5,

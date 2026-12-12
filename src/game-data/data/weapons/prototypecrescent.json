@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "prototypecrescent",
   "name": "试作澹月",
   "weaponType": "WEAPON_BOW",

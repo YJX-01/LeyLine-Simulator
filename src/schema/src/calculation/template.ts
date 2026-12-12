@@ -1,4 +1,3 @@
-import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { finiteSchema, idSchema } from '../common/values';
 import { elements } from '../content/stats';
@@ -12,11 +11,10 @@ export const formulaInputSchema = z.object({
   if (input.type.kind !== 'quantity' && (input.min !== undefined || input.max !== undefined)) context.addIssue({ code: 'custom', message: '只有数量输入具有数值范围。' });
   if (input.default !== undefined && (input.required || !valueMatchesType(input.default, input.type))) context.addIssue({ code: 'custom', path: ['default'], message: '输入默认值与固定签名不匹配。' });
 });
-const revision = z.literal('1');
 const stat = z.enum(['attack', 'hp', 'defense', 'elementalMastery']);
 const relation = z.enum(['lt', 'lte', 'eq', 'gte', 'gt']);
 const linearUnit = z.enum(['scalar', 'attack', 'hp', 'defense', 'elementalMastery', 'count']);
-const template = <T extends string>(id: T) => ({ id: z.literal(id), revision });
+const template = <T extends string>(id: T) => ({ id: z.literal(id) });
 const terms = z.array(z.object({ stat, attribute: idSchema, ratio: idSchema, count: idSchema.optional(), countUnit: z.literal('scalar').optional() }).strict()
   .refine(term => !term.countUnit || term.count !== undefined, '计数单位必须对应明确的计数输入。')).min(1).max(9);
 const channels = z.array(z.object({ output: idSchema, rate: finiteSchema.nonnegative(), cap: finiteSchema.nonnegative() }).strict()).min(1).max(10);
@@ -89,8 +87,8 @@ export const calculationTemplateSchema = z.discriminatedUnion('id', [
 });
 /** Data-only template selection. Operations, signatures, stages and ports belong to TS. */
 export const formulaDefinitionSchema = z.object({
-  schemaVersion: z.literal(APP_VERSION), identity: definitionRefSchema, template: calculationTemplateSchema,
-  sources: z.array(idSchema).min(1).max(1000).refine(ids => new Set(ids).size === ids.length, '来源标识重复。'),
+  identity: definitionRefSchema, template: calculationTemplateSchema,
+  sources: z.array(idSchema).max(1000).refine(ids => new Set(ids).size === ids.length, '来源标识重复。').default([]),
 }).strict();
 export const calculationTemplateIds = Object.freeze(calculationTemplateSchema.options.map(option => option.shape.id.value));
 export type FormulaDefinition = z.infer<typeof formulaDefinitionSchema>;

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "blackcliffwarbow",
   "name": "黑岩战弓",
   "weaponType": "WEAPON_BOW",

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "kujousara",
   "identity": {
     "name": "九条裟罗",
@@ -848,7 +846,6 @@
       "rank": 1,
       "name": "乌眼",
       "description": "天狗咒雷为角色施加攻击力提升效果或命中敌人后，<color=#FFD780FF>鸦羽天狗霆雷召咒</color>的冷却时间减少1秒。\n该效果每3秒至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kujousara.c1.tengu-cooldown",
@@ -881,7 +878,6 @@
       "rank": 2,
       "name": "鸦羽",
       "description": "施放<color=#FFD780FF>鸦羽天狗霆雷召咒</color>时，会在九条裟罗原本的位置留下能引发一次较弱的天狗咒雷·伏的「乌羽」，造成原本30%的伤害。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "kujousara.c2.weaker-crowfeather",
@@ -935,8 +931,7 @@
     {
       "rank": 4,
       "name": "彻证",
-      "description": "<color=#FFD780FF>煌煌千道镇式</color>释放的天狗咒雷·雷砾增加至6道。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>煌煌千道镇式</color>释放的天狗咒雷·雷砾增加至6道。"
     },
     {
       "rank": 5,
@@ -953,7 +948,6 @@
       "rank": 6,
       "name": "我界",
       "description": "处于天狗咒雷带来的攻击力提升效果状态下的角色，其<color=#FFACFFFF>雷元素伤害</color>的暴击伤害提高60%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kujousara.c6.tengu-electro-crit",
@@ -1027,8 +1021,7 @@
         "rate": 1.2,
         "offset": 0,
         "threshold": 0,
-        "output": "energy",
-        "revision": "1"
+        "output": "energy"
       }
     }
   ],

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "makhairaaquamarine",
   "name": "玛海菈的水色",
   "weaponType": "WEAPON_CLAYMORE",
@@ -247,7 +245,6 @@
       "id": "makhairaaquamarine.mastery-to-attack",
       "template": {
         "id": "attribute-conversion",
-        "revision": "1",
         "stat": "elementalMastery",
         "target": "attack",
         "attribute": "basis",

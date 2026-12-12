@@ -319,7 +319,6 @@ describe('timeline-actions and timeline-nle', () => {
       initial: {},
       startMs: 0,
       actions: {
-        schemaVersion: project.schemaVersion,
         kind: 'character-actions',
         identity: { namespace: 'builtin', id: 'a1-actions' },
         character: { namespace: 'builtin', id: 'a1' },
@@ -335,9 +334,6 @@ describe('timeline-actions and timeline-nle', () => {
         }],
         calculation: {
           bundle: {
-            schemaVersion: project.schemaVersion,
-            runtimeVersion: project.schemaVersion,
-            requiredFeatures: [],
             sources: [],
             tables: [],
             formulas: [],

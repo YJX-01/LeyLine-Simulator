@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "chainbreaker",
   "name": "碎链",
   "weaponType": "WEAPON_BOW",
@@ -240,7 +238,6 @@
       "id": "chainbreaker.attack-per-member",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -250,7 +247,6 @@
       "id": "chainbreaker.members-at-least-three",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "gte",

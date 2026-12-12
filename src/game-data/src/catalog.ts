@@ -27,7 +27,7 @@ export async function getCharacter(id: string): Promise<CharacterDefinition> { r
 export async function getWeapon(id: string): Promise<WeaponDefinition> { return loadEntity('weapons', id); }
 export async function getArtifactSet(id: string): Promise<ArtifactSetDefinition> { return loadEntity('sets', id); }
 export async function getBuildSources(): Promise<Pick<Build, 'sources' | 'artifactMainSourceRefs'>> {
-  return clone({ sources: common.sources.filter(s => s.id === 'content.artifact-main'), artifactMainSourceRefs: ['content.artifact-main'] }) as Pick<Build, 'sources' | 'artifactMainSourceRefs'>;
+  return { sources: [{ id: 'content.artifact-main', kind: 'definition' }], artifactMainSourceRefs: ['content.artifact-main'] };
 }
 export async function getArtifactMain(): Promise<ArtifactMainTable> {
   return clone(artifactMain as ArtifactMainTable);
@@ -43,16 +43,15 @@ export async function getCharacterActions(character: DefinitionRef): Promise<Cha
 }
 
 export async function loadBattleScenes() {
-  const [{ default: definitions }, { definitionKey, sceneAttributeReferences, sceneDefinitionSchema }] = await Promise.all([
+  const [{ default: definitions }, { attributeDefinitionSchema, definitionKey, sceneAttributeReferences, sceneDefinitionSchema }] = await Promise.all([
     import('../data/calculation/battle-scenes.json'), import('@leyline/schema'),
   ]);
+  const parsedCommonAttributes = common.attributes.map(attribute => attributeDefinitionSchema.parse(attribute));
   return definitions.map(definition => {
     const refs = sceneAttributeReferences(definition.buffs);
     if (!refs.length) return sceneDefinitionSchema.parse(definition);
     const keys = new Set(refs.map(definitionKey));
-    const attributes = common.attributes.filter(attribute => keys.has(definitionKey(attribute.identity)));
-    const sourceIds = new Set(attributes.flatMap(attribute => attribute.sources));
-    const sources = common.sources.filter(source => sourceIds.has(source.id));
-    return sceneDefinitionSchema.parse({ ...definition, dependencies: { attributes, sources } });
+    const attributes = parsedCommonAttributes.filter(attribute => keys.has(definitionKey(attribute.identity)));
+    return sceneDefinitionSchema.parse({ ...definition, dependencies: { attributes } });
   });
 }

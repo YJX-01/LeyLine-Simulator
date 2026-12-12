@@ -48,7 +48,6 @@ describe('Phase 1 unified default resolution across all characters', () => {
       const weapon = weaponByType.get(character.identity.weaponType);
       if (!weapon) throw new Error(`Missing weapon for type ${character.identity.weaponType}`);
       return {
-        schemaVersion: APP_VERSION,
         kind: 'calculation-build',
         dataVersion: character.dataVersion ?? DATA_VERSION,
         character,

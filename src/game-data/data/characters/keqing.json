@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "keqing",
   "identity": {
     "name": "刻晴",
@@ -925,7 +923,6 @@
       "rank": 1,
       "name": "雷厉",
       "description": "雷楔存在期间再次施放<color=#FFD780FF>星斗归位</color>时，在刻晴消失与出现的位置造成50%攻击力的<color=#FFACFFFF>雷元素范围伤害</color>。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "keqing.c1.thundering-might-departure",
@@ -958,8 +955,7 @@
     {
       "rank": 2,
       "name": "苛捐",
-      "description": "刻晴普通攻击与重击命中受到<color=#FFACFFFF>雷元素</color>影响的敌人时，有50%几率产生一个元素微粒。\n该效果每5秒只能触发一次。",
-      "talentBonuses": []
+      "description": "刻晴普通攻击与重击命中受到<color=#FFACFFFF>雷元素</color>影响的敌人时，有50%几率产生一个元素微粒。\n该效果每5秒只能触发一次。"
     },
     {
       "rank": 3,
@@ -976,7 +972,6 @@
       "rank": 4,
       "name": "调律",
       "description": "刻晴触发<color=#FFACFFFF>雷元素相关反应</color>后的10秒内，攻击力提升25%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "keqing.c4.attunement-atk",
@@ -1031,7 +1026,6 @@
       "rank": 6,
       "name": "廉贞",
       "description": "进行普通攻击、重击、施放元素战技或元素爆发时，刻晴获得6%<color=#FFACFFFF>雷元素伤害加成</color>，持续8秒。\n由普通攻击、重击、元素战技或元素爆发引起的效果分别独立存在。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "keqing.c6.tenacious-star",

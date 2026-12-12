@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "wandererstroupe",
   "name": "流浪大地的乐团",
   "rarity": 5,

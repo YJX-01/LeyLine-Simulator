@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "illuga.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "illuga"
   },
-  "sources": [
-    "illuga.actions.talents",
-    "illuga.actions.frames"
-  ],
   "actions": [
     {
       "id": "illuga.normal.1",
       "skillId": "illuga.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 500,
       "cancelAfterMs": 233,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "illuga.actions.talents",
-        "illuga.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "illuga.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 550,
       "cancelAfterMs": 350,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "illuga.actions.talents",
-        "illuga.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "illuga.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 950,
       "cancelAfterMs": 750,
       "frames": {
@@ -156,10 +138,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "illuga.actions.talents",
-        "illuga.actions.frames"
       ]
     },
     {
@@ -167,7 +145,6 @@
       "skillId": "illuga.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 1333,
       "cancelAfterMs": 1100,
       "frames": {
@@ -202,10 +179,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "illuga.actions.talents",
-        "illuga.actions.frames"
       ]
     },
     {
@@ -213,7 +186,6 @@
       "skillId": "illuga.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1100,
       "cancelAfterMs": 1017,
       "frames": {
@@ -246,10 +218,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "illuga.actions.talents",
-        "illuga.actions.frames"
       ]
     },
     {
@@ -257,7 +225,6 @@
       "skillId": "illuga.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 783,
       "cancelAfterMs": 600,
       "frames": {
@@ -315,14 +282,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "illuga.actions.talents",
-        "illuga.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath"
           },
           "durationMs": 20000,
@@ -332,7 +294,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath-full-moon"
           },
           "durationMs": 20000,
@@ -342,7 +303,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath-c6"
           },
           "durationMs": 20000,
@@ -353,7 +313,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath-c6-full-moon"
           },
           "durationMs": 20000,
@@ -369,7 +328,6 @@
       "skillId": "illuga.skill",
       "kind": "skill",
       "variant": "hold",
-      "activation": {},
       "durationMs": 967,
       "cancelAfterMs": 817,
       "frames": {
@@ -427,14 +385,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "illuga.actions.talents",
-        "illuga.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath"
           },
           "durationMs": 20000,
@@ -444,7 +397,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath-full-moon"
           },
           "durationMs": 20000,
@@ -454,7 +406,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath-c6"
           },
           "durationMs": 20000,
@@ -465,7 +416,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath-c6-full-moon"
           },
           "durationMs": 20000,
@@ -481,7 +431,6 @@
       "skillId": "illuga.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 1083,
       "cancelAfterMs": 1033,
       "frames": {
@@ -518,14 +467,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "illuga.actions.talents",
-        "illuga.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath"
           },
           "durationMs": 20000,
@@ -535,7 +479,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath-full-moon"
           },
           "durationMs": 20000,
@@ -545,7 +488,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath-c6"
           },
           "durationMs": 20000,
@@ -556,7 +498,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "illuga.lamp-oath-c6-full-moon"
           },
           "durationMs": 20000,
@@ -570,39 +511,14 @@
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "illuga.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "illuga.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "illuga.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "illuga.actions.talents"
-          ],
           "states": [
             {
               "key": "illuga.active",
@@ -615,20 +531,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "illuga.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

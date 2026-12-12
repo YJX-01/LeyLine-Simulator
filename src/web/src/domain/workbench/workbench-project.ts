@@ -113,7 +113,7 @@ export function pruneObsoleteProjectFacts(
 /** New axes supply a timing template. Generic calculation documents keep unrecorded combat facts open. */
 export function createEmptyProject(id: string = crypto.randomUUID(), timing?: ProjectTimingSettings): Project {
   return projectSchema.parse({
-    schemaVersion: APP_VERSION, rulesVersion: 'timeline-v1', id, revision: '1',
+    id,
     buffs: [],
     ...(timing ? { combatBaseline: { ...DEFAULT_COMBAT_BASELINE } } : {}),
     enemy: defaultEnemy(100), timing: { ...(timing ?? DEFAULT_PROJECT_TIMING), autoExpand: timing?.autoExpand ?? false },

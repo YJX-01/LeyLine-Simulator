@@ -49,7 +49,6 @@ beforeAll(async () => {
 function makeBuild(character: Awaited<ReturnType<typeof getCharacter>>): Build {
   const weapon = weaponsByType.get(character.identity.weaponType) ?? weaponsByType.get('WEAPON_SWORD_ONE_HAND')!;
   return {
-    schemaVersion: APP_VERSION,
     kind: 'calculation-build',
     dataVersion: character.dataVersion ?? DATA_VERSION,
     character,

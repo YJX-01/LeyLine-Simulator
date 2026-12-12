@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "waveridingwhirl",
   "name": "乘浪的回旋",
   "weaponType": "WEAPON_CATALYST",
@@ -239,7 +237,6 @@
       "id": "waveridingwhirl.hp-per-hydro",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

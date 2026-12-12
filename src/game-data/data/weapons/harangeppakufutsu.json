@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "harangeppakufutsu",
   "name": "波乱月白经津",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -240,7 +238,6 @@
       "id": "harangeppakufutsu.damage-per-wave",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

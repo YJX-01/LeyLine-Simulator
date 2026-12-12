@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "durin.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "durin"
   },
-  "sources": [
-    "durin.actions.talents",
-    "durin.actions.frames"
-  ],
   "actions": [
     {
       "id": "durin.normal.1",
       "skillId": "durin.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 483,
       "cancelAfterMs": 317,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "durin.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 500,
       "cancelAfterMs": 233,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "durin.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 917,
       "cancelAfterMs": 800,
       "frames": {
@@ -156,10 +138,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
       ]
     },
     {
@@ -167,7 +145,6 @@
       "skillId": "durin.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 1100,
       "cancelAfterMs": 1100,
       "frames": {
@@ -202,10 +179,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
       ]
     },
     {
@@ -213,7 +186,6 @@
       "skillId": "durin.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 967,
       "cancelAfterMs": 850,
       "frames": {
@@ -236,10 +208,6 @@
             283
           ]
         }
-      ],
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
       ]
     },
     {
@@ -247,7 +215,6 @@
       "skillId": "durin.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 817,
       "cancelAfterMs": 217,
       "frames": {
@@ -266,18 +233,13 @@
         "cooldownStartOffsetMs": 0,
         "attackSpeedAffected": false
       },
-      "hits": [],
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
-      ]
+      "hits": []
     },
     {
       "id": "durin.skill.special",
       "skillId": "durin.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "activation": {},
       "durationMs": 1383,
       "cancelAfterMs": 800,
       "frames": {
@@ -324,10 +286,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
       ]
     },
     {
@@ -335,7 +293,6 @@
       "skillId": "durin.skill",
       "kind": "skill",
       "variant": "dark",
-      "activation": {},
       "durationMs": 1117,
       "cancelAfterMs": 717,
       "frames": {
@@ -397,10 +354,6 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ],
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
       ]
     },
     {
@@ -408,7 +361,6 @@
       "skillId": "durin.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2567,
       "cancelAfterMs": 1700,
       "frames": {
@@ -491,14 +443,9 @@
         "replayPolicy": "replace",
         "deployable": true
       },
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "durin.c6.white-dragon-defence"
           },
           "offsetMs": 1617,
@@ -514,7 +461,6 @@
       "skillId": "durin.burst",
       "kind": "burst",
       "variant": "special-burst",
-      "activation": {},
       "durationMs": 2567,
       "cancelAfterMs": 1700,
       "frames": {
@@ -596,48 +542,19 @@
         "hitId": "durin.burst.param8",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "durin.actions.talents",
-        "durin.actions.frames"
-      ]
+      }
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "durin.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "durin.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "durin.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "durin.actions.talents"
-          ],
           "states": [
             {
               "key": "durin.active",
@@ -650,8 +567,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "durin.whiteDragonActive",
@@ -665,7 +581,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -687,7 +602,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -698,7 +612,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-whiteDragonActive",
@@ -714,7 +627,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "durin.whiteDragonActive",
@@ -743,7 +655,6 @@
               },
               "phase": "after",
               "priority": 2,
-              "activation": {},
               "updates": [
                 {
                   "state": "durin.blackDragonActive",
@@ -762,7 +673,6 @@
               "id": "replace-blackDragonActive",
               "phase": "after",
               "priority": 3,
-              "activation": {},
               "selector": {
                 "actor": "owner",
                 "target": "any",
@@ -784,7 +694,6 @@
               "id": "replace-whiteDragonActive",
               "phase": "after",
               "priority": 4,
-              "activation": {},
               "selector": {
                 "actor": "owner",
                 "target": "any",
@@ -804,13 +713,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "durin.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

@@ -22,7 +22,6 @@ async function buildSampleDocument(options: { snapshotAccountId?: string; artifa
     getBuildSources(),
   ]);
   const build: Build = {
-    schemaVersion: APP_VERSION,
     kind: 'calculation-build',
     ...sources,
     dataVersion: APP_VERSION,

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "hunterspath",
   "name": "猎人之径",
   "weaponType": "WEAPON_BOW",
@@ -239,7 +237,6 @@
       "id": "hunterspath.mastery-to-damage",
       "template": {
         "id": "attribute-conversion",
-        "revision": "1",
         "stat": "elementalMastery",
         "target": "damage",
         "attribute": "basis",

@@ -3,7 +3,6 @@ import { combatFactDeclaration, grantBuffs } from '@leyline/schema/buffs';
 import { buildSetCounts, findBuildHit, hitEventFactIssues, sceneSelectionsSchema, weaponRefinementLimit, type CombatFrame, type SceneSelection } from '@leyline/schema';
 import { evaluateCombatBindings } from '../runtime/context';
 import { grantedBuildEffects, grantedGleamEffects, grantedPolarFieldEffects, grantedResonances, isHexerei, suppliesMoonsign, type Grant } from '../runtime/grants';
-import { APP_VERSION } from '@leyline/schema/version';
 import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
   talentInputIssues, createTalentRankReader, type CalculationAssumption, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
   type DamageOccurrence, type DefinitionRef, type InventoryAllocation, type PanelStaticBreakdown, type StructuredBuild, type StructuredDamageEvaluation, type Value, type ValueType } from '@leyline/schema';
@@ -108,14 +107,14 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   }
   const parsed = structuredBuildActorsSchema.safeParse(input);
   if (!parsed.success) { for (const issue of parsed.error.issues) report('invalid-range', calculationJsonPointer(issue.path), issue.message); return { ok: false, diagnostics }; }
-  const merged: CalculationBundle = { schemaVersion: APP_VERSION, runtimeVersion: APP_VERSION, requiredFeatures: ['fixed-templates-v1'], sources: [], formulas: [], tables: [], attributes: [], effects: [], aggregates: [], stateMachines: [], damageFamilies: [] };
-  const features = new Set(merged.requiredFeatures), families = new Set<string>(), identities = new Map<string, string>();
+  const merged: CalculationBundle = { sources: [], formulas: [], tables: [], attributes: [], effects: [], aggregates: [], stateMachines: [], damageFamilies: [] };
+  const families = new Set<string>(), identities = new Map<string, string>();
   const selected = sceneSelectionsSchema.safeParse(scenesInput);
   if (!selected.success) return { ok: false, diagnostics: selected.error.issues.map(issue => ({ code: 'invalid-range', severity: 'error',
     jsonPointer: '/sceneEffects' + calculationJsonPointer(issue.path), affectedOutputIds: [], message: issue.message })) };
   const data: TeamData = { builds: new Map(), actors: [], inventory: [], scenes: selected.data, sceneGrants:new Map() };
   const appendBundle = (bundle: CalculationBundle) => {
-    bundle.requiredFeatures.forEach(feature => features.add(feature)); (bundle.damageFamilies ?? []).forEach(family => families.add(family));
+    (bundle.damageFamilies ?? []).forEach(family => families.add(family));
     for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) (merged[key] as unknown[]).push(...bundle[key]);
   };
   for (const input of Array.isArray(dependenciesInput) ? dependenciesInput : dependenciesInput === undefined ? [] : [dependenciesInput]) {
@@ -237,7 +236,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     selectedScenes.set(definition.id, normalized);
     for (const buff of definition.buffs) for (const family of buff.appliesTo?.families ?? []) families.add(family);
     merged.sources.push({ id: definition.id, kind: 'definition' });
-    for (const { id, template } of definition.formulas ?? []) merged.formulas.push({ schemaVersion: APP_VERSION,
+    for (const { id, template } of definition.formulas ?? []) merged.formulas.push({
       identity: { namespace: definition.namespace, id }, sources: [definition.id], template });
     const sceneFacts = { ...definition.facts, [definition.id]: { scope: 'team', type: { kind: 'boolean' } } };
     const inScene = { fact:definition.id };
@@ -264,15 +263,13 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
       if (seen.has(content)) return false; seen.add(content); return true;
     });
   }
-  merged.requiredFeatures = [...features]; merged.damageFamilies = [...families];
+  merged.damageFamilies = [...families];
   const compiled = compileCalculation(merged);
   if (!compiled.ok) return compiled;
   const programData = compiledData(compiled.program)!;
   for (const build of data.builds.values()) {
     validateCharacterBindings(programData, build.character, report);
   }
-  const sources = new Set(programData.sources.map(source => source.id));
-  for (const actor of data.actors) if (Object.values(actor.inputs).some(fact => fact.sourceRefs.some(source => !sources.has(source))) || actor.talents.some(talent => talent.sourceRefs.some(source => !sources.has(source)))) report('missing-dependency', '/sources', '配装属性或参数缺少来源记录。');
   if (diagnostics.length) return { ok: false, diagnostics };
   const team = Object.freeze({ program: compiled.program, actorCount: data.actors.length, talentRank }) as PreparedStructuredTeam; teams.set(team, data);
   if (cacheKey !== null) {

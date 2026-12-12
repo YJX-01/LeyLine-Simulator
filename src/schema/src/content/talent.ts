@@ -33,7 +33,7 @@ export const passiveSchema = z.object({ id: idSchema, name: idSchema, descriptio
 export const constellationSchema = z.object({ rank:z.number().int().min(1).max(6), name:idSchema, description:z.string().max(40000),
   extraSkillCharge:z.literal(1).optional(),
   partyInfusion: z.enum(partyInfusionElements).optional(),
-  talentBonuses:z.array(talentBonus).max(3) }).strict();
+  talentBonuses: z.array(talentBonus).max(3).optional() }).strict();
 export type Talent = CharacterMetadata['talents'][number];
 
 export function talentInputMaximum(input: NonNullable<Talent['inputs']>[number], constellation: number): number {
@@ -50,8 +50,8 @@ export function talentInputIssues(talent: Pick<Talent, 'inputs'>, values: Record
   });
 }
 
-export function talentLevelBonus(character: { constellations: { rank: number; talentBonuses: { category: Talent['category']; levels: number }[] }[] }, category: Talent['category'], constellation: number): number {
-  return character.constellations.filter(item => item.rank <= constellation).flatMap(item => item.talentBonuses)
+export function talentLevelBonus(character: { constellations: { rank: number; talentBonuses?: { category: Talent['category']; levels: number }[] }[] }, category: Talent['category'], constellation: number): number {
+  return character.constellations.filter(item => item.rank <= constellation).flatMap(item => item.talentBonuses ?? [])
     .filter(item => item.category === category).reduce((total, item) => total + item.levels, 0);
 }
 

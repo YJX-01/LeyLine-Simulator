@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "clashofkings",
   "name": "群王局戏",
   "weaponType": "WEAPON_CATALYST",

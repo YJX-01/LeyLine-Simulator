@@ -58,9 +58,9 @@ const fact: CalculationBinding = { kind: 'fact', key: 'radiance', scope: 'owner'
 const equality: CalculationBinding = { kind: 'formula', formula: ref('equals'), output: 'value', inputs: { mode: fact } };
 const predicate: CalculationBinding = { kind: 'formula', formula: ref('not'), output: 'value', inputs: { term: equality } };
 const bundle = { formulas: [
-  { identity: ref('equals'), template: { id: 'enum-condition', revision: '1', input: 'mode', values, equals: 'none' } },
-  { identity: ref('not'), template: { id: 'condition-group', revision: '1', operator: 'all', terms: 1, negate: true } },
-  { identity: ref('both'), template: { id: 'condition-group', revision: '1', operator: 'all', terms: 2, negate: false } },
+  { identity: ref('equals'), template: { id: 'enum-condition', input: 'mode', values, equals: 'none' } },
+  { identity: ref('not'), template: { id: 'condition-group', operator: 'all', terms: 1, negate: true } },
+  { identity: ref('both'), template: { id: 'condition-group', operator: 'all', terms: 2, negate: false } },
 ] } as CalculationBundle;
 const enumValue = (value: string): Value => ({ kind: 'enum', value });
 const field = (inherited?: Value): CalculatorFactField => ({ key: 'radiance', type, subject, inherited });
@@ -95,7 +95,6 @@ async function makeBuild(characterId: string, weaponId: string, constellation = 
     getBuildSources(),
   ]);
   return {
-    schemaVersion: APP_VERSION,
     kind: 'calculation-build',
     dataVersion: DATA_VERSION,
     character,

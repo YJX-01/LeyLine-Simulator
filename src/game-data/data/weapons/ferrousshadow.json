@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "ferrousshadow",
   "name": "铁影阔剑",
   "weaponType": "WEAPON_CLAYMORE",
@@ -230,7 +228,6 @@
       "id": "ferrousshadow.is-r1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -242,7 +239,6 @@
       "id": "ferrousshadow.below-hp-r1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "scalar",
         "relation": "lt",
@@ -254,7 +250,6 @@
       "id": "ferrousshadow.is-r2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -266,7 +261,6 @@
       "id": "ferrousshadow.below-hp-r2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "scalar",
         "relation": "lt",
@@ -278,7 +272,6 @@
       "id": "ferrousshadow.is-r3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -290,7 +283,6 @@
       "id": "ferrousshadow.below-hp-r3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "scalar",
         "relation": "lt",
@@ -302,7 +294,6 @@
       "id": "ferrousshadow.is-r4",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -314,7 +305,6 @@
       "id": "ferrousshadow.below-hp-r4",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "scalar",
         "relation": "lt",
@@ -326,7 +316,6 @@
       "id": "ferrousshadow.is-r5",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -338,7 +327,6 @@
       "id": "ferrousshadow.below-hp-r5",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "scalar",
         "relation": "lt",

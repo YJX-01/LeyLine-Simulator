@@ -50,7 +50,6 @@ export function packAccountBundle(
   activeAccountId?: string,
 ) {
   const payload: AccountBundlePayload = {
-    schemaVersion: APP_VERSION,
     kind: 'account-bundle',
     scope,
     exportedAt: new Date().toISOString(),

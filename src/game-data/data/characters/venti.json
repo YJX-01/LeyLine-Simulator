@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "venti",
   "identity": {
     "name": "温迪",
@@ -1342,7 +1340,6 @@
       "rank": 1,
       "name": "弦发的苍风",
       "description": "<color=#FFD780FF>瞄准射击</color>会额外发射两枚分裂箭，分别造成原本33%的伤害。\n飓风箭额外发射两枚追踪箭，各造成原箭20%的伤害，每0.25秒至多触发一次。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "venti.c1.split-arrow-aimed",
@@ -1636,7 +1633,6 @@
       "rank": 2,
       "name": "眷恋的泠风",
       "description": "<color=#FFD780FF>高天之歌</color>会使敌人的<color=#80FFD7FF>风元素抗性</color>与物理抗性降低12%，持续10秒。\n被<color=#FFD780FF>高天之歌</color>击飞的敌人在落地前，<color=#80FFD7FF>风元素抗性</color>与物理抗性额外降低12%。\n完成魔女的课业后，战技命中直接使目标风元素与物理抗性降低24%，持续10秒。施放爆发刷新战技冷却并获得风起之时，飓风箭命中也有25%概率获得。风起之时使15秒内下一次点按战技造成原本300%的伤害。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "venti.c2.skyward-sonnet-shred",
@@ -1778,7 +1774,6 @@
       "rank": 4,
       "name": "自由的凛风",
       "description": "温迪获取元素晶球或元素微粒后，获得25%<color=#80FFD7FF>风元素伤害加成</color>，持续10秒。\n完成魔女的课业后改为施放战技或爆发，使温迪与其他前台队员获得25%风元素伤害加成，持续10秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "venti.c4.hurricane-freedom",
@@ -1869,7 +1864,6 @@
       "rank": 6,
       "name": "抗争的暴风",
       "description": "受<color=#FFD780FF>风神之诗</color>伤害的敌人，<color=#80FFD7FF>风元素抗性</color>降低20%；\n若产生了元素转化，则使转换的元素抗性也降低20%。\n完成魔女的课业后，温迪攻击这些敌人时额外获得100%暴击伤害。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "venti.c6.stormeye-anemo-shred",
@@ -2141,7 +2135,6 @@
       "id": "venti.no-windsunder",
       "template": {
         "id": "condition-group",
-        "revision": "1",
         "operator": "all",
         "terms": 2,
         "negate": true
@@ -2159,8 +2152,7 @@
           "cryo",
           "electro"
         ],
-        "equals": "pyro",
-        "revision": "1"
+        "equals": "pyro"
       }
     },
     {
@@ -2175,8 +2167,7 @@
           "cryo",
           "electro"
         ],
-        "equals": "hydro",
-        "revision": "1"
+        "equals": "hydro"
       }
     },
     {
@@ -2191,8 +2182,7 @@
           "cryo",
           "electro"
         ],
-        "equals": "cryo",
-        "revision": "1"
+        "equals": "cryo"
       }
     },
     {
@@ -2207,8 +2197,7 @@
           "cryo",
           "electro"
         ],
-        "equals": "electro",
-        "revision": "1"
+        "equals": "electro"
       }
     }
   ],

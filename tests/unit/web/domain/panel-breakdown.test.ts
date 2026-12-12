@@ -126,7 +126,6 @@ describe('buildStatBreakdown hierarchical stat composition', () => {
     ];
     return {
       ...sources,
-      schemaVersion: character.schemaVersion,
       dataVersion: character.dataVersion,
       kind: 'calculation-build',
       character,
@@ -204,7 +203,6 @@ describe('buildStatBreakdown hierarchical stat composition', () => {
       }),
       getCharacter('lisa').then(async character => ({
         ...sources,
-        schemaVersion: character.schemaVersion,
         dataVersion: character.dataVersion,
         kind: 'calculation-build' as const,
         character,

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "predator",
   "name": "掠食者",
   "weaponType": "WEAPON_BOW",
@@ -247,7 +245,6 @@
       "id": "predator.damage-per-layer",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "layers",
         "inputUnit": "count",
         "outputUnit": "scalar",

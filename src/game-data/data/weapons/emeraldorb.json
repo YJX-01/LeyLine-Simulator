@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "emeraldorb",
   "name": "翡玉法球",
   "weaponType": "WEAPON_CATALYST",

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "raidenshogun",
   "identity": {
     "name": "雷电将军",
@@ -1421,14 +1419,12 @@
     {
       "rank": 1,
       "name": "恶曜卜词",
-      "description": "<color=#FFD780FF>诸愿百眼之轮</color>能更加迅速地积攒愿力。元素类型为<color=#FFACFFFF>雷元素</color>的角色施放元素爆发后，积攒的愿力提升80%；其他元素类型的角色施放元素爆发后，积攒的愿力提升20%。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>诸愿百眼之轮</color>能更加迅速地积攒愿力。元素类型为<color=#FFACFFFF>雷元素</color>的角色施放元素爆发后，积攒的愿力提升80%；其他元素类型的角色施放元素爆发后，积攒的愿力提升20%。"
     },
     {
       "rank": 2,
       "name": "斩铁断金",
       "description": "<color=#FFD780FF>奥义·梦想真说</color>的梦想一刀与梦想一心状态下的雷电将军的攻击将无视敌人60%的防御力。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "raidenshogun.c2.musou-defense-ignore",
@@ -1475,7 +1471,6 @@
       "rank": 4,
       "name": "誓奉常道",
       "description": "<color=#FFD780FF>奥义·梦想真说</color>施加的<color=#FFD780FF>梦想一心</color>状态结束后，附近的队伍中所有角色（不包括雷电将军自己）的攻击力提升30%，持续10秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "raidenshogun.c4.musou-retirement",
@@ -1511,7 +1506,6 @@
       "rank": 6,
       "name": "负愿前行",
       "description": "处于<color=#FFD780FF>奥义·梦想真说</color>施加的<color=#FFD780FF>梦想一心</color>状态下时，雷电将军的元素爆发伤害命中敌人时，使附近的队伍中所有角色（不包括雷电将军自己）元素爆发的冷却时间缩短1秒。\n该效果每1秒至多触发一次，在持续期间内至多触发5次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "raidenshogun.c6.wishbearer-cooldown",
@@ -1610,7 +1604,6 @@
       "id": "raidenshogun.resolve-damage-base",
       "template": {
         "id": "scaled-damage",
-        "revision": "1",
         "terms": [
           {
             "stat": "attack",
@@ -1631,8 +1624,7 @@
         "target": "scalar",
         "attribute": "energy",
         "rate": "rate",
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1645,8 +1637,7 @@
         "rate": 0.4,
         "offset": 0,
         "threshold": 1,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1656,8 +1647,7 @@
         "input": "count",
         "unit": "count",
         "relation": "lt",
-        "threshold": 5,
-        "revision": "1"
+        "threshold": 5
       }
     }
   ],

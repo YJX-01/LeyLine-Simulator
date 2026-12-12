@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "tulaytullahsremembrance",
   "name": "图莱杜拉的回忆",
   "weaponType": "WEAPON_CATALYST",
@@ -240,7 +238,6 @@
       "id": "tulaytullahsremembrance.normal-damage-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

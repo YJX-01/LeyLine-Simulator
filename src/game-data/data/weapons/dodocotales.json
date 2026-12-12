@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "dodocotales",
   "name": "嘟嘟可故事集",
   "weaponType": "WEAPON_CATALYST",

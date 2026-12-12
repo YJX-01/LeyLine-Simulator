@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "lumidouceelegy",
   "name": "柔灯挽歌",
   "weaponType": "WEAPON_POLE",
@@ -247,7 +245,6 @@
       "id": "lumidouceelegy.damage-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -261,8 +258,7 @@
         "unit": "count",
         "relation": "gte",
         "threshold": 2,
-        "maxInput": 2,
-        "revision": "1"
+        "maxInput": 2
       }
     }
   ],

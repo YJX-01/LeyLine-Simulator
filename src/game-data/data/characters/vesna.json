@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "vesna",
   "identity": {
     "name": "薇斯纳",
@@ -1686,7 +1684,6 @@
       "rank": 1,
       "name": "送冬的华宴",
       "description": "<color=#FFD780FF>{LINK#N11430001}巡风列装{/LINK}</color>模式下，薇斯纳至多可以施放四次最高境界的<color=#FFD780FF>{LINK#N11430003}翔风剑{/LINK}</color>，而非三次，且每次进入<color=#FFD780FF>巡风列装</color>模式后，首次施放最高境界的<color=#FFD780FF>翔风剑</color>不消耗<color=#FFD780FF>{LINK#N11430002}「剑气」{/LINK}</color>。\n此外，薇斯纳在<color=#FFD780FF>巡风列装</color>模式下造成的星扩散反应伤害提升20%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "vesna.c1-bonus.effect",
@@ -1715,7 +1712,6 @@
       "rank": 2,
       "name": "迎春的轮舞",
       "description": "突破天赋<color=#FFD780FF>{LINK#P1432101}「仪典·春之行列」{/LINK}</color>获得强化：薇斯纳进入<color=#FFD780FF>{LINK#N11430001}巡风列装{/LINK}</color>模式时，会获得最大层数的<color=#FFD780FF>整肃</color>；拥有最大层数的<color=#FFD780FF>整肃</color>时，薇斯纳的攻击力提升40%。\n上述效果需要解锁突破天赋「仪典·春之行列」。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "vesna.c2-attack.effect",
@@ -1759,7 +1755,6 @@
       "rank": 4,
       "name": "先代的荣膺",
       "description": "突破天赋<color=#FFD780FF>{LINK#P1432201}「理典·冬之凯风」{/LINK}</color>获得强化：攻击力提升与元素精通提升的效果改为原本的三倍。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "vesna.party-composition-c4.effect",
@@ -1836,7 +1831,6 @@
       "rank": 6,
       "name": "不移的赤忱",
       "description": "施放最高境界<color=#FFD780FF>{LINK#N11430003}翔风剑{/LINK}</color>后的5秒内，薇斯纳可以点按普通攻击或元素战技，施放风仙一族秘传的<color=#FFD780FF>翔风剑·变移</color>：造成薇斯纳150%攻击力的<color=#80FFD7FF>风元素伤害</color>，并召唤出<color=#FFD780FF>{LINK#N11430004}灵剑{/LINK}</color>，额外造成薇斯纳200%攻击力的<color=#80FFD7FF>风元素伤害</color>。若薇斯纳处于<color=#FFD780FF>{LINK#N11430001}巡风列装{/LINK}</color>模式，还会额外唤出风翎协同攻击敌人。\n此外，薇斯纳造成的星扩散反应伤害{LINK#N11190007}<color=#FFD780FF>擢升</color>{/LINK}20%。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "vesna.skill.c6.slash",
@@ -1958,7 +1952,6 @@
       "id": "vesna.condition.not",
       "template": {
         "id": "condition-group",
-        "revision": "1",
         "operator": "all",
         "terms": 1,
         "negate": true
@@ -1968,7 +1961,6 @@
       "id": "vesna.condition.all2",
       "template": {
         "id": "condition-group",
-        "revision": "1",
         "operator": "all",
         "terms": 2,
         "negate": false
@@ -1978,7 +1970,6 @@
       "id": "vesna.radiance",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "mode",
         "values": [
           "none",
@@ -1992,7 +1983,6 @@
       "id": "vesna.max-discipline",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "stacks",
         "unit": "count",
         "relation": "eq",
@@ -2004,7 +1994,6 @@
       "id": "vesna.discipline",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "input",
         "inputUnit": "count",
         "outputUnit": "scalar",
@@ -2019,7 +2008,6 @@
       "id": "vesna.cryo-anemo-attack",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "input",
         "inputUnit": "count",
         "outputUnit": "scalar",
@@ -2034,7 +2022,6 @@
       "id": "vesna.cryo-anemo-attack-c4",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "input",
         "inputUnit": "count",
         "outputUnit": "scalar",
@@ -2049,7 +2036,6 @@
       "id": "vesna.other-element-mastery",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "input",
         "inputUnit": "count",
         "outputUnit": "elementalMastery",
@@ -2064,7 +2050,6 @@
       "id": "vesna.other-element-mastery-c4",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "input",
         "inputUnit": "count",
         "outputUnit": "elementalMastery",
@@ -2078,7 +2063,6 @@
     {
       "id": "vesna.condition.all3",
       "template": {
-        "revision": "1",
         "id": "condition-group",
         "operator": "all",
         "terms": 3,
@@ -2088,7 +2072,6 @@
     {
       "id": "vesna.condition.all4",
       "template": {
-        "revision": "1",
         "id": "condition-group",
         "operator": "all",
         "terms": 4,

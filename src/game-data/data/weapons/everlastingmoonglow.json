@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "everlastingmoonglow",
   "name": "不灭月华",
   "weaponType": "WEAPON_CATALYST",
@@ -239,7 +237,6 @@
       "id": "everlastingmoonglow.hp-to-damage",
       "template": {
         "id": "attribute-conversion",
-        "revision": "1",
         "stat": "hp",
         "target": "damage",
         "attribute": "basis",

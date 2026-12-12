@@ -122,7 +122,7 @@ it.skipIf(!existsSync(vesnaRecording))('the recorded Varesa trial uses the same 
   const inputs = project.timeline[0].damage!.facts ??= [];
   putHitFact(inputs, { kind: 'actor', id: actorId }, 'thewidsith.debutSong', { kind: 'quantity', unit: 'count', value: 0 });
   putHitFact(inputs, { kind: 'actor', id: actorId }, 'shimenawasreminiscence.energy-spentActive', { kind: 'boolean', value: false });
-  const document: DamageCalculatorDocument = { schemaVersion: project.schemaVersion, kind: 'damage-calculator', project, actorId, recordId };
+  const document: DamageCalculatorDocument = { kind: 'damage-calculator', project, actorId, recordId };
   expect(projectSchema.safeParse(project).success).toBe(true);
   const saved = JSON.stringify(document);
   const evaluate = () => evaluateTimeline(calculatorWorkerRequest(document, 1).project).points.find(point => point.id === recordId)!;
@@ -181,7 +181,7 @@ it.skipIf(!existsSync(officialShowcase))('selecting the recorded Bennett Nobless
   expect(active.project.timing?.autoExpand).toBe(false);
   expect(applyCalculatorBuffs(project, damage, initial, new Map(), 1000, hitId).project.timing?.autoExpand).toBe(false);
   expect(prepareCalculatorEvaluationProject(project, recipient, hitId).timing?.autoExpand).toBe(false);
-  const document: DamageCalculatorDocument = { schemaVersion: project.schemaVersion, kind: 'damage-calculator', project, actorId: recipient, recordId: hitId };
+  const document: DamageCalculatorDocument = { kind: 'damage-calculator', project, actorId: recipient, recordId: hitId };
   expect(calculatorWorkerRequest(document, 1).project.timing?.autoExpand).toBe(false);
   expect(calculatorWorkerRequest({ ...document, baseline: project }, 2).project.timing?.autoExpand).toBe(false);
   expect(project.timing?.autoExpand).toBe(true);
@@ -204,8 +204,7 @@ it('exposes new character hits and explicit weapon windows in calculator control
   const [mualani, artifactMain, sources] = await Promise.all([getCharacter('mualani'), getArtifactMain(), getBuildSources()]);
   const makeBuild = async (characterId: string, weaponId: string) => {
     const [character, weapon] = await Promise.all([getCharacter(characterId), getWeapon(weaponId)]);
-    return { ...sources, character, weapon, artifactMain, sets: [], artifacts: [], schemaVersion: character.schemaVersion,
-      dataVersion: character.dataVersion, kind: 'calculation-build' as const, level: 1, ascension: 0, constellation: 0,
+    return { ...sources, character, weapon, artifactMain, sets: [], artifacts: [], dataVersion: character.dataVersion, kind: 'calculation-build' as const, level: 1, ascension: 0, constellation: 0,
       weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 } };
   };
   const mualaniBuild = await makeBuild('mualani', 'apprenticesnotes');
@@ -239,13 +238,13 @@ it('preserves baseline invariants and evaluates critical and expected deltas whe
       hitId: 'hutao.normal.param1',
       baselineBuild: {
         ...sources, character: huTao, weapon: beginnersProtector, artifactMain, sets: [], artifacts: [],
-        schemaVersion: huTao.schemaVersion, dataVersion: huTao.dataVersion, kind: 'calculation-build' as const,
+        dataVersion: huTao.dataVersion, kind: 'calculation-build' as const,
         level: 90, ascension: 6, constellation: 0, weaponLevel: 70, weaponAscension: 4, refinement: 1,
         talents: { normal: 10, skill: 10, burst: 10 },
       },
       candidateBuild: {
         ...sources, character: huTao, weapon: staffOfHoma, artifactMain, sets: [], artifacts: [],
-        schemaVersion: huTao.schemaVersion, dataVersion: huTao.dataVersion, kind: 'calculation-build' as const,
+        dataVersion: huTao.dataVersion, kind: 'calculation-build' as const,
         level: 90, ascension: 6, constellation: 6, weaponLevel: 90, weaponAscension: 6, refinement: 1,
         talents: { normal: 10, skill: 10, burst: 10 },
       },
@@ -255,13 +254,13 @@ it('preserves baseline invariants and evaluates critical and expected deltas whe
       hitId: 'lisa.skill.param1',
       baselineBuild: {
         ...sources, character: lisa, weapon: apprenticesNotes, artifactMain, sets: [], artifacts: [],
-        schemaVersion: lisa.schemaVersion, dataVersion: lisa.dataVersion, kind: 'calculation-build' as const,
+        dataVersion: lisa.dataVersion, kind: 'calculation-build' as const,
         level: 90, ascension: 6, constellation: 0, weaponLevel: 70, weaponAscension: 4, refinement: 1,
         talents: { normal: 10, skill: 10, burst: 10 },
       },
       candidateBuild: {
         ...sources, character: lisa, weapon: theWidsith, artifactMain, sets: [], artifacts: [],
-        schemaVersion: lisa.schemaVersion, dataVersion: lisa.dataVersion, kind: 'calculation-build' as const,
+        dataVersion: lisa.dataVersion, kind: 'calculation-build' as const,
         level: 90, ascension: 6, constellation: 6, weaponLevel: 90, weaponAscension: 6, refinement: 1,
         talents: { normal: 10, skill: 10, burst: 10 },
       },
@@ -326,7 +325,6 @@ describe('multi-actor calculator evaluation and teammate conditional buffs', () 
     const pieces = options.setPieces ?? (set ? 4 : 0);
     return {
       ...sources,
-      schemaVersion: character.schemaVersion,
       dataVersion: character.dataVersion,
       kind: 'calculation-build',
       character,
@@ -536,7 +534,6 @@ describe('built-in auto-sync and calculator/timeline alignment', () => {
       'sandrone.clusterLaserReady': { scope: 'query', type: { kind: 'boolean' }, label: '旧版孤立门锁' },
     };
     const staleBuild: Build = {
-      schemaVersion: '0.5.0',
       kind: 'calculation-build',
       ...sources,
       dataVersion: DATA_VERSION,
@@ -604,7 +601,6 @@ describe('built-in auto-sync and calculator/timeline alignment', () => {
     account.artifacts.push(ownedFlower);
 
     const showcaseBuild: Build = {
-      schemaVersion: character.schemaVersion,
       kind: 'calculation-build',
       ...sources,
       dataVersion: character.dataVersion,
@@ -669,7 +665,6 @@ describe('built-in auto-sync and calculator/timeline alignment', () => {
       getBuildSources(),
     ]);
     const makeSimpleBuild = (character: typeof xiangling, weapon: typeof spear, sets: (typeof noblesse)[] = []): Build => ({
-      schemaVersion: character.schemaVersion,
       kind: 'calculation-build',
       ...sources,
       dataVersion: character.dataVersion,

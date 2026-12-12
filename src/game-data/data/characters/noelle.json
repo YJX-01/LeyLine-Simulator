@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "noelle",
   "identity": {
     "name": "诺艾尔",
@@ -1127,14 +1125,12 @@
     {
       "rank": 1,
       "name": "支援就交给我吧",
-      "description": "同时处于<color=#FFD780FF>大扫除</color>与<color=#FFD780FF>护心铠</color>状态时，护心铠的生命值回复效果触发几率提升至100%。",
-      "talentBonuses": []
+      "description": "同时处于<color=#FFD780FF>大扫除</color>与<color=#FFD780FF>护心铠</color>状态时，护心铠的生命值回复效果触发几率提升至100%。"
     },
     {
       "rank": 2,
       "name": "旋风女仆",
       "description": "诺艾尔的重击的体力消耗降低20%，伤害提升15%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "noelle.c2.combat-maid",
@@ -1170,7 +1166,6 @@
       "rank": 4,
       "name": "之后会扫干净的",
       "description": "<color=#FFD780FF>护心铠</color>在效果结束时，或因伤害破碎时，会对周围的敌人造成400%攻击力的<color=#FFE699FF>岩元素伤害</color>。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "noelle.c4.breastplate-break",
@@ -1202,7 +1197,6 @@
       "rank": 6,
       "name": "要一尘不染才行",
       "description": "<color=#FFD780FF>大扫除</color>额外提高诺艾尔防御力50%的攻击力；\n此外，在技能持续时间内，每打倒1个敌人，其持续时间将延长1秒，最多不会超过10秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "noelle.c6.sweeping-time-extra-attack",
@@ -1275,8 +1269,7 @@
         "rate": 1,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1289,8 +1282,7 @@
         "rate": 0.5,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1301,8 +1293,7 @@
         "input": "ratio",
         "relation": "lt",
         "threshold": 0.3,
-        "maxInput": 1,
-        "revision": "1"
+        "maxInput": 1
       }
     }
   ],

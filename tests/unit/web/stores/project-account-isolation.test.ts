@@ -39,7 +39,6 @@ describe('per-account project session isolation', () => {
 
     axis.command(draft => {
       draft.name = '账号甲专属轴';
-      draft.revision = '2';
     });
     editor.setCursor(3500);
     expect(axis.runAutosave()).toBe(true);

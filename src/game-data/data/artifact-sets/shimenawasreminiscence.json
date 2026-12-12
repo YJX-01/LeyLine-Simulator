@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "shimenawasreminiscence",
   "name": "追忆之注连",
   "rarity": 5,
@@ -38,7 +36,6 @@
       "id": "shimenawasreminiscence.energy-threshold",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "energy",
         "unit": "energy",
         "relation": "gte",

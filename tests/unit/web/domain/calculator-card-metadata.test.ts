@@ -82,7 +82,7 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
   expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('单击，共3击');
 
   const baseBuild: Build = {
-    ...sources, character, weapon, artifactMain, schemaVersion: character.schemaVersion, dataVersion: character.dataVersion,
+    ...sources, character, weapon, artifactMain, dataVersion: character.dataVersion,
     kind: 'calculation-build', sets: [], artifacts: [], constellation: 0, ascension: 0, level: 1,
     weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 },
   };

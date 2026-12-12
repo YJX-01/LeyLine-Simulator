@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "furina.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "furina"
   },
-  "sources": [
-    "furina.actions.talents",
-    "furina.actions.frames"
-  ],
   "actions": [
     {
       "id": "furina.normal.1",
       "skillId": "furina.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 567,
       "cancelAfterMs": 517,
       "frames": {
@@ -55,10 +47,6 @@
           }
         }
       ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
-      ],
       "variants": {
         "arkhe-a1": {
           "hits": [
@@ -88,7 +76,6 @@
       "skillId": "furina.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 467,
       "cancelAfterMs": 383,
       "frames": {
@@ -124,10 +111,6 @@
           }
         }
       ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
-      ],
       "variants": {
         "arkhe-a2": {
           "hits": [
@@ -157,7 +140,6 @@
       "skillId": "furina.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 800,
       "cancelAfterMs": 600,
       "frames": {
@@ -193,10 +175,6 @@
           }
         }
       ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
-      ],
       "variants": {
         "arkhe-a3": {
           "hits": [
@@ -226,7 +204,6 @@
       "skillId": "furina.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 967,
       "cancelAfterMs": 883,
       "frames": {
@@ -262,10 +239,6 @@
           }
         }
       ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
-      ],
       "variants": {
         "arkhe-a4": {
           "hits": [
@@ -295,7 +268,6 @@
       "skillId": "furina.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 4217,
       "cancelAfterMs": 550,
       "frames": {
@@ -329,10 +301,6 @@
           }
         }
       ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
-      ],
       "behavior": {
         "toggleSummonModeAfterLastHit": {
           "mode": "pneuma",
@@ -345,7 +313,6 @@
       "skillId": "furina.normal",
       "kind": "plunge",
       "variant": "plunge",
-      "activation": {},
       "durationMs": 1267,
       "cancelAfterMs": 1050,
       "frames": {
@@ -397,18 +364,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
-      ]
+      }
     },
     {
       "id": "furina.skill",
       "skillId": "furina.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 900,
       "cancelAfterMs": 883,
       "frames": {
@@ -482,10 +444,6 @@
           "applications": []
         }
       },
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
-      ],
       "summonCadences": [
         {
           "id": "furina.salon-chevalmarin",
@@ -531,7 +489,6 @@
       "skillId": "furina.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2017,
       "cancelAfterMs": 1850,
       "frames": {
@@ -570,14 +527,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "furina.fanfare"
           },
           "durationMs": 18000
@@ -626,10 +578,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
       ]
     },
     {
@@ -674,10 +622,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
       ]
     },
     {
@@ -722,10 +666,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
       ]
     },
     {
@@ -770,10 +710,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
       ]
     },
     {
@@ -817,10 +753,6 @@
           }
         }
       ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
-      ],
       "behavior": {
         "toggleSummonModeAfterLastHit": {
           "mode": "pneuma",
@@ -859,10 +791,6 @@
             783
           ]
         }
-      ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
       ]
     },
     {
@@ -882,10 +810,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
       ]
     },
     {
@@ -905,48 +829,19 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "furina.actions.talents",
-        "furina.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "furina.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "furina.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "furina.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "furina.actions.talents"
-          ],
           "states": [
             {
               "key": "furina.active",
@@ -959,8 +854,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "furina.universalRevelry",
@@ -974,7 +868,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -985,7 +878,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-universalRevelry",
@@ -1001,7 +893,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "furina.universalRevelry",
@@ -1018,13 +909,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "furina.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

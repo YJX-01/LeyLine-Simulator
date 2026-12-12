@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "beidou",
   "identity": {
     "name": "北斗",
@@ -1132,7 +1130,6 @@
       "rank": 1,
       "name": "鱼龙沉四方",
       "description": "施放<color=#FFD780FF>斫雷</color>时：\n生成一个伤害吸收量等于生命值上限16%的护盾，持续15秒。\n该护盾对<color=#FFACFFFF>雷元素伤害</color>有250%的吸收效果。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "beidou.c1-shield",
@@ -1236,8 +1233,7 @@
     {
       "rank": 2,
       "name": "赫赫雷涌起",
-      "description": "<color=#FFD780FF>斫雷</color>的闪雷能额外弹跳2个敌人。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>斫雷</color>的闪雷能额外弹跳2个敌人。"
     },
     {
       "rank": 3,
@@ -1254,7 +1250,6 @@
       "rank": 4,
       "name": "牵星觅乡岸",
       "description": "受到攻击后的10秒内，北斗的普通攻击附带20%额外<color=#FFACFFFF>雷元素伤害</color>。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "beidou.normal.c4-retaliation",
@@ -1286,7 +1281,6 @@
       "rank": 6,
       "name": "北斗祓幽孽",
       "description": "<color=#FFD780FF>斫雷</color>持续期间，周围敌人的<color=#FFACFFFF>雷元素抗性</color>降低15%。\n辉映·星超导：斫雷持续期间，附近敌人的冰元素抗性还会降低15%，且当前场上角色元素精通提升200点。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "beidou.stormbreaker-shred",
@@ -1456,15 +1450,13 @@
           "cryo",
           "dendro"
         ],
-        "equals": "electro",
-        "revision": "1"
+        "equals": "electro"
       }
     },
     {
       "id": "beidou.radiance-stellar-conduct",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "mode",
         "values": [
           "none",
@@ -1478,7 +1470,6 @@
       "id": "beidou.directEnergy.p4.amount",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "basis",
         "inputUnit": "count",
         "outputUnit": "energy",
@@ -1494,7 +1485,6 @@
       "id": "beidou.p4.cooldown-amount",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "basis",
         "inputUnit": "count",
         "outputUnit": "milliseconds",

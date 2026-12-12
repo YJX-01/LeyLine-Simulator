@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const folder = { characters: 'characters', weapons: 'weapons', sets: 'artifact-sets', actions: 'actions' };
 const prefix = 'virtual:leyline-catalog/';
 const collections = ['attributes', 'tables', 'formulas', 'effects', 'stateMachines', 'aggregates', 'sources'];
-const key = record => record.identity ? JSON.stringify([record.identity.namespace, record.identity.id]) : record.id;
+const key = record => record.identity ? JSON.stringify([record.identity.namespace ?? 'builtin', record.identity.id]) : record.id;
 const literal = JSON.stringify;
 export function catalogPlugin() {
   let runtime;
@@ -68,7 +68,7 @@ export function catalogPlugin() {
         'import curves from ' + runtimePath('data/tables/character-curves.json'), 'import {DATA_VERSION} from ' + runtimePath('src/version.ts'),
         'const entity = assembleCharacter(source, curves, DATA_VERSION)');
       else lines.push('import {assembleEquipment} from ' + runtimePath('src/equipment-metadata.ts'), 'const entity = assembleEquipment(source)');
-      lines.push('const bundle = {...entity.calculation.bundle, requiredFeatures:' + literal(bundle.requiredFeatures) + ', damageFamilies:' + literal(bundle.damageFamilies) + '}',
+      lines.push('const bundle = {...entity.calculation.bundle, damageFamilies:' + literal(bundle.damageFamilies) + '}',
         'for (const field of Object.keys(shared)) bundle[field] = [...shared[field], ...bundle[field]]',
         'entity.calculation.bundle = bundle', 'export default entity');
       return lines.join(';\n');

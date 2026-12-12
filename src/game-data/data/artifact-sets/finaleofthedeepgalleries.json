@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "finaleofthedeepgalleries",
   "name": "深廊终曲",
   "rarity": 5,
@@ -37,7 +35,6 @@
       "id": "finaleofthedeepgalleries.empty-energy",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "energy",
         "relation": "eq",

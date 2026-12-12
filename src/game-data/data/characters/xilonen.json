@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "xilonen",
   "identity": {
     "name": "希诺宁",
@@ -1438,7 +1436,6 @@
       "rank": 1,
       "name": "献予慵眠的休假日",
       "description": "希诺宁的夜魂加持状态消耗的夜魂值与燃素降低30%，且夜魂值的时间限制延长45%。\n此外，希诺宁的「源音采样」激活时，还将提升队伍中附近的当前场上角色的抗打断能力。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xilonen.c1.active-samples-poise",
@@ -1571,7 +1568,6 @@
       "rank": 2,
       "name": "献予灼原的五重奏",
       "description": "希诺宁携带的<color=#FFE699FF>岩元素</color>「源音采样」将始终保持激活状态。此外，希诺宁的「源音采样」激活时，将根据「源音采样」的元素类型，使队伍中附近所有元素类型相同的角色获得对应效果：\n·<color=#FFE699FF>岩元素</color>：造成的伤害提升50%；\n·<color=#FF9999FF>火元素</color>：攻击力提升45%；\n·<color=#80C0FFFF>水元素</color>：生命值上限提升45%；\n·<color=#99FFFFFF>冰元素</color>：暴击伤害提升60%；\n·<color=#FFACFFFF>雷元素</color>：恢复25点元素能量，且元素爆发的冷却时间缩短6秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xilonen.c2.chiucue-geo",
@@ -1730,7 +1726,6 @@
       "rank": 4,
       "name": "献予午后的花之梦",
       "description": "希诺宁施放<color=#FFD780FF>音火锻淬</color>后，将为队伍中附近的所有角色施加「荣花之赐」效果，持续15秒。\n拥有「荣花之赐」的角色的普通攻击、重击与下落攻击造成的伤害提升，提升值相当于希诺宁的防御力的65%。该效果将在生效6次或持续时间结束时解除。\n同时命中多名敌人时，会依据命中敌人的数量消耗生效次数；队伍中具有「荣花之赐」的角色，其生效次数单独计算。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xilonen.c4.blooming-blessing",
@@ -1776,7 +1771,6 @@
       "rank": 6,
       "name": "献予永夜的狂欢舞",
       "description": "处于夜魂加持状态下时，希诺宁进行冲刺、腾跃、普通攻击、下落攻击时，将获得「永夜的祝福」，无视夜魂加持状态下的限制，并提升普通攻击与下落攻击造成的伤害，持续5秒。\n持续期间：\n·暂停希诺宁的夜魂值时间限制计时，希诺宁的夜魂值、燃素、体力将不再下降，且夜魂值达到上限时，希诺宁的夜魂加持也不会结束；\n·希诺宁在夜魂加持状态下的普通攻击与下落攻击造成的伤害提升，提升值相当于希诺宁的防御力的300%。\n·每1.5秒为附近的队伍中所有角色恢复生命值，回复量相当于希诺宁的防御力的120%。\n每15秒至多获得一次「永夜的祝福」。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xilonen.c6.imperishable-blessing",
@@ -1887,8 +1881,7 @@
         "input": "value",
         "relation": "lt",
         "threshold": 2,
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
@@ -1901,8 +1894,7 @@
         "rate": 0.65,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1915,8 +1907,7 @@
         "rate": 3,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1927,8 +1918,7 @@
         "input": "value",
         "relation": "gte",
         "threshold": 1,
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
@@ -1939,8 +1929,7 @@
         "input": "value",
         "relation": "lt",
         "threshold": 3,
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     }
   ],

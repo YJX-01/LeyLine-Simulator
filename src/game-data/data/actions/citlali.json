@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "citlali.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "citlali"
   },
-  "sources": [
-    "citlali.actions.talents",
-    "citlali.actions.frames"
-  ],
   "actions": [
     {
       "id": "citlali.normal.1",
       "skillId": "citlali.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 633,
       "cancelAfterMs": 567,
       "frames": {
@@ -44,10 +36,6 @@
             267
           ]
         }
-      ],
-      "sources": [
-        "citlali.actions.talents",
-        "citlali.actions.frames"
       ]
     },
     {
@@ -55,7 +43,6 @@
       "skillId": "citlali.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 650,
       "cancelAfterMs": 617,
       "frames": {
@@ -80,10 +67,6 @@
             267
           ]
         }
-      ],
-      "sources": [
-        "citlali.actions.talents",
-        "citlali.actions.frames"
       ]
     },
     {
@@ -91,7 +74,6 @@
       "skillId": "citlali.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 867,
       "cancelAfterMs": 817,
       "frames": {
@@ -116,10 +98,6 @@
             600
           ]
         }
-      ],
-      "sources": [
-        "citlali.actions.talents",
-        "citlali.actions.frames"
       ]
     },
     {
@@ -127,7 +105,6 @@
       "skillId": "citlali.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 933,
       "cancelAfterMs": 833,
       "frames": {
@@ -151,10 +128,6 @@
             833
           ]
         }
-      ],
-      "sources": [
-        "citlali.actions.talents",
-        "citlali.actions.frames"
       ]
     },
     {
@@ -162,7 +135,6 @@
       "skillId": "citlali.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 833,
       "cancelAfterMs": 683,
       "frames": {
@@ -219,18 +191,13 @@
         "hitId": "citlali.skill.param5",
         "replayPolicy": "extend",
         "deployable": true
-      },
-      "sources": [
-        "citlali.actions.talents",
-        "citlali.actions.frames"
-      ]
+      }
     },
     {
       "id": "citlali.burst",
       "skillId": "citlali.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 3867,
       "cancelAfterMs": 1833,
       "frames": {
@@ -284,48 +251,19 @@
           "icdGroup": "default",
           "icdTag": "citlali-spirit-vessel"
         }
-      ],
-      "sources": [
-        "citlali.actions.talents",
-        "citlali.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "citlali.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "citlali.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "citlali.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "citlali.actions.talents"
-          ],
           "states": [
             {
               "key": "citlali.active",
@@ -338,8 +276,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "citlali.itzpapaPresent",
@@ -353,7 +290,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -364,7 +300,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-itzpapaPresent",
@@ -380,7 +315,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "citlali.itzpapaPresent",
@@ -397,13 +331,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "citlali.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

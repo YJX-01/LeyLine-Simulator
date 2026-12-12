@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "nefer.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "nefer"
   },
-  "sources": [
-    "nefer.actions.talents",
-    "nefer.actions.frames"
-  ],
   "actions": [
     {
       "id": "nefer.normal.1",
       "skillId": "nefer.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 667,
       "cancelAfterMs": 250,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "nefer.actions.talents",
-        "nefer.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "nefer.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 633,
       "cancelAfterMs": 333,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "nefer.actions.talents",
-        "nefer.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "nefer.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1033,
       "cancelAfterMs": 817,
       "frames": {
@@ -151,10 +133,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "nefer.actions.talents",
-        "nefer.actions.frames"
       ]
     },
     {
@@ -162,7 +140,6 @@
       "skillId": "nefer.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 1050,
       "cancelAfterMs": 850,
       "frames": {
@@ -197,10 +174,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "nefer.actions.talents",
-        "nefer.actions.frames"
       ]
     },
     {
@@ -208,7 +181,6 @@
       "skillId": "nefer.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1200,
       "cancelAfterMs": 467,
       "frames": {
@@ -343,18 +315,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "nefer.actions.talents",
-        "nefer.actions.frames"
-      ]
+      }
     },
     {
       "id": "nefer.skill",
       "skillId": "nefer.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 867,
       "cancelAfterMs": 417,
       "frames": {
@@ -412,10 +379,6 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ],
-      "sources": [
-        "nefer.actions.talents",
-        "nefer.actions.frames"
       ]
     },
     {
@@ -423,7 +386,6 @@
       "skillId": "nefer.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2417,
       "cancelAfterMs": 1967,
       "frames": {
@@ -476,48 +438,19 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ],
-      "sources": [
-        "nefer.actions.talents",
-        "nefer.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "nefer.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "nefer.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "nefer.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "nefer.actions.talents"
-          ],
           "states": [
             {
               "key": "nefer.active",
@@ -530,20 +463,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "nefer.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

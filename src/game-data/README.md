@@ -28,7 +28,7 @@ Vite 的 `catalog-plugin.mjs` 向列表提供索引字段，按需加载所选�
 | `pinnedHits` | 按想看到的顺序列出角色命中 ID，这些卡片会在「常用」分组汇总置顶，同时仍保留在各自伤害类型分组中。 |
 | `groups` | 按该角色的常用程度排列类型，每项用 `type` 指定分组、`expanded` 指定默认展开状态。已配置顺序时，省略的类型排在后面并折叠。 |
 
-清单和伤害页按具体效果筛选战斗增益。通用的攀爬、游泳、滑翔等数值会自动排除。仅用于探索的增益若使用移动速度等通用属性，在对应的 `buffs` 条目标注 `"scope": "exploration"`。含战斗效果的同名天赋按各条增益独立处理。回能（如 `directEnergy`）、护盾吸收量、攻速、减伤、攻击范围、体耗等非伤害机制条目，若在 `calculator.buffs` 中已有别名与说明，保留在 JSON 中供后续时间轴功能复用，不从元数据删除；伤害计算器与 `review-calculator-cards.mjs` 会通过 `isCalculatorDamageModifier` 自动将其隐藏，不在伤害页展示。
+清单、伤害页与时间轴统一按属性 `domain`（维护在 `data/calculation/common.json` 与 `reactions.json`）及 `isBuffModifierVisibleInView` / `isGrantVisibleInView` 筛选战斗增益。`exploration` 与 `combat-geometry`、`combat-defense`、`combat-tempo`、`resource` 等非伤害域会自动在伤害与时间轴战斗视图中排除，`damage-conditional`（充能效率、治疗加成）仅在当前命中或配队存在转模消费时显示。仅用于探索的增益若复用了移动速度等通用属性，在对应的 `buffs` 条目标注 `"scope": "exploration"`。含战斗效果的同名天赋按各条增益独立处理。回能（如 `directEnergy`）、护盾吸收量、攻速、减伤、攻击范围、体耗等非伤害机制条目，若在 `calculator.buffs` 中已有别名与说明，保留在 JSON 中供后续时间轴或扩展视图按域复用，不从元数据删除；伤害计算器、时间轴与 `review-calculator-cards.mjs` 会通过统一可见性契约自动将其隐藏。
 
 可排序的类型为 `skill`、`burst`、`normal`、`charged`、`plunge`、`other`、`weapon`、`set`、`reaction`、`scene`。卡片的正式名取自所属定义，倍率随实际配装计算。尚未核对的角色使用通用顺序，展开首个有条目的类型。
 

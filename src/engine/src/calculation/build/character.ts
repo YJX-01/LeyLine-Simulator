@@ -16,8 +16,6 @@ export function compileStructuredCharacter(input: unknown): CompiledStructuredCh
   if (!compiled.ok) return compiled;
   const data = compiledData(compiled.program)!;
   const report = (code: CalculationDiagnostic['code'], pointer: string, message: string) => diagnostics.push({ code, severity: 'error', jsonPointer: pointer, message, affectedOutputIds: [] });
-  const sourceIds = [...character.sources, ...character.talents.flatMap(talent => [...talent.sources, ...talent.hits.flatMap(hit => hit.sources)])];
-  if (sourceIds.some(id => !data.sources.some(source => source.id === id))) report('missing-dependency', '/sources', '角色快照缺少明确来源；必须提供完整闭包。');
   validateCharacterBindings(data, character, report);
   return diagnostics.length ? { ok: false, diagnostics } : { ok: true, character, program: compiled.program, diagnostics };
 }

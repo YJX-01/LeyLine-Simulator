@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "polarstar",
   "name": "冬极白星",
   "weaponType": "WEAPON_BOW",
@@ -240,7 +238,6 @@
       "id": "polarstar.star.is1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -252,7 +249,6 @@
       "id": "polarstar.star.is2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -264,7 +260,6 @@
       "id": "polarstar.star.is3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -276,7 +271,6 @@
       "id": "polarstar.star.is4",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",

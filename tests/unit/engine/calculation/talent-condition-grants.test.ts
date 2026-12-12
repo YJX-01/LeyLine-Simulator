@@ -56,7 +56,7 @@ describe('source-defined hit conditions and grants', () => {
     const hit = talent.hits.find(h => h.id === `${id}.${output}`)!;
     const ascension = options.ascension ?? 0, level = [1, 20, 40, 50, 60, 70, 80][ascension];
     const weapon = weapons.get(options.weaponId ?? weaponTypes[character.identity.weaponType])!;
-    const build: schema.StructuredBuild = { schemaVersion: character.schemaVersion, kind: 'calculation-build', dataVersion: character.dataVersion,
+    const build: schema.StructuredBuild = { kind: 'calculation-build', dataVersion: character.dataVersion,
       character, weapon, sets: [], artifacts: [], artifactMain: main, artifactMainSourceRefs: ['content.artifact-main'],
       sources: [{ id: 'content.artifact-main', kind: 'definition' }], level, ascension, weaponLevel: 1, weaponAscension: 0,
       constellation: options.rank ?? 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 } };
@@ -465,7 +465,7 @@ describe('source-defined hit conditions and grants', () => {
     for (const [id, expectedEm] of [['lauma', 200], ['nefer', 100], ['mitya', 100], ['nahida', 0]] as const) {
       const character = characters.get(id)!;
       const weapon = weapons.get(weaponTypes[character.identity.weaponType])!;
-      const build: schema.StructuredBuild = { schemaVersion: character.schemaVersion, kind: 'calculation-build', dataVersion: character.dataVersion,
+      const build: schema.StructuredBuild = { kind: 'calculation-build', dataVersion: character.dataVersion,
         character, weapon, sets: [], artifacts: [], artifactMain: main, artifactMainSourceRefs: ['content.artifact-main'],
         sources: [{ id: 'content.artifact-main', kind: 'definition' }], level: 1, ascension: 0, weaponLevel: 1, weaponAscension: 0,
         constellation: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 } };

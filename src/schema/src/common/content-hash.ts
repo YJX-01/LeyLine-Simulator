@@ -68,6 +68,6 @@ export function contentHash(value: unknown): string {
 }
 
 /** Build a stable content table key from namespace, id, and canonical content hash. */
-export function contentEntryKey(reference: { namespace: string; id: string }, value: unknown): string {
-  return JSON.stringify([reference.namespace, reference.id, contentHash(value)]);
+export function contentEntryKey(reference: { namespace?: string; id: string }, value: unknown): string {
+  return JSON.stringify([reference.namespace ?? 'builtin', reference.id, contentHash(value)]);
 }

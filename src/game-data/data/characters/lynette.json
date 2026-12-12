@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "lynette",
   "identity": {
     "name": "琳妮特",
@@ -1064,14 +1062,12 @@
     {
       "rank": 1,
       "name": "如影流露的冷刃",
-      "description": "<color=#FFD780FF>谜影障身法</color>的谜影突刺命中带有刺影征标的敌人时，将在敌人的位置生成风涡，牵引附近的敌人。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>谜影障身法</color>的谜影突刺命中带有刺影征标的敌人时，将在敌人的位置生成风涡，牵引附近的敌人。"
     },
     {
       "rank": 2,
       "name": "层见叠出的谜象",
       "description": "<color=#FFD780FF>魔术·运变惊奇</color>召唤的惊奇猫猫盒发射彩练术弹时，将额外发射一枚彩练术弹。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "lynette.c2.second-vivid-shot",
@@ -1102,8 +1098,7 @@
       "rank": 4,
       "name": "灵犀默应的配合",
       "description": "<color=#FFD780FF>谜影障身法</color>的可使用次数增加1次。",
-      "extraSkillCharge": 1,
-      "talentBonuses": []
+      "extraSkillCharge": 1
     },
     {
       "rank": 5,
@@ -1120,7 +1115,6 @@
       "rank": 6,
       "name": "示辨真意的眼",
       "description": "琳妮特施放<color=#FFD780FF>谜影障身法</color>的谜影突刺时，将获得<color=#80FFD7FF>风元素附魔</color>，<color=#80FFD7FF>风元素伤害加成</color>提升20%，持续6秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lynette.c6.enigma-anemo",
@@ -1198,8 +1192,7 @@
         "offset": 0.04,
         "threshold": 0,
         "output": "value",
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     },
     {
@@ -1212,8 +1205,7 @@
         "rate": 0.25,
         "offset": 0,
         "output": "value",
-        "outputUnit": "stamina",
-        "revision": "1"
+        "outputUnit": "stamina"
       }
     }
   ],

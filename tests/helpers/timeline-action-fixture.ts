@@ -23,7 +23,6 @@ export async function loadTestBuild(
   ]);
   if (!character || !weapon) throw new Error(`Missing catalog data for ${characterId}/${weaponId}`);
   return {
-    schemaVersion: APP_VERSION,
     kind: 'calculation-build',
     dataVersion: character.dataVersion,
     character,
@@ -58,10 +57,7 @@ export function firstHitId(
 
 export function createTestProject(id = 'timeline-test'): Project {
   return projectSchema.parse({
-    schemaVersion: APP_VERSION,
-    rulesVersion: 'timeline-v1',
     id,
-    revision: '1',
     candidate: { id: `${id}-candidate`, actors: [] },
     conditions: {},
     enemy: {
@@ -202,7 +198,6 @@ export function makeCustomActionsDef(
 ): CharacterActionsDefinition {
   const smRef = { namespace: 'custom:test', id: `${build.character.id}.test.sm` };
   return {
-    schemaVersion: APP_VERSION,
     kind: 'character-actions',
     identity: { namespace: 'custom:test', id: `${build.character.id}.test.actions` },
     character: { namespace: build.character.namespace, id: build.character.id },
@@ -211,9 +206,6 @@ export function makeCustomActionsDef(
     calculation: {
       stateMachine: smRef,
       bundle: {
-        schemaVersion: APP_VERSION,
-        runtimeVersion: APP_VERSION,
-        requiredFeatures: ['event-state-v1'],
         sources: [{ id: 'test.source', kind: 'author', name: 'Test source' }],
         formulas: [],
         tables: [],
@@ -222,7 +214,7 @@ export function makeCustomActionsDef(
         aggregates: [],
         stateMachines: [{
           identity: smRef,
-          template: { id: 'event-state', revision: '1' },
+          template: { id: 'event-state' },
           sources: ['test.source'],
           states: [{
             key: 'ready',

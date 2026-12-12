@@ -1,5 +1,4 @@
 import { hitInvocations } from '@leyline/schema/hit-bindings';
-import { APP_VERSION } from '@leyline/schema/version';
 import { calculationClosureRequestSchema, calculationJsonPointer, definitionKey, inspectCalculationStructure, partyInfusionElements, structuredCharacterDefinitionSchema,
   type CalculationBinding, type CalculationBundle, type CalculationDiagnostic, type DefinitionRef } from '@leyline/schema';
 import { compileCalculation, compileCalculationOverlay, compiledData, type CompiledCalculation } from '../core/compile';
@@ -27,7 +26,6 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
   }
   const pending = [...request.data.roots], selected = new Set<string>(), sources = new Set(request.data.sourceIds), families = new Set(request.data.families);
   const report = (pointer: string, message: string) => diagnostics.push({ code: 'missing-dependency', severity: 'error', jsonPointer: pointer, message, affectedOutputIds: [] });
-  for (const source of sources) if (!data.sources.some(record => record.id === source)) report('/sourceIds', '缺少明确来源：' + source);
   for (const family of families) if (!data.damageFamilies.includes(family)) report('/families', '缺少明确伤害族：' + family);
   const bindings = (root: CalculationBinding) => {
     const queue = [root];
@@ -74,20 +72,9 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
     for (const [key, definition] of map.entries()) if (selected.has(key)) out.push(definition);
     return out;
   };
-  const attributes = filter(data.attributes), effects = filter(data.effects), aggregates = filter(data.aggregates), features = new Set(['fixed-templates-v1']);
-  if (selectedFormulas.some(formula => formula.definition.nodes.some(node => node.op === 'call'))) features.add('formula-call-v1');
-  if (selectedFormulas.some(formula => formula.definition.nodes.some(node => node.op === 'lookup'))) features.add('table-lookup-v1');
-  if (selectedFormulas.some(formula => Object.keys(formula.definition.modifierPorts ?? {}).length)) features.add('modifier-port-v1');
-  if (attributes.length || effects.length) features.add('combat-binding-v1');
-  if (effects.length) features.add('effect-v1');
-  if (aggregates.length) {
-    features.add('aggregate-v1');
-    if (data.features.includes('bound-aggregate-v1')) features.add('bound-aggregate-v1');
-    if (data.features.includes('probability-enumeration-v1')) features.add('probability-enumeration-v1');
-  }
+  const attributes = filter(data.attributes), effects = filter(data.effects), aggregates = filter(data.aggregates);
   const stateMachines = filter(data.stateMachines);
-  if (stateMachines.length) { features.add('event-state-v1'); features.add('combat-binding-v1'); }
-  return { ok: true, diagnostics, bundle: structuredClone({ schemaVersion: APP_VERSION, runtimeVersion: APP_VERSION, requiredFeatures: [...features],
+  return { ok: true, diagnostics, bundle: structuredClone({
     sources: data.sources.filter(source => sources.has(source.id)), formulas, tables: filter(data.tables), attributes, effects, aggregates, stateMachines, damageFamilies: [...families] }) };
 }
 

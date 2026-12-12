@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "varka",
   "identity": {
     "name": "法尔伽",
@@ -2576,7 +2574,6 @@
       "rank": 1,
       "name": "「来吧，朋友，让我们在月下共舞」",
       "description": "法尔伽切换至{LINK#N11280001}<color=#FFD780FF>狂飙突进</color>{/LINK}模式时，将额外获得一次特殊元素战技{LINK#N11280002}<color=#FFD780FF>四风将起</color>{/LINK}的可用次数。\n此外，切换至<color=#FFD780FF>狂飙突进</color>模式后，法尔伽将获得<color=#FFD780FF>「歌中的佳酿」</color>效果：施放特殊元素战技<color=#FFD780FF>四风将起</color>时，或进行特殊重击<color=#FFD780FF>苍噬</color>时，将消耗该效果，使<color=#FFD780FF>四风将起</color>或<color=#FFD780FF>苍噬</color>造成原本200%的伤害。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "varka.c1-king-wine",
@@ -2604,7 +2601,6 @@
       "rank": 2,
       "name": "「待天光破晓，我们便要踏上征途」",
       "description": "施放特殊元素战技{LINK#N11280002}<color=#FFD780FF>四风将起</color>{/LINK}时，或进行特殊重击<color=#FFD780FF>苍噬</color>时，法尔伽将会进行一次额外攻击，造成800%攻击力的<color=#80FFD7FF>风元素范围伤害</color>。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "varka.c2.four-winds",
@@ -2713,7 +2709,6 @@
       "rank": 4,
       "name": "「因为无人能夺去我们歌唱的自由」",
       "description": "法尔伽触发扩散或星扩散反应时，依据参与反应的元素类型，使队伍中附近的所有角色分别获得20%<color=#80FFD7FF>风元素伤害加成</color>与对应元素伤害加成，持续10秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "varka.c4-gift-anemo",
@@ -2822,7 +2817,6 @@
       "rank": 6,
       "name": "「我心爱的蒙德呀，依然屹立如初」",
       "description": "{LINK#N11280001}<color=#FFD780FF>狂飙突进</color>{/LINK}模式获得强化：\n·施放特殊元素战技{LINK#N11280002}<color=#FFD780FF>四风将起</color>{/LINK}后的短暂时间内，法尔伽可以点按元素战技或长按普通攻击，不消耗四风将起的可用次数，进行一次额外的特殊重击<color=#FFD780FF>苍噬</color>；\n·进行特殊重击<color=#FFD780FF>苍噬</color>后的短暂时间内，法尔伽可以点按元素战技，不消耗四风将起的可用次数，施放一次额外的<color=#FFD780FF>四风将起</color>。\n通过上述方式进行额外的特殊重击苍噬或施放额外的特殊元素战技四风将起时，无法触发上述效果。\n\n此外，突破天赋<color=#FFD780FF>{LINK#P1282201}「风帜的先引」{/LINK}</color>中<color=#FFD780FF>「苍牙之誓」</color>的效果获得强化：每层<color=#FFD780FF>「苍牙之誓」</color>还会使法尔伽的暴击伤害提升20%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "varka.c6-azure-oath",
@@ -2927,7 +2921,6 @@
       "id": "varka.outside-stance",
       "template": {
         "id": "condition-group",
-        "revision": "1",
         "operator": "all",
         "terms": 1,
         "negate": true
@@ -2937,7 +2930,6 @@
       "id": "varka.has-element",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "count",
         "unit": "count",
         "relation": "gt",
@@ -2948,7 +2940,6 @@
       "id": "varka.c2.four-winds",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "mode",
         "values": [
           "none",
@@ -2962,7 +2953,6 @@
       "id": "varka.c2.azure-fang",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "mode",
         "values": [
           "none",
@@ -2975,7 +2965,6 @@
     {
       "id": "varka.party-pyro-1",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -2987,7 +2976,6 @@
     {
       "id": "varka.party-pyro-2",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -2999,7 +2987,6 @@
     {
       "id": "varka.party-hydro-1",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -3011,7 +2998,6 @@
     {
       "id": "varka.party-hydro-2",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -3023,7 +3009,6 @@
     {
       "id": "varka.party-electro-1",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -3035,7 +3020,6 @@
     {
       "id": "varka.party-electro-2",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -3047,7 +3031,6 @@
     {
       "id": "varka.party-cryo-1",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -3059,7 +3042,6 @@
     {
       "id": "varka.party-cryo-2",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -3071,7 +3053,6 @@
     {
       "id": "varka.party-anemo-2",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -3083,7 +3064,6 @@
     {
       "id": "varka.attack-based-element",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "attack",
@@ -3098,7 +3078,6 @@
     {
       "id": "varka.azure-oath-damage",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "count",
@@ -3113,7 +3092,6 @@
     {
       "id": "varka.azure-oath-special-scaling",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "count",
@@ -3128,7 +3106,6 @@
     {
       "id": "varka.c6-azure-oath-crit",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "count",

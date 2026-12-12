@@ -36,7 +36,7 @@ export async function checkCatalog() {
       assert.equal(readFileSync(file, 'utf8'), JSON.stringify(expected, null, 2) + '\n', file);
       assert.equal(group === 'actions' ? raw.character.id : raw.id, id, file);
       if (group === 'characters') {
-        assert.equal(raw.namespace, 'builtin', file);
+        assert.equal(raw.namespace ?? 'builtin', 'builtin', file);
         const entries = [...raw.talents, ...raw.passives, ...raw.constellations];
         assert.ok(raw.identity.description.trim() && raw.talents.length && entries.every(entry => entry.name.trim() && entry.description.trim()), file);
       }

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "fischl",
   "identity": {
     "name": "菲谢尔",
@@ -997,7 +995,6 @@
       "rank": 1,
       "name": "幽邃鸦眼",
       "description": "奥兹不在战场上时，也会透过鸦眼守望菲谢尔。在菲谢尔对敌人进行普通攻击时，奥兹会通过鸦眼协同攻击，造成22%攻击力的伤害。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "fischl.c1.deep-gaze",
@@ -1018,7 +1015,6 @@
       "rank": 2,
       "name": "圣裁影羽",
       "description": "施放<color=#FFD780FF>夜巡影翼</color>时，能额外造成200%攻击力的伤害，并使影响范围扩大50%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "fischl.c2.nightrider-summon",
@@ -1067,7 +1063,6 @@
       "rank": 4,
       "name": "皇女幻绮谭",
       "description": "施放<color=#FFD780FF>至夜幻现</color>时，会对周围的敌人造成222%攻击力的<color=#FFACFFFF>雷元素伤害</color>；\n技能效果结束时，会为菲谢尔恢复20%生命值。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "fischl.c4.bleak-pilgrimage",
@@ -1099,7 +1094,6 @@
       "rank": 6,
       "name": "永夜之禽",
       "description": "奥兹的存在时间延长2秒。此外，奥兹会协同当前场上自己的角色一起攻击，造成菲谢尔30%攻击力的<color=#FFACFFFF>雷元素伤害</color>。\n奥兹进行协同攻击后的10秒内，魔女的前夜礼提供的攻击力与元素精通加成提高100%。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "fischl.c6.evernight-raven-skill",
@@ -1211,7 +1205,6 @@
       "id": "fischl.oz-source-skill",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "mode",
         "values": [
           "skill",
@@ -1224,7 +1217,6 @@
       "id": "fischl.oz-source-burst",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "mode",
         "values": [
           "skill",

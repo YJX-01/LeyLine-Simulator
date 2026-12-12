@@ -70,7 +70,6 @@ async function makeBuild(
     getBuildSources(),
   ]);
   return {
-    schemaVersion: '0.5.0',
     kind: 'calculation-build',
     ...sources,
     dataVersion: DATA_VERSION,
@@ -873,12 +872,10 @@ describe('createFastArtifactEvaluator', () => {
     const actorBuild = warningProject.candidate.actors[0].build!;
     actorBuild.character.calculation.bundle.sources.push({ id: 'test.source', kind: 'definition' });
     actorBuild.character.calculation.bundle.formulas.push({
-      schemaVersion: APP_VERSION,
       identity: { namespace: 'builtin', id: 'test.negative-hp-penalty' },
       sources: ['test.source'],
       template: {
         id: 'linear-bonus',
-        revision: '1',
         input: 'attribute',
         inputUnit: 'hp',
         outputUnit: 'scalar',
@@ -926,12 +923,8 @@ describe('createFastArtifactEvaluator', () => {
 
   it('preserves CalculationSession and interpretFormula fast-mode parity on normal and invalid paths', () => {
     const bundle = {
-      schemaVersion: APP_VERSION,
-      runtimeVersion: APP_VERSION,
-      requiredFeatures: ['fixed-templates-v1'],
       sources: [{ id: 'test.source', kind: 'definition' as const }],
       formulas: [{
-        schemaVersion: APP_VERSION,
         identity: { namespace: 'builtin' as const, id: 'test.scaled' },
         sources: ['test.source'],
         template: {

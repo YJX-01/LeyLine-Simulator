@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "manekin-geo",
   "identity": {
     "name": "奇偶·男性（岩）",

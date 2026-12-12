@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "hereticsmoltenblade",
   "name": "熔猎异端之刃",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -253,7 +251,6 @@
       "id": "hereticsmoltenblade.first-light-minimum-state",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "state",
         "equals": "最低加成",
         "values": [
@@ -268,7 +265,6 @@
       "id": "hereticsmoltenblade.first-light-maximum-state",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "state",
         "equals": "最高加成",
         "values": [
@@ -283,7 +279,6 @@
       "id": "hereticsmoltenblade.first-light-distance-state",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "state",
         "equals": "按上一秒移动距离",
         "values": [
@@ -298,7 +293,6 @@
       "id": "hereticsmoltenblade.first-light-distance-factor",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "basis",
         "inputUnit": "scalar",
         "outputUnit": "scalar",
@@ -313,7 +307,6 @@
       "id": "hereticsmoltenblade.first-light-distance-attack",
       "template": {
         "id": "stat-product",
-        "revision": "1",
         "unit": "scalar"
       }
     }

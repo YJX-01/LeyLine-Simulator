@@ -20,7 +20,6 @@ export interface CompiledData {
   stateMachines: ReadonlyMap<string, StateMachineDefinition>;
   sources: readonly SourceRecord[];
   damageFamilies: readonly string[];
-  features: readonly string[];
 }
 
 export type BindingReporter = (code: CalculationDiagnosticCode, pointer: string, message: string) => unknown;

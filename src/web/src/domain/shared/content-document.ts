@@ -16,7 +16,7 @@ function walk(value: unknown, build: (value: Fields) => unknown, portable = fals
   if (Array.isArray(value)) return value.map(entry => walk(entry, build, portable));
   if (!record(value)) return value;
   if (value.kind === 'calculation-build') return build(value);
-  if (portable && Array.isArray(value.sources) && value.runtimeVersion && Array.isArray(value.requiredFeatures)) {
+  if (portable && Array.isArray(value.sources) && Array.isArray(value.formulas) && Array.isArray(value.attributes)) {
     return { ...value, sources: value.sources.map(portableSource) };
   }
   return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, walk(entry, build, portable)]));
@@ -126,7 +126,7 @@ export function packDocument(kind: DocumentKind, value: unknown) {
       artifactMain: store('mainStats', rest.dataVersion, artifactMain),
     };
   }, true);
-  return { schemaVersion: schemas.APP_VERSION, kind, document,
+  return { kind, document,
     content: Object.fromEntries(groups.map(group => [group, Object.fromEntries(content[group])])) };
 }
 
@@ -148,13 +148,14 @@ export function readWorkbenchDocument<T>(kind: 'axis' | 'axis-recovery' | 'damag
 }
 
 function matchesContentKey(raw: unknown, key: string): boolean {
-  if (!record(raw) || typeof raw.namespace !== 'string' || typeof raw.id !== 'string') return false;
-  return schemas.contentEntryKey({ namespace: raw.namespace, id: raw.id }, raw) === key;
+  if (!record(raw) || typeof raw.id !== 'string') return false;
+  const namespace = typeof raw.namespace === 'string' ? raw.namespace : 'builtin';
+  return schemas.contentEntryKey({ namespace, id: raw.id }, raw) === key;
 }
 
 /** Resolve only definitions explicitly selected in this file. Domain readers validate the restored document. */
 export function unpackDocument(kind: DocumentKind, value: unknown): unknown {
-  if (!record(value) || value.kind !== kind || value.schemaVersion !== schemas.APP_VERSION || !record(value.content) || !Object.hasOwn(value, 'document')) throw new Error('不支持此文件格式或版本。');
+  if (!record(value) || value.kind !== kind || !record(value.content) || !Object.hasOwn(value, 'document')) throw new Error('不支持此文件格式或版本。');
   const content = value.content, resolved = new Map<string, schemas.CharacterDefinition>();
   for (const group of groups) if (!record(content[group])) throw new Error('文件缺少内容表：' + group);
   function get(group: keyof Library, key: unknown) {

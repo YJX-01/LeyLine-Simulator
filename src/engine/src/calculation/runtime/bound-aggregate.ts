@@ -25,7 +25,6 @@ export function evaluateBoundAggregate(program: CompiledCalculation, contextInpu
   if (!data || !parsedContext.success) return invalid('invalid-range', '/context', '聚合上下文或编译程序无效。');
   const definition = data.aggregates.get(definitionKey(request.definition));
   if (!definition) return invalid('missing-dependency', '/definition', '缺少聚合的精确版本。');
-  if (!data.features.includes('bound-aggregate-v1')) return invalid('unsupported-feature', '/requiredFeatures', '计算库未声明贡献者绑定能力。');
   for (const key of ['visits', 'depth', 'trace', 'probabilityStates'] as const) {
     const limit = options.limits?.[key];
     if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < (key === 'trace' ? 3 : 1) || limit > calculationBudgets[key])) return invalid('invalid-range', '/limits/' + key, '聚合预算无效。');

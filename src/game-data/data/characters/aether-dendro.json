@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "aether-dendro",
   "identity": {
     "name": "空（草）",
@@ -909,7 +907,6 @@
       "rank": 1,
       "name": "寄身的倚草",
       "description": "<color=#FFD780FF>草缘剑</color>命中敌人后，将为旅行者恢复3.5点元素能量。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "aether-dendro.directEnergy.c1",
@@ -932,8 +929,7 @@
     {
       "rank": 2,
       "name": "健韧的劲草",
-      "description": "<color=#FFD780FF>草灯莲</color>的存在时间延长3秒。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>草灯莲</color>的存在时间延长3秒。"
     },
     {
       "rank": 3,
@@ -949,8 +945,7 @@
     {
       "rank": 4,
       "name": "如饴的蜜草",
-      "description": "<color=#FFD780FF>草灯莲</color>发生莲光幻变转化后，将获得5层突破天赋「蔓生的埜草」的莲光遍照效果。\n需要解锁突破天赋「蔓生的埜草」。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>草灯莲</color>发生莲光幻变转化后，将获得5层突破天赋「蔓生的埜草」的莲光遍照效果。\n需要解锁突破天赋「蔓生的埜草」。"
     },
     {
       "rank": 5,
@@ -967,7 +962,6 @@
       "rank": 6,
       "name": "蕴思的霜草",
       "description": "处于<color=#FFD780FF>草灯莲</color>的莲光遍照效果影响下的角色获得12%<color=#99FF88FF>草元素伤害加成</color>；若草灯莲发生过莲光幻变转化，还将获得12%对应元素伤害加成。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "aether-dendro.c6.withering-aggregation-dendro",
@@ -1233,8 +1227,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 10,
-        "revision": "1"
+        "maxInput": 10
       }
     },
     {
@@ -1247,8 +1240,7 @@
         "rate": 0.0015,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1261,8 +1253,7 @@
         "rate": 0.001,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1276,8 +1267,7 @@
           "electro",
           "pyro"
         ],
-        "equals": "hydro",
-        "revision": "1"
+        "equals": "hydro"
       }
     },
     {
@@ -1291,8 +1281,7 @@
           "electro",
           "pyro"
         ],
-        "equals": "electro",
-        "revision": "1"
+        "equals": "electro"
       }
     },
     {
@@ -1306,8 +1295,7 @@
           "electro",
           "pyro"
         ],
-        "equals": "pyro",
-        "revision": "1"
+        "equals": "pyro"
       }
     }
   ],

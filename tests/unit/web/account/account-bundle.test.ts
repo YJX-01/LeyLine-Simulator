@@ -27,7 +27,6 @@ describe('account bundle domain operations', () => {
       getBuildSources(),
     ]);
     sampleBuild = {
-      schemaVersion: '0.5.0',
       kind: 'calculation-build',
       ...sources,
       dataVersion: '0.5.0',

@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "skirk.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "skirk"
   },
-  "sources": [
-    "skirk.actions.talents",
-    "skirk.actions.frames"
-  ],
   "actions": [
     {
       "id": "skirk.normal.1",
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 450,
       "cancelAfterMs": 317,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 417,
       "cancelAfterMs": 300,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 717,
       "cancelAfterMs": 617,
       "frames": {
@@ -156,10 +138,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -167,7 +145,6 @@
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 383,
       "cancelAfterMs": 317,
       "frames": {
@@ -202,10 +179,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -213,7 +186,6 @@
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "a5",
-      "activation": {},
       "durationMs": 1200,
       "cancelAfterMs": 1117,
       "frames": {
@@ -248,10 +220,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -259,7 +227,6 @@
       "skillId": "skirk.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 883,
       "cancelAfterMs": 700,
       "frames": {
@@ -287,10 +254,6 @@
             567
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -298,7 +261,6 @@
       "skillId": "skirk.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 717,
       "cancelAfterMs": 483,
       "frames": {
@@ -327,10 +289,6 @@
           "travelMs": 1667,
           "sourceKind": "passive"
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -338,7 +296,6 @@
       "skillId": "skirk.skill",
       "kind": "skill",
       "variant": "hold",
-      "activation": {},
       "durationMs": 300,
       "cancelAfterMs": 250,
       "frames": {
@@ -352,18 +309,13 @@
         "cooldownStartOffsetMs": 0,
         "attackSpeedAffected": false
       },
-      "hits": [],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
-      ]
+      "hits": []
     },
     {
       "id": "skirk.burst",
       "skillId": "skirk.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2633,
       "cancelAfterMs": 1683,
       "frames": {
@@ -452,10 +404,6 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -463,7 +411,6 @@
       "skillId": "skirk.burst",
       "kind": "burst",
       "variant": "special-burst",
-      "activation": {},
       "durationMs": 683,
       "cancelAfterMs": 650,
       "frames": {
@@ -482,18 +429,13 @@
         "energyDrainOffsetMs": 0,
         "attackSpeedAffected": false
       },
-      "hits": [],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
-      ]
+      "hits": []
     },
     {
       "id": "skirk.sevenfold.n1",
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "sevenfold-n1",
-      "activation": {},
       "durationMs": 500,
       "cancelAfterMs": 200,
       "frames": {
@@ -511,10 +453,6 @@
             200
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -522,7 +460,6 @@
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "sevenfold-n2",
-      "activation": {},
       "durationMs": 717,
       "cancelAfterMs": 183,
       "frames": {
@@ -540,10 +477,6 @@
             183
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -551,7 +484,6 @@
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "sevenfold-n3",
-      "activation": {},
       "durationMs": 700,
       "cancelAfterMs": 383,
       "frames": {
@@ -575,10 +507,6 @@
             383
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -586,7 +514,6 @@
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "sevenfold-n4",
-      "activation": {},
       "durationMs": 1000,
       "cancelAfterMs": 450,
       "frames": {
@@ -610,10 +537,6 @@
             450
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -621,7 +544,6 @@
       "skillId": "skirk.normal",
       "kind": "normal",
       "variant": "sevenfold-n5",
-      "activation": {},
       "durationMs": 1200,
       "cancelAfterMs": 417,
       "frames": {
@@ -639,10 +561,6 @@
             417
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -650,7 +568,6 @@
       "skillId": "skirk.normal",
       "kind": "charged",
       "variant": "sevenfold-charged",
-      "activation": {},
       "durationMs": 900,
       "cancelAfterMs": 450,
       "frames": {
@@ -666,10 +583,6 @@
             767
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -677,7 +590,6 @@
       "skillId": "skirk.normal",
       "kind": "plunge",
       "variant": "sevenfold-collision",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -687,10 +599,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -698,7 +606,6 @@
       "skillId": "skirk.normal",
       "kind": "plunge",
       "variant": "sevenfold-low",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -708,10 +615,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     },
     {
@@ -719,7 +622,6 @@
       "skillId": "skirk.normal",
       "kind": "plunge",
       "variant": "sevenfold-high",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -729,48 +631,19 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "skirk.actions.talents",
-        "skirk.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "skirk.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "skirk.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "skirk.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "skirk.actions.talents"
-          ],
           "states": [
             {
               "key": "skirk.active",
@@ -783,8 +656,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "skirk.c2Withering",
@@ -798,7 +670,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -809,7 +680,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-c2Withering",
@@ -858,7 +728,6 @@
               },
               "phase": "after",
               "priority": 2,
-              "activation": {},
               "updates": [
                 {
                   "state": "skirk.c2Withering",
@@ -886,7 +755,6 @@
               },
               "phase": "before",
               "priority": 3,
-              "activation": {},
               "updates": [
                 {
                   "state": "skirk.c2Withering",
@@ -896,13 +764,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "skirk.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

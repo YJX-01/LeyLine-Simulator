@@ -13,7 +13,7 @@ describe('data-only template configuration from adopted Nahida scaling', () => {
     expect(skill.parameters.find((parameter: { id: string }) => parameter.id === 'param3').values[0]).toBe(1.032);
     expect(skill.parameters.find((parameter: { id: string }) => parameter.id === 'param4').values[0]).toBe(2.064);
     const parsed = formulaDefinitionSchema.parse(definition());
-    expect(parsed.template).toEqual({ id: 'scaled-damage', revision: '1', output: 'base', terms: [
+    expect(parsed.template).toEqual({ id: 'scaled-damage', output: 'base', terms: [
       { stat: 'attack', attribute: 'attack', ratio: 'attackRate' }, { stat: 'elementalMastery', attribute: 'em', ratio: 'emRate' },
     ] });
     expect(Object.keys(parsed).sort()).toEqual(['identity', 'schemaVersion', 'sources', 'template']);

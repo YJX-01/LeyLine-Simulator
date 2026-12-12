@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "nicole.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "nicole"
   },
-  "sources": [
-    "nicole.actions.talents",
-    "nicole.actions.frames"
-  ],
   "actions": [
     {
       "id": "nicole.normal.1",
       "skillId": "nicole.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 433,
       "cancelAfterMs": 300,
       "frames": {
@@ -44,10 +36,6 @@
             167
           ]
         }
-      ],
-      "sources": [
-        "nicole.actions.talents",
-        "nicole.actions.frames"
       ]
     },
     {
@@ -55,7 +43,6 @@
       "skillId": "nicole.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 567,
       "cancelAfterMs": 367,
       "frames": {
@@ -80,10 +67,6 @@
             133
           ]
         }
-      ],
-      "sources": [
-        "nicole.actions.talents",
-        "nicole.actions.frames"
       ]
     },
     {
@@ -91,7 +74,6 @@
       "skillId": "nicole.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1117,
       "cancelAfterMs": 867,
       "frames": {
@@ -116,10 +98,6 @@
             633
           ]
         }
-      ],
-      "sources": [
-        "nicole.actions.talents",
-        "nicole.actions.frames"
       ]
     },
     {
@@ -127,7 +105,6 @@
       "skillId": "nicole.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1617,
       "cancelAfterMs": 1100,
       "frames": {
@@ -149,10 +126,6 @@
             1100
           ]
         }
-      ],
-      "sources": [
-        "nicole.actions.talents",
-        "nicole.actions.frames"
       ]
     },
     {
@@ -160,7 +133,6 @@
       "skillId": "nicole.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 700,
       "cancelAfterMs": 517,
       "frames": {
@@ -209,21 +181,15 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "nicole.actions.talents",
-        "nicole.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "nicole.kenosis"
           },
           "durationMs": 20000
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "nicole.kenosis-c2"
           },
           "durationMs": 20000,
@@ -238,7 +204,6 @@
       "skillId": "nicole.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2133,
       "cancelAfterMs": 1883,
       "frames": {
@@ -276,48 +241,19 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "nicole.actions.talents",
-        "nicole.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "nicole.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "nicole.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "nicole.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "nicole.actions.talents"
-          ],
           "states": [
             {
               "key": "nicole.active",
@@ -330,8 +266,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "nicole.contemplation",
@@ -345,7 +280,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -356,7 +290,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-contemplation",
@@ -372,7 +305,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "nicole.contemplation",
@@ -389,13 +321,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "nicole.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

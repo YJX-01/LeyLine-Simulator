@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "harbingerofdawn",
   "name": "黎明神剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -230,7 +228,6 @@
       "id": "harbingerofdawn.hp-condition",
       "template": {
         "id": "threshold-condition",
-        "revision": "1",
         "input": "hpRatio",
         "relation": "gt",
         "threshold": 0.9

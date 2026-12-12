@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "viridescentvenerer",
   "name": "翠绿之影",
   "rarity": 5,

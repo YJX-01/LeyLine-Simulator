@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "xiao",
   "identity": {
     "name": "魈",
@@ -911,14 +909,12 @@
       "rank": 1,
       "name": "坏劫·毁坏三界",
       "description": "<color=#FFD780FF>风轮两立</color>的可使用次数增加1次。",
-      "extraSkillCharge": 1,
-      "talentBonuses": []
+      "extraSkillCharge": 1
     },
     {
       "rank": 2,
       "name": "空劫·虚空华开敷变",
       "description": "处于队伍后台时，魈自己的元素充能效率提高25%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xiao.c2-off-field",
@@ -955,7 +951,6 @@
       "rank": 4,
       "name": "神通·诸苦灭尽",
       "description": "魈的生命值低于50%时，获得100%防御力提升。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xiao.c4-defense",
@@ -991,8 +986,7 @@
     {
       "rank": 6,
       "name": "降魔·护法夜叉",
-      "description": "在<color=#FFD780FF>靖妖傩舞</color>状态下，下落攻击命中至少2个敌人时，<color=#FFD780FF>风轮两立</color>立刻获得1次可使用次数，并且在接下来1秒内，可以无视冷却时间施放风轮两立。",
-      "talentBonuses": []
+      "description": "在<color=#FFD780FF>靖妖傩舞</color>状态下，下落攻击命中至少2个敌人时，<color=#FFD780FF>风轮两立</color>立刻获得1次可使用次数，并且在接下来1秒内，可以无视冷却时间施放风轮两立。"
     }
   ],
   "facts": {
@@ -1038,8 +1032,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 5,
-        "revision": "1"
+        "maxInput": 5
       }
     },
     {
@@ -1053,8 +1046,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     }
   ],

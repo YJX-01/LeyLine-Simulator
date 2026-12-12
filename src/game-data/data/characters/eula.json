@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "eula",
   "identity": {
     "name": "优菈",
@@ -1231,7 +1229,6 @@
       "rank": 1,
       "name": "光潮的幻象",
       "description": "消耗<color=#FFD780FF>冰潮的涡旋</color>的冷酷之心效果后，优菈的物理伤害加成提高30%，持续6秒，\n每消耗一层冷酷之心，都会使这个效果的持续时间延长6秒，最多不会超过18秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "eula.c1.grimheart-physical",
@@ -1254,7 +1251,6 @@
       "rank": 2,
       "name": "海沫的少女",
       "description": "缩短<color=#FFD780FF>冰潮的涡旋</color>长按的冷却时间，使其降低至与点按的冷却时间相同。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "eula.c2.hold-cooldown",
@@ -1301,7 +1297,6 @@
       "rank": 4,
       "name": "自卑者的逞强",
       "description": "对生命值低于50%的敌人，光降之剑造成的伤害提高25%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "eula.c4.lightfall-execution",
@@ -1345,8 +1340,7 @@
     {
       "rank": 6,
       "name": "高贵者的义务",
-      "description": "<color=#FFD780FF>凝浪之光剑</color>创造的光降之剑立即获得5层能量。普通攻击、元素战技或元素爆发造成伤害使其积蓄能量层数时，有50%的概率额外获得一层。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>凝浪之光剑</color>创造的光降之剑立即获得5层能量。普通攻击、元素战技或元素爆发造成伤害使其积蓄能量层数时，有50%的概率额外获得一层。"
     }
   ],
   "facts": {
@@ -1399,8 +1393,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 2,
-        "revision": "1"
+        "maxInput": 2
       }
     }
   ],

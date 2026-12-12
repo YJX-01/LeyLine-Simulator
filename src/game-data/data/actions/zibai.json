@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "zibai.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "zibai"
   },
-  "sources": [
-    "zibai.actions.talents",
-    "zibai.actions.frames"
-  ],
   "actions": [
     {
       "id": "zibai.normal.1",
       "skillId": "zibai.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 667,
       "cancelAfterMs": 300,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "zibai.actions.talents",
-        "zibai.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "zibai.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 600,
       "cancelAfterMs": 300,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "zibai.actions.talents",
-        "zibai.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "zibai.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 750,
       "cancelAfterMs": 667,
       "frames": {
@@ -156,10 +138,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "zibai.actions.talents",
-        "zibai.actions.frames"
       ]
     },
     {
@@ -167,7 +145,6 @@
       "skillId": "zibai.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 1117,
       "cancelAfterMs": 950,
       "frames": {
@@ -202,10 +179,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "zibai.actions.talents",
-        "zibai.actions.frames"
       ]
     },
     {
@@ -213,7 +186,6 @@
       "skillId": "zibai.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1200,
       "cancelAfterMs": 1150,
       "frames": {
@@ -244,10 +216,6 @@
             533
           ]
         }
-      ],
-      "sources": [
-        "zibai.actions.talents",
-        "zibai.actions.frames"
       ]
     },
     {
@@ -255,7 +223,6 @@
       "skillId": "zibai.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 867,
       "cancelAfterMs": 450,
       "frames": {
@@ -274,18 +241,13 @@
         "cooldownStartOffsetMs": 300,
         "attackSpeedAffected": false
       },
-      "hits": [],
-      "sources": [
-        "zibai.actions.talents",
-        "zibai.actions.frames"
-      ]
+      "hits": []
     },
     {
       "id": "zibai.skill.special",
       "skillId": "zibai.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "activation": {},
       "durationMs": 1017,
       "cancelAfterMs": 700,
       "frames": {
@@ -348,10 +310,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "zibai.actions.talents",
-        "zibai.actions.frames"
       ]
     },
     {
@@ -359,7 +317,6 @@
       "skillId": "zibai.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 1717,
       "cancelAfterMs": 1600,
       "frames": {
@@ -405,48 +362,19 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "zibai.actions.talents",
-        "zibai.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "zibai.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "zibai.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "zibai.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "zibai.actions.talents"
-          ],
           "states": [
             {
               "key": "zibai.active",
@@ -459,20 +387,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "zibai.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

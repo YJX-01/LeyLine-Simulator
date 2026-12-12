@@ -19,6 +19,7 @@ import {
   isFieldHandoff,
 } from '../calculation/runtime/effects';
 import { buildRecipientIdentity, grantedBuildEffects } from '../calculation/runtime/grants';
+import { collectTeamConsumedConditionalTargets, isBuffVisibleInView } from '../calculation/runtime/buff-visibility';
 
 const TIMELINE_BUFF_MAX_MS = 3_600_000;
 const PERMANENT_EVENT_BUFF_DURATION_MS = 10_000;
@@ -106,6 +107,10 @@ export function spawnBuffsForRecords(
   const parentSet = new Set(parentRecordIds);
   const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const actionStatesByActor = new Map((project.actionStates ?? []).map(state => [state.actorId, state.actions.actions]));
+  const consumedConditionalTargets = collectTeamConsumedConditionalTargets(project.candidate.actors);
+  const grantsByActor = new Map(
+    project.candidate.actors.map(actor => [actor.id, actor.build ? grantedBuildEffects(actor.build) : []]),
+  );
 
   const usedIds = new Set<string>([
     ...project.timeline.map(record => record.id),
@@ -133,6 +138,14 @@ export function spawnBuffsForRecords(
     const parentBuffKey = tripleKey(actorId, buffKey, parentId);
     if (existingKeys.has(parentBuffKey)) return;
     const ownerBuild = actorsById.get(actorId)?.build;
+    if (ownerBuild) {
+      const matchingGrants = (grantsByActor.get(actorId) ?? []).filter(
+        grant => definitionKey(grant.effect.buff ?? grant.effect.identity) === buffKey,
+      );
+      if (matchingGrants.length > 0 && !isBuffVisibleInView(matchingGrants, 'timeline-combat', consumedConditionalTargets)) {
+        return;
+      }
+    }
     const recipients = ownerBuild ? resolveSpawnRecipients(project, actorId, ownerBuild, buffKey) : [undefined];
     const endMs = Math.min(TIMELINE_BUFF_MAX_MS, Math.max(startMs + 1, Math.round(startMs + durationMs)));
     for (const recipientId of recipients) {

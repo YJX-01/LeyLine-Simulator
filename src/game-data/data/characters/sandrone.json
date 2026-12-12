@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "sandrone",
   "identity": {
     "name": "桑多涅",
@@ -1165,7 +1163,6 @@
       "rank": 1,
       "name": "鎏金未凋，夕暮已远",
       "description": "处于<color=#FFD780FF>{LINK#N11330001}解算{/LINK}</color>模式下时，法洁欧的<color=#FFD780FF>{LINK#N11330002}解算功率{/LINK}</color>提升速度降低50%，且队伍中的所有角色造成的星烁反应伤害提升30%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "sandrone.c1.analysis-stellar",
@@ -1206,7 +1203,6 @@
       "rank": 2,
       "name": "回望镜中，时岁翩然",
       "description": "<color=#FFD780FF>辉映·星烁</color>：重击发射的冷凝射线的暴击伤害提升40%，且每次发射冷凝射线时，都会使本次<color=#FFD780FF>{LINK#N11330001}解算{/LINK}</color>模式期间，发射的所有冷凝射线的暴击伤害进一步提升20%，该效果至多叠加3层。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "sandrone.c2.laser-crit",
@@ -1260,7 +1256,6 @@
       "rank": 4,
       "name": "世事皆数，昼来夜往",
       "description": "桑多涅的星超导/星扩散反应伤害命中敌人时，还会额外召唤一台棱晶谐振炮进行协同攻击，对敌人造成一次相当于桑多涅攻击力125%/187.5%的<color=#99FFFFFF>冰元素伤害</color>，该伤害视为对应星烁反应造成的伤害。该效果每4秒至多触发一次。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "sandrone.c4.resonator-stellar-conduct",
@@ -1329,7 +1324,6 @@
       "rank": 6,
       "name": "水仙梦醒，且望晨光",
       "description": "<color=#FFD780FF>{LINK#N11330001}解算{/LINK}</color>模式下，法洁欧第三次发射冷凝射线时，将转为持续发射威力更强的<color=#FFD780FF>集束型冷凝射线</color>，在原本后续发射的冷凝射线基础上，至多额外造成4段相当于桑多涅攻击力100%的<color=#99FFFFFF>冰元素范围伤害</color>。\n<color=#FFD780FF>辉映·星烁</color>：<color=#FFD780FF>集束型冷凝射线</color>转为至多额外造成4段视为对应星烁反应伤害的<color=#99FFFFFF>冰元素范围伤害</color>，该伤害相当于桑多涅攻击力的：\n<color=#FFD780FF>辉映·星超导</color>：80%；\n<color=#FFD780FF>辉映·星扩散</color>：120%。\n此外，桑多涅造成的所有星烁反应伤害{LINK#N11190007}<color=#FFD780FF>擢升</color>{/LINK}20%。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "sandrone.c6.cluster-laser-ordinary",
@@ -1484,7 +1478,6 @@
       "id": "sandrone.not",
       "template": {
         "id": "condition-group",
-        "revision": "1",
         "operator": "all",
         "terms": 1,
         "negate": true
@@ -1501,8 +1494,7 @@
         "offset": 1,
         "threshold": 0,
         "maxInput": 10,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1515,8 +1507,7 @@
           "stellar-conduct",
           "stellar-swirl"
         ],
-        "equals": "none",
-        "revision": "1"
+        "equals": "none"
       }
     },
     {
@@ -1529,8 +1520,7 @@
           "stellar-conduct",
           "stellar-swirl"
         ],
-        "equals": "stellar-conduct",
-        "revision": "1"
+        "equals": "stellar-conduct"
       }
     },
     {
@@ -1543,8 +1533,7 @@
           "stellar-conduct",
           "stellar-swirl"
         ],
-        "equals": "stellar-swirl",
-        "revision": "1"
+        "equals": "stellar-swirl"
       }
     },
     {
@@ -1558,8 +1547,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 160,
-        "revision": "1"
+        "cap": 160
       }
     },
     {
@@ -1573,8 +1561,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     }
   ],

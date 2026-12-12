@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "thewidsith",
   "name": "流浪乐章",
   "weaponType": "WEAPON_CATALYST",
@@ -240,7 +238,6 @@
       "id": "thewidsith.song-is1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -252,7 +249,6 @@
       "id": "thewidsith.song-is2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -264,7 +260,6 @@
       "id": "thewidsith.song-is3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",

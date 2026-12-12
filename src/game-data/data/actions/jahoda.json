@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "jahoda.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "jahoda"
   },
-  "sources": [
-    "jahoda.actions.talents",
-    "jahoda.actions.frames"
-  ],
   "actions": [
     {
       "id": "jahoda.normal.1",
       "skillId": "jahoda.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 583,
       "cancelAfterMs": 500,
       "frames": {
@@ -44,10 +36,6 @@
             233
           ]
         }
-      ],
-      "sources": [
-        "jahoda.actions.talents",
-        "jahoda.actions.frames"
       ]
     },
     {
@@ -55,7 +43,6 @@
       "skillId": "jahoda.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 867,
       "cancelAfterMs": 800,
       "frames": {
@@ -85,10 +72,6 @@
             483
           ]
         }
-      ],
-      "sources": [
-        "jahoda.actions.talents",
-        "jahoda.actions.frames"
       ]
     },
     {
@@ -96,7 +79,6 @@
       "skillId": "jahoda.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1650,
       "cancelAfterMs": 1467,
       "frames": {
@@ -121,10 +103,6 @@
             667
           ]
         }
-      ],
-      "sources": [
-        "jahoda.actions.talents",
-        "jahoda.actions.frames"
       ]
     },
     {
@@ -132,7 +110,6 @@
       "skillId": "jahoda.normal",
       "kind": "aim",
       "variant": "aim",
-      "activation": {},
       "durationMs": 1417,
       "cancelAfterMs": 1417,
       "frames": {
@@ -184,18 +161,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "jahoda.actions.talents",
-        "jahoda.actions.frames"
-      ]
+      }
     },
     {
       "id": "jahoda.skill",
       "skillId": "jahoda.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 700,
       "cancelAfterMs": 700,
       "frames": {
@@ -219,18 +191,13 @@
         "hitId": "jahoda.skill.param5",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "jahoda.actions.talents",
-        "jahoda.actions.frames"
-      ]
+      }
     },
     {
       "id": "jahoda.skill.special",
       "skillId": "jahoda.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "activation": {},
       "durationMs": 800,
       "cancelAfterMs": 683,
       "frames": {
@@ -267,10 +234,6 @@
           "travelMs": 1667,
           "sourceKind": "hit"
         }
-      ],
-      "sources": [
-        "jahoda.actions.talents",
-        "jahoda.actions.frames"
       ]
     },
     {
@@ -278,7 +241,6 @@
       "skillId": "jahoda.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 917,
       "cancelAfterMs": 600,
       "frames": {
@@ -325,48 +287,19 @@
         "hitId": "jahoda.burst.param2",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "jahoda.actions.talents",
-        "jahoda.actions.frames"
-      ]
+      }
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "jahoda.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "jahoda.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "jahoda.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "jahoda.actions.talents"
-          ],
           "states": [
             {
               "key": "jahoda.active",
@@ -379,20 +312,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "jahoda.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

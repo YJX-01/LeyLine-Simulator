@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "flowerwreathedfeathers",
   "name": "缀花之翎",
   "weaponType": "WEAPON_BOW",
@@ -240,7 +238,6 @@
       "id": "flowerwreathedfeathers.aimed-damage-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

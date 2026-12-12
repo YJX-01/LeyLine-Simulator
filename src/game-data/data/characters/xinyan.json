@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "xinyan",
   "identity": {
     "name": "辛焱",
@@ -1080,7 +1078,6 @@
       "rank": 1,
       "name": "绝命的加速",
       "description": "辛焱造成暴击后的5秒内，普通攻击和重击的攻击速度提升12%。\n该效果每5秒只能触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xinyan.c1.fatal-acceleration",
@@ -1114,7 +1111,6 @@
       "rank": 2,
       "name": "开场即兴段",
       "description": "<color=#FFD780FF>叛逆刮弦</color>造成的物理伤害暴击率提升100%，并会在施放时形成三级护盾·舞遍节拍。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xinyan.c2.riff-physical-crit",
@@ -1150,7 +1146,6 @@
       "rank": 4,
       "name": "节奏的传染",
       "description": "<color=#FFD780FF>热情拂扫</color>的挥舞伤害，会使敌人的物理抗性降低15%，持续12秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xinyan.c4.sweeping-fervor-shred",
@@ -1200,7 +1195,6 @@
       "rank": 6,
       "name": "地狱里摇摆",
       "description": "辛焱的重击的体力消耗降低30%；此外，进行重击时，将基于防御力的50%获得攻击力加成。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "xinyan.c6.charged-defence",
@@ -1266,8 +1260,7 @@
         "rate": 0.5,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1281,8 +1274,7 @@
           "level-2",
           "level-3"
         ],
-        "equals": "level-1",
-        "revision": "1"
+        "equals": "level-1"
       }
     },
     {
@@ -1296,8 +1288,7 @@
           "level-2",
           "level-3"
         ],
-        "equals": "level-2",
-        "revision": "1"
+        "equals": "level-2"
       }
     },
     {
@@ -1311,8 +1302,7 @@
           "level-2",
           "level-3"
         ],
-        "equals": "level-3",
-        "revision": "1"
+        "equals": "level-3"
       }
     }
   ],

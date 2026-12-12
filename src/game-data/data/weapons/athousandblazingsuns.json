@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "athousandblazingsuns",
   "name": "焚曜千阳",
   "weaponType": "WEAPON_CLAYMORE",

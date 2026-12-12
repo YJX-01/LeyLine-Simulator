@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "braveheart",
   "name": "勇士之心",
   "rarity": 4,
@@ -21,7 +19,6 @@
       "id": "braveheart.threshold",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "value",
         "relation": "gt",
         "threshold": 0.5,

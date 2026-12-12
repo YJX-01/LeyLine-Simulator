@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "yunjin",
   "identity": {
     "name": "云堇",
@@ -1080,7 +1078,6 @@
       "rank": 1,
       "name": "飞身趟马",
       "description": "<color=#FFD780FF>旋云开相</color>的冷却时间减少18%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "yunjin.c1.opening-flourish-cooldown",
@@ -1097,7 +1094,6 @@
       "rank": 2,
       "name": "诸般切末",
       "description": "施放<color=#FFD780FF>破嶂见旌仪</color>后，附近队伍中所有角色普通攻击造成的伤害提升15%，持续12秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "yunjin.c2-cast",
@@ -1149,7 +1145,6 @@
       "rank": 4,
       "name": "昇堂吊云",
       "description": "云堇触发结晶、月结晶反应后，防御力提升20%，持续12秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "yunjin.c4.flower-and-fighter",
@@ -1199,7 +1194,6 @@
       "rank": 6,
       "name": "庄谐并举",
       "description": "处于<color=#FFD780FF>「飞云旗阵」</color>状态下的角色，普通攻击的攻击速度提升12%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "yunjin.c6.flag-formation-speed",
@@ -1246,7 +1240,6 @@
       "id": "yunjin.flying-cloud-base",
       "template": {
         "id": "attribute-conversion",
-        "revision": "1",
         "stat": "defense",
         "target": "damage",
         "attribute": "def",
@@ -1264,8 +1257,7 @@
         "rate": 1,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1278,8 +1270,7 @@
         "rate": 0.025,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1290,8 +1281,7 @@
         "input": "value",
         "relation": "eq",
         "threshold": 4,
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     }
   ],

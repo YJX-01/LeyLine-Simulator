@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "odette.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "odette"
   },
-  "sources": [
-    "odette.actions.talents",
-    "odette.actions.frames"
-  ],
   "actions": [
     {
       "id": "odette.normal.1",
       "skillId": "odette.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 417,
       "cancelAfterMs": 283,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "odette.actions.talents",
-        "odette.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "odette.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 383,
       "cancelAfterMs": 317,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "odette.actions.talents",
-        "odette.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "odette.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1150,
       "cancelAfterMs": 900,
       "frames": {
@@ -156,10 +138,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "odette.actions.talents",
-        "odette.actions.frames"
       ]
     },
     {
@@ -167,7 +145,6 @@
       "skillId": "odette.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 1417,
       "cancelAfterMs": 883,
       "frames": {
@@ -202,10 +179,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "odette.actions.talents",
-        "odette.actions.frames"
       ]
     },
     {
@@ -213,7 +186,6 @@
       "skillId": "odette.normal",
       "kind": "normal",
       "variant": "a5",
-      "activation": {},
       "durationMs": 1167,
       "cancelAfterMs": 1033,
       "frames": {
@@ -248,10 +220,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "odette.actions.talents",
-        "odette.actions.frames"
       ]
     },
     {
@@ -259,7 +227,6 @@
       "skillId": "odette.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1383,
       "cancelAfterMs": 500,
       "frames": {
@@ -283,10 +250,6 @@
             500
           ]
         }
-      ],
-      "sources": [
-        "odette.actions.talents",
-        "odette.actions.frames"
       ]
     },
     {
@@ -294,7 +257,6 @@
       "skillId": "odette.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 700,
       "cancelAfterMs": 667,
       "frames": {
@@ -342,10 +304,6 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "odette.actions.talents",
-        "odette.actions.frames"
-      ],
       "summonCadences": [
         {
           "id": "odette.solo-dance-double-plume",
@@ -384,7 +342,6 @@
       "skillId": "odette.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "activation": {},
       "durationMs": 1267,
       "cancelAfterMs": 1233,
       "frames": {
@@ -463,10 +420,6 @@
           "icdTag": "elemental-art"
         }
       ],
-      "sources": [
-        "odette.actions.talents",
-        "odette.actions.frames"
-      ],
       "variants": {
         "stellar-swirl": {
           "hits": [
@@ -498,7 +451,6 @@
       "skillId": "odette.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2400,
       "cancelAfterMs": 1767,
       "frames": {
@@ -570,10 +522,6 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "odette.actions.talents",
-        "odette.actions.frames"
-      ],
       "summonCadences": [
         {
           "id": "odette.solo-dance-double-plume",
@@ -609,7 +557,6 @@
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "odette.swanDream"
           },
           "durationMs": 20000
@@ -619,39 +566,14 @@
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "odette.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "odette.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "odette.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "odette.actions.talents"
-          ],
           "states": [
             {
               "key": "odette.active",
@@ -664,8 +586,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "odette.swanDream",
@@ -679,7 +600,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -701,7 +621,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -712,7 +631,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-swanDream",
@@ -728,7 +646,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "odette.swanDream",
@@ -758,7 +675,6 @@
               },
               "phase": "after",
               "priority": 2,
-              "activation": {},
               "updates": [
                 {
                   "state": "odette.codaAvailable",
@@ -777,7 +693,6 @@
               "id": "finish-coda",
               "phase": "after",
               "priority": 3,
-              "activation": {},
               "selector": {
                 "actor": "owner",
                 "target": "any",
@@ -797,13 +712,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "odette.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

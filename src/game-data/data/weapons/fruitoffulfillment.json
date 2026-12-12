@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "fruitoffulfillment",
   "name": "盈满之实",
   "weaponType": "WEAPON_CATALYST",
@@ -240,7 +238,6 @@
       "id": "fruitoffulfillment.wax-mastery-.is1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -252,7 +249,6 @@
       "id": "fruitoffulfillment.wax-mastery-.is2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -264,7 +260,6 @@
       "id": "fruitoffulfillment.wax-mastery-.is3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -276,7 +271,6 @@
       "id": "fruitoffulfillment.wax-mastery-.is4",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -288,7 +282,6 @@
       "id": "fruitoffulfillment.wax-mastery-.is5",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -300,7 +293,6 @@
       "id": "fruitoffulfillment.attack-per-layer",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "layers",
         "inputUnit": "count",
         "outputUnit": "scalar",

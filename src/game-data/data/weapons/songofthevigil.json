@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "songofthevigil",
   "name": "戍望谣歌",
   "weaponType": "WEAPON_POLE",

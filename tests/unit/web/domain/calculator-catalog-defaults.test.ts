@@ -325,7 +325,7 @@ it('applies default-on and default-off buff policies consistently in resolveBuff
   const makeBuild = async (characterId: string, weaponId: string, constellation = 0, sets: Build['sets'] = [], pieces = 0): Promise<Build> => {
     const [character, weapon] = await Promise.all([getCharacter(characterId), getWeapon(weaponId)]);
     return {
-      ...sources, schemaVersion: character.schemaVersion, dataVersion: character.dataVersion,
+      ...sources, dataVersion: character.dataVersion,
       kind: 'calculation-build', character, weapon, artifactMain,
       level: 90, ascension: 6, weaponLevel: weapon.rarity >= 3 ? 90 : 70, weaponAscension: weapon.rarity >= 3 ? 6 : 4, constellation, refinement: 1,
       talents: { normal: 10, skill: 10, burst: 10 }, artifacts: [], sets,
@@ -449,7 +449,7 @@ async function createTestSetup() {
     noviceByType.set(weapon.weaponType, weapon);
   }
   const makeBuild = (character: CharacterDefinition, constellation: 0 | 6): Build => ({
-    ...sources, schemaVersion: character.schemaVersion, dataVersion: character.dataVersion,
+    ...sources, dataVersion: character.dataVersion,
     kind: 'calculation-build', character, weapon: noviceByType.get(character.identity.weaponType)!, artifactMain,
     level: 90, ascension: 6, weaponLevel: 70, weaponAscension: 4,
     constellation, refinement: 1, talents: { normal: 10, skill: 10, burst: 10 },

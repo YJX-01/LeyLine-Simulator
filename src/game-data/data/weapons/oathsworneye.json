@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "oathsworneye",
   "name": "证誓之明瞳",
   "weaponType": "WEAPON_CATALYST",

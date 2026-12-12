@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "thedaybreakchronicles",
   "name": "黎明破晓之史",
   "weaponType": "WEAPON_BOW",
@@ -256,7 +254,6 @@
       "id": "thedaybreakchronicles.normal-damage-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -266,7 +263,6 @@
       "id": "thedaybreakchronicles.skill-damage-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -276,7 +272,6 @@
       "id": "thedaybreakchronicles.burst-damage-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

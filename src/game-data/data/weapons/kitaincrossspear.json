@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "kitaincrossspear",
   "name": "喜多院十文字",
   "weaponType": "WEAPON_POLE",
@@ -250,8 +248,7 @@
           "扣除",
           "回能"
         ],
-        "equals": "回能",
-        "revision": "1"
+        "equals": "回能"
       }
     },
     {
@@ -265,16 +262,14 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 3,
-        "revision": "1"
+        "cap": 3
       }
     },
     {
       "id": "kitaincrossspear.directEnergySpend.delta",
       "template": {
         "id": "stat-product",
-        "unit": "energy",
-        "revision": "1"
+        "unit": "energy"
       }
     },
     {
@@ -287,8 +282,7 @@
           "扣除",
           "回能"
         ],
-        "equals": "扣除",
-        "revision": "1"
+        "equals": "扣除"
       }
     }
   ],

@@ -1,5 +1,4 @@
 import { artifactSetMetadataSchema, weaponMetadataSchema } from './equipment-metadata';
-import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { idSchema } from '../common/values';
 import { characterFieldsSchema, weaponFieldsSchema, artifactSetFieldsSchema } from './entity-fields';
@@ -7,13 +6,13 @@ import { talentFieldsSchema, passiveSchema, constellationSchema } from './talent
 import { elements, statSchema } from './stats';
 import { boundFormulaSchema, type CalculationBinding } from '../calculation/binding';
 import { calculationBundleSchema, type CalculationBundle } from '../calculation/bundle';
-import { definitionKey, definitionRefSchema } from '../calculation/values';
+import { definitionKey, definitionRefSchema, namespaceSchema } from '../calculation/values';
 import { characterMetadataSchema } from './character-metadata';
 import { structuredHitSchema, equipmentHitSchema } from './calculation';
 export { structuredHitSchema } from './calculation';
 
 const refs = z.array(definitionRefSchema).max(1000);
-const sources = z.array(idSchema).min(1).max(1000);
+const sources = z.array(idSchema).max(1000).default([]);
 const profile = z.object({ bundle: calculationBundleSchema, ruleIds: refs }).strict();
 const resonanceParticles = z.object({ id: idSchema, element: z.enum(elements), count: z.number().int().positive(),
   cooldownMs: z.number().int().nonnegative(), reactions: z.array(idSchema).min(1), swirlElements: z.array(z.enum(elements)) }).strict();
@@ -28,7 +27,7 @@ function validateProfile(bundle: CalculationBundle, ruleIds: z.infer<typeof refs
   if (ruleIds.some(reference => !effects.has(definitionKey(reference)))) validation.addIssue({ code: 'custom', path: ['calculation', 'ruleIds'], message: '内容快照缺少规则的精确版本。' });
 }
 export const structuredCharacterDefinitionSchema = characterFieldsSchema.extend({
-  metadata: characterMetadataSchema, schemaVersion: z.literal(APP_VERSION), namespace: definitionRefSchema.shape.namespace, attributes: characterFieldsSchema.shape.attributes.extend({ outputs: z.record(statSchema, definitionRefSchema) }),
+  metadata: characterMetadataSchema, namespace: namespaceSchema.default('builtin'), attributes: characterFieldsSchema.shape.attributes.extend({ outputs: z.record(statSchema, definitionRefSchema) }),
   talents: z.array(structuredTalentSchema).max(30), passives: z.array(structuredPassiveSchema).max(30),
   constellations: z.array(structuredConstellationSchema).max(6), sources, calculation: profile.extend({ gleam:z.object({name:idSchema,ruleIds:refs}).strict().optional(), resonances: z.array(z.object({ element: z.union([z.enum(elements), z.literal('distinct')]), name: idSchema, ruleIds: refs, particles: resonanceParticles.optional() }).strict()).max(8).optional() }).strict(),
 }).strict().superRefine((character, validation) => {
@@ -82,12 +81,12 @@ export const structuredCharacterDefinitionSchema = characterFieldsSchema.extend(
 });
 
 export const structuredWeaponDefinitionSchema = weaponFieldsSchema.extend({
-  metadata: weaponMetadataSchema, schemaVersion: z.literal(APP_VERSION), kind: z.literal('weapon-definition'), hits: z.array(equipmentHitSchema).optional(), namespace: definitionRefSchema.shape.namespace, sources, calculation: profile,
+  metadata: weaponMetadataSchema, kind: z.literal('weapon-definition'), hits: z.array(equipmentHitSchema).optional(), namespace: namespaceSchema.default('builtin'), sources, calculation: profile,
 }).strict().superRefine((weapon, validation) => {
   validateProfile(weapon.calculation.bundle, weapon.calculation.ruleIds, validation);
 });
 export const structuredArtifactSetDefinitionSchema = artifactSetFieldsSchema.extend({
-  metadata: artifactSetMetadataSchema, schemaVersion: z.literal(APP_VERSION), kind: z.literal('artifact-set-definition'), namespace: definitionRefSchema.shape.namespace, sources, rarity: z.number().int().min(1).max(5),
+  metadata: artifactSetMetadataSchema, kind: z.literal('artifact-set-definition'), namespace: namespaceSchema.default('builtin'), sources, rarity: z.number().int().min(1).max(5),
   effects: z.array(z.object({ pieces: z.number().int().min(1).max(5), hits: z.array(equipmentHitSchema).optional(), ruleIds: refs }).strict()).max(5), calculation: profile,
 }).strict().superRefine((set, validation) => {
   validateProfile(set.calculation.bundle, [...set.calculation.ruleIds, ...set.effects.flatMap(effect => effect.ruleIds)], validation);

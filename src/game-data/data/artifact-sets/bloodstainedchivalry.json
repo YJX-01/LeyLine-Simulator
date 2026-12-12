@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "bloodstainedchivalry",
   "name": "染血的骑士道",
   "rarity": 5,

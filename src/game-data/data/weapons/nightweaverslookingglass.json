@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "nightweaverslookingglass",
   "name": "纺夜天镜",
   "weaponType": "WEAPON_CATALYST",

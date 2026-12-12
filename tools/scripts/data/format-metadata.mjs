@@ -1,4 +1,3 @@
-import { APP_VERSION } from '../../lib/catalog/domain-modules.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { formatMetadata } from '../../lib/catalog/metadata-order.mjs';
@@ -24,14 +23,25 @@ for (const [group, directory] of Object.entries(groups)) {
   for (const name of readdirSync(folder).filter(entry => entry.endsWith('.json')).sort()) {
     const file = resolve(folder, name);
     const data = JSON.parse(readFileSync(file, 'utf8'));
-    data.schemaVersion = APP_VERSION;
+    delete data.schemaVersion;
+    if (data.namespace === 'builtin') delete data.namespace;
+    if (Array.isArray(data.formulas)) {
+      for (const formula of data.formulas) {
+        if (formula?.template) delete formula.template.revision;
+      }
+    }
     if (group === 'characters') {
       delete data.support;
       delete data.contextSupport;
       delete data.contextCoverageId;
       for (const talent of data.talents ?? []) stripHitCoverage(talent.hits);
       for (const passive of data.passives ?? []) stripHitCoverage(passive.hits);
-      for (const constellation of data.constellations ?? []) stripHitCoverage(constellation.hits);
+      for (const constellation of data.constellations ?? []) {
+        stripHitCoverage(constellation.hits);
+        if (Array.isArray(constellation.talentBonuses) && constellation.talentBonuses.length === 0) {
+          delete constellation.talentBonuses;
+        }
+      }
     } else if (group === 'weapons') {
       delete data.support;
     } else if (group === 'sets') {
@@ -45,4 +55,4 @@ for (const [group, directory] of Object.entries(groups)) {
   }
 }
 
-console.log(`Formatted ${updated} metadata files to ${APP_VERSION}.`);
+console.log(`Formatted ${updated} metadata files.`);

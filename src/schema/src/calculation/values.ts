@@ -2,8 +2,9 @@ import { z } from 'zod';
 import { finiteSchema, idSchema, quantityUnitSchema } from '../common/values';
 
 export const calculationUnitSchema = quantityUnitSchema;
+export const namespaceSchema = z.string().regex(/^(builtin|custom:[a-zA-Z0-9][a-zA-Z0-9._-]{0,159})$/);
 export const definitionRefSchema = z.object({
-  namespace: z.string().regex(/^(builtin|custom:[a-zA-Z0-9][a-zA-Z0-9._-]{0,159})$/),
+  namespace: namespaceSchema.default('builtin'),
   id: idSchema,
 }).strict();
 export const calculationQuantityTypeSchema = z.object({ kind: z.literal('quantity'), unit: calculationUnitSchema, integer: z.boolean().optional() }).strict()
@@ -27,8 +28,8 @@ export type ValueType = z.infer<typeof calculationValueTypeSchema>;
 export type Value = z.infer<typeof calculationValueSchema>;
 
 /** Identity and cache key for a structured definition reference. */
-export function definitionKey(reference: DefinitionRef): string {
-  return JSON.stringify([reference.namespace, reference.id]);
+export function definitionKey(reference: { namespace?: string; id: string }): string {
+  return JSON.stringify([reference.namespace ?? 'builtin', reference.id]);
 }
 
 export function valueMatchesType(value: Value, type: ValueType): boolean {

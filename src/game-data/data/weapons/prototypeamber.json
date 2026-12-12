@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "prototypeamber",
   "name": "试作金珀",
   "weaponType": "WEAPON_CATALYST",

@@ -18,7 +18,7 @@ it.each([
     getCharacter(id), getWeapon(sprout ? 'huntersbow' : 'dullblade'), getArtifactMain(), getBuildSources(),
   ]);
   const build: Build = {
-    ...sources, character, weapon, artifactMain, schemaVersion: character.schemaVersion, dataVersion: character.dataVersion,
+    ...sources, character, weapon, artifactMain, dataVersion: character.dataVersion,
     kind: 'calculation-build', sets: [], artifacts: [], constellation: 2, ascension: sprout ? 1 : 0, level: sprout ? 20 : 1,
     weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 },
   };

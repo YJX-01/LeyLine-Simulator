@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "heartofthefurnace",
   "name": "炉火融炼之心",
   "rarity": 5,

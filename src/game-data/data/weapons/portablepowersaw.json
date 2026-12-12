@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "portablepowersaw",
   "name": "便携动力锯",
   "weaponType": "WEAPON_CLAYMORE",
@@ -247,7 +245,6 @@
       "id": "portablepowersaw.stoic-mastery-.is1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -259,7 +256,6 @@
       "id": "portablepowersaw.stoic-mastery-.is2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -271,7 +267,6 @@
       "id": "portablepowersaw.stoic-mastery-.is3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -290,16 +285,14 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
       "id": "portablepowersaw.directEnergy.amount",
       "template": {
         "id": "stat-product",
-        "unit": "energy",
-        "revision": "1"
+        "unit": "energy"
       }
     }
   ],

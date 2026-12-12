@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "nahida",
   "identity": {
     "name": "纳西妲",
@@ -1180,14 +1178,12 @@
     {
       "rank": 1,
       "name": "心识蕴藏之种",
-      "description": "展开<color=#FFD780FF>摩耶之殿</color>计算队伍中特定元素类型的角色数量时，额外计入火元素、雷元素、水元素的角色各1名。",
-      "talentBonuses": []
+      "description": "展开<color=#FFD780FF>摩耶之殿</color>计算队伍中特定元素类型的角色数量时，额外计入火元素、雷元素、水元素的角色各1名。"
     },
     {
       "rank": 2,
       "name": "正等善见之根",
       "description": "处于纳西妲自身施加的<color=#FFD780FF>蕴种印</color>状态下的敌人，将受到以下效果影响：\n·受到的燃烧、绽放、超绽放、烈绽放反应伤害能够造成暴击，暴击率固定为20%，暴击伤害固定为100%，该效果提供的暴击率可以与使对应元素反应能够造成暴击的同类效果提供的暴击率叠加；\n·受到原激化、超激化、蔓激化反应影响后的8秒内，防御力降低30%；\n·受到月绽放反应伤害的暴击率提升10%，暴击伤害提升20%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "nahida.c2-quickened-defense",
@@ -1278,7 +1274,6 @@
       "rank": 4,
       "name": "比量现行之茎",
       "description": "附近处于<color=#FFD780FF>所闻遍计</color>的蕴种印状态下的敌人数量为1/2/3/4或更多时，纳西妲的元素精通提升100/120/140/160点。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "nahida.c4-marked-em-1",
@@ -1381,7 +1376,6 @@
       "rank": 6,
       "name": "大辨圆成之实",
       "description": "施放<color=#FFD780FF>心景幻成</color>后，纳西妲的普通攻击或重击命中处于<color=#FFD780FF>所闻遍计</color>的蕴种印状态下的敌人时，将对该敌人及其所处连结中的所有敌人释放灭净三业·业障除，基于纳西妲攻击力的200%与元素精通的400%，造成<color=#99FF88FF>草元素伤害</color>。\n灭净三业·业障除造成的伤害视为元素战技伤害，每0.2秒至多触发一次。\n该效果至多持续10秒，将在纳西妲释放6次灭净三业·业障除后移除。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "nahida.skill.c6-remedy",
@@ -1439,7 +1433,6 @@
       "id": "nahida.ascension-four",
       "template": {
         "id": "bounded-stat-bonus",
-        "revision": "1",
         "input": "em",
         "stat": "elementalMastery",
         "threshold": 200,
@@ -1473,15 +1466,13 @@
             "ratio": "emRate"
           }
         ],
-        "output": "base",
-        "revision": "1"
+        "output": "base"
       }
     },
     {
       "id": "nahida.compassion.em",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "highest",
         "inputUnit": "elementalMastery",
         "outputUnit": "elementalMastery",
@@ -1495,7 +1486,6 @@
     {
       "id": "nahida.one-pyro",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1506,7 +1496,6 @@
     {
       "id": "nahida.zero-pyro",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1517,7 +1506,6 @@
     {
       "id": "nahida.two-pyro",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1528,7 +1516,6 @@
     {
       "id": "nahida.c1-one-pyro",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1539,7 +1526,6 @@
     {
       "id": "nahida.marked-1",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1550,7 +1536,6 @@
     {
       "id": "nahida.marked-2",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1561,7 +1546,6 @@
     {
       "id": "nahida.marked-3",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1572,7 +1556,6 @@
     {
       "id": "nahida.marked-4",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",

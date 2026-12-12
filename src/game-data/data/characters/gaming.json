@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "gaming",
   "identity": {
     "name": "嘉明",
@@ -843,14 +841,12 @@
     {
       "rank": 1,
       "name": "通明庇佑",
-      "description": "<color=#FFD780FF>璨焰金猊舞</color>的猊兽·文仔成功与嘉明会合时，将为嘉明恢复15%生命值。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>璨焰金猊舞</color>的猊兽·文仔成功与嘉明会合时，将为嘉明恢复15%生命值。"
     },
     {
       "rank": 2,
       "name": "步踏梅花",
       "description": "嘉明受到治疗时，若此次治疗回复量溢出，嘉明的攻击力将提升20%，持续5秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "gaming.c2.healing-overflow",
@@ -884,7 +880,6 @@
       "rank": 4,
       "name": "云里翻山",
       "description": "<color=#FFD780FF>瑞兽登高楼</color>的下落攻击·踏云献瑞命中敌人时，将为嘉明恢复2点元素能量。该效果每0.2秒至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "gaming.directEnergy.c4",
@@ -919,7 +914,6 @@
       "rank": 6,
       "name": "百兽俱驯",
       "description": "<color=#FFD780FF>瑞兽登高楼</color>的下落攻击·踏云献瑞的暴击率提升20%，暴击伤害提升40%，攻击范围提升。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "gaming.c6.charmed-cloudstrider-crit",

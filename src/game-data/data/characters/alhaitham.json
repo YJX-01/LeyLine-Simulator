@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "alhaitham",
   "identity": {
     "name": "艾尔海森",
@@ -1158,7 +1156,6 @@
       "rank": 1,
       "name": "直观",
       "description": "光幕攻击命中敌人时，将使<color=#FFD780FF>共相·理式摹写</color>的冷却时间减少1.2秒。该效果每1秒至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "alhaitham.c1.intuition-cooldown",
@@ -1191,7 +1188,6 @@
       "rank": 2,
       "name": "辩章",
       "description": "艾尔海森产生琢光镜时，每1枚产生的琢光镜将使元素精通提升50点，持续8秒。该效果最多叠加4层，每层独立计算持续时间。琢光镜数量达到上限时依然能触发该效果。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "alhaitham.c2.mirror-mastery",
@@ -1226,7 +1222,6 @@
       "rank": 4,
       "name": "义贯",
       "description": "施放<color=#FFD780FF>殊境·显象缚结</color>时，会依据通过本次施放消耗与产生的琢光镜数量，产生如下效果：\n·每消耗1枚琢光镜，使队伍中附近的其他角色元素精通提升30点，持续15秒；\n·每产生1枚琢光镜，使艾尔海森获得10%<color=#99FF88FF>草元素伤害加成</color>，持续15秒。\n\n上述效果的持续期间内重复施放殊境·显象缚结时，将先移除原有的效果。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "alhaitham.c4.consumed-mirrors",
@@ -1279,7 +1274,6 @@
       "rank": 6,
       "name": "正理",
       "description": "艾尔海森获得如下效果：\n·<color=#FFD780FF>殊境·显象缚结</color>施放完成2秒后，将无视消耗琢光镜的个数，固定产生3枚琢光镜；\n·艾尔海森产生琢光镜时，若琢光镜数量已达到上限，艾尔海森的暴击率提升10%，暴击伤害提升70%，持续6秒。该效果在持续期间重复触发时，剩余持续时间将增加6秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "alhaitham.c6.excess-mirror",
@@ -1372,8 +1366,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 1,
-        "revision": "1"
+        "cap": 1
       }
     },
     {
@@ -1387,8 +1380,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     },
     {
@@ -1402,8 +1394,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
@@ -1417,8 +1408,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     }
   ],

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "durin",
   "identity": {
     "name": "杜林",
@@ -1289,7 +1287,6 @@
       "rank": 1,
       "name": "红土之逆",
       "description": "施放元素爆发后，依据杜林施放的元素爆发，会分别造成不同的效果：\n·<color=#FFD780FF>白化法·如光流变</color>：队伍中附近的所有其他角色获得20层<color=#FFD780FF>「轮变启迪」</color>，持续20秒。拥有「轮变启迪」的当前场上角色的普通攻击、重击、下落攻击、元素战技或元素爆发造成伤害时，将消耗1层「轮变启迪」，提升造成的伤害，提升值相当于杜林攻击力的60%。队伍中拥有「轮变启迪」的角色，其生效次数单独计算。\n·<color=#FFD780FF>黑度法·如星阴燃</color>：杜林获得20层<color=#FFD780FF>「轮变启迪」</color>，持续20秒。杜林造成元素爆发伤害时，将消耗2层「轮变启迪」，提升造成的伤害，提升值相当于杜林攻击力的150%。\n\n施放元素爆发时，<color=#FFD780FF>「轮变启迪」</color>的层数将会刷新。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "durin.c1.white-whorl",
@@ -1389,7 +1386,6 @@
       "rank": 2,
       "name": "无底之想",
       "description": "杜林施放元素爆发后的20秒内，队伍中附近的角色对敌人触发蒸发、融化、燃烧、超载、火元素扩散或火元素结晶反应后，或对处于燃烧状态下的敌人造成<color=#FF9999FF>火元素伤害</color>或<color=#99FF88FF>草元素伤害</color>时，队伍中附近的角色造成的<color=#FF9999FF>火元素伤害</color>与参与反应的对应元素伤害提升50%，持续6秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "durin.c2.reactive-pyro",
@@ -1520,7 +1516,6 @@
       "rank": 4,
       "name": "流溢之原",
       "description": "杜林造成的元素爆发伤害提升40%。此外，触发命之座<color=#FFD780FF>{LINK#T1231}「红土之逆」{/LINK}</color>中消耗<color=#FFD780FF>「轮变启迪」</color>的效果时，有30%几率不会消耗「轮变启迪」。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "durin.c4.dragon-burst",
@@ -1556,7 +1551,6 @@
       "rank": 6,
       "name": "双重诞生",
       "description": "杜林造成的元素爆发伤害将无视敌人30%的防御力。\n此外，杜林的元素爆发<color=#FFD780FF>白化法·如光流变</color>与<color=#FFD780FF>黑度法·如星阴燃</color>分别获得强化：\n·元素爆发<color=#FFD780FF>白化法·如光流变</color>与<color=#FFD780FF>「白焰之龙」</color>命中敌人时，该敌人的防御力降低30%，持续6秒；\n·元素爆发<color=#FFD780FF>黑度法·如星阴燃</color>与<color=#FFD780FF>「黑蚀之龙」</color>造成的伤害将额外无视敌人40%的防御力。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "durin.c6.white-dragon-defence",
@@ -1772,8 +1766,7 @@
         "offset": 1,
         "threshold": 0,
         "output": "value",
-        "cap": 1.75,
-        "revision": "1"
+        "cap": 1.75
       }
     }
   ],

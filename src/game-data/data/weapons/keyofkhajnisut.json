@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "keyofkhajnisut",
   "name": "圣显之钥",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -247,7 +245,6 @@
       "id": "keyofkhajnisut.hp-mastery",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "hp",
         "to": "elementalMastery",
         "per": 1
@@ -257,7 +254,6 @@
       "id": "keyofkhajnisut.hymn-is1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -269,7 +265,6 @@
       "id": "keyofkhajnisut.hymn-is2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -281,7 +276,6 @@
       "id": "keyofkhajnisut.hymn-is3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",

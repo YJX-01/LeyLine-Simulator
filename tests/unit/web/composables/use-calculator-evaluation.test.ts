@@ -33,7 +33,6 @@ function sampleDocument(): DamageCalculatorDocument {
     },
   });
   return {
-    schemaVersion: APP_VERSION,
     kind: 'damage-calculator',
     project,
     actorId: 'actor-1',

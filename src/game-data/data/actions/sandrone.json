@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "sandrone.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "sandrone"
   },
-  "sources": [
-    "sandrone.actions.talents",
-    "sandrone.actions.frames"
-  ],
   "actions": [
     {
       "id": "sandrone.normal.1",
       "skillId": "sandrone.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 883,
       "cancelAfterMs": 500,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "sandrone.actions.talents",
-        "sandrone.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "sandrone.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 767,
       "cancelAfterMs": 517,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "sandrone.actions.talents",
-        "sandrone.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "sandrone.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1450,
       "cancelAfterMs": 1150,
       "frames": {
@@ -146,10 +128,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "sandrone.actions.talents",
-        "sandrone.actions.frames"
       ]
     },
     {
@@ -157,7 +135,6 @@
       "skillId": "sandrone.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1067,
       "cancelAfterMs": 750,
       "frames": {
@@ -192,10 +169,6 @@
           "travelMs": 1667,
           "sourceKind": "hit"
         }
-      ],
-      "sources": [
-        "sandrone.actions.talents",
-        "sandrone.actions.frames"
       ]
     },
     {
@@ -203,7 +176,6 @@
       "skillId": "sandrone.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 767,
       "cancelAfterMs": 450,
       "frames": {
@@ -265,10 +237,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "sandrone.actions.talents",
-        "sandrone.actions.frames"
       ]
     },
     {
@@ -276,7 +244,6 @@
       "skillId": "sandrone.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2950,
       "cancelAfterMs": 1700,
       "frames": {
@@ -348,48 +315,19 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "sandrone.actions.talents",
-        "sandrone.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "sandrone.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "sandrone.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "sandrone.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "sandrone.actions.talents"
-          ],
           "states": [
             {
               "key": "sandrone.active",
@@ -402,20 +340,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "sandrone.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

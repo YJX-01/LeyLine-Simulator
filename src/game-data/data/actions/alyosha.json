@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "alyosha.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "alyosha"
   },
-  "sources": [
-    "alyosha.actions.talents",
-    "alyosha.actions.frames"
-  ],
   "actions": [
     {
       "id": "alyosha.normal.1",
       "skillId": "alyosha.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 567,
       "cancelAfterMs": 300,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "alyosha.actions.talents",
-        "alyosha.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "alyosha.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 633,
       "cancelAfterMs": 383,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "alyosha.actions.talents",
-        "alyosha.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "alyosha.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1083,
       "cancelAfterMs": 883,
       "frames": {
@@ -156,10 +138,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "alyosha.actions.talents",
-        "alyosha.actions.frames"
       ]
     },
     {
@@ -167,7 +145,6 @@
       "skillId": "alyosha.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 1033,
       "cancelAfterMs": 933,
       "frames": {
@@ -202,10 +179,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "alyosha.actions.talents",
-        "alyosha.actions.frames"
       ]
     },
     {
@@ -213,7 +186,6 @@
       "skillId": "alyosha.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1050,
       "cancelAfterMs": 1017,
       "frames": {
@@ -245,10 +217,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "alyosha.actions.talents",
-        "alyosha.actions.frames"
       ]
     },
     {
@@ -256,7 +224,6 @@
       "skillId": "alyosha.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 517,
       "cancelAfterMs": 483,
       "frames": {
@@ -302,10 +269,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "alyosha.actions.talents",
-        "alyosha.actions.frames"
       ]
     },
     {
@@ -313,7 +276,6 @@
       "skillId": "alyosha.skill",
       "kind": "skill",
       "variant": "hold",
-      "activation": {},
       "durationMs": 2367,
       "cancelAfterMs": 2283,
       "frames": {
@@ -359,10 +321,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "alyosha.actions.talents",
-        "alyosha.actions.frames"
       ]
     },
     {
@@ -370,7 +328,6 @@
       "skillId": "alyosha.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 917,
       "cancelAfterMs": 867,
       "frames": {
@@ -398,48 +355,19 @@
         "hitId": "alyosha.burst.param1",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "alyosha.actions.talents",
-        "alyosha.actions.frames"
-      ]
+      }
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "alyosha.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "alyosha.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "alyosha.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "alyosha.actions.talents"
-          ],
           "states": [
             {
               "key": "alyosha.active",
@@ -452,8 +380,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "alyosha.huntingField",
@@ -467,7 +394,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -478,7 +404,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "summon-tugarin",
@@ -494,7 +419,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "alyosha.huntingField",
@@ -511,13 +435,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "alyosha.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

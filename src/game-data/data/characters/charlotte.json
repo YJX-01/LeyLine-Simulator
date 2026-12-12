@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "charlotte",
   "identity": {
     "name": "夏洛蒂",
@@ -1089,14 +1087,12 @@
     {
       "rank": 1,
       "name": "以核实为约束",
-      "description": "<color=#FFD780FF>定格·全方位确证</color>对角色进行治疗后，将为角色施加「核实」印记，每2秒为角色恢复生命值，回复量相当于夏洛蒂攻击力的80%，该效果持续6秒。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>定格·全方位确证</color>对角色进行治疗后，将为角色施加「核实」印记，每2秒为角色恢复生命值，回复量相当于夏洛蒂攻击力的80%，该效果持续6秒。"
     },
     {
       "rank": 2,
       "name": "以求真为职守",
       "description": "施放<color=#FFD780FF>取景·冰点构图法</color>时，「温亨廷先生」的攻击命中了1/2/3及以上名敌人时，夏洛蒂自身的攻击力提升10%/20%/30%，持续12秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "charlotte.c2-camera-attack",
@@ -1131,7 +1127,6 @@
       "rank": 4,
       "name": "以督促为责任",
       "description": "<color=#FFD780FF>定格·全方位确证</color>命中附有「瞬时剪影」或「聚焦印象」印记的敌人时，造成的伤害提升10%，并且为夏洛蒂自身恢复2点能量。每20秒，至多通过这种方式恢复5次元素能量。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "charlotte.c4-marked-burst",
@@ -1184,7 +1179,6 @@
       "rank": 6,
       "name": "以有趣相关为要义",
       "description": "当前场上角色的普通攻击与重击命中附有<color=#FFD780FF>取景·冰点构图法</color>的「聚焦印象」的敌人后，「温亨廷先生」将进行协同攻击，造成相当于夏洛蒂攻击力180%的<color=#99FFFFFF>冰元素范围伤害</color>，并为攻击范围内的当前场上角色恢复生命值，回复量相当于夏洛蒂攻击力的42%。该效果每6秒至多触发一次，通过这种方式造成的伤害与治疗效果视为夏洛蒂的元素爆发造成的伤害与治疗效果。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "charlotte.burst.c6-coordinated",
@@ -1283,7 +1277,6 @@
     {
       "id": "charlotte.fontaine-bonus",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "count",
@@ -1298,7 +1291,6 @@
     {
       "id": "charlotte.outside-fontaine-bonus",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "count",
@@ -1313,7 +1305,6 @@
     {
       "id": "charlotte.camera-bonus",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "count",
@@ -1332,8 +1323,7 @@
         "input": "count",
         "unit": "count",
         "relation": "lt",
-        "threshold": 4,
-        "revision": "1"
+        "threshold": 4
       }
     }
   ],

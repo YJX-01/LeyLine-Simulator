@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "aether-geo",
   "identity": {
     "name": "空（岩）",
@@ -787,7 +785,6 @@
       "rank": 1,
       "name": "巍然的青岩",
       "description": "队伍中角色处于<color=#FFD780FF>岩潮叠嶂</color>的岩嶂包围中时，暴击率提升10%，并提高抗打断能力。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "aether-geo.c1.invincible-stonewall",
@@ -851,7 +848,6 @@
       "rank": 2,
       "name": "不稳的熔岩",
       "description": "<color=#FFD780FF>星陨剑</color>的荒星被摧毁时会再度发生爆炸，造成等同于星陨剑伤害的额外<color=#FFE699FF>岩元素范围伤害</color>。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "aether-geo.c2.rockcore-meltdown",
@@ -890,7 +886,6 @@
       "rank": 4,
       "name": "险峻的重岩",
       "description": "<color=#FFD780FF>岩潮叠嶂</color>引发的震荡波每击中一个敌人，都会恢复5点元素能量。\n通过这种方式，一次至多恢复25点元素能量。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "aether-geo.directEnergy.c4",
@@ -929,8 +924,7 @@
     {
       "rank": 6,
       "name": "永世的磐岩",
-      "description": "<color=#FFD780FF>岩潮叠嶂</color>的岩嶂持续时间延长5秒；\n<color=#FFD780FF>星陨剑</color>的荒星持续时间延长10秒。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>岩潮叠嶂</color>的岩嶂持续时间延长5秒；\n<color=#FFD780FF>星陨剑</color>的荒星持续时间延长10秒。"
     }
   ],
   "facts": {
@@ -1032,8 +1026,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "energy",
-        "cap": 25,
-        "revision": "1"
+        "cap": 25
       }
     }
   ],

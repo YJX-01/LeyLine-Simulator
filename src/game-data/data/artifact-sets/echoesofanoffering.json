@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "echoesofanoffering",
   "name": "来歆余响",
   "rarity": 5,

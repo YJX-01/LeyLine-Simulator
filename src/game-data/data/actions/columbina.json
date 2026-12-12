@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "columbina.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "columbina"
   },
-  "sources": [
-    "columbina.actions.talents",
-    "columbina.actions.frames"
-  ],
   "actions": [
     {
       "id": "columbina.normal.1",
       "skillId": "columbina.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 600,
       "cancelAfterMs": 400,
       "frames": {
@@ -44,10 +36,6 @@
             383
           ]
         }
-      ],
-      "sources": [
-        "columbina.actions.talents",
-        "columbina.actions.frames"
       ]
     },
     {
@@ -55,7 +43,6 @@
       "skillId": "columbina.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 617,
       "cancelAfterMs": 333,
       "frames": {
@@ -80,10 +67,6 @@
             333
           ]
         }
-      ],
-      "sources": [
-        "columbina.actions.talents",
-        "columbina.actions.frames"
       ]
     },
     {
@@ -91,7 +74,6 @@
       "skillId": "columbina.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1267,
       "cancelAfterMs": 1233,
       "frames": {
@@ -116,10 +98,6 @@
             683
           ]
         }
-      ],
-      "sources": [
-        "columbina.actions.talents",
-        "columbina.actions.frames"
       ]
     },
     {
@@ -127,7 +105,6 @@
       "skillId": "columbina.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1683,
       "cancelAfterMs": 950,
       "frames": {
@@ -196,18 +173,13 @@
           ],
           "applications": []
         }
-      },
-      "sources": [
-        "columbina.actions.talents",
-        "columbina.actions.frames"
-      ]
+      }
     },
     {
       "id": "columbina.skill",
       "skillId": "columbina.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 683,
       "cancelAfterMs": 433,
       "frames": {
@@ -275,18 +247,13 @@
         "hitId": "columbina.skill.param2",
         "replayPolicy": "extend",
         "deployable": true
-      },
-      "sources": [
-        "columbina.actions.talents",
-        "columbina.actions.frames"
-      ]
+      }
     },
     {
       "id": "columbina.burst",
       "skillId": "columbina.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2183,
       "cancelAfterMs": 2033,
       "frames": {
@@ -323,48 +290,19 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "columbina.actions.talents",
-        "columbina.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "columbina.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "columbina.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "columbina.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "columbina.actions.talents"
-          ],
           "states": [
             {
               "key": "columbina.active",
@@ -377,8 +315,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "columbina.moonDomain",
@@ -392,7 +329,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -414,7 +350,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -438,7 +373,6 @@
               },
               "capacity": 3,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -460,7 +394,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -471,7 +404,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-moonDomain",
@@ -487,7 +419,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "columbina.moonDomain",
@@ -516,7 +447,6 @@
               },
               "phase": "after",
               "priority": 2,
-              "activation": {},
               "updates": [
                 {
                   "state": "columbina.gravityRipple",
@@ -598,13 +528,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "columbina.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

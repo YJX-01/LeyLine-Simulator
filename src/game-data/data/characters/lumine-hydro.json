@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "lumine-hydro",
   "identity": {
     "name": "荧（水）",
@@ -1050,7 +1048,6 @@
       "rank": 1,
       "name": "微澜的湖水",
       "description": "拾取源水之滴后，旅行者将恢复2点元素能量。\n需要解锁突破天赋「无染的澈水」。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lumine-hydro.directEnergy.c1",
@@ -1076,8 +1073,7 @@
     {
       "rank": 2,
       "name": "潺涓的碧水",
-      "description": "<color=#FFD780FF>扬水制流</color>的浮水泡沫移动的速度降低30%，持续时间延长3秒。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>扬水制流</color>的浮水泡沫移动的速度降低30%，持续时间延长3秒。"
     },
     {
       "rank": 3,
@@ -1094,7 +1090,6 @@
       "rank": 4,
       "name": "倾落的迸水",
       "description": "施放<color=#FFD780FF>水纹剑</color>时，将生成一个伤害吸收量等于生命值上限10%的水纹护盾，对<color=#80C0FFFF>水元素伤害</color>有250%的吸收效果，持续直到施放完成。\n每2秒一次，露滴命中敌人后，如果旅行者处于水纹护盾的庇护下，则将水纹护盾的伤害吸收量补充至旅行者生命值上限的10%；如果不处于水纹护盾的庇护下，则重新产生水纹护盾。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lumine-hydro.c4.torrent-surge-shield",
@@ -1208,8 +1203,7 @@
     {
       "rank": 6,
       "name": "公义的潮水",
-      "description": "旅行者拾取源水之滴时，还将为队伍中附近的生命值百分比最低的角色，基于其生命值上限的6%，恢复生命值。",
-      "talentBonuses": []
+      "description": "旅行者拾取源水之滴时，还将为队伍中附近的生命值百分比最低的角色，基于其生命值上限的6%，恢复生命值。"
     }
   ],
   "facts": {
@@ -1325,8 +1319,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 5000,
-        "revision": "1"
+        "cap": 5000
       }
     },
     {
@@ -1344,8 +1337,7 @@
           "cryo",
           "dendro"
         ],
-        "equals": "hydro",
-        "revision": "1"
+        "equals": "hydro"
       }
     }
   ],

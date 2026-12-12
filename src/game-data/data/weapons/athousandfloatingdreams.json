@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "athousandfloatingdreams",
   "name": "千夜浮梦",
   "weaponType": "WEAPON_CATALYST",
@@ -230,7 +228,6 @@
       "id": "athousandfloatingdreams.same-1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -242,7 +239,6 @@
       "id": "athousandfloatingdreams.same-2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -254,7 +250,6 @@
       "id": "athousandfloatingdreams.same-3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -266,7 +261,6 @@
       "id": "athousandfloatingdreams.different-per-member",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

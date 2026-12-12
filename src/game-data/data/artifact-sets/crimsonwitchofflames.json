@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "crimsonwitchofflames",
   "name": "炽烈的炎之魔女",
   "rarity": 5,

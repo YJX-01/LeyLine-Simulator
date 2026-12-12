@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "heartofdepth",
   "name": "沉沦之心",
   "rarity": 5,

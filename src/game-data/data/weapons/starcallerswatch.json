@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "starcallerswatch",
   "name": "祭星者之望",
   "weaponType": "WEAPON_CATALYST",

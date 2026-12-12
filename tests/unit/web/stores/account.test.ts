@@ -17,12 +17,12 @@ describe('account repository', () => {
     const getItem = vi.fn((key: string) => memory.get(key) ?? null);
     vi.stubGlobal('localStorage', { getItem, setItem: (key: string, value: string) => memory.set(key, value) });
     const store = useAccountStore();
-    expect(store.account.schemaVersion).toBe('0.5.0');
+    expect(store.account.kind).toBe('account');
     expect(getItem.mock.calls.some(([key]) => key === 'leyline-account-v2')).toBe(false);
     expect(() => store.importContent(old)).toThrow();
     store.create('当前账号');
     expect(memory.get('leyline-account-v2')).toBe(old);
-    expect(JSON.parse(memory.get('leyline-account-0.5.0')!).schemaVersion).toBe('0.5.0');
+    expect(JSON.parse(memory.get('leyline-account-0.5.0')!).kind).toBe('account');
   });
   it('protects an unreadable empty-document derivative until an explicit replacement is backed up', () => {
     // File-version boundary derived from the app's empty document; no player data is invented.

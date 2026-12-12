@@ -9,6 +9,7 @@ import {
   grantedResonances,
   hitMatches,
   instanceActive,
+  isGrantVisibleInView,
   projectBuffContext,
 } from '@leyline/engine';
 import {
@@ -16,7 +17,7 @@ import {
   createTalentRankReader,
   definitionKey,
   findBuildHit,
-  isCalculatorDamageModifier,
+  isDamageConditionalTarget,
   isTransformative,
   subjectFacts,
   type Build,
@@ -45,8 +46,6 @@ import { buffConditionsMet, calculatorEffectControls, resolveBuffRecipientScope 
 import { describeBuffEffectPart, sourceAttributes } from './describe';
 import { describeBuffAutoNote } from './note';
 import type { CalculatorBuff } from './types';
-
-const conditionalNonDamageTargets = new Set(['attribute.energyRecharge', 'attribute.healingBonus']);
 
 function resonanceElement(effectId: string): string | undefined {
   return /^resonance\.(pyro|hydro|cryo|dendro|geo|anemo|electro)\b/.exec(effectId)?.[1];
@@ -149,7 +148,7 @@ export function calculatorBuffChoices(
       const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
       if (family && target.startsWith('attribute.reaction.stellar-') && !target.startsWith('attribute.reaction.' + family + '.')) continue;
       const card = scene || resonance || gleam || field ? undefined : grant.entity.metadata.calculator?.buffs?.[effect.buff?.id ?? effect.identity.id];
-      if (!isCalculatorDamageModifier(target, card)) continue;
+      if (!isGrantVisibleInView(grant, 'damage-hit')) continue;
       matchedGrants.push({ ...grant, ownerId, build, target, card, ...(interval ? { interval } : {}) });
     }
   }
@@ -162,7 +161,7 @@ export function calculatorBuffChoices(
     const { ownerId, build, entity, effect, passive, constellation, talent, set, resonance, gleam, field, scene, target, card, interval } = grant;
     const { character } = build;
     const portrait = character.derivedFrom?.id ?? character.id;
-    const nonDamageWhenUnused = conditionalNonDamageTargets.has(target);
+    const nonDamageWhenUnused = isDamageConditionalTarget(target, entity.calculation.bundle.attributes);
     const relevant = !hasQueryTarget || consumedStats.has(target) || (target === 'base-flat' && Boolean(hit?.damage.ordinary))
       || (target === 'attribute.skillTalentLevelBonus' && skillRankActors.has(recipientId));
     if (hasQueryTarget && nonDamageWhenUnused && !relevant) continue;

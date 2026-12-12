@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "sigewinne",
   "identity": {
     "name": "希格雯",
@@ -1033,7 +1031,6 @@
       "rank": 1,
       "name": "「最快乐的精灵，可否懂得焦虑」",
       "description": "<color=#FFD780FF>弹跳水疗法</color>的激愈水球能额外弹跳3次；前3次弹跳不会使较大激愈水球变小。\n此外，突破天赋「应有适当的休憩」的效果获得提升：激愈水球弹跳时，将为希格雯赋予1层静养计数，并使静养计数产生的伤害值提升改为：希格雯的生命值上限超过30000的部分，每1000点生命值上限将提升100点，通过这种方式，至多提升3500点伤害。此效果需要解锁突破天赋「应有适当的休憩」。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "sigewinne.c1.rest-enhanced-flat",
@@ -1107,7 +1104,6 @@
       "rank": 2,
       "name": "「最仁慈的精灵，可否化解仇敌」",
       "description": "施放<color=#FFD780FF>弹跳水疗法</color>与<color=#FFD780FF>过饱和心意注射</color>时，将生成一个伤害吸收量等同于生命值上限30%的水球护盾，对<color=#80C0FFFF>水元素伤害</color>有250%的吸收效果，持续直到施放完成。\n此外，弹跳水疗法抛出的激愈水球或过饱和心意注射命中敌人后，该敌人的<color=#80C0FFFF>水元素抗性</color>降低35%，持续8秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "sigewinne.c2.bubble-burst-shred",
@@ -1253,8 +1249,7 @@
     {
       "rank": 4,
       "name": "「最美丽的精灵，可否拒绝衰朽」",
-      "description": "<color=#FFD780FF>过饱和心意注射</color>的持续时间延长3秒。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>过饱和心意注射</color>的持续时间延长3秒。"
     },
     {
       "rank": 5,
@@ -1271,7 +1266,6 @@
       "rank": 6,
       "name": "「最光辉的精灵，可否为我祷告」",
       "description": "希格雯进行治疗时，将基于生命值上限，提升自己的<color=#FFD780FF>过饱和心意注射</color>的暴击率和暴击伤害：每1000点生命值上限都将提升0.4%暴击率与2.2%暴击伤害，持续15秒。至多通过这种方式提升20%暴击率与110%暴击伤害。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "sigewinne.c6.super-saturated-crit",
@@ -1407,8 +1401,7 @@
         "offset": 0,
         "threshold": 30000,
         "output": "value",
-        "cap": 2800,
-        "revision": "1"
+        "cap": 2800
       }
     },
     {
@@ -1422,8 +1415,7 @@
         "offset": 0,
         "threshold": 30000,
         "output": "value",
-        "cap": 3500,
-        "revision": "1"
+        "cap": 3500
       }
     },
     {
@@ -1437,8 +1429,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 0.2,
-        "revision": "1"
+        "cap": 0.2
       }
     },
     {
@@ -1452,8 +1443,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 1.1,
-        "revision": "1"
+        "cap": 1.1
       }
     },
     {
@@ -1467,7 +1457,6 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "revision": "1",
         "cap": 0.3
       }
     },
@@ -1479,14 +1468,12 @@
         "input": "ratio",
         "relation": "lt",
         "threshold": 0.5,
-        "maxInput": 1,
-        "revision": "1"
+        "maxInput": 1
       }
     },
     {
       "id": "sigewinne.bond-of-life-energy",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "repaid",
         "inputUnit": "hp",
@@ -1502,7 +1489,6 @@
       "id": "sigewinne.bubble-charge",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "tier",
         "inputUnit": "count",
         "outputUnit": "scalar",
@@ -1528,8 +1514,7 @@
           "cryo",
           "dendro"
         ],
-        "equals": "hydro",
-        "revision": "1"
+        "equals": "hydro"
       }
     }
   ],

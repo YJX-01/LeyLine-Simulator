@@ -99,7 +99,7 @@ describe('current self-contained character import transactions', () => {
     const imported = prepareCharacterImport(format(file.metadata), [original]); expect(imported.ok).toBe(true); if (!imported.ok) return;
     const next = applyCharacterImport([original], imported.prepared), reopened = JSON.parse(format(next[1]));
     const compiled = compileStructuredCharacter(reopened); expect(compiled.ok).toBe(true);
-    const build: schemas.StructuredBuild = { schemaVersion: '0.5.0', kind: 'calculation-build', dataVersion: original.dataVersion, character: reopened, weapon, sets: [], artifacts: [], artifactMain: main,
+    const build: schemas.StructuredBuild = { kind: 'calculation-build', dataVersion: original.dataVersion, character: reopened, weapon, sets: [], artifacts: [], artifactMain: main,
       level: 90, ascension: 6, constellation: 0, talents: { normal: 1, skill: 1, burst: 1 }, weaponLevel: 90, weaponAscension: 6, refinement: 1,
       sources: [{ id: 'main', kind: 'repo', repository: 'Rafs-kk/LunaGC-6.6-res', commit: 'b0501c5d89767ead5f647869a2412521447f7682', path: 'ExcelBinOutput/ReliquaryLevelExcelConfigData.json' }], artifactMainSourceRefs: ['main'] };
     const prepared = prepareStructuredBuilds([{ id: 'kaeya-query', build }]); expect(prepared.ok).toBe(true); if (!prepared.ok) return;

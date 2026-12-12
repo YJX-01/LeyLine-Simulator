@@ -11,7 +11,7 @@ export const aggregateDefinitionSchema = z.object({
   weights: z.array(finiteSchema.nonnegative()).min(1).max(10000).optional(),
   direction: z.literal('descending'),
   ties: z.literal('equal-value-stable-id'),
-  sources: z.array(idSchema).min(1).max(1000),
+  sources: z.array(idSchema).max(1000).default([]),
 }).strict().refine(definition => definition.policy === 'sum' || definition.weights !== undefined, '排序聚合必须声明完整权重。');
 
 const aggregateBindingsSchema = z.record(idSchema, calculationValueSchema.nullable());

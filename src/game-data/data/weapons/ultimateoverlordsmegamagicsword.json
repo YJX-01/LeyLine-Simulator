@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "ultimateoverlordsmegamagicsword",
   "name": "「究极霸王超级魔剑」",
   "weaponType": "WEAPON_CLAYMORE",
@@ -252,7 +250,6 @@
       "id": "ultimateoverlordsmegamagicsword.full-melusine-support",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "state",
         "equals": "满额声援",
         "values": [
@@ -266,7 +263,6 @@
       "id": "ultimateoverlordsmegamagicsword.melusine-task-support-state",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "state",
         "equals": "按任务进度",
         "values": [
@@ -280,7 +276,6 @@
       "id": "ultimateoverlordsmegamagicsword.melusine-task-support-factor",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "basis",
         "inputUnit": "count",
         "outputUnit": "scalar",
@@ -296,7 +291,6 @@
       "id": "ultimateoverlordsmegamagicsword.melusine-task-support-attack",
       "template": {
         "id": "stat-product",
-        "revision": "1",
         "unit": "scalar"
       }
     }

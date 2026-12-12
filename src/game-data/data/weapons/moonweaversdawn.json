@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "moonweaversdawn",
   "name": "织月者的曙色",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -230,7 +228,6 @@
       "id": "moonweaversdawn.gt0",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "energy",
         "unit": "energy",
         "relation": "gt",
@@ -241,7 +238,6 @@
       "id": "moonweaversdawn.lte40",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "energy",
         "unit": "energy",
         "relation": "lte",
@@ -252,7 +248,6 @@
       "id": "moonweaversdawn.gt40",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "energy",
         "unit": "energy",
         "relation": "gt",
@@ -263,7 +258,6 @@
       "id": "moonweaversdawn.lte60",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "energy",
         "unit": "energy",
         "relation": "lte",

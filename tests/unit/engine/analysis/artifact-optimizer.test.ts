@@ -54,7 +54,6 @@ async function makeBuild(
     getBuildSources(),
   ]);
   return {
-    schemaVersion: '0.5.0',
     kind: 'calculation-build',
     ...sources,
     dataVersion: DATA_VERSION,
@@ -552,12 +551,10 @@ describe('optimizeArtifacts', () => {
     const actorBuild = nonMonotonicProject.candidate.actors[0].build!;
     actorBuild.character.calculation.bundle.sources.push({ id: 'test.source', kind: 'definition' });
     actorBuild.character.calculation.bundle.formulas.push({
-      schemaVersion: APP_VERSION,
       identity: { namespace: 'builtin', id: 'test.hp-penalty' },
       sources: ['test.source'],
       template: {
         id: 'linear-bonus',
-        revision: '1',
         input: 'attribute',
         inputUnit: 'hp',
         outputUnit: 'scalar',

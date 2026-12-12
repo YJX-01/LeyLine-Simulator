@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "tighnari",
   "identity": {
     "name": "提纳里",
@@ -876,7 +874,6 @@
       "rank": 1,
       "name": "由根须断定肇始",
       "description": "提纳里重击的暴击率提高15%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "tighnari.beginnings",
@@ -898,7 +895,6 @@
       "rank": 2,
       "name": "由茎干剖析来缘",
       "description": "当<color=#FFD780FF>识果种雷</color>的识蕴领域中存在敌人时，提纳里获得20%<color=#99FF88FF>草元素伤害加成</color>。\n识蕴领域持续时间结束或其中不存在敌人后，该效果至多持续6秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "tighnari.c2.in-field-dendro",
@@ -932,7 +928,6 @@
       "rank": 4,
       "name": "由片叶管窥枯荣",
       "description": "施放<color=#FFD780FF>造生缠藤箭</color>时，队伍中附近的所有角色的元素精通提升60点，持续8秒。若造生缠藤箭触发了燃烧、绽放、月绽放、原激化或蔓激化反应，元素精通将进一步提升60点，并刷新该状态的持续时间。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "tighnari.c4.fashioners-form-mastery",
@@ -1007,7 +1002,6 @@
       "rank": 6,
       "name": "由硕实品论应果",
       "description": "<color=#FFD780FF>花筥箭</color>所需的蓄力时间减少0.9秒，并在命中后能产生1枚额外的藏蕴花矢，能造成提纳里攻击力150%的伤害。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "tighnari.c6.clusterbloom-arrow",

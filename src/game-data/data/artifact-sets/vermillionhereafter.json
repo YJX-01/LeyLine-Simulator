@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "vermillionhereafter",
   "name": "辰砂往生录",
   "rarity": 5,
@@ -38,7 +36,6 @@
       "id": "vermillionhereafter.attack-per-layer",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "layers",
         "inputUnit": "count",
         "outputUnit": "scalar",

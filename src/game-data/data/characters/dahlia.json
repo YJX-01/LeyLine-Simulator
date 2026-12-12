@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "dahlia",
   "identity": {
     "name": "塔利雅",
@@ -938,7 +936,6 @@
       "rank": 1,
       "name": "无瑕之引",
       "description": "塔利雅每获得一层元素爆发<color=#FFD780FF>{LINK#S11155}纯耀的祷咏{/LINK}</color>中的「祝颂」效果，都将恢复2.5点元素能量。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "dahlia.directEnergy.c1",
@@ -962,7 +959,6 @@
       "rank": 2,
       "name": "眷怜启应",
       "description": "塔利雅消耗元素爆发<color=#FFD780FF>{LINK#S11155}纯耀的祷咏{/LINK}</color>中的「祝颂」效果唤出圣眷护盾后，处于圣眷护盾庇护下的角色，护盾强效提升25%，持续12秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "dahlia.c2.sacred-favor-strength",
@@ -1006,8 +1002,7 @@
     {
       "rank": 4,
       "name": "众愿的集祷",
-      "description": "元素爆发<color=#FFD780FF>{LINK#S11155}纯耀的祷咏{/LINK}</color>中的「西风之眷」效果的持续时间延长3秒。",
-      "talentBonuses": []
+      "description": "元素爆发<color=#FFD780FF>{LINK#S11155}纯耀的祷咏{/LINK}</color>中的「西风之眷」效果的持续时间延长3秒。"
     },
     {
       "rank": 5,
@@ -1024,7 +1019,6 @@
       "rank": 6,
       "name": "愿一切欢睦陪伴你",
       "description": "处于元素爆发<color=#FFD780FF>{LINK#S11155}纯耀的祷咏{/LINK}</color>中的「西风之眷」效果影响下的当前场上角色的攻击速度提升10%。\n此外，处于西风之眷效果影响下的当前场上角色倒下时，则立即：\n·复苏该角色；\n·将该角色生命值恢复至100%。\n该效果每15分钟只能触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "dahlia.c6.favonian-favor-speed",
@@ -1134,8 +1128,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 0.2,
-        "revision": "1"
+        "cap": 0.2
       }
     },
     {
@@ -1153,8 +1146,7 @@
           "cryo",
           "dendro"
         ],
-        "equals": "hydro",
-        "revision": "1"
+        "equals": "hydro"
       }
     }
   ],

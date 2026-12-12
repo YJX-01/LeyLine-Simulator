@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "prayersforillumination",
   "name": "祭火之人",
   "rarity": 4,

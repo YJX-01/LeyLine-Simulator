@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "festeringdesire",
   "name": "腐殖之剑",
   "weaponType": "WEAPON_SWORD_ONE_HAND",

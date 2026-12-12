@@ -11,7 +11,7 @@ function orderKeys(object, keys) {
 }
 
 const characterRootKeys = [
-  'schemaVersion', 'kind', 'namespace', 'id', 'derivedFrom', 'identity', 'attributes', 'progression',
+  'kind', 'namespace', 'id', 'derivedFrom', 'identity', 'attributes', 'progression',
   'talents', 'passives', 'constellations', 'curves', 'facts', 'formulas', 'buffs', 'calculator',
 ];
 const identityKeys = ['name', 'title', 'description', 'element', 'weaponType', 'rarity', 'gameId', 'region', 'hexerei', 'notes'];
@@ -29,12 +29,12 @@ const constellationKeys = ['rank', 'name', 'description', 'extraSkillCharge', 'p
 const characterCalculatorKeys = ['groups', 'pinnedHits', 'hits', 'buffs'];
 
 const weaponRootKeys = [
-  'schemaVersion', 'kind', 'namespace', 'id', 'name', 'weaponType', 'rarity', 'maxRefinement',
+  'kind', 'namespace', 'id', 'name', 'weaponType', 'rarity', 'maxRefinement',
   'baseAttack', 'baseStat', 'stat', 'attackCurve', 'statCurve', 'promotion',
   'facts', 'formulas', 'hits', 'buffs', 'calculator',
 ];
 const setRootKeys = [
-  'schemaVersion', 'kind', 'namespace', 'id', 'name', 'rarity', 'rarities', 'slots',
+  'kind', 'namespace', 'id', 'name', 'rarity', 'rarities', 'slots',
   'facts', 'formulas', 'effects', 'calculator',
 ];
 const setEffectKeys = ['pieces', 'hits', 'buffs'];

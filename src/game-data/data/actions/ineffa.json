@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "ineffa.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "ineffa"
   },
-  "sources": [
-    "ineffa.actions.talents",
-    "ineffa.actions.frames"
-  ],
   "actions": [
     {
       "id": "ineffa.normal.1",
       "skillId": "ineffa.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 583,
       "cancelAfterMs": 200,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "ineffa.actions.talents",
-        "ineffa.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "ineffa.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 767,
       "cancelAfterMs": 317,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "ineffa.actions.talents",
-        "ineffa.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "ineffa.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 800,
       "cancelAfterMs": 550,
       "frames": {
@@ -156,10 +138,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "ineffa.actions.talents",
-        "ineffa.actions.frames"
       ]
     },
     {
@@ -167,7 +145,6 @@
       "skillId": "ineffa.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 917,
       "cancelAfterMs": 867,
       "frames": {
@@ -202,10 +179,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "ineffa.actions.talents",
-        "ineffa.actions.frames"
       ]
     },
     {
@@ -213,7 +186,6 @@
       "skillId": "ineffa.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1000,
       "cancelAfterMs": 717,
       "frames": {
@@ -246,10 +218,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "ineffa.actions.talents",
-        "ineffa.actions.frames"
       ]
     },
     {
@@ -257,7 +225,6 @@
       "skillId": "ineffa.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 533,
       "cancelAfterMs": 517,
       "frames": {
@@ -312,18 +279,13 @@
         "hitId": "ineffa.skill.param4",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "ineffa.actions.talents",
-        "ineffa.actions.frames"
-      ]
+      }
     },
     {
       "id": "ineffa.burst",
       "skillId": "ineffa.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2117,
       "cancelAfterMs": 2100,
       "frames": {
@@ -369,10 +331,6 @@
         "replayPolicy": "replace",
         "deployable": true
       },
-      "sources": [
-        "ineffa.actions.talents",
-        "ineffa.actions.frames"
-      ],
       "particles": [
         {
           "element": "electro",
@@ -389,7 +347,6 @@
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "ineffa.a1.parameter-reconstruction"
           },
           "durationMs": 20000,
@@ -402,39 +359,14 @@
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "ineffa.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "ineffa.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "ineffa.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "ineffa.actions.talents"
-          ],
           "states": [
             {
               "key": "ineffa.active",
@@ -447,8 +379,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "ineffa.carrierCompositeWindow",
@@ -462,7 +393,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -473,7 +403,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "create-barrier",
@@ -489,7 +418,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "ineffa.carrierCompositeWindow",
@@ -506,13 +434,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "ineffa.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

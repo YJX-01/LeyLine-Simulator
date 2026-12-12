@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "whiteblind",
   "name": "白影剑",
   "weaponType": "WEAPON_CLAYMORE",

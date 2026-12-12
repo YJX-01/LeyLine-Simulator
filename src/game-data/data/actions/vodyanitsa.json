@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "vodyanitsa.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "vodyanitsa"
   },
-  "sources": [
-    "vodyanitsa.actions.talents",
-    "vodyanitsa.actions.frames"
-  ],
   "actions": [
     {
       "id": "vodyanitsa.normal.1",
       "skillId": "vodyanitsa.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 433,
       "cancelAfterMs": 333,
       "frames": {
@@ -44,10 +36,6 @@
             217
           ]
         }
-      ],
-      "sources": [
-        "vodyanitsa.actions.talents",
-        "vodyanitsa.actions.frames"
       ]
     },
     {
@@ -55,7 +43,6 @@
       "skillId": "vodyanitsa.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 567,
       "cancelAfterMs": 500,
       "frames": {
@@ -80,10 +67,6 @@
             217
           ]
         }
-      ],
-      "sources": [
-        "vodyanitsa.actions.talents",
-        "vodyanitsa.actions.frames"
       ]
     },
     {
@@ -91,7 +74,6 @@
       "skillId": "vodyanitsa.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 800,
       "cancelAfterMs": 617,
       "frames": {
@@ -116,10 +98,6 @@
             383
           ]
         }
-      ],
-      "sources": [
-        "vodyanitsa.actions.talents",
-        "vodyanitsa.actions.frames"
       ]
     },
     {
@@ -127,7 +105,6 @@
       "skillId": "vodyanitsa.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 1750,
       "cancelAfterMs": 1117,
       "frames": {
@@ -152,10 +129,6 @@
             567
           ]
         }
-      ],
-      "sources": [
-        "vodyanitsa.actions.talents",
-        "vodyanitsa.actions.frames"
       ]
     },
     {
@@ -163,7 +136,6 @@
       "skillId": "vodyanitsa.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1250,
       "cancelAfterMs": 1000,
       "frames": {
@@ -187,10 +159,6 @@
             867
           ]
         }
-      ],
-      "sources": [
-        "vodyanitsa.actions.talents",
-        "vodyanitsa.actions.frames"
       ]
     },
     {
@@ -198,7 +166,6 @@
       "skillId": "vodyanitsa.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 983,
       "cancelAfterMs": 950,
       "frames": {
@@ -256,14 +223,9 @@
         "replayPolicy": "replace",
         "deployable": true
       },
-      "sources": [
-        "vodyanitsa.actions.talents",
-        "vodyanitsa.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "vodyanitsa.c2-duet"
           },
           "offsetMs": 3167,
@@ -279,7 +241,6 @@
       "skillId": "vodyanitsa.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 1700,
       "cancelAfterMs": 1650,
       "frames": {
@@ -317,48 +278,19 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "vodyanitsa.actions.talents",
-        "vodyanitsa.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "vodyanitsa.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "vodyanitsa.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "vodyanitsa.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "vodyanitsa.actions.talents"
-          ],
           "states": [
             {
               "key": "vodyanitsa.active",
@@ -371,20 +303,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "vodyanitsa.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "surfsup",
   "name": "冲浪时光",
   "weaponType": "WEAPON_CATALYST",
@@ -240,7 +238,6 @@
       "id": "surfsup.damage-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

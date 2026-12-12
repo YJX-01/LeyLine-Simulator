@@ -1,10 +1,13 @@
 import {
   buildRecipientIdentity,
+  collectTeamConsumedConditionalTargets,
   effectRecipientMatches,
   grantedBuildEffects,
+  isGrantVisibleInView,
 } from '@leyline/engine';
 import {
   definitionKey,
+  isBuffModifierVisibleInView,
   type DefinitionRef,
   type EffectInstance,
   type Element,
@@ -222,6 +225,25 @@ function packBuffBarRows(bars: ProjectedBuffBar[]): { bars: ProjectedBuffBar[]; 
   };
 }
 
+function toCanonicalTargetId(attribute: string): string {
+  if (attribute === 'base-flat' || attribute.startsWith('attribute.') || attribute.startsWith('target.')) {
+    return attribute;
+  }
+  return `attribute.${attribute}`;
+}
+
+function isGlobalInstanceCombatVisible(
+  instance: EffectInstance,
+  consumedConditionalTargets: ReadonlySet<string>,
+): boolean {
+  const targets = instance.modifiers?.length
+    ? instance.modifiers.map(modifier => toCanonicalTargetId(modifier.attribute))
+    : [toCanonicalTargetId(instance.attribute)];
+  return targets.some(target =>
+    isBuffModifierVisibleInView(target, 'timeline-combat', { consumedConditionalTargets }),
+  );
+}
+
 /**
  * Projects team-wide global effects (resonances, moonsign gleam, scene effects)
  * onto the top-level Global Buffs lane.
@@ -237,15 +259,18 @@ export function projectGlobalBuffBars(
   const grouped = new Map<string, ProjectedBuffBar[]>();
   const projectBuffById = new Map((project.buffs ?? []).map(buff => [buff.id, buff]));
   const representedSources = new Set<string>();
+  const consumedConditionalTargets = collectTeamConsumedConditionalTargets(project.candidate.actors);
 
   const relevant = instances
     .filter(instance => {
       if (!isGlobalEffectInstance(project, instance)) return false;
+      const isConfirmed = Boolean(instance.action && projectBuffById.has(instance.action));
       if (instance.permanent) {
         if (!showPermanent || instance.requiresApplication) return false;
-        return true;
+        return isConfirmed || isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
       }
-      return instance.endMs > instance.startMs;
+      if (instance.endMs <= instance.startMs) return false;
+      return isConfirmed || isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
     })
     .sort((a, b) =>
       (a.permanent ? 1 : 0) - (b.permanent ? 1 : 0)
@@ -414,6 +439,7 @@ export function mergeBuffInstances(
   const laneIdentity = buildRecipientIdentity(laneActor?.build);
   const timelineById = new Map(project.timeline.map(entry => [entry.id, entry]));
   const buffById = new Map((project.buffs ?? []).map(entry => [entry.id, entry]));
+  const consumedConditionalTargets = collectTeamConsumedConditionalTargets(project.candidate.actors);
 
   const isOwnedLane = (ownerId: string): boolean => {
     if (actorIds.has(ownerId)) return ownerId === laneActorId;
@@ -442,6 +468,7 @@ export function mergeBuffInstances(
     if (instance.permanent) {
       if (!showPermanent || instance.requiresApplication || !matched) continue;
       if (isPermanentConditionalGrant(matched, ownerId)) continue;
+      if (!isGrantVisibleInView(matched, 'timeline-combat', consumedConditionalTargets)) continue;
       const scope = resolveInstanceScope(instance, matched, buffEntry);
       if (scope === 'specific') {
         const matchesLane = effectRecipientMatches(

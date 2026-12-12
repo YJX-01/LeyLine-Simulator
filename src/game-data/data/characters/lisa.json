@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "lisa",
   "identity": {
     "name": "丽莎",
@@ -837,7 +835,6 @@
       "rank": 1,
       "name": "无限的电回路",
       "description": "<color=#FFD780FF>苍雷</color>长按时，每个命中的敌人都会为丽莎恢复2点元素能量。\n通过这种方式，一次至多回复10点元素能量。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lisa.directEnergy.c1",
@@ -866,7 +863,6 @@
       "rank": 2,
       "name": "空间电势结界",
       "description": "<color=#FFD780FF>苍雷</color>长按时，具有如下效果：\n·防御力提升25%；\n·提高丽莎的抗打断能力。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lisa.c2.violet-arc-defence",
@@ -903,8 +899,7 @@
     {
       "rank": 4,
       "name": "如雨的电浆",
-      "description": "<color=#FFD780FF>蔷薇的雷光</color>攻击时，放出的闪电增加至1~3道。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>蔷薇的雷光</color>攻击时，放出的闪电增加至1~3道。"
     },
     {
       "rank": 5,
@@ -920,8 +915,7 @@
     {
       "rank": 6,
       "name": "脉冲的魔女",
-      "description": "丽莎登场时，对附近的敌人施加3层<color=#FFD780FF>苍雷</color>的引雷效果。\n该效果每5秒只能触发一次。",
-      "talentBonuses": []
+      "description": "丽莎登场时，对附近的敌人施加3层<color=#FFD780FF>苍雷</color>的引雷效果。\n该效果每5秒只能触发一次。"
     }
   ],
   "facts": {
@@ -960,8 +954,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "energy",
-        "cap": 10,
-        "revision": "1"
+        "cap": 10
       }
     }
   ],

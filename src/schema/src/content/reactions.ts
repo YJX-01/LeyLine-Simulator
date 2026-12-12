@@ -1,4 +1,3 @@
-import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { finiteSchema, idSchema } from '../common/values';
 
@@ -15,7 +14,7 @@ export type ReactionBonusKey = typeof reactionBonusKeys[number];
 
 const positive = finiteSchema.positive();
 export const reactionRulesSchema = z.object({
-  schemaVersion: z.literal(APP_VERSION), id: z.literal('standard-hit-reactions'), algorithmRevision: z.literal('1'),
+  id: z.literal('standard-hit-reactions'),
   levelMultipliers: z.array(positive.nullable()).length(101),
 }).strict().refine(rules => rules.levelMultipliers[0] === null, '反应等级0必须明确不可用。');
 export type ReactionRules = z.infer<typeof reactionRulesSchema>;

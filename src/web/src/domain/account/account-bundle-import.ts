@@ -98,7 +98,7 @@ function parseImportedExtras(rawExtras: unknown, accountId: string): AccountExtr
         throw new Error('圣遗物组合名称无效。');
       }
       seen.add(entry.id);
-      const parsed = parseAccount({ schemaVersion: APP_VERSION, kind: 'account', id: accountId, name: '组合', characters: [], artifacts: entry.items });
+      const parsed = parseAccount({ kind: 'account', id: accountId, name: '组合', characters: [], artifacts: entry.items });
       if (new Set(parsed.artifacts.map(item => item.slot)).size !== parsed.artifacts.length) throw new Error('组合部位重复。');
       combinations.push({
         id: entry.id,
@@ -205,7 +205,7 @@ export function previewAccountBundleImport(
   }
 
   const unpacked = unpackDocument('account-bundle', parsed);
-  if (!isPlainObject(unpacked) || unpacked.schemaVersion !== APP_VERSION || unpacked.kind !== 'account-bundle'
+  if (!isPlainObject(unpacked) || unpacked.kind !== 'account-bundle'
     || (unpacked.scope !== 'single' && unpacked.scope !== 'all')
     || !Array.isArray(unpacked.accounts) || unpacked.accounts.length === 0 || unpacked.accounts.length > 200) {
     throw new Error('全账号备份文件格式或版本不受支持，现有账号保持不变。');

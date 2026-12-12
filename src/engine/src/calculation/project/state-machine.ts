@@ -40,7 +40,6 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
   }
   const request = parsed.data, context = parsedContext.data, data = compiledData(program), machine = data?.stateMachines.get(definitionKey(request.definition));
   if (!data || !machine) return invalid('missing-dependency', '/definition', '状态机的精确版本不可用。');
-  if (!data.features.includes('event-state-v1')) return invalid('unsupported-feature', '/requiredFeatures', '运行闭包未声明事件状态能力。');
   const owner = context.actors.find(actor => actor.id === request.ownerId);
   if (!owner || !context.targets.some(target => target.id === request.targetId)) return invalid('stale-reference', '/ownerId', '状态机队员或目标引用已失效。');
   const { ascension, constellation } = owner;

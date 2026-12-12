@@ -15,13 +15,26 @@ export const calculationHitSelectorSchema = z.object({
   reactionIds: z.array(idSchema).min(1).max(1000).optional(),
 }).strict();
 
+export const attributeDomains = [
+  'damage',
+  'damage-conditional',
+  'resource',
+  'combat-tempo',
+  'combat-defense',
+  'combat-geometry',
+  'exploration',
+] as const;
+export type AttributeDomain = typeof attributeDomains[number];
+export const attributeDomainSchema = z.enum(attributeDomains);
+
 export const attributeDefinitionSchema = z.object({
   identity: definitionRefSchema, type: calculationValueTypeSchema,
   scope: z.enum(['actor', 'target', 'team', 'hit', 'contributor']),
+  domain: attributeDomainSchema,
   base: z.union([z.object({ kind: z.literal('input'), key: idSchema }).strict(), calculationBindingSchema]),
   combine: z.enum(['sum', 'product', 'max', 'replace']),
   bounds: z.object({ min: finiteSchema.optional(), max: finiteSchema.optional() }).strict().optional(),
-  sources: z.array(idSchema).min(1).max(1000),
+  sources: z.array(idSchema).max(1000).default([]),
 }).strict().superRefine((attribute, context) => {
   if (attribute.combine !== 'replace' && attribute.type.kind !== 'quantity') context.addIssue({ code: 'custom', path: ['combine'], message: '数值合并属性必须是数量。' });
   if (attribute.combine === 'product' && (attribute.type.kind !== 'quantity' || attribute.type.unit !== 'scalar')) context.addIssue({ code: 'custom', path: ['combine'], message: '相乘属性必须为无量纲数量。' });
@@ -29,11 +42,13 @@ export const attributeDefinitionSchema = z.object({
   if (attribute.base.kind === 'constant' && !valueMatchesType(attribute.base.value, attribute.type)) context.addIssue({ code: 'custom', path: ['base'], message: '基础常量与属性类型不匹配。' });
 });
 
+export const effectActivationSchema = z.object({ elements:z.array(z.enum(elements)).min(1).max(8).optional(), weaponTypes: z.array(idSchema).min(1).max(5).optional(),
+  characterGameIds: z.array(z.number().int().positive()).min(1).max(32).optional(), ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional(),
+  refinement: z.number().int().min(1).max(5).optional(), set: z.object({ id: idSchema, pieces: z.number().int().min(1).max(5) }).strict().optional() }).strict();
+
 export const effectDefinitionSchema = z.object({
-  identity: definitionRefSchema, buff: definitionRefSchema.optional(), sources: z.array(idSchema).min(1).max(1000),
-  activation: z.object({ elements:z.array(z.enum(elements)).min(1).max(8).optional(), weaponTypes: z.array(idSchema).min(1).max(5).optional(),
-    characterGameIds: z.array(z.number().int().positive()).min(1).max(32).optional(), ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional(),
-    refinement: z.number().int().min(1).max(5).optional(), set: z.object({ id: idSchema, pieces: z.number().int().min(1).max(5) }).strict().optional() }).strict(),
+  identity: definitionRefSchema, buff: definitionRefSchema.optional(), sources: z.array(idSchema).max(1000).default([]),
+  activation: effectActivationSchema.default({}),
   recipient: z.discriminatedUnion('role', [
     z.object({ role: z.literal('owner') }).strict(), z.object({ role: z.literal('team'), excludeOwner: z.boolean(),
       elements: z.array(z.enum(elements)).min(1).max(8).optional(), weaponTypes: z.array(idSchema).min(1).max(5).optional(),

@@ -221,11 +221,8 @@ describe('calculation runtime default-resolution and contribution-merge', () => 
 
   it('keeps project runtime preparation and panel/hit evaluation intact', () => {
     const project: Project = {
-      schemaVersion: '0.5.0',
-      rulesVersion: 'timeline-v1',
       id: 'p1',
       name: 'p1',
-      revision: '1',
       conditions: {},
       objective: {},
       combatBaseline: { ...DEFAULT_COMBAT_BASELINE },

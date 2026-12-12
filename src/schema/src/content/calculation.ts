@@ -21,7 +21,7 @@ export const structuredHitSchema = z.object({
     window: z.object({ duration: idSchema, charges: idSchema }).strict().optional() }).strict().optional(),
   snapshot: z.object({ sourceSkillId: idSchema, attributes: z.array(z.union([statSchema, z.literal('damageBonus')])).min(1).max(30),
     sourceKind: z.enum(['capture-only', 'action-or-capture']).optional(), source: contentSourceSchema.optional() }).strict().optional(),
-  base: boundFormulaSchema, sources: z.array(idSchema).min(1).max(1000),
+  base: boundFormulaSchema, sources: z.array(idSchema).max(1000).default([]),
   origin: z.enum(['talent', 'triggered']), damage: z.record(idSchema, boundFormulaSchema),
 }).strict();
 

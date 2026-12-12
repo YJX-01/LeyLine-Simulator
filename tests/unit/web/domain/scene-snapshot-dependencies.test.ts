@@ -20,7 +20,7 @@ async function earlierCalculator() {
     getCharacter('kaeya'), getWeapon('dullblade'), getArtifactMain(), getBuildSources(),
   ]);
   // This catalog loadout only removes the two newly added public attributes and their source.
-  const build: Build = { ...sources, schemaVersion: character.schemaVersion, dataVersion: DATA_VERSION, kind: 'calculation-build',
+  const build: Build = { ...sources, dataVersion: DATA_VERSION, kind: 'calculation-build',
     character: { ...character, calculation: { ...character.calculation, bundle: fromBeforeSceneAttributes(character.calculation.bundle) } }, weapon,
     artifactMain, level: 1, ascension: 0, weaponLevel: 1, weaponAscension: 0, constellation: 0, refinement: 1,
     talents: { normal: 1, skill: 1, burst: 1 }, artifacts: [], sets: [] };
@@ -40,7 +40,7 @@ it('selects, evaluates and saves each current range or endurance scene with an e
     const attribute = definition.dependencies!.attributes[0].identity.id;
     expect(definition.dependencies).toEqual({
       attributes: currentReactionRules.attributes.filter(entry => entry.identity.id === attribute),
-      sources: [{ id: 'content.battle-scenes', kind: 'definition' }],
+      sources: [],
     });
     project.sceneEffects = [{ definition, startMs: 0, endMs: 1000 }];
     const record = project.timeline[0];

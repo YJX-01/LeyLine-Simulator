@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "xiphosmoonlight",
   "name": "西福斯的月光",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -247,7 +245,6 @@
       "id": "xiphosmoonlight.mastery-to-recharge",
       "template": {
         "id": "attribute-conversion",
-        "revision": "1",
         "stat": "elementalMastery",
         "target": "scalar",
         "attribute": "basis",

@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "linnea.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "linnea"
   },
-  "sources": [
-    "linnea.actions.talents",
-    "linnea.actions.frames"
-  ],
   "actions": [
     {
       "id": "linnea.normal.1",
       "skillId": "linnea.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 350,
       "cancelAfterMs": 350,
       "frames": {
@@ -44,10 +36,6 @@
             250
           ]
         }
-      ],
-      "sources": [
-        "linnea.actions.talents",
-        "linnea.actions.frames"
       ]
     },
     {
@@ -55,7 +43,6 @@
       "skillId": "linnea.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 433,
       "cancelAfterMs": 433,
       "frames": {
@@ -80,10 +67,6 @@
             200
           ]
         }
-      ],
-      "sources": [
-        "linnea.actions.talents",
-        "linnea.actions.frames"
       ]
     },
     {
@@ -91,7 +74,6 @@
       "skillId": "linnea.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 783,
       "cancelAfterMs": 783,
       "frames": {
@@ -116,10 +98,6 @@
             783
           ]
         }
-      ],
-      "sources": [
-        "linnea.actions.talents",
-        "linnea.actions.frames"
       ]
     },
     {
@@ -127,7 +105,6 @@
       "skillId": "linnea.normal",
       "kind": "aim",
       "variant": "aim",
-      "activation": {},
       "durationMs": 1567,
       "cancelAfterMs": 1433,
       "frames": {
@@ -180,18 +157,13 @@
           ],
           "applications": []
         }
-      },
-      "sources": [
-        "linnea.actions.talents",
-        "linnea.actions.frames"
-      ]
+      }
     },
     {
       "id": "linnea.skill",
       "skillId": "linnea.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 733,
       "cancelAfterMs": 217,
       "frames": {
@@ -237,18 +209,13 @@
         "hitId": "linnea.skill.param1",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "linnea.actions.talents",
-        "linnea.actions.frames"
-      ]
+      }
     },
     {
       "id": "linnea.skill.special",
       "skillId": "linnea.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "activation": {},
       "durationMs": 733,
       "cancelAfterMs": 217,
       "frames": {
@@ -287,10 +254,6 @@
           "travelMs": 1667,
           "sourceKind": "hit"
         }
-      ],
-      "sources": [
-        "linnea.actions.talents",
-        "linnea.actions.frames"
       ]
     },
     {
@@ -298,7 +261,6 @@
       "skillId": "linnea.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 1600,
       "cancelAfterMs": 1600,
       "frames": {
@@ -328,48 +290,19 @@
         "hitId": "linnea.skill.param1",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "linnea.actions.talents",
-        "linnea.actions.frames"
-      ]
+      }
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "linnea.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "linnea.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "linnea.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "linnea.actions.talents"
-          ],
           "states": [
             {
               "key": "linnea.active",
@@ -382,20 +315,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "linnea.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

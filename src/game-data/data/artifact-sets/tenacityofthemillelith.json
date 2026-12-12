@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "tenacityofthemillelith",
   "name": "千岩牢固",
   "rarity": 5,

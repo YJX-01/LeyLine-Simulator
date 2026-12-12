@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "favoniuscodex",
   "name": "西风秘典",
   "weaponType": "WEAPON_CATALYST",

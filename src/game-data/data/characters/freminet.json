@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "freminet",
   "identity": {
     "name": "菲米尼",
@@ -1226,7 +1224,6 @@
       "rank": 1,
       "name": "深水与泡沫之梦",
       "description": "<color=#FFD780FF>浮冰增压·高压粉碎</color>的暴击率提高15%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "freminet.constellation-one",
@@ -1255,7 +1252,6 @@
       "rank": 2,
       "name": "企鹅与丰渥之国",
       "description": "施放<color=#FFD780FF>浮冰增压·高压粉碎</color>将为菲米尼恢复2点元素能量。如果施放的是四阶压力的高压粉碎，则转为恢复3点。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "freminet.directEnergy.c2",
@@ -1315,7 +1311,6 @@
       "rank": 4,
       "name": "雪月与芦笛之舞",
       "description": "菲米尼对敌人触发冰冻、碎冰、超导、星超导反应后，攻击力提升9%。该效果持续6秒，至多叠加2次，每0.3秒至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "freminet.snowy-moon",
@@ -1368,7 +1363,6 @@
       "rank": 6,
       "name": "梦晓与决意之刻",
       "description": "菲米尼对敌人触发冰冻、碎冰、超导、星超导反应后，暴击伤害提升12%。该效果持续6秒，至多叠加3次，每0.3秒至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "freminet.dreams-and-determination",
@@ -1475,8 +1469,7 @@
           "零至三阶",
           "四阶"
         ],
-        "equals": "零至三阶",
-        "revision": "1"
+        "equals": "零至三阶"
       }
     },
     {
@@ -1489,8 +1482,7 @@
           "零至三阶",
           "四阶"
         ],
-        "equals": "四阶",
-        "revision": "1"
+        "equals": "四阶"
       }
     },
     {
@@ -1500,8 +1492,7 @@
         "input": "count",
         "unit": "count",
         "relation": "lt",
-        "threshold": 4,
-        "revision": "1"
+        "threshold": 4
       }
     }
   ],

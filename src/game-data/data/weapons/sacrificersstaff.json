@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "sacrificersstaff",
   "name": "圣祭者的辉杖",
   "weaponType": "WEAPON_POLE",

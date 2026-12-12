@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "collei",
   "identity": {
     "name": "柯莱",
@@ -753,7 +751,6 @@
       "rank": 1,
       "name": "巡护深林",
       "description": "柯莱处于队伍后台时，元素充能效率提升20%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "collei.deepwood-patrol",
@@ -778,8 +775,7 @@
     {
       "rank": 2,
       "name": "漫行山薮",
-      "description": "突破天赋「飞叶迴斜」转变为：\n<color=#FFD780FF>飞叶轮</color>返回时，将为角色赋予突破天赋「飞叶迴斜」的「新叶」状态，持续对身边的敌人造成相当于柯莱攻击力40%的<color=#99FF88FF>草元素伤害</color>，持续3秒。\n从施放<color=#FFD780FF>拂花偈叶</color>开始，到此次新叶状态消失前，如果队伍中自己的角色触发了燃烧、原激化、超激化、蔓激化、绽放、超绽放、烈绽放或月绽放反应，则使此次新叶效果的持续时间延长3秒。\n新叶效果至多通过这种方式延长一次持续时间；在持续期间再次产生新叶效果时，将移除原有的效果。新叶效果造成的伤害视为元素战技伤害。\n需要解锁突破天赋「飞叶迴斜」。",
-      "talentBonuses": []
+      "description": "突破天赋「飞叶迴斜」转变为：\n<color=#FFD780FF>飞叶轮</color>返回时，将为角色赋予突破天赋「飞叶迴斜」的「新叶」状态，持续对身边的敌人造成相当于柯莱攻击力40%的<color=#99FF88FF>草元素伤害</color>，持续3秒。\n从施放<color=#FFD780FF>拂花偈叶</color>开始，到此次新叶状态消失前，如果队伍中自己的角色触发了燃烧、原激化、超激化、蔓激化、绽放、超绽放、烈绽放或月绽放反应，则使此次新叶效果的持续时间延长3秒。\n新叶效果至多通过这种方式延长一次持续时间；在持续期间再次产生新叶效果时，将移除原有的效果。新叶效果造成的伤害视为元素战技伤害。\n需要解锁突破天赋「飞叶迴斜」。"
     },
     {
       "rank": 3,
@@ -796,7 +792,6 @@
       "rank": 4,
       "name": "骞林馈遗",
       "description": "施放<color=#FFD780FF>猫猫秘宝</color>时，将使队伍中附近的所有角色（不包括柯莱自己）的元素精通提升60点，持续12秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "collei.gift-of-the-woods",
@@ -847,7 +842,6 @@
       "rank": 6,
       "name": "坠镞为林",
       "description": "<color=#FFD780FF>飞叶轮</color>命中时，会产生一个迷你柯里安巴，造成相当于柯莱攻击力200%的<color=#99FF88FF>草元素伤害</color>。\n每次施放<color=#FFD780FF>拂花偈叶</color>至多产生1次迷你柯里安巴。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "collei.c6.mini-cuilein-anbar",

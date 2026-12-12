@@ -1,14 +1,13 @@
 import { commonCombatFacts, combatFactDeclaration } from '../calculation/buffs';
-import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { finiteSchema, idSchema } from '../common/values';
 import { characterFieldsSchema } from './entity-fields';
 import { structuredHitSchema } from './calculation';
 import { constellationSchema, damageScalingStatSchema, passiveSchema, talentFieldsSchema } from './talent';
-import { effectDefinitionSchema } from '../calculation/effect';
+import { effectActivationSchema, effectDefinitionSchema } from '../calculation/effect';
 import { actionKindSchema } from './actions';
 import { formulaDefinitionSchema } from '../calculation/template';
-import { calculationValueTypeSchema, definitionRefSchema } from '../calculation/values';
+import { calculationValueTypeSchema, namespaceSchema } from '../calculation/values';
 import { combatExpressionSchema as expression } from './combat-expression';
 import { metadataAcquisitionPath } from './metadata-fields';
 import { directLunarFamilies } from './reactions';
@@ -29,8 +28,8 @@ const hit = z.object({
   origin: z.enum(['talent', 'triggered']).optional(), when: z.array(z.union([idSchema, expression])).min(1).max(32).optional(),
 }).strict();
 const grantedHits = z.array(hit.extend({ skill: idSchema }).strict()).max(1000).optional();
-const modifier = z.object({ target: idSchema, value: expression, nonConvertible: z.literal(true).optional(), extraAttack: z.literal(true).optional(), condition: expression.optional(), ownerElements:effectDefinitionSchema.shape.activation.shape.elements, appliesTo: effectDefinitionSchema.shape.appliesTo.optional(),
-  recipientMoonsign: z.literal(true).optional(), recipientHexerei: z.literal(true).optional(), recipientElements: effectDefinitionSchema.shape.activation.shape.elements, recipientWeaponTypes: effectDefinitionSchema.shape.activation.shape.weaponTypes,
+const modifier = z.object({ target: idSchema, value: expression, nonConvertible: z.literal(true).optional(), extraAttack: z.literal(true).optional(), condition: expression.optional(), ownerElements: effectActivationSchema.shape.elements, appliesTo: effectDefinitionSchema.shape.appliesTo.optional(),
+  recipientMoonsign: z.literal(true).optional(), recipientHexerei: z.literal(true).optional(), recipientElements: effectActivationSchema.shape.elements, recipientWeaponTypes: effectActivationSchema.shape.weaponTypes,
   recipient: z.enum(['owner', 'team', 'target']).optional(), constellation: z.number().int().min(1).max(6).optional() }).strict()
   .refine(entry => !entry.nonConvertible || ['attribute.elementalMastery', 'attribute.energyRecharge'].includes(entry.target), '该标记只适用于精通和充能效率。')
   .refine(entry => !entry.extraAttack || entry.target === 'attribute.attack', '额外攻击力贡献须指向攻击力。');
@@ -40,7 +39,8 @@ const damageChange = z.object({
   change: z.discriminatedUnion('kind', [z.object({ kind: z.literal('clear-particles'), count: z.number().int().positive().max(20) }).strict(),
     z.object({ kind: z.literal('reset-skill') }).strict()]),
 }).strict();
-const buff = z.object(effectDefinitionSchema.shape).pick({ trigger: true, lifetime: true, appliesTo: true, application: true, priority: true, activation: true, windowFact: true }).partial().extend({
+const buff = z.object(effectDefinitionSchema.shape).pick({ trigger: true, lifetime: true, appliesTo: true, application: true, priority: true, windowFact: true }).partial().extend({
+  activation: effectActivationSchema.optional(),
   trigger: z.union([effectDefinitionSchema.shape.trigger, z.literal('cast'), z.object({ cast: idSchema }).strict()]).optional(), duration: z.object({ parameter: idSchema }).strict().optional(),
   id: idSchema, excludeOwner: z.boolean().optional(), recipient: z.enum(['owner','team','target']).optional(),
   onActionKinds: z.array(actionKindSchema).min(1).max(11).optional(),
@@ -59,7 +59,7 @@ export function validateMetadataFields(value:unknown, validation:z.RefinementCtx
   if (path) validation.addIssue({code:'custom',path,message:'正式元数据不得包含采集摘要、上游路径、来源地址或提交号。'});
 }
 export const characterMetadataSchema = characterFieldsSchema.pick({ kind: true, id: true, identity: true, attributes: true, derivedFrom: true }).extend({
-  schemaVersion: z.literal(APP_VERSION), namespace: definitionRefSchema.shape.namespace,
+  namespace: namespaceSchema.default('builtin'),
   calculator: characterCalculatorDisplaySchema.optional(),
   progression: z.object({ curveIds: z.object({ hp: idSchema, attack: idSchema, defense: idSchema }).strict(), promotion: characterFieldsSchema.shape.progression.shape.promotion }).strict(),
   talents: z.array(talentFieldsSchema.extend({ hits: z.array(hit).max(1000), buffs })).max(30),

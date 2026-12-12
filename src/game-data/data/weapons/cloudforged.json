@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "cloudforged",
   "name": "筑云",
   "weaponType": "WEAPON_BOW",
@@ -240,7 +238,6 @@
       "id": "cloudforged.mastery.is1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -252,7 +249,6 @@
       "id": "cloudforged.mastery.is2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",

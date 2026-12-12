@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "royalspear",
   "name": "宗室猎枪",
   "weaponType": "WEAPON_POLE",
@@ -240,7 +238,6 @@
       "id": "royalspear.crit-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

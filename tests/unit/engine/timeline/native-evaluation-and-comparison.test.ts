@@ -52,10 +52,7 @@ function makeFourPieceArtifacts(setId: string, prefix: string): Build['artifacts
 
 function makeNativeProject(id: string): Project {
   return projectSchema.parse({
-    schemaVersion: APP_VERSION,
-    rulesVersion: 'timeline-v1',
     id,
-    revision: '1',
     combatBaseline: { ...DEFAULT_COMBAT_BASELINE },
     buffs: [],
     timing: { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS } },

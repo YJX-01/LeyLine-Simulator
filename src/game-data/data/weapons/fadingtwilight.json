@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "fadingtwilight",
   "name": "落霞",
   "weaponType": "WEAPON_BOW",
@@ -244,7 +242,6 @@
       "id": "fadingtwilight.twilight.is1",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "points",
         "values": [
           "夕暮",
@@ -258,7 +255,6 @@
       "id": "fadingtwilight.twilight.is2",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "points",
         "values": [
           "夕暮",
@@ -272,7 +268,6 @@
       "id": "fadingtwilight.twilight.is3",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "points",
         "values": [
           "夕暮",

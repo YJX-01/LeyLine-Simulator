@@ -84,6 +84,13 @@ export { compareTimelineLoadouts } from './timeline/loadout-comparison';
 export type { EvaluationResult, DamagePoint, EffectInstance, AttributeRead, AttributePanel, DamageResult } from '@leyline/schema';
 export { describeCalculationTemplate, standardReactionParameters } from './calculation/templates/templates';
 export { buildRecipientIdentity, isHexerei, suppliesMoonsign, suppliesStellarConduct, grantedBuildEffects, grantedDamageChanges, grantedGleamEffects, grantedPolarFieldEffects, grantedResonances } from './calculation/runtime/grants';
+export {
+  collectAttributeReads,
+  collectTeamConsumedConditionalTargets,
+  effectTargetId,
+  isBuffVisibleInView,
+  isGrantVisibleInView,
+} from './calculation/runtime/buff-visibility';
 export { projectBuffContext } from './calculation/project/project';
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,

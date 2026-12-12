@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "gestofthemightywolf",
   "name": "狼的武功歌",
   "weaponType": "WEAPON_CLAYMORE",
@@ -240,7 +238,6 @@
       "id": "gestofthemightywolf.damage-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -250,7 +247,6 @@
       "id": "gestofthemightywolf.crit-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

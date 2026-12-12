@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "engulfinglightning",
   "name": "薙草之稻光",
   "weaponType": "WEAPON_POLE",
@@ -230,7 +228,6 @@
       "id": "engulfinglightning.excess-recharge",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "scalar",
         "to": "scalar",
         "threshold": 1,

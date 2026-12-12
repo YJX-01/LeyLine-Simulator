@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "prune.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "prune"
   },
-  "sources": [
-    "prune.actions.talents",
-    "prune.actions.frames"
-  ],
   "actions": [
     {
       "id": "prune.normal.1",
       "skillId": "prune.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 783,
       "cancelAfterMs": 383,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "prune.actions.talents",
-        "prune.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "prune.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 900,
       "cancelAfterMs": 817,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "prune.actions.talents",
-        "prune.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "prune.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1400,
       "cancelAfterMs": 1050,
       "frames": {
@@ -146,10 +128,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "prune.actions.talents",
-        "prune.actions.frames"
       ]
     },
     {
@@ -157,7 +135,6 @@
       "skillId": "prune.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1933,
       "cancelAfterMs": 1583,
       "frames": {
@@ -191,10 +168,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "prune.actions.talents",
-        "prune.actions.frames"
       ]
     },
     {
@@ -202,7 +175,6 @@
       "skillId": "prune.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 983,
       "cancelAfterMs": 450,
       "frames": {
@@ -260,10 +232,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "prune.actions.talents",
-        "prune.actions.frames"
       ]
     },
     {
@@ -271,7 +239,6 @@
       "skillId": "prune.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "activation": {},
       "durationMs": 1367,
       "cancelAfterMs": 1083,
       "frames": {
@@ -319,10 +286,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "prune.actions.talents",
-        "prune.actions.frames"
       ]
     },
     {
@@ -330,7 +293,6 @@
       "skillId": "prune.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 1367,
       "cancelAfterMs": 1183,
       "frames": {
@@ -378,48 +340,19 @@
         "hitId": "prune.burst.param2",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "prune.actions.talents",
-        "prune.actions.frames"
-      ]
+      }
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "prune.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "prune.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "prune.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "prune.actions.talents"
-          ],
           "states": [
             {
               "key": "prune.active",
@@ -432,20 +365,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "prune.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

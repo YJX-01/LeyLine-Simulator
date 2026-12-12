@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "shenhe",
   "identity": {
     "name": "申鹤",
@@ -1107,14 +1105,12 @@
       "rank": 1,
       "name": "心斋",
       "description": "<color=#FFD780FF>仰灵威召将役咒</color>的可使用次数增加1次。",
-      "extraSkillCharge": 1,
-      "talentBonuses": []
+      "extraSkillCharge": 1
     },
     {
       "rank": 2,
       "name": "定蒙",
       "description": "<color=#FFD780FF>神女遣灵真诀</color>的持续时间延长6秒。领域中的当前场上角色，<color=#99FFFFFF>冰元素伤害</color>的暴击伤害提高15%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "shenhe.c2-field-crit",
@@ -1176,7 +1172,6 @@
       "rank": 4,
       "name": "洞观",
       "description": "处于申鹤自己施加的<color=#FFD780FF>「冰翎」</color>状态下的角色，触发「冰翎」的伤害增加时，申鹤将获得一层「霜霄诀」：\n·申鹤施放<color=#FFD780FF>仰灵威召将役咒</color>时，将清除所有「霜霄诀」，并根据清除的层数，每层使本次仰灵威召将役咒造成的伤害提高5%；\n·该效果至多叠加50次，持续60秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "shenhe.c4-frost",
@@ -1215,8 +1210,7 @@
     {
       "rank": 6,
       "name": "忘玄",
-      "description": "角色通过普通攻击伤害与重击伤害触发<color=#FFD780FF>「冰翎」</color>的效果时，将不再会减少「冰翎」的生效次数。",
-      "talentBonuses": []
+      "description": "角色通过普通攻击伤害与重击伤害触发<color=#FFD780FF>「冰翎」</color>的效果时，将不再会减少「冰翎」的生效次数。"
     }
   ],
   "facts": {
@@ -1268,7 +1262,6 @@
     {
       "id": "shenhe.frost-power",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "count",

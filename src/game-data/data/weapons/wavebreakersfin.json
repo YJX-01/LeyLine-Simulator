@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "wavebreakersfin",
   "name": "断浪长鳍",
   "weaponType": "WEAPON_POLE",

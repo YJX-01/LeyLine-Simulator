@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "sucrose",
   "identity": {
     "name": "砂糖",
@@ -988,14 +986,12 @@
       "rank": 1,
       "name": "堆叠真空域",
       "description": "<color=#FFD780FF>风灵作成·陆叁零捌</color>的可使用次数增加1次。",
-      "extraSkillCharge": 1,
-      "talentBonuses": []
+      "extraSkillCharge": 1
     },
     {
       "rank": 2,
       "name": "不羁型贝特",
-      "description": "<color=#FFD780FF>禁·风灵作成·柒伍同构贰型</color>的技能持续时间延长2秒。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>禁·风灵作成·柒伍同构贰型</color>的技能持续时间延长2秒。"
     },
     {
       "rank": 3,
@@ -1011,8 +1007,7 @@
     {
       "rank": 4,
       "name": "炼金的偏执",
-      "description": "砂糖的普通攻击或者重击累计命中敌人7次，<color=#FFD780FF>风灵作成·陆叁零捌</color>的冷却时间就会随机减少1-7秒。\n每0.1秒至多计数一次。",
-      "talentBonuses": []
+      "description": "砂糖的普通攻击或者重击累计命中敌人7次，<color=#FFD780FF>风灵作成·陆叁零捌</color>的冷却时间就会随机减少1-7秒。\n每0.1秒至多计数一次。"
     },
     {
       "rank": 5,
@@ -1029,7 +1024,6 @@
       "rank": 6,
       "name": "混元熵增论",
       "description": "<color=#FFD780FF>禁·风灵作成·柒伍同构贰型</color>如果发生了元素转化，则使队伍中所有角色在技能持续时间内获得20%的对应元素伤害加成。完成魔女的课业后，魔导角色额外获得8.57142%的对应元素伤害加成。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "sucrose.c6.spirit-bonus-pyro",
@@ -1300,8 +1294,7 @@
           "cryo",
           "electro"
         ],
-        "equals": "pyro",
-        "revision": "1"
+        "equals": "pyro"
       }
     },
     {
@@ -1316,8 +1309,7 @@
           "cryo",
           "electro"
         ],
-        "equals": "hydro",
-        "revision": "1"
+        "equals": "hydro"
       }
     },
     {
@@ -1332,8 +1324,7 @@
           "cryo",
           "electro"
         ],
-        "equals": "cryo",
-        "revision": "1"
+        "equals": "cryo"
       }
     },
     {
@@ -1348,15 +1339,13 @@
           "cryo",
           "electro"
         ],
-        "equals": "electro",
-        "revision": "1"
+        "equals": "electro"
       }
     },
     {
       "id": "sucrose.mollis-favonius-share",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "basis",
         "inputUnit": "elementalMastery",
         "outputUnit": "elementalMastery",

@@ -13,7 +13,7 @@ export const stateVariableSchema = z.object({
   key: idSchema, type: calculationValueTypeSchema, kind: z.enum(['value', 'stacked']), inactiveValue: calculationValueSchema,
   capacity: finiteSchema.nonnegative().max(10000).nullable(), knownCapacityFloor: finiteSchema.nonnegative().max(10000).optional(),
   duration: stateValueSourceSchema.optional(), overflow: z.enum(['retain-latest', 'unknown']),
-  expireUpdates: z.array(z.object({ state: idSchema }).strict()).max(1000),
+  expireUpdates: z.array(z.object({ state: idSchema }).strict()).max(1000).default([]),
 }).strict().superRefine((state, validation) => {
   if (!valueMatchesType(state.inactiveValue, state.type)) validation.addIssue({ code: 'custom', path: ['inactiveValue'], message: '过期值与状态类型不符。' });
   if (state.kind === 'stacked' && (state.type.kind !== 'quantity' || state.type.unit !== 'count' || !Number.isSafeInteger(state.capacity) || !state.capacity || !state.duration)) validation.addIssue({ code: 'custom', message: '独立层数须有整数上限及每层时效。' });
@@ -24,12 +24,12 @@ export const stateVariableSchema = z.object({
   if (state.capacity !== null && state.knownCapacityFloor !== undefined && state.knownCapacityFloor > state.capacity) validation.addIssue({ code: 'custom', path: ['knownCapacityFloor'], message: '已知容量下界超过上限。' });
 });
 export const stateMachineDefinitionSchema = z.object({
-  identity: definitionRefSchema, template: z.object({ id: z.literal('event-state'), revision: z.literal('1') }).strict(),
-  sources: z.array(idSchema).min(1).max(1000), states: z.array(stateVariableSchema).min(1).max(1000),
-  requirements: z.array(z.object({ id: idSchema, selector: calculationEventSelectorSchema, predicate: boundFormulaSchema }).strict()).max(1000),
+  identity: definitionRefSchema, template: z.object({ id: z.literal('event-state') }).strict(),
+  sources: z.array(idSchema).max(1000).default([]), states: z.array(stateVariableSchema).min(1).max(1000),
+  requirements: z.array(z.object({ id: idSchema, selector: calculationEventSelectorSchema, predicate: boundFormulaSchema }).strict()).max(1000).default([]),
   transitions: z.array(z.object({
     id: idSchema, selector: calculationEventSelectorSchema, phase: z.enum(['before', 'after']), priority: z.number().int().safe(),
-    activation: z.object({ ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional() }).strict(),
+    activation: z.object({ ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional() }).strict().default({}),
     predicate: boundFormulaSchema.optional(),
     updates: z.array(z.object({ state: idSchema, operation: z.enum(['set', 'add', 'consume', 'clear', 'unknown']), value: stateValueSourceSchema.optional() }).strict()
       .refine(update => ['clear', 'unknown'].includes(update.operation) === (update.value === undefined), '清除及明确缺口不提供数值；其他更新必须提供明确数值。')).min(1).max(1000),

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "longnightsoath",
   "name": "长夜之誓",
   "rarity": 5,
@@ -31,7 +29,6 @@
       "id": "longnightsoath.plunge-per-layer",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "layers",
         "inputUnit": "count",
         "outputUnit": "scalar",

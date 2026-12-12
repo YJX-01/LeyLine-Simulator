@@ -7,7 +7,7 @@ import type { CalculationBundle, FormulaDefinition } from '@leyline/schema';
 
 const original: FormulaDefinition = readCalculationData(new URL('../../../../src/game-data/data/characters/nahida.json', import.meta.url)).calculation.bundle.formulas.find((item: FormulaDefinition) => item.identity.id === 'nahida.skill.tri-karma.base');
 function library(): CalculationBundle {
-  return { schemaVersion: '0.5.0', runtimeVersion: '0.5.0', requiredFeatures: ['fixed-templates-v1', 'formula-call-v1'],
+  return {
     sources: [{ id: 'character.builtin.nahida', kind: 'definition' }],
     formulas: [structuredClone(original)], tables: [], attributes: [], effects: [], stateMachines: [], aggregates: [] };
 }
@@ -26,29 +26,26 @@ describe('fixed TS template compilation from real catalog configurations', () =>
     expect(describeCalculationTemplate(original).outputs.base).toEqual({ kind: 'quantity', unit: 'damage' });
   });
 
-  it.each(['operations', 'signature', 'ports', 'unknown-template', 'template-revision', 'missing-source', 'conflict', 'feature', 'runtime', 'old-bundle'])(
+  it.each(['operations', 'signature', 'ports', 'unknown-template', 'template-revision', 'conflict', 'runtime', 'old-bundle'])(
     'rejects the explicitly modified %s metadata derivative', change => {
       const bundle = library(), recipe = bundle.formulas[0];
       if (change === 'operations') Object.assign(recipe, { nodes: [] });
       if (change === 'signature') Object.assign(recipe, { inputs: {} });
       if (change === 'ports') Object.assign(recipe, { modifierPorts: {} });
       if (change === 'unknown-template') Object.assign(recipe.template, { id: 'unregistered-template' });
-      if (change === 'template-revision') Object.assign(recipe.template, { revision: 'future' });
-      if (change === 'missing-source') bundle.sources = [];
+      if (change === 'template-revision') Object.assign(recipe.template, { revision: '1' });
       if (change === 'conflict') {
         const duplicate = structuredClone(recipe);
         if (duplicate.template.id === 'scaled-damage') duplicate.template.terms.pop();
         bundle.formulas.push(duplicate);
       }
-      if (change === 'feature') bundle.requiredFeatures.push('unimplemented-event-semantics');
-      if (change === 'runtime') Object.assign(bundle, { runtimeVersion: 1 });
-      if (change === 'old-bundle') Object.assign(bundle, { schemaVersion: 1 });
+      if (change === 'runtime') Object.assign(bundle, { runtimeVersion: '0.5.0' });
+      if (change === 'old-bundle') Object.assign(bundle, { schemaVersion: '0.5.0' });
       const result = compileCalculation(bundle);
       expect(result.ok).toBe(false);
       if (!result.ok) {
         if (change === 'conflict') expect(result.diagnostics.some(item => item.code === 'conflicting-definition')).toBe(true);
         if (change === 'unknown-template') expect(result.diagnostics.some(item => item.code === 'unsupported-feature' && item.jsonPointer.endsWith('/template/id'))).toBe(true);
-        if (['template-revision', 'runtime', 'old-bundle'].includes(change)) expect(result.diagnostics.some(item => item.code === 'unsupported-version')).toBe(true);
       }
     },
   );

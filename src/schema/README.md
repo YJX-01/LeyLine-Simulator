@@ -12,13 +12,13 @@
 
 当前运行校验定义在src/exchange、src/account及src/project，应用操作遵循[文件与状态规范](../../docs/files-and-state.md)。
 
-根 package.json 的 version 同时用于软件版本、第一方文件的 schemaVersion、计算库的 runtimeVersion 和内置目录的 dataVersion。当前值为字符串 `"0.5.0"`。文件以 kind 区分。内容实体不再携带手工 `revision`，以 `(namespace, id)` 标识身份并在序列化内容表内以 `(namespace, id, contentHash)` 去重与校验；仅 `rulesVersion`、`algorithmRevision` 与模板 `revision` 保留为求值协议标识。外部来源的版本沿用其原始记录。
+根 package.json 的 version 用于软件版本与内置目录的 dataVersion（当前值为 `"0.5.0"`）。文件以 kind 区分，元数据与序列化文档不再携带冗余的 `schemaVersion`、`runtimeVersion`、`rulesVersion`、`algorithmRevision`、`requiredFeatures` 或模板 `revision`。内置内容默认 `namespace` 为 `"builtin"`（JSON 中省略，自定义内容显式声明 `custom:*`），以 `(namespace, id)` 标识身份并在序列化内容表内以 `(namespace, id, contentHash)` 去重与校验。空 `talentBonuses`、`sources` 及计算闭包中的空集合均可省略并按契约默认补齐。外部来源的版本沿用其原始记录。
 
 | 文档 | 当前契约 |
 | --- | --- |
 | 角色定义 | kind=character-definition，文件根对象直接保存角色元数据 |
 | 账号、轴项目 | kind=account 或 axis，document 保存编辑状态，content 保存引用的定义 |
-| 轴项目规则 | rulesVersion=timeline-v1，统一原生结构化求值 |
+| 轴项目规则 | 统一原生结构化求值 |
 | 独立计算器 | kind=damage-calculator，document 内含 project、可选 baseline、actorId 和可选 recordId，最大 8 MiB |
 
 浏览器按用途分别存储账号、项目恢复、角色配置、队伍、收藏与偏好。键名由 storageKeyFor 生成，例如 `leyline-account-0.5.0`。
@@ -37,7 +37,7 @@ createFieldPresenceReader 按显式覆写、状态区间、换人记录、他人
 
 多人反应记录使用 reactionEvent，包含伤害族、元素、贡献者和暴击口径。联合概率表可显式指定各状态的暴击结果。reactionRules 保存采用的公式闭包。actionStates 保存当前角色的动作定义、状态起点和初始值，timeline 的 actionId 及 facts 明确执行事件。
 
-damage.reaction 为 none、null 或严格的 type/trigger 对象。反应规则表使用当前 schemaVersion，algorithmRevision=1 选择引擎固定算法。damage.capture 关联 recordId 与 phase，damage.facts 按主体提供技能计数与战斗条件，damage.effectApplications 关联 instanceId 与 active。
+damage.reaction 为 none、null 或严格的 type/trigger 对象。反应规则表选择引擎固定算法。damage.capture 关联 recordId 与 phase，damage.facts 按主体提供技能计数与战斗条件，damage.effectApplications 关联 instanceId 与 active。
 
 正式查询使用 HitRef，按内容分组、命名空间、实体和命中 ID 定位。计算支持按当前内容、命座和相关依赖闭包核验。复制为自定义并修改倍率后按新内容计算，证明状态按自定义来源核验。
 
@@ -47,7 +47,7 @@ damage.reaction 为 none、null 或严格的 type/trigger 对象。反应规则�
 
 ## 结构化纯公式
 
-calculation/values.ts 定义精确 namespace/id、数量、布尔及枚举。次数和毫秒为非负安全整数；比例使用 scalar。template.ts 校验当前软件版本的模板配置：精确身份、模板id/revision、有限类型参数与来源。输入签名、运算、输出、阶段及端口由TS模板产生；外部nodes、inputs、outputs、stages、modifierPorts及脚本字段拒绝。内容参数仍以角色定义为唯一真值。
+calculation/values.ts 定义精确 namespace/id（缺省 `namespace` 为 `"builtin"`）、数量、布尔及枚举。次数和毫秒为非负安全整数；比例使用 scalar。template.ts 校验模板配置：精确身份、模板 id 与有限类型参数。输入签名、运算、输出、阶段及端口由 TS 模板产生；外部 nodes、inputs、outputs、stages、modifierPorts 及脚本字段拒绝。内容参数仍以角色定义为唯一真值。
 
 calculation/json.ts 在8 MiB及深度预算内先检查重复对象成员，再解析严格JSON；对象调用也先拒绝结构循环、访问器和超深结构。诊断使用转义后的JSON Pointer。显式null保持未知，纯数学可选参数可声明中性默认值。
 

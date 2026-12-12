@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "zhongli",
   "identity": {
     "name": "钟离",
@@ -1088,14 +1086,12 @@
     {
       "rank": 1,
       "name": "岩者，六合引之为骨",
-      "description": "<color=#FFD780FF>地心</color>创造的岩脊至多可以同时存在2个。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>地心</color>创造的岩脊至多可以同时存在2个。"
     },
     {
       "rank": 2,
       "name": "石者，八荒韫玉而明",
-      "description": "<color=#FFD780FF>天星</color>陨落时，会为附近的当前场上角色赋予玉璋护盾。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>天星</color>陨落时，会为附近的当前场上角色赋予玉璋护盾。"
     },
     {
       "rank": 3,
@@ -1112,7 +1108,6 @@
       "rank": 4,
       "name": "黄琮，破而不夺其坚",
       "description": "<color=#FFD780FF>天星</color>的影响范围扩大20%。\n此外，天星的石化效果持续时间延长2秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "zhongli.c4.planet-befall-range",
@@ -1144,8 +1139,7 @@
     {
       "rank": 6,
       "name": "金玉，礼予天地四方",
-      "description": "玉璋护盾受到伤害时，将为当前角色恢复生命值，回复量为伤害的40%。\n单次回复量不超过当前角色最大生命值的8%。",
-      "talentBonuses": []
+      "description": "玉璋护盾受到伤害时，将为当前角色恢复生命值，回复量为伤害的40%。\n单次回复量不超过当前角色最大生命值的8%。"
     }
   ],
   "facts": {
@@ -1198,8 +1192,7 @@
         "rate": 0.0139,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1212,8 +1205,7 @@
         "rate": 0.019,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1226,15 +1218,13 @@
         "rate": 0.33,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
       "id": "zhongli.jade-shield-fortification",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "stacks",
         "inputUnit": "count",
         "outputUnit": "scalar",

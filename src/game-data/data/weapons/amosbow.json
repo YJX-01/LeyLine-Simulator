@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "amosbow",
   "name": "阿莫斯之弓",
   "weaponType": "WEAPON_BOW",
@@ -240,7 +238,6 @@
       "id": "amosbow.damage-per-interval",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

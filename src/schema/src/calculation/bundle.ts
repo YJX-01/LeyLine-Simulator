@@ -1,4 +1,3 @@
-import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { idSchema } from '../common/values';
 import { calculationValueSchema, calculationValueTypeSchema, definitionRefSchema, valueMatchesType } from './values';
@@ -9,13 +8,11 @@ import { calculationSourceSchema } from './source';
 import { stateMachineDefinitionSchema } from './state-machine';
 export { calculationSourceSchema, type SourceRecord } from './source';
 
-export const calculationRuntimeFeatures = ['fixed-templates-v1', 'formula-call-v1', 'table-lookup-v1', 'modifier-port-v1', 'aggregate-v1', 'bound-aggregate-v1', 'event-state-v1', 'probability-enumeration-v1', 'combat-binding-v1', 'effect-v1'] as const;
-
 export const calculationTableSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('integer'), identity: definitionRefSchema, start: z.number().int().nonnegative().safe(),
-    valueType: calculationValueTypeSchema, values: z.array(calculationValueSchema.nullable()).min(1).max(10000), sources: z.array(idSchema).min(1).max(1000) }).strict(),
+    valueType: calculationValueTypeSchema, values: z.array(calculationValueSchema.nullable()).min(1).max(10000), sources: z.array(idSchema).max(1000).default([]) }).strict(),
   z.object({ kind: z.literal('enum'), identity: definitionRefSchema, keys: z.array(idSchema).min(1).max(10000),
-    valueType: calculationValueTypeSchema, values: z.record(idSchema, calculationValueSchema.nullable()), sources: z.array(idSchema).min(1).max(1000) }).strict(),
+    valueType: calculationValueTypeSchema, values: z.record(idSchema, calculationValueSchema.nullable()), sources: z.array(idSchema).max(1000).default([]) }).strict(),
 ]).superRefine((table, context) => {
   if (table.kind === 'integer' && !Number.isSafeInteger(table.start + table.values.length - 1)) {
     context.addIssue({ code: 'custom', path: ['start'], message: '表索引超出安全整数范围。' });
@@ -30,14 +27,14 @@ export const calculationTableSchema = z.discriminatedUnion('kind', [
 
 /** Portable data definitions; algorithms and event-state operations are fixed by the runtime. */
 export const calculationBundleSchema = z.object({
-  schemaVersion: z.literal(APP_VERSION), runtimeVersion: z.literal(APP_VERSION),
-  requiredFeatures: z.array(idSchema).max(100).refine(features => new Set(features).size === features.length, '运行能力声明重复。'),
-  sources: z.array(calculationSourceSchema).max(20000),
-  tables: z.array(calculationTableSchema).max(1000),
-  formulas: z.array(formulaDefinitionSchema).max(20000),
-  attributes: z.array(attributeDefinitionSchema).max(10000), effects: z.array(effectDefinitionSchema).max(10000),
+  sources: z.array(calculationSourceSchema).max(20000).default([]),
+  tables: z.array(calculationTableSchema).max(1000).default([]),
+  formulas: z.array(formulaDefinitionSchema).max(20000).default([]),
+  attributes: z.array(attributeDefinitionSchema).max(10000).default([]),
+  effects: z.array(effectDefinitionSchema).max(10000).default([]),
   damageFamilies: z.array(idSchema).max(1000).refine(families => new Set(families).size === families.length, '伤害族标识重复。').optional(),
-  stateMachines: z.array(stateMachineDefinitionSchema).max(1000), aggregates: z.array(aggregateDefinitionSchema).max(1000),
+  stateMachines: z.array(stateMachineDefinitionSchema).max(1000).default([]),
+  aggregates: z.array(aggregateDefinitionSchema).max(1000).default([]),
 }).strict();
 
 export type TableDefinition = z.infer<typeof calculationTableSchema>;

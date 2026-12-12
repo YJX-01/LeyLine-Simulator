@@ -1,24 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "mitya.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "mitya"
   },
-  "sources": [
-    "mitya.actions.talents"
-  ],
   "actions": [
     {
       "id": "mitya.normal.1",
       "skillId": "mitya.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -28,9 +21,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "mitya.actions.talents"
       ]
     },
     {
@@ -38,7 +28,6 @@
       "skillId": "mitya.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -48,9 +37,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "mitya.actions.talents"
       ]
     },
     {
@@ -58,7 +44,6 @@
       "skillId": "mitya.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -68,9 +53,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "mitya.actions.talents"
       ]
     },
     {
@@ -78,7 +60,6 @@
       "skillId": "mitya.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -88,9 +69,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "mitya.actions.talents"
       ]
     },
     {
@@ -98,7 +76,6 @@
       "skillId": "mitya.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "behavior": {
@@ -132,17 +109,13 @@
         "hitId": "mitya.skill.param3",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "mitya.actions.talents"
-      ]
+      }
     },
     {
       "id": "mitya.skill.hold",
       "skillId": "mitya.skill",
       "kind": "skill",
       "variant": "hold",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "behavior": {
@@ -166,9 +139,6 @@
           "travelMs": null,
           "sourceKind": "hit"
         }
-      ],
-      "sources": [
-        "mitya.actions.talents"
       ]
     },
     {
@@ -176,7 +146,6 @@
       "skillId": "mitya.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "behavior": {
@@ -191,43 +160,19 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "mitya.actions.talents"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "mitya.actions.talents",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "mitya.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "mitya.actions.talents"
-          ],
           "states": [
             {
               "key": "mitya.active",
@@ -240,20 +185,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "mitya.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

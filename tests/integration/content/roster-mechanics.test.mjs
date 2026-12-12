@@ -46,7 +46,7 @@ test('authored talents reject duplicate parameters, legacy hits and ambiguous da
   for (const note of ['a'.repeat(32), 'b'.repeat(40), 'c'.repeat(64)]) {
     assert.equal(schema.characterMetadataSchema.safeParse({ ...metadata, identity: { ...metadata.identity, notes: [note] } }).success, false);
   }
-  assert.equal(schema.characterMetadataSchema.safeParse({ ...metadata, revision: '1' }).success, false);
+  assert.equal(schema.characterMetadataSchema.safeParse({ ...metadata }).success, false);
   for (const change of [
     skill=>skill.parameters.push(structuredClone(skill.parameters[0])),
     skill=>{skill.hits[0].parameter=skill.parameters[0].id;},
@@ -106,7 +106,7 @@ test('Flins checks both direct lunar bases and the window/team gates', async () 
       assert.equal(result.outputs.length, 1);
       near(result.totals.all.value.value, enabled ? expected * reactionBonus * (1 + blessing) : 0);
       const context = engine.createStructuredCombatContext(team, setup);
-      context.effectRevisions = [{ instanceId: engine.calculationEffectInstanceId('actor', { namespace: 'builtin', id: 'flins.reaction-blessing', revision: '1' }, null), disabled: true }];
+      context.effectRevisions = [{ instanceId: engine.calculationEffectInstanceId('actor', { namespace: 'builtin', id: 'flins.reaction-blessing' }, null), disabled: true }];
       near(engine.evaluateStructuredHit(team, setup, request, { context }).totals.all.value.value, enabled ? expected * reactionBonus : 0);
     }
   }

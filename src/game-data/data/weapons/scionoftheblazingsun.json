@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "scionoftheblazingsun",
   "name": "烈阳之嗣",
   "weaponType": "WEAPON_BOW",

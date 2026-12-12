@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "mitya",
   "identity": {
     "name": "米提亚",
@@ -972,7 +970,6 @@
       "rank": 1,
       "name": "缺位寻踪的观察者",
       "description": "<color=#FFD780FF>{LINK#N11360001}递变信标{/LINK}</color>的可携带上限提升至5枚。施放元素战技<color=#FFD780FF>律定·变量侦测</color>时，还会额外创造一枚<color=#FFD780FF>递变信标</color>。\n<color=#FFD780FF>{LINK#N11360002}侦测炉心{/LINK}</color>存在期间，队伍中自己的当前场上角色的暴击伤害提升40%。\n此外，创造<color=#FFD780FF>递变信标</color>时，还会为米提亚自己恢复10点元素能量，该效果每8秒至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "mitya.c1.core-crit",
@@ -1022,7 +1019,6 @@
       "rank": 2,
       "name": "惰性之外的沉寂物",
       "description": "<color=#FFD780FF>{LINK#N11360002}侦测炉心{/LINK}</color>存在期间，处于<color=#FFD780FF>极星辉域</color>内的所有敌人<color=#99FFFFFF>冰元素抗性</color>与<color=#FFACFFFF>雷元素抗性</color>降低20%。\n此外，若创造的<color=#FFD780FF>侦测炉心</color>为：\n·稳态：队伍中附近的所有角色的元素精通提升123点；\n·过载：队伍中自己的当前场上角色的元素精通提升234点。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "mitya.c2.polar-field-shred",
@@ -1115,7 +1111,6 @@
       "rank": 4,
       "name": "衰变相生的同位素",
       "description": "场上存在米提亚自己创造的<color=#FFD780FF>{LINK#N11360002}侦测炉心{/LINK}</color>时，每消耗5枚<color=#FFD780FF>{LINK#N11360001}递变信标{/LINK}</color>，<color=#FFD780FF>侦测炉心</color>都会对周围的敌人造成一次相当于米提亚元素精通300%的、视为星超导反应伤害的<color=#FFACFFFF>雷元素范围伤害</color>。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "mitya.c4.beacon-consumption",
@@ -1148,7 +1143,6 @@
       "rank": 6,
       "name": "元素阶跃的理之门",
       "description": "<color=#FFD780FF>{LINK#N11360002}侦测炉心{/LINK}</color>获得强化。若创造的<color=#FFD780FF>侦测炉心</color>为：\n·稳态：<color=#FFD780FF>侦测炉心</color>造成原本115%的伤害；\n·过载：消耗<color=#FFD780FF>{LINK#N11360001}递变信标{/LINK}</color>时，有34%的概率创造一枚新的<color=#FFD780FF>递变信标</color>。\n此外，队伍中附近的所有角色造成的星超导反应伤害<color=#FFD780FF>{LINK#N11190007}擢升{/LINK}</color>20%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "mitya.c6-conduct-elevation",
@@ -1286,8 +1280,7 @@
             "amount": 30
           }
         ],
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1301,8 +1294,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     }
   ],

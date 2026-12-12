@@ -300,7 +300,6 @@ function portableSource(source) {
 
 export function packBenchmarkAccountBundle(records, scope, activeAccountId, schemas) {
   const payload = {
-    schemaVersion: schemas.APP_VERSION,
     kind: 'account-bundle',
     scope,
     exportedAt: records[0]?.meta.updatedAt ?? DEFAULT_TIMESTAMP,
@@ -358,7 +357,7 @@ export function packBenchmarkAccountBundle(records, scope, activeAccountId, sche
         artifactMain: store('mainStats', rest.dataVersion, artifactMain),
       };
     }
-    if (Array.isArray(value.sources) && value.runtimeVersion && Array.isArray(value.requiredFeatures)) {
+    if (Array.isArray(value.sources) && Array.isArray(value.formulas) && Array.isArray(value.attributes)) {
       return { ...value, sources: value.sources.map(portableSource) };
     }
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v)]));
@@ -366,7 +365,6 @@ export function packBenchmarkAccountBundle(records, scope, activeAccountId, sche
 
   const document = walk(payload);
   return {
-    schemaVersion: schemas.APP_VERSION,
     kind: 'account-bundle',
     document,
     content: Object.fromEntries(
@@ -421,7 +419,6 @@ export async function buildBenchmarkAccountRecord(options = {}) {
     const refinement = Math.min(5, weaponDef.maxRefinement);
 
     const accountBuild = schemas.buildSchema.parse({
-      schemaVersion: schemas.APP_VERSION,
       kind: 'calculation-build',
       dataVersion: catalog.inventory.dataVersion,
       artifactMain,
@@ -553,7 +550,6 @@ export async function buildBenchmarkAccountRecord(options = {}) {
   }
 
   const account = schemas.accountSchema.parse({
-    schemaVersion: schemas.APP_VERSION,
     kind: 'account',
     id: BENCHMARK_ACCOUNT_ID,
     name: BENCHMARK_ACCOUNT_NAME,
@@ -588,10 +584,7 @@ export async function buildBenchmarkAccountRecord(options = {}) {
     }
 
     const project = schemas.projectSchema.parse({
-      schemaVersion: schemas.APP_VERSION,
-      rulesVersion: 'timeline-v1',
       id: projectId,
-      revision: '1',
       candidate: { id: `${projectId}-candidate`, actors },
       conditions: {},
       timeline: [],

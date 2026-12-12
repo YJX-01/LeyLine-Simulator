@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "theunforged",
   "name": "无工之剑",
   "weaponType": "WEAPON_CLAYMORE",
@@ -240,7 +238,6 @@
       "id": "theunforged.attack-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

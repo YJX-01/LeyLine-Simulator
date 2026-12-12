@@ -141,7 +141,7 @@ export function createDamageCalculation(build: Build, damage: DamageRequest, ene
     ? { ...row, subject: { kind: 'actor', id: actorId } } : row) } : {}) };
   const recordId = nextRecordId(project);
   project.timeline.push({ id: recordId, actor: actorId, timeMs: 0, order: 0, kind: 'damage', damage });
-  return damageCalculatorSchema.parse({ schemaVersion: APP_VERSION, kind: 'damage-calculator', project, actorId, recordId });
+  return damageCalculatorSchema.parse({ kind: 'damage-calculator', project, actorId, recordId });
 }
 
 export function calculatorSceneHits(project: Project | undefined) {
@@ -218,5 +218,5 @@ export function copyProjectForCalculator(input: Project): DamageCalculatorDocume
   const record = project.timeline.find(record => record.kind === 'damage' && (record.damage || record.reactionEvent || record.sceneHit));
   const actorId = record?.actor ?? project.candidate.actors.find(actor => actor.build)?.id;
   if (!actorId) throw new Error('当前轴没有完整配装，请先准备队伍。');
-  return damageCalculatorSchema.parse({ schemaVersion: APP_VERSION, kind: 'damage-calculator', project, actorId, ...(record ? { recordId: record.id } : {}) });
+  return damageCalculatorSchema.parse({ kind: 'damage-calculator', project, actorId, ...(record ? { recordId: record.id } : {}) });
 }

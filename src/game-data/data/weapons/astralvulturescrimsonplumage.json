@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "astralvulturescrimsonplumage",
   "name": "星鹫赤羽",
   "weaponType": "WEAPON_BOW",
@@ -230,7 +228,6 @@
       "id": "astralvulturescrimsonplumage.charged.is1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -242,7 +239,6 @@
       "id": "astralvulturescrimsonplumage.charged.is2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -254,7 +250,6 @@
       "id": "astralvulturescrimsonplumage.burst.is1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -266,7 +261,6 @@
       "id": "astralvulturescrimsonplumage.burst.is2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "endoftheline",
   "name": "竭泽",
   "weaponType": "WEAPON_BOW",

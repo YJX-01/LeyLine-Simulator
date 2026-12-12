@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "ironsting",
   "name": "铁蜂刺",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -240,7 +238,6 @@
       "id": "ironsting.damage-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

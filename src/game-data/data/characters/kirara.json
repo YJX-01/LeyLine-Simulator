@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "kirara",
   "identity": {
     "name": "绮良良",
@@ -1141,14 +1139,12 @@
     {
       "rank": 1,
       "name": "物器流转",
-      "description": "施放<color=#FFD780FF>秘法·惊喜特派</color>时，绮良良的每8000点生命值上限都将额外生成1枚<color=#FFD780FF>猫草豆蔻</color>，至多通过这种方式额外生成4枚猫草豆蔻。",
-      "talentBonuses": []
+      "description": "施放<color=#FFD780FF>秘法·惊喜特派</color>时，绮良良的每8000点生命值上限都将额外生成1枚<color=#FFD780FF>猫草豆蔻</color>，至多通过这种方式额外生成4枚猫草豆蔻。"
     },
     {
       "rank": 2,
       "name": "八尖裹术",
       "description": "绮良良处于<color=#FFD780FF>呜喵町飞足</color>的猫箱急件状态下时，将为冲撞触及的队伍中其他角色施加安全运输护盾·要件。\n安全运输护盾·要件的伤害吸收量相当于<color=#FFD780FF>呜喵町飞足</color>的安全运输护盾的吸收量上限的40%，且对<color=#99FF88FF>草元素伤害</color>有250%的吸收效果。\n安全运输护盾·要件持续12秒，此效果每10秒对每位角色至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kirara.c2-shield",
@@ -1295,7 +1291,6 @@
       "rank": 4,
       "name": "韦驮骏足",
       "description": "处于<color=#FFD780FF>安全运输护盾</color>或<color=#FFD780FF>安全运输护盾·要件</color>的当前场上角色的普通攻击、重击与下落攻击命中敌人后，绮良良将使用<color=#FFD780FF>猫草小豆蔻</color>进行协同攻击，造成相当于绮良良攻击力200%<color=#99FF88FF>草元素伤害</color>，通过这种方式造成的伤害视为元素爆发伤害。此效果每3.8秒至多触发一次，队伍中所有角色共享冷却时间。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "kirara.c4.cardamom",
@@ -1327,7 +1322,6 @@
       "rank": 6,
       "name": "沿途百景会心",
       "description": "绮良良施放元素战技或元素爆发后的15秒内，附近的队伍中所有角色获得12%所有元素伤害加成。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kirara.c6.courier-elemental",
@@ -1451,8 +1445,7 @@
         "rate": 0.000004,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1465,8 +1458,7 @@
         "rate": 0.000003,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1484,15 +1476,13 @@
           "cryo",
           "dendro"
         ],
-        "equals": "dendro",
-        "revision": "1"
+        "equals": "dendro"
       }
     },
     {
       "id": "kirara.reinforced-packaging",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "stacks",
         "inputUnit": "count",
         "outputUnit": "scalar",

@@ -65,7 +65,6 @@ async function makeBuild(
     getWeapon(weaponId),
   ]);
   return {
-    schemaVersion: character.schemaVersion,
     kind: 'calculation-build',
     ...buildSources,
     dataVersion: DATA_VERSION,

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "celestialgift",
   "name": "天之美赐",
   "rarity": 5,
@@ -47,7 +45,6 @@
       "id": "celestialgift.field-is-anemo",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",
@@ -66,7 +63,6 @@
       "id": "celestialgift.field-is-geo",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",
@@ -85,7 +81,6 @@
       "id": "celestialgift.field-is-electro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",
@@ -104,7 +99,6 @@
       "id": "celestialgift.field-is-hydro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",
@@ -123,7 +117,6 @@
       "id": "celestialgift.field-is-pyro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",
@@ -142,7 +135,6 @@
       "id": "celestialgift.field-is-cryo",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",
@@ -161,7 +153,6 @@
       "id": "celestialgift.field-is-dendro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",

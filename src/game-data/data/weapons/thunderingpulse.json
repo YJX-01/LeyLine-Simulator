@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "thunderingpulse",
   "name": "飞雷之弦振",
   "weaponType": "WEAPON_BOW",
@@ -240,7 +238,6 @@
       "id": "thunderingpulse.thunder.is1",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -252,7 +249,6 @@
       "id": "thunderingpulse.thunder.is2",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",
@@ -264,7 +260,6 @@
       "id": "thunderingpulse.thunder.is3",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",

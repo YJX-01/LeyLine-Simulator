@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "symphonistofscents",
   "name": "香韵奏者",
   "weaponType": "WEAPON_POLE",

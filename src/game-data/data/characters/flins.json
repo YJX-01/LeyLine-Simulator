@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "flins",
   "identity": {
     "name": "菲林斯",
@@ -1205,7 +1203,6 @@
       "rank": 1,
       "name": "拨开雪翳之幕",
       "description": "特殊元素战技<color=#FFD780FF>北国枪阵</color>的基础冷却时间缩短为4秒。\n此外，队伍中的角色触发月感电反应时，还会为菲林斯恢复8点元素能量，该效果每5.5秒至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "flins.directEnergy.c1",
@@ -1256,7 +1253,6 @@
       "rank": 2,
       "name": "渡越魍魉之墙",
       "description": "施放特殊元素战技<color=#FFD780FF>北国枪阵</color>后的6秒内，菲林斯的下一次普通攻击命中敌人时，还会额外造成相当于菲林斯攻击力50%的<color=#FFACFFFF>雷元素范围伤害</color>，该伤害视为月感电反应造成的伤害。\n<color=#FFD780FF>月兆·满辉</color>：菲林斯在场上时，菲林斯的元素类型为<color=#FFACFFFF>雷元素</color>的攻击命中敌人后，该敌人的<color=#FFACFFFF>雷元素抗性</color>降低25%，持续7秒。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "flins.c2.thunder-followup",
@@ -1347,7 +1343,6 @@
       "rank": 4,
       "name": "荒山嘶啭之夜",
       "description": "菲林斯的攻击力提升20%。\n此外，突破天赋{LINK#P1202201}<color=#FFD780FF>「幽焰的呢喃」</color>{/LINK}获得强化：菲林斯的元素精通提升，提升值相当于菲林斯的攻击力的10%。通过这种方式，至多使菲林斯的元素精通提升220点。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "flins.c4.attack-mastery-enhanced",
@@ -1398,7 +1393,6 @@
       "rank": 6,
       "name": "歌与亡者之舞",
       "description": "菲林斯对敌人造成的月感电反应伤害{LINK#N11190007}<color=#FFD780FF>擢升</color>{/LINK}35%。\n<color=#FFD780FF>月兆·满辉</color>：队伍中附近的所有角色造成的月感电反应伤害<color=#FFD780FF>擢升</color>10%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "flins.c6-personal-elevation",
@@ -1504,8 +1498,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 160,
-        "revision": "1"
+        "cap": 160
       }
     },
     {
@@ -1519,8 +1512,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 220,
-        "revision": "1"
+        "cap": 220
       }
     }
   ],

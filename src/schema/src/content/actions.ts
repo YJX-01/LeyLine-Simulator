@@ -1,4 +1,3 @@
-import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { finiteSchema, idSchema, millisecondsSchema } from '../common/values';
 import { calculationBundleSchema } from '../calculation/bundle';
@@ -208,14 +207,14 @@ function validateActionTimingBlock(
 
 /** Optional companion to one character definition. Unknown timing is never zero delay. */
 export const characterActionsDefinitionSchema = z.object({
-  schemaVersion: z.literal(APP_VERSION), kind: z.literal('character-actions'), identity: definitionRefSchema, character: definitionRefSchema,
-  sources: z.array(idSchema).min(1).max(1000),
+  kind: z.literal('character-actions'), identity: definitionRefSchema, character: definitionRefSchema,
+  sources: z.array(idSchema).max(1000).default([]),
   actions: z.array(z.object({
     id: idSchema, skillId: idSchema.nullable(),
     kind: actionKindSchema.optional(),
     variant: idSchema.optional(),
     summonModeVariant: z.object({ mode: idSchema, variant: idSchema }).strict().optional(),
-    activation: z.object({ ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional() }).strict(),
+    activation: z.object({ ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional() }).strict().default({}),
     durationMs: millisecondsSchema.nullable(), cancelAfterMs: millisecondsSchema.nullable(),
     frames: actionFramesSchema.optional(),
     behavior: actionBehaviorSchema.optional(),
@@ -226,10 +225,10 @@ export const characterActionsDefinitionSchema = z.object({
     summonCadences: z.array(actionSummonCadenceSchema).max(20).optional(),
     spawnsBuffs: z.array(actionBuffSpawnSchema).max(32).optional(),
     variants: z.record(idSchema, actionVariantOverrideSchema).optional(),
-    sources: z.array(idSchema).min(1).max(1000),
+    sources: z.array(idSchema).max(1000).default([]),
   }).strict()).min(1).max(1000),
   calculation: z.object({ bundle: calculationBundleSchema, stateMachine: definitionRefSchema }).strict(),
-  gaps: z.array(z.object({ id: idSchema, area: z.enum(['timing', 'resource', 'transition', 'observation']), sources: z.array(idSchema).min(1).max(1000) }).strict()).max(1000),
+  gaps: z.array(z.object({ id: idSchema, area: z.enum(['timing', 'resource', 'transition', 'observation']), sources: z.array(idSchema).max(1000).default([]) }).strict()).max(1000).default([]),
 }).strict().superRefine((definition, validation) => {
   if (new Set(definition.actions.map(action => action.id)).size !== definition.actions.length) validation.addIssue({ code: 'custom', path: ['actions'], message: '动作身份重复。' });
   if (new Set(definition.gaps.map(gap => gap.id)).size !== definition.gaps.length) validation.addIssue({ code: 'custom', path: ['gaps'], message: '动作缺口身份重复。' });

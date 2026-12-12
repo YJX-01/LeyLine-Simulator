@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "unfinishedreverie",
   "name": "未竟的遐思",
   "rarity": 5,
@@ -31,7 +29,6 @@
       "id": "unfinishedreverie.damage-per-layer",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "layers",
         "inputUnit": "count",
         "outputUnit": "scalar",

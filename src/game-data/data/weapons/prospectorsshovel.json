@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "prospectorsshovel",
   "name": "掘金之锹",
   "weaponType": "WEAPON_POLE",

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "flowerofparadiselost",
   "name": "乐园遗落之花",
   "rarity": 5,

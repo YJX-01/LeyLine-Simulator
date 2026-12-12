@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "aino.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "aino"
   },
-  "sources": [
-    "aino.actions.talents",
-    "aino.actions.frames"
-  ],
   "actions": [
     {
       "id": "aino.normal.1",
       "skillId": "aino.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 800,
       "cancelAfterMs": 533,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "aino.actions.talents",
-        "aino.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "aino.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 1250,
       "cancelAfterMs": 717,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "aino.actions.talents",
-        "aino.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "aino.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1550,
       "cancelAfterMs": 1033,
       "frames": {
@@ -151,10 +133,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "aino.actions.talents",
-        "aino.actions.frames"
       ]
     },
     {
@@ -162,7 +140,6 @@
       "skillId": "aino.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -178,9 +155,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "aino.actions.talents"
       ]
     },
     {
@@ -188,7 +162,6 @@
       "skillId": "aino.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 867,
       "cancelAfterMs": 817,
       "frames": {
@@ -268,14 +241,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "aino.actions.talents",
-        "aino.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "aino.c1.field-mastery"
           },
           "durationMs": 15000,
@@ -290,7 +258,6 @@
       "skillId": "aino.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 1000,
       "cancelAfterMs": 900,
       "frames": {
@@ -321,14 +288,9 @@
         "replayPolicy": "replace",
         "deployable": true
       },
-      "sources": [
-        "aino.actions.talents",
-        "aino.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "aino.c1.field-mastery"
           },
           "durationMs": 15000,
@@ -338,7 +300,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "aino.c6.field-reactions"
           },
           "durationMs": 15000,
@@ -351,39 +312,14 @@
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "aino.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "aino.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "aino.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "aino.actions.talents"
-          ],
           "states": [
             {
               "key": "aino.active",
@@ -396,20 +332,15 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             }
           ],
-          "requirements": [],
           "transitions": []
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "aino.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

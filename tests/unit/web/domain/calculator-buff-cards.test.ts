@@ -81,7 +81,6 @@ async function buildActor(
   const pieces = options.pieces ?? (set ? 4 : 0);
   return {
     ...sources,
-    schemaVersion: character.schemaVersion,
     dataVersion: character.dataVersion,
     kind: 'calculation-build',
     character,

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "wolffang",
   "name": "狼牙",
   "weaponType": "WEAPON_SWORD_ONE_HAND",
@@ -248,7 +246,6 @@
       "id": "wolffang.crit-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

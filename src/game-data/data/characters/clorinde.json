@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "clorinde",
   "identity": {
     "name": "克洛琳德",
@@ -1285,7 +1283,6 @@
       "rank": 1,
       "name": "「自此，行过烛影之帷」",
       "description": "<color=#FFD780FF>狩夜之巡</color>的夜巡状态持续期间，克洛琳德的普通攻击造成的<color=#FFACFFFF>雷元素伤害</color>命中敌人时，将在敌人附近唤出夜巡之影进行两次协同攻击，各自造成克洛琳德30%攻击力的<color=#FFACFFFF>雷元素伤害</color>。\n此效果每1.2秒至多触发一次，通过这种方式造成的伤害视为普通攻击伤害。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "clorinde.c1.nightwatch-shadow-1",
@@ -1319,7 +1316,6 @@
       "rank": 2,
       "name": "「自此，直面长夜之危」",
       "description": "突破天赋「破夜的明焰」的效果获得强化：队伍中附近的角色对敌人触发<color=#FFACFFFF>雷元素相关反应</color>后，将基于克洛琳德攻击力的30%，提升克洛琳德的普通攻击与<color=#FFD780FF>残光将终</color>造成的<color=#FFACFFFF>雷元素伤害</color>。此效果持续15秒，至多叠加3层，每层独立计时。处于3层状态下时，克洛琳德的抗打断能力提升。通过这种方式至多使克洛琳德的上述攻击造成的伤害提升2700。\n需要解锁突破天赋「破夜的明焰」。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "clorinde.c2.flame-c2",
@@ -1433,7 +1429,6 @@
       "rank": 4,
       "name": "「铭记泪，生命与仁爱」",
       "description": "<color=#FFD780FF>残光将终</color>对敌人造成伤害时，将根据克洛琳德的当前生命之契百分比提升此次伤害，每1%生命之契都将使此次<color=#FFD780FF>残光将终</color>造成的伤害提升2%；通过这种方式，至多使<color=#FFD780FF>残光将终</color>造成的伤害提升200%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "clorinde.c4.last-light-pact",
@@ -1473,7 +1468,6 @@
       "rank": 6,
       "name": "「为此，勿将希望弃扬」",
       "description": "施放<color=#FFD780FF>狩夜之巡</color>后的12秒内，克洛琳德的暴击率提升10%，暴击伤害提升70%。\n此外，夜巡状态持续期间，明烛之影会在特定条件下出现，进行追击，造成克洛琳德200%攻击力的<color=#FFACFFFF>雷元素伤害</color>，通过这种方式造成的伤害视为普通攻击伤害。\n明烛之影会在如下情况下出现：\n·克洛琳德即将被攻击命中时；\n·克洛琳德进行贯夜·契令时。\n每1秒至多通过上述方式唤出1次明烛之影，一次夜巡状态持续期间，至多唤出6次明烛之影。\n此外，夜巡状态持续期间，克洛琳德受到的伤害降低80%，抗打断能力提高，该效果将在夜巡状态结束或唤出6次明烛之影的1秒后移除。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "clorinde.c6.candle-shadow",
@@ -1627,8 +1621,7 @@
         "input": "value",
         "relation": "gt",
         "threshold": 0,
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
@@ -1642,8 +1635,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 600,
-        "revision": "1"
+        "cap": 600
       }
     },
     {
@@ -1657,8 +1649,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
@@ -1672,8 +1663,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 900,
-        "revision": "1"
+        "cap": 900
       }
     },
     {
@@ -1687,8 +1677,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 2,
-        "revision": "1"
+        "maxInput": 2
       }
     },
     {
@@ -1702,15 +1691,13 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 2,
-        "revision": "1"
+        "cap": 2
       }
     },
     {
       "id": "clorinde.eligible-healing-amount",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "input",
         "inputUnit": "hp",
         "outputUnit": "hp",
@@ -1728,8 +1715,7 @@
         "input": "value",
         "relation": "eq",
         "threshold": 3,
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     }
   ],

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "vodyanitsa",
   "identity": {
     "name": "沃雅妮莎",
@@ -1018,7 +1016,6 @@
       "rank": 1,
       "name": "聚光灯下的水华",
       "description": "沃雅妮莎触发<color=#FFD780FF>{LINK#S11402}遥久之歌{/LINK}</color>的治疗效果时，还会使队伍中附近的所有角色攻击力提升，提升值相当于沃雅妮莎生命值上限的0.8%，持续5秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "vodyanitsa.c1-song-attack",
@@ -1046,7 +1043,6 @@
       "rank": 2,
       "name": "穿彻风雪的余响",
       "description": "元素战技<color=#FFD780FF>宣叙·晨声纷流</color>中的<color=#FFD780FF>唤春角笛</color>攻击敌人时，沃雅妮莎将获得「黑与白的双音」效果，使队伍中自己的当前场上角色造成的<color=#80C0FFFF>水元素伤害</color>与<color=#99FFFFFF>冰元素伤害</color>的暴击伤害提升50%，持续5秒。\n若当前场上存在流荡风旋，或处于流荡风旋引爆后的5秒内，则改为使队伍中自己的当前场上角色造成的星扩散反应伤害的暴击伤害提升60%，持续5秒。\n此外，元素战技<color=#FFD780FF>宣叙·晨声纷流</color>获得强化：<color=#FFD780FF>{LINK#S11402}遥久之歌{/LINK}</color>效果的持续时间延长9秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "vodyanitsa.c2-duet",
@@ -1146,7 +1142,6 @@
       "rank": 4,
       "name": "柔波摇漾的低诉",
       "description": "沃雅妮莎触发<color=#FFD780FF>{LINK#S11402}遥久之歌{/LINK}</color>的治疗效果时，将基于受治疗角色的生命值，触发不同效果。若受治疗角色的生命值：\n·低于40%：本次治疗量提升50%；\n·不低于40%：沃雅妮莎的生命值上限提升20%，持续6秒，该效果至多叠加3层，每层独立计算持续时间。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "vodyanitsa.c4-health-stacks",
@@ -1181,7 +1176,6 @@
       "rank": 6,
       "name": "永不落幕的盛歌",
       "description": "命之座<color=#FFD780FF>「穿彻风雪的余响」</color>的效果获得强化：「黑与白的双音」改为对队伍中附近的所有角色生效。\n此外，<color=#FFD780FF>{LINK#S11402}遥久之歌{/LINK}</color>效果持续期间，队伍中附近的角色造成的星扩散反应伤害{LINK#N11190007}<color=#FFD780FF>擢升</color>{/LINK}25%，造成的<color=#80C0FFFF>水元素伤害</color>与<color=#99FFFFFF>冰元素伤害</color>提升60%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "vodyanitsa.c6-song-bonus",
@@ -1294,7 +1288,6 @@
     {
       "id": "vodyanitsa.long-song-multiplier",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "scalar",
@@ -1308,7 +1301,6 @@
     {
       "id": "vodyanitsa.c4-low-hp",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "ratio",
         "unit": "scalar",
@@ -1320,7 +1312,6 @@
     {
       "id": "vodyanitsa.song-attack",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "hp",
@@ -1334,7 +1325,6 @@
     {
       "id": "vodyanitsa.c4-health",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "count",
@@ -1349,7 +1339,6 @@
     {
       "id": "vodyanitsa.a4-ordinary-flat",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "hp",
@@ -1364,7 +1353,6 @@
     {
       "id": "vodyanitsa.a4-stellar-flat",
       "template": {
-        "revision": "1",
         "id": "linear-bonus",
         "input": "basis",
         "inputUnit": "hp",

@@ -10,7 +10,7 @@ const main = readContentSource(new URL('../../../src/game-data/data/tables/artif
 
 /** Independent, legal level-one calculation settings, with no inventory or combat recording. */
 export function auditBuild(character, weapon, sets = []) {
-  return { schemaVersion: character.schemaVersion, kind: 'calculation-build', dataVersion: character.dataVersion, character, weapon, sets, artifacts: [],
+  return { kind: 'calculation-build', dataVersion: character.dataVersion, character, weapon, sets, artifacts: [],
     artifactMain: main, artifactMainSourceRefs: ['content.artifact-main'], sources: [{ id: 'content.artifact-main', kind: 'definition' }],
     level: 1, ascension: 0, weaponLevel: 1, weaponAscension: 0, constellation: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 } };
 }

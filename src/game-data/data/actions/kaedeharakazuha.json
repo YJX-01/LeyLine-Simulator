@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "kaedeharakazuha.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "kaedeharakazuha"
   },
-  "sources": [
-    "kaedeharakazuha.actions.talents",
-    "kaedeharakazuha.actions.frames"
-  ],
   "actions": [
     {
       "id": "kaedeharakazuha.normal.1",
       "skillId": "kaedeharakazuha.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 350,
       "cancelAfterMs": 350,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "kaedeharakazuha.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 333,
       "cancelAfterMs": 333,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "kaedeharakazuha.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 550,
       "cancelAfterMs": 550,
       "frames": {
@@ -156,10 +138,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
       ]
     },
     {
@@ -167,7 +145,6 @@
       "skillId": "kaedeharakazuha.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 633,
       "cancelAfterMs": 633,
       "frames": {
@@ -202,10 +179,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
       ]
     },
     {
@@ -213,7 +186,6 @@
       "skillId": "kaedeharakazuha.normal",
       "kind": "normal",
       "variant": "a5",
-      "activation": {},
       "durationMs": 1200,
       "cancelAfterMs": 1200,
       "frames": {
@@ -255,10 +227,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
       ]
     },
     {
@@ -266,7 +234,6 @@
       "skillId": "kaedeharakazuha.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 917,
       "cancelAfterMs": 467,
       "frames": {
@@ -297,10 +264,6 @@
             333
           ]
         }
-      ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
       ]
     },
     {
@@ -308,7 +271,6 @@
       "skillId": "kaedeharakazuha.normal",
       "kind": "plunge",
       "variant": "plunge",
-      "activation": {},
       "durationMs": 1217,
       "cancelAfterMs": 917,
       "frames": {
@@ -434,18 +396,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
-      ]
+      }
     },
     {
       "id": "kaedeharakazuha.skill",
       "skillId": "kaedeharakazuha.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 1283,
       "cancelAfterMs": 400,
       "frames": {
@@ -488,14 +445,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "kaedeharakazuha.c6.crimson-momiji"
           },
           "durationMs": 5000,
@@ -510,7 +462,6 @@
       "skillId": "kaedeharakazuha.skill",
       "kind": "skill",
       "variant": "hold",
-      "activation": {},
       "durationMs": 2917,
       "cancelAfterMs": 967,
       "frames": {
@@ -553,14 +504,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "kaedeharakazuha.c6.crimson-momiji"
           },
           "durationMs": 5000,
@@ -575,7 +521,6 @@
       "skillId": "kaedeharakazuha.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 1550,
       "cancelAfterMs": 1500,
       "frames": {
@@ -633,10 +578,6 @@
         "replayPolicy": "replace",
         "deployable": true
       },
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
-      ],
       "variants": {
         "absorbed": {
           "summonCadences": [
@@ -668,7 +609,6 @@
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "kaedeharakazuha.c6.crimson-momiji"
           },
           "durationMs": 5000,
@@ -683,7 +623,6 @@
       "skillId": "kaedeharakazuha.normal",
       "kind": "plunge",
       "variant": "midare-low",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -693,10 +632,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
       ]
     },
     {
@@ -704,7 +639,6 @@
       "skillId": "kaedeharakazuha.normal",
       "kind": "plunge",
       "variant": "midare-collision",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -714,48 +648,19 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "kaedeharakazuha.actions.talents",
-        "kaedeharakazuha.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "kaedeharakazuha.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "kaedeharakazuha.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "kaedeharakazuha.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "kaedeharakazuha.actions.talents"
-          ],
           "states": [
             {
               "key": "kaedeharakazuha.active",
@@ -768,8 +673,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "kaedeharakazuha.autumnWhirlwind",
@@ -783,7 +687,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -794,7 +697,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-autumnWhirlwind",
@@ -810,7 +712,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "kaedeharakazuha.autumnWhirlwind",
@@ -827,13 +728,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "kaedeharakazuha.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

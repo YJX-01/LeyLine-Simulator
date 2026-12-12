@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "nilou",
   "identity": {
     "name": "妮露",
@@ -1097,7 +1095,6 @@
       "rank": 1,
       "name": "却月的轻舞",
       "description": "<color=#FFD780FF>七域舞步</color>获得如下强化：\n·水月造成的伤害提升65%；\n·净天水环的持续时间延长6秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "nilou.c1.luminous-illusion",
@@ -1123,7 +1120,6 @@
       "rank": 2,
       "name": "星天的花雨",
       "description": "处于「金杯的丰馈」状态下的角色对敌人造成<color=#80C0FFFF>水元素伤害</color>后，该敌人的<color=#80C0FFFF>水元素抗性</color>降低35%，持续10秒；对敌人造成绽放或月绽放反应伤害后，该敌人的<color=#99FF88FF>草元素抗性</color>降低35%，持续10秒。\n需要解锁突破天赋「折旋落英之庭」。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "nilou.c2.starry-shred",
@@ -1220,7 +1216,6 @@
       "rank": 4,
       "name": "挽漪的节音",
       "description": "<color=#FFD780FF>七域舞步</color>的翩转状态下的第三段舞步命中敌人后，将为妮露恢复15点元素能量，并使妮露的<color=#FFD780FF>浮莲舞步·远梦聆泉</color>造成的伤害提升50%，持续8秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "nilou.c4.fricative-pulse",
@@ -1291,7 +1286,6 @@
       "rank": 6,
       "name": "断霜的弦歌",
       "description": "每1000点生命值上限，将使妮露的暴击率提升0.6%，暴击伤害提升1.2%。\n通过这种方式，妮露的暴击率至多提升30%，暴击伤害至多提升60%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "nilou.c6.frostbreak",
@@ -1369,8 +1363,7 @@
         "input": "value",
         "relation": "eq",
         "threshold": 0,
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     },
     {
@@ -1381,8 +1374,7 @@
         "input": "value",
         "relation": "gt",
         "threshold": 0,
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
@@ -1396,8 +1388,7 @@
         "offset": 0,
         "threshold": 30000,
         "output": "value",
-        "cap": 4,
-        "revision": "1"
+        "cap": 4
       }
     },
     {
@@ -1411,8 +1402,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 0.3,
-        "revision": "1"
+        "cap": 0.3
       }
     },
     {
@@ -1426,8 +1416,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 0.6,
-        "revision": "1"
+        "cap": 0.6
       }
     }
   ],

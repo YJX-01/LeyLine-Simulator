@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "otherworldlystory",
   "name": "异世界行记",
   "weaponType": "WEAPON_CATALYST",

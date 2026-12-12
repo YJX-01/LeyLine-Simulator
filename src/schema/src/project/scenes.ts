@@ -61,7 +61,7 @@ export const sceneDefinitionSchema = definitionRefSchema.extend({
   hits: z.array(sceneHitDefinitionSchema).length(1).optional(),
   dependencies: z.object({
     attributes: z.array(attributeDefinitionSchema).min(1).max(sceneAttributeIds.length),
-    sources: z.array(calculationSourceSchema).min(1).max(8),
+    sources: z.array(calculationSourceSchema).max(8).default([]),
   }).strict().optional(),
 }).strict().superRefine((scene, ctx) => {
   if (scene.namespace !== 'builtin' || !scene.id.startsWith('scene.') || scene.durationMs === 0) ctx.addIssue({ code: 'custom', message: '场景定义无效。' });
@@ -79,9 +79,11 @@ export const sceneDefinitionSchema = definitionRefSchema.extend({
       }
     }
     if (required.size) ctx.addIssue({ code: 'custom', path: ['dependencies', 'attributes'], message: '场景缺少所需的属性快照。' });
-    const sourceIds = new Set(attributes.flatMap(attribute => attribute.sources));
-    if (!sources.every(source => sourceIds.delete(source.id)) || sourceIds.size) {
-      ctx.addIssue({ code: 'custom', path: ['dependencies', 'sources'], message: '场景来源快照缺失、重复或未被引用。' });
+    if (sources.length) {
+      const sourceIds = new Set(attributes.flatMap(attribute => attribute.sources));
+      if (!sources.every(source => sourceIds.delete(source.id)) || sourceIds.size) {
+        ctx.addIssue({ code: 'custom', path: ['dependencies', 'sources'], message: '场景来源快照缺失、重复或未被引用。' });
+      }
     }
   }
   for (const key of Object.keys(scene.facts ?? {})) if (key === scene.id || Object.hasOwn(commonCombatFacts, key)) {

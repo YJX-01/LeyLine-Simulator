@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "escoffier.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "escoffier"
   },
-  "sources": [
-    "escoffier.actions.talents",
-    "escoffier.actions.frames"
-  ],
   "actions": [
     {
       "id": "escoffier.normal.1",
       "skillId": "escoffier.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 367,
       "cancelAfterMs": 283,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "escoffier.actions.talents",
-        "escoffier.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "escoffier.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 500,
       "cancelAfterMs": 483,
       "frames": {
@@ -100,10 +87,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "escoffier.actions.talents",
-        "escoffier.actions.frames"
       ]
     },
     {
@@ -111,7 +94,6 @@
       "skillId": "escoffier.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1033,
       "cancelAfterMs": 1033,
       "frames": {
@@ -161,10 +143,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "escoffier.actions.talents",
-        "escoffier.actions.frames"
       ]
     },
     {
@@ -172,7 +150,6 @@
       "skillId": "escoffier.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1083,
       "cancelAfterMs": 867,
       "frames": {
@@ -205,10 +182,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "escoffier.actions.talents",
-        "escoffier.actions.frames"
       ]
     },
     {
@@ -216,7 +189,6 @@
       "skillId": "escoffier.normal",
       "kind": "plunge",
       "variant": "plunge",
-      "activation": {},
       "durationMs": 1283,
       "cancelAfterMs": 1050,
       "frames": {
@@ -266,18 +238,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "escoffier.actions.talents",
-        "escoffier.actions.frames"
-      ]
+      }
     },
     {
       "id": "escoffier.skill",
       "skillId": "escoffier.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 583,
       "cancelAfterMs": 517,
       "frames": {
@@ -334,10 +301,6 @@
         "replayPolicy": "replace",
         "deployable": true
       },
-      "sources": [
-        "escoffier.actions.talents",
-        "escoffier.actions.frames"
-      ],
       "variants": {
         "arkhe": {
           "hits": [
@@ -359,7 +322,6 @@
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "escoffier.c1.pairing-crit"
           },
           "durationMs": 15000,
@@ -369,7 +331,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "escoffier.a1.pairing-shred"
           },
           "offsetMs": 383,
@@ -385,7 +346,6 @@
       "skillId": "escoffier.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 1833,
       "cancelAfterMs": 1800,
       "frames": {
@@ -420,14 +380,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "escoffier.actions.talents",
-        "escoffier.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "escoffier.c1.pairing-crit"
           },
           "durationMs": 15000,
@@ -437,7 +392,6 @@
         },
         {
           "buff": {
-            "namespace": "builtin",
             "id": "escoffier.a1.pairing-shred"
           },
           "offsetMs": 1533,
@@ -451,39 +405,14 @@
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "escoffier.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "escoffier.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "escoffier.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "escoffier.actions.talents"
-          ],
           "states": [
             {
               "key": "escoffier.active",
@@ -496,8 +425,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "escoffier.coldStorage",
@@ -511,7 +439,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -522,7 +449,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-coldStorage",
@@ -538,7 +464,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "escoffier.coldStorage",
@@ -555,13 +480,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "escoffier.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

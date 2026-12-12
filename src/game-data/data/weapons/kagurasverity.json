@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "kagurasverity",
   "name": "神乐之真意",
   "weaponType": "WEAPON_CATALYST",
@@ -240,7 +238,6 @@
       "id": "kagurasverity.skill-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -250,7 +247,6 @@
       "id": "kagurasverity.stellar-per-layer",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1
@@ -260,7 +256,6 @@
       "id": "kagurasverity.full-layers",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "count",
         "relation": "eq",

@@ -1,17 +1,19 @@
 import {
   buildRecipientIdentity,
+  collectTeamConsumedConditionalTargets,
   derivedTeamFactKeys,
   effectRecipientMatches,
   grantedBuildEffects,
   grantedGleamEffects,
   grantedPolarFieldEffects,
   grantedResonances,
+  isGrantVisibleInView,
 } from '@leyline/engine';
 import {
   buffEventSelectors,
   createTalentRankReader,
   definitionKey,
-  isCalculatorDamageModifier,
+  type BuffViewProfile,
   type DefinitionRef,
   type EffectDefinition,
   type Element,
@@ -190,7 +192,7 @@ const scopeTextMap: Record<BuffRecipientScope, string> = {
 export function buildTimelineBuffChoices(
   project: Project,
   activeActorId: string,
-  options: { preferGlobal?: boolean } = {},
+  options: { preferGlobal?: boolean; profile?: BuffViewProfile } = {},
 ): { all: TimelineQuickBuffOption[]; quick: TimelineQuickBuffOption[] } {
   interface BuffAccumulator {
     option: TimelineQuickBuffOption;
@@ -199,6 +201,8 @@ export function buildTimelineBuffChoices(
 
   const grouped = new Map<string, BuffAccumulator>();
   const rank = createTalentRankReader(project.candidate.actors);
+  const profile: BuffViewProfile = options.profile ?? 'timeline-combat';
+  const consumedConditionalTargets = collectTeamConsumedConditionalTargets(project.candidate.actors);
 
   const effectiveActorId = activeActorId || project.candidate.actors[0]?.id || '';
   const activeActor = project.candidate.actors.find(entry => entry.id === effectiveActorId);
@@ -235,8 +239,7 @@ export function buildTimelineBuffChoices(
       const ref = effect.buff ?? effect.identity;
       const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
       const card = entity.metadata.calculator?.buffs?.[ref.id];
-      // Preserve all combat-event buffs (including attack speed, movement speed, etc.); filter permanent conditional entries by damage relevance.
-      if (!isEvent && !isCalculatorDamageModifier(target, card)) continue;
+      if (!isGrantVisibleInView(grant, profile, consumedConditionalTargets)) continue;
 
       const key = `${actor.id}/${definitionKey(ref)}`;
       const part = describeBuffEffectPart(effect, build, entity, rank);
@@ -389,7 +392,7 @@ export function buildTimelineBuffChoices(
 
     const ref = effect.buff ?? effect.identity;
     const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
-    if (!isEvent && !isCalculatorDamageModifier(target, undefined)) continue;
+    if (!isGrantVisibleInView(grant, profile, consumedConditionalTargets)) continue;
 
     const key = `${ownerId}/${definitionKey(ref)}`;
     const part = describeBuffEffectPart(effect, build, entity, rank);

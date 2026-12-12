@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "breezebornerefrain",
   "name": "柔风游弦",
   "weaponType": "WEAPON_BOW",

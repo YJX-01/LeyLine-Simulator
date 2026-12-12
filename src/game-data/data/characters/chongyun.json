@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "chongyun",
   "identity": {
     "name": "重云",
@@ -803,7 +801,6 @@
       "rank": 1,
       "name": "释凌咏冰",
       "description": "普通攻击的最后一击会向前方释放三道冰之刃，每道冰之刃对沿途的敌人造成重云50%攻击力的<color=#99FFFFFF>冰元素伤害</color>。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "chongyun.c1.ice-unleashed",
@@ -824,7 +821,6 @@
       "rank": 2,
       "name": "周天运转",
       "description": "在<color=#FFD780FF>灵刃·重华叠霜</color>领域内施放的元素战技与元素爆发的冷却时间减少15%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "chongyun.c2.frost-field-cast-cooldown",
@@ -895,7 +891,6 @@
       "rank": 4,
       "name": "浮云霜天",
       "description": "重云的所有攻击命中受到<color=#99FFFFFF>冰元素</color>影响的敌人时，自身将恢复1点元素能量。\n该效果每2秒最多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "chongyun.directEnergy.c4",
@@ -930,7 +925,6 @@
       "rank": 6,
       "name": "四灵捧圣",
       "description": "<color=#FFD780FF>灵刃·云开星落</color>对生命值百分比低于重云的敌人造成伤害时，伤害提升15%；\n此外，施放时，会召唤一柄额外的灵刃。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "chongyun.c6.fourth-spirit-blade",

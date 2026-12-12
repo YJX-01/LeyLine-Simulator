@@ -1,5 +1,4 @@
 import { findCharacterHit, findBuildHit, hitEventFactIssues } from '../content/hit-ref';
-import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { finiteSchema, idSchema, millisecondsSchema, quantitySchema } from '../common/values';
 import { buildSchema } from '../account/build';
@@ -27,7 +26,7 @@ import {
 
 const projectFields = z.object({
   seed: z.number().int().min(0).max(4294967295).optional(),
-  schemaVersion: z.literal(APP_VERSION), rulesVersion: z.literal('timeline-v1'), calculationProfile: z.enum(['direct', 'dependency']).optional(), id: idSchema, name: idSchema.optional(), revision: idSchema,
+  calculationProfile: z.enum(['direct', 'dependency']).optional(), id: idSchema, name: idSchema.optional(),
   candidate: z.object({
     id: idSchema, actors: z.array(z.object({ id: idSchema, name: idSchema.optional(), character: idSchema.optional(), weapon: idSchema.optional(), element: z.enum(elements).optional(), inputs: z.record(idSchema, quantitySchema), build: buildSchema.optional(),
       accountSnapshot: z.object({ accountId: idSchema, characterId: idSchema, weapon: z.string().max(160),

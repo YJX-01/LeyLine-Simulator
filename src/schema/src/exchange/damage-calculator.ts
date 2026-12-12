@@ -1,10 +1,8 @@
-import { APP_VERSION } from '../common/version';
 import { z } from 'zod';
 import { idSchema } from '../common/values';
 import { projectSchema } from '../project/project';
 
 export const damageCalculatorSchema = z.object({
-  schemaVersion: z.literal(APP_VERSION),
   kind: z.literal('damage-calculator'),
   team: z.object({ id: idSchema, name: z.string().trim().min(1).max(160) }).strict().optional(),
   project: projectSchema,

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "lohen",
   "identity": {
     "name": "洛恩",
@@ -1665,7 +1663,6 @@
       "rank": 1,
       "name": "往昔微风，载满悲歌",
       "description": "洛恩的{LINK#N11290004}<color=#FFD780FF>争胜</color>{/LINK}上限提升至原来的300%。\n此外，处于{LINK#N11290001}<color=#FFD780FF>奇谋</color>{/LINK}状态下时，队伍中附近的其他角色通过造成伤害为洛恩积攒的<color=#FFD780FF>争胜</color>提升至原来的500%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lohen.c1.will-limit",
@@ -1706,7 +1703,6 @@
       "rank": 2,
       "name": "凡飞翔者，皆为靶标",
       "description": "处于{LINK#N11290001}<color=#FFD780FF>奇谋</color>{/LINK}状态下时，特殊元素战技{LINK#N11290002}<color=#FFD780FF>镂骨彻心</color>{/LINK}命中敌人或施放元素爆发<color=#FFD780FF>裁罚遂成</color>后的4秒内，洛恩将获得「破邪之刃」效果：在奇谋状态下，洛恩的下一次普通攻击或重击命中敌人时，将会额外追加进行一次攻击，造成相当于洛恩攻击力500%的<color=#99FFFFFF>冰元素范围伤害</color>，并使队伍中附近的其他角色的元素精通提升200点，持续8秒，每4秒至多获得一次「破邪之刃」效果。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "lohen.c2.evilsbane-blade",
@@ -1761,7 +1757,6 @@
       "rank": 4,
       "name": "爱若流光，逝如欢歌",
       "description": "洛恩在{LINK#N11290001}<color=#FFD780FF>奇谋</color>{/LINK}状态下施放元素爆发<color=#FFD780FF>裁罚遂成</color>时，还会将洛恩的{LINK#N11290004}<color=#FFD780FF>争胜</color>{/LINK}积攒至上限，从而使本次元素爆发获得最高的伤害提升效果。\n\n此外，洛恩切换至<color=#FFD780FF>奇谋</color>状态时，若元素能量：\n·未充满：为洛恩恢复15点元素能量；\n·已充满：接下来的15秒内，施放元素爆发<color=#FFD780FF>裁罚遂成</color>后，为洛恩恢复15点元素能量。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lohen.c4.burst-will-cap",
@@ -1829,7 +1824,6 @@
       "rank": 6,
       "name": "身沦魂销，唯余欢悦",
       "description": "施放特殊元素战技{LINK#N11290002}<color=#FFD780FF>镂骨彻心</color>{/LINK}命中敌人或在{LINK#N11290001}<color=#FFD780FF>奇谋</color>{/LINK}状态下施放元素爆发<color=#FFD780FF>裁罚遂成</color>不会消耗{LINK#N11290004}<color=#FFD780FF>争胜</color>{/LINK}，并会使洛恩的{LINK#N11290003}<color=#FFD780FF>欢悦</color>{/LINK}恢复至上限，且在下一次施放特殊元素战技<color=#FFD780FF>镂骨彻心</color>命中敌人时，使本次<color=#FFD780FF>奇谋</color>状态的持续时间延长1.25秒，该效果每7秒至多触发一次。\n此外，上述所有伤害的暴击伤害都将提升175%，且本次<color=#FFD780FF>奇谋</color>期间，洛恩施放<color=#FFD780FF>镂骨彻心</color>的最大次数增加2次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "lohen.c6.special-crit",
@@ -1944,7 +1938,6 @@
       "id": "lohen.outside-masterstroke",
       "template": {
         "id": "condition-group",
-        "revision": "1",
         "operator": "all",
         "terms": 1,
         "negate": true
@@ -1954,7 +1947,6 @@
       "id": "lohen.will-factor",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "input",
         "inputUnit": "scalar",
         "outputUnit": "scalar",
@@ -1968,7 +1960,6 @@
       "id": "lohen.will-hit-threshold",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "damage",
         "unit": "damage",
         "relation": "gte",
@@ -1979,7 +1970,6 @@
       "id": "lohen.capped-will",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "points",
         "inputUnit": "scalar",
         "outputUnit": "scalar",

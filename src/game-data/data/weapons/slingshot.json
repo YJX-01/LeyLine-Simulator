@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "slingshot",
   "name": "弹弓",
   "weaponType": "WEAPON_BOW",
@@ -240,7 +238,6 @@
       "id": "slingshot.fast-arrow",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "points",
         "unit": "scalar",
         "relation": "lte",

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "klee",
   "identity": {
     "name": "可莉",
@@ -829,7 +827,6 @@
       "rank": 1,
       "name": "连环轰隆",
       "description": "攻击与施放技能时，有几率召唤火花轰击敌人，造成相当于<color=#FFD780FF>轰轰火花</color>攻击伤害120%的伤害。\n完成魔女的课业后，触发该火花后的12秒内，可莉的攻击力提升60%。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "klee.c1.chained-reactions",
@@ -894,7 +891,6 @@
       "rank": 2,
       "name": "破破弹片",
       "description": "<color=#FFD780FF>蹦蹦炸弹</color>的诡雷会使敌人的防御力降低23%，持续10秒。\n完成魔女的课业后，蹦蹦炸弹的弹跳命中也可触发这项减防。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "klee.c2.mine-defence",
@@ -990,7 +986,6 @@
       "rank": 4,
       "name": "一触即发",
       "description": "如果在<color=#FFD780FF>轰轰火花</color>持续期间内退场，会引发爆炸，造成555%攻击力的<color=#FF9999FF>火元素范围伤害</color>。\n完成魔女的课业后，轰轰火花自然结束时也会引发爆炸。触发时可莉在场，则本次伤害提高100%。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "klee.c4.departure-explosion",
@@ -1073,7 +1068,6 @@
       "rank": 6,
       "name": "火力全开",
       "description": "在<color=#FFD780FF>轰轰火花</color>的状态下，可莉每3秒会为队伍中所有角色（不包括可莉自己）恢复3点元素能量；\n施放<color=#FFD780FF>轰轰火花</color>后的25秒内，队伍中所有角色获得10%<color=#FF9999FF>火元素伤害加成</color>。\n完成魔女的课业后，可莉自身额外获得40%火元素伤害加成。魔导秘仪下，消耗爆裂火花时有50%几率保留火花；爆发期间第一、二段普攻有40%几率消耗一朵火花，追加嘭嘭轰击。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "klee.c6.blazing-delight",
@@ -1229,8 +1223,7 @@
         "unit": "count",
         "relation": "eq",
         "threshold": 1,
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
@@ -1241,8 +1234,7 @@
         "unit": "count",
         "relation": "eq",
         "threshold": 2,
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     },
     {
@@ -1253,8 +1245,7 @@
         "unit": "count",
         "relation": "eq",
         "threshold": 3,
-        "maxInput": 3,
-        "revision": "1"
+        "maxInput": 3
       }
     }
   ],

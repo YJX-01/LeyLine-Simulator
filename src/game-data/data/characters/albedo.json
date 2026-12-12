@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "albedo",
   "identity": {
     "name": "阿贝多",
@@ -920,7 +918,6 @@
       "rank": 1,
       "name": "伊甸之花",
       "description": "阿贝多的<color=#FFD780FF>创生法·拟造阳华</color>生成的刹那之花绽放时，为阿贝多自己回复1.2点元素能量。\n完成魔女的课业后，施放元素战技后的20秒内，阿贝多的防御力提升50%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "albedo.directEnergy.c1",
@@ -974,7 +971,6 @@
       "rank": 2,
       "name": "显生之宙",
       "description": "<color=#FFD780FF>创生法·拟造阳华</color>的刹那之花绽放时，会为阿贝多赋予生灭计数效果，持续30秒：\n·施放<color=#FFD780FF>诞生式·大地之潮</color>时，清除所有生灭计数效果，并根据清除的层数，提高诞生式·大地之潮的爆发伤害与生灭之花造成的伤害；\n·每层生灭计数，会提高等同于阿贝多防御力的30%的伤害；\n·该效果至多叠加4次。\n完成魔女的课业后，阿贝多处于后台时，积满4层会清除计数并生成3朵生灭之花，每朵造成300%防御力的岩元素爆发伤害，并可触发瓶中人的天慧。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "albedo.c2.off-field-blossom",
@@ -1108,7 +1104,6 @@
       "rank": 4,
       "name": "神性之陨",
       "description": "处于阳华的领域中的队伍中当前场上角色，造成的下落攻击伤害提高30%。\n场上角色在瑰银附近跳跃时摧毁瑰银，接下来3秒内首次下落攻击的坠地冲击伤害提高30%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "albedo.c4.isotoma-plunge",
@@ -1199,7 +1194,6 @@
       "rank": 6,
       "name": "无垢之土",
       "description": "处在阳华的领域中的队伍中当前场上角色，若处于结晶反应产生的护盾庇护下，或阳华的领域中存在月笼时，造成的伤害提高17%。\n施放元素爆发摧毁瑰银时，本次爆发按清除4层生灭计数结算，且20秒内生灭之花伤害提高，提升值相当于阿贝多防御力的250%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "albedo.c6.isotoma-crystal",
@@ -1417,8 +1411,7 @@
         "rate": 0.3,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1432,8 +1425,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     },
     {
@@ -1447,8 +1439,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 0.12,
-        "revision": "1"
+        "cap": 0.12
       }
     },
     {
@@ -1462,8 +1453,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 0.3,
-        "revision": "1"
+        "cap": 0.3
       }
     }
   ],

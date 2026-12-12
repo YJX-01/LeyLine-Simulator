@@ -104,7 +104,6 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
     }
     return {
       ...sources,
-      schemaVersion: character.schemaVersion,
       dataVersion: character.dataVersion,
       kind: 'calculation-build',
       character,

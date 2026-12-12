@@ -62,9 +62,6 @@ export function interpretAggregate(program: CompiledCalculation, input: unknown,
     return finish();
   }
   if (!request || !definition || !data) { report('missing-dependency', '/definition', '编译程序中缺少聚合的精确版本。'); return finish(); }
-  if (request.probability.kind !== 'fixed' && !data.features.includes('probability-enumeration-v1')) {
-    report('unsupported-feature', '/probability', '计算库未声明精确概率枚举能力。'); return finish();
-  }
   if (definition.policy === 'ranked-weighted-sum' && definition.weights!.length < request.contributors.length) {
     report('unsupported-semantics', '/contributors', '贡献者超过规则已声明的权重范围，不能补0或丢弃贡献者。'); return finish();
   }

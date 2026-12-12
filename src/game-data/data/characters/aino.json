@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "aino",
   "identity": {
     "name": "爱诺",
@@ -723,7 +721,6 @@
       "rank": 1,
       "name": "灰与力场的平衡理论",
       "description": "爱诺施放元素战技<color=#FFD780FF>{LINK#S11212}妙思捕手{/LINK}</color>或元素爆发<color=#FFD780FF>{LINK#S11215}精密水冷仪{/LINK}</color>后，爱诺自身的元素精通提升80点，附近的当前场上其他角色的元素精通提升80点，持续15秒。\n\n该命之座提供的元素精通提升效果无法叠加。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "aino.c1.field-mastery",
@@ -779,7 +776,6 @@
       "rank": 2,
       "name": "齿轮差分的进位原理",
       "description": "元素爆发<color=#FFD780FF>{LINK#S11215}精密水冷仪{/LINK}</color>中的<color=#FFD780FF>对点水冷域</color>持续期间，若爱诺处于队伍后台，队伍中自己的当前场上角色的攻击命中附近的敌人时，<color=#FFD780FF>「冷静一下鸭」</color>将对该敌人发射一枚额外的水弹，基于爱诺攻击力的25%与元素精通的100%，造成<color=#80C0FFFF>水元素范围伤害</color>。该效果每5秒至多触发一次，且造成的伤害视为元素爆发伤害。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "aino.c2.water-shot",
@@ -815,7 +811,6 @@
       "rank": 4,
       "name": "黄油与猫与供能法则",
       "description": "元素战技<color=#FFD780FF>{LINK#S11212}妙思捕手{/LINK}</color>命中敌人时，将为爱诺恢复10点元素能量，每10秒至多通过这种方式恢复一次元素能量。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "aino.directEnergy.c4",
@@ -850,7 +845,6 @@
       "rank": 6,
       "name": "天才之为构造之责任",
       "description": "施放元素爆发<color=#FFD780FF>{LINK#S11215}精密水冷仪{/LINK}</color>后的15秒内，附近的当前场上角色触发的感电、绽放、月感电、月绽放、月结晶造成的伤害提升15%。\n<color=#FFD780FF>月兆·满辉</color>：上述反应造成的伤害额外提升20%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "aino.c6.field-reactions",
@@ -961,8 +955,7 @@
         "target": "damage",
         "attribute": "basis",
         "rate": "rate",
-        "output": "bonus",
-        "revision": "1"
+        "output": "bonus"
       }
     }
   ],

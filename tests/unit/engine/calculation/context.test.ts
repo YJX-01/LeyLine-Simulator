@@ -351,15 +351,13 @@ describe('bound catalog components and adopted effect conditions', () => {
     expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('invalid');
   });
 
-  it('statically rejects incomplete effect dependencies, incompatible types and undeclared features', () => {
-    for (const change of ['attribute', 'value', 'predicate', 'feature', 'family', 'source'] as const) {
+  it('statically rejects incomplete effect dependencies and incompatible types', () => {
+    for (const change of ['attribute', 'value', 'predicate', 'family'] as const) {
       const derivative = structuredClone(bundle), effect = derivative.effects.find(effect => effect.identity.id === 'primordialjadecutter.hp-to-attack.attack')!;
       if (change === 'attribute' && effect.target.kind === 'attribute') effect.target.attribute.id = 'attribute.absent';
       if (change === 'value') effect.value = constant('hp', 1);
       if (change === 'predicate') effect.predicate = constant('scalar', 1);
-      if (change === 'feature') derivative.requiredFeatures = derivative.requiredFeatures.filter(feature => feature !== 'effect-v1');
       if (change === 'family') effect.appliesTo.families = ['undeclared-family'];
-      if (change === 'source') effect.sources = ['absent-source'];
       const compiled = compileCalculation(derivative);
       expect(compiled.ok, change).toBe(false);
     }

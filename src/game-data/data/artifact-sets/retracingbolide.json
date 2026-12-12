@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "retracingbolide",
   "name": "逆飞的流星",
   "rarity": 5,

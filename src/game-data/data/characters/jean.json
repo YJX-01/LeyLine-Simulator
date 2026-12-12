@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "jean",
   "identity": {
     "name": "琴",
@@ -843,7 +841,6 @@
       "rank": 1,
       "name": "流转剑脊的暴风",
       "description": "<color=#FFD780FF>风压剑</color>长按超过1秒后，提升牵引速度，并使造成的伤害提升40%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "jean.c1.gale-blade-long-hold",
@@ -871,7 +868,6 @@
       "rank": 2,
       "name": "守护众人的坚盾",
       "description": "琴获得元素晶球或元素微粒时，队伍中所有角色获得15%攻击速度和15%移动速度提升，持续15秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "jean.c2.peoples-aegis-speed",
@@ -934,7 +930,6 @@
       "rank": 4,
       "name": "蒲公英的国土",
       "description": "在<color=#FFD780FF>蒲公英之风</color>的领域内，所有敌人的<color=#80FFD7FF>风元素抗性</color>下降40%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "jean.c4.dandelion-anemo-shred",
@@ -969,7 +964,6 @@
       "rank": 6,
       "name": "恩眷万民的狮牙",
       "description": "在<color=#FFD780FF>蒲公英之风</color>的领域内，角色受到的伤害降低35%。\n离开领域后，这个效果会在承受3次攻击或10秒后消失。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "jean.lionsfang-reduction",

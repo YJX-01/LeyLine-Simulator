@@ -49,7 +49,6 @@ async function buildFor(characterId: string, constellation = 0): Promise<Build> 
   const weapon = weaponByType.get(character.identity.weaponType);
   if (!weapon) throw new Error(`Missing weapon for ${character.identity.weaponType}`);
   return {
-    schemaVersion: APP_VERSION,
     kind: 'calculation-build',
     dataVersion: character.dataVersion ?? DATA_VERSION,
     character,

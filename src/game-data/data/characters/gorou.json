@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "gorou",
   "identity": {
     "name": "五郎",
@@ -974,7 +972,6 @@
       "rank": 1,
       "name": "犬奔·疾如风",
       "description": "处于五郎自己的<color=#FFD780FF>大将旗指物</color>或<color=#FFD780FF>大将威仪</color>领域中的当前场上角色（除了五郎自己）对敌人造成岩元素伤害后，五郎自己的<color=#FFD780FF>犬坂吠吠方圆阵</color>冷却时间减少2秒。\n该效果每10秒至多触发一次。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "gorou.c1.inuzaka-cooldown",
@@ -1015,8 +1012,7 @@
     {
       "rank": 2,
       "name": "犬坐·稳如钟",
-      "description": "在<color=#FFD780FF>大将威仪</color>的持续期间，附近的当前场上角色获取结晶反应产生的晶片或触发月结晶反应后，五郎自己的大将威仪的持续时间延长1秒。\n该效果每0.1秒至多触发一次，至多通过这种方式延长3秒持续时间。",
-      "talentBonuses": []
+      "description": "在<color=#FFD780FF>大将威仪</color>的持续期间，附近的当前场上角色获取结晶反应产生的晶片或触发月结晶反应后，五郎自己的大将威仪的持续时间延长1秒。\n该效果每0.1秒至多触发一次，至多通过这种方式延长3秒持续时间。"
     },
     {
       "rank": 3,
@@ -1032,8 +1028,7 @@
     {
       "rank": 4,
       "name": "犬舐·温如水",
-      "description": "<color=#FFD780FF>大将威仪</color>在具有「难破」或「摧碎」的效果时，每1.5秒，为领域内的当前场上角色恢复生命值，回复量相当于五郎自己防御力的50%。",
-      "talentBonuses": []
+      "description": "<color=#FFD780FF>大将威仪</color>在具有「难破」或「摧碎」的效果时，每1.5秒，为领域内的当前场上角色恢复生命值，回复量相当于五郎自己防御力的50%。"
     },
     {
       "rank": 5,
@@ -1050,7 +1045,6 @@
       "rank": 6,
       "name": "犬勇·忠如山",
       "description": "施放<color=#FFD780FF>犬坂吠吠方圆阵</color>或<color=#FFD780FF>兽牙逐突形胜战法</color>后的12秒内，依据施放时的领域等级，提高附近的队伍中所有角色<color=#FFE699FF>岩元素伤害</color>的暴击伤害：\n·「坚牢」：提高10%；\n·「难破」：提高20%；\n·「摧碎」：提高40%。\n\n该效果无法叠加，以后生效的为准。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "gorou.banner-c6-1",
@@ -1257,7 +1251,6 @@
     {
       "id": "gorou.geo-count-three",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1269,7 +1262,6 @@
     {
       "id": "gorou.favor-def-skill",
       "template": {
-        "revision": "1",
         "id": "attribute-conversion",
         "stat": "defense",
         "target": "damage",
@@ -1281,7 +1273,6 @@
     {
       "id": "gorou.favor-def-burst",
       "template": {
-        "revision": "1",
         "id": "attribute-conversion",
         "stat": "defense",
         "target": "damage",
@@ -1293,7 +1284,6 @@
     {
       "id": "gorou.banner-level-1",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1305,7 +1295,6 @@
     {
       "id": "gorou.banner-level-2",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",
@@ -1317,7 +1306,6 @@
     {
       "id": "gorou.banner-level-3",
       "template": {
-        "revision": "1",
         "id": "quantity-condition",
         "input": "value",
         "unit": "count",

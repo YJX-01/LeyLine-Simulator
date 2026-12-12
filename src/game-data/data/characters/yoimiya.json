@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "yoimiya",
   "identity": {
     "name": "宵宫",
@@ -1042,7 +1040,6 @@
       "rank": 1,
       "name": "赤玉琉金",
       "description": "<color=#FFD780FF>琉金云间草</color>的琉金火光持续时间延长4秒。\n此外，处于宵宫自己的琉金火光影响下的敌人在持续期间内被击败时，宵宫的攻击力提高20%，持续20秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "yoimiya.c1.agate-ryuukin",
@@ -1065,7 +1062,6 @@
       "rank": 2,
       "name": "万灯送火",
       "description": "宵宫的<color=#FF9999FF>火元素伤害</color>造成暴击后的6秒内，宵宫获得25%<color=#FF9999FF>火元素伤害加成</color>。\n宵宫处于队伍后台时，同样能获得该效果。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "yoimiya.c2.procession-pyro",
@@ -1099,7 +1095,6 @@
       "rank": 4,
       "name": "花火职人心得",
       "description": "宵宫自己的琉金火光发生爆炸时，<color=#FFD780FF>焰硝庭火舞</color>的冷却时间减少1.2秒。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "yoimiya.c4.niwabi-cooldown",
@@ -1134,7 +1129,6 @@
       "rank": 6,
       "name": "长野原龙势流星群",
       "description": "在<color=#FFD780FF>焰硝庭火舞</color>的持续期间内，宵宫主动进行普通攻击时，有50%几率发射一枚额外的炽焰箭，造成原本60%的伤害。该伤害视为普通攻击伤害。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "yoimiya.c6.kindling-arrow-1",
@@ -1357,7 +1351,6 @@
       "id": "yoimiya.outside-stance",
       "template": {
         "id": "condition-group",
-        "revision": "1",
         "operator": "all",
         "terms": 1,
         "negate": true
@@ -1374,15 +1367,13 @@
         "offset": 0.1,
         "threshold": 0,
         "output": "value",
-        "maxInput": 10,
-        "revision": "1"
+        "maxInput": 10
       }
     },
     {
       "id": "yoimiya.tricks-of-the-trouble-maker",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "stacks",
         "inputUnit": "count",
         "outputUnit": "scalar",

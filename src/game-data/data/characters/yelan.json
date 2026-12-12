@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "yelan",
   "identity": {
     "name": "夜兰",
@@ -943,14 +941,12 @@
       "rank": 1,
       "name": "与谋者，以局入局",
       "description": "<color=#FFD780FF>萦络纵命索</color>的可使用次数增加1次。",
-      "extraSkillCharge": 1,
-      "talentBonuses": []
+      "extraSkillCharge": 1
     },
     {
       "rank": 2,
       "name": "入彀者，多多益善",
       "description": "<color=#FFD780FF>「玄掷玲珑」</color>协同攻击时，会发射一枚额外的水箭，造成相当于夜兰生命值上限14%的水元素伤害。\n该效果每1.8秒至多触发一次。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "yelan.c2.exquisite-arrow",
@@ -982,7 +978,6 @@
       "rank": 4,
       "name": "诓惑者，接树移花",
       "description": "依照<color=#FFD780FF>「络命丝」</color>标记敌人的数量，每次标记将在爆发时使队伍中所有角色的生命值上限提升10%，持续25秒。通过这种方式，生命值上限至多获得40%提升。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "yelan.c4.bait-and-switch",
@@ -1021,7 +1016,6 @@
       "rank": 6,
       "name": "取胜者，大小通吃",
       "description": "施放<color=#FFD780FF>渊图玲珑骰</color>后，夜兰将进入「运筹帷幄」状态：\n夜兰的普通攻击将转为发射特殊的「破局矢」。这种箭矢具有与破局矢近似的特性，造成的伤害视为重击伤害，能造成破局矢156%的伤害。\n\n「运筹帷幄」状态至多持续20秒，将在夜兰发射5枚箭矢后移除。",
-      "talentBonuses": [],
       "hits": [
         {
           "id": "yelan.c6.mastermind-barb",
@@ -1106,8 +1100,7 @@
         "input": "value",
         "relation": "eq",
         "threshold": 1,
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     },
     {
@@ -1118,8 +1111,7 @@
         "input": "value",
         "relation": "eq",
         "threshold": 2,
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     },
     {
@@ -1130,8 +1122,7 @@
         "input": "value",
         "relation": "eq",
         "threshold": 3,
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     },
     {
@@ -1142,8 +1133,7 @@
         "input": "value",
         "relation": "eq",
         "threshold": 4,
-        "maxInput": 4,
-        "revision": "1"
+        "maxInput": 4
       }
     },
     {
@@ -1157,8 +1147,7 @@
         "offset": 0.01,
         "threshold": 0,
         "output": "value",
-        "cap": 0.5,
-        "revision": "1"
+        "cap": 0.5
       }
     },
     {
@@ -1172,8 +1161,7 @@
         "offset": 0,
         "threshold": 0,
         "output": "value",
-        "cap": 0.4,
-        "revision": "1"
+        "cap": 0.4
       }
     }
   ],

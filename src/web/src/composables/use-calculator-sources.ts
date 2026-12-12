@@ -181,7 +181,7 @@ export function useCalculatorSources(options: UseCalculatorSourcesOptions) {
         const identity = { id: team.id, name: team.name };
         if (member) {
           const record = project.timeline.find(entry => entry.actor === member.id && entry.damage);
-          install({ schemaVersion: APP_VERSION, kind: 'damage-calculator', team: identity, project, actorId: member.id, recordId: record?.id });
+          install({ kind: 'damage-calculator', team: identity, project, actorId: member.id, recordId: record?.id });
           if (record) void calculate();
         } else pendingTeam.value = { ...identity, project };
       } catch (cause) {
@@ -203,7 +203,7 @@ export function useCalculatorSources(options: UseCalculatorSourcesOptions) {
         if (document.value && !current) return;
         const project = current?.project ?? roster;
         const record = project.timeline.find(entry => entry.actor === id && entry.damage);
-        install({ schemaVersion: APP_VERSION, kind: 'damage-calculator', team: { id: team.id, name: team.name }, project, actorId: id, recordId: record?.id });
+        install({ kind: 'damage-calculator', team: { id: team.id, name: team.name }, project, actorId: id, recordId: record?.id });
         if (record) void calculate();
       } catch (cause) { showError(cause); }
       return;
@@ -319,7 +319,7 @@ export function useCalculatorSources(options: UseCalculatorSourcesOptions) {
     project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
     project.buffs = [];
     const actorId = addActorFromBuild(project, build);
-    install({ schemaVersion: APP_VERSION, kind: 'damage-calculator', project, actorId });
+    install({ kind: 'damage-calculator', project, actorId });
   }
 
   function applyBuild(build: Build) {

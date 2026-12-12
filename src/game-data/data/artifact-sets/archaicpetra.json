@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "archaicpetra",
   "name": "悠古的磐岩",
   "rarity": 5,
@@ -37,7 +35,6 @@
       "id": "archaicpetra.is-pyro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",
@@ -53,7 +50,6 @@
       "id": "archaicpetra.is-hydro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",
@@ -69,7 +65,6 @@
       "id": "archaicpetra.is-cryo",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",
@@ -85,7 +80,6 @@
       "id": "archaicpetra.is-electro",
       "template": {
         "id": "enum-condition",
-        "revision": "1",
         "input": "element",
         "values": [
           "none",

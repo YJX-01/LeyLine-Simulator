@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-definition",
-  "namespace": "builtin",
   "id": "kaedeharakazuha",
   "identity": {
     "name": "枫原万叶",
@@ -1197,7 +1195,6 @@
       "rank": 1,
       "name": "千山红遍",
       "description": "<color=#FFD780FF>千早振</color>的冷却时间减少10%。\n施放<color=#FFD780FF>万叶之一刀</color>时，重置<color=#FFD780FF>千早振</color>的冷却时间。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kaedeharakazuha.c1.chihayaburu-cooldown",
@@ -1249,7 +1246,6 @@
       "rank": 2,
       "name": "山岚残芯",
       "description": "<color=#FFD780FF>万叶之一刀</color>的流风秋野具有以下效果：\n·持续期间内，枫原万叶自己的元素精通提升200点；\n·其中的场上角色的元素精通提升200点。\n\n该命之座提供的元素精通提升效果无法叠加。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kaedeharakazuha.c2.autumn-em",
@@ -1306,7 +1302,6 @@
       "rank": 4,
       "name": "大空幻法",
       "description": "当枫原万叶的元素能量低于45点时，具有如下效果：\n·点按、长按施放<color=#FFD780FF>千早振</color>时，将分别为枫原万叶恢复3、4点元素能量；\n·处于滑翔状态下时，每秒为枫原万叶恢复2点元素能量。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kaedeharakazuha.directEnergy.c4",
@@ -1397,7 +1392,6 @@
       "rank": 6,
       "name": "血赤叶红",
       "description": "枫原万叶施放<color=#FFD780FF>千早振</color>或<color=#FFD780FF>万叶之一刀</color>后的5秒内，获得<color=#80FFD7FF>风元素附魔</color>，并且枫原万叶的每点元素精通，都会使他的普通攻击、重击、下落攻击造成的伤害提高0.2%。",
-      "talentBonuses": [],
       "buffs": [
         {
           "id": "kaedeharakazuha.c6.crimson-momiji",
@@ -1505,8 +1499,7 @@
         "rate": 0.0004,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1519,8 +1512,7 @@
         "rate": 0.002,
         "offset": 0,
         "threshold": 0,
-        "output": "value",
-        "revision": "1"
+        "output": "value"
       }
     },
     {
@@ -1531,8 +1523,7 @@
         "unit": "energy",
         "relation": "lt",
         "threshold": 45,
-        "maxInput": 60,
-        "revision": "1"
+        "maxInput": 60
       }
     },
     {
@@ -1546,8 +1537,7 @@
           "长按千早振",
           "滑翔满一秒"
         ],
-        "equals": "点按千早振",
-        "revision": "1"
+        "equals": "点按千早振"
       }
     },
     {
@@ -1561,8 +1551,7 @@
           "长按千早振",
           "滑翔满一秒"
         ],
-        "equals": "长按千早振",
-        "revision": "1"
+        "equals": "长按千早振"
       }
     },
     {
@@ -1576,8 +1565,7 @@
           "长按千早振",
           "滑翔满一秒"
         ],
-        "equals": "滑翔满一秒",
-        "revision": "1"
+        "equals": "滑翔满一秒"
       }
     }
   ],

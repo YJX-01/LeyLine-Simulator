@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "mavuika.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "mavuika"
   },
-  "sources": [
-    "mavuika.actions.talents",
-    "mavuika.actions.frames"
-  ],
   "actions": [
     {
       "id": "mavuika.normal.1",
       "skillId": "mavuika.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 667,
       "cancelAfterMs": 517,
       "frames": {
@@ -54,10 +46,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -65,7 +53,6 @@
       "skillId": "mavuika.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 833,
       "cancelAfterMs": 700,
       "frames": {
@@ -105,10 +92,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -116,7 +99,6 @@
       "skillId": "mavuika.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 983,
       "cancelAfterMs": 767,
       "frames": {
@@ -158,10 +140,6 @@
             "canBeDefenseHalted": false
           }
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -169,7 +147,6 @@
       "skillId": "mavuika.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 1017,
       "cancelAfterMs": 1000,
       "frames": {
@@ -204,10 +181,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -215,7 +188,6 @@
       "skillId": "mavuika.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1650,
       "cancelAfterMs": 1317,
       "frames": {
@@ -248,10 +220,6 @@
             "canBeDefenseHalted": true
           }
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -259,7 +227,6 @@
       "skillId": "mavuika.normal",
       "kind": "plunge",
       "variant": "plunge",
-      "activation": {},
       "durationMs": 1383,
       "cancelAfterMs": 1083,
       "frames": {
@@ -311,18 +278,13 @@
             }
           ]
         }
-      },
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
-      ]
+      }
     },
     {
       "id": "mavuika.skill",
       "skillId": "mavuika.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 467,
       "cancelAfterMs": 400,
       "frames": {
@@ -378,18 +340,13 @@
         "hitId": "mavuika.skill.param2",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
-      ]
+      }
     },
     {
       "id": "mavuika.skill.hold",
       "skillId": "mavuika.skill",
       "kind": "skill",
       "variant": "hold",
-      "activation": {},
       "durationMs": 717,
       "cancelAfterMs": 567,
       "frames": {
@@ -433,10 +390,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -444,7 +397,6 @@
       "skillId": "mavuika.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2350,
       "cancelAfterMs": 1933,
       "frames": {
@@ -482,10 +434,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -493,7 +441,6 @@
       "skillId": "mavuika.normal",
       "kind": "normal",
       "variant": "flamestrider-n1",
-      "activation": {},
       "durationMs": 650,
       "cancelAfterMs": 317,
       "frames": {
@@ -511,10 +458,6 @@
             317
           ]
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -522,7 +465,6 @@
       "skillId": "mavuika.normal",
       "kind": "normal",
       "variant": "flamestrider-n2",
-      "activation": {},
       "durationMs": 767,
       "cancelAfterMs": 400,
       "frames": {
@@ -540,10 +482,6 @@
             400
           ]
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -551,7 +489,6 @@
       "skillId": "mavuika.normal",
       "kind": "normal",
       "variant": "flamestrider-n3",
-      "activation": {},
       "durationMs": 833,
       "cancelAfterMs": 517,
       "frames": {
@@ -569,10 +506,6 @@
             517
           ]
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -580,7 +513,6 @@
       "skillId": "mavuika.normal",
       "kind": "normal",
       "variant": "flamestrider-n4",
-      "activation": {},
       "durationMs": 733,
       "cancelAfterMs": 217,
       "frames": {
@@ -598,10 +530,6 @@
             217
           ]
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -609,7 +537,6 @@
       "skillId": "mavuika.normal",
       "kind": "normal",
       "variant": "flamestrider-n5",
-      "activation": {},
       "durationMs": 1167,
       "cancelAfterMs": 617,
       "frames": {
@@ -627,10 +554,6 @@
             617
           ]
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -638,7 +561,6 @@
       "skillId": "mavuika.normal",
       "kind": "dash",
       "variant": "flamestrider-dash",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -648,10 +570,6 @@
             null
           ]
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -659,7 +577,6 @@
       "skillId": "mavuika.normal",
       "kind": "charged",
       "variant": "flamestrider-spin",
-      "activation": {},
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [
@@ -669,10 +586,6 @@
             567
           ]
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -680,7 +593,6 @@
       "skillId": "mavuika.normal",
       "kind": "charged",
       "variant": "flamestrider-finish",
-      "activation": {},
       "durationMs": 1233,
       "cancelAfterMs": 750,
       "frames": {
@@ -694,10 +606,6 @@
             750
           ]
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     },
     {
@@ -705,7 +613,6 @@
       "skillId": "mavuika.normal",
       "kind": "plunge",
       "variant": "flamestrider-plunge",
-      "activation": {},
       "durationMs": 1333,
       "cancelAfterMs": 750,
       "frames": {
@@ -719,48 +626,19 @@
             750
           ]
         }
-      ],
-      "sources": [
-        "mavuika.actions.talents",
-        "mavuika.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "mavuika.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "mavuika.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "mavuika.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "mavuika.actions.talents"
-          ],
           "states": [
             {
               "key": "mavuika.active",
@@ -773,8 +651,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "mavuika.ancientName",
@@ -788,7 +665,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -799,7 +675,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-ancientName",
@@ -815,7 +690,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "mavuika.ancientName",
@@ -846,7 +720,6 @@
               },
               "phase": "after",
               "priority": 2,
-              "activation": {},
               "updates": [
                 {
                   "state": "mavuika.ancientName",
@@ -856,13 +729,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "mavuika.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "varka.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "varka"
   },
-  "sources": [
-    "varka.actions.talents",
-    "varka.actions.frames"
-  ],
   "actions": [
     {
       "id": "varka.normal.1",
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 850,
       "cancelAfterMs": 467,
       "frames": {
@@ -55,10 +47,6 @@
           }
         }
       ],
-      "sources": [
-        "varka.actions.talents",
-        "varka.actions.frames"
-      ],
       "variants": {
         "sturm-a1": {
           "hits": [
@@ -82,7 +70,6 @@
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 850,
       "cancelAfterMs": 567,
       "frames": {
@@ -128,10 +115,6 @@
           }
         }
       ],
-      "sources": [
-        "varka.actions.talents",
-        "varka.actions.frames"
-      ],
       "variants": {
         "sturm-a2": {
           "hits": [
@@ -166,7 +149,6 @@
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 1083,
       "cancelAfterMs": 1000,
       "frames": {
@@ -212,10 +194,6 @@
           }
         }
       ],
-      "sources": [
-        "varka.actions.talents",
-        "varka.actions.frames"
-      ],
       "variants": {
         "sturm-a3": {
           "hits": [
@@ -250,7 +228,6 @@
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 867,
       "cancelAfterMs": 750,
       "frames": {
@@ -296,10 +273,6 @@
           }
         }
       ],
-      "sources": [
-        "varka.actions.talents",
-        "varka.actions.frames"
-      ],
       "variants": {
         "sturm-a4": {
           "hits": [
@@ -334,7 +307,6 @@
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a5",
-      "activation": {},
       "durationMs": 1450,
       "cancelAfterMs": 1300,
       "frames": {
@@ -380,10 +352,6 @@
           }
         }
       ],
-      "sources": [
-        "varka.actions.talents",
-        "varka.actions.frames"
-      ],
       "variants": {
         "sturm-a5": {
           "hits": [
@@ -418,7 +386,6 @@
       "skillId": "varka.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1350,
       "cancelAfterMs": 1050,
       "frames": {
@@ -462,10 +429,6 @@
           }
         }
       ],
-      "sources": [
-        "varka.actions.talents",
-        "varka.actions.frames"
-      ],
       "variants": {
         "sturm-charged": {
           "hits": [
@@ -500,7 +463,6 @@
       "skillId": "varka.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 917,
       "cancelAfterMs": 817,
       "frames": {
@@ -558,10 +520,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "varka.actions.talents",
-        "varka.actions.frames"
       ]
     },
     {
@@ -569,7 +527,6 @@
       "skillId": "varka.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "activation": {},
       "durationMs": 1133,
       "cancelAfterMs": 1133,
       "frames": {
@@ -633,10 +590,6 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "varka.actions.talents",
-        "varka.actions.frames"
       ]
     },
     {
@@ -644,7 +597,6 @@
       "skillId": "varka.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2533,
       "cancelAfterMs": 2267,
       "frames": {
@@ -699,48 +651,19 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "sources": [
-        "varka.actions.talents",
-        "varka.actions.frames"
       ]
     }
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "varka.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "varka.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "varka.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "varka.actions.talents"
-          ],
           "states": [
             {
               "key": "varka.active",
@@ -753,8 +676,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "varka.stance",
@@ -768,7 +690,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -779,7 +700,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-stance",
@@ -795,7 +715,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "varka.stance",
@@ -826,7 +745,6 @@
               },
               "phase": "after",
               "priority": 2,
-              "activation": {},
               "updates": [
                 {
                   "state": "varka.stance",
@@ -836,13 +754,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "varka.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

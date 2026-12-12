@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "gladiatorsfinale",
   "name": "角斗士的终幕礼",
   "rarity": 5,

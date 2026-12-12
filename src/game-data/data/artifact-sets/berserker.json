@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "berserker",
   "name": "战狂",
   "rarity": 4,
@@ -21,7 +19,6 @@
       "id": "berserker.threshold",
       "template": {
         "id": "quantity-condition",
-        "revision": "1",
         "input": "value",
         "relation": "lt",
         "threshold": 0.7,

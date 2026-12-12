@@ -62,7 +62,6 @@ export interface ClearAccountScope {
 }
 
 export interface AccountBundlePayload {
-  schemaVersion: string;
   kind: 'account-bundle';
   scope: 'single' | 'all';
   exportedAt: string;

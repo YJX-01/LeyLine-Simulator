@@ -9,7 +9,7 @@ import { collectEffectInstances, eventOrder, type EffectInstance } from './effec
 import { interpretFormula, type FormulaEvaluationOptions } from '../core/interpret';
 import { CalculationSession, type TraceOrigin } from '../core/session';
 import {
-  applyLimits, bindingFrameRefsValid, collectParseDiagnostics, frameFactsHaveSources, frameRefsValid, validateContextDefinitions, validateRuntimeFrame,
+  applyLimits, bindingFrameRefsValid, collectParseDiagnostics, frameRefsValid, validateContextDefinitions, validateRuntimeFrame,
 } from './context-validation';
 import {
   assumeVirtualCapture, computeConfirmedPredicateDefaults, evaluateFactBinding, resolveInvocationPredicateGate, type FactResolutionHost,
@@ -464,7 +464,6 @@ export function evaluateCombatBindings(program: CompiledCalculation, contextInpu
   }
   const current = frame.data;
   if (!bindingFrameRefsValid(context.data, current)) return fail('属性读取引用已失效。');
-  if (!frameFactsHaveSources(current, validation.sources)) return fail('属性读取事实缺少来源。');
   if (session.diagnostics.length) return fail('属性绑定依赖无效。');
   const evaluator = new BoundEvaluator(program, data, context.data, { formula: reference, bindings: {}, output: 'attributes', captures: [] }, session, current);
   const frameIssue = validateRuntimeFrame(evaluator.context, evaluator.actors, evaluator.targets, evaluator.events, evaluator.instances, current);
@@ -498,10 +497,8 @@ export function interpretBoundFormula(program: CompiledCalculation, contextInput
   validateBoundFormula(data, invocation, (code, pointer, message) => session.report(code, pointer, message));
   for (const output of options.outputs ?? []) validateBoundFormula(data, { ...invocation, output }, (code, pointer, message) => session.report(code, pointer, message));
   for (const [key, binding] of Object.entries(options.readBindings ?? {})) validateBinding(data, binding, '/bindings' + calculationJsonPointer([key]), (code, pointer, message) => session.report(code, pointer, message));
-  if (!data.features.includes('combat-binding-v1')) session.report('unsupported-feature', '/requiredFeatures', '计算闭包未声明上下文绑定能力。');
   if (frame.hit && !data.damageFamilies.includes(frame.hit.family)) session.report('missing-dependency', '/frame/hit/family', '读取帧引用了未声明的伤害族。');
   if (!frameRefsValid(context, frame)) return invalid('战斗读取帧引用已失效。');
-  if (!frameFactsHaveSources(frame, contextValidation.sources)) return invalid('读取帧事实缺少来源记录。');
   if (session.diagnostics.length) return invalid('公式绑定无效。');
   const evaluator = new BoundEvaluator(program, data, context, invocation, session, frame, options.attributeReader);
   const frameIssue = validateRuntimeFrame(evaluator.context, evaluator.actors, evaluator.targets, evaluator.events, evaluator.instances, frame);
@@ -567,12 +564,10 @@ export function prepareBoundEvaluator(
   let valid = true;
   if (parsedInvocation) {
     validateBoundFormula(data, invocation, () => { valid = false; });
-    if (!data.features.includes('combat-binding-v1')) return null;
     if (frame.hit && !data.damageFamilies.includes(frame.hit.family)) return null;
   }
   for (const attrRef of options.checkAttributes ?? []) if (!data.attributes.has(fastDefinitionKey(attrRef))) return null;
   if (!frameRefsValid(context, frame)) return null;
-  if (!frameFactsHaveSources(frame, contextValidation.sources)) return null;
   if (!valid || session.diagnostics.length) return null;
   const evaluator = new BoundEvaluator(program, data, context, invocation, session, frame, options.attributeReader);
   if (validateRuntimeFrame(evaluator.context, evaluator.actors, evaluator.targets, evaluator.events, evaluator.instances, frame)) return null;

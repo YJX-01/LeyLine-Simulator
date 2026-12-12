@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "nightoftheskysunveiling",
   "name": "穹境示现之夜",
   "rarity": 5,

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "emblemofseveredfate",
   "name": "绝缘之旗印",
   "rarity": 5,
@@ -21,7 +19,6 @@
       "id": "emblemofseveredfate.conversion",
       "template": {
         "id": "linear-bonus",
-        "revision": "1",
         "input": "basis",
         "inputUnit": "scalar",
         "outputUnit": "scalar",

@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "lithicspear",
   "name": "千岩长枪",
   "weaponType": "WEAPON_POLE",

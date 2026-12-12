@@ -1,25 +1,17 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "character-actions",
   "identity": {
-    "namespace": "builtin",
     "id": "flins.actions"
   },
   "character": {
-    "namespace": "builtin",
     "id": "flins"
   },
-  "sources": [
-    "flins.actions.talents",
-    "flins.actions.frames"
-  ],
   "actions": [
     {
       "id": "flins.normal.1",
       "skillId": "flins.normal",
       "kind": "normal",
       "variant": "a1",
-      "activation": {},
       "durationMs": 517,
       "cancelAfterMs": 233,
       "frames": {
@@ -55,10 +47,6 @@
           }
         }
       ],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ],
       "variants": {
         "manifest-a1": {
           "hits": [
@@ -77,7 +65,6 @@
           "spawnsBuffs": [
             {
               "buff": {
-                "namespace": "builtin",
                 "id": "flins.c2.thunder-shred"
               },
               "offsetMs": 183,
@@ -95,7 +82,6 @@
       "skillId": "flins.normal",
       "kind": "normal",
       "variant": "a2",
-      "activation": {},
       "durationMs": 517,
       "cancelAfterMs": 267,
       "frames": {
@@ -131,10 +117,6 @@
           }
         }
       ],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ],
       "variants": {
         "manifest-a2": {
           "hits": [
@@ -153,7 +135,6 @@
           "spawnsBuffs": [
             {
               "buff": {
-                "namespace": "builtin",
                 "id": "flins.c2.thunder-shred"
               },
               "offsetMs": 183,
@@ -171,7 +152,6 @@
       "skillId": "flins.normal",
       "kind": "normal",
       "variant": "a3",
-      "activation": {},
       "durationMs": 750,
       "cancelAfterMs": 383,
       "frames": {
@@ -207,10 +187,6 @@
           }
         }
       ],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ],
       "variants": {
         "manifest-a3": {
           "hits": [
@@ -229,7 +205,6 @@
           "spawnsBuffs": [
             {
               "buff": {
-                "namespace": "builtin",
                 "id": "flins.c2.thunder-shred"
               },
               "offsetMs": 267,
@@ -247,7 +222,6 @@
       "skillId": "flins.normal",
       "kind": "normal",
       "variant": "a4",
-      "activation": {},
       "durationMs": 1117,
       "cancelAfterMs": 667,
       "frames": {
@@ -288,10 +262,6 @@
           }
         }
       ],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ],
       "variants": {
         "manifest-a4": {
           "hits": [
@@ -311,7 +281,6 @@
           "spawnsBuffs": [
             {
               "buff": {
-                "namespace": "builtin",
                 "id": "flins.c2.thunder-shred"
               },
               "offsetMs": 333,
@@ -329,7 +298,6 @@
       "skillId": "flins.normal",
       "kind": "normal",
       "variant": "a5",
-      "activation": {},
       "durationMs": 1133,
       "cancelAfterMs": 1133,
       "frames": {
@@ -365,10 +333,6 @@
           }
         }
       ],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ],
       "variants": {
         "manifest-a5": {
           "hits": [
@@ -387,7 +351,6 @@
           "spawnsBuffs": [
             {
               "buff": {
-                "namespace": "builtin",
                 "id": "flins.c2.thunder-shred"
               },
               "offsetMs": 483,
@@ -405,7 +368,6 @@
       "skillId": "flins.normal",
       "kind": "charged",
       "variant": "charged",
-      "activation": {},
       "durationMs": 1000,
       "cancelAfterMs": 717,
       "frames": {
@@ -429,10 +391,6 @@
           ]
         }
       ],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ],
       "variants": {
         "manifest-charged": {
           "hits": [
@@ -446,7 +404,6 @@
           "spawnsBuffs": [
             {
               "buff": {
-                "namespace": "builtin",
                 "id": "flins.c2.thunder-shred"
               },
               "offsetMs": 467,
@@ -464,7 +421,6 @@
       "skillId": "flins.skill",
       "kind": "skill",
       "variant": "tap",
-      "activation": {},
       "durationMs": 733,
       "cancelAfterMs": 283,
       "frames": {
@@ -483,18 +439,13 @@
         "cooldownStartOffsetMs": 317,
         "attackSpeedAffected": false
       },
-      "hits": [],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ]
+      "hits": []
     },
     {
       "id": "flins.skill.special",
       "skillId": "flins.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "activation": {},
       "durationMs": 700,
       "cancelAfterMs": 433,
       "frames": {
@@ -541,14 +492,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "flins.c2.thunder-shred"
           },
           "offsetMs": 383,
@@ -564,7 +510,6 @@
       "skillId": "flins.burst",
       "kind": "burst",
       "variant": "burst",
-      "activation": {},
       "durationMs": 2733,
       "cancelAfterMs": 1517,
       "frames": {
@@ -621,14 +566,9 @@
           "noICD": true
         }
       ],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "flins.c2.thunder-shred"
           },
           "offsetMs": 1550,
@@ -644,7 +584,6 @@
       "skillId": "flins.burst",
       "kind": "burst",
       "variant": "special-burst",
-      "activation": {},
       "durationMs": 1350,
       "cancelAfterMs": 1350,
       "frames": {
@@ -673,14 +612,9 @@
           ]
         }
       ],
-      "sources": [
-        "flins.actions.talents",
-        "flins.actions.frames"
-      ],
       "spawnsBuffs": [
         {
           "buff": {
-            "namespace": "builtin",
             "id": "flins.c2.thunder-shred"
           },
           "offsetMs": 733,
@@ -694,39 +628,14 @@
   ],
   "calculation": {
     "bundle": {
-      "schemaVersion": "0.5.0",
-      "runtimeVersion": "0.5.0",
-      "requiredFeatures": [
-        "event-state-v1"
-      ],
-      "sources": [
-        {
-          "id": "flins.actions.talents",
-          "kind": "definition"
-        },
-        {
-          "id": "flins.actions.frames",
-          "kind": "definition"
-        }
-      ],
-      "tables": [],
-      "formulas": [],
-      "attributes": [],
-      "effects": [],
-      "aggregates": [],
       "stateMachines": [
         {
           "identity": {
-            "namespace": "builtin",
             "id": "flins.actions.state"
           },
           "template": {
-            "id": "event-state",
-            "revision": "1"
+            "id": "event-state"
           },
-          "sources": [
-            "flins.actions.talents"
-          ],
           "states": [
             {
               "key": "flins.active",
@@ -739,8 +648,7 @@
                 "value": false
               },
               "capacity": null,
-              "overflow": "retain-latest",
-              "expireUpdates": []
+              "overflow": "retain-latest"
             },
             {
               "key": "flins.symphonyWindow",
@@ -754,7 +662,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -776,7 +683,6 @@
               },
               "capacity": null,
               "overflow": "retain-latest",
-              "expireUpdates": [],
               "duration": {
                 "kind": "literal",
                 "value": {
@@ -787,7 +693,6 @@
               }
             }
           ],
-          "requirements": [],
           "transitions": [
             {
               "id": "enter-symphonyWindow",
@@ -803,7 +708,6 @@
               },
               "phase": "after",
               "priority": 1,
-              "activation": {},
               "updates": [
                 {
                   "state": "flins.symphonyWindow",
@@ -832,7 +736,6 @@
               },
               "phase": "after",
               "priority": 2,
-              "activation": {},
               "updates": [
                 {
                   "state": "flins.manifestFlame",
@@ -863,7 +766,6 @@
               },
               "phase": "after",
               "priority": 3,
-              "activation": {},
               "updates": [
                 {
                   "state": "flins.manifestFlame",
@@ -873,13 +775,10 @@
             }
           ]
         }
-      ],
-      "damageFamilies": []
+      ]
     },
     "stateMachine": {
-      "namespace": "builtin",
       "id": "flins.actions.state"
     }
-  },
-  "gaps": []
+  }
 }

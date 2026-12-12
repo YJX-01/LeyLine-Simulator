@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "apprenticesnotes",
   "name": "学徒笔记",
   "weaponType": "WEAPON_CATALYST",

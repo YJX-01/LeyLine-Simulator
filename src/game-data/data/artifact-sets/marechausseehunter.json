@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "artifact-set-definition",
-  "namespace": "builtin",
   "id": "marechausseehunter",
   "name": "逐影猎人",
   "rarity": 5,

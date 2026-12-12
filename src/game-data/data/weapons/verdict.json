@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "verdict",
   "name": "裁断",
   "weaponType": "WEAPON_CLAYMORE",
@@ -240,7 +238,6 @@
       "id": "verdict.damage-per-seal",
       "template": {
         "id": "capped-conversion",
-        "revision": "1",
         "from": "count",
         "to": "scalar",
         "per": 1

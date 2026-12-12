@@ -1,7 +1,5 @@
 {
-  "schemaVersion": "0.5.0",
   "kind": "weapon-definition",
-  "namespace": "builtin",
   "id": "seasonedhuntersbow",
   "name": "历练的猎弓",
   "weaponType": "WEAPON_BOW",
