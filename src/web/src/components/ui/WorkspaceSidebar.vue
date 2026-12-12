@@ -9,10 +9,11 @@ export type WorkspacePage =
   | 'combinations'
   | 'team'
   | 'timeline'
+  | 'calculator'
   | 'analysis'
+  | 'optimizer'
   | 'account'
-  | 'settings'
-  | 'calculator';
+  | 'settings';
 
 defineProps<{
   page: WorkspacePage;
@@ -47,9 +48,10 @@ const groups: { title: string; domain: string; items: { id: WorkspacePage; icon:
     title: '项目',
     domain: 'project',
     items: [
+      { id: 'timeline', icon: 'timeline' },
       { id: 'calculator', icon: 'calculator' },
       { id: 'analysis', icon: 'chart' },
-      { id: 'timeline', icon: 'timeline' },
+      { id: 'optimizer', icon: 'optimizer' },
     ],
   },
 ];
@@ -58,6 +60,7 @@ const icons: Record<string, string> = {
   calculator: 'M5 3h14v18H5Z M8 6h8v4H8Z M8 13h2 M14 13h2 M8 17h2 M14 17h2',
   timeline: 'M3 6h18 M3 12h18 M3 18h18 M7 3v6 M16 9v6 M10 15v6',
   chart: 'M4 3v18h17 M9 17v-5 M14 17V7 M19 17v-8',
+  optimizer: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z M19 3v4 M17 5h4',
   settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1 1-3',
   collapse: 'm14 6-6 6 6 6',
 };

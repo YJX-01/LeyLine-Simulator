@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, watch } from 'vue';
 import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
 import AnalysisPreviewBanner from '../../components/analysis/AnalysisPreviewBanner.vue';
 import ArtifactOptimizerPanel from '../../components/analysis/ArtifactOptimizerPanel.vue';
 import BuffContributionPanel from '../../components/analysis/BuffContributionPanel.vue';
 import MultiplierDiffPanel from '../../components/analysis/MultiplierDiffPanel.vue';
 import StatGainPanel from '../../components/analysis/StatGainPanel.vue';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import { useErrorToast } from '../../composables/use-error-toast';
@@ -14,13 +13,13 @@ import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analy
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
 
-const props = defineProps<{ accountId?: string }>();
-const emit = defineEmits<{ 'navigate-calculator': [] }>();
-
-const viewOptions = [
-  { value: 'visualization', label: '伤害可视化' },
-  { value: 'optimizer', label: '圣遗物优化' },
-];
+const props = withDefaults(defineProps<{ accountId?: string; mode?: AnalysisViewMode }>(), {
+  mode: 'visualization',
+});
+const emit = defineEmits<{
+  'navigate-calculator': [];
+  'navigate-analysis': [];
+}>();
 
 const {
   account,
@@ -61,7 +60,20 @@ const {
   syncWithCalculator,
   openSavedDamage,
   onSavedDeleted,
-} = useDamageAnalysisPage(props.accountId);
+} = useDamageAnalysisPage(props.accountId, {
+  initialMode: props.mode,
+  onShowVisualization: () => {
+    if (props.mode !== 'visualization') emit('navigate-analysis');
+  },
+});
+
+watch(
+  () => props.mode,
+  next => {
+    viewMode.value = next;
+  },
+  { immediate: true },
+);
 
 useErrorToast(loadError, { onDismiss: () => { loadError.value = ''; } });
 useErrorToast(analysisError);
@@ -76,7 +88,7 @@ useErrorToast(
 </script>
 
 <template>
-  <section class="damage-analysis panel library-page" aria-label="伤害分析">
+  <section class="damage-analysis panel library-page" :aria-label="viewMode === 'visualization' ? '伤害分析' : undefined">
     <LibraryCornerOrnaments />
     <header class="library-page-toolbar analysis-toolbar">
       <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
@@ -129,17 +141,6 @@ useErrorToast(
         :critical-value="activeCriticalPoint?.value"
         :expected-value="activeExpectedDisplayValue"
       />
-
-      <div class="analysis-switcher">
-        <ChoiceGroup
-          joined
-          label="分析视角"
-          tone="hydro"
-          :model-value="viewMode"
-          :options="viewOptions"
-          @update:model-value="viewMode = $event as AnalysisViewMode"
-        />
-      </div>
 
       <div v-if="viewMode === 'visualization'" class="analysis-visualizations">
         <AnalysisPreviewBanner
@@ -213,21 +214,10 @@ useErrorToast(
   overflow-wrap: anywhere;
 }
 
-.analysis-switcher {
-  width: min(100%, 320px);
-  min-width: 0;
-}
-
 .analysis-visualizations {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
-}
-
-@media (max-width: 700px) {
-  .analysis-switcher {
-    width: 100%;
-  }
 }
 </style>

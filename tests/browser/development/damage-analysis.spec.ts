@@ -24,8 +24,8 @@ function makeArtifact(
   };
 }
 
-async function expectAnalysisDesignContracts(page: Page) {
-  const root = page.getByRole('region', { name: '伤害分析', exact: true });
+async function expectAnalysisDesignContracts(page: Page, regionName = '伤害分析') {
+  const root = page.getByRole('region', { name: regionName, exact: true });
   await expect(root).toBeVisible();
 
   const middleDots = await root.evaluate(el => {
@@ -161,6 +161,7 @@ test('damage analysis renders substat marginals, buff attributions, crit balance
   });
   await expect(calc.getByTestId('calculator-expected')).toHaveText(/[1-9]/);
 
+  await expect(page.locator('.nav-group[data-domain="project"] button')).toHaveText(['时间轴', '伤害计算', '伤害分析', '圣遗物优化']);
   await page.getByTestId('workspace-nav-analysis').click();
   const analysis = page.getByRole('region', { name: '伤害分析', exact: true });
   await expect(analysis.getByRole('region', { name: '分析对象', exact: true })).toContainText('琴');
@@ -189,12 +190,12 @@ test('damage analysis renders substat marginals, buff attributions, crit balance
 
   await expectAnalysisDesignContracts(page);
 
-  await analysis.getByRole('button', { name: '圣遗物优化', exact: true }).click();
-  const optimizer = analysis.getByRole('region', { name: '圣遗物优化', exact: true });
+  await page.getByTestId('workspace-nav-optimizer').click();
+  const optimizer = page.getByRole('region', { name: '圣遗物优化', exact: true });
   await expect(optimizer).toContainText('期望伤害');
   await expect(optimizer.getByRole('button', { name: '指定 4 件套', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
-  await analysis.getByRole('button', { name: '伤害可视化', exact: true }).click();
+  await page.getByTestId('workspace-nav-analysis').click();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await expectAnalysisDesignContracts(page);
@@ -384,11 +385,9 @@ test('artifact optimizer runs set4 and multi-pair 2+2 searches, compares multipl
   await expect(calc.getByTestId('calculator-expected')).toHaveText(/[1-9]/);
   const initialExpectedText = await calc.getByTestId('calculator-expected').textContent();
 
-  await page.getByTestId('workspace-nav-analysis').click();
-  const analysis = page.getByRole('region', { name: '伤害分析', exact: true });
-  await analysis.getByRole('button', { name: '圣遗物优化', exact: true }).click();
+  await page.getByTestId('workspace-nav-optimizer').click();
 
-  const optimizer = analysis.getByRole('region', { name: '圣遗物优化', exact: true });
+  const optimizer = page.getByRole('region', { name: '圣遗物优化', exact: true });
   await expect(optimizer).toContainText('优化目标：期望伤害');
   await expect(optimizer.getByRole('button', { name: '不限套装' })).toHaveCount(0);
   await expect(optimizer.locator('.candidate-count-badge')).toContainText('候选圣遗物 15 件');
@@ -410,8 +409,10 @@ test('artifact optimizer runs set4 and multi-pair 2+2 searches, compares multipl
   await expect(optimizer.locator('.candidate-card').first()).toBeVisible({ timeout: 25000 });
   const top1DamageText = await optimizer.locator('.candidate-card').first().locator('.candidate-damage').textContent();
 
-  // 3) Compare Top-1 in visualization tab & exit preview cleanly
+  // 3) Compare Top-1 in analysis page & exit preview cleanly
   await optimizer.locator('.candidate-card').first().getByRole('button', { name: '归因对比', exact: true }).click();
+  const analysis = page.getByRole('region', { name: '伤害分析', exact: true });
+  await expect(page.getByTestId('workspace-nav-analysis')).toHaveAttribute('aria-current', 'page');
   await expect(analysis.locator('.preview-banner')).toBeVisible();
   await expect(analysis.locator('.preview-banner')).toContainText('正在对比第 1 名候选方案');
   const multiplierPanel = analysis.getByRole('region', { name: '乘区归因与双暴', exact: true });
@@ -422,26 +423,25 @@ test('artifact optimizer runs set4 and multi-pair 2+2 searches, compares multipl
   await analysis.locator('.preview-banner').getByRole('button', { name: '退出对比', exact: true }).click();
   await expect(analysis.locator('.preview-banner')).toHaveCount(0);
 
-  // 4) Switch back to optimizer, verify Top-K persisted, save combination & apply to calculator
-  await analysis.getByRole('button', { name: '圣遗物优化', exact: true }).click();
+  // 4) Switch back to optimizer via sidebar, verify Top-K persisted, save combination & apply to calculator
+  await page.getByTestId('workspace-nav-optimizer').click();
   await expect(optimizer.locator('.candidate-card').first()).toBeVisible();
   await optimizer.locator('.candidate-card').first().getByRole('button', { name: '存为圣遗物组合', exact: true }).click();
-  await expect(analysis.locator('.analysis-notice')).toContainText('圣遗物组合');
+  await expect(page.locator('.analysis-notice')).toContainText('圣遗物组合');
 
   await optimizer.locator('.candidate-card').first().getByRole('button', { name: '应用到计算器', exact: true }).click();
-  await expect(analysis.locator('.analysis-notice')).toContainText('应用到伤害计算器');
+  await expect(page.locator('.analysis-notice')).toContainText('应用到伤害计算器');
 
   await page.getByTestId('workspace-nav-calculator').click();
   await expect(calc.getByTestId('calculator-expected')).not.toHaveText(initialExpectedText!);
   expect(top1DamageText?.trim().length).toBeGreaterThan(0);
 
-  await page.getByTestId('workspace-nav-analysis').click();
-  await analysis.getByRole('button', { name: '圣遗物优化', exact: true }).click();
-  await expectAnalysisDesignContracts(page);
+  await page.getByTestId('workspace-nav-optimizer').click();
+  await expectAnalysisDesignContracts(page, '圣遗物优化');
 
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
-  await expectAnalysisDesignContracts(page);
+  await expectAnalysisDesignContracts(page, '圣遗物优化');
 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);

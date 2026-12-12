@@ -37,8 +37,13 @@ export interface ActionFeedback {
   text: string;
 }
 
+export interface UseDamageAnalysisPageOptions {
+  initialMode?: AnalysisViewMode;
+  onShowVisualization?: () => void;
+}
+
 /** Coordinate live calculator bridge, saved snapshot loading, visualization worker, and optimizer writeback actions. */
-export function useDamageAnalysisPage(scopedAccountId?: string) {
+export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDamageAnalysisPageOptions) {
   const account = useAccountStore();
   const ownerAccountId = scopedAccountId || account.account.id;
   const artifactCombinations = useArtifactCombinationsStore();
@@ -64,7 +69,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string) {
     dispose: disposeVisualization,
   } = useDamageAnalysis();
 
-  const viewMode = ref<AnalysisViewMode>('visualization');
+  const viewMode = ref<AnalysisViewMode>(options?.initialMode ?? 'visualization');
   const rollTier = ref<RollTierMode>('average');
   const analysisCritMode = ref<'expected' | 'critical'>('expected');
 
@@ -282,6 +287,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string) {
       previewCandidate.value = { candidate, document: candidateDoc };
       lastAnalyzedKey = '';
       viewMode.value = 'visualization';
+      options?.onShowVisualization?.();
       if (candidateDoc.recordId) {
         await evaluate(candidateDoc, {
           onMissingPresets: () => undefined,

@@ -122,7 +122,7 @@ useErrorToast(() => (needsAxis.value && !axisStore.value ? axisLoadError.value :
 });
 
 watch(page, current => {
-  if (needsAxis.value || current === 'calculator' || current === 'analysis') window.scrollTo(0, 0);
+  if (needsAxis.value || current === 'calculator' || current === 'analysis' || current === 'optimizer') window.scrollTo(0, 0);
 }, { flush: 'post' });
 
 watch(page, async () => {
@@ -153,7 +153,7 @@ watch(page, async () => {
 }, { immediate: true });
 
 const activeDomain = computed(() =>
-  ['timeline', 'analysis', 'calculator'].includes(visiblePage.value)
+  ['timeline', 'calculator', 'analysis', 'optimizer'].includes(visiblePage.value)
     ? 'project'
     : visiblePage.value === 'settings' ? 'settings' : 'account',
 );
@@ -164,9 +164,10 @@ const titles: Record<WorkspacePage, string> = {
   artifacts: '圣遗物',
   combinations: '圣遗物组合',
   team: '队伍',
+  timeline: '时间轴',
   calculator: '伤害计算',
   analysis: '伤害分析',
-  timeline: '时间轴',
+  optimizer: '圣遗物优化',
   account: '账号',
   settings: '设置',
 };
@@ -263,13 +264,15 @@ function focusClickedControl(event: MouseEvent) {
       </KeepAlive>
       <KeepAlive :max="8">
         <DamageAnalysis
-          v-if="page === 'analysis' && activeAccountId"
+          v-if="(page === 'analysis' || page === 'optimizer') && activeAccountId"
           :key="`analysis:${projectSessionKey}`"
           :account-id="activeAccountId"
+          :mode="page === 'optimizer' ? 'optimizer' : 'visualization'"
           @navigate-calculator="navigate('calculator')"
+          @navigate-analysis="navigate('analysis')"
         />
       </KeepAlive>
-      <template v-if="page !== 'calculator' && page !== 'analysis' && (axisStore || !needsAxis)">
+      <template v-if="page !== 'calculator' && page !== 'analysis' && page !== 'optimizer' && (axisStore || !needsAxis)">
         <TeamLibrary v-if="page === 'team'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
 
         <TimelineAxisWorkspace
