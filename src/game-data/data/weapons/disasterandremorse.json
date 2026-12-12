@@ -370,19 +370,19 @@
   "calculator": {
     "buffs": {
       "disasterandremorse.no-pardon": {
-        "alias": "无赦普攻重击",
+        "alias": "灾悔无赦普攻重击",
         "note": "<b>战技</b>后获<b>3秒</b>无赦（战技/爆发命中延1秒），提升<b>普攻/重击</b>伤害，纷争结束或退场解除。伤害提高<b>40(精1)~80(精5)%</b>。"
       },
       "disasterandremorse.no-pardon-hexerei": {
-        "alias": "魔导无赦追加",
+        "alias": "灾悔魔导无赦追加",
         "note": "队伍拥有<b>魔导·秘仪</b>且<b>无赦</b>生效时，使无赦的<b>普攻/重击</b>增伤效果<b>75%</b>提高<b>30(精1)~60(精5)%</b>。"
       },
       "disasterandremorse.no-healing": {
-        "alias": "无愈战技爆发",
+        "alias": "灾悔无愈战技爆发",
         "note": "<b>战技</b>后获<b>3秒</b>无愈（普攻/重击命中延1秒），提升<b>战技/爆发</b>伤害，纷争结束或退场解除。伤害提高<b>40(精1)~80(精5)%</b>。"
       },
       "disasterandremorse.no-healing-hexerei": {
-        "alias": "魔导无愈追加",
+        "alias": "灾悔魔导无愈追加",
         "note": "队伍拥有<b>魔导·秘仪</b>且<b>无愈</b>生效时，使无愈的<b>战技/爆发</b>增伤效果<b>75%</b>提高<b>30(精1)~60(精5)%</b>。"
       }
     }

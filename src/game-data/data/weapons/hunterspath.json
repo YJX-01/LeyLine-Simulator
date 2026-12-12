@@ -314,11 +314,11 @@
   "calculator": {
     "buffs": {
       "hunterspath.elements": {
-        "alias": "全元素增伤",
+        "alias": "猎人弓全元素增伤",
         "note": "获得所有<b>元素伤害加成</b>（不含物理伤害）。伤害提高<b>12(精1)~24(精5)%</b>。"
       },
       "hunterspath.tireless-hunt": {
-        "alias": "精通转重击基伤",
+        "alias": "猎人弓精通转重击基伤",
         "note": "<b>重击</b>命中后获<b>无休止的狩猎</b>，基于<b>元素精通</b>提高重击基础伤害（12次或10秒后消失，12秒冷却）"
       }
     }

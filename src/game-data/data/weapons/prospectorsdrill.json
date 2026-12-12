@@ -343,11 +343,11 @@
   "calculator": {
     "buffs": {
       "prospectorsdrill.resistance-attack": {
-        "alias": "抗争标记加攻",
+        "alias": "钻机抗争标记加攻",
         "note": "受治疗/治疗积攒团结标记（至多<b>3枚</b>），施放<b>战技/爆发</b>消耗并在<b>10秒</b>内按枚数提升<b>攻击力</b>（15秒冷却）"
       },
       "prospectorsdrill.resistance-elements": {
-        "alias": "抗争全元素增伤",
+        "alias": "钻机抗争全元素增伤",
         "note": "消耗<b>团结标记</b>触发<b>10秒</b>抗争效果时，按消耗枚数提升所有<b>元素伤害加成</b>"
       }
     }

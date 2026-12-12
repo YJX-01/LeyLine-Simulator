@@ -309,15 +309,15 @@
   "calculator": {
     "buffs": {
       "breezebornerefrain.energyRecharge": {
-        "alias": "充能提升",
+        "alias": "柔风充能",
         "note": "元素充能效率提高<b>20(精1)~40(精5)%</b>。"
       },
       "breezebornerefrain.stellar-conduct": {
-        "alias": "死毒星超导增伤",
+        "alias": "柔风死毒星超导增伤",
         "note": "<b>战技/爆发</b>命中叠满<b>3层</b>圣咏(0.03秒冷却)清层获<b>12秒</b>蛇信的死毒，提升附近<b>全队</b>星超导伤害，后台可触发。伤害提高<b>24(精1)~48(精5)%</b>。"
       },
       "breezebornerefrain.stellar-swirl": {
-        "alias": "死毒星扩散增伤",
+        "alias": "柔风死毒星扩散增伤",
         "note": "<b>战技/爆发</b>命中叠满<b>3层</b>圣咏(0.03秒冷却)清层获<b>12秒</b>蛇信的死毒，提升附近<b>全队</b>星扩散伤害，后台可触发。伤害提高<b>24(精1)~48(精5)%</b>。"
       }
     }

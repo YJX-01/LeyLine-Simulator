@@ -289,7 +289,7 @@
   "calculator": {
     "buffs": {
       "frostbreath.related-reaction": {
-        "alias": "冰水反应加攻",
+        "alias": "寒息冰水反应加攻",
         "note": "触发<b>冰元素</b>或<b>水元素</b>相关反应后的<b>15秒</b>内，<b>攻击力</b>提高<b>20(精1)~40(精5)%</b>。"
       }
     }

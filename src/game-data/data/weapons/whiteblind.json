@@ -287,7 +287,7 @@
   "calculator": {
     "buffs": {
       "whiteblind.normal-charged-stacks": {
-        "alias": "普攻重击叠攻防",
+        "alias": "白影普攻重击叠攻防",
         "note": "普通攻击或重击命中后提升<b>攻击力与防御力</b>，持续<b>6秒</b>，至多<b>4层</b>（每0.5秒至多1次）"
       }
     }

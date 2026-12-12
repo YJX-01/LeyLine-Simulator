@@ -257,7 +257,7 @@
   "calculator": {
     "buffs": {
       "blacktassel.targetBonus": {
-        "alias": "对史莱姆增伤",
+        "alias": "黑缨枪对史莱姆增伤",
         "note": "对<b>史莱姆类敌人</b>造成的伤害提高<b>40(精1)~80(精5)%</b>。"
       }
     }

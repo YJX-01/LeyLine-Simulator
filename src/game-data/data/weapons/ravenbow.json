@@ -258,7 +258,7 @@
   "calculator": {
     "buffs": {
       "ravenbow.targetBonus": {
-        "alias": "水火附着增伤",
+        "alias": "鸦羽弓水火附着增伤",
         "note": "对处于<b>水元素</b>或<b>火元素</b>影响下的敌人造成的伤害提高<b>12(精1)~24(精5)%</b>。"
       }
     }

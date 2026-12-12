@@ -257,7 +257,7 @@
   "calculator": {
     "buffs": {
       "sharpshootersoath.targetBonus": {
-        "alias": "要害伤害加成",
+        "alias": "神射手要害伤害加成",
         "note": "针对敌人<b>要害</b>部位造成的伤害提高<b>24(精1)~48(精5)%</b>。"
       }
     }

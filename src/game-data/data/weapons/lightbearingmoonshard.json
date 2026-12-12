@@ -290,11 +290,11 @@
   "calculator": {
     "buffs": {
       "lightbearingmoonshard.defensePercent": {
-        "alias": "防御力",
+        "alias": "含光防御",
         "note": "防御力提高<b>20(精1)~40(精5)%</b>。"
       },
       "lightbearingmoonshard.lunar-crystallize": {
-        "alias": "战技后月结晶增伤",
+        "alias": "含光战技后月结晶增伤",
         "note": "施放<b>元素战技</b>后的<b>5秒</b>内，<b>月结晶</b>反应伤害提高<b>64(精1)~128(精5)%</b>。"
       }
     }

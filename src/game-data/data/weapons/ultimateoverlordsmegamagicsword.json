@@ -387,15 +387,15 @@
   "calculator": {
     "buffs": {
       "ultimateoverlordsmegamagicsword.attackPercent": {
-        "alias": "攻击力",
+        "alias": "魔剑加攻",
         "note": "攻击力提高<b>12(精1)~24(精5)%</b>。"
       },
       "ultimateoverlordsmegamagicsword.melusine-support": {
-        "alias": "满额声援加攻",
+        "alias": "魔剑满额声援加攻",
         "note": "已获得海沫村<b>美露莘满额声援</b>时，攻击力额外提高<b>12(精1)~24(精5)%</b>。"
       },
       "ultimateoverlordsmegamagicsword.melusine-task-support": {
-        "alias": "按任务进度声援加攻",
+        "alias": "魔剑任务声援加攻",
         "note": "依照已完成的海沫村<b>美露莘声援任务</b>进度（计满上限封顶），额外提升装备者<b>攻击力</b>"
       }
     }

@@ -286,11 +286,11 @@
   "calculator": {
     "buffs": {
       "primordialjadecutter.hp-to-attack.attack": {
-        "alias": "生命值转攻击力",
+        "alias": "绿剑生命转攻",
         "note": "基于装备者<b>生命值上限</b>按比例直接提升自身<b>攻击力</b>"
       },
       "primordialjadecutter.static-hpPercent": {
-        "alias": "生命上限",
+        "alias": "绿剑生命",
         "note": "生命值上限提高<b>20(精1)~40(精5)%</b>。"
       }
     }

@@ -13,7 +13,8 @@ import { collectBuildFactKeys, pruneObsoleteProjectFacts } from './workbench-pro
 type AccountGameData = Awaited<ReturnType<typeof loadAccountGameData>>;
 
 function isBuiltinEntity(entity: { origin?: string; namespace?: string } | null | undefined): boolean {
-  return Boolean(entity && entity.origin === 'builtin' && entity.namespace === 'builtin');
+  if (!entity || entity.namespace !== 'builtin') return false;
+  return entity.origin === undefined || entity.origin === 'builtin';
 }
 
 /**

@@ -292,11 +292,11 @@
   "calculator": {
     "buffs": {
       "redhornstonethresher.defensePercent": {
-        "alias": "防御力",
+        "alias": "赤角防御",
         "note": "防御力提高<b>28(精1)~56(精5)%</b>。"
       },
       "redhornstonethresher.normal-charged-base": {
-        "alias": "防御转普攻重击基础伤",
+        "alias": "赤角防御转普重基伤",
         "note": "基于装备者<b>防御力</b>按比例提高<b>普通攻击与重击</b>基础伤害"
       }
     }

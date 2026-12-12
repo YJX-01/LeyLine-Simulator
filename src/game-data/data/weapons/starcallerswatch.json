@@ -312,11 +312,11 @@
   "calculator": {
     "buffs": {
       "starcallerswatch.mastery": {
-        "alias": "精通",
+        "alias": "祭星精通",
         "note": "元素精通提高<b>100(精1)~200(精5)点</b>。"
       },
       "starcallerswatch.night-mirror": {
-        "alias": "照夜之镜",
+        "alias": "祭星照夜之镜",
         "note": "装备者创造护盾后<b>15秒</b>内，提升队伍中自己<b>当前场上角色</b>对附近敌人造成的伤害（每14秒至多触发一次）"
       }
     }

@@ -298,7 +298,7 @@
     },
     "buffs": {
       "scionoftheblazingsun.heartsearer": {
-        "alias": "灼心重击增伤",
+        "alias": "烈阳灼心重击增伤",
         "note": "<b>重击</b>对处于<b>灼心</b>状态（阳炎矢命中后10秒内）的敌人造成的伤害提高<b>28(精1)~56(精5)%</b>。"
       }
     }

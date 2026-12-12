@@ -346,7 +346,7 @@
     },
     "buffs": {
       "skywardblade.critRate": {
-        "alias": "暴击率",
+        "alias": "天空刃暴击",
         "note": "暴击率提高<b>4(精1)~8(精5)%</b>。"
       }
     }

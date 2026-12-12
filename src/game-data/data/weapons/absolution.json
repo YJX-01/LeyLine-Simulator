@@ -304,11 +304,11 @@
   "calculator": {
     "buffs": {
       "absolution.critDamage": {
-        "alias": "暴伤",
+        "alias": "赦罪暴伤",
         "note": "暴击伤害提高<b>20(精1)~40(精5)%</b>。"
       },
       "absolution.bond-damage": {
-        "alias": "生命之契增伤",
+        "alias": "赦罪生命之契增伤",
         "note": "<b>生命之契</b>数值增加时获得增伤，持续<b>6秒</b>，至多叠加<b>3层</b>"
       }
     }

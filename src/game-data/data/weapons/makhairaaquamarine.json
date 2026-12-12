@@ -320,11 +320,11 @@
   "calculator": {
     "buffs": {
       "makhairaaquamarine.owner-attack": {
-        "alias": "精通转自身攻击力",
+        "alias": "水色精通转自身加攻",
         "note": "每<b>10秒</b>基于自身<b>元素精通</b>提升攻击力，持续<b>12秒</b>（后台也可触发）"
       },
       "makhairaaquamarine.team-attack": {
-        "alias": "精通转队友攻击力",
+        "alias": "水色精通转队友加攻",
         "note": "每<b>10秒</b>按自身加成量的<b>30%</b>提升附近<b>队友</b>攻击力，持续<b>12秒</b>（后台可触发，多把同名武器可叠加）"
       }
     }

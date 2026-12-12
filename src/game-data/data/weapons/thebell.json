@@ -292,7 +292,7 @@
   "calculator": {
     "buffs": {
       "thebell.shield-damage": {
-        "alias": "护盾庇护增伤",
+        "alias": "钟剑护盾庇护增伤",
         "note": "处于任意<b>护盾庇护</b>下时，造成的伤害提高<b>12(精1)~24(精5)%</b>。"
       }
     }

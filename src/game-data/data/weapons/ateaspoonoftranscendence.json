@@ -344,7 +344,7 @@
   "calculator": {
     "buffs": {
       "ateaspoonoftranscendence.attackPercent": {
-        "alias": "攻击力",
+        "alias": "超越加攻",
         "note": "攻击力提高<b>28(精1)~56(精5)%</b>。"
       },
       "ateaspoonoftranscendence.stellar-conduct": {

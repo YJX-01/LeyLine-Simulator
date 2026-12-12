@@ -296,7 +296,7 @@
     },
     "buffs": {
       "swordofdescension.traveler-platform": {
-        "alias": "旅行者固定加攻",
+        "alias": "降临剑旅行者固定加攻",
         "note": "仅<b>PlayStation</b>平台且<b>旅行者</b>装备时生效，提升固定<b>攻击力</b><b>66</b>点"
       }
     }

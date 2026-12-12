@@ -277,7 +277,7 @@
   "calculator": {
     "buffs": {
       "snarehook.reaction": {
-        "alias": "反应加精通",
+        "alias": "勾针反应加精通",
         "note": "触发<b>元素反应</b>后<b>12秒</b>内提升<b>元素精通</b>（<b>月兆·满辉</b>时效果翻倍），后台可触发"
       }
     }

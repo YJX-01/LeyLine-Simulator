@@ -270,7 +270,7 @@
   "calculator": {
     "buffs": {
       "mouunsmoon.watatsumi": {
-        "alias": "全队能量增伤",
+        "alias": "曚云全队能量增伤",
         "note": "基于队伍所有角色<b>元素能量上限总和</b>按比例提升<b>元素爆发</b>伤害（受精炼上限限制）"
       }
     }

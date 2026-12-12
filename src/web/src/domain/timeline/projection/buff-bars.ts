@@ -1,13 +1,24 @@
 import {
   buildRecipientIdentity,
   collectTeamConsumedConditionalTargets,
+  compareNumericRelation,
+  derivedTeamFactKeys,
   effectRecipientMatches,
+  formulaTemplateOf,
   grantedBuildEffects,
+  grantedGleamEffects,
+  grantedPolarFieldEffects,
+  grantedResonances,
   isGrantVisibleInView,
+  isHexerei,
+  reduceConditionGroup,
+  suppliesMoonsign,
 } from '@leyline/engine';
 import {
   definitionKey,
   isBuffModifierVisibleInView,
+  type CalculationBinding,
+  type CalculationBundle,
   type DefinitionRef,
   type EffectInstance,
   type Element,
@@ -65,17 +76,159 @@ export interface MergeBuffInstancesOptions {
   showPermanent?: boolean;
 }
 
-function findMatchedGrant(project: Project, instance: EffectInstance) {
+function findMatchedGrants(project: Project, instance: EffectInstance) {
   const owner = project.candidate.actors.find(actor => actor.id === instance.owner);
-  if (!owner?.build) return undefined;
+  if (!owner?.build) return [];
   const entityId = instance.content?.entity;
   const ruleId = instance.content?.rule ?? instance.effect;
+  const modifierIds = new Set(instance.modifiers?.map(m => m.definition) ?? [ruleId]);
   const grants = grantedBuildEffects(owner.build);
-  return grants.find(grant =>
-    grant.effect.identity.id === ruleId
+  return grants.filter(grant =>
+    modifierIds.has(grant.effect.identity.id)
+    || grant.effect.identity.id === ruleId
     || grant.effect.buff?.id === ruleId
     || (entityId && grant.entity.id === entityId && grant.effect.identity.id === instance.effect),
   );
+}
+
+function buildStaticTeamFacts(actors: Project['candidate']['actors']): Record<string, boolean> {
+  const elements = new Set<string>();
+  let moonsignCount = 0;
+  let hexereiCount = 0;
+  for (const actor of actors) {
+    const el = actor.build?.character.identity.element ?? actor.element;
+    if (el) elements.add(el);
+    if (actor.build && suppliesMoonsign(actor.build)) moonsignCount++;
+    if (actor.build && isHexerei(actor.build)) hexereiCount++;
+  }
+  return {
+    threeTeamElements: elements.size >= 3,
+    firstMoonsign: moonsignCount >= 1,
+    fullMoonsign: moonsignCount >= 2,
+    hexereiSecretRite: hexereiCount >= 2,
+  };
+}
+
+function evaluateStaticNumericInput(
+  input: CalculationBinding | undefined,
+  ownerId: string,
+  actors: Project['candidate']['actors'],
+): number | undefined {
+  if (!input) return undefined;
+  const owner = actors.find(actor => actor.id === ownerId);
+  if (input.kind === 'actor-state') {
+    if (input.actor.role !== 'owner' || !owner?.build) return undefined;
+    if (input.property === 'constellation') return owner.build.constellation;
+    if (input.property === 'ascension') return owner.build.ascension;
+    return undefined;
+  }
+  if (input.kind === 'attribute' && input.actor.role === 'owner' && input.key.id === 'attribute.energyCapacity') {
+    const burst = owner?.build?.character.talents.find(talent => talent.category === 'burst');
+    const capacity = burst?.energyCapacity;
+    if (capacity === 0) return 0;
+    if (capacity) {
+      return burst?.parameters.find(parameter => parameter.id === capacity.parameter)?.values[0];
+    }
+    return undefined;
+  }
+  if (input.kind === 'team-count') {
+    const ownerElement = owner?.build?.character.identity.element ?? owner?.element;
+    const relative = input.elements === 'owner';
+    if (relative && !ownerElement) return undefined;
+    const distinct = new Set<string>();
+    let count = 0;
+    for (const actor of actors) {
+      if (input.excludeOwner && actor.id === ownerId) continue;
+      const el = actor.build?.character.identity.element ?? actor.element;
+      const self = relative && actor.id === ownerId;
+      if (!self && !el) return undefined;
+      const matches = input.elements === 'owner'
+        ? self || el === ownerElement
+        : el !== undefined && input.elements.includes(el);
+      if (matches === (input.match === 'include')) {
+        distinct.add(el ?? actor.id);
+        count = input.distinctElements ? distinct.size : count + 1;
+      }
+      if (input.cap !== undefined && count >= input.cap) return input.cap;
+    }
+    return count;
+  }
+  if (input.kind === 'team-region') {
+    let count = 0;
+    for (const actor of actors) {
+      if (input.excludeOwner && actor.id === ownerId) continue;
+      const region = actor.build?.character.identity.region;
+      if (region === undefined) return undefined;
+      if ((region === input.region) !== (input.match === 'exclude')) count++;
+    }
+    return count;
+  }
+  return undefined;
+}
+
+/**
+ * Evaluate static team-composition / build-rank predicates for permanent timeline bars.
+ * Returns `false` only when the current team/build definitively fails the static premise;
+ * runtime-dependent predicates return `undefined` (and are handled by `isPermanentConditionalGrant`).
+ */
+function evaluateStaticPermanentPredicate(
+  binding: CalculationBinding | undefined,
+  bundle: CalculationBundle,
+  ownerId: string,
+  actors: Project['candidate']['actors'],
+  teamFacts: Record<string, boolean>,
+): boolean | undefined {
+  if (!binding) return true;
+  if (binding.kind === 'fact') {
+    if (binding.scope === 'team' && derivedTeamFactKeys.has(binding.key)) {
+      return teamFacts[binding.key];
+    }
+    return undefined;
+  }
+  if (binding.kind !== 'formula') return undefined;
+  const template = formulaTemplateOf(bundle, binding.formula);
+  if (!template) return undefined;
+  if (template.id === 'condition-group') {
+    const results = Object.values(binding.inputs).map(term =>
+      evaluateStaticPermanentPredicate(term, bundle, ownerId, actors, teamFacts),
+    );
+    return reduceConditionGroup(template.operator, template.negate, results);
+  }
+  if ((template.id === 'threshold-condition' || template.id === 'quantity-condition') && template.threshold !== undefined) {
+    const num = evaluateStaticNumericInput(binding.inputs[template.input], ownerId, actors);
+    return num === undefined ? undefined : compareNumericRelation(num, template.relation, template.threshold);
+  }
+  return undefined;
+}
+
+function collectGlobalGrantsByInstance(
+  project: Project,
+): Map<string, ReturnType<typeof grantedBuildEffects>[number][]> {
+  const map = new Map<string, ReturnType<typeof grantedBuildEffects>[number][]>();
+  const add = (ownerId: string, grant: ReturnType<typeof grantedBuildEffects>[number]) => {
+    const keys = new Set<string>([
+      `${ownerId}|${grant.effect.identity.id}`,
+      ...(grant.effect.buff ? [`${ownerId}|${grant.effect.buff.id}`] : []),
+    ]);
+    for (const key of keys) {
+      const list = map.get(key) ?? [];
+      if (!list.includes(grant)) list.push(grant);
+      map.set(key, list);
+    }
+  };
+  const actors = project.candidate.actors;
+  const resonances = grantedResonances(actors);
+  if (resonances) {
+    for (const grant of resonances.grants) add(resonances.ownerId, grant);
+  }
+  const polarField = grantedPolarFieldEffects(actors);
+  if (polarField) {
+    for (const grant of polarField.grants) add(polarField.ownerId, grant);
+  }
+  for (const [ownerId, grants] of grantedGleamEffects(actors)) {
+    for (const grant of grants) add(ownerId, grant);
+  }
+  return map;
 }
 
 function isGlobalEffectInstance(project: Project, instance: EffectInstance): boolean {
@@ -260,6 +413,8 @@ export function projectGlobalBuffBars(
   const projectBuffById = new Map((project.buffs ?? []).map(buff => [buff.id, buff]));
   const representedSources = new Set<string>();
   const consumedConditionalTargets = collectTeamConsumedConditionalTargets(project.candidate.actors);
+  const globalGrantsByKey = collectGlobalGrantsByInstance(project);
+  const staticTeamFacts = buildStaticTeamFacts(project.candidate.actors);
 
   const relevant = instances
     .filter(instance => {
@@ -267,6 +422,26 @@ export function projectGlobalBuffBars(
       const isConfirmed = Boolean(instance.action && projectBuffById.has(instance.action));
       if (instance.permanent) {
         if (!showPermanent || instance.requiresApplication) return false;
+        if (!isConfirmed) {
+          const ruleId = instance.content?.rule ?? instance.effect;
+          const modifierIds = instance.modifiers?.length
+            ? instance.modifiers.map(modifier => modifier.definition)
+            : [ruleId];
+          const matchedGlobal = modifierIds.flatMap(id => globalGrantsByKey.get(`${instance.owner}|${id}`) ?? []);
+          if (matchedGlobal.length) {
+            const activeStatic = matchedGlobal.filter(grant =>
+              !isPermanentConditionalGrant(grant, instance.owner)
+              && evaluateStaticPermanentPredicate(
+                grant.effect.predicate,
+                grant.entity.calculation.bundle,
+                instance.owner,
+                project.candidate.actors,
+                staticTeamFacts,
+              ) !== false,
+            );
+            if (!activeStatic.length) return false;
+          }
+        }
         return isConfirmed || isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
       }
       if (instance.endMs <= instance.startMs) return false;
@@ -452,6 +627,7 @@ export function mergeBuffInstances(
     return actor?.name ?? actor?.build?.character.identity.name ?? id;
   };
 
+  const staticTeamFacts = buildStaticTeamFacts(project.candidate.actors);
   const relevant: {
     instance: EffectInstance;
     scope: ProjectedBuffScope;
@@ -463,16 +639,28 @@ export function mergeBuffInstances(
     if (isGlobalEffectInstance(project, instance)) continue;
     const buffEntry = instance.action ? buffById.get(instance.action) : undefined;
     const ownerId = buffEntry?.actorId ?? instance.owner;
-    const matched = findMatchedGrant(project, instance);
+    const matchedList = findMatchedGrants(project, instance);
+    const matched = matchedList[0];
 
     if (instance.permanent) {
       if (!showPermanent || instance.requiresApplication || !matched) continue;
-      if (isPermanentConditionalGrant(matched, ownerId)) continue;
-      if (!isGrantVisibleInView(matched, 'timeline-combat', consumedConditionalTargets)) continue;
-      const scope = resolveInstanceScope(instance, matched, buffEntry);
+      const activeStatic = matchedList.filter(grant =>
+        !isPermanentConditionalGrant(grant, ownerId)
+        && evaluateStaticPermanentPredicate(
+          grant.effect.predicate,
+          grant.entity.calculation.bundle,
+          ownerId,
+          project.candidate.actors,
+          staticTeamFacts,
+        ) !== false,
+      );
+      if (!activeStatic.length) continue;
+      if (!activeStatic.some(grant => isGrantVisibleInView(grant, 'timeline-combat', consumedConditionalTargets))) continue;
+      const primaryStatic = activeStatic[0];
+      const scope = resolveInstanceScope(instance, primaryStatic, buffEntry);
       if (scope === 'specific') {
         const matchesLane = effectRecipientMatches(
-          matched.effect.recipient,
+          primaryStatic.effect.recipient,
           ownerId,
           laneActorId,
           laneIdentity,
@@ -481,7 +669,7 @@ export function mergeBuffInstances(
       } else if (!isOwnedLane(ownerId)) {
         continue;
       }
-      relevant.push({ instance, scope, matched, buffEntry });
+      relevant.push({ instance, scope, matched: primaryStatic, buffEntry });
       continue;
     }
 

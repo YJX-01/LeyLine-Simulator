@@ -330,11 +330,11 @@
   "calculator": {
     "buffs": {
       "beyondthechrysalis.loyalWind": {
-        "alias": "忠忱之风",
+        "alias": "蝶变忠忱之风",
         "note": "施放<b>战技或爆发</b>按顺序轮流获得，提升装备者<b>暴击伤害</b>，持续<b>10秒</b>（退场移除并重置顺序）。暴击伤害提高<b>56(精1)~120(精5)%</b>。"
       },
       "beyondthechrysalis.betrayalWind": {
-        "alias": "叛弃之风",
+        "alias": "蝶变叛弃之风",
         "note": "施放<b>战技或爆发</b>按顺序轮流获得，提升装备者<b>星扩散</b>反应伤害，持续<b>10秒</b>（退场移除并重置顺序）。伤害提高<b>36(精1)~72(精5)%</b>。"
       }
     }

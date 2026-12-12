@@ -311,7 +311,7 @@
   "calculator": {
     "buffs": {
       "azurelight.after-skill": {
-        "alias": "战技后攻暴提升",
+        "alias": "苍耀战技后攻暴提升",
         "note": "施放<b>元素战技</b>后<b>12秒</b>内提升<b>攻击力</b>；持续期间<b>元素能量为0</b>时再额外提升攻击力与<b>暴击伤害</b>"
       }
     }

@@ -338,15 +338,15 @@
   "calculator": {
     "buffs": {
       "athousandblazingsuns.scorching-brilliance": {
-        "alias": "焚光攻暴提升",
+        "alias": "焚曜焚光攻暴提升",
         "note": "施放<b>战技或爆发</b>获「焚光」持续<b>6秒</b>（10秒冷却），提升<b>暴击伤害</b>与<b>攻击力</b>；普攻/重击元素伤害可延长至多6秒"
       },
       "athousandblazingsuns.nightsoul-critDamage": {
-        "alias": "夜魂焚光额外暴伤",
+        "alias": "焚曜夜魂焚光额外暴伤",
         "note": "处于<b>夜魂加持</b>状态时，「焚光」效果提高<b>75%</b>（后台不计时），额外暴击伤害提高<b>15(精1)~30(精5)%</b>。"
       },
       "athousandblazingsuns.nightsoul-attackPercent": {
-        "alias": "夜魂焚光额外加攻",
+        "alias": "焚曜夜魂焚光额外加攻",
         "note": "处于<b>夜魂加持</b>状态时，「焚光」效果提高<b>75%</b>（后台不计时），额外攻击力提高<b>21(精1)~42(精5)%</b>。"
       }
     }

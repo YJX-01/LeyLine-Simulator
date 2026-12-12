@@ -249,7 +249,7 @@
   "calculator": {
     "buffs": {
       "balladofthefjords.team-elements": {
-        "alias": "三色队伍精通",
+        "alias": "峡湾三色队伍精通",
         "note": "队伍中存在至少<b>三种不同元素类型</b>的角色时，元素精通提高<b>120(精1)~240(精5)点</b>。"
       }
     }

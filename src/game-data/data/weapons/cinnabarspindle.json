@@ -293,7 +293,7 @@
   "calculator": {
     "buffs": {
       "cinnabarspindle.defense-skill-base.base": {
-        "alias": "防御转战技基础伤",
+        "alias": "纺锤防御转战技基础伤",
         "note": "基于装备者<b>防御力</b>提高<b>元素战技</b>基础伤害；每<b>1.5秒</b>至多触发1次，战技造成伤害后<b>0.1秒</b>清除"
       }
     }

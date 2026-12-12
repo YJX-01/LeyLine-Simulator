@@ -322,11 +322,11 @@
   "calculator": {
     "buffs": {
       "xiphosmoonlight.owner-recharge": {
-        "alias": "精通转自身充能",
+        "alias": "西福斯精通转自身充能",
         "note": "每<b>10秒</b>基于自身<b>元素精通</b>提升元素充能效率，持续<b>12秒</b>（后台也可触发）"
       },
       "xiphosmoonlight.team-recharge": {
-        "alias": "精通转队友充能",
+        "alias": "西福斯精通转队友充能",
         "note": "每<b>10秒</b>按自身加成量的<b>30%</b>提升附近<b>队友</b>充能效率，持续<b>12秒</b>（后台可触发，多把同名武器可叠加）"
       }
     }

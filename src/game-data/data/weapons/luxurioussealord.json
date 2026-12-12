@@ -286,7 +286,7 @@
     },
     "buffs": {
       "luxurioussealord.burst.damageBonus": {
-        "alias": "爆发增伤",
+        "alias": "海皇爆发增伤",
         "note": "<b>元素爆发</b>造成的伤害提高<b>12(精1)~24(精5)%</b>。"
       }
     }

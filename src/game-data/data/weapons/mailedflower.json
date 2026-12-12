@@ -294,7 +294,7 @@
   "calculator": {
     "buffs": {
       "mailedflower.whispers-of-wind-and-flower": {
-        "alias": "战技或反应攻精提升",
+        "alias": "饰铁战技或反应攻精提升",
         "note": "<b>元素战技命中</b>或<b>触发元素反应</b>后的<b>8秒</b>内，提升装备者<b>攻击力与元素精通</b>"
       }
     }

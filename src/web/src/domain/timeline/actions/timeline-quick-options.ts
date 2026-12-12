@@ -67,7 +67,7 @@ export function isPermanentConditionalGrant(
   ownerId: string,
 ): boolean {
   if (grant.effect.trigger.kind !== 'permanent') return false;
-  if (grant.effect.application === 'explicit') return true;
+  if (grant.effect.application === 'explicit' || grant.effect.windowFact) return true;
   const controls = calculatorEffectControls(grant.effect, grant.entity.calculation.bundle, ownerId, ownerId, ownerId);
   const nonDerivedFields = controls.fields.filter(field =>
     !field.fromTrigger && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)),

@@ -316,11 +316,11 @@
   "calculator": {
     "buffs": {
       "amosbow.normal-charged.damageBonus": {
-        "alias": "普攻重击增伤",
+        "alias": "阿莫斯普攻重击增伤",
         "note": "<b>普通攻击</b>与<b>重击</b>造成的伤害提高<b>12(精1)~24(精5)%</b>。"
       },
       "amosbow.flight-damage": {
-        "alias": "箭矢飞行增伤",
+        "alias": "阿莫斯箭矢飞行增伤",
         "note": "<b>普通攻击</b>与<b>重击</b>箭矢发射后每经过<b>0.1秒</b>叠<b>1层</b>增伤，至多<b>5次</b>"
       }
     }

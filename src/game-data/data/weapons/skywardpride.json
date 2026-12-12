@@ -281,7 +281,7 @@
     },
     "buffs": {
       "skywardpride.damage": {
-        "alias": "全伤加成",
+        "alias": "天空傲全伤",
         "note": "造成的<b>伤害</b>提高<b>8(精1)~16(精5)%</b>。"
       }
     }

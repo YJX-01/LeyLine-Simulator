@@ -273,11 +273,11 @@
   "calculator": {
     "buffs": {
       "aquasimulacra.hpPercent": {
-        "alias": "生命提升",
+        "alias": "若水生命",
         "note": "生命值上限提高<b>16(精1)~32(精5)%</b>。"
       },
       "aquasimulacra.nearby-bonus": {
-        "alias": "附近有敌增伤",
+        "alias": "若水附近有敌增伤",
         "note": "周围存在至少<b>1名</b>敌人时提升全伤害，<b>前后台</b>均可生效。伤害提高<b>20(精1)~40(精5)%</b>。"
       }
     }

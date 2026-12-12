@@ -314,11 +314,11 @@
   "calculator": {
     "buffs": {
       "crimsonmoonssemblance.bond-damage": {
-        "alias": "生命之契增伤",
+        "alias": "赤月生命之契增伤",
         "note": "具有<b>生命之契</b>时提升全伤害（重击命中可赋予25%生命之契，每14秒一次）。伤害提高<b>12(精1)~28(精5)%</b>。"
       },
       "crimsonmoonssemblance.large-bond-damage": {
-        "alias": "高额契约增伤",
+        "alias": "赤月高额契约增伤",
         "note": "生命之契数值<b>≥30%</b>生命值上限时，造成的伤害进一步提高<b>24(精1)~56(精5)%</b>。"
       }
     }

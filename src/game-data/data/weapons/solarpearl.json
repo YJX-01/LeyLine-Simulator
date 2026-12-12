@@ -319,11 +319,11 @@
   "calculator": {
     "buffs": {
       "solarpearl.skill-burst-bonus": {
-        "alias": "普攻后战技爆发增伤",
+        "alias": "日月普攻后技爆增伤",
         "note": "<b>普通攻击</b>命中敌人后<b>6秒</b>内，<b>元素战技</b>与<b>元素爆发</b>伤害提高<b>20(精1)~40(精5)%</b>。"
       },
       "solarpearl.normal-bonus": {
-        "alias": "战技爆发后普攻增伤",
+        "alias": "日月技爆后普攻增伤",
         "note": "<b>元素战技</b>或<b>元素爆发</b>命中敌人后<b>6秒</b>内，<b>普通攻击</b>伤害提高<b>20(精1)~40(精5)%</b>。"
       }
     }

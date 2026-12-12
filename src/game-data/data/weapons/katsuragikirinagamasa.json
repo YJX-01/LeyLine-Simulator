@@ -390,7 +390,7 @@
   "calculator": {
     "buffs": {
       "katsuragikirinagamasa.skill.damageBonus": {
-        "alias": "战技增伤",
+        "alias": "桂木战技增伤",
         "note": "<b>元素战技</b>造成的伤害提高<b>6(精1)~12(精5)%</b>。"
       }
     }

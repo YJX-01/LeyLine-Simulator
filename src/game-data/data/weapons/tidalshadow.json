@@ -265,7 +265,7 @@
   "calculator": {
     "buffs": {
       "tidalshadow.after-trigger": {
-        "alias": "受治疗加攻",
+        "alias": "浪影受治疗加攻",
         "note": "<b>受到治疗</b>后<b>8秒</b>内提升<b>攻击力</b>（后台也可触发）。攻击力提高<b>24(精1)~48(精5)%</b>。"
       }
     }

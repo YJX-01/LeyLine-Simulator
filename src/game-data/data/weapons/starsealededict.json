@@ -498,27 +498,27 @@
   "calculator": {
     "buffs": {
       "starsealededict.critDamage": {
-        "alias": "暴伤",
+        "alias": "秘星暴伤",
         "note": "暴击伤害提高<b>24(精1)~48(精5)%</b>。"
       },
       "starsealededict.crystal-mastery": {
-        "alias": "晶质调合精通",
+        "alias": "秘星晶质调合精通",
         "note": "施放<b>元素战技</b>后获得<b>晶质调合</b>，提升元素精通并持续<b>20秒</b>，后台亦可触发。元素精通提高<b>48(精1)~96(精5)点</b>。"
       },
       "starsealededict.torch-mastery-1": {
-        "alias": "炬中法度精通",
+        "alias": "秘星炬中法度精通",
         "note": "<b>晶质调合</b>期间队伍附近角色触发元素反应获得<b>炬中法度</b>提升元素精通，至多<b>3层</b>，持续至晶质调合结束或再次施放战技；后台亦可触发。元素精通提高<b>24(精1)~48(精5)点</b>。"
       },
       "starsealededict.torch-mastery-2": {
-        "alias": "2层炬中法度精通",
+        "alias": "秘星2层炬中法度精通",
         "note": "<b>晶质调合</b>期间持有<b>2层</b>炬中法度时进一步提升元素精通，至多3层，后台亦可触发。元素精通提高<b>48(精1)~96(精5)点</b>。"
       },
       "starsealededict.torch-mastery-3": {
-        "alias": "满层炬中法度精通",
+        "alias": "秘星满层炬中法度精通",
         "note": "<b>晶质调合</b>期间持有满层<b>3层</b>炬中法度时获得最大元素精通提升，后台亦可触发。元素精通提高<b>72(精1)~144(精5)点</b>。"
       },
       "starsealededict.torch-crit": {
-        "alias": "炬中法度星超导暴伤",
+        "alias": "秘星炬中星超导暴伤",
         "note": "处于<b>辉映·星超导</b>下时，每层<b>炬中法度</b>额外提升装备者<b>星超导</b>反应伤害的暴击伤害，至多3层"
       }
     }

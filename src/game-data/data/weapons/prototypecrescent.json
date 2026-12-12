@@ -287,7 +287,7 @@
   "calculator": {
     "buffs": {
       "prototypecrescent.weak-point": {
-        "alias": "命中要害加攻",
+        "alias": "澹月命中要害加攻",
         "note": "<b>重击</b>命中要害后提升<b>攻击力</b>与<b>10%移动速度</b>，持续<b>10秒</b>"
       }
     }

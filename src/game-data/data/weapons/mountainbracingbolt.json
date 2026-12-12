@@ -286,11 +286,11 @@
   "calculator": {
     "buffs": {
       "mountainbracingbolt.skill": {
-        "alias": "战技增伤",
+        "alias": "镇山战技增伤",
         "note": "<b>元素战技</b>造成的伤害提高<b>12(精1)~24(精5)%</b>。"
       },
       "mountainbracingbolt.others-skill": {
-        "alias": "队友战技叠增",
+        "alias": "镇山队友战技叠增",
         "note": "队伍中附近其他角色施放<b>元素战技</b>后，装备者<b>元素战技</b>伤害额外提升，持续<b>8秒</b>。伤害提高<b>12(精1)~24(精5)%</b>。"
       }
     }

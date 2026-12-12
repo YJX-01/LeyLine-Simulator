@@ -270,7 +270,7 @@
   "calculator": {
     "buffs": {
       "akuoumaru.watatsumi": {
-        "alias": "全队能量爆发增伤",
+        "alias": "恶王丸全队能量爆发增伤",
         "note": "依据队伍全员<b>元素能量上限总和</b>，按比例提升装备者<b>元素爆发</b>伤害"
       }
     }

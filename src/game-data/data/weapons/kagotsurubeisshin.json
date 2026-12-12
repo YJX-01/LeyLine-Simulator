@@ -310,7 +310,7 @@
     },
     "buffs": {
       "kagotsurubeisshin.wind-attack": {
-        "alias": "切落风加攻",
+        "alias": "笼钓瓶切落风加攻",
         "note": "普攻、重击或下落命中触发切落风后，使自身攻击力提升<b>15%</b>，持续<b>8秒</b>（8秒冷却）"
       }
     }

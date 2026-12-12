@@ -284,7 +284,7 @@
     },
     "buffs": {
       "skywardharp.critDamage": {
-        "alias": "暴伤加成",
+        "alias": "天空翼暴伤",
         "note": "暴击伤害提高<b>20(精1)~40(精5)%</b>。"
       }
     }

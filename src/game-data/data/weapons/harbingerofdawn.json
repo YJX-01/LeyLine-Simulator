@@ -266,7 +266,7 @@
   "calculator": {
     "buffs": {
       "harbingerofdawn.static-critRate": {
-        "alias": "高生命暴击率",
+        "alias": "黎明剑高生命暴击率",
         "note": "生命值严格高于<b>90%</b>时，常驻暴击率提高<b>14(精1)~28(精5)%</b>。"
       }
     }

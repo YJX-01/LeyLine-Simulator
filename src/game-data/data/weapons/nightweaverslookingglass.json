@@ -416,23 +416,23 @@
   "calculator": {
     "buffs": {
       "nightweaverslookingglass.skill-mastery": {
-        "alias": "终北圣言精通",
+        "alias": "纺夜终北圣言精通",
         "note": "元素战技造成<b>水元素</b>或<b>草元素</b>伤害后获得<b>终北圣言</b>，提升装备者元素精通，持续<b>4.5秒</b>，后台亦可触发。元素精通提高<b>60(精1)~120(精5)点</b>。"
       },
       "nightweaverslookingglass.lunar-mastery": {
-        "alias": "朔月诗篇精通",
+        "alias": "纺夜朔月诗篇精通",
         "note": "队伍附近角色触发<b>月绽放</b>反应后获得<b>朔月诗篇</b>，提升装备者元素精通，持续<b>10秒</b>，后台亦可触发。元素精通提高<b>60(精1)~120(精5)点</b>。"
       },
       "nightweaverslookingglass.bloom": {
-        "alias": "全队绽放增伤",
+        "alias": "纺夜全队绽放增伤",
         "note": "<b>终北圣言</b>与<b>朔月诗篇</b>同时存在时，提升全队触发的<b>绽放</b>反应伤害，不可叠加且后台亦可触发。伤害提高<b>120(精1)~240(精5)%</b>。"
       },
       "nightweaverslookingglass.other-blooms": {
-        "alias": "全队超/烈绽放增伤",
+        "alias": "纺夜全队超/烈绽放增伤",
         "note": "<b>终北圣言</b>与<b>朔月诗篇</b>同时存在时，提升全队触发的<b>超绽放、烈绽放</b>反应伤害，不可叠加且后台亦可触发。伤害提高<b>80(精1)~160(精5)%</b>。"
       },
       "nightweaverslookingglass.lunar-bloom": {
-        "alias": "全队月绽放增伤",
+        "alias": "纺夜全队月绽放增伤",
         "note": "<b>终北圣言</b>与<b>朔月诗篇</b>同时存在时，提升全队造成的<b>月绽放</b>反应伤害，不可叠加且后台亦可触发。伤害提高<b>40(精1)~80(精5)%</b>。"
       }
     }

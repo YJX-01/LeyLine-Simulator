@@ -532,23 +532,23 @@
   "calculator": {
     "buffs": {
       "wintersheavyheart.cryo-mastery": {
-        "alias": "按冰角色加精通",
+        "alias": "凝雪按冰角色加精通",
         "note": "非辉映·星烁状态下，队伍中每名<b>冰元素</b>角色提升装备者<b>元素精通</b>（冰/雷合计至多4名）"
       },
       "wintersheavyheart.electro-attack": {
-        "alias": "按雷角色加攻",
+        "alias": "凝雪按雷角色加攻",
         "note": "非辉映·星烁状态下，队伍中每名<b>雷元素</b>角色提升装备者<b>攻击力</b>（冰/雷合计至多4名）"
       },
       "wintersheavyheart.gleam-mastery": {
-        "alias": "星烁冰雷加精通",
+        "alias": "凝雪星烁冰雷加精通",
         "note": "处于<b>辉映·星烁</b>下，队伍中每名<b>冰或雷元素</b>角色提升装备者<b>元素精通</b>，至多计入4名"
       },
       "wintersheavyheart.stellar-conduct": {
-        "alias": "星烁冰雷星超导增伤",
+        "alias": "凝雪星烁星超导增伤",
         "note": "处于<b>辉映·星烁</b>下，队伍中每名<b>冰或雷元素</b>角色提升装备者造成的<b>星超导</b>反应伤害，至多计入4名"
       },
       "wintersheavyheart.stellar-swirl": {
-        "alias": "星烁冰雷星扩散增伤",
+        "alias": "凝雪星烁星扩散增伤",
         "note": "处于<b>辉映·星烁</b>下，队伍中每名<b>冰或雷元素</b>角色提升装备者造成的<b>星扩散</b>反应伤害，至多计入4名"
       }
     }

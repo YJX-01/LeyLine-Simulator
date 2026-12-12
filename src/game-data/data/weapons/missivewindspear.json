@@ -288,7 +288,7 @@
   "calculator": {
     "buffs": {
       "missivewindspear.after-trigger": {
-        "alias": "反应加攻加精通",
+        "alias": "风信反应加攻加精通",
         "note": "触发<b>元素反应</b>后的<b>10秒</b>内，提升<b>攻击力</b>与<b>元素精通</b>"
       }
     }

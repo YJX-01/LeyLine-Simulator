@@ -311,11 +311,11 @@
   "calculator": {
     "buffs": {
       "fruitfulhook.plunge.critRate": {
-        "alias": "下落暴击率",
+        "alias": "硕果钩下落暴击率",
         "note": "<b>下落攻击</b>的<b>暴击率</b>提高<b>16(精1)~32(精5)%</b>。"
       },
       "fruitfulhook.after-trigger": {
-        "alias": "下落后普攻重击下落增伤",
+        "alias": "硕果钩下落后普重落",
         "note": "<b>下落攻击</b>命中敌人后<b>10秒</b>内，<b>普通攻击、重击与下落攻击</b>造成的伤害提高<b>16(精1)~32(精5)%</b>。"
       }
     }

@@ -332,15 +332,15 @@
   "calculator": {
     "buffs": {
       "beaconofthereedsea.skill": {
-        "alias": "战技命中加攻",
+        "alias": "苇海战技命中加攻",
         "note": "<b>元素战技</b>命中敌人后提升<b>攻击力</b>，持续<b>8秒</b>（后台也可触发）。攻击力提高<b>20(精1)~40(精5)%</b>。"
       },
       "beaconofthereedsea.injured": {
-        "alias": "受击加攻",
+        "alias": "苇海受击加攻",
         "note": "<b>受到伤害</b>后提升<b>攻击力</b>，持续<b>8秒</b>（后台也可触发）。攻击力提高<b>20(精1)~40(精5)%</b>。"
       },
       "beaconofthereedsea.unshielded": {
-        "alias": "无盾生命上限",
+        "alias": "苇海无盾生命上限",
         "note": "<b>不处于护盾庇护</b>下时，自身生命值上限提高<b>32(精1)~64(精5)%</b>。"
       }
     }

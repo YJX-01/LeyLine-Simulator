@@ -359,11 +359,11 @@
   "calculator": {
     "buffs": {
       "tomeoftheeternalflow.hpPercent": {
-        "alias": "加生命",
+        "alias": "万世生命",
         "note": "生命值上限提高<b>16(精1)~32(精5)%</b>。"
       },
       "tomeoftheeternalflow.hp-change-charged": {
-        "alias": "生命变动重击增伤",
+        "alias": "万世生命变动重击增伤",
         "note": "当前生命值提升或降低时提升<b>重击</b>造成的伤害，持续<b>4秒</b>，至多<b>3层</b>，每0.3秒至多触发一次。每层伤害提高<b>14(精1)~30(精5)%</b>。"
       }
     }

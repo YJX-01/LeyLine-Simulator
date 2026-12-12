@@ -378,23 +378,23 @@
   "calculator": {
     "buffs": {
       "goldenfrostboundoath.defensePercent": {
-        "alias": "防御提升",
+        "alias": "誓金枝防御",
         "note": "防御力提高<b>16(精1)~32(精5)%</b>。"
       },
       "goldenfrostboundoath.gift-geo": {
-        "alias": "报恩岩伤加成",
+        "alias": "誓金枝报恩岩伤加成",
         "note": "<b>战技</b>或<b>月结晶</b>命中后<b>6秒</b>内获霜妖精的报恩，提升装备者<b>岩元素</b>伤害，后台可触发。对应元素伤害提高<b>40(精1)~80(精5)%</b>。"
       },
       "goldenfrostboundoath.gift-lunar": {
-        "alias": "报恩月结晶增伤",
+        "alias": "誓金枝报恩月结晶增伤",
         "note": "<b>战技</b>或<b>月结晶</b>命中后<b>6秒</b>内获霜妖精的报恩，提升装备者<b>月结晶</b>反应伤害，后台可触发。伤害提高<b>40(精1)~80(精5)%</b>。"
       },
       "goldenfrostboundoath.mischief-geo": {
-        "alias": "恶戏队友岩伤",
+        "alias": "誓金枝恶戏队友岩伤",
         "note": "报恩期间附近存在<b>月笼</b>时，提升除装备者外<b>队友</b>的<b>岩元素</b>伤害。对应元素伤害提高<b>20(精1)~40(精5)%</b>。"
       },
       "goldenfrostboundoath.mischief-lunar": {
-        "alias": "恶戏队友月结晶",
+        "alias": "誓金枝恶戏队友月结晶",
         "note": "报恩期间附近存在<b>月笼</b>时，提升除装备者外<b>队友</b>的<b>月结晶</b>反应伤害。伤害提高<b>20(精1)~40(精5)%</b>。"
       }
     }

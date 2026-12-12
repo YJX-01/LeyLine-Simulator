@@ -209,6 +209,56 @@ describe('attribute domain contract and unified buff view visibility', () => {
     expect(view.byActor.get(kaeyaId)!.buffs.some(bar => bar.recordId === legacyId)).toBe(true);
   }, 20000);
 
+  it('excludes conditional global resonances and unmet static-predicate buffs from permanent timeline bars', async () => {
+    const [kaeya, ganyuGreatMagic, zhongliFjords, albedo, bennett, xiangling] = await Promise.all([
+      loadTestBuild('kaeya', 'favoniussword'),
+      loadTestBuild('ganyu', 'thefirstgreatmagic'),
+      loadTestBuild('zhongli', 'balladofthefjords'),
+      loadTestBuild('albedo', 'favoniussword'),
+      loadTestBuild('bennett', 'favoniussword'),
+      loadTestBuild('xiangling', 'favoniuslance'),
+    ]);
+
+    // 2 Cryo + 2 Geo team: triggers Cryo resonance (conditional aura) and Geo resonance (conditional shielded),
+    // has only 2 distinct elements (fails Fjords threeTeamElements), and 2 Cryo members (matches Great Magic gimmick-2 only).
+    const cryoGeoProject: Project = createEmptyProject(undefined, newAxisTiming());
+    addActorFromBuild(cryoGeoProject, kaeya, '凯亚');
+    const ganyuId = addActorFromBuild(cryoGeoProject, ganyuGreatMagic, '甘雨');
+    const zhongliId = addActorFromBuild(cryoGeoProject, zhongliFjords, '钟离');
+    addActorFromBuild(cryoGeoProject, albedo, '阿贝多');
+
+    const cryoGeoEval = evaluateTimeline(cryoGeoProject);
+    expect(cryoGeoEval.status).not.toBe('invalid');
+    const cryoGeoView = projectTimelineView(cryoGeoProject, cryoGeoEval, undefined, undefined, { showPermanentBuffs: true });
+
+    // Conditional resonances MUST NOT show up as permanent bars.
+    expect(cryoGeoView.globalBuffs.some(bar => bar.permanent && bar.effectRef?.id === 'resonance.cryo')).toBe(false);
+    expect(cryoGeoView.globalBuffs.some(bar => bar.permanent && bar.effectRef?.id === 'resonance.geo.damage')).toBe(false);
+
+    // Unmet static team predicate (Fjords requires 3 distinct elements, team only has Cryo + Geo) MUST NOT show as permanent.
+    const zhongliPermIds = cryoGeoView.byActor.get(zhongliId)!.buffs.filter(bar => bar.permanent).map(bar => bar.effectRef?.id);
+    expect(zhongliPermIds).not.toContain('balladofthefjords.team-elements');
+
+    // Exclusive static team-count tiers (The First Great Magic) MUST only show the matching tier (2 Cryo -> gimmick-2).
+    const ganyuPermIds = cryoGeoView.byActor.get(ganyuId)!.buffs.filter(bar => bar.permanent).map(bar => bar.effectRef?.id);
+    expect(ganyuPermIds).toContain('thefirstgreatmagic.gimmick-2');
+    expect(ganyuPermIds).not.toContain('thefirstgreatmagic.gimmick-1');
+    expect(ganyuPermIds).not.toContain('thefirstgreatmagic.gimmick-3');
+
+    // Unconditional Pyro resonance + 3-element Fjords MUST show as permanent when satisfied.
+    const pyro3Project: Project = createEmptyProject(undefined, newAxisTiming());
+    addActorFromBuild(pyro3Project, bennett, '班尼特');
+    addActorFromBuild(pyro3Project, xiangling, '香菱');
+    addActorFromBuild(pyro3Project, kaeya, '凯亚');
+    const zhongli3Id = addActorFromBuild(pyro3Project, zhongliFjords, '钟离');
+
+    const pyro3Eval = evaluateTimeline(pyro3Project);
+    expect(pyro3Eval.status).not.toBe('invalid');
+    const pyro3View = projectTimelineView(pyro3Project, pyro3Eval, undefined, undefined, { showPermanentBuffs: true });
+    expect(pyro3View.globalBuffs.some(bar => bar.permanent && bar.effectRef?.id === 'resonance.pyro')).toBe(true);
+    expect(pyro3View.byActor.get(zhongli3Id)!.buffs.some(bar => bar.permanent && bar.effectRef?.id === 'balladofthefjords.team-elements')).toBe(true);
+  }, 20000);
+
   it('requires explicit domain on attribute definitions in strict calculation bundles', async () => {
     const reactionsBundle = await getReactionCalculationBundle();
     const targetAttr = reactionsBundle.attributes.find(attr => attr.identity.id === 'attribute.attack')!;

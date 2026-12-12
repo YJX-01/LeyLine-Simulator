@@ -387,19 +387,19 @@
   "calculator": {
     "buffs": {
       "silvershowerheartstrings.remedy1": {
-        "alias": "疗护生命加成",
+        "alias": "白雨疗护生命加成",
         "note": "<b>战技</b>(25秒)、<b>生命之契</b>增加(25秒)、<b>治疗</b>(20秒，后台可触发)各叠<b>1层</b>，独立计时，至多<b>3层</b>，按层数生命值上限提高<b>12(精1)~24(精5)%</b>。"
       },
       "silvershowerheartstrings.remedy2": {
-        "alias": "2层疗护生命",
+        "alias": "白雨2层疗护生命",
         "note": "持有<b>2层</b>疗护时提升<b>生命值上限</b>，每层持续时间独立计算。生命值上限提高<b>24(精1)~48(精5)%</b>。"
       },
       "silvershowerheartstrings.remedy3": {
-        "alias": "3层疗护生命",
+        "alias": "白雨3层疗护生命",
         "note": "持有满层<b>3层</b>疗护时大幅提升<b>生命值上限</b>，并激活爆发暴击率加成。生命值上限提高<b>40(精1)~80(精5)%</b>。"
       },
       "silvershowerheartstrings.remedy-burst": {
-        "alias": "满层爆发暴击",
+        "alias": "白雨满层爆发暴击",
         "note": "处于<b>3层疗护</b>状态下时提升<b>元素爆发</b>暴击率（不足3层4秒后移除）。暴击率提高<b>28(精1)~56(精5)%</b>。"
       }
     }

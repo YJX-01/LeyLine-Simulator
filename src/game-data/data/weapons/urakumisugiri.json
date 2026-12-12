@@ -353,23 +353,23 @@
   "calculator": {
     "buffs": {
       "urakumisugiri.normal.damageBonus": {
-        "alias": "普攻增伤",
+        "alias": "有乐普攻增伤",
         "note": "<b>普通攻击</b>造成的伤害提高<b>16(精1)~32(精5)%</b>。"
       },
       "urakumisugiri.skill.damageBonus": {
-        "alias": "战技增伤",
+        "alias": "有乐战技增伤",
         "note": "<b>元素战技</b>造成的伤害提高<b>24(精1)~48(精5)%</b>。"
       },
       "urakumisugiri.defense": {
-        "alias": "防御力",
+        "alias": "有乐防御",
         "note": "防御力提高<b>20(精1)~40(精5)%</b>。"
       },
       "urakumisugiri.geo-normal": {
-        "alias": "岩伤后普攻翻倍增伤",
+        "alias": "有乐岩伤普攻翻倍",
         "note": "附近队友在场上造成<b>岩元素伤害</b>后<b>15秒</b>内，普通攻击增伤效果<b>100%</b>提高<b>16(精1)~32(精5)%</b>。"
       },
       "urakumisugiri.geo-skill": {
-        "alias": "岩伤后战技翻倍增伤",
+        "alias": "有乐岩伤战技翻倍",
         "note": "附近队友在场上造成<b>岩元素伤害</b>后<b>15秒</b>内，元素战技增伤效果<b>100%</b>提高<b>24(精1)~48(精5)%</b>。"
       }
     }

@@ -258,7 +258,7 @@
   "calculator": {
     "buffs": {
       "rainslasher.targetBonus": {
-        "alias": "水雷附着增伤",
+        "alias": "雨裁水雷附着增伤",
         "note": "攻击处于<b>水元素或雷元素</b>影响下的敌人时，造成的伤害提高<b>20(精1)~36(精5)%</b>。"
       }
     }

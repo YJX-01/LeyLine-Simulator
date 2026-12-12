@@ -30,6 +30,21 @@ const sets = read('tools/data/sources/anime-game-data/sets.json');
 for (const [id, entry] of Object.entries(read('src/game-data/data/tables/artifact-set-short-names.json').sets)) {
   if (sets[id]?.name !== entry.name || !entry.shortName) throw new Error(`Invalid set abbreviation: ${id}`);
 }
+const weapons = read('tools/data/sources/anime-game-data/weapons.json');
+const weaponShortNames = read('src/game-data/data/tables/weapon-short-names.json').weapons;
+for (const [id, entry] of Object.entries(weaponShortNames)) {
+  if (weapons[id]?.metadata?.name !== entry.name || !entry.shortName) throw new Error(`Invalid weapon abbreviation: ${id}`);
+}
+for (const id of Object.keys(weapons)) {
+  if (!weaponShortNames[id]?.shortName) throw new Error(`Missing weapon abbreviation: ${id}`);
+  const weapon = read(`src/game-data/data/weapons/${id}.json`);
+  const shortName = weaponShortNames[id].shortName;
+  for (const [buffId, card] of Object.entries(weapon.calculator?.buffs ?? {})) {
+    if (card?.alias && !card.alias.startsWith(shortName)) {
+      throw new Error(`Weapon buff alias must start with shortName "${shortName}": ${buffId} -> ${card.alias}`);
+    }
+  }
+}
 const effectiveGroups = new Set(['hp', 'attack', 'defense', 'critRate', 'critDamage', 'elementalMastery', 'energyRecharge']);
 for (const [name, groups] of Object.entries(displayData('character-effective-stats').characters)) {
   if (!name || !Array.isArray(groups) || !groups.length || groups.some(group => !effectiveGroups.has(group))) {

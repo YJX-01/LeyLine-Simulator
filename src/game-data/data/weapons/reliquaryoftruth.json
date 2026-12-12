@@ -347,19 +347,19 @@
   "calculator": {
     "buffs": {
       "reliquaryoftruth.critRate": {
-        "alias": "暴击",
+        "alias": "真语暴击",
         "note": "暴击率提高<b>8(精1)~16(精5)%</b>。"
       },
       "reliquaryoftruth.secret": {
-        "alias": "伪言之秘精通",
+        "alias": "真语伪言之秘精通",
         "note": "施放<b>元素战技</b>后获得<b>伪言之秘</b>，提升装备者元素精通，持续<b>12秒</b>。元素精通提高<b>80(精1)~160(精5)点</b>。"
       },
       "reliquaryoftruth.moon": {
-        "alias": "真识之月暴伤",
+        "alias": "真语真识之月暴伤",
         "note": "对敌人造成<b>月绽放</b>反应伤害后获得<b>真识之月</b>，提升暴击伤害，持续<b>4秒</b>。暴击伤害提高<b>24(精1)~48(精5)%</b>。"
       },
       "reliquaryoftruth.simultaneous": {
-        "alias": "双效并存增幅50%",
+        "alias": "真语双效增幅50%",
         "note": "<b>伪言之秘</b>与<b>真识之月</b>同时存在时，两者的元素精通与暴击伤害加成分别额外提升<b>50%</b>"
       }
     }

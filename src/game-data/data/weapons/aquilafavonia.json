@@ -329,7 +329,7 @@
     },
     "buffs": {
       "aquilafavonia.attackPercent": {
-        "alias": "攻击力",
+        "alias": "风鹰加攻",
         "note": "攻击力提高<b>20(精1)~40(精5)%</b>。"
       }
     }

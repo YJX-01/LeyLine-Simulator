@@ -333,15 +333,15 @@
   "calculator": {
     "buffs": {
       "nocturnescurtaincall.hpPercent": {
-        "alias": "加生命",
+        "alias": "帷间生命",
         "note": "装备武器常驻生命值上限提高<b>10(精1)~18(精5)%</b>。"
       },
       "nocturnescurtaincall.wine-hp": {
-        "alias": "丰饶海的神酒生命",
+        "alias": "帷间神酒加生命",
         "note": "触发<b>月曜反应</b>或造成<b>月曜反应</b>伤害后进一步提高生命值上限，持续<b>12秒</b>，后台亦可触发。生命值上限提高<b>14(精1)~22(精5)%</b>。"
       },
       "nocturnescurtaincall.wine-lunar-crit": {
-        "alias": "丰饶海的神酒月曜暴伤",
+        "alias": "帷间神酒月曜暴伤",
         "note": "处于<b>丰饶海的神酒</b>效果期间（月曜反应后<b>12秒</b>），提升装备者造成的<b>月曜反应</b>暴击伤害。暴击伤害提高<b>60(精1)~140(精5)%</b>。"
       }
     }

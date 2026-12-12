@@ -347,11 +347,11 @@
   "calculator": {
     "buffs": {
       "exaiphanesblade.traveler-attack": {
-        "alias": "命中后加攻",
+        "alias": "星锋命中后加攻",
         "note": "仅<b>旅行者</b>装备生效；攻击命中敌人后提升<b>攻击力</b>，持续<b>8秒</b>（每5秒至多触发1次，后台可触发）。攻击力提高<b>16(精1)~40(精5)%</b>。"
       },
       "exaiphanesblade.traveler-crit": {
-        "alias": "共鸣元素加暴伤",
+        "alias": "星锋共鸣元素加暴伤",
         "note": "<b>精炼2及以上</b>且仅<b>旅行者</b>装备生效；每曾共鸣<b>1种元素</b>提升<b>6%</b>暴击伤害（至多7种）"
       }
     }

@@ -1,0 +1,1028 @@
+{
+  "weapons": {
+    "absolution": {
+      "name": "赦罪",
+      "shortName": "赦罪"
+    },
+    "akuoumaru": {
+      "name": "恶王丸",
+      "shortName": "恶王丸"
+    },
+    "alleyhunter": {
+      "name": "暗巷猎手",
+      "shortName": "暗巷弓"
+    },
+    "amenomakageuchi": {
+      "name": "天目影打刀",
+      "shortName": "天目"
+    },
+    "amosbow": {
+      "name": "阿莫斯之弓",
+      "shortName": "阿莫斯"
+    },
+    "angelosheptades": {
+      "name": "尘光七谕",
+      "shortName": "尘光"
+    },
+    "apprenticesnotes": {
+      "name": "学徒笔记",
+      "shortName": "学徒笔记"
+    },
+    "aquasimulacra": {
+      "name": "若水",
+      "shortName": "若水"
+    },
+    "aquilafavonia": {
+      "name": "风鹰剑",
+      "shortName": "风鹰"
+    },
+    "ashgravendrinkinghorn": {
+      "name": "苍纹角杯",
+      "shortName": "苍纹角杯"
+    },
+    "astralvulturescrimsonplumage": {
+      "name": "星鹫赤羽",
+      "shortName": "星鹫"
+    },
+    "ateaspoonoftranscendence": {
+      "name": "超越之匙",
+      "shortName": "超越"
+    },
+    "athameartis": {
+      "name": "黑蚀",
+      "shortName": "黑蚀"
+    },
+    "athousandblazingsuns": {
+      "name": "焚曜千阳",
+      "shortName": "焚曜"
+    },
+    "athousandfloatingdreams": {
+      "name": "千夜浮梦",
+      "shortName": "千夜"
+    },
+    "azurelight": {
+      "name": "苍耀",
+      "shortName": "苍耀"
+    },
+    "balladoftheboundlessblue": {
+      "name": "无垠蔚蓝之歌",
+      "shortName": "蔚蓝"
+    },
+    "balladofthefjords": {
+      "name": "峡湾长歌",
+      "shortName": "峡湾"
+    },
+    "beaconofthereedsea": {
+      "name": "苇海信标",
+      "shortName": "苇海"
+    },
+    "beginnersprotector": {
+      "name": "新手长枪",
+      "shortName": "新手长枪"
+    },
+    "beyondthechrysalis": {
+      "name": "蝶变",
+      "shortName": "蝶变"
+    },
+    "blackcliffagate": {
+      "name": "黑岩绯玉",
+      "shortName": "黑岩玉"
+    },
+    "blackclifflongsword": {
+      "name": "黑岩长剑",
+      "shortName": "黑岩剑"
+    },
+    "blackcliffpole": {
+      "name": "黑岩刺枪",
+      "shortName": "黑岩枪"
+    },
+    "blackcliffslasher": {
+      "name": "黑岩斩刀",
+      "shortName": "黑岩斩"
+    },
+    "blackcliffwarbow": {
+      "name": "黑岩战弓",
+      "shortName": "黑岩弓"
+    },
+    "blackmarrowlantern": {
+      "name": "乌髓孑灯",
+      "shortName": "乌髓"
+    },
+    "blacktassel": {
+      "name": "黑缨枪",
+      "shortName": "黑缨枪"
+    },
+    "bladeofatonement": {
+      "name": "救赎之斩",
+      "shortName": "救赎"
+    },
+    "bloodsoakedruins": {
+      "name": "血染荒城",
+      "shortName": "血染"
+    },
+    "bloodtaintedgreatsword": {
+      "name": "沐浴龙血的剑",
+      "shortName": "沐龙"
+    },
+    "breezebornerefrain": {
+      "name": "柔风游弦",
+      "shortName": "柔风"
+    },
+    "calamityofeshu": {
+      "name": "厄水之祸",
+      "shortName": "厄水"
+    },
+    "calamityqueller": {
+      "name": "息灾",
+      "shortName": "息灾"
+    },
+    "cashflowsupervision": {
+      "name": "金流监督",
+      "shortName": "金流"
+    },
+    "chainbreaker": {
+      "name": "碎链",
+      "shortName": "碎链"
+    },
+    "cinnabarspindle": {
+      "name": "辰砂之纺锤",
+      "shortName": "纺锤"
+    },
+    "clashofkings": {
+      "name": "群王局戏",
+      "shortName": "局戏"
+    },
+    "cloudforged": {
+      "name": "筑云",
+      "shortName": "筑云"
+    },
+    "compoundbow": {
+      "name": "钢轮弓",
+      "shortName": "钢轮弓"
+    },
+    "coolsteel": {
+      "name": "冷刃",
+      "shortName": "冷刃"
+    },
+    "covenantoffrostandsnow": {
+      "name": "霜雪誓约",
+      "shortName": "霜雪"
+    },
+    "cranesechoingcall": {
+      "name": "鹤鸣余音",
+      "shortName": "鹤鸣"
+    },
+    "crescentpike": {
+      "name": "流月针",
+      "shortName": "流月针"
+    },
+    "crimsonmoonssemblance": {
+      "name": "赤月之形",
+      "shortName": "赤月"
+    },
+    "darkironsword": {
+      "name": "暗铁剑",
+      "shortName": "暗铁剑"
+    },
+    "dawningfrost": {
+      "name": "霜辰",
+      "shortName": "霜辰"
+    },
+    "deathmatch": {
+      "name": "决斗之枪",
+      "shortName": "决斗枪"
+    },
+    "debateclub": {
+      "name": "以理服人",
+      "shortName": "以理服人"
+    },
+    "dialoguesofthedesertsages": {
+      "name": "沙中伟贤的对答",
+      "shortName": "沙贤"
+    },
+    "disasterandremorse": {
+      "name": "灾悔",
+      "shortName": "灾悔"
+    },
+    "dodocotales": {
+      "name": "嘟嘟可故事集",
+      "shortName": "嘟嘟可"
+    },
+    "dragonsbane": {
+      "name": "匣里灭辰",
+      "shortName": "灭辰"
+    },
+    "dragonspinespear": {
+      "name": "龙脊长枪",
+      "shortName": "龙脊枪"
+    },
+    "dullblade": {
+      "name": "无锋剑",
+      "shortName": "无锋剑"
+    },
+    "earthshaker": {
+      "name": "撼地者",
+      "shortName": "撼地者"
+    },
+    "echoesoftheheart": {
+      "name": "寸心余响",
+      "shortName": "寸心"
+    },
+    "elegyfortheend": {
+      "name": "终末嗟叹之诗",
+      "shortName": "终末"
+    },
+    "emberwell": {
+      "name": "引火之源",
+      "shortName": "引火"
+    },
+    "emeraldorb": {
+      "name": "翡玉法球",
+      "shortName": "翡玉"
+    },
+    "endoftheline": {
+      "name": "竭泽",
+      "shortName": "竭泽"
+    },
+    "engulfinglightning": {
+      "name": "薙草之稻光",
+      "shortName": "薙草"
+    },
+    "etherlightspindlelute": {
+      "name": "天光的纺琴",
+      "shortName": "纺琴"
+    },
+    "everlastingmoonglow": {
+      "name": "不灭月华",
+      "shortName": "月华"
+    },
+    "exaiphanesblade": {
+      "name": "星锋剑",
+      "shortName": "星锋"
+    },
+    "eyeofperception": {
+      "name": "昭心",
+      "shortName": "昭心"
+    },
+    "fadingtwilight": {
+      "name": "落霞",
+      "shortName": "落霞"
+    },
+    "fangofthemountainking": {
+      "name": "山王长牙",
+      "shortName": "山王"
+    },
+    "favoniuscodex": {
+      "name": "西风秘典",
+      "shortName": "西风书"
+    },
+    "favoniusgreatsword": {
+      "name": "西风大剑",
+      "shortName": "西风大剑"
+    },
+    "favoniuslance": {
+      "name": "西风长枪",
+      "shortName": "西风枪"
+    },
+    "favoniussword": {
+      "name": "西风剑",
+      "shortName": "西风剑"
+    },
+    "favoniuswarbow": {
+      "name": "西风猎弓",
+      "shortName": "西风弓"
+    },
+    "ferrousshadow": {
+      "name": "铁影阔剑",
+      "shortName": "铁影"
+    },
+    "festeringdesire": {
+      "name": "腐殖之剑",
+      "shortName": "腐殖"
+    },
+    "filletblade": {
+      "name": "吃虎鱼刀",
+      "shortName": "吃虎鱼刀"
+    },
+    "finaleofthedeep": {
+      "name": "海渊终曲",
+      "shortName": "海渊"
+    },
+    "flameforgedinsight": {
+      "name": "拾慧铸熔",
+      "shortName": "拾慧"
+    },
+    "fleuvecendreferryman": {
+      "name": "灰河渡手",
+      "shortName": "灰河"
+    },
+    "flowerwreathedfeathers": {
+      "name": "缀花之翎",
+      "shortName": "缀花"
+    },
+    "flowingpurity": {
+      "name": "纯水流华",
+      "shortName": "纯水"
+    },
+    "fluteofezpitzal": {
+      "name": "息燧之笛",
+      "shortName": "息燧"
+    },
+    "footprintoftherainbow": {
+      "name": "虹的行迹",
+      "shortName": "虹迹"
+    },
+    "forestregalia": {
+      "name": "森林王器",
+      "shortName": "森林王"
+    },
+    "forgedbythegoldenmelody": {
+      "name": "金律铸影",
+      "shortName": "金律"
+    },
+    "fracturedhalo": {
+      "name": "支离轮光",
+      "shortName": "支离"
+    },
+    "freedomsworn": {
+      "name": "苍古自由之誓",
+      "shortName": "苍古"
+    },
+    "frostbearer": {
+      "name": "忍冬之果",
+      "shortName": "忍冬"
+    },
+    "frostbreath": {
+      "name": "寒息",
+      "shortName": "寒息"
+    },
+    "fruitfulhook": {
+      "name": "硕果钩",
+      "shortName": "硕果钩"
+    },
+    "fruitoffulfillment": {
+      "name": "盈满之实",
+      "shortName": "盈满"
+    },
+    "gestofthemightywolf": {
+      "name": "狼的武功歌",
+      "shortName": "武功歌"
+    },
+    "goldenfrostboundoath": {
+      "name": "霜结的誓金枝",
+      "shortName": "誓金枝"
+    },
+    "hakushinring": {
+      "name": "白辰之环",
+      "shortName": "白辰"
+    },
+    "halberd": {
+      "name": "钺矛",
+      "shortName": "钺矛"
+    },
+    "hamayumi": {
+      "name": "破魔之弓",
+      "shortName": "破魔"
+    },
+    "harangeppakufutsu": {
+      "name": "波乱月白经津",
+      "shortName": "波乱"
+    },
+    "harbingerofdawn": {
+      "name": "黎明神剑",
+      "shortName": "黎明剑"
+    },
+    "hereticsmoltenblade": {
+      "name": "熔猎异端之刃",
+      "shortName": "熔猎"
+    },
+    "huntersbow": {
+      "name": "猎弓",
+      "shortName": "猎弓"
+    },
+    "hunterspath": {
+      "name": "猎人之径",
+      "shortName": "猎人弓"
+    },
+    "hymnofthemaelstrom": {
+      "name": "漩流颂歌",
+      "shortName": "漩流"
+    },
+    "ibispiercer": {
+      "name": "鹮穿之喙",
+      "shortName": "鹮穿"
+    },
+    "ironpoint": {
+      "name": "铁尖枪",
+      "shortName": "铁尖枪"
+    },
+    "ironsting": {
+      "name": "铁蜂刺",
+      "shortName": "铁蜂刺"
+    },
+    "jadefallssplendor": {
+      "name": "碧落之珑",
+      "shortName": "碧落"
+    },
+    "jadevista": {
+      "name": "悬黎千钧",
+      "shortName": "悬黎"
+    },
+    "kagotsurubeisshin": {
+      "name": "笼钓瓶一心",
+      "shortName": "笼钓瓶"
+    },
+    "kagurasverity": {
+      "name": "神乐之真意",
+      "shortName": "神乐"
+    },
+    "katsuragikirinagamasa": {
+      "name": "桂木斩长正",
+      "shortName": "桂木"
+    },
+    "keyofkhajnisut": {
+      "name": "圣显之钥",
+      "shortName": "圣显"
+    },
+    "kingssquire": {
+      "name": "王下近侍",
+      "shortName": "近侍"
+    },
+    "kitaincrossspear": {
+      "name": "喜多院十文字",
+      "shortName": "喜多院"
+    },
+    "lightbearingmoonshard": {
+      "name": "朏魄含光",
+      "shortName": "含光"
+    },
+    "lightoffoliarincision": {
+      "name": "裁叶萃光",
+      "shortName": "裁叶"
+    },
+    "lionsroar": {
+      "name": "匣里龙吟",
+      "shortName": "龙吟"
+    },
+    "lithicblade": {
+      "name": "千岩古剑",
+      "shortName": "千岩剑"
+    },
+    "lithicspear": {
+      "name": "千岩长枪",
+      "shortName": "千岩枪"
+    },
+    "lostprayertothesacredwinds": {
+      "name": "四风原典",
+      "shortName": "四风"
+    },
+    "lumidouceelegy": {
+      "name": "柔灯挽歌",
+      "shortName": "柔灯"
+    },
+    "luxurioussealord": {
+      "name": "衔珠海皇",
+      "shortName": "海皇"
+    },
+    "magicguide": {
+      "name": "魔导绪论",
+      "shortName": "魔导"
+    },
+    "mailedflower": {
+      "name": "饰铁之花",
+      "shortName": "饰铁"
+    },
+    "makhairaaquamarine": {
+      "name": "玛海菈的水色",
+      "shortName": "水色"
+    },
+    "mappamare": {
+      "name": "万国诸海图谱",
+      "shortName": "万国"
+    },
+    "masterkey": {
+      "name": "万能钥匙",
+      "shortName": "万能钥匙"
+    },
+    "memoryofdust": {
+      "name": "尘世之锁",
+      "shortName": "尘锁"
+    },
+    "messenger": {
+      "name": "信使",
+      "shortName": "信使"
+    },
+    "missivewindspear": {
+      "name": "风信之锋",
+      "shortName": "风信"
+    },
+    "mistsplitterreforged": {
+      "name": "雾切之回光",
+      "shortName": "雾切"
+    },
+    "mitternachtswaltz": {
+      "name": "幽夜华尔兹",
+      "shortName": "幽夜"
+    },
+    "moonpiercer": {
+      "name": "贯月矢",
+      "shortName": "贯月矢"
+    },
+    "moonweaversdawn": {
+      "name": "织月者的曙色",
+      "shortName": "织月"
+    },
+    "mountainbracingbolt": {
+      "name": "镇山之钉",
+      "shortName": "镇山"
+    },
+    "mouunsmoon": {
+      "name": "曚云之月",
+      "shortName": "曚云"
+    },
+    "newbough": {
+      "name": "新枝",
+      "shortName": "新枝"
+    },
+    "nightweaverslookingglass": {
+      "name": "纺夜天镜",
+      "shortName": "纺夜"
+    },
+    "nocturnescurtaincall": {
+      "name": "帷间夜曲",
+      "shortName": "帷间"
+    },
+    "oathsworneye": {
+      "name": "证誓之明瞳",
+      "shortName": "证誓"
+    },
+    "oldmercspal": {
+      "name": "佣兵重剑",
+      "shortName": "佣兵重剑"
+    },
+    "otherworldlystory": {
+      "name": "异世界行记",
+      "shortName": "异世界"
+    },
+    "peakpatrolsong": {
+      "name": "岩峰巡歌",
+      "shortName": "岩峰"
+    },
+    "pocketgrimoire": {
+      "name": "口袋魔导书",
+      "shortName": "口袋魔导"
+    },
+    "polarstar": {
+      "name": "冬极白星",
+      "shortName": "冬极"
+    },
+    "portablepowersaw": {
+      "name": "便携动力锯",
+      "shortName": "动力锯"
+    },
+    "predator": {
+      "name": "掠食者",
+      "shortName": "掠食者"
+    },
+    "primordialjadecutter": {
+      "name": "磐岩结绿",
+      "shortName": "绿剑"
+    },
+    "primordialjadewingedspear": {
+      "name": "和璞鸢",
+      "shortName": "和璞鸢"
+    },
+    "prizedisshinblade-01": {
+      "name": "「一心传」名刀",
+      "shortName": "一心传"
+    },
+    "prizedisshinblade-02": {
+      "name": "「一心传」名刀",
+      "shortName": "一心传"
+    },
+    "prizedisshinblade": {
+      "name": "「一心传」名刀",
+      "shortName": "一心传"
+    },
+    "prospectorsdrill": {
+      "name": "勘探钻机",
+      "shortName": "钻机"
+    },
+    "prospectorsshovel": {
+      "name": "掘金之锹",
+      "shortName": "掘金锹"
+    },
+    "prototypeamber": {
+      "name": "试作金珀",
+      "shortName": "金珀"
+    },
+    "prototypearchaic": {
+      "name": "试作古华",
+      "shortName": "古华"
+    },
+    "prototypecrescent": {
+      "name": "试作澹月",
+      "shortName": "澹月"
+    },
+    "prototyperancour": {
+      "name": "试作斩岩",
+      "shortName": "斩岩"
+    },
+    "prototypestarglitter": {
+      "name": "试作星镰",
+      "shortName": "星镰"
+    },
+    "rainbowserpentsrainbow": {
+      "name": "虹蛇的雨弦",
+      "shortName": "虹蛇"
+    },
+    "rainslasher": {
+      "name": "雨裁",
+      "shortName": "雨裁"
+    },
+    "rangegauge": {
+      "name": "测距规",
+      "shortName": "测距规"
+    },
+    "ravenbow": {
+      "name": "鸦羽弓",
+      "shortName": "鸦羽弓"
+    },
+    "recurvebow": {
+      "name": "反曲弓",
+      "shortName": "反曲弓"
+    },
+    "redhornstonethresher": {
+      "name": "赤角石溃杵",
+      "shortName": "赤角"
+    },
+    "reliquaryoftruth": {
+      "name": "真语秘匣",
+      "shortName": "真语"
+    },
+    "rightfulreward": {
+      "name": "公义的酬报",
+      "shortName": "公义"
+    },
+    "ringofyaxche": {
+      "name": "木棉之环",
+      "shortName": "木棉环"
+    },
+    "royalbow": {
+      "name": "宗室长弓",
+      "shortName": "宗室弓"
+    },
+    "royalgreatsword": {
+      "name": "宗室大剑",
+      "shortName": "宗室大剑"
+    },
+    "royalgrimoire": {
+      "name": "宗室秘法录",
+      "shortName": "宗室书"
+    },
+    "royallongsword": {
+      "name": "宗室长剑",
+      "shortName": "宗室剑"
+    },
+    "royalspear": {
+      "name": "宗室猎枪",
+      "shortName": "宗室枪"
+    },
+    "rust": {
+      "name": "弓藏",
+      "shortName": "弓藏"
+    },
+    "sacrificersstaff": {
+      "name": "圣祭者的辉杖",
+      "shortName": "圣祭杖"
+    },
+    "sacrificialbow": {
+      "name": "祭礼弓",
+      "shortName": "祭礼弓"
+    },
+    "sacrificialfragments": {
+      "name": "祭礼残章",
+      "shortName": "祭礼书"
+    },
+    "sacrificialgreatsword": {
+      "name": "祭礼大剑",
+      "shortName": "祭礼大剑"
+    },
+    "sacrificialjade": {
+      "name": "遗祀玉珑",
+      "shortName": "玉珑"
+    },
+    "sacrificialsword": {
+      "name": "祭礼剑",
+      "shortName": "祭礼剑"
+    },
+    "sapwoodblade": {
+      "name": "原木刀",
+      "shortName": "原木刀"
+    },
+    "scionoftheblazingsun": {
+      "name": "烈阳之嗣",
+      "shortName": "烈阳"
+    },
+    "seasonedhuntersbow": {
+      "name": "历练的猎弓",
+      "shortName": "历练猎弓"
+    },
+    "sequenceofsolitude": {
+      "name": "冷寂迸音",
+      "shortName": "冷寂"
+    },
+    "serenityscall": {
+      "name": "谧音吹哨",
+      "shortName": "谧音"
+    },
+    "serpentspine": {
+      "name": "螭骨剑",
+      "shortName": "螭骨"
+    },
+    "sharpshootersoath": {
+      "name": "神射手之誓",
+      "shortName": "神射手"
+    },
+    "silverlight": {
+      "name": "银釭",
+      "shortName": "银釭"
+    },
+    "silvershowerheartstrings": {
+      "name": "白雨心弦",
+      "shortName": "白雨"
+    },
+    "silversword": {
+      "name": "银剑",
+      "shortName": "银剑"
+    },
+    "skyridergreatsword": {
+      "name": "飞天大御剑",
+      "shortName": "飞天大剑"
+    },
+    "skyridersword": {
+      "name": "飞天御剑",
+      "shortName": "飞天御剑"
+    },
+    "skywardatlas": {
+      "name": "天空之卷",
+      "shortName": "天空卷"
+    },
+    "skywardblade": {
+      "name": "天空之刃",
+      "shortName": "天空刃"
+    },
+    "skywardharp": {
+      "name": "天空之翼",
+      "shortName": "天空翼"
+    },
+    "skywardpride": {
+      "name": "天空之傲",
+      "shortName": "天空傲"
+    },
+    "skywardspine": {
+      "name": "天空之脊",
+      "shortName": "天空脊"
+    },
+    "slingshot": {
+      "name": "弹弓",
+      "shortName": "弹弓"
+    },
+    "snarehook": {
+      "name": "罗网勾针",
+      "shortName": "勾针"
+    },
+    "snowtombedstarsilver": {
+      "name": "雪葬的星银",
+      "shortName": "雪葬"
+    },
+    "solarpearl": {
+      "name": "匣里日月",
+      "shortName": "日月"
+    },
+    "songofbrokenpines": {
+      "name": "松籁响起之时",
+      "shortName": "松籁"
+    },
+    "songofstillness": {
+      "name": "静谧之曲",
+      "shortName": "静谧"
+    },
+    "songofthevigil": {
+      "name": "戍望谣歌",
+      "shortName": "戍望"
+    },
+    "splendoroftranquilwaters": {
+      "name": "静水流涌之辉",
+      "shortName": "静水"
+    },
+    "staffofhoma": {
+      "name": "护摩之杖",
+      "shortName": "护摩"
+    },
+    "staffofthescarletsands": {
+      "name": "赤沙之杖",
+      "shortName": "赤沙"
+    },
+    "starcallerswatch": {
+      "name": "祭星者之望",
+      "shortName": "祭星"
+    },
+    "starsealededict": {
+      "name": "秘星典谕",
+      "shortName": "秘星"
+    },
+    "sturdybone": {
+      "name": "弥坚骨",
+      "shortName": "弥坚骨"
+    },
+    "summitshaper": {
+      "name": "斫峰之刃",
+      "shortName": "斫峰"
+    },
+    "sunnymorningsleepin": {
+      "name": "寝正月初晴",
+      "shortName": "初晴"
+    },
+    "surfsup": {
+      "name": "冲浪时光",
+      "shortName": "冲浪"
+    },
+    "swordofdescension": {
+      "name": "降临之剑",
+      "shortName": "降临剑"
+    },
+    "swordofnarzissenkreuz": {
+      "name": "水仙十字之剑",
+      "shortName": "水仙剑"
+    },
+    "symphonistofscents": {
+      "name": "香韵奏者",
+      "shortName": "香韵"
+    },
+    "talkingstick": {
+      "name": "聊聊棒",
+      "shortName": "聊聊棒"
+    },
+    "tamayurateinoohanashi": {
+      "name": "且住亭御咄",
+      "shortName": "御咄"
+    },
+    "thealleyflash": {
+      "name": "暗巷闪光",
+      "shortName": "暗巷剑"
+    },
+    "thebell": {
+      "name": "钟剑",
+      "shortName": "钟剑"
+    },
+    "theblacksword": {
+      "name": "黑剑",
+      "shortName": "黑剑"
+    },
+    "thecatch": {
+      "name": "「渔获」",
+      "shortName": "渔获"
+    },
+    "thedaybreakchronicles": {
+      "name": "黎明破晓之史",
+      "shortName": "破晓"
+    },
+    "thedockhandsassistant": {
+      "name": "船坞长剑",
+      "shortName": "船坞"
+    },
+    "thefirstgreatmagic": {
+      "name": "最初的大魔术",
+      "shortName": "大魔术"
+    },
+    "theflute": {
+      "name": "笛剑",
+      "shortName": "笛剑"
+    },
+    "thestringless": {
+      "name": "绝弦",
+      "shortName": "绝弦"
+    },
+    "theunforged": {
+      "name": "无工之剑",
+      "shortName": "无工"
+    },
+    "theviridescenthunt": {
+      "name": "苍翠猎弓",
+      "shortName": "苍翠"
+    },
+    "thewidsith": {
+      "name": "流浪乐章",
+      "shortName": "流浪"
+    },
+    "thrillingtalesofdragonslayers": {
+      "name": "讨龙英杰谭",
+      "shortName": "讨龙"
+    },
+    "thunderingpulse": {
+      "name": "飞雷之弦振",
+      "shortName": "飞雷"
+    },
+    "tidalshadow": {
+      "name": "浪影阔剑",
+      "shortName": "浪影"
+    },
+    "tomeoftheeternalflow": {
+      "name": "万世流涌大典",
+      "shortName": "万世"
+    },
+    "toukaboushigure": {
+      "name": "东花坊时雨",
+      "shortName": "东花坊"
+    },
+    "travelershandysword": {
+      "name": "旅行剑",
+      "shortName": "旅行剑"
+    },
+    "tulaytullahsremembrance": {
+      "name": "图莱杜拉的回忆",
+      "shortName": "图莱"
+    },
+    "twinnephrite": {
+      "name": "甲级宝珏",
+      "shortName": "宝珏"
+    },
+    "ultimateoverlordsmegamagicsword": {
+      "name": "「究极霸王超级魔剑」",
+      "shortName": "魔剑"
+    },
+    "urakumisugiri": {
+      "name": "有乐御簾切",
+      "shortName": "有乐"
+    },
+    "verdict": {
+      "name": "裁断",
+      "shortName": "裁断"
+    },
+    "vividnotions": {
+      "name": "溢彩心念",
+      "shortName": "溢彩"
+    },
+    "vortexvanquisher": {
+      "name": "贯虹之槊",
+      "shortName": "贯虹"
+    },
+    "wanderingevenstar": {
+      "name": "流浪的晚星",
+      "shortName": "晚星"
+    },
+    "wastergreatsword": {
+      "name": "训练大剑",
+      "shortName": "训练大剑"
+    },
+    "wavebreakersfin": {
+      "name": "断浪长鳍",
+      "shortName": "断浪"
+    },
+    "waveridingwhirl": {
+      "name": "乘浪的回旋",
+      "shortName": "乘浪"
+    },
+    "whiteblind": {
+      "name": "白影剑",
+      "shortName": "白影"
+    },
+    "whiteirongreatsword": {
+      "name": "白铁大剑",
+      "shortName": "白铁大剑"
+    },
+    "whitelakefrostfeather": {
+      "name": "白湖冬羽",
+      "shortName": "白湖"
+    },
+    "whitetassel": {
+      "name": "白缨枪",
+      "shortName": "白缨枪"
+    },
+    "windblumeode": {
+      "name": "风花之颂",
+      "shortName": "风花"
+    },
+    "wineandsong": {
+      "name": "暗巷的酒与诗",
+      "shortName": "酒与诗"
+    },
+    "wintersheavyheart": {
+      "name": "凝雪沉心",
+      "shortName": "凝雪"
+    },
+    "wolffang": {
+      "name": "狼牙",
+      "shortName": "狼牙"
+    },
+    "wolfsgravestone": {
+      "name": "狼的末路",
+      "shortName": "狼末"
+    },
+    "xiphosmoonlight": {
+      "name": "西福斯的月光",
+      "shortName": "西福斯"
+    }
+  }
+}

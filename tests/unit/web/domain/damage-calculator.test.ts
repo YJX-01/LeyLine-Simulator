@@ -572,6 +572,33 @@ describe('built-in auto-sync and calculator/timeline alignment', () => {
     const reopened = await openDamageCalculatorFile(JSON.stringify(packDocument('damage-calculator', staleDoc)));
     expect(reopened.project.timeline[0].damage?.facts).toBeUndefined();
     expect(evaluateTimeline(prepareCalculatorEvaluationProject(reopened.project, reopened.actorId, reopened.recordId!)).status).toBe('complete');
+
+    // Also verify built-in weapon and artifact set metadata (which carry namespace='builtin' without an origin field) refresh from catalog.
+    const [latestWeapon, latestSet] = await Promise.all([
+      getWeapon('wolfsgravestone'),
+      getArtifactSet('gladiatorsfinale'),
+    ]);
+    const staleWeapon = structuredClone(latestWeapon);
+    staleWeapon.metadata.calculator!.buffs!['wolfsgravestone.attackPercent'].alias = '攻击力';
+    const staleSet = structuredClone(latestSet);
+    staleSet.metadata.calculator!.buffs!['gladiatorsfinale.static-attackPercent'].alias = '旧套装加攻';
+    const staleEquipBuild: Build = {
+      ...staleBuild,
+      character: sandrone,
+      weapon: staleWeapon,
+      sets: [staleSet],
+    };
+    const staleEquipDoc = createDamageCalculation(staleEquipBuild, {
+      hit: characterHitRef(sandrone, sandrone.talents[1].hits[0].id),
+      crit: 'critical',
+      reaction: 'none',
+    }, defaultEnemy());
+    const syncedEquip = await syncCalculatorDocumentBuiltins(staleEquipDoc);
+    expect(syncedEquip.updated).toBe(true);
+    expect(syncedEquip.document.project.candidate.actors[0].build?.weapon?.metadata.calculator?.buffs?.['wolfsgravestone.attackPercent']?.alias)
+      .toBe('狼末加攻');
+    expect(syncedEquip.document.project.candidate.actors[0].build?.sets[0]?.metadata.calculator?.buffs?.['gladiatorsfinale.static-attackPercent']?.alias)
+      .toBe('2角斗加攻');
   });
 
   it('hides false unstored badge for matching showcase artifacts and relinks inventory on local save', async () => {

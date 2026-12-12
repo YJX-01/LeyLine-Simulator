@@ -316,11 +316,11 @@
   "calculator": {
     "buffs": {
       "everlastingmoonglow.healing": {
-        "alias": "治疗加成",
+        "alias": "月华治疗",
         "note": "治疗加成提高<b>10(精1)~20(精5)%</b>。"
       },
       "everlastingmoonglow.normal-hp": {
-        "alias": "生命值转普攻附伤",
+        "alias": "月华生命值转普攻附伤",
         "note": "基于装备者的<b>生命值上限</b>常驻增加<b>普通攻击</b>的基础伤害"
       }
     }

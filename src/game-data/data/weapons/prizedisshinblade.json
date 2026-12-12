@@ -302,7 +302,7 @@
     },
     "buffs": {
       "prizedisshinblade.damage-penalty": {
-        "alias": "诅咒降伤减益",
+        "alias": "一心传诅咒降伤减益",
         "note": "造成的伤害降低<b>50%</b>"
       }
     }

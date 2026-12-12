@@ -274,11 +274,11 @@
   "calculator": {
     "buffs": {
       "rust.normal.damageBonus": {
-        "alias": "普攻大幅增伤",
+        "alias": "弓藏普攻大幅增伤",
         "note": "<b>普通攻击</b>造成的伤害提高<b>40(精1)~80(精5)%</b>。"
       },
       "rust.charged.damageBonus": {
-        "alias": "重击伤害降低",
+        "alias": "弓藏重击伤害降低",
         "note": "装备弓藏的固有代价，使<b>重击</b>造成的伤害下降<b>10%</b>"
       }
     }

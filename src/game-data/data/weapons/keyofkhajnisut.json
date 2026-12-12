@@ -466,23 +466,23 @@
   "calculator": {
     "buffs": {
       "keyofkhajnisut.hpPercent": {
-        "alias": "生命上限",
+        "alias": "圣显生命",
         "note": "生命值上限提高<b>20(精1)~40(精5)%</b>。"
       },
       "keyofkhajnisut.hymn-1": {
-        "alias": "宏大诗篇自身精通",
+        "alias": "圣显自身精通",
         "note": "<b>元素战技</b>命中叠加「宏大诗篇」持续<b>20秒</b>（每0.3秒至多1层，上限<b>3层</b>），按生命上限提升自身<b>元素精通</b>"
       },
       "keyofkhajnisut.hymn-2": {
-        "alias": "宏大诗篇2层精通",
+        "alias": "圣显2层精通",
         "note": "持有<b>2层</b>「宏大诗篇」时生效（战技命中叠层，持续20秒），按生命上限提升自身<b>元素精通</b>"
       },
       "keyofkhajnisut.hymn-3": {
-        "alias": "宏大诗篇3层精通",
+        "alias": "圣显3层精通",
         "note": "持有满<b>3层</b>「宏大诗篇」时生效（战技命中叠层，持续20秒），按生命上限提升自身<b>元素精通</b>"
       },
       "keyofkhajnisut.grand-hymn-team": {
-        "alias": "宏大诗篇全队精通",
+        "alias": "圣显全队精通",
         "note": "「宏大诗篇」叠至<b>3层</b>或刷新满层时，基于自身生命上限为<b>全队</b>提供<b>元素精通</b>，持续<b>20秒</b>"
       }
     }

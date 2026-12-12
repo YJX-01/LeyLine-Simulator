@@ -251,7 +251,7 @@
   "calculator": {
     "buffs": {
       "whitetassel.normal.damageBonus": {
-        "alias": "普攻伤害加成",
+        "alias": "白缨枪普攻增伤",
         "note": "<b>普通攻击</b>造成的伤害提高<b>24(精1)~48(精5)%</b>。"
       }
     }

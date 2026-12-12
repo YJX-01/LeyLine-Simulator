@@ -530,23 +530,23 @@
   "calculator": {
     "buffs": {
       "ferrousshadow.low-hp-charged-r1": {
-        "alias": "低血重击增伤（精1）",
+        "alias": "铁影低血重击精1",
         "note": "<b>精炼1</b>下装备者生命值低于<b>70%</b>时，<b>重击</b>造成的伤害提升"
       },
       "ferrousshadow.low-hp-charged-r2": {
-        "alias": "低血重击增伤（精2）",
+        "alias": "铁影低血重击精2",
         "note": "<b>精炼2</b>下装备者生命值低于<b>75%</b>时，<b>重击</b>造成的伤害提升"
       },
       "ferrousshadow.low-hp-charged-r3": {
-        "alias": "低血重击增伤（精3）",
+        "alias": "铁影低血重击精3",
         "note": "<b>精炼3</b>下装备者生命值低于<b>80%</b>时，<b>重击</b>造成的伤害提升"
       },
       "ferrousshadow.low-hp-charged-r4": {
-        "alias": "低血重击增伤（精4）",
+        "alias": "铁影低血重击精4",
         "note": "<b>精炼4</b>下装备者生命值低于<b>85%</b>时，<b>重击</b>造成的伤害提升"
       },
       "ferrousshadow.low-hp-charged-r5": {
-        "alias": "低血重击增伤（精5）",
+        "alias": "铁影低血重击精5",
         "note": "<b>精炼5</b>下装备者生命值低于<b>90%</b>时，<b>重击</b>造成的伤害提升"
       }
     }

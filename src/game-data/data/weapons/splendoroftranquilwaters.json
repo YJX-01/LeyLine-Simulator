@@ -332,11 +332,11 @@
   "calculator": {
     "buffs": {
       "splendoroftranquilwaters.owner-hp-change": {
-        "alias": "自身生命变动战技增伤",
+        "alias": "静水生命变动战技伤",
         "note": "自身当前生命值升降时提升<b>元素战技</b>伤害<b>6秒</b>（每0.2秒至多1层，上限<b>3层</b>，后台也可触发）。每层伤害提高<b>8(精1)~16(精5)%</b>。"
       },
       "splendoroftranquilwaters.teammate-hp-change": {
-        "alias": "队友生命变动加生命",
+        "alias": "静水队友变动加生命",
         "note": "队内其他角色当前生命值升降时装备者生命值上限提高<b>6秒</b>（每0.2秒至多1层，上限<b>2层</b>，后台也可触发）。每层加成<b>14(精1)~28(精5)%</b>，上限<b>28(精1)~56(精5)%</b>。"
       }
     }

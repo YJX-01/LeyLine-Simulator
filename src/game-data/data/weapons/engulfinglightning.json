@@ -315,11 +315,11 @@
   "calculator": {
     "buffs": {
       "engulfinglightning.burst-recharge": {
-        "alias": "爆发充能提升",
+        "alias": "薙草爆发充能提升",
         "note": "施放<b>元素爆发</b>后的<b>12秒</b>内元素充能效率提高<b>30(精1)~50(精5)%</b>。"
       },
       "engulfinglightning.attack": {
-        "alias": "超额充能转攻",
+        "alias": "薙草超额充能转攻",
         "note": "基于元素充能效率超出<b>100%</b>的部分按比例提升<b>攻击力</b>（受精炼上限限制）"
       }
     }

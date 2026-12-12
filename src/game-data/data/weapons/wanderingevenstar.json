@@ -320,11 +320,11 @@
   "calculator": {
     "buffs": {
       "wanderingevenstar.owner-attack": {
-        "alias": "精通转自身加攻",
+        "alias": "晚星精通转自身加攻",
         "note": "每<b>10秒</b>依据装备者的<b>元素精通</b>提升自身攻击力，持续<b>12秒</b>，后台亦可触发"
       },
       "wanderingevenstar.team-attack": {
-        "alias": "精通转队友加攻",
+        "alias": "晚星精通转队友加攻",
         "note": "每<b>10秒</b>基于自身攻击力提升值的<b>30%</b>为队伍附近其他角色提升攻击力，持续<b>12秒</b>，同名武器可叠加且后台亦可触发"
       }
     }

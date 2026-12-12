@@ -271,7 +271,7 @@
   "calculator": {
     "buffs": {
       "sacrificialjade.jade": {
-        "alias": "后台蓄势生命精通",
+        "alias": "玉珑后台蓄势生命精通",
         "note": "处于队伍后台超过<b>5秒</b>后提升<b>生命值上限</b>与<b>元素精通</b>，登场留在场上<b>10秒</b>后失效"
       }
     }

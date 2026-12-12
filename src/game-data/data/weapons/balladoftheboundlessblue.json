@@ -330,11 +330,11 @@
   "calculator": {
     "buffs": {
       "balladoftheboundlessblue.normal": {
-        "alias": "普攻重击叠普攻增伤",
+        "alias": "蔚蓝叠层普攻增伤",
         "note": "普通攻击或重击命中敌人后<b>6秒</b>内提升<b>普通攻击</b>伤害，至多<b>3层</b>，每0.3秒至多触发一次。每层伤害提高<b>8(精1)~16(精5)%</b>。"
       },
       "balladoftheboundlessblue.charged": {
-        "alias": "普攻重击叠重击增伤",
+        "alias": "蔚蓝叠层重击增伤",
         "note": "普通攻击或重击命中敌人后<b>6秒</b>内提升<b>重击</b>伤害，至多<b>3层</b>，每0.3秒至多触发一次。每层伤害提高<b>6(精1)~12(精5)%</b>。"
       }
     }

@@ -390,7 +390,7 @@
   "calculator": {
     "buffs": {
       "kitaincrossspear.skill.damageBonus": {
-        "alias": "战技伤害加成",
+        "alias": "喜多院战技增伤",
         "note": "<b>元素战技</b>造成的伤害提高<b>6(精1)~12(精5)%</b>。"
       }
     }
