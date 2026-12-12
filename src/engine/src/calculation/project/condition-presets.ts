@@ -464,7 +464,7 @@ export function calculatorApplicableHitInputs(
   );
 }
 
-/** Return radiance selection spec only when multiple valid modes exist and at least one unlocked owner effect or hit branch distinguishes them. */
+/** Return radiance selection spec only when multiple valid modes exist and the hit branch or an effect value itself distinguishes them (conditional buff predicates are controlled by buff cards). */
 export function calculatorSelectableRadiance(
   selected: ReturnType<typeof findBuildHit>,
   build: Build | undefined,
@@ -488,7 +488,7 @@ export function calculatorSelectableRadiance(
   }
   if (build) {
     for (const { entity, effect } of grantedBuildEffects(build)) {
-      if (distinguishes(effect.predicate, entity.calculation.bundle) || distinguishes(effect.value, entity.calculation.bundle)) {
+      if (distinguishes(effect.value, entity.calculation.bundle)) {
         return spec;
       }
     }

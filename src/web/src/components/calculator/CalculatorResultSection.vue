@@ -25,7 +25,6 @@ defineProps<{
   baselineExpectedPoint?: EvaluationPoint;
   criticalDelta?: number;
   expectedDelta?: number;
-  radianceStatus?: string;
   teamRequirement?: string;
   guaranteedCrit: boolean;
   damage: DamageRequest;
@@ -69,9 +68,6 @@ const emit = defineEmits<{
           :title="expectedPoint?.value != null ? '精确值：' + damageNumber(expectedPoint.value) : undefined"
           :data-exact-value="expectedPoint?.value != null ? damageNumber(expectedPoint.value) : undefined"
         >{{ expectedPoint?.value != null ? formatExpected(expectedPoint.value) : formatUnavailable(expectedResult, expectedPoint) }}</output><strong v-else>—</strong></div>
-    </div>
-    <div v-if="radianceStatus" class="library-page-actions" data-testid="calculator-radiance">
-      星辉状态：{{ radianceStatus }}
     </div>
     <div v-if="teamRequirement" class="library-page-actions" role="status" data-testid="calculator-team-requirement">
       配队前提未满足：{{ teamRequirement }}

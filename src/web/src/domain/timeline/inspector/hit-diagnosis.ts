@@ -1,5 +1,5 @@
 import {
-  calculatorHitRadiance,
+  calculatorSelectableRadiance,
   calculatorPersonalInfusion,
 } from '@leyline/engine';
 import {
@@ -166,7 +166,7 @@ export function buildTimelineDamageDiagnosis(
     ? { value: absorbedVal?.kind === 'enum' ? absorbedVal.value : 'none' }
     : undefined;
 
-  const radiance = record.damage && selected ? calculatorHitRadiance(selected) : undefined;
+  const radiance = record.damage && selected ? calculatorSelectableRadiance(selected, build) : undefined;
   const radianceVal = radiance && record.damage
     ? subjectFacts(record.damage.facts, { kind: 'actor', id: record.actor })?.radiance?.value
     : undefined;

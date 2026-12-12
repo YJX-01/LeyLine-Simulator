@@ -3,7 +3,7 @@ import type { DamageCalculatorDocument, DamageRequest, Enemy } from '@leyline/sc
 import { computed, defineAsyncComponent, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { AccountArtifact } from '../../domain/account/account';
 import { equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
-import { emptyDamageRequest, radianceLabels } from '../../domain/calculator';
+import { emptyDamageRequest } from '../../domain/calculator';
 import { downloadJsonText } from '../../domain/shared/download';
 import { defaultEnemy } from '../../domain/workbench/real-project';
 import { useAccountStore } from '../../stores/account';
@@ -125,7 +125,6 @@ const {
   partyInfusion,
   personalInfusionSpec,
   personalInfusion,
-  radianceSpec,
   selectableRadianceSpec,
   radianceMode,
   absorbedElementSpec,
@@ -153,15 +152,6 @@ const {
   hitInputs,
   standalone,
   onCalculate: () => { void actions.calculate(); },
-});
-
-const radianceStatus = computed(() => {
-  if (!result.value || !radianceSpec.value) return;
-  const fact = point.value?.real?.structured?.trace.find(node => node.nodeId === 'radiance'
-    && node.state === 'known' && node.value?.kind === 'enum');
-  if (fact?.value?.kind !== 'enum') return undefined;
-  if (fact.value.value === 'none' && radianceSpec.value.validOptions.includes('none')) return undefined;
-  return radianceLabels[fact.value.value];
 });
 
 watch(document, invalidate, { flush: 'sync' });
@@ -435,7 +425,6 @@ defineExpose({ requestLeave: leaveCalculator });
       :baseline-expected-point="baselineExpectedPoint"
       :critical-delta="criticalDelta"
       :expected-delta="expectedDelta"
-      :radiance-status="radianceStatus"
       :team-requirement="selectedChoice?.teamRequirement"
       :guaranteed-crit="!standalone && selectedHit?.critical === 'always'"
       :damage="damage"

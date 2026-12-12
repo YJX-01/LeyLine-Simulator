@@ -142,12 +142,34 @@ describe('calculatorApplicableHitInputs', () => {
 });
 
 describe('calculatorSelectableRadiance', () => {
-  it('hides radiance when uniquely implied by the hit or indistinguishable by unlocked effects', async () => {
+  it('hides radiance on fixed stellar hits (including Odette C2+ e3) while C2 shred buff card still activates cleanly', async () => {
     const odetteC0 = await makeBuild('odette', 'dullblade', 0);
     const odetteC2 = await makeBuild('odette', 'dullblade', 2);
+    const odetteC6 = await makeBuild('odette', 'dullblade', 6);
     expect(calculatorSelectableRadiance(findBuildHit(odetteC0, characterHitRef(odetteC0.character, 'odette.skill.param6')), odetteC0)).toBeUndefined();
     expect(calculatorSelectableRadiance(findBuildHit(odetteC0, characterHitRef(odetteC0.character, 'odette.skill.param3')), odetteC0)).toBeUndefined();
-    expect(calculatorSelectableRadiance(findBuildHit(odetteC2, characterHitRef(odetteC2.character, 'odette.skill.param3')), odetteC2)?.validOptions).toEqual(['none', 'stellar-conduct']);
+    expect(calculatorSelectableRadiance(findBuildHit(odetteC2, characterHitRef(odetteC2.character, 'odette.skill.param3')), odetteC2)).toBeUndefined();
+    expect(calculatorSelectableRadiance(findBuildHit(odetteC6, characterHitRef(odetteC6.character, 'odette.c1.finale-conduct')), odetteC6)).toBeUndefined();
+    expect(calculatorSelectableRadiance(findBuildHit(odetteC6, characterHitRef(odetteC6.character, 'odette.c4.coordinated-conduct')), odetteC6)).toBeUndefined();
+
+    // Toggling Odette C2 mirror shred buff card on e3 activates radiance = stellar-conduct and increases damage.
+    const e3Ref = characterHitRef(odetteC2.character, 'odette.skill.param3');
+    const doc = createDamageCalculation(odetteC2, { hit: e3Ref, crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const record = doc.project.timeline[0];
+    const choices = calculatorBuffChoices(doc.project, doc.actorId, record.damage!, 0, record.id);
+    const c2Shred = choices.find(choice => choice.effect.id === 'odette.c2.mirror-shred-electro');
+    expect(c2Shred).toBeDefined();
+    const offDamage = evaluateTimeline(prepareCalculatorEvaluationProject(doc.project, doc.actorId, record.id)).points.find(p => p.id === record.id)!.value!;
+    const draft: DamageRequest = JSON.parse(JSON.stringify(record.damage!));
+    const { enableCalculatorBuff } = await import('../../../../src/web/src/domain/calculator');
+    enableCalculatorBuff(c2Shred!, draft, {}, doc.actorId);
+    const applied = applyCalculatorBuffs(doc.project, draft, choices, new Map([[c2Shred!.id, true]]), 0, record.id);
+    const enabledProject: Project = {
+      ...applied.project,
+      timeline: applied.project.timeline.map(r => r.id === record.id ? { ...r, damage: { ...draft, effectApplications: applied.applications } } : r),
+    };
+    const onDamage = evaluateTimeline(prepareCalculatorEvaluationProject(enabledProject, doc.actorId, record.id)).points.find(p => p.id === record.id)!.value!;
+    expect(onDamage).toBeGreaterThan(offDamage);
 
     const vesna = await makeBuild('vesna', 'dullblade', 6);
     expect(calculatorSelectableRadiance(findBuildHit(vesna, characterHitRef(vesna.character, 'vesna.skill.param4')), vesna)).toBeUndefined();

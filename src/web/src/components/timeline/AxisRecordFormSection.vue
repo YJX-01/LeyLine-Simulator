@@ -260,7 +260,7 @@ function handleCapturePhaseChange(event: Event) {
             <option value="expected">静态暴击期望</option>
           </select>
         </label>
-        <label>
+        <label v-if="hitMeta?.reactions.length">
           反应
           <select :value="reactionValue ?? ''" @change="changeReaction" class="axis-compact-select" aria-label="所选真实命中反应">
             <option value="">待确认</option>

@@ -78,7 +78,7 @@ for (const id of ['odette', 'sandrone']) test(id + ' shows the active radiance h
     if (odette) await selectHitById(calc, hitId);
     else await selectHit(calc, 'sandrone.burst', hitIndex);
     if (odette) {
-      await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：' + (mode === 'stellar-swirl' ? '星扩散' : '星超导'));
+      await expect(calc.getByTestId('calculator-radiance')).toHaveCount(0);
       await expect(calc.getByTestId('calculator-critical')).toHaveText(/[1-9]/);
     }
     const coreCard = cascade.locator('[data-depth="0"] .formula-card', { hasText: '星烁核心伤害区' });
@@ -113,23 +113,12 @@ for (const id of ['odette', 'sandrone']) test(id + ' shows the active radiance h
   }
   if (odette) {
     await selectHitById(calc, 'odette.skill.param9');
-    await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：星超导');
-    await selectHitById(calc, 'odette.skill.param10');
-    await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：星扩散');
-    await selectHitById(calc, 'odette.skill.param3');
-    await expect(calc.getByRole('combobox', { name: '星辉状态', exact: true })).toHaveValue('none');
     await expect(calc.getByTestId('calculator-radiance')).toHaveCount(0);
-    await expect(calc.getByTestId('calculator-critical')).toHaveText(/[1-9]/);
-    await calc.getByRole('combobox', { name: '星辉状态', exact: true }).selectOption('stellar-conduct');
-    await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：星超导');
-    const downloadPromise = page.waitForEvent('download');
-    await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
-    const content = readFileSync((await (await downloadPromise).path())!, 'utf8');
-    const saved = await readDocument<DamageCalculatorDocument>(page, 'damage-calculator', content);
-    expect(saved.project.timeline.find(entry => entry.id === saved.recordId)?.damage?.facts).toBeDefined();
-    await calc.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({ name: 'radiance.json', mimeType: 'application/json', buffer: Buffer.from(content) });
-    await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：星超导');
-    await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
+    await selectHitById(calc, 'odette.skill.param10');
+    await expect(calc.getByTestId('calculator-radiance')).toHaveCount(0);
+    await selectHitById(calc, 'odette.skill.param3');
+    await expect(calc.getByRole('button', { name: '星辉状态', exact: true })).toHaveCount(0);
+    await expect(calc.getByTestId('calculator-radiance')).toHaveCount(0);
     await expect(calc.getByTestId('calculator-critical')).toHaveText(/[1-9]/);
     await expect(calc.getByText('需要辉映·星超导或辉映·星扩散')).toHaveCount(0);
   }
@@ -140,8 +129,8 @@ test('radiance selection does not inherit a prior hit fact', async ({ page }) =>
     constellation: 0, weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 }, artifacts: [], sets: [] };
   const { calc } = await openSingleBuild(page, build, undefined, true);
   await selectHitById(calc, 'odette.skill.param6');
-  await expect(calc.getByTestId('calculator-radiance')).toHaveText('星辉状态：星超导');
-  await expect(calc.getByRole('combobox', { name: '星辉状态', exact: true })).toHaveValue('stellar-conduct');
+  await expect(calc.getByTestId('calculator-radiance')).toHaveCount(0);
+  await expect(calc.getByRole('button', { name: '星辉状态', exact: true })).toHaveCount(0);
   await expect(calc.getByText('需要辉映·星超导或辉映·星扩散')).toHaveCount(0);
 });
 
