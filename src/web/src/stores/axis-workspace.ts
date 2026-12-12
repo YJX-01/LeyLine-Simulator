@@ -1,10 +1,9 @@
 import { storageKeyFor } from '@leyline/schema/version';
 import { DocumentReadError, packDocument, readWorkbenchDocument } from '../domain/shared/content-document';
-import { formatJson } from '@leyline/schema';
+import { formatJson, projectSchema, safeParseProjectEdit, type EvaluationResult, type Project } from '@leyline/schema';
 import { defineStore } from 'pinia';
-import { computed, ref, shallowRef, watch, onScopeDispose } from 'vue';
+import { computed, markRaw, ref, shallowRef, toRaw, watch, onScopeDispose } from 'vue';
 import { evaluateTimeline, spawnActionChildren, spawnBuffsForRecords } from '@leyline/engine';
-import { projectSchema, type Project } from '@leyline/schema';
 import { validateProject, createEmptyProject, importProject } from '../domain/workbench/workbench-project';
 import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
@@ -23,6 +22,131 @@ const maxProjectBytes = 8 * 1024 * 1024;
 const recoveryKey = storageKeyFor('axis-recovery');
 const recoveryWriteError = '本地恢复副本写入失败，请保存项目文件以保留修改。';
 
+const heavyCanonicalCache = new WeakMap<object, { guard: string; json: string }>();
+
+function heavyObjectGuard(obj: unknown): string {
+  if (!obj || typeof obj !== 'object') return '';
+  const record = obj as Record<string, unknown>;
+  if (record.kind === 'calculation-build') {
+    const talents = record.talents as { normal?: unknown; skill?: unknown; burst?: unknown } | undefined;
+    return `b|${record.level}|${record.ascension}|${record.constellation}|${record.refinement}|${record.weaponLevel}|${record.weaponAscension}|${talents?.normal}|${talents?.skill}|${talents?.burst}|${Array.isArray(record.artifacts) ? record.artifacts.length : -1}`;
+  }
+  return 's';
+}
+
+function cachedHeavyCanonical(obj: object): string {
+  const raw = toRaw(obj);
+  const guard = heavyObjectGuard(raw);
+  const cached = heavyCanonicalCache.get(raw);
+  if (cached && cached.guard === guard) return cached.json;
+  const json = fileSignature(raw);
+  heavyCanonicalCache.set(raw, { guard, json });
+  return json;
+}
+
+/**
+ * Exact byte-for-byte `canonicalJson(project)` using a WeakMap cache for immutable heavy subtrees
+ * (`actor.build`, `actionStates[].actions`, `reactionRules`).
+ */
+function fastProjectSignature(input: Project): string {
+  const raw = toRaw(input);
+  const replacements: [string, string][] = [];
+  const stash = (obj: object): string => {
+    const token = `__LEYLINE_HEAVY_${replacements.length}__`;
+    replacements.push([JSON.stringify(token), cachedHeavyCanonical(obj)]);
+    return token;
+  };
+  const light = {
+    ...raw,
+    candidate: {
+      ...toRaw(raw.candidate),
+      actors: raw.candidate.actors.map(actor => {
+        const a = toRaw(actor);
+        return a.build ? { ...a, build: stash(a.build) } : a;
+      }),
+    },
+    ...(raw.actionStates ? {
+      actionStates: raw.actionStates.map(state => {
+        const s = toRaw(state);
+        return { ...s, actions: stash(s.actions) };
+      }),
+    } : {}),
+    ...(raw.reactionRules ? { reactionRules: stash(raw.reactionRules) } : {}),
+  };
+  let output = fileSignature(light);
+  for (const [needle, value] of replacements) {
+    output = output.replace(needle, () => value);
+  }
+  return output;
+}
+
+function markHeavySubtreesRaw<T extends Project>(input: T): T {
+  for (const actor of input.candidate.actors) {
+    if (actor.build && typeof actor.build === 'object') markRaw(toRaw(actor.build));
+  }
+  if (input.actionStates) {
+    for (const state of input.actionStates) {
+      if (state.actions && typeof state.actions === 'object') markRaw(toRaw(state.actions));
+    }
+  }
+  if (input.reactionRules && typeof input.reactionRules === 'object') markRaw(toRaw(input.reactionRules));
+  if (input.combatBaseline && typeof input.combatBaseline === 'object') markRaw(toRaw(input.combatBaseline));
+  return input;
+}
+
+function clonePlainLight<T>(value: T): T {
+  if (value === undefined) return value;
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+/**
+ * Clones all lightweight mutable fields of a Project while sharing immutable heavy subtree
+ * references (`actor.build`, `actionStates[].actions`, `reactionRules`, `combatBaseline`).
+ */
+function cloneProjectShallowHeavy(source: Project): Project {
+  const raw = toRaw(source);
+  const rawCandidate = toRaw(raw.candidate);
+  const actors = rawCandidate.actors.map(actor => {
+    const a = toRaw(actor);
+    const { build, accountSnapshot, ...rest } = a;
+    const cloned = clonePlainLight(rest) as Project['candidate']['actors'][number];
+    if (accountSnapshot !== undefined) cloned.accountSnapshot = clonePlainLight(toRaw(accountSnapshot));
+    if (build !== undefined) cloned.build = markRaw(toRaw(build));
+    return cloned;
+  });
+  const next: Project = {
+    ...(raw.seed !== undefined ? { seed: raw.seed } : {}),
+    ...(raw.calculationProfile !== undefined ? { calculationProfile: raw.calculationProfile } : {}),
+    id: raw.id,
+    ...(raw.name !== undefined ? { name: raw.name } : {}),
+    candidate: { id: rawCandidate.id, actors },
+    ...(raw.effectRevisions !== undefined ? { effectRevisions: clonePlainLight(toRaw(raw.effectRevisions)) } : {}),
+    conditions: clonePlainLight(toRaw(raw.conditions)),
+    ...(raw.sceneEffects !== undefined ? { sceneEffects: clonePlainLight(toRaw(raw.sceneEffects)) } : {}),
+    ...(raw.combatBaseline !== undefined ? { combatBaseline: markRaw(toRaw(raw.combatBaseline)) } : {}),
+    ...(raw.combatStates !== undefined ? { combatStates: clonePlainLight(toRaw(raw.combatStates)) } : {}),
+    ...(raw.buffs !== undefined ? { buffs: clonePlainLight(toRaw(raw.buffs)) } : {}),
+    ...(raw.reactionRules !== undefined ? { reactionRules: markRaw(toRaw(raw.reactionRules)) } : {}),
+    ...(raw.actionStates !== undefined ? {
+      actionStates: raw.actionStates.map(state => {
+        const s = toRaw(state);
+        return {
+          actorId: s.actorId,
+          startMs: s.startMs,
+          initial: clonePlainLight(toRaw(s.initial)),
+          actions: markRaw(toRaw(s.actions)),
+        };
+      }),
+    } : {}),
+    ...(raw.timing !== undefined ? { timing: clonePlainLight(toRaw(raw.timing)) } : {}),
+    ...(raw.enemy !== undefined ? { enemy: clonePlainLight(toRaw(raw.enemy)) } : {}),
+    ...(raw.enemySegments !== undefined ? { enemySegments: clonePlainLight(toRaw(raw.enemySegments)) } : {}),
+    timeline: clonePlainLight(toRaw(raw.timeline)),
+    objective: clonePlainLight(toRaw(raw.objective)),
+  };
+  return next;
+}
+
 interface AccountAxisSession {
   project: Project;
   savedSnapshot: string | null;
@@ -33,8 +157,8 @@ interface AccountAxisSession {
   notice: string;
   error: string;
   unreadDocument: string;
-  history: string[];
-  future: string[];
+  history: Project[];
+  future: Project[];
   editVersion: number;
   persistedVersion: number;
   editor: AxisEditorSessionSnapshot;
@@ -62,7 +186,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const editor = useAxisEditorStore();
   let currentAccountId = accountStore.account.id;
   const accountSessions = new Map<string, AccountAxisSession>();
-  const project = ref(createEmptyProject(undefined, preferences.timelineTiming));
+  const project = ref(markHeavySubtreesRaw(createEmptyProject(undefined, preferences.timelineTiming)));
   const savedSnapshot = ref<string | null>(null);
   const autosavedSnapshot = ref<string | null>(null);
   const lastAutosaveAt = ref<number | null>(null);
@@ -73,17 +197,35 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const unreadDocument = ref('');
   const busy = ref(false);
   const workerResult = shallowRef(pendingAxisResult());
+  const lastEvaluatedResult = shallowRef<EvaluationResult | null>(null);
+  let lastEvaluatedProjectId = '';
   const workerEnabled = typeof Worker !== 'undefined';
   const result = computed(() => workerEnabled ? workerResult.value : evaluateTimeline(project.value));
   const runState = ref('尚未计算');
+  const projectionResult = computed<EvaluationResult>(() => {
+    if (!workerEnabled) return result.value;
+    if (runState.value === '计算中' && lastEvaluatedResult.value && lastEvaluatedProjectId === project.value.id) {
+      return {
+        ...workerResult.value,
+        effectInstances: lastEvaluatedResult.value.effectInstances,
+        schedule: lastEvaluatedResult.value.schedule,
+        reads: lastEvaluatedResult.value.reads,
+        stateReads: lastEvaluatedResult.value.stateReads,
+      };
+    }
+    return workerResult.value;
+  });
   const recoveryAvailable = ref(false);
-  const history = ref<string[]>([]);
-  const future = ref<string[]>([]);
+  const history = shallowRef<Project[]>([]);
+  const future = shallowRef<Project[]>([]);
   const canUndo = computed(() => history.value.length > 0);
   const canRedo = computed(() => future.value.length > 0);
-  let observed = JSON.stringify(project.value);
+  let observedSnapshot: Project = cloneProjectShallowHeavy(project.value);
+  let observedSig = fastProjectSignature(observedSnapshot);
+  const signatureRevision = ref(0);
   let lastCommandError = '';
   let suppressHistory = false;
+  let suppressWatch = false;
   let session = 0;
   let revision = 0;
   let editVersion = 0;
@@ -154,6 +296,8 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     active.onmessage = (event: MessageEvent<AxisResponse>) => {
       if (worker !== active || !currentRequest || !matchesAxisTask(event.data, currentRequest)) return;
       workerResult.value = event.data.result;
+      lastEvaluatedResult.value = event.data.result;
+      lastEvaluatedProjectId = project.value.id;
       runState.value = '计算完成';
       currentRequest = undefined;
     };
@@ -178,7 +322,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     runState.value = '计算中';
     timer = setTimeout(() => {
       timer = undefined;
-      const request: AxisRequest = { taskId: ++taskId, session, revision, project: JSON.parse(JSON.stringify(project.value)) };
+      const request: AxisRequest = { taskId: ++taskId, session, revision, project: cloneProjectShallowHeavy(project.value) };
       currentRequest = request;
       try {
         const active = ensureWorker();
@@ -194,6 +338,8 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   function cancelRun() {
     terminateWorker();
     workerResult.value = pendingAxisResult();
+    lastEvaluatedResult.value = null;
+    lastEvaluatedProjectId = '';
     runState.value = '已取消';
   }
 
@@ -256,18 +402,28 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     }
   }
 
-  watch(() => JSON.stringify(project.value), next => {
-    if (next === observed) return;
+  function commitDirectMutation() {
+    const nextSig = fastProjectSignature(project.value);
+    if (nextSig === observedSig) return;
     if (!suppressHistory) {
-      history.value.push(observed);
-      if (history.value.length > 100) history.value.shift();
+      const nextHistory = history.value.length >= 100
+        ? [...history.value.slice(1), observedSnapshot]
+        : [...history.value, observedSnapshot];
+      history.value = nextHistory;
       future.value = [];
       editVersion++;
     }
-    observed = next;
+    observedSnapshot = cloneProjectShallowHeavy(project.value);
+    observedSig = nextSig;
+    signatureRevision.value++;
     revision++;
     run();
-  }, { flush: 'sync' });
+  }
+
+  watch(project, () => {
+    if (suppressWatch) return;
+    commitDirectMutation();
+  }, { deep: true, flush: 'sync' });
   run();
   function hasEditableSessionState(): boolean {
     return editVersion > 0
@@ -281,11 +437,16 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
 
   function resetToBlankSession() {
     terminateWorker();
-    const blank = createEmptyProject(undefined, preferences.timelineTiming);
+    lastEvaluatedResult.value = null;
+    lastEvaluatedProjectId = '';
+    const blank = markHeavySubtreesRaw(createEmptyProject(undefined, preferences.timelineTiming));
     session++;
     suppressHistory = true;
-    try { project.value = blank; } finally { suppressHistory = false; }
-    observed = JSON.stringify(blank);
+    suppressWatch = true;
+    try { project.value = blank; } finally { suppressWatch = false; suppressHistory = false; }
+    observedSnapshot = cloneProjectShallowHeavy(blank);
+    observedSig = fastProjectSignature(observedSnapshot);
+    signatureRevision.value++;
     savedSnapshot.value = null;
     autosavedSnapshot.value = null;
     lastAutosaveAt.value = null;
@@ -308,7 +469,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     if (!nextAccountId || nextAccountId === prevAccountId) return;
     if (prevAccountId && hasEditableSessionState()) {
       accountSessions.set(prevAccountId, {
-        project: JSON.parse(JSON.stringify(project.value)) as Project,
+        project: cloneProjectShallowHeavy(project.value),
         savedSnapshot: savedSnapshot.value,
         autosavedSnapshot: autosavedSnapshot.value,
         lastAutosaveAt: lastAutosaveAt.value,
@@ -331,10 +492,16 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       return;
     }
     terminateWorker();
+    lastEvaluatedResult.value = null;
+    lastEvaluatedProjectId = '';
     session++;
+    const restoredProject = markHeavySubtreesRaw(cloneProjectShallowHeavy(restored.project));
     suppressHistory = true;
-    try { project.value = JSON.parse(JSON.stringify(restored.project)) as Project; } finally { suppressHistory = false; }
-    observed = JSON.stringify(project.value);
+    suppressWatch = true;
+    try { project.value = restoredProject; } finally { suppressWatch = false; suppressHistory = false; }
+    observedSnapshot = cloneProjectShallowHeavy(restoredProject);
+    observedSig = fastProjectSignature(observedSnapshot);
+    signatureRevision.value++;
     savedSnapshot.value = restored.savedSnapshot;
     autosavedSnapshot.value = restored.autosavedSnapshot;
     lastAutosaveAt.value = restored.lastAutosaveAt;
@@ -386,23 +553,24 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     edit: (draft: Project) => void,
     options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; alreadyExpanded?: boolean },
   ) {
-    const before = observed;
-    const beforeIds = new Set(project.value.timeline.map(record => record.id));
-    const draft: Project = JSON.parse(before);
+    const prev = observedSnapshot;
+    const beforeSig = observedSig;
+    const beforeIds = new Set(prev.timeline.map(record => record.id));
+    const draft: Project = cloneProjectShallowHeavy(prev);
     const previousSelection = selectedId.value;
     try {
       edit(draft);
       if (draft.buffs !== undefined) {
         const nextActorIds = new Set(draft.candidate.actors.map(entry => entry.id));
-        for (const prevActor of project.value.candidate.actors) {
+        for (const prevActor of prev.candidate.actors) {
           if (!nextActorIds.has(prevActor.id)) removeTimelineBuffsForActor(draft, prevActor.id);
         }
         const nextTimelineIds = new Set(draft.timeline.map(entry => entry.id));
         draft.buffs = draft.buffs.filter(buff => !buff.parentId || nextTimelineIds.has(buff.parentId));
       }
-      if (JSON.stringify(draft) === before) return;
+      if (fastProjectSignature(draft) === beforeSig) return;
       const skipSpawn = Boolean(options?.skipSpawn || options?.alreadyExpanded);
-      assertTimelineLayersUnlocked(project.value, draft, editor.lockedLayers, skipSpawn ? 'expanded' : 'edit');
+      assertTimelineLayersUnlocked(prev, draft, editor.lockedLayers, skipSpawn ? 'expanded' : 'edit');
       if (!skipSpawn) {
         const addedRecords = draft.timeline.filter(record => !beforeIds.has(record.id));
         const existingDerivedParentIds = new Set(
@@ -417,12 +585,27 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
           spawnActionChildren(draft, addedActionIds, {
             spawnBuffs: !options?.skipBuffSpawn,
           });
-          assertTimelineLayersUnlocked(project.value, draft, editor.lockedLayers, 'expanded');
+          assertTimelineLayersUnlocked(prev, draft, editor.lockedLayers, 'expanded');
         }
       }
-      const parsed = projectSchema.safeParse(draft);
+      const parsed = safeParseProjectEdit(prev, draft);
       if (!parsed.success) throw new Error(parsed.error.issues[0].message);
-      project.value = parsed.data;
+      const next = markHeavySubtreesRaw(parsed.data);
+      const nextSig = fastProjectSignature(next);
+      if (!suppressHistory) {
+        history.value = history.value.length >= 100
+          ? [...history.value.slice(1), prev]
+          : [...history.value, prev];
+        future.value = [];
+        editVersion++;
+      }
+      observedSnapshot = cloneProjectShallowHeavy(next);
+      observedSig = nextSig;
+      suppressWatch = true;
+      try { project.value = next; } finally { suppressWatch = false; }
+      signatureRevision.value++;
+      revision++;
+      run();
       if (error.value === lastCommandError) error.value = '';
       lastCommandError = '';
     } catch (cause) {
@@ -434,24 +617,40 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   }
 
   function undo() {
-    const previous = history.value.pop();
-    if (previous === undefined) return;
-    future.value.push(observed);
+    if (!history.value.length) return;
+    const previous = history.value[history.value.length - 1];
+    history.value = history.value.slice(0, -1);
+    future.value = [...future.value, observedSnapshot];
+    const next = markHeavySubtreesRaw(cloneProjectShallowHeavy(previous));
+    observedSnapshot = cloneProjectShallowHeavy(next);
+    observedSig = fastProjectSignature(observedSnapshot);
     suppressHistory = true;
-    try { project.value = JSON.parse(previous); } finally { suppressHistory = false; }
+    suppressWatch = true;
+    try { project.value = next; } finally { suppressWatch = false; suppressHistory = false; }
+    signatureRevision.value++;
     repairSelection();
     editVersion++;
+    revision++;
+    run();
     notice.value = '已撤销上一步编辑。';
   }
 
   function redo() {
-    const next = future.value.pop();
-    if (next === undefined) return;
-    history.value.push(observed);
+    if (!future.value.length) return;
+    const target = future.value[future.value.length - 1];
+    future.value = future.value.slice(0, -1);
+    history.value = [...history.value, observedSnapshot];
+    const next = markHeavySubtreesRaw(cloneProjectShallowHeavy(target));
+    observedSnapshot = cloneProjectShallowHeavy(next);
+    observedSig = fastProjectSignature(observedSnapshot);
     suppressHistory = true;
-    try { project.value = JSON.parse(next); } finally { suppressHistory = false; }
+    suppressWatch = true;
+    try { project.value = next; } finally { suppressWatch = false; suppressHistory = false; }
+    signatureRevision.value++;
     repairSelection();
     editVersion++;
+    revision++;
+    run();
     notice.value = '已重做编辑。';
   }
 
@@ -472,8 +671,14 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       const recoveredSession = session;
       void syncProjectBuiltinDefinitions(next).then(({ project: synced, updated }) => {
         if (!updated || session !== recoveredSession) return;
+        const rawSynced = markHeavySubtreesRaw(synced);
+        observedSnapshot = cloneProjectShallowHeavy(rawSynced);
+        observedSig = fastProjectSignature(observedSnapshot);
         suppressHistory = true;
-        try { project.value = synced; } finally { suppressHistory = false; }
+        suppressWatch = true;
+        try { project.value = rawSynced; } finally { suppressWatch = false; suppressHistory = false; }
+        signatureRevision.value++;
+        revision++;
         run();
       }, () => {});
       return true;
@@ -485,9 +690,13 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       return false;
     }
   }
-  const dirty = computed(() => savedSnapshot.value === null || fileSignature(project.value) !== savedSnapshot.value);
+  const currentSignature = computed(() => {
+    void signatureRevision.value;
+    return observedSig;
+  });
+  const dirty = computed(() => savedSnapshot.value === null || currentSignature.value !== savedSnapshot.value);
   const saveState = computed<'saved' | 'autosaved' | 'dirty'>(() => {
-    const sig = fileSignature(project.value);
+    const sig = currentSignature.value;
     if (savedSnapshot.value !== null && sig === savedSnapshot.value) return 'saved';
     if (autosavedSnapshot.value !== null && sig === autosavedSnapshot.value) return 'autosaved';
     return 'dirty';
@@ -495,18 +704,28 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const actor = computed(() => project.value.candidate.actors.find(entry => entry.id === actorId.value));
 
   function installProject(input: Project) {
-    const next = input;
+    const next = markHeavySubtreesRaw(input);
+    const sameProjectId = next.id === project.value.id;
+    if (!sameProjectId) {
+      lastEvaluatedResult.value = null;
+      lastEvaluatedProjectId = '';
+    }
     unreadDocument.value = '';
     session++;
+    observedSnapshot = cloneProjectShallowHeavy(next);
+    observedSig = fastProjectSignature(observedSnapshot);
     suppressHistory = true;
-    try { project.value = next; } finally { suppressHistory = false; }
+    suppressWatch = true;
+    try { project.value = next; } finally { suppressWatch = false; suppressHistory = false; }
+    signatureRevision.value++;
     history.value = [];
     future.value = [];
     // Equal-content project installs still invalidate any preceding task.
+    revision++;
     run();
     if (!next.candidate.actors.some(entry => entry.id === actorId.value)) actorId.value = next.candidate.actors[0]?.id ?? '';
     if (!hasSelectionTarget(next, selectedId.value)) selectedId.value = next.timeline.find(record => record.kind === 'damage')?.id ?? next.timeline[0]?.id ?? '';
-    savedSnapshot.value = fileSignature(next);
+    savedSnapshot.value = observedSig;
     autosavedSnapshot.value = null;
     lastAutosaveAt.value = null;
     persistedVersion = editVersion;
@@ -632,7 +851,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     notice.value = '项目已打开，并已按当前官方内容定义重新计算。';
   }
 
-  return { project, result, dirty, saveState, lastAutosaveAt, runAutosave, actorId, actor, selectedId, notice, error, unreadDocument, busy,
+  return { project, result, projectionResult, dirty, saveState, lastAutosaveAt, runAutosave, actorId, actor, selectedId, notice, error, unreadDocument, busy,
     replaceProject, importContent, createProject, saveProject, openNativeProject, inputFile,
     undo, redo, canUndo, canRedo, recover, recoveryAvailable, cancelRun, runState, run, command };
 });

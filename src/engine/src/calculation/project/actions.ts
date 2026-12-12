@@ -7,8 +7,52 @@ import { collectCalculationRoots } from '../build/closure';
 export type CompiledCharacterActions = { ok: true; actions: CharacterActionsDefinition; character: StructuredCharacterDefinition;
   bundle: CalculationBundle; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
 
+const compiledActionsRefCache = new WeakMap<object, WeakMap<object, CompiledCharacterActions>>();
+const compiledActionsJsonCache = new Map<string, CompiledCharacterActions>();
+const compiledActionsJsonCacheLimit = 32;
+
+function isPlainCacheable(value: unknown): boolean {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return true;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value !== 'object') return false;
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) if (!isPlainCacheable(value[i])) return false;
+    return true;
+  }
+  for (const key of Object.keys(value)) {
+    const prop = (value as Record<string, unknown>)[key];
+    if (prop !== undefined && !isPlainCacheable(prop)) return false;
+  }
+  return true;
+}
+
 /** All dependencies come from these two supplied snapshots. An action file cannot replace its character. */
 export function compileCharacterActions(input: unknown, characterInput: unknown, dependenciesInput?: unknown): CompiledCharacterActions {
+  const canRefCache = dependenciesInput === undefined
+    && input !== null && typeof input === 'object'
+    && characterInput !== null && typeof characterInput === 'object';
+  if (canRefCache) {
+    const byChar = compiledActionsRefCache.get(input as object);
+    const hit = byChar?.get(characterInput as object);
+    if (hit) return hit;
+  }
+  const cacheKey = isPlainCacheable(input) && isPlainCacheable(characterInput)
+    && (dependenciesInput === undefined || isPlainCacheable(dependenciesInput))
+    ? JSON.stringify([input, characterInput, dependenciesInput ?? null])
+    : null;
+  if (cacheKey !== null) {
+    const hit = compiledActionsJsonCache.get(cacheKey);
+    if (hit) {
+      compiledActionsJsonCache.delete(cacheKey);
+      compiledActionsJsonCache.set(cacheKey, hit);
+      if (canRefCache) {
+        let byChar = compiledActionsRefCache.get(input as object);
+        if (!byChar) { byChar = new WeakMap(); compiledActionsRefCache.set(input as object, byChar); }
+        byChar.set(characterInput as object, hit);
+      }
+      return hit;
+    }
+  }
   const diagnostics = [...inspectCalculationStructure(input), ...dependenciesInput === undefined ? [] : inspectCalculationStructure(dependenciesInput, calculationLibraryValueLimit)];
   if (diagnostics.length) return { ok: false, diagnostics };
   const parsed = characterActionsDefinitionSchema.safeParse(input);
@@ -75,5 +119,22 @@ export function compileCharacterActions(input: unknown, characterInput: unknown,
     if (selector.skillIds?.some(id => !character.talents.some(talent => talent.id === id))) report('stale-reference', '/calculation/stateMachine', '状态规则引用了不存在的技能。');
     if (selector.hitIds?.some(id => !character.talents.some(talent => talent.hits.some(hit => hit.id === id)))) report('stale-reference', '/calculation/stateMachine', '状态规则引用了不存在的命中。');
   }
-  return diagnostics.length ? { ok: false, diagnostics } : { ok: true, actions, character, bundle, program: compiled.program, diagnostics };
+  const outcome: CompiledCharacterActions = diagnostics.length
+    ? { ok: false, diagnostics }
+    : { ok: true, actions, character, bundle, program: compiled.program, diagnostics };
+  if (outcome.ok) {
+    if (cacheKey !== null) {
+      compiledActionsJsonCache.set(cacheKey, outcome);
+      if (compiledActionsJsonCache.size > compiledActionsJsonCacheLimit) {
+        const oldest = compiledActionsJsonCache.keys().next().value;
+        if (oldest !== undefined) compiledActionsJsonCache.delete(oldest);
+      }
+    }
+    if (canRefCache) {
+      let byChar = compiledActionsRefCache.get(input as object);
+      if (!byChar) { byChar = new WeakMap(); compiledActionsRefCache.set(input as object, byChar); }
+      byChar.set(characterInput as object, outcome);
+    }
+  }
+  return outcome;
 }

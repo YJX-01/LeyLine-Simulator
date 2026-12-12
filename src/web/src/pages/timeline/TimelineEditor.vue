@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { DEFAULT_PROJECT_TIMING, definitionKey, type ProjectTimingSettings } from '@leyline/schema';
+import { computed, ref, shallowRef, watch } from 'vue';
+import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTimingSettings } from '@leyline/schema';
 import { useTimelineEditorActions } from '../../composables/use-timeline-editor-actions';
 import { useTimelineEditorCommands } from '../../composables/use-timeline-editor-commands';
 import { useErrorToast } from '../../composables/use-error-toast';
@@ -61,9 +61,30 @@ watch(skills, list => {
   }
 }, { immediate: true });
 
-const damageChoicesBundle = computed(() => buildTimelineDamageChoices(axis.project, axis.actorId));
+const teamActors = shallowRef(axis.project.candidate.actors);
+watch(
+  () => axis.project.candidate.actors,
+  next => {
+    const prev = teamActors.value;
+    if (
+      prev.length === next.length
+      && prev.every((actor, index) =>
+        actor.id === next[index].id
+        && actor.name === next[index].name
+        && actor.element === next[index].element
+        && actor.build === next[index].build,
+      )
+    ) {
+      return;
+    }
+    teamActors.value = next;
+  },
+  { flush: 'sync' },
+);
+const teamChoicesProject = computed(() => ({ candidate: { actors: teamActors.value } }) as Project);
+const damageChoicesBundle = computed(() => buildTimelineDamageChoices(teamChoicesProject.value, axis.actorId));
 const buffChoicesBundle = computed(() =>
-  buildTimelineBuffChoices(axis.project, axis.actorId, { preferGlobal: editor.focusGlobalBuffs }),
+  buildTimelineBuffChoices(teamChoicesProject.value, axis.actorId, { preferGlobal: editor.focusGlobalBuffs }),
 );
 
 watch(() => axis.project.id, id => {
@@ -87,7 +108,7 @@ watch(() => axis.selectedId, id => {
 const onFieldResolver = computed(() => createOnFieldResolver(axis.project));
 
 const projection = computed(() =>
-  projectTimelineView(axis.project, axis.result, editor.customDurations, onFieldResolver.value, {
+  projectTimelineView(axis.project, axis.projectionResult, editor.customDurations, onFieldResolver.value, {
     showPermanentBuffs: editor.showPermanentBuffs,
   }),
 );

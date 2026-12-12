@@ -74,7 +74,7 @@ const projectFields = z.object({
   }).strict()).max(10000),
   objective: z.object({ damageIds: z.array(idSchema).optional() }).strict(),
 }).strict();
-export const projectSchema = projectFields.superRefine((project, context) => {
+const refineProject = (project: z.infer<typeof projectFields>, context: z.RefinementCtx) => {
   validateCombatStates(project, context);
   for (const [index,record] of project.timeline.entries()) validateCombatObservations(record.kind,record.facts,context,['timeline',index]);
   const captureActors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
@@ -252,7 +252,66 @@ export const projectSchema = projectFields.superRefine((project, context) => {
       slots.add(artifact.slot);
     });
   });
-});
+};
+export const projectSchema = projectFields.superRefine(refineProject);
+
+const projectFieldsFast = projectFields.extend({
+  candidate: z.object({
+    id: idSchema,
+    actors: z.array(z.object({
+      id: idSchema,
+      name: idSchema.optional(),
+      character: idSchema.optional(),
+      weapon: idSchema.optional(),
+      element: z.enum(elements).optional(),
+      inputs: z.record(idSchema, quantitySchema),
+      build: z.any().optional(),
+      accountSnapshot: z.object({
+        accountId: idSchema,
+        characterId: idSchema,
+        weapon: z.string().max(160),
+        artifacts: z.array(z.object({
+          id: idSchema,
+          name: idSchema,
+          slot: z.enum(['flower', 'plume', 'sands', 'goblet', 'circlet']),
+          attack: z.number().finite().nonnegative(),
+        }).strict()).max(5),
+      }).strict().optional(),
+    }).strict()).max(100),
+  }).strict(),
+  reactionRules: z.any().optional(),
+  actionStates: z.array(stateMachineRequestSchema.pick({ startMs: true, initial: true }).extend({
+    actorId: idSchema,
+    actions: z.any(),
+  })).max(100).optional(),
+}).strict();
+const projectSchemaFast = projectFieldsFast.superRefine((project, context) =>
+  refineProject(project as z.infer<typeof projectFields>, context),
+);
+
+/**
+ * Fast-path project validation for timeline/buff/state edits where immutable heavy subtrees
+ * (`actor.build`, `actionStates[].actions`, `reactionRules`) are strictly referentially unchanged
+ * from an already-validated `previous` project snapshot. Falls back to full `projectSchema.safeParse`.
+ */
+export function safeParseProjectEdit(previous: Project, draft: Project) {
+  if (draft.reactionRules !== previous.reactionRules) {
+    return projectSchema.safeParse(draft);
+  }
+  const prevBuilds = new Set<unknown>(previous.candidate.actors.map(actor => actor.build).filter(Boolean));
+  for (const actor of draft.candidate.actors) {
+    if (actor.build !== undefined && !prevBuilds.has(actor.build)) {
+      return projectSchema.safeParse(draft);
+    }
+  }
+  const prevActions = new Set<unknown>((previous.actionStates ?? []).map(state => state.actions));
+  for (const state of draft.actionStates ?? []) {
+    if (!prevActions.has(state.actions)) {
+      return projectSchema.safeParse(draft);
+    }
+  }
+  return projectSchemaFast.safeParse(draft) as ReturnType<typeof projectSchema.safeParse>;
+}
 export type Project = z.infer<typeof projectSchema>;
 export interface Diagnostic {
   code: 'invalid-input' | 'missing-reference' | 'duplicate-id' | 'cycle' | 'unit' | 'unknown' | 'unsupported' | 'arithmetic' | 'budget' | 'stale-revision';

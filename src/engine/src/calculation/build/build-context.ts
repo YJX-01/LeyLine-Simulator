@@ -20,6 +20,65 @@ const teams = new WeakMap<PreparedStructuredTeam, TeamData>();
 const preparedTeamCache = new Map<string, PreparedStructuredTeam>();
 const preparedTeamCacheLimit = 16;
 
+interface PreparedTeamRefEntry {
+  actors: {
+    id: string;
+    element: unknown;
+    build: unknown;
+    character: unknown;
+    weapon: unknown;
+    sets: unknown;
+    artifacts: unknown;
+    scalarSig: string;
+  }[];
+  deps: unknown[];
+  scenesSig: string;
+  team: PreparedStructuredTeam;
+}
+const preparedTeamRefRing: PreparedTeamRefEntry[] = [];
+const preparedTeamRefRingLimit = 8;
+
+function captureActorRefSnapshot(input: unknown): PreparedTeamRefEntry['actors'] | null {
+  if (!Array.isArray(input)) return null;
+  const out: PreparedTeamRefEntry['actors'] = [];
+  for (const row of input) {
+    if (!row || typeof row !== 'object') return null;
+    const { id, element, build } = row as { id?: unknown; element?: unknown; build?: Record<string, unknown> };
+    if (typeof id !== 'string') return null;
+    if (build === undefined) {
+      out.push({ id, element, build: undefined, character: undefined, weapon: undefined, sets: undefined, artifacts: undefined, scalarSig: '' });
+      continue;
+    }
+    if (!build || typeof build !== 'object') return null;
+    const talents = build.talents as { normal?: unknown; skill?: unknown; burst?: unknown } | undefined;
+    const scalarSig = `${build.level}|${build.ascension}|${build.constellation}|${build.refinement}|${build.weaponLevel}|${build.weaponAscension}|${talents?.normal}|${talents?.skill}|${talents?.burst}|${Array.isArray(build.artifacts) ? build.artifacts.length : -1}`;
+    out.push({
+      id,
+      element,
+      build,
+      character: build.character,
+      weapon: build.weapon,
+      sets: build.sets,
+      artifacts: build.artifacts,
+      scalarSig,
+    });
+  }
+  return out;
+}
+
+function matchesActorRefSnapshot(a: PreparedTeamRefEntry['actors'], b: PreparedTeamRefEntry['actors']): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i], y = b[i];
+    if (x.id !== y.id || x.element !== y.element || x.build !== y.build
+      || x.character !== y.character || x.weapon !== y.weapon
+      || x.sets !== y.sets || x.artifacts !== y.artifacts || x.scalarSig !== y.scalarSig) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function isCacheableJson(value: unknown): boolean {
   if (value === null) return true;
   if (typeof value === 'string' || typeof value === 'boolean') return true;
@@ -90,10 +149,25 @@ export function computeBuildStaticBreakdown(build: StructuredBuild): PanelStatic
 
 /** Current build snapshots only. Growth and equipment inputs never execute static or combat modifiers. */
 export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unknown, scenesInput: unknown = []): PreparedTeamResult {
+  const normalizedDeps = Array.isArray(dependenciesInput) ? dependenciesInput : dependenciesInput === undefined ? [] : [dependenciesInput];
+  const refActors = captureActorRefSnapshot(input);
+  const scenesSig = Array.isArray(scenesInput) && scenesInput.length === 0
+    ? '[]'
+    : (isCacheableJson(scenesInput) ? JSON.stringify(scenesInput) : null);
+  if (refActors && scenesSig !== null) {
+    for (let i = preparedTeamRefRing.length - 1; i >= 0; i--) {
+      const entry = preparedTeamRefRing[i];
+      if (entry.scenesSig === scenesSig
+        && entry.deps.length === normalizedDeps.length
+        && entry.deps.every((dep, idx) => dep === normalizedDeps[idx])
+        && matchesActorRefSnapshot(entry.actors, refActors)) {
+        return { ok: true, team: entry.team, diagnostics: [] };
+      }
+    }
+  }
   const diagnostics: CalculationDiagnostic[] = [...inspectCalculationStructure(input), ...dependenciesInput === undefined ? [] : inspectCalculationStructure(dependenciesInput, calculationLibraryValueLimit)];
   const report = (code: CalculationDiagnostic['code'], pointer: string, message: string) => diagnostics.push({ code, severity: 'error', jsonPointer: pointer, message, affectedOutputIds: [] });
   if (diagnostics.length) return { ok: false, diagnostics };
-  const normalizedDeps = Array.isArray(dependenciesInput) ? dependenciesInput : dependenciesInput === undefined ? [] : [dependenciesInput];
   const cacheKey = isCacheableJson(input) && isCacheableJson(normalizedDeps) && isCacheableJson(scenesInput)
     ? JSON.stringify([input, normalizedDeps, scenesInput])
     : null;
@@ -102,6 +176,10 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     if (cached) {
       preparedTeamCache.delete(cacheKey);
       preparedTeamCache.set(cacheKey, cached);
+      if (refActors && scenesSig !== null) {
+        preparedTeamRefRing.push({ actors: refActors, deps: [...normalizedDeps], scenesSig, team: cached });
+        if (preparedTeamRefRing.length > preparedTeamRefRingLimit) preparedTeamRefRing.shift();
+      }
       return { ok: true, team: cached, diagnostics: [] };
     }
   }
@@ -278,6 +356,10 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
       if (oldest !== undefined) preparedTeamCache.delete(oldest);
     }
     preparedTeamCache.set(cacheKey, team);
+  }
+  if (refActors && scenesSig !== null) {
+    preparedTeamRefRing.push({ actors: refActors, deps: [...normalizedDeps], scenesSig, team });
+    if (preparedTeamRefRing.length > preparedTeamRefRingLimit) preparedTeamRefRing.shift();
   }
   return { ok: true, team, diagnostics };
 }

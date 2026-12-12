@@ -411,6 +411,8 @@ export function projectGlobalBuffBars(
   const safeDurationMs = clampTimeMs(Math.max(1000, durationMs));
   const grouped = new Map<string, ProjectedBuffBar[]>();
   const projectBuffById = new Map((project.buffs ?? []).map(buff => [buff.id, buff]));
+  const timelineIdSet = new Set(project.timeline.map(record => record.id));
+  const revisionDisabledById = new Map((project.effectRevisions ?? []).map(rev => [rev.instanceId, rev.disabled]));
   const representedSources = new Set<string>();
   const consumedConditionalTargets = collectTeamConsumedConditionalTargets(project.candidate.actors);
   const globalGrantsByKey = collectGlobalGrantsByInstance(project);
@@ -444,6 +446,7 @@ export function projectGlobalBuffBars(
         }
         return isConfirmed || isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
       }
+      if (instance.action && !isConfirmed && !timelineIdSet.has(instance.action)) return false;
       if (instance.endMs <= instance.startMs) return false;
       return isConfirmed || isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
     })
@@ -465,7 +468,10 @@ export function projectGlobalBuffBars(
     const isPermanent = !isConfirmedRecord && Boolean(instance.permanent);
     const startMs = isPermanent ? 0 : clampTimeMs(buffEntry ? buffEntry.startMs : instance.startMs);
     const endMs = isPermanent ? safeDurationMs : clampTimeMs(buffEntry ? Math.max(startMs + 1, buffEntry.endMs) : instance.endMs);
-    const disabled = Boolean(instance.disabled || buffMeta?.disabled);
+    const revDisabled = revisionDisabledById.get(instance.id);
+    const disabled = buffEntry
+      ? Boolean(buffEntry.disabled || buffMeta?.disabled || revDisabled)
+      : Boolean(revDisabled ?? instance.disabled);
     const unconfirmed = Boolean(instance.unconfirmed);
     const requiresApplication = Boolean(instance.requiresApplication);
     const hasSnapshot = capturedAnyInstances.has(instance.id);
@@ -628,6 +634,7 @@ export function mergeBuffInstances(
   };
 
   const staticTeamFacts = buildStaticTeamFacts(project.candidate.actors);
+  const revisionDisabledById = new Map((project.effectRevisions ?? []).map(rev => [rev.instanceId, rev.disabled]));
   const relevant: {
     instance: EffectInstance;
     scope: ProjectedBuffScope;
@@ -673,6 +680,7 @@ export function mergeBuffInstances(
       continue;
     }
 
+    if (instance.action && !buffEntry && !timelineById.has(instance.action)) continue;
     if (instance.endMs <= instance.startMs) continue;
     const scope = resolveInstanceScope(instance, matched, buffEntry);
     const recipientLaneScope = scope === 'on-field' || scope === 'specific' || Boolean(buffEntry?.recipientId);
@@ -711,8 +719,8 @@ export function mergeBuffInstances(
           instance.disabled ? 'off' : 'on',
         ].join('|');
     const info = resolveEffectCategory(project, instance, matched);
-    const startMs = isPermanent ? 0 : clampTimeMs(instance.startMs);
-    const endMs = isPermanent ? safeDurationMs : clampTimeMs(instance.endMs);
+    const startMs = isPermanent ? 0 : clampTimeMs(buffEntry ? buffEntry.startMs : instance.startMs);
+    const endMs = isPermanent ? safeDurationMs : clampTimeMs(buffEntry ? Math.max(startMs + 1, buffEntry.endMs) : instance.endMs);
     const sourceRecord = !buffEntry && instance.action ? timelineById.get(instance.action) : undefined;
     const sourceRecordId = buffEntry?.id ?? sourceRecord?.id;
     const isConfirmedRecord = Boolean(buffEntry);
@@ -720,7 +728,10 @@ export function mergeBuffInstances(
     const hasSnapshot = scope === 'owner' || scope === 'on-field' || scope === 'specific'
       ? capturedInstances.has(instance.id)
       : capturedAnyInstances.has(instance.id);
-    const disabled = Boolean(instance.disabled || buffMeta?.disabled);
+    const revDisabled = revisionDisabledById.get(instance.id);
+    const disabled = buffEntry
+      ? Boolean(buffEntry.disabled || buffMeta?.disabled || revDisabled)
+      : Boolean(revDisabled ?? instance.disabled);
     const unconfirmed = Boolean(instance.unconfirmed);
     const requiresApplication = Boolean(instance.requiresApplication);
 

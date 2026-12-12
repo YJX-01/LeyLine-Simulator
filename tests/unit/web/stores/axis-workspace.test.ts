@@ -384,4 +384,40 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     store.cancelRun();
     expect(nextWorker.terminated).toBe(true);
   });
+
+  it('keeps projectionResult effectInstances stable during worker recompute while keeping result pending', () => {
+    class TestWorker {
+      static instances: TestWorker[] = [];
+      onmessage: ((event: MessageEvent<AxisResponse>) => void) | null = null;
+      onerror: (() => void) | null = null;
+      requests: AxisRequest[] = [];
+      terminated = false;
+      constructor() { TestWorker.instances.push(this); }
+      postMessage(request: AxisRequest) { this.requests.push(request); }
+      terminate() { this.terminated = true; }
+      reply() {
+        const { taskId, session, revision, project } = this.requests.at(-1)!;
+        this.onmessage?.({ data: { taskId, session, revision, result: evaluateTimeline(project) } } as MessageEvent<AxisResponse>);
+      }
+    }
+    vi.useFakeTimers();
+    vi.stubGlobal('Worker', TestWorker);
+    const store = workspace();
+    vi.runOnlyPendingTimers();
+    TestWorker.instances[0].reply();
+    expect(store.runState).toBe('计算完成');
+    const initialInstances = store.result.effectInstances ?? [];
+    expect(initialInstances.length).toBeGreaterThan(0);
+
+    // Trigger a routine edit while worker recomputes: result turns pending, projectionResult retains effectInstances to avoid buff flicker.
+    store.command(draft => { draft.name = 'edited-buff'; });
+    expect(store.runState).toBe('计算中');
+    expect(store.result.totalValue).toBeNull();
+    expect(store.result.effectInstances).toBeUndefined();
+    expect(store.projectionResult.effectInstances).toEqual(initialInstances);
+
+    // Explicit cancel or switching to a new blank project clears carried-over projection instances.
+    store.cancelRun();
+    expect(store.projectionResult.effectInstances).toBeUndefined();
+  });
 });

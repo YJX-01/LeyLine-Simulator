@@ -98,7 +98,7 @@ const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
   if (!barId && !buffEntry) return undefined;
   const view = props.axisHelpers.projectTimelineView(
     project.value,
-    result.value,
+    props.axisStore.projectionResult,
     editor.customDurations,
     undefined,
     { showPermanentBuffs: editor.showPermanentBuffs },
@@ -327,7 +327,7 @@ function jumpToRecord(id: string) {
   }
   const buff = project.value.buffs?.find(entry => entry.id === id);
   if (buff) {
-    const view = props.axisHelpers.projectTimelineView(project.value, result.value, editor.customDurations);
+    const view = props.axisHelpers.projectTimelineView(project.value, props.axisStore.projectionResult, editor.customDurations);
     const bar = [...view.byActor.values()]
       .flatMap(lane => lane.buffs)
       .find(entry => entry.isConfirmedRecord && entry.recordId === buff.id);
