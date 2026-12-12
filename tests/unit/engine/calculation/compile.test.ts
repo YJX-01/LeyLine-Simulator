@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compileCalculation, evaluateFormula, describeCalculationTemplate } from '@leyline/engine';
 import type { CalculationBundle, FormulaDefinition } from '@leyline/schema';
+import { APP_VERSION } from '@leyline/schema/version';
 
 const original: FormulaDefinition = readCalculationData(new URL('../../../../src/game-data/data/characters/nahida.json', import.meta.url)).calculation.bundle.formulas.find((item: FormulaDefinition) => item.identity.id === 'nahida.skill.tri-karma.base');
 function library(): CalculationBundle {
@@ -20,7 +21,7 @@ describe('fixed TS template compilation from real catalog configurations', () =>
     if (recipe.template.id === 'scaled-damage') recipe.template.terms.splice(0);
     expect(compileCalculation(bundle).ok).toBe(false);
     if (result.ok) {
-      expect(result.program.runtimeVersion).toBe('0.5.0');
+      expect(result.program.runtimeVersion).toBe(APP_VERSION);
       expect(evaluateFormula(result.program, original.identity, {}, { outputs: ['base'] }).execution).toBe('partial');
     }
     expect(describeCalculationTemplate(original).outputs.base).toEqual({ kind: 'quantity', unit: 'damage' });

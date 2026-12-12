@@ -179,13 +179,6 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
     const record = captureActiveRecord();
     const nextMirrorHash = hashMirror(readCurrentMirror());
     const index = buildProfileIndex(record);
-    if (accountStore.hasUnreadableDraft()) {
-      mirrorHash = nextMirrorHash;
-      activeAccountId.value = record.meta.id;
-      profiles.value = [index];
-      activeRecordDirty = false;
-      return;
-    }
     await persistBatch(record.meta.id, nextMirrorHash, [index], [record]);
     activeRecordDirty = false;
   }
@@ -202,13 +195,12 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
     const registry = await loadVaultRegistry();
 
     if (!registry || !registry.profiles.length) return finishHydrateWithFreshVault();
-    if (registry.mirrorHash !== null && rawMirror === null && !accountStore.hasUnreadableDraft()) {
+    if (registry.mirrorHash !== null && rawMirror === null) {
       await clearVault();
       return finishHydrateWithFreshVault();
     }
 
-    if (registry.mirrorHash !== null && rawMirror !== null && contentHash(rawMirror) !== registry.mirrorHash
-      && !accountStore.hasUnreadableDraft()) {
+    if (registry.mirrorHash !== null && rawMirror !== null && contentHash(rawMirror) !== registry.mirrorHash) {
       const externalId = accountStore.account.id;
       ensureLegacyTeamAccountIds(externalId);
       const existingMeta = registry.profiles.find(profile => profile.meta.id === externalId)?.meta;
@@ -231,7 +223,10 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
         break;
       }
     }
-    if (!loadedRecord || !targetProfile) return finishHydrateWithFreshVault();
+    if (!loadedRecord || !targetProfile) {
+      await clearVault();
+      return finishHydrateWithFreshVault();
+    }
 
     const activeRecord = overlayProfileMeta(loadedRecord, targetProfile.meta);
     const nextMirrorHash = hashMirror(applyRecordToLeafStores(activeRecord, { resetNotice: false }));
@@ -258,7 +253,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
 
   async function flushActiveNow(force = false): Promise<void> {
     clearSyncTimer();
-    if (!hydrated.value || (!force && !activeRecordDirty) || accountStore.hasUnreadableDraft()) return;
+    if (!hydrated.value || (!force && !activeRecordDirty)) return;
     const existing = profiles.value.find(profile => profile.meta.id === activeAccountId.value);
     const baseMeta = resolveFlushBaseMeta(profiles.value, activeAccountId.value, toRaw(accountStore.account).id);
     const record = captureActiveRecord(baseMeta);
@@ -275,7 +270,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
   }
 
   function scheduleSync() {
-    if (applyingSnapshot || !hydrated.value || accountStore.hasUnreadableDraft()) return;
+    if (applyingSnapshot || !hydrated.value) return;
     activeRecordDirty = true;
     clearSyncTimer();
     syncTimer = setTimeout(() => {

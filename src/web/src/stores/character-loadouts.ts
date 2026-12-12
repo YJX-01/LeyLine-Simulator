@@ -5,6 +5,7 @@ import { ref, shallowRef } from 'vue';
 import type { StatKey } from '@leyline/schema';
 import { configurationSignature, effectiveStatOptions, defaultEffectiveStats, effectiveStatGroups } from '../domain/account/character-loadout-name';
 import { parseAccount, type AccountCharacter, type LocalAccount } from '../domain/account/account';
+import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
 
 export interface CharacterLoadout { id: string; name: string; accountId: string; characterId: string; snapshot: LocalAccount }
 const key = storageKeyFor('character-loadouts');
@@ -37,11 +38,15 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
   const error = ref('');
   const favorites=ref<Record<string,number>>({});
   try {
-    const raw=JSON.parse((typeof localStorage==='undefined'?null:localStorage.getItem(favoriteKey)) ?? '{}');
-    if(raw && typeof raw==='object' && !Array.isArray(raw))for(const [id,level] of Object.entries(raw)) {
-      if(typeof level==='number' && Number.isInteger(level) && level>=0 && level<=3)favorites.value[id]=level;
+    const rawText = typeof localStorage === 'undefined' ? null : localStorage.getItem(favoriteKey);
+    if (rawText !== null) {
+      const raw = JSON.parse(rawText);
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) removeInvalidStorageKey(favoriteKey);
+      else for (const [id, level] of Object.entries(raw)) {
+        if (typeof level === 'number' && Number.isInteger(level) && level >= 0 && level <= 3) favorites.value[id] = level;
+      }
     }
-  }catch { /* Invalid preferences never replace account data. */ }
+  } catch { removeInvalidStorageKey(favoriteKey); }
   function favoriteLevel(accountId: string, characterId: string, presetId = '') {
     const level = favorites.value[configurationKey(accountId, characterId, presetId)] ?? 0;
     if (presetId) return level;
@@ -71,11 +76,15 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
 
   const effective = ref<Record<string,StatKey[]>>({});
   try {
-    const raw=JSON.parse((typeof localStorage==='undefined'?null:localStorage.getItem(storageKeyFor('effective-stats'))) ?? '{}');
-    if(raw && typeof raw==='object' && !Array.isArray(raw)) for(const [id,stats] of Object.entries(raw)) {
-      if(Array.isArray(stats) && stats.every(stat=>effectiveStatOptions.includes(stat))) effective.value[id]=[...new Set(stats)] as StatKey[];
+    const rawText = typeof localStorage === 'undefined' ? null : localStorage.getItem(effectiveKey);
+    if (rawText !== null) {
+      const raw = JSON.parse(rawText);
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) removeInvalidStorageKey(effectiveKey);
+      else for (const [id, stats] of Object.entries(raw)) {
+        if (Array.isArray(stats) && stats.every(stat => effectiveStatOptions.includes(stat))) effective.value[id] = [...new Set(stats)] as StatKey[];
+      }
     }
-  } catch { /* Invalid display preferences do not replace account data. */ }
+  } catch { removeInvalidStorageKey(effectiveKey); }
   function effectiveStats(accountId:string,characterId:string,name='') {
     const selected=effective.value[`${accountId}/${characterId}`];
     return selected ? effectiveStatGroups.filter(group=>group.members.some(stat=>selected.includes(stat))).flatMap(group=>group.members) : defaultEffectiveStats(name);
@@ -152,7 +161,10 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
       });
       loadouts.value = next;
     }
-  } catch { error.value = '角色配装方案无法读取，原始资料未覆盖。'; }
+  } catch {
+    removeInvalidStorageKey(key);
+    loadouts.value = [];
+  }
   function newLoadout(name: string, account: LocalAccount, character: AccountCharacter) {
     if (error.value) throw new Error(error.value);
     if (!name.trim() || name.length > 160) throw new Error('请输入不超过 160 字的方案名称。');

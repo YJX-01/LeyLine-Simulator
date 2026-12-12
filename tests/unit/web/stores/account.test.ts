@@ -22,36 +22,29 @@ describe('account repository', () => {
     expect(() => store.importContent(old)).toThrow();
     store.create('当前账号');
     expect(memory.get('leyline-account-v2')).toBe(old);
-    expect(JSON.parse(memory.get('leyline-account-0.5.0')!).kind).toBe('account');
+    expect(JSON.parse(memory.get('leyline-account-0.6.0')!).kind).toBe('account');
   });
-  it('protects an unreadable empty-document derivative until an explicit replacement is backed up', () => {
-    // File-version boundary derived from the app's empty document; no player data is invented.
-    const raw = JSON.stringify({...createAccount(), schemaVersion:1});
-    const memory = new Map([['leyline-account-0.5.0', raw]]);
-    let failBackup = false;
+  it('auto-purges unreadable local account cache and corrupt previous backup without blocking edits', () => {
+    const raw = JSON.stringify({ ...createAccount(), schemaVersion: 1 });
+    const memory = new Map([
+      ['leyline-account-0.6.0', raw],
+      ['leyline-account-0.6.0-previous', '{broken'],
+    ]);
     vi.stubGlobal('localStorage', {
-      getItem: (key:string) => memory.get(key) ?? null,
-      setItem: (key:string,value:string) => {
-        if (failBackup && key==='leyline-account-0.5.0-previous') throw new Error('backup failed');
-        memory.set(key,value);
-      },
+      getItem: (key: string) => memory.get(key) ?? null,
+      setItem: (key: string, value: string) => memory.set(key, value),
+      removeItem: (key: string) => memory.delete(key),
     });
     const store = useAccountStore();
-    expect(store.error).toContain('本地账号草稿无法读取');
-    store.account.name = '尚未载入的编辑';
-    expect(memory.get('leyline-account-0.5.0')).toBe(raw);
-    expect(() => store.commitEdit(store.account)).toThrow('未覆盖原始草稿');
-    expect(() => store.importContent('{')).toThrow();
-    expect(memory.get('leyline-account-0.5.0')).toBe(raw);
-    failBackup = true;
-    store.create('新账号');
-    expect(memory.get('leyline-account-0.5.0')).toBe(raw);
-    failBackup = false;
-    store.create('新账号');
-    expect(memory.get('leyline-account-0.5.0-previous')).toBe(raw);
-    expect(JSON.parse(memory.get('leyline-account-0.5.0')!).document.name).toBe('新账号');
+    expect(store.error).toBe('');
+    expect(store.notice).toContain('已自动清理');
+    expect(memory.has('leyline-account-0.6.0')).toBe(false);
+    expect(memory.has('leyline-account-0.6.0-previous')).toBe(false);
+    expect(store.account.kind).toBe('account');
     store.account.name = '继续编辑';
-    expect(JSON.parse(memory.get('leyline-account-0.5.0')!).document.name).toBe('继续编辑');
+    expect(JSON.parse(memory.get('leyline-account-0.6.0')!).document.name).toBe('继续编辑');
+    store.commitEdit({ ...store.account, name: '提交修改' });
+    expect(JSON.parse(memory.get('leyline-account-0.6.0')!).document.name).toBe('提交修改');
   });
   it('writes a committed replacement once and still autosaves later edits', () => {
     const setItem = vi.fn();

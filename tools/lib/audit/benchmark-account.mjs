@@ -380,8 +380,7 @@ export async function buildBenchmarkAccountRecord(options = {}) {
   const engine = await loadContentSchema('/src/engine/src/index.ts');
 
   const artifactMain = readJson('src/game-data/data/tables/artifact-main.json');
-  const common = readJson('src/game-data/data/calculation/common.json');
-  const sources = common.sources.filter(source => source.id === 'content.artifact-main');
+  const sources = [{ id: 'content.artifact-main', kind: 'definition' }];
   const artifactMainSourceRefs = ['content.artifact-main'];
   const tierTable = buildTierTable(displayData('artifact-rolls'));
   const effectiveMeta = displayData('character-effective-stats').characters;

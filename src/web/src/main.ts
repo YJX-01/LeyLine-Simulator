@@ -9,5 +9,7 @@ import './styles/import-flow.css';
 import './styles/artifact-cards.css';
 import './styles/action-cards.css';
 import { installPalette } from './styles/palette';
+import { purgeStaleLocalCaches } from './platform/local-cache-cleanup';
+purgeStaleLocalCaches();
 installPalette();
 createApp(App).use(createPinia()).mount('#app');

@@ -6,6 +6,7 @@ import type { StatKey } from '@leyline/schema';
 import { parseAccount, type AccountArtifact, type LocalAccount } from '../domain/account/account';
 import { combinationSignature, normalizeEffectiveStats, type ArtifactCombination } from '../domain/account/artifact-combinations';
 import { effectiveStatOptions } from '../domain/account/character-loadout-name';
+import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
 const key=storageKeyFor('artifact-combinations');
 export const useArtifactCombinationsStore=defineStore('artifact-combinations',()=>{
   const combinations=ref<ArtifactCombination[]>([]),error=ref('');
@@ -26,7 +27,11 @@ export const useArtifactCombinationsStore=defineStore('artifact-combinations',()
       if(new Set(account.artifacts.map(item=>item.slot)).size!==account.artifacts.length)throw new Error();
       return {id:entry.id,accountId:entry.accountId,items:account.artifacts,stats:normalizeEffectiveStats(entry.stats),referenceName:entry.referenceName,...(entry.nameMode===undefined?{}:{nameMode:entry.nameMode}),basis:readRollBasis(entry.basis),...(entry.name===undefined?{}:{name:entry.name}),...(entry.favorite===undefined?{}:{favorite:entry.favorite})};
     });
-  }catch {error.value='组合资料无法读取，原始记录未覆盖。';}
+  } catch {
+    removeInvalidStorageKey(key);
+    stored = null;
+    combinations.value = [];
+  }
   function writeMirror(next:ArtifactCombination[],checkConflict=false) {
     const text=JSON.stringify(next);
     if(typeof localStorage==='undefined'){stored=text;return;}

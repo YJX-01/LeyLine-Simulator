@@ -10,6 +10,7 @@ import { defineStore } from 'pinia';
 import { createAccount, parseAccount, type LocalAccount } from '../domain/account/account';
 import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
+import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
 
 // These revisioned definitions and data tables are replaced as a whole when equipment changes.
 // Cultivation, equipped slots and inventory items remain reactive.
@@ -57,8 +58,13 @@ export const useAccountStore = defineStore('local-account', () => {
   const inventorySort = ref('release');
   const inventorySortDirection=ref<'asc'|'desc'>('desc');
   const inventoryDensity = ref<'relaxed' | 'compact'>('compact');
-  try { if (localStorage.getItem(storageKeyFor('inventory-density')) === 'relaxed') inventoryDensity.value = 'relaxed'; } catch { /* Keep the usable default when preferences cannot be read. */ }
-  watch(inventoryDensity, value => { try { localStorage.setItem(storageKeyFor('inventory-density'), value); } catch { /* Display preferences never block editing. */ } });
+  const inventoryDensityKey = storageKeyFor('inventory-density');
+  try {
+    const savedDensity = typeof localStorage === 'undefined' ? null : localStorage.getItem(inventoryDensityKey);
+    if (savedDensity === 'relaxed') inventoryDensity.value = 'relaxed';
+    else if (savedDensity !== null && savedDensity !== 'compact') removeInvalidStorageKey(inventoryDensityKey);
+  } catch { removeInvalidStorageKey(inventoryDensityKey); }
+  watch(inventoryDensity, value => { try { localStorage.setItem(inventoryDensityKey, value); } catch { /* Display preferences never block editing. */ } });
   watch(() => account.value.id, () => {
     characterFavoriteFilter.value=[]; selectedCharacterId.value=''; characterQuery.value=''; characterElement.value=[]; characterWeapon.value=[]; characterRarity.value=[]; characterSort.value='release';characterSortDirection.value='desc';
     inventoryFavoriteFilter.value=[];inventoryQuery.value=''; inventorySlot.value=[]; inventoryStat.value=[]; inventoryOwner.value=[]; inventoryPage.value=1;inventoryPageSize.value=30; inventorySet.value=[]; inventorySubstat.value=[];inventorySubMatch.value='all'; inventoryLevel.value=[]; inventorySort.value='release';inventorySortDirection.value='desc';
@@ -67,17 +73,18 @@ export const useAccountStore = defineStore('local-account', () => {
   try {
     const content = typeof localStorage === 'undefined' ? null : localStorage.getItem(`${storageKey}-previous`);
     if (content) previous.value = parseAccount(unpackDocument('account', JSON.parse(content)));
-  } catch { /* Current account remains available even if an older backup cannot be read. */ }
-  let unreadableDraft: string | undefined;
+  } catch { removeInvalidStorageKey(`${storageKey}-previous`); }
   try {
     const content = typeof localStorage === 'undefined' ? null : localStorage.getItem(storageKey);
     if (content) {
-      unreadableDraft = content;
       account.value = parseAccount(unpackDocument('account', JSON.parse(content)));
-      unreadableDraft = undefined;
       notice.value = '已恢复上次本地账号草稿，请另存文件备份。';
     }
-  } catch { error.value = '本地账号草稿无法读取，未覆盖原始草稿。'; }
+  } catch {
+    removeInvalidStorageKey(storageKey);
+    account.value = createAccount();
+    notice.value = '检测到失效的本地账号缓存，已自动清理。';
+  }
   watch(account, value => markAccountDefinitionsRaw(toRaw(value)), { immediate: true, flush: 'sync' });
   const calculatorSession = useCalculatorSessionStore();
   watch(() => account.value.id, id => calculatorSession.setActiveAccountId(id), { immediate: true, flush: 'sync' });
@@ -87,7 +94,6 @@ export const useAccountStore = defineStore('local-account', () => {
   let suppressMirrorWatch = false;
   let vaultManaged = false;
   function setVaultManaged(managed: boolean) { vaultManaged = managed; }
-  function hasUnreadableDraft() { return unreadableDraft !== undefined; }
   function persistMirrorText(text: string): string | null {
     if (typeof localStorage === 'undefined') return text;
     try {
@@ -140,7 +146,6 @@ export const useAccountStore = defineStore('local-account', () => {
   }
   function loadAccountSnapshot(next: LocalAccount, options?: { savedSnapshot?: string | null; resetNotice?: boolean }): string | null {
     const validated = parseAccount(next);
-    unreadableDraft = undefined;
     error.value = '';
     if (options?.resetNotice) notice.value = '';
     saved.value = options?.savedSnapshot === undefined ? null : options.savedSnapshot;
@@ -151,7 +156,6 @@ export const useAccountStore = defineStore('local-account', () => {
     return mirror;
   }
   function persistEdit(next: LocalAccount) {
-    if (unreadableDraft !== undefined) throw new Error('本地账号草稿无法读取，未覆盖原始草稿。');
     try { writeMirror(next); }
     catch { throw new Error('本地保存失败，请检查存储空间；原配置保持不变，当前草稿仍保留。'); }
     // The synchronous autosave still handles subsequent in-place edits.
@@ -176,16 +180,11 @@ export const useAccountStore = defineStore('local-account', () => {
     loadouts.adoptPreferred(source, current, name, presetId, () => persistEdit(next));
   }
   watch(account, (value, previousValue) => {
-    if (suppressMirrorWatch || unreadableDraft !== undefined || (value !== previousValue && toRaw(value) === persistedReplacement)) return;
+    if (suppressMirrorWatch || (value !== previousValue && toRaw(value) === persistedReplacement)) return;
     try { writeMirror(parseAccount(value)); revision.value++; }
     catch { error.value = '账号草稿未能自动保存，请检查输入并另存文件。'; }
   }, { deep: true, flush: 'sync' });
   function backup() {
-    if (unreadableDraft !== undefined) {
-      localStorage.setItem(`${storageKey}-previous`, unreadableDraft);
-      previous.value = undefined;
-      return;
-    }
     const snapshot = parseAccount(account.value);
     if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') localStorage.setItem(`${storageKey}-previous`, JSON.stringify(packDocument('account', snapshot)));
     previous.value = snapshot;
@@ -193,11 +192,11 @@ export const useAccountStore = defineStore('local-account', () => {
   function restorePrevious() {
     if (!previous.value) return;
     const next = previous.value;
-    try { backup(); unreadableDraft = undefined; account.value = next; saved.value = null; notice.value = '已恢复替换前的账号资料，请保存文件备份。'; error.value = ''; }
+    try { backup(); account.value = next; saved.value = null; notice.value = '已恢复替换前的账号资料，请保存文件备份。'; error.value = ''; }
     catch { error.value = '无法保留当前账号备份，未执行恢复。请先保存文件。'; }
   }
   function create(name?: string) {
-    try { backup(); unreadableDraft = undefined; account.value = createAccount(name); saved.value = null; error.value = ''; notice.value = '已新建独立账号；可恢复替换前资料。'; }
+    try { backup(); account.value = createAccount(name); saved.value = null; error.value = ''; notice.value = '已新建独立账号；可恢复替换前资料。'; }
     catch { error.value = '无法保留当前账号备份，未新建账号。请先保存文件。'; }
   }
   function importContent(content: string) {
@@ -205,7 +204,7 @@ export const useAccountStore = defineStore('local-account', () => {
     let input: unknown;
     try { input = unpackDocument('account', JSON.parse(content)); } catch { throw new Error('账号文件无法识别，现有账号保持不变。'); }
     const next = parseAccount(input);
-    backup();unreadableDraft=undefined;account.value=next;saved.value=JSON.stringify(next);error.value='';notice.value='账号已打开，当前轴保持原有快照。';
+    backup();account.value=next;saved.value=JSON.stringify(next);error.value='';notice.value='账号已打开，当前轴保持原有快照。';
   }
   async function save(): Promise<boolean> {
     if (busy.value) return false;
@@ -238,6 +237,6 @@ export const useAccountStore = defineStore('local-account', () => {
     try { if (file.size > maximumBytes) throw new Error('文件过大'); importContent(await file.text()); }
     catch { error.value = '账号文件无效或读取失败，现有账号保持不变。'; }
   }
-  return { account, dirty, revision, error, notice, busy, create, save, open, importContent, inputFile, previous, restorePrevious, commitEdit, setPreferredConfiguration, setVaultManaged, hasUnreadableDraft, loadAccountSnapshot, updateMetadata, writeMirror,
+  return { account, dirty, revision, error, notice, busy, create, save, open, importContent, inputFile, previous, restorePrevious, commitEdit, setPreferredConfiguration, setVaultManaged, loadAccountSnapshot, updateMetadata, writeMirror,
     selectedCharacterId, characterQuery, characterElement, characterWeapon, characterRarity, characterFavoriteFilter, characterSort, characterSortDirection, inventoryQuery, inventorySlot, inventoryStat, inventoryOwner, inventoryFavoriteFilter, inventoryPage, inventoryPageSize, inventorySet, inventorySubstat, inventorySubMatch, inventoryLevel, inventorySort, inventorySortDirection, inventoryDensity };
 });

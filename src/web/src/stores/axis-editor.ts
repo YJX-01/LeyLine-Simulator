@@ -1,6 +1,7 @@
 import { storageKeyFor } from '@leyline/schema/version';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
+import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
 import type {
   EditableLayerId,
   FocusLayerId,
@@ -64,14 +65,20 @@ function readPrefs(): Partial<{
     if (typeof localStorage === 'undefined') return {};
     const raw = localStorage.getItem(prefsKey);
     if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      removeInvalidStorageKey(prefsKey);
+      return {};
+    }
+    const record = parsed as Record<string, unknown>;
     return {
-      orientation: parsed.orientation === 'vertical' ? 'vertical' : 'horizontal',
-      timeUnit: parsed.timeUnit === 'ms' || parsed.timeUnit === 'frame' ? parsed.timeUnit : 's',
-      fps: typeof parsed.fps === 'number' ? clampFps(parsed.fps) : DEFAULT_FPS,
-      inspectorPosition: parseSavedPosition(parsed.inspectorPosition),
+      orientation: record.orientation === 'vertical' ? 'vertical' : 'horizontal',
+      timeUnit: record.timeUnit === 'ms' || record.timeUnit === 'frame' ? record.timeUnit : 's',
+      fps: typeof record.fps === 'number' ? clampFps(record.fps) : DEFAULT_FPS,
+      inspectorPosition: parseSavedPosition(record.inspectorPosition),
     };
   } catch {
+    removeInvalidStorageKey(prefsKey);
     return {};
   }
 }

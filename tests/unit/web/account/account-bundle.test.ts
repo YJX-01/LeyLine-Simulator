@@ -29,7 +29,7 @@ describe('account bundle domain operations', () => {
     sampleBuild = {
       kind: 'calculation-build',
       ...sources,
-      dataVersion: '0.5.0',
+      dataVersion: '0.6.0',
       character,
       weapon,
       sets: [],

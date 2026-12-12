@@ -78,9 +78,9 @@ it.skipIf(!existsSync('.references/enka/official-example.json'))('restores curre
   const configurations=[{id:character.id,name:character.name,accountId:account.id,characterId:character.id,snapshot:{...account,characters:[character]}}];
   const teams=[{id:project.id,name:character.name,project}];
   const memory=new Map([
-    ['leyline-account-0.5.0',JSON.stringify(packDocument('account',account))],['leyline-character-loadouts-0.5.0',JSON.stringify(packDocument('character-loadouts',configurations))],
-    ['leyline-saved-teams-0.5.0',JSON.stringify(packDocument('saved-teams',teams))],
-    ['leyline-axis-recovery-0.5.0',JSON.stringify(packDocument('axis-recovery',{project,savedProject:null}))],
+    ['leyline-account-0.6.0',JSON.stringify(packDocument('account',account))],['leyline-character-loadouts-0.6.0',JSON.stringify(packDocument('character-loadouts',configurations))],
+    ['leyline-saved-teams-0.6.0',JSON.stringify(packDocument('saved-teams',teams))],
+    ['leyline-axis-recovery-0.6.0',JSON.stringify(packDocument('axis-recovery',{project,savedProject:null}))],
   ]);
   vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key)??null,setItem:(key:string,value:string)=>memory.set(key,value)});
   const pinia=createPinia();setActivePinia(pinia);

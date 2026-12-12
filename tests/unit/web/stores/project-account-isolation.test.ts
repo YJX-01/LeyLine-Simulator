@@ -75,8 +75,8 @@ describe('per-account project session isolation', () => {
 
   it('isolates calculator session snapshots per account and clears evicted accounts', () => {
     const session = useCalculatorSessionStore();
-    const docA = { schemaVersion: '0.5.0' as const, kind: 'damage-calculator' as const, actorId: 'actor-a', project: createEmptyProject('calc-a') };
-    const docB = { schemaVersion: '0.5.0' as const, kind: 'damage-calculator' as const, actorId: 'actor-b', project: createEmptyProject('calc-b') };
+    const docA = { kind: 'damage-calculator' as const, actorId: 'actor-a', project: createEmptyProject('calc-a') };
+    const docB = { kind: 'damage-calculator' as const, actorId: 'actor-b', project: createEmptyProject('calc-b') };
 
     session.publish({
       accountId: 'acc-a',

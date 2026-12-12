@@ -13,6 +13,7 @@ import {
 import { projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
+import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
 
 const libraryPageRowDefaults = {
   characters: 5,
@@ -41,24 +42,36 @@ export const maxAxisAutosaveSeconds = 3600;
 
 function readRows(): LibraryPageRows {
   const rows: LibraryPageRows = { ...libraryPageRowDefaults };
+  const rowsKey = storageKeyFor('library-page-rows');
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(storageKeyFor('library-page-rows')) ?? '{}');
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return rows;
+    const raw = localStorage.getItem(rowsKey);
+    if (raw === null) return rows;
+    const saved: unknown = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+      removeInvalidStorageKey(rowsKey);
+      return rows;
+    }
     for (const key of Object.keys(rows) as (keyof LibraryPageRows)[]) {
       const value = (saved as Record<string, unknown>)[key];
       if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= maximumLibraryPageRows) rows[key] = value;
     }
   } catch {
-    // Unavailable or invalid display preferences do not affect account data.
+    removeInvalidStorageKey(rowsKey);
   }
   return rows;
 }
 
 function readAxisAutosave(): AxisAutosaveSettings {
   const settings: AxisAutosaveSettings = { ...axisAutosaveDefaults };
+  const autosaveKey = storageKeyFor('axis-autosave');
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(storageKeyFor('axis-autosave')) ?? '{}');
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return settings;
+    const raw = localStorage.getItem(autosaveKey);
+    if (raw === null) return settings;
+    const saved: unknown = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+      removeInvalidStorageKey(autosaveKey);
+      return settings;
+    }
     const record = saved as Record<string, unknown>;
     if (typeof record.enabled === 'boolean') settings.enabled = record.enabled;
     if (
@@ -70,30 +83,36 @@ function readAxisAutosave(): AxisAutosaveSettings {
       settings.intervalSeconds = record.intervalSeconds;
     }
   } catch {
-    // Unavailable or invalid display preferences do not affect account data.
+    removeInvalidStorageKey(autosaveKey);
   }
   return settings;
 }
 
 function readTimelineTiming(): { settings: ProjectTimingSettings; hasSaved: boolean } {
+  const timingKey = storageKeyFor('timeline-timing');
   try {
-    const raw = localStorage.getItem(storageKeyFor('timeline-timing'));
+    const raw = localStorage.getItem(timingKey);
     if (!raw) return { settings: newAxisTiming(), hasSaved: false };
     const parsed = projectTimingSchema.safeParse(JSON.parse(raw));
     if (parsed.success) return { settings: newAxisTiming(parsed.data), hasSaved: true };
+    removeInvalidStorageKey(timingKey);
   } catch {
-    // Unavailable or invalid local timing preferences fall back to defaults.
+    removeInvalidStorageKey(timingKey);
   }
   return { settings: newAxisTiming(), hasSaved: false };
 }
 
 function readTimelineShortcuts(): TimelineShortcutSettings {
   const defaults = defaultTimelineShortcutSettings();
+  const shortcutsKey = storageKeyFor('timeline-shortcuts');
   try {
-    const raw = localStorage.getItem(storageKeyFor('timeline-shortcuts'));
+    const raw = localStorage.getItem(shortcutsKey);
     if (!raw) return defaults;
     const saved = JSON.parse(raw) as unknown;
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return defaults;
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+      removeInvalidStorageKey(shortcutsKey);
+      return defaults;
+    }
     const record = saved as Record<string, unknown>;
     if (typeof record.enabled === 'boolean') defaults.enabled = record.enabled;
     if (typeof record.showBadges === 'boolean') defaults.showBadges = record.showBadges;
@@ -111,7 +130,7 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
       }
     }
   } catch {
-    // Unavailable or invalid shortcut preferences fall back to defaults.
+    removeInvalidStorageKey(shortcutsKey);
   }
   return defaults;
 }

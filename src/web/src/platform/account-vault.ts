@@ -90,10 +90,25 @@ function writeTransaction(
   });
 }
 
+function isValidRegistryShape(raw: unknown): raw is VaultRegistry {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  const candidate = raw as Record<string, unknown>;
+  return typeof candidate.activeAccountId === 'string' && Array.isArray(candidate.profiles);
+}
+
 export async function loadVaultRegistry(): Promise<VaultRegistry | undefined> {
-  if (!hasIndexedDb()) return memoryRegistry ? plainClone(memoryRegistry) : undefined;
-  const raw = await withDatabase(db => readRequest<VaultRegistry | undefined>(db.transaction('meta').objectStore('meta').get(registryKey)));
-  return raw ? plainClone(raw) : undefined;
+  if (!hasIndexedDb()) return isValidRegistryShape(memoryRegistry) ? plainClone(memoryRegistry) : undefined;
+  try {
+    const raw = await withDatabase(db => readRequest<unknown>(db.transaction('meta').objectStore('meta').get(registryKey)));
+    if (raw === undefined) return undefined;
+    if (!isValidRegistryShape(raw)) {
+      await clearVault().catch(() => {});
+      return undefined;
+    }
+    return plainClone(raw);
+  } catch {
+    return undefined;
+  }
 }
 
 export async function saveVaultRegistry(registry: VaultRegistry): Promise<void> {
@@ -110,10 +125,28 @@ export async function saveVaultRegistry(registry: VaultRegistry): Promise<void> 
 export async function loadVaultRecord(accountId: string): Promise<FullAccountRecord | undefined> {
   if (!hasIndexedDb()) {
     const raw = memoryRecords.get(accountId);
-    return raw ? deserializeRecord(plainClone(raw)) : undefined;
+    if (raw === undefined) return undefined;
+    try {
+      return deserializeRecord(plainClone(raw));
+    } catch {
+      memoryRecords.delete(accountId);
+      return undefined;
+    }
   }
-  const raw = await withDatabase(db => readRequest<unknown>(db.transaction('records').objectStore('records').get(accountId)));
-  return raw === undefined ? undefined : deserializeRecord(raw);
+  try {
+    const raw = await withDatabase(db => readRequest<unknown>(db.transaction('records').objectStore('records').get(accountId)));
+    if (raw === undefined) return undefined;
+    try {
+      return deserializeRecord(raw);
+    } catch {
+      await withDatabase(db => writeTransaction(db, ['records'], (_meta, records) => {
+        records.delete(accountId);
+      })).catch(() => {});
+      return undefined;
+    }
+  } catch {
+    return undefined;
+  }
 }
 
 export async function loadAllVaultRecords(accountIds: readonly string[]): Promise<FullAccountRecord[]> {

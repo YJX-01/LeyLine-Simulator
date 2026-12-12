@@ -12,7 +12,7 @@
 
 当前运行校验定义在src/exchange、src/account及src/project，应用操作遵循[文件与状态规范](../../docs/files-and-state.md)。
 
-根 package.json 的 version 用于软件版本与内置目录的 dataVersion（当前值为 `"0.5.0"`）。文件以 kind 区分，元数据与序列化文档不再携带冗余的 `schemaVersion`、`runtimeVersion`、`rulesVersion`、`algorithmRevision`、`requiredFeatures` 或模板 `revision`。内置内容默认 `namespace` 为 `"builtin"`（JSON 中省略，自定义内容显式声明 `custom:*`），以 `(namespace, id)` 标识身份并在序列化内容表内以 `(namespace, id, contentHash)` 去重与校验。空 `talentBonuses`、`sources` 及计算闭包中的空集合均可省略并按契约默认补齐。外部来源的版本沿用其原始记录。
+根 package.json 的 version 用于软件版本与内置目录的 dataVersion（当前值为 `"0.6.0"`）。文件以 kind 区分，元数据与序列化文档不再携带冗余的 `schemaVersion`、`runtimeVersion`、`rulesVersion`、`algorithmRevision`、`requiredFeatures` 或模板 `revision`。内置内容默认 `namespace` 为 `"builtin"`（JSON 中省略，自定义内容显式声明 `custom:*`），以 `(namespace, id)` 标识身份并在序列化内容表内以 `(namespace, id, contentHash)` 去重与校验。空 `talentBonuses`、`sources` 及计算闭包中的空集合均可省略并按契约默认补齐。外部来源的版本沿用其原始记录。
 
 | 文档 | 当前契约 |
 | --- | --- |
@@ -21,7 +21,7 @@
 | 轴项目规则 | 统一原生结构化求值 |
 | 独立计算器 | kind=damage-calculator，document 内含 project、可选 baseline、actorId 和可选 recordId，最大 8 MiB |
 
-浏览器按用途分别存储账号、项目恢复、角色配置、队伍、收藏与偏好。键名由 storageKeyFor 生成，例如 `leyline-account-0.5.0`。
+浏览器按用途分别存储账号、项目恢复、角色配置、队伍、收藏与偏好。键名由 storageKeyFor 生成，例如 `leyline-account-0.6.0`。应用启动时自动清理旧版本的 `leyline-*` 本地缓存与 IndexedDB，读取到当前版本内无法解析或校验失败的本地缓存时同样自动删除并回退到干净默认值。
 
 读取按当前严格schema校验，旧版本标签或退休字段返回拒绝，当前编辑保留。磁盘文件及旧存储字节由用户维护，显式替换前完成备份。角色培养中的退休hpRatio字段按严格契约拒绝，生命条件由项目上下文提供。
 

@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { projectSchema, type Project } from '@leyline/schema';
 import { parseSavedTeam, readTeamSlots, teamNameLimit, type SavedTeam, type TeamSlot } from '../domain/account/team-members';
+import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
 
 export { teamNameLimit, type SavedTeam };
 const key = storageKeyFor('saved-teams');
@@ -33,7 +34,11 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
       if (!Array.isArray(input) || input.length > 100) throw new Error();
       teams.value = input.map(parseSavedTeam);
     }
-  } catch { error.value = '保存的队伍无法读取，原始本地资料未覆盖。'; }
+  } catch {
+    removeInvalidStorageKey(key);
+    stored = null;
+    teams.value = [];
+  }
   function writeMirror(next: SavedTeam[], checkWindowConflict = false) {
     const content = JSON.stringify(packDocument('saved-teams', next));
     if (typeof localStorage === 'undefined') {

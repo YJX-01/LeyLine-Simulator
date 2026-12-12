@@ -58,7 +58,7 @@ test('timeline saves a pending hit and evaluates its selected character damage',
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
-    return JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project;
+    return JSON.parse(localStorage.getItem('leyline--0.6.0')!).document.project as Project;
   });
   expect(saved.timeline).toHaveLength(1);
   expect(saved.timeline[0].damage).toMatchObject({ hit: { hitId: 'varesa.burst.param5' }, crit: 'critical', reaction: 'none' });
@@ -70,7 +70,7 @@ test('timeline saves a pending hit and evaluates its selected character damage',
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
-    const project: Project = JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project;
+    const project: Project = JSON.parse(localStorage.getItem('leyline--0.6.0')!).document.project;
     return project.timeline.some(row => row.kind === 'state-change' && row.facts?.shieldCreated?.value?.value === true);
   })).toBe(true);
 });
@@ -311,7 +311,7 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
-    return JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project;
+    return JSON.parse(localStorage.getItem('leyline--0.6.0')!).document.project as Project;
   });
   expect(saved.timeline[0]).toMatchObject({ kind: 'action', skillId: 'xingqiu.skill' });
   expect(saved.timeline[1]).toMatchObject({ kind: 'damage', timeMs: 1234, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param2' }, crit: null, reaction: null } });
@@ -329,7 +329,7 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
-    return JSON.parse(localStorage.getItem('leyline-axis-recovery-0.5.0')!).document.project as Project;
+    return JSON.parse(localStorage.getItem('leyline--0.6.0')!).document.project as Project;
   });
   expect(withNormal.timeline[2]).toMatchObject({ kind: 'damage', timeMs: 1235,
     damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.normal.param3' }, crit: null, reaction: null } });

@@ -775,7 +775,7 @@ export function auditCharacterClauses(entities, engine, verifiedForms = new Set(
     }
     for (const group of ['passives', 'constellations']) for (const [i, branch] of character[group].entries()) {
       const row = { entity: character.id, field: '/' + group + '/' + i, name: branch.name, text: stripMarkup(branch.description), grantIds: branch.ruleIds.map(r => r.id) };
-      if (group === 'constellations' && branch.talentBonuses.length) {
+      if (group === 'constellations' && branch.talentBonuses?.length) {
         const text = stripMarkup(branch.description).replaceAll('*', '');
         const named = character.talents.filter(t => text.includes(t.name) || t.category === 'normal' && text.includes('普通攻击'));
         const prior = levels(branch.rank - 1), current = levels(branch.rank);

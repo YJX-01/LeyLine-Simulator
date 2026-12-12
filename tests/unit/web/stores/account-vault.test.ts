@@ -56,10 +56,9 @@ describe('multi-account vault store', () => {
     ]);
     const initialAccount = createAccount('大号');
     const build = {
-      schemaVersion: '0.5.0' as const,
       kind: 'calculation-build' as const,
       ...sources,
-      dataVersion: '0.5.0',
+      dataVersion: '0.6.0',
       character,
       weapon,
       sets: [],
@@ -77,8 +76,8 @@ describe('multi-account vault store', () => {
     addActorFromBuild(project, build, '安柏');
     const legacyTeams = [{ id: 'legacy-team', name: '旧队伍', project }];
     const storage = createMemoryStorage();
-    storage.map.set('leyline-account-0.5.0', JSON.stringify(packDocument('account', initialAccount)));
-    storage.map.set('leyline-saved-teams-0.5.0', JSON.stringify(packDocument('saved-teams', legacyTeams)));
+    storage.map.set('leyline-account-0.6.0', JSON.stringify(packDocument('account', initialAccount)));
+    storage.map.set('leyline-saved-teams-0.6.0', JSON.stringify(packDocument('saved-teams', legacyTeams)));
     vi.stubGlobal('localStorage', storage.api);
 
     const vault = useAccountVaultStore();
@@ -108,7 +107,7 @@ describe('multi-account vault store', () => {
 
   it('supports pinning, reordering, cloning, partial clearing, deleting, and full reset without touching unrelated storage', async () => {
     const storage = createMemoryStorage();
-    storage.map.set('leyline-library-page-rows-0.5.0', JSON.stringify({ characters: 8 }));
+    storage.map.set('leyline-library-page-rows-0.6.0', JSON.stringify({ characters: 8 }));
     vi.stubGlobal('localStorage', storage.api);
 
     const vault = useAccountVaultStore();
@@ -121,7 +120,7 @@ describe('multi-account vault store', () => {
     const secondId = await vault.createProfile({ name: '账号二', uid: '618285856' });
     await vault.updateProfileMeta(secondId, { name: '账号二改', note: '新备注', pinned: true });
     expect(accountStore.account.name).toBe('账号二改');
-    expect(JSON.parse(storage.map.get('leyline-account-0.5.0')!).document.name).toBe('账号二改');
+    expect(JSON.parse(storage.map.get('leyline-account-0.6.0')!).document.name).toBe('账号二改');
 
     const artifact: AccountArtifact = {
       id: 'item-1',
@@ -160,7 +159,7 @@ describe('multi-account vault store', () => {
 
     await vault.clearAllAccounts();
     expect(vault.profiles).toHaveLength(1);
-    expect(storage.map.get('leyline-library-page-rows-0.5.0')).toBe(JSON.stringify({ characters: 8 }));
+    expect(storage.map.get('leyline-library-page-rows-0.6.0')).toBe(JSON.stringify({ characters: 8 }));
   });
 
   it('exports and imports single and full-vault bundles, exports Mona JSON, and reconciles external localStorage edits', async () => {
@@ -220,9 +219,9 @@ describe('multi-account vault store', () => {
     expect(vault.profiles.some(p => p.meta.id === firstId)).toBe(true);
 
     // Simulate an external localStorage mutation before reload.
-    const rawMirror = JSON.parse(storage.map.get('leyline-account-0.5.0')!);
+    const rawMirror = JSON.parse(storage.map.get('leyline-account-0.6.0')!);
     rawMirror.document.name = '外部修改名';
-    storage.map.set('leyline-account-0.5.0', JSON.stringify(rawMirror));
+    storage.map.set('leyline-account-0.6.0', JSON.stringify(rawMirror));
 
     disposePinia(pinia);
     pinia = createPinia();

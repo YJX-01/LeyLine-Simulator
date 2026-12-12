@@ -8,6 +8,7 @@ import { projectSchema, type Project } from '@leyline/schema';
 import { validateProject, createEmptyProject, importProject } from '../domain/workbench/workbench-project';
 import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
+import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../domain/workbench/axis-task';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../domain/workbench/action-states-hydration';
 import { fileSignature } from '../domain/shared/file-signature';
@@ -41,12 +42,16 @@ interface AccountAxisSession {
 
 const recoveryKeyFor = (accountId: string) => `${recoveryKey}:${accountId}`;
 
-function readPrimaryRecoveryAccountId(raw: string): string | undefined {
+function inspectRecoveryEnvelope(raw: string): { valid: boolean; accountId?: string } {
   try {
-    const parsed = JSON.parse(raw) as { document?: { accountId?: unknown } };
-    return typeof parsed?.document?.accountId === 'string' ? parsed.document.accountId : undefined;
+    const parsed = JSON.parse(raw) as { kind?: unknown; document?: { accountId?: unknown } };
+    if (!parsed || typeof parsed !== 'object' || parsed.kind !== 'axis-recovery') return { valid: false };
+    return {
+      valid: true,
+      accountId: typeof parsed.document?.accountId === 'string' ? parsed.document.accountId : undefined,
+    };
   } catch {
-    return undefined;
+    return { valid: false };
   }
 }
 
@@ -93,10 +98,23 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     try {
       const primary = localStorage.getItem(recoveryKey);
       if (primary !== null) {
-        const owner = readPrimaryRecoveryAccountId(primary);
-        if (owner === undefined || owner === accountId) return primary;
+        const info = inspectRecoveryEnvelope(primary);
+        if (!info.valid) {
+          removeInvalidStorageKey(recoveryKey);
+        } else if (info.accountId === undefined || info.accountId === accountId) {
+          return primary;
+        }
       }
-      return localStorage.getItem(recoveryKeyFor(accountId));
+      const scopedKey = recoveryKeyFor(accountId);
+      const scoped = localStorage.getItem(scopedKey);
+      if (scoped !== null) {
+        if (!inspectRecoveryEnvelope(scoped).valid) {
+          removeInvalidStorageKey(scopedKey);
+          return null;
+        }
+        return scoped;
+      }
+      return null;
     } catch {
       return null;
     }
@@ -111,8 +129,11 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     try {
       localStorage.removeItem(recoveryKeyFor(accountId));
       const primary = localStorage.getItem(recoveryKey);
-      if (primary !== null && readPrimaryRecoveryAccountId(primary) === accountId) {
-        localStorage.removeItem(recoveryKey);
+      if (primary !== null) {
+        const info = inspectRecoveryEnvelope(primary);
+        if (!info.valid || info.accountId === undefined || info.accountId === accountId) {
+          localStorage.removeItem(recoveryKey);
+        }
       }
     } catch { /* Ignore storage cleanup errors. */ }
   }
@@ -437,7 +458,10 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   function recover(): boolean {
     try {
       const content = readRecoveryRaw(currentAccountId);
-      if (!content) return false;
+      if (!content) {
+        recoveryAvailable.value = false;
+        return false;
+      }
       if (new TextEncoder().encode(content).byteLength > maxProjectBytes) throw new Error('恢复副本超过大小限制。');
       const {next, previousSaved} = readWorkbenchDocument('axis-recovery', JSON.parse(content), data => {
         const input = data as { project: unknown; savedProject: unknown };
@@ -453,9 +477,11 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
         run();
       }, () => {});
       return true;
-    } catch (cause) {
-      unreadDocument.value = cause instanceof DocumentReadError ? cause.original : '';
-      error.value = cause instanceof Error ? cause.message : '恢复副本无法读取，当前项目保持不变。';
+    } catch {
+      clearRecoveryFor(currentAccountId);
+      recoveryAvailable.value = false;
+      unreadDocument.value = '';
+      notice.value = '检测到失效的本地恢复缓存，已自动清理；当前项目保持不变。';
       return false;
     }
   }

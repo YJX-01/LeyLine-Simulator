@@ -55,24 +55,24 @@ describe.skipIf(!existsSync(path))('recorded showcase to independent local combi
  });
  it('keeps ordered physical references and rolls back a failed inventory commit',async()=>{
   const memory=new Map<string,string>();
-  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value)});
+  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value),removeItem:(key:string)=>memory.delete(key)});
   try{
     setActivePinia(createPinia());const store=useArtifactCombinationsStore();
     const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id));
     const plan=planShowcaseInventory(account,account.characters),character=account.characters[0],items=plan.items[character.id],stats=defaultEffectiveStats(character.name);
     const first=store.save(plan.next,items,stats,character.name,'',undefined,'安柏物伤组合');
     expect(store.combinations[0].name).toBe('安柏物伤组合');
-    const before=JSON.stringify(store.combinations),raw=memory.get('leyline-artifact-combinations-0.5.0');
+    const before=JSON.stringify(store.combinations),raw=memory.get('leyline-artifact-combinations-0.6.0');
     expect(store.save(plan.next,[...items].reverse(),[...stats].reverse(),character.name)).toEqual({id:first.id,duplicate:true});
     expect(()=>store.save(plan.next,items,[...stats,'defense'],character.name,'',()=>{throw new Error('inventory write failed');})).toThrow('inventory write failed');
-    expect(JSON.stringify(store.combinations)).toBe(before);expect(memory.get('leyline-artifact-combinations-0.5.0')).toBe(raw);
+    expect(JSON.stringify(store.combinations)).toBe(before);expect(memory.get('leyline-artifact-combinations-0.6.0')).toBe(raw);
     store.remove(plan.next.id,first.id);expect(store.combinations).toEqual([]);expect(plan.next.artifacts).toHaveLength(20);
   }finally{vi.unstubAllGlobals();}
  });
 
  it('persists combination favorite levels independently of item edits, copies and inventory',async()=>{
   const memory=new Map<string,string>();
-  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value)});
+  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value),removeItem:(key:string)=>memory.delete(key)});
   try{
     setActivePinia(createPinia());let store=useArtifactCombinationsStore();
     const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);
@@ -89,30 +89,31 @@ describe.skipIf(!existsSync(path))('recorded showcase to independent local combi
     expect(store.combinations[0].favorite).toBe(3);
     const copy=store.save(plan.next,items,stats,character.name,original,undefined,undefined,undefined,true).id;
     expect(store.combinations.find(item=>item.id===copy)?.favorite ?? 0).toBe(0);
-    const before=JSON.stringify(store.combinations),raw=memory.get('leyline-artifact-combinations-0.5.0');
+    const before=JSON.stringify(store.combinations),raw=memory.get('leyline-artifact-combinations-0.6.0');
     expect(()=>store.setFavorite('another-account',original,1)).toThrow('组合已不存在');
     expect(()=>store.setFavorite(account.id,original,4)).toThrow('收藏等级无效');
     // Cross-window localStorage modification rejects writes and rolls back state.
-    memory.set('leyline-artifact-combinations-0.5.0','[]');
+    memory.set('leyline-artifact-combinations-0.6.0','[]');
     expect(()=>store.setFavorite(account.id,original,0)).toThrow('其他窗口更新');
     expect(JSON.stringify(store.combinations)).toBe(before);
-    memory.set('leyline-artifact-combinations-0.5.0',raw!);
+    memory.set('leyline-artifact-combinations-0.6.0',raw!);
     // When localStorage quota throws, store degrades gracefully to in-memory/IndexedDB authority and clears stale mirror.
     vi.spyOn(localStorage,'setItem').mockImplementationOnce(()=>{throw new Error('storage full');});
     expect(()=>store.setFavorite(account.id,original,0)).not.toThrow();
     expect(store.combinations.find(item=>item.id===original)?.favorite).toBe(0);
     store.setFavorite(account.id,original,0);expect(store.combinations.find(item=>item.id===original)?.favorite).toBe(0);
     expect(JSON.stringify(plan.next)).toBe(inventory);
-    const invalid=JSON.parse(memory.get('leyline-artifact-combinations-0.5.0')!);invalid[0].favorite=4;
-    memory.set('leyline-artifact-combinations-0.5.0',JSON.stringify(invalid));setActivePinia(createPinia());store=useArtifactCombinationsStore();
-    expect(store.error).toContain('无法读取');expect(()=>store.setFavorite(account.id,original,1)).toThrow();
-    expect(memory.get('leyline-artifact-combinations-0.5.0')).toBe(JSON.stringify(invalid));
+    const invalid=JSON.parse(memory.get('leyline-artifact-combinations-0.6.0')!);invalid[0].favorite=4;
+    memory.set('leyline-artifact-combinations-0.6.0',JSON.stringify(invalid));setActivePinia(createPinia());store=useArtifactCombinationsStore();
+    expect(store.error).toBe('');expect(store.combinations).toEqual([]);
+    expect(memory.has('leyline-artifact-combinations-0.6.0')).toBe(false);
+    expect(store.save(plan.next,items,stats,character.name).duplicate).toBe(false);
   }finally{vi.restoreAllMocks();vi.unstubAllGlobals();}
  });
 
  it('explicit Save As preserves the original; clearing or changing the reference stays independent',async()=>{
   const memory=new Map<string,string>();
-  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value)});
+  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value),removeItem:(key:string)=>memory.delete(key)});
   try{
     setActivePinia(createPinia());const store=useArtifactCombinationsStore();
     const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id));

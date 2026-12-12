@@ -28,7 +28,7 @@ export function displayData(name) {
       const slots = { normal: ['A',1], skill: ['E',2], burst: ['Q',3] };
       for (const role of roles()) {
         const rows = role.talents.map(t => ({ key: t.category, label: slots[t.category][0], icon: role.id + '-combat' + slots[t.category][1], name: t.name,
-          constellations: role.constellations.filter(c => c.talentBonuses.some(b => b.category === t.category)).map(c => c.rank) }));
+          constellations: role.constellations.filter(c => (c.talentBonuses ?? []).some(b => b.category === t.category)).map(c => c.rank) }));
         characters[role.identity.name] = characters[role.id] = rows;
       }
       return { characters };

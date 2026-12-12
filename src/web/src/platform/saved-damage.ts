@@ -135,14 +135,20 @@ export async function loadSavedDamage(id: string) {
     ? memoryDocuments.get(id)
     : await withDatabase(db => read(db.transaction('documents').objectStore('documents').get(id)));
   if (packed === undefined) throw new Error('这条伤害已被删除，请重新打开列表。');
-  const parsed = readWorkbenchDocument('damage-calculator', packed, data => {
-    if (data && typeof data === 'object' && 'project' in data) {
-      const doc = data as Partial<DamageCalculatorDocument>;
-      if (doc.project?.candidate?.actors && Array.isArray(doc.project.timeline)) pruneObsoleteProjectFacts(doc.project);
-      if (doc.baseline?.candidate?.actors && Array.isArray(doc.baseline.timeline)) pruneObsoleteProjectFacts(doc.baseline);
-    }
-    return damageCalculatorSchema.parse(data);
-  });
+  let parsed: DamageCalculatorDocument;
+  try {
+    parsed = readWorkbenchDocument('damage-calculator', packed, data => {
+      if (data && typeof data === 'object' && 'project' in data) {
+        const doc = data as Partial<DamageCalculatorDocument>;
+        if (doc.project?.candidate?.actors && Array.isArray(doc.project.timeline)) pruneObsoleteProjectFacts(doc.project);
+        if (doc.baseline?.candidate?.actors && Array.isArray(doc.baseline.timeline)) pruneObsoleteProjectFacts(doc.baseline);
+      }
+      return damageCalculatorSchema.parse(data);
+    });
+  } catch {
+    await deleteSavedDamage(id).catch(() => {});
+    throw new Error('这条已保存的伤害缓存已失效，已自动清理。');
+  }
   return (await syncCalculatorDocumentBuiltins(parsed)).document;
 }
 

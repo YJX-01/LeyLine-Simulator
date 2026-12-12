@@ -9,6 +9,7 @@ import { existsSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const startedAt = performance.now();
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const fingerprint = sourceFingerprint();
 const version = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).version;
@@ -58,5 +59,6 @@ await withBuildWorkspace(root, 'desktop', async workspace => {
   const published = await publishRelease(root, 'desktop', outputDirectory, directory => ({ formatVersion: 1, version, sourceFingerprint: fingerprint,
     directory: relative(root, resolve(directory, appPath)), executable: relative(root, resolve(directory, relative(outputDirectory, executable))) }));
   if (existsSync(resolve(root, 'src/web/dist-desktop'))) removeBuildOutput(root, 'src/web/dist-desktop');
-  console.log(JSON.stringify({ output: resolve(published.directory, appPath), version, retainedReleases: published.retained }, null, 2));
+  const durationSeconds = ((performance.now() - startedAt) / 1000).toFixed(2);
+  console.log(`桌面端 v${version} 打包完成，耗时 ${durationSeconds}s，输出目录：${resolve(published.directory, appPath)}`);
 });
