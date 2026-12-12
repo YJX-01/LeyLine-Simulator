@@ -24,9 +24,9 @@ export const inputNames: Record<string, string> = {
 };
 
 export const stellarStages = [
-  { id: 'initialAnemo', name: '初始风元素伤害', element: 'anemo' },
-  { id: 'cryoLevel1', name: '一级风涡冰元素伤害', element: 'cryo' },
-  { id: 'cryoLevel2', name: '二级风涡冰元素伤害', element: 'cryo' },
+  { id: 'initialAnemo', name: '反应星扩散（风）', element: 'anemo' },
+  { id: 'cryoLevel1', name: '风旋爆炸（冰，1～2阶）', element: 'cryo' },
+  { id: 'cryoLevel2', name: '风旋爆炸（冰，3～6阶）', element: 'cryo' },
 ] as const;
 
 const factLabels: Record<string, string> = {

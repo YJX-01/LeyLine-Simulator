@@ -37,7 +37,7 @@ export function partyInfusionOptions(
         ? [{ element: entry.partyInfusion, name: entry.rank + '命' }] : []),
     ];
     for (const { element, name } of grants) {
-      const source = character.identity.name + ' · ' + name;
+      const source = `${character.identity.name} ${name}`;
       const sources = options.get(element) ?? [];
       if (!sources.includes(source)) options.set(element, [...sources, source]);
     }

@@ -3,6 +3,9 @@ import {
   derivedTeamFactKeys,
   effectRecipientMatches,
   grantedBuildEffects,
+  grantedGleamEffects,
+  grantedPolarFieldEffects,
+  grantedResonances,
 } from '@leyline/engine';
 import {
   buffEventSelectors,
@@ -28,6 +31,28 @@ import {
 } from '../../calculator';
 
 export const DEFAULT_CONDITIONAL_BUFF_DURATION_MS = 10000;
+
+const GLOBAL_BUFF_DISPLAY_NAMES: Record<string, string> = {
+  'resonance.cryo': '粉碎之冰',
+  'resonance.dendro.first': '蔓生之草（激化/绽放）',
+  'resonance.dendro.second': '蔓生之草（超激/超绽）',
+  'resonance.geo.damage': '坚定之岩（护盾增伤）',
+  'resonance.geo.resistance': '坚定之岩（减岩抗）',
+  'reaction.stellar-conduct.polar-field': '极星辉域',
+  'reaction.superconduct.physical-resistance': '超导减物抗',
+};
+
+export function resolveGlobalBuffLabel(
+  refId: string,
+  fallback: string,
+  ownerName?: string,
+  globalKind?: 'resonance' | 'gleam' | 'scene' | 'field',
+): string {
+  if (GLOBAL_BUFF_DISPLAY_NAMES[refId]) return GLOBAL_BUFF_DISPLAY_NAMES[refId];
+  const clean = fallback.replaceAll('·', '');
+  if (globalKind === 'gleam' && ownerName) return `${clean}（${ownerName}）`;
+  return clean;
+}
 
 export function isFieldHandoffEffect(effect: EffectDefinition): boolean {
   return effect.trigger.kind === 'event'
@@ -73,7 +98,8 @@ export interface TimelineQuickBuffOption {
   icon: CalculatorBuff['icon'];
   originLabel: string;
   originTag: string;
-  originKind: 'character' | 'weapon' | 'set';
+  originKind: 'character' | 'weapon' | 'set' | 'public';
+  globalKind?: 'resonance' | 'gleam' | 'scene' | 'field';
   triggerKind: 'event' | 'conditional';
   recipientScope: BuffRecipientScope;
   durationMs?: number;
@@ -308,6 +334,135 @@ export function buildTimelineBuffChoices(
       };
       grouped.set(key, { option, parts: [part] });
     }
+  }
+
+  // Global buffs: conditional/timed elemental resonances (Cryo, Geo, Dendro), Moonsign gleam, Superconduct & Stellar-Conduct polar field.
+  const members = project.candidate.actors;
+  const globalSources: { ownerId: string; grant: ReturnType<typeof grantedBuildEffects>[number]; globalKind: 'resonance' | 'gleam' | 'field'; label: string }[] = [];
+  const resonances = grantedResonances(members);
+  if (resonances) {
+    for (const grant of resonances.grants) {
+      const refId = (grant.effect.buff ?? grant.effect.identity).id;
+      globalSources.push({
+        ownerId: resonances.ownerId,
+        grant,
+        globalKind: 'resonance',
+        label: resolveGlobalBuffLabel(refId, grant.resonance ?? '元素共鸣', undefined, 'resonance'),
+      });
+    }
+  }
+  const polarField = grantedPolarFieldEffects(members);
+  if (polarField) {
+    for (const grant of polarField.grants) {
+      const refId = (grant.effect.buff ?? grant.effect.identity).id;
+      globalSources.push({
+        ownerId: polarField.ownerId,
+        grant,
+        globalKind: 'field',
+        label: resolveGlobalBuffLabel(refId, grant.field ?? '极星辉域', undefined, 'field'),
+      });
+    }
+  }
+  for (const [ownerId, grants] of grantedGleamEffects(members)) {
+    const ownerActor = members.find(member => member.id === ownerId);
+    const ownerName = ownerActor?.name ?? ownerActor?.build?.character.identity.name ?? ownerId;
+    for (const grant of grants) {
+      const refId = (grant.effect.buff ?? grant.effect.identity).id;
+      globalSources.push({
+        ownerId,
+        grant,
+        globalKind: 'gleam',
+        label: resolveGlobalBuffLabel(refId, grant.gleam ?? '月兆满辉', ownerName, 'gleam'),
+      });
+    }
+  }
+
+  for (const { ownerId, grant, globalKind, label: globalName } of globalSources) {
+    const ownerActor = members.find(member => member.id === ownerId);
+    const build = ownerActor?.build;
+    if (!build) continue;
+    const { effect, entity } = grant;
+    const isEvent = effect.trigger.kind === 'event';
+    const isConditional = !isEvent && isPermanentConditionalGrant(grant, ownerId);
+    if (!isEvent && !isConditional) continue;
+
+    const ref = effect.buff ?? effect.identity;
+    const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
+    if (!isEvent && !isCalculatorDamageModifier(target, undefined)) continue;
+
+    const key = `${ownerId}/${definitionKey(ref)}`;
+    const part = describeBuffEffectPart(effect, build, entity, rank);
+    const controls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, ownerId, ownerId);
+    const durationMs = effect.lifetime.kind === 'interval' ? effect.lifetime.durationMs : undefined;
+    const scope: BuffRecipientScope = effect.recipient.role === 'target' ? 'target' : 'team';
+    const note = describeBuffAutoNote(effect, entity, {
+      resonance: globalKind === 'resonance' ? globalName : undefined,
+      gleam: globalKind === 'gleam' ? globalName : undefined,
+      hasStacks: Boolean(controls.stacks),
+    }) || undefined;
+
+    const existing = grouped.get(key);
+    if (existing) {
+      existing.parts.push(part);
+      existing.option.effectParts.push(part);
+      if (!existing.option.note && note) existing.option.note = note;
+      if (isEvent) existing.option.triggerKind = 'event';
+      if (durationMs !== undefined && (!existing.option.durationMs || durationMs > existing.option.durationMs)) {
+        existing.option.durationMs = durationMs;
+        existing.option.defaultDurationMs = durationMs;
+      }
+      if (controls.stacks && !existing.option.stackKey) {
+        existing.option.stackKey = controls.stacks.key;
+        existing.option.maxStacks = controls.stacks.max;
+      }
+      if (existing.option.recipientScope !== 'team' && scope === 'team') {
+        existing.option.recipientScope = 'team';
+      }
+      continue;
+    }
+
+    const resElement = globalKind === 'resonance'
+      ? /^resonance\.(pyro|hydro|cryo|dendro|geo|anemo|electro)\b/.exec(ref.id)?.[1]
+      : undefined;
+    const icon: CalculatorBuff['icon'] = globalKind === 'field'
+      ? { kind: 'elements', id: 'cryo' }
+      : globalKind === 'resonance'
+        ? (resElement ? { kind: 'elements', id: resElement } : { kind: 'buffs', id: 'crystal-link-all' })
+        : { kind: 'buffs', id: 'crystal-link-all' };
+    const originTag = globalKind === 'field'
+      ? (ref.id === 'reaction.superconduct.physical-resistance' ? '反应' : '领域')
+      : globalKind === 'resonance' ? '共鸣' : '满辉';
+    const originLabel = globalKind === 'field'
+      ? (ref.id === 'reaction.superconduct.physical-resistance' ? '超导' : '星超导')
+      : globalKind === 'resonance' ? '元素共鸣' : '月兆满辉';
+
+    const option: TimelineQuickBuffOption = {
+      key,
+      actorId: ownerId,
+      actorName: originLabel,
+      element: (resElement as Element | undefined) ?? (globalKind === 'field' ? 'cryo' : build.character.identity.element),
+      ref,
+      effectIdentity: effect.identity,
+      label: globalName,
+      name: globalName,
+      ...(note ? { note } : {}),
+      target,
+      effectParts: [part],
+      icon,
+      originLabel,
+      originTag,
+      originKind: 'public',
+      globalKind,
+      triggerKind: isEvent ? 'event' : 'conditional',
+      recipientScope: scope,
+      durationMs,
+      defaultDurationMs: durationMs ?? DEFAULT_CONDITIONAL_BUFF_DURATION_MS,
+      explicit: effect.application === 'explicit',
+      ...(controls.stacks ? { stackKey: controls.stacks.key, maxStacks: controls.stacks.max } : {}),
+      valueText: '',
+      summary: '',
+    };
+    grouped.set(key, { option, parts: [part] });
   }
 
   const list: TimelineQuickBuffOption[] = [];

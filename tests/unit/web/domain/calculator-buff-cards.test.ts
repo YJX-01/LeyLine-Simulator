@@ -675,7 +675,7 @@ describe('calculator buff cards & normalization', () => {
     expect(shenheId).toBeDefined();
   });
 
-  it('moves stellarAttachments to main-page event fields instead of buff picker cards', async () => {
+  it('exposes polar field as a global buff card with 0..12 stellarAttachments stacks instead of a main-page event field', async () => {
     const [odette, dullBlade] = await Promise.all([getCharacter('odette'), getWeapon('dullblade')]);
     const odetteActor = await buildActor(odette, dullBlade, { constellation: 6 });
     const stellarHit = calculatorHitChoices(odette, odetteActor).find(h => h.hitId === 'odette.skill.param6')!;
@@ -690,12 +690,11 @@ describe('calculator buff cards & normalization', () => {
 
     const selected = findBuildHit(odetteActor, stellarHit.ref);
     const extraFields = calculatorMainPageEventFields(selected, doc.actorId, 6);
-    const attachField = extraFields.find(f => f.key === 'stellarAttachments');
-    expect(attachField).toMatchObject({ min: 0, max: 12, integer: true });
+    expect(extraFields.some(f => f.key === 'stellarAttachments')).toBe(false);
     const mainKeys = calculatorMainPageFactKeys(selected, 6);
-    expect(mainKeys.has('stellarAttachments')).toBe(true);
+    expect(mainKeys.has('stellarAttachments')).toBe(false);
 
-    // Check buff cards: no card should carry `stellarAttachments` in its fields or appear as an orphan hit card.
+    // Polar field should be presented under 共鸣与场景 with its 0..12 layer stack stepper and no orphan 本击条件 group.
     const fields = testFactFields(prepared, doc.actorId, hitRecord.damage!, choices);
     const groups = buildCalculatorBuffCards({
       choices,
@@ -706,9 +705,13 @@ describe('calculator buff cards & normalization', () => {
       actorNames: makeActorNames(prepared),
     });
     expect(groups.some(g => g.label === '本击条件')).toBe(false);
-    for (const card of groups.flatMap(g => g.cards)) {
-      expect(card.fields.some(f => f.key === 'stellarAttachments')).toBe(false);
-    }
+    const sceneGroup = groups.find(g => g.label === '共鸣与场景');
+    expect(sceneGroup).toBeDefined();
+    const polarCard = sceneGroup!.cards.find(c => c.primary.effect.id === 'reaction.stellar-conduct.polar-field');
+    expect(polarCard).toBeDefined();
+    expect(polarCard!.relevant).toBe(true);
+    expect(polarCard!.primary.stacks).toMatchObject({ key: 'stellarAttachments', max: 12 });
+    expect(polarCard!.fields.some(f => f.key === 'stellarAttachments')).toBe(false);
   });
 
   it('classifies semantic palette tones aligned with formula factors, elements, reactions, and scopes', () => {

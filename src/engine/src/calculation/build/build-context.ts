@@ -2,7 +2,7 @@ import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings
 import { combatFactDeclaration, grantBuffs } from '@leyline/schema/buffs';
 import { buildSetCounts, findBuildHit, hitEventFactIssues, sceneSelectionsSchema, weaponRefinementLimit, type CombatFrame, type SceneSelection } from '@leyline/schema';
 import { evaluateCombatBindings } from '../runtime/context';
-import { grantedBuildEffects, grantedGleamEffects, grantedResonances, isHexerei, suppliesMoonsign, type Grant } from '../runtime/grants';
+import { grantedBuildEffects, grantedGleamEffects, grantedPolarFieldEffects, grantedResonances, isHexerei, suppliesMoonsign, type Grant } from '../runtime/grants';
 import { APP_VERSION } from '@leyline/schema/version';
 import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
   talentInputIssues, createTalentRankReader, type CalculationAssumption, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
@@ -220,6 +220,8 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   if (diagnostics.length) return { ok: false, diagnostics };
   const resonance = grantedResonances(parsed.data);
   if (resonance) data.actors.find(actor => actor.id === resonance.ownerId)!.effects.push(...resonance.grants.map(grant => grant.effect.identity));
+  const polarField = grantedPolarFieldEffects(parsed.data);
+  if (polarField) data.actors.find(actor => actor.id === polarField.ownerId)!.effects.push(...polarField.grants.map(grant => grant.effect.identity));
   for(const [id,grants] of grantedGleamEffects(parsed.data)) data.actors.find(actor=>actor.id===id)!.effects.push(...grants.map(g=>g.effect.identity));
   const owner = data.actors.find(actor => data.builds.has(actor.id));
   const selectedScenes = new Map<string, string>();

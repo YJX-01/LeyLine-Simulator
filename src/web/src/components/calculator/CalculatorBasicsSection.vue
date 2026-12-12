@@ -47,7 +47,8 @@ const emit = defineEmits<{
     <header class="result-heading">
       <DisclosureHeading title="基础信息" title-id="calculator-basics-title" controls="calculator-basics-body" :expanded="expanded" @toggle="emit('toggle-expanded')" />
     </header>
-    <div id="calculator-basics-body" v-show="expanded" class="calculator-selections" aria-label="计算选择">
+    <div id="calculator-basics-body" v-show="expanded" class="calculator-basics-body">
+      <div class="calculator-selections" aria-label="计算选择">
       <TeamCard
         v-if="selectedTeam && teamProject"
         class="calculator-team equipment-slot-card"
@@ -116,12 +117,15 @@ const emit = defineEmits<{
         :disabled="!queryCharacter || disabled"
         @click="emit('pick-buff')"
       />
+      </div>
+      <slot name="conditions" />
     </div>
   </section>
 </template>
 
 <style scoped>
 .calculator-basics { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:12px; }
+.calculator-basics-body { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:12px; }
 .result-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px; justify-content:space-between; }
 .result-heading > :deep(.disclosure-heading):only-child { flex:1; }
 .calculator-selections { display:grid; grid-auto-rows:140px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }

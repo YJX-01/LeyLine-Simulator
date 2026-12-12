@@ -6,6 +6,7 @@ import {
   partyInfusionFact,
   putHitFact,
   subjectFacts,
+  talentInputMaximum,
   transformativeElements,
   type DamageCalculatorDocument,
   type DamageRequest,
@@ -13,14 +14,16 @@ import {
   type ProjectReaction,
   type Talent,
 } from '@leyline/schema';
-import { ordinaryReactions } from '@leyline/schema/hit-bindings';
+import { hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
 import {
+  calculatorAbsorbedElementSpec,
   calculatorHitElement,
   calculatorHitRadiance,
   calculatorMainPageEventFields,
   calculatorOnFieldActor,
   calculatorPartyInfusionOptions,
   calculatorPersonalInfusion,
+  calculatorSelectableRadiance,
   readCalculatorPersonalInfusion,
   readCalculatorRadiance,
   writeCalculatorPersonalInfusion,
@@ -42,7 +45,7 @@ export interface UseCalculatorHitConditionsOptions {
   onCalculate: () => void;
 }
 
-/** Manage hit-level condition controls (reactions, infusions, radiance, inputs, and hit ordinals). */
+/** Manage hit-level condition controls (reactions, infusions, radiance, inputs, and special event parameters). */
 export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOptions) {
   const {
     document,
@@ -71,7 +74,7 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
 
   const reactionChoices = computed(() => [
     'none' as const,
-    ...(selectedHit.value?.reactions === false ? [] : ordinaryReactions(hitElement.value)),
+    ...hitOrdinaryReactions(selectedHit.value, hitElement.value),
   ]);
 
   const reactionType = computed({
@@ -110,8 +113,11 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
     },
   });
 
-  const personalInfusionSpec = computed(() =>
-    calculatorPersonalInfusion(selectedBinding.value, hitOwner.value?.build?.constellation ?? 0, hitOwner.value?.id));
+  const personalInfusionSpec = computed(() => {
+    const spec = calculatorPersonalInfusion(selectedBinding.value, hitOwner.value?.build?.constellation ?? 0, hitOwner.value?.id);
+    // When the hit itself already requires this infusion, it is implied and does not need a manual toggle.
+    return spec && !spec.defaultValue ? spec : undefined;
+  });
 
   const personalInfusion = computed({
     get: () => {
@@ -129,10 +135,11 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
   });
 
   const radianceSpec = computed(() => calculatorHitRadiance(selectedBinding.value));
+  const selectableRadianceSpec = computed(() => calculatorSelectableRadiance(selectedBinding.value, hitOwner.value?.build));
 
   const radianceMode = computed({
     get: () => {
-      const spec = radianceSpec.value;
+      const spec = selectableRadianceSpec.value ?? radianceSpec.value;
       if (!spec || !hitOwner.value) return '';
       const current = readCalculatorRadiance(damage.value, hitOwner.value.id);
       return current && spec.validOptions.includes(current) ? current : spec.defaultValue;
@@ -144,11 +151,20 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
     },
   });
 
+  const absorbedElementSpec = computed(() =>
+    calculatorAbsorbedElementSpec(selectedBinding.value, document.value?.project.candidate.actors, hitOwner.value?.id));
+
   const absorbedElement = computed({
     get: () => {
       const record = document.value?.project.timeline.find(row => row.id === document.value?.recordId);
       const value = (subjectFacts(damage.value.facts, { kind: 'event' })?.absorbedElement ?? record?.facts?.absorbedElement)?.value;
-      return value?.kind === 'enum' ? value.value : 'none';
+      if (value?.kind === 'enum') {
+        const spec = absorbedElementSpec.value;
+        if (!spec || spec.allowNone && value.value === 'none' || spec.options.includes(value.value as (typeof spec.options)[number])) {
+          return value.value;
+        }
+      }
+      return absorbedElementSpec.value?.allowNone === false ? (absorbedElementSpec.value.options[0] ?? 'none') : 'none';
     },
     set: (value: string) => {
       putHitFact(damage.value.facts ??= [], { kind: 'event' }, 'absorbedElement', { kind: 'enum', value });
@@ -175,11 +191,10 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
 
   const hasHitConditions = computed(() => Boolean(
     document.value && (
-      selectedHit.value?.selection?.repetitions
-      || infusionChoices.value.length > 0
+      infusionChoices.value.length > 0
       || personalInfusionSpec.value
-      || selectedHit.value?.elementBy === 'absorbedElement'
-      || radianceSpec.value
+      || absorbedElementSpec.value
+      || selectableRadianceSpec.value
       || standalone.value?.family === 'swirl'
       || standalone.value?.family === 'stellar-swirl'
       || (selectedChoice.value && !standalone.value && reactionChoices.value.length > 1)
@@ -189,10 +204,10 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
     ),
   ));
 
-  function setReactionElement(event: Event) {
+  function setReactionElement(elementValue: string) {
     const current = document.value;
     const reaction = standalone.value;
-    const element = (event.target as HTMLSelectElement).value as ProjectReaction['element'];
+    const element = elementValue as ProjectReaction['element'];
     if (!current || current.baseline || !reaction || !isTransformative(reaction.family) || !transformativeElements[reaction.family].includes(element)) return;
     const timeline = current.project.timeline.map(record => record.id === current.recordId
       ? { ...record, reactionEvent: { ...reaction, element } }
@@ -201,8 +216,8 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
     onCalculate();
   }
 
-  function setStellarStage(event: Event) {
-    const stage = stellarStages.find(candidate => candidate.id === (event.target as HTMLSelectElement).value);
+  function setStellarStage(stageId: string) {
+    const stage = stellarStages.find(candidate => candidate.id === stageId);
     const current = document.value;
     const reaction = standalone.value;
     if (!stage || !current || current.baseline || reaction?.family !== 'stellar-swirl') return;
@@ -213,52 +228,41 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
     onCalculate();
   }
 
-  function setInput(id: string, event: Event, recalculate = true) {
-    const raw = (event.target as HTMLInputElement).value;
+  function setInput(id: string, rawValue: number) {
     const input = hitInputs.value.find(candidate => candidate.id === id);
-    if (!input) return;
-    const value = raw.trim() ? Number(raw) : input.min;
-    if (!Number.isFinite(value)) return;
+    if (!input || !Number.isFinite(rawValue)) return;
+    const max = talentInputMaximum(input, hitOwner.value?.build?.constellation ?? 0);
+    let value = Math.max(input.min, Math.min(max, rawValue));
+    if (input.integer) value = Math.round(value);
     putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { ...input.type, value });
-    if (!raw.trim()) (event.target as HTMLInputElement).value = String(value);
-    if (recalculate) onCalculate();
+    onCalculate();
   }
 
-  function setExtraEventField(id: string, event: Event, recalculate = true) {
+  function setExtraEventField(id: string, rawValue: string | number) {
     const field = extraEventFields.value.find(candidate => candidate.key === id);
     if (!field) return;
-    const raw = (event.target as HTMLInputElement).value;
     if (field.type.kind === 'enum') {
-      putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { kind: 'enum', value: raw });
-      if (recalculate) onCalculate();
+      putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { kind: 'enum', value: String(rawValue) });
+      onCalculate();
       return;
     }
     if (field.type.kind === 'quantity') {
-      const fallback = field.min ?? 0;
-      let value = raw.trim() ? Number(raw) : fallback;
-      if (!Number.isFinite(value)) return;
+      const numeric = Number(rawValue);
+      if (!Number.isFinite(numeric)) return;
+      let value = numeric;
       if (field.integer) value = Math.round(value);
       if (field.min !== undefined) value = Math.max(field.min, value);
       if (field.max !== undefined) value = Math.min(field.max, value);
       putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { ...field.type, value });
-      if (!raw.trim() || String(value) !== raw) (event.target as HTMLInputElement).value = String(value);
-      if (recalculate) onCalculate();
+      onCalculate();
     }
   }
 
-  function setCoordinatedDealer(event: Event) {
-    const actorId = (event.target as HTMLSelectElement).value;
+  function setCoordinatedDealer(actorId: string) {
     if (!document.value || !actorId) return;
     for (const member of document.value.project.candidate.actors) {
       putHitFact(damage.value.facts ??= [], { kind: 'actor', id: member.id }, 'onField', { kind: 'boolean', value: member.id === actorId });
     }
-    onCalculate();
-  }
-
-  function setHitOrdinal(event: Event) {
-    const control = event.target as HTMLSelectElement;
-    if (control.value) damage.value.hitOrdinal = Number(control.value);
-    else delete damage.value.hitOrdinal;
     onCalculate();
   }
 
@@ -269,7 +273,9 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
     personalInfusionSpec,
     personalInfusion,
     radianceSpec,
+    selectableRadianceSpec,
     radianceMode,
+    absorbedElementSpec,
     absorbedElement,
     hitElement,
     reactionChoices,
@@ -283,6 +289,5 @@ export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOp
     setInput,
     setExtraEventField,
     setCoordinatedDealer,
-    setHitOrdinal,
   };
 }

@@ -93,7 +93,12 @@ export function createContentLinker<TLibrary = CalculationBundle>({
       for (const id of [
         'attribute.reaction.transformative.damageBonus',
         'attribute.reaction.stellar-swirl.damageBonus',
+        'attribute.reaction.stellar-conduct.coefficient',
         'attribute.reaction.lunar.damageBonus',
+        'reaction.superconduct.physical-resistance',
+        'reaction.stellar-conduct.physical-resistance',
+        'reaction.stellar-conduct.polar-field-bonus',
+        'reaction.stellar-conduct.polar-field-coefficient',
         ...['physical', 'anemo', 'cryo', 'dendro', 'electro', 'geo', 'hydro', 'pyro'].map(element => 'target.resistance.' + element),
         'scene.autumn-platform.pyro',
         'scene.autumn-platform.cryo',

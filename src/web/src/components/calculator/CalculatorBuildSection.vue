@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import type { AttributePanel, Build, StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter, AccountSlot } from '../../domain/account/account';
 import type { CalculatorBuff } from '../../domain/calculator/buffs';
@@ -13,8 +13,6 @@ const props = defineProps<{
   character?: AccountCharacter;
   expanded: boolean;
   showCandidatePicker: boolean;
-  hasBaseline: boolean;
-  working: boolean;
   candidatePanel?: AttributePanel;
   equipmentPanel?: AttributePanel;
   candidateBuild?: Build;
@@ -30,11 +28,8 @@ const emit = defineEmits<{
   'toggle-expanded': [];
   'open-candidate': [];
   'inspect-artifact': [slot: AccountSlot];
-  'export-metadata': [];
-  'import-metadata': [event: Event];
 }>();
 
-const metadataFile = ref<HTMLInputElement>();
 const artifactItems = computed(() => props.entries.flatMap(entry => entry.item ?? []));
 </script>
 
@@ -66,14 +61,6 @@ const artifactItems = computed(() => props.entries.flatMap(entry => entry.item ?
         :wearers="[{ name: character.name, id: character.build.character.id }]"
         @inspect="slot => emit('inspect-artifact', slot)"
       />
-      <details v-if="!hasBaseline" class="result-support">
-        <summary>角色定义</summary>
-        <div class="library-page-actions">
-          <button class="ui-action soft" data-accent="hydro" @click="emit('export-metadata')">导出角色定义副本</button>
-          <button class="ui-action soft" data-accent="hydro" @click="metadataFile?.click()">导入角色定义</button>
-        </div>
-        <input ref="metadataFile" hidden type="file" accept=".json,application/json" aria-label="导入计算器角色定义" @change="emit('import-metadata', $event)">
-      </details>
     </div>
   </section>
 </template>
@@ -85,7 +72,6 @@ const artifactItems = computed(() => props.entries.flatMap(entry => entry.item ?
 .calculator-build h3 { margin:0; font-size:var(--font-control); }
 .calculator-build .mobile-rolls { display:none; }
 .calculator-build .character-stats { margin:0; }
-.result-support > summary { cursor:pointer; color:var(--ink); font-weight:700; line-height:var(--control-height-md); }
 @container calculator (max-width:800px) {
   .calculator-build .mobile-rolls { display:block; }
 }

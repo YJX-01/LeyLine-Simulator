@@ -30,7 +30,10 @@ const builtinEffectNames: Record<string, { name: string; source: string }> = {
   'resonance.geo': { name: '坚定之岩', source: '元素共鸣' },
   'resonance.anemo': { name: '迅捷之风', source: '元素共鸣' },
   'resonance.electro': { name: '强能之雷', source: '元素共鸣' },
+  'reaction.superconduct.physical-resistance': { name: '超导减物抗', source: '超导' },
+  'reaction.stellar-conduct.polar-field': { name: '极星辉域', source: '星超导' },
   'reaction.stellar-conduct.polar-field-bonus': { name: '极星辉域', source: '星超导' },
+  'reaction.stellar-conduct.polar-field-coefficient': { name: '极星辉域', source: '星超导' },
   'reaction.stellar-conduct.physical-resistance': { name: '极星辉域', source: '星超导' },
 };
 

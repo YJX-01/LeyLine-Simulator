@@ -245,7 +245,13 @@ export function collectEffectInstances(data: CompiledData, context: CombatContex
     if (definition.trigger.kind === 'permanent' || definition.windowFact) {
       result.push({ id: calculationEffectInstanceId(owner.id, buffRef, null), owner, definition, source: null, triggerKnown: true });
     }
-    const buffIntervals = buffsByOwnerBuff?.get(pairKey(owner.id, definitionKey(buffRef)));
+    const primaryIntervals = buffsByOwnerBuff?.get(pairKey(owner.id, definitionKey(buffRef)));
+    const fallbackIntervals = definition.buff && definitionKey(reference) !== definitionKey(buffRef)
+      ? buffsByOwnerBuff?.get(pairKey(owner.id, definitionKey(reference)))
+      : undefined;
+    const buffIntervals = primaryIntervals && fallbackIntervals
+      ? [...primaryIntervals, ...fallbackIntervals]
+      : primaryIntervals ?? fallbackIntervals;
     if (buffIntervals) {
       for (const interval of buffIntervals) {
         if (!visit()) return result;

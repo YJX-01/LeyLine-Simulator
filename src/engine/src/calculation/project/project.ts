@@ -5,7 +5,7 @@ import { APP_VERSION, DEFAULT_COMBAT_BASELINE, createFieldPresenceReader, subjec
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
 import { computeBuildStaticBreakdown, createStructuredCombatContext, evaluateStructuredHit, evaluateStructuredReaction, grantedSceneEffects, onFieldActor, prepareStructuredBuilds, structuredTeamFeasibility } from '../build/build-context';
-import { grantedGleamEffects, grantedResonances } from '../runtime/grants';
+import { grantedGleamEffects, grantedPolarFieldEffects, grantedResonances } from '../runtime/grants';
 import { evaluateCombatBindings, type BoundAttributeReader } from '../runtime/context';
 import { compiledData } from '../core/compile';
 import { buffEndMs, calculationEffectInstanceId, collectEffectInstances, type EffectInstance as RuntimeEffectInstance } from '../runtime/effects';
@@ -421,7 +421,7 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
       : data.formulas.get(definitionKey(target.formula))!.definition.modifierPorts![target.port].type;
     return type.kind === 'quantity' ? type.unit : 'scalar';
   };
-  const globalMetaByKey = new Map<string, { kind: 'resonance' | 'gleam' | 'scene'; label: string }>();
+  const globalMetaByKey = new Map<string, { kind: 'resonance' | 'gleam' | 'scene' | 'field'; label: string }>();
   const actorMembers = runtime.context.actors.map(actor => ({
     id: actor.id,
     build: runtime.builds.get(actor.id),
@@ -433,6 +433,15 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
       globalMetaByKey.set(
         `${resonances.ownerId}|${definitionKey(grant.effect.identity)}`,
         { kind: 'resonance', label: grant.resonance ?? '元素共鸣' },
+      );
+    }
+  }
+  const polarField = grantedPolarFieldEffects(actorMembers);
+  if (polarField) {
+    for (const grant of polarField.grants) {
+      globalMetaByKey.set(
+        `${polarField.ownerId}|${definitionKey(grant.effect.identity)}`,
+        { kind: 'field', label: grant.field ?? '极星辉域' },
       );
     }
   }

@@ -4,10 +4,8 @@ import {
   calculatorRequest,
   openDamageCalculatorFile,
 } from '../domain/calculator';
-import { applyCharacterDefinition, copyCharacterDefinition, parseCharacterDefinition } from '../domain/imports/character-definition';
-import { exportCharacterSnapshot } from '../domain/imports/structured-character-import';
 import { packDocument } from '../domain/shared/content-document';
-import { downloadJson, downloadJsonText } from '../domain/shared/download';
+import { downloadJson } from '../domain/shared/download';
 import { realElementLabel } from '../domain/shared/workbench-labels';
 import { loadSavedDamage, saveDamageSnapshot } from '../platform/saved-damage';
 import { useUnsavedChanges } from './use-unsaved-changes';
@@ -92,39 +90,6 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
 
   function clearListedIfMatch(id: string) {
     if (listed.value?.id === id) listed.value = undefined;
-  }
-
-  function exportMetadata() {
-    if (!actor.value?.build) return;
-    try {
-      const file = copyCharacterDefinition(actor.value.build.character, actor.value.build.dataVersion);
-      downloadJsonText(exportCharacterSnapshot(file), file.identity.name + '.character.json');
-    } catch (cause) {
-      showError(cause);
-    }
-  }
-
-  async function importMetadata(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const selectedFile = input.files?.[0];
-    input.value = '';
-    if (!selectedFile || !document.value || !actor.value?.build || document.value.baseline) return;
-    error.value = '';
-    try {
-      if (selectedFile.size > 8 * 1024 * 1024) throw new Error('角色定义超过8 MiB。');
-      const before = signature();
-      const selected = actor.value.build.character;
-      const actorId = actor.value.id;
-      const definition = parseCharacterDefinition(await selectedFile.text(), [selected]);
-      if (before !== signature()) throw new Error('当前计算已变化，请重新导入。');
-      const current = prepareDocument()!;
-      const next = { ...current, project: applyCharacterDefinition(current.project, actorId, definition) };
-      calculatorRequest(next, 0);
-      install(next);
-      if (next.recordId) await calculate();
-    } catch (cause) {
-      showError(cause);
-    }
   }
 
   async function save() {
@@ -238,8 +203,6 @@ export function useCalculatorPersistence(options: UseCalculatorPersistenceOption
     bumpSourceRead,
     getSourceRead,
     clearListedIfMatch,
-    exportMetadata,
-    importMetadata,
     save,
     saveDamage,
     reopenDamage,

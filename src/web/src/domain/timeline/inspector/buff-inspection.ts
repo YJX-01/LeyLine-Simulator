@@ -28,7 +28,7 @@ import {
 } from '../../calculator';
 import { actorLabel, formatRecordLabel } from '../../shared/workbench-labels';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
-import { resolveTimelineBuff } from '../editing/buff-edit';
+import { collectActorTimelineGrants, resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
 import type { ProjectedBuffBar } from '../projection/buff-bars';
 import { collectPointEffectValues, formatContributionAmount } from './shared';
@@ -98,28 +98,30 @@ export function buildTimelineBuffInspection(
   const resolvedBuff = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
   const rank = createTalentRankReader(project.candidate.actors);
 
-  let originTag = bar.category === 'weapon'
-    ? '武器'
-    : bar.category === 'artifact'
-      ? '圣遗物'
-      : bar.category === 'resonance'
-        ? '共鸣'
-        : bar.category === 'gleam'
-          ? '满辉'
-          : bar.category === 'scene'
-            ? '场景'
-            : '角色';
+  let originTag = bar.globalKind === 'field'
+    ? '领域'
+    : bar.category === 'weapon'
+      ? '武器'
+      : bar.category === 'artifact'
+        ? '圣遗物'
+        : bar.category === 'resonance'
+          ? '共鸣'
+          : bar.category === 'gleam'
+            ? '满辉'
+            : bar.category === 'scene'
+              ? '场景'
+              : '角色';
   let sourceLabel = bar.globalKind ? bar.ownerName : ownerName;
   let ruleDescription = '';
   let maxDurationMs = resolvedBuff?.maxDurationMs;
 
-  const matchedGrants = resolvedBuff?.grants ?? (owner?.build
-    ? grantedBuildEffects(owner.build).filter(grant => {
-        const ref = grant.effect.buff ?? grant.effect.identity;
-        return (bar.effectRef && definitionKey(ref) === definitionKey(bar.effectRef))
-          || bar.instanceIds.some(id => id.includes(JSON.stringify(ref.id)));
-      })
-    : []);
+  const matchedGrants = resolvedBuff?.grants ?? collectActorTimelineGrants(project, bar.ownerId)
+    .filter(({ grant }) => {
+      const ref = grant.effect.buff ?? grant.effect.identity;
+      return (bar.effectRef && (definitionKey(ref) === definitionKey(bar.effectRef) || definitionKey(grant.effect.identity) === definitionKey(bar.effectRef)))
+        || bar.instanceIds.some(id => id.includes(JSON.stringify(ref.id)) || id.includes(JSON.stringify(grant.effect.identity.id)));
+    })
+    .map(entry => entry.grant);
 
   const primaryGrant = matchedGrants[0];
   let cardName = bar.label;
@@ -141,12 +143,29 @@ export function buildTimelineBuffInspection(
   if (primaryGrant && owner?.build) {
     const build = owner.build;
     const character = build.character;
+    const isGlobalGrant = Boolean(bar.globalKind || primaryGrant.resonance || primaryGrant.field || primaryGrant.gleam);
     const display = resolveBuildBuffDisplayName(primaryGrant, ownerName);
     const ref = primaryGrant.effect.buff ?? primaryGrant.effect.identity;
-    const metaCard = primaryGrant.entity.metadata.calculator?.buffs?.[ref.id];
-    originTag = display.originTag;
-    sourceLabel = display.originLabel === ownerName ? `${ownerName} ${display.originTag}` : `${ownerName} ${display.originLabel}`;
-    cardSource = display.originLabel;
+    const metaCard = isGlobalGrant ? undefined : primaryGrant.entity.metadata.calculator?.buffs?.[ref.id];
+    const globalOriginTag = primaryGrant.field || bar.globalKind === 'field'
+      ? '领域'
+      : primaryGrant.resonance || bar.globalKind === 'resonance'
+        ? '共鸣'
+        : primaryGrant.gleam || bar.globalKind === 'gleam'
+          ? '满辉'
+          : '场景';
+    const globalSource = primaryGrant.field || bar.globalKind === 'field'
+      ? '星超导'
+      : primaryGrant.resonance || bar.globalKind === 'resonance'
+        ? '元素共鸣'
+        : primaryGrant.gleam || bar.globalKind === 'gleam'
+          ? '月兆满辉'
+          : '场景效果';
+    originTag = isGlobalGrant ? globalOriginTag : display.originTag;
+    sourceLabel = isGlobalGrant
+      ? globalSource
+      : (display.originLabel === ownerName ? `${ownerName} ${display.originTag}` : `${ownerName} ${display.originLabel}`);
+    cardSource = isGlobalGrant ? globalSource : display.originLabel;
 
     const parts = matchedGrants.map(g => describeBuffEffectPart(g.effect, build, g.entity, rank));
     ruleDescription = stripSeparatorDot(formatMergedEffectParts(parts));
@@ -155,18 +174,22 @@ export function buildTimelineBuffInspection(
       if (durations.length) maxDurationMs = Math.max(...durations);
     }
 
-    const officialName = primaryGrant.passive?.name
-      ?? primaryGrant.constellation?.name
-      ?? primaryGrant.talent?.name
-      ?? display.originLabel;
+    const officialName = isGlobalGrant
+      ? (primaryGrant.field ?? primaryGrant.resonance ?? primaryGrant.gleam ?? bar.label)
+      : (primaryGrant.passive?.name
+        ?? primaryGrant.constellation?.name
+        ?? primaryGrant.talent?.name
+        ?? display.originLabel);
     cardName = officialName;
-    if (metaCard?.alias && metaCard.alias !== officialName) cardAlias = metaCard.alias;
-    else if (display.label !== officialName) cardAlias = display.label;
-    cardCode = metaCard?.code;
+    if (!isGlobalGrant) {
+      if (metaCard?.alias && metaCard.alias !== officialName) cardAlias = metaCard.alias;
+      else if (display.label !== officialName) cardAlias = display.label;
+      cardCode = metaCard?.code;
+    }
 
     const controls = calculatorEffectControls(primaryGrant.effect, primaryGrant.entity.calculation.bundle, bar.ownerId, bar.ownerId, bar.ownerId);
     const isEvent = primaryGrant.effect.trigger.kind === 'event';
-    const castSelectors = isEvent && primaryGrant.effect.trigger.kind === 'event'
+    const castSelectors = !isGlobalGrant && isEvent && primaryGrant.effect.trigger.kind === 'event'
       ? buffEventSelectors(primaryGrant.effect.trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation)
       : [];
     const matchedCastSkills = castSelectors.length
@@ -178,6 +201,8 @@ export function buildTimelineBuffInspection(
       castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
       castCategories: matchedCastSkills.length > 1 ? castCategoryLabels : undefined,
       hp: controls.hp,
+      resonance: primaryGrant.resonance,
+      gleam: primaryGrant.gleam,
       hasStacks: Boolean(controls.stacks),
     });
     const formulaHint = parts[0]?.autoScale?.formulaHint;
@@ -187,24 +212,35 @@ export function buildTimelineBuffInspection(
     cardNote = metaCard?.note || autoNote || undefined;
 
     const portrait = character.derivedFrom?.id ?? character.id;
-    cardIcon = primaryGrant.entity.kind === 'weapon-definition'
-      ? { kind: 'weapons', id: primaryGrant.entity.id }
-      : primaryGrant.entity.kind === 'artifact-set-definition'
-        ? { kind: 'artifacts', id: primaryGrant.entity.id }
-        : primaryGrant.constellation
-          ? { kind: 'constellations', id: `${portrait}-c${primaryGrant.constellation.rank}` }
-          : primaryGrant.passive
-            ? { kind: 'skills', id: `${portrait}-passive${character.passives.indexOf(primaryGrant.passive) + 1}` }
-            : primaryGrant.talent
-              ? { kind: 'skills', id: `${portrait}-combat${{ normal: 1, skill: 2, burst: 3 }[primaryGrant.talent.category]}` }
-              : { kind: 'characters', id: portrait };
+    const resElement = primaryGrant.resonance
+      ? /^resonance\.(pyro|hydro|cryo|dendro|geo|anemo|electro)\b/.exec(ref.id)?.[1]
+      : undefined;
+    cardIcon = isGlobalGrant
+      ? (primaryGrant.field || bar.globalKind === 'field'
+        ? { kind: 'elements', id: 'cryo' }
+        : resElement
+          ? { kind: 'elements', id: resElement }
+          : { kind: 'buffs', id: 'crystal-link-all' })
+      : primaryGrant.entity.kind === 'weapon-definition'
+        ? { kind: 'weapons', id: primaryGrant.entity.id }
+        : primaryGrant.entity.kind === 'artifact-set-definition'
+          ? { kind: 'artifacts', id: primaryGrant.entity.id }
+          : primaryGrant.constellation
+            ? { kind: 'constellations', id: `${portrait}-c${primaryGrant.constellation.rank}` }
+            : primaryGrant.passive
+              ? { kind: 'skills', id: `${portrait}-passive${character.passives.indexOf(primaryGrant.passive) + 1}` }
+              : primaryGrant.talent
+                ? { kind: 'skills', id: `${portrait}-combat${{ normal: 1, skill: 2, burst: 3 }[primaryGrant.talent.category]}` }
+                : { kind: 'characters', id: portrait };
 
-    const resolvedScope = resolveBuffRecipientScope(primaryGrant.effect, primaryGrant.entity.calculation.bundle);
+    const resolvedScope = isGlobalGrant
+      ? bar.scope
+      : resolveBuffRecipientScope(primaryGrant.effect, primaryGrant.entity.calculation.bundle);
     cardScope = buffScopeInfo(resolvedScope);
     const target = primaryGrant.effect.target.kind === 'attribute' ? primaryGrant.effect.target.attribute.id : primaryGrant.effect.target.port;
     cardOriginTone = buffOriginTone({
       category: bar.category,
-      originTag: display.originTag,
+      originTag,
       icon: cardIcon,
     });
     cardValueTone = buffValueTone({

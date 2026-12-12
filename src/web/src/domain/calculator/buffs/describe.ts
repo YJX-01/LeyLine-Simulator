@@ -87,6 +87,34 @@ export function describeBuffEffectPart(
       }
     }
 
+    if (tpl?.id === 'count-coefficient') {
+      const table = entity.calculation.bundle.tables.find(entry => definitionKey(entry.identity) === definitionKey(tpl.table));
+      const nums: number[] = table?.kind === 'integer'
+        ? table.values.flatMap(entry => entry?.kind === 'quantity' ? [entry.value] : [])
+        : [];
+      if (nums.length) {
+        const minVal = Math.min(...nums);
+        const maxVal = Math.max(...nums);
+        const coeffTarget = target.endsWith('.coefficient') || isMultiplier;
+        const formatBoundPct = (v: number, includePlus: boolean) =>
+          v < 0 ? `-${fmtNum(-v * 100)}%` : `${includePlus && v > 0 ? '+' : ''}${fmtNum(v * 100)}%`;
+        const rangeText = coeffTarget
+          ? ` ×${fmtNum(minVal)}～${fmtNum(maxVal)}`
+          : minVal < 0 && maxVal <= 0
+            ? ` ${formatBoundPct(minVal, false)}～${formatBoundPct(maxVal, false)}`
+            : ` ${formatBoundPct(minVal, true)}～${fmtNum(maxVal * 100)}%`;
+        const displayLabel = target === 'damageBonus' && effect.appliesTo.elements?.length
+          ? `${effect.appliesTo.elements.map(realElementLabel).join('/')}伤`
+          : label;
+        return {
+          target: rawTarget,
+          scope,
+          kind: 'other',
+          text: `${displayLabel}${rangeText}`,
+        };
+      }
+    }
+
     if (tpl?.id === 'linear-bonus') {
       if (tpl.inputUnit === 'count') {
         let rate = tpl.rate;

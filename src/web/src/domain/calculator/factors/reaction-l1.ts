@@ -132,7 +132,7 @@ export function buildReactionHitL1Factors(options: {
 
     const coeffVal = traceNumeric(coeffNode);
     if (family === 'stellar-conduct') {
-      const coeffDeps = dependencies(coeffNode?.id, true);
+      const coeffDeps = dependencies(coeffNode?.id, false);
       const attachNode = coeffDeps.find(n => n.nodeId === 'stellarAttachments' || n.nodeId === 'count');
       const attachVal = traceNumeric(attachNode);
       const radianceNode = trace.find(n => n.nodeId === 'radiance' && n.state === 'known' && n.value?.kind === 'enum');
@@ -144,12 +144,12 @@ export function buildReactionHitL1Factors(options: {
           badge = `附着 ${damageNumber(attachVal)} 层`;
           coeffChildren = [
             { id: `${prefixId}:coeff:step`, label: '每层系数', kind: 'leaf', value: 0.05, format: 'number' },
-            { id: `${prefixId}:attach`, label: '极星辉域附着层数', kind: 'leaf', value: attachVal, format: 'integer', operator: '×' },
+            { id: `${prefixId}:attach`, label: '极星辉域层数', kind: 'leaf', value: attachVal, format: 'integer', operator: '×' },
             { id: `${prefixId}:coeff:base`, label: '基础系数', kind: 'leaf', value: 1.4, format: 'number', operator: '+' },
           ];
         } else {
           badge = `附着 ${damageNumber(attachVal)} 层，上限 12 层`;
-          coeffChildren = [{ id: `${prefixId}:attach`, label: '极星辉域附着层数', kind: 'leaf', value: attachVal, format: 'integer' }];
+          coeffChildren = [{ id: `${prefixId}:attach`, label: '极星辉域层数', kind: 'leaf', value: attachVal, format: 'integer' }];
         }
       }
       trunkChildren.push({

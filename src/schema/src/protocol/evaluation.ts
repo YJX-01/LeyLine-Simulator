@@ -15,7 +15,7 @@ export interface EffectInstance {
   unit: QuantityUnit; disabled: boolean;
   modifiers?: { definition: string; attribute: string; unit: QuantityUnit }[];
   content?: { entity: string; rule: string };
-  globalKind?: 'resonance' | 'gleam' | 'scene';
+  globalKind?: 'resonance' | 'gleam' | 'scene' | 'field';
   globalLabel?: string;
   permanent?: true;
   unconfirmed?: true;

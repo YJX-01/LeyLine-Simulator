@@ -4,6 +4,7 @@ import {
   effectRecipientMatches,
   grantedBuildEffects,
   grantedGleamEffects,
+  grantedPolarFieldEffects,
   grantedResonances,
   instanceActive,
   inactiveBuffControl,
@@ -227,6 +228,7 @@ export function reconcileTeammateCalculatorEffects(
   const order = project.timeline.find(record => record.id === recordId)?.order ?? Infinity;
   const position = { id: recordId ?? '', timeMs, order };
   const publicBuffs = grantedResonances(members);
+  const polarField = grantedPolarFieldEffects(members);
   const gleamGrants = grantedGleamEffects(members);
 
   for (const member of members) {
@@ -253,6 +255,7 @@ export function reconcileTeammateCalculatorEffects(
     for (const { entity, effect, scene } of [
       ...grantedBuildEffects(build),
       ...(publicBuffs?.ownerId === ownerId ? publicBuffs.grants : []),
+      ...(polarField?.ownerId === ownerId ? polarField.grants : []),
       ...(gleamGrants.get(ownerId) ?? []),
       ...(context.sceneGrants.get(ownerId) ?? []),
     ]) {

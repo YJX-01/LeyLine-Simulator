@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import {
+  findBuildHit,
   subjectFacts,
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
-import { ordinaryReactions } from '@leyline/schema/hit-bindings';
+import { hitOrdinaryReactions, ordinaryReactions } from '@leyline/schema/hit-bindings';
 import { useFloatingPanelDrag } from '../../composables/use-floating-panel-drag';
 import {
   buildActionGroupInspection,
@@ -130,7 +131,10 @@ const selectedHitMeta = computed<SelectedHitMeta | null>(() => {
   const build = actor?.build;
   const facts = subjectFacts(record.damage.facts, { kind: 'event' });
   const contacts = facts?.targetsHit?.value;
-  const reactions = ordinaryReactions(build?.character.identity.element ?? actor?.element);
+  const foundHit = build ? findBuildHit(build, record.damage.hit)?.hit : undefined;
+  const reactions = foundHit
+    ? hitOrdinaryReactions(foundHit, foundHit.element)
+    : ordinaryReactions(build?.character.identity.element ?? actor?.element);
   return {
     reactions,
     contacts: contacts?.kind === 'quantity' ? contacts.value : '',

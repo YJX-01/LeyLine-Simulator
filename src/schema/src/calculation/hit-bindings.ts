@@ -29,6 +29,19 @@ export function ordinaryReactions(element?: string): readonly OrdinaryReaction[]
   return element && Object.hasOwn(reactions, element) ? reactions[element as Hit['element']] : [];
 }
 
+/** Whether a compiled hit has an ordinary damage branch that can trigger amplifying/additive reactions. */
+export function hitSupportsOrdinaryReaction(hit?: { reactions?: false; damage?: Record<string, unknown> }): boolean {
+  return Boolean(hit && hit.reactions !== false && hit.damage && Object.hasOwn(hit.damage, 'ordinary'));
+}
+
+/** Ordinary reactions available for a specific hit and effective element (empty for direct reaction hits). */
+export function hitOrdinaryReactions(
+  hit?: { reactions?: false; damage?: Record<string, unknown> },
+  element?: string,
+): readonly OrdinaryReaction[] {
+  return hitSupportsOrdinaryReaction(hit) ? ordinaryReactions(element) : [];
+}
+
 export const absorbedElements: AbsorbedElement[] = ['pyro', 'hydro', 'electro', 'cryo'];
 
 function partyPriorityElement(elements: Iterable<string | undefined | null>): Hit['element'] | null {

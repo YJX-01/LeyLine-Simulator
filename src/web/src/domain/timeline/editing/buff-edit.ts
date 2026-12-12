@@ -1,4 +1,10 @@
-import { calculationEffectInstanceId, grantedBuildEffects } from '@leyline/engine';
+import {
+  calculationEffectInstanceId,
+  grantedBuildEffects,
+  grantedGleamEffects,
+  grantedPolarFieldEffects,
+  grantedResonances,
+} from '@leyline/engine';
 import {
   definitionKey,
   projectSchema,
@@ -14,10 +20,59 @@ import {
   resolveBuffRecipientScope,
   type BuffRecipientScope,
 } from '../../calculator';
-import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, isFieldHandoffEffect } from '../actions/timeline-quick-options';
+import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, isFieldHandoffEffect, resolveGlobalBuffLabel } from '../actions/timeline-quick-options';
 import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 
 type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
+export type TimelineGlobalBuffKind = 'resonance' | 'gleam' | 'scene' | 'field';
+
+interface ActorTimelineGrantEntry {
+  grant: BuildGrant;
+  globalKind?: TimelineGlobalBuffKind;
+  globalLabel?: string;
+}
+
+export function collectActorTimelineGrants(project: Project, actorId: string): ActorTimelineGrantEntry[] {
+  const members = project.candidate.actors;
+  const owner = members.find(actor => actor.id === actorId);
+  if (!owner?.build) return [];
+  const ownerName = owner.name ?? owner.build.character.identity.name;
+  const entries: ActorTimelineGrantEntry[] = grantedBuildEffects(owner.build).map(grant => ({ grant }));
+  const resonances = grantedResonances(members);
+  if (resonances?.ownerId === actorId) {
+    for (const grant of resonances.grants) {
+      const refId = (grant.effect.buff ?? grant.effect.identity).id;
+      entries.push({
+        grant,
+        globalKind: 'resonance',
+        globalLabel: resolveGlobalBuffLabel(refId, grant.resonance ?? '元素共鸣', ownerName, 'resonance'),
+      });
+    }
+  }
+  const polarField = grantedPolarFieldEffects(members);
+  if (polarField?.ownerId === actorId) {
+    for (const grant of polarField.grants) {
+      const refId = (grant.effect.buff ?? grant.effect.identity).id;
+      entries.push({
+        grant,
+        globalKind: 'field',
+        globalLabel: resolveGlobalBuffLabel(refId, grant.field ?? '极星辉域', ownerName, 'field'),
+      });
+    }
+  }
+  const gleamGrants = grantedGleamEffects(members).get(actorId);
+  if (gleamGrants?.length) {
+    for (const grant of gleamGrants) {
+      const refId = (grant.effect.buff ?? grant.effect.identity).id;
+      entries.push({
+        grant,
+        globalKind: 'gleam',
+        globalLabel: resolveGlobalBuffLabel(refId, grant.gleam ?? '月兆满辉', ownerName, 'gleam'),
+      });
+    }
+  }
+  return entries;
+}
 
 export type TimelineProjectBuffEdit =
   | { kind: 'toggle-revision'; instanceIds: readonly string[]; disabled: boolean; recordId?: string }
@@ -34,6 +89,8 @@ export interface ResolvedTimelineBuff {
   ownerId: string;
   ref: DefinitionRef;
   grants: BuildGrant[];
+  globalKind?: TimelineGlobalBuffKind;
+  globalLabel?: string;
   scope: BuffRecipientScope;
   supportsRecipient: boolean;
   isEvent: boolean;
@@ -85,16 +142,19 @@ export function resolveTimelineBuff(
   project: Project,
   buff: TimelineBuff,
 ): ResolvedTimelineBuff | null {
-  const owner = project.candidate.actors.find(actor => actor.id === buff.actorId);
-  if (!owner?.build) return null;
   const targetKey = definitionKey(buff.buff);
-  const grants = grantedBuildEffects(owner.build).filter(grant =>
-    definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey,
+  const matchedEntries = collectActorTimelineGrants(project, buff.actorId).filter(({ grant }) =>
+    definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey
+    || definitionKey(grant.effect.identity) === targetKey,
   );
-  if (!grants.length) return null;
+  if (!matchedEntries.length) return null;
+  const grants = matchedEntries.map(entry => entry.grant);
+  const globalEntry = matchedEntries.find(entry => entry.globalKind);
+  const globalKind = globalEntry?.globalKind;
+  const globalLabel = globalEntry?.globalLabel;
 
   const scope = aggregateGrantScope(grants);
-  const supportsRecipient = scope === 'on-field' || scope === 'specific';
+  const supportsRecipient = !globalKind && (scope === 'on-field' || scope === 'specific');
   const isEvent = grants.some(grant => grant.effect.trigger.kind === 'event');
   const isPermanent = !isEvent;
   const isHandoff = grants.some(grant => isFieldHandoffEffect(grant.effect));
@@ -147,6 +207,8 @@ export function resolveTimelineBuff(
     ownerId: buff.actorId,
     ref: buff.buff,
     grants,
+    ...(globalKind ? { globalKind } : {}),
+    ...(globalLabel ? { globalLabel } : {}),
     scope,
     supportsRecipient,
     isEvent,
@@ -173,11 +235,14 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
   if (!actor?.build) throw new Error('请选择持有增益的队员。');
 
   const targetKey = definitionKey(params.ref);
-  const grants = grantedBuildEffects(actor.build).filter(grant =>
-    definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey,
+  const matchedEntries = collectActorTimelineGrants(project, actor.id).filter(({ grant }) =>
+    definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey
+    || definitionKey(grant.effect.identity) === targetKey,
   );
+  const grants = matchedEntries.map(entry => entry.grant);
+  const isGlobal = matchedEntries.some(entry => Boolean(entry.globalKind));
   const scope = aggregateGrantScope(grants);
-  const supportsRecipient = scope === 'on-field' || scope === 'specific';
+  const supportsRecipient = !isGlobal && (scope === 'on-field' || scope === 'specific');
   const isEvent = grants.some(grant => grant.effect.trigger.kind === 'event');
   const isHandoff = grants.some(grant => isFieldHandoffEffect(grant.effect));
   const intervalDurations = grants.flatMap(grant =>

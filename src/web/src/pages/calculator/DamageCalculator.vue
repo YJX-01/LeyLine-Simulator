@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DamageCalculatorDocument, DamageRequest } from '@leyline/schema';
+import type { DamageCalculatorDocument, DamageRequest, Enemy } from '@leyline/schema';
 import { computed, defineAsyncComponent, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { AccountArtifact } from '../../domain/account/account';
 import { equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
@@ -23,6 +23,8 @@ import CalculatorHitConditions from '../../components/calculator/CalculatorHitCo
 import CalculatorPickerDialogs from '../../components/calculator/CalculatorPickerDialogs.vue';
 import CalculatorResultSection from '../../components/calculator/CalculatorResultSection.vue';
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
+import ContextMenu from '../../components/ui/ContextMenu.vue';
+import StatusBadge from '../../components/ui/StatusBadge.vue';
 
 const ArtifactDetail = defineAsyncComponent(() => import('../artifacts/ArtifactDetail.vue'));
 
@@ -55,6 +57,7 @@ useErrorToast(error, {
   onDismiss: () => { error.value = ''; },
 });
 const file = ref<HTMLInputElement>();
+const moreMenu = ref<{ x: number; y: number } | null>(null);
 const basicsExpanded = ref(true);
 const resultExpanded = ref(true);
 const buildExpanded = ref(true);
@@ -123,7 +126,9 @@ const {
   personalInfusionSpec,
   personalInfusion,
   radianceSpec,
+  selectableRadianceSpec,
   radianceMode,
+  absorbedElementSpec,
   absorbedElement,
   hitElement,
   reactionChoices,
@@ -137,7 +142,6 @@ const {
   setInput,
   setExtraEventField,
   setCoordinatedDealer,
-  setHitOrdinal,
 } = useCalculatorHitConditions({
   document,
   damage,
@@ -286,7 +290,35 @@ onBeforeUnmount(() => {
   calculatorSession.clear(ownerAccountId);
 });
 
+const moreMenuOptions = computed(() => [
+  { id: 'open-file', label: '打开计算文件' },
+  { id: 'export-file', label: '导出计算文件', disabled: !character.value },
+  { id: 'recalculate', label: '重新计算', disabled: working.value || !selectedLabel.value },
+]);
+
+function openMoreMenu(event: MouseEvent) {
+  if (moreMenu.value) {
+    moreMenu.value = null;
+    return;
+  }
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  moreMenu.value = { x: rect.right - 180, y: rect.bottom + 6 };
+}
+
+function handleMoreAction(id: string) {
+  moreMenu.value = null;
+  if (id === 'open-file') persistence.requestLeave(() => file.value?.click());
+  else if (id === 'export-file') void persistence.save();
+  else if (id === 'recalculate') void actions.calculate();
+}
+
+function onEnemyChange(nextEnemy: Enemy) {
+  enemy.value = nextEnemy;
+  if (selectedLabel.value) void actions.calculate();
+}
+
 function closeTransientDialogs() {
+  moreMenu.value = null;
   picker.value = undefined;
   inspectedArtifact.value = undefined;
 }
@@ -303,9 +335,31 @@ defineExpose({ requestLeave: leaveCalculator });
   <section class="damage-calculator panel library-page" aria-label="伤害计算">
     <LibraryCornerOrnaments />
     <header class="library-page-toolbar damage-toolbar">
-      <button type="button" class="ui-action soft" data-accent="hydro" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</button>
-      <button type="button" class="ui-action" data-accent="anemo" :disabled="!selectedLabel || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === ownerAccountId)" @click="persistence.saveDamage">保存伤害</button>
+      <div class="damage-toolbar-left">
+        <button type="button" class="ui-action soft" data-accent="hydro" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</button>
+        <StatusBadge
+          v-if="persistence.dirty.value || document"
+          :label="persistence.dirty.value ? '未保存' : '已保存'"
+          :state="persistence.dirty.value ? 'pending' : 'complete'"
+          :description="persistence.dirty.value ? '当前伤害草稿尚未保存' : '当前伤害草稿已保存'"
+          :accessible-name="`保存状态：${persistence.dirty.value ? '未保存' : '已保存'}`"
+        />
+      </div>
+      <div class="library-page-actions">
+        <button type="button" class="ui-action soft" @click="actions.newCalculation">新建</button>
+        <button type="button" class="ui-action" data-accent="anemo" :disabled="!selectedLabel || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === ownerAccountId)" @click="persistence.saveDamage">保存伤害</button>
+        <button type="button" class="ui-action soft" aria-haspopup="menu" :aria-expanded="Boolean(moreMenu)" @click="openMoreMenu">更多</button>
+      </div>
     </header>
+    <ContextMenu
+      v-if="moreMenu"
+      :x="moreMenu.x"
+      :y="moreMenu.y"
+      label="更多计算操作"
+      :options="moreMenuOptions"
+      @close="moreMenu = null"
+      @select="handleMoreAction"
+    />
     <CalculatorBasicsSection
       :expanded="basicsExpanded"
       :disabled="!!document?.baseline"
@@ -330,7 +384,40 @@ defineExpose({ requestLeave: leaveCalculator });
       @open-characters="sources.openCharacters"
       @pick-damage="picker = 'damage'"
       @pick-buff="picker = 'buff'"
-    />
+    >
+      <template #conditions>
+        <CalculatorHitConditions
+          :visible="hasHitConditions"
+          :disabled="!!document?.baseline"
+          :damage="damage"
+          :infusion-choices="infusionChoices"
+          :personal-infusion-spec="personalInfusionSpec"
+          :radiance-spec="selectableRadianceSpec"
+          :absorbed-element-spec="absorbedElementSpec"
+          :standalone="standalone"
+          :stellar-stage="stellarStage"
+          :has-selected-choice="!!selectedChoice"
+          :reaction-choices="reactionChoices"
+          :hit-inputs="hitInputs"
+          :extra-event-fields="extraEventFields"
+          :has-coordinated-dealer="hasCoordinatedDealer"
+          :coordinated-dealer-id="coordinatedDealerId"
+          :actors="document?.project.candidate.actors"
+          :constellation="hitOwner?.build?.constellation ?? 0"
+          :query-facts="queryCharacter?.metadata.facts"
+          v-model:party-infusion="partyInfusion"
+          v-model:personal-infusion="personalInfusion"
+          v-model:absorbed-element="absorbedElement"
+          v-model:radiance-mode="radianceMode"
+          v-model:reaction-type="reactionType"
+          @set-reaction-element="setReactionElement"
+          @set-stellar-stage="setStellarStage"
+          @set-input="setInput"
+          @set-extra-event-field="setExtraEventField"
+          @set-coordinated-dealer="setCoordinatedDealer"
+        />
+      </template>
+    </CalculatorBasicsSection>
     <CalculatorResultSection
       :expanded="resultExpanded"
       :working="working"
@@ -361,43 +448,10 @@ defineExpose({ requestLeave: leaveCalculator });
       @end-comparison="actions.endComparison"
       @calculate="actions.calculate"
     />
-    <CalculatorHitConditions
-      :visible="hasHitConditions"
-      :disabled="!!document?.baseline"
-      :damage="damage"
-      :selected-hit="selectedHit"
-      :infusion-choices="infusionChoices"
-      :personal-infusion-spec="personalInfusionSpec"
-      :radiance-spec="radianceSpec"
-      :standalone="standalone"
-      :stellar-stage="stellarStage"
-      :has-selected-choice="!!selectedChoice"
-      :reaction-choices="reactionChoices"
-      :hit-inputs="hitInputs"
-      :extra-event-fields="extraEventFields"
-      :has-coordinated-dealer="hasCoordinatedDealer"
-      :coordinated-dealer-id="coordinatedDealerId"
-      :actors="document?.project.candidate.actors"
-      :constellation="hitOwner?.build?.constellation ?? 0"
-      :query-facts="queryCharacter?.metadata.facts"
-      v-model:party-infusion="partyInfusion"
-      v-model:personal-infusion="personalInfusion"
-      v-model:absorbed-element="absorbedElement"
-      v-model:radiance-mode="radianceMode"
-      v-model:reaction-type="reactionType"
-      @set-hit-ordinal="setHitOrdinal"
-      @set-reaction-element="setReactionElement"
-      @set-stellar-stage="setStellarStage"
-      @set-input="setInput"
-      @set-extra-event-field="setExtraEventField"
-      @set-coordinated-dealer="setCoordinatedDealer"
-    />
     <CalculatorBuildSection
       :character="character"
       :expanded="buildExpanded"
       :show-candidate-picker="Boolean(document && !document.team && document.project.candidate.actors.length > 1)"
-      :has-baseline="!!document?.baseline"
-      :working="working"
       :candidate-panel="candidatePanel"
       :equipment-panel="equipmentPanel"
       :candidate-build="candidateBuild"
@@ -410,19 +464,9 @@ defineExpose({ requestLeave: leaveCalculator });
       @toggle-expanded="buildExpanded = !buildExpanded"
       @open-candidate="picker = 'candidate'"
       @inspect-artifact="slot => inspectedArtifact = entries.find(entry => entry.slot === slot)?.item"
-      @export-metadata="persistence.exportMetadata"
-      @import-metadata="persistence.importMetadata"
     />
     <ArtifactDetail v-if="inspectedArtifact" :item="inspectedArtifact" readonly @close="inspectedArtifact = undefined" />
-    <CalculatorEnemySettings :enemy="enemy" :element="standalone?.element ?? hitElement" :disabled="!document || !!document.baseline" @change="enemy = $event" />
-    <footer class="library-page-toolbar">
-      <span v-if="persistence.dirty.value || document" class="library-page-status">{{ persistence.dirty.value ? '未保存' : '已保存' }}</span>
-      <div class="library-page-actions">
-        <button class="ui-action soft" @click="actions.newCalculation">新建计算</button>
-        <button class="ui-action soft" @click="persistence.requestLeave(() => file?.click())">打开计算</button>
-        <button class="ui-action soft" :disabled="!character" @click="persistence.save">导出计算文件</button>
-      </div>
-    </footer>
+    <CalculatorEnemySettings :enemy="enemy" :element="standalone?.element ?? hitElement" :disabled="!document || !!document.baseline" @change="onEnemyChange" />
     <input ref="file" hidden type="file" accept=".json,application/json" aria-label="打开伤害计算文件" @change="persistence.openFile">
     <CalculatorPickerDialogs
       ref="pickerDialogs"
@@ -483,7 +527,8 @@ defineExpose({ requestLeave: leaveCalculator });
 
 <style scoped>
 .damage-calculator { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:12px; container:calculator / inline-size; }
-.damage-toolbar { display:flex; align-items:center; justify-content:space-between; }
+.damage-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.damage-toolbar-left { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
 p,li { overflow-wrap:anywhere; }
 ul { margin:0; padding-left:20px; }
 </style>

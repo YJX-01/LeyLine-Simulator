@@ -5,6 +5,7 @@ import {
   effectRecipientMatches,
   grantedBuildEffects,
   grantedGleamEffects,
+  grantedPolarFieldEffects,
   grantedResonances,
   hitMatches,
   instanceActive,
@@ -108,6 +109,7 @@ export function calculatorBuffChoices(
   const applications = new Map(damage.effectApplications?.map(entry => [entry.instanceId, entry.active]));
   const choices: CalculatorBuff[] = [];
   const publicBuffs = grantedResonances(members);
+  const polarField = grantedPolarFieldEffects(members);
   const gleamGrants = grantedGleamEffects(members);
   const event = context.events.find(item => item.id === recordId && item.timeMs === timeMs);
   const derived = event?.derivedStates?.before;
@@ -135,17 +137,18 @@ export function calculatorBuffChoices(
     for (const grant of [
       ...grantedBuildEffects(build),
       ...(publicBuffs?.ownerId === ownerId ? publicBuffs.grants : []),
+      ...(polarField?.ownerId === ownerId ? polarField.grants : []),
       ...(gleamGrants.get(ownerId) ?? []),
       ...(context.sceneGrants.get(ownerId) ?? []),
     ]) {
-      const { effect, resonance, gleam, scene } = grant;
+      const { effect, resonance, gleam, field, scene } = grant;
       const interval = scene && project.sceneEffects?.find(s => s.definition.id === scene.id && s.startMs <= timeMs && timeMs < s.endMs);
       if (scene && !interval) continue;
       if (hitMatches(effect.appliesTo, frame) === false) continue;
       if (effectRecipientMatches(effect.recipient, ownerId, recipientId, buildRecipientIdentity(builds.get(recipientId))) === false) continue;
       const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
       if (family && target.startsWith('attribute.reaction.stellar-') && !target.startsWith('attribute.reaction.' + family + '.')) continue;
-      const card = scene || resonance || gleam ? undefined : grant.entity.metadata.calculator?.buffs?.[effect.buff?.id ?? effect.identity.id];
+      const card = scene || resonance || gleam || field ? undefined : grant.entity.metadata.calculator?.buffs?.[effect.buff?.id ?? effect.identity.id];
       if (!isCalculatorDamageModifier(target, card)) continue;
       matchedGrants.push({ ...grant, ownerId, build, target, card, ...(interval ? { interval } : {}) });
     }
@@ -156,7 +159,7 @@ export function calculatorBuffChoices(
     : hitTargets;
 
   for (const grant of matchedGrants) {
-    const { ownerId, build, entity, effect, passive, constellation, talent, set, resonance, gleam, scene, target, card, interval } = grant;
+    const { ownerId, build, entity, effect, passive, constellation, talent, set, resonance, gleam, field, scene, target, card, interval } = grant;
     const { character } = build;
     const portrait = character.derivedFrom?.id ?? character.id;
     const nonDamageWhenUnused = conditionalNonDamageTargets.has(target);
@@ -172,16 +175,18 @@ export function calculatorBuffChoices(
         && other.effect.predicate?.kind === 'fact' && other.effect.predicate.type.kind === 'boolean'
         && other.effect.predicate.key !== predicate.key)) continue;
 
-    const source = scene ? '场景效果' : resonance ? '元素共鸣' : character.identity.name;
-    const name = scene?.name ?? resonance ?? gleam ?? passive?.name ?? constellation?.name ?? talent?.name
+    const isSuperconductField = field && effect.identity.id === 'reaction.superconduct.physical-resistance';
+    const source = scene ? '场景效果' : field ? (isSuperconductField ? '超导' : '星超导') : resonance ? '元素共鸣' : character.identity.name;
+    const name = scene?.name ?? field ?? resonance ?? gleam ?? passive?.name ?? constellation?.name ?? talent?.name
       ?? (entity.kind === 'character-definition' ? source : entity.name + (set ? ' ' + set.pieces + '件套' : ''));
-    const category: CalculatorBuff['category'] = scene ? 'scene'
+    const category: CalculatorBuff['category'] = scene || field ? 'scene'
       : resonance ? 'resonance'
       : gleam ? 'gleam'
       : entity.kind === 'weapon-definition' ? 'weapon'
       : entity.kind === 'artifact-set-definition' ? 'artifact'
       : 'character';
     const originTag = scene ? '场景'
+      : field ? (isSuperconductField ? '反应' : '领域')
       : resonance ? '共鸣'
       : gleam ? '满辉'
       : entity.kind === 'weapon-definition' ? '武器'
@@ -194,6 +199,7 @@ export function calculatorBuffChoices(
 
     const resElement = resonance ? resonanceElement(effect.buff?.id ?? effect.identity.id) : undefined;
     const icon: CalculatorBuff['icon'] = scene ? { kind: 'buffs', id: 'crystal-link-crashdamage' }
+      : field ? { kind: 'elements', id: 'cryo' }
       : resonance ? (resElement ? { kind: 'elements', id: resElement } : { kind: 'buffs', id: 'crystal-link-all' })
       : gleam ? { kind: 'buffs', id: 'crystal-link-all' }
       : entity.kind === 'weapon-definition' ? { kind: 'weapons', id: entity.id }
@@ -335,7 +341,7 @@ export function calculatorBuffChoices(
       const explicit = choiceCommon.explicit;
       const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, sourceKey);
       const isDisabled = disabled.has(id) || Boolean(buffInterval?.disabled);
-      const checked = !isDisabled && (explicit ? applications.get(id) === true : predicateFactsExplicit && valueFactsActive)
+      const checked = !isDisabled && (explicit ? applications.get(id) === true : (Boolean(buffInterval) || predicateFactsExplicit) && valueFactsActive)
         && buffConditionsMet(choiceCommon, current);
       const inherent = Boolean(
         !sourceEvent

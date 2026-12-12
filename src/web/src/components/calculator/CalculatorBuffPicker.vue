@@ -163,20 +163,24 @@ interface TimelineBuffGroup {
 
 const allTimelineGroups = computed<TimelineBuffGroup[]>(() => {
   if (!isTimelineMode.value) return [];
-  const byActor = new Map<string, TimelineBuffGroup>();
+  const byGroup = new Map<string, TimelineBuffGroup>();
   for (const item of props.timelineChoices) {
-    const existing = byActor.get(item.actorId);
+    const groupId = item.globalKind ? '__global__' : item.actorId;
+    const groupLabel = item.globalKind ? '共鸣与领域' : item.actorName;
+    const existing = byGroup.get(groupId);
     if (existing) {
       existing.items.push(item);
     } else {
-      byActor.set(item.actorId, {
-        id: item.actorId,
-        label: item.actorName,
+      byGroup.set(groupId, {
+        id: groupId,
+        label: groupLabel,
         items: [item],
       });
     }
   }
-  return [...byActor.values()].sort((a, b) => {
+  return [...byGroup.values()].sort((a, b) => {
+    if (a.id === '__global__') return 1;
+    if (b.id === '__global__') return -1;
     if (a.id === props.activeActorId) return -1;
     if (b.id === props.activeActorId) return 1;
     return 0;
@@ -184,6 +188,7 @@ const allTimelineGroups = computed<TimelineBuffGroup[]>(() => {
 });
 
 function timelineItemOrigin(item: TimelineQuickBuffOption): BuffOriginFilter {
+  if (item.originKind === 'public') return 'public';
   return item.originKind === 'set' ? 'artifact' : item.originKind;
 }
 
@@ -220,7 +225,9 @@ const originOptions = computed<{ value: BuffOriginFilter; label: string }[]>(() 
     { value: 'weapon', label: '武器' },
     { value: 'artifact', label: '圣遗物' },
   ];
-  if (!isTimelineMode.value && allCalcGroups.value.some(g => g.cards.some(c => buffCardOrigin(c) === 'public'))) {
+  if (isTimelineMode.value && props.timelineChoices.some(item => item.originKind === 'public')) {
+    base.push({ value: 'public', label: '共鸣与领域' });
+  } else if (!isTimelineMode.value && allCalcGroups.value.some(g => g.cards.some(c => buffCardOrigin(c) === 'public'))) {
     base.push({ value: 'public', label: '共鸣与场景' });
   }
   return base;
@@ -363,8 +370,10 @@ function selectTimelineChoice(item: TimelineQuickBuffOption) {
 
 function timelineOriginTone(item: TimelineQuickBuffOption) {
   return buffOriginTone({
-    category: item.originKind === 'set' ? 'artifact' : item.originKind,
+    category: item.originKind === 'public' ? (item.globalKind === 'resonance' ? 'resonance' : item.globalKind === 'gleam' ? 'gleam' : 'scene')
+      : item.originKind === 'set' ? 'artifact' : item.originKind,
     originTag: item.originTag,
+    icon: item.icon,
   });
 }
 

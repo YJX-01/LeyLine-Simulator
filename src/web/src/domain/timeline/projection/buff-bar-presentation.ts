@@ -11,6 +11,7 @@ export function isBuffBarPending(bar: ProjectedBuffBar): boolean {
 
 export function buffBarScopeBadge(bar: ProjectedBuffBar): { label: string; tone: CardTone } | null {
   if (bar.globalKind) {
+    if (bar.globalKind === 'field') return { label: '领域', tone: 'cryo' };
     if (bar.scope === 'target') return { label: '怪物', tone: 'pyro' };
     if (bar.globalKind === 'resonance') return { label: '共鸣', tone: 'anemo' };
     if (bar.globalKind === 'gleam') return { label: '满辉', tone: 'hydro' };

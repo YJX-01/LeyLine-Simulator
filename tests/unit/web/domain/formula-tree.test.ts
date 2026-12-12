@@ -310,14 +310,17 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
         defaultEnemy(),
       );
       const entry = doc.project.timeline[0];
+      doc.project.buffs = [{
+        id: 'polar-field-1',
+        actorId: doc.actorId,
+        buff: { namespace: 'builtin', id: 'reaction.stellar-conduct.polar-field' },
+        startMs: 0,
+        endMs: 7000,
+        facts: {
+          stellarAttachments: { kind: 'quantity', unit: 'count', value: layers },
+        },
+      }];
       const facts = [...(entry.damage!.facts ?? [])];
-      putHitFact(
-        facts,
-        { kind: 'event' },
-        'stellarAttachments',
-        { kind: 'quantity', unit: 'count', value: layers },
-        'explicit',
-      );
       putHitFact(facts, { kind: 'actor', id: doc.actorId }, 'radiance', { kind: 'enum', value: 'stellar-conduct' }, 'explicit');
       entry.damage!.facts = facts;
       const { tree, real } = evaluateDoc(doc, 'expected');

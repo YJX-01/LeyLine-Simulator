@@ -171,9 +171,7 @@ export function assembleHit<THit extends HitAssemblyInput>(
         ...(output.family === 'stellar-conduct'
           ? {
             baseMultiplier: attr('baseMultiplier'),
-            reactionCoefficient: formula('stellar.attach-coefficient', {
-              count: { kind: 'fact', key: 'stellarAttachments', scope: 'query', type: { kind: 'quantity', unit: 'count' } },
-            }),
+            reactionCoefficient: special('coefficient'),
           }
           : {}),
         elevationFactor: formula('stellar-elevation-factor', { input: special('elevation') }),

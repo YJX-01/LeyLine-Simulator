@@ -210,7 +210,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     try {
       let id = '';
       const atMs = Math.round(insertOptions?.startMs ?? editor.cursorMs);
-      const isRecipientScoped = option.recipientScope === 'on-field' || option.recipientScope === 'specific';
+      const isRecipientScoped = !option.globalKind && (option.recipientScope === 'on-field' || option.recipientScope === 'specific');
       let recipientId: string | undefined;
       if (isRecipientScoped) {
         if (option.isHandoff && axis.actorId === option.actorId) {
@@ -230,8 +230,12 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
       });
       editor.setLayerVisible('buffs', true);
       const preferredLaneId = recipientId ?? option.actorId;
-      const createdBar = projection.value.byActor.get(preferredLaneId)?.buffs.find(bar => bar.recordId === id)
-        ?? [...projection.value.byActor.values()].flatMap(lane => lane.buffs).find(bar => bar.recordId === id);
+      const createdBar = (option.globalKind
+        ? projection.value.globalBuffs.find(bar => bar.recordId === id)
+        : undefined)
+        ?? projection.value.byActor.get(preferredLaneId)?.buffs.find(bar => bar.recordId === id)
+        ?? [...projection.value.byActor.values()].flatMap(lane => lane.buffs).find(bar => bar.recordId === id)
+        ?? projection.value.globalBuffs.find(bar => bar.recordId === id);
       if (createdBar) editor.selectBuffBar(createdBar.id, [id]);
       else editor.setSelection([id]);
       axis.selectedId = id;

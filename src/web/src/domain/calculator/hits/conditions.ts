@@ -6,12 +6,13 @@ import {
   type CalculatorFactSetting, type CalculatorFactField, type NumericRelation,
 } from '@leyline/engine';
 export {
-  bindingFactFields, bindingSubject, calculatorFactPreset, calculatorHitFactFields, calculatorHitRadiance,
-  calculatorPersonalInfusion, compareNumericRelation, derivedTeamFactKeys, formulaTemplateOf,
+  bindingFactFields, bindingSubject, calculatorAbsorbedElementSpec, calculatorApplicableHitInputs,
+  calculatorFactPreset, calculatorHitFactFields, calculatorHitRadiance, calculatorPersonalInfusion,
+  calculatorSelectableRadiance, compareNumericRelation, derivedTeamFactKeys, formulaTemplateOf,
   hitBaseRequiredCountFacts, hitPremiseFacts, presetCalculatorHitInputs, reduceConditionGroup,
   selectedHitBranchPredicate, selectionFacts, stackChoice, staticRankSatisfied,
-  type CalculatorFactField, type CalculatorFactSetting, type CalculatorPersonalInfusionSpec, type CalculatorRadianceSpec,
-  type HitPremiseOptions, type NumericRelation,
+  type CalculatorAbsorbedElementSpec, type CalculatorFactField, type CalculatorFactSetting,
+  type CalculatorPersonalInfusionSpec, type CalculatorRadianceSpec, type HitPremiseOptions, type NumericRelation,
 } from '@leyline/engine';
 import { effectiveHitElement } from '@leyline/schema/hit-bindings';
 import type { findBuildHit } from '@leyline/schema';
@@ -249,9 +250,7 @@ export interface CalculatorMainPageEventField extends CalculatorFactField {
   integer?: boolean;
 }
 
-const eventFieldBounds: Record<string, { min: number; max?: number; integer?: boolean; label?: string }> = {
-  stellarAttachments: { min: 0, max: 12, integer: true, label: '极星辉域记录的附着次数' },
-};
+const eventFieldBounds: Record<string, { min: number; max?: number; integer?: boolean; label?: string }> = {};
 
 function baseMainPageFactKeys(selected: ReturnType<typeof findBuildHit>, constellation: number): Set<string> {
   const keys = new Set<string>(['critMode', 'reactionMode', partyInfusionFact]);

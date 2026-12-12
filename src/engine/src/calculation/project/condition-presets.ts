@@ -1,6 +1,8 @@
-import { definitionKey, putHitFact, subjectFacts, talentInputMaximum, type CalculationBinding, type CalculationBundle, type CalculationFact, type DamageRequest, type FactSubject, type Talent, type Value, type ValueType, type Project, type findBuildHit } from '@leyline/schema';
-import { absorbedElements, authoredHit } from '@leyline/schema/hit-bindings';
+import { definitionKey, putHitFact, subjectFacts, talentInputMaximum, type Build, type CalculationBinding, type CalculationBundle, type CalculationFact, type CombatFrame, type DamageRequest, type FactSubject, type Project, type Talent, type Value, type ValueType, type findBuildHit } from '@leyline/schema';
+import { absorbedElements, authoredHit, type AbsorbedElement } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
+import { hitMatches } from '../runtime/effects';
+import { grantedBuildEffects } from '../runtime/grants';
 
 type TemplateLookup = (reference: CalculationBundle['formulas'][number]['identity']) => CalculationBundle['formulas'][number]['template'] | undefined;
 export type NumericRelation = 'gt' | 'gte' | 'lt' | 'lte' | 'eq';
@@ -242,6 +244,21 @@ export function stackChoice(binding: CalculationBinding | undefined, bundle: Cal
   if (template.id === 'stat-product') {
     return stackChoice(binding.inputs.basis, bundle, recipient) ?? stackChoice(binding.inputs.rate, bundle, recipient);
   }
+  if (template.id === 'count-coefficient' && template.max) {
+    const input = binding.inputs.count;
+    if (input?.kind === 'fact') {
+      if (input.scope === 'query') {
+        return { key: input.key, max: template.max, subject: { kind: 'event' } };
+      }
+      if (input.scope === 'owner' || (input.scope === 'recipient' && Boolean(recipient))) {
+        return {
+          key: input.key,
+          max: template.max,
+          ...(input.scope === 'recipient' && recipient ? { subject: { kind: 'actor' as const, id: recipient } } : {}),
+        };
+      }
+    }
+  }
   const isLinearStack = template.id === 'linear-bonus' && template.inputUnit === 'count' && template.maxInput;
   const isCountGate = template.id === 'quantity-condition' && template.unit === 'count' && template.relation === 'gt' && template.threshold === 0 && template.maxInput;
   if (!isLinearStack && !isCountGate) return;
@@ -364,4 +381,104 @@ export function eligibleAbsorbedElements(members: Project['candidate']['actors']
   const elements = members.filter(member => member.id !== actorId)
     .map(member => member.build?.character.identity.element ?? member.element);
   return absorbedElements.filter(element => elements.includes(element));
+}
+
+export interface CalculatorAbsorbedElementSpec {
+  options: readonly AbsorbedElement[];
+  allowNone: boolean;
+}
+
+/** Determine whether `absorbedElement` actually needs user selection for the selected hit and party. */
+export function calculatorAbsorbedElementSpec(
+  selected: ReturnType<typeof findBuildHit>,
+  members: Project['candidate']['actors'] | undefined,
+  actorId: string | undefined,
+): CalculatorAbsorbedElementSpec | undefined {
+  if (selected?.hit.elementBy !== 'absorbedElement') return undefined;
+  if (selected.entity.id === 'chasca') {
+    const eligible = members && actorId ? eligibleAbsorbedElements(members, actorId) : [];
+    // Chasca only converts to teammate elements; 0 or 1 eligible element is already uniquely determined.
+    return eligible.length > 1 ? { options: eligible, allowNone: false } : undefined;
+  }
+  return { options: [...absorbedElements], allowNone: true };
+}
+
+/** Return only the talent inputs actually referenced by the selected hit or by unlocked build effects applicable to it. */
+export function calculatorApplicableHitInputs(
+  selected: ReturnType<typeof findBuildHit>,
+  build: Build | undefined,
+): NonNullable<Talent['inputs']> {
+  const inputs = selected?.talent?.inputs;
+  if (!selected || !inputs?.length) return [];
+  const { hit, talent } = selected;
+  const hitBindings: (CalculationBinding | undefined)[] = [
+    ...Object.values(hit.base.bindings),
+    ...Object.values(hit.damage).flatMap(branch => [...Object.values(branch.bindings), branch.predicate]),
+  ];
+  const families = Object.keys(hit.damage);
+  const candidateFamilies: string[] = families.length ? families : ['ordinary'];
+  const candidateElements = new Set<NonNullable<CombatFrame['hit']>['element']>([hit.element]);
+  if (hit.infusion && (!build || build.constellation >= (hit.infusion.minConstellation ?? 0))) {
+    candidateElements.add(hit.infusion.element);
+  }
+  if (hit.elementBy === 'absorbedElement') {
+    for (const element of absorbedElements) candidateElements.add(element);
+  }
+  const frames: NonNullable<CombatFrame['hit']>[] = [];
+  for (const family of candidateFamilies) {
+    for (const element of candidateElements) {
+      frames.push({
+        skillId: talent?.id ?? null,
+        hitId: hit.id,
+        category: hit.category,
+        element,
+        family,
+        origin: hit.origin,
+        reactionId: null,
+      });
+    }
+  }
+  const effectBindings: (CalculationBinding | undefined)[] = [];
+  if (build) {
+    for (const { effect } of grantedBuildEffects(build)) {
+      if (!frames.some(frame => hitMatches(effect.appliesTo, frame) !== false)) continue;
+      effectBindings.push(effect.predicate, effect.value);
+    }
+  }
+  return inputs.filter(input =>
+    hitBindings.some(binding => bindingUsesFact(binding, input.id))
+    || effectBindings.some(binding => bindingUsesFact(binding, input.id)),
+  );
+}
+
+/** Return radiance selection spec only when multiple valid modes exist and at least one unlocked owner effect or hit branch distinguishes them. */
+export function calculatorSelectableRadiance(
+  selected: ReturnType<typeof findBuildHit>,
+  build: Build | undefined,
+): CalculatorRadianceSpec | undefined {
+  const spec = calculatorHitRadiance(selected);
+  if (!spec || spec.validOptions.length <= 1 || !selected) return undefined;
+  const distinguishes = (binding: CalculationBinding | undefined, bundle: CalculationBundle): boolean => {
+    if (!binding || !bindingUsesFact(binding, 'radiance')) return false;
+    let sawTrue = false;
+    let sawFalse = false;
+    for (const option of spec.validOptions) {
+      const outcome = radianceBranchMatches(binding, bundle, option);
+      if (outcome === true) sawTrue = true;
+      else if (outcome === false) sawFalse = true;
+      if (sawTrue && sawFalse) return true;
+    }
+    return false;
+  };
+  if (Object.values(selected.hit.damage).some(branch => distinguishes(branch.predicate, selected.entity.calculation.bundle))) {
+    return spec;
+  }
+  if (build) {
+    for (const { entity, effect } of grantedBuildEffects(build)) {
+      if (distinguishes(effect.predicate, entity.calculation.bundle) || distinguishes(effect.value, entity.calculation.bundle)) {
+        return spec;
+      }
+    }
+  }
+  return undefined;
 }

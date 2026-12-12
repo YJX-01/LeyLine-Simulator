@@ -7,6 +7,7 @@ export interface Grant {
   effect: EffectDefinition;
   resonance?: string;
   gleam?: string;
+  field?: string;
   scene?: { id:string; name:string };
   passive?: Build['character']['passives'][number];
   constellation?: Build['character']['constellations'][number];
@@ -73,6 +74,39 @@ export function grantedGleamEffects(members:readonly {id:string;build?:Build}[])
     grants.set(id,entity.calculation.bundle.effects.filter(effect=>keys.has(definitionKey(effect.identity))).map(effect=>({entity,effect,gleam:rule.name})));
   }
   return grants;
+}
+
+const POLAR_FIELD_EFFECT_IDS = new Set([
+  'reaction.stellar-conduct.physical-resistance',
+  'reaction.stellar-conduct.polar-field-bonus',
+  'reaction.stellar-conduct.polar-field-coefficient',
+]);
+const SUPERCONDUCT_SHRED_ID = 'reaction.superconduct.physical-resistance';
+
+export function suppliesStellarConduct(build: Build): boolean {
+  return build.character.calculation.bundle.effects.some(
+    effect => effect.target.kind === 'attribute' && effect.target.attribute.id === 'attribute.reaction.stellar-conduct.baseBonus',
+  );
+}
+
+export function grantedPolarFieldEffects(members: readonly { id: string; build?: Build; element?: string }[]) {
+  const owner = members.find(actor => actor.build);
+  if (!owner?.build) return;
+  const entity = owner.build.character;
+  if (members.some(member => Boolean(member.build && suppliesStellarConduct(member.build)))) {
+    const grants: Grant[] = entity.calculation.bundle.effects
+      .filter(effect => effect.identity.namespace === 'builtin' && POLAR_FIELD_EFFECT_IDS.has(effect.identity.id))
+      .map(effect => ({ entity, effect, field: '极星辉域' }));
+    if (grants.length) return { ownerId: owner.id, grants };
+  }
+  const elements = members.map(actor => actor.build?.character.identity.element ?? actor.element);
+  if (elements.includes('cryo') && elements.includes('electro')) {
+    const grants: Grant[] = entity.calculation.bundle.effects
+      .filter(effect => effect.identity.namespace === 'builtin' && effect.identity.id === SUPERCONDUCT_SHRED_ID)
+      .map(effect => ({ entity, effect, field: '超导减物抗' }));
+    if (grants.length) return { ownerId: owner.id, grants };
+  }
+  return;
 }
 
 export function grantedResonances(members: readonly { id: string; build?: Build; element?: string }[]) {

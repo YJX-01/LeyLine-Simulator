@@ -21,7 +21,7 @@ import { resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
 
 export type ProjectedBuffScope = BuffRecipientScope;
-export type ProjectedGlobalBuffKind = 'resonance' | 'gleam' | 'scene';
+export type ProjectedGlobalBuffKind = 'resonance' | 'gleam' | 'scene' | 'field';
 
 export interface ProjectedBuffBar {
   id: string;
@@ -108,6 +108,16 @@ function resolveEffectCategory(
   if (instance.globalKind === 'gleam') {
     const label = stripSeparatorDot(instance.globalLabel || instance.effect);
     return { category: 'gleam', label, ownerName: '月兆满辉', effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect } };
+  }
+  if (instance.globalKind === 'field') {
+    const label = stripSeparatorDot(instance.globalLabel || '极星辉域');
+    const isSuperconduct = instance.effect === 'reaction.superconduct.physical-resistance';
+    return {
+      category: 'scene',
+      label,
+      ownerName: isSuperconduct ? '超导' : '星超导',
+      effectRef: { namespace: 'builtin', id: isSuperconduct ? 'reaction.superconduct.physical-resistance' : 'reaction.stellar-conduct.polar-field' },
+    };
   }
   if (instance.globalKind === 'scene') {
     const label = stripSeparatorDot(instance.globalLabel || instance.effect);
@@ -225,6 +235,8 @@ export function projectGlobalBuffBars(
 ): { bars: ProjectedBuffBar[]; rowCount: number } {
   const safeDurationMs = clampTimeMs(Math.max(1000, durationMs));
   const grouped = new Map<string, ProjectedBuffBar[]>();
+  const projectBuffById = new Map((project.buffs ?? []).map(buff => [buff.id, buff]));
+  const representedSources = new Set<string>();
 
   const relevant = instances
     .filter(instance => {
@@ -243,27 +255,40 @@ export function projectGlobalBuffBars(
     );
 
   for (const instance of relevant) {
-    const globalKind: ProjectedGlobalBuffKind = instance.globalKind ?? 'scene';
+    const buffEntry = instance.action ? projectBuffById.get(instance.action) : undefined;
+    const buffMeta = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
+    if (buffEntry) representedSources.add(buffEntry.id);
+    const isConfirmedRecord = Boolean(buffEntry);
+    const globalKind: ProjectedGlobalBuffKind = buffMeta?.globalKind ?? instance.globalKind ?? 'scene';
     const info = resolveEffectCategory(project, instance);
-    const scope: ProjectedBuffScope = isTargetDebuffInstance(instance) ? 'target' : 'team';
-    const isPermanent = Boolean(instance.permanent);
-    const startMs = isPermanent ? 0 : clampTimeMs(instance.startMs);
-    const endMs = isPermanent ? safeDurationMs : clampTimeMs(instance.endMs);
-    const disabled = Boolean(instance.disabled);
+    const scope: ProjectedBuffScope = buffMeta ? buffMeta.scope : (isTargetDebuffInstance(instance) ? 'target' : 'team');
+    const isPermanent = !isConfirmedRecord && Boolean(instance.permanent);
+    const startMs = isPermanent ? 0 : clampTimeMs(buffEntry ? buffEntry.startMs : instance.startMs);
+    const endMs = isPermanent ? safeDurationMs : clampTimeMs(buffEntry ? Math.max(startMs + 1, buffEntry.endMs) : instance.endMs);
+    const disabled = Boolean(instance.disabled || buffMeta?.disabled);
     const unconfirmed = Boolean(instance.unconfirmed);
     const requiresApplication = Boolean(instance.requiresApplication);
     const hasSnapshot = capturedAnyInstances.has(instance.id);
-    const key = [
-      globalKind,
-      info.label,
-      scope,
-      isPermanent ? 'perm' : (instance.action ?? `${startMs}-${endMs}`),
-      disabled ? 'off' : 'on',
-    ].join('|');
+    let stacks: number | undefined;
+    let maxStacks: number | undefined;
+    if (buffMeta?.stackControl) {
+      maxStacks = buffMeta.stackControl.max;
+      const stored = buffEntry?.facts?.[buffMeta.stackControl.key];
+      stacks = stored?.kind === 'quantity' ? stored.value : maxStacks;
+    }
+    const key = buffEntry
+      ? `buff|${buffEntry.id}`
+      : [
+        globalKind,
+        info.label,
+        scope,
+        isPermanent ? 'perm' : (instance.action ?? `${startMs}-${endMs}`),
+        disabled ? 'off' : 'on',
+      ].join('|');
 
     const list = grouped.get(key) ?? [];
     const last = list[list.length - 1];
-    if (last && (isPermanent || startMs <= last.endMs + 20)) {
+    if (last && (isPermanent || (!buffEntry && startMs <= last.endMs + 20) || (buffEntry && last.recordId === buffEntry.id))) {
       last.endMs = Math.max(last.endMs, endMs);
       if (!last.instanceIds.includes(instance.id)) last.instanceIds.push(instance.id);
       last.disabled = last.disabled && disabled;
@@ -274,18 +299,20 @@ export function projectGlobalBuffBars(
       last.remainingMs = last.endMs - last.startMs;
     } else {
       list.push({
-        id: `global::${instance.id}`,
+        id: buffEntry ? `global::buff-${buffEntry.id}` : `global::${instance.id}`,
         laneId: 'global',
         instanceId: instance.id,
         instanceIds: [instance.id],
-        isConfirmedRecord: false,
-        ownerId: instance.owner,
+        ...(buffEntry ? { recordId: buffEntry.id } : {}),
+        ...(buffEntry?.parentId ? { parentId: buffEntry.parentId } : {}),
+        isConfirmedRecord,
+        ownerId: buffEntry?.actorId ?? instance.owner,
         ownerName: info.ownerName,
         recipientId: scope === 'target' ? 'target' : 'team',
         scope,
         globalKind,
-        globalLabel: instance.globalLabel ?? info.label,
-        label: info.label,
+        globalLabel: buffMeta?.globalLabel ?? instance.globalLabel ?? info.label,
+        label: buffMeta?.globalLabel ?? info.label,
         category: info.category,
         startMs,
         endMs,
@@ -296,11 +323,67 @@ export function projectGlobalBuffBars(
         requiresApplication,
         snapshot: hasSnapshot,
         ...(isPermanent ? { permanent: true } : {}),
+        ...(stacks !== undefined ? { stacks } : {}),
+        ...(maxStacks !== undefined ? { maxStacks } : {}),
         remainingMs: endMs - startMs,
-        effectRef: info.effectRef,
+        effectRef: buffEntry?.buff ?? info.effectRef,
       });
     }
     grouped.set(key, list);
+  }
+
+  // Project confirmed global project.buffs entries (including before evaluation finishes or while disabled).
+  for (const buff of project.buffs ?? []) {
+    if (representedSources.has(buff.id)) continue;
+    const resolved = resolveTimelineBuff(project, buff);
+    if (!resolved?.globalKind) continue;
+    const storedStack = resolved.stackControl ? buff.facts?.[resolved.stackControl.key] : undefined;
+    const stacks = resolved.stackControl
+      ? (storedStack?.kind === 'quantity' ? storedStack.value : resolved.stackControl.max)
+      : undefined;
+    const hasSnapshot = resolved.instanceIds.some(id => capturedAnyInstances.has(id));
+    const category: ProjectedBuffBar['category'] = resolved.globalKind === 'resonance'
+      ? 'resonance'
+      : resolved.globalKind === 'gleam'
+        ? 'gleam'
+        : 'scene';
+    const ownerName = resolved.globalKind === 'resonance'
+      ? '元素共鸣'
+      : resolved.globalKind === 'gleam'
+        ? '月兆满辉'
+        : resolved.globalKind === 'field'
+          ? '星超导'
+          : '场景效果';
+    const label = stripSeparatorDot(resolved.globalLabel ?? buff.buff.id);
+    grouped.set(`buff|${buff.id}`, [{
+      id: `global::buff-${buff.id}`,
+      laneId: 'global',
+      instanceId: resolved.instanceIds[0] ?? `buff-${buff.id}`,
+      instanceIds: resolved.instanceIds,
+      recordId: buff.id,
+      ...(buff.parentId ? { parentId: buff.parentId } : {}),
+      isConfirmedRecord: true,
+      ownerId: resolved.ownerId,
+      ownerName,
+      recipientId: resolved.scope === 'target' ? 'target' : 'team',
+      scope: resolved.scope,
+      globalKind: resolved.globalKind,
+      globalLabel: label,
+      label,
+      category,
+      startMs: resolved.startMs,
+      endMs: resolved.endMs,
+      row: 0,
+      active: !resolved.disabled,
+      disabled: resolved.disabled,
+      unconfirmed: false,
+      requiresApplication: resolved.explicit,
+      snapshot: hasSnapshot,
+      ...(stacks !== undefined ? { stacks } : {}),
+      ...(resolved.stackControl ? { maxStacks: resolved.stackControl.max } : {}),
+      remainingMs: resolved.endMs - resolved.startMs,
+      effectRef: resolved.ref,
+    }]);
   }
 
   return packBuffBarRows([...grouped.values()].flat());
@@ -488,6 +571,7 @@ export function mergeBuffInstances(
   for (const buff of project.buffs ?? []) {
     if (representedSources.has(buff.id)) continue;
     const resolved = resolveTimelineBuff(project, buff);
+    if (resolved?.globalKind) continue;
     if (!resolved) {
       const targetLaneId = buff.recipientId ?? buff.actorId;
       if (targetLaneId !== laneActorId) continue;

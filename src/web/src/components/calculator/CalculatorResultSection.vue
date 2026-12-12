@@ -48,9 +48,10 @@ const emit = defineEmits<{
     <header class="result-heading">
       <DisclosureHeading title="伤害结果" controls="calculator-result-details" :expanded="expanded" @toggle="emit('toggle-expanded')" />
       <div class="library-page-actions">
+        <span v-if="working" class="library-page-status" role="status">计算中…</span>
         <button class="ui-action soft" v-if="!hasBaseline && point?.value != null" data-accent="anemo" :disabled="working" @click="emit('pin-baseline')">设为比较基准</button>
         <button v-if="hasBaseline" class="ui-action soft" data-accent="pyro" @click="emit('end-comparison')">结束对照</button>
-        <button class="ui-action" data-accent="anemo" :disabled="working || !selectedLabel" @click="emit('calculate')">{{ working ? '计算中' : hasBaseline ? '重算候选' : '计算伤害' }}</button>
+        <button v-if="!working && !result && selectedLabel" class="ui-action soft" data-accent="anemo" @click="emit('calculate')">重新计算</button>
       </div>
     </header>
     <div class="damage-totals">

@@ -1,4 +1,5 @@
 import { findBuildHit, putHitFact, subjectFacts, type DamageRequest, type Project } from '@leyline/schema';
+import { hitSupportsOrdinaryReaction } from '@leyline/schema/hit-bindings';
 import { eligibleAbsorbedElements, projectBuffContext } from '@leyline/engine';
 import { withoutAutoExpand } from '../hits/conditions';
 import { addAttributeCapture } from '../../workbench/real-project';
@@ -312,7 +313,7 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
     !entry.id.startsWith('calc-window-')
     && (!entry.id.startsWith('calc-cast-') || (entry.actor === actorId && entry.skillId === selected.talent?.id)));
   damage.crit = selected.hit.critical === 'always' ? 'critical' : (damage.crit ?? 'critical');
-  damage.reaction ??= 'none';
+  damage.reaction = hitSupportsOrdinaryReaction(selected.hit) ? (damage.reaction ?? 'none') : 'none';
   if (selected.hit.selection?.repetitions) damage.hitOrdinal = Math.min(Math.max(1, damage.hitOrdinal ?? 1), selected.hit.selection.repetitions);
   else delete damage.hitOrdinal;
 

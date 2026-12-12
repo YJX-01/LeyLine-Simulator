@@ -46,7 +46,10 @@ const BUILTIN_EFFECT_META: Readonly<Record<string, { label: string; source: stri
   'resonance.geo': { label: '坚定之岩', source: '元素共鸣', category: 'resonance', tone: 'geo' },
   'resonance.anemo': { label: '迅捷之风', source: '元素共鸣', category: 'resonance', tone: 'anemo' },
   'resonance.electro': { label: '强能之雷', source: '元素共鸣', category: 'resonance', tone: 'electro' },
+  'reaction.superconduct.physical-resistance': { label: '超导减物抗', source: '超导', category: 'scene', tone: 'cryo' },
+  'reaction.stellar-conduct.polar-field': { label: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
   'reaction.stellar-conduct.polar-field-bonus': { label: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
+  'reaction.stellar-conduct.polar-field-coefficient': { label: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
   'reaction.stellar-conduct.physical-resistance': { label: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
 };
 

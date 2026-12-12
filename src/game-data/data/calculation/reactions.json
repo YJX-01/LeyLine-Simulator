@@ -1249,6 +1249,29 @@
       {
         "identity": {
           "namespace": "builtin",
+          "id": "attribute.reaction.stellar-conduct.coefficient"
+        },
+        "type": {
+          "kind": "quantity",
+          "unit": "scalar"
+        },
+        "scope": "hit",
+        "base": {
+          "kind": "constant",
+          "value": {
+            "kind": "quantity",
+            "unit": "scalar",
+            "value": 1
+          }
+        },
+        "combine": "replace",
+        "sources": [
+          "kqm.web.stellar-conduct-direct"
+        ]
+      },
+      {
+        "identity": {
+          "namespace": "builtin",
           "id": "attribute.reaction.stellar-conduct.baseMultiplier"
         },
         "type": {
@@ -1727,6 +1750,10 @@
           "namespace": "builtin",
           "id": "reaction.stellar-conduct.physical-resistance"
         },
+        "buff": {
+          "namespace": "builtin",
+          "id": "reaction.stellar-conduct.polar-field"
+        },
         "sources": [
           "meropide.stellar-conduct"
         ],
@@ -1782,6 +1809,10 @@
         "identity": {
           "namespace": "builtin",
           "id": "reaction.stellar-conduct.polar-field-bonus"
+        },
+        "buff": {
+          "namespace": "builtin",
+          "id": "reaction.stellar-conduct.polar-field"
         },
         "sources": [
           "meropide.stellar-conduct"
@@ -1871,6 +1902,105 @@
         "priority": 0,
         "stacking": {
           "group": "reaction.stellar-conduct.polar-field-bonus",
+          "scope": "team",
+          "policy": "replace",
+          "maxStacks": 1,
+          "retain": "latest"
+        }
+      },
+      {
+        "identity": {
+          "namespace": "builtin",
+          "id": "reaction.stellar-conduct.polar-field-coefficient"
+        },
+        "buff": {
+          "namespace": "builtin",
+          "id": "reaction.stellar-conduct.polar-field"
+        },
+        "sources": [
+          "meropide.stellar-conduct"
+        ],
+        "activation": {},
+        "recipient": {
+          "role": "team",
+          "excludeOwner": false
+        },
+        "trigger": {
+          "kind": "event",
+          "selector": {
+            "kinds": [
+              "reaction"
+            ],
+            "actor": "any",
+            "target": "query",
+            "reactionIds": [
+              "stellar-conduct"
+            ]
+          }
+        },
+        "lifetime": {
+          "kind": "interval",
+          "durationMs": 7000,
+          "phase": "after"
+        },
+        "predicate": {
+          "kind": "formula",
+          "formula": {
+            "namespace": "builtin",
+            "id": "stellar.radiance-conduct"
+          },
+          "inputs": {
+            "value": {
+              "kind": "fact",
+              "scope": "recipient",
+              "key": "radiance",
+              "type": {
+                "kind": "enum",
+                "values": [
+                  "none",
+                  "stellar-conduct",
+                  "stellar-swirl"
+                ]
+              }
+            }
+          },
+          "output": "active"
+        },
+        "value": {
+          "kind": "formula",
+          "formula": {
+            "namespace": "builtin",
+            "id": "stellar.attach-coefficient"
+          },
+          "inputs": {
+            "count": {
+              "kind": "fact",
+              "scope": "query",
+              "key": "stellarAttachments",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              }
+            }
+          },
+          "output": "value"
+        },
+        "target": {
+          "kind": "attribute",
+          "attribute": {
+            "namespace": "builtin",
+            "id": "attribute.reaction.stellar-conduct.coefficient"
+          }
+        },
+        "appliesTo": {
+          "families": [
+            "stellar-conduct"
+          ]
+        },
+        "application": "always",
+        "priority": 0,
+        "stacking": {
+          "group": "reaction.stellar-conduct.polar-field-coefficient",
           "scope": "team",
           "policy": "replace",
           "maxStacks": 1,
