@@ -2,6 +2,7 @@ import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../domain/an
 
 let visualizationModule: Promise<typeof import('../domain/analysis/visualization')> | undefined;
 let optimizationModule: Promise<typeof import('../domain/analysis/optimization')> | undefined;
+let reverseModule: Promise<typeof import('../domain/analysis/reverse-damage')> | undefined;
 
 function loadVisualization() {
   return visualizationModule ??= import('../domain/analysis/visualization');
@@ -9,6 +10,10 @@ function loadVisualization() {
 
 function loadOptimization() {
   return optimizationModule ??= import('../domain/analysis/optimization');
+}
+
+function loadReverseDamage() {
+  return reverseModule ??= import('../domain/analysis/reverse-damage');
 }
 
 self.onmessage = async (event: MessageEvent<AnalysisWorkerRequest>) => {
@@ -62,6 +67,32 @@ self.onmessage = async (event: MessageEvent<AnalysisWorkerRequest>) => {
         taskId: payload.taskId,
         kind: 'optimize-result',
         error: cause instanceof Error ? cause.message : '圣遗物优化失败。',
+      };
+    }
+    self.postMessage(response);
+    return;
+  }
+
+  if (payload.kind === 'reverse') {
+    let response: AnalysisWorkerResponse;
+    try {
+      const { runReverseDamageSearch } = await loadReverseDamage();
+      const result = runReverseDamageSearch(payload.input, {
+        onProgress: progress => {
+          const progressResponse: AnalysisWorkerResponse = {
+            taskId: payload.taskId,
+            kind: 'reverse-progress',
+            progress,
+          };
+          self.postMessage(progressResponse);
+        },
+      });
+      response = { taskId: payload.taskId, kind: 'reverse-result', result };
+    } catch (cause) {
+      response = {
+        taskId: payload.taskId,
+        kind: 'reverse-result',
+        error: cause instanceof Error ? cause.message : '伤害反推失败。',
       };
     }
     self.postMessage(response);

@@ -3,7 +3,7 @@ import { combatFactDeclaration, grantBuffs } from '@leyline/schema/buffs';
 import { buildSetCounts, findBuildHit, hitEventFactIssues, sceneSelectionsSchema, weaponRefinementLimit, type CombatFrame, type SceneSelection } from '@leyline/schema';
 import { evaluateCombatBindings } from '../runtime/context';
 import { grantedBuildEffects, grantedGleamEffects, grantedPolarFieldEffects, grantedResonances, isHexerei, suppliesMoonsign, type Grant } from '../runtime/grants';
-import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
+import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatActorSchema, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, markValidatedCombatActor, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
   talentInputIssues, createTalentRankReader, type CalculationAssumption, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
   type DamageOccurrence, type DefinitionRef, type InventoryAllocation, type PanelStaticBreakdown, type StructuredBuild, type StructuredDamageEvaluation, type Value, type ValueType } from '@leyline/schema';
 import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation } from '../core/compile';
@@ -349,6 +349,7 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     validateCharacterBindings(programData, build.character, report);
   }
   if (diagnostics.length) return { ok: false, diagnostics };
+  data.actors = data.actors.map(actor => combatActorSchema.parse(actor));
   const team = Object.freeze({ program: compiled.program, actorCount: data.actors.length, talentRank }) as PreparedStructuredTeam; teams.set(team, data);
   if (cacheKey !== null) {
     if (preparedTeamCache.size >= preparedTeamCacheLimit) {
@@ -390,7 +391,14 @@ export function createStructuredCombatContext(team: PreparedStructuredTeam, setu
     world.team.facts[definition.id] = state(false);
     world.factIntervals.push({ id: definition.id + '.' + i, subject: { kind: 'team' }, startMs, endMs, facts: { [definition.id]: state(true) } });
   }
-  return combatContextSchema.parse({ ...world, actors: data.actors });
+  const actors = data.actors.map(actor => markValidatedCombatActor({
+    ...actor,
+    inputs: { ...actor.inputs },
+    facts: { ...actor.facts },
+    actorFacts: { ...actor.actorFacts },
+    effects: [...actor.effects],
+  }));
+  return combatContextSchema.parse({ ...world, actors });
 }
 
 export function structuredTeamFeasibility(team: PreparedStructuredTeam) {

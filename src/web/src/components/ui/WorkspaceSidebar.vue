@@ -12,6 +12,7 @@ export type WorkspacePage =
   | 'calculator'
   | 'analysis'
   | 'optimizer'
+  | 'reverse'
   | 'account'
   | 'settings';
 
@@ -52,6 +53,7 @@ const groups: { title: string; domain: string; items: { id: WorkspacePage; icon:
       { id: 'calculator', icon: 'calculator' },
       { id: 'analysis', icon: 'chart' },
       { id: 'optimizer', icon: 'optimizer' },
+      { id: 'reverse', icon: 'reverse' },
     ],
   },
 ];
@@ -61,6 +63,7 @@ const icons: Record<string, string> = {
   timeline: 'M3 6h18 M3 12h18 M3 18h18 M7 3v6 M16 9v6 M10 15v6',
   chart: 'M4 3v18h17 M9 17v-5 M14 17V7 M19 17v-8',
   optimizer: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z M19 3v4 M17 5h4',
+  reverse: 'M11 4a7 7 0 1 0 4.95 11.95L20 20 M11 8v3l2 2 M8 11h6',
   settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1 1-3',
   collapse: 'm14 6-6 6 6 6',
 };

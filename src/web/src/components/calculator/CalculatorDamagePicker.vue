@@ -225,6 +225,7 @@ function resetFilters() {
 </script>
 <template>
   <WorkbenchDialog title="选择伤害" center-title @close="emit('close')">
+    <template v-if="$slots['header-leading']" #header-leading><slot name="header-leading" /></template>
     <div class="damage-picker">
       <LibraryToolbar
         v-model="query"

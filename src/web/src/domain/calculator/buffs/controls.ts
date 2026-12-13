@@ -1,5 +1,5 @@
 import { classifyEffectRecipientScope, formulaTemplateOf } from '@leyline/engine';
-import { subjectFacts, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type EffectDefinition } from '@leyline/schema';
+import { subjectFacts, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type EffectDefinition, type FactSubject } from '@leyline/schema';
 import {
   bindingFactFields,
   bindingFactMaxes,
@@ -17,6 +17,39 @@ import {
   type CalculatorFactSetting,
 } from '../hits';
 import type { BuffFactSource, BuffRecipientScope, BuffSelection, CalculatorBuff } from './types';
+
+/** Stable lookup key for a buff fact field (`[subject, key]`). */
+export function calculatorFieldKey(field: { key: string; subject?: FactSubject }): string {
+  return JSON.stringify([field.subject, field.key]);
+}
+
+/** Static maximums for editable buff facts whose bounds are not encoded directly on a formula template. */
+export const CALCULATOR_FACT_MAXIMUMS: Readonly<Record<string, number>> = {
+  'vesna.disciplineStacks': 6,
+  'world.timeMinutes': 1439,
+  'furina.excessFanfare': 400,
+};
+
+/** Resolve the editable numeric maximum for a buff fact field, honoring stacks, formula bounds, and constellation caps. */
+export function resolveCalculatorFactMax(
+  buff: Pick<CalculatorBuff, 'stacks' | 'fieldMaxes'>,
+  field: { key: string; subject?: FactSubject },
+  ownerConstellation?: number,
+): number | undefined {
+  if (buff.stacks?.key === field.key) {
+    let max = buff.stacks.max;
+    if (field.key === 'odette.splendorStacks' && ownerConstellation !== undefined && ownerConstellation < 1) {
+      max = Math.min(max, 4);
+    }
+    return max;
+  }
+  const scopedMax = buff.fieldMaxes?.[calculatorFieldKey(field)];
+  if (scopedMax !== undefined) return scopedMax;
+  if (field.key === 'furina.fanfarePoints') {
+    return ownerConstellation !== undefined && ownerConstellation < 1 ? 300 : 400;
+  }
+  return CALCULATOR_FACT_MAXIMUMS[field.key];
+}
 
 function isDerivedTeamFact(key: string, subject?: CalculatorFactSetting['subject']) {
   return subject?.kind === 'team' && derivedTeamFactKeys.has(key);
@@ -94,7 +127,14 @@ function addUniqueBooleanRequirement(requirements: CalculatorFactSetting[], key:
 }
 
 /** Derive editable fields, activation toggle facts, requirements, stack controls, and HP controls for an effect. */
-export function calculatorEffectControls(effect: EffectDefinition, bundle: CalculationBundle, owner: string, recipient: string, contributor: string) {
+export function calculatorEffectControls(
+  effect: EffectDefinition,
+  bundle: CalculationBundle,
+  owner: string,
+  recipient: string,
+  contributor: string,
+  ownerConstellation?: number,
+) {
   const predicate = effect.predicate;
   const toggleSubject = predicate?.kind === 'fact' && predicate.type.kind === 'boolean' && predicate.at !== 'source-event'
     && !derivedTeamFactKeys.has(predicate.key)
@@ -117,6 +157,23 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
   for (const [id, max] of Object.entries(bindingFactMaxes(effect.value, bundle, owner, recipient, contributor))) {
     fieldMaxes[id] = fieldMaxes[id] === undefined ? max : Math.max(fieldMaxes[id], max);
   }
+  let stacks = stackChoice(effect.value, bundle, recipient) ?? stackChoice(predicate, bundle, recipient);
+  if (stacks?.key === 'odette.splendorStacks' && ownerConstellation !== undefined && ownerConstellation < 1) {
+    const max = Math.min(stacks.max, 4);
+    stacks = {
+      ...stacks,
+      max,
+      ...(stacks.defaultValue !== undefined ? { defaultValue: Math.min(stacks.defaultValue, max) } : {}),
+    };
+  }
+  if (ownerConstellation !== undefined) {
+    for (const field of fields) {
+      if (field.key === 'furina.fanfarePoints') {
+        const id = calculatorFieldKey(field);
+        fieldMaxes[id] = ownerConstellation < 1 ? 300 : 400;
+      }
+    }
+  }
   return {
     fields,
     ...(Object.keys(fieldMaxes).length ? { fieldMaxes } : {}),
@@ -124,7 +181,7 @@ export function calculatorEffectControls(effect: EffectDefinition, bundle: Calcu
     toggleSubject,
     requirements,
     anyRequirements,
-    stacks: stackChoice(effect.value, bundle, recipient) ?? stackChoice(predicate, bundle, recipient),
+    stacks,
     hp: hpChoice(predicate, bundle, recipient) ?? hpChoice(effect.value, bundle, recipient),
   };
 }
@@ -193,7 +250,19 @@ export function enableCalculatorBuff(
   }
 }
 
-const protectedActorConditions = new Set(['onField', 'hpRatio', 'shielded']);
+export const protectedActorConditions = new Set(['onField', 'hpRatio', 'shielded']);
+
+const genericCombatFactKeys = new Set([
+  'targetHpRatio', 'nearbyEnemies', 'targetsHit', 'targetsDamaged', 'critMode', 'reactionMode',
+]);
+
+/** Return true for shared combat/team conditions that should not bind unrelated buff cards into one toggle group. */
+export function isGenericBuffFact(key: string, subject?: FactSubject): boolean {
+  return protectedActorConditions.has(key)
+    || genericCombatFactKeys.has(key)
+    || derivedTeamFactKeys.has(key)
+    || isDerivedTeamFact(key, subject);
+}
 
 function allCardRequirements(
   item: Pick<CalculatorBuff, 'requirements' | 'optionalRequirements' | 'anyRequirements'>,

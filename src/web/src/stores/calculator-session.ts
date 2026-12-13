@@ -32,6 +32,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
   const accountEpochs = ref<Record<string, number>>({});
   const evictedAccount = shallowRef<{ id: string; seq: number }>();
   const clearedAllSeq = ref(0);
+  const pendingImport = shallowRef<{ accountId: string; document: DamageCalculatorDocument; seq: number }>();
   let sequence = 0;
 
   function setActiveAccountId(id: string) {
@@ -73,6 +74,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
 
   function evictAccount(accountId: string) {
     clear(accountId);
+    if (pendingImport.value?.accountId === accountId) pendingImport.value = undefined;
     accountEpochs.value = {
       ...accountEpochs.value,
       [accountId]: (accountEpochs.value[accountId] ?? 0) + 1,
@@ -82,8 +84,21 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
 
   function evictAll() {
     clear();
+    pendingImport.value = undefined;
     accountEpochs.value = {};
     clearedAllSeq.value++;
+  }
+
+  function requestImport(accountId: string, document: DamageCalculatorDocument) {
+    if (!accountId) return;
+    pendingImport.value = { accountId, document, seq: ++sequence };
+  }
+
+  function consumePendingImport(accountId: string): DamageCalculatorDocument | undefined {
+    const current = pendingImport.value;
+    if (!current || current.accountId !== accountId) return undefined;
+    pendingImport.value = undefined;
+    return current.document;
   }
 
   return {
@@ -93,6 +108,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     revision,
     evictedAccount,
     clearedAllSeq,
+    pendingImport,
     setActiveAccountId,
     snapshotFor,
     epochFor,
@@ -100,5 +116,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     clear,
     evictAccount,
     evictAll,
+    requestImport,
+    consumePendingImport,
   };
 });

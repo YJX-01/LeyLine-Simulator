@@ -41,8 +41,21 @@ export const targetInputIntervalSchema = z.object({
   endMs: millisecondsSchema,
   inputs: facts,
 }).strict().refine(interval => interval.endMs > interval.startMs, '目标属性区间必须为非空左闭右开区间。');
+const validatedCombatActors = new WeakSet<object>();
+
+/** Mark an engine-built, already-validated CombatActor so repeated combatContextSchema checks skip redundant actor re-parsing. */
+export function markValidatedCombatActor(actor: CombatActor): CombatActor {
+  validatedCombatActors.add(actor);
+  return actor;
+}
+
+const fastCombatActorSchema = z.union([
+  z.custom<CombatActor>(value => typeof value === 'object' && value !== null && validatedCombatActors.has(value)),
+  combatActorSchema,
+]);
+
 export const combatContextSchema = z.object({
-  actors: z.array(combatActorSchema).max(1000),
+  actors: z.array(fastCombatActorSchema).max(1000),
   targets: z.array(z.object({ id: idSchema, inputs: facts, facts: stateFacts, inputIntervals: z.array(targetInputIntervalSchema).max(1000).optional() }).strict()).max(10000),
   team: z.object({ inputs: facts, facts: stateFacts, actorFacts }).strict(),
   events: z.array(calculationEventSchema).max(10000), sources: z.array(calculationSourceSchema).max(20000),

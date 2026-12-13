@@ -1,5 +1,5 @@
 import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, FactSubject, Value } from '@leyline/schema';
-import { calculatorFactValue, derivedTeamFactKeys, setCalculatorFact, type CalculatorFactField, type CalculatorFactSetting } from '../hits';
+import { calculatorFactValue, derivedTeamFactKeys, setCalculatorFact, withCurrentConditions, type CalculatorFactField, type CalculatorFactSetting } from '../hits';
 import { stripRichText } from '../../shared/rich-text';
 import { resolveAutoValue } from './card-auto-scale';
 import {
@@ -13,7 +13,7 @@ import {
   type BuffCardTier,
   type BuffFieldWithLabel,
 } from './card-tiers';
-import { buffConditionsMet, calculatorBuffChecked, disableCalculatorBuff, enableCalculatorBuff } from './controls';
+import { buffConditionsMet, calculatorBuffChecked, calculatorFieldKey, disableCalculatorBuff, enableCalculatorBuff } from './controls';
 import { buffDisplayName } from './labels';
 import type { BuffRecipientScope, CalculatorBuff } from './types';
 
@@ -49,8 +49,7 @@ export interface CalculatorBuffGroup {
   cards: CalculatorBuffCard[];
 }
 
-const fieldId = (field: { key: string; subject?: FactSubject }) =>
-  JSON.stringify([field.subject, field.key]);
+const fieldId = calculatorFieldKey;
 
 function makeCardSearchText(card: Omit<CalculatorBuffCard, 'searchText'>): string {
   return [
@@ -386,10 +385,6 @@ export function buffCardDuration(card: CalculatorBuffCard): BuffDurationFilter {
     : 'permanent';
 }
 
-function buffFieldKey(field: { key: string; subject?: FactSubject }): string {
-  return JSON.stringify([field.subject, field.key]);
-}
-
 export interface BuffPickerMutationContext {
   draft: DamageRequest;
   current: DamageRequest;
@@ -403,14 +398,17 @@ export interface BuffPickerMutationContext {
 
 export function applyBuffCardFieldValue(
   card: CalculatorBuffCard,
-  field: BuffFieldWithLabel,
+  field: Pick<CalculatorFactField, 'key' | 'subject'>,
   value: Value,
-  ctx: Pick<BuffPickerMutationContext, 'draft' | 'current' | 'actorId' | 'choices' | 'changes'>,
+  ctx: Pick<BuffPickerMutationContext, 'draft' | 'current' | 'actorId' | 'choices' | 'changes'> & Partial<Pick<BuffPickerMutationContext, 'intervals'>>,
 ): void {
-  setCalculatorFact(ctx.draft, { ...field, value }, ctx.actorId);
+  const defaultOwner = card.primary.ownerId || ctx.actorId;
+  setCalculatorFact(ctx.draft, { ...field, value }, defaultOwner);
+  const latest = ctx.intervals ? withCurrentConditions(ctx.draft, ctx.intervals, ctx.actorId) : ctx.current;
+  const targetFieldKey = calculatorFieldKey(field);
   for (const choice of ctx.choices) {
-    if (!choice.fields.some(entry => buffFieldKey(entry) === buffFieldKey(field))) continue;
-    const met = buffConditionsMet(choice, ctx.current);
+    if (!choice.fields.some(entry => calculatorFieldKey(entry) === targetFieldKey)) continue;
+    const met = buffConditionsMet(choice, latest);
     const isToggle = choice.toggleFact === field.key
       && JSON.stringify(choice.toggleSubject ?? { kind: 'actor', id: choice.ownerId }) === JSON.stringify(field.subject ?? { kind: 'actor', id: choice.ownerId });
     if (isToggle && !choice.triggerSkill && !choice.confirmTrigger && !choice.disabled && (!choice.explicit || !met && (ctx.changes.get(choice.id) ?? choice.checked))) {
@@ -435,13 +433,14 @@ export function applyBuffCardTier(
     ctx.changes.set(active.id, true);
   }
   for (const setting of tier.facts) setCalculatorFact(ctx.draft, setting, card.primary.ownerId);
+  const latest = withCurrentConditions(ctx.draft, ctx.intervals, ctx.actorId);
   const tierFactIds = new Set(
-    tier.facts.map(setting => buffFieldKey({ key: setting.key, subject: setting.subject ?? { kind: 'actor', id: card.primary.ownerId } })),
+    tier.facts.map(setting => calculatorFieldKey({ key: setting.key, subject: setting.subject ?? { kind: 'actor', id: card.primary.ownerId } })),
   );
   for (const choice of ctx.choices) {
     if (card.items.some(item => item.id === choice.id)) continue;
-    if (!choice.fields.some(entry => tierFactIds.has(buffFieldKey(entry)))) continue;
-    if (!buffConditionsMet(choice, ctx.current) && ctx.changes.get(choice.id) === true) ctx.changes.delete(choice.id);
+    if (!choice.fields.some(entry => tierFactIds.has(calculatorFieldKey(entry)))) continue;
+    if (!buffConditionsMet(choice, latest) && ctx.changes.get(choice.id) === true) ctx.changes.delete(choice.id);
   }
   for (const inactive of tier.inactiveItems) {
     if (!tier.facts.some(fact => fact.key === inactive.toggleFact)) {

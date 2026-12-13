@@ -3,14 +3,19 @@ export { buffDisplayName, buffFactNames, buffShortName, buffStatLabel, buffTarge
 export { describeBuffEffect, describeBuffEffectPart, formatMergedEffectParts } from './describe';
 export { describeBuffAutoNote } from './note';
 export {
+  CALCULATOR_FACT_MAXIMUMS,
   buffConditionsMet,
   calculatorBuffChecked,
   calculatorEffectControls,
+  calculatorFieldKey,
   calculatorLayerSeconds,
   disableCalculatorBuff,
   enableCalculatorBuff,
+  isGenericBuffFact,
   nullSourceInstanceId,
+  protectedActorConditions,
   resolveBuffRecipientScope,
+  resolveCalculatorFactMax,
 } from './controls';
 export { calculatorBuffChoices } from './choices';
 export {

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { FactSubject } from '@leyline/schema';
 import {
   buffOriginTone,
   buffScopeInfo,
   buffValueTone,
+  calculatorFieldKey,
+  resolveCalculatorFactMax,
   type BuffCardTier,
   type CalculatorBuffCard,
 } from '../../domain/calculator';
@@ -30,29 +31,17 @@ const emit = defineEmits<{
   'set-count-field': [field: CalculatorBuffCardField, value: number];
 }>();
 
-const factMaximums: Record<string, number> = {
-  'vesna.disciplineStacks': 6,
-  'world.timeMinutes': 1439,
-};
-
-function fieldId(field: { key: string; subject?: FactSubject }) {
-  return JSON.stringify([field.subject, field.key]);
-}
-
 function isCountField(field: CalculatorBuffCardField) {
   return field.type.kind === 'quantity' && field.type.unit === 'count';
 }
 
 function fieldMax(field: CalculatorBuffCardField): number | undefined {
   if (field.key === 'hpRatio') return 100;
-  if (props.card.primary.stacks?.key === field.key) return props.card.primary.stacks.max;
-  const scopedMax = props.card.primary.fieldMaxes?.[fieldId(field)];
-  if (scopedMax !== undefined) return scopedMax;
-  return factMaximums[field.key];
+  return resolveCalculatorFactMax(props.card.primary, field);
 }
 
 function fieldInputId(field: CalculatorBuffCardField) {
-  return `${props.panelId}-field-${props.card.key}-${fieldId(field)}`;
+  return `${props.panelId}-field-${props.card.key}-${calculatorFieldKey(field)}`;
 }
 
 function cardScope() {
@@ -148,7 +137,7 @@ function checkboxLabel(): string {
         </div>
       </div>
       <div v-if="card.fields.length" class="buff-fields">
-        <template v-for="field in card.fields" :key="fieldId(field)">
+        <template v-for="field in card.fields" :key="calculatorFieldKey(field)">
           <div v-if="isCountField(field)" class="buff-field">
             <label :for="fieldInputId(field)">{{ field.displayLabel }}</label>
             <NumberStepper

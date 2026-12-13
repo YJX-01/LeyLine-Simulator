@@ -16,9 +16,20 @@ import type {
 import type {
   AccountArtifact,
   ArtifactSetDefinition,
+  CalculatorDamageGroup,
   DamageCalculatorDocument,
+  DamageRequest,
+  DamageResult,
+  Element,
+  HitRef,
+  PartyInfusionElement,
+  Project,
+  ProjectReaction,
   StatKey,
+  Value,
 } from '@leyline/schema';
+import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../calculator/worker';
+import type { SingleContributorReaction } from '../workbench/real-project';
 
 /** Options controlling substat marginal gain, attribution, and crit visualization evaluation. */
 export interface VisualizationOptions {
@@ -88,6 +99,147 @@ export interface ArtifactOptimizationResult {
   message?: string;
 }
 
+/** Three-state lock applied by the user to a buff card before reverse searching. */
+export type ReverseBuffLockState = 'unknown' | 'on' | 'off';
+
+/** Per-card buff constraint provided by the user. */
+export interface ReverseBuffConstraint {
+  cardKey: string;
+  state: ReverseBuffLockState;
+  activeTierId?: string;
+  factOverrides?: Record<string, Value>;
+}
+
+/** Allowed critical hit filter for reverse searching. */
+export type ReverseCritFilter = 'any' | 'critical' | 'noncritical';
+
+/** Damage group filter buckets aligned with CalculatorDamagePicker. */
+export type ReverseDamageGroupFilter =
+  | CalculatorDamageGroup
+  | 'reaction'
+  | 'lunar-reaction'
+  | 'stellar-reaction';
+
+/** Ordinary amplifying or catalyzing reaction choices. */
+export type ReverseOrdinaryReaction = 'none' | 'vaporize' | 'melt' | 'aggravate' | 'spread';
+
+/** Optional user-locked specific hit or standalone reaction. */
+export type ReverseLockedHit =
+  | { kind: 'hit'; hitRef: HitRef; hitId: string }
+  | { kind: 'reaction'; family: SingleContributorReaction; element?: ProjectReaction['element']; coefficient?: number };
+
+/** Input options controlling reverse damage inference. */
+export interface ReverseDamageOptions {
+  targetDamage: number;
+  critFilter: ReverseCritFilter;
+  includeStandaloneReactions: boolean;
+  damageGroups?: readonly ReverseDamageGroupFilter[];
+  lockedHit?: ReverseLockedHit;
+  lockedHitDamage?: DamageRequest;
+  reactions?: readonly ReverseOrdinaryReaction[];
+  elements?: readonly Element[];
+  partyInfusion?: 'any' | 'none' | PartyInfusionElement;
+  personalInfusion?: 'any' | 'true' | 'false';
+  absorbedElement?: 'any' | 'none' | Element;
+  buffConstraints: Readonly<Record<string, ReverseBuffConstraint>>;
+  enableBinarySearchStacks: boolean;
+  stellarSwirlCoefficients?: Readonly<Record<string, number>>;
+  maxResults?: number;
+  maxEvaluations?: number;
+}
+
+/** Input payload for running reverse damage search. */
+export interface ReverseDamageInput {
+  project: Project;
+  actorId: string;
+  team?: { id: string; name: string };
+  options: ReverseDamageOptions;
+}
+
+/** Live progress event emitted during reverse damage search. */
+export interface ReverseDamageProgress {
+  phase: 'preparing' | 'scanning-hits' | 'searching-buffs' | 'refining-matches' | 'completed';
+  hitsTotal: number;
+  hitsScanned: number;
+  hitsPruned: number;
+  stageDone: number;
+  stageTotal: number;
+  currentLabel?: string;
+  evaluated: number;
+  pruned: number;
+  matchesFound: number;
+  bestAbsDelta?: number;
+  ratio: number;
+}
+
+/** Concise active buff summary attached to a reverse damage match. */
+export interface ReverseActiveBuffSummary {
+  cardKey: string;
+  title: string;
+  source: string;
+  originTag?: string;
+  icon: CalculatorBuff['icon'];
+  tone: CardTone;
+  valueText: string;
+  tierLabel?: string;
+  stackSummary?: string;
+  lockedOn: boolean;
+  inherent: boolean;
+}
+
+/** Single matched hit + buff combination produced by reverse damage search. */
+export interface ReverseDamageMatch {
+  id: string;
+  actorId: string;
+  hitKind: 'hit' | 'reaction';
+  hitChoice?: CalculatorHitChoice;
+  standalone?: ProjectReaction;
+  label: string;
+  code?: string;
+  sourceLabel: string;
+  element: Element;
+  crit: 'critical' | 'noncritical';
+  reaction: ReverseOrdinaryReaction;
+  reactionLabel?: string;
+  infusionLabel?: string;
+  hitInputSummary?: string;
+  predictedDamage: number;
+  roundedDamage: number;
+  delta: number;
+  absDelta: number;
+  activeBuffs: ReverseActiveBuffSummary[];
+  activeBuffCount: number;
+  real: DamageResult;
+  damage: DamageRequest;
+  buffs: CalculatorBuff[];
+  document: DamageCalculatorDocument;
+}
+
+/** Final result returned by the reverse damage solver. */
+export interface ReverseDamageResult {
+  status: 'completed' | 'budget-reached' | 'aborted';
+  matches: ReverseDamageMatch[];
+  stats: {
+    candidateHits: number;
+    survivingHits: number;
+    evaluated: number;
+    pruned: number;
+    elapsedMs: number;
+    truncated: boolean;
+  };
+  message?: string;
+}
+
+/** Live estimate of the search space size shown as the user locks conditions. */
+export interface ReverseSearchEstimate {
+  candidateHits: number;
+  scenarioCount: number;
+  unknownBuffCount: number;
+  lockedOnCount: number;
+  lockedOffCount: number;
+  estimatedCombinations: number;
+}
+
 /** Worker request for damage visualization analysis. */
 export interface VisualizeWorkerRequest {
   taskId: number;
@@ -109,8 +261,18 @@ export interface OptimizeWorkerRequest {
   options: ArtifactOptimizationOptions;
 }
 
+/** Worker request for streaming reverse damage inference. */
+export interface ReverseWorkerRequest {
+  taskId: number;
+  kind: 'reverse';
+  input: ReverseDamageInput;
+}
+
 /** Request payload posted to `analysis.worker.ts`. */
-export type AnalysisWorkerRequest = VisualizeWorkerRequest | OptimizeWorkerRequest;
+export type AnalysisWorkerRequest =
+  | VisualizeWorkerRequest
+  | OptimizeWorkerRequest
+  | ReverseWorkerRequest;
 
 /** Worker response carrying damage visualization results. */
 export interface VisualizeWorkerResponse {
@@ -135,8 +297,25 @@ export interface OptimizeResultWorkerResponse {
   error?: string;
 }
 
+/** Streaming worker progress event emitted during reverse damage inference. */
+export interface ReverseProgressWorkerResponse {
+  taskId: number;
+  kind: 'reverse-progress';
+  progress: ReverseDamageProgress;
+}
+
+/** Final worker response carrying reverse damage inference results or error. */
+export interface ReverseResultWorkerResponse {
+  taskId: number;
+  kind: 'reverse-result';
+  result?: ReverseDamageResult;
+  error?: string;
+}
+
 /** Response payload returned from `analysis.worker.ts`. */
 export type AnalysisWorkerResponse =
   | VisualizeWorkerResponse
   | OptimizeProgressWorkerResponse
-  | OptimizeResultWorkerResponse;
+  | OptimizeResultWorkerResponse
+  | ReverseProgressWorkerResponse
+  | ReverseResultWorkerResponse;

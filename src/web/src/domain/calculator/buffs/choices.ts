@@ -209,7 +209,7 @@ export function calculatorBuffChoices(
       : { kind: 'characters', id: portrait };
     const effectPart = describeBuffEffectPart(effect, build, entity, rank);
     const description = effectPart.text;
-    const controls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, recipientId, sourceId);
+    const controls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, recipientId, sourceId, build.constellation);
     const declarations = scene ? interval?.definition.facts : entity.metadata.facts;
     const fields = controls.fields.filter(field => field.key !== scene?.id).map(field => ({
       ...field,

@@ -6,6 +6,7 @@ import WorkspaceSidebar, { type WorkspacePage } from '../components/ui/Workspace
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
 import { useErrorToast } from '../composables/use-error-toast';
 import { useCalculatorSessionStore } from '../stores/calculator-session';
+import type { DamageCalculatorDocument } from '@leyline/schema';
 import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
 import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
@@ -22,6 +23,7 @@ const CharacterDetailDialog = defineAsyncComponent(() => import('./characters/Ch
 const AccountLibrary = defineAsyncComponent(() => import('./account/AccountLibrary.vue'));
 const DamageAnalysis = defineAsyncComponent(() => import('./analysis/DamageAnalysis.vue'));
 const DamageCalculator = defineAsyncComponent(() => import('./calculator/DamageCalculator.vue'));
+const DamageReverse = defineAsyncComponent(() => import('./analysis/DamageReverse.vue'));
 const TimelineAxisWorkspace = defineAsyncComponent(() => import('./timeline/TimelineAxisWorkspace.vue'));
 const TeamLibrary = defineAsyncComponent(() => import('./teams/TeamLibrary.vue'));
 
@@ -122,7 +124,7 @@ useErrorToast(() => (needsAxis.value && !axisStore.value ? axisLoadError.value :
 });
 
 watch(page, current => {
-  if (needsAxis.value || current === 'calculator' || current === 'analysis' || current === 'optimizer') window.scrollTo(0, 0);
+  if (needsAxis.value || current === 'calculator' || current === 'analysis' || current === 'optimizer' || current === 'reverse') window.scrollTo(0, 0);
 }, { flush: 'post' });
 
 watch(page, async () => {
@@ -153,7 +155,7 @@ watch(page, async () => {
 }, { immediate: true });
 
 const activeDomain = computed(() =>
-  ['timeline', 'calculator', 'analysis', 'optimizer'].includes(visiblePage.value)
+  ['timeline', 'calculator', 'analysis', 'optimizer', 'reverse'].includes(visiblePage.value)
     ? 'project'
     : visiblePage.value === 'settings' ? 'settings' : 'account',
 );
@@ -168,6 +170,7 @@ const titles: Record<WorkspacePage, string> = {
   calculator: '伤害计算',
   analysis: '伤害分析',
   optimizer: '圣遗物优化',
+  reverse: '伤害反推',
   account: '账号',
   settings: '设置',
 };
@@ -223,6 +226,13 @@ function openShortcutSettings() {
   });
 }
 
+function openReverseInCalculator(doc: DamageCalculatorDocument) {
+  if (activeAccountId.value) {
+    calculatorSession.requestImport(activeAccountId.value, doc);
+  }
+  navigate('calculator');
+}
+
 function focusClickedControl(event: MouseEvent) {
   const button = (event.target as Element).closest<HTMLButtonElement>('button');
   if (!button) return;
@@ -272,7 +282,15 @@ function focusClickedControl(event: MouseEvent) {
           @navigate-analysis="navigate('analysis')"
         />
       </KeepAlive>
-      <template v-if="page !== 'calculator' && page !== 'analysis' && page !== 'optimizer' && (axisStore || !needsAxis)">
+      <KeepAlive :max="8">
+        <DamageReverse
+          v-if="page === 'reverse' && activeAccountId"
+          :key="`reverse:${projectSessionKey}`"
+          :account-id="activeAccountId"
+          @open-in-calculator="openReverseInCalculator"
+        />
+      </KeepAlive>
+      <template v-if="page !== 'calculator' && page !== 'analysis' && page !== 'optimizer' && page !== 'reverse' && (axisStore || !needsAxis)">
         <TeamLibrary v-if="page === 'team'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
 
         <TimelineAxisWorkspace

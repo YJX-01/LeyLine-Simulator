@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DamageCalculatorDocument, DamageRequest, Enemy } from '@leyline/schema';
-import { computed, defineAsyncComponent, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, watchEffect } from 'vue';
+import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { AccountArtifact } from '../../domain/account/account';
 import { equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
 import { emptyDamageRequest } from '../../domain/calculator';
@@ -275,6 +275,18 @@ watchEffect(() => {
     applyBuild: sources.applyBuild,
   });
 });
+
+function applyPendingCalculatorImport() {
+  const imported = calculatorSession.consumePendingImport(ownerAccountId);
+  if (!imported) return;
+  persistence.requestLeave(() => {
+    actions.install(imported, false);
+    if (imported.recordId) void actions.calculate();
+  });
+}
+
+watch(() => calculatorSession.pendingImport?.seq, applyPendingCalculatorImport, { immediate: true });
+onActivated(applyPendingCalculatorImport);
 
 onBeforeUnmount(() => {
   calculatorSession.clear(ownerAccountId);
