@@ -12,21 +12,22 @@
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a1",
-      "durationMs": 850,
-      "cancelAfterMs": 467,
+      "durationMs": 767,
+      "cancelAfterMs": 383,
       "frames": {
         "fps": 60,
-        "anim": 51,
-        "hit": 24,
+        "anim": 46,
+        "hit": 19,
+        "windup": 5,
         "cancels": {
-          "normal": 28,
-          "charged": 27,
-          "skill": 24,
-          "burst": 24,
-          "dash": 24,
-          "jump": 24,
-          "walk": 51,
-          "swap": 24
+          "normal": 23,
+          "charged": 22,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "walk": 46,
+          "swap": 19
         },
         "hitlag": {
           "haltFrames": 2,
@@ -38,7 +39,7 @@
         {
           "hitId": "varka.normal.param1",
           "offsetsMs": [
-            400
+            317
           ],
           "hitlag": {
             "haltFrames": 2,
@@ -53,7 +54,7 @@
             {
               "hitId": "varka.skill.param3",
               "offsetsMs": [
-                400
+                317
               ],
               "hitlag": {
                 "haltFrames": 2,
@@ -70,24 +71,24 @@
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a2",
-      "durationMs": 850,
-      "cancelAfterMs": 567,
+      "durationMs": 767,
+      "cancelAfterMs": 483,
       "frames": {
         "fps": 60,
-        "anim": 51,
+        "anim": 46,
         "hit": 28,
         "lands": [
           18,
           28
         ],
         "cancels": {
-          "normal": 34,
-          "charged": 35,
+          "normal": 29,
+          "charged": 30,
           "skill": 28,
           "burst": 28,
           "dash": 28,
           "jump": 28,
-          "walk": 51,
+          "walk": 46,
           "swap": 28
         }
       },
@@ -149,24 +150,24 @@
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a3",
-      "durationMs": 1083,
-      "cancelAfterMs": 1000,
+      "durationMs": 1000,
+      "cancelAfterMs": 917,
       "frames": {
         "fps": 60,
-        "anim": 65,
+        "anim": 60,
         "hit": 43,
         "lands": [
           27,
           43
         ],
         "cancels": {
-          "normal": 60,
-          "charged": 53,
+          "normal": 55,
+          "charged": 48,
           "skill": 43,
           "burst": 43,
           "dash": 43,
           "jump": 43,
-          "walk": 65,
+          "walk": 60,
           "swap": 43
         }
       },
@@ -228,24 +229,24 @@
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a4",
-      "durationMs": 867,
-      "cancelAfterMs": 750,
+      "durationMs": 783,
+      "cancelAfterMs": 667,
       "frames": {
         "fps": 60,
-        "anim": 52,
+        "anim": 47,
         "hit": 24,
         "lands": [
           19,
           24
         ],
         "cancels": {
-          "normal": 45,
-          "charged": 33,
+          "normal": 40,
+          "charged": 28,
           "skill": 24,
           "burst": 24,
           "dash": 24,
           "jump": 24,
-          "walk": 52,
+          "walk": 47,
           "swap": 24
         }
       },
@@ -307,24 +308,24 @@
       "skillId": "varka.normal",
       "kind": "normal",
       "variant": "a5",
-      "durationMs": 1450,
-      "cancelAfterMs": 1300,
+      "durationMs": 1367,
+      "cancelAfterMs": 1217,
       "frames": {
         "fps": 60,
-        "anim": 87,
+        "anim": 82,
         "hit": 45,
         "lands": [
           44,
           45
         ],
         "cancels": {
-          "normal": 78,
-          "charged": 53,
+          "normal": 73,
+          "charged": 48,
           "skill": 45,
           "burst": 45,
           "dash": 45,
           "jump": 45,
-          "walk": 87,
+          "walk": 82,
           "swap": 45
         }
       },
@@ -386,23 +387,24 @@
       "skillId": "varka.normal",
       "kind": "charged",
       "variant": "charged",
-      "durationMs": 1350,
-      "cancelAfterMs": 1050,
+      "durationMs": 1117,
+      "cancelAfterMs": 817,
       "frames": {
         "fps": 60,
-        "anim": 81,
+        "anim": 67,
         "lands": [
           41,
           41
         ],
+        "windup": 14,
         "cancels": {
-          "normal": 72,
-          "skill": 73,
-          "burst": 72,
-          "dash": 55,
-          "jump": 55,
-          "walk": 63,
-          "swap": 63
+          "normal": 58,
+          "skill": 59,
+          "burst": 58,
+          "dash": 41,
+          "jump": 41,
+          "walk": 49,
+          "swap": 49
         }
       },
       "hits": [

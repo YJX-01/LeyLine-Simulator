@@ -105,11 +105,11 @@
       "skillId": "nicole.normal",
       "kind": "charged",
       "variant": "charged",
-      "durationMs": 1617,
+      "durationMs": 1650,
       "cancelAfterMs": 1100,
       "frames": {
         "fps": 60,
-        "anim": 97,
+        "anim": 99,
         "hit": 66,
         "cancels": {
           "skill": 66,

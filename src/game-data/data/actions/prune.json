@@ -183,7 +183,7 @@
         "hit": 26,
         "cancels": {
           "normal": 56,
-          "skill": 28,
+          "skill": 41,
           "burst": 28,
           "dash": 28,
           "jump": 29,

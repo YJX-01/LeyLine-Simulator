@@ -99,27 +99,27 @@
       "frames": {
         "fps": 60,
         "anim": 43,
-        "hit": 20,
+        "hit": 22,
         "lands": [
-          6,
-          20
+          8,
+          22
         ],
         "cancels": {
           "normal": 37,
           "charged": 30,
-          "skill": 20,
-          "burst": 20,
-          "dash": 20,
-          "jump": 20,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
           "walk": 43,
-          "swap": 20
+          "swap": 22
         }
       },
       "hits": [
         {
           "hitId": "skirk.normal.param3",
           "offsetsMs": [
-            100
+            133
           ],
           "hitlag": {
             "haltFrames": 2,
@@ -130,7 +130,7 @@
         {
           "hitId": "skirk.normal.param4",
           "offsetsMs": [
-            333
+            367
           ],
           "hitlag": {
             "haltFrames": 0,

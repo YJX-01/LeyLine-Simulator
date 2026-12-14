@@ -286,13 +286,15 @@
       "skillId": "ineffa.burst",
       "kind": "burst",
       "variant": "burst",
-      "durationMs": 2117,
+      "durationMs": 2167,
       "cancelAfterMs": 2100,
       "frames": {
         "fps": 60,
-        "anim": 127,
+        "anim": 130,
         "hit": 111,
         "cancels": {
+          "normal": 127,
+          "skill": 127,
           "dash": 105,
           "jump": 106,
           "swap": 126

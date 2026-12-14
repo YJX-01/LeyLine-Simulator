@@ -91,6 +91,54 @@ describe('Schema contracts & generic reference timing fallback', () => {
     }]);
     expect(characterActionsDefinitionSchema.safeParse(invalidCancel).success).toBe(false);
 
+    // Delayed projectile/bloom hits (> durationMs), fractional hitlag frames, and hitlag/atkspd/snapshot extension fields are valid
+    const extendedDef = makeCustomActionsDef(kaeya, [{
+      id: 'kaeya.skill.extended',
+      skillId: 'kaeya.skill',
+      kind: 'skill',
+      variant: 'tap',
+      activation: {},
+      durationMs: 1000,
+      cancelAfterMs: 600,
+      frames: {
+        fps: 60,
+        anim: 60,
+        hit: 30,
+        windup: 5,
+        canQueueAfter: 30,
+        cancels: { dash: 30, swap: 36 },
+        hitlag: { haltFrames: 3.6, factor: 0.01, canBeDefenseHalted: true },
+      },
+      behavior: { snapshotOffsetMs: 500, attackSpeedAffected: false },
+      hits: [{
+        hitId: skillHitId,
+        offsetsMs: [1450],
+        snapshotOffsetMs: 500,
+        hitlag: { haltFrames: 1.8, factor: 0.01, canBeDefenseHalted: true },
+      }],
+      summonCadence: {
+        id: 'kaeya.test-summon',
+        spawnOffsetMs: 500,
+        firstTickOffsetMs: 1000,
+        intervalMs: 1000,
+        durationMs: 8000,
+        hitId: skillHitId,
+        snapshotOffsetMs: 500,
+        replayPolicy: 'replace',
+        deployable: true,
+        hitlagAffected: false,
+      },
+      spawnsBuffs: [{
+        buff: { id: 'kaeya.test-buff' },
+        offsetMs: 0,
+        durationMs: 8000,
+        hitlagAffected: true,
+        clearOnExitField: true,
+      }],
+      sources: ['test.source'],
+    }]);
+    expect(characterActionsDefinitionSchema.safeParse(extendedDef).success).toBe(true);
+
     // 160-char action ID must still produce schema-valid <= 160-char derived IDs
     const project = createTestProject('bounded-id');
     const kid = addTestActor(project, kaeya, 'kaeya', '凯亚');

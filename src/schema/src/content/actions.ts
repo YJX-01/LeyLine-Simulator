@@ -15,7 +15,7 @@ export type CancelActionKind = z.infer<typeof cancelActionKindSchema>;
 const frameCountSchema = z.number().int().nonnegative().max(3600000);
 
 export const hitlagDeclarationSchema = z.object({
-  haltFrames: frameCountSchema.nullable(),
+  haltFrames: finiteSchema.nonnegative().max(3600000).nullable(),
   factor: finiteSchema.min(0).max(1).nullable(),
   canBeDefenseHalted: z.boolean().nullable(),
   deployable: z.boolean().optional(),
@@ -42,6 +42,8 @@ export const actionFramesSchema = z.object({
   anim: frameCountSchema.nullable(),
   hit: frameCountSchema.nullable().optional(),
   lands: z.array(frameCountSchema.nullable()).max(1000).optional(),
+  windup: frameCountSchema.nullable().optional(),
+  canQueueAfter: frameCountSchema.nullable().optional(),
   cancels: actionCancelMatrixSchema.optional(),
   hitlag: hitlagDeclarationSchema.nullable().optional(),
 }).strict();
@@ -50,6 +52,7 @@ export type ActionFrames = z.infer<typeof actionFramesSchema>;
 export const actionBehaviorSchema = z.object({
   cooldownStartOffsetMs: millisecondsSchema.nullable().optional(),
   energyDrainOffsetMs: millisecondsSchema.nullable().optional(),
+  snapshotOffsetMs: millisecondsSchema.nullable().optional(),
   attackSpeedAffected: z.boolean().nullable().optional(),
   cancelableState: z.boolean().nullable().optional(),
   stanceExtensionMs: millisecondsSchema.nullable().optional(),
@@ -98,8 +101,10 @@ export const actionSummonCadenceSchema = z.object({
   tickCap: z.number().int().positive().max(1000).nullable().optional(),
   capacity: z.number().int().positive().max(20).nullable().optional(),
   hitId: idSchema.nullable().optional(),
+  snapshotOffsetMs: millisecondsSchema.nullable().optional(),
   replayPolicy: z.enum(['replace', 'extend', 'evict-oldest', 'coexist']),
   deployable: z.boolean().optional(),
+  hitlagAffected: z.boolean().optional(),
   suspendInMode: idSchema.optional(),
   sharedSlot: z.object({
     key: idSchema,
@@ -117,6 +122,7 @@ export type ActionSummonCadence = z.infer<typeof actionSummonCadenceSchema>;
 export const actionHitSchema = z.object({
   hitId: idSchema,
   offsetsMs: z.array(millisecondsSchema.nullable()).min(1).max(1000),
+  snapshotOffsetMs: millisecondsSchema.nullable().optional(),
   hitlag: hitlagDeclarationSchema.nullable().optional(),
 }).strict();
 export type ActionHitDeclaration = z.infer<typeof actionHitSchema>;
@@ -125,6 +131,8 @@ export const actionBuffSpawnSchema = z.object({
   buff: definitionRefSchema,
   offsetMs: millisecondsSchema.optional(),
   durationMs: millisecondsSchema.positive(),
+  hitlagAffected: z.boolean().optional(),
+  clearOnExitField: z.boolean().optional(),
   activation: z.object({
     ascension: z.number().int().min(0).max(6).optional(),
     constellation: z.number().int().min(0).max(6).optional(),
@@ -171,11 +179,6 @@ function validateActionTimingBlock(
   if (block.hits) {
     if (new Set(block.hits.map(hit => hit.hitId)).size !== block.hits.length) {
       validation.addIssue({ code: 'custom', path: [...basePath, 'hits'], message: '动作命中身份重复。' });
-    }
-    for (const [hitIndex, hit] of block.hits.entries()) {
-      if (block.durationMs !== null && block.durationMs !== undefined && hit.offsetsMs.some(offset => offset !== null && offset > block.durationMs!)) {
-        validation.addIssue({ code: 'custom', path: [...basePath, 'hits', hitIndex], message: '命中偏移超出动作持续。' });
-      }
     }
   }
   for (const [particleIndex, particle] of (block.particles ?? []).entries()) {

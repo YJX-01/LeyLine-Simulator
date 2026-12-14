@@ -1,10 +1,10 @@
 import { metadataAcquisitionPath } from '../../lib/catalog/domain-modules.mjs';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRuntimeCatalog } from '../../lib/catalog/runtime-catalog.mjs';
 import { loadContentSchema } from '../../lib/catalog/load-content-schema.mjs';
 import { readContentSource } from '../../lib/catalog/content-source.mjs';
+import { loadGcsimFilesForCharacter, parseGcsimReference } from '../../lib/audit/gcsim-action-parser.mjs';
 
 const root = resolve(import.meta.dirname, '../../..');
 const args = process.argv.slice(2);
@@ -13,298 +13,18 @@ function option(name) {
   const index = args.indexOf(name);
   if (index < 0) return undefined;
   const [key, value] = args.splice(index, 2);
-  if (!value || value.startsWith('--')) throw new Error(`${key} 需要文件名。`);
+  if (!value || value.startsWith('--')) throw new Error(`${key} 需要参数值。`);
   return value;
 }
 
 const reportPath = option('--report');
+const onlyArg = option('--only');
+const onlyIds = onlyArg ? onlyArg.split(',').map(s => s.trim()).filter(Boolean) : null;
 const flags = new Set(args);
 for (const flag of flags) {
   if (!['--json', '--check', '--verbose', '--diff'].includes(flag)) {
     throw new Error(`未知动作审计参数：${flag}`);
   }
-}
-
-const GCSIM_KEY_ALIASES = {
-  kaedeharakazuha: 'kazuha',
-  kamisatoayaka: 'ayaka',
-  kamisatoayato: 'ayato',
-  raidenshogun: 'raiden',
-  sangonomiyakokomi: 'kokomi',
-  kujousara: 'sara',
-  shikanoinheizou: 'heizou',
-  aratakiitto: 'itto',
-  yaemiko: 'yaemiko',
-  kukishinobu: 'kuki',
-  yumemizukimizuki: 'mizuki',
-  hutao: 'hutao',
-  yunjin: 'yunjin',
-};
-
-const GCSIM_PR_REFS = {
-  vodyanitsa: 'origin/pr-3274',
-  linnea: 'origin/pr-2596',
-  nefer: 'origin/pr-3285',
-};
-
-const GCSIM_ACTION_TO_CANCEL = {
-  ActionAttack: 'normal',
-  ActionCharge: 'charged',
-  ActionLowPlunge: 'plunge',
-  ActionHighPlunge: 'plunge',
-  ActionSkill: 'skill',
-  ActionBurst: 'burst',
-  ActionDash: 'dash',
-  ActionJump: 'jump',
-  ActionWalk: 'walk',
-  ActionSwap: 'swap',
-  ActionAim: 'aim',
-};
-
-function loadGcsimFilesForCharacter(charId) {
-  const gcsimRoot = resolve(root, '.references/gcsim');
-  if (!existsSync(gcsimRoot)) return null;
-
-  const key = GCSIM_KEY_ALIASES[charId] ?? charId;
-  const charDir = resolve(gcsimRoot, 'internal/characters', key);
-  const fileNames = ['attack.go', 'charge.go', 'plunge.go', 'skill.go', 'burst.go', 'aim.go'];
-  const files = {};
-  let sourcePrefix = '';
-
-  if (existsSync(charDir)) {
-    sourcePrefix = `gcsim:internal/characters/${key}`;
-    for (const fn of fileNames) {
-      const full = resolve(charDir, fn);
-      if (existsSync(full)) files[fn] = readFileSync(full, 'utf8');
-    }
-  } else if (GCSIM_PR_REFS[charId]) {
-    const ref = GCSIM_PR_REFS[charId];
-    sourcePrefix = `gcsim:${ref}:internal/characters/${key}`;
-    for (const fn of fileNames) {
-      try {
-        const txt = execFileSync(
-          'git',
-          ['-C', gcsimRoot, 'show', `${ref}:internal/characters/${key}/${fn}`],
-          { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-        );
-        if (txt) files[fn] = txt;
-      } catch {
-        // file absent on branch
-      }
-    }
-  }
-
-  if (Object.keys(files).length === 0) return null;
-  return { key, sourcePrefix, files };
-}
-
-function evalSimpleArith(expr) {
-  const cleaned = expr.replace(/\/\*[\s\S]*?\*\//g, '').trim();
-  if (!/^-?\d+(?:\.\d+)?(?:\s*[+-]\s*\d+(?:\.\d+)?)*$/.test(cleaned)) return null;
-  let total = 0;
-  let sign = 1;
-  for (const token of cleaned.match(/[+-]|\d+(?:\.\d+)?/g) ?? []) {
-    if (token === '+') sign = 1;
-    else if (token === '-') sign = -1;
-    else {
-      total += sign * Number(token);
-      sign = 1;
-    }
-  }
-  return total;
-}
-
-function parseIntList(str) {
-  const nums = [];
-  for (const part of str.split(',')) {
-    const val = evalSimpleArith(part);
-    if (val !== null) nums.push(Math.round(val));
-  }
-  return nums;
-}
-
-function parseNumberList(str) {
-  const nums = [];
-  for (const part of str.split(',')) {
-    const val = evalSimpleArith(part);
-    if (val !== null) nums.push(val);
-  }
-  return nums;
-}
-
-function parseSingleCancelBlock(code, varExpr) {
-  const escaped = varExpr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const abilMatch = code.match(new RegExp(`${escaped}\\s*=\\s*frames\\.InitAbilSlice\\(([^)]+)\\)`));
-  const normMatch = code.match(new RegExp(`${escaped}\\s*=\\s*frames\\.InitNormalCancelSlice\\([^,]+,([^)]+)\\)`));
-  const animExpr = abilMatch ? abilMatch[1] : normMatch ? normMatch[1] : null;
-  const anim = animExpr !== null ? evalSimpleArith(animExpr) : null;
-  if (anim === null) return null;
-
-  const cancels = {};
-  const assignRe = new RegExp(`${escaped}\\[action\\.(\\w+)\\]\\s*=\\s*([^\\n/]+)`, 'g');
-  for (const m of code.matchAll(assignRe)) {
-    const cancelKey = GCSIM_ACTION_TO_CANCEL[m[1]];
-    const val = evalSimpleArith(m[2]);
-    if (cancelKey && val !== null) cancels[cancelKey] = Math.round(val);
-  }
-  return { anim: Math.round(anim), cancels };
-}
-
-function parseGcsimReference(refBundle) {
-  const entries = new Map(); // key: `${kind}:${variant}` -> { anim, hit, cancels, hitlagHalt, source }
-
-  // 1. Normal attacks (attack.go)
-  if (refBundle.files['attack.go']) {
-    const code = refBundle.files['attack.go'];
-    const source = `${refBundle.sourcePrefix}/attack.go`;
-
-    const hitmarksBlock = code.match(/attackHitmarks\s*=\s*\[\]\[\]int\{([\s\S]*?)\n\s*\}/);
-    const hitmarksPerStep = [];
-    if (hitmarksBlock) {
-      for (const row of hitmarksBlock[1].matchAll(/\{([^}]*)\}/g)) {
-        const nums = parseIntList(row[1]);
-        if (nums.length) hitmarksPerStep.push(nums);
-      }
-    }
-
-    const haltBlock = code.match(/attackHitlagHaltFrame\s*=\s*\[\]\[\]float64\{([\s\S]*?)\n\s*\}/);
-    const haltPerStep = [];
-    if (haltBlock) {
-      for (const row of haltBlock[1].matchAll(/\{([^}]*)\}/g)) {
-        const nums = parseNumberList(row[1]);
-        if (nums.length) haltPerStep.push(nums);
-      }
-    } else {
-      const flatHalt = code.match(/attackHitlagHaltFrame\s*=\s*\[\]float64\{([^}]*)\}/);
-      if (flatHalt) {
-        for (const v of parseNumberList(flatHalt[1])) haltPerStep.push([v]);
-      }
-    }
-
-    for (let i = 0; i < 8; i++) {
-      const parsed = parseSingleCancelBlock(code, `attackFrames[${i}]`);
-      if (!parsed) continue;
-      const stepHitmarks = hitmarksPerStep[i];
-      const stepHalt = haltPerStep[i];
-      const haltVal = stepHalt && stepHalt.length === 1
-        ? (stepHalt[0] > 0 && stepHalt[0] < 1 ? Math.round(stepHalt[0] * 60) : Math.round(stepHalt[0]))
-        : null;
-      entries.set(`normal:a${i + 1}`, {
-        anim: parsed.anim,
-        hit: stepHitmarks?.length ? stepHitmarks[stepHitmarks.length - 1] : null,
-        cancels: parsed.cancels,
-        hitlagHalt: haltVal,
-        source,
-      });
-    }
-  }
-
-  // 2. Charged attack (charge.go)
-  if (refBundle.files['charge.go']) {
-    const code = refBundle.files['charge.go'];
-    const source = `${refBundle.sourcePrefix}/charge.go`;
-    const parsed = parseSingleCancelBlock(code, 'chargeFrames');
-    const hitMatch = code.match(/(?:chargeHitmark|hitmark)\s*=\s*(\d+)/);
-    if (parsed) {
-      entries.set('charged:charged', {
-        anim: parsed.anim,
-        hit: hitMatch ? Number(hitMatch[1]) : null,
-        cancels: parsed.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-  }
-
-  // 3. Skill (skill.go)
-  if (refBundle.files['skill.go']) {
-    const code = refBundle.files['skill.go'];
-    const source = `${refBundle.sourcePrefix}/skill.go`;
-    const plain = parseSingleCancelBlock(code, 'skillFrames');
-    const hitMatch = code.match(/(?:skillHitmark|ousiaBubbleHitmark|pressHitmark)\s*=\s*(\d+)/);
-    if (plain) {
-      entries.set('skill:tap', {
-        anim: plain.anim,
-        hit: hitMatch ? Number(hitMatch[1]) : null,
-        cancels: plain.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-    const ousia = parseSingleCancelBlock(code, 'skillFrames[ousia]');
-    if (ousia) {
-      entries.set('skill:tap', {
-        anim: ousia.anim,
-        hit: hitMatch ? Number(hitMatch[1]) : null,
-        cancels: ousia.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-    const pneuma = parseSingleCancelBlock(code, 'skillFrames[pneuma]');
-    if (pneuma) {
-      entries.set('skill:pneuma', {
-        anim: pneuma.anim,
-        hit: null,
-        cancels: pneuma.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-    const press = parseSingleCancelBlock(code, 'skillPressFrames') ?? parseSingleCancelBlock(code, 'skillFrames[0]');
-    if (press && !entries.has('skill:tap')) {
-      entries.set('skill:tap', {
-        anim: press.anim,
-        hit: hitMatch ? Number(hitMatch[1]) : null,
-        cancels: press.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-    const hold = parseSingleCancelBlock(code, 'skillHoldFrames') ?? parseSingleCancelBlock(code, 'skillFrames[1]');
-    if (hold) {
-      entries.set('skill:hold', {
-        anim: hold.anim,
-        hit: null,
-        cancels: hold.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-  }
-
-  // 4. Burst (burst.go)
-  if (refBundle.files['burst.go']) {
-    const code = refBundle.files['burst.go'];
-    const source = `${refBundle.sourcePrefix}/burst.go`;
-    const parsed = parseSingleCancelBlock(code, 'burstFrames');
-    const hitMatch = code.match(/(?:burstHitmark|hitmark)\s*=\s*(\d+)/);
-    if (parsed) {
-      entries.set('burst:burst', {
-        anim: parsed.anim,
-        hit: hitMatch ? Number(hitMatch[1]) : null,
-        cancels: parsed.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-  }
-
-  // 5. Plunge (plunge.go)
-  if (refBundle.files['plunge.go']) {
-    const code = refBundle.files['plunge.go'];
-    const source = `${refBundle.sourcePrefix}/plunge.go`;
-    const high = parseSingleCancelBlock(code, 'highPlungeFrames');
-    const low = parseSingleCancelBlock(code, 'lowPlungeFrames');
-    if (high) {
-      entries.set('plunge:plunge', { anim: high.anim, hit: null, cancels: high.cancels, hitlagHalt: null, source });
-    }
-    if (low) {
-      entries.set('plunge:low-plunge', { anim: low.anim, hit: null, cancels: low.cancels, hitlagHalt: null, source });
-    }
-  }
-
-  return entries;
 }
 
 function compareSpecAgainstReference(characterId, actionId, kind, variant, spec, refMap) {
@@ -315,11 +35,15 @@ function compareSpecAgainstReference(characterId, actionId, kind, variant, spec,
   let matched = 0;
   const diffs = [];
 
-  const checkField = (field, adopted, reference) => {
+  const checkField = (field, adopted, reference, options = {}) => {
     if (reference === null || reference === undefined) return;
     checked++;
-    const delta = typeof adopted === 'number' ? adopted - reference : null;
-    if (delta === 0) {
+    const ok = typeof adopted === 'number' && (
+      Math.abs(adopted - reference) <= (options.tolerance ?? 0)
+      || (options.allowRounded && adopted === Math.round(reference))
+    );
+    const delta = typeof adopted === 'number' ? Number((adopted - reference).toFixed(3)) : null;
+    if (ok) {
       matched++;
     } else {
       diffs.push({
@@ -340,6 +64,12 @@ function compareSpecAgainstReference(characterId, actionId, kind, variant, spec,
     if (ref.hit !== null && spec.frames.hit !== undefined) {
       checkField('frames.hit', spec.frames.hit, ref.hit);
     }
+    if (Array.isArray(ref.lands) && Array.isArray(spec.frames.lands)) {
+      const len = Math.min(ref.lands.length, spec.frames.lands.length);
+      for (let i = 0; i < len; i++) {
+        checkField(`frames.lands[${i}]`, spec.frames.lands[i], ref.lands[i]);
+      }
+    }
     if (spec.frames.cancels) {
       for (const [cancelKey, refFrame] of Object.entries(ref.cancels)) {
         if (Object.hasOwn(spec.frames.cancels, cancelKey)) {
@@ -348,7 +78,7 @@ function compareSpecAgainstReference(characterId, actionId, kind, variant, spec,
       }
     }
     if (ref.hitlagHalt !== null && spec.frames.hitlag) {
-      checkField('frames.hitlag.haltFrames', spec.frames.hitlag.haltFrames, ref.hitlagHalt);
+      checkField('frames.hitlag.haltFrames', spec.frames.hitlag.haltFrames, ref.hitlagHalt, { tolerance: 0.01, allowRounded: true });
     }
   }
 
@@ -425,17 +155,24 @@ function inspectTimingBlock(block, label, stats) {
   }
 }
 
-export async function auditCharacterActions() {
+export async function auditCharacterActions(options = {}) {
   const catalog = await createRuntimeCatalog();
   const schemas = await loadContentSchema();
   const engine = await loadContentSchema('/src/engine/src/index.ts');
   const actionResolution = await loadContentSchema('/src/engine/src/calculation/project/action-resolution.ts');
 
   const allCharacterIds = catalog.inventory.characters;
-  const actionIds = catalog.inventory.actions;
-  const actionIdSet = new Set(actionIds);
+  const allActionIds = catalog.inventory.actions;
+  const actionIdSet = new Set(allActionIds);
+  const filterSet = options.onlyIds?.length ? new Set(options.onlyIds) : null;
+  const actionIds = filterSet ? allActionIds.filter(id => filterSet.has(id)) : allActionIds;
 
   const errors = [];
+  if (filterSet) {
+    for (const reqId of filterSet) {
+      if (!actionIdSet.has(reqId)) errors.push(`${reqId}: 未找到对应的动作文件 src/game-data/data/actions/${reqId}.json`);
+    }
+  }
   const characters = [];
   const allDiffRows = [];
   const unverifiedCharacters = [];
@@ -482,7 +219,7 @@ export async function auditCharacterActions() {
       }
     }
 
-    const refBundle = loadGcsimFilesForCharacter(id);
+    const refBundle = loadGcsimFilesForCharacter(root, id);
     const refMap = refBundle ? parseGcsimReference(refBundle) : null;
 
     const stats = {
@@ -653,7 +390,7 @@ export async function auditCharacterActions() {
 
 const isCli = process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename);
 if (isCli) {
-  const result = await auditCharacterActions();
+  const result = await auditCharacterActions({ onlyIds });
   if (reportPath) {
     writeFileSync(resolve(root, reportPath), JSON.stringify(result, null, 2) + '\n', 'utf8');
   }

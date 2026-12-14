@@ -136,27 +136,28 @@
       "skillId": "vodyanitsa.normal",
       "kind": "charged",
       "variant": "charged",
-      "durationMs": 1250,
-      "cancelAfterMs": 1000,
+      "durationMs": 1000,
+      "cancelAfterMs": 750,
       "frames": {
         "fps": 60,
-        "anim": 75,
-        "hit": 52,
+        "anim": 60,
+        "hit": 37,
+        "windup": 15,
         "cancels": {
-          "charged": 61,
-          "skill": 56,
-          "burst": 54,
-          "dash": 52,
-          "jump": 52,
-          "walk": 68,
-          "swap": 60
+          "charged": 46,
+          "skill": 41,
+          "burst": 39,
+          "dash": 37,
+          "jump": 37,
+          "walk": 53,
+          "swap": 45
         }
       },
       "hits": [
         {
           "hitId": "vodyanitsa.normal.param5",
           "offsetsMs": [
-            867
+            617
           ]
         }
       ]
