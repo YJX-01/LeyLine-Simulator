@@ -66,9 +66,12 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   expect(initialState).toEqual({ hasBuffsArray: true });
 
   // 2. Derived damage dot computes numeric value; manually editing hit time adjusts spacing independently
+  await editor.getByRole('button', { name: '时间刻度与帧率设置', exact: true }).click();
+  await editor.getByRole('group', { name: '时间刻度单位', exact: true }).getByRole('button', { name: '毫秒', exact: true }).click();
+  await editor.getByRole('button', { name: '时间刻度与帧率设置', exact: true }).click();
   await dmgDots.first().click();
   await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
-  const timeInput = inspector.getByLabel('命中时间（毫秒）', { exact: true });
+  const timeInput = inspector.getByLabel('命中时刻（毫秒）', { exact: true });
   await expect(timeInput).toHaveValue('280');
   await timeInput.fill('360');
   await timeInput.press('Tab');
@@ -132,13 +135,13 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   // 6. Edit 2nd derived hit crit -> delete single derived hit -> stays deleted (no resurrection) -> undo restores it
   await dmgDots.nth(1).click();
   await expect(inspector.locator('.inspector-damage strong')).toHaveText(/^\d/);
-  await inspector.getByLabel('所选真实命中暴击', { exact: true }).selectOption('critical');
+  await inspector.getByRole('group', { name: '暴击记录', exact: true }).getByRole('button', { name: '暴击', exact: true }).click();
   await inspector.getByRole('button', { name: '删除所选记录', exact: true }).click();
   await expect(dmgDots).toHaveCount(1);
   await page.getByRole('button', { name: '撤销', exact: true }).click();
   await expect(dmgDots).toHaveCount(2);
   await dmgDots.nth(1).click();
-  await expect(inspector.getByLabel('所选真实命中暴击', { exact: true })).toHaveValue('critical');
+  await expect(inspector.getByRole('group', { name: '暴击记录', exact: true }).getByRole('button', { name: '暴击', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   // 7. Right-click 2nd derived damage dot -> 「解除组合」 detaches it so deleting 2nd Kaeya E does NOT cascade-delete it
   await dmgDots.nth(1).click({ button: 'right' });

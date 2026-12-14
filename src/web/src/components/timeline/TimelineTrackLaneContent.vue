@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import type { Element } from '@leyline/schema';
 import {
-  formatHoverTime,
+  formatTimelineRange,
+  formatTimelineTime,
   type ActorTimelineProjection,
   type EditableLayerId,
   type ProjectedBuffBar,
   type ProjectedDamageClip,
   type TimelineLayerId,
   type TimelineOrientation,
+  type TimeUnit,
 } from '../../domain/timeline';
 import {
   actionTooltip,
@@ -30,6 +32,7 @@ const props = defineProps<{
   selectedSet: ReadonlySet<string>;
   selectedBuffBarId?: string;
   scale: number;
+  timeUnit?: TimeUnit;
   fps: number;
   displayDurationMs: number;
   trackLengthPx: number;
@@ -89,7 +92,7 @@ function intervalSpanPx(intervalId: string | undefined, baseStartMs: number, bas
       :selected="selectedSet.has(clip.id)"
       :estimated="clip.estimated"
       :has-warning="clip.hasWarning"
-      :tooltip="actionTooltip(actorName, clip, fps)"
+      :tooltip="actionTooltip(actorName, clip, fps, timeUnit)"
       :locked="lockedLayers.action"
       :accessible-label="`选择动作 ${clip.label}`"
       @select="emit('select-record', clip.id, actorId, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
@@ -115,7 +118,7 @@ function intervalSpanPx(intervalId: string | undefined, baseStartMs: number, bas
       :left-px="orientation === 'vertical' ? ((damageLayout?.rowCount ?? 1) <= 1 ? 40 : 12 + clip.row * 20) : undefined"
       :height-px="orientation === 'horizontal' ? Math.round(6 + clip.share * 9) : undefined"
       :selected="selectedSet.has(clip.id)"
-      :tooltip="damageTooltip(actorName, clip, fps)"
+      :tooltip="damageTooltip(actorName, clip, fps, timeUnit)"
       :locked="lockedLayers.damage"
       :accessible-label="`选择伤害点 ${clip.label}`"
       @select="emit('select-record', clip.id, actorId, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
@@ -147,7 +150,7 @@ function intervalSpanPx(intervalId: string | undefined, baseStartMs: number, bas
       :label="item.label"
       :pos-px="pxAt(previewTimeMs(item.id, item.timeMs))"
       :selected="selectedSet.has(item.id)"
-      :tooltip="`${item.label}\n${formatHoverTime(item.timeMs, fps)}\n右键打开菜单`"
+      :tooltip="`${item.label}\n${formatTimelineTime(item.timeMs, timeUnit ?? 's', fps)}\n右键打开菜单`"
       :locked="lockedLayers.energy"
       :accessible-label="`选择充能记录 ${item.label}`"
       @select="emit('select-record', item.id, actorId, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
@@ -163,6 +166,8 @@ function intervalSpanPx(intervalId: string | undefined, baseStartMs: number, bas
       :scale="scale"
       :length-px="trackLengthPx"
       :lead-px="TRACK_LEAD_PX"
+      :time-unit="timeUnit"
+      :fps="fps"
       :locked="lockedLayers.buffs"
       :selected-ids="selectedIds"
       :selected-buff-bar-id="selectedBuffBarId"
@@ -190,7 +195,7 @@ function intervalSpanPx(intervalId: string | undefined, baseStartMs: number, bas
       :pos-px="pxAt(item.kind === 'event' ? previewTimeMs(item.id, item.startMs) : previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs)"
       :span-px="item.kind === 'interval' ? intervalSpanPx(item.intervalId, item.startMs, item.endMs) : rangePx(item.startMs, item.endMs)"
       :selected="selectedSet.has(item.id)"
-      :tooltip="`${item.label}\n${formatHoverTime(item.startMs, fps)} 至 ${formatHoverTime(item.endMs, fps)}${item.kind === 'interval' ? (orientation === 'horizontal' ? '\n拖动左右边缘调整时长，右键可删除' : '\n拖动上下边缘调整时长，右键可删除') : ''}`"
+      :tooltip="`${item.label}\n${formatTimelineRange(item.startMs, item.endMs, timeUnit ?? 's', fps)}${item.kind === 'interval' ? (orientation === 'horizontal' ? '\n拖动左右边缘调整时长，右键可删除' : '\n拖动上下边缘调整时长，右键可删除') : ''}`"
       :locked="lockedLayers.state"
       :accessible-label="`选择状态 ${item.label}`"
       @select="item.kind === 'event' ? emit('select-record', item.id, actorId, $event.ctrlKey || $event.metaKey, $event.shiftKey) : undefined"

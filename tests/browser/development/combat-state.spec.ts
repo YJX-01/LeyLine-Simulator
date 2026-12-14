@@ -37,8 +37,9 @@ test('timeline saves a pending hit and evaluates its selected character damage',
   const picker = page.getByRole('dialog', { name: '选择伤害', exact: true });
   await picker.getByRole('button', { name: '下落攻击', exact: true }).click();
   await picker.locator('[data-hit-id="varesa.burst.param5"]').first().click();
-  await inspector.getByLabel('所选真实命中暴击').selectOption('critical');
-  await inspector.getByLabel('所选真实命中反应').selectOption('none');
+  await inspector.getByRole('group', { name: '暴击记录', exact: true }).getByRole('button', { name: '暴击', exact: true }).click();
+  await inspector.locator('.timeline-hit-conditions summary[aria-label="反应"]').click();
+  await inspector.getByRole('group', { name: '反应选项', exact: true }).getByRole('button', { name: '无反应', exact: true }).click();
   // Explicit scenario facts, not observations inferred from the showcase: no song or set window.
   await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.

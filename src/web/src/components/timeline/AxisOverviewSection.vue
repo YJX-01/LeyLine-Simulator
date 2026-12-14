@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { EvaluationResult, Project } from '@leyline/schema';
-import { estimateActionTiming, recordLayerOf } from '../../domain/timeline';
+import { estimateActionTiming, formatTimelineTime, recordLayerOf, type TimeUnit } from '../../domain/timeline';
 import { actorLabel } from '../../domain/shared/workbench-labels';
 
 const props = withDefaults(defineProps<{
   project: Project;
   result?: EvaluationResult;
+  timeUnit?: TimeUnit;
+  fps?: number;
   dock?: 'bottom' | 'right' | 'floating';
 }>(), {
+  timeUnit: 's',
+  fps: 60,
   dock: 'floating',
 });
 
@@ -56,7 +60,7 @@ const formatNumber = (value: number | null | undefined) =>
       <div class="axis-kv-grid">
         <div class="axis-kv-line"><span>总伤</span><strong data-testid="workspace-total">{{ formatNumber(overview.totalDamage) }}</strong></div>
         <div class="axis-kv-line"><span>DPS</span><strong>{{ formatNumber(overview.dps) }}</strong></div>
-        <div class="axis-kv-line"><span>轴长</span><strong>{{ (overview.spanMs / 1000).toFixed(2) }}s</strong></div>
+        <div class="axis-kv-line"><span>轴长</span><strong>{{ formatTimelineTime(overview.spanMs, timeUnit, fps) }}</strong></div>
         <div class="axis-kv-line"><span>目标等级</span><strong>{{ project.enemy ? `Lv.${project.enemy.level}` : '未设置' }}</strong></div>
       </div>
       <button type="button" class="ui-action soft" data-size="md" @click="emit('open-target')">调整目标抗性</button>
@@ -71,7 +75,7 @@ const formatNumber = (value: number | null | undefined) =>
           class="warn-jump"
           @click="emit('jump-record', warn.id)"
         >
-          <span>{{ (warn.timeMs / 1000).toFixed(2) }}s {{ warn.actor }}</span>
+          <span>{{ formatTimelineTime(warn.timeMs, timeUnit, fps) }} {{ warn.actor }}</span>
           <span>{{ warn.label }} ↗</span>
         </button>
       </div>

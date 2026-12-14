@@ -14,6 +14,7 @@ import {
   collectTimelineSnapTargets,
   copyTimelineRecords,
   createProjectFromTeam,
+  cursorInputStep,
   DEFAULT_SWAP_INTERVAL_MS,
   defaultTimelineShortcutBindings,
   deleteTimelineRecords,
@@ -24,6 +25,8 @@ import {
   formatCursorInputValue,
   formatHoverTime,
   formatShortcutKeycap,
+  formatSignedTimelineDelta,
+  formatTimelineRange,
   formatTimelineTime,
   frameToMs,
   inferOnFieldActorAt,
@@ -46,8 +49,10 @@ import {
   shiftSelectionRecords,
   snapRangeDeltaMs,
   snapTimeMs,
+  stepMsForNavigation,
   TIMELINE_SHORTCUT_DEFS,
   timeToPx,
+  timeUnitLabel,
   zoomScrollOffset,
   zoomScrollOffsetForAnchor,
 } from '../../../../src/web/src/domain/timeline';
@@ -84,6 +89,21 @@ describe('timeline-scale', () => {
     expect(formatTimelineTime(1234, 's', 60)).toBe('1.23s');
     expect(formatTimelineTime(1234, 'ms', 60)).toBe('1234ms');
     expect(formatTimelineTime(1000, 'frame', 120)).toBe('120f');
+    expect(timeUnitLabel('s')).toBe('秒');
+    expect(timeUnitLabel('ms')).toBe('毫秒');
+    expect(timeUnitLabel('frame')).toBe('帧');
+    expect(cursorInputStep('s')).toBe('0.01');
+    expect(cursorInputStep('ms')).toBe('1');
+    expect(cursorInputStep('frame')).toBe('1');
+    expect(stepMsForNavigation('ms', 60, false)).toBe(1);
+    expect(stepMsForNavigation('frame', 60, false)).toBe(17);
+    expect(stepMsForNavigation('s', 60, false)).toBe(17);
+    expect(formatSignedTimelineDelta(280, 's', 60)).toBe('+0.28s');
+    expect(formatSignedTimelineDelta(-280, 'ms', 60)).toBe('-280ms');
+    expect(formatSignedTimelineDelta(500, 'frame', 60)).toBe('+30f');
+    expect(formatTimelineRange(0, 12000, 's', 60)).toBe('0.00s 至 12.00s');
+    expect(formatTimelineRange(0, 12000, 'ms', 60)).toBe('0ms 至 12000ms');
+    expect(formatTimelineRange(0, 1000, 'frame', 60)).toBe('0f 至 60f');
     expect(formatCursorInputValue(1250, 's', 60)).toBe('1.25');
     expect(formatCursorInputValue(1250, 'ms', 60)).toBe('1250');
     expect(formatCursorInputValue(1000, 'frame', 144)).toBe('144');

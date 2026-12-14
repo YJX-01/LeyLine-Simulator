@@ -154,8 +154,14 @@ const {
   onCalculate: () => { void actions.calculate(); },
 });
 
-watch(document, invalidate, { flush: 'sync' });
-watch([damage, enemy, hitTime], invalidate, { deep: true, flush: 'sync' });
+watch(document, (next, prev) => {
+  invalidate({
+    preserveResults: Boolean(next?.recordId && prev?.recordId && next.actorId === prev.actorId),
+  });
+}, { flush: 'sync' });
+watch([damage, enemy, hitTime], () => {
+  invalidate({ preserveResults: Boolean(document.value?.recordId) });
+}, { deep: true, flush: 'sync' });
 
 const persistence = useCalculatorPersistence({
   accountId: computed(() => ownerAccountId),

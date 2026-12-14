@@ -293,15 +293,13 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
   color: var(--tone-deep);
 }
 .layer-eq {
+  font-size: var(--font-control);
   color: var(--muted);
   font-weight: 700;
 }
 .layer-value {
-  font-size: var(--font-dialog);
-  color: var(--ink);
-}
-.cascade-layer:not(.is-root) .layer-value {
   font-size: var(--font-control);
+  color: var(--ink);
 }
 .layer-inline-note {
   color: var(--muted);

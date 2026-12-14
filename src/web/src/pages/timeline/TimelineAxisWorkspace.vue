@@ -59,7 +59,23 @@ const axisMoreMenu = ref<{ x: number; y: number } | null>(null);
 const inspectorRevision = ref(0);
 
 const project = computed(() => props.axisStore.project);
-const result = computed(() => props.axisStore.result);
+const result = computed(() => props.axisStore.projectionResult);
+const showBusyIndicator = ref(false);
+let busyIndicatorTimer = 0;
+watch(() => props.axisStore.runState === '计算中', running => {
+  if (busyIndicatorTimer) {
+    window.clearTimeout(busyIndicatorTimer);
+    busyIndicatorTimer = 0;
+  }
+  if (!running) {
+    showBusyIndicator.value = false;
+    return;
+  }
+  busyIndicatorTimer = window.setTimeout(() => {
+    busyIndicatorTimer = 0;
+    if (props.axisStore.runState === '计算中') showBusyIndicator.value = true;
+  }, 250);
+}, { immediate: true });
 useErrorToast(() => props.axisStore.error, {
   key: 'axis-store-error',
   format: errorLabel,
@@ -175,6 +191,7 @@ watch(() => props.axisEditorStore.statusHint, hint => {
 });
 onBeforeUnmount(() => {
   if (statusHintTimer) window.clearTimeout(statusHintTimer);
+  if (busyIndicatorTimer) window.clearTimeout(busyIndicatorTimer);
 });
 
 const saveBadgeTooltip = computed(() => {
@@ -396,7 +413,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
         :description="saveBadgeTooltip"
         :accessible-name="`保存状态：${saveBadgeText}`"
       />
-      <span v-if="axisStore.runState === '计算中'" class="library-page-status axis-status-hint" role="status">计算中…</span>
+      <span v-if="showBusyIndicator" class="library-page-status axis-status-hint" role="status">计算中…</span>
       <span v-else-if="axisStore.runState === '已取消'" class="library-page-status axis-status-hint" role="status">已取消</span>
       <span v-else-if="axisEditorStore.statusHint" class="library-page-status axis-status-hint" role="status" aria-live="polite" :title="axisEditorStore.statusHint">{{ axisEditorStore.statusHint }}</span>
       <div class="library-page-actions">
@@ -441,7 +458,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
         >
           轴概览
         </button>
-        <button v-if="axisStore.runState === '计算中'" class="ui-action soft" data-size="md" @click="axisStore.cancelRun()">取消计算</button>
+        <button v-if="showBusyIndicator" class="ui-action soft" data-size="md" @click="axisStore.cancelRun()">取消计算</button>
         <button class="ui-action" data-size="md" title="保存当前轴项目到本地文件" :disabled="axisStore.busy" @click="axisStore.saveProject()">保存轴</button>
         <button
           type="button"
@@ -506,6 +523,8 @@ defineExpose({ requestLeave, closeCandidateTeam });
         :selected-result="selectedResult"
         :selected-buff-bar="selectedBuffBar"
         :selected-target="selectedTarget"
+        :time-unit="axisEditorStore.timeUnit"
+        :fps="axisEditorStore.fps"
         dock="floating"
         :collapsed="Boolean(axisEditorStore.dockCollapsed)"
         :initial-position="axisEditorStore.inspectorPosition"

@@ -205,13 +205,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const projectionResult = computed<EvaluationResult>(() => {
     if (!workerEnabled) return result.value;
     if (runState.value === '计算中' && lastEvaluatedResult.value && lastEvaluatedProjectId === project.value.id) {
-      return {
-        ...workerResult.value,
-        effectInstances: lastEvaluatedResult.value.effectInstances,
-        schedule: lastEvaluatedResult.value.schedule,
-        reads: lastEvaluatedResult.value.reads,
-        stateReads: lastEvaluatedResult.value.stateReads,
-      };
+      return lastEvaluatedResult.value;
     }
     return workerResult.value;
   });

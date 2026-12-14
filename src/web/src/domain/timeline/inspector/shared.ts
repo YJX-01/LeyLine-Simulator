@@ -1,14 +1,24 @@
 import {
   findBuildHit,
+  type CharacterDefinition,
   type DamagePoint,
   type DamageRequest,
   type EvaluationResult,
   type PartyInfusionElement,
   type Project,
   type QuantityUnit,
+  type Talent,
   type Value,
 } from '@leyline/schema';
-import type { CalculatorBuff, CalculatorMainPageEventField, CardTone } from '../../calculator';
+import type {
+  CalculatorAbsorbedElementSpec,
+  CalculatorBuff,
+  CalculatorMainPageEventField,
+  CalculatorPersonalInfusionSpec,
+  CalculatorRadianceSpec,
+  CardTone,
+  reactionNames,
+} from '../../calculator';
 import { damageNumber, formatPercent, type FormulaNode } from '../../shared/formula-tree';
 import { stripSeparatorDot } from '../nle/layers';
 
@@ -41,16 +51,52 @@ export interface InspectorBuffIconSummary {
   rows: readonly (readonly [string, string])[];
 }
 
+export interface InspectorActiveBuffDetail {
+  id: string;
+  name: string;
+  alias?: string;
+  code?: string;
+  source: string;
+  originTag?: string;
+  originTone: CardTone;
+  scopeTag?: string;
+  scopeTone?: CardTone;
+  note?: string;
+  valueText?: string;
+  valueTone: CardTone;
+  icon: CalculatorBuff['icon'];
+}
+
 export interface TimelineDamageDiagnosis {
+  criticalDamage: number | null;
+  expectedDamage: number | null;
   formulaTree: FormulaNode | null;
   activeBuffIcons: InspectorBuffIconSummary[];
+  activeBuffDetails: InspectorActiveBuffDetail[];
   blockingErrors: string[];
   talentInputs: InspectorTalentInputEntry[];
+  hitInputs: NonNullable<Talent['inputs']>;
+  constellation: number;
+  queryFacts?: CharacterDefinition['metadata']['facts'];
+  reactionChoices: (keyof typeof reactionNames)[];
   hitOrdinalSpec?: { repetitions: number; value?: number };
   partyInfusionSpec?: { options: [PartyInfusionElement, string[]][]; value: string };
-  personalInfusionSpec?: { key: string; element: string; label: string; value: boolean };
-  absorbedElementSpec?: { value: string };
-  radianceSpec?: { options: readonly string[]; value: string };
+  personalInfusionSpec?: {
+    spec: CalculatorPersonalInfusionSpec;
+    key: string;
+    element: string;
+    label: string;
+    value: boolean;
+  };
+  absorbedElementSpec?: {
+    spec: CalculatorAbsorbedElementSpec;
+    value: string;
+  };
+  radianceSpec?: {
+    spec: CalculatorRadianceSpec;
+    options: readonly string[];
+    value: string;
+  };
   extraEventFields: (CalculatorMainPageEventField & { label: string; value: Value | null | undefined })[];
   captureSpec?: InspectorCaptureSpec;
 }

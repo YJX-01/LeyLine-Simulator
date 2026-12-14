@@ -24,7 +24,15 @@ import {
   addTransformativeReaction,
 } from '../../domain/workbench/real-project';
 import { setCombatStateInterval } from '../../domain/workbench/combat-state';
-import { nextCombatStateId } from '../../domain/timeline';
+import {
+  cursorInputStep,
+  formatCursorInputValue,
+  nextCombatStateId,
+  parseCursorInputValue,
+  timelineInputMax,
+  timelineMinPositiveInput,
+  timeUnitLabel,
+} from '../../domain/timeline';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
 import { useAxisEditorStore } from '../../stores/axis-editor';
 import { useAxisWorkspaceStore } from '../../stores/axis-workspace';
@@ -141,17 +149,37 @@ function recordCapture() {
 // Combat state interval
 const intervalActor = ref(axis.actorId);
 watch(() => axis.actorId, id => { intervalActor.value = id; });
-const intervalStartMs = ref(props.cursorMs);
-const intervalEndMs = ref(Math.min(3600000, props.cursorMs + 5000));
+const unitName = computed(() => timeUnitLabel(editor.timeUnit));
+const timeStep = computed(() => cursorInputStep(editor.timeUnit));
+const timeMax = computed(() => timelineInputMax(editor.timeUnit, editor.fps));
+const minPositive = computed(() => timelineMinPositiveInput(editor.timeUnit));
+const intervalStartMs = ref(Math.round(props.cursorMs));
+const intervalEndMs = ref(Math.min(3600000, Math.round(props.cursorMs) + 5000));
+const intervalStartInput = ref(formatCursorInputValue(intervalStartMs.value, editor.timeUnit, editor.fps));
+const intervalEndInput = ref(formatCursorInputValue(intervalEndMs.value, editor.timeUnit, editor.fps));
 watch(() => props.cursorMs, ms => {
   intervalStartMs.value = Math.round(ms);
   intervalEndMs.value = Math.min(3600000, Math.round(ms) + 5000);
+  intervalStartInput.value = formatCursorInputValue(intervalStartMs.value, editor.timeUnit, editor.fps);
+  intervalEndInput.value = formatCursorInputValue(intervalEndMs.value, editor.timeUnit, editor.fps);
+});
+watch(() => [editor.timeUnit, editor.fps] as const, ([unit, fps]) => {
+  intervalStartInput.value = formatCursorInputValue(intervalStartMs.value, unit, fps);
+  intervalEndInput.value = formatCursorInputValue(intervalEndMs.value, unit, fps);
 });
 const intervalShield = ref<'unset' | 'true' | 'false' | 'null'>('unset');
 const intervalOnField = ref<'unset' | 'true' | 'false' | 'null'>('unset');
 
 function addStateInterval() {
   if (!intervalActor.value) return;
+  const startVal = Number(intervalStartInput.value);
+  const endVal = Number(intervalEndInput.value);
+  if (!Number.isFinite(startVal) || !Number.isFinite(endVal) || startVal < 0 || endVal <= startVal) {
+    error.value = '状态区间无效，请确保起止时刻与字段合法且无重叠。';
+    return;
+  }
+  intervalStartMs.value = parseCursorInputValue(startVal, editor.timeUnit, editor.fps);
+  intervalEndMs.value = parseCursorInputValue(endVal, editor.timeUnit, editor.fps);
   const values: { shielded?: boolean | null; onField?: boolean | null } = {};
   if (intervalShield.value !== 'unset') {
     values.shielded = intervalShield.value === 'null' ? null : intervalShield.value === 'true';
@@ -164,8 +192,8 @@ function addStateInterval() {
       setCombatStateInterval(draft, {
         id: nextCombatStateId(draft),
         actor: intervalActor.value,
-        startMs: Math.round(intervalStartMs.value),
-        endMs: Math.round(intervalEndMs.value),
+        startMs: intervalStartMs.value,
+        endMs: intervalEndMs.value,
         values,
       });
     });
@@ -311,12 +339,12 @@ function recordAdvancedHit() {
             </select>
           </label>
           <label>
-            开始时刻（毫秒）
-            <input v-model.number="intervalStartMs" type="number" min="0" max="3600000" step="1">
+            开始时刻（{{ unitName }}）
+            <input v-model="intervalStartInput" type="number" min="0" :max="timeMax" :step="timeStep">
           </label>
           <label>
-            结束时刻（毫秒）
-            <input v-model.number="intervalEndMs" type="number" min="1" max="3600000" step="1">
+            结束时刻（{{ unitName }}）
+            <input v-model="intervalEndInput" type="number" :min="minPositive" :max="timeMax" :step="timeStep">
           </label>
           <label>
             护盾状态

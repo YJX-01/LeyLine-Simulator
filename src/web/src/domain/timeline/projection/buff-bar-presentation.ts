@@ -1,4 +1,5 @@
 import { buffScopeInfo, type CardTone } from '../../calculator';
+import { formatTimelineRange, formatTimelineTime, type TimeUnit } from '../actions/timeline-scale';
 import type { ProjectedBuffBar } from './buff-bars';
 
 export function isBuffBarEditable(bar: ProjectedBuffBar, locked: boolean): boolean {
@@ -38,6 +39,8 @@ export function formatBuffBarTooltip(
   bar: ProjectedBuffBar,
   range: { startMs: number; endMs: number },
   locked: boolean,
+  unit: TimeUnit = 's',
+  fps = 60,
 ): string {
   const badge = buffBarScopeBadge(bar);
   const scopeText = badge ? badge.label : '自身';
@@ -61,7 +64,7 @@ export function formatBuffBarTooltip(
     ...(providerLine ? [providerLine] : []),
     bar.permanent
       ? '常驻全轴覆盖'
-      : `${(range.startMs / 1000).toFixed(2)}s 至 ${(range.endMs / 1000).toFixed(2)}s（${((range.endMs - range.startMs) / 1000).toFixed(2)}s）`,
+      : `${formatTimelineRange(range.startMs, range.endMs, unit, fps)}（${formatTimelineTime(Math.max(0, range.endMs - range.startMs), unit, fps)}）`,
     editable
       ? (bar.supportsRecipient ? '拖动平移或拖至其他队员轨切换受益人，拖动边缘调时，右键拆分/快捷操作' : '拖动移动，拖动边缘调整作用时间，右键快捷操作')
       : '点击查看详情 / 右键快捷操作',

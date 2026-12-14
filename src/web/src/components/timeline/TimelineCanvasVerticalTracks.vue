@@ -159,6 +159,8 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
         :monster-lane-info="monsterLaneInfo"
         :enemy-segments="projection.enemySegments"
         :display-duration-ms="displayDurationMs"
+        :time-unit="timeUnit"
+        :fps="fps"
         :px-at="pxAt"
         :span-px="spanPx"
         :track-length-px="trackLengthPx"
@@ -190,6 +192,8 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
           :scale="scale"
           :length-px="trackLengthPx"
           :lead-px="TRACK_LEAD_PX"
+          :time-unit="timeUnit"
+          :fps="fps"
           :col-width-px="globalBuffVerticalWidth"
           :locked="lockedLayers.buffs"
           :selected-ids="selectedIds"
@@ -321,6 +325,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
                 :selected-set="selectedSet"
                 :selected-buff-bar-id="selectedBuffBarId"
                 :scale="scale"
+                :time-unit="timeUnit"
                 :fps="fps"
                 :display-duration-ms="displayDurationMs"
                 :track-length-px="trackLengthPx"
@@ -606,12 +611,11 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
   border-left: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
 }
 .v-actor-lanes > .v-lane-body:first-child { border-left: 0; }
-.v-aura-col > .v-lane-body { border-left: 0; background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface)); }
+.v-aura-col > .v-lane-body { border-left: 0; background-color: var(--surface-raised); }
 .v-lane-body.focused {
   background-color: color-mix(in srgb, var(--element-hydro-light) 36%, var(--surface-raised));
   box-shadow: inset 2px 0 0 var(--element-hydro-primary), inset -2px 0 0 var(--element-hydro-primary);
   border-radius: 0;
 }
 .v-lane-body.locked { background-image: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--muted) 8%, transparent) 8px 16px); }
-.vlane-buffs { background-color: color-mix(in srgb, var(--element-geo-light) 18%, var(--surface-raised)); }
 </style>

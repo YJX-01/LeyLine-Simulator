@@ -53,8 +53,9 @@ export function useCalculatorEvaluation(options?: UseCalculatorEvaluationOptions
     else finishRun();
   }
 
-  function invalidate() {
+  function invalidate(options?: { preserveResults?: boolean }) {
     abortInFlight();
+    if (options?.preserveResults) return;
     criticalResult.value = undefined;
     expectedResult.value = undefined;
     baselineCriticalResult.value = undefined;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import GameIcon from './GameIcon.vue';
 
 const props = withDefaults(defineProps<{
@@ -25,6 +25,11 @@ function close() {
 function onSummaryClick(event: MouseEvent) {
   if (props.disabled) event.preventDefault();
 }
+async function onToggle() {
+  if (!menu.value?.open) return;
+  await nextTick();
+  menu.value?.querySelector('.picker-menu')?.scrollIntoView({ block: 'nearest' });
+}
 function select(id: string) {
   if (props.disabled) return;
   emit('update:modelValue', id);
@@ -49,7 +54,7 @@ onMounted(() => document.addEventListener('pointerdown', outside));
 onBeforeUnmount(() => document.removeEventListener('pointerdown', outside));
 </script>
 <template>
-  <details ref="menu" class="single-select-picker" :class="{ 'slot-picker': imageKind === 'artifactSlots' }" :data-disabled="disabled || undefined" @keydown.esc="escape">
+  <details ref="menu" class="single-select-picker" :class="{ 'slot-picker': imageKind === 'artifactSlots' }" :data-disabled="disabled || undefined" @toggle="onToggle" @keydown.esc="escape">
     <summary
       class="picker-trigger ui-control"
       :aria-label="label"

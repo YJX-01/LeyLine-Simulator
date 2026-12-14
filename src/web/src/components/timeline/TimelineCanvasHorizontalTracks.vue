@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Project } from '@leyline/schema';
 import {
-  formatHoverTime,
+  formatTimelineRange,
   type EditableLayerId,
   type FocusLayerId,
   type ProjectedBuffBar,
@@ -164,6 +164,8 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
       :monster-lane-info="monsterLaneInfo"
       :enemy-segments="projection.enemySegments"
       :display-duration-ms="displayDurationMs"
+      :time-unit="timeUnit"
+      :fps="fps"
       :px-at="pxAt"
       :span-px="spanPx"
       @focus-layer="emit('focus-layer', $event)"
@@ -197,6 +199,8 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
         :scale="scale"
         :length-px="trackLengthPx"
         :lead-px="TRACK_LEAD_PX"
+        :time-unit="timeUnit"
+        :fps="fps"
         :locked="lockedLayers.buffs"
         :selected-ids="selectedIds"
         :selected-buff-bar-id="selectedBuffBarId"
@@ -234,7 +238,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
         class="aura-pill"
         :data-element="aura.element"
         :style="{ left: `${pxAt(aura.startMs)}px`, width: `${Math.max(60, pxAt(aura.endMs) - pxAt(aura.startMs))}px` }"
-        :title="`${aura.label}\n${formatHoverTime(aura.startMs, fps)} 至 ${formatHoverTime(aura.endMs, fps)}`"
+        :title="`${aura.label}\n${formatTimelineRange(aura.startMs, aura.endMs, timeUnit, fps)}`"
       >
         {{ aura.label }}
       </div>
@@ -327,6 +331,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
               :selected-set="selectedSet"
               :selected-buff-bar-id="selectedBuffBarId"
               :scale="scale"
+              :time-unit="timeUnit"
               :fps="fps"
               :display-duration-ms="displayDurationMs"
               :track-length-px="trackLengthPx"
@@ -559,7 +564,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
   min-width: var(--track-len);
   height: 46px;
   border-top: 0;
-  background-color: color-mix(in srgb, var(--element-cryo-light) 22%, var(--surface-raised));
+  background-color: var(--surface-raised);
 }
 
 .h-lane.focused {
@@ -578,7 +583,6 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
 .head-buffs, .lane-buffs,
 .head-energy, .lane-energy,
 .head-state, .lane-state { height: 46px; }
-.lane-buffs { background-color: color-mix(in srgb, var(--element-geo-light) 18%, var(--surface-raised)); }
 
 .head-icon-btn {
   --button-hover-border: var(--line);

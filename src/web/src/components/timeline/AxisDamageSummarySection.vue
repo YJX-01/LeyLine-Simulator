@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import type { EvaluationResult, Project } from '@leyline/schema';
+import {
+  partyInfusionFact,
+  talentInputMaximum,
+  type EvaluationResult,
+  type Project,
+} from '@leyline/schema';
 import {
   buildTimelineDamageChoices,
   type TimelineDamageDiagnosis,
+  type TimelineRecordEdit,
 } from '../../domain/timeline';
 import { damageNumber, formatCritical, formatExpected } from '../../domain/calculator';
 import { realPartsLabels } from '../../domain/shared/workbench-labels';
 import CalculatorBuffSummaryCard from '../calculator/CalculatorBuffSummaryCard.vue';
 import CalculatorDamageCard from '../calculator/CalculatorDamageCard.vue';
+import CalculatorHitConditions from '../calculator/CalculatorHitConditions.vue';
 import FormulaDrilldown from '../calculator/FormulaDrilldown.vue';
 
 const props = defineProps<{
@@ -16,10 +23,75 @@ const props = defineProps<{
   selected: Project['timeline'][number];
   selectedResult?: EvaluationResult['points'][number];
   diagnosis: TimelineDamageDiagnosis;
+  reactionValue?: string;
+  locked?: boolean;
+}>();
+
+const emit = defineEmits<{
+  edit: [edit: TimelineRecordEdit];
+  'open-buffs': [];
 }>();
 
 const selectedFactorIds = ref<string[]>([]);
-watch(() => props.selected.id, () => { selectedFactorIds.value = []; });
+watch(() => props.selected.id, () => {
+  selectedFactorIds.value = [];
+});
+
+const hasHitConditions = computed(() => {
+  const diag = props.diagnosis;
+  if (!props.selected.damage || !diag) return false;
+  return Boolean(
+    diag.reactionChoices.length > 1
+    || (diag.partyInfusionSpec?.options.length ?? 0) > 0
+    || diag.personalInfusionSpec
+    || diag.absorbedElementSpec
+    || diag.radianceSpec
+    || diag.hitInputs.length > 0
+    || diag.extraEventFields.length > 0,
+  );
+});
+
+function submit(edit: TimelineRecordEdit) {
+  if (!props.locked) emit('edit', edit);
+}
+
+function changeReaction(value: string) {
+  if (value === 'none') {
+    submit({ field: 'reaction', value: 'none' });
+    return;
+  }
+  const matched = props.diagnosis.reactionChoices.find(reaction => reaction === value && reaction !== 'none');
+  if (matched && matched !== 'none') {
+    submit({ field: 'reaction', value: { type: matched, trigger: 'record-owner' } });
+  }
+}
+
+function handleConditionInput(id: string, rawValue: number) {
+  const input = props.diagnosis.hitInputs.find(item => item.id === id);
+  if (!input || !Number.isFinite(rawValue)) return;
+  const max = talentInputMaximum(input, props.diagnosis.constellation);
+  let value = Math.max(input.min, Math.min(max, rawValue));
+  if (input.integer || input.type.unit === 'count') value = Math.round(value);
+  submit({ field: 'hitFact', subject: { kind: 'event' }, key: id, value: { kind: 'quantity', unit: input.type.unit, value } });
+}
+
+function handleExtraEventField(key: string, rawValue: string | number) {
+  const field = props.diagnosis.extraEventFields.find(item => item.key === key);
+  if (!field) return;
+  if (field.type.kind === 'enum') {
+    submit({ field: 'hitFact', subject: { kind: 'event' }, key, value: { kind: 'enum', value: String(rawValue) } });
+    return;
+  }
+  if (field.type.kind === 'quantity') {
+    const num = Number(rawValue);
+    if (!Number.isFinite(num)) return;
+    let value = num;
+    if (field.integer || field.type.unit === 'count') value = Math.round(value);
+    if (field.min !== undefined) value = Math.max(field.min, value);
+    if (field.max !== undefined) value = Math.min(field.max, value);
+    submit({ field: 'hitFact', subject: { kind: 'event' }, key, value: { kind: 'quantity', unit: field.type.unit, value } });
+  }
+}
 
 const matchedHitChoice = computed(() => {
   if (!props.selected.damage) return undefined;
@@ -33,21 +105,30 @@ const matchedHitChoice = computed(() => {
 });
 
 const critMode = computed(() => props.selected.damage?.crit ?? 'expected');
-const critModeLabel = computed(() => {
-  if (props.selected.reactionEvent) return '反应伤害值';
-  if (critMode.value === 'critical') return '暴击伤害值';
-  if (critMode.value === 'noncritical') return '未暴击伤害';
-  return '期望伤害值';
+
+const formattedCriticalDamage = computed(() => {
+  const val = props.diagnosis.criticalDamage;
+  if (val === null || val === undefined || !Number.isFinite(val)) {
+    return props.selectedResult ? '待确认' : '—';
+  }
+  return formatCritical(val);
 });
 
-const formattedCalculatorDamage = computed(() => {
-  const val = props.selectedResult?.value;
-  if (val === null || val === undefined || !Number.isFinite(val)) return '待确认';
-  return critMode.value === 'critical' ? formatCritical(val) : formatExpected(val);
+const formattedExpectedDamage = computed(() => {
+  const val = props.diagnosis.expectedDamage;
+  if (val === null || val === undefined || !Number.isFinite(val)) {
+    return props.selectedResult ? '待确认' : '—';
+  }
+  return formatExpected(val);
 });
 
-const exactDamageTitle = computed(() => {
-  const val = props.selectedResult?.value;
+const exactCriticalTitle = computed(() => {
+  const val = props.diagnosis.criticalDamage;
+  return val != null && Number.isFinite(val) ? `精确值：${damageNumber(val)}` : undefined;
+});
+
+const exactExpectedTitle = computed(() => {
+  const val = props.diagnosis.expectedDamage;
   return val != null && Number.isFinite(val) ? `精确值：${damageNumber(val)}` : undefined;
 });
 
@@ -83,19 +164,54 @@ const formatNumber = (value: number | null | undefined) =>
         :buff-icons="diagnosis.activeBuffIcons"
         heading="生效增益"
         empty-label="暂无生效增益"
-        tooltip-id="timeline-damage-buff-summary"
-        :interactive="false"
+        aria-label="查看生效增益详情"
+        action-kind="detail"
+        :interactive="diagnosis.activeBuffDetails.length > 0"
+        hide-tooltip
         compact
+        @click="emit('open-buffs')"
+      />
+    </div>
+    <div v-if="hasHitConditions && selected.damage" class="timeline-hit-conditions">
+      <CalculatorHitConditions
+        :visible="hasHitConditions"
+        :disabled="Boolean(locked)"
+        :damage="selected.damage"
+        :infusion-choices="diagnosis.partyInfusionSpec?.options ?? []"
+        :personal-infusion-spec="diagnosis.personalInfusionSpec?.spec"
+        :radiance-spec="diagnosis.radianceSpec?.spec"
+        :absorbed-element-spec="diagnosis.absorbedElementSpec?.spec"
+        :has-selected-choice="true"
+        :reaction-choices="diagnosis.reactionChoices"
+        :hit-inputs="diagnosis.hitInputs"
+        :extra-event-fields="diagnosis.extraEventFields"
+        :has-coordinated-dealer="false"
+        coordinated-dealer-id=""
+        :actors="project.candidate.actors"
+        :constellation="diagnosis.constellation"
+        :query-facts="diagnosis.queryFacts"
+        :party-infusion="diagnosis.partyInfusionSpec?.value ?? 'none'"
+        :personal-infusion="diagnosis.personalInfusionSpec?.value ?? false"
+        :absorbed-element="diagnosis.absorbedElementSpec?.value ?? 'none'"
+        :radiance-mode="diagnosis.radianceSpec?.value ?? ''"
+        :reaction-type="reactionValue || 'none'"
+        @update:reaction-type="changeReaction"
+        @update:party-infusion="submit({ field: 'hitFact', subject: { kind: 'event' }, key: partyInfusionFact, value: { kind: 'enum', value: $event } })"
+        @update:personal-infusion="diagnosis.personalInfusionSpec && submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: diagnosis.personalInfusionSpec.key, value: { kind: 'boolean', value: $event } })"
+        @update:absorbed-element="submit({ field: 'hitFact', subject: { kind: 'event' }, key: 'absorbedElement', value: { kind: 'enum', value: $event } })"
+        @update:radiance-mode="submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: 'radiance', value: { kind: 'enum', value: $event } })"
+        @set-input="handleConditionInput"
+        @set-extra-event-field="handleExtraEventField"
       />
     </div>
     <div class="damage-totals">
-      <div class="inspector-damage" :class="critMode === 'critical' ? 'critical-total' : 'expected-total'">
-        <span>{{ critModeLabel }}</span>
-        <strong :title="exactDamageTitle">{{ formattedCalculatorDamage }}</strong>
+      <div class="damage-total-cell critical-total" :class="{ 'inspector-damage': critMode === 'critical' }">
+        <span>暴击伤害值</span>
+        <strong :title="exactCriticalTitle">{{ formattedCriticalDamage }}</strong>
       </div>
-      <div class="damage-meta-total">
-        <span>命中时刻</span>
-        <strong class="meta-total-val">{{ (selected.timeMs / 1000).toFixed(2) }}s（{{ selected.timeMs }}ms）</strong>
+      <div class="damage-total-cell expected-total" :class="{ 'inspector-damage': critMode !== 'critical' }">
+        <span>期望伤害值</span>
+        <strong :title="exactExpectedTitle">{{ formattedExpectedDamage }}</strong>
       </div>
     </div>
     <div v-if="diagnosis.formulaTree" class="inspector-formula-wrap">
@@ -222,6 +338,63 @@ const formatNumber = (value: number | null | undefined) =>
   height: 100%;
 }
 
+.timeline-hit-conditions {
+  --control-height: var(--control-height-md);
+  --control-font-size: var(--font-timeline-compact);
+  min-width: 0;
+  position: relative;
+  z-index: 4;
+}
+
+.timeline-hit-conditions :deep(.calculator-conditions) {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.timeline-hit-conditions :deep(.calculator-fields) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: 8px;
+}
+
+.timeline-hit-conditions :deep(.condition-field) {
+  gap: 4px;
+}
+
+.timeline-hit-conditions :deep(.condition-label) {
+  font-size: var(--font-timeline-compact);
+  font-weight: 400;
+}
+
+.timeline-hit-conditions :deep(.single-select-picker[open]) {
+  z-index: 25;
+}
+
+.timeline-hit-conditions :deep(.picker-trigger) {
+  padding: 0 26px 0 8px;
+  gap: 6px;
+  font-size: var(--font-timeline-compact);
+}
+
+.timeline-hit-conditions :deep(.picker-menu) {
+  min-width: 170px;
+  max-height: 220px;
+  z-index: 25;
+}
+
+.timeline-hit-conditions :deep(.picker-menu button) {
+  height: var(--control-height-md);
+  font-size: var(--font-timeline-compact);
+}
+
+.timeline-hit-conditions :deep(.number-stepper) {
+  grid-template-columns: 28px minmax(36px, 1fr) 28px;
+}
+
+.timeline-hit-conditions :deep(.number-stepper button svg) {
+  width: 14px;
+  height: 14px;
+}
+
 @media (max-width: 480px) {
   .damage-hero-top-row {
     grid-template-columns: minmax(0, 1fr);
@@ -250,7 +423,7 @@ const formatNumber = (value: number | null | undefined) =>
   border-left: 1px solid var(--line);
 }
 
-.inspector-damage strong {
+.damage-total-cell strong {
   font-size: 20px;
   font-weight: 700;
   line-height: 1.15;
@@ -263,17 +436,6 @@ const formatNumber = (value: number | null | undefined) =>
 
 .expected-total {
   color: var(--element-anemo-deep);
-}
-
-.damage-meta-total {
-  color: var(--muted);
-  align-content: center;
-}
-
-.meta-total-val {
-  color: var(--ink);
-  font-size: var(--font-body);
-  font-weight: 700;
 }
 
 .inspector-formula-wrap {
@@ -293,6 +455,7 @@ const formatNumber = (value: number | null | undefined) =>
 .inspector-formula-wrap :deep(.card-value),
 .inspector-formula-wrap :deep(.card-inline-note),
 .inspector-formula-wrap :deep(.layer-title),
+.inspector-formula-wrap :deep(.layer-eq),
 .inspector-formula-wrap :deep(.layer-value),
 .inspector-formula-wrap :deep(.layer-inline-note),
 .inspector-formula-wrap :deep(.formula-op),

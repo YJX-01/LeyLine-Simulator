@@ -250,6 +250,11 @@ describe('useCalculatorEvaluation', () => {
     expect(state.criticalResult.value?.totalValue).toBe(3200);
     expect(state.expectedResult.value?.totalValue).toBe(2400);
 
+    // Soft invalidation preserves previous results so UI updates in place without collapsing
+    state.invalidate({ preserveResults: true });
+    expect(state.criticalResult.value?.totalValue).toBe(3200);
+    expect(state.expectedResult.value?.totalValue).toBe(2400);
+
     scope.stop();
   });
 });

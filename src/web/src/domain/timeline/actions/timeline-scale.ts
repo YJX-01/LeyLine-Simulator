@@ -66,8 +66,14 @@ export function frameToMs(frame: number, fps: number): number {
 
 export function stepMsForNavigation(unit: TimeUnit, fps: number, large: boolean): number {
   if (large) return 1000;
-  if (unit === 'ms') return 10;
+  if (unit === 'ms') return 1;
   return Math.max(1, Math.round(1000 / clampFps(fps)));
+}
+
+export function timeUnitLabel(unit: TimeUnit): string {
+  if (unit === 'ms') return '毫秒';
+  if (unit === 'frame') return '帧';
+  return '秒';
 }
 
 export function formatTimelineTime(ms: number, unit: TimeUnit, fps: number): string {
@@ -75,6 +81,18 @@ export function formatTimelineTime(ms: number, unit: TimeUnit, fps: number): str
   if (unit === 'ms') return `${safe}ms`;
   if (unit === 'frame') return `${msToFrame(safe, fps)}f`;
   return `${(safe / 1000).toFixed(2)}s`;
+}
+
+export function formatSignedTimelineDelta(deltaMs: number, unit: TimeUnit, fps: number): string {
+  const sign = deltaMs >= 0 ? '+' : '-';
+  const abs = Math.abs(Math.round(deltaMs));
+  if (unit === 'frame') return `${sign}${msToFrame(abs, fps)}f`;
+  if (unit === 'ms') return `${sign}${abs}ms`;
+  return `${sign}${(abs / 1000).toFixed(2)}s`;
+}
+
+export function formatTimelineRange(startMs: number, endMs: number, unit: TimeUnit, fps: number): string {
+  return `${formatTimelineTime(startMs, unit, fps)} 至 ${formatTimelineTime(endMs, unit, fps)}`;
 }
 
 export function formatRulerTick(ms: number, unit: TimeUnit, fps: number, majorStepMs = 1000): string {
@@ -108,8 +126,17 @@ export function parseCursorInputValue(value: number, unit: TimeUnit, fps: number
 
 export function cursorInputStep(unit: TimeUnit): string {
   if (unit === 's') return '0.01';
-  if (unit === 'ms') return '10';
   return '1';
+}
+
+export function timelineInputMax(unit: TimeUnit, fps: number): number {
+  if (unit === 'ms') return TIMELINE_MAX_MS;
+  if (unit === 'frame') return msToFrame(TIMELINE_MAX_MS, fps);
+  return TIMELINE_MAX_MS / 1000;
+}
+
+export function timelineMinPositiveInput(unit: TimeUnit): number {
+  return unit === 's' ? 0.01 : 1;
 }
 
 interface MsStepCandidate {

@@ -5,7 +5,7 @@ import {
   clampScale,
   clampTimeMs,
   fitScaleForDuration,
-  formatHoverTime,
+  formatTimelineTime,
   pxToTime,
   spanToPx,
   timeToPx,
@@ -57,7 +57,7 @@ export function formatShortDamage(value: number | null): string {
   return Math.round(value).toLocaleString('zh-CN');
 }
 
-export function actionTooltip(actorName: string, clip: ProjectedActionClip, fps: number): string {
+export function actionTooltip(actorName: string, clip: ProjectedActionClip, fps: number, unit: TimeUnit = 's'): string {
   const sourceLabel = clip.timingSource === 'measured'
     ? '实测帧'
     : clip.timingSource === 'override'
@@ -65,18 +65,18 @@ export function actionTooltip(actorName: string, clip: ProjectedActionClip, fps:
       : '参考估算时长';
   const lines = [
     `${actorName} ${clip.label}${clip.variantBadge ? ` ${clip.variantBadge}` : ''}`,
-    formatHoverTime(clip.timeMs, fps),
-    `前摇 ${clip.windupMs}ms（${sourceLabel}）${clip.activeMs ? ` 持续 ${(clip.activeMs / 1000).toFixed(1)}s` : ''}${clip.cooldownMs ? ` 冷却 ${(clip.cooldownMs / 1000).toFixed(1)}s` : ''}`,
+    formatTimelineTime(clip.timeMs, unit, fps),
+    `前摇 ${formatTimelineTime(clip.windupMs, unit, fps)}（${sourceLabel}）${clip.activeMs ? ` 持续 ${formatTimelineTime(clip.activeMs, unit, fps)}` : ''}${clip.cooldownMs ? ` 冷却 ${formatTimelineTime(clip.cooldownMs, unit, fps)}` : ''}`,
   ];
   if (clip.warningText) lines.push(`告警 ${clip.warningText}`);
   lines.push('拖拽移动或拖动边缘调时长 (Alt 精确 1ms) 右键菜单');
   return lines.join('\n');
 }
 
-export function damageTooltip(actorName: string, clip: ProjectedDamageClip, fps: number): string {
+export function damageTooltip(actorName: string, clip: ProjectedDamageClip, fps: number, unit: TimeUnit = 's'): string {
   const lines = [
     `${actorName} ${clip.label}`,
-    formatHoverTime(clip.timeMs, fps),
+    formatTimelineTime(clip.timeMs, unit, fps),
     clip.value === null ? '伤害 待确认' : `伤害 ${clip.value.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`,
   ];
   if (clip.isDerived) {

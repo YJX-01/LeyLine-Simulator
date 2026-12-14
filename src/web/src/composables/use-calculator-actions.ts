@@ -66,7 +66,7 @@ export interface UseCalculatorActionsOptions {
   result: ComputedRef<AxisResponse['result'] | undefined>;
   point: ComputedRef<AxisResponse['result']['points'][number] | undefined>;
   disposeWorker: () => void;
-  invalidate: () => void;
+  invalidate: (options?: { preserveResults?: boolean }) => void;
   evaluate: (next: DamageCalculatorDocument, hooks: CalculatorEvaluationHooks) => Promise<void>;
   documentSignature: ComputedRef<string>;
   signature: () => string;
@@ -176,7 +176,7 @@ export function useCalculatorActions(options: UseCalculatorActionsOptions) {
       && fileSignature(parsed.project.candidate.actors.find(member => member.id === parsed.actorId)?.build) === fileSignature(actor.value?.build);
     if (!keepsActor) clearActorLink();
     markReset(false);
-    invalidate();
+    invalidate({ preserveResults: Boolean(keepsActor && parsed.recordId && document.value?.recordId) });
     clearPendingTeam();
     document.value = parsed;
     damage.value = record?.damage ? JSON.parse(JSON.stringify(record.damage)) : emptyDamageRequest();

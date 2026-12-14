@@ -333,7 +333,11 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     vi.runOnlyPendingTimers();
     TestWorker.instances.at(-1)!.reply();
     expect(store.runState).toBe('计算完成');
+    const evaluatedTotal = store.result.totalValue;
     store.run();
+    expect(store.runState).toBe('计算中');
+    expect(store.result.totalValue).toBeNull();
+    expect(store.projectionResult.totalValue).toBe(evaluatedTotal);
     vi.runOnlyPendingTimers();
     const previous = TestWorker.instances.at(-1)!;
     store.createProject();

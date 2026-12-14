@@ -11,6 +11,7 @@ import {
   type ProjectedBuffBar,
   type ProjectedEnergyItem,
   type ProjectedEnergyPoint,
+  type TimeUnit,
 } from '../../domain/timeline';
 
 const props = withDefaults(defineProps<{
@@ -19,6 +20,8 @@ const props = withDefaults(defineProps<{
   scale: number;
   lengthPx: number;
   leadPx?: number;
+  timeUnit?: TimeUnit;
+  fps?: number;
   locked?: boolean;
   selectedIds?: readonly string[];
   selectedBuffBarId?: string;
@@ -30,6 +33,8 @@ const props = withDefaults(defineProps<{
   previewBuffRange?: (recordId: string | undefined, startMs: number, endMs: number) => { startMs: number; endMs: number };
 }>(), {
   leadPx: 0,
+  timeUnit: 's',
+  fps: 60,
   locked: false,
   selectedIds: () => [],
   selectedBuffBarId: '',
@@ -61,7 +66,8 @@ const canEditBar = (bar: ProjectedBuffBar) => isBuffBarEditable(bar, props.locke
 const isBarPending = (bar: ProjectedBuffBar) => isBuffBarPending(bar);
 const scopeBadge = (bar: ProjectedBuffBar) => buffBarScopeBadge(bar);
 const barDisplayLabel = (bar: ProjectedBuffBar) => buffBarDisplayLabel(bar);
-const buffTooltip = (bar: ProjectedBuffBar) => formatBuffBarTooltip(bar, barRange(bar), props.locked);
+const buffTooltip = (bar: ProjectedBuffBar) =>
+  formatBuffBarTooltip(bar, barRange(bar), props.locked, props.timeUnit, props.fps);
 
 function posPx(ms: number): number { return timeToPx(ms, props.scale, props.leadPx); }
 function rangePx(startMs: number, endMs: number): number { return Math.max(0, posPx(endMs) - posPx(startMs)); }

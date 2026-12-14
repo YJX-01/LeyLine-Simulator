@@ -147,8 +147,6 @@ html { scrollbar-gutter:stable; }
 .workspace-design .axis-page .axis-dock-grid.dock-bottom { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); align-items:start; }
 .workspace-design .axis-page .dock-floating .axis-dock-grid,
 .workspace-design .axis-page .axis-dock-grid.dock-floating { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); align-items:start; }
-.workspace-design .axis-page .dock-bottom .axis-dock-grid.action-group-grid,
-.workspace-design .axis-page .dock-floating .axis-dock-grid.action-group-grid { grid-template-columns:minmax(0,1.25fr) minmax(min(100%,210px),1fr); }
 .workspace-design .axis-page .dock-right .axis-dock-grid,
 .workspace-design .axis-page .axis-dock-grid.dock-right { grid-template-columns:minmax(0,1fr); }
 .workspace-design .axis-page .axis-dock-col { display:grid; gap:8px; min-width:0; align-content:start; }

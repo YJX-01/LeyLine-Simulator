@@ -4,6 +4,7 @@ import {
   clampScale,
   editProjectBuff,
   editTimelineRecord,
+  formatTimelineTime,
   matchesShortcutEvent,
   stepMsForNavigation,
   type EditableLayerId,
@@ -286,7 +287,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
             }
             const targetActor = axis.project.candidate.actors.find(a => a.id === targetRecipientId);
             const targetName = targetActor?.name ?? targetActor?.build?.character.identity.name ?? targetRecipientId;
-            statusHint.value = `已于 ${(splitMs / 1000).toFixed(2)}s 拆出后半段至 ${targetName} 轨`;
+            statusHint.value = `已于 ${formatTimelineTime(splitMs, editor.timeUnit, editor.fps)} 拆出后半段至 ${targetName} 轨`;
             error.value = '';
           } catch (cause) {
             error.value = cause instanceof Error ? cause.message : '拆分增益失败。';

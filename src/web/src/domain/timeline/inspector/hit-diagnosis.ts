@@ -1,8 +1,4 @@
 import {
-  calculatorSelectableRadiance,
-  calculatorPersonalInfusion,
-} from '@leyline/engine';
-import {
   findBuildHit,
   partyInfusionFact,
   subjectFacts,
@@ -11,18 +7,27 @@ import {
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
+import { hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
 import {
   buffDisplayName,
   buffFactNames,
   buffOriginTone,
+  buffScopeInfo,
   buffTargetLabel,
+  buffValueTone,
   buildDamageFormulaTree,
+  calculatorAbsorbedElementSpec,
   calculatorBuffChoices,
   calculatorBuffReadouts,
+  calculatorHitElement,
   calculatorMainPageEventFields,
   calculatorPartyInfusionOptions,
+  calculatorPersonalInfusion,
+  calculatorSelectableRadiance,
   inputNames,
   nullSourceInstanceId,
+  readCalculatorPersonalInfusion,
+  readCalculatorRadiance,
   type CalculatorBuff,
 } from '../../calculator';
 import { stripRichText } from '../../shared/rich-text';
@@ -34,12 +39,73 @@ import {
   formatContributionAmount,
   getHitRecipientActorIds,
   syntheticDamageForReaction,
+  type InspectorActiveBuffDetail,
   type InspectorBuffIconSummary,
   type InspectorCaptureSpec,
   type InspectorTalentInputEntry,
   type TimelineDamageDiagnosis,
   type TimelineRecord,
 } from './shared';
+
+function computeDamageHeadlineTotals(
+  record: TimelineRecord,
+  point: DamagePoint | undefined,
+  selected: ReturnType<typeof findBuildHit>,
+): { criticalDamage: number | null; expectedDamage: number | null } {
+  const val = point?.value;
+  if (val === null || val === undefined || !Number.isFinite(val)) {
+    return { criticalDamage: null, expectedDamage: null };
+  }
+
+  const critMode = record.damage?.crit ?? 'expected';
+  const real = point?.real;
+  const output = real?.structured?.outputs[0];
+  const trace = real?.structured?.trace ?? [];
+  const activeCritMult = real?.parts.crit;
+
+  let traceClampedRate: number | null = null;
+  let traceCritRate: number | null = null;
+  let traceCritDamage: number | null = null;
+  for (const node of trace) {
+    if (node.value?.kind !== 'quantity' || !Number.isFinite(node.value.value)) continue;
+    if (node.nodeId === 'clampedRate') traceClampedRate = node.value.value;
+    else if (node.nodeId === 'critRate') traceCritRate = node.value.value;
+    else if (node.nodeId === 'critDamage') traceCritDamage = node.value.value;
+  }
+
+  const isGuaranteedCrit = selected?.hit.critical === 'always';
+  const isFixedNonCrit = output?.family === 'transformative'
+    && traceClampedRate === null
+    && traceCritRate === null
+    && traceCritDamage === null
+    && (activeCritMult === 1 || activeCritMult == null);
+
+  if (isGuaranteedCrit || isFixedNonCrit) {
+    return { criticalDamage: val, expectedDamage: val };
+  }
+
+  if (activeCritMult != null && Number.isFinite(activeCritMult) && activeCritMult > 0) {
+    const rawRate = traceClampedRate ?? traceCritRate ?? real?.panel.stats.critRate ?? null;
+    const critRate = rawRate != null && Number.isFinite(rawRate) ? Math.max(0, Math.min(1, rawRate)) : null;
+    const rawDmg = traceCritDamage ?? real?.panel.stats.critDamage ?? null;
+    const critDamage = rawDmg != null && Number.isFinite(rawDmg) ? rawDmg : null;
+    const nonCrit = val / activeCritMult;
+
+    const criticalDamage = critMode === 'critical'
+      ? val
+      : critDamage != null ? nonCrit * (1 + critDamage) : null;
+    const expectedDamage = critMode === 'expected'
+      ? val
+      : critRate != null && critDamage != null ? nonCrit * (1 + critRate * critDamage) : null;
+
+    return { criticalDamage, expectedDamage };
+  }
+
+  return {
+    criticalDamage: critMode === 'critical' ? val : null,
+    expectedDamage: critMode !== 'critical' ? val : null,
+  };
+}
 
 export function buildTimelineDamageDiagnosis(
   project: Project,
@@ -88,6 +154,7 @@ export function buildTimelineDamageDiagnosis(
   }
 
   const activeBuffIcons: InspectorBuffIconSummary[] = [];
+  const activeBuffDetails: InspectorActiveBuffDetail[] = [];
   const calculatorReadoutMap = calculatorBuffReadouts(point?.real, buffChoices);
 
   for (const buff of buffChoices) {
@@ -98,13 +165,35 @@ export function buildTimelineDamageDiagnosis(
         const idx = text.lastIndexOf(' ');
         return idx > 0 ? [text.slice(0, idx), text.slice(idx + 1)] : [text, ''];
       });
+      const resolvedRows = calcRows.length ? calcRows : fallbackRows;
       const detailText = buff.intro || buff.autoNote || buff.description;
+      const originTone = buffOriginTone(buff);
+      const scopeInfo = buffScopeInfo(buff.recipientScope);
+      const valueText = readouts.length
+        ? readouts.join(' / ')
+        : (resolvedRows.length
+          ? resolvedRows.map(([k, v]) => [k, v].filter(Boolean).join(' ')).join(' / ')
+          : undefined);
       activeBuffIcons.push({
         id: buff.id,
         icon: buff.icon,
-        tone: buffOriginTone(buff),
+        tone: originTone,
         label: stripSeparatorDot([buffDisplayName(buff), buff.source, detailText ? stripRichText(detailText) : ''].filter(Boolean).join(' ')),
-        rows: calcRows.length ? calcRows : fallbackRows,
+        rows: resolvedRows,
+      });
+      activeBuffDetails.push({
+        id: buff.id,
+        name: buff.name,
+        ...(buff.alias ? { alias: buff.alias } : {}),
+        ...(buff.code ? { code: buff.code } : {}),
+        source: buff.source,
+        ...(buff.originTag ? { originTag: buff.originTag } : {}),
+        originTone,
+        ...(scopeInfo ? { scopeTag: scopeInfo.label, scopeTone: scopeInfo.tone } : {}),
+        ...(detailText ? { note: detailText } : {}),
+        ...(valueText ? { valueText } : {}),
+        valueTone: buffValueTone(buff, true),
+        icon: buff.icon,
       });
     }
   }
@@ -144,38 +233,55 @@ export function buildTimelineDamageDiagnosis(
       }
     : undefined;
 
-  const personalInfusion = record.damage && selected
+  const personalInfusionRaw = record.damage && selected
     ? calculatorPersonalInfusion(selected, constellation, record.actor)
     : undefined;
-  const personalInfusionVal = personalInfusion && record.damage
-    ? subjectFacts(record.damage.facts, { kind: 'actor', id: record.actor })?.[personalInfusion.key]?.value
-    : undefined;
-  const personalInfusionSpec = personalInfusion
+  const personalInfusion = personalInfusionRaw && !personalInfusionRaw.defaultValue ? personalInfusionRaw : undefined;
+  const personalInfusionSpec = personalInfusion && record.damage
     ? {
+        spec: personalInfusion,
         key: personalInfusion.key,
         element: personalInfusion.element,
         label: stripSeparatorDot(personalInfusion.label),
-        value: personalInfusionVal?.kind === 'boolean' ? personalInfusionVal.value : personalInfusion.defaultValue,
+        value: readCalculatorPersonalInfusion(record.damage, record.actor, personalInfusion.key) ?? personalInfusion.defaultValue,
       }
     : undefined;
 
-  const absorbedVal = record.damage && selected?.hit.elementBy === 'absorbedElement'
+  const absorbedRaw = record.damage && selected
+    ? calculatorAbsorbedElementSpec(selected, project.candidate.actors, record.actor)
+    : undefined;
+  const absorbedVal = record.damage && absorbedRaw
     ? subjectFacts(record.damage.facts, { kind: 'event' })?.absorbedElement?.value
     : undefined;
-  const absorbedElementSpec = record.damage && selected?.hit.elementBy === 'absorbedElement'
-    ? { value: absorbedVal?.kind === 'enum' ? absorbedVal.value : 'none' }
+  const absorbedElementSpec = absorbedRaw
+    ? {
+        spec: absorbedRaw,
+        value: absorbedVal?.kind === 'enum' && (
+          (absorbedRaw.allowNone && absorbedVal.value === 'none')
+          || absorbedRaw.options.includes(absorbedVal.value as (typeof absorbedRaw.options)[number])
+        )
+          ? absorbedVal.value
+          : (absorbedRaw.allowNone === false ? (absorbedRaw.options[0] ?? 'none') : 'none'),
+      }
     : undefined;
 
   const radiance = record.damage && selected ? calculatorSelectableRadiance(selected, build) : undefined;
-  const radianceVal = radiance && record.damage
-    ? subjectFacts(record.damage.facts, { kind: 'actor', id: record.actor })?.radiance?.value
-    : undefined;
+  const radianceCurrent = radiance && record.damage ? readCalculatorRadiance(record.damage, record.actor) : undefined;
   const radianceSpec = radiance
     ? {
+        spec: radiance,
         options: radiance.validOptions,
-        value: radianceVal?.kind === 'enum' ? radianceVal.value : radiance.defaultValue,
+        value: radianceCurrent && radiance.validOptions.includes(radianceCurrent) ? radianceCurrent : radiance.defaultValue,
       }
     : undefined;
+
+  const hitElement = record.damage && selected
+    ? calculatorHitElement(project, record.damage, selected, record.actor, record.timeMs, record.id)
+    : selected?.hit.element ?? build?.character.identity.element ?? actor?.element;
+  const reactionChoices: TimelineDamageDiagnosis['reactionChoices'] = record.damage
+    ? ['none', ...hitOrdinaryReactions(selected?.hit, hitElement)]
+    : [];
+  const hitInputs = record.damage && selected?.talent?.inputs ? selected.talent.inputs : [];
 
   const extraEventFields = record.damage && selected
     ? calculatorMainPageEventFields(selected, record.actor, constellation).map(field => ({
@@ -216,12 +322,20 @@ export function buildTimelineDamageDiagnosis(
 
   const hasNumericValue = point?.value !== null && point?.value !== undefined && Number.isFinite(point.value);
   const blockingErrors = buildBlockingErrors(result, record, point, build, selected, hasNumericValue);
+  const { criticalDamage, expectedDamage } = computeDamageHeadlineTotals(record, point, selected);
 
   return {
+    criticalDamage,
+    expectedDamage,
     formulaTree,
     activeBuffIcons,
+    activeBuffDetails,
     blockingErrors,
     talentInputs,
+    hitInputs,
+    constellation,
+    queryFacts: build?.character.metadata.facts,
+    reactionChoices,
     hitOrdinalSpec,
     partyInfusionSpec,
     personalInfusionSpec,

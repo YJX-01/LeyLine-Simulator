@@ -20,6 +20,8 @@ withDefaults(defineProps<{
   disabled?: boolean;
   interactive?: boolean;
   compact?: boolean;
+  hideTooltip?: boolean;
+  actionKind?: 'select' | 'detail';
 }>(), {
   heading: '已选增益',
   emptyLabel: '选择增益',
@@ -28,6 +30,8 @@ withDefaults(defineProps<{
   disabled: false,
   interactive: true,
   compact: false,
+  hideTooltip: false,
+  actionKind: 'select',
 });
 
 const emit = defineEmits<{
@@ -43,10 +47,10 @@ const emit = defineEmits<{
     data-density="compact"
     :data-empty="!buffIcons.length"
     :class="{ 'filled-slot': buffIcons.length, 'compact-card': compact }"
-    data-card-action="select"
+    :data-card-action="actionKind"
     :aria-label="ariaLabel"
     aria-haspopup="dialog"
-    :aria-describedby="buffIcons.length ? tooltipId : undefined"
+    :aria-describedby="!hideTooltip && buffIcons.length ? tooltipId : undefined"
     :disabled="disabled"
     @click="emit('click')"
   >
@@ -61,7 +65,7 @@ const emit = defineEmits<{
           :key="buff.id"
           class="buff-icon"
           :data-tone="buff.tone && buff.tone !== 'neutral' ? buff.tone : undefined"
-          :title="[buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')"
+          :title="hideTooltip ? undefined : [buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')"
         >
           <GameIcon
             :kind="buff.icon.kind"
@@ -73,7 +77,7 @@ const emit = defineEmits<{
           </GameIcon>
         </span>
       </span>
-      <span :id="tooltipId" role="tooltip">
+      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip">
         <span class="buff-tooltip-corners" aria-hidden="true">
           <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
         </span>
@@ -92,9 +96,9 @@ const emit = defineEmits<{
     data-density="compact"
     :data-empty="!buffIcons.length"
     :class="{ 'filled-slot': buffIcons.length, 'compact-card': compact }"
-    tabindex="0"
+    :tabindex="hideTooltip ? undefined : 0"
     :aria-label="`${heading} ${buffIcons.length} 项`"
-    :aria-describedby="buffIcons.length ? tooltipId : undefined"
+    :aria-describedby="!hideTooltip && buffIcons.length ? tooltipId : undefined"
   >
     <template v-if="buffIcons.length">
       <span class="buff-slot-head">
@@ -107,7 +111,7 @@ const emit = defineEmits<{
           :key="buff.id"
           class="buff-icon"
           :data-tone="buff.tone && buff.tone !== 'neutral' ? buff.tone : undefined"
-          :title="[buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')"
+          :title="hideTooltip ? undefined : [buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')"
         >
           <GameIcon
             :kind="buff.icon.kind"
@@ -119,7 +123,7 @@ const emit = defineEmits<{
           </GameIcon>
         </span>
       </span>
-      <span :id="tooltipId" role="tooltip">
+      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip">
         <span class="buff-tooltip-corners" aria-hidden="true">
           <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
         </span>

@@ -206,7 +206,7 @@ const emit = defineEmits<{
   flex: 1 0 var(--track-len);
   min-width: var(--track-len);
   height: 46px;
-  background-color: color-mix(in srgb, var(--top-light) 18%, var(--surface-raised));
+  background-color: var(--surface-raised);
 }
 
 .h-top-lane.focused {
@@ -221,7 +221,7 @@ const emit = defineEmits<{
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--line);
-  background: color-mix(in srgb, var(--top-light) 18%, var(--surface-raised));
+  background: var(--surface-raised);
 }
 
 .v-top-sticky-head {
@@ -280,7 +280,7 @@ const emit = defineEmits<{
 .v-top-body {
   position: relative;
   flex: 1 0 auto;
-  background-color: color-mix(in srgb, var(--top-light) 18%, var(--surface-raised));
+  background-color: var(--surface-raised);
 }
 
 .v-top-body.focused {

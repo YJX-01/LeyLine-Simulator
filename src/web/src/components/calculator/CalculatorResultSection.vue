@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, ref, watch } from 'vue';
 import type { AxisResponse, Build, DamageRequest, Project } from '@leyline/schema';
 import type { CalculatorBuff } from '../../domain/calculator/buffs';
 import { damageNumber } from '../../domain/calculator/factors';
@@ -8,7 +9,7 @@ import DisclosureHeading from '../ui/DisclosureHeading.vue';
 
 type EvaluationPoint = AxisResponse['result']['points'][number];
 
-defineProps<{
+const props = defineProps<{
   expanded: boolean;
   working: boolean;
   hasBaseline: boolean;
@@ -34,6 +35,26 @@ defineProps<{
   formatUnavailable: (assessment: AxisResponse['result'] | undefined, record: EvaluationPoint | undefined) => string;
 }>();
 
+const showWorking = ref(false);
+let workingTimer = 0;
+watch(() => props.working, active => {
+  if (workingTimer) {
+    window.clearTimeout(workingTimer);
+    workingTimer = 0;
+  }
+  if (!active) {
+    showWorking.value = false;
+    return;
+  }
+  workingTimer = window.setTimeout(() => {
+    workingTimer = 0;
+    if (props.working) showWorking.value = true;
+  }, 200);
+}, { immediate: true });
+onBeforeUnmount(() => {
+  if (workingTimer) window.clearTimeout(workingTimer);
+});
+
 const emit = defineEmits<{
   'toggle-expanded': [];
   'pin-baseline': [];
@@ -47,13 +68,13 @@ const emit = defineEmits<{
     <header class="result-heading">
       <DisclosureHeading title="伤害结果" controls="calculator-result-details" :expanded="expanded" @toggle="emit('toggle-expanded')" />
       <div class="library-page-actions">
-        <span v-if="working" class="library-page-status" role="status">计算中…</span>
+        <span v-if="showWorking" class="library-page-status" role="status">计算中…</span>
         <button class="ui-action soft" v-if="!hasBaseline && point?.value != null" data-accent="anemo" :disabled="working" @click="emit('pin-baseline')">设为比较基准</button>
         <button v-if="hasBaseline" class="ui-action soft" data-accent="pyro" @click="emit('end-comparison')">结束对照</button>
         <button v-if="!working && !result && selectedLabel" class="ui-action soft" data-accent="anemo" @click="emit('calculate')">重新计算</button>
       </div>
     </header>
-    <div class="damage-totals">
+    <div class="damage-totals" :class="{ 'is-updating': showWorking }">
       <div class="critical-total"><span>暴击伤害值</span>
         <output
           v-if="result"
@@ -103,7 +124,8 @@ const emit = defineEmits<{
 .calculator-result { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:12px; }
 .result-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px; justify-content:space-between; }
 .result-heading > :deep(.disclosure-heading):only-child { flex:1; }
-.damage-totals { display:grid; grid-template-columns:1fr 1fr; padding:16px; border:1px solid var(--line); border-radius:7px; background:var(--surface); }
+.damage-totals { display:grid; grid-template-columns:1fr 1fr; padding:16px; border:1px solid var(--line); border-radius:7px; background:var(--surface); transition:opacity 120ms ease; }
+.damage-totals.is-updating { opacity:.72; }
 .damage-totals > div { display:grid; gap:4px; min-width:0; padding-inline:8px; }
 .damage-totals > div + div { padding-left:24px; border-left:1px solid var(--line); }
 .damage-totals output,.damage-totals strong { font-size:var(--font-title); font-weight:700; font-variant-numeric:tabular-nums; color:inherit; overflow-wrap:anywhere; }

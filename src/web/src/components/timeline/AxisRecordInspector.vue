@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import {
-  findBuildHit,
-  subjectFacts,
-  type EvaluationResult,
-  type Project,
+import { computed, ref, watch } from 'vue';
+import type {
+  EvaluationResult,
+  Project,
 } from '@leyline/schema';
-import { hitOrdinaryReactions, ordinaryReactions } from '@leyline/schema/hit-bindings';
 import { useFloatingPanelDrag } from '../../composables/use-floating-panel-drag';
 import {
   buildActionGroupInspection,
@@ -14,26 +11,32 @@ import {
   buildTimelineDamageDiagnosis,
   editableRecordDefinitions,
   estimateActionTiming,
+  formatTimelineTime,
   recordLayerOf,
   stripSeparatorDot,
   type ProjectedBuffBar,
   type TimelineProjectBuffEdit,
   type TimelineRecordEdit,
+  type TimeUnit,
 } from '../../domain/timeline';
 import {
+  actorLabel,
   definitionLabel,
   recordLabel,
   timelineLayerLabels,
 } from '../../domain/shared/workbench-labels';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
+import CalculatorChoiceCard from '../calculator/CalculatorChoiceCard.vue';
 import CloseButton from '../ui/CloseButton.vue';
+import GameIcon from '../ui/GameIcon.vue';
 import StatusBadge from '../ui/StatusBadge.vue';
 import AxisActionGroupSection from './AxisActionGroupSection.vue';
 import AxisBuffInspector from './AxisBuffInspector.vue';
 import AxisDamageSummarySection from './AxisDamageSummarySection.vue';
+import AxisInspectorMetaCard, { type InspectorMetaItem } from './AxisInspectorMetaCard.vue';
 import AxisMultiSelectInspector from './AxisMultiSelectInspector.vue';
 import AxisOverviewSection from './AxisOverviewSection.vue';
-import AxisRecordFormSection, { type ActionTimingSummary, type SelectedHitMeta } from './AxisRecordFormSection.vue';
+import AxisRecordFormSection, { type ActionTimingSummary } from './AxisRecordFormSection.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -43,11 +46,15 @@ const props = withDefaults(defineProps<{
   selectedResult?: EvaluationResult['points'][number];
   selectedBuffBar?: ProjectedBuffBar;
   selectedTarget: boolean;
+  timeUnit?: TimeUnit;
+  fps?: number;
   locked?: boolean;
   dock?: 'bottom' | 'right' | 'floating';
   collapsed?: boolean;
   initialPosition?: { x: number; y: number } | null;
 }>(), {
+  timeUnit: 's',
+  fps: 60,
   dock: 'floating',
   collapsed: false,
   initialPosition: null,
@@ -111,11 +118,17 @@ const actionGroup = computed(() => {
   return buildActionGroupInspection(props.project, props.selected, props.result);
 });
 
-const selectedDerivedParentExists = computed(() => {
-  if (multiSelection.value || buffInspection.value || !props.selected?.derivedFrom) return false;
+const selectedDerivedParent = computed(() => {
+  if (multiSelection.value || buffInspection.value || !props.selected?.derivedFrom) return undefined;
   const parentId = props.selected.derivedFrom.actionRecordId;
-  return props.project.timeline.some(entry => entry.id === parentId);
+  return props.project.timeline.find(entry => entry.id === parentId);
 });
+
+const selectedDerivedParentExists = computed(() => Boolean(selectedDerivedParent.value));
+
+const selectedDerivedParentLabel = computed(() =>
+  selectedDerivedParent.value ? cleanText(recordLabel(props.project, selectedDerivedParent.value.id)) : undefined,
+);
 
 const scheduledActions = computed(() => new Map(props.result?.schedule?.actions.map(action => [action.actionRecordId, action])));
 function actionTiming(record: Project['timeline'][number]): ActionTimingSummary {
@@ -123,23 +136,6 @@ function actionTiming(record: Project['timeline'][number]): ActionTimingSummary 
 }
 
 const selectedTypeLabel = computed(() => (props.selected ? timelineLayerLabels[recordLayerOf(props.selected)] : ''));
-
-const selectedHitMeta = computed<SelectedHitMeta | null>(() => {
-  const record = props.selected;
-  if (!record?.damage) return null;
-  const actor = props.project.candidate.actors.find(entry => entry.id === record.actor);
-  const build = actor?.build;
-  const facts = subjectFacts(record.damage.facts, { kind: 'event' });
-  const contacts = facts?.targetsHit?.value;
-  const foundHit = build ? findBuildHit(build, record.damage.hit)?.hit : undefined;
-  const reactions = foundHit
-    ? hitOrdinaryReactions(foundHit, foundHit.element)
-    : ordinaryReactions(build?.character.identity.element ?? actor?.element);
-  return {
-    reactions,
-    contacts: contacts?.kind === 'quantity' ? contacts.value : '',
-  };
-});
 
 const definitions = computed(() => (props.selected ? editableRecordDefinitions(props.project, props.selected) : []));
 const reactionValue = computed(() => {
@@ -152,8 +148,50 @@ const selectedActionTiming = computed<ActionTimingSummary | null>(() => {
   return actionTiming(props.selected);
 });
 
+function formatTimestampReadout(ms: number): string {
+  return formatTimelineTime(ms, props.timeUnit, props.fps);
+}
+
+const damageMetaItems = computed<InspectorMetaItem[]>(() => {
+  const record = props.selected;
+  if (!record || record.kind !== 'damage') return [];
+  const items: InspectorMetaItem[] = [
+    { label: '归属角色', value: actorLabel(props.project, record.actor) },
+    { label: '命中时刻', value: formatTimestampReadout(record.timeMs) },
+  ];
+  if (selectedDerivedParentLabel.value) {
+    items.push({ label: '所属组合', value: selectedDerivedParentLabel.value });
+  }
+  return items;
+});
+
+const recordMetaItems = computed<InspectorMetaItem[]>(() => {
+  const record = props.selected;
+  if (!record || record.kind === 'damage') return [];
+  const items: InspectorMetaItem[] = [
+    { label: '归属角色', value: actorLabel(props.project, record.actor) },
+    { label: '开始时刻', value: formatTimestampReadout(record.timeMs) },
+  ];
+  const timing = selectedActionTiming.value;
+  if (timing) {
+    const endMs = record.timeMs + timing.windupMs;
+    items.push(
+      { label: '前摇时长', value: formatTimestampReadout(timing.windupMs) },
+      { label: '结束时刻', value: formatTimestampReadout(endMs) },
+    );
+  }
+  if (selectedDerivedParentLabel.value) {
+    items.push({ label: '所属组合', value: selectedDerivedParentLabel.value });
+  }
+  return items;
+});
+
 const isWideContent = computed(() => Boolean(damageDiagnosis.value));
 const isCollapsible = computed(() => props.dock === 'bottom' || props.dock === 'floating');
+const buffsPanelOpen = ref(false);
+watch(() => [props.selected?.id, props.collapsed, Boolean(damageDiagnosis.value)], () => {
+  buffsPanelOpen.value = false;
+});
 
 function submit(edit: TimelineRecordEdit) {
   if (props.selected && !props.locked) emit('edit', props.selected.id, edit);
@@ -316,6 +354,8 @@ function cleanText(value: string): string {
       <AxisMultiSelectInspector
         v-if="multiSelection"
         :damage-count="multiSelection.damageCount"
+        :time-unit="timeUnit"
+        :fps="fps"
         :dock="dock"
         @batch-shift="deltaMs => emit('batch-shift', deltaMs)"
         @batch-clone="emit('batch-clone')"
@@ -326,6 +366,8 @@ function cleanText(value: string): string {
       <AxisBuffInspector
         v-else-if="buffInspection"
         :inspection="buffInspection"
+        :time-unit="timeUnit"
+        :fps="fps"
         :dock="dock"
         :locked="locked"
         @edit="(id, edit) => emit('edit', id, edit)"
@@ -339,45 +381,98 @@ function cleanText(value: string): string {
           :selected="selected"
           :selected-result="selectedResult"
           :diagnosis="damageDiagnosis"
+          :reaction-value="reactionValue"
+          :locked="locked"
+          @edit="submit"
+          @open-buffs="buffsPanelOpen = true"
         />
+        <AxisInspectorMetaCard class="damage-info-card" title="命中信息" :items="damageMetaItems">
+          <template #actions>
+            <button
+              v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined"
+              type="button"
+              class="ui-action soft meta-act-btn"
+              data-size="sm"
+              data-accent="hydro"
+              :disabled="locked"
+              @click="submit({ field: 'resetTimeOverride' })"
+            >
+              恢复自动时刻
+            </button>
+            <label
+              class="meta-target-toggle"
+              title="勾选后，本击会计入轴目标伤害（用于目标总伤统计与圣遗物优化）；取消勾选仍保留该记录但不计入目标"
+            >
+              <input
+                aria-label="计入当前目标"
+                type="checkbox"
+                :checked="selectedTarget"
+                :disabled="locked"
+                @change="submit({ field: 'target', value: ($event.target as HTMLInputElement).checked })"
+              >
+              <span>计入当前目标</span>
+            </label>
+          </template>
+        </AxisInspectorMetaCard>
         <AxisRecordFormSection
           :project="project"
           :selected="selected"
           :diagnosis="damageDiagnosis"
-          :hit-meta="selectedHitMeta"
-          :reaction-value="reactionValue"
-          :selected-target="selectedTarget"
+          :time-unit="timeUnit"
+          :fps="fps"
           :locked="locked"
           @edit="submit"
           @move-time="moveSelectedTime"
         />
       </div>
 
-      <div v-else-if="selected" class="axis-dock-grid" :class="{ 'action-group-grid': Boolean(actionGroup) }">
-        <div class="axis-dock-col">
-          <strong class="record-body-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
-          <AxisActionGroupSection
-            v-if="actionGroup"
-            :action-group="actionGroup"
-            :locked="locked"
-            @replace-derived-hit="(hitRecordId, hitId) => submit({ field: 'replace-derived-hit', hitRecordId, hitId })"
-            @append-derived-hit="hitId => submit({ field: 'append-derived-hit', hitId })"
-            @jump-record="id => emit('jump-record', id)"
-            @ungroup="id => emit('edit', id, { field: 'ungroup' })"
-            @remove="id => emit('remove', id)"
-          />
-          <p v-if="selected.definition" class="axis-muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</p>
-        </div>
+      <div v-else-if="selected" class="record-inspector-stack">
+        <AxisInspectorMetaCard class="record-summary-card" :items="recordMetaItems">
+          <template #title>
+            <strong class="record-body-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
+            <span v-if="selected.definition" class="axis-muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</span>
+          </template>
+          <template v-if="selectedActionTiming || (selected.provenance === 'derived' && selected.timeOverrideMs !== undefined)" #actions>
+            <button
+              v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined"
+              type="button"
+              class="ui-action soft meta-act-btn"
+              data-size="sm"
+              data-accent="hydro"
+              :disabled="locked"
+              @click="submit({ field: 'resetTimeOverride' })"
+            >
+              恢复自动时刻
+            </button>
+            <span v-if="selectedActionTiming" class="summary-source-tag">
+              {{ selectedActionTiming.timingSource === 'measured' ? '实测帧' : selectedActionTiming.timingSource === 'override' ? '已覆写' : '参考估算' }}
+            </span>
+          </template>
+        </AxisInspectorMetaCard>
 
         <AxisRecordFormSection
           :project="project"
           :selected="selected"
-          :selected-target="selectedTarget"
           :action-timing="selectedActionTiming"
           :definitions="definitions"
+          :time-unit="timeUnit"
+          :fps="fps"
           :locked="locked"
           @edit="submit"
           @move-time="moveSelectedTime"
+        />
+
+        <AxisActionGroupSection
+          v-if="actionGroup"
+          :action-group="actionGroup"
+          :time-unit="timeUnit"
+          :fps="fps"
+          :locked="locked"
+          @replace-derived-hit="(hitRecordId, hitId) => submit({ field: 'replace-derived-hit', hitRecordId, hitId })"
+          @append-derived-hit="hitId => submit({ field: 'append-derived-hit', hitId })"
+          @jump-record="id => emit('jump-record', id)"
+          @ungroup="id => emit('edit', id, { field: 'ungroup' })"
+          @remove="id => emit('remove', id)"
         />
       </div>
 
@@ -385,11 +480,80 @@ function cleanText(value: string): string {
         v-else
         :project="project"
         :result="result"
+        :time-unit="timeUnit"
+        :fps="fps"
         :dock="dock"
         @open-target="emit('open-target')"
         @jump-record="id => emit('jump-record', id)"
       />
     </div>
+
+    <section
+      v-if="buffsPanelOpen && damageDiagnosis && !(isCollapsible && collapsed)"
+      class="inspector-subpanel"
+      role="dialog"
+      aria-modal="false"
+      aria-label="本击生效增益"
+      tabindex="-1"
+      @keydown.esc.prevent.stop="buffsPanelOpen = false"
+    >
+      <header class="subpanel-head" :class="{ draggable: dock === 'floating' }" @pointerdown="startPanelDrag">
+        <div class="subpanel-lead">
+          <button
+            type="button"
+            class="ui-action soft subpanel-back-btn"
+            data-size="sm"
+            data-accent="hydro"
+            @click="buffsPanelOpen = false"
+          >
+            返回
+          </button>
+          <strong class="subpanel-title">本击生效增益</strong>
+          <span class="subpanel-count">{{ damageDiagnosis.activeBuffDetails.length }} 项</span>
+        </div>
+        <CloseButton
+          class="head-close"
+          label="关闭本击生效增益"
+          @click="buffsPanelOpen = false"
+        />
+      </header>
+      <div class="subpanel-body">
+        <div class="active-buff-detail-list">
+          <div
+            v-for="buff in damageDiagnosis.activeBuffDetails"
+            :key="buff.id"
+            class="active-buff-detail-card"
+          >
+            <CalculatorChoiceCard
+              :name="buff.name"
+              :alias="buff.alias"
+              :code="buff.code"
+              :origin-tag="buff.originTag"
+              :origin-tone="buff.originTone"
+              :portrait-tone="buff.originTone"
+              :source="buff.source"
+              :scope-tag="buff.scopeTag"
+              :scope-tone="buff.scopeTone"
+              :note="buff.note"
+              :note-tone="buff.valueTone"
+              :value="buff.valueText"
+              :value-tone="buff.valueTone"
+            >
+              <template #icon>
+                <GameIcon
+                  :kind="buff.icon.kind"
+                  :id="buff.icon.id"
+                  :monochrome="buff.icon.kind === 'constellations' || buff.icon.kind === 'buffs'"
+                  :size="buff.icon.kind === 'elements' ? 24 : 34"
+                >
+                  <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="26" /></template>
+                </GameIcon>
+              </template>
+            </CalculatorChoiceCard>
+          </div>
+        </div>
+      </div>
+    </section>
   </aside>
 </template>
 
@@ -400,6 +564,7 @@ function cleanText(value: string): string {
 }
 
 .record-inspector.library-section {
+  position: relative;
   padding: 8px 10px;
   display: grid;
   gap: 8px;
@@ -452,7 +617,7 @@ function cleanText(value: string): string {
 }
 
 .record-inspector.dock-floating .inspector-body {
-  padding: 8px 10px 10px;
+  padding: 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
   flex: 1 1 auto;
@@ -559,14 +724,166 @@ function cleanText(value: string): string {
   min-width: 0;
 }
 
-.damage-inspector-stack {
+.damage-inspector-stack,
+.record-inspector-stack {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.meta-act-btn {
+  padding-inline: 8px;
+}
+
+.meta-target-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: var(--font-timeline-compact);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.summary-source-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--element-anemo-light);
+  color: var(--element-anemo-deep);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.def-name {
+  overflow-wrap: anywhere;
+}
+
+.inspector-subpanel {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--surface-raised) 98%, var(--surface));
+  min-width: 0;
+  min-height: 0;
+}
+
+.subpanel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--neutral-line);
+  flex-shrink: 0;
+}
+
+.subpanel-head.draggable {
+  cursor: grab;
+}
+
+.record-inspector.dragging .subpanel-head.draggable {
+  cursor: grabbing;
+}
+
+.subpanel-lead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.subpanel-back-btn {
+  padding-inline: 8px;
+}
+
+.subpanel-title {
+  color: var(--ink);
+  font-size: var(--font-body);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.subpanel-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--element-anemo-light);
+  color: var(--element-anemo-deep);
+  font-size: var(--font-timeline-compact);
+  font-weight: 700;
+}
+
+.subpanel-body {
+  padding: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.active-buff-detail-list {
   display: grid;
   gap: 8px;
   min-width: 0;
 }
 
-.def-name {
-  overflow-wrap: anywhere;
+.active-buff-detail-card {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.active-buff-detail-card :deep(.choice-card) {
+  min-height: 0;
+}
+
+.active-buff-detail-card :deep(.choice-head) {
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.active-buff-detail-card :deep(.portrait) {
+  width: 38px;
+  height: 38px;
+}
+
+.active-buff-detail-card :deep(.title),
+.active-buff-detail-card :deep(.title strong) {
+  font-size: var(--font-body);
+  line-height: 1.3;
+}
+
+.active-buff-detail-card :deep(.official),
+.active-buff-detail-card :deep(.source),
+.active-buff-detail-card :deep(.meta-tag),
+.active-buff-detail-card :deep(.meta-row),
+.active-buff-detail-card :deep(.note),
+.active-buff-detail-card :deep(.value),
+.active-buff-detail-card :deep(.code),
+.active-buff-detail-card :deep(.scope-tag),
+.active-buff-detail-card :deep(.origin-tag) {
+  font-size: var(--font-timeline-compact);
+  line-height: 1.4;
+}
+
+.active-buff-detail-card :deep(.note),
+.active-buff-detail-card :deep(.value) {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
 }
 
 @media (max-width: 700px) {

@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import type { FocusLayerId, ProjectedEnemySegment, TimelineOrientation } from '../../domain/timeline';
+import { formatTimelineRange, type FocusLayerId, type ProjectedEnemySegment, type TimelineOrientation, type TimeUnit } from '../../domain/timeline';
 import type { MonsterLaneInfo } from '../../composables/use-timeline-canvas-viewport';
 import TimelineTopLaneShell from './TimelineTopLaneShell.vue';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   orientation: TimelineOrientation;
   focusLayer: FocusLayerId;
   monsterLaneInfo: MonsterLaneInfo;
   enemySegments: readonly ProjectedEnemySegment[];
   displayDurationMs: number;
+  timeUnit?: TimeUnit;
+  fps?: number;
   pxAt: (ms: number) => number;
   spanPx: (ms: number) => number;
   trackLengthPx?: number;
-}>();
+}>(), {
+  timeUnit: 's',
+  fps: 60,
+});
 
 const emit = defineEmits<{
   'focus-layer': [layer: FocusLayerId];
@@ -40,13 +45,13 @@ function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
   const endMs = segmentEndMs(seg, index);
   const rangeText = seg.isBase && props.enemySegments.length === 1
     ? '常驻全轴'
-    : `${(seg.startMs / 1000).toFixed(2)}s 至 ${(endMs / 1000).toFixed(2)}s`;
+    : formatTimelineRange(seg.startMs, endMs, props.timeUnit, props.fps);
   const resText = seg.resistances.map(res => `${res.label} ${res.pct}%`).join(' / ');
   const defParts: string[] = [];
   if (seg.defRed) defParts.push(`减防 ${seg.defRed}%`);
   if (seg.defIgn) defParts.push(`无视 ${seg.defIgn}%`);
   return [
-    `${seg.label}（Lv.${seg.level}${defParts.length ? ` · ${defParts.join(' ')}` : ''}）`,
+    `${seg.label}（Lv.${seg.level}${defParts.length ? ` ${defParts.join(' ')}` : ''}）`,
     rangeText,
     resText,
     '点击调整怪物等级与元素抗性',
