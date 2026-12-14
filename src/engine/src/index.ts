@@ -53,6 +53,7 @@ export type { CompileResult, CompiledCalculation } from './calculation/core/comp
 export { evaluateFormula } from './calculation/core/interpret';
 export type { FormulaEvaluationOptions } from './calculation/core/interpret';
 export { evaluateBoundFormula, evaluateCombatBindings } from './calculation/runtime/context';
+export { resolveConfirmedBuffPredicateDefaults } from './calculation/runtime/default-resolution';
 export {
   buffEndMs,
   calculationEffectInstanceId,

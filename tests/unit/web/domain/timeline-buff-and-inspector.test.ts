@@ -5,6 +5,7 @@ import { projectSchema, subjectFacts, type Build, type EvaluationResult, type Pr
 import { getArtifactSet, getReactionCalculationBundle } from '@leyline/game-data';
 import { pendingAxisResult } from '../../../../src/web/src/domain/workbench/axis-task';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
+import { buildCalculatorBuffCards, withCurrentConditions } from '../../../../src/web/src/domain/calculator';
 import {
   addActorFromBuild,
   addFieldChange,
@@ -1511,5 +1512,203 @@ describe('Inspector structural blockers and action group editing', () => {
     expect(segView.enemySegments[0]).toMatchObject({ isBase: true, startMs: 0, endMs: 5000 });
     expect(segView.enemySegments[1]).toMatchObject({ isBase: false, label: '瘫痪降抗', startMs: 5000, endMs: 9000 });
     expect(segView.enemySegments[2]).toMatchObject({ isBase: true, startMs: 9000, endMs: segView.durationMs });
+  });
+
+  it('keeps critical/expected headline totals stable across stale crit-mode transitions, hides non-damage modifier IDs, filters 0-stack splendor, and spawns Odette E/Q splendor with 4/6 stacks', async () => {
+    const rawOdette = await loadTestBuild('odette', 'favoniussword');
+    const odetteC0Tenacity = await attachFourPieceSet({ ...rawOdette, constellation: 0 }, 'tenacityofthemillelith');
+    const odetteC2Tenacity = await attachFourPieceSet({ ...rawOdette, constellation: 2 }, 'tenacityofthemillelith');
+
+    // 1. Stale point snapshot during crit-mode switch (noncritical -> critical / expected) never flashes criticalDamage to non-crit damage
+    const critProject = createEmptyProject(undefined, newAxisTiming());
+    const kaeyaId = addActorFromBuild(critProject, kaeyaBuild, '凯亚');
+    const hitId = addSkillHit(critProject, kaeyaId, 'kaeya.skill', 0, 1000);
+    const hitRecord = critProject.timeline.find(entry => entry.id === hitId)!;
+    hitRecord.damage!.crit = 'noncritical';
+    const nonCritEval = evaluateTimeline(critProject);
+    const nonCritPoint = nonCritEval.points.find(p => p.id === hitId)!;
+    const diagBeforeSwitch = buildTimelineDamageDiagnosis(critProject, nonCritEval, hitRecord, nonCritPoint);
+    expect(diagBeforeSwitch.criticalDamage).toBeGreaterThan(nonCritPoint.value!);
+    expect(diagBeforeSwitch.expectedDamage).toBeGreaterThan(nonCritPoint.value!);
+
+    // Mutate record.damage.crit immediately (simulating click before async worker finishes) while passing stale nonCritPoint
+    hitRecord.damage!.crit = 'critical';
+    const diagStaleCrit = buildTimelineDamageDiagnosis(critProject, nonCritEval, hitRecord, nonCritPoint);
+    expect(diagStaleCrit.criticalDamage).toBeCloseTo(diagBeforeSwitch.criticalDamage!, 6);
+    expect(diagStaleCrit.expectedDamage).toBeCloseTo(diagBeforeSwitch.expectedDamage!, 6);
+
+    hitRecord.damage!.crit = 'expected';
+    const diagStaleExpected = buildTimelineDamageDiagnosis(critProject, nonCritEval, hitRecord, nonCritPoint);
+    expect(diagStaleExpected.criticalDamage).toBeCloseTo(diagBeforeSwitch.criticalDamage!, 6);
+    expect(diagStaleExpected.expectedDamage).toBeCloseTo(diagBeforeSwitch.expectedDamage!, 6);
+
+    // 2. Tenacity 4pc never leaks raw modifierId (`tenacityofthemillelith.skill.1`) and 0-stack splendor never shows as active
+    const odetteNoBuffProject = createEmptyProject(undefined, newAxisTiming());
+    const odetteC2Id = addActorFromBuild(odetteNoBuffProject, odetteC2Tenacity, '奥黛塔');
+    addActorFromBuild(odetteNoBuffProject, kaeyaBuild, '凯亚');
+    addTimelineBuff(odetteNoBuffProject, {
+      actorId: odetteC2Id,
+      ref: { namespace: 'builtin', id: 'tenacityofthemillelith.skill' },
+      startMs: 0,
+      durationMs: 3000,
+    });
+    const odetteHitId = addSkillHit(odetteNoBuffProject, odetteC2Id, 'odette.skill', 0, 500);
+    const odetteHitRec = odetteNoBuffProject.timeline.find(entry => entry.id === odetteHitId)!;
+    const odetteEval = evaluateTimeline(odetteNoBuffProject);
+    const odettePoint = odetteEval.points.find(p => p.id === odetteHitId)!;
+    const odetteDiag = buildTimelineDamageDiagnosis(odetteNoBuffProject, odetteEval, odetteHitRec, odettePoint);
+
+    // Tenacity is active, and NO readout row ever contains raw modifier IDs like tenacityofthemillelith.skill.1
+    const tenacityIcon = odetteDiag.activeBuffIcons.find(icon => icon.id.includes('tenacityofthemillelith.skill'));
+    expect(tenacityIcon).toBeDefined();
+    expect(JSON.stringify(odetteDiag.activeBuffIcons)).not.toContain('tenacityofthemillelith.skill.1');
+    // Unspawned / 0-stack splendor (C2 attack or A1 reaction) must NOT appear as active
+    expect(odetteDiag.activeBuffIcons.some(icon => icon.id.includes('splendor'))).toBe(false);
+    expect(odetteDiag.buffs.some(buff => buff.id.includes('splendor') && buff.checked)).toBe(false);
+
+    // 3. Odette E/Q action spawning: C0 spawns A1 splendor with 4 stacks on Odette only; C2 spawns A1 + C2 splendor with 6 stacks on Odette only
+    const c0Project = createEmptyProject(undefined, newAxisTiming());
+    const c0OdetteId = addActorFromBuild(c0Project, odetteC0Tenacity, '奥黛塔');
+    addActorFromBuild(c0Project, kaeyaBuild, '凯亚');
+    await hydrateProjectActionStates(c0Project);
+    const c0SkillId = addSkillAction(c0Project, c0OdetteId, 'odette.skill', 0);
+    spawnBuffsForRecords(c0Project, [c0SkillId]);
+    const c0SplendorBuffs = (c0Project.buffs ?? []).filter(b => b.buff.id.includes('splendor'));
+    expect(c0SplendorBuffs).toHaveLength(1);
+    expect(c0SplendorBuffs[0].buff.id).toBe('odette.a1.splendor-reaction-damage');
+    expect(c0SplendorBuffs[0].recipientId).toBe(c0OdetteId);
+    expect(c0SplendorBuffs[0].facts?.['odette.splendorStacks']).toEqual({ kind: 'quantity', unit: 'count', value: 4 });
+
+    const c2Project = createEmptyProject(undefined, newAxisTiming());
+    const c2OdetteId = addActorFromBuild(c2Project, odetteC2Tenacity, '奥黛塔');
+    addActorFromBuild(c2Project, kaeyaBuild, '凯亚');
+    await hydrateProjectActionStates(c2Project);
+    const c2SkillId = addSkillAction(c2Project, c2OdetteId, 'odette.skill', 0);
+    spawnBuffsForRecords(c2Project, [c2SkillId]);
+    const c2SplendorBuffs = (c2Project.buffs ?? []).filter(b => b.buff.id.includes('splendor'));
+    expect(c2SplendorBuffs.map(b => b.buff.id).sort()).toEqual([
+      'odette.a1.splendor-reaction-damage',
+      'odette.c2.splendor-attack',
+    ]);
+    for (const entry of c2SplendorBuffs) {
+      expect(entry.recipientId).toBe(c2OdetteId);
+      expect(entry.facts?.['odette.splendorStacks']).toEqual({ kind: 'quantity', unit: 'count', value: 6 });
+    }
+    const c2HitId = addSkillHit(c2Project, c2OdetteId, 'odette.skill', 0, 383);
+    const c2HitRec = c2Project.timeline.find(entry => entry.id === c2HitId)!;
+    const c2Eval = evaluateTimeline(c2Project);
+    const c2Point = c2Eval.points.find(p => p.id === c2HitId)!;
+    const c2Diag = buildTimelineDamageDiagnosis(c2Project, c2Eval, c2HitRec, c2Point);
+    const activeC2Splendor = c2Diag.buffs.find(buff => buff.effect.id === 'odette.c2.splendor-attack');
+    expect(activeC2Splendor?.checked).toBe(true);
+    expect(c2Diag.activeBuffIcons.some(icon => icon.id === activeC2Splendor?.id)).toBe(true);
+  });
+
+  it('spawns and applies Vodyanitsa A4 feather buff (领唱/重唱) and C2 crit buff to Cryo hits in both engine and inspector', async () => {
+    const rawVody = await loadTestBuild('vodyanitsa', 'thrillingtalesofdragonslayers');
+    const tenacitySet = (await getArtifactSet('tenacityofthemillelith'))!;
+    const vodySlots = ['flower', 'plume', 'sands', 'goblet', 'circlet'] as const;
+    const vodyBuild: Build = {
+      ...rawVody,
+      constellation: 2,
+      sets: [tenacitySet],
+      artifacts: vodySlots.map(slot => ({
+        id: `vody-hp-${slot}`,
+        setId: tenacitySet.id,
+        slot,
+        rarity: 5 as const,
+        level: 20,
+        mainStat: slot === 'flower' ? 'hp' as const : slot === 'plume' ? 'attack' as const : 'hpPercent' as const,
+        substats: slot === 'flower'
+          ? [{ stat: 'hpPercent' as const, value: 0.25 }, { stat: 'energyRecharge' as const, value: 0.11 }]
+          : slot === 'plume'
+            ? [{ stat: 'hpPercent' as const, value: 0.25 }, { stat: 'hp' as const, value: 800 }]
+            : [{ stat: 'hp' as const, value: 800 }, { stat: 'energyRecharge' as const, value: 0.11 }],
+        inventory: null,
+        sourceRefs: [],
+      })),
+    };
+
+    const project = createEmptyProject(undefined, newAxisTiming());
+    const vodyId = addActorFromBuild(project, vodyBuild, '沃雅妮莎');
+    const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
+    await hydrateProjectActionStates(project);
+
+    // Cast Vodyanitsa E at t=0 -> spawns A4 tearsong (30s), horn-shred (6s), c2-duet (t=3167..8167)
+    const vodyEId = addSkillAction(project, vodyId, 'vodyanitsa.skill', 0);
+    spawnBuffsForRecords(project, [vodyEId]);
+
+    const tearsongBuff = (project.buffs ?? []).find(b => b.actorId === vodyId && b.buff.id === 'vodyanitsa.a4.tearsong');
+    const c2DuetBuff = (project.buffs ?? []).find(b => b.actorId === vodyId && b.buff.id === 'vodyanitsa.c2-duet');
+    expect(tearsongBuff).toBeDefined();
+    expect(tearsongBuff!.startMs).toBe(567);
+    expect(tearsongBuff!.endMs).toBe(30567);
+    expect(tearsongBuff!.recipientId).toBeUndefined();
+    expect(c2DuetBuff).toBeDefined();
+
+    // Switch to Kaeya at t=1500, Kaeya on-field Cryo E hits at t=3500 (covered by both tearsong & c2-duet),
+    // then switch back to Vodyanitsa at t=4000, Kaeya off-field Cryo Q hits at t=5000 (covered by tearsong 重唱)
+    addFieldChange(project, kaeyaId, 1500, { mode: { crit: null, reaction: null } });
+    const kaeyaOnFieldHitId = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 3500);
+    addFieldChange(project, vodyId, 4000, { mode: { crit: null, reaction: null } });
+    const kaeyaOffFieldHitId = addSkillHit(project, kaeyaId, 'kaeya.burst', 0, 5000);
+
+    const evalWithTearsong = evaluateTimeline(project);
+    const onFieldPoint = evalWithTearsong.points.find(p => p.id === kaeyaOnFieldHitId)!;
+    const offFieldPoint = evalWithTearsong.points.find(p => p.id === kaeyaOffFieldHitId)!;
+    expect(onFieldPoint.real?.baseDamageBonus ?? 0).toBeGreaterThan(0);
+    expect(offFieldPoint.real?.baseDamageBonus ?? 0).toBeGreaterThan(0);
+
+    // Inspector diagnosis marks A4 tearsong as active on both on-field (领唱) and off-field (重唱) Cryo hits
+    const onFieldRec = project.timeline.find(r => r.id === kaeyaOnFieldHitId)!;
+    const offFieldRec = project.timeline.find(r => r.id === kaeyaOffFieldHitId)!;
+    const onFieldDiag = buildTimelineDamageDiagnosis(project, evalWithTearsong, onFieldRec, onFieldPoint);
+    const offFieldDiag = buildTimelineDamageDiagnosis(project, evalWithTearsong, offFieldRec, offFieldPoint);
+    const onFieldTearsongChoice = onFieldDiag.buffs.find(b => b.effect.id === 'vodyanitsa.a4.tearsong');
+    const offFieldTearsongChoice = offFieldDiag.buffs.find(b => b.effect.id === 'vodyanitsa.a4.tearsong');
+    expect(onFieldTearsongChoice?.checked).toBe(true);
+    expect(offFieldTearsongChoice?.checked).toBe(true);
+    expect(onFieldDiag.activeBuffIcons.some(i => i.id === onFieldTearsongChoice?.id)).toBe(true);
+    expect(offFieldDiag.activeBuffIcons.some(i => i.id === offFieldTearsongChoice?.id)).toBe(true);
+
+    // Readonly CalculatorBuffCards (used by activeOnly embedded buff popup) MUST also keep tearsong checked
+    const onFieldCards = buildCalculatorBuffCards({
+      choices: onFieldDiag.buffs,
+      current: withCurrentConditions(onFieldDiag.damageRequest!, onFieldDiag.intervals, kaeyaId),
+      changes: new Map(),
+      fields: onFieldDiag.factFields,
+      hitOwnerId: kaeyaId,
+      actorNames: onFieldDiag.actorNames,
+      realResult: onFieldPoint.real,
+      actorPanels: onFieldDiag.actorPanels,
+      readonly: true,
+    }).flatMap(g => g.cards);
+    const tearsongCard = onFieldCards.find(c => c.primary.effect.id === 'vodyanitsa.a4.tearsong');
+    expect(tearsongCard?.checked).toBe(true);
+
+    // Stale built-in actionStates from older saved projects MUST refresh on hydrateProjectActionStates
+    const staleState = project.actionStates!.find(s => s.actorId === vodyId)!;
+    const staleSkill = staleState.actions.actions.find(a => a.id === 'vodyanitsa.skill')!;
+    staleSkill.spawnsBuffs = [];
+    await hydrateProjectActionStates(project);
+    const refreshedSkill = project.actionStates!.find(s => s.actorId === vodyId)!.actions.actions.find(a => a.id === 'vodyanitsa.skill')!;
+    expect(refreshedSkill.spawnsBuffs?.some(s => s.buff.id === 'vodyanitsa.a4.tearsong')).toBe(true);
+
+    // Disabling tearsong drops baseDamageBonus to 0 and reduces Cryo damage
+    tearsongBuff!.disabled = true;
+    const evalWithoutTearsong = evaluateTimeline(project);
+    const onFieldWithout = evalWithoutTearsong.points.find(p => p.id === kaeyaOnFieldHitId)!;
+    const offFieldWithout = evalWithoutTearsong.points.find(p => p.id === kaeyaOffFieldHitId)!;
+    expect(onFieldWithout.real?.baseDamageBonus ?? 0).toBe(0);
+    expect(offFieldWithout.real?.baseDamageBonus ?? 0).toBe(0);
+    expect(onFieldPoint.value!).toBeGreaterThan(onFieldWithout.value!);
+    expect(offFieldPoint.value!).toBeGreaterThan(offFieldWithout.value!);
+
+    // C2 duet (+50% Crit DMG) also applies to Kaeya's on-field Cryo hit
+    const critDmgWithC2 = onFieldWithout.real?.panel.attributes?.critDamage ?? 0;
+    c2DuetBuff!.disabled = true;
+    const evalWithoutC2 = evaluateTimeline(project);
+    const critDmgWithoutC2 = evalWithoutC2.points.find(p => p.id === kaeyaOnFieldHitId)!.real?.panel.attributes?.critDamage ?? 0;
+    expect(critDmgWithC2 - critDmgWithoutC2).toBeCloseTo(0.5, 5);
   });
 });

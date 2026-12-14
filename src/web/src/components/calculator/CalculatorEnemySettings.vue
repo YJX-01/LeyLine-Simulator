@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, useId } from 'vue';
 import { elements, type Element, type Enemy } from '@leyline/schema';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import DisclosureHeading from '../ui/DisclosureHeading.vue';
 import GameIcon from '../ui/GameIcon.vue';
 
-const props = defineProps<{ enemy: Enemy; element?: Element | null; disabled?: boolean }>();
+const props = withDefaults(defineProps<{
+  enemy: Enemy;
+  element?: Element | null;
+  disabled?: boolean;
+  defaultExpanded?: boolean;
+}>(), {
+  defaultExpanded: true,
+});
 const emit = defineEmits<{ change: [Enemy] }>();
-const expanded = ref(true);
+const idPrefix = useId();
+const expanded = ref(props.defaultExpanded);
 const resistanceOrder: readonly Element[] = ['anemo', 'geo', 'electro', 'dendro', 'hydro', 'pyro', 'cryo', 'physical'];
 const percent = (ratio: number) => Number((ratio * 100).toPrecision(15));
 type EnemyField = Element | 'level' | 'defenseReduction' | 'defenseIgnore';
@@ -34,9 +42,9 @@ function edit(key: EnemyField, event: Event) {
 }
 </script>
 <template>
-  <section class="library-section monster" aria-labelledby="calculator-monster-title">
-    <DisclosureHeading title="怪物属性" title-id="calculator-monster-title" controls="calculator-monster-body" :expanded="expanded" @toggle="expanded = !expanded" />
-    <fieldset id="calculator-monster-body" v-show="expanded" :disabled="disabled">
+  <section class="library-section monster" :aria-labelledby="`${idPrefix}-title`">
+    <DisclosureHeading title="怪物属性" :title-id="`${idPrefix}-title`" :controls="`${idPrefix}-body`" :expanded="expanded" @toggle="expanded = !expanded" />
+    <fieldset :id="`${idPrefix}-body`" v-show="expanded" :disabled="disabled">
       <div class="monster-groups">
         <div class="monster-grid">
           <label class="stat-entry">

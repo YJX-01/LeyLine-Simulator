@@ -1,5 +1,5 @@
 import type { projectBuffContext } from '@leyline/engine';
-import type { Build, CalculationFact, DefinitionRef, FactSubject } from '@leyline/schema';
+import type { Build, CalculationFact, DefinitionRef, FactSubject, Value } from '@leyline/schema';
 import type { CalculatorFactField, CalculatorFactSetting, hpChoice } from '../hits';
 
 export interface BuffAutoScale {
@@ -85,6 +85,7 @@ export interface CalculatorBuff {
   optionalRequirements?: CalculatorFactSetting[];
   anyRequirements?: CalculatorFactSetting[][][];
   derivedFacts?: Record<string, CalculationFact>;
+  intervalFacts?: Record<string, Value>;
   fields: CalculatorFactField[];
   fieldMaxes?: Record<string, number>;
   stacks?: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number };
@@ -100,7 +101,7 @@ export interface CalculatorBuff {
 
 export type BuffEntity = Build['character'] | NonNullable<Build['weapon']> | Build['sets'][number];
 
-export type BuffFactSource = Pick<CalculatorBuff, 'ownerId' | 'derivedFacts' | 'derivedTeamFacts'>;
+export type BuffFactSource = Pick<CalculatorBuff, 'ownerId' | 'derivedFacts' | 'derivedTeamFacts' | 'intervalFacts'>;
 
 export type BuffSelection = Pick<
   CalculatorBuff,

@@ -15,13 +15,16 @@ import NumberStepper from '../ui/NumberStepper.vue';
 
 export type CalculatorBuffCardField = CalculatorBuffCard['fields'][number];
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   card: CalculatorBuffCard;
   panelId: string;
   unlocked: boolean;
   note?: string;
+  readonly?: boolean;
   fieldValue: (field: CalculatorBuffCardField) => string | number | boolean;
-}>();
+}>(), {
+  readonly: false,
+});
 
 const emit = defineEmits<{
   'lock-click': [];
@@ -64,8 +67,8 @@ function checkboxLabel(): string {
 </script>
 
 <template>
-  <div class="buff-entry" data-card-action="select" :class="{ chosen: card.checked, muted: !card.relevant }">
-    <label class="card-action-trigger">
+  <div class="buff-entry" :data-card-action="readonly ? undefined : 'select'" :class="{ chosen: card.checked, muted: !card.relevant, 'is-readonly': readonly }">
+    <component :is="readonly ? 'div' : 'label'" class="card-action-trigger">
       <CalculatorChoiceCard
         :name="card.primary.name"
         :alias="card.primary.alias"
@@ -98,9 +101,10 @@ function checkboxLabel(): string {
             type="button"
             class="buff-lock-icon"
             :class="{ 'is-unlocked': unlocked }"
-            :aria-label="unlocked ? `${checkboxLabel()}：已解锁，再次点击取消生效` : `${checkboxLabel()}：固有生效，点击解锁`"
-            :title="unlocked ? '已解锁，再次点击取消生效' : '固有生效，点击解锁'"
-            @click="emit('lock-click')"
+            :disabled="readonly"
+            :aria-label="readonly ? `${checkboxLabel()}：固有生效` : unlocked ? `${checkboxLabel()}：已解锁，再次点击取消生效` : `${checkboxLabel()}：固有生效，点击解锁`"
+            :title="readonly ? '固有生效' : unlocked ? '已解锁，再次点击取消生效' : '固有生效，点击解锁'"
+            @click="!readonly && emit('lock-click')"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -114,11 +118,12 @@ function checkboxLabel(): string {
             class="buff-check-input"
             :aria-label="checkboxLabel()"
             :checked="card.checked"
-            @change="emit('toggle', ($event.target as HTMLInputElement).checked)"
+            :disabled="readonly"
+            @change="!readonly && emit('toggle', ($event.target as HTMLInputElement).checked)"
           >
         </template>
       </CalculatorChoiceCard>
-    </label>
+    </component>
     <div v-if="card.checked && (card.tiers?.length || card.fields.length || card.autoReadouts?.length)" class="buff-controls">
       <div v-if="card.tiers?.length" class="buff-tiers" role="group" aria-label="生效档位">
         <button
@@ -126,8 +131,9 @@ function checkboxLabel(): string {
           :key="tier.id"
           type="button"
           class="buff-tier-btn"
+          :disabled="readonly"
           :aria-pressed="card.activeTierId === tier.id"
-          @click="emit('select-tier', tier)"
+          @click="!readonly && emit('select-tier', tier)"
         >{{ tier.label }}</button>
       </div>
       <div v-if="card.autoReadouts?.length" class="buff-auto-readouts">
@@ -146,12 +152,13 @@ function checkboxLabel(): string {
               :model-value="Number(fieldValue(field)) || 0"
               :minimum="0"
               :maximum="fieldMax(field)"
-              @update:model-value="emit('set-count-field', field, $event)"
+              :disabled="readonly"
+              @update:model-value="!readonly && emit('set-count-field', field, $event)"
             />
           </div>
           <label v-else class="buff-field">
             <span>{{ field.displayLabel }}</span>
-            <select v-if="field.type.kind !== 'quantity'" :value="String(fieldValue(field))" @change="emit('set-field', field, $event)">
+            <select v-if="field.type.kind !== 'quantity'" :disabled="readonly" :value="String(fieldValue(field))" @change="!readonly && emit('set-field', field, $event)">
               <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
               <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ buffEnumLabel(value) }}</option></template>
             </select>
@@ -161,9 +168,10 @@ function checkboxLabel(): string {
               min="0"
               :max="fieldMax(field)"
               step="any"
+              :disabled="readonly"
               :value="fieldValue(field)"
-              @input="($event.target as HTMLInputElement).value && emit('set-field', field, $event)"
-              @change="emit('set-field', field, $event)"
+              @input="!readonly && ($event.target as HTMLInputElement).value && emit('set-field', field, $event)"
+              @change="!readonly && emit('set-field', field, $event)"
             >
           </label>
         </template>
@@ -193,6 +201,20 @@ function checkboxLabel(): string {
   align-items: start;
   padding: 12px;
   cursor: pointer;
+}
+.buff-entry.is-readonly {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--card-rest-edge, var(--line));
+  border-radius: 10px;
+}
+.buff-entry.is-readonly .card-action-trigger {
+  cursor: default;
+}
+.buff-entry.is-readonly .buff-check-input:disabled,
+.buff-entry.is-readonly .buff-lock-icon:disabled,
+.buff-entry.is-readonly .buff-tier-btn:disabled {
+  opacity: 1;
+  cursor: default;
 }
 button.buff-lock-icon {
   flex: none;

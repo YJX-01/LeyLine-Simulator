@@ -79,13 +79,18 @@ export function buildCalculatorBuffCards(options: {
   initialOrder?: ReadonlyMap<string, number>;
   realResult?: DamageResult;
   actorPanels?: ReadonlyMap<string, AttributePanel>;
+  readonly?: boolean;
 }): CalculatorBuffGroup[] {
-  const { choices, current, changes, fields, hitOwnerId, actorNames, initialOrder, realResult, actorPanels } = options;
+  const { choices, current, changes, fields, hitOwnerId, actorNames, initialOrder, realResult, actorPanels, readonly } = options;
   const fieldLookup = new Map<string, BuffFieldWithLabel>(fields.map(field => [fieldId(field), field]));
   const usedIds = new Set<string>();
   const cards: CalculatorBuffCard[] = [];
 
-  const isChecked = (item: CalculatorBuff) => calculatorBuffChecked(item, current, changes.get(item.id));
+  const isChecked = (item: CalculatorBuff) => (
+    readonly
+      ? Boolean(item.checked)
+      : calculatorBuffChecked(item, current, changes.get(item.id))
+  );
 
   // 1. Merge Blizzard Strayer 4pc (cryo + frozen) per owner.
   const byOwner = new Map<string, CalculatorBuff[]>();

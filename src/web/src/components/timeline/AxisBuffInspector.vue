@@ -16,8 +16,8 @@ import {
   type TimeUnit,
 } from '../../domain/timeline';
 import CalculatorChoiceCard from '../calculator/CalculatorChoiceCard.vue';
+import DisclosureHeading from '../ui/DisclosureHeading.vue';
 import GameIcon from '../ui/GameIcon.vue';
-import AxisInspectorMetaCard, { type InspectorMetaItem } from './AxisInspectorMetaCard.vue';
 
 const props = withDefaults(defineProps<{
   inspection: TimelineBuffInspection;
@@ -114,8 +114,11 @@ function updateBuffStack(key: string, max: number, event: Event) {
   });
 }
 
+const idPrefix = useId();
 const splitSelectId = useId();
 const revisionInputId = useId();
+const infoExpanded = ref(true);
+const timelineExpanded = ref(true);
 
 const activeRecipientSpec = computed(() => props.inspection.recipientSpec ?? (
   props.inspection.handoffSpec
@@ -132,9 +135,9 @@ const hasSecondaryControls = computed(() => Boolean(
 
 const hasEditControls = computed(() => isConfirmedEditable.value || Boolean(props.inspection.revisionSpec));
 
-const metaItems = computed<InspectorMetaItem[]>(() => {
+const metaItems = computed<readonly { label: string; value: string }[]>(() => {
   const info = props.inspection;
-  const items: InspectorMetaItem[] = [
+  const items: { label: string; value: string }[] = [
     { label: '来源', value: info.sourceLabel },
     { label: '受益者', value: info.recipientSummary },
     {
@@ -208,83 +211,114 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
 
 <template>
   <div class="buff-inspector-stack">
-    <div class="buff-card-shell" :class="{ chosen: !inspection.disabled, muted: inspection.disabled }">
-      <CalculatorChoiceCard
-        :name="inspection.card.name"
-        :alias="inspection.card.alias"
-        :code="inspection.card.code"
-        :origin-tag="inspection.card.originTag"
-        :origin-tone="inspection.card.originTone"
-        :portrait-tone="inspection.card.originTone"
-        :source="inspection.card.source"
-        :scope-tag="inspection.card.scopeTag"
-        :scope-tone="inspection.card.scopeTone"
-        :note="inspection.card.note"
-        :note-tone="inspection.card.valueTone"
-        :value="inspection.card.valueText"
-        :value-tone="inspection.card.valueTone"
-        :muted="inspection.disabled"
-      >
-        <template #icon>
-          <GameIcon
-            :kind="inspection.card.icon.kind"
-            :id="inspection.card.icon.id"
-            :monochrome="inspection.card.icon.kind === 'constellations' || inspection.card.icon.kind === 'buffs'"
-            :size="inspection.card.icon.kind === 'elements' ? 26 : 36"
-          >
-            <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="28" /></template>
-          </GameIcon>
-        </template>
-        <template v-if="inspection.canToggleDisable" #trailing>
-          <input
-            type="checkbox"
-            class="buff-check-input"
-            :checked="!inspection.disabled"
+    <!-- 1. 增益信息 -->
+    <section class="library-section buff-info-card" :aria-labelledby="`${idPrefix}-info-title`">
+      <header class="inspector-section-head">
+        <DisclosureHeading
+          title="增益信息"
+          :title-id="`${idPrefix}-info-title`"
+          :controls="`${idPrefix}-info-body`"
+          :expanded="infoExpanded"
+          @toggle="infoExpanded = !infoExpanded"
+        />
+        <div v-if="inspection.canToggleDisable || (inspection.parentRecordId && inspection.bar.recordId)" class="inspector-section-actions">
+          <button
+            v-if="inspection.canToggleDisable"
+            type="button"
+            class="ui-action soft buff-head-btn"
+            data-size="sm"
+            :data-accent="inspection.disabled ? 'anemo' : 'pyro'"
             :disabled="locked"
-            :aria-label="inspection.disabled ? '启用增益' : '禁用增益'"
-            @change="toggleRevision(
+            @click="toggleRevision(
               inspection.bar.instanceIds,
-              !($event.target as HTMLInputElement).checked,
+              !inspection.disabled,
               inspection.isConfirmedRecord ? inspection.bar.recordId : undefined,
             )"
           >
-        </template>
-      </CalculatorChoiceCard>
-    </div>
+            {{ inspection.disabled ? '启用增益' : '禁用增益' }}
+          </button>
+          <button
+            v-if="inspection.parentRecordId && inspection.bar.recordId"
+            type="button"
+            class="ui-action soft buff-head-btn"
+            data-size="sm"
+            data-accent="hydro"
+            :disabled="locked"
+            title="解除与上级的联动，改为独立增益"
+            @click="ungroupBuff"
+          >
+            移出组
+          </button>
+        </div>
+      </header>
 
-    <AxisInspectorMetaCard class="buff-info-card" title="增益信息" :items="metaItems">
-      <template v-if="inspection.canToggleDisable || (inspection.parentRecordId && inspection.bar.recordId)" #actions>
-        <button
-          v-if="inspection.canToggleDisable"
-          type="button"
-          class="ui-action soft buff-head-btn"
-          data-size="sm"
-          :data-accent="inspection.disabled ? 'anemo' : 'pyro'"
-          :disabled="locked"
-          @click="toggleRevision(
-            inspection.bar.instanceIds,
-            !inspection.disabled,
-            inspection.isConfirmedRecord ? inspection.bar.recordId : undefined,
-          )"
-        >
-          {{ inspection.disabled ? '启用增益' : '禁用增益' }}
-        </button>
-        <button
-          v-if="inspection.parentRecordId && inspection.bar.recordId"
-          type="button"
-          class="ui-action soft buff-head-btn"
-          data-size="sm"
-          data-accent="hydro"
-          :disabled="locked"
-          title="解除与上级的联动，改为独立增益"
-          @click="ungroupBuff"
-        >
-          移出组
-        </button>
-      </template>
-    </AxisInspectorMetaCard>
+      <div :id="`${idPrefix}-info-body`" v-show="infoExpanded" class="inspector-section-body">
+        <div class="buff-card-shell" :class="{ chosen: !inspection.disabled, muted: inspection.disabled }">
+          <CalculatorChoiceCard
+            :name="inspection.card.name"
+            :alias="inspection.card.alias"
+            :code="inspection.card.code"
+            :origin-tag="inspection.card.originTag"
+            :origin-tone="inspection.card.originTone"
+            :portrait-tone="inspection.card.originTone"
+            :source="inspection.card.source"
+            :scope-tag="inspection.card.scopeTag"
+            :scope-tone="inspection.card.scopeTone"
+            :note="inspection.card.note"
+            :note-tone="inspection.card.valueTone"
+            :value="inspection.card.valueText"
+            :value-tone="inspection.card.valueTone"
+            :muted="inspection.disabled"
+          >
+            <template #icon>
+              <GameIcon
+                :kind="inspection.card.icon.kind"
+                :id="inspection.card.icon.id"
+                :monochrome="inspection.card.icon.kind === 'constellations' || inspection.card.icon.kind === 'buffs'"
+                :size="inspection.card.icon.kind === 'elements' ? 24 : 34"
+              >
+                <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="26" /></template>
+              </GameIcon>
+            </template>
+            <template v-if="inspection.canToggleDisable" #trailing>
+              <input
+                type="checkbox"
+                class="buff-check-input"
+                :checked="!inspection.disabled"
+                :disabled="locked"
+                :aria-label="inspection.disabled ? '启用增益' : '禁用增益'"
+                @change="toggleRevision(
+                  inspection.bar.instanceIds,
+                  !($event.target as HTMLInputElement).checked,
+                  inspection.isConfirmedRecord ? inspection.bar.recordId : undefined,
+                )"
+              >
+            </template>
+          </CalculatorChoiceCard>
+        </div>
 
-    <fieldset v-if="hasEditControls" class="buff-edit-fields" :disabled="locked">
+        <div v-if="metaItems.length" class="inspector-meta-grid">
+          <div v-for="item in metaItems" :key="item.label" class="inspector-meta-item">
+            <span>{{ item.label }}</span>
+            <strong>{{ item.value }}</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 时间轴记录（与伤害/动作浮窗统一版式并排第二） -->
+    <section class="library-section timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
+      <header class="inspector-section-head">
+        <DisclosureHeading
+          title="时间轴记录"
+          :title-id="`${idPrefix}-timeline-title`"
+          :controls="`${idPrefix}-timeline-body`"
+          :expanded="timelineExpanded"
+          @toggle="timelineExpanded = !timelineExpanded"
+        />
+      </header>
+      <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="inspector-section-body">
+        <fieldset v-if="hasEditControls" class="buff-edit-fields" :disabled="locked">
       <legend class="axis-sr-only">状态与区间控制</legend>
 
       <div v-if="isConfirmedEditable" class="buff-time-grid">
@@ -414,23 +448,96 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
           </div>
         </div>
       </div>
-    </fieldset>
+        </fieldset>
+        <span v-else class="axis-muted">常驻增益随全轴自动生效，无独立时间区间参数。</span>
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
 .buff-inspector-stack {
   display: grid;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--font-timeline-compact);
+}
+
+.buff-inspector-stack :deep(.library-section) {
+  display: grid;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--control-radius);
+  font-size: var(--font-timeline-compact);
   min-width: 0;
 }
 
+.buff-inspector-stack :deep(.disclosure-heading h3) {
+  font-size: var(--font-body);
+  line-height: 22px;
+}
+
+.inspector-section-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 8px;
+}
+
+.inspector-section-head > :deep(.disclosure-heading):only-child {
+  flex: 1;
+}
+
+.inspector-section-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.inspector-section-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.inspector-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 14px;
+  min-width: 0;
+}
+
+.inspector-meta-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+.inspector-meta-item > span {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.inspector-meta-item > strong {
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .buff-card-shell {
-  padding: 10px;
+  padding: 8px 10px;
   border: 1px solid var(--line);
   border-top: 2px solid var(--line);
   border-radius: var(--control-radius);
-  background: var(--surface-raised);
+  background: var(--surface);
   min-width: 0;
 }
 
@@ -439,16 +546,26 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
 }
 
 .buff-card-shell.muted {
-  background: color-mix(in srgb, var(--neutral-canvas) 72%, var(--surface-raised));
+  background: color-mix(in srgb, var(--neutral-canvas) 72%, var(--surface));
 }
 
 .buff-card-shell :deep(.choice-card) {
   min-height: 0;
 }
 
+.buff-card-shell :deep(.choice-head) {
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.buff-card-shell :deep(.portrait) {
+  width: 36px;
+  height: 36px;
+}
+
 .buff-card-shell :deep(.title),
 .buff-card-shell :deep(.title strong) {
-  font-size: var(--font-body);
+  font-size: 13px;
 }
 
 .buff-card-shell :deep(.official),
@@ -549,6 +666,10 @@ label,
 }
 
 @media (max-width: 480px) {
+  .inspector-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .buff-time-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

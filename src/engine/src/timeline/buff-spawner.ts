@@ -6,12 +6,14 @@ import {
   type EffectDefinition,
   type Project,
   type TimelineBuff,
+  type Value,
 } from '@leyline/schema';
 import {
   inferActionKind,
   mergeActionVariantSpec,
   resolveRecordedAction,
 } from '../calculation/project/action-resolution';
+import { stackChoice } from '../calculation/project/condition-presets';
 import {
   classifyEffectRecipientScope,
   effectRecipientMatches,
@@ -46,6 +48,16 @@ function resolveSpawnRecipients(
       const teammate = project.candidate.actors.find(actor => actor.id !== ownerId)?.id;
       return [teammate ?? ownerId];
     }
+    const isPerRecipientTeamFact = grants.every(grant => {
+      const r = grant.effect.recipient;
+      return r.role === 'team'
+        && !r.excludeOwner
+        && !r.elements?.length
+        && !r.weaponTypes?.length
+        && !r.moonsign
+        && !r.hexerei;
+    });
+    if (isPerRecipientTeamFact) return [ownerId];
     const eligible = project.candidate.actors
       .filter(candidate =>
         grants.some(grant =>
@@ -61,6 +73,26 @@ function resolveSpawnRecipients(
     return eligible.length ? eligible : [ownerId];
   }
   return [undefined];
+}
+
+function resolveSpawnDefaultFacts(
+  grants: ReturnType<typeof grantedBuildEffects>,
+  ownerId: string,
+  build: Build,
+): Record<string, Value> | undefined {
+  const facts: Record<string, Value> = {};
+  for (const grant of grants) {
+    const bundle = grant.entity.calculation.bundle;
+    const stack = stackChoice(grant.effect.value, bundle, ownerId)
+      ?? stackChoice(grant.effect.predicate, bundle, ownerId);
+    if (!stack || Object.hasOwn(facts, stack.key)) continue;
+    const max = stack.key === 'odette.splendorStacks' && build.constellation < 1
+      ? Math.min(stack.max, 4)
+      : stack.max;
+    const count = stack.defaultValue !== undefined ? Math.min(stack.defaultValue, max) : max;
+    facts[stack.key] = { kind: 'quantity', unit: 'count', value: count };
+  }
+  return Object.keys(facts).length ? facts : undefined;
 }
 
 function ownerUnlockView(build: Build) {
@@ -138,14 +170,15 @@ export function spawnBuffsForRecords(
     const parentBuffKey = tripleKey(actorId, buffKey, parentId);
     if (existingKeys.has(parentBuffKey)) return;
     const ownerBuild = actorsById.get(actorId)?.build;
-    if (ownerBuild) {
-      const matchingGrants = (grantsByActor.get(actorId) ?? []).filter(
-        grant => definitionKey(grant.effect.buff ?? grant.effect.identity) === buffKey,
-      );
-      if (matchingGrants.length > 0 && !isBuffVisibleInView(matchingGrants, 'timeline-combat', consumedConditionalTargets)) {
-        return;
-      }
+    const matchingGrants = ownerBuild
+      ? (grantsByActor.get(actorId) ?? []).filter(
+          grant => definitionKey(grant.effect.buff ?? grant.effect.identity) === buffKey,
+        )
+      : [];
+    if (ownerBuild && matchingGrants.length > 0 && !isBuffVisibleInView(matchingGrants, 'timeline-combat', consumedConditionalTargets)) {
+      return;
     }
+    const defaultFacts = ownerBuild ? resolveSpawnDefaultFacts(matchingGrants, actorId, ownerBuild) : undefined;
     const recipients = ownerBuild ? resolveSpawnRecipients(project, actorId, ownerBuild, buffKey) : [undefined];
     const endMs = Math.min(TIMELINE_BUFF_MAX_MS, Math.max(startMs + 1, Math.round(startMs + durationMs)));
     for (const recipientId of recipients) {
@@ -162,6 +195,7 @@ export function spawnBuffsForRecords(
           endMs,
           parentId,
           ...(recipientId ? { recipientId } : {}),
+          ...(defaultFacts ? { facts: { ...defaultFacts } } : {}),
         });
       }
     }

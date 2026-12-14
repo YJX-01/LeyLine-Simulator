@@ -1,44 +1,148 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, ref, shallowRef, useId, watch } from 'vue';
+import { resolveEquipmentPanel } from '@leyline/engine';
+import { stellarSwirlCoefficients } from '@leyline/game-data';
 import {
   partyInfusionFact,
   talentInputMaximum,
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
+import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
+import { defaultEffectiveStats } from '../../domain/account/character-loadout-name';
+import { buildRollBasis } from '../../domain/account/effective-roll-basis';
+import { teamArtifactEntries } from '../../domain/account/team-members';
+import {
+  damageNumber,
+  formatCritical,
+  formatExpected,
+  stellarStages,
+} from '../../domain/calculator';
+import { realPartsLabels } from '../../domain/shared/workbench-labels';
 import {
   buildTimelineDamageChoices,
   type TimelineDamageDiagnosis,
   type TimelineRecordEdit,
+  type TimeUnit,
 } from '../../domain/timeline';
-import { damageNumber, formatCritical, formatExpected } from '../../domain/calculator';
-import { realPartsLabels } from '../../domain/shared/workbench-labels';
+import { useAccountStore } from '../../stores/account';
+import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
 import CalculatorBuffSummaryCard from '../calculator/CalculatorBuffSummaryCard.vue';
+import CalculatorBuildSection from '../calculator/CalculatorBuildSection.vue';
 import CalculatorDamageCard from '../calculator/CalculatorDamageCard.vue';
+import CalculatorEnemySettings from '../calculator/CalculatorEnemySettings.vue';
 import CalculatorHitConditions from '../calculator/CalculatorHitConditions.vue';
 import FormulaDrilldown from '../calculator/FormulaDrilldown.vue';
+import DisclosureHeading from '../ui/DisclosureHeading.vue';
+import AxisRecordFormSection from './AxisRecordFormSection.vue';
 
-const props = defineProps<{
+const ArtifactDetail = defineAsyncComponent(() => import('../../pages/artifacts/ArtifactDetail.vue'));
+
+const props = withDefaults(defineProps<{
   project: Project;
   selected: Project['timeline'][number];
   selectedResult?: EvaluationResult['points'][number];
   diagnosis: TimelineDamageDiagnosis;
+  selectedTarget: boolean;
+  selectedDerivedParentLabel?: string;
   reactionValue?: string;
+  timeUnit?: TimeUnit;
+  fps?: number;
   locked?: boolean;
-}>();
+  busy?: boolean;
+}>(), {
+  timeUnit: 's',
+  fps: 60,
+  locked: false,
+  busy: false,
+});
 
 const emit = defineEmits<{
   edit: [edit: TimelineRecordEdit];
+  'move-time': [timeMs: number];
   'open-buffs': [];
 }>();
 
+const account = useAccountStore();
+const loadouts = useCharacterLoadoutsStore();
+const idPrefix = useId();
+
+const basicsExpanded = ref(true);
+const timelineExpanded = ref(true);
+const resultExpanded = ref(true);
+const buildExpanded = ref(false);
+
+const inspectedArtifact = shallowRef<AccountArtifact>();
 const selectedFactorIds = ref<string[]>([]);
+
 watch(() => props.selected.id, () => {
   selectedFactorIds.value = [];
+  inspectedArtifact.value = undefined;
+});
+
+const primaryActorId = computed(() =>
+  props.selected.reactionEvent?.triggerActorId
+  ?? props.selected.reactionEvent?.contributors[0]?.actorId
+  ?? props.selected.actor,
+);
+
+const primaryActor = computed(() =>
+  props.project.candidate.actors.find(entry => entry.id === primaryActorId.value),
+);
+
+const actorBuild = computed(() => primaryActor.value?.build);
+
+const actorCharacter = computed<AccountCharacter | undefined>(() => {
+  const build = actorBuild.value;
+  const actor = primaryActor.value;
+  if (!build || !actor) return undefined;
+  return {
+    id: actor.id,
+    name: build.character.identity.name,
+    attack: 0,
+    weapon: build.weapon?.name ?? '',
+    equipment: {},
+    build,
+  };
+});
+
+const entries = computed(() => teamArtifactEntries(actorBuild.value, account.account));
+const basis = computed(() => buildRollBasis(actorBuild.value));
+const effectiveStats = computed(() => {
+  const name = actorCharacter.value?.name ?? '';
+  if (!name) return [];
+  const localChar = account.account.characters.find(entry => entry.name === name);
+  return localChar ? loadouts.effectiveStats(account.account.id, localChar.id, name) : defaultEffectiveStats(name);
+});
+
+const equipmentPanel = computed(() => actorBuild.value ? resolveEquipmentPanel(actorBuild.value) : undefined);
+const candidatePanel = computed(() => props.selectedResult?.real?.panel ?? equipmentPanel.value);
+
+const damageChoicesBundle = computed(() => buildTimelineDamageChoices(props.project, props.selected.actor));
+const matchedHitChoice = computed(() => {
+  if (!props.selected.damage) return undefined;
+  const target = props.selected.damage.hit;
+  return damageChoicesBundle.value.all.find(choice =>
+    choice.ref.hitId === target.hitId
+    && choice.ref.definition.id === target.definition.id
+    && choice.ref.definition.namespace === target.definition.namespace,
+  );
+});
+
+const canInspectBuffs = computed(() => Boolean(props.diagnosis.damageRequest && props.diagnosis.activeBuffIcons.length > 0));
+
+const standalone = computed(() => props.diagnosis.standalone);
+const editableStandaloneCrit = computed(() => standalone.value?.contributors.length === 1 && !standalone.value.jointCrit);
+const stellarStage = computed(() => {
+  if (standalone.value?.family !== 'stellar-swirl') return undefined;
+  return stellarStages.find(stage => standalone.value?.coefficient === stellarSwirlCoefficients[stage.id]);
 });
 
 const hasHitConditions = computed(() => {
   const diag = props.diagnosis;
+  if (props.selected.reactionEvent) {
+    return props.selected.reactionEvent.family === 'swirl' || props.selected.reactionEvent.family === 'stellar-swirl';
+  }
   if (!props.selected.damage || !diag) return false;
   return Boolean(
     diag.reactionChoices.length > 1
@@ -63,6 +167,18 @@ function changeReaction(value: string) {
   const matched = props.diagnosis.reactionChoices.find(reaction => reaction === value && reaction !== 'none');
   if (matched && matched !== 'none') {
     submit({ field: 'reaction', value: { type: matched, trigger: 'record-owner' } });
+  }
+}
+
+function handleReactionElement(value: string) {
+  if (!props.selected.reactionEvent) return;
+  submit({ field: 'reactionElement', element: value as NonNullable<Project['timeline'][number]['reactionEvent']>['element'] });
+}
+
+function handleStellarStage(stageId: string) {
+  const coeff = stellarSwirlCoefficients[stageId as keyof typeof stellarSwirlCoefficients];
+  if (typeof coeff === 'number') {
+    submit({ field: 'reactionCoefficient', coefficient: coeff });
   }
 }
 
@@ -92,17 +208,6 @@ function handleExtraEventField(key: string, rawValue: string | number) {
     submit({ field: 'hitFact', subject: { kind: 'event' }, key, value: { kind: 'quantity', unit: field.type.unit, value } });
   }
 }
-
-const matchedHitChoice = computed(() => {
-  if (!props.selected.damage) return undefined;
-  const target = props.selected.damage.hit;
-  const bundle = buildTimelineDamageChoices(props.project, props.selected.actor);
-  return bundle.all.find(choice =>
-    choice.ref.hitId === target.hitId
-    && choice.ref.definition.id === target.definition.id
-    && choice.ref.definition.namespace === target.definition.namespace,
-  );
-});
 
 const critMode = computed(() => props.selected.damage?.crit ?? 'expected');
 
@@ -139,283 +244,427 @@ const formatNumber = (value: number | null | undefined) =>
 </script>
 
 <template>
-  <div class="damage-hero-band">
-    <div class="damage-hero-top-row" :class="{ 'single-col': !(matchedHitChoice || selected.reactionEvent) }">
-      <div v-if="matchedHitChoice || selected.reactionEvent" class="calc-damage-card-shell">
-        <CalculatorDamageCard
-          v-if="matchedHitChoice"
-          class="equipment-slot-card"
-          data-density="compact"
-          :hit="matchedHitChoice"
+  <div class="timeline-damage-calculator">
+    <!-- 1. 基础信息（伤害卡 + 生效增益卡 + 本击设定） -->
+    <section class="library-section calculator-basics" :aria-labelledby="`${idPrefix}-basics-title`">
+      <header class="result-heading">
+        <DisclosureHeading
+          title="基础信息"
+          :title-id="`${idPrefix}-basics-title`"
+          :controls="`${idPrefix}-basics-body`"
+          :expanded="basicsExpanded"
+          @toggle="basicsExpanded = !basicsExpanded"
         />
-        <CalculatorDamageCard
-          v-else-if="selected.reactionEvent"
-          class="equipment-slot-card"
-          data-density="compact"
-          :family="selected.reactionEvent.family"
-          :element="selected.reactionEvent.element"
-          :rules="project.reactionRules"
-          :coefficient="selected.reactionEvent.coefficient"
-          single-contributor
-        />
-      </div>
-      <CalculatorBuffSummaryCard
-        class="calc-buff-card-shell"
-        :buff-icons="diagnosis.activeBuffIcons"
-        heading="生效增益"
-        empty-label="暂无生效增益"
-        aria-label="查看生效增益详情"
-        action-kind="detail"
-        :interactive="diagnosis.activeBuffDetails.length > 0"
-        hide-tooltip
-        compact
-        @click="emit('open-buffs')"
-      />
-    </div>
-    <div v-if="hasHitConditions && selected.damage" class="timeline-hit-conditions">
-      <CalculatorHitConditions
-        :visible="hasHitConditions"
-        :disabled="Boolean(locked)"
-        :damage="selected.damage"
-        :infusion-choices="diagnosis.partyInfusionSpec?.options ?? []"
-        :personal-infusion-spec="diagnosis.personalInfusionSpec?.spec"
-        :radiance-spec="diagnosis.radianceSpec?.spec"
-        :absorbed-element-spec="diagnosis.absorbedElementSpec?.spec"
-        :has-selected-choice="true"
-        :reaction-choices="diagnosis.reactionChoices"
-        :hit-inputs="diagnosis.hitInputs"
-        :extra-event-fields="diagnosis.extraEventFields"
-        :has-coordinated-dealer="false"
-        coordinated-dealer-id=""
-        :actors="project.candidate.actors"
-        :constellation="diagnosis.constellation"
-        :query-facts="diagnosis.queryFacts"
-        :party-infusion="diagnosis.partyInfusionSpec?.value ?? 'none'"
-        :personal-infusion="diagnosis.personalInfusionSpec?.value ?? false"
-        :absorbed-element="diagnosis.absorbedElementSpec?.value ?? 'none'"
-        :radiance-mode="diagnosis.radianceSpec?.value ?? ''"
-        :reaction-type="reactionValue || 'none'"
-        @update:reaction-type="changeReaction"
-        @update:party-infusion="submit({ field: 'hitFact', subject: { kind: 'event' }, key: partyInfusionFact, value: { kind: 'enum', value: $event } })"
-        @update:personal-infusion="diagnosis.personalInfusionSpec && submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: diagnosis.personalInfusionSpec.key, value: { kind: 'boolean', value: $event } })"
-        @update:absorbed-element="submit({ field: 'hitFact', subject: { kind: 'event' }, key: 'absorbedElement', value: { kind: 'enum', value: $event } })"
-        @update:radiance-mode="submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: 'radiance', value: { kind: 'enum', value: $event } })"
-        @set-input="handleConditionInput"
-        @set-extra-event-field="handleExtraEventField"
-      />
-    </div>
-    <div class="damage-totals">
-      <div class="damage-total-cell critical-total" :class="{ 'inspector-damage': critMode === 'critical' }">
-        <span>暴击伤害值</span>
-        <strong :title="exactCriticalTitle">{{ formattedCriticalDamage }}</strong>
-      </div>
-      <div class="damage-total-cell expected-total" :class="{ 'inspector-damage': critMode !== 'critical' }">
-        <span>期望伤害值</span>
-        <strong :title="exactExpectedTitle">{{ formattedExpectedDamage }}</strong>
-      </div>
-    </div>
-    <div v-if="diagnosis.formulaTree" class="inspector-formula-wrap">
-      <FormulaDrilldown :node="diagnosis.formulaTree" v-model:selected-ids="selectedFactorIds" show-header compact />
-    </div>
-    <div v-else-if="selectedResult?.real" class="axis-kv-grid">
-      <div v-if="selectedResult.real.baseDamage != null" class="axis-kv-line">
-        <span>技能基数</span>
-        <strong>{{ formatNumber(selectedResult.real.baseDamage) }}</strong>
-      </div>
-      <div v-if="selectedResult.real.baseDamageBonus != null && selectedResult.real.baseDamageBonus !== 0" class="axis-kv-line">
-        <span>附加基础</span>
-        <strong>{{ formatNumber(selectedResult.real.baseDamageBonus) }}</strong>
-      </div>
-      <div v-for="(value, key) in selectedResult.real.parts" :key="key" class="axis-kv-line">
-        <span>{{ realPartsLabels[key] }}</span>
-        <strong>{{ formatNumber(value) }}</strong>
-      </div>
-    </div>
-  </div>
+      </header>
+      <div :id="`${idPrefix}-basics-body`" v-show="basicsExpanded" class="calculator-basics-body">
+        <div class="calculator-selections" aria-label="计算选择">
+          <div v-if="matchedHitChoice || selected.reactionEvent" class="selection-tile damage-slot readonly-damage-slot" data-density="compact" data-empty="false">
+            <CalculatorDamageCard
+              v-if="matchedHitChoice"
+              class="equipment-slot-card"
+              data-density="compact"
+              :hit="matchedHitChoice"
+            />
+            <CalculatorDamageCard
+              v-else-if="selected.reactionEvent"
+              class="equipment-slot-card"
+              data-density="compact"
+              :family="selected.reactionEvent.family"
+              :element="selected.reactionEvent.element"
+              :rules="project.reactionRules"
+              :coefficient="selected.reactionEvent.coefficient"
+              :single-contributor="editableStandaloneCrit"
+            />
+          </div>
+          <CalculatorBuffSummaryCard
+            :tooltip-id="`${idPrefix}-buff-summary`"
+            :buff-icons="diagnosis.activeBuffIcons"
+            heading="生效增益"
+            empty-label="暂无生效增益"
+            aria-label="查看生效增益详情"
+            action-kind="detail"
+            compact
+            :interactive="canInspectBuffs"
+            hide-tooltip
+            @click="emit('open-buffs')"
+          />
+        </div>
 
-  <div
-    v-if="selectedResult?.value == null && diagnosis.blockingErrors.length"
-    class="missing-panel"
-    role="region"
-    aria-label="计算阻断"
-  >
-    <span class="axis-block-label missing-title">
-      无法计算（{{ diagnosis.blockingErrors.length }}）
-    </span>
-    <ul class="blocking-error-list">
-      <li v-for="message in diagnosis.blockingErrors" :key="message">{{ message }}</li>
-    </ul>
+        <div v-if="hasHitConditions && diagnosis.damageRequest" class="timeline-hit-conditions">
+          <CalculatorHitConditions
+            :visible="hasHitConditions"
+            :disabled="Boolean(locked)"
+            :damage="diagnosis.damageRequest"
+            :infusion-choices="diagnosis.partyInfusionSpec?.options ?? []"
+            :personal-infusion-spec="diagnosis.personalInfusionSpec?.spec"
+            :radiance-spec="diagnosis.radianceSpec?.spec"
+            :absorbed-element-spec="diagnosis.absorbedElementSpec?.spec"
+            :standalone="standalone"
+            :stellar-stage="stellarStage"
+            :has-selected-choice="Boolean(matchedHitChoice)"
+            :reaction-choices="diagnosis.reactionChoices"
+            :hit-inputs="diagnosis.hitInputs"
+            :extra-event-fields="diagnosis.extraEventFields"
+            :has-coordinated-dealer="false"
+            :coordinated-dealer-id="diagnosis.coordinatedDealerId"
+            :actors="project.candidate.actors"
+            :constellation="diagnosis.constellation"
+            :query-facts="diagnosis.queryFacts"
+            :party-infusion="diagnosis.partyInfusionSpec?.value ?? 'none'"
+            :personal-infusion="diagnosis.personalInfusionSpec?.value ?? false"
+            :absorbed-element="diagnosis.absorbedElementSpec?.value ?? 'none'"
+            :radiance-mode="diagnosis.radianceSpec?.value ?? ''"
+            :reaction-type="reactionValue || 'none'"
+            @update:reaction-type="changeReaction"
+            @update:party-infusion="submit({ field: 'hitFact', subject: { kind: 'event' }, key: partyInfusionFact, value: { kind: 'enum', value: $event } })"
+            @update:personal-infusion="diagnosis.personalInfusionSpec && submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: diagnosis.personalInfusionSpec.key, value: { kind: 'boolean', value: $event } })"
+            @update:absorbed-element="submit({ field: 'hitFact', subject: { kind: 'event' }, key: 'absorbedElement', value: { kind: 'enum', value: $event } })"
+            @update:radiance-mode="submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: 'radiance', value: { kind: 'enum', value: $event } })"
+            @set-reaction-element="handleReactionElement"
+            @set-stellar-stage="handleStellarStage"
+            @set-input="handleConditionInput"
+            @set-extra-event-field="handleExtraEventField"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 时间轴记录（排第二块，与动作/增益浮窗统一） -->
+    <section class="library-section timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
+      <header class="result-heading">
+        <DisclosureHeading
+          title="时间轴记录"
+          :title-id="`${idPrefix}-timeline-title`"
+          :controls="`${idPrefix}-timeline-body`"
+          :expanded="timelineExpanded"
+          @toggle="timelineExpanded = !timelineExpanded"
+        />
+        <div class="timeline-record-actions">
+          <span v-if="selectedDerivedParentLabel" class="derived-parent-chip" :title="`所属组合：${selectedDerivedParentLabel}`">
+            {{ selectedDerivedParentLabel }}
+          </span>
+          <button
+            v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined"
+            type="button"
+            class="ui-action soft"
+            data-size="sm"
+            data-accent="hydro"
+            :disabled="locked"
+            @click="submit({ field: 'resetTimeOverride' })"
+          >
+            恢复自动时刻
+          </button>
+          <label
+            class="meta-target-toggle"
+            title="勾选后，本击会计入轴目标伤害（用于目标总伤统计与圣遗物优化）；取消勾选仍保留该记录但不计入目标"
+          >
+            <input
+              aria-label="计入当前目标"
+              type="checkbox"
+              :checked="selectedTarget"
+              :disabled="locked"
+              @change="submit({ field: 'target', value: ($event.target as HTMLInputElement).checked })"
+            >
+            <span>计入当前目标</span>
+          </label>
+        </div>
+      </header>
+      <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="timeline-record-body">
+        <AxisRecordFormSection
+          :project="project"
+          :selected="selected"
+          :diagnosis="diagnosis"
+          :time-unit="timeUnit"
+          :fps="fps"
+          :locked="locked"
+          @edit="submit"
+          @move-time="ms => emit('move-time', ms)"
+        />
+      </div>
+    </section>
+
+    <!-- 3. 伤害结果（暴击/期望 + 乘区拆解） -->
+    <section class="library-section calculator-result" :aria-labelledby="`${idPrefix}-result-title`">
+      <header class="result-heading">
+        <DisclosureHeading
+          title="伤害结果"
+          :title-id="`${idPrefix}-result-title`"
+          :controls="`${idPrefix}-result-details`"
+          :expanded="resultExpanded"
+          @toggle="resultExpanded = !resultExpanded"
+        />
+      </header>
+      <div class="damage-totals" :class="{ 'is-updating': busy }">
+        <div class="damage-total-cell critical-total" :class="{ 'inspector-damage': critMode === 'critical' }">
+          <span>暴击伤害值</span>
+          <output :title="exactCriticalTitle">{{ formattedCriticalDamage }}</output>
+        </div>
+        <div class="damage-total-cell expected-total" :class="{ 'inspector-damage': critMode !== 'critical' }">
+          <span>期望伤害值</span>
+          <output :title="exactExpectedTitle">{{ formattedExpectedDamage }}</output>
+        </div>
+      </div>
+      <div :id="`${idPrefix}-result-details`" v-show="resultExpanded" class="result-details">
+        <div v-if="diagnosis.formulaTree" class="inspector-formula-wrap">
+          <FormulaDrilldown :node="diagnosis.formulaTree" v-model:selected-ids="selectedFactorIds" show-header compact />
+        </div>
+        <div v-else-if="selectedResult?.real" class="axis-kv-grid">
+          <div v-if="selectedResult.real.baseDamage != null" class="axis-kv-line">
+            <span>技能基数</span>
+            <strong>{{ formatNumber(selectedResult.real.baseDamage) }}</strong>
+          </div>
+          <div v-if="selectedResult.real.baseDamageBonus != null && selectedResult.real.baseDamageBonus !== 0" class="axis-kv-line">
+            <span>附加基础</span>
+            <strong>{{ formatNumber(selectedResult.real.baseDamageBonus) }}</strong>
+          </div>
+          <div v-for="(value, key) in selectedResult.real.parts" :key="key" class="axis-kv-line">
+            <span>{{ realPartsLabels[key] }}</span>
+            <strong>{{ formatNumber(value) }}</strong>
+          </div>
+        </div>
+        <div
+          v-if="selectedResult?.value == null && diagnosis.blockingErrors.length"
+          class="missing-panel"
+          role="region"
+          aria-label="计算阻断"
+        >
+          <span class="axis-block-label missing-title">
+            无法计算（{{ diagnosis.blockingErrors.length }}）
+          </span>
+          <ul class="blocking-error-list">
+            <li v-for="message in diagnosis.blockingErrors" :key="message">{{ message }}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 角色配置（默认折叠） -->
+    <div class="build-section-anchor">
+      <CalculatorBuildSection
+        v-if="actorCharacter?.build"
+        :character="actorCharacter"
+        :expanded="buildExpanded"
+        :show-candidate-picker="false"
+        :candidate-panel="candidatePanel"
+        :equipment-panel="equipmentPanel"
+        :candidate-build="actorBuild"
+        :hit-owner-build="actorBuild"
+        :buffs="diagnosis.buffs"
+        :builds-by-actor-id="diagnosis.buildsByActorId"
+        :basis="basis"
+        :entries="entries"
+        :effective-stats="effectiveStats"
+        @toggle-expanded="buildExpanded = !buildExpanded"
+        @inspect-artifact="slot => inspectedArtifact = entries.find(entry => entry.slot === slot)?.item"
+      />
+    </div>
+
+    <!-- 5. 怪物属性（默认折叠，只读展示本击时刻抗性/等级） -->
+    <CalculatorEnemySettings
+      :enemy="diagnosis.effectiveEnemy"
+      :element="diagnosis.hitElement"
+      :default-expanded="false"
+      disabled
+    />
+
+    <ArtifactDetail
+      v-if="inspectedArtifact"
+      :item="inspectedArtifact"
+      readonly
+      @close="inspectedArtifact = undefined"
+    />
   </div>
 </template>
 
 <style scoped>
-.damage-hero-band {
+.timeline-damage-calculator {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
+  font-size: var(--font-timeline-compact);
+  container: calculator / inline-size;
 }
 
-.damage-hero-top-row {
+.timeline-damage-calculator :deep(.library-section) {
+  padding: 9px 11px;
+  gap: 8px;
+  border-radius: var(--control-radius);
+  font-size: var(--font-timeline-compact);
+}
+
+.timeline-damage-calculator :deep(.disclosure-heading h3) {
+  font-size: var(--font-body);
+  line-height: 22px;
+}
+
+.calculator-basics,
+.calculator-basics-body,
+.calculator-result,
+.result-details,
+.timeline-record-section,
+.timeline-record-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 8px;
+}
+
+.result-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  justify-content: space-between;
+}
+
+.result-heading > :deep(.disclosure-heading):only-child {
+  flex: 1;
+}
+
+.calculator-selections {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 8px;
-  align-items: stretch;
-  min-width: 0;
 }
 
-.damage-hero-top-row.single-col {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.calc-damage-card-shell {
-  min-width: 0;
-  display: grid;
-  align-items: stretch;
-}
-
-.calc-damage-card-shell :deep(.choice-card.equipment-slot-card) {
+.calculator-selections > * {
   box-sizing: border-box;
   min-height: 0;
-  padding: 10px 12px;
 }
 
-.calc-damage-card-shell :deep(.details) {
-  gap: 5px;
-}
-
-.calc-damage-card-shell :deep(.choice-head) {
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 8px;
-}
-
-.calc-damage-card-shell :deep(.portrait) {
-  width: 40px;
-  height: 40px;
-}
-
-.calc-damage-card-shell :deep(.portrait > *) {
-  transform: scale(0.86);
-}
-
-.calc-damage-card-shell :deep(.title),
-.calc-damage-card-shell :deep(.title strong) {
-  font-size: var(--font-body);
-  line-height: 1.3;
-}
-
-.calc-damage-card-shell :deep(.official),
-.calc-damage-card-shell :deep(.source),
-.calc-damage-card-shell :deep(.meta-tag),
-.calc-damage-card-shell :deep(.meta-row),
-.calc-damage-card-shell :deep(.note),
-.calc-damage-card-shell :deep(.value),
-.calc-damage-card-shell :deep(.code),
-.calc-damage-card-shell :deep(.scope-tag),
-.calc-damage-card-shell :deep(.origin-tag) {
-  font-size: var(--font-timeline-compact);
-  line-height: 1.3;
-}
-
-.calc-damage-card-shell :deep(.code),
-.calc-damage-card-shell :deep(.origin-tag) {
-  min-height: 20px;
-  padding: 0 6px;
-}
-
-.calc-damage-card-shell :deep(.note) {
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-}
-
-.calc-damage-card-shell :deep(.value) {
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  padding: 3px 7px;
-}
-
-.calc-buff-card-shell {
+.selection-tile {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
   min-width: 0;
-  height: 100%;
+  width: 100%;
+}
+
+.damage-slot[data-empty="false"] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  padding: 0;
+  border: 0 solid transparent;
+  border-radius: var(--control-radius);
+  background: transparent;
+}
+
+.damage-slot :deep(.choice-card.equipment-slot-card) {
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 8px 10px;
+}
+
+.damage-slot :deep(.choice-head) {
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 7px;
+}
+
+.damage-slot :deep(.portrait) {
+  width: 36px;
+  height: 36px;
+}
+
+.damage-slot :deep(.title),
+.damage-slot :deep(.title strong) {
+  font-size: 13px;
+  line-height: 1.3;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.damage-slot :deep(.official),
+.damage-slot :deep(.source),
+.damage-slot :deep(.meta-tag),
+.damage-slot :deep(.meta-row),
+.damage-slot :deep(.note),
+.damage-slot :deep(.value),
+.damage-slot :deep(.code),
+.damage-slot :deep(.scope-tag),
+.damage-slot :deep(.origin-tag) {
+  font-size: var(--font-timeline-compact);
+  line-height: 1.35;
+}
+
+.damage-slot :deep(.value) {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.calculator-selections :deep(.buff-slot) {
+  padding: 8px 10px;
+  min-height: 0;
+  font-size: var(--font-timeline-compact);
+}
+
+.calculator-selections :deep(.buff-slot-head strong) {
+  font-size: 13px;
+}
+
+.calculator-selections :deep(.buff-count-badge) {
+  font-size: var(--font-timeline-compact);
 }
 
 .timeline-hit-conditions {
-  --control-height: var(--control-height-md);
-  --control-font-size: var(--font-timeline-compact);
   min-width: 0;
   position: relative;
   z-index: 4;
 }
 
-.timeline-hit-conditions :deep(.calculator-conditions) {
-  padding-top: 0;
-  border-top: 0;
+.timeline-hit-conditions :deep(.hit-conditions-card) {
+  gap: 6px;
 }
 
-.timeline-hit-conditions :deep(.calculator-fields) {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-  gap: 8px;
-}
-
-.timeline-hit-conditions :deep(.condition-field) {
-  gap: 4px;
-}
-
-.timeline-hit-conditions :deep(.condition-label) {
+.timeline-hit-conditions :deep(label),
+.timeline-hit-conditions :deep(.field-label),
+.timeline-hit-conditions :deep(.condition-label),
+.timeline-hit-conditions :deep(.picker-trigger),
+.timeline-hit-conditions :deep(.picker-option),
+.timeline-hit-conditions :deep(select),
+.timeline-hit-conditions :deep(input),
+.timeline-hit-conditions :deep(.choice-group button) {
   font-size: var(--font-timeline-compact);
-  font-weight: 400;
+}
+
+.timeline-hit-conditions :deep(.picker-trigger),
+.timeline-hit-conditions :deep(input:not([type="checkbox"]):not([type="radio"])),
+.timeline-hit-conditions :deep(select) {
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
 }
 
 .timeline-hit-conditions :deep(.single-select-picker[open]) {
   z-index: 25;
 }
 
-.timeline-hit-conditions :deep(.picker-trigger) {
-  padding: 0 26px 0 8px;
-  gap: 6px;
-  font-size: var(--font-timeline-compact);
-}
-
 .timeline-hit-conditions :deep(.picker-menu) {
-  min-width: 170px;
   max-height: 220px;
   z-index: 25;
 }
 
-.timeline-hit-conditions :deep(.picker-menu button) {
-  height: var(--control-height-md);
-  font-size: var(--font-timeline-compact);
-}
-
-.timeline-hit-conditions :deep(.number-stepper) {
-  grid-template-columns: 28px minmax(36px, 1fr) 28px;
-}
-
-.timeline-hit-conditions :deep(.number-stepper button svg) {
-  width: 14px;
-  height: 14px;
-}
-
-@media (max-width: 480px) {
-  .damage-hero-top-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .damage-totals {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  padding: 9px 12px;
+  grid-template-columns: 1fr 1fr;
+  padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
   background: var(--surface);
   font-variant-numeric: tabular-nums;
+  transition: opacity 120ms ease;
+}
+
+.damage-totals.is-updating {
+  opacity: 0.72;
 }
 
 .damage-totals > div {
   display: grid;
   gap: 2px;
   min-width: 0;
-  padding-inline: 4px;
+  padding-inline: 6px;
 }
 
 .damage-totals > div + div {
@@ -423,10 +672,16 @@ const formatNumber = (value: number | null | undefined) =>
   border-left: 1px solid var(--line);
 }
 
-.damage-total-cell strong {
-  font-size: 20px;
+.damage-totals span {
+  font-size: var(--font-timeline-compact);
+  font-weight: 600;
+}
+
+.damage-totals output {
+  font-size: var(--font-dialog);
   font-weight: 700;
   line-height: 1.15;
+  color: inherit;
   overflow-wrap: anywhere;
 }
 
@@ -445,11 +700,32 @@ const formatNumber = (value: number | null | undefined) =>
 
 .inspector-formula-wrap :deep(.formula-cascade) {
   font-size: var(--font-timeline-compact);
+  gap: 6px;
+}
+
+.inspector-formula-wrap :deep(.cascade-layer:not(.is-root)) {
+  padding: 6px 8px;
+  gap: 6px;
+}
+
+.inspector-formula-wrap :deep(.formula-expr) {
+  gap: 4px 6px;
 }
 
 .inspector-formula-wrap :deep(.formula-card) {
   padding: 5px 8px;
+  gap: 2px;
+  border-width: 1.5px;
   font-size: var(--font-timeline-compact);
+}
+
+.inspector-formula-wrap :deep(.card-chevron) {
+  width: 13px;
+  height: 13px;
+}
+
+.inspector-formula-wrap :deep(.formula-paren) {
+  font-size: 20px;
 }
 
 .inspector-formula-wrap :deep(.card-value),
@@ -465,9 +741,70 @@ const formatNumber = (value: number | null | undefined) =>
   font-size: var(--font-timeline-compact);
 }
 
+.timeline-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.derived-parent-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 7px;
+  border-radius: var(--control-radius);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--font-timeline-compact);
+  font-weight: 600;
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-target-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: var(--font-timeline-compact);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.build-section-anchor {
+  min-width: 0;
+}
+
+.build-section-anchor :deep(h3),
+.build-section-anchor :deep(h4),
+.timeline-damage-calculator :deep(.monster h3) {
+  font-size: var(--font-body);
+}
+
+.build-section-anchor :deep(dt),
+.build-section-anchor :deep(dd),
+.build-section-anchor :deep(button),
+.build-section-anchor :deep(span),
+.build-section-anchor :deep(strong),
+.timeline-damage-calculator :deep(.monster label),
+.timeline-damage-calculator :deep(.monster span),
+.timeline-damage-calculator :deep(.monster input) {
+  font-size: var(--font-timeline-compact);
+}
+
+.timeline-damage-calculator :deep(.monster input) {
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
+}
+
 .missing-panel {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   padding: 8px 10px;
   border-radius: var(--control-radius);
   border: 1px solid var(--element-pyro-primary);
@@ -485,5 +822,11 @@ const formatNumber = (value: number | null | undefined) =>
   display: grid;
   gap: 4px;
   color: var(--element-pyro-deep);
+}
+
+@container calculator (max-width: 480px) {
+  .calculator-selections {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

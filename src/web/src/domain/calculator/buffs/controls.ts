@@ -81,10 +81,13 @@ function extractAnyBooleanBranches(
   return branches.length && !branches.some(branch => !branch.length) ? [branches] : [];
 }
 
-/** Read a buff-scoped fact value, falling back from explicit request facts to derived runtime facts. */
+/** Read a buff-scoped fact value, falling back from explicit request facts to interval/derived runtime facts. */
 export function buffFactValue(item: BuffFactSource, damage: DamageRequest, key: string, subject?: CalculatorFactSetting['subject']) {
   const explicit = calculatorFactValue(damage, key, item.ownerId, subject);
   if (explicit !== undefined) return explicit;
+  if (item.intervalFacts && Object.hasOwn(item.intervalFacts, key)) {
+    return item.intervalFacts[key].value;
+  }
   if (subject?.kind === 'team') {
     const teamDerived = item.derivedTeamFacts?.[key];
     return teamDerived ? teamDerived.value?.value ?? null : undefined;
@@ -99,9 +102,9 @@ export function buffConditionsMet(item: Pick<CalculatorBuff, 'requirements' | 'a
   return item.requirements.every(({ key, value, subject }) => buffFactValue(item, damage, key, subject) === value.value)
     && (!item.anyRequirements?.length || item.anyRequirements.every(group =>
       group.some(branch => branch.every(({ key, value, subject }) => buffFactValue(item, damage, key, subject) === value.value))))
-    && (!item.hp || hpMatches(item.hp, calculatorFactValue(damage, 'hpRatio', item.ownerId, item.hp.subject)))
+    && (!item.hp || hpMatches(item.hp, buffFactValue(item, damage, 'hpRatio', item.hp.subject)))
     && (!item.stacks || item.stacks.allowZero
-      || Number(calculatorFactValue(damage, item.stacks.key, item.ownerId, item.stacks.subject)) > 0);
+      || Number(buffFactValue(item, damage, item.stacks.key, item.stacks.subject)) > 0);
 }
 
 /** Determine whether a buff option is currently active given optional selection override and conditions. */

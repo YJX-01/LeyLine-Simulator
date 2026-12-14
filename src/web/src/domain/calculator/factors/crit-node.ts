@@ -27,6 +27,8 @@ export function buildCritNode(
   const activePanel = expNode && ctx.expected ? ctx.expected.panel : ctx.real.panel;
 
   const nodes = activeDeps(activeId, true);
+  const modeNode = !expNode ? nodes.find(node => node.nodeId === 'mode' && node.value?.kind === 'enum') : undefined;
+  const evaluatedMode = modeNode?.value?.kind === 'enum' ? modeNode.value.value : undefined;
   const rateInput = nodes.find(node => node.nodeId === 'critRate');
   const damageInput = nodes.find(node => node.nodeId === 'critDamage');
   const realCritNodes = realDeps(realCritTraceId, true);
@@ -49,6 +51,19 @@ export function buildCritNode(
       format: 'multiplier',
       operator: '×',
       badge: '无法暴击',
+    };
+  }
+
+  if (!expNode && !ctx.guaranteedCrit && evaluatedMode === 'noncritical') {
+    return {
+      id: 'crit',
+      label: '暴击区',
+      kind: 'leaf',
+      tone: 'crit',
+      value: expValue ?? 1,
+      format: 'multiplier',
+      operator: '×',
+      badge: '未暴击',
     };
   }
 
@@ -150,6 +165,23 @@ export function buildCritNode(
       operator: '×',
     };
   })();
+
+  if (!expNode && evaluatedMode === 'critical' && !ctx.guaranteedCrit) {
+    return {
+      id: 'crit',
+      label: '暴击区',
+      kind: 'sum',
+      tone: 'crit',
+      value: expValue,
+      format: 'multiplier',
+      operator: '×',
+      badge: '暴击',
+      children: [
+        { id: 'crit:one', label: '基础', kind: 'leaf', value: 1, format: 'number' },
+        { ...damageNode, operator: '+' },
+      ],
+    };
+  }
 
   return {
     id: 'crit',

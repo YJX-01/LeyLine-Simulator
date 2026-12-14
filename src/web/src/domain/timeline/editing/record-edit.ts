@@ -36,6 +36,8 @@ export type TimelineRecordEdit =
   | { field: 'buffToggleDisabled'; instanceIds: readonly string[]; disabled: boolean }
   | { field: 'ungroup' }
   | { field: 'replace-derived-hit'; hitRecordId: string; hitId: string }
+  | { field: 'reactionElement'; element: NonNullable<TimelineRecord['reactionEvent']>['element'] }
+  | { field: 'reactionCoefficient'; coefficient: number }
   | { field: 'append-derived-hit'; hitId: string; offsetMs?: number };
 
 function getEditableHitTarget(record: TimelineRecord): EditableHitTarget | undefined {
@@ -123,6 +125,12 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
       } else if (record.kind === 'damage' && record.derivedFrom) {
         replaceActionDerivedHit(project, record.derivedFrom.actionRecordId, record.id, edit.hitId);
       }
+      break;
+    case 'reactionElement':
+      if (record.reactionEvent) record.reactionEvent.element = edit.element;
+      break;
+    case 'reactionCoefficient':
+      if (record.reactionEvent) record.reactionEvent.coefficient = edit.coefficient;
       break;
     case 'append-derived-hit':
       if (record.kind === 'action') {

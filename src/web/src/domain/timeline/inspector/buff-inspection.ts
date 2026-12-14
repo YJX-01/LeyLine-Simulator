@@ -187,7 +187,14 @@ export function buildTimelineBuffInspection(
       cardCode = metaCard?.code;
     }
 
-    const controls = calculatorEffectControls(primaryGrant.effect, primaryGrant.entity.calculation.bundle, bar.ownerId, bar.ownerId, bar.ownerId);
+    const controls = calculatorEffectControls(
+      primaryGrant.effect,
+      primaryGrant.entity.calculation.bundle,
+      bar.ownerId,
+      bar.ownerId,
+      bar.ownerId,
+      build.constellation,
+    );
     const isEvent = primaryGrant.effect.trigger.kind === 'event';
     const castSelectors = !isGlobalGrant && isEvent && primaryGrant.effect.trigger.kind === 'event'
       ? buffEventSelectors(primaryGrant.effect.trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation)

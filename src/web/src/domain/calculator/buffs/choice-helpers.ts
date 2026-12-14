@@ -311,6 +311,9 @@ function mergeDuplicateChoice(previous: CalculatorBuff, choice: CalculatorBuff) 
   previous.stacks ??= choice.stacks;
   previous.autoNote ??= choice.autoNote;
   previous.checked &&= choice.checked;
+  if (choice.intervalFacts) {
+    previous.intervalFacts = { ...(previous.intervalFacts ?? {}), ...choice.intervalFacts };
+  }
   if (previous.recipientScope === 'owner' && choice.recipientScope && choice.recipientScope !== 'owner') {
     previous.recipientScope = choice.recipientScope;
   }

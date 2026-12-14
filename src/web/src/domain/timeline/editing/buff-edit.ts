@@ -185,6 +185,7 @@ export function resolveTimelineBuff(
     && intervalInstanceIds.every(id => revisionsById.get(id)?.disabled === true);
   const disabled = Boolean(buff.disabled || revisionDisabled);
 
+  const owner = project.candidate.actors.find(actor => actor.id === buff.actorId);
   let stackControl: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number } | undefined;
   for (const grant of grants) {
     const controls = calculatorEffectControls(
@@ -193,6 +194,7 @@ export function resolveTimelineBuff(
       buff.actorId,
       buff.actorId,
       buff.actorId,
+      owner?.build?.constellation,
     );
     if (!stackControl && controls.stacks) stackControl = controls.stacks;
   }
@@ -271,6 +273,7 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
       actor.id,
       actor.id,
       actor.id,
+      actor.build.constellation,
     );
     if (controls.stacks) {
       const count = params.stacks !== undefined

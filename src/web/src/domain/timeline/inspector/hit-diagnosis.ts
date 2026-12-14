@@ -1,9 +1,13 @@
+import { resolveEquipmentPanel } from '@leyline/engine';
 import {
   findBuildHit,
   partyInfusionFact,
   subjectFacts,
   talentInputMaximum,
+  type AttributePanel,
+  type Build,
   type DamagePoint,
+  type Enemy,
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
@@ -12,34 +16,34 @@ import {
   buffDisplayName,
   buffFactNames,
   buffOriginTone,
-  buffScopeInfo,
-  buffTargetLabel,
-  buffValueTone,
+  buildCalculatorFactFields,
   buildDamageFormulaTree,
   calculatorAbsorbedElementSpec,
+  calculatorApplicableHitInputs,
   calculatorBuffChoices,
   calculatorBuffReadouts,
   calculatorHitElement,
+  calculatorIntervals,
   calculatorMainPageEventFields,
+  calculatorMainPageFactKeys,
+  calculatorOnFieldActor,
   calculatorPartyInfusionOptions,
   calculatorPersonalInfusion,
   calculatorSelectableRadiance,
   inputNames,
-  nullSourceInstanceId,
   readCalculatorPersonalInfusion,
   readCalculatorRadiance,
+  selectionFacts,
   type CalculatorBuff,
 } from '../../calculator';
 import { stripRichText } from '../../shared/rich-text';
 import { formatRecordLabel } from '../../shared/workbench-labels';
+import { defaultEnemy } from '../../workbench/axis-input';
 import { stripSeparatorDot } from '../nle/layers';
 import {
   buildBlockingErrors,
-  collectPointEffectValues,
-  formatContributionAmount,
   getHitRecipientActorIds,
   syntheticDamageForReaction,
-  type InspectorActiveBuffDetail,
   type InspectorBuffIconSummary,
   type InspectorCaptureSpec,
   type InspectorTalentInputEntry,
@@ -47,8 +51,19 @@ import {
   type TimelineRecord,
 } from './shared';
 
+function resolveEffectiveEnemyAt(project: Project, timeMs: number): Enemy {
+  const base = project.enemy ?? defaultEnemy(100);
+  const seg = project.enemySegments?.find(item => item.startMs <= timeMs && timeMs < item.endMs);
+  if (!seg) return base;
+  return {
+    level: base.level,
+    defenseReduction: seg.defenseReduction ?? base.defenseReduction,
+    defenseIgnore: base.defenseIgnore,
+    resistances: { ...base.resistances, ...seg.resistances },
+  };
+}
+
 function computeDamageHeadlineTotals(
-  record: TimelineRecord,
   point: DamagePoint | undefined,
   selected: ReturnType<typeof findBuildHit>,
 ): { criticalDamage: number | null; expectedDamage: number | null } {
@@ -57,16 +72,23 @@ function computeDamageHeadlineTotals(
     return { criticalDamage: null, expectedDamage: null };
   }
 
-  const critMode = record.damage?.crit ?? 'expected';
   const real = point?.real;
   const output = real?.structured?.outputs[0];
   const trace = real?.structured?.trace ?? [];
   const activeCritMult = real?.parts.crit;
 
+  let evaluatedMode: 'critical' | 'noncritical' | 'expected' | null = null;
   let traceClampedRate: number | null = null;
   let traceCritRate: number | null = null;
   let traceCritDamage: number | null = null;
   for (const node of trace) {
+    if (
+      node.nodeId === 'mode'
+      && node.value?.kind === 'enum'
+      && (node.value.value === 'critical' || node.value.value === 'noncritical' || node.value.value === 'expected')
+    ) {
+      evaluatedMode = node.value.value;
+    }
     if (node.value?.kind !== 'quantity' || !Number.isFinite(node.value.value)) continue;
     if (node.nodeId === 'clampedRate') traceClampedRate = node.value.value;
     else if (node.nodeId === 'critRate') traceCritRate = node.value.value;
@@ -91,10 +113,10 @@ function computeDamageHeadlineTotals(
     const critDamage = rawDmg != null && Number.isFinite(rawDmg) ? rawDmg : null;
     const nonCrit = val / activeCritMult;
 
-    const criticalDamage = critMode === 'critical'
+    const criticalDamage = evaluatedMode === 'critical'
       ? val
       : critDamage != null ? nonCrit * (1 + critDamage) : null;
-    const expectedDamage = critMode === 'expected'
+    const expectedDamage = evaluatedMode === 'expected'
       ? val
       : critRate != null && critDamage != null ? nonCrit * (1 + critRate * critDamage) : null;
 
@@ -102,8 +124,8 @@ function computeDamageHeadlineTotals(
   }
 
   return {
-    criticalDamage: critMode === 'critical' ? val : null,
-    expectedDamage: critMode !== 'critical' ? val : null,
+    criticalDamage: evaluatedMode === 'critical' ? val : null,
+    expectedDamage: evaluatedMode !== 'critical' ? val : null,
   };
 }
 
@@ -119,87 +141,74 @@ export function buildTimelineDamageDiagnosis(
   const damageReq = syntheticDamageForReaction(record);
   const selected = record.damage ? findBuildHit(build, record.damage.hit) : undefined;
 
+  const intervals = calculatorIntervals(project, primaryActorId, record.timeMs, record.id);
   const buffChoices: CalculatorBuff[] = damageReq
-    ? calculatorBuffChoices(project, primaryActorId, damageReq, record.timeMs, record.id)
+    ? calculatorBuffChoices(project, primaryActorId, damageReq, record.timeMs, record.id, intervals)
     : [];
 
+  const guaranteedCrit = Boolean(!record.reactionEvent && selected?.hit.critical === 'always');
   const formulaTree = point?.real && damageReq
     ? buildDamageFormulaTree({
         real: point.real,
         damage: damageReq,
         buffs: buffChoices,
+        guaranteedCrit,
         build,
         actors: project.candidate.actors,
       })
     : null;
 
-  // Map actual evaluated effect contributions for top-right active buff icon summary
-  const pointEffects = collectPointEffectValues(point);
-  const buffsById = new Map(buffChoices.map(buff => [buff.id, buff]));
-  const readoutsByBuffId = new Map<string, string[]>();
-
-  for (const entry of pointEffects) {
-    const exact = buffsById.get(entry.instanceId);
-    const fallbackKey = exact ? undefined : nullSourceInstanceId(entry.instanceId);
-    const buff = exact ?? (fallbackKey ? buffsById.get(fallbackKey) : undefined);
-    if (buff) {
-      const modifier = buff.modifiers.find(m => m.id === entry.modifierId);
-      const targetLabel = modifier ? buffTargetLabel(modifier.target) : buffTargetLabel(entry.modifierId);
-      const formatted = formatContributionAmount(modifier?.target ?? entry.modifierId, entry.value, entry.unit);
-      const list = readoutsByBuffId.get(buff.id) ?? [];
-      const text = `${targetLabel} ${formatted}`;
-      if (!list.includes(text)) list.push(text);
-      readoutsByBuffId.set(buff.id, list);
-    }
-  }
-
-  const activeBuffIcons: InspectorBuffIconSummary[] = [];
-  const activeBuffDetails: InspectorActiveBuffDetail[] = [];
+  // Align active buff summary strictly with DamageCalculator (`buff.checked` + `calculatorBuffReadouts`).
   const calculatorReadoutMap = calculatorBuffReadouts(point?.real, buffChoices);
-
-  for (const buff of buffChoices) {
-    const readouts = readoutsByBuffId.get(buff.id) ?? [];
-    if (!buff.disabled && (readouts.length > 0 || buff.checked)) {
-      const calcRows = calculatorReadoutMap.get(buff.id) ?? [];
-      const fallbackRows: [string, string][] = readouts.map(text => {
-        const idx = text.lastIndexOf(' ');
-        return idx > 0 ? [text.slice(0, idx), text.slice(idx + 1)] : [text, ''];
-      });
-      const resolvedRows = calcRows.length ? calcRows : fallbackRows;
+  const activeBuffIcons: InspectorBuffIconSummary[] = buffChoices
+    .filter(buff => buff.checked)
+    .map(buff => {
       const detailText = buff.intro || buff.autoNote || buff.description;
-      const originTone = buffOriginTone(buff);
-      const scopeInfo = buffScopeInfo(buff.recipientScope);
-      const valueText = readouts.length
-        ? readouts.join(' / ')
-        : (resolvedRows.length
-          ? resolvedRows.map(([k, v]) => [k, v].filter(Boolean).join(' ')).join(' / ')
-          : undefined);
-      activeBuffIcons.push({
+      return {
         id: buff.id,
         icon: buff.icon,
-        tone: originTone,
+        tone: buffOriginTone(buff),
         label: stripSeparatorDot([buffDisplayName(buff), buff.source, detailText ? stripRichText(detailText) : ''].filter(Boolean).join(' ')),
-        rows: resolvedRows,
-      });
-      activeBuffDetails.push({
-        id: buff.id,
-        name: buff.name,
-        ...(buff.alias ? { alias: buff.alias } : {}),
-        ...(buff.code ? { code: buff.code } : {}),
-        source: buff.source,
-        ...(buff.originTag ? { originTag: buff.originTag } : {}),
-        originTone,
-        ...(scopeInfo ? { scopeTag: scopeInfo.label, scopeTone: scopeInfo.tone } : {}),
-        ...(detailText ? { note: detailText } : {}),
-        ...(valueText ? { valueText } : {}),
-        valueTone: buffValueTone(buff, true),
-        icon: buff.icon,
-      });
+        rows: calculatorReadoutMap.get(buff.id) ?? [],
+      };
+    });
+
+  const actorNames = new Map<string, string>();
+  const actorPanels = new Map<string, AttributePanel>();
+  const buildsByActorId = new Map<string, Build>();
+  for (const member of project.candidate.actors) {
+    actorNames.set(member.id, member.build?.character.identity.name ?? member.name ?? member.id);
+    if (member.build) buildsByActorId.set(member.id, member.build);
+    if (member.id === primaryActorId && point?.real?.panel) {
+      actorPanels.set(member.id, point.real.panel);
+    } else if (member.build) {
+      actorPanels.set(member.id, resolveEquipmentPanel(member.build));
     }
   }
 
-  // Talent inputs & hit condition controls (aligned with CalculatorHitConditions)
   const constellation = build?.constellation ?? 0;
+  const mainPageFactKeys = calculatorMainPageFactKeys(selected, constellation);
+  const selectedOutput = selected ? Object.values(selected.hit.damage)[0] : undefined;
+  const hitFacts = selected
+    ? selectionFacts(selectedOutput?.predicate, selected.entity.calculation.bundle)
+    : [];
+  const factFields = damageReq
+    ? buildCalculatorFactFields({
+        project,
+        selectedBinding: selected,
+        hitOwner: actor,
+        damage: damageReq,
+        hitTimeMs: record.timeMs,
+        recordId: record.id,
+        buffs: buffChoices,
+        mainPageFactKeys,
+      })
+    : [];
+  const effectiveEnemy = resolveEffectiveEnemyAt(project, record.timeMs);
+  const hasCoordinatedDealer = Boolean(record.damage && selected?.hit.coordinated && project.candidate.actors.length > 1);
+  const coordinatedDealerId = hasCoordinatedDealer && record.damage
+    ? (calculatorOnFieldActor(project, record.damage, record.timeMs, record.id)?.id ?? primaryActorId)
+    : '';
   const talentInputs: InspectorTalentInputEntry[] = [];
   if (record.damage && selected?.talent?.inputs) {
     const eventFacts = subjectFacts(record.damage.facts, { kind: 'event' });
@@ -281,7 +290,7 @@ export function buildTimelineDamageDiagnosis(
   const reactionChoices: TimelineDamageDiagnosis['reactionChoices'] = record.damage
     ? ['none', ...hitOrdinaryReactions(selected?.hit, hitElement)]
     : [];
-  const hitInputs = record.damage && selected?.talent?.inputs ? selected.talent.inputs : [];
+  const hitInputs = record.damage ? calculatorApplicableHitInputs(selected, build) : [];
 
   const extraEventFields = record.damage && selected
     ? calculatorMainPageEventFields(selected, record.actor, constellation).map(field => ({
@@ -322,14 +331,28 @@ export function buildTimelineDamageDiagnosis(
 
   const hasNumericValue = point?.value !== null && point?.value !== undefined && Number.isFinite(point.value);
   const blockingErrors = buildBlockingErrors(result, record, point, build, selected, hasNumericValue);
-  const { criticalDamage, expectedDamage } = computeDamageHeadlineTotals(record, point, selected);
+  const { criticalDamage, expectedDamage } = computeDamageHeadlineTotals(point, selected);
 
   return {
     criticalDamage,
     expectedDamage,
     formulaTree,
     activeBuffIcons,
-    activeBuffDetails,
+    buffs: buffChoices,
+    damageRequest: damageReq,
+    intervals,
+    factFields,
+    hitFacts,
+    mainPageFactKeys,
+    actorNames,
+    actorPanels,
+    buildsByActorId,
+    effectiveEnemy,
+    hitElement: record.reactionEvent?.element ?? hitElement,
+    guaranteedCrit,
+    standalone: record.reactionEvent,
+    hasCoordinatedDealer,
+    coordinatedDealerId,
     blockingErrors,
     talentInputs,
     hitInputs,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import type { AttributePanel, Build, StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter, AccountSlot } from '../../domain/account/account';
 import type { CalculatorBuff } from '../../domain/calculator/buffs';
@@ -30,16 +30,17 @@ const emit = defineEmits<{
   'inspect-artifact': [slot: AccountSlot];
 }>();
 
+const bodyId = useId();
 const artifactItems = computed(() => props.entries.flatMap(entry => entry.item ?? []));
 </script>
 
 <template>
   <section v-if="character?.build" class="library-section calculator-build" aria-label="角色配置">
     <header class="result-heading">
-      <DisclosureHeading title="角色配置" controls="calculator-build-body" :expanded="expanded" @toggle="emit('toggle-expanded')" />
+      <DisclosureHeading title="角色配置" :controls="bodyId" :expanded="expanded" @toggle="emit('toggle-expanded')" />
       <button v-if="showCandidatePicker" class="ui-action soft" data-size="md" @click="emit('open-candidate')">试配队员</button>
     </header>
-    <div id="calculator-build-body" v-show="expanded" class="calculator-build-body">
+    <div :id="bodyId" v-show="expanded" class="calculator-build-body">
       <CharacterStatPanel
         v-if="candidatePanel"
         title="实时角色面板"

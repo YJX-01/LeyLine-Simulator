@@ -380,6 +380,40 @@
           }
         }
       ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "odette.a1.splendor-reaction-damage"
+          },
+          "offsetMs": 383,
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "odette.c2.splendor-attack"
+          },
+          "offsetMs": 383,
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "odette.c6-splendor-elevation"
+          },
+          "offsetMs": 383,
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
+        }
+      ],
       "variants": {
         "stellar-conduct": {
           "summonCadences": [
@@ -734,6 +768,38 @@
             "id": "odette.swanDream"
           },
           "durationMs": 20000
+        },
+        {
+          "buff": {
+            "id": "odette.a1.splendor-reaction-damage"
+          },
+          "offsetMs": 17,
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "odette.c2.splendor-attack"
+          },
+          "offsetMs": 17,
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "odette.c6-splendor-elevation"
+          },
+          "offsetMs": 17,
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
         }
       ]
     },

@@ -127,7 +127,37 @@ export function computeConfirmedPredicateDefaults(
     seenDefs.add(candidate.definition);
     collectConfirmedPredicateDefaults(candidate.definition.predicate, lookup, true, merged, conflicts);
   }
-  for (const key of conflicts) merged.delete(key);
+  for (const key of conflicts) {
+    const existing = merged.get(key);
+    if (key === 'recipient:onField' || existing?.kind !== 'boolean') {
+      merged.delete(key);
+    } else {
+      merged.set(key, { kind: 'boolean', value: false });
+    }
+  }
+  return merged;
+}
+
+export function resolveConfirmedBuffPredicateDefaults(
+  effects: readonly EffectDefinition[],
+  buffKey: string,
+  lookup: FormulaTemplateLookup,
+  keyOf: (ref: DefinitionRef) => string,
+): ReadonlyMap<string, Value> {
+  const merged = new Map<string, Value>();
+  const conflicts = new Set<string>();
+  for (const effect of effects) {
+    if (keyOf(effect.buff ?? effect.identity) !== buffKey) continue;
+    collectConfirmedPredicateDefaults(effect.predicate, lookup, true, merged, conflicts);
+  }
+  for (const key of conflicts) {
+    const existing = merged.get(key);
+    if (key === 'recipient:onField' || existing?.kind !== 'boolean') {
+      merged.delete(key);
+    } else {
+      merged.set(key, { kind: 'boolean', value: false });
+    }
+  }
   return merged;
 }
 

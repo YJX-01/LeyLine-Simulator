@@ -663,9 +663,12 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       installProject(next);savedSnapshot.value=previousSaved;
       notice.value='已恢复本地编辑副本，并重新计算；请保存项目文件。';
       const recoveredSession = session;
-      void syncProjectBuiltinDefinitions(next).then(({ project: synced, updated }) => {
-        if (!updated || session !== recoveredSession) return;
-        const rawSynced = markHeavySubtreesRaw(synced);
+      void syncProjectBuiltinDefinitions(next).then(async ({ project: synced, updated }) => {
+        const beforeActionsSig = JSON.stringify(synced.actionStates?.map(s => [s.actorId, s.actions.actions]) ?? []);
+        const hydrated = await hydrateProjectActionStates(synced);
+        const actionsUpdated = JSON.stringify(hydrated.actionStates?.map(s => [s.actorId, s.actions.actions]) ?? []) !== beforeActionsSig;
+        if ((!updated && !actionsUpdated) || session !== recoveredSession) return;
+        const rawSynced = markHeavySubtreesRaw(hydrated);
         observedSnapshot = cloneProjectShallowHeavy(rawSynced);
         observedSig = fastProjectSignature(observedSnapshot);
         suppressHistory = true;

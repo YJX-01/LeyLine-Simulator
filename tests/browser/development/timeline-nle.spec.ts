@@ -888,6 +888,8 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(inspector).toContainText('受益者');
   await expect(inspector).toContainText('覆盖区间');
   await expect(inspector.locator('.buff-info-card')).toBeVisible();
+  const buffSectionTitles = await inspector.locator('.buff-inspector-stack > section.library-section .disclosure-heading h3').allInnerTexts();
+  expect(buffSectionTitles).toEqual(['增益信息', '时间轴记录']);
   const buffTimeBoxes = await inspector.locator('.buff-time-grid input').evaluateAll(nodes =>
     nodes.map(node => Math.round(node.getBoundingClientRect().y)),
   );
@@ -964,6 +966,8 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(inspector.locator('.record-body-title')).toBeVisible();
   await expect(inspector.locator('.record-summary-card')).toBeVisible();
   await expect(inspector.locator('.action-group-panel')).toBeVisible();
+  const actionSectionTitles = await inspector.locator('.record-inspector-stack > section.library-section .disclosure-heading h3').allInnerTexts();
+  expect(actionSectionTitles).toEqual(['基础信息', '时间轴记录', '组合子项']);
   // Append-derived-hit picker stays collapsed by default and opens on demand from 子命中 header
   await expect(inspector.locator('.group-append-row')).toHaveCount(0);
   await inspector.getByRole('button', { name: '追加子命中', exact: true }).click();
@@ -976,16 +980,33 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   expect(actionParamBoxes).toHaveLength(3);
   expect(Math.max(...actionParamBoxes) - Math.min(...actionParamBoxes)).toBeLessThanOrEqual(1);
 
-  // Click Kaeya's damage dot -> Damage Inspector puts CalculatorDamageCard and CalculatorBuffSummaryCard side-by-side in Row 1
+  // Click Kaeya's damage dot -> Damage Inspector uses compact framed sections:
+  // 基础信息 (no Team/Character cards, read-only damage card + in-inspector buff subpanel) / 时间轴记录 (#2) / 伤害结果 (#3) / 角色配置 / 怪物属性
   await editor.locator(`.desk-record[data-record-id="${kaeyaHitId}"]`).click();
-  const dmgCard = inspector.locator('.calc-damage-card-shell');
-  const buffCard = inspector.locator('.calc-buff-card-shell');
+  const damageSectionTitles = await inspector.locator('.timeline-damage-calculator .disclosure-heading h3').allInnerTexts();
+  expect(damageSectionTitles).toEqual(['基础信息', '时间轴记录', '伤害结果', '角色配置', '怪物属性']);
+  const basicsSection = inspector.locator('.calculator-basics');
+  const dmgCard = basicsSection.locator('.damage-slot');
+  const buffCard = basicsSection.locator('.buff-slot');
+  await expect(basicsSection.locator('.calculator-team')).toHaveCount(0);
+  await expect(basicsSection.locator('.slot-configuration')).toHaveCount(0);
+  await expect(basicsSection.locator('button.damage-slot')).toHaveCount(0);
   await expect(dmgCard.locator('.choice-card.equipment-slot-card')).toBeVisible();
+  await dmgCard.click();
+  await expect(page.getByRole('dialog', { name: '选择伤害', exact: true })).toHaveCount(0);
   await expect(buffCard).toBeVisible();
   await expect(buffCard.locator('.buff-icon').first()).toBeVisible();
-  const dmgCardColors = await inspector.evaluate(el => {
-    const dmg = el.querySelector('.calc-damage-card-shell .choice-card.equipment-slot-card');
-    const buff = el.querySelector('.calc-buff-card-shell');
+  const compactFontCheck = await inspector.locator('.timeline-damage-calculator').evaluate(el => ({
+    headingPx: parseFloat(getComputedStyle(el.querySelector('.disclosure-heading h3')!).fontSize),
+    totalPx: parseFloat(getComputedStyle(el.querySelector('.damage-totals output')!).fontSize),
+    formulaCardPx: parseFloat(getComputedStyle(el.querySelector('.formula-cascade .card-value')!).fontSize),
+  }));
+  expect(compactFontCheck.headingPx).toBeLessThanOrEqual(14);
+  expect(compactFontCheck.totalPx).toBeLessThanOrEqual(20);
+  expect(compactFontCheck.formulaCardPx).toBeLessThanOrEqual(12);
+  const dmgCardColors = await basicsSection.evaluate(el => {
+    const dmg = el.querySelector('.damage-slot .choice-card.equipment-slot-card');
+    const buff = el.querySelector('.buff-slot');
     return {
       dmgTop: dmg ? getComputedStyle(dmg).borderTopColor : '',
       buffTop: buff ? getComputedStyle(buff).borderTopColor : '',
@@ -1022,29 +1043,47 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(inspector.locator('.damage-totals')).toContainText('暴击伤害值');
   await expect(inspector.locator('.damage-totals')).toContainText('期望伤害值');
   await expect(inspector.locator('.damage-totals')).not.toContainText('命中时刻');
-  await expect(inspector.locator('.damage-totals .critical-total strong')).toHaveText(/^\d+$/);
-  await expect(inspector.locator('.damage-totals .expected-total strong')).toHaveText(/^\d+\.\d$/);
-  await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
-  await expect(inspector.locator('.damage-info-card')).toBeVisible();
-  await expect(inspector.locator('.damage-info-card')).toContainText('命中信息');
-  await expect(inspector.locator('.damage-info-card')).toContainText('命中时刻');
-  // Active buff card opens an in-inspector detail panel (never full-screen modal, no hover tooltip)
+  await expect(inspector.locator('.damage-totals .critical-total output')).toHaveText(/^\d+$/);
+  await expect(inspector.locator('.damage-totals .expected-total output')).toHaveText(/^\d+\.\d$/);
+  await expect(inspector.locator('.inspector-damage output')).not.toHaveText('待确认');
+  await expect(inspector.locator('.timeline-record-section')).toBeVisible();
+  await expect(inspector.locator('.timeline-record-section')).toContainText('时间轴记录');
+  // Build & Enemy sections exist and default to collapsed
+  const buildDisclosure = inspector.locator('.calculator-build .disclosure-heading button');
+  const enemyDisclosure = inspector.locator('.monster .disclosure-heading button');
+  await expect(buildDisclosure).toHaveAttribute('aria-expanded', 'false');
+  await expect(enemyDisclosure).toHaveAttribute('aria-expanded', 'false');
+  // Active buff card opens an embedded inset modal inside the floating inspector (not full-cover),
+  // strictly showing active buffs, dismissible via Esc or clicking the dimmed backdrop edge
   await expect(buffCard.locator('[role="tooltip"]')).toHaveCount(0);
   await buffCard.click();
   const buffDetailDialog = inspector.getByRole('dialog', { name: '本击生效增益', exact: true });
   await expect(buffDetailDialog).toBeVisible();
+  await expect(buffDetailDialog).toHaveAttribute('aria-modal', 'false');
   const inspectorBounds = await inspector.boundingBox();
-  const buffPanelBounds = await buffDetailDialog.boundingBox();
+  const subpanelBounds = await buffDetailDialog.boundingBox();
   expect(inspectorBounds).not.toBeNull();
-  expect(buffPanelBounds).not.toBeNull();
-  expect(buffPanelBounds!.x).toBeGreaterThanOrEqual(inspectorBounds!.x - 1);
-  expect(buffPanelBounds!.y).toBeGreaterThanOrEqual(inspectorBounds!.y - 1);
-  expect(buffPanelBounds!.x + buffPanelBounds!.width).toBeLessThanOrEqual(inspectorBounds!.x + inspectorBounds!.width + 1);
-  expect(buffPanelBounds!.y + buffPanelBounds!.height).toBeLessThanOrEqual(inspectorBounds!.y + inspectorBounds!.height + 1);
-  await expect(buffDetailDialog.locator('.active-buff-detail-card').first()).toBeVisible();
-  await buffDetailDialog.getByRole('button', { name: '关闭本击生效增益', exact: true }).click();
+  expect(subpanelBounds).not.toBeNull();
+  expect(subpanelBounds!.x).toBeGreaterThan(inspectorBounds!.x + 8);
+  expect(subpanelBounds!.y).toBeGreaterThan(inspectorBounds!.y + 8);
+  expect(subpanelBounds!.width).toBeLessThan(inspectorBounds!.width - 16);
+  expect(subpanelBounds!.x + subpanelBounds!.width).toBeLessThan(inspectorBounds!.x + inspectorBounds!.width - 8);
+  expect(subpanelBounds!.y + subpanelBounds!.height).toBeLessThan(inspectorBounds!.y + inspectorBounds!.height - 8);
+  await expect(buffDetailDialog.locator('.buff-entry').first()).toBeVisible();
+  await expect(buffDetailDialog.locator('.buff-entry:not(.chosen)')).toHaveCount(0);
+  await expect(buffDetailDialog.getByRole('button', { name: /已生效/ })).toHaveCount(0);
+  await expect(buffDetailDialog.getByRole('button', { name: '应用增益', exact: true })).toHaveCount(0);
+  // Press Escape -> closes embedded popup without closing floating inspector
+  await page.keyboard.press('Escape');
   await expect(buffDetailDialog).toHaveCount(0);
-  // Shared CalculatorHitConditions sits right below the damage card (above totals) and its reaction picker is selectable
+  await expect(inspector).toBeVisible();
+  // Re-open and click dimmed backdrop edge -> closes embedded popup without closing floating inspector
+  await buffCard.click();
+  await expect(buffDetailDialog).toBeVisible();
+  await inspector.locator('.inspector-embedded-backdrop').click({ position: { x: 4, y: 4 } });
+  await expect(buffDetailDialog).toHaveCount(0);
+  await expect(inspector).toBeVisible();
+  // Shared CalculatorHitConditions sits right below the damage card (inside 基础信息, above 伤害结果) and its reaction picker is selectable
   const hitConditions = inspector.locator('.timeline-hit-conditions');
   await expect(hitConditions.getByRole('group', { name: '本击设定', exact: true })).toBeVisible();
   const condBox = await hitConditions.boundingBox();
@@ -1053,14 +1092,14 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   expect(totalsBox).not.toBeNull();
   expect(condBox!.y).toBeGreaterThanOrEqual(dmgBox!.y + dmgBox!.height - 2);
   expect(condBox!.y + condBox!.height).toBeLessThanOrEqual(totalsBox!.y + 2);
-  const expectedBeforeMelt = Number((await inspector.locator('.damage-totals .expected-total strong').innerText()).trim());
+  const expectedBeforeMelt = Number((await inspector.locator('.damage-totals .expected-total output').innerText()).trim());
   const reactionSummary = hitConditions.locator('summary[aria-label="反应"]');
   await reactionSummary.click();
   const meltOption = hitConditions.getByRole('group', { name: '反应选项', exact: true }).getByRole('button', { name: '融化', exact: true });
   await expect(meltOption).toBeVisible();
   await meltOption.click();
   await expect(reactionSummary).toContainText('融化');
-  await expect.poll(async () => Number((await inspector.locator('.damage-totals .expected-total strong').innerText()).trim())).toBeGreaterThan(expectedBeforeMelt);
+  await expect.poll(async () => Number((await inspector.locator('.damage-totals .expected-total output').innerText()).trim())).toBeGreaterThan(expectedBeforeMelt);
   await reactionSummary.click();
   await hitConditions.getByRole('group', { name: '反应选项', exact: true }).getByRole('button', { name: '无反应', exact: true }).click();
   await expect(reactionSummary).toContainText('无反应');
@@ -1084,12 +1123,14 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(inspector).toContainText('生效增益');
   await expect(inspector).not.toContainText('·');
 
-  // Switch 暴击记录 (期望 | 暴击 | 未暴击) -> Engine evaluates cleanly with no red blocking banner,
+  // Switch 暴击记录 (期望 | 暴击 | 未暴击) -> 暴击伤害值 stays invariant without flashing to non-crit damage,
   // and legacy diagnostic panels (推定假设 / 节点来源 / 重复增益列 / 显式效果适用声明 / 更多条件事实) are absent
+  const critBeforeSwitch = (await inspector.locator('.damage-totals .critical-total output').innerText()).trim();
   const critGroup = inspector.getByRole('group', { name: '暴击记录', exact: true });
   await expect(critGroup.getByRole('button', { name: '期望', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await critGroup.getByRole('button', { name: '未暴击', exact: true }).click();
-  await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
+  await expect(inspector.locator('.damage-totals .critical-total output')).toHaveText(critBeforeSwitch);
+  await expect(inspector.locator('.inspector-damage output')).not.toHaveText('待确认');
   await expect(inspector.locator('.missing-panel')).toHaveCount(0);
   await expect(inspector).not.toContainText('推定假设');
   await expect(inspector).not.toContainText('节点来源');
@@ -1097,9 +1138,11 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(inspector).not.toContainText('显式效果适用声明');
   await expect(inspector).not.toContainText('更多条件事实');
   await critGroup.getByRole('button', { name: '暴击', exact: true }).click();
-  await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
+  await expect(inspector.locator('.damage-totals .critical-total output')).toHaveText(critBeforeSwitch);
+  await expect(inspector.locator('.inspector-damage output')).not.toHaveText('待确认');
   await critGroup.getByRole('button', { name: '期望', exact: true }).click();
-  await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
+  await expect(inspector.locator('.damage-totals .critical-total output')).toHaveText(critBeforeSwitch);
+  await expect(inspector.locator('.inspector-damage output')).not.toHaveText('待确认');
 
   // Verify 390x844 narrow viewport with Damage Inspector open: zero horizontal overflow, readable text, valid button heights
   await page.setViewportSize({ width: 390, height: 844 });

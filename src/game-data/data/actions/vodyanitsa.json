@@ -271,12 +271,46 @@
       "spawnsBuffs": [
         {
           "buff": {
+            "id": "vodyanitsa.horn-shred"
+          },
+          "offsetMs": 567,
+          "durationMs": 6000
+        },
+        {
+          "buff": {
+            "id": "vodyanitsa.long-song-damage"
+          },
+          "offsetMs": 567,
+          "durationMs": 17367
+        },
+        {
+          "buff": {
+            "id": "vodyanitsa.a4.tearsong"
+          },
+          "offsetMs": 567,
+          "durationMs": 30000,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
             "id": "vodyanitsa.c2-duet"
           },
           "offsetMs": 3167,
           "durationMs": 5000,
           "activation": {
             "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "vodyanitsa.c6-song-bonus"
+          },
+          "offsetMs": 567,
+          "durationMs": 26367,
+          "activation": {
+            "constellation": 6
           }
         }
       ]

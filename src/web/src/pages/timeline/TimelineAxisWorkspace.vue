@@ -516,6 +516,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
         v-if="floatingInspectorOpen"
         :key="inspectorRevision"
         :locked="selectedLocked"
+        :busy="showBusyIndicator"
         :project="project"
         :result="result"
         :selected="selected"

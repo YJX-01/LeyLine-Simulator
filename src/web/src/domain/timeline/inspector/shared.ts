@@ -1,11 +1,17 @@
 import {
   findBuildHit,
+  type AttributePanel,
+  type Build,
   type CharacterDefinition,
+  type CombatConditions,
   type DamagePoint,
   type DamageRequest,
+  type Element,
+  type Enemy,
   type EvaluationResult,
   type PartyInfusionElement,
   type Project,
+  type ProjectReaction,
   type QuantityUnit,
   type Talent,
   type Value,
@@ -13,6 +19,8 @@ import {
 import type {
   CalculatorAbsorbedElementSpec,
   CalculatorBuff,
+  CalculatorFactField,
+  CalculatorFactSetting,
   CalculatorMainPageEventField,
   CalculatorPersonalInfusionSpec,
   CalculatorRadianceSpec,
@@ -51,28 +59,26 @@ export interface InspectorBuffIconSummary {
   rows: readonly (readonly [string, string])[];
 }
 
-export interface InspectorActiveBuffDetail {
-  id: string;
-  name: string;
-  alias?: string;
-  code?: string;
-  source: string;
-  originTag?: string;
-  originTone: CardTone;
-  scopeTag?: string;
-  scopeTone?: CardTone;
-  note?: string;
-  valueText?: string;
-  valueTone: CardTone;
-  icon: CalculatorBuff['icon'];
-}
-
 export interface TimelineDamageDiagnosis {
   criticalDamage: number | null;
   expectedDamage: number | null;
   formulaTree: FormulaNode | null;
   activeBuffIcons: InspectorBuffIconSummary[];
-  activeBuffDetails: InspectorActiveBuffDetail[];
+  buffs: CalculatorBuff[];
+  damageRequest: DamageRequest | null;
+  intervals: CombatConditions;
+  factFields: (CalculatorFactField & { label: string })[];
+  hitFacts: CalculatorFactSetting[];
+  mainPageFactKeys: Set<string>;
+  actorNames: ReadonlyMap<string, string>;
+  actorPanels: ReadonlyMap<string, AttributePanel>;
+  buildsByActorId: ReadonlyMap<string, Build>;
+  effectiveEnemy: Enemy;
+  hitElement?: Element;
+  guaranteedCrit: boolean;
+  standalone?: ProjectReaction;
+  hasCoordinatedDealer: boolean;
+  coordinatedDealerId: string;
   blockingErrors: string[];
   talentInputs: InspectorTalentInputEntry[];
   hitInputs: NonNullable<Talent['inputs']>;

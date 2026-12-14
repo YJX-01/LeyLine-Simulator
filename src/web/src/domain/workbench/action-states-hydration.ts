@@ -127,10 +127,10 @@ export async function hydrateProjectActionStates(
       if (synced.updated) actor.build = synced.build;
     }));
   }
-  const existing = new Set((project.actionStates ?? []).map(state => state.actorId));
+  const existingByActor = new Map((project.actionStates ?? []).map(state => [state.actorId, state]));
   const candidates = project.candidate.actors.filter(actor =>
     actor.build?.character
-    && !existing.has(actor.id)
+    && (!existingByActor.has(actor.id) || actor.build.character.namespace === 'builtin')
     && (!actorIds || actorIds.has(actor.id)),
   );
   if (!candidates.length) return project;
@@ -140,15 +140,31 @@ export async function hydrateProjectActionStates(
     if (!actions) return null;
     const smKey = definitionKey(actions.calculation.stateMachine);
     const sm = actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
-    const initial = Object.fromEntries(
+    const defaultInitial = Object.fromEntries(
       (sm?.states ?? []).map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]),
     );
-    return { actorId: actor.id, startMs: 0, actions, initial };
+    const prior = existingByActor.get(actor.id);
+    if (prior) {
+      return {
+        ...prior,
+        actions,
+        initial: { ...defaultInitial, ...prior.initial },
+      };
+    }
+    return { actorId: actor.id, startMs: 0, actions, initial: defaultInitial };
   }));
 
-  const additions = loaded.filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-  if (additions.length) {
-    project.actionStates = [...(project.actionStates ?? []), ...additions];
+  const updatedByActor = new Map(
+    loaded
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+      .map(entry => [entry.actorId, entry]),
+  );
+  if (updatedByActor.size) {
+    const nextStates = (project.actionStates ?? []).map(state => updatedByActor.get(state.actorId) ?? state);
+    for (const [actorId, entry] of updatedByActor) {
+      if (!existingByActor.has(actorId)) nextStates.push(entry);
+    }
+    project.actionStates = nextStates;
   }
   return project;
 }

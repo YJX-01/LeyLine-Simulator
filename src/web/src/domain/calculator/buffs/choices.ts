@@ -3,6 +3,7 @@ import {
   buildRecipientIdentity,
   calculationEffectInstanceId,
   effectRecipientMatches,
+  formulaTemplateOf,
   grantedBuildEffects,
   grantedGleamEffects,
   grantedPolarFieldEffects,
@@ -11,6 +12,7 @@ import {
   instanceActive,
   isGrantVisibleInView,
   projectBuffContext,
+  resolveConfirmedBuffPredicateDefaults,
 } from '@leyline/engine';
 import {
   buffEventSelectors,
@@ -31,6 +33,7 @@ import {
   calculatorIntervals,
   calculatorOnFieldActor,
   derivedTeamFactKeys,
+  setCalculatorFact,
   withCurrentConditions,
 } from '../hits';
 import {
@@ -228,8 +231,21 @@ export function calculatorBuffChoices(
     const trigger = effect.trigger;
     const timing = effect.lifetime.kind === 'interval' ? { durationMs: effect.lifetime.durationMs, maxLayers: effect.stacking.maxStacks } : undefined;
     const position = { id: recordId ?? '', timeMs, order };
-    const sources = (context.instances.get(calculationEffectInstanceId(ownerId, effect.identity, null)) ?? [])
-      .filter(instance => (trigger.kind === 'permanent' || instance.source || instance.buffInterval) && instanceActive(instance, position, 'before') === true);
+    const rawSources = (context.instances.get(calculationEffectInstanceId(ownerId, effect.identity, null)) ?? [])
+      .filter(instance => {
+        if (!(trigger.kind === 'permanent' || instance.source || instance.buffInterval)) return false;
+        if (instance.buffInterval?.recipientId && instance.buffInterval.recipientId !== recipientId) return false;
+        return instanceActive(instance, position, 'before') === true;
+      });
+    const hasActiveEnabledInterval = rawSources.some(instance => {
+      if (!instance.buffInterval || instance.buffInterval.disabled) return false;
+      const instId = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, instance.buffInterval.id);
+      if (disabled.has(instId) || applications.get(instId) === false) return false;
+      return true;
+    });
+    const sources = hasActiveEnabledInterval
+      ? rawSources.filter(instance => Boolean(instance.source || instance.buffInterval))
+      : rawSources;
     const hitSatisfied = Boolean(
       !teammate && trigger.kind === 'permanent' && nonDerivedPredicateFields.length > 0 && effect.application !== 'explicit' && !controls.hp && !controls.stacks && !hasValueFact
       && evalHitPredicate(effect.predicate, entity.calculation.bundle, ownerId, recipientId, sourceId, build, hitFactValues, context.teamFacts) === true,
@@ -340,8 +356,86 @@ export function calculatorBuffChoices(
       const explicit = choiceCommon.explicit;
       const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, sourceKey);
       const isDisabled = disabled.has(id) || Boolean(buffInterval?.disabled);
-      const checked = !isDisabled && (explicit ? applications.get(id) === true : (Boolean(buffInterval) || predicateFactsExplicit) && valueFactsActive)
-        && buffConditionsMet(choiceCommon, current);
+      const intervalFacts = buffInterval?.facts;
+      const confirmedDefaults = buffInterval
+        ? resolveConfirmedBuffPredicateDefaults(
+            entity.calculation.bundle.effects,
+            definitionKey(effect.buff ?? effect.identity),
+            ref => formulaTemplateOf(entity.calculation.bundle, ref),
+            definitionKey,
+          )
+        : undefined;
+      const instanceCurrent = buffInterval
+        ? (() => {
+            const cloned: DamageRequest = {
+              ...current,
+              facts: current.facts ? current.facts.map(row => ({ subject: row.subject, values: { ...row.values } })) : [],
+            };
+            const hasExplicit = (subj: NonNullable<CalculatorBuff['fields'][number]['subject']>, key: string) => {
+              const existing = subjectFacts(cloned.facts, subj)?.[key];
+              return existing !== undefined && existing.provenance !== 'preset' && existing.value != null;
+            };
+            for (const field of choiceCommon.fields) {
+              if (field.inherited === undefined) continue;
+              const subj = field.subject ?? { kind: 'actor' as const, id: ownerId };
+              if (!hasExplicit(subj, field.key)) {
+                setCalculatorFact(cloned, { key: field.key, subject: subj, value: field.inherited }, ownerId, 'preset');
+              }
+            }
+            if (confirmedDefaults) {
+              for (const [key, val] of confirmedDefaults) {
+                if (key.startsWith('source:')) continue;
+                if (key === 'recipient:onField') {
+                  if (buffInterval.recipientId === recipientId) {
+                    const subj = { kind: 'actor' as const, id: recipientId };
+                    if (!hasExplicit(subj, 'onField')) {
+                      setCalculatorFact(cloned, { key: 'onField', subject: subj, value: val }, ownerId, 'preset');
+                    }
+                  }
+                  continue;
+                }
+                const matchedFields = choiceCommon.fields.filter(f => f.key === key);
+                if (matchedFields.length) {
+                  for (const field of matchedFields) {
+                    const subj = field.subject ?? { kind: 'actor' as const, id: ownerId };
+                    if (!hasExplicit(subj, key)) {
+                      setCalculatorFact(cloned, { key, subject: subj, value: val }, ownerId, 'preset');
+                    }
+                  }
+                } else {
+                  const subj = { kind: 'actor' as const, id: ownerId };
+                  if (!hasExplicit(subj, key)) {
+                    setCalculatorFact(cloned, { key, subject: subj, value: val }, ownerId, 'preset');
+                  }
+                }
+              }
+            }
+            if (intervalFacts) {
+              for (const [key, val] of Object.entries(intervalFacts)) {
+                const matchedFields = choiceCommon.fields.filter(f => f.key === key);
+                if (matchedFields.length) {
+                  for (const field of matchedFields) {
+                    setCalculatorFact(cloned, { key, subject: field.subject, value: val }, ownerId, 'explicit');
+                  }
+                } else {
+                  setCalculatorFact(cloned, { key, value: val }, ownerId, 'explicit');
+                }
+              }
+            }
+            return cloned;
+          })()
+        : current;
+      const instanceFields = intervalFacts && Object.keys(intervalFacts).length
+        ? choiceCommon.fields.map(field => Object.hasOwn(intervalFacts, field.key)
+            ? { ...field, inherited: intervalFacts[field.key] }
+            : field)
+        : choiceCommon.fields;
+      const instanceValueFactsActive = !hasValueFact || valueFields.every(field =>
+        (intervalFacts && Object.hasOwn(intervalFacts, field.key))
+        || hasExplicitFact(field.key, ownerId, field.subject),
+      );
+      const checked = !isDisabled && (explicit ? applications.get(id) === true : (Boolean(buffInterval) || predicateFactsExplicit) && instanceValueFactsActive)
+        && buffConditionsMet(choiceCommon, instanceCurrent);
       const inherent = Boolean(
         !sourceEvent
         && !buffInterval
@@ -353,10 +447,25 @@ export function calculatorBuffChoices(
         && !controls.stacks
         && !controls.hp
         && !effect.windowFact
-        && buffConditionsMet(choiceCommon, current),
+        && buffConditionsMet(choiceCommon, instanceCurrent),
       );
+      const effectiveIntervalFacts = buffInterval
+        ? (() => {
+            const merged: Record<string, NonNullable<typeof intervalFacts>[string]> = {};
+            if (confirmedDefaults) {
+              for (const [key, val] of confirmedDefaults) {
+                if (key.startsWith('source:') || key === 'recipient:onField') continue;
+                merged[key] = val;
+              }
+            }
+            if (intervalFacts) Object.assign(merged, intervalFacts);
+            return Object.keys(merged).length ? merged : undefined;
+          })()
+        : undefined;
       choices.push({
         ...choiceCommon,
+        fields: instanceFields,
+        ...(effectiveIntervalFacts ? { intervalFacts: effectiveIntervalFacts } : {}),
         id,
         explicit,
         unknownExpiry: false,

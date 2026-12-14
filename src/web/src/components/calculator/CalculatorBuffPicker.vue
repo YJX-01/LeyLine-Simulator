@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue';
+import { computed, defineComponent, h, ref, useId, watch } from 'vue';
 import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, Value } from '@leyline/schema';
 import {
   applyBuffCardFieldValue,
@@ -46,6 +46,10 @@ export interface TimelineBuffInsertOptions {
 
 const props = withDefaults(defineProps<{
   mode?: 'calculator' | 'timeline';
+  title?: string;
+  readonly?: boolean;
+  inline?: boolean;
+  activeOnly?: boolean;
   choices?: CalculatorBuff[];
   damage?: DamageRequest;
   actorId?: string;
@@ -63,6 +67,10 @@ const props = withDefaults(defineProps<{
   activeBuffKeys?: ReadonlySet<string>;
 }>(), {
   mode: 'calculator',
+  title: undefined,
+  readonly: false,
+  inline: false,
+  activeOnly: false,
   choices: () => [],
   actorId: '',
   actorNames: () => new Map(),
@@ -86,8 +94,15 @@ const emit = defineEmits<{
 type ActiveStateFilter = 'all' | 'active' | 'inactive';
 
 const isTimelineMode = computed(() => props.mode === 'timeline');
+const dialogTitle = computed(() => props.title ?? (props.readonly ? '本击生效增益' : '选择增益'));
 const panelId = useId();
 const filterOpen = ref(false);
+
+const InlineShell = defineComponent({
+  setup(_, { slots }) {
+    return () => h('div', { class: 'buff-picker-inline-shell' }, [slots.default?.()]);
+  },
+});
 
 const query = ref('');
 const term = computed(() => query.value.trim().toLowerCase());
@@ -113,6 +128,11 @@ watch(() => props.cursorMs, ms => {
 const changes = ref(new Map<string, boolean>());
 const unlockedCards = ref(new Set<string>());
 const draft = ref<DamageRequest>(props.damage ? JSON.parse(JSON.stringify(props.damage)) : emptyDamageRequest());
+watch(() => props.damage, next => {
+  if (props.readonly && next) {
+    draft.value = JSON.parse(JSON.stringify(next));
+  }
+});
 const current = computed(() => withCurrentConditions(draft.value, props.intervals, props.actorId));
 
 const initialCheckedIds = new Set(props.choices.filter(item => item.checked).map(item => item.id));
@@ -134,6 +154,7 @@ const initialOrder = (() => {
     actorNames: props.actorNames,
     realResult: props.realResult,
     actorPanels: props.actorPanels,
+    readonly: props.readonly,
   });
   const map = new Map<string, number>();
   let index = 0;
@@ -145,17 +166,29 @@ const initialOrder = (() => {
   return map;
 })();
 
-const allCalcGroups = computed(() => isTimelineMode.value ? [] : buildCalculatorBuffCards({
-  choices: props.choices,
-  current: current.value,
-  changes: changes.value,
-  fields: eligibleFields.value,
-  hitOwnerId: props.actorId,
-  actorNames: props.actorNames,
-  initialOrder,
-  realResult: props.realResult,
-  actorPanels: props.actorPanels,
-}));
+const allCalcGroups = computed(() => {
+  if (isTimelineMode.value) return [];
+  const groups = buildCalculatorBuffCards({
+    choices: props.choices,
+    current: current.value,
+    changes: changes.value,
+    fields: eligibleFields.value,
+    hitOwnerId: props.actorId,
+    actorNames: props.actorNames,
+    initialOrder,
+    realResult: props.realResult,
+    actorPanels: props.actorPanels,
+    readonly: props.readonly,
+  });
+  if (!props.activeOnly) return groups;
+  return groups
+    .map(group => ({
+      ...group,
+      cards: group.cards.filter(card => card.checked),
+      defaultExpanded: true,
+    }))
+    .filter(group => group.cards.length > 0);
+});
 
 interface TimelineBuffGroup {
   id: string;
@@ -454,7 +487,7 @@ function cardNoteWithHints(card: CalculatorBuffCard): string | undefined {
   const parts: string[] = [];
   if (card.note) parts.push(card.note);
   const hp = card.primary.hp;
-  if (hp && !hpMatches(hp, calculatorFactValue(current.value, 'hpRatio', card.primary.ownerId, hp.subject)) && !card.checked) {
+  if (!props.readonly && hp && !hpMatches(hp, calculatorFactValue(current.value, 'hpRatio', card.primary.ownerId, hp.subject)) && !card.checked) {
     parts.push(`勾选自动设为 ${Math.round(hp.preset * 100)}% 生命`);
   }
   return parts.length ? parts.join('，') : undefined;
@@ -467,10 +500,15 @@ function apply() {
 </script>
 
 <template>
-  <WorkbenchDialog title="选择增益" center-title sticky-footer @close="emit('close')">
-    <div class="buff-picker">
+  <component
+    :is="inline ? InlineShell : WorkbenchDialog"
+    v-bind="inline ? {} : { title: dialogTitle, centerTitle: true, stickyFooter: true }"
+    @close="emit('close')"
+  >
+    <div class="buff-picker" :class="{ 'is-inline': inline }">
       <LibraryToolbar
         v-model="query"
+        :search-only="inline"
         hide-sort
         :filter-count="filterCount"
         label="搜索增益"
@@ -478,9 +516,10 @@ function apply() {
         @filter="filterOpen = true"
         @reset="resetFilters"
       />
-      <div v-if="shortcuts.length" class="buff-shortcuts" role="group" aria-label="快捷定位增益来源">
+      <div v-if="shortcuts.length && (!activeOnly || shortcuts.length > 1)" class="buff-shortcuts" role="group" aria-label="快捷定位增益来源">
         <button type="button" :aria-pressed="!selectedGroups.length && activeStateFilter === 'all'" @click="selectAllGroups(); activeStateFilter = 'all'">全部</button>
         <button
+          v-if="!activeOnly"
           type="button"
           class="active-shortcut"
           :aria-pressed="activeStateFilter === 'active'"
@@ -510,6 +549,7 @@ function apply() {
               :card="card"
               :panel-id="panelId"
               :unlocked="isUnlocked(card)"
+              :readonly="readonly"
               :note="cardNoteWithHints(card)"
               :field-value="fieldValue"
               @lock-click="handleLockClick(card)"
@@ -585,10 +625,10 @@ function apply() {
       />
     </div>
 
-    <template #footer>
+    <template v-if="!inline" #footer>
       <div v-if="!isTimelineMode" class="buff-actions">
-        <span class="buff-footer-count">已启用 {{ activeCount }} 项</span>
-        <button type="button" class="ui-action" data-accent="anemo" @click="apply">应用增益</button>
+        <span class="buff-footer-count">{{ readonly ? `本击已生效 ${activeCount} 项` : `已启用 ${activeCount} 项` }}</span>
+        <button v-if="!readonly" type="button" class="ui-action" data-accent="anemo" @click="apply">应用增益</button>
       </div>
       <div v-else class="buff-actions timeline-footer">
         <span class="buff-footer-count">当前时刻已生效 {{ activeCount }} 项</span>
@@ -604,9 +644,9 @@ function apply() {
         </div>
       </div>
     </template>
-  </WorkbenchDialog>
+  </component>
 
-  <WorkbenchDialog v-if="filterOpen" title="筛选增益" size="filter" @close="filterOpen = false">
+  <WorkbenchDialog v-if="!inline && filterOpen" title="筛选增益" size="filter" @close="filterOpen = false">
     <FilterPanel>
       <section>
         <h3>生效状态</h3>
@@ -655,4 +695,39 @@ function apply() {
 .interval-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .interval-field { display: flex; align-items: center; gap: 6px; font-size: var(--font-body); color: var(--ink); }
 .interval-input { width: 88px; height: var(--control-height-md); min-height: var(--control-height-md); padding: 0 8px; font-size: var(--font-body); font-variant-numeric: tabular-nums; }
+
+.buff-picker-inline-shell { display: grid; gap: 8px; min-width: 0; }
+.buff-picker.is-inline { gap: 8px; font-size: var(--font-timeline-compact); }
+.buff-picker.is-inline :deep(.library-search) { max-width: none; }
+.buff-picker.is-inline :deep(.library-search input) { height: var(--control-height-md); min-height: var(--control-height-md); padding: 0 32px 0 30px; font-size: var(--font-timeline-compact); }
+.buff-picker.is-inline :deep(.library-search > svg) { left: 9px; top: 9px; width: 14px; height: 14px; }
+.buff-picker.is-inline :deep(.library-search-clear) { right: 4px; top: 4px; }
+.buff-picker.is-inline .buff-shortcuts { gap: 6px; }
+.buff-picker.is-inline .buff-shortcuts button { height: var(--control-height-sm); min-height: var(--control-height-sm); padding: 0 8px; font-size: var(--font-timeline-compact); }
+.buff-picker.is-inline .shortcut-count { font-size: var(--font-timeline-compact); }
+.buff-picker.is-inline .group-toggle { min-height: 28px; padding: 4px 2px; gap: 6px; font-size: var(--font-body); }
+.buff-picker.is-inline .count { font-size: var(--font-timeline-compact); }
+.buff-picker.is-inline .buff-options { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 2px 0 6px; }
+.buff-picker.is-inline :deep(.buff-entry) { padding: 8px 10px; gap: 6px; }
+.buff-picker.is-inline :deep(.choice-card) { min-height: 0; }
+.buff-picker.is-inline :deep(.choice-head) { grid-template-columns: 38px minmax(0, 1fr); gap: 8px; }
+.buff-picker.is-inline :deep(.portrait) { width: 38px; height: 38px; }
+.buff-picker.is-inline :deep(.title),
+.buff-picker.is-inline :deep(.title strong) { font-size: 13px; line-height: 1.3; }
+.buff-picker.is-inline :deep(.official),
+.buff-picker.is-inline :deep(.source),
+.buff-picker.is-inline :deep(.meta-tag),
+.buff-picker.is-inline :deep(.meta-row),
+.buff-picker.is-inline :deep(.note),
+.buff-picker.is-inline :deep(.value),
+.buff-picker.is-inline :deep(.code),
+.buff-picker.is-inline :deep(.scope-tag),
+.buff-picker.is-inline :deep(.origin-tag),
+.buff-picker.is-inline :deep(.buff-control-label),
+.buff-picker.is-inline :deep(.buff-field-label),
+.buff-picker.is-inline :deep(.buff-field-input),
+.buff-picker.is-inline :deep(.buff-tier-btn),
+.buff-picker.is-inline :deep(.buff-stepper-value) { font-size: var(--font-timeline-compact); line-height: 1.35; }
+.buff-picker.is-inline :deep(.note),
+.buff-picker.is-inline :deep(.value) { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
 </style>

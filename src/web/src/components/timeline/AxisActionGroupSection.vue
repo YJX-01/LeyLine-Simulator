@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, useId, watch } from 'vue';
 import {
   formatSignedTimelineDelta,
   formatTimelineRange,
   type ActionGroupInspection,
   type TimeUnit,
 } from '../../domain/timeline';
+import DisclosureHeading from '../ui/DisclosureHeading.vue';
 import StatusBadge from '../ui/StatusBadge.vue';
 
 const props = withDefaults(defineProps<{
@@ -26,6 +27,8 @@ const emit = defineEmits<{
   remove: [id: string];
 }>();
 
+const idPrefix = useId();
+const groupExpanded = ref(true);
 const appendOpen = ref(false);
 const appendHitId = ref('');
 
@@ -85,13 +88,21 @@ function handleAppendDerivedHit() {
 </script>
 
 <template>
-  <div class="action-group-panel" role="region" aria-label="组合子项">
-    <div class="group-panel-head">
-      <span class="axis-block-label">组合子项</span>
+  <section class="library-section action-group-panel" :aria-labelledby="`${idPrefix}-group-title`">
+    <header class="group-panel-head">
+      <DisclosureHeading
+        title="组合子项"
+        :title-id="`${idPrefix}-group-title`"
+        :controls="`${idPrefix}-group-body`"
+        :expanded="groupExpanded"
+        @toggle="groupExpanded = !groupExpanded"
+      />
       <span class="group-count-badge">
         {{ actionGroup.derivedHits.length + actionGroup.derivedParticles.length + actionGroup.childBuffs.length }} 项
       </span>
-    </div>
+    </header>
+
+    <div :id="`${idPrefix}-group-body`" v-show="groupExpanded" class="group-panel-body">
 
     <div v-if="actionGroup.derivedHits.length || actionGroup.candidateHits.length" class="group-subblock">
       <div class="group-subtitle-row">
@@ -299,18 +310,23 @@ function handleAppendDerivedHit() {
     >
       当前无组合子项
     </span>
-  </div>
+    </div>
+  </section>
 </template>
 
 <style scoped>
-.action-group-panel {
+.action-group-panel.library-section {
   display: grid;
   gap: 8px;
   padding: 9px 11px;
-  border: 1px solid var(--line);
   border-radius: var(--control-radius);
-  background: var(--surface);
+  font-size: var(--font-timeline-compact);
   min-width: 0;
+}
+
+.action-group-panel :deep(.disclosure-heading h3) {
+  font-size: var(--font-body);
+  line-height: 22px;
 }
 
 .group-panel-head {
@@ -318,6 +334,12 @@ function handleAppendDerivedHit() {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.group-panel-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
 }
 
 .group-count-badge {
