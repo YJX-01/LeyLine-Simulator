@@ -1266,7 +1266,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "本次主治疗判定时场上角色的生命比例"
+      "label": "场上角色生命比例（主治疗判定时）"
     },
     "jahoda.directEnergy.c4": {
       "scope": "owner",

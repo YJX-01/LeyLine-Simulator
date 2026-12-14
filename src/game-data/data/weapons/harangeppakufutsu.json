@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "8秒波乱期间消耗的波穗层数（未生效填0）"
+      "label": "消耗的波穗层数（8秒波乱期间，未生效填0）"
     }
   },
   "formulas": [

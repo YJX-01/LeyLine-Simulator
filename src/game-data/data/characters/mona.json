@@ -1185,7 +1185,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "潜行时间，或完成课业后在前台靠近星异目标的时间（0至3秒）"
+      "label": "潜行或靠近时间（完成课业后在前台靠近星异目标，0至3秒）"
     },
     "mona.hexereiAwakened": {
       "scope": "owner",
@@ -1200,7 +1200,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次蒸发消耗的辉光层数（0至3）"
+      "label": "消耗辉光层数（本次蒸发，0至3）"
     }
   },
   "formulas": [

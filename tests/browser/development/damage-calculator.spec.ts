@@ -1537,9 +1537,9 @@ test('Nahida C2 marked Bloom keeps its target condition and expected crit in a r
 
 for (const weapon of [
   { id: 'ultimateoverlordsmegamagicsword', character: 'noelle', cardTitle: /究极霸王超级魔剑/, cardFilter: /上限/,
-    amount: /已完成的魔剑声援任务检查项/, inputs: [['3', '6%'], ['4', '8%']] },
+    amount: /声援任务完成数/, inputs: [['3', '6%'], ['4', '8%']] },
   { id: 'hereticsmoltenblade', character: 'kaeya', cardTitle: /熔猎异端之刃/, cardFilter: /上一秒移动距离/,
-    amount: /初光记录的上一秒移动距离/, inputs: [['3.5', '27%'], ['1.75', '22.5%']] },
+    amount: /上一秒移动距离/, inputs: [['3.5', '27%'], ['1.75', '22.5%']] },
 ]) {
   test(`variable weapon condition for ${weapon.id} replays its entered value in the calculator Worker`, async ({ page }, info) => {
     const build: Build = { ...await catalogSnapshotFields(weapon.character, weapon.id), level: 1, ascension: 0, constellation: 0,
@@ -1716,7 +1716,7 @@ test('Ifa sends the entered team Nightsoul and beneficiary to a saved Swirl reac
   await calc.getByRole('button', { name: '选择增益', exact: true }).click();
   const picker = page.getByRole('dialog', { name: '选择增益' });
   await picker.getByRole('checkbox', { name: /场中医者视野/ }).check();
-  await picker.getByRole('spinbutton', { name: /队伍当前夜魂值总和/ }).fill('80');
+  await picker.getByRole('spinbutton', { name: /队伍夜魂值总和/ }).fill('80');
   await picker.getByRole('button', { name: '应用增益' }).click();
   const expected = 80.58478 * .6 * .9 * (1 + 80 * .015);
   const read = () => expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected, 5);
@@ -2465,12 +2465,12 @@ test('odette C2 formula cards omit root parenthetical notes and show meaningful 
   await rootLayer.locator('.formula-card', { hasText: '抗性区' }).click();
   await expect(cascade.locator('[data-depth="1"] .layer-inline-note')).toHaveText('（负抗区间）');
 
-  // Drill into 二命华彩加攻 -> shows 当前持有的华彩层数 = 6, never 'input'
+  // Drill into 二命华彩加攻 -> shows 华彩层数 = 6, never 'input'
   await rootLayer.locator('.formula-card', { hasText: '星烁核心伤害区' }).click();
   await cascade.locator('[data-depth="1"] button.formula-card', { hasText: '攻击力' }).first().click();
   await cascade.locator('[data-depth="2"] .formula-card', { hasText: '百分比加成' }).click();
   await cascade.locator('[data-depth="3"] .formula-card', { hasText: '二命华彩加攻' }).click();
   const splendorLayer = cascade.locator('[data-depth="4"]');
-  await expect(splendorLayer.locator('.formula-card', { hasText: '当前持有的华彩层数' }).locator('.card-value')).toHaveText('6');
+  await expect(splendorLayer.locator('.formula-card', { hasText: '华彩层数' }).locator('.card-value')).toHaveText('6');
   await expect(splendorLayer).not.toContainText('input');
 });

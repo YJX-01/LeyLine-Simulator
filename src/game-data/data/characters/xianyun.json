@@ -1245,7 +1245,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "闲云冲击波命中产生、仍有效的风翎层数"
+      "label": "风翎层数（冲击波命中有效）"
     },
     "xianyun.skyladderAttackWindow": {
       "scope": "owner",
@@ -1260,7 +1260,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次鹤云幻化中施放步天梯的次数"
+      "label": "步天梯施放次数（本次鹤云幻化）"
     },
     "xianyun.adeptalAssistanceTarget": {
       "scope": "query",

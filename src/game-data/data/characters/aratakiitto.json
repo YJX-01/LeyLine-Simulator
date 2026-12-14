@@ -1191,7 +1191,7 @@
         "kind": "quantity",
         "unit": "defense"
       },
-      "label": "施放最恶鬼王时捕获的防御力"
+      "label": "最恶鬼王防御力（施放时捕获）"
     },
     "aratakiitto.oniKingActive": {
       "scope": "owner",
@@ -1220,7 +1220,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "同一轮荒泷逆袈裟中此前已施展的斩击次数"
+      "label": "此前逆袈裟斩击数（同一轮内）"
     }
   },
   "formulas": [

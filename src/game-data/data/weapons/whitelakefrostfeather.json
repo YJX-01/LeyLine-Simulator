@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "当前湖色的哀告层数（战技命中后8秒，触发间隔0.1秒）"
+      "label": "湖色的哀告层数（战技命中后8秒，触发间隔0.1秒）"
     },
     "whitelakefrostfeather.directEnergyTriggered": {
       "scope": "owner",

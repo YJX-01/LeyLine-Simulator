@@ -1214,7 +1214,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "引爆时持有的信标数量"
+      "label": "引爆信标数（引爆时持有）"
     },
     "mitya.heldBeacons": {
       "scope": "owner",
@@ -1222,7 +1222,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "稳态下持有信标数量（零命上限4枚/一命上限5枚）"
+      "label": "持有信标数（稳态，零命上限4枚/一命上限5枚）"
     },
     "mitya.createdBeaconStacks": {
       "scope": "owner",
@@ -1230,7 +1230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "近15秒创造信标叠层数（上限4层）"
+      "label": "创造信标层数（近15秒，上限4层）"
     },
     "mitya.detectionCorePresent": {
       "scope": "owner",

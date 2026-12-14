@@ -1873,7 +1873,8 @@
       "type": {
         "kind": "quantity",
         "unit": "scalar"
-      }
+      },
+      "label": "消耗的争胜点数"
     },
     "lohen.banebladeAttackWindow": {
       "scope": "owner",
@@ -1916,7 +1917,7 @@
         "kind": "quantity",
         "unit": "damage"
       },
-      "label": "该队友此次单次伤害"
+      "label": "队友单次伤害"
     },
     "lohen.hexereiWillWindow": {
       "scope": "owner",

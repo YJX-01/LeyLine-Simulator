@@ -1516,7 +1516,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "命中时或施放厄月将升时生命之契占生命上限的比例"
+      "label": "生命之契比例（命中或施放厄月将升时，占生命上限）"
     },
     "arlecchino.masqueRedDeath": {
       "scope": "owner",
@@ -1531,7 +1531,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "回收血偿勒令后、清除前的生命之契比例"
+      "label": "清除前生命之契比例（回收血偿勒令后）"
     },
     "arlecchino.directEnergy.c4": {
       "scope": "owner",

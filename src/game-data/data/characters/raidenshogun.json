@@ -1575,7 +1575,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本轮梦想一心中已触发的冷却缩减次数"
+      "label": "梦想一心减冷次数（本轮已触发）"
     },
     "raidenshogun.c6.musouIsshinBurstHit": {
       "scope": "owner",

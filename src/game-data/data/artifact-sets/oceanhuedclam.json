@@ -20,7 +20,8 @@
       "type": {
         "kind": "quantity",
         "unit": "hp"
-      }
+      },
+      "label": "累计治疗量（3秒内，含溢出，上限30000）"
     }
   },
   "formulas": [

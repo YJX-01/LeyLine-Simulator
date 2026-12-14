@@ -1392,7 +1392,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "最近六秒内最近一次重击消耗的丹火印数量"
+      "label": "消耗丹火印数（近6秒最近一次重击）"
     },
     "yanfei.burstShieldActive": {
       "scope": "owner",
@@ -1407,7 +1407,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "当前持有的丹火印数量（重击体力消耗按所选重击档位计算）"
+      "label": "当前丹火印数（重击体力消耗按所选重击档位计算）"
     }
   },
   "formulas": [

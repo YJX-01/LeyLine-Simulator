@@ -1279,7 +1279,8 @@
       "type": {
         "kind": "quantity",
         "unit": "count"
-      }
+      },
+      "label": "清除的隐具余数"
     },
     "lyney.propArrowHpConsumed": {
       "scope": "query",
@@ -1294,7 +1295,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "林尼站场期间集意专注的当前层数"
+      "label": "集意专注层数（站场当前）"
     },
     "lyney.grinMalkinHatCreated": {
       "scope": "query",

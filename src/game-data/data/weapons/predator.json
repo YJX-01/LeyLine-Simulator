@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "PlayStation 平台下6秒内的冰伤增益层数（其他平台填0）"
+      "label": "冰伤增益层数（PlayStation 平台6秒内，其他平台填0）"
     },
     "predator.aloy-platformActive": {
       "scope": "owner",

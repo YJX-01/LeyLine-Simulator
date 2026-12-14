@@ -1494,7 +1494,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "强化重击消耗的冲击势能（40~100/130点）"
+      "label": "消耗冲击势能（强化重击，40~100/130点）"
     },
     "valeriy.overflowImpactPotential": {
       "scope": "owner",
@@ -1502,7 +1502,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "二命蓄雷护盾期间溢出的冲击势能（上限20点）"
+      "label": "溢出冲击势能（二命蓄雷护盾期间，上限20点）"
     },
     "valeriy.c2Bastion": {
       "scope": "owner",

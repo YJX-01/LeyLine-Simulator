@@ -1501,7 +1501,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "此轮擢升对应的灵驹飞踏实际消耗的时隙浮光（70–100点）"
+      "label": "消耗时隙浮光（灵驹飞踏此轮擢升，70–100点）"
     },
     "zibai.strideElevationWindow": {
       "scope": "owner",

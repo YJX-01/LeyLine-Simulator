@@ -1132,7 +1132,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "本次救援要义结算所用的队伍当前夜魂值总和"
+      "label": "队伍夜魂值总和（救援要义结算时）"
     },
     "ifa.rescueRecipient": {
       "scope": "recipient",
@@ -1175,7 +1175,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "本次受魂附的龙的当前生命值比例（40%填0.4）"
+      "label": "魂附龙生命比例（当前生命，40%填0.4）"
     },
     "ifa.saurianMaxHp": {
       "scope": "query",
@@ -1183,7 +1183,7 @@
         "kind": "quantity",
         "unit": "hp"
       },
-      "label": "本次受魂附的龙的生命值上限"
+      "label": "魂附龙生命上限"
     },
     "ifa.saurianAvailablePhlogiston": {
       "scope": "query",
@@ -1191,7 +1191,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次伊法治疗前的队伍燃素点数"
+      "label": "队伍燃素点数（伊法治疗前）"
     }
   },
   "formulas": [

@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "当前告真的蜜酿层数（治疗后持续10秒，最多3层）"
+      "label": "告真的蜜酿层数（治疗后持续10秒，最多3层）"
     },
     "hymnofthemaelstrom.reactionBuff": {
       "scope": "owner",

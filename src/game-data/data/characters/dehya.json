@@ -1286,7 +1286,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "此前炽鬃拳暴击获得的六命层数（至多4层）"
+      "label": "炽鬃拳暴击层数（六命此前暴击获得，至多4层）"
     },
     "dehya.fierySanctumActive": {
       "scope": "owner",

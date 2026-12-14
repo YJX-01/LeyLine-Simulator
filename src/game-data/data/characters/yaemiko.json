@@ -1311,7 +1311,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "放Q前战技可用次数"
+      "label": "战技可用次数（放Q前）"
     },
     "yaemiko.skillReset.destroyedSesshouSakura": {
       "scope": "query",
@@ -1319,7 +1319,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次Q引爆摧毁的杀生樱株数"
+      "label": "摧毁杀生樱株数（本次Q引爆）"
     },
     "yaemiko.c1StellarConductWindow": {
       "scope": "owner",
@@ -1334,7 +1334,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "在场杀生樱最高位阶（1至4阶）"
+      "label": "杀生樱最高位阶（在场，1至4阶）"
     }
   },
   "formulas": [

@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "当前生命之契占生命值上限的比例"
+      "label": "生命之契比例（占生命值上限的比例）"
     }
   },
   "formulas": [

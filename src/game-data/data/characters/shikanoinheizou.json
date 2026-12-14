@@ -1083,7 +1083,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次勠心拳的变格层数（0至4）"
+      "label": "变格层数（本次勠心拳，0至4）"
     },
     "shikanoinheizou.declensionStacks": {
       "scope": "query",
@@ -1091,7 +1091,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次勠心拳的变格层数"
+      "label": "当前变格层数（本次勠心拳）"
     },
     "shikanoinheizou.directEnergy.c4.mode": {
       "scope": "query",

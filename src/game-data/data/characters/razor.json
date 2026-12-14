@@ -1537,7 +1537,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "当前有效的雷之印数量（零至三个）"
+      "label": "当前雷之印数（有效，零至三个）"
     },
     "razor.energySigilSpendMode": {
       "scope": "query",
@@ -1557,7 +1557,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次清除的雷之印数（0至3枚）"
+      "label": "清除雷之印数（本次，0至3枚）"
     },
     "razor.directEnergy.t1": {
       "scope": "owner",
@@ -1586,7 +1586,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "雷牙计时器在退场前已执行的三秒扣减次数（0至5次）"
+      "label": "雷牙扣减次数（退场前已执行三秒扣减，0至5次）"
     },
     "razor.skillReset.confirmed": {
       "scope": "query",

@@ -1320,7 +1320,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次元素爆发清除的生灭计数（0至4层）"
+      "label": "清除的生灭计数（元素爆发，0至4层）"
     },
     "albedo.isotomaArea": {
       "scope": "recipient",

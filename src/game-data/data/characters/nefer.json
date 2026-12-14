@@ -1614,7 +1614,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次元素爆发消耗的伪秘之帷层数"
+      "label": "消耗伪秘之帷（本次元素爆发）"
     },
     "nefer.phantasmVeil": {
       "scope": "query",
@@ -1622,7 +1622,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次幻戏的伪秘之帷层数"
+      "label": "伪秘之帷层数（本次幻戏）"
     },
     "nefer.veilMastery": {
       "scope": "owner",
@@ -1658,7 +1658,7 @@
         "kind": "quantity",
         "unit": "milliseconds"
       },
-      "label": "距队员上次触发月绽放的时间（毫秒）"
+      "label": "距上次月绽放时间（队员触发，毫秒）"
     }
   },
   "formulas": [

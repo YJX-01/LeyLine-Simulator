@@ -941,7 +941,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次震荡波命中的敌人数"
+      "label": "震荡波命中敌人数"
     },
     "lumine-geo.directEnergy.c4": {
       "scope": "owner",

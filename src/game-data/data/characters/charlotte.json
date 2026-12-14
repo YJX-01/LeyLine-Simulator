@@ -1206,7 +1206,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "取景命中后的十二秒内计入的敌人数（最多计三名）"
+      "label": "取景计入敌人数（命中后12秒内，最多3名）"
     },
     "charlotte.photographicMark": {
       "scope": "target",
@@ -1263,7 +1263,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "当前12秒计数周期内已触发的冷却缩减次数"
+      "label": "冷却缩减触发次数（当前12秒周期内）"
     },
     "charlotte.a1.focusedImpressionDefeated": {
       "scope": "owner",

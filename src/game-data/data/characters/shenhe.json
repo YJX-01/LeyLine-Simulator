@@ -1255,7 +1255,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次消耗的霜霄诀层数"
+      "label": "霜霄诀层数（本次消耗）"
     }
   },
   "formulas": [

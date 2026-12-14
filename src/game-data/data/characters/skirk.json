@@ -2145,7 +2145,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "施放极恶技·尽汲取的虚境裂隙数"
+      "label": "汲取虚境裂隙数（施放极恶技·尽）"
     },
     "skirk.serpentGuile": {
       "scope": "query",
@@ -2153,7 +2153,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "本次极恶技·灭消耗的蛇之狡谋"
+      "label": "消耗蛇之狡谋（本次极恶技·灭）"
     },
     "skirk.c6SlashStacks": {
       "scope": "query",
@@ -2161,7 +2161,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次极恶技·灭消耗的极恶技·斩层数"
+      "label": "极恶技·斩层数（本次极恶技·灭消耗）"
     }
   },
   "formulas": [

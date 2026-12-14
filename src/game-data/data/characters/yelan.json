@@ -1059,7 +1059,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "玄掷玲珑已存在的完整秒数"
+      "label": "玄掷玲珑秒数（已存在完整秒数）"
     },
     "yelan.exquisiteThrowActive": {
       "scope": "owner",
@@ -1074,7 +1074,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "四命当前有效的累计标记数（含本次引爆，至多四层）"
+      "label": "四命累计标记数（当前有效，含本次引爆，至多四层）"
     },
     "yelan.lifelineMarksWindow": {
       "scope": "owner",

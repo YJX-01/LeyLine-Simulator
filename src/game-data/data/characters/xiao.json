@@ -1002,7 +1002,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "靖妖傩舞当前伤害档位，含初始第一档"
+      "label": "靖妖傩舞档位（当前伤害档位，含初始第一档）"
     },
     "xiao.baneActive": {
       "scope": "owner",
@@ -1017,7 +1017,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "施放风轮两立造成的有效叠层"
+      "label": "风轮两立层数（有效叠层）"
     }
   },
   "formulas": [

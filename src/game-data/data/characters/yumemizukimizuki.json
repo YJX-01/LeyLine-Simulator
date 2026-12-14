@@ -1496,7 +1496,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "拾取点心角色生命比例"
+      "label": "拾取者生命比例（拾取点心角色）"
     },
     "yumemizukimizuki.snackHealCollector": {
       "scope": "recipient",

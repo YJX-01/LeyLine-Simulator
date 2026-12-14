@@ -1592,7 +1592,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次长按战技消耗的草露枚数（1至3枚，点按填0）"
+      "label": "消耗的草露枚数（长按战技1至3枚，点按填0）"
     },
     "lauma.paleHymn": {
       "scope": "query",
@@ -1635,7 +1635,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次转化实际消耗的月咏层数"
+      "label": "消耗的月咏层数（本次转化实际消耗）"
     },
     "lauma.directEnergy.c4": {
       "scope": "owner",

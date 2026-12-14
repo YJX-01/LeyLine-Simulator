@@ -1781,7 +1781,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "当前持有的华彩层数"
+      "label": "华彩层数（当前持有）"
     }
   },
   "formulas": [

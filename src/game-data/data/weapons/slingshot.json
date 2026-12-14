@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "箭矢从发射到命中经过的毫秒数"
+      "label": "箭矢飞行时间（发射到命中，单位：毫秒）"
     }
   },
   "formulas": [

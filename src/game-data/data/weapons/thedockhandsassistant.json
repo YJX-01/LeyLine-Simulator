@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "奋起10秒内消耗的坚忍标记（未生效填0，最多3枚）"
+      "label": "消耗的坚忍标记（奋起10秒内，未生效填0，最多3枚）"
     },
     "thedockhandsassistant.directEnergyTriggered": {
       "scope": "owner",

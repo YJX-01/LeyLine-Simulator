@@ -917,7 +917,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "超级钻钻领域中的敌人数量"
+      "label": "钻钻领域敌人数（超级钻钻领域内）"
     },
     "kachina.directEnergy.c1": {
       "scope": "owner",

@@ -237,7 +237,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次爆发消耗的胤种（0至3枚）"
+      "label": "消耗的胤种（本次爆发，0至3枚）"
     }
   },
   "formulas": [

@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "18秒内保持的元素能量减少效果层数"
+      "label": "元素能量减少层数（18秒内保持）"
     }
   },
   "formulas": [

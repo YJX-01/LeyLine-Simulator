@@ -1431,7 +1431,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "结算时的加固包装层数（最多3层）"
+      "label": "加固包装层数（结算时，最多3层）"
     }
   },
   "formulas": [

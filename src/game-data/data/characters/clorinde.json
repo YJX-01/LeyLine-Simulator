@@ -1563,7 +1563,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "队伍触发雷元素相关反应后仍有效的破夜明焰层数"
+      "label": "破夜明焰层数（雷反应后仍有效）"
     },
     "clorinde.pactCritStacks": {
       "scope": "owner",
@@ -1571,7 +1571,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "生命之契达到百分之百后变动产生的有效暴击层数"
+      "label": "生命之契暴击层数（达100%后变动产生）"
     },
     "clorinde.bondOfLifeRatio": {
       "scope": "query",
@@ -1579,7 +1579,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "残光将终命中时生命之契占生命上限的比例"
+      "label": "生命之契比例（残光将终命中时，占生命上限）"
     },
     "clorinde.impaleBondRatio": {
       "scope": "query",
@@ -1587,7 +1587,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "施放贯夜时、清除前的生命之契比例"
+      "label": "清除前生命之契比例（施放贯夜时）"
     },
     "clorinde.nonImpaleHealingConfirmed": {
       "scope": "query",
@@ -1602,7 +1602,7 @@
         "kind": "quantity",
         "unit": "hp"
       },
-      "label": "本次进入转化前的非贯夜治疗量"
+      "label": "非贯夜治疗量（进入转化前）"
     },
     "clorinde.c6.shadeProtectionWindow": {
       "scope": "owner",

@@ -1270,7 +1270,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "冰驰每秒获得的冰伤层数"
+      "label": "冰驰冰伤层数（每秒获得）"
     },
     "aloy.frozenWildsAttackReduction": {
       "scope": "target",

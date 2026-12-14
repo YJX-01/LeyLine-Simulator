@@ -1427,7 +1427,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次施放高压粉碎时的佩伊刻计压力阶级"
+      "label": "佩伊刻计压力阶级（高压粉碎时）"
     },
     "freminet.a1.shatteringPressureCast": {
       "scope": "owner",

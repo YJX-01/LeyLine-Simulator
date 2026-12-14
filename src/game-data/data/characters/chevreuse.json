@@ -1135,7 +1135,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "最近八秒内该角色受到战技治疗的有效层数"
+      "label": "受战技治疗层数（最近8秒内）"
     },
     "chevreuse.directEnergy.c1": {
       "scope": "recipient",

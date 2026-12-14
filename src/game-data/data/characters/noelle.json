@@ -1234,7 +1234,7 @@
         "kind": "quantity",
         "unit": "defense"
       },
-      "label": "施放大扫除时捕获的防御力"
+      "label": "大扫除防御力（施放时捕获）"
     },
     "noelle.breastplateShieldActive": {
       "scope": "owner",

@@ -1307,7 +1307,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "八秒内诞生的琢光镜有效层数，最多四层"
+      "label": "琢光镜有效层数（8秒内诞生，最多4层）"
     },
     "alhaitham.consumedMirrors": {
       "scope": "owner",
@@ -1315,7 +1315,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "消耗后十五秒内的琢光镜数量"
+      "label": "消耗的琢光镜数（消耗后15秒内）"
     },
     "alhaitham.generatedMirrors": {
       "scope": "owner",
@@ -1323,7 +1323,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "已生效的四命造镜数（爆发后2秒开始；算当次爆发时填0）"
+      "label": "四命造镜数（爆发后2秒开始；算当次爆发时填0）"
     },
     "alhaitham.excessMirrorWindow": {
       "scope": "owner",

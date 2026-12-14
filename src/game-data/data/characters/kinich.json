@@ -1151,7 +1151,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次贯鳞炮消耗的猎人心得（0–2层）"
+      "label": "消耗的猎人心得（贯鳞炮，0–2层）"
     },
     "kinich.firstCannon": {
       "scope": "query",
@@ -1180,7 +1180,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "触发采集时，该队员与采集者的距离"
+      "label": "与采集者距离（触发采集时）"
     },
     "kinich.nightsoulBlessing": {
       "scope": "owner",
@@ -1222,7 +1222,7 @@
         "kind": "quantity",
         "unit": "milliseconds"
       },
-      "label": "距基尼奇上一次通过噩地获取夜魂值的时间（毫秒）"
+      "label": "噩地获取夜魂间隔（距上次通过噩地，毫秒）"
     },
     "kinich.skill.forwardGrappleWithoutTarget": {
       "scope": "query",

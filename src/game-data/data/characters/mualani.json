@@ -977,7 +977,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次撕咬的浪势充能（0–3层，3层为巨浪撕咬）"
+      "label": "浪势充能层数（本次撕咬，0–3层，3层为巨浪撕咬）"
     },
     "mualani.wavechaserSpent": {
       "scope": "query",
@@ -1007,7 +1007,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次撕咬与飞弹合计目标数（3表示3名及以上）"
+      "label": "撕咬飞弹目标数（本次合计，3表示3名及以上）"
     }
   },
   "formulas": [

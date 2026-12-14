@@ -1683,7 +1683,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "二命偕日共升普攻或重击叠层（至多5层）"
+      "label": "偕日共升层数（二命普攻或重击，至多5层）"
     },
     "cyno.jackalBolt": {
       "scope": "query",

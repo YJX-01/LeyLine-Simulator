@@ -939,7 +939,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "繁绘隅穹持续期间武器攻击命中产生的层数"
+      "label": "繁绘隅穹命中层数（持续期间武器命中）"
     },
     "kaveh.paintedDome": {
       "scope": "owner",

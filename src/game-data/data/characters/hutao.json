@@ -1269,7 +1269,7 @@
         "kind": "quantity",
         "unit": "hp"
       },
-      "label": "血梅香附加时胡桃的生命值上限"
+      "label": "血梅香生命上限（附加时）"
     },
     "hutao.markedEnemyDefeated": {
       "scope": "owner",
@@ -1298,7 +1298,7 @@
         "kind": "quantity",
         "unit": "hp"
       },
-      "label": "进入彼岸蝶舞时的生命值上限"
+      "label": "彼岸蝶舞生命上限（进入时）"
     }
   },
   "formulas": [

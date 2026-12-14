@@ -889,7 +889,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "爆发和灵眼累计命中的不同敌人数（0至3名已覆盖所有档位）"
+      "label": "命中不同敌人数（爆发和灵眼累计，0至3名已覆盖所有档位）"
     },
     "ororon.burstElectroWindow": {
       "scope": "owner",
@@ -904,7 +904,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "该角色受近期显象超感影响的有效层数"
+      "label": "显象超感层数（近期影响有效）"
     },
     "ororon.nighttide": {
       "scope": "target",

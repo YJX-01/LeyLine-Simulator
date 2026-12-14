@@ -1123,7 +1123,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "伊安珊的当前夜魂值"
+      "label": "伊安珊当前夜魂值"
     },
     "iansan.directEnergy.c1": {
       "scope": "owner",
@@ -1138,7 +1138,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "伊安珊本次实际恢复的夜魂值"
+      "label": "恢复的夜魂值（伊安珊本次实际恢复）"
     },
     "iansan.warmUpActive": {
       "scope": "owner",

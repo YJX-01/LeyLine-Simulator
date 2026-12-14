@@ -932,7 +932,7 @@
         "kind": "quantity",
         "unit": "attack"
       },
-      "label": "获得鼓舞时布伦妮可转化的攻击力（4000达上限）"
+      "label": "鼓舞转化攻击力（获得鼓舞时，4000达上限）"
     },
     "prune.inspirationWindow": {
       "scope": "recipient",
@@ -954,7 +954,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "寻猎期间饵铃与转化锤的命中层数（0至6）"
+      "label": "寻猎命中层数（饵铃与转化锤，0至6）"
     },
     "prune.reactionInspirationWindow": {
       "scope": "owner",

@@ -1364,7 +1364,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "当前持有的冷酷之心层数（零至两层）"
+      "label": "冷酷之心层数（零至两层）"
     },
     "eula.c2.heldSkillCast": {
       "scope": "query",

@@ -28,7 +28,7 @@
         "kind": "quantity",
         "unit": "energy"
       },
-      "label": "触发追忆四件时，施放战技前的元素能量"
+      "label": "战技前元素能量（触发追忆四件时）"
     }
   },
   "formulas": [

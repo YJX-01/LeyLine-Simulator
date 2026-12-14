@@ -1815,7 +1815,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "施放元素爆发时消耗的战意（100–200点）"
+      "label": "爆发消耗战意（100–200点）"
     },
     "mavuika.remainingSpiritBonus": {
       "scope": "owner",
@@ -1823,7 +1823,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "基扬戈兹当前有效战意（起始最多200，随时间降至0）"
+      "label": "当前有效战意（基扬戈兹，起始最多200，随时间降至0）"
     },
     "mavuika.initialKiongoziSpirit": {
       "scope": "owner",
@@ -1831,7 +1831,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "四命增伤取施放爆发时的战意（100–200点）"
+      "label": "四命爆发战意（100–200点）"
     },
     "mavuika.nightsoulActive": {
       "scope": "owner",

@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "燃烧或命中燃烧目标后的当前增伤层数（8秒，至多2层）"
+      "label": "燃烧增伤层数（燃烧或命中燃烧目标后8秒，至多2层）"
     },
     "lumidouceelegy.directEnergyTriggered": {
       "scope": "owner",

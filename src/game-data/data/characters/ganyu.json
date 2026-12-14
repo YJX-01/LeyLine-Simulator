@@ -1104,7 +1104,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "降众天华令目标承伤提升的有效阶段（含初始一层）"
+      "label": "承伤提升阶段（降众天华，含初始一层）"
     },
     "ganyu.celestialShowerVulnerable": {
       "scope": "target",

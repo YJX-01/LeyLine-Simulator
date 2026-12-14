@@ -1260,7 +1260,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "四命高血量加生命层数"
+      "label": "四命生命层数（高血量加生命）"
     },
     "vodyanitsa.a4LeadVocal": {
       "scope": "owner",

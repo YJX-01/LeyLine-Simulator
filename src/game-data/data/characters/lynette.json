@@ -1169,7 +1169,7 @@
         "kind": "quantity",
         "unit": "hp"
       },
-      "label": "本次复苏水团对该受益者的基准生命回复量"
+      "label": "基准生命回复量（复苏水团对该受益者）"
     },
     "recoveryOrbBaseStamina": {
       "scope": "query",
@@ -1177,7 +1177,7 @@
         "kind": "quantity",
         "unit": "stamina"
       },
-      "label": "本次复苏水团对该受益者的基准水中耐力回复量"
+      "label": "基准水中耐力回复（复苏水团对该受益者）"
     }
   },
   "formulas": [

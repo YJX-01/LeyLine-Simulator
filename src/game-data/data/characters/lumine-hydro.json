@@ -1213,7 +1213,7 @@
         "kind": "quantity",
         "unit": "hp"
       },
-      "label": "长按水纹剑时充盈消耗的生命值"
+      "label": "充盈消耗的生命值（长按水纹剑时）"
     },
     "lumine-hydro.directEnergy.c1": {
       "scope": "owner",

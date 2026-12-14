@@ -1295,7 +1295,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次多重瞄准的焕影之灵层数（包含命座已授予的层数）"
+      "label": "焕影之灵层数（多重瞄准，含命座层数）"
     },
     "chasca.fatalRounds": {
       "scope": "query",

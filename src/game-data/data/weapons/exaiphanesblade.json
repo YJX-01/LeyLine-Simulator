@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "旅行者曾共鸣的不同元素数（0至7）"
+      "label": "共鸣元素数（旅行者曾共鸣的不同元素，0至7）"
     },
     "exaiphanesblade.traveler-attackActive": {
       "scope": "owner",

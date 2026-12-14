@@ -896,7 +896,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次重击命中的敌人数"
+      "label": "重击命中敌人数"
     },
     "barbara.directEnergy.c4": {
       "scope": "owner",

@@ -1342,7 +1342,7 @@
         "kind": "quantity",
         "unit": "hp"
       },
-      "label": "本次治疗前队伍所有角色当前生命之契总值（生命值）"
+      "label": "队伍生命之契总值（治疗前当前值，生命值）"
     },
     "sigewinne.acuteDosageEligible": {
       "scope": "recipient",
@@ -1371,7 +1371,7 @@
         "kind": "quantity",
         "unit": "hp"
       },
-      "label": "本次清除前累计实际偿还的生命之契（生命值）"
+      "label": "累计偿还生命之契（清除前实际偿还，生命值）"
     },
     "sigewinne.bubbleTier": {
       "scope": "query",
@@ -1379,7 +1379,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次弹跳前的水球大小（0–2级）"
+      "label": "水球大小（本次弹跳前，0–2级）"
     },
     "sigewinne.c2.bubbleShieldActive": {
       "scope": "owner",

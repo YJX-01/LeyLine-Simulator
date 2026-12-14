@@ -1686,7 +1686,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "二命后超出400点的气氛值（生命加成至多计400点）"
+      "label": "超过上限的气氛值（二命后超出400点，生命加成至多计400点）"
     },
     "furina.salonAllies": {
       "scope": "query",
@@ -1694,7 +1694,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "沙龙成员出手时，附近生命值高于50%的队伍角色数（含自身）"
+      "label": "半血以上角色数（沙龙成员出手时，附近生命值高于50%，含自身）"
     },
     "furina.c6Center": {
       "scope": "owner",

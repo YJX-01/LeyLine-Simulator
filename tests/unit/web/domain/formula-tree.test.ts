@@ -469,7 +469,7 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
     expect(neferAuth!.value).toBeCloseTo(1.24, 6);
     expect(neferAuth!.children?.length).toBeGreaterThan(0);
     expect(neferAuth!.children![0].label).toBe('伪秘之帷');
-    expect(neferAuth!.children![0].children?.some(c => c.label === '本次幻戏的伪秘之帷层数' && c.value === 3)).toBe(true);
+    expect(neferAuth!.children![0].children?.some(c => c.label === '伪秘之帷层数' && c.value === 3)).toBe(true);
     expect(neferAuth!.children![0].children?.some(c => c.label === 'basis')).toBe(false);
     expect(nEval.tree!.children!.reduce((acc, n) => acc * (n.value ?? 1), 1)).toBeCloseTo(nEval.real.value!, 5);
   });
@@ -605,7 +605,7 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
       return out;
     };
 
-    // Odette C2: 华彩加攻 & 华彩星烁增伤 should show 当前持有的华彩层数 (= 6), never 'input'
+    // Odette C2: 华彩加攻 & 华彩星烁增伤 should show 华彩层数 (= 6), never 'input'
     const oDoc = createDamageCalculation(
       odetteC2,
       { hit: characterHitRef(odetteC2.character, 'odette.skill.param6'), crit: 'expected', reaction: 'none' },
@@ -621,7 +621,7 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
     const splendorAtk = atkPct.children!.find(c => c.label === '二命华彩加攻')!;
     expect(splendorAtk).toBeDefined();
     expect(splendorAtk.children?.length).toBe(2);
-    expect(splendorAtk.children![0].label).toBe('当前持有的华彩层数');
+    expect(splendorAtk.children![0].label).toBe('华彩层数');
     expect(splendorAtk.children![0].value).toBe(6);
     expect(splendorAtk.children![1].label).toBe('系数');
     expect(splendorAtk.children![1].value).toBeCloseTo(0.07, 6);
@@ -629,7 +629,7 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
     const rxBonus = findNode(oEval.tree, 'direct:reaction-bonus')!;
     const splendorDmg = rxBonus.children!.find(c => c.label === '华彩星烁增伤')!;
     expect(splendorDmg).toBeDefined();
-    expect(splendorDmg.children![0].label).toBe('当前持有的华彩层数');
+    expect(splendorDmg.children![0].label).toBe('华彩层数');
     expect(splendorDmg.children![0].value).toBe(6);
 
     const odetteLabels = collectLabels(oEval.tree);

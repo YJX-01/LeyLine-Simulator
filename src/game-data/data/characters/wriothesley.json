@@ -1916,7 +1916,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "开E期间血量变动叠加层数（上限5层）"
+      "label": "检偿之敕层数（开E期间血量变动叠加，上限5层）"
     },
     "wriothesley.overhealAttackSpeedMode": {
       "scope": "owner",

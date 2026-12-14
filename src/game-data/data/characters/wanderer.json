@@ -1167,7 +1167,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "施放爆发时已消耗的空居力（50点达到增伤上限）"
+      "label": "消耗空居力（施放爆发时，50点达到增伤上限）"
     },
     "wanderer.jadeClaimed-pyro": {
       "scope": "owner",

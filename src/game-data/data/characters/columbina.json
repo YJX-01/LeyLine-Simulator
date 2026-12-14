@@ -1654,7 +1654,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "引力干涉后10秒内的月诱层数（0至3层）"
+      "label": "月诱层数（引力干涉后10秒内，0至3层）"
     },
     "columbina.light": {
       "scope": "owner",
@@ -1774,7 +1774,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次复苏采样的哥伦比娅好感等级"
+      "label": "哥伦比娅好感等级（复苏采样）"
     },
     "columbina.c1.lunarBloomProtectionWindow": {
       "scope": "owner",

@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "该类攻击当前晓风层数（脱战3秒满层，按在战斗中的流失与命中更新）"
+      "label": "普攻晓风层数（脱战3秒满层，按战斗中流失与命中更新）"
     },
     "thedaybreakchronicles.skillLayers": {
       "scope": "owner",
@@ -238,7 +238,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "该类攻击当前晓风层数（脱战3秒满层，按在战斗中的流失与命中更新）"
+      "label": "战技晓风层数（脱战3秒满层，按战斗中流失与命中更新）"
     },
     "thedaybreakchronicles.burstLayers": {
       "scope": "owner",
@@ -246,7 +246,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "该类攻击当前晓风层数（脱战3秒满层，按在战斗中的流失与命中更新）"
+      "label": "爆发晓风层数（脱战3秒满层，按战斗中流失与命中更新）"
     }
   },
   "formulas": [

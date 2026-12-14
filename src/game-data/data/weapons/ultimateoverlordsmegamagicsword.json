@@ -242,7 +242,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "已完成的魔剑声援任务检查项（0至12项）"
+      "label": "声援任务完成数（魔剑声援任务，0至12项）"
     }
   },
   "formulas": [

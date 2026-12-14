@@ -230,7 +230,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "荣花之歌的当前层数（普攻或下落命中后6秒）"
+      "label": "荣花之歌层数（普攻或下落命中后6秒）"
     },
     "peakpatrolsong.ode-teamActive": {
       "scope": "owner",

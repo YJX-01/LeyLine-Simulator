@@ -1174,7 +1174,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次长按处于风风轮状态的完整半秒数"
+      "label": "风风轮半秒数（本次长按完整半秒）"
     },
     "sayu.darumaHealRecipient": {
       "scope": "recipient",

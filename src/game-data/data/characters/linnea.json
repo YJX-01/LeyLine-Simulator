@@ -1345,7 +1345,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "此次百万吨重锤用于强化的历览编录层数"
+      "label": "消耗历览编录层数（百万吨重锤强化）"
     },
     "linnea.ultraConvenientQuickArrow": {
       "scope": "query",

@@ -1161,7 +1161,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次瞬水剑使用的浪闪层数（常态上限4，二命上限5）"
+      "label": "浪闪层数（瞬水剑，常态上限4，二命上限5）"
     },
     "kamisatoayato.stance": {
       "scope": "owner",

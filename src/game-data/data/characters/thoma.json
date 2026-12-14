@@ -1205,7 +1205,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "该角色取得或刷新烈烧佑命护盾后仍有效的甲衣交叠层数"
+      "label": "甲衣交叠层数（护盾取得或刷新后有效）"
     },
     "thoma.c1.otherAllyHitWithOwnBarrier": {
       "scope": "owner",

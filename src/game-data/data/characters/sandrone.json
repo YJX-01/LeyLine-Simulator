@@ -1455,7 +1455,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "施放Q消耗的改进战术层数（0到10层）"
+      "label": "改进战术层数（施放Q消耗，0到10层）"
     },
     "sandrone.analysisMode": {
       "scope": "owner",
@@ -1470,7 +1470,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "二命本次解算已发射冷凝射线层数（0到3层）"
+      "label": "冷凝射线层数（二命本次解算已发射，0到3层）"
     }
   },
   "formulas": [

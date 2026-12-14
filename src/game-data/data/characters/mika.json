@@ -1070,7 +1070,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "该角色灵风状态的当前侦明层数"
+      "label": "侦明层数（灵风状态当前）"
     },
     "mika.soulwindActive": {
       "scope": "recipient",

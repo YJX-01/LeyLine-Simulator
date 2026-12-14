@@ -1431,7 +1431,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次E积攒的力量层数（0至2层）"
+      "label": "积攒的力量层数（战技，0至2层）"
     }
   },
   "formulas": [

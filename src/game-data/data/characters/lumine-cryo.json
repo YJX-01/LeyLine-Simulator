@@ -1506,7 +1506,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "施放Q消耗的寒辉层数"
+      "label": "消耗的寒辉层数（施放Q时）"
     },
     "lumine-cryo.directEnergy.c1": {
       "scope": "owner",

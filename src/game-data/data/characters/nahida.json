@@ -1425,7 +1425,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "附近带蕴种印的敌人数（4名起满加成）"
+      "label": "蕴种印敌人数（附近，4名起满加成）"
     }
   },
   "formulas": [

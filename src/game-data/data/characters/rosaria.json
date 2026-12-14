@@ -1061,7 +1061,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "施放终命的圣礼时罗莎莉亚自己的暴击率"
+      "label": "爆发自身暴击率（施放终命的圣礼时）"
     },
     "rosaria.criticalWindow": {
       "scope": "owner",

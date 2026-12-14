@@ -237,7 +237,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次生命值变化后重击增伤层数（0至3层）"
+      "label": "重击增伤层数（生命值变化后，0至3层）"
     }
   },
   "formulas": [

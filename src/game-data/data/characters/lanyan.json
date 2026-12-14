@@ -1035,7 +1035,7 @@
         "kind": "quantity",
         "unit": "hp"
       },
-      "label": "当前凤缕护盾生成时的原始吸收量"
+      "label": "护盾原始吸收量（凤缕护盾生成时）"
     },
     "lanyan.c2.swallow-wisp-repair.remaining": {
       "scope": "owner",
@@ -1043,7 +1043,7 @@
         "kind": "quantity",
         "unit": "scalar"
       },
-      "label": "当前凤缕护盾修复前的剩余比例（0至1）"
+      "label": "护盾修复前比例（当前凤缕护盾，0至1）"
     }
   },
   "formulas": [

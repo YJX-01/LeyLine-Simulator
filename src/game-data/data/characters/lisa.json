@@ -932,7 +932,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次长按苍雷命中的敌人数"
+      "label": "苍雷命中敌人数（长按时）"
     },
     "lisa.directEnergy.c1": {
       "scope": "owner",

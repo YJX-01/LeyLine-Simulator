@@ -1211,7 +1211,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次风涡命中的敌人数"
+      "label": "风涡命中敌人数"
     },
     "faruzan.directEnergy.c4": {
       "scope": "owner",

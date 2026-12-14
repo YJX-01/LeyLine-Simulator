@@ -237,7 +237,7 @@
         "kind": "quantity",
         "unit": "elementalMastery"
       },
-      "label": "最近一次月光触发时装备者元素精通"
+      "label": "装备者元素精通（最近一次月光触发时）"
     }
   },
   "formulas": [

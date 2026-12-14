@@ -1314,7 +1314,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "施放琉金云间草时捕获的袖火百景图层数"
+      "label": "爆发袖火层数（施放琉金云间草时捕获）"
     },
     "yoimiya.markedEnemyDefeated": {
       "scope": "owner",
@@ -1336,7 +1336,7 @@
         "kind": "quantity",
         "unit": "count"
       },
-      "label": "本次命中前仍有效的袖火百景图层数（最多10层）"
+      "label": "当前袖火层数（本次命中前有效，最多10层）"
     },
     "yoimiya.c4.ownAurousBlazeExploded": {
       "scope": "owner",
