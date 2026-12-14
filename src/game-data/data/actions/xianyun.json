@@ -1,0 +1,1023 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "xianyun.actions"
+  },
+  "character": {
+    "id": "xianyun"
+  },
+  "actions": [
+    {
+      "id": "xianyun.normal.1",
+      "skillId": "xianyun.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 567,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 17,
+          "charged": 17
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.normal.param1",
+          "offsetsMs": [
+            200
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "xianyun.normal.2",
+      "skillId": "xianyun.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 633,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14,
+          "normal": 24,
+          "charged": 23
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.normal.param2",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 233,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "xianyun.normal.3",
+      "skillId": "xianyun.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1083,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 34,
+        "canQueueAfter": 34,
+        "cancels": {
+          "aim": 34,
+          "skill": 34,
+          "burst": 34,
+          "dash": 34,
+          "jump": 34,
+          "swap": 34,
+          "normal": 40,
+          "charged": 40
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.normal.param3",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "xianyun.normal.4",
+      "skillId": "xianyun.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1550,
+      "cancelAfterMs": 1517,
+      "frames": {
+        "fps": 60,
+        "anim": 93,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "aim": 38,
+          "skill": 38,
+          "burst": 38,
+          "dash": 38,
+          "jump": 38,
+          "swap": 38,
+          "normal": 91
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.normal.param4",
+          "offsetsMs": [
+            633
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 633,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "xianyun.charged",
+      "skillId": "xianyun.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1217,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 56,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 62,
+          "charged": 61,
+          "skill": 62,
+          "burst": 61,
+          "dash": 56,
+          "jump": 56,
+          "swap": 56
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.normal.param5",
+          "offsetsMs": [
+            933
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 933,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "from-normal": {
+          "durationMs": 983,
+          "cancelAfterMs": 700,
+          "frames": {
+            "fps": 60,
+            "anim": 59,
+            "hit": 42,
+            "windup": 14,
+            "canQueueAfter": 42,
+            "cancels": {
+              "normal": 48,
+              "charged": 47,
+              "skill": 48,
+              "burst": 47,
+              "dash": 42,
+              "jump": 42,
+              "swap": 42
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xianyun.normal.param5",
+              "offsetsMs": [
+                700
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 700,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xianyun.plunge",
+      "skillId": "xianyun.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1133,
+      "cancelAfterMs": 850,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 46,
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 59,
+          "charged": 54,
+          "skill": 59,
+          "burst": 59,
+          "dash": 46,
+          "walk": 67,
+          "swap": 51
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.normal.param9",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1083,
+          "cancelAfterMs": 800,
+          "frames": {
+            "fps": 60,
+            "anim": 65,
+            "hit": 44,
+            "canQueueAfter": 44,
+            "cancels": {
+              "normal": 56,
+              "charged": 50,
+              "skill": 59,
+              "burst": 59,
+              "dash": 44,
+              "walk": 65,
+              "swap": 48
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xianyun.normal.param8",
+              "offsetsMs": [
+                733
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 733,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "xianyun.normal.param7",
+              "offsetsMs": [
+                633
+              ]
+            },
+            {
+              "hitId": "xianyun.normal.param9",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xianyun.skill",
+      "skillId": "xianyun.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 4067,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 244,
+        "hit": 3,
+        "canQueueAfter": 14,
+        "cancels": {
+          "normal": 221,
+          "skill": 14,
+          "burst": 40,
+          "dash": 39,
+          "jump": 41,
+          "walk": 43,
+          "swap": 36,
+          "plunge": 14
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.skill.param1",
+          "offsetsMs": [
+            50
+          ]
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xianyun.c2.skyladder-attack"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "xianyun.skill.leap.2",
+      "skillId": "xianyun.skill",
+      "kind": "skill",
+      "variant": "leap-2",
+      "durationMs": 4050,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 243,
+        "hit": 3,
+        "canQueueAfter": 15,
+        "cancels": {
+          "skill": 15,
+          "burst": 60,
+          "dash": 60,
+          "jump": 60,
+          "walk": 66,
+          "swap": 59,
+          "plunge": 15
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.skill.param1",
+          "offsetsMs": [
+            50
+          ]
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xianyun.c2.skyladder-attack"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "xianyun.skill.leap.3",
+      "skillId": "xianyun.skill",
+      "kind": "skill",
+      "variant": "leap-3",
+      "durationMs": 2967,
+      "cancelAfterMs": 2100,
+      "frames": {
+        "fps": 60,
+        "anim": 178,
+        "hit": 3,
+        "canQueueAfter": 18,
+        "cancels": {
+          "skill": 128,
+          "burst": 126,
+          "dash": 130,
+          "jump": 129,
+          "walk": 125,
+          "swap": 126,
+          "plunge": 18
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.skill.param1",
+          "offsetsMs": [
+            50
+          ]
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xianyun.c2.skyladder-attack"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "xianyun.plunge.driftcloud.1",
+      "skillId": "xianyun.skill",
+      "kind": "plunge",
+      "variant": "driftcloud-1",
+      "durationMs": 1083,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 35,
+        "canQueueAfter": 49,
+        "cancels": {
+          "normal": 57,
+          "charged": 49,
+          "skill": 56,
+          "burst": 54,
+          "dash": 51,
+          "jump": 56,
+          "swap": 49
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.skill.param2",
+          "offsetsMs": [
+            583
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 583,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 583,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xianyun.a0.storm-pinion-crit"
+          },
+          "offsetMs": 583,
+          "durationMs": 20000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "xianyun.plunge.driftcloud.2",
+      "skillId": "xianyun.skill",
+      "kind": "plunge",
+      "variant": "driftcloud-2",
+      "durationMs": 1167,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 40,
+        "canQueueAfter": 54,
+        "cancels": {
+          "normal": 60,
+          "charged": 54,
+          "skill": 55,
+          "burst": 61,
+          "dash": 55,
+          "jump": 62,
+          "swap": 53
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.skill.param3",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 667,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 667,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xianyun.a0.storm-pinion-crit"
+          },
+          "offsetMs": 667,
+          "durationMs": 20000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "xianyun.plunge.driftcloud.3",
+      "skillId": "xianyun.skill",
+      "kind": "plunge",
+      "variant": "driftcloud-3",
+      "durationMs": 1267,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 46,
+        "canQueueAfter": 60,
+        "cancels": {
+          "normal": 66,
+          "charged": 60,
+          "skill": 64,
+          "burst": 67,
+          "dash": 63,
+          "jump": 68,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.skill.param4",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 767,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xianyun.a0.storm-pinion-crit"
+          },
+          "offsetMs": 767,
+          "durationMs": 20000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "xianyun.burst",
+      "skillId": "xianyun.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1717,
+      "cancelAfterMs": 1650,
+      "frames": {
+        "fps": 60,
+        "anim": 103,
+        "hit": 75,
+        "canQueueAfter": 99,
+        "cancels": {
+          "normal": 101,
+          "charged": 102,
+          "skill": 101,
+          "dash": 101,
+          "walk": 101,
+          "swap": 99
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 300,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.burst.param1",
+          "offsetsMs": [
+            1250
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1250,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xianyun.a1.adeptal-assistance"
+          },
+          "offsetMs": 1250,
+          "durationMs": 16000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "xianyun.c2.adeptal-assistance"
+          },
+          "offsetMs": 1250,
+          "durationMs": 16000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 4,
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "xianyun.burst.starwicker",
+      "skillId": "xianyun.burst",
+      "kind": "other",
+      "variant": "starwicker",
+      "durationMs": 83,
+      "cancelAfterMs": 83,
+      "frames": {
+        "fps": 60,
+        "anim": 5,
+        "hit": 5
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.burst.param2",
+          "offsetsMs": [
+            83
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 83,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "xianyun.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "xianyun.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "xianyun.cloudTransmogrification",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 3667
+                }
+              }
+            },
+            {
+              "key": "xianyun.skyladderAttackWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "xianyun.starwicker",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 16000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-cloudTransmogrification",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xianyun.skill",
+                  "xianyun.skill.leap.2",
+                  "xianyun.skill.leap.3"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "xianyun.cloudTransmogrification",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "exit-cloudTransmogrification",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xianyun.plunge.driftcloud.1",
+                  "xianyun.plunge.driftcloud.2",
+                  "xianyun.plunge.driftcloud.3"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "xianyun.cloudTransmogrification",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "leave-cloudTransmogrification",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "xianyun.cloudTransmogrification",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-skyladderAttackWindow",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xianyun.skill",
+                  "xianyun.skill.leap.2",
+                  "xianyun.skill.leap.3"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "xianyun.skyladderAttackWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-starwicker",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xianyun.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 5,
+              "updates": [
+                {
+                  "state": "xianyun.starwicker",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "xianyun.actions.state"
+    }
+  }
+}

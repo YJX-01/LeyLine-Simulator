@@ -1,0 +1,784 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "xiangling.actions"
+  },
+  "character": {
+    "id": "xiangling"
+  },
+  "actions": [
+    {
+      "id": "xiangling.normal.1",
+      "skillId": "xiangling.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 333,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "normal": 20,
+          "charged": 20,
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "walk": 20,
+          "swap": 12
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param1",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xiangling.normal.2",
+      "skillId": "xiangling.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 283,
+      "cancelAfterMs": 133,
+      "frames": {
+        "fps": 60,
+        "anim": 17,
+        "hit": 8,
+        "canQueueAfter": 8,
+        "cancels": {
+          "normal": 17,
+          "charged": 17,
+          "aim": 8,
+          "skill": 8,
+          "burst": 8,
+          "dash": 8,
+          "jump": 8,
+          "walk": 17,
+          "swap": 8
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param2",
+          "offsetsMs": [
+            133
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xiangling.normal.3",
+      "skillId": "xiangling.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 467,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 18,
+        "lands": [
+          11,
+          18
+        ],
+        "canQueueAfter": 18,
+        "cancels": {
+          "normal": 28,
+          "charged": 24,
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "walk": 28,
+          "swap": 18
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param3",
+          "offsetsMs": [
+            183,
+            300
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xiangling.normal.4",
+      "skillId": "xiangling.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 617,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 29,
+        "lands": [
+          5,
+          15,
+          24,
+          29
+        ],
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 37,
+          "charged": 34,
+          "aim": 29,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "walk": 37,
+          "swap": 29
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param4",
+          "offsetsMs": [
+            83,
+            250,
+            400,
+            483
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xiangling.normal.5",
+      "skillId": "xiangling.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1167,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 70,
+          "charged": 70,
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "walk": 70,
+          "swap": 21
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param5",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xiangling.normal.5.c2",
+      "skillId": "xiangling.normal",
+      "kind": "normal",
+      "variant": "c2-a5",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 1167,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 70,
+          "charged": 70,
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "walk": 70,
+          "swap": 21
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param5",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "summonCadence": {
+        "id": "xiangling.c2-implosion",
+        "spawnOffsetMs": 350,
+        "firstTickOffsetMs": 2000,
+        "durationMs": 2001,
+        "tickCap": 1,
+        "hitId": "xiangling.c2.implosion",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      }
+    },
+    {
+      "id": "xiangling.charged",
+      "skillId": "xiangling.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1150,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 67,
+          "burst": 67,
+          "dash": 24,
+          "jump": 24,
+          "swap": 66
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": true,
+          "deployable": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param6",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xiangling.plunge",
+      "skillId": "xiangling.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1283,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 46,
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 58,
+          "skill": 60,
+          "burst": 60,
+          "walk": 76,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param10",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1283,
+          "cancelAfterMs": 967,
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 45,
+            "canQueueAfter": 58,
+            "cancels": {
+              "normal": 59,
+              "skill": 59,
+              "burst": 58,
+              "dash": 75,
+              "walk": 74,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiangling.normal.param9",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        },
+        "high-collision": {
+          "durationMs": 1283,
+          "cancelAfterMs": 967,
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 46,
+            "lands": [
+              39,
+              46
+            ],
+            "canQueueAfter": 58,
+            "cancels": {
+              "normal": 58,
+              "skill": 60,
+              "burst": 60,
+              "walk": 76,
+              "swap": 63
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiangling.normal.param8",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "xiangling.normal.param10",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1283,
+          "cancelAfterMs": 967,
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 45,
+            "lands": [
+              39,
+              45
+            ],
+            "canQueueAfter": 58,
+            "cancels": {
+              "normal": 59,
+              "skill": 59,
+              "burst": 58,
+              "dash": 75,
+              "walk": 74,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiangling.normal.param8",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "xiangling.normal.param9",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiangling.skill",
+      "skillId": "xiangling.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 650,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "canQueueAfter": 14,
+        "cancels": {
+          "dash": 14,
+          "jump": 14,
+          "swap": 38
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 217,
+        "snapshotOffsetMs": 217,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 217
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 2100,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 1000,
+          "summonId": "xiangling.guoba"
+        }
+      ],
+      "summonCadence": {
+        "id": "xiangling.guoba",
+        "spawnOffsetMs": 217,
+        "firstTickOffsetMs": 1883,
+        "intervalMs": 1667,
+        "durationMs": 7300,
+        "tickCap": 4,
+        "hitId": "xiangling.skill.param1",
+        "snapshotOffsetMs": 217,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xiangling.c1.guoba-shred"
+          },
+          "offsetMs": 2100,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "xiangling.burst",
+      "skillId": "xiangling.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1333,
+      "cancelAfterMs": 1317,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 57,
+        "lands": [
+          18,
+          33,
+          57
+        ],
+        "canQueueAfter": 79,
+        "cancels": {
+          "swap": 79
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 300,
+        "energyDrainOffsetMs": 400,
+        "snapshotOffsetMs": 933,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 933
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.burst.param1",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "xiangling.burst.param2",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "xiangling.burst.param3",
+          "offsetsMs": [
+            950
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 300,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 550,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 950,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "xiangling.pyronado",
+        "spawnOffsetMs": 933,
+        "firstTickOffsetMs": 0,
+        "intervalMs": 1217,
+        "durationMs": 10000,
+        "tickCap": 9,
+        "hitId": "xiangling.burst.param4",
+        "snapshotOffsetMs": 933,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xiangling.c6.pyronado-team-pyro"
+          },
+          "offsetMs": 933,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "c4": {
+          "summonCadence": {
+            "id": "xiangling.pyronado",
+            "spawnOffsetMs": 933,
+            "firstTickOffsetMs": 0,
+            "intervalMs": 1217,
+            "durationMs": 14000,
+            "tickCap": 12,
+            "hitId": "xiangling.burst.param4",
+            "snapshotOffsetMs": 933,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "xiangling.c6.pyronado-team-pyro"
+              },
+              "offsetMs": 933,
+              "durationMs": 14000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "xiangling.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "xiangling.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "xiangling.guobaActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 7300
+                }
+              }
+            },
+            {
+              "key": "xiangling.pyronadoActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-guobaActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xiangling.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "xiangling.guobaActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-pyronadoActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xiangling.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "xiangling.pyronadoActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "xiangling.actions.state"
+    }
+  }
+}

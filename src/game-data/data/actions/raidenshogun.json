@@ -1,0 +1,1174 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "raidenshogun.actions"
+  },
+  "character": {
+    "id": "raidenshogun"
+  },
+  "actions": [
+    {
+      "id": "raidenshogun.normal.1",
+      "skillId": "raidenshogun.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 400,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 24,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14,
+          "normal": 18
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.normal.param1",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.normal.2",
+      "skillId": "raidenshogun.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 433,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 9,
+        "canQueueAfter": 9,
+        "cancels": {
+          "aim": 9,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "swap": 9,
+          "normal": 13
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.normal.param2",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.normal.3",
+      "skillId": "raidenshogun.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 600,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14,
+          "normal": 26
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.normal.param3",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.normal.4",
+      "skillId": "raidenshogun.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 950,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 27,
+        "lands": [
+          14,
+          27
+        ],
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27,
+          "normal": 41
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.normal.param4",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "raidenshogun.normal.param5",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.normal.5",
+      "skillId": "raidenshogun.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 833,
+      "cancelAfterMs": 567,
+      "frames": {
+        "fps": 60,
+        "anim": 50,
+        "hit": 34,
+        "canQueueAfter": 34,
+        "cancels": {
+          "aim": 34,
+          "skill": 34,
+          "burst": 34,
+          "dash": 34,
+          "jump": 34,
+          "swap": 34
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.normal.param6",
+          "offsetsMs": [
+            567
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.charged",
+      "skillId": "raidenshogun.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 617,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 22,
+        "canQueueAfter": 22,
+        "cancels": {
+          "dash": 22,
+          "jump": 22,
+          "swap": 36
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.normal.param7",
+          "offsetsMs": [
+            367
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.plunge",
+      "skillId": "raidenshogun.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1650,
+      "cancelAfterMs": 1083,
+      "frames": {
+        "fps": 60,
+        "anim": 99,
+        "hit": 49,
+        "canQueueAfter": 61,
+        "cancels": {
+          "normal": 61,
+          "skill": 60,
+          "burst": 62,
+          "dash": 84,
+          "jump": 84,
+          "swap": 65
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.normal.param11",
+          "offsetsMs": [
+            817
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1600,
+          "cancelAfterMs": 1033,
+          "frames": {
+            "fps": 60,
+            "anim": 96,
+            "hit": 47,
+            "canQueueAfter": 59,
+            "cancels": {
+              "normal": 60,
+              "skill": 59,
+              "burst": 60,
+              "dash": 80,
+              "jump": 80,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "raidenshogun.normal.param10",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 99,
+            "hit": 49,
+            "lands": [
+              41,
+              49
+            ],
+            "canQueueAfter": 61,
+            "cancels": {
+              "normal": 61,
+              "skill": 60,
+              "burst": 62,
+              "dash": 84,
+              "jump": 84,
+              "swap": 65
+            }
+          },
+          "hits": [
+            {
+              "hitId": "raidenshogun.normal.param9",
+              "offsetsMs": [
+                683
+              ]
+            },
+            {
+              "hitId": "raidenshogun.normal.param11",
+              "offsetsMs": [
+                817
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1600,
+          "cancelAfterMs": 1033,
+          "frames": {
+            "fps": 60,
+            "anim": 96,
+            "hit": 47,
+            "lands": [
+              41,
+              47
+            ],
+            "canQueueAfter": 59,
+            "cancels": {
+              "normal": 60,
+              "skill": 59,
+              "burst": 60,
+              "dash": 80,
+              "jump": 80,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "raidenshogun.normal.param9",
+              "offsetsMs": [
+                683
+              ]
+            },
+            {
+              "hitId": "raidenshogun.normal.param10",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "raidenshogun.skill",
+      "skillId": "raidenshogun.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 617,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 51,
+        "canQueueAfter": 17,
+        "cancels": {
+          "dash": 17,
+          "jump": 17,
+          "swap": 36
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 100,
+        "snapshotOffsetMs": 850,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 1100
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.skill.param1",
+          "offsetsMs": [
+            850
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 2000,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.5,
+          "icdMs": 800,
+          "summonId": "raidenshogun.eye-of-stormy-judgment"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 850,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "raidenshogun.eye-of-stormy-judgment",
+        "spawnOffsetMs": 1100,
+        "firstTickOffsetMs": 900,
+        "intervalMs": 900,
+        "durationMs": 25000,
+        "hitId": "raidenshogun.skill.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "raidenshogun.eye"
+          },
+          "offsetMs": 1100,
+          "durationMs": 25000,
+          "hitlagAffected": true
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.burst",
+      "skillId": "raidenshogun.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1867,
+      "cancelAfterMs": 1833,
+      "frames": {
+        "fps": 60,
+        "anim": 112,
+        "hit": 98,
+        "canQueueAfter": 110,
+        "cancels": {
+          "normal": 111,
+          "skill": 111,
+          "dash": 111,
+          "swap": 110
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 133,
+        "snapshotOffsetMs": 1633,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.burst.param1",
+          "offsetsMs": [
+            1633
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1633,
+          "element": "electro",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "raidenshogun.c4.musou-retirement"
+          },
+          "offsetMs": 8633,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.musou.n1",
+      "skillId": "raidenshogun.burst",
+      "kind": "normal",
+      "variant": "musou-n1",
+      "durationMs": 350,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 19
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.burst.param5",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.musou.n2",
+      "skillId": "raidenshogun.burst",
+      "kind": "normal",
+      "variant": "musou-n2",
+      "durationMs": 433,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 16
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.burst.param6",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 217,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.musou.n3",
+      "skillId": "raidenshogun.burst",
+      "kind": "normal",
+      "variant": "musou-n3",
+      "durationMs": 567,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11,
+          "normal": 16
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.burst.param7",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 183,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.musou.n4",
+      "skillId": "raidenshogun.burst",
+      "kind": "normal",
+      "variant": "musou-n4",
+      "durationMs": 1117,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 33,
+        "lands": [
+          22,
+          33
+        ],
+        "canQueueAfter": 33,
+        "cancels": {
+          "aim": 33,
+          "skill": 33,
+          "burst": 33,
+          "dash": 33,
+          "jump": 33,
+          "swap": 33,
+          "normal": 44
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.burst.param8",
+          "offsetsMs": [
+            367
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "raidenshogun.burst.param9",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 367,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 550,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.musou.n5",
+      "skillId": "raidenshogun.burst",
+      "kind": "normal",
+      "variant": "musou-n5",
+      "durationMs": 983,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 33,
+        "canQueueAfter": 33,
+        "cancels": {
+          "aim": 33,
+          "skill": 33,
+          "burst": 33,
+          "dash": 33,
+          "jump": 33,
+          "swap": 33
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.burst.param10",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 550,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.musou.charged",
+      "skillId": "raidenshogun.burst",
+      "kind": "charged",
+      "variant": "musou-charged",
+      "durationMs": 933,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 56,
+        "hit": 32,
+        "lands": [
+          24,
+          32
+        ],
+        "canQueueAfter": 32,
+        "cancels": {
+          "dash": 32,
+          "jump": 32
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.burst.param11",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "raidenshogun.burst.param12",
+          "offsetsMs": [
+            533
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 533,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "raidenshogun.musou.plunge",
+      "skillId": "raidenshogun.burst",
+      "kind": "plunge",
+      "variant": "musou-plunge",
+      "durationMs": 1467,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 88,
+        "hit": 51,
+        "canQueueAfter": 60,
+        "cancels": {
+          "normal": 60,
+          "skill": 60,
+          "burst": 60,
+          "dash": 83,
+          "jump": 81,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "raidenshogun.burst.param16",
+          "offsetsMs": [
+            850
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 850,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "musou-low-plunge": {
+          "durationMs": 1417,
+          "cancelAfterMs": 1000,
+          "frames": {
+            "fps": 60,
+            "anim": 85,
+            "hit": 49,
+            "canQueueAfter": 58,
+            "cancels": {
+              "normal": 58,
+              "skill": 59,
+              "burst": 59,
+              "dash": 78,
+              "jump": 81,
+              "swap": 60
+            }
+          },
+          "hits": [
+            {
+              "hitId": "raidenshogun.burst.param15",
+              "offsetsMs": [
+                817
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 817,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "musou-collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 88,
+            "hit": 51,
+            "lands": [
+              43,
+              51
+            ],
+            "canQueueAfter": 60,
+            "cancels": {
+              "normal": 60,
+              "skill": 60,
+              "burst": 60,
+              "dash": 83,
+              "jump": 81,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "raidenshogun.burst.param14",
+              "offsetsMs": [
+                717
+              ]
+            },
+            {
+              "hitId": "raidenshogun.burst.param16",
+              "offsetsMs": [
+                850
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 850,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "musou-low-plunge-collision": {
+          "durationMs": 1417,
+          "cancelAfterMs": 1000,
+          "frames": {
+            "fps": 60,
+            "anim": 85,
+            "hit": 49,
+            "lands": [
+              43,
+              49
+            ],
+            "canQueueAfter": 58,
+            "cancels": {
+              "normal": 58,
+              "skill": 59,
+              "burst": 59,
+              "dash": 78,
+              "jump": 81,
+              "swap": 60
+            }
+          },
+          "hits": [
+            {
+              "hitId": "raidenshogun.burst.param14",
+              "offsetsMs": [
+                717
+              ]
+            },
+            {
+              "hitId": "raidenshogun.burst.param15",
+              "offsetsMs": [
+                817
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 817,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "raidenshogun.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "raidenshogun.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "raidenshogun.eyeActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            },
+            {
+              "key": "raidenshogun.musouIsshin",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8633
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-eye",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "raidenshogun.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "raidenshogun.eyeActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-musou-isshin",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "raidenshogun.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "raidenshogun.musouIsshin",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-musou-isshin",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "raidenshogun.musouIsshin",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "raidenshogun.actions.state"
+    }
+  }
+}

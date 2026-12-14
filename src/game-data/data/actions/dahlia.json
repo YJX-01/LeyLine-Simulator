@@ -1,0 +1,728 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "dahlia.actions"
+  },
+  "character": {
+    "id": "dahlia"
+  },
+  "actions": [
+    {
+      "id": "dahlia.normal.1",
+      "skillId": "dahlia.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "swap": 15,
+          "normal": 21,
+          "charged": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dahlia.normal.param1",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "dahlia.normal.2",
+      "skillId": "dahlia.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 567,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 21,
+          "charged": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dahlia.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "dahlia.normal.3",
+      "skillId": "dahlia.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 783,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 15,
+        "lands": [
+          14,
+          15
+        ],
+        "canQueueAfter": 15,
+        "cancels": {
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "swap": 15,
+          "normal": 39,
+          "charged": 39
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dahlia.normal.param3",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "dahlia.normal.param4",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "dahlia.normal.4",
+      "skillId": "dahlia.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1183,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 71,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21,
+          "walk": 62
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dahlia.normal.param5",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "dahlia.charged",
+      "skillId": "dahlia.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1117,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 10,
+        "lands": [
+          10,
+          10
+        ],
+        "canQueueAfter": 10,
+        "cancels": {
+          "skill": 42,
+          "burst": 42,
+          "dash": 10,
+          "jump": 10,
+          "swap": 42
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dahlia.normal.param6",
+          "offsetsMs": [
+            167
+          ]
+        },
+        {
+          "hitId": "dahlia.normal.param7",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dahlia.plunge",
+      "skillId": "dahlia.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "dahlia.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "dahlia.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "dahlia.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "dahlia.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dahlia.skill",
+      "skillId": "dahlia.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 883,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 27,
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 32,
+          "burst": 33,
+          "skill": 36,
+          "dash": 31,
+          "jump": 29,
+          "swap": 31
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 383,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dahlia.skill.param1",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 450,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "dahlia.skill.hold",
+      "skillId": "dahlia.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 917,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 28,
+        "canQueueAfter": 32,
+        "cancels": {
+          "normal": 35,
+          "burst": 35,
+          "skill": 37,
+          "dash": 33,
+          "jump": 32,
+          "swap": 33
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 350,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dahlia.skill.param1",
+          "offsetsMs": [
+            467
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 467,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 467,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "dahlia.burst",
+      "skillId": "dahlia.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 917,
+      "cancelAfterMs": 867,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 30,
+        "canQueueAfter": 51,
+        "cancels": {
+          "normal": 53,
+          "skill": 52,
+          "dash": 51,
+          "jump": 51,
+          "swap": 52
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 133,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dahlia.burst.param1",
+          "offsetsMs": [
+            500
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 500,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "dahlia.shield-absorption"
+          },
+          "offsetMs": 517,
+          "durationMs": 12000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "dahlia.a1.favonian-favor-speed"
+          },
+          "offsetMs": 517,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "dahlia.c6.favonian-favor-speed"
+          },
+          "offsetMs": 517,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "dahlia.burst.c4",
+      "skillId": "dahlia.burst",
+      "kind": "burst",
+      "variant": "c4",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 917,
+      "cancelAfterMs": 867,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 30,
+        "canQueueAfter": 51,
+        "cancels": {
+          "normal": 53,
+          "skill": 52,
+          "dash": 51,
+          "jump": 51,
+          "swap": 52
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 133,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dahlia.burst.param1",
+          "offsetsMs": [
+            500
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 500,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "dahlia.shield-absorption"
+          },
+          "offsetMs": 517,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "dahlia.a1.favonian-favor-speed"
+          },
+          "offsetMs": 517,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4,
+            "constellation": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "dahlia.c6.favonian-favor-speed"
+          },
+          "offsetMs": 517,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "dahlia.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "dahlia.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "dahlia.favonianFavor",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "dahlia.favonianFavorC4",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "dahlia.sacredFavorShield",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-favonian-favor",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "dahlia.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "dahlia.favonianFavor",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "dahlia.sacredFavorShield",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-favonian-favor-c4",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "dahlia.burst.c4"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "dahlia.favonianFavorC4",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "dahlia.sacredFavorShield",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "dahlia.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "dahlia.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "dahlia.c2-benison-shield-regen",
+      "area": "observation"
+    }
+  ]
+}

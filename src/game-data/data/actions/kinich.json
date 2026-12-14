@@ -1,0 +1,910 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "kinich.actions"
+  },
+  "character": {
+    "id": "kinich"
+  },
+  "actions": [
+    {
+      "id": "kinich.normal.1",
+      "skillId": "kinich.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 783,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21,
+          "normal": 30
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kinich.normal.param1",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinich.normal.2",
+      "skillId": "kinich.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 800,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 22,
+        "canQueueAfter": 22,
+        "cancels": {
+          "aim": 22,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
+          "swap": 22,
+          "normal": 41
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kinich.normal.param2",
+          "offsetsMs": [
+            367
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinich.normal.3",
+      "skillId": "kinich.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1317,
+      "cancelAfterMs": 1250,
+      "frames": {
+        "fps": 60,
+        "anim": 79,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "aim": 44,
+          "skill": 44,
+          "burst": 44,
+          "dash": 44,
+          "jump": 44,
+          "swap": 44,
+          "normal": 75
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kinich.normal.param3",
+          "offsetsMs": [
+            733
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinich.normal.mid-air",
+      "skillId": "kinich.normal",
+      "kind": "normal",
+      "variant": "mid-air",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "kinich.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kinich.charged",
+      "skillId": "kinich.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1450,
+      "cancelAfterMs": 1183,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 119,
+        "lands": [
+          71,
+          95,
+          119
+        ],
+        "canQueueAfter": 71,
+        "cancels": {
+          "dash": 71,
+          "jump": 71,
+          "swap": 71
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kinich.normal.param4",
+          "offsetsMs": [
+            1183,
+            1583,
+            1983
+          ],
+          "hitlag": {
+            "haltFrames": 0.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinich.plunge",
+      "skillId": "kinich.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "kinich.normal.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "kinich.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "kinich.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "kinich.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kinich.skill",
+      "skillId": "kinich.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 700,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "canQueueAfter": 27,
+        "cancels": {
+          "normal": 29,
+          "burst": 27,
+          "walk": 41
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 150,
+        "attackSpeedAffected": false
+      },
+      "hits": []
+    },
+    {
+      "id": "kinich.loop-shot.1",
+      "skillId": "kinich.skill",
+      "kind": "normal",
+      "variant": "loop-shot-1",
+      "durationMs": 883,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 38,
+        "lands": [
+          30,
+          38
+        ],
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 38,
+          "normal": 40,
+          "skill": 33,
+          "burst": 35,
+          "dash": 26,
+          "jump": 32,
+          "walk": 50,
+          "swap": 38
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kinich.skill.param1",
+          "offsetsMs": [
+            500,
+            633
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 500,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "kinich-loop-shot",
+          "icdTag": "kinich-loop-shot"
+        },
+        {
+          "offsetMs": 633,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "kinich-loop-shot",
+          "icdTag": "kinich-loop-shot"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kinich.c2.skill-shred"
+          },
+          "offsetMs": 500,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinich.loop-shot.2",
+      "skillId": "kinich.skill",
+      "kind": "normal",
+      "variant": "loop-shot-2",
+      "durationMs": 883,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 38,
+        "lands": [
+          31,
+          38
+        ],
+        "canQueueAfter": 21,
+        "cancels": {
+          "aim": 38,
+          "normal": 40,
+          "skill": 33,
+          "burst": 32,
+          "dash": 21,
+          "jump": 34,
+          "walk": 51,
+          "swap": 38
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kinich.skill.param1",
+          "offsetsMs": [
+            517,
+            633
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "kinich-loop-shot",
+          "icdTag": "kinich-loop-shot"
+        },
+        {
+          "offsetMs": 633,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "kinich-loop-shot",
+          "icdTag": "kinich-loop-shot"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kinich.c2.skill-shred"
+          },
+          "offsetMs": 517,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinich.skill.cannon",
+      "skillId": "kinich.skill",
+      "kind": "skill",
+      "variant": "scalespiker-cannon",
+      "durationMs": 2250,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 135,
+        "hit": 48,
+        "canQueueAfter": 59,
+        "cancels": {
+          "normal": 59,
+          "burst": 59,
+          "dash": 67,
+          "jump": 67,
+          "walk": 71,
+          "swap": 100
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 600,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kinich.skill.param2",
+          "offsetsMs": [
+            800
+          ],
+          "snapshotOffsetMs": 600
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 800,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 800,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "kinich-scalespiker-cannon",
+          "icdTag": "kinich-scalespiker-cannon"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kinich.c2.skill-shred"
+          },
+          "offsetMs": 800,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ],
+      "variants": {
+        "hold": {
+          "durationMs": 1950,
+          "cancelAfterMs": 683,
+          "frames": {
+            "fps": 60,
+            "anim": 117,
+            "hit": 30,
+            "canQueueAfter": 41,
+            "cancels": {
+              "normal": 41,
+              "burst": 41,
+              "dash": 49,
+              "jump": 49,
+              "walk": 53,
+              "swap": 82
+            }
+          },
+          "behavior": {
+            "snapshotOffsetMs": 300,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "kinich.skill.param2",
+              "offsetsMs": [
+                500
+              ],
+              "snapshotOffsetMs": 300
+            }
+          ],
+          "particles": [
+            {
+              "element": "dendro",
+              "countMin": 5,
+              "countMax": 5,
+              "spawnOffsetMs": 500,
+              "travelMs": 1667,
+              "sourceKind": "hit"
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 500,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "kinich-scalespiker-cannon",
+              "icdTag": "kinich-scalespiker-cannon"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "kinich.c2.skill-shred"
+              },
+              "offsetMs": 500,
+              "durationMs": 6000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kinich.skill.cannon.c6",
+      "skillId": "kinich.skill",
+      "kind": "skill",
+      "variant": "scalespiker-cannon-c6",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 2250,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 135,
+        "hit": 48,
+        "lands": [
+          48,
+          98
+        ],
+        "canQueueAfter": 59,
+        "cancels": {
+          "normal": 59,
+          "burst": 59,
+          "dash": 67,
+          "jump": 67,
+          "walk": 71,
+          "swap": 100
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 600,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kinich.skill.param2",
+          "offsetsMs": [
+            800
+          ],
+          "snapshotOffsetMs": 600
+        },
+        {
+          "hitId": "kinich.c6.scalespiker-bounce",
+          "offsetsMs": [
+            1633
+          ],
+          "snapshotOffsetMs": 600
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 800,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 800,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "kinich-scalespiker-cannon",
+          "icdTag": "kinich-scalespiker-cannon"
+        },
+        {
+          "offsetMs": 1633,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "kinich-scalespiker-cannon",
+          "icdTag": "kinich-scalespiker-cannon"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kinich.c2.skill-shred"
+          },
+          "offsetMs": 800,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinich.burst",
+      "skillId": "kinich.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2100,
+      "cancelAfterMs": 2067,
+      "frames": {
+        "fps": 60,
+        "anim": 126,
+        "canQueueAfter": 124,
+        "cancels": {
+          "normal": 125,
+          "dash": 124
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "energyDrainOffsetMs": 83,
+        "attackSpeedAffected": false,
+        "stanceExtensionMs": 1700,
+        "summonSpawnOffsetMs": 2683
+      },
+      "hits": [
+        {
+          "hitId": "kinich.burst.param1",
+          "offsetsMs": [
+            2683
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 2683,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "kinich.ajaw",
+        "spawnOffsetMs": 2683,
+        "firstTickOffsetMs": 1533,
+        "intervalMs": 2458,
+        "durationMs": 15000,
+        "tickCap": 6,
+        "hitId": "kinich.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "kinich.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "kinich.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "kinich.nightsoulBlessing",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "kinich.firstCannonAvailable",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "kinich.ajawActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-nightsoulBlessing",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kinich.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "kinich.nightsoulBlessing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "kinich.firstCannonAvailable",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "consume-firstCannon",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kinich.skill.cannon",
+                  "kinich.skill.cannon.c6"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "kinich.firstCannonAvailable",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": false
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-ajawActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kinich.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "kinich.ajawActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-nightsoulBlessing",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "kinich.nightsoulBlessing",
+                  "operation": "clear"
+                },
+                {
+                  "state": "kinich.firstCannonAvailable",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "kinich.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "kinich.normal.mid-air.timing",
+      "area": "timing"
+    },
+    {
+      "id": "kinich.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "kinich.c6.bounce-travel.timing",
+      "area": "timing"
+    }
+  ]
+}

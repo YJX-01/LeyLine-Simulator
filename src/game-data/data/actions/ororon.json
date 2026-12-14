@@ -1,0 +1,1020 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "ororon.actions"
+  },
+  "character": {
+    "id": "ororon"
+  },
+  "actions": [
+    {
+      "id": "ororon.normal.1",
+      "skillId": "ororon.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 19,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 24
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ororon.normal.param1",
+          "offsetsMs": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ororon.normal.2",
+      "skillId": "ororon.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 883,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 19,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 27
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ororon.normal.param2",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ororon.normal.3",
+      "skillId": "ororon.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1167,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 20,
+        "canQueueAfter": 20,
+        "cancels": {
+          "aim": 20,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "swap": 20,
+          "walk": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ororon.normal.param3",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ororon.aim",
+      "skillId": "ororon.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1417,
+      "cancelAfterMs": 1400,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 84,
+        "canQueueAfter": 84,
+        "cancels": {
+          "dash": 84,
+          "jump": 84
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ororon.normal.param5",
+          "offsetsMs": [
+            1400
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1400,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 383,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 23,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "ororon.normal.param4",
+              "offsetsMs": [
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "ororon.plunge",
+      "skillId": "ororon.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "ororon.normal.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "ororon.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "ororon.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "ororon.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ororon.skill",
+      "skillId": "ororon.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 517,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 31,
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 30,
+          "charged": 30,
+          "burst": 30,
+          "jump": 30,
+          "walk": 30,
+          "swap": 29
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 233,
+        "snapshotOffsetMs": 517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ororon.skill.param1",
+          "offsetsMs": [
+            683
+          ],
+          "snapshotOffsetMs": 517
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 683,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ororon.c1.nighttide"
+          },
+          "offsetMs": 683,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1,
+            "constellation": 1
+          }
+        }
+      ],
+      "variants": {
+        "multi-target-3": {
+          "hits": [
+            {
+              "hitId": "ororon.skill.param1",
+              "offsetsMs": [
+                683,
+                850,
+                1017
+              ],
+              "snapshotOffsetMs": 517
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 683,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            },
+            {
+              "offsetMs": 850,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            },
+            {
+              "offsetMs": 1017,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ororon.skill.c1",
+      "skillId": "ororon.skill",
+      "kind": "skill",
+      "variant": "multi-target-5-c1",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 517,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 31,
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 30,
+          "charged": 30,
+          "burst": 30,
+          "jump": 30,
+          "walk": 30,
+          "swap": 29
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 233,
+        "snapshotOffsetMs": 517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ororon.skill.param1",
+          "offsetsMs": [
+            683,
+            850,
+            1017,
+            1183,
+            1350
+          ],
+          "snapshotOffsetMs": 517
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 683,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 850,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1017,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1183,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1350,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ororon.c1.nighttide"
+          },
+          "offsetMs": 683,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1,
+            "constellation": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ororon.a0.hypersense",
+      "skillId": "ororon.skill",
+      "kind": "other",
+      "variant": "hypersense",
+      "activation": {
+        "ascension": 1
+      },
+      "durationMs": 200,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 12,
+        "hit": 12,
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ororon.a0.hypersense",
+          "offsetsMs": [
+            200
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ororon.c6.supersense-attack"
+          },
+          "offsetMs": 0,
+          "durationMs": 9000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "ororon.burst",
+      "skillId": "ororon.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1033,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 36,
+        "canQueueAfter": 59,
+        "cancels": {
+          "dash": 59,
+          "jump": 60,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 367,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [
+        {
+          "hitId": "ororon.burst.param1",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 600,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ororon.supersonic-oculus",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 1000,
+        "intervalMs": 1000,
+        "durationMs": 9001,
+        "tickCap": 9,
+        "hitId": "ororon.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ororon.c2.supersense-electro"
+          },
+          "offsetMs": 0,
+          "durationMs": 9000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ororon.burst.c4",
+      "skillId": "ororon.burst",
+      "kind": "burst",
+      "variant": "burst-c4",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 1033,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 36,
+        "canQueueAfter": 59,
+        "cancels": {
+          "dash": 59,
+          "jump": 60,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 367,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [
+        {
+          "hitId": "ororon.burst.param1",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 600,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ororon.supersonic-oculus",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 750,
+        "intervalMs": 750,
+        "durationMs": 9001,
+        "tickCap": 12,
+        "hitId": "ororon.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ororon.c2.supersense-electro"
+          },
+          "offsetMs": 0,
+          "durationMs": 9000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ororon.burst.c6",
+      "skillId": "ororon.burst",
+      "kind": "burst",
+      "variant": "burst-c6",
+      "activation": {
+        "ascension": 1,
+        "constellation": 6
+      },
+      "durationMs": 1033,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 36,
+        "canQueueAfter": 59,
+        "cancels": {
+          "dash": 59,
+          "jump": 60,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 367,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [
+        {
+          "hitId": "ororon.c6.hypersense",
+          "offsetsMs": [
+            200
+          ]
+        },
+        {
+          "hitId": "ororon.burst.param1",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 600,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ororon.supersonic-oculus",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 750,
+        "intervalMs": 750,
+        "durationMs": 9001,
+        "tickCap": 12,
+        "hitId": "ororon.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ororon.c2.supersense-electro"
+          },
+          "offsetMs": 0,
+          "durationMs": 9000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "ororon.c6.supersense-attack"
+          },
+          "offsetMs": 0,
+          "durationMs": 9000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1,
+            "constellation": 6
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "ororon.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "ororon.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "ororon.nightsoulBlessing",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            },
+            {
+              "key": "ororon.hypersenseIcd",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 1800
+                }
+              }
+            },
+            {
+              "key": "ororon.aspectSigil",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "ororon.supersonicOculus",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 9000
+                }
+              }
+            },
+            {
+              "key": "ororon.c6SupersenseStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "stacked",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 3,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 9000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-aspectSigil",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ororon.skill",
+                  "ororon.skill.c1"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {
+                "ascension": 4
+              },
+              "updates": [
+                {
+                  "state": "ororon.aspectSigil",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "trigger-hypersense",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ororon.a0.hypersense"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "ororon.nightsoulBlessing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "ororon.hypersenseIcd",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-supersonicOculus",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ororon.burst",
+                  "ororon.burst.c4",
+                  "ororon.burst.c6"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "ororon.supersonicOculus",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-c6SupersenseStacks",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ororon.a0.hypersense",
+                  "ororon.burst.c6"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "ascension": 1,
+                "constellation": 6
+              },
+              "updates": [
+                {
+                  "state": "ororon.c6SupersenseStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "ororon.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "ororon.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

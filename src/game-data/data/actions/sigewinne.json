@@ -1,0 +1,1117 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "sigewinne.actions"
+  },
+  "character": {
+    "id": "sigewinne"
+  },
+  "actions": [
+    {
+      "id": "sigewinne.normal.1",
+      "skillId": "sigewinne.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 550,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "normal": 20,
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "walk": 33,
+          "swap": 12
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sigewinne.normal.param1",
+          "offsetsMs": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigewinne.normal.2",
+      "skillId": "sigewinne.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 667,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 40,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "normal": 36,
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "walk": 40,
+          "swap": 14
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sigewinne.normal.param2",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigewinne.normal.3",
+      "skillId": "sigewinne.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1367,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "aim": 38,
+          "skill": 38,
+          "burst": 38,
+          "dash": 38,
+          "jump": 38,
+          "walk": 67,
+          "swap": 38
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sigewinne.normal.param3",
+          "offsetsMs": [
+            633
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigewinne.aim",
+      "skillId": "sigewinne.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1867,
+      "cancelAfterMs": 1717,
+      "frames": {
+        "fps": 60,
+        "anim": 112,
+        "hit": 103,
+        "canQueueAfter": 103,
+        "cancels": {
+          "dash": 103,
+          "jump": 103
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sigewinne.normal.param8",
+          "offsetsMs": [
+            1717
+          ]
+        },
+        {
+          "hitId": "sigewinne.normal.param9",
+          "offsetsMs": [
+            1733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1717,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "sigewinne",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1733,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "sigewinne",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 383,
+          "cancelAfterMs": 233,
+          "frames": {
+            "fps": 60,
+            "anim": 23,
+            "hit": 14,
+            "canQueueAfter": 14,
+            "cancels": {
+              "dash": 14,
+              "jump": 14
+            }
+          },
+          "hits": [
+            {
+              "hitId": "sigewinne.normal.param7",
+              "offsetsMs": [
+                233
+              ]
+            }
+          ],
+          "applications": []
+        },
+        "aim-lv1": {
+          "durationMs": 1567,
+          "cancelAfterMs": 1433,
+          "frames": {
+            "fps": 60,
+            "anim": 94,
+            "hit": 86,
+            "canQueueAfter": 86,
+            "cancels": {
+              "dash": 86,
+              "jump": 86
+            }
+          },
+          "hits": [
+            {
+              "hitId": "sigewinne.normal.param8",
+              "offsetsMs": [
+                1433
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1433,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne",
+              "icdTag": "extra-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sigewinne.plunge",
+      "skillId": "sigewinne.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sigewinne.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "sigewinne.normal.param5",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "sigewinne.normal.param4",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "sigewinne.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sigewinne.skill",
+      "skillId": "sigewinne.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 683,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 41,
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 39,
+          "charged": 40,
+          "walk": 40
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 267,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 583,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "summonId": "sigewinne.bolstering-bubblebalm"
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "sigewinne.bolstering-bubblebalm",
+          "spawnOffsetMs": 0,
+          "firstTickOffsetMs": 583,
+          "intervalMs": 1783,
+          "durationMs": 7717,
+          "tickCap": 5,
+          "hitId": "sigewinne.skill.param1",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "sigewinne.surging-blade",
+          "spawnOffsetMs": 583,
+          "firstTickOffsetMs": 667,
+          "durationMs": 668,
+          "tickCap": 1,
+          "hitId": "sigewinne.skill.param7",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "sigewinne.a0.rest-hydro"
+          },
+          "offsetMs": 0,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.a0.rest-flat"
+          },
+          "offsetMs": 0,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.c1.rest-enhanced-flat"
+          },
+          "offsetMs": 0,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 1,
+            "constellation": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.c2.bubble-shield"
+          },
+          "offsetMs": 0,
+          "durationMs": 683,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.c2.bubble-burst-shred"
+          },
+          "offsetMs": 583,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.c6.super-saturated-crit"
+          },
+          "offsetMs": 583,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "c1": {
+          "summonCadences": [
+            {
+              "id": "sigewinne.bolstering-bubblebalm",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 583,
+              "intervalMs": 1783,
+              "durationMs": 13067,
+              "tickCap": 8,
+              "hitId": "sigewinne.skill.param1",
+              "snapshotOffsetMs": 0,
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "sigewinne.surging-blade",
+              "spawnOffsetMs": 583,
+              "firstTickOffsetMs": 667,
+              "durationMs": 668,
+              "tickCap": 1,
+              "hitId": "sigewinne.skill.param7",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sigewinne.skill.hold",
+      "skillId": "sigewinne.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 933,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 56,
+        "canQueueAfter": 56
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 667,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 1100,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "summonId": "sigewinne.bolstering-bubblebalm"
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "sigewinne.bolstering-bubblebalm",
+          "spawnOffsetMs": 0,
+          "firstTickOffsetMs": 1100,
+          "intervalMs": 1783,
+          "durationMs": 8233,
+          "tickCap": 5,
+          "hitId": "sigewinne.skill.param1",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "sigewinne.surging-blade",
+          "spawnOffsetMs": 1100,
+          "firstTickOffsetMs": 667,
+          "durationMs": 668,
+          "tickCap": 1,
+          "hitId": "sigewinne.skill.param7",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "sigewinne.a0.rest-hydro"
+          },
+          "offsetMs": 0,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.a0.rest-flat"
+          },
+          "offsetMs": 0,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.c1.rest-enhanced-flat"
+          },
+          "offsetMs": 0,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 1,
+            "constellation": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.c2.bubble-shield"
+          },
+          "offsetMs": 0,
+          "durationMs": 933,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.c2.bubble-burst-shred"
+          },
+          "offsetMs": 1100,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.c6.super-saturated-crit"
+          },
+          "offsetMs": 1100,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "hold-2": {
+          "durationMs": 1483,
+          "cancelAfterMs": 1433,
+          "frames": {
+            "fps": 60,
+            "anim": 89,
+            "canQueueAfter": 89,
+            "cancels": {
+              "walk": 86
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 1100,
+            "snapshotOffsetMs": 0,
+            "attackSpeedAffected": false
+          },
+          "particles": [
+            {
+              "element": "hydro",
+              "countMin": 4,
+              "countMax": 4,
+              "spawnOffsetMs": 1500,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "summonId": "sigewinne.bolstering-bubblebalm"
+            }
+          ],
+          "summonCadences": [
+            {
+              "id": "sigewinne.bolstering-bubblebalm",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 1500,
+              "intervalMs": 1783,
+              "durationMs": 8633,
+              "tickCap": 5,
+              "hitId": "sigewinne.skill.param1",
+              "snapshotOffsetMs": 0,
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "sigewinne.surging-blade",
+              "spawnOffsetMs": 1500,
+              "firstTickOffsetMs": 667,
+              "durationMs": 668,
+              "tickCap": 1,
+              "hitId": "sigewinne.skill.param7",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "sigewinne.a0.rest-hydro"
+              },
+              "offsetMs": 0,
+              "durationMs": 18000,
+              "hitlagAffected": true,
+              "clearOnExitField": false,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "sigewinne.a0.rest-flat"
+              },
+              "offsetMs": 0,
+              "durationMs": 18000,
+              "hitlagAffected": true,
+              "clearOnExitField": false,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "sigewinne.c1.rest-enhanced-flat"
+              },
+              "offsetMs": 0,
+              "durationMs": 18000,
+              "hitlagAffected": true,
+              "clearOnExitField": false,
+              "activation": {
+                "ascension": 1,
+                "constellation": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "sigewinne.c2.bubble-shield"
+              },
+              "offsetMs": 0,
+              "durationMs": 1483,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "sigewinne.c2.bubble-burst-shred"
+              },
+              "offsetMs": 1500,
+              "durationMs": 8000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "sigewinne.c6.super-saturated-crit"
+              },
+              "offsetMs": 1500,
+              "durationMs": 15000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sigewinne.burst",
+      "skillId": "sigewinne.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 4517,
+      "cancelAfterMs": 4017,
+      "frames": {
+        "fps": 60,
+        "anim": 271,
+        "hit": 224,
+        "lands": [
+          99,
+          124,
+          149,
+          174,
+          199,
+          224
+        ],
+        "canQueueAfter": 99,
+        "cancels": {
+          "normal": 269,
+          "skill": 271,
+          "dash": 241,
+          "jump": 241,
+          "walk": 258,
+          "swap": 245
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "energyDrainOffsetMs": 83,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "sigewinne.burst.param1",
+          "offsetsMs": [
+            1650,
+            2067,
+            2483,
+            2900,
+            3317,
+            3733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1650,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "sigewinne-burst",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2067,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "sigewinne-burst",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2483,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "sigewinne-burst",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2900,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "sigewinne-burst",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 3317,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "sigewinne-burst",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 3733,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "sigewinne-burst",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "sigewinne.c2.bubble-shield"
+          },
+          "offsetMs": 0,
+          "durationMs": 4017,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "sigewinne.c2.bubble-burst-shred"
+          },
+          "offsetMs": 1650,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ],
+      "variants": {
+        "c4": {
+          "durationMs": 7583,
+          "cancelAfterMs": 7083,
+          "frames": {
+            "fps": 60,
+            "anim": 455,
+            "hit": 424,
+            "lands": [
+              99,
+              124,
+              149,
+              174,
+              199,
+              224,
+              249,
+              274,
+              299,
+              324,
+              349,
+              374,
+              399,
+              424
+            ],
+            "canQueueAfter": 99,
+            "cancels": {
+              "normal": 453,
+              "skill": 455,
+              "dash": 425,
+              "jump": 425,
+              "walk": 442,
+              "swap": 429
+            }
+          },
+          "hits": [
+            {
+              "hitId": "sigewinne.burst.param1",
+              "offsetsMs": [
+                1650,
+                2067,
+                2483,
+                2900,
+                3317,
+                3733,
+                4150,
+                4567,
+                4983,
+                5400,
+                5817,
+                6233,
+                6650,
+                7067
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1650,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2067,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2483,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2900,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3317,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3733,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4150,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4567,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4983,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 5400,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 5817,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6233,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6650,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 7067,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "sigewinne-burst",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "sigewinne.c2.bubble-shield"
+              },
+              "offsetMs": 0,
+              "durationMs": 7083,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "sigewinne.c2.bubble-burst-shred"
+              },
+              "offsetMs": 1650,
+              "durationMs": 8000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 2
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "sigewinne.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "sigewinne.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "sigewinne.restWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 18000
+                }
+              }
+            },
+            {
+              "key": "sigewinne.bubbleActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 7717
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-restWindow",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "sigewinne.skill",
+                  "sigewinne.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "sigewinne.restWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-bubbleActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "sigewinne.skill",
+                  "sigewinne.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "sigewinne.bubbleActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "sigewinne.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "sigewinne.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

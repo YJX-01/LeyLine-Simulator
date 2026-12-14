@@ -1,0 +1,1444 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "alhaitham.actions"
+  },
+  "character": {
+    "id": "alhaitham"
+  },
+  "actions": [
+    {
+      "id": "alhaitham.normal.1",
+      "skillId": "alhaitham.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 483,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11,
+          "normal": 15,
+          "charged": 23
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.normal.param1",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "mirror": {
+          "applications": [
+            {
+              "offsetMs": 183,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alhaitham.normal.2",
+      "skillId": "alhaitham.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 517,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 22,
+          "charged": 25
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "mirror": {
+          "applications": [
+            {
+              "offsetMs": 217,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alhaitham.normal.3",
+      "skillId": "alhaitham.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 917,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 29,
+        "lands": [
+          15,
+          29
+        ],
+        "canQueueAfter": 29,
+        "cancels": {
+          "aim": 29,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "swap": 29,
+          "normal": 44,
+          "charged": 45
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.normal.param3",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "alhaitham.normal.param4",
+          "offsetsMs": [
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "mirror": {
+          "applications": [
+            {
+              "offsetMs": 250,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 483,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alhaitham.normal.4",
+      "skillId": "alhaitham.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 850,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 51,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21,
+          "normal": 30,
+          "charged": 37
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.normal.param5",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "variants": {
+        "mirror": {
+          "applications": [
+            {
+              "offsetMs": 350,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alhaitham.normal.5",
+      "skillId": "alhaitham.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1500,
+      "cancelAfterMs": 1117,
+      "frames": {
+        "fps": 60,
+        "anim": 90,
+        "hit": 35,
+        "canQueueAfter": 35,
+        "cancels": {
+          "aim": 35,
+          "skill": 35,
+          "burst": 35,
+          "dash": 35,
+          "jump": 35,
+          "swap": 35,
+          "normal": 67
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.normal.param6",
+          "offsetsMs": [
+            583
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "mirror": {
+          "applications": [
+            {
+              "offsetMs": 583,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alhaitham.charged",
+      "skillId": "alhaitham.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1067,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 27,
+        "lands": [
+          19,
+          27
+        ],
+        "canQueueAfter": 27,
+        "cancels": {
+          "normal": 50,
+          "skill": 50,
+          "burst": 50,
+          "dash": 27,
+          "jump": 27,
+          "swap": 48
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.normal.param7",
+          "offsetsMs": [
+            317
+          ]
+        },
+        {
+          "hitId": "alhaitham.normal.param8",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ],
+      "variants": {
+        "mirror": {
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "alhaitham-extra-attack",
+              "icdTag": "extra-attack"
+            },
+            {
+              "offsetMs": 450,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "alhaitham-extra-attack",
+              "icdTag": "extra-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alhaitham.plunge",
+      "skillId": "alhaitham.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1283,
+      "cancelAfterMs": 1067,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 48,
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 56,
+          "skill": 56,
+          "burst": 56,
+          "dash": 48,
+          "jump": 76,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.normal.param12",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1167,
+          "cancelAfterMs": 967,
+          "frames": {
+            "fps": 60,
+            "anim": 70,
+            "hit": 38,
+            "canQueueAfter": 40,
+            "cancels": {
+              "normal": 49,
+              "skill": 50,
+              "burst": 50,
+              "dash": 40,
+              "swap": 58
+            }
+          },
+          "hits": [
+            {
+              "hitId": "alhaitham.normal.param11",
+              "offsetsMs": [
+                633
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 633,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "low-plunge-short": {
+          "durationMs": 833,
+          "cancelAfterMs": 633,
+          "frames": {
+            "fps": 60,
+            "anim": 50,
+            "hit": 18,
+            "canQueueAfter": 20,
+            "cancels": {
+              "normal": 29,
+              "skill": 30,
+              "burst": 30,
+              "dash": 20,
+              "swap": 38
+            }
+          },
+          "hits": [
+            {
+              "hitId": "alhaitham.normal.param11",
+              "offsetsMs": [
+                300
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 300,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "low-plunge-xy": {
+          "durationMs": 1250,
+          "cancelAfterMs": 1017,
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 46,
+            "canQueueAfter": 46,
+            "cancels": {
+              "normal": 53,
+              "skill": 54,
+              "burst": 55,
+              "dash": 46,
+              "jump": 73,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "alhaitham.normal.param11",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 48,
+            "lands": [
+              40,
+              48
+            ],
+            "canQueueAfter": 48,
+            "cancels": {
+              "normal": 56,
+              "skill": 56,
+              "burst": 56,
+              "dash": 48,
+              "jump": 76,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "alhaitham.normal.param10",
+              "offsetsMs": [
+                667
+              ]
+            },
+            {
+              "hitId": "alhaitham.normal.param12",
+              "offsetsMs": [
+                800
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alhaitham.skill",
+      "skillId": "alhaitham.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 733,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 19,
+        "canQueueAfter": 27,
+        "cancels": {
+          "normal": 27,
+          "skill": 28,
+          "burst": 28,
+          "dash": 33,
+          "jump": 33,
+          "swap": 36
+        },
+        "hitlag": {
+          "haltFrames": 2.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 250,
+        "snapshotOffsetMs": 317,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.skill.param1",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 2.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "alhaitham.c2.mirror-mastery"
+          },
+          "offsetMs": 250,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "alhaitham.skill.hold",
+      "skillId": "alhaitham.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1450,
+      "cancelAfterMs": 1417,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 28,
+        "canQueueAfter": 35,
+        "cancels": {
+          "normal": 86,
+          "plunge": 35,
+          "skill": 80,
+          "walk": 86,
+          "swap": 85
+        },
+        "hitlag": {
+          "haltFrames": 2.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 383,
+        "snapshotOffsetMs": 467,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.skill.param1",
+          "offsetsMs": [
+            467
+          ],
+          "hitlag": {
+            "haltFrames": 2.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 467,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "alhaitham.c2.mirror-mastery"
+          },
+          "offsetMs": 383,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "alhaitham.skill.projection",
+      "skillId": "alhaitham.skill",
+      "kind": "skill",
+      "variant": "projection-3",
+      "durationMs": 850,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 51,
+        "hit": 32,
+        "lands": [
+          32,
+          41,
+          51
+        ]
+      },
+      "behavior": {
+        "snapshotOffsetMs": 433,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.skill.param8",
+          "offsetsMs": [
+            533,
+            683,
+            850
+          ],
+          "snapshotOffsetMs": 433
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 533,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 1500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "alhaitham-projection-attack",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 683,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "alhaitham-projection-attack",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 850,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "alhaitham-projection-attack",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "projection-2": {
+          "durationMs": 617,
+          "cancelAfterMs": 0,
+          "frames": {
+            "fps": 60,
+            "anim": 37,
+            "hit": 28,
+            "lands": [
+              28,
+              37
+            ]
+          },
+          "behavior": {
+            "snapshotOffsetMs": 367,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "alhaitham.skill.param6",
+              "offsetsMs": [
+                467,
+                617
+              ],
+              "snapshotOffsetMs": 367
+            }
+          ],
+          "particles": [
+            {
+              "element": "dendro",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 467,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 1500
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 467,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "alhaitham-projection-attack",
+              "icdTag": "elemental-art"
+            },
+            {
+              "offsetMs": 617,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "alhaitham-projection-attack",
+              "icdTag": "elemental-art"
+            }
+          ]
+        },
+        "projection-1": {
+          "durationMs": 650,
+          "cancelAfterMs": 0,
+          "frames": {
+            "fps": 60,
+            "anim": 39,
+            "hit": 39
+          },
+          "behavior": {
+            "snapshotOffsetMs": 333,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "alhaitham.skill.param4",
+              "offsetsMs": [
+                650
+              ],
+              "snapshotOffsetMs": 333
+            }
+          ],
+          "particles": [
+            {
+              "element": "dendro",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 650,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 1500
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 650,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "alhaitham-projection-attack",
+              "icdTag": "elemental-art"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alhaitham.burst",
+      "skillId": "alhaitham.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1517,
+      "cancelAfterMs": 1450,
+      "frames": {
+        "fps": 60,
+        "anim": 91,
+        "hit": 94,
+        "lands": [
+          94,
+          115,
+          136,
+          157
+        ],
+        "canQueueAfter": 87,
+        "cancels": {
+          "normal": 88,
+          "skill": 89,
+          "dash": 89,
+          "walk": 89,
+          "swap": 87
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "snapshotOffsetMs": 1117,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "alhaitham.burst.param1",
+          "offsetsMs": [
+            1567,
+            1917,
+            2267,
+            2617
+          ],
+          "snapshotOffsetMs": 1117
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1567,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1917,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2267,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2617,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "alhaitham.c4.generated-mirrors"
+          },
+          "offsetMs": 3067,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "mirrors-1": {
+          "frames": {
+            "fps": 60,
+            "anim": 91,
+            "hit": 94,
+            "lands": [
+              94,
+              115,
+              136,
+              157,
+              178,
+              199
+            ],
+            "canQueueAfter": 87,
+            "cancels": {
+              "normal": 88,
+              "skill": 89,
+              "dash": 89,
+              "walk": 89,
+              "swap": 87
+            }
+          },
+          "hits": [
+            {
+              "hitId": "alhaitham.burst.param1",
+              "offsetsMs": [
+                1567,
+                1917,
+                2267,
+                2617,
+                2967,
+                3317
+              ],
+              "snapshotOffsetMs": 1117
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1567,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 1917,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2267,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2617,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2967,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "alhaitham.c4.consumed-mirrors"
+              },
+              "offsetMs": 0,
+              "durationMs": 15000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            },
+            {
+              "buff": {
+                "id": "alhaitham.c4.generated-mirrors"
+              },
+              "offsetMs": 3067,
+              "durationMs": 15000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        },
+        "mirrors-2": {
+          "frames": {
+            "fps": 60,
+            "anim": 91,
+            "hit": 94,
+            "lands": [
+              94,
+              115,
+              136,
+              157,
+              178,
+              199,
+              220,
+              241
+            ],
+            "canQueueAfter": 87,
+            "cancels": {
+              "normal": 88,
+              "skill": 89,
+              "dash": 89,
+              "walk": 89,
+              "swap": 87
+            }
+          },
+          "hits": [
+            {
+              "hitId": "alhaitham.burst.param1",
+              "offsetsMs": [
+                1567,
+                1917,
+                2267,
+                2617,
+                2967,
+                3317,
+                3667,
+                4017
+              ],
+              "snapshotOffsetMs": 1117
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1567,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 1917,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2267,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2617,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2967,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3667,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "alhaitham.c4.consumed-mirrors"
+              },
+              "offsetMs": 0,
+              "durationMs": 15000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            },
+            {
+              "buff": {
+                "id": "alhaitham.c4.generated-mirrors"
+              },
+              "offsetMs": 3067,
+              "durationMs": 15000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        },
+        "mirrors-3": {
+          "frames": {
+            "fps": 60,
+            "anim": 91,
+            "hit": 94,
+            "lands": [
+              94,
+              115,
+              136,
+              157,
+              178,
+              199,
+              220,
+              241,
+              262,
+              283
+            ],
+            "canQueueAfter": 87,
+            "cancels": {
+              "normal": 88,
+              "skill": 89,
+              "dash": 89,
+              "walk": 89,
+              "swap": 87
+            }
+          },
+          "hits": [
+            {
+              "hitId": "alhaitham.burst.param1",
+              "offsetsMs": [
+                1567,
+                1917,
+                2267,
+                2617,
+                2967,
+                3317,
+                3667,
+                4017,
+                4367,
+                4717
+              ],
+              "snapshotOffsetMs": 1117
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1567,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 1917,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2267,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2617,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2967,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3667,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4367,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4717,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "alhaitham.c4.consumed-mirrors"
+              },
+              "offsetMs": 0,
+              "durationMs": 15000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "alhaitham.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "alhaitham.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "alhaitham.chiselLightMirror",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 3,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 11650
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "gain-mirrors-skill",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "alhaitham.skill",
+                  "alhaitham.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "alhaitham.chiselLightMirror",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-mirror-a1",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "alhaitham.charged",
+                  "alhaitham.plunge"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "alhaitham.chiselLightMirror",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-mirrors-burst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "alhaitham.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "alhaitham.chiselLightMirror",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-clear-mirrors",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "alhaitham.chiselLightMirror",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "alhaitham.actions.state"
+    }
+  }
+}

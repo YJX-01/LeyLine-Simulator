@@ -129,7 +129,7 @@ describe('Schema contracts & generic reference timing fallback', () => {
         hitlagAffected: false,
       },
       spawnsBuffs: [{
-        buff: { id: 'kaeya.test-buff' },
+        buff: { namespace: 'builtin', id: 'kaeya.test-buff' },
         offsetMs: 0,
         durationMs: 8000,
         hitlagAffected: true,

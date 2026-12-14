@@ -1,0 +1,836 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "yelan.actions"
+  },
+  "character": {
+    "id": "yelan"
+  },
+  "actions": [
+    {
+      "id": "yelan.normal.1",
+      "skillId": "yelan.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 250,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 15,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 15,
+          "charged": 15,
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 15,
+          "swap": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.normal.param1",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yelan.normal.2",
+      "skillId": "yelan.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 350,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 21,
+          "charged": 21,
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 21,
+          "swap": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.normal.param2",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yelan.normal.3",
+      "skillId": "yelan.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 633,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 18,
+        "canQueueAfter": 18,
+        "cancels": {
+          "normal": 38,
+          "charged": 38,
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "walk": 38,
+          "swap": 18
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.normal.param3",
+          "offsetsMs": [
+            300
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yelan.normal.4",
+      "skillId": "yelan.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1117,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 29,
+        "lands": [
+          15,
+          29
+        ],
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 67,
+          "charged": 67,
+          "aim": 29,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "walk": 67,
+          "swap": 29
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.normal.param4",
+          "offsetsMs": [
+            250,
+            483
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yelan.normal.1.c6",
+      "skillId": "yelan.normal",
+      "kind": "normal",
+      "variant": "c6-a1",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 250,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 15,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 15,
+          "charged": 15,
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 15,
+          "swap": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.c6.mastermind-barb",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 217,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ]
+    },
+    {
+      "id": "yelan.normal.2.c6",
+      "skillId": "yelan.normal",
+      "kind": "normal",
+      "variant": "c6-a2",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 350,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 21,
+          "charged": 21,
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 21,
+          "swap": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.c6.mastermind-barb",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 217,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ]
+    },
+    {
+      "id": "yelan.normal.3.c6",
+      "skillId": "yelan.normal",
+      "kind": "normal",
+      "variant": "c6-a3",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 633,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 18,
+        "canQueueAfter": 18,
+        "cancels": {
+          "normal": 38,
+          "charged": 38,
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "walk": 38,
+          "swap": 18
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.c6.mastermind-barb",
+          "offsetsMs": [
+            300
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 300,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ]
+    },
+    {
+      "id": "yelan.normal.4.c6",
+      "skillId": "yelan.normal",
+      "kind": "normal",
+      "variant": "c6-a4",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1117,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 29,
+        "lands": [
+          15,
+          29
+        ],
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 67,
+          "charged": 67,
+          "aim": 29,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "walk": 67,
+          "swap": 29
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.c6.mastermind-barb",
+          "offsetsMs": [
+            250,
+            483
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 250,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 483,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ]
+    },
+    {
+      "id": "yelan.aim",
+      "skillId": "yelan.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1600,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.normal.param6",
+          "offsetsMs": [
+            1433
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 417,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 25,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "yelan.normal.param5",
+              "offsetsMs": [
+                250
+              ]
+            }
+          ],
+          "applications": []
+        },
+        "breakthrough": {
+          "durationMs": 700,
+          "cancelAfterMs": 533,
+          "frames": {
+            "fps": 60,
+            "anim": 42,
+            "hit": 32,
+            "canQueueAfter": 32,
+            "cancels": {
+              "dash": 32,
+              "jump": 32
+            }
+          },
+          "hits": [
+            {
+              "hitId": "yelan.normal.param7",
+              "offsetsMs": [
+                533
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 533,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "yelan-breakthrough",
+              "icdTag": "yelan-breakthrough"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "yelan.skill",
+      "skillId": "yelan.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 700,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 35,
+        "canQueueAfter": 40,
+        "cancels": {
+          "burst": 41,
+          "dash": 41,
+          "jump": 41,
+          "swap": 40
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 550,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "yelan.skill.param1",
+          "offsetsMs": [
+            583
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 583,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 583,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "yelan.c4.bait-and-switch"
+          },
+          "offsetMs": 583,
+          "durationMs": 25000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "yelan.burst",
+      "skillId": "yelan.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1550,
+      "cancelAfterMs": 1500,
+      "frames": {
+        "fps": 60,
+        "anim": 93,
+        "hit": 76,
+        "canQueueAfter": 90,
+        "cancels": {
+          "skill": 92,
+          "jump": 91,
+          "swap": 90
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.05,
+          "canBeDefenseHalted": false,
+          "deployable": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "yelan.burst.param1",
+          "offsetsMs": [
+            1267
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.05,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1267,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "yelan.a1.adapt-with-ease"
+          },
+          "offsetMs": 1267,
+          "durationMs": 15000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "yelan.burst.wave",
+      "skillId": "yelan.burst",
+      "kind": "other",
+      "variant": "wave",
+      "durationMs": 533,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "lands": [
+          20,
+          26,
+          32
+        ]
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "yelan.burst.param2",
+          "offsetsMs": [
+            333,
+            433,
+            533
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "yelan-burst",
+          "icdTag": "yelan-burst"
+        },
+        {
+          "offsetMs": 433,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "yelan-burst",
+          "icdTag": "yelan-burst"
+        },
+        {
+          "offsetMs": 533,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "yelan-burst",
+          "icdTag": "yelan-burst"
+        }
+      ]
+    },
+    {
+      "id": "yelan.burst.wave.c2",
+      "skillId": "yelan.burst",
+      "kind": "other",
+      "variant": "wave-c2",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 533,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "lands": [
+          17,
+          20,
+          26,
+          32
+        ]
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "yelan.c2.exquisite-arrow",
+          "offsetsMs": [
+            283
+          ],
+          "snapshotOffsetMs": 0
+        },
+        {
+          "hitId": "yelan.burst.param2",
+          "offsetsMs": [
+            333,
+            433,
+            533
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "yelan-burst",
+          "icdTag": "yelan-burst"
+        },
+        {
+          "offsetMs": 433,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "yelan-burst",
+          "icdTag": "yelan-burst"
+        },
+        {
+          "offsetMs": 533,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "yelan-burst",
+          "icdTag": "yelan-burst"
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "yelan.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "yelan.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "yelan.exquisiteThrowActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "yelan.lifelineMarksWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-exquisiteThrowActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "yelan.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "yelan.exquisiteThrowActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-lifelineMarksWindow",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "yelan.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "yelan.lifelineMarksWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "yelan.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "yelan.plunge.unmeasured",
+      "area": "timing"
+    },
+    {
+      "id": "yelan.skill.hold-timing",
+      "area": "timing"
+    }
+  ]
+}

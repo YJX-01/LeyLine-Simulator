@@ -1,0 +1,906 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "yumemizukimizuki.actions"
+  },
+  "character": {
+    "id": "yumemizukimizuki"
+  },
+  "actions": [
+    {
+      "id": "yumemizukimizuki.normal.1",
+      "skillId": "yumemizukimizuki.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 567,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 7,
+        "canQueueAfter": 7,
+        "cancels": {
+          "aim": 7,
+          "skill": 10,
+          "burst": 9,
+          "dash": 10,
+          "jump": 7,
+          "swap": 13,
+          "normal": 18,
+          "charged": 20
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.05,
+          "canBeDefenseHalted": false,
+          "deployable": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.normal.param1",
+          "offsetsMs": [
+            117
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.05,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 117,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "yumemizukimizuki.normal.2",
+      "skillId": "yumemizukimizuki.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 633,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 21,
+          "burst": 20,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21,
+          "normal": 37,
+          "charged": 36
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.05,
+          "canBeDefenseHalted": false,
+          "deployable": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.normal.param2",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.05,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "yumemizukimizuki.normal.3",
+      "skillId": "yumemizukimizuki.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1633,
+      "cancelAfterMs": 1217,
+      "frames": {
+        "fps": 60,
+        "anim": 98,
+        "hit": 37,
+        "canQueueAfter": 37,
+        "cancels": {
+          "aim": 37,
+          "skill": 41,
+          "burst": 40,
+          "dash": 41,
+          "jump": 41,
+          "swap": 41,
+          "normal": 73,
+          "walk": 72
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.05,
+          "canBeDefenseHalted": false,
+          "deployable": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.normal.param3",
+          "offsetsMs": [
+            617
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.05,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "yumemizukimizuki.charged",
+      "skillId": "yumemizukimizuki.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1350,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 39,
+        "canQueueAfter": 37,
+        "cancels": {
+          "normal": 62,
+          "charged": 62,
+          "skill": 62,
+          "burst": 60,
+          "dash": 37,
+          "jump": 37,
+          "swap": 64
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.05,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.normal.param4",
+          "offsetsMs": [
+            650
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.05,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 650,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "from-normal": {
+          "durationMs": 1117,
+          "cancelAfterMs": 383,
+          "frames": {
+            "fps": 60,
+            "anim": 67,
+            "hit": 25,
+            "windup": 14,
+            "canQueueAfter": 23,
+            "cancels": {
+              "normal": 48,
+              "charged": 48,
+              "skill": 48,
+              "burst": 46,
+              "dash": 23,
+              "jump": 23,
+              "swap": 50
+            },
+            "hitlag": {
+              "haltFrames": 0,
+              "factor": 0.05,
+              "canBeDefenseHalted": false
+            }
+          },
+          "hits": [
+            {
+              "hitId": "yumemizukimizuki.normal.param4",
+              "offsetsMs": [
+                417
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.05,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 417,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "yumemizukimizuki.plunge",
+      "skillId": "yumemizukimizuki.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.normal.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "yumemizukimizuki.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "yumemizukimizuki.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "yumemizukimizuki.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "yumemizukimizuki.skill",
+      "skillId": "yumemizukimizuki.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 833,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 50,
+        "hit": 2,
+        "canQueueAfter": 30,
+        "cancels": {
+          "burst": 34,
+          "swap": 30
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.05,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 383,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.skill.param4",
+          "offsetsMs": [
+            33
+          ],
+          "snapshotOffsetMs": 0,
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.05,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 33,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        },
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 0,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 500,
+          "summonId": "yumemizukimizuki.dreamdrifter-cloud"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 33,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "yumemizukimizuki.dreamdrifter-cloud",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 800,
+        "intervalMs": 733,
+        "durationMs": 5200,
+        "tickCap": 7,
+        "hitId": "yumemizukimizuki.skill.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": false,
+        "hitlagAffected": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "yumemizukimizuki.dreamdrifter-reactions"
+          },
+          "offsetMs": 0,
+          "durationMs": 5000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "yumemizukimizuki.enhanced-mastery"
+          },
+          "offsetMs": 0,
+          "durationMs": 5000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "yumemizukimizuki.c1-night"
+          },
+          "offsetMs": 67,
+          "durationMs": 5000,
+          "hitlagAffected": true,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "yumemizukimizuki.c2-element-bonuses"
+          },
+          "offsetMs": 0,
+          "durationMs": 5000,
+          "hitlagAffected": true,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "yumemizukimizuki.c2-dreamdrifter-shred"
+          },
+          "offsetMs": 0,
+          "durationMs": 5000,
+          "hitlagAffected": true,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "yumemizukimizuki.c6-critical"
+          },
+          "offsetMs": 0,
+          "durationMs": 5000,
+          "hitlagAffected": true,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "a1-extended": {
+          "summonCadence": {
+            "id": "yumemizukimizuki.dreamdrifter-cloud",
+            "spawnOffsetMs": 0,
+            "firstTickOffsetMs": 800,
+            "intervalMs": 733,
+            "durationMs": 10333,
+            "tickCap": 14,
+            "hitId": "yumemizukimizuki.skill.param1",
+            "snapshotOffsetMs": 0,
+            "replayPolicy": "replace",
+            "deployable": false,
+            "hitlagAffected": true
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "yumemizukimizuki.dreamdrifter-reactions"
+              },
+              "offsetMs": 0,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "yumemizukimizuki.enhanced-mastery"
+              },
+              "offsetMs": 0,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "yumemizukimizuki.c1-night"
+              },
+              "offsetMs": 67,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1,
+                "constellation": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "yumemizukimizuki.c2-element-bonuses"
+              },
+              "offsetMs": 0,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1,
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "yumemizukimizuki.c2-dreamdrifter-shred"
+              },
+              "offsetMs": 0,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1,
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "yumemizukimizuki.c6-critical"
+              },
+              "offsetMs": 0,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1,
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "cancel": {
+          "hits": [],
+          "particles": [],
+          "applications": [],
+          "summonCadence": null,
+          "spawnsBuffs": []
+        }
+      }
+    },
+    {
+      "id": "yumemizukimizuki.skill.enhanced",
+      "skillId": "yumemizukimizuki.skill",
+      "kind": "other",
+      "variant": "enhanced-continuous",
+      "durationMs": 200,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 12,
+        "hit": 0
+      },
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.skill.enhanced-continuous",
+          "offsetsMs": [
+            0
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "mizuki-skill",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "yumemizukimizuki.skill.enhanced-continuous",
+              "offsetsMs": [
+                0
+              ]
+            },
+            {
+              "hitId": "yumemizukimizuki.skill.enhanced-stellar-swirl",
+              "offsetsMs": [
+                200
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "yumemizukimizuki.c1.night",
+      "skillId": "yumemizukimizuki.skill",
+      "kind": "other",
+      "variant": "c1-night",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 0,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 0,
+        "hit": 0
+      },
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.c1.night-anemo",
+          "offsetsMs": [
+            0
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "yumemizukimizuki.c1.night-stellar-swirl",
+              "offsetsMs": [
+                0
+              ]
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "yumemizukimizuki.burst",
+      "skillId": "yumemizukimizuki.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1567,
+      "cancelAfterMs": 1517,
+      "frames": {
+        "fps": 60,
+        "anim": 94,
+        "hit": 93,
+        "canQueueAfter": 91,
+        "cancels": {
+          "normal": 93,
+          "charged": 92,
+          "skill": 93,
+          "dash": 91,
+          "jump": 93,
+          "walk": 92
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.05,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.burst.param1",
+          "offsetsMs": [
+            1550
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.05,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1550,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "yumemizukimizuki.mini-baku-snacks",
+        "spawnOffsetMs": 1550,
+        "firstTickOffsetMs": 1800,
+        "intervalMs": 1500,
+        "durationMs": 12301,
+        "tickCap": 8,
+        "hitId": "yumemizukimizuki.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "yumemizukimizuki.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "yumemizukimizuki.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "yumemizukimizuki.dreamdrifter",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5000
+                }
+              }
+            },
+            {
+              "key": "yumemizukimizuki.miniBaku",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-dreamdrifter",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "yumemizukimizuki.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "yumemizukimizuki.dreamdrifter",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-dreamdrifter",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "yumemizukimizuki.dreamdrifter",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-mini-baku",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "yumemizukimizuki.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "yumemizukimizuki.miniBaku",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "yumemizukimizuki.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "yumemizukimizuki.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "yumemizukimizuki.skill-particle-total-cap",
+      "area": "resource"
+    },
+    {
+      "id": "yumemizukimizuki.a4-teammate-elemental-hit",
+      "area": "observation"
+    },
+    {
+      "id": "yumemizukimizuki.snack-pickup-or-expiry-timing",
+      "area": "timing"
+    }
+  ]
+}

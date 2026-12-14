@@ -1,0 +1,701 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "zhongli.actions"
+  },
+  "character": {
+    "id": "zhongli"
+  },
+  "actions": [
+    {
+      "id": "zhongli.normal.1",
+      "skillId": "zhongli.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 500,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11,
+          "normal": 18
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.normal.param1",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhongli.normal.2",
+      "skillId": "zhongli.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 500,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 9,
+        "canQueueAfter": 9,
+        "cancels": {
+          "aim": 9,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "swap": 9,
+          "normal": 13
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.normal.param2",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhongli.normal.3",
+      "skillId": "zhongli.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 467,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 8,
+        "canQueueAfter": 8,
+        "cancels": {
+          "aim": 8,
+          "skill": 8,
+          "burst": 8,
+          "dash": 8,
+          "jump": 8,
+          "swap": 8,
+          "normal": 19
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.normal.param3",
+          "offsetsMs": [
+            133
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhongli.normal.4",
+      "skillId": "zhongli.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 567,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "charged": 33
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.normal.param4",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhongli.normal.5",
+      "skillId": "zhongli.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 517,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 29,
+        "lands": [
+          11,
+          18,
+          23,
+          29
+        ],
+        "canQueueAfter": 4,
+        "cancels": {
+          "aim": 4,
+          "skill": 5,
+          "burst": 5,
+          "dash": 5,
+          "jump": 5,
+          "swap": 4,
+          "normal": 27
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.normal.param5",
+          "offsetsMs": [
+            183,
+            300,
+            383,
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhongli.normal.6",
+      "skillId": "zhongli.normal",
+      "kind": "normal",
+      "variant": "a6",
+      "durationMs": 900,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 29,
+        "canQueueAfter": 29,
+        "cancels": {
+          "aim": 29,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "swap": 29
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.normal.param6",
+          "offsetsMs": [
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhongli.charged",
+      "skillId": "zhongli.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 783,
+      "cancelAfterMs": 67,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 4,
+        "canQueueAfter": 4,
+        "cancels": {
+          "skill": 33,
+          "burst": 33,
+          "dash": 4,
+          "jump": 4,
+          "swap": 31
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true,
+          "deployable": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.normal.param7",
+          "offsetsMs": [
+            67
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhongli.skill",
+      "skillId": "zhongli.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 633,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 24,
+        "canQueueAfter": 23,
+        "cancels": {
+          "normal": 37,
+          "burst": 38,
+          "dash": 23,
+          "jump": 23,
+          "swap": 37
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 367,
+        "snapshotOffsetMs": 400,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 400
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.skill.param1",
+          "offsetsMs": [
+            400
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 400,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.5,
+          "icdMs": 1500
+        },
+        {
+          "element": "geo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 2400,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.5,
+          "icdMs": 1500,
+          "summonId": "zhongli.stone-stele"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "summonCadence": {
+        "id": "zhongli.stone-stele",
+        "spawnOffsetMs": 400,
+        "firstTickOffsetMs": 2000,
+        "intervalMs": 2000,
+        "durationMs": 31000,
+        "capacity": 1,
+        "hitId": "zhongli.skill.param2",
+        "snapshotOffsetMs": 400,
+        "replayPolicy": "replace",
+        "deployable": true
+      }
+    },
+    {
+      "id": "zhongli.skill.hold",
+      "skillId": "zhongli.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1600,
+      "cancelAfterMs": 917,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 48,
+        "canQueueAfter": 55,
+        "cancels": {
+          "dash": 55,
+          "jump": 55
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 783,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 800
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.skill.param4",
+          "offsetsMs": [
+            800
+          ],
+          "snapshotOffsetMs": 0
+        },
+        {
+          "hitId": "zhongli.skill.param1",
+          "offsetsMs": [
+            800
+          ],
+          "snapshotOffsetMs": 800
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 800,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.5,
+          "icdMs": 1500
+        },
+        {
+          "element": "geo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 2800,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.5,
+          "icdMs": 1500,
+          "summonId": "zhongli.stone-stele"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 800,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 800,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "summonCadence": {
+        "id": "zhongli.stone-stele",
+        "spawnOffsetMs": 800,
+        "firstTickOffsetMs": 2000,
+        "intervalMs": 2000,
+        "durationMs": 31000,
+        "capacity": 1,
+        "hitId": "zhongli.skill.param2",
+        "snapshotOffsetMs": 800,
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "zhongli.shield-absorption"
+          },
+          "offsetMs": 800,
+          "durationMs": 20000
+        },
+        {
+          "buff": {
+            "id": "zhongli.jade-shield-shred"
+          },
+          "offsetMs": 800,
+          "durationMs": 20000
+        }
+      ],
+      "variants": {
+        "hold-nostele": {
+          "hits": [
+            {
+              "hitId": "zhongli.skill.param4",
+              "offsetsMs": [
+                800
+              ],
+              "snapshotOffsetMs": 0
+            }
+          ],
+          "particles": [],
+          "applications": [
+            {
+              "offsetMs": 800,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ],
+          "summonCadence": null
+        }
+      }
+    },
+    {
+      "id": "zhongli.burst",
+      "skillId": "zhongli.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2317,
+      "cancelAfterMs": 2300,
+      "frames": {
+        "fps": 60,
+        "anim": 139,
+        "hit": 101,
+        "canQueueAfter": 123,
+        "cancels": {
+          "dash": 123,
+          "jump": 123,
+          "swap": 138
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "snapshotOffsetMs": 1683,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "zhongli.burst.param1",
+          "offsetsMs": [
+            1683
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1683,
+          "element": "geo",
+          "units": 4,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "zhongli.shield-absorption"
+          },
+          "offsetMs": 0,
+          "durationMs": 20000,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "zhongli.jade-shield-shred"
+          },
+          "offsetMs": 0,
+          "durationMs": 20000,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "zhongli.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "zhongli.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "zhongli.jadeShieldActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-jade-shield-hold",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "zhongli.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "zhongli.jadeShieldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-jade-shield-c2",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "zhongli.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "zhongli.jadeShieldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "zhongli.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "zhongli.plunge-timing",
+      "area": "timing"
+    }
+  ]
+}

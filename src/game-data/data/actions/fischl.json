@@ -1,0 +1,1049 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "fischl.actions"
+  },
+  "character": {
+    "id": "fischl"
+  },
+  "actions": [
+    {
+      "id": "fischl.normal.1",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 417,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "normal": 25,
+          "charged": 25,
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "walk": 25,
+          "swap": 15
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param1",
+          "offsetsMs": [
+            250
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.normal.2",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 367,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "normal": 22,
+          "charged": 22,
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "walk": 22,
+          "swap": 11
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param2",
+          "offsetsMs": [
+            183
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.normal.3",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 633,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 38,
+          "charged": 38,
+          "aim": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "walk": 38,
+          "swap": 24
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param3",
+          "offsetsMs": [
+            400
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.normal.4",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 533,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "normal": 32,
+          "charged": 32,
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "walk": 32,
+          "swap": 26
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param4",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.normal.5",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1117,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 67,
+          "charged": 67,
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "walk": 67,
+          "swap": 21
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param5",
+          "offsetsMs": [
+            350
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.normal.1.c1",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "c1-a1",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 417,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "normal": 25,
+          "charged": 25,
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "walk": 25,
+          "swap": 15
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param1",
+          "offsetsMs": [
+            250
+          ]
+        },
+        {
+          "hitId": "fischl.c1.deep-gaze",
+          "offsetsMs": [
+            250
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.normal.2.c1",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "c1-a2",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 367,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "normal": 22,
+          "charged": 22,
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "walk": 22,
+          "swap": 11
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param2",
+          "offsetsMs": [
+            183
+          ]
+        },
+        {
+          "hitId": "fischl.c1.deep-gaze",
+          "offsetsMs": [
+            183
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.normal.3.c1",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "c1-a3",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 633,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 38,
+          "charged": 38,
+          "aim": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "walk": 38,
+          "swap": 24
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param3",
+          "offsetsMs": [
+            400
+          ]
+        },
+        {
+          "hitId": "fischl.c1.deep-gaze",
+          "offsetsMs": [
+            400
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.normal.4.c1",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "c1-a4",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 533,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "normal": 32,
+          "charged": 32,
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "walk": 32,
+          "swap": 26
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param4",
+          "offsetsMs": [
+            433
+          ]
+        },
+        {
+          "hitId": "fischl.c1.deep-gaze",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.normal.5.c1",
+      "skillId": "fischl.normal",
+      "kind": "normal",
+      "variant": "c1-a5",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 1117,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 67,
+          "charged": 67,
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "walk": 67,
+          "swap": 21
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param5",
+          "offsetsMs": [
+            350
+          ]
+        },
+        {
+          "hitId": "fischl.c1.deep-gaze",
+          "offsetsMs": [
+            350
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl.aim",
+      "skillId": "fischl.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1600,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param7",
+          "offsetsMs": [
+            1433
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 417,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 25,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "fischl.normal.param6",
+              "offsetsMs": [
+                250
+              ]
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "fischl.aim.stellar-predator",
+      "skillId": "fischl.normal",
+      "kind": "aim",
+      "variant": "stellar-predator",
+      "activation": {
+        "ascension": 1
+      },
+      "durationMs": 1600,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.a0.stellar-predator",
+          "offsetsMs": [
+            1433
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "electro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "fischl.skill",
+      "skillId": "fischl.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 717,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 38,
+        "canQueueAfter": 14,
+        "cancels": {
+          "dash": 14,
+          "jump": 16,
+          "swap": 42
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 300,
+        "snapshotOffsetMs": 300,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 300
+      },
+      "hits": [
+        {
+          "hitId": "fischl.skill.param2",
+          "offsetsMs": [
+            633
+          ],
+          "snapshotOffsetMs": 300
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 1367,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.67,
+          "icdMs": 100,
+          "summonId": "fischl.oz"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 633,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "fischl.oz",
+        "spawnOffsetMs": 300,
+        "firstTickOffsetMs": 1067,
+        "intervalMs": 983,
+        "durationMs": 10000,
+        "tickCap": 10,
+        "hitId": "fischl.skill.param1",
+        "snapshotOffsetMs": 300,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "variants": {
+        "c6": {
+          "summonCadence": {
+            "id": "fischl.oz",
+            "spawnOffsetMs": 300,
+            "firstTickOffsetMs": 1067,
+            "intervalMs": 983,
+            "durationMs": 12000,
+            "tickCap": 12,
+            "hitId": "fischl.skill.param1",
+            "snapshotOffsetMs": 300,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    },
+    {
+      "id": "fischl.skill.recast",
+      "skillId": "fischl.skill",
+      "kind": "skill",
+      "variant": "recast",
+      "durationMs": 617,
+      "cancelAfterMs": 67,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "canQueueAfter": 4,
+        "cancels": {
+          "normal": 36,
+          "burst": 35,
+          "dash": 4,
+          "jump": 5
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "snapshotOffsetMs": 33,
+        "attackSpeedAffected": false
+      },
+      "hits": []
+    },
+    {
+      "id": "fischl.burst",
+      "skillId": "fischl.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2467,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 148,
+        "hit": 18,
+        "canQueueAfter": 24,
+        "cancels": {
+          "dash": 115,
+          "jump": 115,
+          "swap": 24
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "snapshotOffsetMs": 1883,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 1883
+      },
+      "hits": [
+        {
+          "hitId": "fischl.burst.param1",
+          "offsetsMs": [
+            300
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 3033,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.67,
+          "icdMs": 100,
+          "summonId": "fischl.oz"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 300,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "fischl",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "fischl.oz",
+        "spawnOffsetMs": 1883,
+        "firstTickOffsetMs": 1150,
+        "intervalMs": 983,
+        "durationMs": 10000,
+        "tickCap": 10,
+        "hitId": "fischl.skill.param1",
+        "snapshotOffsetMs": 1883,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "variants": {
+        "swap-cancel": {
+          "behavior": {
+            "cooldownStartOffsetMs": 0,
+            "energyDrainOffsetMs": 100,
+            "snapshotOffsetMs": 417,
+            "attackSpeedAffected": false,
+            "summonSpawnOffsetMs": 417
+          },
+          "particles": [
+            {
+              "element": "electro",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 1467,
+              "travelMs": 1667,
+              "sourceKind": "tick",
+              "probability": 0.67,
+              "icdMs": 100,
+              "summonId": "fischl.oz"
+            }
+          ],
+          "summonCadence": {
+            "id": "fischl.oz",
+            "spawnOffsetMs": 417,
+            "firstTickOffsetMs": 1050,
+            "intervalMs": 983,
+            "durationMs": 10000,
+            "tickCap": 10,
+            "hitId": "fischl.skill.param1",
+            "snapshotOffsetMs": 417,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        },
+        "c6": {
+          "summonCadence": {
+            "id": "fischl.oz",
+            "spawnOffsetMs": 1883,
+            "firstTickOffsetMs": 1150,
+            "intervalMs": 983,
+            "durationMs": 12000,
+            "tickCap": 12,
+            "hitId": "fischl.skill.param1",
+            "snapshotOffsetMs": 1883,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    },
+    {
+      "id": "fischl.burst.c4",
+      "skillId": "fischl.burst",
+      "kind": "burst",
+      "variant": "c4-burst",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 2467,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 148,
+        "hit": 18,
+        "lands": [
+          8,
+          18
+        ],
+        "canQueueAfter": 24,
+        "cancels": {
+          "dash": 115,
+          "jump": 115,
+          "swap": 24
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "snapshotOffsetMs": 1883,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 1883
+      },
+      "hits": [
+        {
+          "hitId": "fischl.c4.bleak-pilgrimage",
+          "offsetsMs": [
+            133
+          ]
+        },
+        {
+          "hitId": "fischl.burst.param1",
+          "offsetsMs": [
+            300
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 3033,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.67,
+          "icdMs": 100,
+          "summonId": "fischl.oz"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 133,
+          "element": "electro",
+          "units": 2,
+          "icdGroup": "fischl",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 300,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "fischl",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "fischl.oz",
+        "spawnOffsetMs": 1883,
+        "firstTickOffsetMs": 1150,
+        "intervalMs": 983,
+        "durationMs": 10000,
+        "tickCap": 10,
+        "hitId": "fischl.skill.param1",
+        "snapshotOffsetMs": 1883,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "fischl.a4.skill",
+      "skillId": "fischl.skill",
+      "kind": "other",
+      "variant": "a4-skill",
+      "activation": {
+        "ascension": 4
+      },
+      "durationMs": 67,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 4,
+        "hit": 4
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "fischl.a1.sinful-hex-skill",
+          "offsetsMs": [
+            67
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 67,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "fischl.a4.burst",
+      "skillId": "fischl.burst",
+      "kind": "other",
+      "variant": "a4-burst",
+      "activation": {
+        "ascension": 4
+      },
+      "durationMs": 67,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 4,
+        "hit": 4
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "fischl.a1.sinful-hex-burst",
+          "offsetsMs": [
+            67
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 67,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "fischl.c6.skill",
+      "skillId": "fischl.skill",
+      "kind": "other",
+      "variant": "c6-skill",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 167,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 10,
+        "hit": 10
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "fischl.c6.evernight-raven-skill",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "fischl",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "fischl.c6.burst",
+      "skillId": "fischl.burst",
+      "kind": "other",
+      "variant": "c6-burst",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 167,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 10,
+        "hit": 10
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "fischl.c6.evernight-raven-burst",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "fischl",
+          "icdTag": "elemental-art"
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "fischl.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "fischl.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "fischl.ozActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-ozActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "fischl.skill",
+                  "fischl.burst",
+                  "fischl.burst.c4"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "fischl.ozActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "fischl.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "fischl.plunge.unmeasured",
+      "area": "timing"
+    },
+    {
+      "id": "fischl.a1.stellar-predator-delay",
+      "area": "timing"
+    }
+  ]
+}

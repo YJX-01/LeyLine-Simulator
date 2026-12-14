@@ -1,0 +1,618 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "gaming.actions"
+  },
+  "character": {
+    "id": "gaming"
+  },
+  "actions": [
+    {
+      "id": "gaming.normal.1",
+      "skillId": "gaming.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 650,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "normal": 30,
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gaming.normal.param1",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "gaming.normal.2",
+      "skillId": "gaming.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 767,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 18,
+        "canQueueAfter": 18,
+        "cancels": {
+          "normal": 32,
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "swap": 18
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gaming.normal.param2",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "gaming.normal.3",
+      "skillId": "gaming.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1433,
+      "cancelAfterMs": 567,
+      "frames": {
+        "fps": 60,
+        "anim": 86,
+        "hit": 34,
+        "canQueueAfter": 34,
+        "cancels": {
+          "normal": 79,
+          "aim": 34,
+          "skill": 34,
+          "burst": 34,
+          "dash": 34,
+          "jump": 34,
+          "swap": 34
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gaming.normal.param3",
+          "offsetsMs": [
+            567
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "gaming.normal.4",
+      "skillId": "gaming.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1483,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 89,
+        "hit": 48,
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 87,
+          "aim": 48,
+          "skill": 48,
+          "burst": 48,
+          "dash": 48,
+          "jump": 48,
+          "swap": 48
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gaming.normal.param4",
+          "offsetsMs": [
+            800
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "gaming.charged",
+      "skillId": "gaming.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "gaming.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "gaming.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gaming.plunge",
+      "skillId": "gaming.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1450,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 46,
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 58,
+          "skill": 57,
+          "burst": 57,
+          "dash": 46,
+          "walk": 86,
+          "swap": 69
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gaming.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1400,
+          "cancelAfterMs": 717,
+          "frames": {
+            "fps": 60,
+            "anim": 84,
+            "hit": 43,
+            "canQueueAfter": 43,
+            "cancels": {
+              "normal": 56,
+              "skill": 56,
+              "burst": 56,
+              "dash": 43,
+              "swap": 67
+            }
+          },
+          "hits": [
+            {
+              "hitId": "gaming.normal.param10",
+              "offsetsMs": [
+                717
+              ]
+            }
+          ]
+        },
+        "high-collision": {
+          "durationMs": 1450,
+          "cancelAfterMs": 767,
+          "frames": {
+            "fps": 60,
+            "anim": 87,
+            "hit": 46,
+            "lands": [
+              37,
+              46
+            ],
+            "canQueueAfter": 46,
+            "cancels": {
+              "normal": 58,
+              "skill": 57,
+              "burst": 57,
+              "dash": 46,
+              "walk": 86,
+              "swap": 69
+            }
+          },
+          "hits": [
+            {
+              "hitId": "gaming.normal.param9",
+              "offsetsMs": [
+                617
+              ]
+            },
+            {
+              "hitId": "gaming.normal.param11",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1400,
+          "cancelAfterMs": 717,
+          "frames": {
+            "fps": 60,
+            "anim": 84,
+            "hit": 43,
+            "lands": [
+              37,
+              43
+            ],
+            "canQueueAfter": 43,
+            "cancels": {
+              "normal": 56,
+              "skill": 56,
+              "burst": 56,
+              "dash": 43,
+              "swap": 67
+            }
+          },
+          "hits": [
+            {
+              "hitId": "gaming.normal.param9",
+              "offsetsMs": [
+                617
+              ]
+            },
+            {
+              "hitId": "gaming.normal.param10",
+              "offsetsMs": [
+                717
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gaming.skill",
+      "skillId": "gaming.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1067,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "canQueueAfter": 23,
+        "cancels": {
+          "plunge": 23,
+          "jump": 63,
+          "walk": 62,
+          "swap": 63
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": []
+    },
+    {
+      "id": "gaming.plunge.cloudstrider",
+      "skillId": "gaming.skill",
+      "kind": "plunge",
+      "variant": "charmed-cloudstrider",
+      "durationMs": 1650,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 99,
+        "hit": 32,
+        "canQueueAfter": 32,
+        "cancels": {
+          "normal": 52,
+          "skill": 52,
+          "burst": 52,
+          "dash": 32,
+          "walk": 74,
+          "swap": 69
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "gaming.skill.param1",
+          "offsetsMs": [
+            533
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 533,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 3000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "gaming.burst",
+      "skillId": "gaming.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1283,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 60,
+        "canQueueAfter": 63,
+        "cancels": {
+          "normal": 63,
+          "skill": 63,
+          "dash": 66,
+          "jump": 65,
+          "walk": 63
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "gaming.burst.param1",
+          "offsetsMs": [
+            1000
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1000,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "gaming.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "gaming.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "gaming.wushouStance",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "gaming.manChaiReturning",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 1667
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-wushouStance",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "gaming.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "gaming.wushouStance",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "gaming.manChaiReturning",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-wushouStance",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "gaming.wushouStance",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "queue-manChai-on-cloudstrider",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "gaming.plunge.cloudstrider"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "gaming.manChaiReturning",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "gaming.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "gaming.charged.timing",
+      "area": "timing"
+    }
+  ]
+}

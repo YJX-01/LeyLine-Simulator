@@ -1,0 +1,829 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "xingqiu.actions"
+  },
+  "character": {
+    "id": "xingqiu"
+  },
+  "actions": [
+    {
+      "id": "xingqiu.normal.1",
+      "skillId": "xingqiu.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 583,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "normal": 18,
+          "charged": 35,
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "walk": 35,
+          "swap": 10
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xingqiu.normal.param1",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xingqiu.normal.2",
+      "skillId": "xingqiu.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 483,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 24,
+          "charged": 29,
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 29,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xingqiu.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xingqiu.normal.3",
+      "skillId": "xingqiu.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 583,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 19,
+        "lands": [
+          9,
+          19
+        ],
+        "canQueueAfter": 19,
+        "cancels": {
+          "normal": 26,
+          "charged": 35,
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "walk": 35,
+          "swap": 19
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xingqiu.normal.param3",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "xingqiu.normal.param4",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xingqiu.normal.4",
+      "skillId": "xingqiu.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 550,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "normal": 28,
+          "charged": 33,
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "walk": 33,
+          "swap": 17
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xingqiu.normal.param5",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xingqiu.normal.5",
+      "skillId": "xingqiu.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1100,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 39,
+        "lands": [
+          18,
+          39
+        ],
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 66,
+          "charged": 66,
+          "aim": 39,
+          "skill": 39,
+          "burst": 39,
+          "dash": 39,
+          "jump": 39,
+          "walk": 66,
+          "swap": 39
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xingqiu.normal.param6",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "xingqiu.normal.param7",
+          "offsetsMs": [
+            650
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xingqiu.charged",
+      "skillId": "xingqiu.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 967,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 20,
+        "lands": [
+          8,
+          20
+        ],
+        "canQueueAfter": 20,
+        "cancels": {
+          "skill": 32,
+          "burst": 32,
+          "dash": 20,
+          "jump": 20,
+          "swap": 31
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xingqiu.normal.param8",
+          "offsetsMs": [
+            133
+          ]
+        },
+        {
+          "hitId": "xingqiu.normal.param9",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xingqiu.skill",
+      "skillId": "xingqiu.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1117,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 31,
+        "lands": [
+          12,
+          31
+        ],
+        "canQueueAfter": 31,
+        "cancels": {
+          "skill": 65,
+          "dash": 31,
+          "jump": 34
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 167,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xingqiu.skill.param1",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "xingqiu.skill.param2",
+          "offsetsMs": [
+            517
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 200,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 1000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "xingqiu.orbital",
+        "spawnOffsetMs": 717,
+        "firstTickOffsetMs": 17,
+        "intervalMs": 2250,
+        "durationMs": 15000,
+        "hitId": null,
+        "replayPolicy": "extend",
+        "deployable": false,
+        "hitlagAffected": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xingqiu.rain-sword-reduction"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true
+        }
+      ]
+    },
+    {
+      "id": "xingqiu.burst",
+      "skillId": "xingqiu.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 667,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 40,
+        "hit": 18,
+        "canQueueAfter": 18,
+        "cancels": {
+          "normal": 33,
+          "skill": 33,
+          "dash": 33,
+          "jump": 33
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 50,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "xingqiu.orbital",
+        "spawnOffsetMs": 300,
+        "firstTickOffsetMs": 17,
+        "intervalMs": 2250,
+        "durationMs": 15000,
+        "hitId": null,
+        "replayPolicy": "extend",
+        "deployable": false,
+        "hitlagAffected": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xingqiu.rain-sword-reduction"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "xingqiu.c4.evilsoother"
+          },
+          "offsetMs": 0,
+          "durationMs": 15550,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "c2": {
+          "summonCadence": {
+            "id": "xingqiu.orbital",
+            "spawnOffsetMs": 300,
+            "firstTickOffsetMs": 17,
+            "intervalMs": 2250,
+            "durationMs": 18000,
+            "hitId": null,
+            "replayPolicy": "extend",
+            "deployable": false,
+            "hitlagAffected": true
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "xingqiu.rain-sword-reduction"
+              },
+              "offsetMs": 0,
+              "durationMs": 18000,
+              "hitlagAffected": true
+            },
+            {
+              "buff": {
+                "id": "xingqiu.c4.evilsoother"
+              },
+              "offsetMs": 0,
+              "durationMs": 18550,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xingqiu.burst.wave",
+      "skillId": "xingqiu.burst",
+      "kind": "other",
+      "variant": "wave-2",
+      "durationMs": 333,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "lands": [
+          20,
+          20
+        ]
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xingqiu.burst.param1",
+          "offsetsMs": [
+            333,
+            333
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xingqiu.c2.raincutter-shred"
+          },
+          "offsetMs": 350,
+          "durationMs": 4000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ],
+      "variants": {
+        "wave-3": {
+          "frames": {
+            "fps": 60,
+            "anim": 20,
+            "lands": [
+              20,
+              20,
+              20
+            ]
+          },
+          "hits": [
+            {
+              "hitId": "xingqiu.burst.param1",
+              "offsetsMs": [
+                333,
+                333,
+                333
+              ],
+              "snapshotOffsetMs": 0
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 333,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 333,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 333,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xingqiu.burst.wave.c6",
+      "skillId": "xingqiu.burst",
+      "kind": "other",
+      "variant": "wave-5",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 333,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "lands": [
+          20,
+          20,
+          20,
+          20,
+          20
+        ]
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xingqiu.burst.param1",
+          "offsetsMs": [
+            333,
+            333,
+            333,
+            333,
+            333
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xingqiu.c2.raincutter-shred"
+          },
+          "offsetMs": 350,
+          "durationMs": 4000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "xingqiu.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "xingqiu.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "xingqiu.rainSwordActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "xingqiu.raincutterActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15550
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-rainSwordActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xingqiu.skill",
+                  "xingqiu.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "xingqiu.rainSwordActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-raincutterActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xingqiu.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "xingqiu.raincutterActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "xingqiu.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "xingqiu.plunge.unmeasured",
+      "area": "timing"
+    }
+  ]
+}

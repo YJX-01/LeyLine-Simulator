@@ -1,0 +1,936 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "neuvillette.actions"
+  },
+  "character": {
+    "id": "neuvillette"
+  },
+  "actions": [
+    {
+      "id": "neuvillette.normal.1",
+      "skillId": "neuvillette.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 600,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 29,
+          "charged": 20
+        }
+      },
+      "hits": [
+        {
+          "hitId": "neuvillette.normal.param1",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "neuvillette.normal.2",
+      "skillId": "neuvillette.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 550,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 31,
+          "charged": 22
+        }
+      },
+      "hits": [
+        {
+          "hitId": "neuvillette.normal.param2",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "neuvillette.normal.3",
+      "skillId": "neuvillette.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1033,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 32,
+        "canQueueAfter": 32,
+        "cancels": {
+          "aim": 32,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "swap": 32,
+          "walk": 61,
+          "charged": 51
+        }
+      },
+      "hits": [
+        {
+          "hitId": "neuvillette.normal.param3",
+          "offsetsMs": [
+            533
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "neuvillette.charged",
+      "skillId": "neuvillette.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1450,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 30,
+        "windup": 0,
+        "canQueueAfter": 25,
+        "cancels": {
+          "charged": 69,
+          "skill": 26,
+          "burst": 27,
+          "dash": 25,
+          "jump": 26,
+          "walk": 61,
+          "swap": 58
+        }
+      },
+      "hits": [
+        {
+          "hitId": "neuvillette.normal.param4",
+          "offsetsMs": [
+            500
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 500,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "from-idle": {
+          "durationMs": 1683,
+          "cancelAfterMs": 650,
+          "frames": {
+            "fps": 60,
+            "anim": 101,
+            "hit": 58,
+            "windup": 14,
+            "canQueueAfter": 39,
+            "cancels": {
+              "charged": 83,
+              "skill": 40,
+              "burst": 41,
+              "dash": 39,
+              "jump": 40,
+              "walk": 75,
+              "swap": 72
+            }
+          },
+          "hits": [
+            {
+              "hitId": "neuvillette.normal.param4",
+              "offsetsMs": [
+                967
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 967,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "neuvillette.charged.judgment",
+      "skillId": "neuvillette.normal",
+      "kind": "charged",
+      "variant": "equitable-judgment",
+      "durationMs": 3783,
+      "cancelAfterMs": 2933,
+      "frames": {
+        "fps": 60,
+        "anim": 227,
+        "hit": 9,
+        "lands": [
+          9,
+          31,
+          56,
+          81,
+          106,
+          131,
+          156,
+          176
+        ],
+        "windup": 0,
+        "canQueueAfter": 3,
+        "cancels": {
+          "normal": 227,
+          "charged": 206,
+          "skill": 176,
+          "burst": 176,
+          "dash": 176,
+          "jump": 176,
+          "walk": 212,
+          "swap": 203
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "neuvillette.normal.param5",
+          "offsetsMs": [
+            150,
+            517,
+            933,
+            1350,
+            1767,
+            2183,
+            2600,
+            2933
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 150,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 933,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1350,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 2183,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 2600,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 2933,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "variants": {
+        "from-idle": {
+          "durationMs": 4017,
+          "cancelAfterMs": 3167,
+          "frames": {
+            "fps": 60,
+            "anim": 241,
+            "hit": 23,
+            "lands": [
+              23,
+              45,
+              70,
+              95,
+              120,
+              145,
+              170,
+              190
+            ],
+            "windup": 14,
+            "canQueueAfter": 17,
+            "cancels": {
+              "normal": 241,
+              "charged": 220,
+              "skill": 190,
+              "burst": 190,
+              "dash": 190,
+              "jump": 190,
+              "walk": 226,
+              "swap": 217
+            }
+          },
+          "hits": [
+            {
+              "hitId": "neuvillette.normal.param5",
+              "offsetsMs": [
+                383,
+                750,
+                1167,
+                1583,
+                2000,
+                2417,
+                2833,
+                3167
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 383,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "extra-attack"
+            },
+            {
+              "offsetMs": 750,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "extra-attack"
+            },
+            {
+              "offsetMs": 1167,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "extra-attack"
+            },
+            {
+              "offsetMs": 1583,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "extra-attack"
+            },
+            {
+              "offsetMs": 2000,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "extra-attack"
+            },
+            {
+              "offsetMs": 2417,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "extra-attack"
+            },
+            {
+              "offsetMs": 2833,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "extra-attack"
+            },
+            {
+              "offsetMs": 3167,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "extra-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "neuvillette.charged.judgment.c6",
+      "skillId": "neuvillette.normal",
+      "kind": "charged",
+      "variant": "equitable-judgment-c6",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 3783,
+      "cancelAfterMs": 2933,
+      "frames": {
+        "fps": 60,
+        "anim": 227,
+        "hit": 9,
+        "lands": [
+          9,
+          31,
+          56,
+          81,
+          106,
+          131,
+          156,
+          176
+        ],
+        "windup": 0,
+        "canQueueAfter": 3,
+        "cancels": {
+          "normal": 227,
+          "charged": 206,
+          "skill": 176,
+          "burst": 176,
+          "dash": 176,
+          "jump": 176,
+          "walk": 212,
+          "swap": 203
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "neuvillette.normal.param5",
+          "offsetsMs": [
+            150,
+            517,
+            933,
+            1350,
+            1767,
+            2183,
+            2600,
+            2933
+          ]
+        },
+        {
+          "hitId": "neuvillette.c6.current-1",
+          "offsetsMs": [
+            633,
+            2667
+          ]
+        },
+        {
+          "hitId": "neuvillette.c6.current-2",
+          "offsetsMs": [
+            633,
+            2667
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 150,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 633,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "neuvillette-c6"
+        },
+        {
+          "offsetMs": 633,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "neuvillette-c6"
+        },
+        {
+          "offsetMs": 933,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1350,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 2183,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 2600,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 2667,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "neuvillette-c6"
+        },
+        {
+          "offsetMs": 2667,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "neuvillette-c6"
+        },
+        {
+          "offsetMs": 2933,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ]
+    },
+    {
+      "id": "neuvillette.skill",
+      "skillId": "neuvillette.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 700,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 23,
+        "lands": [
+          23,
+          60
+        ],
+        "canQueueAfter": 21,
+        "cancels": {
+          "charged": 21,
+          "burst": 30,
+          "dash": 29,
+          "jump": 32,
+          "walk": 41,
+          "swap": 29
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 333,
+        "snapshotOffsetMs": 383,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "neuvillette.skill.param1",
+          "offsetsMs": [
+            383
+          ]
+        },
+        {
+          "hitId": "neuvillette.skill.param2",
+          "offsetsMs": [
+            1000
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 383,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "neuvillette.burst",
+      "skillId": "neuvillette.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2250,
+      "cancelAfterMs": 2000,
+      "frames": {
+        "fps": 60,
+        "anim": 135,
+        "hit": 95,
+        "lands": [
+          95,
+          135,
+          154
+        ],
+        "canQueueAfter": 120,
+        "cancels": {
+          "charged": 133,
+          "skill": 127,
+          "dash": 127,
+          "jump": 128,
+          "walk": 134,
+          "swap": 120
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "neuvillette.burst.param1",
+          "offsetsMs": [
+            1583
+          ]
+        },
+        {
+          "hitId": "neuvillette.burst.param2",
+          "offsetsMs": [
+            2250,
+            2567
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1583,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2250,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2567,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "neuvillette.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "neuvillette.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "neuvillette.sourcewaterDroplets",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 9,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "neuvillette.legalEvaluationOrEquitableJudgment",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 2933
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "spawn-droplets-skill",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "neuvillette.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "neuvillette.sourcewaterDroplets",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "spawn-droplets-burst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "neuvillette.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "neuvillette.sourcewaterDroplets",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 6
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-equitable-judgment",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "neuvillette.charged.judgment",
+                  "neuvillette.charged.judgment.c6"
+                ]
+              },
+              "phase": "before",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "neuvillette.legalEvaluationOrEquitableJudgment",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "neuvillette.sourcewaterDroplets",
+                  "operation": "consume",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-equitable-judgment",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "neuvillette.legalEvaluationOrEquitableJudgment",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "neuvillette.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "neuvillette.plunge-timing",
+      "area": "timing"
+    }
+  ]
+}

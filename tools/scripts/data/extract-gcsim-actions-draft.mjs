@@ -452,8 +452,8 @@ function buildCharacterDraft(charId, characterEntity, refBundle) {
     const aimedCode = refBundle.files['aimed.go'] ?? '';
     const aimedEnv = buildGoSymbolEnv(aimedCode);
     const aimedInfos = extractAttackInfos(aimedCode, aimedEnv);
-    const fullAimVar = Object.entries(dmInfo.varSlots).find(([k]) => /fullaim|ffa|aimed/i.test(k));
-    const unaimedVar = Object.entries(dmInfo.varSlots).find(([k]) => /^aim$/i.test(k));
+    const fullAimVar = Object.entries(dmInfo.varSlots).find(([k, v]) => /fullaim|ffa|aimed/i.test(k) && v[0]?.slots?.length);
+    const unaimedVar = Object.entries(dmInfo.varSlots).find(([k, v]) => /^aim$/i.test(k) && v[0]?.slots?.length);
     const hitId = fullAimVar ? resolveSlotHitId('normal', fullAimVar[1][0].slots[0]) : null;
     const cancelFrame = pickDefaultCancelFrame('aim', aimRef);
     const variants = {};
@@ -510,8 +510,8 @@ function buildCharacterDraft(charId, characterEntity, refBundle) {
   const highPlungeRef = refMap.get('plunge:plunge');
   const lowPlungeRef = refMap.get('plunge:low-plunge');
   if (highPlungeRef) {
-    const highVar = Object.entries(dmInfo.varSlots).find(([k]) => /highPlunge/i.test(k));
-    const lowVar = Object.entries(dmInfo.varSlots).find(([k]) => /lowPlunge/i.test(k));
+    const highVar = Object.entries(dmInfo.varSlots).find(([k, v]) => /highPlunge/i.test(k) && v[0]?.slots?.length);
+    const lowVar = Object.entries(dmInfo.varSlots).find(([k, v]) => /lowPlunge/i.test(k) && v[0]?.slots?.length);
     const highHitId = highVar ? resolveSlotHitId('normal', highVar[1][0].slots[0]) : null;
     const lowHitId = lowVar ? resolveSlotHitId('normal', lowVar[1][0].slots[0]) : null;
     const variants = {};

@@ -1,0 +1,1025 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "shenhe.actions"
+  },
+  "character": {
+    "id": "shenhe"
+  },
+  "actions": [
+    {
+      "id": "shenhe.normal.1",
+      "skillId": "shenhe.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 383,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14,
+          "charged": 22
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.normal.param1",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "shenhe.normal.2",
+      "skillId": "shenhe.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 483,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17,
+          "normal": 17
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.normal.param2",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "shenhe.normal.3",
+      "skillId": "shenhe.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 550,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 32
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "shenhe.normal.4",
+      "skillId": "shenhe.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 450,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 18,
+        "lands": [
+          14,
+          18
+        ],
+        "canQueueAfter": 18,
+        "cancels": {
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "swap": 18,
+          "normal": 25
+        }
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.normal.param4",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "shenhe.normal.param5",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "shenhe.normal.5",
+      "skillId": "shenhe.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 817,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.normal.param6",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "shenhe.charged",
+      "skillId": "shenhe.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1350,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "normal": 48,
+          "skill": 49,
+          "burst": 49,
+          "dash": 25,
+          "jump": 25,
+          "swap": 46
+        }
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.normal.param7",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "shenhe.plunge",
+      "skillId": "shenhe.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "shenhe.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "shenhe.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "shenhe.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "shenhe.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shenhe.skill",
+      "skillId": "shenhe.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 633,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 4,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 21,
+          "jump": 21,
+          "swap": 27
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 33,
+        "snapshotOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.skill.param1",
+          "offsetsMs": [
+            67
+          ],
+          "snapshotOffsetMs": 67,
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 67,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 67,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "shenhe.icy-quill"
+          },
+          "offsetMs": 50,
+          "durationMs": 10000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "shenhe.talisman-tap"
+          },
+          "offsetMs": 50,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "shenhe.skill.hold",
+      "skillId": "shenhe.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1300,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 33,
+        "canQueueAfter": 38,
+        "cancels": {
+          "normal": 45,
+          "skill": 45,
+          "burst": 45,
+          "dash": 38,
+          "jump": 39,
+          "swap": 44
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 533,
+        "snapshotOffsetMs": 550,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.skill.param2",
+          "offsetsMs": [
+            550
+          ],
+          "snapshotOffsetMs": 550
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 550,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 550,
+          "element": "cryo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "shenhe.icy-quill"
+          },
+          "offsetMs": 533,
+          "durationMs": 15000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "shenhe.talisman-hold"
+          },
+          "offsetMs": 533,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "shenhe.burst",
+      "skillId": "shenhe.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1667,
+      "cancelAfterMs": 1633,
+      "frames": {
+        "fps": 60,
+        "anim": 100,
+        "hit": 78,
+        "canQueueAfter": 78,
+        "cancels": {
+          "normal": 99,
+          "dash": 78,
+          "jump": 79,
+          "walk": 98,
+          "swap": 98
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "snapshotOffsetMs": 783,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.burst.param1",
+          "offsetsMs": [
+            1300
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1300,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "shenhe.talisman-spirit",
+        "spawnOffsetMs": 783,
+        "firstTickOffsetMs": 1367,
+        "intervalsMs": [
+          500,
+          1450,
+          533,
+          1417,
+          567,
+          1383
+        ],
+        "durationMs": 12000,
+        "tickCap": 12,
+        "hitId": "shenhe.burst.param3",
+        "snapshotOffsetMs": 783,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "shenhe.spirit-shred"
+          },
+          "offsetMs": 783,
+          "durationMs": 12000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "shenhe.divine-embrace"
+          },
+          "offsetMs": 783,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "shenhe.c2-field-crit"
+          },
+          "offsetMs": 783,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "shenhe.burst.c2",
+      "skillId": "shenhe.burst",
+      "kind": "burst",
+      "variant": "c2",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 1667,
+      "cancelAfterMs": 1633,
+      "frames": {
+        "fps": 60,
+        "anim": 100,
+        "hit": 78,
+        "canQueueAfter": 78,
+        "cancels": {
+          "normal": 99,
+          "dash": 78,
+          "jump": 79,
+          "walk": 98,
+          "swap": 98
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "snapshotOffsetMs": 783,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "shenhe.burst.param1",
+          "offsetsMs": [
+            1300
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1300,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "shenhe.talisman-spirit",
+        "spawnOffsetMs": 783,
+        "firstTickOffsetMs": 1367,
+        "intervalsMs": [
+          500,
+          1450,
+          533,
+          1417,
+          567,
+          1383
+        ],
+        "durationMs": 18000,
+        "tickCap": 18,
+        "hitId": "shenhe.burst.param3",
+        "snapshotOffsetMs": 783,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "shenhe.spirit-shred"
+          },
+          "offsetMs": 783,
+          "durationMs": 18000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "shenhe.divine-embrace"
+          },
+          "offsetMs": 783,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "shenhe.c2-field-crit"
+          },
+          "offsetMs": 783,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "shenhe.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "shenhe.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "shenhe.quillTap",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "shenhe.quillHold",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "shenhe.tapTalisman",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "shenhe.holdTalisman",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "shenhe.burstField",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "shenhe.burstFieldC2",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 18000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-quillTap",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "shenhe.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "shenhe.quillTap",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "shenhe.quillHold",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-tapTalisman",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "shenhe.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "ascension": 4
+              },
+              "updates": [
+                {
+                  "state": "shenhe.tapTalisman",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-quillHold",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "shenhe.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "shenhe.quillHold",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "shenhe.quillTap",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-holdTalisman",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "shenhe.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "ascension": 4
+              },
+              "updates": [
+                {
+                  "state": "shenhe.holdTalisman",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-burstField",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "shenhe.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 5,
+              "updates": [
+                {
+                  "state": "shenhe.burstField",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-burstField-c2",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "shenhe.burst.c2"
+                ]
+              },
+              "phase": "after",
+              "priority": 6,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "shenhe.burstField",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "shenhe.burstFieldC2",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "shenhe.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "shenhe.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

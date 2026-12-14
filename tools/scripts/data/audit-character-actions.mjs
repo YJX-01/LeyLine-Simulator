@@ -277,11 +277,33 @@ export async function auditCharacterActions(options = {}) {
       for (const summon of spec.summonCadences) if (summon.hitId) mappedHits.add(summon.hitId);
     }
     const combatBlocks = [];
+    const checkSummonBounds = (label, cadences) => {
+      for (const c of cadences) {
+        if (typeof c.firstTickOffsetMs !== 'number' || typeof c.durationMs !== 'number') continue;
+        if (c.firstTickOffsetMs >= c.durationMs) {
+          charErrors.push(`动作 ${label} 召唤物 ${c.id} 的 firstTickOffsetMs (${c.firstTickOffsetMs}) >= durationMs (${c.durationMs})，将在半开区间内永不触发`);
+          continue;
+        }
+        if (typeof c.tickCap === 'number' && c.tickCap > 1) {
+          let lastTick = c.firstTickOffsetMs;
+          let reachable = true;
+          for (let i = 0; i + 1 < c.tickCap; i++) {
+            const step = c.intervalsMs?.length ? c.intervalsMs[i % c.intervalsMs.length] : c.intervalMs;
+            if (typeof step !== 'number' || step <= 0) { reachable = false; break; }
+            lastTick += step;
+          }
+          if (reachable && lastTick >= c.durationMs) {
+            charErrors.push(`动作 ${label} 召唤物 ${c.id} 末次跳伤 (${lastTick}ms, tickCap=${c.tickCap}) >= durationMs (${c.durationMs}ms)，将在半开区间内被截断`);
+          }
+        }
+      }
+    };
     for (const action of raw.actions ?? []) {
       if (action.skillId === null) continue;
       combatBlocks.push(action.id);
       // Use runtime mergeActionVariantSpec so inheritance matches engine execution identically.
       const baseSpec = actionResolution.mergeActionVariantSpec(action);
+      checkSummonBounds(action.id, baseSpec.summonCadences);
       inspectMapping(baseSpec);
       inspectTimingBlock(baseSpec, action.id, stats);
       if (refMap && action.kind) {
@@ -297,6 +319,7 @@ export async function auditCharacterActions(options = {}) {
       for (const variantKey of Object.keys(action.variants ?? {})) {
         stats.variantCount++;
         const merged = actionResolution.mergeActionVariantSpec(action, variantKey);
+        checkSummonBounds(`${action.id}[${variantKey}]`, merged.summonCadences);
         inspectMapping(merged);
         inspectTimingBlock(merged, `${action.id}[${variantKey}]`, stats);
         if (refMap && action.kind) {

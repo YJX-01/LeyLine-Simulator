@@ -1,0 +1,1069 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "clorinde.actions"
+  },
+  "character": {
+    "id": "clorinde"
+  },
+  "actions": [
+    {
+      "id": "clorinde.normal.1",
+      "skillId": "clorinde.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 400,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 24,
+        "hit": 18,
+        "canQueueAfter": 18,
+        "cancels": {
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "swap": 18,
+          "normal": 19
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.normal.param1",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "clorinde.normal.2",
+      "skillId": "clorinde.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 450,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 12
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.normal.param2",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "clorinde.normal.3",
+      "skillId": "clorinde.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 700,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 32,
+        "lands": [
+          23,
+          32
+        ],
+        "canQueueAfter": 32,
+        "cancels": {
+          "aim": 32,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "swap": 32,
+          "normal": 40
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.normal.param3",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "clorinde.normal.param4",
+          "offsetsMs": [
+            533
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "clorinde.normal.4",
+      "skillId": "clorinde.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 583,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 23,
+        "lands": [
+          12,
+          18,
+          23
+        ],
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 32
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.normal.param5",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "clorinde.normal.param6",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "clorinde.normal.param7",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "clorinde.normal.5",
+      "skillId": "clorinde.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1000,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.05,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.normal.param10",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "clorinde.charged",
+      "skillId": "clorinde.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1133,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "normal": 66,
+          "jump": 38,
+          "dash": 38,
+          "swap": 45
+        }
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.normal.param11",
+          "offsetsMs": [
+            633
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.02,
+            "canBeDefenseHalted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "clorinde.plunge",
+      "skillId": "clorinde.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "clorinde.normal.param15",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "clorinde.normal.param14",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "clorinde.normal.param13",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "clorinde.normal.param15",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "clorinde.skill",
+      "skillId": "clorinde.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 550,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "canQueueAfter": 6,
+        "cancels": {
+          "normal": 31,
+          "skill": 32,
+          "dash": 6,
+          "jump": 25,
+          "swap": 25,
+          "walk": 32
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 100,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "clorinde.c6.night-vigil-crit"
+          },
+          "offsetMs": 0,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "clorinde.normal.nightwatch.1",
+      "skillId": "clorinde.skill",
+      "kind": "normal",
+      "variant": "nightwatch-a1",
+      "durationMs": 300,
+      "cancelAfterMs": 133,
+      "frames": {
+        "fps": 60,
+        "anim": 18,
+        "hit": 8,
+        "canQueueAfter": 8,
+        "cancels": {
+          "aim": 8,
+          "skill": 11,
+          "burst": 10,
+          "dash": 8,
+          "jump": 8,
+          "swap": 8
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.skill.param2",
+          "offsetsMs": [
+            133
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 133,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 133,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "summonCadence": {
+        "id": "clorinde.surging-blade",
+        "spawnOffsetMs": 133,
+        "firstTickOffsetMs": 700,
+        "durationMs": 701,
+        "tickCap": 1,
+        "hitId": "clorinde.skill.param10",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "variants": {
+        "full-bol": {
+          "hits": [
+            {
+              "hitId": "clorinde.skill.param1",
+              "offsetsMs": [
+                133
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "clorinde.normal.nightwatch.2",
+      "skillId": "clorinde.skill",
+      "kind": "normal",
+      "variant": "nightwatch-a2",
+      "durationMs": 283,
+      "cancelAfterMs": 133,
+      "frames": {
+        "fps": 60,
+        "anim": 17,
+        "hit": 8,
+        "canQueueAfter": 8,
+        "cancels": {
+          "aim": 8,
+          "skill": 10,
+          "burst": 10,
+          "dash": 8,
+          "jump": 8,
+          "swap": 8
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.skill.param2",
+          "offsetsMs": [
+            133
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 133,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 133,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "full-bol": {
+          "hits": [
+            {
+              "hitId": "clorinde.skill.param1",
+              "offsetsMs": [
+                133
+              ]
+            }
+          ]
+        },
+        "arkhe": {
+          "summonCadence": {
+            "id": "clorinde.surging-blade",
+            "spawnOffsetMs": 133,
+            "firstTickOffsetMs": 700,
+            "durationMs": 701,
+            "tickCap": 1,
+            "hitId": "clorinde.skill.param10",
+            "replayPolicy": "replace",
+            "deployable": true
+          }
+        }
+      }
+    },
+    {
+      "id": "clorinde.normal.nightwatch.3",
+      "skillId": "clorinde.skill",
+      "kind": "normal",
+      "variant": "nightwatch-a3",
+      "durationMs": 333,
+      "cancelAfterMs": 150,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "hit": 9,
+        "canQueueAfter": 9,
+        "cancels": {
+          "aim": 9,
+          "skill": 11,
+          "burst": 11,
+          "dash": 9,
+          "jump": 9,
+          "swap": 9
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.skill.param2",
+          "offsetsMs": [
+            150
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 150,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 150,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "full-bol": {
+          "hits": [
+            {
+              "hitId": "clorinde.skill.param1",
+              "offsetsMs": [
+                150
+              ]
+            }
+          ]
+        },
+        "arkhe": {
+          "summonCadence": {
+            "id": "clorinde.surging-blade",
+            "spawnOffsetMs": 150,
+            "firstTickOffsetMs": 700,
+            "durationMs": 701,
+            "tickCap": 1,
+            "hitId": "clorinde.skill.param10",
+            "replayPolicy": "replace",
+            "deployable": true
+          }
+        }
+      }
+    },
+    {
+      "id": "clorinde.skill.impale",
+      "skillId": "clorinde.skill",
+      "kind": "skill",
+      "variant": "impale-tier-3",
+      "durationMs": 717,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 11,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 25,
+          "jump": 25,
+          "swap": 42
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.skill.param7",
+          "offsetsMs": [
+            183,
+            183,
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 183,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 183,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 183,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 183,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "impale-tier-1": {
+          "hits": [
+            {
+              "hitId": "clorinde.skill.param4",
+              "offsetsMs": [
+                183
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 183,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "impale-tier-2": {
+          "hits": [
+            {
+              "hitId": "clorinde.skill.param5",
+              "offsetsMs": [
+                183
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 183,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "clorinde.skill.impale.c6",
+      "skillId": "clorinde.skill",
+      "kind": "skill",
+      "variant": "impale-c6",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 717,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 11,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 25,
+          "jump": 25,
+          "swap": 42
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.skill.param7",
+          "offsetsMs": [
+            183,
+            183,
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "clorinde.c6.candle-shadow",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 183,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 183,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 183,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 183,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 617,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "clorinde-elemental-art",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "clorinde.c1.nightwatch-shade",
+      "skillId": "clorinde.skill",
+      "kind": "other",
+      "variant": "c1-nightwatch-shade",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "clorinde.c1.nightwatch-shadow-1",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "clorinde.c1.nightwatch-shadow-2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clorinde.burst",
+      "skillId": "clorinde.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2133,
+      "cancelAfterMs": 2117,
+      "frames": {
+        "fps": 60,
+        "anim": 128,
+        "hit": 121,
+        "lands": [
+          97,
+          103,
+          109,
+          115,
+          121
+        ],
+        "canQueueAfter": 127,
+        "cancels": {
+          "dash": 127,
+          "swap": 127
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 233,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.burst.param1",
+          "offsetsMs": [
+            1617,
+            1717,
+            1817,
+            1917,
+            2017
+          ],
+          "hitlag": {
+            "haltFrames": 0.1,
+            "factor": 0,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1617,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1717,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1817,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1917,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2017,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "variants": {
+        "nightwatch": {
+          "frames": {
+            "fps": 60,
+            "anim": 128,
+            "hit": 121,
+            "lands": [
+              97,
+              103,
+              109,
+              115,
+              121
+            ],
+            "canQueueAfter": 127,
+            "cancels": {
+              "normal": 127,
+              "skill": 127,
+              "dash": 127,
+              "swap": 127
+            }
+          }
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "clorinde.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "clorinde.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "clorinde.nightVigil",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 7500
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-nightVigil",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "clorinde.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "clorinde.nightVigil",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-nightVigil",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "clorinde.nightVigil",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "clorinde.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "clorinde.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "clorinde.c1.nightwatch-shade.timing",
+      "area": "timing"
+    }
+  ]
+}

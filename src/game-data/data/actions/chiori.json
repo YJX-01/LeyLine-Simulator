@@ -1,0 +1,1017 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "chiori.actions"
+  },
+  "character": {
+    "id": "chiori"
+  },
+  "actions": [
+    {
+      "id": "chiori.normal.1",
+      "skillId": "chiori.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 367,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "normal": 19,
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chiori.normal.param1",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "tailoring": {
+          "applications": [
+            {
+              "offsetMs": 283,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chiori.normal.2",
+      "skillId": "chiori.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 550,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "normal": 22,
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chiori.normal.param2",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "tailoring": {
+          "applications": [
+            {
+              "offsetMs": 267,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chiori.normal.3",
+      "skillId": "chiori.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 700,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 32,
+        "lands": [
+          24,
+          32
+        ],
+        "canQueueAfter": 32,
+        "cancels": {
+          "normal": 41,
+          "aim": 32,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "swap": 32
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chiori.normal.param3",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "chiori.normal.param4",
+          "offsetsMs": [
+            533
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "variants": {
+        "tailoring": {
+          "applications": [
+            {
+              "offsetMs": 400,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 533,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chiori.normal.4",
+      "skillId": "chiori.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 983,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 37,
+        "canQueueAfter": 37,
+        "cancels": {
+          "aim": 37,
+          "skill": 37,
+          "burst": 37,
+          "dash": 37,
+          "jump": 37,
+          "swap": 37
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.05,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chiori.normal.param5",
+          "offsetsMs": [
+            617
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "tailoring": {
+          "applications": [
+            {
+              "offsetMs": 617,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chiori.charged",
+      "skillId": "chiori.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 733,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 26,
+        "lands": [
+          25,
+          26
+        ],
+        "canQueueAfter": 26,
+        "cancels": {
+          "normal": 39,
+          "skill": 39,
+          "burst": 39,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chiori.normal.param6",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "chiori.normal.param7",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "tailoring": {
+          "applications": [
+            {
+              "offsetMs": 417,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 433,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chiori.plunge",
+      "skillId": "chiori.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "chiori.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1150,
+          "cancelAfterMs": 733,
+          "frames": {
+            "fps": 60,
+            "anim": 69,
+            "hit": 41,
+            "canQueueAfter": 44,
+            "cancels": {
+              "normal": 54,
+              "skill": 53,
+              "burst": 54,
+              "dash": 44,
+              "swap": 56
+            }
+          },
+          "hits": [
+            {
+              "hitId": "chiori.normal.param10",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ]
+        },
+        "low-plunge-tailoring": {
+          "durationMs": 1150,
+          "cancelAfterMs": 733,
+          "frames": {
+            "fps": 60,
+            "anim": 69,
+            "hit": 41,
+            "canQueueAfter": 44,
+            "cancels": {
+              "normal": 54,
+              "skill": 53,
+              "burst": 54,
+              "dash": 44,
+              "swap": 56
+            }
+          },
+          "hits": [
+            {
+              "hitId": "chiori.normal.param10",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 683,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "chiori.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "chiori.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chiori.skill",
+      "skillId": "chiori.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 850,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 51,
+        "hit": 21,
+        "canQueueAfter": 30,
+        "cancels": {
+          "normal": 42,
+          "skill": 30,
+          "burst": 43,
+          "dash": 42,
+          "jump": 42,
+          "swap": 49
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 317,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 317
+      },
+      "hits": [
+        {
+          "hitId": "chiori.skill.param5",
+          "offsetsMs": [
+            350
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 1,
+          "countMax": 2,
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.8
+            },
+            {
+              "count": 2,
+              "probability": 0.2
+            }
+          ],
+          "spawnOffsetMs": 1000,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 3000,
+          "summonId": "chiori.tamoto-1"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 350,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": "chiori-skill",
+          "icdTag": "chiori-skill"
+        }
+      ],
+      "summonCadence": {
+        "id": "chiori.tamoto-1",
+        "spawnOffsetMs": 317,
+        "firstTickOffsetMs": 683,
+        "intervalMs": 3600,
+        "durationMs": 17500,
+        "tickCap": 5,
+        "hitId": "chiori.skill.param1",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "chiori.a1.construct-geo"
+          },
+          "offsetMs": 317,
+          "durationMs": 20000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 4,
+            "constellation": 1
+          }
+        }
+      ],
+      "variants": {
+        "with-construct": {
+          "summonCadences": [
+            {
+              "id": "chiori.tamoto-1",
+              "spawnOffsetMs": 317,
+              "firstTickOffsetMs": 683,
+              "intervalMs": 3600,
+              "durationMs": 17500,
+              "tickCap": 5,
+              "hitId": "chiori.skill.param1",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "chiori.tamoto-2",
+              "spawnOffsetMs": 317,
+              "firstTickOffsetMs": 1283,
+              "intervalMs": 3600,
+              "durationMs": 17500,
+              "tickCap": 5,
+              "hitId": "chiori.skill.param1",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chiori.skill.hold",
+      "skillId": "chiori.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1467,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 88,
+        "hit": 37,
+        "canQueueAfter": 44,
+        "cancels": {
+          "plunge": 52,
+          "skill": 44,
+          "walk": 86,
+          "swap": 87
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 567,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 567
+      },
+      "hits": [
+        {
+          "hitId": "chiori.skill.param5",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 1,
+          "countMax": 2,
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.8
+            },
+            {
+              "count": 2,
+              "probability": 0.2
+            }
+          ],
+          "spawnOffsetMs": 1250,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 3000,
+          "summonId": "chiori.tamoto-1"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": "chiori-skill",
+          "icdTag": "chiori-skill"
+        }
+      ],
+      "summonCadence": {
+        "id": "chiori.tamoto-1",
+        "spawnOffsetMs": 567,
+        "firstTickOffsetMs": 683,
+        "intervalMs": 3600,
+        "durationMs": 17500,
+        "tickCap": 5,
+        "hitId": "chiori.skill.param1",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "chiori.a1.construct-geo"
+          },
+          "offsetMs": 567,
+          "durationMs": 20000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 4,
+            "constellation": 1
+          }
+        }
+      ],
+      "variants": {
+        "with-construct": {
+          "summonCadences": [
+            {
+              "id": "chiori.tamoto-1",
+              "spawnOffsetMs": 567,
+              "firstTickOffsetMs": 683,
+              "intervalMs": 3600,
+              "durationMs": 17500,
+              "tickCap": 5,
+              "hitId": "chiori.skill.param1",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "chiori.tamoto-2",
+              "spawnOffsetMs": 567,
+              "firstTickOffsetMs": 1283,
+              "intervalMs": 3600,
+              "durationMs": 17500,
+              "tickCap": 5,
+              "hitId": "chiori.skill.param1",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chiori.skill.recast",
+      "skillId": "chiori.skill",
+      "kind": "skill",
+      "variant": "recast",
+      "activation": {
+        "ascension": 1
+      },
+      "durationMs": 17,
+      "cancelAfterMs": 17,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "canQueueAfter": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "chiori.seize-the-moment",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 17,
+        "intervalMs": 2000,
+        "durationMs": 8000,
+        "tickCap": 2,
+        "hitId": "chiori.a0.tamoto-coordinated",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      },
+      "variants": {
+        "c4": {
+          "summonCadences": [
+            {
+              "id": "chiori.seize-the-moment",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 17,
+              "intervalMs": 2000,
+              "durationMs": 8000,
+              "tickCap": 2,
+              "hitId": "chiori.a0.tamoto-coordinated",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": true
+            },
+            {
+              "id": "chiori.c4-kinu",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 683,
+              "intervalMs": 1000,
+              "durationMs": 8000,
+              "tickCap": 3,
+              "hitId": "chiori.c2.kinu",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chiori.burst",
+      "skillId": "chiori.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1683,
+      "cancelAfterMs": 1650,
+      "frames": {
+        "fps": 60,
+        "anim": 101,
+        "hit": 92,
+        "canQueueAfter": 99,
+        "cancels": {
+          "skill": 100,
+          "dash": 100,
+          "swap": 99
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 167,
+        "snapshotOffsetMs": 1517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "chiori.burst.param1",
+          "offsetsMs": [
+            1533
+          ],
+          "snapshotOffsetMs": 1517
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1533,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "chiori.burst.c2",
+      "skillId": "chiori.burst",
+      "kind": "burst",
+      "variant": "c2",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 1683,
+      "cancelAfterMs": 1650,
+      "frames": {
+        "fps": 60,
+        "anim": 101,
+        "hit": 92,
+        "canQueueAfter": 99,
+        "cancels": {
+          "skill": 100,
+          "dash": 100,
+          "swap": 99
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 167,
+        "snapshotOffsetMs": 1517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "chiori.burst.param1",
+          "offsetsMs": [
+            1533
+          ],
+          "snapshotOffsetMs": 1517
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1533,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "chiori.c2-kinu",
+        "spawnOffsetMs": 1517,
+        "firstTickOffsetMs": 3683,
+        "intervalMs": 3000,
+        "durationMs": 10683,
+        "tickCap": 3,
+        "hitId": "chiori.c2.kinu",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "chiori.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "chiori.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "chiori.tamotoActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 17500
+                }
+              }
+            },
+            {
+              "key": "chiori.tailorMadeInfusion",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5000
+                }
+              }
+            },
+            {
+              "key": "chiori.seizeTheMoment",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-tamotoActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "chiori.skill",
+                  "chiori.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "chiori.tamotoActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-tailorMadeInfusion",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "chiori.skill",
+                  "chiori.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "chiori.tailorMadeInfusion",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-seizeTheMoment",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "chiori.skill.recast"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "chiori.seizeTheMoment",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "chiori.tailorMadeInfusion",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "chiori.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "chiori.plunge.high-and-collision-timing",
+      "area": "timing"
+    }
+  ]
+}

@@ -1,0 +1,931 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "ifa.actions"
+  },
+  "character": {
+    "id": "ifa"
+  },
+  "actions": [
+    {
+      "id": "ifa.normal.1",
+      "skillId": "ifa.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 450,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 15,
+          "charged": 18
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ifa.normal.param1",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "ifa.normal.2",
+      "skillId": "ifa.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 517,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 20,
+          "charged": 19
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ifa.normal.param2",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 217,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "ifa.normal.3",
+      "skillId": "ifa.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1500,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 90,
+        "hit": 42,
+        "canQueueAfter": 42,
+        "cancels": {
+          "aim": 42,
+          "skill": 42,
+          "burst": 42,
+          "dash": 42,
+          "jump": 42,
+          "swap": 42,
+          "walk": 88,
+          "charged": 81
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ifa.normal.param3",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "ifa.charged",
+      "skillId": "ifa.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1433,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 86,
+        "hit": 45,
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 64,
+          "charged": 64,
+          "skill": 64,
+          "burst": 64,
+          "dash": 45,
+          "jump": 45,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ifa.normal.param4",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "ifa.plunge",
+      "skillId": "ifa.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "ifa.normal.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1183,
+          "cancelAfterMs": 950,
+          "frames": {
+            "fps": 60,
+            "anim": 71,
+            "hit": 38,
+            "canQueueAfter": 38,
+            "cancels": {
+              "normal": 50,
+              "charged": 50,
+              "skill": 38,
+              "burst": 50,
+              "dash": 42,
+              "walk": 69,
+              "swap": 57
+            }
+          },
+          "hits": [
+            {
+              "hitId": "ifa.normal.param7",
+              "offsetsMs": [
+                633
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 633,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": 1183,
+          "cancelAfterMs": 950,
+          "frames": {
+            "fps": 60,
+            "anim": 71,
+            "hit": 38,
+            "canQueueAfter": 38,
+            "cancels": {
+              "normal": 50,
+              "charged": 50,
+              "skill": 38,
+              "burst": 50,
+              "dash": 42,
+              "walk": 69,
+              "swap": 57
+            }
+          },
+          "hits": [
+            {
+              "hitId": "ifa.normal.param6",
+              "offsetsMs": [
+                533
+              ]
+            },
+            {
+              "hitId": "ifa.normal.param7",
+              "offsetsMs": [
+                633
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 633,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ifa.skill",
+      "skillId": "ifa.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 10517,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 631,
+        "canQueueAfter": 5,
+        "cancels": {
+          "normal": 31,
+          "charged": 28,
+          "skill": 17,
+          "burst": 5,
+          "dash": 28
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ifa.rescue-essentials"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "ifa.c2.rescue-essentials"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "ascension": 1,
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ifa.skill.cancel",
+      "skillId": "ifa.skill",
+      "kind": "skill",
+      "variant": "cancel",
+      "durationMs": 733,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "canQueueAfter": 6,
+        "cancels": {
+          "normal": 43,
+          "burst": 42,
+          "jump": 43,
+          "walk": 41,
+          "swap": 42,
+          "plunge": 6
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": []
+    },
+    {
+      "id": "ifa.skill.plunge",
+      "skillId": "ifa.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1150,
+      "cancelAfterMs": 917,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 39,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 50,
+          "charged": 49,
+          "skill": 39,
+          "burst": 49,
+          "dash": 44,
+          "jump": 58,
+          "swap": 55
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 650,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ifa.normal.param7",
+          "offsetsMs": [
+            650
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 650,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "collision": {
+          "hits": [
+            {
+              "hitId": "ifa.normal.param6",
+              "offsetsMs": [
+                533
+              ]
+            },
+            {
+              "hitId": "ifa.normal.param7",
+              "offsetsMs": [
+                650
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ifa.skill.tonic-shot.tap",
+      "skillId": "ifa.skill",
+      "kind": "normal",
+      "variant": "tonic-shot-tap",
+      "durationMs": 900,
+      "cancelAfterMs": 900,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 3,
+        "canQueueAfter": 0,
+        "cancels": {
+          "normal": 54,
+          "charged": 42,
+          "aim": 0,
+          "skill": 0,
+          "burst": 0,
+          "dash": 0,
+          "jump": 0,
+          "swap": 0
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ifa.skill.param1",
+          "offsetsMs": [
+            50
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 4,
+          "countMax": 5,
+          "distribution": [
+            {
+              "count": 4,
+              "probability": 0.7
+            },
+            {
+              "count": 5,
+              "probability": 0.3
+            }
+          ],
+          "spawnOffsetMs": 50,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 7500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 50,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "ifa-skill-hit",
+          "icdTag": "ifa-skill"
+        }
+      ]
+    },
+    {
+      "id": "ifa.skill.tonic-shot.hold",
+      "skillId": "ifa.skill",
+      "kind": "charged",
+      "variant": "tonic-shot-hold",
+      "durationMs": 900,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 1,
+        "canQueueAfter": 0,
+        "cancels": {
+          "normal": 54,
+          "charged": 42,
+          "aim": 0,
+          "skill": 0,
+          "burst": 0,
+          "dash": 0,
+          "jump": 0,
+          "swap": 0
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ifa.skill.param1",
+          "offsetsMs": [
+            17
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 4,
+          "countMax": 5,
+          "distribution": [
+            {
+              "count": 4,
+              "probability": 0.7
+            },
+            {
+              "count": 5,
+              "probability": 0.3
+            }
+          ],
+          "spawnOffsetMs": 17,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 7500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "ifa-skill-hit",
+          "icdTag": "ifa-skill"
+        }
+      ]
+    },
+    {
+      "id": "ifa.skill.tonic-shot.hold.c6",
+      "skillId": "ifa.skill",
+      "kind": "charged",
+      "variant": "tonic-shot-hold-c6",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1083,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 12,
+        "lands": [
+          1,
+          12
+        ],
+        "canQueueAfter": 0,
+        "cancels": {
+          "normal": 65,
+          "charged": 53,
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ifa.skill.param1",
+          "offsetsMs": [
+            17
+          ]
+        },
+        {
+          "hitId": "ifa.c6.tonicshot",
+          "offsetsMs": [
+            200
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 4,
+          "countMax": 5,
+          "distribution": [
+            {
+              "count": 4,
+              "probability": 0.7
+            },
+            {
+              "count": 5,
+              "probability": 0.3
+            }
+          ],
+          "spawnOffsetMs": 17,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 7500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "ifa-skill-hit",
+          "icdTag": "ifa-skill"
+        },
+        {
+          "offsetMs": 200,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "ifa-skill-hit",
+          "icdTag": "ifa-skill"
+        }
+      ]
+    },
+    {
+      "id": "ifa.dash.nightsoul",
+      "skillId": "ifa.skill",
+      "kind": "dash",
+      "variant": "nightsoul",
+      "durationMs": 383,
+      "cancelAfterMs": 150,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "canQueueAfter": 9,
+        "cancels": {
+          "normal": 17,
+          "burst": 15,
+          "skill": 9
+        }
+      },
+      "hits": []
+    },
+    {
+      "id": "ifa.burst",
+      "skillId": "ifa.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1583,
+      "cancelAfterMs": 1267,
+      "frames": {
+        "fps": 60,
+        "anim": 95,
+        "hit": 41,
+        "canQueueAfter": 76,
+        "cancels": {
+          "normal": 79,
+          "charged": 79,
+          "skill": 79,
+          "dash": 78,
+          "jump": 79,
+          "swap": 76
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ifa.burst.param1",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ifa.sedation-mark",
+        "spawnOffsetMs": 683,
+        "firstTickOffsetMs": 633,
+        "durationMs": 634,
+        "tickCap": 1,
+        "hitId": "ifa.burst.param2",
+        "snapshotOffsetMs": 1317,
+        "replayPolicy": "coexist",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ifa.c4.sedation-mastery"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "nightsoul": {
+          "durationMs": 1317,
+          "cancelAfterMs": 1067,
+          "frames": {
+            "fps": 60,
+            "anim": 79,
+            "hit": 41,
+            "canQueueAfter": 64,
+            "cancels": {
+              "normal": 67,
+              "charged": 68,
+              "skill": 68,
+              "dash": 64
+            }
+          }
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "ifa.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "ifa.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "ifa.nightsoulBlessing",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "ifa.c4SedationMastery",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-nightsoul",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ifa.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "ifa.nightsoulBlessing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "exit-nightsoul-action",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ifa.skill.cancel",
+                  "ifa.skill.plunge"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "ifa.nightsoulBlessing",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "leave-nightsoul",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "ifa.nightsoulBlessing",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-c4-sedation-mastery",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ifa.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "ifa.c4SedationMastery",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "ifa.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "ifa.high-plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "ifa.c6-tonicshot-probability",
+      "area": "observation"
+    },
+    {
+      "id": "ifa.sedation-mark-absorbed-element",
+      "area": "observation"
+    }
+  ]
+}

@@ -1,0 +1,1415 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "varesa.actions"
+  },
+  "character": {
+    "id": "varesa"
+  },
+  "actions": [
+    {
+      "id": "varesa.normal.1",
+      "skillId": "varesa.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 817,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 33,
+          "charged": 23
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param1",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "varesa.normal.2",
+      "skillId": "varesa.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 500,
+      "cancelAfterMs": 117,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 7,
+        "canQueueAfter": 7,
+        "cancels": {
+          "aim": 7,
+          "skill": 7,
+          "burst": 7,
+          "dash": 7,
+          "jump": 7,
+          "swap": 7,
+          "charged": 17,
+          "walk": 28
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param2",
+          "offsetsMs": [
+            117
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 117,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "varesa.normal.3",
+      "skillId": "varesa.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 983,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 33,
+        "canQueueAfter": 32,
+        "cancels": {
+          "aim": 33,
+          "skill": 33,
+          "burst": 33,
+          "dash": 33,
+          "jump": 33,
+          "swap": 33,
+          "normal": 45,
+          "charged": 32
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param3",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 550,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "varesa.normal.fiery.1",
+      "skillId": "varesa.normal",
+      "kind": "normal",
+      "variant": "fiery-a1",
+      "durationMs": 650,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17,
+          "normal": 29,
+          "charged": 31
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param9",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "varesa.normal.fiery.2",
+      "skillId": "varesa.normal",
+      "kind": "normal",
+      "variant": "fiery-a2",
+      "durationMs": 783,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 29,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 29,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "swap": 29,
+          "normal": 39,
+          "charged": 25
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param10",
+          "offsetsMs": [
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 483,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "varesa.normal.fiery.3",
+      "skillId": "varesa.normal",
+      "kind": "normal",
+      "variant": "fiery-a3",
+      "durationMs": 1050,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 37,
+        "canQueueAfter": 37,
+        "cancels": {
+          "aim": 37,
+          "skill": 37,
+          "burst": 37,
+          "dash": 37,
+          "jump": 37,
+          "swap": 37,
+          "charged": 37
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param11",
+          "offsetsMs": [
+            617
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "varesa.charged",
+      "skillId": "varesa.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 2383,
+      "cancelAfterMs": 1283,
+      "frames": {
+        "fps": 60,
+        "anim": 143,
+        "hit": 69,
+        "canQueueAfter": 69,
+        "cancels": {
+          "normal": 142,
+          "charged": 141,
+          "skill": 142,
+          "walk": 142,
+          "swap": 139,
+          "plunge": 77
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param4",
+          "offsetsMs": [
+            1150
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1150,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "varesa-combat-cycle"
+        }
+      ],
+      "variants": {
+        "follow-up": {
+          "durationMs": 2383,
+          "cancelAfterMs": 333,
+          "frames": {
+            "fps": 60,
+            "anim": 143,
+            "hit": 11,
+            "canQueueAfter": 11,
+            "cancels": {
+              "normal": 142,
+              "charged": 141,
+              "skill": 142,
+              "walk": 142,
+              "swap": 139,
+              "plunge": 20
+            },
+            "hitlag": {
+              "haltFrames": 1.8,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "hits": [
+            {
+              "hitId": "varesa.normal.param4",
+              "offsetsMs": [
+                183
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 183,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "varesa-combat-cycle"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "varesa.charged.fiery",
+      "skillId": "varesa.normal",
+      "kind": "charged",
+      "variant": "fiery-charged",
+      "durationMs": 2383,
+      "cancelAfterMs": 1350,
+      "frames": {
+        "fps": 60,
+        "anim": 143,
+        "hit": 69,
+        "canQueueAfter": 69,
+        "cancels": {
+          "normal": 142,
+          "skill": 141,
+          "burst": 141,
+          "dash": 142,
+          "walk": 141,
+          "swap": 138,
+          "plunge": 81
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param12",
+          "offsetsMs": [
+            1150
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1150,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "varesa-combat-cycle"
+        }
+      ],
+      "variants": {
+        "follow-up": {
+          "durationMs": 2383,
+          "cancelAfterMs": 383,
+          "frames": {
+            "fps": 60,
+            "anim": 143,
+            "hit": 11,
+            "canQueueAfter": 11,
+            "cancels": {
+              "normal": 142,
+              "skill": 141,
+              "burst": 141,
+              "dash": 142,
+              "walk": 141,
+              "swap": 138,
+              "plunge": 23
+            },
+            "hitlag": {
+              "haltFrames": 1.8,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "hits": [
+            {
+              "hitId": "varesa.normal.param12",
+              "offsetsMs": [
+                183
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 183,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "varesa-combat-cycle"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "varesa.plunge",
+      "skillId": "varesa.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1200,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 37,
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 40,
+          "charged": 47,
+          "skill": 40,
+          "burst": 40,
+          "dash": 40,
+          "jump": 51,
+          "swap": 37
+        }
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param8",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1250,
+          "cancelAfterMs": 617,
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 37,
+            "canQueueAfter": 37,
+            "cancels": {
+              "normal": 40,
+              "charged": 39,
+              "skill": 39,
+              "burst": 39,
+              "dash": 37,
+              "jump": 50,
+              "walk": 72,
+              "swap": 38
+            }
+          },
+          "hits": [
+            {
+              "hitId": "varesa.normal.param7",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 617,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "high-collision": {
+          "durationMs": 1200,
+          "cancelAfterMs": 617,
+          "frames": {
+            "fps": 60,
+            "anim": 72,
+            "hit": 37,
+            "lands": [
+              31,
+              37
+            ],
+            "canQueueAfter": 40,
+            "cancels": {
+              "normal": 40,
+              "charged": 47,
+              "skill": 40,
+              "burst": 40,
+              "dash": 40,
+              "jump": 51,
+              "swap": 37
+            }
+          },
+          "hits": [
+            {
+              "hitId": "varesa.normal.param6",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "varesa.normal.param8",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 617,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "varesa.plunge.fiery",
+      "skillId": "varesa.normal",
+      "kind": "plunge",
+      "variant": "fiery-plunge",
+      "durationMs": 1500,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 90,
+        "hit": 41,
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 47,
+          "charged": 46,
+          "skill": 47,
+          "burst": 47,
+          "dash": 40,
+          "jump": 79,
+          "swap": 45
+        }
+      },
+      "hits": [
+        {
+          "hitId": "varesa.normal.param16",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "fiery-low-plunge": {
+          "durationMs": 1517,
+          "cancelAfterMs": 667,
+          "frames": {
+            "fps": 60,
+            "anim": 91,
+            "hit": 40,
+            "canQueueAfter": 40,
+            "cancels": {
+              "normal": 46,
+              "charged": 45,
+              "skill": 45,
+              "burst": 46,
+              "dash": 40,
+              "jump": 76,
+              "swap": 46
+            }
+          },
+          "hits": [
+            {
+              "hitId": "varesa.normal.param15",
+              "offsetsMs": [
+                667
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 667,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "fiery-high-collision": {
+          "durationMs": 1500,
+          "cancelAfterMs": 667,
+          "frames": {
+            "fps": 60,
+            "anim": 90,
+            "hit": 41,
+            "lands": [
+              31,
+              41
+            ],
+            "canQueueAfter": 40,
+            "cancels": {
+              "normal": 47,
+              "charged": 46,
+              "skill": 47,
+              "burst": 47,
+              "dash": 40,
+              "jump": 79,
+              "swap": 45
+            }
+          },
+          "hits": [
+            {
+              "hitId": "varesa.normal.param14",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "varesa.normal.param16",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 683,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "varesa.skill",
+      "skillId": "varesa.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 717,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 5,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 22,
+          "charged": 22,
+          "burst": 22,
+          "dash": 37,
+          "jump": 37,
+          "swap": 21
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "varesa.skill.param1",
+          "offsetsMs": [
+            83
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 83,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 83,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "varesa-combat-cycle"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "varesa.a0.rainbow-crash-basic"
+          },
+          "offsetMs": 0,
+          "durationMs": 5000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ],
+      "variants": {
+        "fiery": {
+          "durationMs": 867,
+          "cancelAfterMs": 350,
+          "frames": {
+            "fps": 60,
+            "anim": 52,
+            "hit": 2,
+            "canQueueAfter": 21,
+            "cancels": {
+              "normal": 23,
+              "charged": 23,
+              "skill": 22,
+              "burst": 22,
+              "dash": 38,
+              "jump": 39,
+              "swap": 21
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 0,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "varesa.skill.param2",
+              "offsetsMs": [
+                33
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "electro",
+              "countMin": 2,
+              "countMax": 3,
+              "distribution": [
+                {
+                  "count": 2,
+                  "probability": 0.5
+                },
+                {
+                  "count": 3,
+                  "probability": 0.5
+                }
+              ],
+              "spawnOffsetMs": 33,
+              "travelMs": 1667,
+              "sourceKind": "hit"
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 33,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "varesa-combat-cycle"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "varesa.a0.rainbow-crash-fiery"
+              },
+              "offsetMs": 0,
+              "durationMs": 5000,
+              "hitlagAffected": true,
+              "activation": {
+                "ascension": 1
+              }
+            }
+          ]
+        },
+        "hold": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "frames": {
+            "fps": 60,
+            "anim": null
+          },
+          "hits": [
+            {
+              "hitId": "varesa.skill.param1",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ],
+          "particles": [],
+          "applications": [],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "varesa.a0.rainbow-crash-basic"
+              },
+              "offsetMs": 0,
+              "durationMs": 5000,
+              "hitlagAffected": true,
+              "activation": {
+                "ascension": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "varesa.burst",
+      "skillId": "varesa.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2033,
+      "cancelAfterMs": 1500,
+      "frames": {
+        "fps": 60,
+        "anim": 122,
+        "hit": 88,
+        "canQueueAfter": 90,
+        "cancels": {
+          "normal": 93,
+          "skill": 90,
+          "dash": 93,
+          "walk": 101,
+          "swap": 90
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 150,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "varesa.burst.param1",
+          "offsetsMs": [
+            1467
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1467,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "varesa.c4.refined-valor"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "fiery": {
+          "hits": [
+            {
+              "hitId": "varesa.burst.param2",
+              "offsetsMs": [
+                1467
+              ]
+            }
+          ],
+          "spawnsBuffs": []
+        }
+      }
+    },
+    {
+      "id": "varesa.burst.special",
+      "skillId": "varesa.burst",
+      "kind": "burst",
+      "variant": "special-burst",
+      "durationMs": 783,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 42,
+        "canQueueAfter": 42,
+        "cancels": {
+          "normal": 46,
+          "skill": 45,
+          "dash": 43,
+          "swap": 42
+        }
+      },
+      "behavior": {
+        "energyDrainOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "varesa.burst.param5",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "varesa-combat-cycle"
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "varesa.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "varesa.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "varesa.nightsoulBlessing",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "varesa.fieryPassion",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "varesa.followUpStrike",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5000
+                }
+              }
+            },
+            {
+              "key": "varesa.apexDrive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 2333
+                }
+              }
+            },
+            {
+              "key": "varesa.rainbowCrashReady",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "skill-grants-followup-and-rainbow-crash",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "varesa.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "varesa.followUpStrike",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "varesa.rainbowCrashReady",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "varesa.apexDrive",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "charged-consumes-followup",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "varesa.charged",
+                  "varesa.charged.fiery"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "varesa.followUpStrike",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "plunge-consumes-rainbow-crash",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "varesa.plunge"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "varesa.rainbowCrashReady",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "fiery-plunge-enters-apex-drive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "varesa.plunge.fiery"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "varesa.apexDrive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "varesa.rainbowCrashReady",
+                  "operation": "clear"
+                },
+                {
+                  "state": "varesa.fieryPassion",
+                  "operation": "clear"
+                },
+                {
+                  "state": "varesa.nightsoulBlessing",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "burst-enters-fiery-passion",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "varesa.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 5,
+              "updates": [
+                {
+                  "state": "varesa.nightsoulBlessing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "varesa.fieryPassion",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "special-burst-consumes-apex-drive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "varesa.burst.special"
+                ]
+              },
+              "phase": "after",
+              "priority": 6,
+              "updates": [
+                {
+                  "state": "varesa.apexDrive",
+                  "operation": "clear"
+                },
+                {
+                  "state": "varesa.rainbowCrashReady",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "varesa.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "varesa.skill.hold.timing",
+      "area": "timing"
+    },
+    {
+      "id": "varesa.plunge.low-standalone.timing",
+      "area": "timing"
+    }
+  ]
+}

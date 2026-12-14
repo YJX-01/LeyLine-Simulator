@@ -1,0 +1,949 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "nahida.actions"
+  },
+  "character": {
+    "id": "nahida"
+  },
+  "actions": [
+    {
+      "id": "nahida.normal.1",
+      "skillId": "nahida.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 583,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 23,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 30,
+          "charged": 26,
+          "aim": 23,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 23,
+          "walk": 35,
+          "swap": 21
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param1",
+          "offsetsMs": [
+            383
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "nahida.normal.2",
+      "skillId": "nahida.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 517,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 15,
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 22,
+          "charged": 23,
+          "aim": 15,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 31,
+          "swap": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param2",
+          "offsetsMs": [
+            250
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 250,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "nahida.normal.3",
+      "skillId": "nahida.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 750,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 26,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 38,
+          "charged": 37,
+          "aim": 26,
+          "skill": 24,
+          "burst": 24,
+          "dash": 26,
+          "jump": 25,
+          "walk": 45,
+          "swap": 24
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param3",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "nahida.normal.4",
+      "skillId": "nahida.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1183,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 71,
+        "hit": 40,
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 71,
+          "charged": 69,
+          "aim": 40,
+          "skill": 40,
+          "burst": 40,
+          "dash": 39,
+          "jump": 39,
+          "walk": 68,
+          "swap": 39
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param4",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 667,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "nahida.normal.1.c6",
+      "skillId": "nahida.normal",
+      "kind": "normal",
+      "variant": "c6-a1",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 583,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 23,
+        "lands": [
+          23,
+          24
+        ],
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 30,
+          "charged": 26,
+          "aim": 23,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 23,
+          "walk": 35,
+          "swap": 21
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param1",
+          "offsetsMs": [
+            383
+          ]
+        },
+        {
+          "hitId": "nahida.skill.c6-remedy",
+          "offsetsMs": [
+            400
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 400,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "nahida-c6"
+        }
+      ]
+    },
+    {
+      "id": "nahida.normal.2.c6",
+      "skillId": "nahida.normal",
+      "kind": "normal",
+      "variant": "c6-a2",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 517,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 15,
+        "lands": [
+          15,
+          16
+        ],
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 22,
+          "charged": 23,
+          "aim": 15,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "walk": 31,
+          "swap": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param2",
+          "offsetsMs": [
+            250
+          ]
+        },
+        {
+          "hitId": "nahida.skill.c6-remedy",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 250,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 267,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "nahida-c6"
+        }
+      ]
+    },
+    {
+      "id": "nahida.normal.3.c6",
+      "skillId": "nahida.normal",
+      "kind": "normal",
+      "variant": "c6-a3",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 750,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 26,
+        "lands": [
+          26,
+          27
+        ],
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 38,
+          "charged": 37,
+          "aim": 26,
+          "skill": 24,
+          "burst": 24,
+          "dash": 26,
+          "jump": 25,
+          "walk": 45,
+          "swap": 24
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param3",
+          "offsetsMs": [
+            433
+          ]
+        },
+        {
+          "hitId": "nahida.skill.c6-remedy",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 450,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "nahida-c6"
+        }
+      ]
+    },
+    {
+      "id": "nahida.normal.4.c6",
+      "skillId": "nahida.normal",
+      "kind": "normal",
+      "variant": "c6-a4",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1183,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 71,
+        "hit": 40,
+        "lands": [
+          40,
+          41
+        ],
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 71,
+          "charged": 69,
+          "aim": 40,
+          "skill": 40,
+          "burst": 40,
+          "dash": 39,
+          "jump": 39,
+          "walk": 68,
+          "swap": 39
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param4",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "nahida.skill.c6-remedy",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 667,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 683,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "nahida-c6"
+        }
+      ]
+    },
+    {
+      "id": "nahida.charged",
+      "skillId": "nahida.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1150,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 65,
+        "windup": 0,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 65,
+          "charged": 65,
+          "skill": 65,
+          "burst": 64,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param5",
+          "offsetsMs": [
+            1083
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1083,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "from-normal": {
+          "durationMs": 983,
+          "cancelAfterMs": 183,
+          "frames": {
+            "fps": 60,
+            "anim": 59,
+            "hit": 55,
+            "windup": 10,
+            "canQueueAfter": 11,
+            "cancels": {
+              "normal": 55,
+              "charged": 55,
+              "skill": 55,
+              "burst": 54,
+              "dash": 11,
+              "jump": 11,
+              "swap": 11
+            }
+          },
+          "hits": [
+            {
+              "hitId": "nahida.normal.param5",
+              "offsetsMs": [
+                917
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 917,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nahida.charged.c6",
+      "skillId": "nahida.normal",
+      "kind": "charged",
+      "variant": "c6-charged",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1150,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 65,
+        "lands": [
+          65,
+          66
+        ],
+        "windup": 0,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 65,
+          "charged": 65,
+          "skill": 65,
+          "burst": 64,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param5",
+          "offsetsMs": [
+            1083
+          ]
+        },
+        {
+          "hitId": "nahida.skill.c6-remedy",
+          "offsetsMs": [
+            1100
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1083,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 1100,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "nahida-c6"
+        }
+      ]
+    },
+    {
+      "id": "nahida.skill",
+      "skillId": "nahida.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 533,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 13,
+        "canQueueAfter": 25,
+        "cancels": {
+          "normal": 28,
+          "charged": 28,
+          "skill": 32,
+          "burst": 32,
+          "dash": 27,
+          "jump": 26,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 183,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nahida.skill.param1",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 217,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "nahida.c2-marked-transformative"
+          },
+          "offsetMs": 217,
+          "durationMs": 25000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "nahida.c2-marked-lunar"
+          },
+          "offsetMs": 217,
+          "durationMs": 25000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "nahida.skill.hold",
+      "skillId": "nahida.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1050,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 33,
+        "canQueueAfter": 57,
+        "cancels": {
+          "normal": 57,
+          "charged": 58,
+          "skill": 62,
+          "burst": 62,
+          "dash": 59,
+          "jump": 62,
+          "swap": 57
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 500,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nahida.skill.param2",
+          "offsetsMs": [
+            550
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 550,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "nahida.c2-marked-transformative"
+          },
+          "offsetMs": 550,
+          "durationMs": 25000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "nahida.c2-marked-lunar"
+          },
+          "offsetMs": 550,
+          "durationMs": 25000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "nahida.skill.tri-karma",
+      "skillId": "nahida.skill",
+      "kind": "other",
+      "variant": "tri-karma",
+      "durationMs": 50,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 3,
+        "hit": 3
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nahida.skill.param3",
+          "offsetsMs": [
+            50
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 50,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 7000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 50,
+          "element": "dendro",
+          "units": 1.5,
+          "icdGroup": "nahida-skill",
+          "icdTag": "nahida-skill"
+        }
+      ]
+    },
+    {
+      "id": "nahida.burst",
+      "skillId": "nahida.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1867,
+      "cancelAfterMs": 1850,
+      "frames": {
+        "fps": 60,
+        "anim": 112,
+        "canQueueAfter": 111,
+        "cancels": {
+          "swap": 111
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 83,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "nahida.compassion"
+          },
+          "offsetMs": 1100,
+          "durationMs": 15000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "nahida.shrine-pyro-one"
+          },
+          "offsetMs": 1100,
+          "durationMs": 15000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "nahida.shrine-pyro-two"
+          },
+          "offsetMs": 1100,
+          "durationMs": 15000,
+          "hitlagAffected": true
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "nahida.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "nahida.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "nahida.inShrine",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "nahida.seedMark",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-inShrine",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "nahida.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "nahida.inShrine",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-seedMark",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "nahida.skill",
+                  "nahida.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "nahida.seedMark",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "nahida.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "nahida.plunge.unmeasured",
+      "area": "timing"
+    },
+    {
+      "id": "nahida.skill.snapshot-delay",
+      "area": "timing"
+    }
+  ]
+}

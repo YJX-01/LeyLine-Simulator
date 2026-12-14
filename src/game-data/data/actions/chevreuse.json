@@ -1,0 +1,901 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "chevreuse.actions"
+  },
+  "character": {
+    "id": "chevreuse"
+  },
+  "actions": [
+    {
+      "id": "chevreuse.normal.1",
+      "skillId": "chevreuse.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 550,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11,
+          "normal": 23,
+          "charged": 27
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.normal.param1",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "chevreuse.normal.2",
+      "skillId": "chevreuse.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 550,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 26,
+          "charged": 28
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.normal.param2",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "chevreuse.normal.3",
+      "skillId": "chevreuse.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 767,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 25,
+        "lands": [
+          15,
+          25
+        ],
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25,
+          "normal": 33,
+          "charged": 36
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.normal.param3",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "chevreuse.normal.param4",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "chevreuse.normal.4",
+      "skillId": "chevreuse.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1117,
+      "cancelAfterMs": 1067,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 33,
+        "canQueueAfter": 33,
+        "cancels": {
+          "aim": 33,
+          "skill": 33,
+          "burst": 33,
+          "dash": 33,
+          "jump": 33,
+          "swap": 33,
+          "normal": 64
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.normal.param5",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "chevreuse.charged",
+      "skillId": "chevreuse.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1083,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 27,
+          "jump": 27,
+          "swap": 57
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.normal.param6",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "chevreuse.plunge",
+      "skillId": "chevreuse.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "chevreuse.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "chevreuse.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "chevreuse.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "chevreuse.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chevreuse.skill",
+      "skillId": "chevreuse.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 517,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 25,
+        "canQueueAfter": 23,
+        "cancels": {
+          "dash": 23,
+          "jump": 25,
+          "walk": 24,
+          "swap": 24
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 300,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.skill.param1",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 417,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 10000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "chevreuse.surging-blade",
+        "spawnOffsetMs": 417,
+        "firstTickOffsetMs": 567,
+        "durationMs": 568,
+        "tickCap": 1,
+        "hitId": "chevreuse.skill.param7",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "chevreuse.c6.healing-element-bonus"
+          },
+          "offsetMs": 2300,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "chevreuse.skill.hold",
+      "skillId": "chevreuse.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 433,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 19,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 25,
+          "dash": 21,
+          "jump": 23,
+          "walk": 24,
+          "swap": 23
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 217,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.skill.param2",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 317,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 10000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "chevreuse.surging-blade",
+        "spawnOffsetMs": 317,
+        "firstTickOffsetMs": 600,
+        "durationMs": 601,
+        "tickCap": 1,
+        "hitId": "chevreuse.skill.param7",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "chevreuse.c6.healing-element-bonus"
+          },
+          "offsetMs": 2217,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "chevreuse.skill.overcharged",
+      "skillId": "chevreuse.skill",
+      "kind": "skill",
+      "variant": "overcharged",
+      "durationMs": 433,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 19,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 25,
+          "dash": 21,
+          "jump": 23,
+          "walk": 24,
+          "swap": 23
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 217,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.skill.param3",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 317,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 10000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "chevreuse.surging-blade",
+        "spawnOffsetMs": 317,
+        "firstTickOffsetMs": 600,
+        "durationMs": 601,
+        "tickCap": 1,
+        "hitId": "chevreuse.skill.param7",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "chevreuse.a1.overcharged-armament"
+          },
+          "offsetMs": 217,
+          "durationMs": 30000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "chevreuse.c6.healing-element-bonus"
+          },
+          "offsetMs": 2217,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "chevreuse.skill.overcharged.c2",
+      "skillId": "chevreuse.skill",
+      "kind": "skill",
+      "variant": "overcharged-c2",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 433,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 19,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 25,
+          "dash": 21,
+          "jump": 23,
+          "walk": 24,
+          "swap": 23
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 217,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.skill.param3",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 317,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 10000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "chevreuse.surging-blade",
+          "spawnOffsetMs": 317,
+          "firstTickOffsetMs": 600,
+          "durationMs": 601,
+          "tickCap": 1,
+          "hitId": "chevreuse.skill.param7",
+          "replayPolicy": "replace",
+          "deployable": true
+        },
+        {
+          "id": "chevreuse.c2-chain-explosion-1",
+          "spawnOffsetMs": 317,
+          "firstTickOffsetMs": 800,
+          "durationMs": 801,
+          "tickCap": 1,
+          "hitId": "chevreuse.c2.chain-explosion-1",
+          "replayPolicy": "coexist",
+          "deployable": true
+        },
+        {
+          "id": "chevreuse.c2-chain-explosion-2",
+          "spawnOffsetMs": 317,
+          "firstTickOffsetMs": 800,
+          "durationMs": 801,
+          "tickCap": 1,
+          "hitId": "chevreuse.c2.chain-explosion-2",
+          "replayPolicy": "coexist",
+          "deployable": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "chevreuse.a1.overcharged-armament"
+          },
+          "offsetMs": 217,
+          "durationMs": 30000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "chevreuse.c6.healing-element-bonus"
+          },
+          "offsetMs": 2217,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "chevreuse.burst",
+      "skillId": "chevreuse.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1017,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 61,
+        "hit": 59,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 57,
+          "skill": 59,
+          "dash": 57,
+          "jump": 57,
+          "swap": 56
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "snapshotOffsetMs": 717,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "chevreuse.burst.param1",
+          "offsetsMs": [
+            983
+          ],
+          "snapshotOffsetMs": 717
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 983,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "chevreuse.secondary-shells-primary",
+          "spawnOffsetMs": 983,
+          "firstTickOffsetMs": 400,
+          "intervalMs": 150,
+          "durationMs": 1001,
+          "tickCap": 5,
+          "hitId": "chevreuse.burst.param2",
+          "snapshotOffsetMs": 717,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "sharedSlot": {
+            "key": "chevreuse.burst-shells",
+            "stride": 2,
+            "offset": 0
+          }
+        },
+        {
+          "id": "chevreuse.secondary-shells-paired",
+          "spawnOffsetMs": 983,
+          "firstTickOffsetMs": 550,
+          "intervalMs": 150,
+          "durationMs": 851,
+          "tickCap": 3,
+          "hitId": "chevreuse.burst.param2",
+          "snapshotOffsetMs": 717,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "sharedSlot": {
+            "key": "chevreuse.burst-shells",
+            "stride": 2,
+            "offset": 1
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "chevreuse.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "chevreuse.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "chevreuse.overchargedBallFired",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            },
+            {
+              "key": "chevreuse.skillHealing",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "chevreuse.c4RapidFire",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-overchargedBallFired",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "chevreuse.skill.overcharged",
+                  "chevreuse.skill.overcharged.c2"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "activation": {
+                "ascension": 4
+              },
+              "updates": [
+                {
+                  "state": "chevreuse.overchargedBallFired",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-skillHealing",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "chevreuse.skill",
+                  "chevreuse.skill.hold",
+                  "chevreuse.skill.overcharged",
+                  "chevreuse.skill.overcharged.c2"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "chevreuse.skillHealing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-c4RapidFire",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "chevreuse.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "chevreuse.c4RapidFire",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "chevreuse.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "chevreuse.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}
